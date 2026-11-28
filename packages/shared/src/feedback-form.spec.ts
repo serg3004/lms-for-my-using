@@ -1,7 +1,10 @@
-import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
 import { assessmentFeedbackSchema, cleanFeedbackAnswers, feedbackFormSchema, type FeedbackForm } from './feedback-form.js';
+
+let counter = 0;
+/** A valid id without node types: the shared package builds its specs without them. */
+const randomUUID = () => `54400000-0000-4000-8000-${String(++counter).padStart(12, '0')}`;
 
 const stars = randomUUID(), scale = randomUUID(), yes = randomUUID(), pick = randomUUID(), many = randomUUID(), text = randomUUID();
 const [a, b, c] = [randomUUID(), randomUUID(), randomUUID()];
