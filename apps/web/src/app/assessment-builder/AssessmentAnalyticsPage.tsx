@@ -156,6 +156,9 @@ function AssessmentAnalyticsContent({ base }: { base: string }) {
     { key: 'attempt', priority: 'secondary', label: t('assessmentAnalytics.attemptId'), render: ({ id }) =>
       <button className="ds-button ds-button--secondary" type="button" onClick={() => update('attemptId', id)}>{t('assessmentAnalytics.filterAttempt')}</button> },
   ];
+  // The kind of the test decides which page this is. Until it is known nothing of the results page is drawn: a survey has no
+  // pass rate, and the results answer of a survey would otherwise be read as a test's (which crashed the page at random).
+  if (id && kind.state.status === 'loading') return <PageState variant="loading" message={t('assessments.loading')} />;
   // PR 544: the feedback form of a test has its own page next to the results, so the two are never mixed.
   const view = search.get('view') === 'feedback' ? 'feedback' : 'results';
   const views = id && !survey && <div style={toolbar} role="group" aria-label={t('assessmentFeedback.report.title')}>
