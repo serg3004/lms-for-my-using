@@ -44,9 +44,8 @@ export function AttemptFeedback({ attemptId }: { attemptId: string }) {
   if (state === 'sent') return <p role="status" data-testid="attempt-feedback-sent">{form.thanks || t('assessmentFeedback.learner.thanks')}</p>;
 
   const set = (id: string, value: FeedbackAnswerValue | undefined) => {
-    const next = { ...answers };
-    if (value === undefined || value === '' || (Array.isArray(value) && !value.length)) delete next[id]; else next[id] = value;
-    setAnswers(next);
+    const empty = value === undefined || value === '' || (Array.isArray(value) && !value.length);
+    setAnswers(Object.fromEntries([...Object.entries(answers).filter(([key]) => key !== id), ...(empty ? [] : [[id, value as FeedbackAnswerValue] as const])]));
     setError('');
   };
   async function send() {

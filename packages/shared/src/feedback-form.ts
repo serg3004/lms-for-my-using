@@ -64,33 +64,34 @@ export const feedbackAnswersInputSchema = z.object({
  */
 export function cleanFeedbackAnswers(form: Pick<FeedbackForm, 'questions'>, answers: FeedbackAnswers): FeedbackAnswers | null {
   const byId = new Map(form.questions.map((question) => [question.id, question] as const));
-  const clean: FeedbackAnswers = {};
+  // A Map, not an object keyed by the caller's ids: no answer can name a property such as `__proto__`.
+  const clean = new Map<string, FeedbackAnswerValue>();
   for (const [id, value] of Object.entries(answers)) {
     const question = byId.get(id);
     if (!question) return null;
     switch (question.type) {
       case 'stars':
         if (!Number.isInteger(value) || (value as number) < 1 || (value as number) > 5) return null;
-        clean[id] = value; break;
+        clean.set(id, value); break;
       case 'scale':
         if (!Number.isInteger(value) || (value as number) < 1 || (value as number) > question.max) return null;
-        clean[id] = value; break;
+        clean.set(id, value); break;
       case 'yes_no':
         if (typeof value !== 'boolean') return null;
-        clean[id] = value; break;
+        clean.set(id, value); break;
       case 'choice': {
         const picked = Array.isArray(value) ? value : typeof value === 'string' ? [value] : null;
         if (!picked || new Set(picked).size !== picked.length || (!question.multiple && picked.length > 1)) return null;
         if (picked.some((option) => !question.options.some((item) => item.id === option))) return null;
-        if (picked.length) clean[id] = question.multiple ? picked : picked[0]!;
+        if (picked.length) clean.set(id, question.multiple ? picked : picked[0]!);
         break;
       }
       case 'text':
         if (typeof value !== 'string') return null;
-        if (value.trim()) clean[id] = value.trim();
+        if (value.trim()) clean.set(id, value.trim());
         break;
     }
   }
-  for (const question of form.questions) if (question.required && clean[question.id] === undefined) return null;
-  return clean;
+  for (const question of form.questions) if (question.required && !clean.has(question.id)) return null;
+  return Object.fromEntries(clean);
 }
