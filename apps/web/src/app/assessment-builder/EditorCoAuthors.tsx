@@ -21,7 +21,7 @@ export function EditorCoAuthors({ assessmentId }: { assessmentId: string }) {
 
   useEffect(() => {
     let active = true;
-    void apiRequest<{ users: Person[] }>(root).then((value) => { if (active) setUsers(value.users); }, () => undefined);
+    void apiRequest<{ users: Person[] }>(root).then((value) => { if (active && Array.isArray(value?.users)) setUsers(value.users); }, () => undefined);
     return () => { active = false; };
   }, [root]);
 

@@ -79,7 +79,8 @@ test('assessment presentation uses the unsaved theme and final mode in author pr
   const writes: string[] = [];
   await page.route('**/api/v1/**', (route) => {
     const url = new URL(route.request().url()).pathname.replace('/api/v1', '');
-    if (route.request().method() !== 'GET') writes.push(url);
+    // PR 542: the open editor's heartbeat is not a change of the test.
+    if (route.request().method() !== 'GET' && !url.endsWith('/editor/presence')) writes.push(url);
     if (url === '/auth/me') return route.fulfill({ json: { id: 'author', organizationId: 'org', locale: 'en', roles: ['admin'], firstName: 'Test', lastName: 'Author' } });
     if (url.endsWith('/theme')) return route.fulfill({ json: { themeSettings: {} } });
     if (url === '/notifications/unread-count') return route.fulfill({ json: { count: 0 } });

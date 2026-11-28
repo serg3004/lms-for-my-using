@@ -21,7 +21,7 @@ export function EditorPresence({ assessmentId }: { assessmentId: string }) {
     const beat = () => {
       if (document.visibilityState === 'hidden') return;
       void apiRequest<{ editors: Editors }>(path, { method: 'POST' }).then(
-        (result) => { if (active) setEditors(result.editors); },
+        (result) => { if (active) setEditors(Array.isArray(result?.editors) ? result.editors : []); },
         () => undefined,
       );
     };
