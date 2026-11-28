@@ -11,6 +11,8 @@ export const assessmentPolicySchema = z.object({
   incorrectAnswer: z.enum(['never', 'immediate', 'review']).optional(),
   oneQuestion: z.boolean().optional(),
   preventBacktracking: z.boolean().optional(),
+  /** PR 571: how a multiple-choice question with the default mode is scored in new attempts; absent means all or nothing. */
+  multipleAnswerScoring: z.enum(['all_or_nothing', 'partial']).optional(),
 }).strict().refine(({ opensAt, closesAt }) => !opensAt || !closesAt || Date.parse(opensAt) < Date.parse(closesAt));
 
 export type AssessmentPolicy = z.infer<typeof assessmentPolicySchema>;

@@ -45,6 +45,13 @@ export function AssessmentPolicyFields({ policy, onChange, legacyReveal }: {
         {['never', 'immediate', 'review'].map((value) => <option key={value} value={value}>{label(value)}</option>)}
       </select>
     </FormField>
+    <FormField id="multipleAnswerScoring" label={label('multipleAnswerScoring')} hint={label('multipleAnswerScoringHint')}>
+      <select id="multipleAnswerScoring" value={policy.multipleAnswerScoring ?? 'all_or_nothing'}
+        onChange={(event) => onChange({ ...policy, multipleAnswerScoring: event.target.value === 'partial' ? 'partial' : undefined })}>
+        <option value="all_or_nothing">{label('scoringAllOrNothing')}</option>
+        <option value="partial">{label('scoringPartial')}</option>
+      </select>
+    </FormField>
     {(['showFeedback', 'oneQuestion', 'preventBacktracking'] as const).map((field) =>
       <label key={field} className="admin-checkbox-field">
         <input type="checkbox" checked={policy[field] ?? (field === 'oneQuestion')}

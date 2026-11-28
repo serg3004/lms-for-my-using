@@ -29,7 +29,7 @@ export type GradedAnswer = {
  * PR 540: with `survey` an answer is only validated and kept. Nothing is correct or wrong, so a survey answer scores 0, is never
  * marked correct and never waits for a reviewer; only the answer shapes a survey offers are accepted.
  */
-export function gradeAssessmentAnswers(questions: QuestionWithOptions[], answers: CreateAssessmentAttemptAnswerInput[], survey = false) {
+export function gradeAssessmentAnswers(questions: QuestionWithOptions[], answers: CreateAssessmentAttemptAnswerInput[], survey = false, partialMultiple = false) {
   const answerByQuestionId = new Map(answers.map((answer) => [answer.questionId, answer]));
 
   if (answerByQuestionId.size !== answers.length) {
@@ -45,8 +45,17 @@ export function gradeAssessmentAnswers(questions: QuestionWithOptions[], answers
       throw new BadRequestException('All assessment questions must be answered');
     }
 
-    return survey ? surveyAnswer(question, answer) : gradeAnswer(question, answer);
+    return survey ? surveyAnswer(question, answer) : gradeAnswer(withTestScoring(question, partialMultiple), answer);
   });
+}
+
+/**
+ * PR 571: the test-wide setting "partial score" applies to a multiple-choice question that keeps the default mode; a question
+ * whose author picked a mode of its own keeps it. The mode is read when the answers are graded, so saved attempts never change.
+ */
+export function withTestScoring(question: QuestionWithOptions, partialMultiple: boolean): QuestionWithOptions {
+  return partialMultiple && question.type === 'multiple_choice' && !question.definition && question.scoringMode === 'all_or_nothing'
+    ? { ...question, scoringMode: 'proportional_with_penalty' } : question;
 }
 
 function surveyAnswer(question: QuestionWithOptions, answer: CreateAssessmentAttemptAnswerInput): GradedAnswer {

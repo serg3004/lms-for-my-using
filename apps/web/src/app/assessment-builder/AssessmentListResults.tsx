@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { TFunction } from 'i18next';
 import type { AssessmentAttemptSummary } from '../../shared/api/types.js';
 import { apiRequest } from '../../shared/apiClient.js';
@@ -33,6 +34,8 @@ export function AssessmentListResults({ assessment, close, t }: { assessment: As
           : `${row.percentage}%` },
         { key: 'status', label: t('admin.assessmentBuilder.col.status'), priority: 'primary', render: (row) =>
           t(row.status === 'in_progress' ? 'admin.assessmentBuilder.list.inProgress' : row.passed ? 'admin.assessmentBuilder.list.passed' : 'admin.assessmentBuilder.list.failed') },
+        { key: 'report', label: t('attemptReport.open'), priority: 'primary', render: (row) => row.reportAvailable
+          ? <Link className="ds-button ds-button--secondary" style={{ minHeight: 44 }} to={`/admin/assessments/attempts/${encodeURIComponent(row.id)}`} onClick={close}>{t('attemptReport.open')}</Link> : '—' },
       ]} />}
     <div className="ds-dialog__actions"><Button variant="secondary" onClick={close}>{t('admin.assessmentBuilder.close')}</Button></div>
   </Dialog>;
