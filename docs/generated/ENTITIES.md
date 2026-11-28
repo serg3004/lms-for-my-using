@@ -15,6 +15,8 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `AssessmentAttempt` |
 | `AssessmentAttemptAnswer` |
 | `AssessmentEditorPresence` |
+| `AssessmentFeedbackResponse` |
+| `AssessmentFeedbackTemplate` |
 | `AssessmentFolder` |
 | `AssessmentPlacement` |
 | `AssessmentQuestion` |

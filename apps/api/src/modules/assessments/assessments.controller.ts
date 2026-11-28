@@ -13,6 +13,7 @@ import { isInstructorCourseScoped } from '../course-access/public.js';
 import { gradeAssessmentAnswers } from '../../common/assessment-grading.js';
 import { AssessmentsService } from './assessments.service.js';
 import { AssessmentCoEditingService, coAuthorsInput } from './assessment-co-editing.service.js';
+import { AssessmentFeedbackService } from './assessment-feedback.service.js';
 import {
   assessmentLibrarySchema,
   saveAssessmentEditorSchema,
@@ -32,6 +33,7 @@ export class AssessmentsController {
     private readonly permissions: EffectivePermissionsLookup,
     private readonly courseAccess: CourseAccessPolicy,
     private readonly coEditing: AssessmentCoEditingService,
+    private readonly feedback: AssessmentFeedbackService,
   ) {}
 
   @Get()
@@ -117,6 +119,23 @@ export class AssessmentsController {
   @Roles(...rolePolicies.assessmentsCreate)
   setCoAuthors(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     return this.coEditing.setCoAuthors(id, request.currentUser!, coAuthorsInput.parse(body));
+  }
+
+  /** PR 544: the feedback form of the test (the switch, the title, the thanks and the questions). */
+  @Get(':id/feedback')
+  @Roles(...rolePolicies.assessmentsCreate)
+  async feedbackForm(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {
+    const user = request.currentUser!;
+    await this.assertEditorAccess(id, user, ['assessment.author', 'assessment.question.read', 'assessment.option.read']);
+    return this.feedback.getForm(id, user.organizationId);
+  }
+
+  @Put(':id/feedback')
+  @Roles(...rolePolicies.assessmentsCreate)
+  async saveFeedbackForm(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
+    const user = request.currentUser!;
+    await this.assertEditorAccess(id, user, ['assessment.author', 'assessment.question.edit', 'assessment.option.edit']);
+    return this.feedback.saveForm(id, user.organizationId, body);
   }
 
   private async assertEditorAccess(id: string, user: NonNullable<AuthenticatedRequest['currentUser']>, actions: PermissionActionKey[]) {

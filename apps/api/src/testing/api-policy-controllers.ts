@@ -1,6 +1,7 @@
 import { AssessmentAttemptsController } from '../modules/assessment-attempts/assessment-attempts.controller.js';
 import { AssessmentQuestionsController } from '../modules/assessment-questions/assessment-questions.controller.js';
 import { AssessmentFoldersController } from '../modules/assessments/assessment-folders.controller.js';
+import { AssessmentFeedbackTemplatesController } from '../modules/assessments/assessment-feedback-templates.controller.js';
 import { AssessmentImagesController } from '../modules/assessments/assessment-images.controller.js';
 import { StandaloneAssessmentsController } from '../modules/assessments/standalone-assessments.controller.js';
 import { AssessmentsController } from '../modules/assessments/assessments.controller.js';
@@ -51,6 +52,7 @@ export type EndpointHandler = (...args: never[]) => unknown;
 export const controllerEntries: ControllerEntry[] = [
   { file: 'assessment-attempts/assessment-attempts.controller.ts', Controller: AssessmentAttemptsController },
   { file: 'assessment-questions/assessment-questions.controller.ts', Controller: AssessmentQuestionsController },
+  { file: 'assessments/assessment-feedback-templates.controller.ts', Controller: AssessmentFeedbackTemplatesController },
   { file: 'assessments/assessment-folders.controller.ts', Controller: AssessmentFoldersController },
   { file: 'library-folders/library-folders.controller.ts', Controller: LibraryFoldersController },
   { file: 'assessments/assessment-images.controller.ts', Controller: AssessmentImagesController },

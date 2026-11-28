@@ -12,6 +12,7 @@ import { AdminPageHeader, AdminPageLayout, FormField } from '../../shared/adminP
 import { Badge, Button, ConfirmDialog, PageState } from '../../shared/ui.js';
 import { RichTextField } from '../../shared/RichTextField.js';
 import { EditorCoAuthors } from './EditorCoAuthors.js';
+import { FeedbackFormEditor } from '../../features/assessment-feedback/FeedbackFormEditor.js';
 import { EditorPresence } from './EditorPresence.js';
 import { ApiClientError, apiRequest, getCurrentUser } from '../../shared/apiClient.js';
 import { useAsyncData } from '../../shared/useAsyncData.js';
@@ -23,7 +24,7 @@ import { AssessmentEditorPreview } from './AssessmentEditorPreview.js';
 import type { EditorContent, EditorDocument } from './editorModel.js';
 import './assessmentEditor.css';
 
-const tabs = ['questions', 'main', 'settings', 'screens', 'preview', 'usage'] as const;
+const tabs = ['questions', 'main', 'settings', 'screens', 'feedback', 'preview', 'usage'] as const;
 type Tab = typeof tabs[number];
 type Action = 'save' | 'publish' | 'archive' | 'draft';
 const listPath = '/admin/assessments';
@@ -262,7 +263,7 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
       </div>} />
     {initial && <EditorPresence assessmentId={initial.assessment.id} />}
     <nav className="admin-builder-tabbar__actions" aria-label={t('admin.assessmentBuilder.editTitle')}>
-      {tabs.filter((item) => initial || item === 'main' || item === 'settings' || item === 'screens').map((item) =>
+      {tabs.filter((item) => (initial || item === 'main' || item === 'settings' || item === 'screens') && !(survey && item === 'feedback')).map((item) =>
         <Button key={item} type="button" aria-pressed={tab === item} variant={tab === item ? 'primary' : 'secondary'}
           onClick={() => setTab(item)}>{label(item)}</Button>)}
     </nav>
@@ -332,6 +333,8 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
       {tab === 'preview' && initial && <>
         <AssessmentEditorPreview key={preview.run} assessment={initial.assessment} content={content} startIndex={preview.index} />
       </>}
+      {/* PR 544: the feedback form of the test has its own tab and its own save. */}
+      {tab === 'feedback' && initial && !survey && <FeedbackFormEditor assessmentId={initial.assessment.id} />}
       {tab === 'usage' && initial && <Usage document={initial} />}
     </fieldset>
     {feedback.length > 0 && <ul role="alert" className="admin-form__error">{feedback.map((message, index) => <li key={index}>{message}</li>)}</ul>}

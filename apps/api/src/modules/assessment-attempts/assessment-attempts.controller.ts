@@ -18,6 +18,7 @@ import { exportMime, type ExportFormat } from './assessment-export-file.js';
 import { assessmentAnalyticsQuery } from './assessment-analytics.js';
 import { AssessmentResultsService } from './assessment-results.service.js';
 import { AssessmentSurveyReportService } from './assessment-survey-report.service.js';
+import { AssessmentFeedbackResponsesService } from './assessment-feedback-responses.service.js';
 
 import { AssessmentManualReviewService, reviewQueueQuery, reviewAnswerInput } from './assessment-manual-review.service.js';
 
@@ -40,6 +41,7 @@ export class AssessmentAttemptsController {
     private readonly manualReview: AssessmentManualReviewService,
     private readonly exports: AssessmentExportsService,
     private readonly surveyReport: AssessmentSurveyReportService,
+    private readonly feedbackResponses: AssessmentFeedbackResponsesService,
   ) {}
 
   @Get('assessment-reviews')
@@ -143,6 +145,29 @@ export class AssessmentAttemptsController {
   async exportSurveyReport(@Param('assessmentId') assessmentId: string, @Req() request: AuthenticatedRequest, @Query() query: unknown) {
     const { format, locale } = surveyExportQuery.parse(query);
     return exportFile({ file: await this.surveyReport.export(z.guid().parse(assessmentId), request.currentUser!, format, locale), format });
+  }
+
+  /** PR 544: the feedback form shown after a test, and the answers sent to it (the employee's own attempt only). */
+  @Get('attempts/:id/feedback')
+  @Header('Cache-Control', 'private, no-store')
+  @Roles(...rolePolicies.assessmentAttemptResultsRead)
+  getAttemptFeedback(@Param('id') attemptId: string, @Req() request: AuthenticatedRequest) {
+    return this.feedbackResponses.forAttempt(z.guid().parse(attemptId), request.currentUser!);
+  }
+
+  @Post('attempts/:id/feedback')
+  @Roles(...rolePolicies.assessmentAttemptResultsRead)
+  submitAttemptFeedback(@Param('id') attemptId: string, @Req() request: AuthenticatedRequest, @Body() body: unknown) {
+    return this.feedbackResponses.submit(z.guid().parse(attemptId), request.currentUser!, body);
+  }
+
+  /** PR 544: the report of the feedback form, apart from the analytics of the test; it names who answered. */
+  @Get('assessments/:assessmentId/feedback-report')
+  @Header('Cache-Control', 'private, no-store')
+  @Roles(...rolePolicies.assessmentAttemptsRead)
+  @CourseScope('param', 'assessmentId', 'assessment')
+  getFeedbackReport(@Param('assessmentId') assessmentId: string, @Req() request: AuthenticatedRequest) {
+    return this.feedbackResponses.report(z.guid().parse(assessmentId), request.currentUser!);
   }
 
   @Get('attempts/:id')

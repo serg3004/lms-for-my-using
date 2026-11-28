@@ -586,6 +586,7 @@ model User {
   longreadRevisionsCreated   LongreadRevision[]
 
   assessmentEditorPresence AssessmentEditorPresence[]
+  assessmentFeedbackResponses AssessmentFeedbackResponse[]
   assessmentAssignments AssessmentAssignment[]
 
   @@unique([organizationId, email])
@@ -1280,6 +1281,9 @@ model Assessment {
 
   standaloneAssignments AssessmentAssignment[]
   editorPresence        AssessmentEditorPresence[]
+  feedbackResponses     AssessmentFeedbackResponse[]
+  /// PR 544: the feedback form of this test ({ enabled, title, thanks, required, questions }); null while the test has none.
+  feedback              Json?                  @map("feedback")
   standaloneTokenHash   String?                @map("standalone_token_hash")
   policy                Json?                  @map("policy")
   editorDraft           Json?                  @map("editor_draft")
@@ -1525,6 +1529,7 @@ model AssessmentAttempt {
   assessment          Assessment                @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
   user                User                      @relation(fields: [userId], references: [id], onDelete: Restrict)
   answers             AssessmentAttemptAnswer[]
+  feedbackResponse    AssessmentFeedbackResponse?
   certificates        Certificate[]
   countsTowardResults Boolean                   @default(true) @map("counts_toward_results")
   longreadRevisionId  String?                   @map("longread_revision_id") @db.Uuid
@@ -2687,4 +2692,40 @@ model AssessmentEditorPresence {
   @@id([assessmentId, userId])
   @@index([assessmentId, lastSeenAt])
   @@map("assessment_editor_presence")
+}
+
+/// PR 544: a feedback form saved by a user to reuse; applying it copies the questions into a test.
+model AssessmentFeedbackTemplate {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  name           String
+  description    String    @default("")
+  form           Json
+  createdBy      String?   @map("created_by") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz
+
+  @@index([organizationId, deletedAt, name])
+  @@map("assessment_feedback_templates")
+}
+
+/// PR 544: what an employee answered in the feedback form after one attempt. It never changes the score; `form` is the
+/// form as the employee saw it, so the report stays readable after the author edits the form.
+model AssessmentFeedbackResponse {
+  id             String            @id @default(uuid()) @db.Uuid
+  organizationId String            @map("organization_id") @db.Uuid
+  assessmentId   String            @map("assessment_id") @db.Uuid
+  attemptId      String            @unique @map("attempt_id") @db.Uuid
+  userId         String            @map("user_id") @db.Uuid
+  answers        Json
+  form           Json
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  assessment     Assessment        @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  attempt        AssessmentAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([assessmentId, createdAt])
+  @@index([organizationId, userId])
+  @@map("assessment_feedback_responses")
 }

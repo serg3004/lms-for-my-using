@@ -29,6 +29,11 @@
       "types": "./src/constants/roles.ts",
       "import": "./dist/constants/roles.js"
     },
+    "./feedback-form": {
+      "types": "./src/feedback-form.ts",
+      "development": "./src/feedback-form.ts",
+      "import": "./dist/feedback-form.js"
+    },
     "./assessment-presentation": {
       "types": "./src/assessment-presentation.ts",
       "development": "./src/assessment-presentation.ts",

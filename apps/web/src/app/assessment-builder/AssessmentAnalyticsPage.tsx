@@ -12,6 +12,7 @@ import { FilterDropdown, moveFilter } from '../SheetAnalyticsFilters.js';
 
 import { AssessmentExportControls } from './AssessmentExportControls.js';
 import { SurveyReport } from './SurveyReport.js';
+import { FeedbackReport } from '../../features/assessment-feedback/FeedbackReport.js';
 import type { AssessmentSummary } from '../../shared/api/types.js';
 
 const places = ['standalone', 'course', 'longread'] as const;
@@ -155,6 +156,20 @@ function AssessmentAnalyticsContent({ base }: { base: string }) {
     { key: 'attempt', priority: 'secondary', label: t('assessmentAnalytics.attemptId'), render: ({ id }) =>
       <button className="ds-button ds-button--secondary" type="button" onClick={() => update('attemptId', id)}>{t('assessmentAnalytics.filterAttempt')}</button> },
   ];
+  // The kind of the test decides which page this is. Until it is known nothing of the results page is drawn: a survey has no
+  // pass rate, and the results answer of a survey would otherwise be read as a test's (which crashed the page at random).
+  if (id && kind.state.status === 'loading') return <PageState variant="loading" message={t('assessments.loading')} />;
+  // PR 544: the feedback form of a test has its own page next to the results, so the two are never mixed.
+  const view = search.get('view') === 'feedback' ? 'feedback' : 'results';
+  const views = id && !survey && <div style={toolbar} role="group" aria-label={t('assessmentFeedback.report.title')}>
+    {(['results', 'feedback'] as const).map((item) => <button key={item} type="button" className={`ds-button ${view === item ? 'ds-button--primary' : 'ds-button--secondary'}`}
+      style={{ minHeight: 44 }} aria-pressed={view === item} onClick={() => update('view', item === 'feedback' ? 'feedback' : '')}>{t(`assessmentFeedback.report.${item}`)}</button>)}
+  </div>;
+  if (id && !survey && view === 'feedback' && kind.state.status === 'loaded') return <section style={{ display: 'grid', gap: 16 }}>
+    <header><h1 style={{ margin: 0, fontSize: 'clamp(28px,4vw,36px)' }}>{t('assessmentFeedback.report.title')}</h1></header>
+    {views}
+    <FeedbackReport assessmentId={id} />
+  </section>;
   if (survey) return <section style={{ display: 'grid', gap: 16 }}>
     <header><h1 style={{ margin: 0, fontSize: 'clamp(28px,4vw,36px)' }}>{t('surveyReport.title')}</h1></header>
     {!details && <Link to={base} style={{ justifySelf: 'start' }}>{t('surveyReport.back')}</Link>}
@@ -163,6 +178,7 @@ function AssessmentAnalyticsContent({ base }: { base: string }) {
   return <section style={{ display: 'grid', gap: 16 }}>
     <header><h1 style={{ margin: 0, fontSize: 'clamp(28px,4vw,36px)' }}>{t(details ? 'assessmentAnalytics.details' : 'assessmentAnalytics.title')}</h1></header>
     {details && <Link to={`${base}?${new URLSearchParams({ ...Object.fromEntries(filters), assessment: id })}`}>{t('assessmentAnalytics.title')}</Link>}
+    {views}
     {(!details || id) && <Card><div style={grid}>
     {!details && <label style={{ display: 'grid', gap: 4 }}>{t('assessmentAnalytics.assessment')}
       <select className="ds-input" value={id} onChange={(event) => update('assessment', event.target.value)}>

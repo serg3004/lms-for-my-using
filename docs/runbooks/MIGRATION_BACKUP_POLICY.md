@@ -1043,3 +1043,7 @@ Migration `20261128160000_assessment_survey_mode` creates the enum `AssessmentMo
 ### Co-editing of a test (PR 542)
 
 Migration `20261129100000_assessment_co_editing` adds `assessments.co_author_ids` (`UUID[] NOT NULL DEFAULT '{}'`, so no existing row changes and nobody becomes a co-author) and creates `assessment_editor_presence` (a heartbeat per test and person, cascade on test and user delete; the rows are disposable and may be truncated at any time). Apply the migration before starting the new API. On application rollback, leave the column and the table in place; the older version ignores them, and co-authors simply lose the right to edit until the new version returns.
+
+### Feedback form of a test (PR 544)
+
+Migration `20261129120000_assessment_feedback_form` adds `assessments.feedback` (`JSONB`, nullable, so no existing test gets a form) and creates `assessment_feedback_templates` (templates saved by users, soft-deleted) and `assessment_feedback_responses` (one row per attempt, cascade on test, attempt and user delete; the form as the employee saw it is stored next to the answers). Apply the migration before starting the new API. On application rollback, leave the column and the tables in place; the older version ignores them, and the forms simply stop being shown until the new version returns.
