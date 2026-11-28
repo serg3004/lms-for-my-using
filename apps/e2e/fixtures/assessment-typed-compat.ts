@@ -14,6 +14,8 @@ export async function openTypedAssessment(page: Page, { role = 'learner', type =
   const question = { id: '38800000-0000-4000-8000-000000000002', organizationId: assessment.organizationId, assessmentId: typedAssessmentId, title: 'Порядок действий', type, text: null, points: 8, order: 0, options: [], definition: role === 'admin' ? definition : { ...definition, unsupported: true } };
   await page.route('**/api/v1/**', (route) => {
     const path = new URL(route.request().url()).pathname.replace('/api/v1', '');
+    // PR 542: the open editor's heartbeat is not a change of the test.
+    if (route.request().method() !== 'GET' && path.endsWith('/editor/presence')) return route.fulfill({ json: { editors: [] } });
     if (route.request().method() !== 'GET') { writes.push(path); return route.fulfill({ status: 400, json: { message: 'Must not submit unsupported questions' } }); }
     if (path === '/auth/me') return route.fulfill({ json: { id: 'user-388', organizationId: assessment.organizationId, email: 'question@example.invalid', firstName: 'Анна', lastName: 'Тест', roles: [role], locale, timezone: 'UTC', status: 'active' } });
     if (path.startsWith('/assessment-images/')) return route.fulfill({ json: { url: `data:image/svg+xml;charset=utf-8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><rect width="640" height="400" fill="#dbeafe"/></svg>')}` } });

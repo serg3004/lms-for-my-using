@@ -11,6 +11,8 @@ import { useTranslation } from 'react-i18next';
 import { AdminPageHeader, AdminPageLayout, FormField } from '../../shared/adminPage.js';
 import { Badge, Button, ConfirmDialog, PageState } from '../../shared/ui.js';
 import { RichTextField } from '../../shared/RichTextField.js';
+import { EditorCoAuthors } from './EditorCoAuthors.js';
+import { EditorPresence } from './EditorPresence.js';
 import { ApiClientError, apiRequest, getCurrentUser } from '../../shared/apiClient.js';
 import { useAsyncData } from '../../shared/useAsyncData.js';
 import { formatDate } from '../../shared/formatDate.js';
@@ -85,6 +87,7 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
   const [bankError, setBankError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<string[]>([]);
+  const [conflict, setConflict] = useState(false); // PR 542: somebody saved the test after this page loaded
   const [pending, setPending] = useState<{ action: Action; content: EditorContent; document: EditorDocument } | null>(null);
   const [placementDirty, setPlacementDirty] = useState(false);
   const [copying, setCopying] = useState(false);
@@ -166,7 +169,9 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
       setBaseline(snapshot);
       setFeedback([]);
     } catch (error) {
-      setFeedback([error instanceof ApiClientError && error.status === 409 ? label('conflict') : label('saveError')]);
+      const stale = error instanceof ApiClientError && error.status === 409;
+      setConflict(stale);
+      setFeedback([stale ? label('conflict') : label('saveError')]);
     } finally {
       setBusy(false);
     }
@@ -201,6 +206,7 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
     try {
       const document = await apiRequest<EditorDocument>(endpoint);
       if (document.assessment.updatedAt !== revision) {
+        setConflict(true);
         setFeedback([label('conflict')]);
         return;
       }
@@ -254,6 +260,7 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
             onClick={() => void requestSave('archive')}>{t('admin.checklists.action.archive')}</Button>}
         </>}
       </div>} />
+    {initial && <EditorPresence assessmentId={initial.assessment.id} />}
     <nav className="admin-builder-tabbar__actions" aria-label={t('admin.assessmentBuilder.editTitle')}>
       {tabs.filter((item) => initial || item === 'main' || item === 'settings' || item === 'screens').map((item) =>
         <Button key={item} type="button" aria-pressed={tab === item} variant={tab === item ? 'primary' : 'secondary'}
@@ -284,6 +291,7 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
         <RichTextField id="assessment-editor-description" label={t('admin.assessmentBuilder.description')}
           value={form.description} maxLength={2000} onChange={(value) => change('description', value)} />
         <AssessmentMaterialField value={material} onChange={setMaterial} />
+        {initial && <EditorCoAuthors assessmentId={initial.assessment.id} />}
       </>}
       {/* PR 584: the title screen, the final screen and the look of the test have their own tab, as in the mockup. */}
       {tab === 'screens' && <AssessmentPresentationFields value={presentation ?? {}} onChange={(value) => {
@@ -327,6 +335,9 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
       {tab === 'usage' && initial && <Usage document={initial} />}
     </fieldset>
     {feedback.length > 0 && <ul role="alert" className="admin-form__error">{feedback.map((message, index) => <li key={index}>{message}</li>)}</ul>}
+    {conflict && <p>
+      <Button type="button" variant="secondary" style={{ minHeight: 44 }} onClick={() => { bypassGuard.current = true; window.location.reload(); }}>{label('loadChanges')}</Button>
+    </p>}
     <ConfirmDialog open={pending !== null} title={label('confirmTitle')}
       message={pending && <div><p>{label(pending.document.hasAttempts ? 'confirmWithAttempts' : 'confirmText')}</p><Usage document={pending.document} /></div>}
       confirmLabel={label('confirm')} cancelLabel={t('admin.assessmentBuilder.cancel')}

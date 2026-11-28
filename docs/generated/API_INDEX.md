@@ -47,9 +47,13 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/assessments/{id}` | `Assessments` | `bearer` |
 | `PATCH` | `/api/v1/assessments/{id}` | `Assessments` | `bearer` |
 | `DELETE` | `/api/v1/assessments/{id}` | `Assessments` | `bearer` |
+| `GET` | `/api/v1/assessments/{id}/co-authors` | `Assessments` | `bearer` |
+| `PUT` | `/api/v1/assessments/{id}/co-authors` | `Assessments` | `bearer` |
 | `POST` | `/api/v1/assessments/{id}/copy` | `Assessments` | `bearer` |
 | `GET` | `/api/v1/assessments/{id}/editor` | `Assessments` | `bearer` |
 | `PATCH` | `/api/v1/assessments/{id}/editor` | `Assessments` | `bearer` |
+| `POST` | `/api/v1/assessments/{id}/editor/presence` | `Assessments` | `bearer` |
+| `DELETE` | `/api/v1/assessments/{id}/editor/presence` | `Assessments` | `bearer` |
 | `POST` | `/api/v1/assessments/{id}/editor/preview` | `Assessments` | `bearer` |
 | `GET` | `/api/v1/assessments/{id}/placements` | `Assessments` | `bearer` |
 | `POST` | `/api/v1/assessments/{id}/placements` | `Assessments` | `bearer` |
