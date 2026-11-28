@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { gradeAssessmentAnswers, type QuestionWithOptions } from './assessment-grading.js';
+import { gradeAssessmentAnswers, withTestScoring, type QuestionWithOptions } from './assessment-grading.js';
 
 const option = (id: string, isCorrect = false) => ({ id, isCorrect });
 const single: QuestionWithOptions = { id: '11111111-1111-4111-8111-111111111111', type: 'single_choice', points: 5, scoringMode: 'all_or_nothing',
@@ -38,5 +38,33 @@ describe('survey grading (PR 540)', () => {
   it('refuses a question type a survey does not offer', () => {
     const matching: QuestionWithOptions = { id: '44444444-4444-4444-8444-444444444444', type: 'true_false', points: 1, scoringMode: 'all_or_nothing', options: [] };
     expect(() => gradeAssessmentAnswers([matching], [{ questionId: matching.id, response: { type: 'true_false', value: true } }], true)).toThrow('not available in a survey');
+  });
+  describe('test-wide partial score (PR 571)', () => {
+    const twoRight: QuestionWithOptions = { ...multiple, points: 4, options: [
+      option('c1111111-1111-4111-8111-111111111111', true), option('d1111111-1111-4111-8111-111111111111', true), option('e1111111-1111-4111-8111-111111111111'),
+    ] };
+    const [first, second, third] = twoRight.options;
+
+    it('scores all or nothing by default', () => {
+      expect(gradeAssessmentAnswers([twoRight], [{ questionId: twoRight.id, selectedOptionIds: [first!.id] }])).toMatchObject([{ isCorrect: false, score: 0 }]);
+    });
+
+    it('gives the share of right choices minus the wrong ones, never below zero, when the test asks for it', () => {
+      const grade = (ids: string[]) => gradeAssessmentAnswers([twoRight], [{ questionId: twoRight.id, selectedOptionIds: ids }], false, true)[0]!;
+      expect(grade([first!.id])).toMatchObject({ isCorrect: false, score: 2 });
+      expect(grade([first!.id, second!.id])).toMatchObject({ isCorrect: true, score: 4 });
+      expect(grade([first!.id, third!.id])).toMatchObject({ isCorrect: false, score: 0 });
+      expect(grade([third!.id])).toMatchObject({ score: 0 });
+    });
+
+    it('keeps a mode the author chose for the question', () => {
+      const own: QuestionWithOptions = { ...twoRight, scoringMode: 'proportional' };
+      expect(withTestScoring(own, true)).toBe(own);
+      expect(gradeAssessmentAnswers([own], [{ questionId: own.id, selectedOptionIds: [first!.id, third!.id] }], false, true)).toMatchObject([{ score: 2 }]);
+    });
+
+    it('does not touch a single-choice question', () => {
+      expect(withTestScoring(single, true)).toBe(single);
+    });
   });
 });

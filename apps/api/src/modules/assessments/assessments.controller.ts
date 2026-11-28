@@ -12,7 +12,7 @@ import { CourseAccessGuard, CourseAccessPolicy, CourseScope } from '../course-ac
 import { isInstructorCourseScoped } from '../course-access/public.js';
 import { gradeAssessmentAnswers } from '../../common/assessment-grading.js';
 import { AssessmentsService } from './assessments.service.js';
-import { AssessmentCoEditingService, coAuthorsInput } from './assessment-co-editing.service.js';
+import { AssessmentCoEditingService, coAuthorsInput, creatorInput } from './assessment-co-editing.service.js';
 import { AssessmentFeedbackService } from './assessment-feedback.service.js';
 import {
   assessmentLibrarySchema,
@@ -121,6 +121,19 @@ export class AssessmentsController {
     return this.coEditing.setCoAuthors(id, request.currentUser!, coAuthorsInput.parse(body));
   }
 
+  /** PR 571: the creator of the test decides, with the administrator, who reads the report of an attempt. */
+  @Get(':id/creator')
+  @Roles(...rolePolicies.assessmentsCreate)
+  creator(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {
+    return this.coEditing.getCreator(id, request.currentUser!);
+  }
+
+  @Put(':id/creator')
+  @Roles(...rolePolicies.assessmentsCreate)
+  setCreator(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
+    return this.coEditing.setCreator(id, request.currentUser!, creatorInput.parse(body));
+  }
+
   /** PR 544: the feedback form of the test (the switch, the title, the thanks and the questions). */
   @Get(':id/feedback')
   @Roles(...rolePolicies.assessmentsCreate)
@@ -156,7 +169,7 @@ export class AssessmentsController {
     await this.assessmentsService.getAssessment(id, request.currentUser!.organizationId);
     const { content, answers, questionIds } = previewAssessmentEditorSchema.parse(body);
     const questions = content.questions.filter((question) => questionIds.includes(question.id));
-    return gradeAssessmentAnswers(questions, answers, content.settings.mode === 'survey');
+    return gradeAssessmentAnswers(questions, answers, content.settings.mode === 'survey', content.settings.policy?.multipleAnswerScoring === 'partial');
   }
 
   @Post(':id/copy')

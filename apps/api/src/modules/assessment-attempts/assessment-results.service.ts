@@ -182,7 +182,7 @@ export class AssessmentResultsService {
   async listAssessmentResults(assessmentId: string, actorInput: TeamScopeActor | string, placementId?: string | null) {
     const actor = normalizeActor(actorInput);
     const organizationId = actor.organizationId;
-    await this.ensureAssessmentExists(assessmentId, organizationId);
+    const test = await this.ensureAssessmentExists(assessmentId, organizationId);
 
     const attempts = await this.prisma.assessmentAttempt.findMany({
       where: {
@@ -213,7 +213,17 @@ export class AssessmentResultsService {
       const result = policy && effectiveAssessmentResult(policy, group, first.assessment.passingScore);
       if (result) effective.set(groupKey, result);
     }
-    return attempts.map((attempt) => this.toAttemptResult(attempt, attempt.longreadRevisionId ? undefined : effective.get(key(attempt))));
+    // PR 571: which rows open the report of the attempt (the administrator, the creator of the test, the instructors of its course).
+    const everything = actor.roles.includes('admin') || test.createdBy === actor.id;
+    const taught = everything || !attempts.some((attempt) => attempt.courseId) ? [] : await this.prisma.courseInstructor.findMany({
+      where: { organizationId, instructorId: actor.id, deletedAt: null, courseId: { in: [...new Set(attempts.flatMap(({ courseId }) => courseId ? [courseId] : []))] } },
+      select: { courseId: true },
+    });
+    const taughtCourses = new Set(taught.map(({ courseId }) => courseId));
+    return attempts.map((attempt) => ({
+      ...this.toAttemptResult(attempt, attempt.longreadRevisionId ? undefined : effective.get(key(attempt))),
+      reportAvailable: attempt.status !== 'in_progress' && attempt.assessment.mode !== 'survey' && (everything || (attempt.courseId !== null && taughtCourses.has(attempt.courseId))),
+    }));
   }
 
   async getAttemptResult(attemptId: string, actorInput: TeamScopeActor | string, legacyOrganizationId?: string) {
@@ -376,6 +386,7 @@ export class AssessmentResultsService {
         title: true,
         folderId: true,
         passingScore: true,
+        createdBy: true,
       },
     });
 

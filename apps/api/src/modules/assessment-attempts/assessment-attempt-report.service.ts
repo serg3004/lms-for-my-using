@@ -1,0 +1,118 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+
+import { readAssessmentPolicy } from '../../common/assessment-policy.js';
+import { PrismaService } from '../../database/prisma.service.js';
+import type { TeamScopeActor } from '../manager-team-scope/public.js';
+import { buildReportQuestions, type ReportQuestion } from './assessment-attempt-report.js';
+import { renderAttemptReportPdf, type AttemptReportLocale } from './assessment-attempt-report-pdf.js';
+
+export type AttemptReport = {
+  attempt: {
+    id: string; status: string; passed: boolean; score: number; maxScore: number; percentage: number;
+    startedAt: Date; completedAt: Date | null; durationSeconds: number | null;
+    correct: number; total: number; passingScore: number; number: number; of: number;
+  };
+  assessment: { id: string; title: string };
+  employee: { id: string; name: string; email: string; department: string | null };
+  organization: { name: string };
+  /** How multiple-answer questions were scored in this attempt. */
+  scoring: 'all_or_nothing' | 'partial';
+  /** True when the test was edited after the attempt, so the current test differs from what the employee saw. */
+  changedSince: boolean;
+  questions: ReportQuestion[];
+};
+
+const fullName = ({ firstName, lastName }: { firstName: string; lastName: string }) => `${lastName} ${firstName}`.trim();
+
+/**
+ * PR 571: the report of one attempt of an employee, on screen and as a PDF. Only the organization administrator, the creator of
+ * the test and the instructors of the test's course may read it; a manager and the employee are not among them (the owner's
+ * decision of 2026-11-23). Anyone else gets "not found", so a direct link tells nothing about the attempt.
+ */
+@Injectable()
+export class AssessmentAttemptReportService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async report(attemptId: string, actor: TeamScopeActor): Promise<AttemptReport> {
+    const { organizationId } = actor;
+    const admin = actor.roles.includes('admin');
+    const attempt = await this.prisma.assessmentAttempt.findFirst({
+      where: {
+        id: attemptId, organizationId, deletedAt: null, status: { in: ['completed', 'pending_review'] },
+        assessment: { organizationId, deletedAt: null, mode: 'graded' },
+        ...(admin ? {} : { OR: [
+          { assessment: { createdBy: actor.id } },
+          { course: { organizationId, deletedAt: null, instructors: { some: { instructorId: actor.id, organizationId, deletedAt: null } } } },
+        ] }),
+      },
+      select: {
+        id: true, assessmentId: true, placementId: true, userId: true, status: true, passed: true, score: true, maxScore: true, percentage: true,
+        startedAt: true, completedAt: true, createdAt: true,
+        organization: { select: { name: true } },
+        user: { select: { id: true, email: true, firstName: true, lastName: true } },
+        assessment: { select: { id: true, title: true, passingScore: true, policy: true, bankSampleSize: true } },
+        answers: {
+          where: { deletedAt: null },
+          select: {
+            questionId: true, selectedOptionId: true, selectedOptionIds: true, response: true, frozenQuestion: true,
+            reviewPending: true, reviewComment: true, isCorrect: true, score: true,
+            question: {
+              select: {
+                id: true, type: true, title: true, text: true, points: true, order: true, definition: true, updatedAt: true, deletedAt: true,
+                options: { select: { id: true, text: true, isCorrect: true, order: true, updatedAt: true, deletedAt: true } },
+              },
+            },
+          },
+        },
+      },
+    });
+    if (!attempt) throw new NotFoundException('Assessment attempt not found');
+
+    const [department, history, current] = await Promise.all([
+      this.prisma.departmentMembership.findFirst({
+        where: { organizationId, userId: attempt.userId, effectiveTo: null, isPrimary: true }, select: { department: { select: { name: true } } },
+      }),
+      this.prisma.assessmentAttempt.findMany({
+        where: {
+          organizationId, assessmentId: attempt.assessmentId, userId: attempt.userId, placementId: attempt.placementId,
+          status: { in: ['completed', 'pending_review'] }, countsTowardResults: true, deletedAt: null,
+        },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true },
+      }),
+      this.prisma.assessmentQuestion.findMany({
+        where: { assessmentId: attempt.assessmentId, organizationId, deletedAt: null }, select: { id: true },
+      }),
+    ]);
+
+    const questions = buildReportQuestions(attempt.answers);
+    const finished = attempt.completedAt ?? attempt.createdAt;
+    const seen = new Set(attempt.answers.map((answer) => answer.questionId));
+    // A bank test draws a different set of questions each time, so a question that was not drawn is not a change.
+    const changedSince = attempt.answers.some(({ question }) => question.deletedAt !== null || question.updatedAt > finished
+      || question.options.some((option) => option.deletedAt !== null || option.updatedAt > finished))
+      || (!attempt.assessment.bankSampleSize && current.some(({ id }) => !seen.has(id)));
+    const policy = readAssessmentPolicy(attempt.assessment.policy);
+    const savedPolicy = attempt.answers.map((answer) => (answer.frozenQuestion as { resultSettings?: { policy?: unknown } } | null)?.resultSettings?.policy).find((value) => value !== undefined);
+
+    return {
+      attempt: {
+        id: attempt.id, status: attempt.status, passed: attempt.passed, score: attempt.score, maxScore: attempt.maxScore, percentage: attempt.percentage,
+        startedAt: attempt.startedAt, completedAt: attempt.completedAt,
+        durationSeconds: attempt.completedAt ? Math.max(0, Math.round((attempt.completedAt.getTime() - attempt.startedAt.getTime()) / 1000)) : null,
+        correct: questions.filter((question) => question.status === 'correct').length, total: questions.length,
+        passingScore: attempt.assessment.passingScore,
+        number: Math.max(1, history.findIndex(({ id }) => id === attempt.id) + 1), of: Math.max(1, history.length),
+      },
+      assessment: { id: attempt.assessment.id, title: attempt.assessment.title },
+      employee: { id: attempt.user.id, name: fullName(attempt.user), email: attempt.user.email, department: department?.department.name ?? null },
+      organization: { name: attempt.organization.name },
+      scoring: readAssessmentPolicy(savedPolicy === undefined ? policy : savedPolicy).multipleAnswerScoring === 'partial' ? 'partial' : 'all_or_nothing',
+      changedSince,
+      questions,
+    };
+  }
+
+  async pdf(attemptId: string, actor: TeamScopeActor, locale: AttemptReportLocale) {
+    return renderAttemptReportPdf(await this.report(attemptId, actor), locale);
+  }
+}

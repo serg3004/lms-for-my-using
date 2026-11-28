@@ -19,6 +19,7 @@ import { assessmentAnalyticsQuery } from './assessment-analytics.js';
 import { AssessmentResultsService } from './assessment-results.service.js';
 import { AssessmentSurveyReportService } from './assessment-survey-report.service.js';
 import { AssessmentFeedbackResponsesService } from './assessment-feedback-responses.service.js';
+import { AssessmentAttemptReportService } from './assessment-attempt-report.service.js';
 
 import { AssessmentManualReviewService, reviewQueueQuery, reviewAnswerInput } from './assessment-manual-review.service.js';
 
@@ -29,6 +30,7 @@ function exportFile({ file, format }: { file: Buffer; format: ExportFormat }) {
 }
 
 const surveyExportQuery = z.object({ format: z.enum(['xlsx', 'pdf']), locale: z.enum(['en', 'ru', 'kk', 'zh']) }).strict();
+const attemptReportPdfQuery = z.object({ locale: z.enum(['en', 'ru', 'kk', 'zh']) }).strict();
 const placementQuery = z.union([z.guid(), z.literal('standalone').transform(() => null)]).optional();
 
 @Controller()
@@ -42,6 +44,7 @@ export class AssessmentAttemptsController {
     private readonly exports: AssessmentExportsService,
     private readonly surveyReport: AssessmentSurveyReportService,
     private readonly feedbackResponses: AssessmentFeedbackResponsesService,
+    private readonly attemptReport: AssessmentAttemptReportService,
   ) {}
 
   @Get('assessment-reviews')
@@ -168,6 +171,23 @@ export class AssessmentAttemptsController {
   @CourseScope('param', 'assessmentId', 'assessment')
   getFeedbackReport(@Param('assessmentId') assessmentId: string, @Req() request: AuthenticatedRequest) {
     return this.feedbackResponses.report(z.guid().parse(assessmentId), request.currentUser!);
+  }
+
+  /** PR 571: the report of one attempt, for the administrator, the creator of the test and the instructors of its course. */
+  @Get('attempts/:id/report')
+  @Header('Cache-Control', 'private, no-store')
+  @Roles(...rolePolicies.assessmentsCreate)
+  getAttemptReport(@Param('id') attemptId: string, @Req() request: AuthenticatedRequest) {
+    return this.attemptReport.report(z.guid().parse(attemptId), request.currentUser!);
+  }
+
+  @Get('attempts/:id/report/pdf')
+  @Header('Cache-Control', 'private, no-store')
+  @Roles(...rolePolicies.assessmentsCreate)
+  async getAttemptReportPdf(@Param('id') attemptId: string, @Req() request: AuthenticatedRequest, @Query() query: unknown) {
+    const { locale } = attemptReportPdfQuery.parse(query);
+    const file = await this.attemptReport.pdf(z.guid().parse(attemptId), request.currentUser!, locale);
+    return new StreamableFile(file, { type: exportMime.pdf, disposition: 'attachment; filename="attempt-report.pdf"' });
   }
 
   @Get('attempts/:id')

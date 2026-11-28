@@ -12,11 +12,12 @@ import { BackgroundJobsModule } from '../background-jobs/public.js';
 import { AssessmentExportsService } from './assessment-exports.service.js';
 import { AssessmentSurveyReportService } from './assessment-survey-report.service.js';
 import { AssessmentFeedbackResponsesService } from './assessment-feedback-responses.service.js';
+import { AssessmentAttemptReportService } from './assessment-attempt-report.service.js';
 import { AssessmentManualReviewService } from './assessment-manual-review.service.js';
 
 @Module({
   imports: [AuthModule, DatabaseModule, AssessmentsModule, BackgroundJobsModule],
   controllers: [AssessmentAttemptsController],
-  providers: [AssessmentManualReviewService, AssessmentAttemptsService, AssessmentResultsService, AssessmentExportsService, AssessmentSurveyReportService, AssessmentFeedbackResponsesService],
+  providers: [AssessmentManualReviewService, AssessmentAttemptsService, AssessmentResultsService, AssessmentExportsService, AssessmentSurveyReportService, AssessmentFeedbackResponsesService, AssessmentAttemptReportService],
 })
 export class AssessmentAttemptsModule {}

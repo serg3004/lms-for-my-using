@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { Route } from 'react-router-dom';
 
 const AdminAssessmentAnalyticsPage = lazy(() => import('../assessment-builder/AssessmentAnalyticsPage.js').then((m) => ({ default: m.AdminAssessmentAnalyticsPage })));
+const AdminAttemptReportPage = lazy(() => import('../../features/assessment-attempt-report/AttemptReportPage.js').then((m) => ({ default: m.AdminAttemptReportPage })));
 const ChecklistAnswerSetsPage = lazy(() => import('../ChecklistAnswerSetsPage.js').then((m) => ({ default: m.ChecklistAnswerSetsPage })));
 
 const ChecklistScalesPage = lazy(() => import('../ChecklistScalesPage.js').then((m) => ({ default: m.ChecklistScalesPage })));
@@ -71,6 +72,7 @@ export function AdminRoutes() {
     <Route path="/admin/material-library" element={<AdminMaterialLibraryPage />} />
     <Route path="/admin/assessments/analytics" element={<AdminAssessmentAnalyticsPage />} />
     <Route path="/admin/assessments/analytics/:assessmentId" element={<AdminAssessmentAnalyticsPage />} />
+    <Route path="/admin/assessments/attempts/:attemptId" element={<AdminAttemptReportPage />} />
     <Route path="/admin/assessments" element={<AdminAssessmentBuilderPage />} />
     <Route path="/admin/assessments/new" element={<AssessmentEditorPage />} />
     <Route path="/admin/assessments/:assessmentId/edit" element={<AssessmentEditorPage />} />

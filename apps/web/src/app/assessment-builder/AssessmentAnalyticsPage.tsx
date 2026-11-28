@@ -104,7 +104,8 @@ function AnalyticsCards({ data, stored, onSaved }: { data: Analytics; stored: Ca
   </>;
 }
 
-function AssessmentAnalyticsContent({ base }: { base: string }) {
+/** `reportBase` is set only where the viewer may open the report of an attempt (the administrator): a manager has no such link. */
+function AssessmentAnalyticsContent({ base, reportBase }: { base: string; reportBase?: string }) {
   const { t } = useTranslation();
   const { assessmentId } = useParams();
   const [search, setSearch] = useSearchParams();
@@ -155,6 +156,8 @@ function AssessmentAnalyticsContent({ base }: { base: string }) {
     { key: 'status', priority: 'secondary', label: t('assessmentAnalytics.status'), render: ({ passed }) => t(passed ? 'assessmentAnalytics.passed' : 'assessmentAnalytics.failed') },
     { key: 'attempt', priority: 'secondary', label: t('assessmentAnalytics.attemptId'), render: ({ id }) =>
       <button className="ds-button ds-button--secondary" type="button" onClick={() => update('attemptId', id)}>{t('assessmentAnalytics.filterAttempt')}</button> },
+    ...(reportBase ? [{ key: 'report', priority: 'secondary' as const, label: t('attemptReport.open'), render: ({ id, name }: Attempt) =>
+      <Link className="ds-button ds-button--secondary" style={{ minHeight: 44 }} to={`${reportBase}/${id}`} aria-label={t('attemptReport.openFor', { name })}>{t('attemptReport.open')}</Link> }] : []),
   ];
   // The kind of the test decides which page this is. Until it is known nothing of the results page is drawn: a survey has no
   // pass rate, and the results answer of a survey would otherwise be read as a test's (which crashed the page at random).
@@ -239,7 +242,7 @@ export function AdminAssessmentAnalyticsPage() {
   const { t } = useTranslation();
   return <AdminPageLayout brandLabel={t('admin.navLink')} sidebarLabel={t('admin.navLink')} navItems={[
     { label: t('admin.assessmentBuilder.title'), href: '/admin/assessments' },
-  ]}><AssessmentAnalyticsContent base="/admin/assessments/analytics" /></AdminPageLayout>;
+  ]}><AssessmentAnalyticsContent base="/admin/assessments/analytics" reportBase="/admin/assessments/attempts" /></AdminPageLayout>;
 }
 
 export function ManagerAssessmentAnalyticsPage() {

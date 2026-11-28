@@ -7,6 +7,7 @@ import { PrismaService } from '../../database/prisma.service.js';
 export const PRESENCE_WINDOW_MS = 90_000;
 
 export const coAuthorsInput = z.object({ userIds: z.array(z.guid()).max(50) });
+export const creatorInput = z.object({ userId: z.guid().nullable() }).strict();
 
 type Actor = { id: string; organizationId: string; roles: readonly string[] };
 const fullName = ({ firstName, lastName }: { firstName: string; lastName: string }) => [lastName, firstName].filter(Boolean).join(' ');
@@ -67,6 +68,38 @@ export class AssessmentCoEditingService {
     if (staff !== userIds.length) throw new NotFoundException('Instructor not found');
     await this.prisma.assessment.updateMany({ where: { id: assessmentId, organizationId: actor.organizationId }, data: { coAuthorIds: userIds } });
     return this.getCoAuthors(assessmentId, actor);
+  }
+
+  /** PR 571: who is recorded as the creator of the test (older tests have none); only the administrator reads and changes it. */
+  async getCreator(assessmentId: string, actor: Actor) {
+    this.requireAdmin(actor);
+    const assessment = await this.prisma.assessment.findFirst({
+      where: { id: assessmentId, organizationId: actor.organizationId, deletedAt: null },
+      select: { creator: { select: { id: true, firstName: true, lastName: true, deletedAt: true } } },
+    });
+    if (!assessment) throw new NotFoundException('Assessment not found');
+    const user = assessment.creator && !assessment.creator.deletedAt ? assessment.creator : null;
+    return { creator: user ? { id: user.id, name: fullName(user) } : null };
+  }
+
+  async setCreator(assessmentId: string, actor: Actor, input: z.output<typeof creatorInput>) {
+    this.requireAdmin(actor);
+    if (input.userId) {
+      const staff = await this.prisma.user.count({ where: {
+        id: input.userId, organizationId: actor.organizationId, deletedAt: null, status: { in: ['active', 'invited'] },
+        memberships: { some: { organizationId: actor.organizationId, role: { in: ['admin', 'instructor'] } } },
+      } });
+      if (!staff) throw new NotFoundException('User not found');
+    }
+    const { count } = await this.prisma.assessment.updateMany({
+      where: { id: assessmentId, organizationId: actor.organizationId, deletedAt: null }, data: { createdBy: input.userId },
+    });
+    if (!count) throw new NotFoundException('Assessment not found');
+    return this.getCreator(assessmentId, actor);
+  }
+
+  private requireAdmin(actor: Actor) {
+    if (!actor.roles.includes('admin')) throw new ForbiddenException('Only an administrator can change the creator of an assessment');
   }
 
   /** Only the administrator and the author decide who else may edit the test. */

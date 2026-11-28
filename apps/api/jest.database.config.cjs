@@ -8,6 +8,7 @@ module.exports = {
     '<rootDir>/src/integration/assessment-survey-mode.database.spec.ts',
     '<rootDir>/src/integration/assessment-co-editing.database.spec.ts',
     '<rootDir>/src/integration/assessment-feedback.database.spec.ts',
+    '<rootDir>/src/integration/assessment-attempt-report.database.spec.ts',
     '<rootDir>/src/integration/assessment-description.database.spec.ts',
     '<rootDir>/src/integration/assessment-description.database.spec.ts',
     '<rootDir>/src/integration/assessment-folders.database.spec.ts',

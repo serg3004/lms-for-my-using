@@ -314,6 +314,8 @@ export type AssessmentQuestionSummary = {
 };
 
 export type AssessmentAttemptSummary = {
+  /** PR 571: true when the viewer may open the report of this attempt. */
+  reportAvailable?: boolean;
   effectiveResult?: EffectiveAssessmentResult;
   lockedAnswers?: CreateAttemptAnswerInput[];
   id: string;

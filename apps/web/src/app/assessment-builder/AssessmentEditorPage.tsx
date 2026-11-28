@@ -12,6 +12,7 @@ import { AdminPageHeader, AdminPageLayout, FormField } from '../../shared/adminP
 import { Badge, Button, ConfirmDialog, PageState } from '../../shared/ui.js';
 import { RichTextField } from '../../shared/RichTextField.js';
 import { EditorCoAuthors } from './EditorCoAuthors.js';
+import { EditorCreator } from './EditorCreator.js';
 import { FeedbackFormEditor } from '../../features/assessment-feedback/FeedbackFormEditor.js';
 import { EditorPresence } from './EditorPresence.js';
 import { ApiClientError, apiRequest, getCurrentUser } from '../../shared/apiClient.js';
@@ -293,6 +294,7 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
           value={form.description} maxLength={2000} onChange={(value) => change('description', value)} />
         <AssessmentMaterialField value={material} onChange={setMaterial} />
         {initial && <EditorCoAuthors assessmentId={initial.assessment.id} />}
+        {initial && <EditorCreator assessmentId={initial.assessment.id} />}
       </>}
       {/* PR 584: the title screen, the final screen and the look of the test have their own tab, as in the mockup. */}
       {tab === 'screens' && <AssessmentPresentationFields value={presentation ?? {}} onChange={(value) => {

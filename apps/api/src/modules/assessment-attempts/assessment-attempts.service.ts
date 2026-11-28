@@ -235,7 +235,7 @@ export class AssessmentAttemptsService {
         ? bankSnapshotSchema.parse(inProgress.bankQuestionSnapshot)
         : await this.getQuestions(assessmentId, organizationId, tx);
       const survey = assessment.mode === 'survey';
-      const gradedAnswers = gradeAssessmentAnswers(questions, input.answers, survey);
+      const gradedAnswers = gradeAssessmentAnswers(questions, input.answers, survey, readAssessmentPolicy(assessment.policy).multipleAnswerScoring === 'partial');
       const maxScore = survey ? 0 : questions.reduce((sum, question) => sum + question.points, 0);
       const score = gradedAnswers.reduce((sum, answer) => sum + answer.score, 0);
       const percentage = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
@@ -296,7 +296,7 @@ export class AssessmentAttemptsService {
       }
       const answers = locked ? z.array(assessmentAnswerSchema).parse(active?.lockedAnswers ?? []) : input.answers;
       const survey = assessment.mode === 'survey';
-      const graded = gradeAssessmentAnswers(questions, answers, survey);
+      const graded = gradeAssessmentAnswers(questions, answers, survey, policy.multipleAnswerScoring === 'partial');
       const score = graded.reduce((sum, answer) => sum + answer.score, 0);
       const maxScore = survey ? 0 : questions.reduce((sum, question) => sum + question.points, 0);
       const completedAt = new Date();
@@ -372,7 +372,7 @@ export class AssessmentAttemptsService {
               throw new BadRequestException('Invalid card sort draft');
             }
           } else {
-            gradeAssessmentAnswers([question], [input], current.mode === 'survey');
+            gradeAssessmentAnswers([question], [input], current.mode === 'survey', policy.multipleAnswerScoring === 'partial');
           }
           next.push(input);
         }
@@ -387,7 +387,7 @@ export class AssessmentAttemptsService {
       if (!question || question.id !== input.questionId) throw new BadRequestException('Answer the current assessment question first');
 
       const answer = previous ?? input;
-      const [grade] = gradeAssessmentAnswers([question], [answer], current.mode === 'survey');
+      const [grade] = gradeAssessmentAnswers([question], [answer], current.mode === 'survey', policy.multipleAnswerScoring === 'partial');
       if (!previous) await tx.assessmentAttempt.update({ where: { id: active.id }, data: { lockedAnswers: [...saved, input] } });
       if (current.mode === 'survey') return { answer };
       if (grade.reviewPending || policy.incorrectAnswer !== 'immediate') return { answer };
@@ -428,7 +428,7 @@ export class AssessmentAttemptsService {
     input = createAssessmentAttemptSchema.parse(input);
     const assessment = await this.prisma.assessment.findFirst({
       where: { id: assessmentId, organizationId, deletedAt: null },
-      select: { id: true, passingScore: true, mode: true },
+      select: { id: true, passingScore: true, mode: true, policy: true },
     });
 
     if (!assessment) {
@@ -436,7 +436,7 @@ export class AssessmentAttemptsService {
     }
 
     const questions = await this.getQuestions(assessmentId, organizationId);
-    const gradedAnswers = gradeAssessmentAnswers(questions, input.answers, assessment.mode === 'survey');
+    const gradedAnswers = gradeAssessmentAnswers(questions, input.answers, assessment.mode === 'survey', readAssessmentPolicy(assessment.policy).multipleAnswerScoring === 'partial');
     const maxScore = questions.reduce((sum, question) => sum + question.points, 0);
     const score = gradedAnswers.reduce((sum, answer) => sum + answer.score, 0);
     const percentage = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
