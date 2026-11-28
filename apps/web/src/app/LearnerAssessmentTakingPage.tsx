@@ -23,6 +23,7 @@ import {
   issueCertificate,
   startAssessmentAttempt,
 } from '../shared/apiClient.js';
+import { AttemptFeedback } from '../features/assessment-feedback/AttemptFeedback.js';
 import { PageState } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import {
@@ -387,6 +388,7 @@ export function LearnerAssessmentTakingPage({ assessmentId, token, preview }: { 
     </div>;
     if (result.status === 'pending_review') return <div className="learner-quiz" style={themeStyle}>
       <p role="status">{t('assessmentReview.pending')}</p>
+      {!preview && result.id && <AttemptFeedback attemptId={result.id} />}
       {result.id && <a href={`/learn/attempts/${result.id}`}>{t('assessments.attemptsHistoryReview')}</a>}
     </div>;
     return (
@@ -454,6 +456,8 @@ export function LearnerAssessmentTakingPage({ assessmentId, token, preview }: { 
           </section>
         ) : null}
 
+        {/* PR 544: the short form about the test; it never changes the result above. */}
+        {!preview && result.id && <AttemptFeedback attemptId={result.id} />}
         <div className="learner-quiz__result-actions">
           {!preview && (certificateId ? (
             <a className="learner-btn learner-btn--primary" href={`/learn/certificates/${encodeURIComponent(certificateId)}`}>

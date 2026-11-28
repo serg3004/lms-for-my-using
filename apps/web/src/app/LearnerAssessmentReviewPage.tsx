@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { RichText, plainText } from '../shared/RichText.js';
 
 import { AssessmentAttemptResult, getAttemptResult } from '../shared/apiClient.js';
+import { AttemptFeedback } from '../features/assessment-feedback/AttemptFeedback.js';
 import { PageState } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { ownAnswerText, reviewedCorrectText } from '../features/longread-exercises/answer-text.js';
@@ -122,6 +123,8 @@ export function LearnerAssessmentReviewPage({ attemptId }: { attemptId: string }
       ) : null}
 
       </>}
+      {/* PR 544: the form about the test stays available from the attempt until it is sent. */}
+      {result.assessment.mode !== 'survey' && result.status !== 'in_progress' && <AttemptFeedback attemptId={result.id} />}
       {result.longread && <p>{t('longreadExercises.resultVersion', { version: result.longread.version })}</p>}
       <div className="learner-quiz__result-actions">
         <a className="learner-btn learner-btn--primary" href={assessmentHref}>{t('assessments.backToAssessment')}</a>

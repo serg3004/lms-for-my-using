@@ -8,6 +8,11 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 |---|---|---|---|
 | `GET` | `/api/v1/assessment-analytics/layout` | `AssessmentAttempts` | `bearer` |
 | `PUT` | `/api/v1/assessment-analytics/layout` | `AssessmentAttempts` | `bearer` |
+| `GET` | `/api/v1/assessment-feedback-templates` | `AssessmentFeedbackTemplates` | `bearer` |
+| `POST` | `/api/v1/assessment-feedback-templates` | `AssessmentFeedbackTemplates` | `bearer` |
+| `PUT` | `/api/v1/assessment-feedback-templates/{id}` | `AssessmentFeedbackTemplates` | `bearer` |
+| `DELETE` | `/api/v1/assessment-feedback-templates/{id}` | `AssessmentFeedbackTemplates` | `bearer` |
+| `POST` | `/api/v1/assessment-feedback-templates/{id}/copy` | `AssessmentFeedbackTemplates` | `bearer` |
 | `GET` | `/api/v1/assessment-folders` | `AssessmentFolders` | `bearer` |
 | `POST` | `/api/v1/assessment-folders` | `AssessmentFolders` | `bearer` |
 | `POST` | `/api/v1/assessment-folders/bulk` | `AssessmentFolders` | `bearer` |
@@ -35,6 +40,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/assessments/{assessmentId}/attempts/answer` | `AssessmentAttempts` | `bearer` |
 | `POST` | `/api/v1/assessments/{assessmentId}/attempts/preview` | `AssessmentAttempts` | `bearer` |
 | `POST` | `/api/v1/assessments/{assessmentId}/attempts/start` | `AssessmentAttempts` | `bearer` |
+| `GET` | `/api/v1/assessments/{assessmentId}/feedback-report` | `AssessmentAttempts` | `bearer` |
 | `POST` | `/api/v1/assessments/{assessmentId}/question-bank-sample` | `AssessmentQuestions` | `bearer` |
 | `POST` | `/api/v1/assessments/{assessmentId}/question-bank/{id}` | `AssessmentQuestions` | `bearer` |
 | `GET` | `/api/v1/assessments/{assessmentId}/questions` | `AssessmentQuestions` | `bearer` |
@@ -55,6 +61,8 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/assessments/{id}/editor/presence` | `Assessments` | `bearer` |
 | `DELETE` | `/api/v1/assessments/{id}/editor/presence` | `Assessments` | `bearer` |
 | `POST` | `/api/v1/assessments/{id}/editor/preview` | `Assessments` | `bearer` |
+| `GET` | `/api/v1/assessments/{id}/feedback` | `Assessments` | `bearer` |
+| `PUT` | `/api/v1/assessments/{id}/feedback` | `Assessments` | `bearer` |
 | `GET` | `/api/v1/assessments/{id}/placements` | `Assessments` | `bearer` |
 | `POST` | `/api/v1/assessments/{id}/placements` | `Assessments` | `bearer` |
 | `DELETE` | `/api/v1/assessments/{id}/placements/{placementId}` | `Assessments` | `bearer` |
@@ -70,6 +78,8 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/assignments/{id}` | `Assignments` | `bearer` |
 | `PATCH` | `/api/v1/assignments/{id}/status` | `Assignments` | `bearer` |
 | `GET` | `/api/v1/attempts/{id}` | `AssessmentAttempts` | `bearer` |
+| `GET` | `/api/v1/attempts/{id}/feedback` | `AssessmentAttempts` | `bearer` |
+| `POST` | `/api/v1/attempts/{id}/feedback` | `AssessmentAttempts` | `bearer` |
 | `GET` | `/api/v1/attempts/{id}/result` | `AssessmentAttempts` | `bearer` |
 | `GET` | `/api/v1/audit-log` | `AuditLog` | `bearer` |
 | `GET` | `/api/v1/audit-log/filter-options` | `AuditLog` | `bearer` |
