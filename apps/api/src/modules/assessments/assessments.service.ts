@@ -22,6 +22,7 @@ import {
 } from './assessments.schemas.js';
 
 import { lockAssessmentFolders } from './assessment-folder-lock.js';
+import { describeAssessment } from './assessment-description.js';
 import { assessmentCourseScope } from './assessment-author-scope.js';
 
 import { hiddenFolderIds } from './assessment-folder-access.js';
@@ -205,6 +206,11 @@ export class AssessmentsService {
       });
     }
     return { assessment, draft, questions, placements, assignments: standaloneAssignments, hasAttempts: !!attempts?.length };
+  }
+
+  /** PR 543: the versioned description of a test (the draft when there is one). Internal: no route reads it until the export exists. */
+  async getDescription(id: string, organizationId: string) {
+    return describeAssessment(await this.getEditor(id, organizationId));
   }
 
   async saveEditor(id: string, organizationId: string, input: SaveAssessmentEditorInput, actorId?: string) {

@@ -24,6 +24,8 @@ module.exports = {
     '/src/integration/assessment-question-types\\.database\\.spec\\.ts$',
     '/src/integration/assessment-survey-mode\\.database\\.spec\\.ts$',
     '/src/integration/assessment-co-editing\\.database\\.spec\\.ts$',
+    '/src/integration/assessment-description\\.database\\.spec\\.ts$',
+    '/src/integration/assessment-description\\.database\\.spec\\.ts$',
     '/src/integration/assessment-folders\\.database\\.spec\\.ts$',
     '/src/integration/library-folders\\.database\\.spec\\.ts$',
     '/src/integration/material-library\\.database\\.spec\\.ts$',
