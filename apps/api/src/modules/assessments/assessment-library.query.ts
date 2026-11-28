@@ -36,10 +36,11 @@ export async function queryAssessmentLibrary(
     Prisma.sql`a.organization_id = ${organizationId}::uuid`,
     Prisma.sql`a.deleted_at IS NULL`,
   ];
-  if (courseScoped) filters.push(Prisma.sql`EXISTS (
+  // PR 542: an instructor also sees the tests whose author named them a co-author.
+  if (courseScoped) filters.push(Prisma.sql`(EXISTS (
     SELECT 1 FROM course_instructors ci
     WHERE ci.course_id = c.id AND ci.organization_id = a.organization_id AND ci.instructor_id = ${actorId}::uuid AND ci.deleted_at IS NULL
-  )`);
+  ) OR ${actorId}::uuid = ANY(a.co_author_ids))`);
   if (query.search) filters.push(Prisma.sql`strpos(lower(a.title), lower(${query.search})) > 0`);
   if (query.status) filters.push(Prisma.sql`a.status = ${query.status}::"AssessmentStatus"`);
   if (query.mine) filters.push(Prisma.sql`a.created_by = ${actorId}::uuid`);

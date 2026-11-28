@@ -6,6 +6,7 @@ import { DatabaseModule } from '../../database/database.module.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { AssessmentsController } from './assessments.controller.js';
 import { AssessmentsService } from './assessments.service.js';
+import { AssessmentCoEditingService } from './assessment-co-editing.service.js';
 
 import { BackgroundJobsModule } from '../background-jobs/public.js';
 import { StandaloneAssessmentsController } from './standalone-assessments.controller.js';
@@ -17,7 +18,7 @@ import { AssessmentFoldersService } from './assessment-folders.service.js';
 @Module({
   imports: [AuthModule, DatabaseModule, BackgroundJobsModule, UploadModule],
   controllers: [AssessmentImagesController, AssessmentFoldersController, StandaloneAssessmentsController, AssessmentsController],
-  providers: [AssessmentFoldersService, AssessmentsService, StandaloneAssessmentsService],
+  providers: [AssessmentFoldersService, AssessmentsService, AssessmentCoEditingService, StandaloneAssessmentsService],
   exports: [StandaloneAssessmentsService],
 })
 export class AssessmentsModule {}

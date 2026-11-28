@@ -585,6 +585,7 @@ model User {
   orgStructureEvents         OrgStructureEvent[]        @relation("OrgStructureEventActor")
   longreadRevisionsCreated   LongreadRevision[]
 
+  assessmentEditorPresence AssessmentEditorPresence[]
   assessmentAssignments AssessmentAssignment[]
 
   @@unique([organizationId, email])
@@ -1243,6 +1244,8 @@ model Assessment {
   /// PR 584: who besides the administrator, the author and (for their team) managers may assign the test and manage its link.
   assignRoles                    String[]             @default([]) @map("assign_roles")
   assignUserIds                  String[]             @default([]) @map("assign_user_ids") @db.Uuid
+  /// PR 542: staff the author allowed to edit this test besides the administrator and the author.
+  coAuthorIds                    String[]             @default([]) @map("co_author_ids") @db.Uuid
   folderId                       String?              @map("folder_id") @db.Uuid
   isLongreadExercise             Boolean              @default(false) @map("is_longread_exercise")
   title                          String
@@ -1276,6 +1279,7 @@ model Assessment {
   placements AssessmentPlacement[]
 
   standaloneAssignments AssessmentAssignment[]
+  editorPresence        AssessmentEditorPresence[]
   standaloneTokenHash   String?                @map("standalone_token_hash")
   policy                Json?                  @map("policy")
   editorDraft           Json?                  @map("editor_draft")
@@ -2669,4 +2673,18 @@ model BadgeScanLog {
   @@index([userId, createdAt])
   @@index([organizationId, createdAt])
   @@map("badge_scan_logs")
+}
+
+/// PR 542: who has the test open in the editor right now (a heartbeat every half minute); a row older than the window is ignored.
+model AssessmentEditorPresence {
+  assessmentId   String     @map("assessment_id") @db.Uuid
+  userId         String     @map("user_id") @db.Uuid
+  organizationId String     @map("organization_id") @db.Uuid
+  lastSeenAt     DateTime   @default(now()) @map("last_seen_at") @db.Timestamptz
+  assessment     Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([assessmentId, userId])
+  @@index([assessmentId, lastSeenAt])
+  @@map("assessment_editor_presence")
 }

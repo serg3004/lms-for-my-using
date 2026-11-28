@@ -2760,6 +2760,8 @@ The learner draft start endpoint returns the questions from the attempt snapshot
 without answer keys. Grading uses the same snapshot. Completed result detail
 uses frozen questions, answers and result display settings where available.
 
+PR 542 (soft co-editing): `POST /assessments/:id/editor/presence` is a heartbeat the open editor sends every 30 seconds (same access as opening the editor); it answers `{ editors: [{ userId, name, lastSeenAt }] }` with the other people who sent a heartbeat in the last 90 seconds, and `DELETE /assessments/:id/editor/presence` removes the caller's own heartbeat when the editor closes. The warning never blocks saving: the `revision` check of `PATCH /assessments/:id/editor` stays the guard and answers 409 to a stale revision, after which the page offers "Load changes". `GET` and `PUT /assessments/:id/co-authors` (body `{ userIds }`, up to 50 instructors of the organization) read and replace the co-authors; only the administrator and the author may call them, everyone else gets 403. A co-author may open and save the editor of that test whatever its course and sees it in the library.
+
 `POST /assessments/:id/editor/preview` accepts editor content, question IDs and
 answers and returns grades without recording an attempt. It requires author and
 source course access. The author library exposes `hasUnpublishedChanges`.

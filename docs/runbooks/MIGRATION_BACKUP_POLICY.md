@@ -1039,3 +1039,7 @@ Migration `20261128140000_assessment_image_drop_card_sort` adds the values `imag
 ### Survey mode of a test (PR 540)
 
 Migration `20261128160000_assessment_survey_mode` creates the enum `AssessmentMode` (`graded`, `survey`) and adds `assessments.mode`, `NOT NULL DEFAULT 'graded'`, so every existing test stays graded and no row is rewritten. Apply the migration before starting the new API. On application rollback, leave the type and the column in place; the older version ignores the column and would open a survey as an ordinary test (it would ask for correct answers and show a pass verdict), so do not roll back once authors have created surveys.
+
+### Co-editing of a test (PR 542)
+
+Migration `20261129100000_assessment_co_editing` adds `assessments.co_author_ids` (`UUID[] NOT NULL DEFAULT '{}'`, so no existing row changes and nobody becomes a co-author) and creates `assessment_editor_presence` (a heartbeat per test and person, cascade on test and user delete; the rows are disposable and may be truncated at any time). Apply the migration before starting the new API. On application rollback, leave the column and the table in place; the older version ignores them, and co-authors simply lose the right to edit until the new version returns.

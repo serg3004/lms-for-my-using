@@ -577,6 +577,19 @@
       }
     },
     "assessmentBuilder": {
+      "coEditing": {
+        "title": "Co-authors of the test",
+        "hint": "Instructors you allow to edit this test, even if it is not in one of their courses.",
+        "find": "Find an instructor by name",
+        "remove": "Remove co-author {{name}}",
+        "saved": "Co-authors saved",
+        "error": "The co-authors could not be saved",
+        "save": "Save co-authors",
+        "now_one": "This test is open for editing now: {{names}}. Save carefully so you do not overwrite their changes.",
+        "now_few": "These people have this test open for editing now: {{names}}. Save carefully so you do not overwrite their changes.",
+        "now_many": "These people have this test open for editing now: {{names}}. Save carefully so you do not overwrite their changes.",
+        "now_other": "These people have this test open for editing now: {{names}}. Save carefully so you do not overwrite their changes."
+      },
       "survey": {
         "mode": "Type",
         "graded": "Test (graded)",
@@ -630,6 +643,7 @@
         "confirmText": "Review where the assessment is used before confirming these changes.",
         "confirm": "Confirm changes",
         "conflict": "The assessment changed or a learner still has an active attempt. Check the current state and try again.",
+        "loadChanges": "Load changes",
         "saveError": "Unable to save the assessment."
       },
       "list": {

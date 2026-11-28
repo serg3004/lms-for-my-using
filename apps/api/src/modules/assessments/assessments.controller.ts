@@ -1,5 +1,5 @@
 import { assessmentThemeSchema } from '@lms/shared/assessment-presentation';
-import { Body, Controller, ForbiddenException, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, ForbiddenException, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 
 import type { PermissionActionKey } from '@lms/shared/permission-catalog';
 import { AuthGuard, EffectivePermissionsLookup, hasPermission } from '../auth/public.js';
@@ -12,6 +12,7 @@ import { CourseAccessGuard, CourseAccessPolicy, CourseScope } from '../course-ac
 import { isInstructorCourseScoped } from '../course-access/public.js';
 import { gradeAssessmentAnswers } from '../../common/assessment-grading.js';
 import { AssessmentsService } from './assessments.service.js';
+import { AssessmentCoEditingService, coAuthorsInput } from './assessment-co-editing.service.js';
 import {
   assessmentLibrarySchema,
   saveAssessmentEditorSchema,
@@ -30,6 +31,7 @@ export class AssessmentsController {
     private readonly assessmentsService: AssessmentsService,
     private readonly permissions: EffectivePermissionsLookup,
     private readonly courseAccess: CourseAccessPolicy,
+    private readonly coEditing: AssessmentCoEditingService,
   ) {}
 
   @Get()
@@ -90,11 +92,40 @@ export class AssessmentsController {
     return this.assessmentsService.saveEditor(id, user.organizationId, saveAssessmentEditorSchema.parse(body), user.id);
   }
 
+  /** PR 542: a heartbeat of the open editor; the answer lists the others who have this test open now. */
+  @Post(':id/editor/presence')
+  @Roles(...rolePolicies.assessmentsCreate)
+  async editorPresence(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {
+    const user = request.currentUser!;
+    await this.assertEditorAccess(id, user, ['assessment.author', 'assessment.question.read', 'assessment.option.read']);
+    return this.coEditing.touchPresence(id, user);
+  }
+
+  @Delete(':id/editor/presence')
+  @Roles(...rolePolicies.assessmentsCreate)
+  async leaveEditor(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {
+    await this.coEditing.leave(id, request.currentUser!);
+  }
+
+  @Get(':id/co-authors')
+  @Roles(...rolePolicies.assessmentsCreate)
+  coAuthors(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {
+    return this.coEditing.getCoAuthors(id, request.currentUser!);
+  }
+
+  @Put(':id/co-authors')
+  @Roles(...rolePolicies.assessmentsCreate)
+  setCoAuthors(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
+    return this.coEditing.setCoAuthors(id, request.currentUser!, coAuthorsInput.parse(body));
+  }
+
   private async assertEditorAccess(id: string, user: NonNullable<AuthenticatedRequest['currentUser']>, actions: PermissionActionKey[]) {
     if (user.roles.includes('admin')) return;
     const permissions = await this.permissions.forUser(user);
     if (!actions.every((action) => hasPermission(permissions, action))) throw new ForbiddenException();
     if (actions.some((action) => !permissions.get(action)?.scopes.has('organization'))) {
+      // PR 542: a co-author named by the author edits this test whatever its course.
+      if (await this.coEditing.isCoAuthor(id, user.organizationId, user.id)) return;
       await this.courseAccess.assertResourceAccess('assessment', id, { ...user, roles: ['instructor'] });
     }
   }
