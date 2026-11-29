@@ -1,6 +1,6 @@
 # Account life cycle: acceptance and operations
 
-Purpose: how an operator checks that user accounts work end to end, and what the automated tests already guard (PR 498, stage 13 of `docs/product/future/USER_ONBOARDING_AND_ACCOUNTS_PLAN.md`).
+Purpose: how an operator checks that user accounts work end to end, and what the automated tests already guard (PR 498, stage 13 of `docs/archive/completed-plans/USER_ONBOARDING_AND_ACCOUNTS_PLAN.md`).
 
 ## What the tests guard
 

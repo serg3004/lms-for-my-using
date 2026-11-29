@@ -25,4 +25,5 @@
 | [`CUSTOM_ROLES_IMPLEMENTATION_PLAN.md`](./CUSTOM_ROLES_IMPLEMENTATION_PLAN.md) | 479–486 | реализация настраиваемых ролей |
 | [`APP_IMPROVEMENTS_PLAN.md`](./APP_IMPROVEMENTS_PLAN.md) | 508–521, 545, 572, 574, 580–582 | голос в комментариях, папки, аналитика, дашборд, установка приложения; перенесён 2026-11-28 |
 | [`ASSESSMENTS_MODULE_PLAN.md`](./ASSESSMENTS_MODULE_PLAN.md) | 522–544, 571, 536 | модуль «Тесты»: папки, редактор, типы вопросов, аналитика, выгрузки, анкета, отчёт по попытке; перенесён 2026-11-29 |
+| [`USER_ONBOARDING_AND_ACCOUNTS_PLAN.md`](./USER_ONBOARDING_AND_ACCOUNTS_PLAN.md) | 487–507 | регистрация и учётные записи: приглашение, пароли, импорт, защита входа, архив, поля, QR; PR 503.1 и 503.2 отложены до ключей владельца; перенесён 2026-11-29 |
 | [`ASSESSMENTS_ACCEPTANCE.md`](./ASSESSMENTS_ACCEPTANCE.md) | 536 | матрица приёмки модуля «Тесты» (разрывы 99–121 и 145) |
