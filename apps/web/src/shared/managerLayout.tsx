@@ -14,6 +14,7 @@ const MANAGER_NAV_DEFS = [
   { key: 'manager.navReports', href: '/manager/reports' },
   { key: 'manager.navChecklists', href: '/manager/checklists' },
   { key: 'manager.navAssessments', href: '/manager/assessments' },
+  { key: 'manager.navLongreads', href: '/manager/longreads' },
   { key: 'learner.profileTitle', href: '/profile' },
 ] as const;
 

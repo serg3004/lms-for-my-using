@@ -485,6 +485,8 @@ model Organization {
   assessmentPlacements AssessmentPlacement[]
 
   assessmentAssignments AssessmentAssignment[]
+  longreadAssignments   LongreadAssignment[]
+  longreadLinkAccess    LongreadLinkAccess[]
 
   checklistAnalyticsFilterSets ChecklistAnalyticsFilterSet[]
   checklistAnalyticsDashboardLayouts ChecklistAnalyticsDashboardLayout[]
@@ -596,6 +598,8 @@ model User {
   assessmentEditorPresence AssessmentEditorPresence[]
   assessmentFeedbackResponses AssessmentFeedbackResponse[]
   assessmentAssignments AssessmentAssignment[]
+  longreadAssignments   LongreadAssignment[]
+  longreadLinkAccess    LongreadLinkAccess[]
 
   @@unique([organizationId, email])
   @@unique([id, organizationId])
@@ -2600,10 +2604,14 @@ model Longread {
   deletedAt      DateTime?           @map("deleted_at") @db.Timestamptz
   organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   creator        User?               @relation("LongreadCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+  /// PR 552: SHA-256 of the link that opens the longread on its own; null = no link.
+  standaloneTokenHash String?        @map("standalone_token_hash")
   folder         LibraryFolder?      @relation("LongreadFolder", fields: [organizationId, folderId], references: [organizationId, id], onDelete: Restrict)
   document       LongreadDocument?
   placements     LongreadPlacement[]
   readings       LongreadReading[]
+  assignments    LongreadAssignment[]
+  linkAccess     LongreadLinkAccess[]
   resets         LongreadProgressReset[]
   assessments    Assessment[]
   assessmentPlacements AssessmentPlacement[]
@@ -2641,6 +2649,38 @@ model LongreadPlacement {
 
 /// PR 548: the progress of a person who reads a longread on their own (no course). Same shape as the course progress row
 /// (`Progress`), so the reader keeps one code path; the course keeps counting only what was read in the course.
+/// PR 552: a longread given to a person directly (as a person, a group or a department), with a due date; same shape as AssessmentAssignment.
+model LongreadAssignment {
+  longreadId     String       @map("longread_id") @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  dueAt          DateTime     @map("due_at") @db.Timestamptz
+  remindedAt     DateTime?    @map("reminded_at") @db.Timestamptz
+  longread       Longread     @relation(fields: [longreadId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([longreadId, userId])
+  @@index([organizationId, userId, dueAt])
+  @@index([remindedAt, dueAt])
+  @@map("longread_assignments")
+}
+
+/// PR 552: a signed-in person who opened the longread link. Revoking or renewing the link deletes these rows.
+model LongreadLinkAccess {
+  longreadId     String       @map("longread_id") @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  openedAt       DateTime     @default(now()) @map("opened_at") @db.Timestamptz
+  longread       Longread     @relation(fields: [longreadId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([longreadId, userId])
+  @@index([organizationId, userId])
+  @@map("longread_link_access")
+}
+
 model LongreadReading {
   id                   String            @id @default(uuid()) @db.Uuid
   organizationId       String            @map("organization_id") @db.Uuid

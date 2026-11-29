@@ -6,6 +6,7 @@ import { AdminPageHeader, AdminPageLayout } from '../shared/adminPage.js';
 import { listCourses } from '../shared/api/courses.js';
 import { listLongreads, type LongreadList, type LongreadListItem, type LongreadListQuery } from '../shared/api/longreads.js';
 import { AttachToCourseDialog } from '../features/longread-library/AttachToCourseDialog.js';
+import { LongreadAssignDialog } from '../features/longread-library/LongreadAssignDialog.js';
 import { CreateLongreadDialog } from '../features/longread-library/CreateLongreadDialog.js';
 import { FolderCreateMenu } from '../shared/folders/FolderCreateMenu.js';
 import { FolderLibraryTable, type FolderLibraryActions } from '../shared/folders/FolderLibraryTable.js';
@@ -38,6 +39,7 @@ export function AdminLongreadsPage() {
   const [courses, setCourses] = useState<{ id: string; title: string }[]>([]);
   const [creating, setCreating] = useState(false);
   const [attaching, setAttaching] = useState<LongreadListItem | null>(null);
+  const [assigning, setAssigning] = useState<LongreadListItem | null>(null);
 
   const libraryLoading = library.status === 'loading';
   const openFolderId = library.status === 'loaded' ? library.id : null;
@@ -72,7 +74,10 @@ export function AdminLongreadsPage() {
       : t('admin.longreadList.notUsed', 'Not used in a course') },
     { key: 'updated', priority: 'secondary', label: t('admin.longreadList.colUpdated', 'Changed'), render: (item) => date(item.updatedAt) },
     /** The folder rows put their actions menu here; a longread row offers to use it in a course. */
-    { key: 'actions', priority: 'secondary', label: '', render: (item) => <Button variant="ghost" size="sm" type="button" onClick={() => setAttaching(item)}>{t('admin.longreadList.attach', 'Use in course')}</Button> },
+    { key: 'actions', priority: 'secondary', label: '', render: (item) => <div className="td-actions">
+      <Button variant="ghost" size="sm" type="button" onClick={() => setAttaching(item)}>{t('admin.longreadList.attach', 'Use in course')}</Button>
+      {item.published && <Button variant="ghost" size="sm" type="button" onClick={() => setAssigning(item)}>{t('admin.longreadAssign.open')}</Button>}
+    </div> },
   ];
 
   const counts = list?.counts;
@@ -112,6 +117,7 @@ export function AdminLongreadsPage() {
         emptyMessage={t('admin.longreadList.empty', 'No longreads here yet.')} t={t}
       />
       <CreateLongreadDialog open={creating} folderId={openFolderId} onClose={() => setCreating(false)} onCreated={(created) => { setCreating(false); void navigate(`/admin/longreads/${encodeURIComponent(created.id)}`); }} />
+      <LongreadAssignDialog longread={assigning} onClose={() => setAssigning(null)} />
       <AttachToCourseDialog longread={attaching} usedCourseIds={attaching?.courses.map((course) => course.id) ?? []} onClose={() => setAttaching(null)} onAttached={() => { setAttaching(null); void load(); }} />
     </AdminPageLayout>
   );

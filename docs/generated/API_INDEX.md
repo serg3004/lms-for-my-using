@@ -376,8 +376,12 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/library-folders/{id}/delete-impact` | `LibraryFolders` | `bearer` |
 | `GET` | `/api/v1/longreads` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads` | `LongreadEntity` | `bearer` |
+| `GET` | `/api/v1/longreads/standalone/assignable` | `LongreadAssignments` | `bearer` |
+| `GET` | `/api/v1/longreads/standalone/mine` | `LongreadAssignments` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}` | `LongreadEntity` | `bearer` |
 | `PATCH` | `/api/v1/longreads/{id}` | `LongreadEntity` | `bearer` |
+| `GET` | `/api/v1/longreads/{id}/assignments` | `LongreadAssignments` | `bearer` |
+| `POST` | `/api/v1/longreads/{id}/assignments` | `LongreadAssignments` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/chapters/{chapterId}/duplicate` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/completion` | `LongreadEntity` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/draft` | `LongreadEntity` | `bearer` |
@@ -395,6 +399,9 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `DELETE` | `/api/v1/longreads/{id}/files/{fileId}/multipart/{uploadId}` | `LongreadEntityFiles` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/files/{fileId}/multipart/{uploadId}/complete` | `LongreadEntityFiles` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/files/{fileId}/preview` | `LongreadEntityFiles` | `bearer` |
+| `POST` | `/api/v1/longreads/{id}/link` | `LongreadAssignments` | `bearer` |
+| `DELETE` | `/api/v1/longreads/{id}/link` | `LongreadAssignments` | `bearer` |
+| `POST` | `/api/v1/longreads/{id}/link/open` | `LongreadAssignments` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/placements` | `LongreadEntity` | `bearer` |
 | `DELETE` | `/api/v1/longreads/{id}/placements/{placementId}` | `LongreadEntity` | `bearer` |
 | `PUT` | `/api/v1/longreads/{id}/position` | `LongreadEntity` | `bearer` |
@@ -405,6 +412,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/longreads/{id}/published` | `LongreadEntity` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/questions` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/questions` | `LongreadEntity` | `bearer` |
+| `GET` | `/api/v1/longreads/{id}/standalone/access` | `LongreadAssignments` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/unpublish` | `LongreadEntity` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/versions` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/versions/{number}/restore` | `LongreadEntity` | `bearer` |

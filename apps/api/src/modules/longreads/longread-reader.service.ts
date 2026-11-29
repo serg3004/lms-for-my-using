@@ -27,8 +27,15 @@ export class LongreadReaderService {
     const longreadId = standaloneOf(place), lessonId = lessonOf(place);
     if (longreadId) {
       const longread = await this.prisma.longread.findFirst({ where: { id: longreadId, organizationId, deletedAt: null }, select: { id: true } });
-      // Until assignments reach longreads (PR 552) a learner has no way to be given one outside a course.
-      if (!longread || (isLearnerOnly(actor.roles) && !isOrgWideGrant(actor))) throw new NotFoundException('Longread not found');
+      if (!longread) throw new NotFoundException('Longread not found');
+      // PR 552: a learner reads a longread outside a course only when it is given to them or they opened its current link.
+      if (isLearnerOnly(actor.roles) && !isOrgWideGrant(actor)) {
+        const [assignment, link] = await Promise.all([
+          this.prisma.longreadAssignment.findFirst({ where: { longreadId, organizationId, userId }, select: { userId: true } }),
+          this.prisma.longreadLinkAccess.findFirst({ where: { longreadId, organizationId, userId }, select: { userId: true } }),
+        ]);
+        if (!assignment && !link) throw new NotFoundException('Longread not found');
+      }
       const published = await this.versions.readPublishedStandalone(longreadId, organizationId, userId);
       return { ...published, chapters: visibleReaderChapters(published.chapters) };
     }

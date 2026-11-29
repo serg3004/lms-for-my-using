@@ -93,6 +93,7 @@ module.exports = {
     '<rootDir>/src/integration/longread-folders.database.spec.ts',
     '<rootDir>/src/integration/longread-entity-api.database.spec.ts',
     '<rootDir>/src/integration/longread-progress-place.database.spec.ts',
+    '<rootDir>/src/integration/longread-assignments.database.spec.ts',
     '<rootDir>/src/integration/longread-files-exercises-place.database.spec.ts',
   ],
   testPathIgnorePatterns: [],
