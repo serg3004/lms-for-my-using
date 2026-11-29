@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { RichTextField } from '../../shared/RichTextField.js';
 import { useTranslation } from 'react-i18next';
-import { createLongreadFiles, getLongreadFile, type LongreadFile, type LongreadImage } from '../../shared/api/longreads.js';
+import { createLongreadFiles, getLongreadFile, longreadPath, type LongreadFile, type LongreadImage } from '../../shared/api/longreads.js';
 import { uploadMaterialFileWithProgress } from '../../shared/apiClient.js';
 import { acceptFiles, prepareFiles, isAttachmentsContent, type FileCategory } from './model.js';
 import { LongreadMediaContext, MediaImage } from './Media.js';
@@ -22,7 +22,7 @@ export function UploadPicker({ lessonId, image = false, category, onCreated }: {
         const created = await createLongreadFiles(lessonId, files.map((file) => ({ fileName: file.name, mimeType: file.type, sizeBytes: file.size })));
         createdCallback.current(created);
         for (let i = 0; i < files.length; i++) {
-          const fileId = created[i]!.id, path = `/lessons/${encodeURIComponent(lessonId)}/longread/files/${encodeURIComponent(fileId)}`;
+          const fileId = created[i]!.id, path = `${longreadPath(lessonId)}/files/${encodeURIComponent(fileId)}`;
           await uploadMaterialFileWithProgress(fileId, files[i]!, (percent) => setStatus(t('longreadFiles.uploading', { percent: Math.round((i * 100 + percent) / files.length) })), { buffered: `${path}/content`, multipart: `${path}/multipart` });
         }
         window.dispatchEvent(new CustomEvent('longread-files-updated', { detail: { lessonId } }));

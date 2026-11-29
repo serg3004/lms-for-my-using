@@ -42,7 +42,7 @@ export function LearnerAssessmentReviewPage({ attemptId }: { attemptId: string }
   }
 
   const { result } = loadState.data;
-  const assessmentHref = result.longread ? `/learn/lessons/${encodeURIComponent(result.longread.lessonId)}` : `/learn/assessments/${encodeURIComponent(result.assessmentId)}`;
+  const assessmentHref = result.longread?.lessonId ? `/learn/lessons/${encodeURIComponent(result.longread.lessonId)}` : result.longread ? '/learn/assessments' : `/learn/assessments/${encodeURIComponent(result.assessmentId)}`;
 
   return (
     <div className="learner-quiz">

@@ -290,7 +290,7 @@ test('PR 439: a longread paragraph is aligned in the formatting window, saved on
   await expect.poll(() => JSON.stringify(server.snapshot().chapters[1]!.blocks[0]?.content)).not.toContain('align');
 });
 
-test('a longread without a course opens by its own address, shows where it is used and offers no file blocks', async ({ page }) => {
+test('a longread without a course opens by its own address, shows where it is used and offers file and exercise blocks too', async ({ page }) => {
   const draft = { ...structuredClone(longreadFixture), lessonId: null, longreadId: longreadEntityId };
   const server = longreadEditorServer(draft); await server.attach(page, { entity: { placements: 0 } });
   await expect(page).toHaveURL(new RegExp(`/admin/longreads/${longreadEntityId}$`));
@@ -298,10 +298,10 @@ test('a longread without a course opens by its own address, shows where it is us
   await expect(used.getByText('Лонгрид пока не подключён ни к одному курсу.')).toBeVisible();
   await expect(used.getByText('Правка видна во всех курсах, где подключён лонгрид.')).toBeVisible();
   await expect(used.getByText('Ещё курсов, к которым у вас нет доступа: 1')).toBeVisible();
-  await expect(used.getByText(/Картинки, файлы, аудио, видео и упражнения доступны после подключения/)).toBeVisible();
+  await expect(used.getByText(/доступны после подключения/)).toHaveCount(0);
   const types = await page.getByLabel('Тип нового блока', { exact: true }).locator('option').evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
   expect(types).toContain('paragraph'); expect(types).toContain('embed');
-  for (const hidden of ['image', 'attachments', 'audio', 'video', 'exercise']) expect(types).not.toContain(hidden);
+  for (const kept of ['image', 'attachments', 'audio', 'video', 'exercise']) expect(types).toContain(kept);
   await page.getByLabel('Тип нового блока', { exact: true }).selectOption('divider');
   await page.getByRole('button', { name: 'Добавить блок', exact: true }).click();
   await expect.poll(() => server.snapshot().chapters[0]!.blocks.at(-1)?.type).toBe('divider');

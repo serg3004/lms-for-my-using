@@ -20,10 +20,12 @@ export const frozenAnswerQuestionSchema = z.union([
     showCorrectAnswers: z.boolean(), policy: z.unknown(),
   }).optional() }).strict(),
 ]);
-export const longreadResultMetadataSchema = z.object({ lessonId: z.guid(), version: z.number().int().min(1), title: z.string(), passingScore: z.number().int().min(0).max(100) }).strict();
+/** PR 549: a result read on its own has no course lesson (`lessonId` null); `longreadId` names the longread then. */
+export const longreadResultMetadataSchema = z.object({ lessonId: z.guid().nullable(), longreadId: z.guid().nullable().optional(), version: z.number().int().min(1), title: z.string(), passingScore: z.number().int().min(0).max(100) }).strict();
+export const publicLongreadContext = (data: z.infer<typeof longreadResultMetadataSchema>) => ({ lessonId: data.lessonId, ...(data.longreadId ? { longreadId: data.longreadId } : {}), version: data.version });
 
 export function publicAttemptContext<T extends { longreadMetadata?: unknown }>(row: T) {
   const { longreadMetadata, ...value } = row;
   const parsed = longreadResultMetadataSchema.safeParse(longreadMetadata);
-  return { ...value, ...(parsed.success ? { longread: { lessonId: parsed.data.lessonId, version: parsed.data.version } } : {}) };
+  return { ...value, ...(parsed.success ? { longread: publicLongreadContext(parsed.data) } : {}) };
 }

@@ -23,9 +23,9 @@ export type SaveLongread = {
 /** An editor addresses the document either by a lesson (`<id>`) or by the longread itself (`longread:<id>`). */
 export const longreadTarget = (longreadId: string) => `longread:${longreadId}`;
 const entityPrefix = 'longread:';
-const path = (id: string) => id.startsWith(entityPrefix) ? `/longreads/${encodeURIComponent(id.slice(entityPrefix.length))}` : `/lessons/${encodeURIComponent(id)}/longread`;
-const draftPath = (id: string) => id.startsWith(entityPrefix) ? `${path(id)}/draft` : path(id);
-export const resolveLongreadEmbed = (id: string, input: string) => apiRequest<EmbedSource>(`${path(id)}/embed/resolve`, { method: 'POST', body: JSON.stringify({ input }) });
+export const longreadPath = (id: string) => id.startsWith(entityPrefix) ? `/longreads/${encodeURIComponent(id.slice(entityPrefix.length))}` : `/lessons/${encodeURIComponent(id)}/longread`;
+const draftPath = (id: string) => id.startsWith(entityPrefix) ? `${longreadPath(id)}/draft` : longreadPath(id);
+export const resolveLongreadEmbed = (id: string, input: string) => apiRequest<EmbedSource>(`${longreadPath(id)}/embed/resolve`, { method: 'POST', body: JSON.stringify({ input }) });
 export const getLongreadDraft = (id: string) => apiRequest<LongreadDraft>(draftPath(id));
 export const saveLongreadDraft = (id: string, input: SaveLongread) => apiRequest<LongreadDraft>(draftPath(id), { method: 'PUT', body: JSON.stringify(input) });
 
@@ -44,28 +44,28 @@ export type LongreadReaderDocument = {
   settings: LongreadDraft['settings']; chapters: ReaderChapter[];
   navigation: { chapter: string; headingIndex: number | null; allowedAnchors: string[]; previousAnchor: string | null; nextAnchor: string | null };
 };
-export const getPublishedLongread = (id: string, chapter?: string, signal?: AbortSignal) => apiRequest<LongreadReaderDocument>(`${path(id)}/published${chapter ? `?${new URLSearchParams({ chapter })}` : ''}`, { signal });
-export const getLongreadPreview = (id: string, chapterId?: string, signal?: AbortSignal) => apiRequest<LongreadReaderDocument>(`${path(id)}/preview${chapterId ? `?${new URLSearchParams({ chapterId })}` : ''}`, { signal });
-export const saveReadingPosition = (id: string, input: { version: number; chapter: string; headingIndex?: number | null; mode: 'navigate' | 'bookmark' }, signal?: AbortSignal) => apiRequest<LongreadReaderDocument>(`${path(id)}/position`, { method: 'PUT', body: JSON.stringify(input), signal });
+export const getPublishedLongread = (id: string, chapter?: string, signal?: AbortSignal) => apiRequest<LongreadReaderDocument>(`${longreadPath(id)}/published${chapter ? `?${new URLSearchParams({ chapter })}` : ''}`, { signal });
+export const getLongreadPreview = (id: string, chapterId?: string, signal?: AbortSignal) => apiRequest<LongreadReaderDocument>(`${longreadPath(id)}/preview${chapterId ? `?${new URLSearchParams({ chapterId })}` : ''}`, { signal });
+export const saveReadingPosition = (id: string, input: { version: number; chapter: string; headingIndex?: number | null; mode: 'navigate' | 'bookmark' }, signal?: AbortSignal) => apiRequest<LongreadReaderDocument>(`${longreadPath(id)}/position`, { method: 'PUT', body: JSON.stringify(input), signal });
 
 export type LongreadFile = { id: string; fileName: string; mimeType: string; sizeBytes: number; scanStatus: 'pending' | 'scanning' | 'available' | 'rejected' | null; scanReason?: string | null };
-export const createLongreadFiles = (id: string, files: { fileName: string; mimeType: string; sizeBytes: number }[]) => apiRequest<LongreadFile[]>(`${path(id)}/files`, { method: 'POST', body: JSON.stringify({ files }) });
-export const getLongreadFile = (id: string, fileId: string, signal?: AbortSignal) => apiRequest<LongreadFile>(`${path(id)}/files/${encodeURIComponent(fileId)}`, { signal });
-export const getLongreadFileUrl = (id: string, fileId: string, version: number | null, signal?: AbortSignal) => apiRequest<{ url: string; expiresIn: number; fileName: string; mimeType: string; sizeBytes: number }>(`${path(id)}/files/${encodeURIComponent(fileId)}/${version === null ? 'preview' : `download?version=${version}`}`, { signal });
+export const createLongreadFiles = (id: string, files: { fileName: string; mimeType: string; sizeBytes: number }[]) => apiRequest<LongreadFile[]>(`${longreadPath(id)}/files`, { method: 'POST', body: JSON.stringify({ files }) });
+export const getLongreadFile = (id: string, fileId: string, signal?: AbortSignal) => apiRequest<LongreadFile>(`${longreadPath(id)}/files/${encodeURIComponent(fileId)}`, { signal });
+export const getLongreadFileUrl = (id: string, fileId: string, version: number | null, signal?: AbortSignal) => apiRequest<{ url: string; expiresIn: number; fileName: string; mimeType: string; sizeBytes: number }>(`${longreadPath(id)}/files/${encodeURIComponent(fileId)}/${version === null ? 'preview' : `download?version=${version}`}`, { signal });
 
 export type LongreadBankQuestion = { id: string; assessmentId: string; type: QuestionType; title: string; text: string | null; definition: QuestionDefinition | null;
   scoringMode: QuestionScoringMode; material?: string | null; updatedAt: string; options: { id: string; text: string | null; imageUrl: string | null; material?: string | null; isCorrect: boolean; order: number }[] };
 export type LongreadQuestionBank = { id: string; title: string; passingScore: number; maxAttempts: number | null; questions: LongreadBankQuestion[] }[];
-export const getLongreadQuestionBank = (id: string) => apiRequest<LongreadQuestionBank>(`${path(id)}/questions`);
-export const writeLongreadQuestion = (id: string, revision: number, question: WriteLongreadQuestion) => apiRequest<{ questionId: string; revision: number }>(`${path(id)}/questions`, { method: 'POST', body: JSON.stringify({ revision, question }) });
-export const getExerciseStates = (id: string, version: number, signal?: AbortSignal) => apiRequest<ExerciseStates>(`${path(id)}/exercises?version=${version}`, { signal });
-export const submitLongreadExercise = (id: string, blockId: string, input: { version: number; requestId: string; expectedAttempt: number; answer: AssessmentAnswer }) => apiRequest<ExerciseStates & { acceptedAttemptId: string; acceptedResult: ExerciseResult }>(`${path(id)}/exercises/${encodeURIComponent(blockId)}/attempts`, { method: 'POST', body: JSON.stringify(input) });
-export const previewLongreadExercise = (id: string, blockId: string, revision: number, answer: AssessmentAnswer) => apiRequest<ExerciseResult>(`${path(id)}/exercises/${encodeURIComponent(blockId)}/preview`, { method: 'POST', body: JSON.stringify({ revision, answer }) });
-export const finishLongreadTest = (id: string, version: number, assessmentId: string) => apiRequest<{ attemptId: string; state: ExerciseStates }>(`${path(id)}/exercises/finish`, { method: 'POST', body: JSON.stringify({ version, assessmentId }) });
+export const getLongreadQuestionBank = (id: string) => apiRequest<LongreadQuestionBank>(`${longreadPath(id)}/questions`);
+export const writeLongreadQuestion = (id: string, revision: number, question: WriteLongreadQuestion) => apiRequest<{ questionId: string; revision: number }>(`${longreadPath(id)}/questions`, { method: 'POST', body: JSON.stringify({ revision, question }) });
+export const getExerciseStates = (id: string, version: number, signal?: AbortSignal) => apiRequest<ExerciseStates>(`${longreadPath(id)}/exercises?version=${version}`, { signal });
+export const submitLongreadExercise = (id: string, blockId: string, input: { version: number; requestId: string; expectedAttempt: number; answer: AssessmentAnswer }) => apiRequest<ExerciseStates & { acceptedAttemptId: string; acceptedResult: ExerciseResult }>(`${longreadPath(id)}/exercises/${encodeURIComponent(blockId)}/attempts`, { method: 'POST', body: JSON.stringify(input) });
+export const previewLongreadExercise = (id: string, blockId: string, revision: number, answer: AssessmentAnswer) => apiRequest<ExerciseResult>(`${longreadPath(id)}/exercises/${encodeURIComponent(blockId)}/preview`, { method: 'POST', body: JSON.stringify({ revision, answer }) });
+export const finishLongreadTest = (id: string, version: number, assessmentId: string) => apiRequest<{ attemptId: string; state: ExerciseStates }>(`${longreadPath(id)}/exercises/finish`, { method: 'POST', body: JSON.stringify({ version, assessmentId }) });
 
-export const publishLongread = (id: string, revision: number) => apiRequest<{ version: number }>(`${path(id)}/publish`, { method: 'POST', body: JSON.stringify({ revision }) });
+export const publishLongread = (id: string, revision: number) => apiRequest<{ version: number }>(`${longreadPath(id)}/publish`, { method: 'POST', body: JSON.stringify({ revision }) });
 
-export const completeLongreadChapter = (id: string, input: { version: number; chapter: string; blockId?: string }) => apiRequest<LongreadReaderDocument>(`${path(id)}/completion`, { method: 'POST', body: JSON.stringify(input) });
+export const completeLongreadChapter = (id: string, input: { version: number; chapter: string; blockId?: string }) => apiRequest<LongreadReaderDocument>(`${longreadPath(id)}/completion`, { method: 'POST', body: JSON.stringify(input) });
 
 /** PR 548: people (or a department) read the longread again, in one place: a course, or on their own when `courseId` is null. */
 export type ResetLongreadProgress = { courseId: string | null; userIds: string[]; departmentIds: string[]; includeDescendants: boolean };

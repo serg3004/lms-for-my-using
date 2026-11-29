@@ -92,6 +92,7 @@ module.exports = {
     '<rootDir>/src/integration/longread-entity.database.spec.ts',
     '<rootDir>/src/integration/longread-entity-api.database.spec.ts',
     '<rootDir>/src/integration/longread-progress-place.database.spec.ts',
+    '<rootDir>/src/integration/longread-files-exercises-place.database.spec.ts',
   ],
   testPathIgnorePatterns: [],
   testTimeout: 60_000,

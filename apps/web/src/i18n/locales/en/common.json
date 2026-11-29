@@ -3990,7 +3990,6 @@
     "resetError": "Could not reset the progress. Try again later.",
     "usedInOthers": "More courses you cannot open: {{count}}",
     "usedInDraftBadge": "draft",
-    "needsCourse": "Images, files, audio, video and exercises become available once the longread is used in a course.",
     "openLongread": "Open the longread itself",
     "backToCourses": "Back to courses",
     "editor": "Longread editor",

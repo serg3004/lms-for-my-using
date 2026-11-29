@@ -1,11 +1,15 @@
 import { longreadCompletionInputSchema } from '@lms/shared/longread-progress';
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, ParseUUIDPipe, Patch, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
+import { assessmentAnswerSchema } from '@lms/shared/assessment-question-types';
+import { finishLongreadTestSchema, writeLongreadQuestionSchema } from '@lms/shared/longread-exercises';
 
 import { AuthGuard, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { resolveLongreadEmbed } from './longread-embed.js';
 import { LongreadEntityService } from './longread-entity.service.js';
+import { LongreadExercisesService } from './longread-exercises.service.js';
+import { LongreadQuestionBankService } from './longread-question-bank.service.js';
 import { LongreadProgressService, resetProgressSchema } from './longread-progress.service.js';
 import { LongreadReaderService } from './longread-reader.service.js';
 import { LongreadVersionsService } from './longread-versions.service.js';
@@ -32,6 +36,8 @@ export class LongreadEntityController {
     private readonly versions: LongreadVersionsService,
     private readonly reader: LongreadReaderService,
     private readonly progress: LongreadProgressService,
+    private readonly questionBank: LongreadQuestionBankService,
+    private readonly exercises: LongreadExercisesService,
   ) {}
 
   @Post()
@@ -163,6 +169,51 @@ export class LongreadEntityController {
   @Roles(...rolePolicies.lessonsRead)
   async completeChapter(@Param('id', ParseUUIDPipe) id: string, @Query('courseId', new ParseUUIDPipe({ optional: true })) courseId: string | undefined, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
     return this.reader.complete(await this.place(id, courseId, req), req.currentUser!, longreadCompletionInputSchema.parse(body));
+  }
+
+  /** PR 549: the exercise questions of the longread (its own tests), for authors. */
+  @Get(':id/questions')
+  @Roles(...rolePolicies.lessonsCreate)
+  async questions(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
+    await this.entities.assertAuthor(id, req.currentUser!);
+    return this.questionBank.list({ longreadId: id }, req.currentUser!.organizationId);
+  }
+
+  @Post(':id/questions')
+  @Roles(...rolePolicies.lessonsCreate)
+  async saveQuestion(@Param('id', ParseUUIDPipe) id: string, @Body() raw: unknown, @Req() req: AuthenticatedRequest) {
+    const { revision, question } = z.object({ revision: z.number().int().min(1), question: writeLongreadQuestionSchema }).strict().parse(raw);
+    await this.entities.assertAuthor(id, req.currentUser!);
+    return this.questionBank.save({ longreadId: id }, req.currentUser!.organizationId, revision, question, req.currentUser!.id);
+  }
+
+  @Post(':id/exercises/:blockId/preview')
+  @Roles(...rolePolicies.lessonsCreate)
+  async previewExercise(@Param('id', ParseUUIDPipe) id: string, @Param('blockId', ParseUUIDPipe) blockId: string, @Body() raw: unknown, @Req() req: AuthenticatedRequest) {
+    const { revision, answer } = z.object({ revision: z.number().int().min(1), answer: assessmentAnswerSchema }).strict().parse(raw);
+    await this.entities.assertAuthor(id, req.currentUser!);
+    return this.exercises.preview({ longreadId: id }, blockId, req.currentUser!.organizationId, revision, answer);
+  }
+
+  /** The learner's exercise calls: the place is the course named by `courseId`, or reading on one's own. */
+  @Get(':id/exercises')
+  @Roles(...rolePolicies.lessonsRead)
+  async exerciseStates(@Param('id', ParseUUIDPipe) id: string, @Query() query: unknown, @Req() req: AuthenticatedRequest) {
+    const { version, courseId } = z.object({ version: z.coerce.number().int().min(1), courseId: z.string().uuid().optional() }).strict().parse(query);
+    return this.exercises.states(await this.place(id, courseId, req), req.currentUser!, version);
+  }
+
+  @Post(':id/exercises/finish')
+  @Roles(...rolePolicies.assessmentAttemptsCreate)
+  async finishExercises(@Param('id', ParseUUIDPipe) id: string, @Query('courseId', new ParseUUIDPipe({ optional: true })) courseId: string | undefined, @Body() raw: unknown, @Req() req: AuthenticatedRequest) {
+    const { version, assessmentId } = finishLongreadTestSchema.parse(raw);
+    return this.exercises.finish(await this.place(id, courseId, req), req.currentUser!, version, assessmentId);
+  }
+
+  @Post(':id/exercises/:blockId/attempts')
+  @Roles(...rolePolicies.assessmentAttemptsCreate)
+  async submitExercise(@Param('id', ParseUUIDPipe) id: string, @Param('blockId', ParseUUIDPipe) blockId: string, @Query('courseId', new ParseUUIDPipe({ optional: true })) courseId: string | undefined, @Body() raw: unknown, @Req() req: AuthenticatedRequest) {
+    return this.exercises.submit(await this.place(id, courseId, req), blockId, req.currentUser!, raw);
   }
 
   /** The administrator, and a manager for their own team: people (or a group, a department) read the longread again. */

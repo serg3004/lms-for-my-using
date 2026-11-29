@@ -35,6 +35,15 @@ touched, so every existing progress row, position and result stays as it was. On
 old API ignores them. The two tables hold people's reading state; do not drop them while the new API has been live, or
 standalone reading and the reset history are lost.
 
+## Longread exercises by longread migration (PR 549)
+
+Deploy `20261129190000_longread_exercises_by_longread` before the API. It adds `assessments.longread_id` and
+`assessment_placements.longread_id` (foreign keys to `longreads`, `SET NULL`), fills them from `longread_placements` by lesson, and
+replaces the three unique indexes of longread exercise attempts (`assessment_lr_sequence_key`, `assessment_lr_request_key`,
+`assessment_lr_result_key`) with versions that include `course_id`, plus three partial indexes for attempts with no course.
+The new keys are looser than the old ones, so existing rows cannot violate them; run the migration on a copy of the production
+database first. On application rollback keep the columns and indexes: the old API ignores the columns and still works with the wider keys.
+
 ## Checklist voice recordings migration (PR 509)
 
 Deploy `20261125120000_checklist_voice_notes` before the API. It is additive: the

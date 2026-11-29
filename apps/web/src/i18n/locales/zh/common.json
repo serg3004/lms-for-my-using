@@ -3990,7 +3990,6 @@
     "resetError": "无法重置进度，请稍后重试。",
     "usedInOthers": "您无权查看的其他课程：{{count}}",
     "usedInDraftBadge": "草稿",
-    "needsCourse": "将长文用于课程后，才能使用图片、文件、音频、视频和练习。",
     "openLongread": "单独打开长文",
     "backToCourses": "返回课程",
     "editor": "长文编辑器",

@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { frozenAssessmentQuestionSchema } from '../../common/assessment-frozen.js';
-import { refreshPublishedAssessmentExercises } from '../longreads/public.js';
+import { documentWhere, refreshPublishedAssessmentExercises } from '../longreads/public.js';
 import { validateQuestionDefinition } from '../../common/assessment-question-definition.js';
 
 import { stableJson } from '../../common/stable-json.js';
@@ -321,7 +321,7 @@ export class AssessmentsService {
         const [placements, questions] = await Promise.all([
           action === 'publish' ? tx.assessmentPlacement.findMany({
             where: { assessmentId: id, organizationId, deletedAt: null, longreadBlockId: { not: null } },
-            select: { lessonId: true, longreadBlockId: true },
+            select: { lessonId: true, longreadId: true, longreadBlockId: true },
           }) : [],
           tx.assessmentQuestion.findMany({ where: liveQuestions, select: assessmentRevisionQuestionSelect }),
         ]);
@@ -338,11 +338,12 @@ export class AssessmentsService {
           const assessment = { id, title, passingScore, maxAttempts };
           const lessons = [...new Set(placements.flatMap(({ lessonId }) => lessonId ? [lessonId] : []))];
           const blocks = new Set(placements.map(({ longreadBlockId }) => longreadBlockId));
+          const longreadIds = [...new Set(placements.flatMap(({ longreadId }) => longreadId ? [longreadId] : []))];
           await refreshPublishedAssessmentExercises(tx, organizationId, lessons, (old, blockId) => {
             if (old.assessment.id !== id || !blocks.has(blockId)) return old;
             const question = byId.get(old.id);
             return question ? frozenAssessmentQuestionSchema.parse({ ...question, points: old.points, assessment }) : null;
-          }, actorId);
+          }, actorId, longreadIds);
         }
         await tx.auditLog.create({ data: {
           organizationId, actorId, action: `assessment.editor.${action}`, targetType: 'assessment', targetId: id,
@@ -400,11 +401,11 @@ export class AssessmentsService {
   }
 
   async attachPlacement(assessmentId: string, organizationId: string, input: AssessmentPlacementInput) {
-    const { questionId, ...location } = input;
+    const { questionId, ...location } = { ...input };
     const target = await this.prisma.assessment.findFirst({ where: { id: assessmentId, organizationId, deletedAt: null }, select: { mode: true } });
     if (target?.mode === 'survey') throw new BadRequestException('A survey cannot be placed in a course');
-    await this.ensureCourseExists(input.courseId, organizationId);
-    if (input.lessonId) await this.ensureLessonBelongsToCourse(input.lessonId, input.courseId, organizationId);
+    if (input.courseId) await this.ensureCourseExists(input.courseId, organizationId);
+    if (input.lessonId && input.courseId) await this.ensureLessonBelongsToCourse(input.lessonId, input.courseId, organizationId);
     return this.prisma.$transaction(async (tx) => {
       const assessment = await tx.assessment.findFirst({
         where: { id: assessmentId, organizationId, deletedAt: null }, select: { id: true },
@@ -412,9 +413,11 @@ export class AssessmentsService {
       if (!assessment) throw new NotFoundException('Assessment not found');
       if (input.longreadBlockId) {
         const document = await tx.longreadDocument.findFirst({
-          where: { lessonId: input.lessonId, organizationId }, select: { id: true },
+          where: input.longreadId ? { longreadId: input.longreadId, organizationId, longread: { deletedAt: null } } : documentWhere(input.lessonId!, organizationId),
+          select: { id: true, longreadId: true },
         });
         if (!document) throw new NotFoundException('Longread not found');
+        location.longreadId = document.longreadId ?? undefined;
         await tx.$queryRaw`SELECT id FROM longread_documents WHERE id = ${document.id}::uuid FOR UPDATE`;
         const block = await tx.longreadBlock.findFirst({
           where: { id: input.longreadBlockId, organizationId, type: 'exercise',

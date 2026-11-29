@@ -2111,8 +2111,22 @@ Progress is kept per place: a course (the course lesson's `progress` row, as bef
   replaced result (`status`, `score`, `completedAt`, `version`) is written to `longread_progress_resets`, the live row starts
   from the beginning on the latest published version, and a `longread_reset` notification is created (link to the lesson
   for a course place, none for standalone). Audit: `longread.progress_reset`.
-- Exercises are still counted by version (their attempts hang on the course lesson); counting them by place comes with the
-  files and exercises of a standalone longread (PR 549).
+- Exercises are counted by place too since PR 549: see the next section.
+
+## Longread files and exercises without a course (PR 549)
+
+Files, images, audio, video and exercises hang on the longread itself, not on a course lesson.
+
+- `POST /longreads/:id/files`, `GET …/files/:fileId`, `PUT …/files/:fileId/content`, `POST …/files/:fileId/multipart/{initiate,complete,abort}`,
+  `GET …/files/:fileId/{preview,download}?version&courseId` mirror `lessons/:id/longread/files…` (same author roles as the longread editor,
+  same virus scan and cleanup). A file of a longread with no anchor lesson is stored with `courseId` and `lessonId` null.
+- `GET|POST /longreads/:id/questions` (question bank of the draft), `POST /longreads/:id/exercises/:blockId/preview`,
+  `GET /longreads/:id/exercises?version&courseId`, `POST /longreads/:id/exercises/:blockId/attempts?courseId` and
+  `POST /longreads/:id/exercises/finish?courseId` mirror the lesson routes. `courseId` left out = the standalone place.
+- Attempts are counted per place: the unique keys of `assessment_attempts` for exercises include `course_id` (a partial index covers
+  the null course), so a person can answer the same block in the standalone longread and in each course without mixing results.
+- `Assessment` and `AssessmentPlacement` carry `longreadId`; `POST /assessments/:id/placements` accepts `{ longreadId, blockId }` with no
+  `courseId`/`lessonId`. The result of a longread exercise has `longread: { lessonId: string | null, longreadId, version }`.
 
 ## Longread learner reader and author preview (PR 385)
 

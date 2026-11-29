@@ -57,12 +57,16 @@ export const updateAssessmentSchema = z
   .partial();
 export type UpdateAssessmentInput = z.infer<typeof updateAssessmentSchema>;
 
+/** PR 549: an exercise block of a longread is addressed by its course lesson, or (a longread in no course) by `longreadId`. */
 export const assessmentPlacementSchema = z.object({
-  courseId: z.guid(),
+  courseId: z.guid().optional(),
   lessonId: z.guid().optional(),
+  longreadId: z.guid().optional(),
   longreadBlockId: z.guid().optional(),
   questionId: z.guid().optional(),
-}).strict().refine((input) => input.longreadBlockId ? !!(input.lessonId && input.questionId) : !input.questionId);
+}).strict().refine((input) => input.longreadBlockId
+  ? !!input.questionId && (input.longreadId ? !input.lessonId && !input.courseId : !!input.lessonId && !!input.courseId)
+  : !!input.courseId && !input.questionId && !input.longreadId);
 export type AssessmentPlacementInput = z.infer<typeof assessmentPlacementSchema>;
 
 const folderLocation = z.guid().nullable();

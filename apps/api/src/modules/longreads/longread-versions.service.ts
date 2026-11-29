@@ -57,10 +57,10 @@ export class LongreadVersionsService {
 
   async publishCheck(ref: DocRef, organizationId: string) {
     await this.longreads.ensureEnabled(organizationId);
-    const document = await this.prisma.longreadDocument.findFirst({ where: documentScope(ref, organizationId), select: { id: true, settings: true } });
+    const document = await this.prisma.longreadDocument.findFirst({ where: documentScope(ref, organizationId), select: { id: true, settings: true, longreadId: true } });
     if (!document) throw new NotFoundException('Longread not found');
     const lessonId = (await placementLessons(this.prisma, organizationId, document.id, refLessonId(ref)))[0]?.lessonId ?? refLessonId(ref);
-    const captured = await captureExerciseQuestions(this.prisma, lessonId, organizationId, await this.draftSnapshot(this.prisma, document.id));
+    const captured = await captureExerciseQuestions(this.prisma, { lessonId, longreadId: document.longreadId }, organizationId, await this.draftSnapshot(this.prisma, document.id));
     const snapshot = captured.chapters;
     const reasons = [...captured.reasons, ...checkPublishable(snapshot, readSettings(document.settings)), ...await checkLongreadFiles(this.prisma, document.id, { settings: document.settings, chapters: snapshot }, true)];
     return { ok: reasons.length === 0, reasons };
@@ -83,18 +83,19 @@ export class LongreadVersionsService {
       }
       const latest = await tx.longreadRevision.findFirst({ where: { documentId: document.id }, orderBy: { number: 'desc' } });
 
-      const captured = await captureExerciseQuestions(tx, lessonId, organizationId, await this.draftSnapshot(tx, document.id));
+      const captured = await captureExerciseQuestions(tx, { lessonId, longreadId: document.longreadId }, organizationId, await this.draftSnapshot(tx, document.id));
       const snapshot = captured.chapters;
       const settings = readSettings(document.settings);
       const reasons = [...captured.reasons, ...checkPublishable(snapshot, settings), ...await checkLongreadFiles(tx, document.id, { settings, chapters: snapshot }, true)];
       if (reasons.length) throw new UnprocessableEntityException({ message: 'The longread cannot be published', reasons });
       const exercises = visibleExercises(snapshot);
-      if (exercises.length && lessonId) {
-        const lesson = await tx.lesson.findUniqueOrThrow({ where: { id: lessonId }, select: { courseId: true } });
+      if (exercises.length) {
+        // PR 549: a longread used in no course has exercises too; its placements carry the longread and no course.
+        const lesson = lessonId ? await tx.lesson.findUniqueOrThrow({ where: { id: lessonId }, select: { courseId: true } }) : null;
         await tx.assessmentPlacement.createMany({
           data: exercises.map((block) => ({
-            assessmentId: block.question.assessment.id, organizationId, courseId: lesson.courseId,
-            lessonId, longreadBlockId: block.id, locationKey: `block:${block.id}`,
+            assessmentId: block.question.assessment.id, organizationId, courseId: lesson?.courseId ?? null,
+            lessonId, longreadId: document.longreadId, longreadBlockId: block.id, locationKey: `block:${block.id}`,
           })),
           skipDuplicates: true,
         });
@@ -211,6 +212,7 @@ export class LongreadVersionsService {
       await tx.longreadChapter.deleteMany({ where: { documentId: found.id } });
       const restoredQuestions = new Map<string, string>(), restoredAssessments = new Map<string, string>();
       const lesson = lessonId ? await tx.lesson.findUniqueOrThrow({ where: { id: lessonId, organizationId }, select: { courseId: true } }) : null;
+      const document = await tx.longreadDocument.findUniqueOrThrow({ where: { id: found.id }, select: { longreadId: true } });
       for (const [chapterIndex, chapter] of asSnapshot(revision.snapshot).entries()) {
         const created = await tx.longreadChapter.create({
           data: { organizationId, documentId: found.id, order: chapterIndex, title: chapter.title, anchor: chapter.anchor, hidden: chapter.hidden, ...(chapter.cover ? { cover: chapter.cover } : {}) },
@@ -224,7 +226,7 @@ export class LongreadVersionsService {
             if (!questionId) {
               let assessmentId = restoredAssessments.get(frozen.assessment.id);
               if (!assessmentId) {
-                const assessment = await tx.assessment.create({ data: { organizationId, courseId: lesson?.courseId ?? null, lessonId,
+                const assessment = await tx.assessment.create({ data: { organizationId, courseId: lesson?.courseId ?? null, lessonId, longreadId: document.longreadId,
                   title: frozen.assessment.title, createdBy: actorId, isLongreadExercise: true, slug: `longread-restored-${randomUUID()}`, passingScore: frozen.assessment.passingScore,
                   maxAttempts: frozen.assessment.maxAttempts, availableAfterCourseCompletion: false, status: 'draft' } });
                 assessmentId = assessment.id; restoredAssessments.set(frozen.assessment.id, assessmentId);

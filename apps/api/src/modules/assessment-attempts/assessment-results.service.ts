@@ -1,7 +1,7 @@
 import type { EffectiveAssessmentResult } from '@lms/shared/assessment-policy';
 import { assessmentAttemptOrder, completedAssessmentAttempts, effectiveAssessmentResult, readAssessmentPolicy } from '../../common/assessment-policy.js';
 import { questionDefinitionSchema } from '@lms/shared/assessment-question-types';
-import { frozenAnswerQuestionSchema, longreadResultMetadataSchema } from '../../common/assessment-frozen.js';
+import { frozenAnswerQuestionSchema, longreadResultMetadataSchema, publicLongreadContext } from '../../common/assessment-frozen.js';
 import { publicQuestionDefinition } from '../../common/assessment-question-definition.js';
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
@@ -344,11 +344,11 @@ export class AssessmentResultsService {
       },
     });
 
-    const versionGroups = new Map<string, { lessonId: string; version: number; attemptsCount: number; passedCount: number; percentages: number[] }>();
+    const versionGroups = new Map<string, { lessonId: string | null; longreadId: string | null; version: number; attemptsCount: number; passedCount: number; percentages: number[] }>();
     for (const attempt of attempts) {
       const parsed = longreadResultMetadataSchema.safeParse(attempt.longreadMetadata);
       if (!parsed.success) continue;
-      const key = `${parsed.data.lessonId}:${parsed.data.version}`, group = versionGroups.get(key) ?? { lessonId: parsed.data.lessonId, version: parsed.data.version, attemptsCount: 0, passedCount: 0, percentages: [] };
+      const key = `${parsed.data.lessonId ?? parsed.data.longreadId}:${parsed.data.version}`, group = versionGroups.get(key) ?? { lessonId: parsed.data.lessonId, longreadId: parsed.data.longreadId ?? null, version: parsed.data.version, attemptsCount: 0, passedCount: 0, percentages: [] };
       group.attemptsCount++; group.passedCount += Number(attempt.passed); group.percentages.push(attempt.percentage); versionGroups.set(key, group);
     }
     const attemptsCount = attempts.length;
@@ -447,7 +447,7 @@ export class AssessmentResultsService {
       createdAt: attempt.createdAt,
       updatedAt: attempt.updatedAt,
       assessment: context.success ? { ...attempt.assessment, title: context.data.title, passingScore: context.data.passingScore } : assessment,
-      ...(context.success ? { longread: { lessonId: context.data.lessonId, version: context.data.version } } : {}),
+      ...(context.success ? { longread: publicLongreadContext(context.data) } : {}),
       user: attempt.user,
       answers:
         attempt.answers?.map((answer) => {
