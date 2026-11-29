@@ -2138,6 +2138,14 @@ Files, images, audio, video and exercises hang on the longread itself, not on a 
   every existing longread stays in the root). Moving a longread is `POST /library-folders/bulk { scope: 'longread', kind: 'item', action: 'move', ids, parentId }`.
   Deleting a folder moves its longreads to the root; a longread is never deleted from the folder list. Only administrators
   manage the folders (403 otherwise); the list itself is open to everyone who may edit longreads.
+## Longread list, creation outside a course (PR 551)
+
+- `GET /longreads?search&status=published|draft&courseId|excludeCourseId&folderId|root&sort=title|updatedAt|createdAt&order&page&perPage`
+  now answers `{ items, total, page, perPage, counts: { all, published, draft } }`; counts ignore the status filter.
+  Visibility rules are unchanged (administrator: all; instructor: own and from taught courses).
+- `POST /longreads { title, folderId? }` creates a standalone longread, optionally in a `longread` folder (404 for a foreign or
+  wrong-scope folder). Instructors get 403; attaching to a course stays `POST /longreads/:id/placements`.
+
 ## Longread learner reader and author preview (PR 385)
 
 `LearnerLessonDetailPage` opens the published reader for a longread. Before pinning or returning content, the API

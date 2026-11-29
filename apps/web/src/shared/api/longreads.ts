@@ -31,7 +31,24 @@ export const saveLongreadDraft = (id: string, input: SaveLongread) => apiRequest
 
 /** PR 550: a row of the longread list (the folder it lies in, whether it is published, the courses it is used in). */
 export type LongreadListItem = { id: string; title: string; folderId: string | null; createdBy: string | null; createdAt: string; updatedAt: string; published: boolean; courses: { id: string; title: string }[] };
-export const listLongreads = (signal?: AbortSignal) => apiRequest<LongreadListItem[]>('/longreads', { signal });
+/** PR 551: the list is filtered, sorted and paged on the server; `folderId: 'root'` is the level outside any folder. */
+export type LongreadListQuery = {
+  search?: string; status?: 'published' | 'draft'; courseId?: string; excludeCourseId?: string; folderId?: string;
+  sort?: 'title' | 'updatedAt' | 'createdAt'; order?: 'asc' | 'desc'; page?: number; perPage?: number;
+};
+export type LongreadList = { items: LongreadListItem[]; total: number; page: number; perPage: number; counts: { all: number; published: number; draft: number } };
+export const listLongreads = (query: LongreadListQuery = {}, signal?: AbortSignal) => {
+  const params = new URLSearchParams(Object.entries(query).filter((entry): entry is [string, string | number] => entry[1] !== undefined && entry[1] !== '').map(([key, value]) => [key, String(value)]));
+  return apiRequest<LongreadList>(`/longreads${params.size ? `?${params}` : ''}`, { signal });
+};
+/** Creates a longread outside any course; `folderId` puts it into an open folder (administrators only). */
+export const createLongread = (title: string, folderId?: string | null) => apiRequest<{ id: string; title: string }>('/longreads', { method: 'POST', body: JSON.stringify({ title, ...(folderId ? { folderId } : {}) }) });
+/** Uses the longread in a course: a lesson of that course shows the same document. */
+export const attachLongread = (id: string, input: { courseId: string; required?: boolean }) =>
+  apiRequest<LongreadInfo>(`/longreads/${encodeURIComponent(id)}/placements`, { method: 'POST', body: JSON.stringify({ courseId: input.courseId, required: input.required ?? true }) });
+/** Takes the longread out of one course; the longread, other courses and what people did stay. */
+export const detachLongread = (id: string, placementId: string) =>
+  apiRequest<LongreadInfo>(`/longreads/${encodeURIComponent(id)}/placements/${encodeURIComponent(placementId)}`, { method: 'DELETE' });
 
 export type LongreadInfo = {
   id: string; title: string; createdBy: string | null; draftRevision: number | null; published: boolean; otherCourses: number;

@@ -14,7 +14,8 @@ import { AdminPageLayout, AdminPageHeader } from '../shared/adminPage.js';
 import { InstructorPageLayout } from '../shared/instructorLayout.js';
 import { ConfirmDialog, Dialog, PageState } from '../shared/ui.js';
 import { getLesson } from '../shared/api/lessons.js';
-import { getLongread, getLongreadDraft, longreadTarget, type LongreadDraft, type LongreadInfo } from '../shared/api/longreads.js';
+import { AttachToCourseDialog } from '../features/longread-library/AttachToCourseDialog.js';
+import { detachLongread, getLongread, getLongreadDraft, longreadTarget, type LongreadDraft, type LongreadInfo } from '../shared/api/longreads.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { useLongreadEditor } from '../features/longread-editor/useLongreadEditor.js';
 import { AudioEditor, VideoEditor, EmbedEditor } from '../features/longread-media/MediaEditors.js';
@@ -49,8 +50,13 @@ export function LongreadEditorPage() {
   return instructor ? <InstructorPageLayout>{body}</InstructorPageLayout> : <AdminPageLayout brandLabel={t('admin.navLink')} sidebarLabel={t('admin.sidebarLabel')} navItems={[{ label: t('admin.lessons.title'), href: '/admin/lessons', isCurrent: true }]}>{body}</AdminPageLayout>;
 }
 
-function Editor({ initial, title, target, info, base, back, reload }: { initial: LongreadDraft; title: string; target: string; info: LongreadInfo | null; base: string; back: string; reload: () => void }) {
+function Editor({ initial, title, target, info: initialInfo, base, back, reload }: { initial: LongreadDraft; title: string; target: string; info: LongreadInfo | null; base: string; back: string; reload: () => void }) {
   const { t } = useTranslation();
+  /** PR 551: the places are changed here (use in a course, take out of one); the answer replaces them without reloading the editor and its unsaved text. */
+  const [info, setInfo] = useState(initialInfo);
+  const [attaching, setAttaching] = useState(false);
+  const [detaching, setDetaching] = useState<LongreadInfo['placements'][number] | null>(null);
+  const [placeError, setPlaceError] = useState(false);
   const [questionBusy, setQuestionBusy] = useState(false);
   const editor = useLongreadEditor(initial, questionBusy, target);
   /** Files, images and exercises hang on the longread itself (or on its lesson when it is opened through a course), so they work without a course. */
@@ -111,12 +117,19 @@ function Editor({ initial, title, target, info, base, back, reload }: { initial:
     {info ? <section className="admin-card lr-panel" aria-labelledby="lr-used-title">
       <h2 id="lr-used-title">{t('longread.usedIn')}</h2>
       {info.placements.length
-        ? <ul>{info.placements.map((place) => <li key={place.id}><Link to={`${base}/courses/${place.courseId}${base === '/instructor' ? '/edit' : ''}`}>{place.courseTitle}</Link>{place.status === 'draft' ? ` · ${t('longread.usedInDraftBadge')}` : ''}</li>)}</ul>
+        ? <ul>{info.placements.map((place) => <li key={place.id}><Link to={`${base}/courses/${place.courseId}${base === '/instructor' ? '/edit' : ''}`}>{place.courseTitle}</Link>{place.status === 'draft' ? ` · ${t('longread.usedInDraftBadge')}` : ''} <button className="admin-btn admin-btn--secondary" type="button" onClick={() => { setPlaceError(false); setDetaching(place); }}>{t('admin.longreadList.detach', 'Take out of the course')}</button></li>)}</ul>
         : <p>{t('longread.usedInNone')}</p>}
       {info.otherCourses > 0 && <p>{t('longread.usedInOthers', { count: info.otherCourses })}</p>}
       <p>{t('longread.usedInWarning')}</p>
+      {action(t('admin.longreadList.attach', 'Use in course'), () => setAttaching(true))}
+      {placeError && <p className="admin-form__error" role="alert">{t('admin.longreadList.detachError', 'Unable to take the longread out of the course.')}</p>}
     </section> : initial.longreadId ? <p><Link to={`${base}/longreads/${initial.longreadId}`}>{t('longread.openLongread')}</Link></p> : null}
     {info && base === '/admin' && <ResetProgress info={info} />}
+    {info && <AttachToCourseDialog longread={attaching ? { id: info.id, title: info.title } : null} usedCourseIds={info.placements.map((place) => place.courseId)} onClose={() => setAttaching(false)} onAttached={() => { setAttaching(false); void getLongread(info.id).then(setInfo).catch(() => setPlaceError(true)); }} />}
+    {info && <ConfirmDialog open={detaching !== null} title={t('admin.longreadList.detachTitle', 'Take the longread out of the course?')} message={t('admin.longreadList.detachMessage', { course: detaching?.courseTitle ?? '' })} confirmLabel={t('admin.longreadList.detach', 'Take out of the course')} cancelLabel={t('longread.cancel')} danger onCancel={() => setDetaching(null)} onConfirm={() => {
+      const place = detaching; setDetaching(null);
+      if (place) void detachLongread(info.id, place.id).then(setInfo).catch(() => setPlaceError(true));
+    }} />}
     {(editor.status === 'error' || editor.status === 'conflict' || editor.status === 'invalid') && <section className="lr-warning" role="alert">
       <p>{t(`longread.messages.${editor.status}`)}</p>
       {editor.status === 'conflict' && action(t('longread.reload'), () => { if (window.confirm(t('longread.discard'))) reload(); })}
