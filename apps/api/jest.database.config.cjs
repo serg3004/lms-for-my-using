@@ -89,6 +89,7 @@ module.exports = {
     '<rootDir>/src/integration/longread-versions.database.spec.ts',
     '<rootDir>/src/integration/longread-reader.database.spec.ts',
     '<rootDir>/src/integration/longread-files.database.spec.ts',
+    '<rootDir>/src/integration/longread-entity.database.spec.ts',
   ],
   testPathIgnorePatterns: [],
   testTimeout: 60_000,

@@ -6,6 +6,18 @@
 >
 > **Проверено по `main`:** `bd602622a4647f825cf5f5bc3bf10f663940c0a5` (2026-08-09).
 
+## Longread entity migration (PR 546)
+
+Deploy `20261129140000_longread_entity` before the API. It is additive: the tables `longreads` and
+`longread_placements`, the nullable column `longread_documents.longread_id`, indexes and cascading foreign keys,
+then a repeatable backfill. Every existing longread document gets a `longreads` row with the same id as the document
+and a placement for its lesson; a repeated slug gets the first eight characters of the lesson id appended; deleted
+lessons stay deleted. Nothing existing is changed or removed. Before production, run the migration on a restored copy
+and compare counts: `longread_documents`, `longreads` and `longread_placements` must have the same number of rows, and
+`longread_documents.longread_id` must have no nulls. On application rollback keep the tables and the column: the old
+API ignores them and keeps working through the lesson. The backfill is safe to run again; to undo it before the new API
+is live, delete the rows of `longread_placements` and `longreads` and set `longread_documents.longread_id` to null.
+
 ## Checklist voice recordings migration (PR 509)
 
 Deploy `20261125120000_checklist_voice_notes` before the API. It is additive: the

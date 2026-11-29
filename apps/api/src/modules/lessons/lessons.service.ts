@@ -147,6 +147,7 @@ export class LessonsService {
       data: { status },
       select: lessonSelect,
     });
+    if (lesson.type === 'longread') await this.longreads.syncFromLessons(organizationId, [lessonId]);
 
     await this.auditLog.record({
       organizationId,
@@ -204,7 +205,7 @@ export class LessonsService {
         organizationId,
         deletedAt: null,
       },
-      select: { id: true },
+      select: { id: true, type: true },
     });
     const existingIds = new Set(lessons.map((lesson) => lesson.id));
 
@@ -231,13 +232,15 @@ export class LessonsService {
       ),
     );
 
+    await this.longreads.syncFromLessons(organizationId, lessons.filter((lesson) => lesson.type === 'longread').map((lesson) => lesson.id));
+
     return this.listLessons(courseId, organizationId);
   }
 
   async deleteLesson(lessonId: string, organizationId: string, actorId: string | null = null) {
     const lesson = await this.prisma.lesson.findFirst({
       where: { id: lessonId, organizationId, deletedAt: null },
-      select: { id: true, slug: true },
+      select: { id: true, slug: true, type: true },
     });
 
     if (!lesson) {
@@ -249,6 +252,7 @@ export class LessonsService {
       data: { deletedAt: new Date(), slug: releaseSlugOnDelete(lesson.slug, lesson.id) },
       select: { id: true },
     });
+    if (lesson.type === 'longread') await this.longreads.syncFromLessons(organizationId, [lessonId]);
 
     await this.auditLog.record({
       organizationId,
