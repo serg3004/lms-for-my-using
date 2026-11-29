@@ -72,7 +72,8 @@ export class LongreadEntityService {
     const where: Prisma.LongreadWhereInput = query.status === 'published' ? { ...base, AND: [...and, publishedWhere] } : query.status === 'draft' ? { ...base, AND: [...and, draftWhere] } : base;
     const page = query.page ?? 1, perPage = query.perPage ?? 50;
     const direction = query.order ?? (query.sort === 'updatedAt' || query.sort === 'createdAt' ? 'desc' : 'asc');
-    const orderBy: Prisma.LongreadOrderByWithRelationInput[] = [{ [query.sort ?? 'title']: direction }, { id: 'asc' }];
+    const primary: Prisma.LongreadOrderByWithRelationInput = query.sort === 'updatedAt' ? { updatedAt: direction } : query.sort === 'createdAt' ? { createdAt: direction } : { title: direction };
+    const orderBy: Prisma.LongreadOrderByWithRelationInput[] = [primary, { id: 'asc' }];
     const [rows, total, published, all] = await Promise.all([
       this.prisma.longread.findMany({
         where, orderBy, skip: (page - 1) * perPage, take: perPage,
