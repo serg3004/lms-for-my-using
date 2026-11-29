@@ -1,8 +1,8 @@
 import type { FolderColor } from '@lms/shared/constants/folder-colors';
 import { apiRequest } from '../apiClient.js';
 
-/** PR 581, 582: the sections whose list has folders in one shared table (courses, assignments, materials). */
-export type LibraryFolderScope = 'course' | 'assignment' | 'material';
+/** PR 581, 582, 550: the sections whose list has folders in one shared table (courses, assignments, materials, longreads). */
+export type LibraryFolderScope = 'course' | 'assignment' | 'material' | 'longread';
 
 export type LibraryFolder = {
   id: string;

@@ -198,6 +198,24 @@
     "brandSub": "Learning Platform"
   },
   "admin": {
+    "longreadList": {
+      "eyebrow": "Materials",
+      "title": "Longreads",
+      "subtitle": "Longreads are kept in folders and plugged into courses.",
+      "empty": "No longreads here yet.",
+      "loadError": "Unable to load the longreads.",
+      "newFolder": "New folder",
+      "search": "Search",
+      "searchLabel": "Search longreads",
+      "colTitle": "Title",
+      "colStatus": "State",
+      "colCourses": "In courses",
+      "colUpdated": "Changed",
+      "published": "Published",
+      "draft": "Draft",
+      "notUsed": "Not used in a course",
+      "coursesCount": "In courses: {{count}}"
+    },
     "materialLibrary": {
       "title": "Material library",
       "subtitle": "Materials that live on their own and are connected to courses and lessons.",
@@ -227,6 +245,7 @@
       "dashboard": "Dashboard",
       "courses": "Courses",
       "lessons": "Activity",
+      "longreads": "Longreads",
       "materials": "Materials",
       "assessments": "Assessments",
       "users": "Users",
@@ -5176,6 +5195,14 @@
     "imageError": "Unable to load or upload an image. JPEG, PNG, GIF and WebP up to 8 MB are accepted."
   },
   "libraryFolders": {
+    "longread": {
+      "root": "All longreads",
+      "tree": "Longread folders",
+      "contents": "Folders: {{folders}}, longreads: {{items}}",
+      "unfile": "Longreads in the folder are not deleted, they move to the root: {{count}} ({{names}}).",
+      "selectAll": "Select all longreads and folders",
+      "selectItem": "Select longread \"{{title}}\""
+    },
     "material": {
       "root": "Whole library",
       "tree": "Material folders",

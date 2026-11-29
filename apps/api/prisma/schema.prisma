@@ -1359,6 +1359,7 @@ model LibraryFolder {
   courses        Course[]        @relation("CourseFolder")
   assignments    Assignment[]    @relation("AssignmentFolder")
   materials      CourseMaterial[] @relation("MaterialFolder")
+  longreads      Longread[]       @relation("LongreadFolder")
 
   @@unique([organizationId, id])
   @@index([organizationId, scope, parentId])
@@ -2592,11 +2593,14 @@ model Longread {
   /// Who created it as a standalone longread; null for longreads that were moved from lessons. An instructor who is not
   /// an instructor of a course the longread is used in may still edit what they created.
   createdBy      String?             @map("created_by") @db.Uuid
+  /// PR 550: the folder of the longread list (scope `longread` of `LibraryFolder`); null = the root level.
+  folderId       String?             @map("folder_id") @db.Uuid
   createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt      DateTime?           @map("deleted_at") @db.Timestamptz
   organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   creator        User?               @relation("LongreadCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+  folder         LibraryFolder?      @relation("LongreadFolder", fields: [organizationId, folderId], references: [organizationId, id], onDelete: Restrict)
   document       LongreadDocument?
   placements     LongreadPlacement[]
   readings       LongreadReading[]
@@ -2606,6 +2610,7 @@ model Longread {
 
   @@unique([organizationId, slug])
   @@index([organizationId, deletedAt])
+  @@index([organizationId, folderId])
   @@map("longreads")
 }
 

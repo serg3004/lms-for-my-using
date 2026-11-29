@@ -289,6 +289,7 @@ export const permissionRouteMap: Readonly<Record<string, readonly PermissionActi
   'LongreadEntityController.detach': ['longread.edit'],
   'LongreadEntityController.duplicateChapter': ['longread.edit'],
   'LongreadEntityController.get': ['longread.edit'],
+  'LongreadEntityController.list': ['longread.edit'],
   'LongreadEntityController.getDraft': ['longread.edit'],
   'LongreadEntityController.listVersions': ['longread.edit'],
   'LongreadEntityController.preview': ['longread.edit'],

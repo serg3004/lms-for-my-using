@@ -7,6 +7,7 @@ const ChecklistAnswerSetsPage = lazy(() => import('../ChecklistAnswerSetsPage.js
 
 const ChecklistScalesPage = lazy(() => import('../ChecklistScalesPage.js').then((m) => ({ default: m.ChecklistScalesPage })));
 
+const AdminLongreadsPage = lazy(() => import('../AdminLongreadsPage.js').then((m) => ({ default: m.AdminLongreadsPage })));
 const LongreadEditorPage = lazy(() => import('../LongreadEditorPage.js').then((m) => ({ default: m.LongreadEditorPage })));
 
 const AssessmentEditorPage = lazy(() => import('../assessment-builder/AssessmentEditorPage.js').then((m) => ({ default: m.AssessmentEditorPage })));
@@ -67,6 +68,7 @@ export function AdminRoutes() {
     <Route path="/admin/courses" element={<AdminCoursesPage />} />
     <Route path="/admin/courses/:courseId" element={<AdminCourseBuilderPage />} />
     <Route path="/admin/lessons/:id/longread" element={<LongreadEditorPage />} />
+    <Route path="/admin/longreads" element={<AdminLongreadsPage />} />
     <Route path="/admin/longreads/:id" element={<LongreadEditorPage />} />
     <Route path="/admin/lessons" element={<AdminLessonsPage />} />
     <Route path="/admin/materials" element={<AdminMaterialsPage />} />

@@ -17,6 +17,7 @@ const FOLDER_ROLE_OPTIONS: Record<LibraryFolderScope, readonly string[]> = {
   course: ['manager', 'instructor'],
   assignment: ['manager', 'instructor'],
   material: ['instructor'],
+  longread: ['instructor'],
 };
 
 type Row<Item> = { kind: 'item'; item: Item } | { kind: 'folder'; item: LibraryFolder };
