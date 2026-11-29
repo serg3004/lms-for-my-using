@@ -125,6 +125,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
       <p>{t('longread.usedInWarning')}</p>
       {action(t('admin.longreadList.attach', 'Use in course'), () => setAttaching(true))}
       {action(t('admin.longreadAssign.open'), () => setAssigning(true))}
+      <Link className="admin-btn admin-btn--secondary" to={`${base}/longreads/${info.id}/analytics`}>{t('longreadAnalytics.open')}</Link>
       {placeError && <p className="admin-form__error" role="alert">{t('admin.longreadList.detachError', 'Unable to take the longread out of the course.')}</p>}
     </section> : initial.longreadId ? <p><Link to={`${base}/longreads/${initial.longreadId}`}>{t('longread.openLongread')}</Link></p> : null}
     {info && base === '/admin' && <ResetProgress info={info} />}

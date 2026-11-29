@@ -278,6 +278,8 @@ export const permissionRouteMap: Readonly<Record<string, readonly PermissionActi
   'LongreadEntityFilesController.preview': ['longread.edit'],
   'LongreadEntityFilesController.upload': ['longread.edit'],
   'LongreadAssignmentsController.mine': ['longread.read'],
+  'LongreadAssignmentsController.getAnalytics': ['longread.edit', 'user.update'],
+  'LongreadAssignmentsController.exportAnalytics': ['longread.edit', 'user.update'],
   'LongreadAssignmentsController.assignable': ['user.update'],
   'LongreadAssignmentsController.access': ['longread.read'],
   'LongreadAssignmentsController.listAssigned': ['longread.edit', 'user.update'],

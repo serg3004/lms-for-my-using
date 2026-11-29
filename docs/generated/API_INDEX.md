@@ -380,6 +380,8 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/longreads/standalone/mine` | `LongreadAssignments` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}` | `LongreadEntity` | `bearer` |
 | `PATCH` | `/api/v1/longreads/{id}` | `LongreadEntity` | `bearer` |
+| `GET` | `/api/v1/longreads/{id}/analytics` | `LongreadAssignments` | `bearer` |
+| `GET` | `/api/v1/longreads/{id}/analytics/export` | `LongreadAssignments` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/assignments` | `LongreadAssignments` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/assignments` | `LongreadAssignments` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/chapters/{chapterId}/duplicate` | `LongreadEntity` | `bearer` |

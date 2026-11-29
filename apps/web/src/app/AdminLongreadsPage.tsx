@@ -77,6 +77,7 @@ export function AdminLongreadsPage() {
     { key: 'actions', priority: 'secondary', label: '', render: (item) => <div className="td-actions">
       <Button variant="ghost" size="sm" type="button" onClick={() => setAttaching(item)}>{t('admin.longreadList.attach', 'Use in course')}</Button>
       {item.published && <Button variant="ghost" size="sm" type="button" onClick={() => setAssigning(item)}>{t('admin.longreadAssign.open')}</Button>}
+      <a href={`/admin/longreads/${encodeURIComponent(item.id)}/analytics`}>{t('longreadAnalytics.open')}</a>
     </div> },
   ];
 

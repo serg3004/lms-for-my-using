@@ -1,0 +1,179 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
+import ExcelJS from 'exceljs';
+import { z } from 'zod';
+import { learningHistorySchema } from '@lms/shared/longread-progress';
+
+import { PrismaService } from '../../database/prisma.service.js';
+import { CourseAccessPolicy, type CourseScopedUser } from '../course-access/public.js';
+import { ManagerTeamScope, isManagerTeamScoped, type TeamScopeActor } from '../manager-team-scope/public.js';
+import { LongreadAssignmentsService } from './longread-assignments.service.js';
+
+type Actor = CourseScopedUser & TeamScopeActor;
+type Status = 'not_started' | 'in_progress' | 'completed';
+type Row = { key: string; userId: string; status: Status; percent: number; chapter: string | null; startedAt: Date | null; completedAt: Date | null; updatedAt: Date | null; chapters: Record<string, { enteredAt: string; completedAt?: string }> };
+
+/** `place`: every place, the longread read on its own, or one course (its id). */
+export const analyticsQuerySchema = z.object({
+  place: z.union([z.literal('all'), z.literal('standalone'), z.string().uuid()]).default('all'),
+  page: z.coerce.number().int().min(1).max(10_000).default(1), perPage: z.coerce.number().int().min(1).max(100).default(25),
+}).strict();
+export const analyticsExportSchema = z.object({
+  place: z.union([z.literal('all'), z.literal('standalone'), z.string().uuid()]).default('all'),
+  locale: z.enum(['en', 'ru', 'kk', 'zh']).default('ru'),
+}).strict();
+export type AnalyticsQuery = z.output<typeof analyticsQuerySchema>;
+
+const median = (values: number[]) => {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b), middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle]! : Math.round((sorted[middle - 1]! + sorted[middle]!) / 2);
+};
+const share = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0);
+const limit = 5000;
+
+/**
+ * PR 553: analytics of one longread, by the place it is read in: on its own (reading rows) or in a course (progress of the
+ * lesson that holds it). Numbers of different places are never mixed: "all" is the sum of the places. A manager sees only
+ * the people of their team, an instructor only the courses they teach.
+ */
+@Injectable()
+export class LongreadAnalyticsService {
+  private readonly teamScope = new ManagerTeamScope();
+
+  constructor(private readonly prisma: PrismaService, private readonly assignments: LongreadAssignmentsService, private readonly policy: CourseAccessPolicy) {}
+
+  private async load(longreadId: string, actor: Actor) {
+    const longread = await this.assignments.assertCanManage(longreadId, actor);
+    const organizationId = actor.organizationId;
+    const userWhere: Prisma.UserWhereInput = { deletedAt: null, ...(isManagerTeamScoped(actor) ? this.teamScope.user(actor) : {}) };
+    const courseFilter: Prisma.CourseWhereInput = this.policy.isInstructorScoped(actor) ? this.policy.courseWhere(actor) : { deletedAt: null };
+    const document = await this.prisma.longreadDocument.findFirst({ where: { longreadId, organizationId }, select: { publishedRevision: { select: { number: true, snapshot: true } } } });
+    const snapshot = (document?.publishedRevision?.snapshot ?? []) as { anchor: string; title: string; hidden?: boolean }[];
+    const chapters = snapshot.filter((chapter) => !chapter.hidden).map(({ anchor, title }) => ({ anchor, title }));
+    const placements = await this.prisma.longreadPlacement.findMany({
+      where: { longreadId, organizationId, deletedAt: null, lesson: { deletedAt: null }, course: courseFilter },
+      select: { courseId: true, lessonId: true, course: { select: { title: true } } }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    });
+    const [standalone, progress, assigned] = await Promise.all([
+      this.prisma.longreadReading.findMany({
+        where: { longreadId, organizationId, user: userWhere }, orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }], take: limit,
+        select: { userId: true, status: true, score: true, createdAt: true, updatedAt: true, completedAt: true, longreadReadingState: true },
+      }),
+      placements.length ? this.prisma.progress.findMany({
+        where: { organizationId, deletedAt: null, lessonId: { in: placements.map((place) => place.lessonId) }, user: userWhere }, orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }], take: limit,
+        select: { userId: true, courseId: true, status: true, score: true, createdAt: true, updatedAt: true, completedAt: true, longreadReadingState: true },
+      }) : Promise.resolve([]),
+      this.prisma.longreadAssignment.findMany({ where: { longreadId, organizationId, user: userWhere }, select: { userId: true }, take: limit }),
+    ]);
+    const toRow = (key: string, item: { userId: string; status: string; score: number | null; createdAt: Date; updatedAt: Date; completedAt: Date | null; longreadReadingState: unknown }): Row => {
+      const state = (item.longreadReadingState ?? {}) as { version?: number; chapter?: string; learning?: unknown };
+      const parsed = learningHistorySchema.safeParse(state.learning);
+      const chaptersRead = parsed.success ? parsed.data[String(state.version)]?.chapters ?? {} : {};
+      const completed = item.status === 'completed';
+      return { key, userId: item.userId, status: completed ? 'completed' : 'in_progress', percent: completed ? 100 : item.score ?? 0, chapter: state.chapter ?? null,
+        startedAt: item.createdAt, completedAt: item.completedAt, updatedAt: item.updatedAt, chapters: chaptersRead };
+    };
+    const rows: Row[] = [...standalone.map((item) => toRow('standalone', item)), ...progress.map((item) => toRow(item.courseId, item))];
+    const reading = new Set(standalone.map((item) => item.userId));
+    const waiting: Row[] = assigned.filter((item) => !reading.has(item.userId)).map((item) => ({ key: 'standalone', userId: item.userId, status: 'not_started' as const, percent: 0, chapter: null, startedAt: null, completedAt: null, updatedAt: null, chapters: {} }));
+    return { longread, chapters, placements, rows: [...rows, ...waiting] };
+  }
+
+  async analytics(longreadId: string, actor: Actor, query: AnalyticsQuery) {
+    const data = await this.load(longreadId, actor);
+    const organizationId = actor.organizationId;
+    const titles = new Map(data.placements.map((place) => [place.courseId, place.course.title]));
+    if (query.place !== 'all' && query.place !== 'standalone' && !titles.has(query.place)) throw new NotFoundException('Place not found');
+    const keys = ['standalone', ...titles.keys()];
+    const summarize = (rows: Row[]) => {
+      const completed = rows.filter((row) => row.status === 'completed').length, inProgress = rows.filter((row) => row.status === 'in_progress').length;
+      const started = completed + inProgress;
+      return { readers: rows.length, completed, inProgress, notStarted: rows.length - started, completionPercent: share(completed, rows.length),
+        averageProgress: rows.length ? Math.round(rows.reduce((sum, row) => sum + row.percent, 0) / rows.length) : 0,
+        medianSecondsToFinish: median(rows.filter((row) => row.completedAt && row.startedAt).map((row) => Math.max(0, Math.round((row.completedAt!.getTime() - row.startedAt!.getTime()) / 1000)))) };
+    };
+    const inPlace = (rows: Row[]) => query.place === 'all' ? rows : rows.filter((row) => row.key === query.place);
+    const rows = inPlace(data.rows);
+    const places = keys.map((key) => ({ key, kind: key === 'standalone' ? 'standalone' as const : 'course' as const, title: key === 'standalone' ? null : titles.get(key)!, ...summarize(data.rows.filter((row) => row.key === key)) }));
+
+    const funnel = data.chapters.map((chapter) => {
+      const entered = rows.filter((row) => row.chapters[chapter.anchor]).length;
+      const done = rows.filter((row) => row.chapters[chapter.anchor]?.completedAt);
+      return { anchor: chapter.anchor, title: chapter.title, entered, completed: done.length, medianSeconds: median(done.map((row) => {
+        const item = row.chapters[chapter.anchor]!; return Math.max(0, Math.round((Date.parse(item.completedAt!) - Date.parse(item.enteredAt)) / 1000));
+      })) };
+    });
+
+    const courseIds = query.place === 'all' ? [...titles.keys()] : query.place === 'standalone' ? [] : [query.place];
+    const attemptPlace: Prisma.AssessmentAttemptWhereInput = query.place === 'standalone' ? { courseId: null } : query.place === 'all' ? { OR: [{ courseId: null }, { courseId: { in: courseIds } }] } : { courseId: { in: courseIds } };
+    const attempts = await this.prisma.assessmentAttempt.findMany({
+      where: { organizationId, deletedAt: null, countsTowardResults: true, status: 'completed', ...attemptPlace, assessment: { longreadId, deletedAt: null }, user: { deletedAt: null, ...(isManagerTeamScoped(actor) ? this.teamScope.user(actor) : {}) } },
+      select: { assessmentId: true, userId: true, passed: true, percentage: true, assessment: { select: { title: true } } }, take: limit,
+    });
+    const exercises = [...new Map(attempts.map((attempt) => [attempt.assessmentId, attempt.assessment.title])).entries()].map(([assessmentId, title]) => {
+      const mine = attempts.filter((attempt) => attempt.assessmentId === assessmentId);
+      return { assessmentId, title, attempts: mine.length, people: new Set(mine.map((attempt) => attempt.userId)).size, passed: mine.filter((attempt) => attempt.passed).length,
+        averagePercent: Math.round(mine.reduce((sum, attempt) => sum + attempt.percentage, 0) / mine.length) };
+    }).sort((a, b) => a.title.localeCompare(b.title));
+
+    const sorted = [...rows].sort((a, b) => (b.updatedAt?.getTime() ?? 0) - (a.updatedAt?.getTime() ?? 0) || a.userId.localeCompare(b.userId));
+    const slice = sorted.slice((query.page - 1) * query.perPage, query.page * query.perPage);
+    const people = await this.people(organizationId, slice.map((row) => row.userId));
+    const chapterTitle = new Map(data.chapters.map((chapter) => [chapter.anchor, chapter.title]));
+    return {
+      longread: { id: data.longread.id, title: data.longread.title }, place: query.place, places, summary: summarize(rows), chapters: funnel, exercises,
+      readers: {
+        total: rows.length, page: query.page, perPage: query.perPage,
+        items: slice.map((row) => ({
+          userId: row.userId, name: people.get(row.userId)?.name ?? '', department: people.get(row.userId)?.department ?? null, place: row.key === 'standalone' ? null : { courseId: row.key, title: titles.get(row.key)! },
+          status: row.status, percent: row.percent, chapter: row.chapter ? chapterTitle.get(row.chapter) ?? null : null, startedAt: row.startedAt, updatedAt: row.updatedAt, completedAt: row.completedAt,
+        })),
+      },
+    };
+  }
+
+  private async people(organizationId: string, ids: string[]) {
+    const [users, memberships] = await Promise.all([
+      this.prisma.user.findMany({ where: { organizationId, id: { in: ids } }, select: { id: true, firstName: true, lastName: true, email: true } }),
+      this.prisma.departmentMembership.findMany({ where: { organizationId, userId: { in: ids }, isPrimary: true, effectiveTo: null }, select: { userId: true, department: { select: { name: true } } } }),
+    ]);
+    const department = new Map(memberships.map((row) => [row.userId, row.department.name]));
+    return new Map(users.map((user) => [user.id, { name: [user.lastName, user.firstName].filter(Boolean).join(' ') || user.email, department: department.get(user.id) ?? null }]));
+  }
+
+  /** The same numbers as the page, as a workbook: summary, chapters, exercises and the full list of readers. */
+  async exportXlsx(longreadId: string, actor: Actor, place: AnalyticsQuery['place'], locale: keyof typeof labels) {
+    const all = await this.analytics(longreadId, actor, { place, page: 1, perPage: 100 });
+    const items = [...all.readers.items];
+    for (let page = 2; items.length < all.readers.total; page += 1) {
+      const next = await this.analytics(longreadId, actor, { place, page, perPage: 100 });
+      if (!next.readers.items.length) break;
+      items.push(...next.readers.items);
+    }
+    const text = labels[locale];
+    const placeName = (value: string, title: string | null) => value === 'standalone' ? text.standalone : title ?? '';
+    const workbook = new ExcelJS.Workbook();
+    const sheet = (name: string, headers: string[], rows: (string | number | null)[][]) => {
+      const worksheet = workbook.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 1 }] });
+      worksheet.columns = headers.map((header) => ({ header, width: Math.max(16, header.length + 4) }));
+      worksheet.getRow(1).font = { bold: true };
+      rows.forEach((row) => worksheet.addRow(row));
+    };
+    sheet(text.sheetSummary, [text.place, text.readers, text.completed, text.inProgress, text.notStarted, text.completion, text.averageProgress],
+      [...all.places.filter((item) => place === 'all' || item.key === place).map((item) => [placeName(item.key, item.title), item.readers, item.completed, item.inProgress, item.notStarted, item.completionPercent, item.averageProgress]),
+        [text.total, all.summary.readers, all.summary.completed, all.summary.inProgress, all.summary.notStarted, all.summary.completionPercent, all.summary.averageProgress]]);
+    sheet(text.sheetChapters, [text.chapter, text.entered, text.finished, text.medianMinutes], all.chapters.map((row) => [row.title, row.entered, row.completed, row.medianSeconds === null ? null : Math.round(row.medianSeconds / 6) / 10]));
+    sheet(text.sheetExercises, [text.exercise, text.attempts, text.people, text.passed, text.averageScore], all.exercises.map((row) => [row.title, row.attempts, row.people, row.passed, row.averagePercent]));
+    sheet(text.sheetReaders, [text.employee, text.department, text.place, text.status, text.progress, text.lastChapter, text.startedAt, text.finishedAt],
+      items.map((row) => [row.name, row.department, row.place ? row.place.title : text.standalone, text.statuses[row.status], row.percent, row.chapter, row.startedAt ? row.startedAt.toISOString() : null, row.completedAt ? row.completedAt.toISOString() : null]));
+    return { file: Buffer.from(await workbook.xlsx.writeBuffer()), title: all.longread.title };
+  }
+}
+
+const labels = {
+  en: { sheetSummary: 'Summary', sheetChapters: 'Chapters', sheetExercises: 'Exercises', sheetReaders: 'Readers', place: 'Place', standalone: 'On its own', total: 'Total', readers: 'Readers', completed: 'Finished', inProgress: 'Reading', notStarted: 'Not started', completion: 'Completion (%)', averageProgress: 'Average progress (%)', chapter: 'Chapter', entered: 'Opened', finished: 'Finished', medianMinutes: 'Median time to finish (min)', exercise: 'Exercise', attempts: 'Attempts', people: 'People', passed: 'Passed', averageScore: 'Average score (%)', employee: 'Employee', department: 'Department', status: 'Status', progress: 'Progress (%)', lastChapter: 'Chapter now', startedAt: 'Started (UTC)', finishedAt: 'Finished (UTC)', statuses: { not_started: 'Not started', in_progress: 'Reading', completed: 'Finished' } },
+  ru: { sheetSummary: 'Сводка', sheetChapters: 'Главы', sheetExercises: 'Упражнения', sheetReaders: 'Кто читает', place: 'Место', standalone: 'Самостоятельно', total: 'Итого', readers: 'Читателей', completed: 'Прочитали', inProgress: 'Читают', notStarted: 'Не начали', completion: 'Завершили (%)', averageProgress: 'Средний прогресс (%)', chapter: 'Глава', entered: 'Открыли', finished: 'Прошли', medianMinutes: 'Медианное время до завершения (мин)', exercise: 'Упражнение', attempts: 'Попытки', people: 'Человек', passed: 'Сдали', averageScore: 'Средний балл (%)', employee: 'Сотрудник', department: 'Подразделение', status: 'Статус', progress: 'Прогресс (%)', lastChapter: 'Сейчас в главе', startedAt: 'Начал (UTC)', finishedAt: 'Закончил (UTC)', statuses: { not_started: 'Не начал', in_progress: 'Читает', completed: 'Прочитал' } },
+  kk: { sheetSummary: 'Жиынтық', sheetChapters: 'Тараулар', sheetExercises: 'Жаттығулар', sheetReaders: 'Кім оқиды', place: 'Орны', standalone: 'Өз бетінше', total: 'Барлығы', readers: 'Оқырмандар', completed: 'Оқып бітірді', inProgress: 'Оқып жатыр', notStarted: 'Бастаған жоқ', completion: 'Аяқтау (%)', averageProgress: 'Орташа прогресс (%)', chapter: 'Тарау', entered: 'Ашты', finished: 'Өтті', medianMinutes: 'Аяқтауға кеткен медиан уақыт (мин)', exercise: 'Жаттығу', attempts: 'Талпыныстар', people: 'Адам', passed: 'Тапсырды', averageScore: 'Орташа ұпай (%)', employee: 'Қызметкер', department: 'Бөлімше', status: 'Мәртебе', progress: 'Прогресс (%)', lastChapter: 'Қазіргі тарау', startedAt: 'Бастады (UTC)', finishedAt: 'Аяқтады (UTC)', statuses: { not_started: 'Бастаған жоқ', in_progress: 'Оқып жатыр', completed: 'Оқып бітірді' } },
+  zh: { sheetSummary: '汇总', sheetChapters: '章节', sheetExercises: '练习', sheetReaders: '阅读者', place: '位置', standalone: '独立阅读', total: '合计', readers: '阅读人数', completed: '已读完', inProgress: '阅读中', notStarted: '未开始', completion: '完成率 (%)', averageProgress: '平均进度 (%)', chapter: '章节', entered: '打开', finished: '读完', medianMinutes: '完成用时中位数（分钟）', exercise: '练习', attempts: '作答次数', people: '人数', passed: '通过', averageScore: '平均得分 (%)', employee: '员工', department: '部门', status: '状态', progress: '进度 (%)', lastChapter: '当前章节', startedAt: '开始 (UTC)', finishedAt: '完成 (UTC)', statuses: { not_started: '未开始', in_progress: '阅读中', completed: '已读完' } },
+} as const;

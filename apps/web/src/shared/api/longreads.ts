@@ -1,7 +1,7 @@
 import type { LongreadCompletion } from '@lms/shared/longread-progress';
 import type { ExerciseStates, ExerciseResult, PublicExerciseQuestion, WriteLongreadQuestion } from '@lms/shared/longread-exercises';
 import type { AssessmentAnswer, QuestionDefinition, QuestionType, QuestionScoringMode } from '@lms/shared/assessment-question-types';
-import { apiRequest } from '../apiClient.js';
+import { apiDownloadRequest, apiRequest } from '../apiClient.js';
 import type { EmbedSource } from '@lms/shared/longread-media';
 
 export type LongreadBlock = {
@@ -107,3 +107,18 @@ export const assignLongread = (id: string, input: { target: LongreadAssignmentTa
 export const setLongreadLink = (id: string, enable: boolean) => apiRequest<{ token: string | null }>(`${assignPath(id)}/link`, { method: enable ? 'POST' : 'DELETE' });
 export const openLongreadLink = (id: string, token: string) => apiRequest<{ allowed: true; title: string }>(`${assignPath(id)}/link/open`, { method: 'POST', body: JSON.stringify({ token }) });
 export const getLongreadAccess = (id: string, signal?: AbortSignal) => apiRequest<{ allowed: true; title: string }>(`${assignPath(id)}/standalone/access`, { signal });
+
+/** PR 553: analytics of one longread by the place it is read in. */
+export type LongreadAnalyticsSummary = { readers: number; completed: number; inProgress: number; notStarted: number; completionPercent: number; averageProgress: number; medianSecondsToFinish: number | null };
+export type LongreadAnalytics = {
+  longread: { id: string; title: string }; place: string;
+  places: (LongreadAnalyticsSummary & { key: string; kind: 'standalone' | 'course'; title: string | null })[];
+  summary: LongreadAnalyticsSummary;
+  chapters: { anchor: string; title: string; entered: number; completed: number; medianSeconds: number | null }[];
+  exercises: { assessmentId: string; title: string; attempts: number; people: number; passed: number; averagePercent: number }[];
+  readers: { total: number; page: number; perPage: number; items: { userId: string; name: string; department: string | null; place: { courseId: string; title: string } | null; status: LongreadReadingStatus; percent: number; chapter: string | null; startedAt: string | null; updatedAt: string | null; completedAt: string | null }[] };
+};
+export const getLongreadAnalytics = (id: string, query: { place: string; page: number }, signal?: AbortSignal) =>
+  apiRequest<LongreadAnalytics>(`${assignPath(id)}/analytics?${new URLSearchParams({ place: query.place, page: String(query.page), perPage: '25' })}`, { signal });
+export const downloadLongreadAnalytics = (id: string, place: string, locale: string) =>
+  apiDownloadRequest(`${assignPath(id)}/analytics/export?${new URLSearchParams({ place, locale })}`, 60_000);
