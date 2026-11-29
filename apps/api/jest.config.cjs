@@ -27,6 +27,7 @@ module.exports = {
     '/src/integration/assessment-co-editing\\.database\\.spec\\.ts$',
     '/src/integration/assessment-feedback\\.database\\.spec\\.ts$',
     '/src/integration/assessment-attempt-report\\.database\\.spec\\.ts$',
+    '/src/integration/assessment-acceptance\\.database\\.spec\\.ts$',
     '/src/integration/assessment-description\\.database\\.spec\\.ts$',
     '/src/integration/assessment-description\\.database\\.spec\\.ts$',
     '/src/integration/assessment-folders\\.database\\.spec\\.ts$',
