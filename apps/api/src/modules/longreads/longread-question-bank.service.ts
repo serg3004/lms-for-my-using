@@ -4,37 +4,41 @@ import { Prisma } from '@prisma/client';
 import { type WriteLongreadQuestion, writeLongreadQuestionSchema } from '@lms/shared/longread-exercises';
 import { validateQuestionDefinition } from '../../common/assessment-question-definition.js';
 import { PrismaService } from '../../database/prisma.service.js';
+import { documentWhere, placementLessons, refLessonId, type DocRef } from './longread-document-ref.js';
 import { LongreadsService } from './longreads.service.js';
 
 @Injectable()
 export class LongreadQuestionBankService {
   constructor(private readonly prisma: PrismaService, private readonly drafts: LongreadsService) {}
-  async list(lessonId: string, organizationId: string) {
-    await this.drafts.getDraft(lessonId, organizationId);
-    return this.prisma.assessment.findMany({ where: { lessonId, organizationId, deletedAt: null }, orderBy: { createdAt: 'asc' },
+  /** The tests of a longread are found by the longread itself (PR 549), so a longread in no course has them too. */
+  async list(ref: DocRef, organizationId: string) {
+    const draft = await this.drafts.getDraft(ref, organizationId);
+    return this.prisma.assessment.findMany({ where: { organizationId, deletedAt: null, ...(draft.longreadId ? { longreadId: draft.longreadId } : { lessonId: draft.lessonId }) }, orderBy: { createdAt: 'asc' },
       select: { id: true, title: true, passingScore: true, maxAttempts: true, questions: { where: { deletedAt: null }, orderBy: [{ order: 'asc' }, { id: 'asc' }], include: { options: { where: { deletedAt: null }, orderBy: { order: 'asc' } } } } } });
   }
-  async save(lessonId: string, organizationId: string, revision: number, raw: WriteLongreadQuestion, createdBy?: string) {
+  async save(ref: DocRef, organizationId: string, revision: number, raw: WriteLongreadQuestion, createdBy?: string) {
     const input = writeLongreadQuestionSchema.parse(raw), definition = validateQuestionDefinition(input.type, input.definition);
     if (definition ? input.options.length !== 0 : input.options.length < 2 || !input.options.some((option) => option.isCorrect) || input.type !== 'multiple_choice' && input.options.filter((option) => option.isCorrect).length !== 1) throw new BadRequestException('Invalid question options');
     if (new Set(input.options.flatMap((option) => option.id ? [option.id] : [])).size !== input.options.filter((option) => option.id).length) throw new BadRequestException('Duplicate option ids');
     await this.drafts.ensureEnabled(organizationId);
     return this.prisma.$transaction(async (tx) => {
-      const document = await tx.longreadDocument.findFirst({ where: { lessonId, organizationId, lesson: { deletedAt: null } }, select: { id: true } });
-      if (!document) throw new NotFoundException('Longread not found');
+      const document = await tx.longreadDocument.findFirst({ where: documentWhere(ref, organizationId), select: { id: true, longreadId: true, longread: { select: { title: true } } } });
+      if (!document?.longreadId) throw new NotFoundException('Longread not found');
+      const longreadId = document.longreadId;
       await tx.$queryRaw`SELECT id FROM longread_documents WHERE id = ${document.id}::uuid FOR UPDATE`;
       const current = await tx.longreadDocument.findUniqueOrThrow({ where: { id: document.id } });
       if (current.draftRevision !== revision) throw new ConflictException('Longread draft changed');
-      const lesson = await tx.lesson.findFirstOrThrow({ where: { id: lessonId, organizationId }, select: { courseId: true, title: true } });
+      const anchor = (await placementLessons(tx, organizationId, document.id, refLessonId(ref)))[0];
+      const lesson = anchor ? await tx.lesson.findFirstOrThrow({ where: { id: anchor.lessonId, organizationId }, select: { courseId: true, title: true } }) : null;
       if (input.questionId) await tx.$queryRaw`SELECT id FROM assessment_questions WHERE id = ${input.questionId}::uuid FOR UPDATE`;
-      const existing = input.questionId ? await tx.assessmentQuestion.findFirst({ where: { id: input.questionId, organizationId, deletedAt: null, assessment: { lessonId, organizationId, deletedAt: null } } }) : null;
+      const existing = input.questionId ? await tx.assessmentQuestion.findFirst({ where: { id: input.questionId, organizationId, deletedAt: null, assessment: { longreadId, organizationId, deletedAt: null } } }) : null;
       if (input.questionId && !existing) throw new NotFoundException('Question not found');
       if (existing?.bankEntryId) throw new ConflictException('Edit the shared bank question in the question bank');
       if (existing && (!input.updatedAt || existing.updatedAt.toISOString() !== input.updatedAt)) throw new ConflictException('Question changed');
       if (existing && input.assessmentId && input.assessmentId !== existing.assessmentId) throw new BadRequestException('Cannot move question to another assessment');
-      let assessment = existing || input.assessmentId ? await tx.assessment.findFirst({ where: { id: existing?.assessmentId ?? input.assessmentId, lessonId, organizationId, deletedAt: null } }) : await tx.assessment.findFirst({ where: { lessonId, organizationId, deletedAt: null }, orderBy: { createdAt: 'asc' } });
+      let assessment = existing || input.assessmentId ? await tx.assessment.findFirst({ where: { id: existing?.assessmentId ?? input.assessmentId, longreadId, organizationId, deletedAt: null } }) : await tx.assessment.findFirst({ where: { longreadId, organizationId, deletedAt: null }, orderBy: { createdAt: 'asc' } });
       if (input.assessmentId && !assessment) throw new NotFoundException('Assessment not found');
-      if (!assessment) assessment = await tx.assessment.create({ data: { organizationId, courseId: lesson.courseId, lessonId, title: lesson.title, createdBy, isLongreadExercise: true, slug: `longread-${randomUUID()}`, availableAfterCourseCompletion: false, status: 'draft' } });
+      if (!assessment) assessment = await tx.assessment.create({ data: { organizationId, courseId: lesson?.courseId ?? null, lessonId: anchor?.lessonId ?? null, longreadId, title: lesson?.title ?? document.longread?.title ?? 'Longread', createdBy, isLongreadExercise: true, slug: `longread-${randomUUID()}`, availableAfterCourseCompletion: false, status: 'draft' } });
       await tx.assessment.update({ where: { id: assessment.id }, data: { passingScore: input.assessmentPassingScore, maxAttempts: input.assessmentMaxAttempts } });
       const data = { type: input.type, title: input.title, text: input.text, material: input.material, definition: definition ?? Prisma.DbNull, scoringMode: input.scoringMode };
       const question = existing ? await tx.assessmentQuestion.update({ where: { id: existing.id }, data }) : await tx.assessmentQuestion.create({ data: { ...data, organizationId, assessmentId: assessment.id } });

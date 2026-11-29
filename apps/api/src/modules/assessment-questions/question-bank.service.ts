@@ -163,13 +163,18 @@ export class QuestionBankService {
         });
         updatedOptions.set(placement.id, updated.options);
       }
+      // PR 549: a longread used in no course has no lesson in `usage`; its placements name the longread itself.
+      const standalone = await tx.assessmentPlacement.findMany({
+        where: { organizationId, deletedAt: null, longreadBlockId: { not: null }, longreadId: { not: null }, assessment: { id: { in: affected.map((item) => item.id) } } },
+        select: { longreadId: true },
+      });
       await refreshPublishedAssessmentExercises(tx, organizationId, usage.longreads.map(({ id }) => id), (old) => {
         const options = updatedOptions.get(old.id);
         return options ? {
           ...old, title: content.title, type: content.type, text: content.text ?? null, imageUrl: content.imageUrl ?? null, material: content.material ?? null,
           definition: content.definition ?? null, scoringMode: content.scoringMode, options,
         } : old;
-      }, actorId);
+      }, actorId, [...new Set(standalone.flatMap(({ longreadId }) => longreadId ? [longreadId] : []))]);
       for (const assessment of affected) {
         await tx.auditLog.create({ data: {
           organizationId, actorId, action: 'assessment.question-bank.update', targetType: 'assessment',

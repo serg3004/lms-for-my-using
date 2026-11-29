@@ -337,7 +337,7 @@ export type AssessmentAttemptSummary = {
 
 export type AssessmentAttemptResult = {
   effectiveResult?: EffectiveAssessmentResult;
-  longread?: { lessonId: string; version: number };
+  longread?: { lessonId: string | null; longreadId?: string | null; version: number };
   id: string;
   organizationId: string;
   assessmentId: string;

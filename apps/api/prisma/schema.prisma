@@ -1251,6 +1251,8 @@ model Assessment {
   organizationId                 String               @map("organization_id") @db.Uuid
   courseId                       String?              @map("course_id") @db.Uuid
   lessonId                       String?              @map("lesson_id") @db.Uuid
+  /// PR 549: the longread whose exercise this test is (any place of it); null for ordinary tests.
+  longreadId                     String?              @map("longread_id") @db.Uuid
   createdBy                      String?              @map("created_by") @db.Uuid
   /// PR 584: who besides the administrator, the author and (for their team) managers may assign the test and manage its link.
   assignRoles                    String[]             @default([]) @map("assign_roles")
@@ -1282,6 +1284,7 @@ model Assessment {
   organization                   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   course                         Course?              @relation(fields: [courseId], references: [id], onDelete: SetNull)
   lesson                         Lesson?              @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  longread                       Longread?            @relation(fields: [longreadId], references: [id], onDelete: SetNull)
   creator                        User?                @relation(fields: [createdBy], references: [id], onDelete: SetNull)
   folder                         AssessmentFolder?    @relation(fields: [organizationId, folderId], references: [organizationId, id], onDelete: Restrict)
   questions                      AssessmentQuestion[]
@@ -1303,6 +1306,7 @@ model Assessment {
   @@index([organizationId, createdAt, id])
   @@index([courseId, status])
   @@index([lessonId])
+  @@index([longreadId])
   @@index([organizationId, folderId])
   @@index([organizationId, createdBy])
   @@map("assessments")
@@ -1384,6 +1388,8 @@ model AssessmentPlacement {
   courseId        String?             @map("course_id") @db.Uuid
   lessonId        String?             @map("lesson_id") @db.Uuid
   longreadBlockId String?             @map("longread_block_id") @db.Uuid
+  /// PR 549: for a longread block, the longread itself (the course and lesson stay empty for a longread used in no course).
+  longreadId      String?             @map("longread_id") @db.Uuid
   locationKey     String              @map("location_key")
   legacy          Boolean             @default(false)
   deletedAt       DateTime?           @map("deleted_at") @db.Timestamptz
@@ -1391,10 +1397,12 @@ model AssessmentPlacement {
   assessment      Assessment          @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
   course          Course?             @relation(fields: [courseId], references: [id], onDelete: SetNull)
   lesson          Lesson?             @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  longread        Longread?           @relation(fields: [longreadId], references: [id], onDelete: SetNull)
   attempts        AssessmentAttempt[]
 
   @@unique([assessmentId, locationKey])
   @@index([organizationId, courseId, deletedAt])
+  @@index([longreadId])
   @@map("assessment_placements")
 }
 
@@ -1555,9 +1563,9 @@ model AssessmentAttempt {
   lockedAnswers       Json?                     @map("locked_answers")
   longreadMetadata    Json?                     @map("longread_metadata")
 
-  @@unique([userId, longreadRevisionId, longreadBlockId, longreadSequence], map: "assessment_lr_sequence_key")
-  @@unique([userId, longreadRevisionId, longreadBlockId, longreadRequestId], map: "assessment_lr_request_key")
-  @@unique([userId, longreadRevisionId, assessmentId, longreadResultKey], map: "assessment_lr_result_key")
+  @@unique([userId, courseId, longreadRevisionId, longreadBlockId, longreadSequence], map: "assessment_lr_sequence_key")
+  @@unique([userId, courseId, longreadRevisionId, longreadBlockId, longreadRequestId], map: "assessment_lr_request_key")
+  @@unique([userId, courseId, longreadRevisionId, assessmentId, longreadResultKey], map: "assessment_lr_result_key")
   @@index([longreadRevisionId, userId, longreadBlockId], map: "assessment_attempts_lr_scope_idx")
   @@index([organizationId, status])
   @@index([assessmentId, status])
@@ -2593,6 +2601,8 @@ model Longread {
   placements     LongreadPlacement[]
   readings       LongreadReading[]
   resets         LongreadProgressReset[]
+  assessments    Assessment[]
+  assessmentPlacements AssessmentPlacement[]
 
   @@unique([organizationId, slug])
   @@index([organizationId, deletedAt])

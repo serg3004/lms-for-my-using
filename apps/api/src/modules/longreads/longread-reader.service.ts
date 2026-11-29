@@ -87,7 +87,8 @@ export class LongreadReaderService {
       // The record is keyed by the anchor stored in the version, never by the text of the request.
       const key = snapshot.chapters[index]!.anchor;
       if (!learning.chapters[key]) learning.chapters[key] = { enteredAt: now.toISOString(), passed: [] };
-      const attempts = await tx.assessmentAttempt.findMany({ where: { organizationId: actor.organizationId, userId: actor.id, longreadRevisionId: row.longreadRevision.id, deletedAt: null }, select: { status: true, longreadBlockId: true, assessmentId: true, countsTowardResults: true, answers: { where: { deletedAt: null }, select: { isCorrect: true } } } });
+      // Exercise results count in the place they were answered in (PR 549): the course, or reading alone.
+      const attempts = await tx.assessmentAttempt.findMany({ where: { organizationId: actor.organizationId, userId: actor.id, courseId: longreadId ? null : (row as { courseId: string }).courseId, longreadRevisionId: row.longreadRevision.id, deletedAt: null }, select: { status: true, longreadBlockId: true, assessmentId: true, countsTowardResults: true, answers: { where: { deletedAt: null }, select: { isCorrect: true } } } });
       let completion = await completionState(tx, row.longreadRevision.documentId, snapshot, learning, attempts, now);
       const current = completion.chapters[index]!;
       const saved = learning.chapters[key]!;
@@ -128,7 +129,7 @@ export class LongreadReaderService {
     const chapters = draft.chapters.filter((chapter) => !chapter.hidden);
     const selected = chapterId ? chapters.find((chapter) => chapter.id === chapterId) : chapters[0];
     if (!selected) throw new NotFoundException('Longread chapter not found');
-    const captured = await captureExerciseQuestions(this.prisma, draft.lessonId, organizationId, chapters);
+    const captured = await captureExerciseQuestions(this.prisma, { lessonId: draft.lessonId, longreadId: draft.longreadId ?? null }, organizationId, chapters);
     const projected = captured.chapters.map((chapter) => ({ ...chapter, blocks: chapter.blocks.map(({ question, ...block }) => ({ ...block, ...(question ? { question: publicExerciseQuestion(question, `preview:${block.id}`) } : {}) })) }));
     const snapshot = { ...draft, version: draft.revision, chapters: visibleReaderChapters(projected as unknown as ReaderSnapshot['chapters']) };
     return { ...readerView(snapshot, { version: draft.revision, chapter: selected.anchor, headingIndex: null, maxReached: chapters.length - 1 }, undefined, true), draftRevision: draft.revision };

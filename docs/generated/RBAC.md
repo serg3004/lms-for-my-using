@@ -148,8 +148,8 @@ Owner: `packages/shared/src/permission-catalog.ts`; the route table is `apps/api
 | `lesson.edit` | courses | `own`, `organization` | yes | `lesson.read` | `lessonsCreate` | `admin`, `instructor` | 5 |
 | `material.read` | courses | `own`, `organization` | yes | - | `courseMaterialsRead` | `admin`, `manager`, `instructor`, `learner` | 3 |
 | `material.edit` | courses | `own`, `organization` | yes | `material.read` | `courseMaterialsCreate` | `admin`, `instructor` | 14 |
-| `longread.read` | longreads | `own`, `organization` | yes | - | `lessonsRead` | `admin`, `manager`, `instructor`, `learner` | 8 |
-| `longread.edit` | longreads | `own`, `organization` | yes | `longread.read` | `lessonsCreate` | `admin`, `instructor` | 35 |
+| `longread.read` | longreads | `own`, `organization` | yes | - | `lessonsRead` | `admin`, `manager`, `instructor`, `learner` | 10 |
+| `longread.edit` | longreads | `own`, `organization` | yes | `longread.read` | `lessonsCreate` | `admin`, `instructor` | 45 |
 | `assessment.read` | tests | `own`, `organization` | yes | - | `assessmentsRead` | `admin`, `manager`, `instructor`, `learner` | 3 |
 | `assessment.author` | tests | `own`, `organization` | yes | `assessment.read` | `assessmentsCreate` | `admin`, `instructor` | 35 |
 | `assessment.question.read` | tests | `own`, `organization` | yes | - | `assessmentQuestionsRead` | `admin`, `manager`, `instructor` | 2 |
@@ -157,7 +157,7 @@ Owner: `packages/shared/src/permission-catalog.ts`; the route table is `apps/api
 | `assessment.option.read` | tests | `own`, `organization` | yes | - | `assessmentAnswerOptionsRead` | `admin`, `manager`, `instructor` | 1 |
 | `assessment.option.edit` | tests | `own`, `organization` | yes | `assessment.option.read` | `assessmentAnswerOptionsCreate` | `admin`, `instructor` | 3 |
 | `assessment.answer.review` | tests | `organization` | yes | - | `assessmentAnswerReview` | `admin`, `instructor`, `manager`, `mentor`, `learner` | 2 |
-| `assessment.attempt.start` | tests | `own` | yes | - | `assessmentAttemptsCreate` | `admin`, `manager`, `instructor`, `learner` | 5 |
+| `assessment.attempt.start` | tests | `own` | yes | - | `assessmentAttemptsCreate` | `admin`, `manager`, `instructor`, `learner` | 7 |
 | `report.summary.read` | reports | `team`, `department`, `organization` | yes | - | `reportsRead` | `admin`, `manager` | 1 |
 | `report.team.read` | reports | `team`, `department` | yes | - | `managerTeamSummaryRead` | `admin`, `manager` | 2 |
 | `report.course.read` | reports | `team`, `department`, `organization` | yes | - | `courseAnalyticsRead` | `admin`, `manager`, `instructor` | 4 |

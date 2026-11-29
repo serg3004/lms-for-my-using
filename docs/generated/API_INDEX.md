@@ -382,6 +382,18 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/longreads/{id}/draft` | `LongreadEntity` | `bearer` |
 | `PUT` | `/api/v1/longreads/{id}/draft` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/embed/resolve` | `LongreadEntity` | `bearer` |
+| `GET` | `/api/v1/longreads/{id}/exercises` | `LongreadEntity` | `bearer` |
+| `POST` | `/api/v1/longreads/{id}/exercises/finish` | `LongreadEntity` | `bearer` |
+| `POST` | `/api/v1/longreads/{id}/exercises/{blockId}/attempts` | `LongreadEntity` | `bearer` |
+| `POST` | `/api/v1/longreads/{id}/exercises/{blockId}/preview` | `LongreadEntity` | `bearer` |
+| `POST` | `/api/v1/longreads/{id}/files` | `LongreadEntityFiles` | `bearer` |
+| `GET` | `/api/v1/longreads/{id}/files/{fileId}` | `LongreadEntityFiles` | `bearer` |
+| `POST` | `/api/v1/longreads/{id}/files/{fileId}/content` | `LongreadEntityFiles` | `bearer` |
+| `GET` | `/api/v1/longreads/{id}/files/{fileId}/download` | `LongreadEntityFiles` | `bearer` |
+| `POST` | `/api/v1/longreads/{id}/files/{fileId}/multipart` | `LongreadEntityFiles` | `bearer` |
+| `DELETE` | `/api/v1/longreads/{id}/files/{fileId}/multipart/{uploadId}` | `LongreadEntityFiles` | `bearer` |
+| `POST` | `/api/v1/longreads/{id}/files/{fileId}/multipart/{uploadId}/complete` | `LongreadEntityFiles` | `bearer` |
+| `GET` | `/api/v1/longreads/{id}/files/{fileId}/preview` | `LongreadEntityFiles` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/placements` | `LongreadEntity` | `bearer` |
 | `DELETE` | `/api/v1/longreads/{id}/placements/{placementId}` | `LongreadEntity` | `bearer` |
 | `PUT` | `/api/v1/longreads/{id}/position` | `LongreadEntity` | `bearer` |
@@ -390,6 +402,8 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/longreads/{id}/publish` | `LongreadEntity` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/publish-check` | `LongreadEntity` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/published` | `LongreadEntity` | `bearer` |
+| `GET` | `/api/v1/longreads/{id}/questions` | `LongreadEntity` | `bearer` |
+| `POST` | `/api/v1/longreads/{id}/questions` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/unpublish` | `LongreadEntity` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/versions` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/versions/{number}/restore` | `LongreadEntity` | `bearer` |

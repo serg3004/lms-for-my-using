@@ -25,7 +25,6 @@ import { ListPreview, TextPreview } from '../features/longread-editor/BlockPrevi
 import { CompositeBlockEditor } from '../features/longread-editor/CompositeBlocks.js';
 import '../features/longread-editor/editor.css';
 
-const courseOnlyTypes: string[] = ['image', 'attachments', 'audio', 'video', 'exercise'];
 const LongreadPreview = lazy(() => import('../features/longread-reader/LongreadPreview.js'));
 
 export function LongreadEditorPage() {
@@ -54,10 +53,9 @@ function Editor({ initial, title, target, info, base, back, reload }: { initial:
   const { t } = useTranslation();
   const [questionBusy, setQuestionBusy] = useState(false);
   const editor = useLongreadEditor(initial, questionBusy, target);
-  /** Files, images and exercises hang on a lesson of a course until they move onto the longread itself. */
-  const lessonId = initial.lessonId ?? '';
-  const hasLesson = Boolean(lessonId);
-  const addable = hasLesson ? blockTypes : blockTypes.filter((type) => !courseOnlyTypes.includes(type));
+  /** Files, images and exercises hang on the longread itself (or on its lesson when it is opened through a course), so they work without a course. */
+  const lessonId = target;
+  const addable = blockTypes;
   const [publishing, setPublishing] = useState(false), [publishMessage, setPublishMessage] = useState('');
   const { chapters } = editor.document;
   const [chapterKey, setChapterKey] = useState(chapters[0]!.key);
@@ -117,7 +115,6 @@ function Editor({ initial, title, target, info, base, back, reload }: { initial:
         : <p>{t('longread.usedInNone')}</p>}
       {info.otherCourses > 0 && <p>{t('longread.usedInOthers', { count: info.otherCourses })}</p>}
       <p>{t('longread.usedInWarning')}</p>
-      {!hasLesson && <p>{t('longread.needsCourse')}</p>}
     </section> : initial.longreadId ? <p><Link to={`${base}/longreads/${initial.longreadId}`}>{t('longread.openLongread')}</Link></p> : null}
     {info && base === '/admin' && <ResetProgress info={info} />}
     {(editor.status === 'error' || editor.status === 'conflict' || editor.status === 'invalid') && <section className="lr-warning" role="alert">
@@ -126,7 +123,7 @@ function Editor({ initial, title, target, info, base, back, reload }: { initial:
       {action(t('longread.copyEdits'), () => { setRecovery(editor.recovery()); setCopied(false); })}
     </section>}
     <ReaderSettings settings={editor.document.settings ?? initial.settings} onChange={(patch) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), ...patch } }))} />
-    {hasLesson && <CoverEditor lessonId={lessonId} label={t('longreadFiles.documentCover')} value={editor.document.settings?.cover} onChange={(cover) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), cover } }))} />}
+    <CoverEditor lessonId={lessonId} label={t('longreadFiles.documentCover')} value={editor.document.settings?.cover} onChange={(cover) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), cover } }))} />
     <Dialog open={preview} onClose={() => setPreview(false)} labelledBy="longread-preview-title" className="admin-preview-overlay" initialFocusRef={previewClose}>
       {preview && <div style={{ maxWidth: 1400, marginInline: 'auto' }}>
         <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, position: 'sticky', top: 0, zIndex: 2, background: 'var(--color-surface)', padding: 8 }}>
@@ -169,7 +166,7 @@ function Editor({ initial, title, target, info, base, back, reload }: { initial:
             {action(t('longread.delete'), () => setRemove({ chapter: chapter.key }), chapters.length === 1)}
           </div>
         </div>
-        {hasLesson && <CoverEditor lessonId={lessonId} label={t('longreadFiles.chapterCover')} value={chapter.cover} onChange={(cover) => updateChapter((item) => ({ ...item, cover }))} />}
+        <CoverEditor lessonId={lessonId} label={t('longreadFiles.chapterCover')} value={chapter.cover} onChange={(cover) => updateChapter((item) => ({ ...item, cover }))} />
         {!chapter.blocks.length && <p>{t('longread.empty')}</p>}
         {chapter.blocks.map((block, index) => <article key={block.key} className={`admin-card lr-panel lr-block${block.key === blockKey ? ' lr-selected' : ''}`} aria-label={`${index + 1}. ${label(block)}`} onKeyDown={(event) => {
           if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) { event.preventDefault(); moveBlock(block.key, event.key === 'ArrowUp' ? -1 : 1); }

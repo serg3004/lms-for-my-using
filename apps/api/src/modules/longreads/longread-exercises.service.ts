@@ -8,7 +8,8 @@ import { recordCompletedAssessment } from '../../common/assessment-recording.js'
 import { stableJson } from '../../common/stable-json.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import type { CurrentUser } from '../auth/public.js';
-import { LongreadReaderService } from './longread-reader.service.js';
+import { documentWhere, type DocRef } from './longread-document-ref.js';
+import { LongreadReaderService, type ReadPlace } from './longread-reader.service.js';
 import { LongreadsService } from './longreads.service.js';
 import { captureExerciseQuestions, visibleExercises, type ExerciseSnapshotBlock } from './longread-exercise-snapshot.js';
 import type { SnapshotChapter } from './longread-publish-check.js';
@@ -37,28 +38,46 @@ function result(attempt: ComponentAttempt, block: ExerciseSnapshotBlock) {
 export class LongreadExercisesService {
   constructor(private readonly prisma: PrismaService, private readonly reader: LongreadReaderService, private readonly drafts: LongreadsService) {}
 
-  private async context(lessonId: string, actor: CurrentUser, version: number) {
-    const view = await this.reader.read(lessonId, actor);
+  /**
+   * Where the person reads (PR 549): a course lesson, or the longread on its own. Attempts, results and the limits on them
+   * belong to that place, so the same longread in two courses, or read alone, never mixes them.
+   */
+  private async context(place: ReadPlace, actor: CurrentUser, version: number) {
+    const view = await this.reader.read(place, actor);
     if (view.version !== version) throw new ConflictException('Longread version changed');
-    const progress = await this.prisma.progress.findFirst({ where: { lessonId, userId: actor.id, organizationId: actor.organizationId, deletedAt: null,
-      longreadRevision: { organizationId: actor.organizationId, number: version, document: { lessonId, organizationId: actor.organizationId } } }, select: { id: true } });
-    if (!progress) throw new NotFoundException('Longread not found');
+    const longreadId = typeof place === 'object' && 'longreadId' in place ? place.longreadId : null;
+    const lessonId = longreadId ? null : typeof place === 'string' ? place : (place as { lessonId: string }).lessonId;
+    const revision = { organizationId: actor.organizationId, number: version };
+    const row = longreadId
+      ? await this.prisma.longreadReading.findFirst({ where: { longreadId, userId: actor.id, organizationId: actor.organizationId, longreadRevision: revision }, select: { id: true } })
+      : await this.prisma.progress.findFirst({ where: { lessonId: lessonId!, userId: actor.id, organizationId: actor.organizationId, deletedAt: null,
+        longreadRevision: { ...revision, document: documentWhere(lessonId!, actor.organizationId) } }, select: { id: true } });
+    if (!row) throw new NotFoundException('Longread not found');
     const available = new Set(view.chapters.flatMap((chapter) => chapter.blocks.map((block) => block.id).filter((id): id is string => !!id)));
-    return { progressId: progress.id, available };
+    return { rowId: row.id, longreadId, lessonId, available };
   }
 
-  private async locked(tx: Prisma.TransactionClient, progressId: string, lessonId: string, actor: CurrentUser, version: number) {
-    await tx.$queryRaw`SELECT id FROM progress WHERE id = ${progressId}::uuid FOR UPDATE`;
-    const progress = await tx.progress.findFirst({ where: { id: progressId, lessonId, organizationId: actor.organizationId, userId: actor.id, deletedAt: null }, include: { longreadRevision: true, lesson: { select: { status: true, deletedAt: true } } } });
-    if (!progress?.longreadRevision || progress.longreadRevision.number !== version || progress.lesson?.status !== 'published' || progress.lesson.deletedAt) throw new NotFoundException('Longread not found');
-    return { progress, revision: progress.longreadRevision, blocks: visibleExercises(progress.longreadRevision.snapshot as unknown as SnapshotChapter[]) };
+  private async locked(tx: Prisma.TransactionClient, scope: { rowId: string; longreadId: string | null; lessonId: string | null }, actor: CurrentUser, version: number) {
+    let revision, courseId: string | null;
+    if (scope.longreadId) {
+      await tx.$queryRaw`SELECT id FROM longread_readings WHERE id = ${scope.rowId}::uuid FOR UPDATE`;
+      const reading = await tx.longreadReading.findFirst({ where: { id: scope.rowId, longreadId: scope.longreadId, organizationId: actor.organizationId, userId: actor.id, longread: { deletedAt: null } }, include: { longreadRevision: true } });
+      if (!reading?.longreadRevision || reading.longreadRevision.number !== version) throw new NotFoundException('Longread not found');
+      revision = reading.longreadRevision; courseId = null;
+    } else {
+      await tx.$queryRaw`SELECT id FROM progress WHERE id = ${scope.rowId}::uuid FOR UPDATE`;
+      const progress = await tx.progress.findFirst({ where: { id: scope.rowId, lessonId: scope.lessonId!, organizationId: actor.organizationId, userId: actor.id, deletedAt: null }, include: { longreadRevision: true, lesson: { select: { status: true, deletedAt: true } } } });
+      if (!progress?.longreadRevision || progress.longreadRevision.number !== version || progress.lesson?.status !== 'published' || progress.lesson.deletedAt) throw new NotFoundException('Longread not found');
+      revision = progress.longreadRevision; courseId = progress.courseId;
+    }
+    return { courseId, revision, blocks: visibleExercises(revision.snapshot as unknown as SnapshotChapter[]) };
   }
 
-  async states(lessonId: string, actor: CurrentUser, version: number) {
-    const scope = await this.context(lessonId, actor, version);
+  async states(place: ReadPlace, actor: CurrentUser, version: number) {
+    const scope = await this.context(place, actor, version);
     return this.prisma.$transaction(async (tx) => {
-      const { revision, blocks } = await this.locked(tx, scope.progressId, lessonId, actor, version);
-      const attempts = await tx.assessmentAttempt.findMany({ where: { organizationId: actor.organizationId, userId: actor.id, longreadRevisionId: revision.id, deletedAt: null }, include: componentInclude, orderBy: { longreadSequence: 'asc' } });
+      const { courseId, revision, blocks } = await this.locked(tx, scope, actor, version);
+      const attempts = await tx.assessmentAttempt.findMany({ where: { organizationId: actor.organizationId, userId: actor.id, courseId, longreadRevisionId: revision.id, deletedAt: null }, include: componentInclude, orderBy: { longreadSequence: 'asc' } });
       const tests = [...new Map(blocks.filter((block) => block.content.mode === 'graded').map((block) => [block.question.assessment.id, block.question.assessment])).values()].map((assessment) => {
         const finals = attempts.filter((attempt) => attempt.assessmentId === assessment.id && attempt.countsTowardResults);
         const graded = blocks.filter((block) => block.content.mode === 'graded' && block.question.assessment.id === assessment.id);
@@ -77,15 +96,15 @@ export class LongreadExercisesService {
     });
   }
 
-  async submit(lessonId: string, blockId: string, actor: CurrentUser, raw: unknown) {
-    const input = submitExerciseSchema.parse(raw), scope = await this.context(lessonId, actor, input.version);
+  async submit(place: ReadPlace, blockId: string, actor: CurrentUser, raw: unknown) {
+    const input = submitExerciseSchema.parse(raw), scope = await this.context(place, actor, input.version);
     if (!scope.available.has(blockId)) throw new NotFoundException('Exercise not found');
     const accepted = await this.prisma.$transaction(async (tx) => {
-      const { progress, revision, blocks } = await this.locked(tx, scope.progressId, lessonId, actor, input.version);
+      const { courseId, revision, blocks } = await this.locked(tx, scope, actor, input.version);
       const block = blocks.find((candidate) => candidate.id === blockId);
       if (!block) throw new NotFoundException('Exercise not found');
       if (input.answer.questionId !== block.question.id) throw new BadRequestException('Question does not belong to exercise');
-      const rows = await tx.assessmentAttempt.findMany({ where: { organizationId: actor.organizationId, userId: actor.id, longreadRevisionId: revision.id, longreadBlockId: block.id, deletedAt: null }, include: componentInclude, orderBy: { longreadSequence: 'asc' } });
+      const rows = await tx.assessmentAttempt.findMany({ where: { organizationId: actor.organizationId, userId: actor.id, courseId, longreadRevisionId: revision.id, longreadBlockId: block.id, deletedAt: null }, include: componentInclude, orderBy: { longreadSequence: 'asc' } });
       const hash = answerHash(input.answer), replay = rows.find((row) => row.longreadRequestId === input.requestId);
       if (replay) { if (replay.longreadRequestHash !== hash || replay.longreadSequence !== input.expectedAttempt) throw new ConflictException('Request id reused with another answer'); return { acceptedAttemptId: replay.id, acceptedResult: result(replay, block) }; }
       const sameSequence = rows.find((row) => row.longreadSequence === input.expectedAttempt);
@@ -93,7 +112,7 @@ export class LongreadExercisesService {
       if (rows.length >= block.content.maxAttempts) throw new UnprocessableEntityException('Exercise attempts exhausted');
       if (input.expectedAttempt !== rows.length + 1) throw new ConflictException('Exercise attempt changed');
       if (block.content.mode === 'graded' && block.question.assessment.maxAttempts !== null) {
-        const finals = await tx.assessmentAttempt.count({ where: { organizationId: actor.organizationId, userId: actor.id, assessmentId: block.question.assessment.id, longreadRevisionId: revision.id, countsTowardResults: true, deletedAt: null } });
+        const finals = await tx.assessmentAttempt.count({ where: { organizationId: actor.organizationId, userId: actor.id, courseId, assessmentId: block.question.assessment.id, longreadRevisionId: revision.id, countsTowardResults: true, deletedAt: null } });
         if (finals >= block.question.assessment.maxAttempts) throw new UnprocessableEntityException('Test attempts exhausted');
       }
       if (rows.some((row) => row.status === 'pending_review')) throw new ConflictException('An answer is awaiting review');
@@ -109,21 +128,21 @@ export class LongreadExercisesService {
         score: graded.score, maxScore: block.question.points, percentage, passed: percentage >= block.content.passingScore, completedAt: new Date(), countsTowardResults: false,
         ...(graded.reviewPending ? { reviewPassingScore: block.content.passingScore } : {}),
         longreadRevisionId: revision.id, longreadBlockId: block.id, longreadSequence: input.expectedAttempt, longreadRequestId: input.requestId, longreadRequestHash: hash,
-        longreadMetadata: { lessonId, version: input.version, title: block.question.assessment.title, passingScore: block.question.assessment.passingScore } },
-      [{ ...graded, frozenQuestion: { question: block.question, revealAnswers: block.content.feedback === 'answers', blockId: block.id } as unknown as Prisma.InputJsonValue }], progress.courseId, block.question.assessment.title);
+        longreadMetadata: { lessonId: scope.lessonId, longreadId: scope.longreadId, version: input.version, title: block.question.assessment.title, passingScore: block.question.assessment.passingScore } },
+      [{ ...graded, frozenQuestion: { question: block.question, revealAnswers: block.content.feedback === 'answers', blockId: block.id } as unknown as Prisma.InputJsonValue }], courseId, block.question.assessment.title);
       return { acceptedAttemptId: id, acceptedResult: result(await tx.assessmentAttempt.findUniqueOrThrow({ where: { id }, include: componentInclude }), block) };
     });
-    return { ...await this.states(lessonId, actor, input.version), ...accepted };
+    return { ...await this.states(place, actor, input.version), ...accepted };
   }
 
-  async finish(lessonId: string, actor: CurrentUser, version: number, assessmentId: string) {
-    const scope = await this.context(lessonId, actor, version);
+  async finish(place: ReadPlace, actor: CurrentUser, version: number, assessmentId: string) {
+    const scope = await this.context(place, actor, version);
     const attemptId = await this.prisma.$transaction(async (tx) => {
-      const { progress, revision, blocks } = await this.locked(tx, scope.progressId, lessonId, actor, version);
+      const { courseId, revision, blocks } = await this.locked(tx, scope, actor, version);
       const graded = blocks.filter((block) => block.content.mode === 'graded' && block.question.assessment.id === assessmentId);
       if (!graded.length || !graded.some((block) => scope.available.has(block.id))) throw new NotFoundException('Longread test not found');
       const assessment = graded[0]!.question.assessment;
-      const rows = await tx.assessmentAttempt.findMany({ where: { organizationId: actor.organizationId, userId: actor.id, longreadRevisionId: revision.id, assessmentId, deletedAt: null }, include: componentInclude, orderBy: [{ score: 'desc' }, { createdAt: 'desc' }] });
+      const rows = await tx.assessmentAttempt.findMany({ where: { organizationId: actor.organizationId, userId: actor.id, courseId, longreadRevisionId: revision.id, assessmentId, deletedAt: null }, include: componentInclude, orderBy: [{ score: 'desc' }, { createdAt: 'desc' }] });
       if (rows.some((row) => row.status === 'pending_review')) throw new UnprocessableEntityException('Answers are awaiting review');
       const best = graded.map((block) => ({ block, attempt: rows.find((row) => row.longreadBlockId === block.id) }));
       if (best.some(({ block, attempt }) => block.content.required && !attempt)) throw new UnprocessableEntityException('Required exercises must be answered');
@@ -137,17 +156,17 @@ export class LongreadExercisesService {
       const percentage = Math.round(score / maxScore * 100), passed = percentage >= assessment.passingScore && best.every(({ block, attempt }) => !block.content.required || attempt?.passed);
       const placementId = graded.length === 1 ? best[0]?.attempt?.placementId : undefined;
       return recordCompletedAssessment(tx, { organizationId: actor.organizationId, userId: actor.id, assessmentId, placementId, status: 'completed', score, maxScore, percentage, passed, completedAt: new Date(),
-        longreadRevisionId: revision.id, longreadResultKey: fingerprint, longreadMetadata: { lessonId, version, title: assessment.title, passingScore: assessment.passingScore } },
+        longreadRevisionId: revision.id, longreadResultKey: fingerprint, longreadMetadata: { lessonId: scope.lessonId, longreadId: scope.longreadId, version, title: assessment.title, passingScore: assessment.passingScore } },
       best.flatMap(({ attempt }) => attempt?.answers.map((answer) => ({ questionId: answer.questionId, selectedOptionId: answer.selectedOptionId,
-        selectedOptionIds: answer.selectedOptionIds ?? undefined, response: answer.response ?? undefined, score: answer.score, isCorrect: answer.isCorrect, reviewComment: answer.reviewComment, frozenQuestion: answer.frozenQuestion ?? undefined })) ?? []), progress.courseId, assessment.title);
+        selectedOptionIds: answer.selectedOptionIds ?? undefined, response: answer.response ?? undefined, score: answer.score, isCorrect: answer.isCorrect, reviewComment: answer.reviewComment, frozenQuestion: answer.frozenQuestion ?? undefined })) ?? []), courseId, assessment.title);
     });
-    return { attemptId, state: await this.states(lessonId, actor, version) };
+    return { attemptId, state: await this.states(place, actor, version) };
   }
 
-  async preview(lessonId: string, blockId: string, organizationId: string, draftRevision: number, answer: AssessmentAnswer) {
-    const draft = await this.drafts.getDraft(lessonId, organizationId);
+  async preview(ref: DocRef, blockId: string, organizationId: string, draftRevision: number, answer: AssessmentAnswer) {
+    const draft = await this.drafts.getDraft(ref, organizationId);
     if (draft.revision !== draftRevision) throw new ConflictException('Preview draft changed');
-    const captured = await captureExerciseQuestions(this.prisma, lessonId, organizationId, draft.chapters);
+    const captured = await captureExerciseQuestions(this.prisma, { lessonId: draft.lessonId, longreadId: draft.longreadId ?? null }, organizationId, draft.chapters);
     const block = visibleExercises(captured.chapters).find((item) => item.id === blockId);
     if (!block) throw new NotFoundException('Exercise not found');
     const graded = gradeAssessmentAnswers([block.question], [answer])[0]!;

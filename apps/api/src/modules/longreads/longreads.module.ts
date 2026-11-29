@@ -4,6 +4,7 @@ import { CourseMaterialsModule } from '../course-materials/course-materials.modu
 import { UploadModule } from '../upload/upload.module.js';
 import { LongreadFilesService } from './longread-files.service.js';
 import { LongreadFilesController } from './longread-files.controller.js';
+import { LongreadEntityFilesController } from './longread-entity-files.controller.js';
 import { LongreadProgressService } from './longread-progress.service.js';
 import { LongreadReaderService } from './longread-reader.service.js';
 import { Module } from '@nestjs/common';
@@ -17,7 +18,7 @@ import { LongreadsService } from './longreads.service.js';
 
 @Module({
   imports: [AuthModule, CourseMaterialsModule, UploadModule],
-  controllers: [LongreadsController, LongreadEntityController, LongreadFilesController],
+  controllers: [LongreadsController, LongreadEntityController, LongreadEntityFilesController, LongreadFilesController],
   providers: [LongreadEntityService, LongreadExercisesService, LongreadQuestionBankService, LongreadFilesService, LongreadsService, LongreadVersionsService, LongreadReaderService, LongreadProgressService],
   exports: [LongreadsService],
 })
