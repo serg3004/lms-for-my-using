@@ -18,6 +18,15 @@ import { longreadPositionSchema, longreadPreviewQuerySchema, longreadReaderQuery
 
 const revisionSchema = z.object({ revision: z.number().int().min(1) }).strict();
 const titleSchema = z.object({ title: z.string().trim().min(1).max(200) }).strict();
+const createSchema = titleSchema.extend({ folderId: z.string().uuid().nullable().optional() }).strict();
+/** PR 551: the list of longreads, filtered, sorted and paged on the server. `folderId=root` is the level outside any folder. */
+const listQuerySchema = z.object({
+  search: z.string().trim().max(100).optional(), status: z.enum(['published', 'draft']).optional(),
+  courseId: z.string().uuid().optional(), excludeCourseId: z.string().uuid().optional(),
+  folderId: z.union([z.literal('root'), z.string().uuid()]).transform((value) => value === 'root' ? null : value).optional(),
+  sort: z.enum(['title', 'updatedAt', 'createdAt']).optional(), order: z.enum(['asc', 'desc']).optional(),
+  page: z.coerce.number().int().min(1).max(10_000).optional(), perPage: z.coerce.number().int().min(1).max(100).optional(),
+}).strict();
 const attachSchema = z.object({ courseId: z.string().uuid(), required: z.boolean().default(true), readAgain: z.boolean().default(false) }).strict();
 /** No `courseId` = the standalone place: the longread is read on its own, with its own progress. */
 const courseQuerySchema = z.object({ courseId: z.string().uuid().optional(), chapter: z.string().min(1).max(100).optional() }).strict();
@@ -42,14 +51,15 @@ export class LongreadEntityController {
 
   @Get()
   @Roles(...rolePolicies.lessonsCreate)
-  list(@Req() req: AuthenticatedRequest) {
-    return this.entities.list(req.currentUser!);
+  list(@Query() query: unknown, @Req() req: AuthenticatedRequest) {
+    return this.entities.list(req.currentUser!, listQuerySchema.parse(query));
   }
 
   @Post()
   @Roles(...rolePolicies.lessonsCreate)
   create(@Body() body: unknown, @Req() req: AuthenticatedRequest) {
-    return this.entities.create(req.currentUser!, titleSchema.parse(body).title);
+    const input = createSchema.parse(body);
+    return this.entities.create(req.currentUser!, input.title, input.folderId ?? null);
   }
 
   @Get(':id')

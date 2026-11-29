@@ -17,6 +17,7 @@ import type { CourseSummary, LessonSummary } from '../shared/api/types.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { useCourseBuilderMutations } from './course-builder/useCourseBuilderMutations.js';
 import { lessonSlug } from '../shared/lessonSlug.js';
+import { AttachFromLibrary } from '../features/longread-library/AttachFromLibrary.js';
 
 type CourseStatus = 'draft' | 'published' | 'archived';
 type LessonStatus = 'draft' | 'published' | 'archived';
@@ -93,6 +94,8 @@ export function AdminCourseBuilderPage() {
   });
   const longreadEnabled = longreads.enabled;
   const loadedCourse = pageState.status === 'loaded' ? pageState.data.course : null;
+  /** PR 551: kept after `useAsyncData` so the smoke test's positional state mocks do not shift. */
+  const [showLongreadLibrary, setShowLongreadLibrary] = useState(false);
 
   useEffect(() => {
     if (loadedCourse) {
@@ -290,6 +293,7 @@ export function AdminCourseBuilderPage() {
               <div className="ds-card__title" style={{ marginBottom: 0 }}>{t('admin.lessons.lessonsTitle', 'Lessons')}</div>
               <div className="admin-table-actions" style={{ flexWrap: 'wrap' }}>
               {longreadEnabled && <Button variant="primary" size="sm" type="button" onClick={() => openAddLesson(true)}>+ {t('longreadSettings.addLesson')}</Button>}
+              {longreadEnabled && <Button variant="secondary" size="sm" type="button" onClick={() => setShowLongreadLibrary(true)}>+ {t('admin.longreadList.fromLibrary', 'Longread from the library')}</Button>}
               <Button
                 variant="secondary"
                 size="sm"
@@ -409,6 +413,8 @@ export function AdminCourseBuilderPage() {
           </Card>
         </div>
       </div>
+
+      {courseId && <AttachFromLibrary open={showLongreadLibrary} courseId={courseId} onClose={() => setShowLongreadLibrary(false)} onAttached={() => { setShowLongreadLibrary(false); void loadData(); }} />}
 
       {/* Add lesson dialog */}
       <dialog className="admin-dialog" ref={addLessonDialogRef} onClose={() => setShowAddLesson(false)}>

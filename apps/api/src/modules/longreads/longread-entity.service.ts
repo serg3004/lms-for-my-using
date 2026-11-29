@@ -1,7 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 
+import { assertLibraryFolder } from '../../common/library-folder-check.js';
 import { releaseSlugOnDelete } from '../../common/soft-delete-slug.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
@@ -11,6 +12,10 @@ import { longreadSettingsSchema } from './longreads.schemas.js';
 import { LongreadsService } from './longreads.service.js';
 
 type Tx = Prisma.TransactionClient;
+export type LongreadListQuery = {
+  search?: string; status?: 'published' | 'draft'; courseId?: string; excludeCourseId?: string; folderId?: string | null;
+  sort?: 'title' | 'updatedAt' | 'createdAt'; order?: 'asc' | 'desc'; page?: number; perPage?: number;
+};
 const newAnchor = () => randomUUID().replace(/-/g, '').slice(0, 12);
 
 /**
@@ -45,37 +50,62 @@ export class LongreadEntityService {
   }
 
   /**
-   * PR 550: the list of longreads (the folders are the shared library folders of scope `longread`). The administrator sees
-   * every longread of the organization; an instructor sees the ones they created or that are used in a course they teach.
+   * PR 550, 551: the list of longreads (the folders are the shared library folders of scope `longread`). The administrator
+   * sees every longread of the organization; an instructor sees the ones they created or that are used in a course they
+   * teach. One answer carries the page, the total and the counts by state (for the filters that are not the state itself),
+   * so the page never asks twice.
    */
-  async list(user: CourseScopedUser) {
+  async list(user: CourseScopedUser, query: LongreadListQuery = {}) {
     await this.longreads.ensureEnabled(user.organizationId);
     const scoped = this.policy.isInstructorScoped(user);
-    const rows = await this.prisma.longread.findMany({
-      where: {
-        organizationId: user.organizationId, deletedAt: null,
-        ...(scoped ? { OR: [{ createdBy: user.id }, { placements: { some: { deletedAt: null, lesson: { deletedAt: null }, course: this.policy.courseWhere(user) } } }] } : {}),
-      },
-      orderBy: [{ title: 'asc' }, { id: 'asc' }], take: 1000,
-      select: {
-        id: true, title: true, folderId: true, createdBy: true, createdAt: true, updatedAt: true,
-        document: { select: { publishedRevisionId: true } },
-        placements: { where: { deletedAt: null, lesson: { deletedAt: null }, course: scoped ? this.policy.courseWhere(user) : { deletedAt: null } }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { course: { select: { id: true, title: true } } } },
-      },
-    });
-    return rows.map((row) => ({
-      id: row.id, title: row.title, folderId: row.folderId, createdBy: row.createdBy, createdAt: row.createdAt, updatedAt: row.updatedAt,
-      published: row.document?.publishedRevisionId != null, courses: row.placements.map((place) => ({ id: place.course.id, title: place.course.title })),
-    }));
+    const used = (courseId?: string) => ({ deletedAt: null, lesson: { deletedAt: null }, course: scoped ? { ...this.policy.courseWhere(user), ...(courseId ? { id: courseId } : {}) } : { deletedAt: null, ...(courseId ? { id: courseId } : {}) } });
+    const and: Prisma.LongreadWhereInput[] = [];
+    if (scoped) and.push({ OR: [{ createdBy: user.id }, { placements: { some: used() } }] });
+    const search = query.search?.trim();
+    if (search) and.push({ title: { contains: search, mode: 'insensitive' } });
+    if (query.courseId) and.push({ placements: { some: used(query.courseId) } });
+    if (query.excludeCourseId) and.push({ placements: { none: { courseId: query.excludeCourseId, deletedAt: null, lesson: { deletedAt: null } } } });
+    if (query.folderId !== undefined) and.push({ folderId: query.folderId });
+    const base: Prisma.LongreadWhereInput = { organizationId: user.organizationId, deletedAt: null, AND: and };
+    const publishedWhere: Prisma.LongreadWhereInput = { document: { is: { publishedRevisionId: { not: null } } } };
+    const draftWhere: Prisma.LongreadWhereInput = { NOT: publishedWhere };
+    const where: Prisma.LongreadWhereInput = query.status === 'published' ? { ...base, AND: [...and, publishedWhere] } : query.status === 'draft' ? { ...base, AND: [...and, draftWhere] } : base;
+    const page = query.page ?? 1, perPage = query.perPage ?? 50;
+    const direction = query.order ?? (query.sort === 'updatedAt' || query.sort === 'createdAt' ? 'desc' : 'asc');
+    const primary: Prisma.LongreadOrderByWithRelationInput = query.sort === 'updatedAt' ? { updatedAt: direction } : query.sort === 'createdAt' ? { createdAt: direction } : { title: direction };
+    const orderBy: Prisma.LongreadOrderByWithRelationInput[] = [primary, { id: 'asc' }];
+    const [rows, total, published, all] = await Promise.all([
+      this.prisma.longread.findMany({
+        where, orderBy, skip: (page - 1) * perPage, take: perPage,
+        select: {
+          id: true, title: true, folderId: true, createdBy: true, createdAt: true, updatedAt: true,
+          document: { select: { publishedRevisionId: true } },
+          placements: { where: used(), orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { course: { select: { id: true, title: true } } } },
+        },
+      }),
+      this.prisma.longread.count({ where }),
+      this.prisma.longread.count({ where: { ...base, AND: [...and, publishedWhere] } }),
+      this.prisma.longread.count({ where: base }),
+    ]);
+    return {
+      items: rows.map((row) => ({
+        id: row.id, title: row.title, folderId: row.folderId, createdBy: row.createdBy, createdAt: row.createdAt, updatedAt: row.updatedAt,
+        published: row.document?.publishedRevisionId != null, courses: row.placements.map((place) => ({ id: place.course.id, title: place.course.title })),
+      })),
+      total, page, perPage, counts: { all, published, draft: all - published },
+    };
   }
 
   /** A longread that belongs to no course yet: one document with one empty chapter. */
-  async create(user: CourseScopedUser, title: string) {
+  async create(user: CourseScopedUser, title: string, folderId: string | null = null) {
     await this.longreads.ensureEnabled(user.organizationId);
+    // Folders are managed by administrators; a longread of an instructor is created at the root level.
+    if (folderId && this.policy.isInstructorScoped(user)) throw new ForbiddenException('Not allowed');
+    await assertLibraryFolder(this.prisma, user.organizationId, 'longread', folderId);
     const created = await this.prisma.$transaction(async (tx: Tx) => {
       const id = randomUUID();
       const longread = await tx.longread.create({
-        data: { id, organizationId: user.organizationId, title, slug: `longread-${id.slice(0, 8)}`, createdBy: user.id }, select: { id: true, title: true },
+        data: { id, organizationId: user.organizationId, title, slug: `longread-${id.slice(0, 8)}`, createdBy: user.id, folderId }, select: { id: true, title: true },
       });
       const document = await tx.longreadDocument.create({
         data: { organizationId: user.organizationId, longreadId: id, schemaVersion: LONGREAD_SCHEMA_VERSION, settings: longreadSettingsSchema.parse({}) }, select: { id: true },

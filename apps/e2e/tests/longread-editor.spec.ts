@@ -316,3 +316,22 @@ test('a longread used in a course lists the course and keeps the file blocks', a
   await expect(page.getByRole('region', { name: 'Где используется', exact: true }).getByText(/доступны после подключения/)).toHaveCount(0);
   void server;
 });
+
+test('PR 551: a longread is taken out of a course from its "where it is used" panel, after a confirmation, without reloading the editor', async ({ page }) => {
+  const draft = { ...structuredClone(longreadFixture), longreadId: longreadEntityId };
+  const server = longreadEditorServer(draft); await server.attach(page, { entity: { placements: 1 } });
+  const calls: string[] = [];
+  await page.route(`**/api/v1/longreads/${longreadEntityId}/placements/*`, async (route) => {
+    calls.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);
+    await route.fulfill({ json: { id: longreadEntityId, title: 'Безопасность', createdBy: null, draftRevision: 1, published: false, otherCourses: 0, placements: [] } });
+  });
+  const used = page.getByRole('region', { name: 'Где используется', exact: true });
+  await expect(used.getByRole('link', { name: 'Безопасность' })).toBeVisible();
+  await used.getByRole('button', { name: 'Отключить от курса' }).click();
+  const confirm = page.getByRole('dialog');
+  await expect(confirm).toContainText('Урок будет скрыт в курсе «Безопасность»');
+  await confirm.getByRole('button', { name: 'Отключить от курса' }).click();
+  await expect(used.getByText('Лонгрид пока не подключён ни к одному курсу.')).toBeVisible();
+  expect(calls).toEqual([expect.stringMatching(/^DELETE .*\/placements\/38300000-0000-4000-8000-00000000000a$/)]);
+  await expect(used.getByRole('button', { name: 'Подключить в курс' })).toBeVisible();
+});
