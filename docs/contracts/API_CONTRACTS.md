@@ -2062,6 +2062,35 @@ Four known block types join the registry; they are validated on every save (`PUT
 
 Deleting a tab, section or nested block leaves no dangling reference because composites reference nothing outside their own content; internal links still point only at chapter anchors.
 
+## Longread as an entity: routes by longread id (PR 547)
+
+A longread is an entity of its own (PR 546); PR 547 adds routes by its id. They need the longread feature flag
+(otherwise `404`) and the `lessonsCreate` roles (administrator, instructor); learner reads need `lessonsRead`.
+The lesson routes `/lessons/:id/longread…` stay as the transitional layer and reach the same document.
+
+- `POST /longreads { title }` creates a longread without a course: one document, one empty chapter, `createdBy` the caller.
+- `GET /longreads/:id` returns `{ id, title, createdBy, draftRevision, published, placements: [{ id, courseId, courseTitle, lessonId, order, required, status }], otherCourses }`:
+  where the longread is used. An instructor sees only the courses they teach; the number of the others is `otherCourses`.
+- `PATCH /longreads/:id { title }` renames it.
+- `POST /longreads/:id/placements { courseId, required? }` uses the longread in a course by adding a lesson of type
+  `longread` that shows the same document (`409` if it is already used there; the lesson is published when the longread is).
+  `DELETE /longreads/:id/placements/:placementId` takes it out: the lesson and placement are soft-deleted, the longread, its
+  other courses and every learner's progress and results stay.
+- `GET|PUT /longreads/:id/draft`, `POST /longreads/:id/chapters/:chapterId/duplicate`, `GET /longreads/:id/publish-check`,
+  `POST /longreads/:id/publish`, `POST /longreads/:id/unpublish`, `GET /longreads/:id/versions`,
+  `POST /longreads/:id/versions/:number/restore`, `GET /longreads/:id/preview`, `POST /longreads/:id/embed/resolve` behave
+  like the lesson routes with the same bodies and revision checks. The draft answers `{ lessonId, longreadId, … }`
+  where `lessonId` is the first course lesson (files and exercises still hang on a lesson until PR 549) or `null`.
+  Publishing and unpublishing set the status of every course lesson that shows the longread. Exercise blocks need a course:
+  publishing a longread without one is refused as `question_unavailable`.
+- `GET /longreads/:id/published?courseId=&chapter=`, `PUT /longreads/:id/position?courseId=` and
+  `POST /longreads/:id/completion?courseId=` are the learner calls through the course the longread is used in
+  (`404` if it is not used there); entitlement and progress are those of the course lesson (progress by place is PR 548).
+- Who may edit: the organization administrator, the creator, and instructors of a course the longread is used in. Anyone else,
+  and any other organization, gets `404`.
+- Audit: `longread.created`, `longread.attached`, `longread.detached` (target type `longread`); draft, publish and restore
+  calls by id are recorded with target type `longread`.
+
 ## Longread learner reader and author preview (PR 385)
 
 `LearnerLessonDetailPage` opens the published reader for a longread. Before pinning or returning content, the API

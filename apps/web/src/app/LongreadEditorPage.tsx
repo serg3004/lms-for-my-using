@@ -13,7 +13,7 @@ import { AdminPageLayout, AdminPageHeader } from '../shared/adminPage.js';
 import { InstructorPageLayout } from '../shared/instructorLayout.js';
 import { ConfirmDialog, Dialog, PageState } from '../shared/ui.js';
 import { getLesson } from '../shared/api/lessons.js';
-import { getLongreadDraft, type LongreadDraft } from '../shared/api/longreads.js';
+import { getLongread, getLongreadDraft, longreadTarget, type LongreadDraft, type LongreadInfo } from '../shared/api/longreads.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { useLongreadEditor } from '../features/longread-editor/useLongreadEditor.js';
 import { AudioEditor, VideoEditor, EmbedEditor } from '../features/longread-media/MediaEditors.js';
@@ -24,26 +24,39 @@ import { ListPreview, TextPreview } from '../features/longread-editor/BlockPrevi
 import { CompositeBlockEditor } from '../features/longread-editor/CompositeBlocks.js';
 import '../features/longread-editor/editor.css';
 
+const courseOnlyTypes: string[] = ['image', 'attachments', 'audio', 'video', 'exercise'];
 const LongreadPreview = lazy(() => import('../features/longread-reader/LongreadPreview.js'));
 
 export function LongreadEditorPage() {
   const { id = '' } = useParams();
   const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const instructor = pathname.startsWith('/instructor/');
+  /** `/…/longreads/:id` opens the longread itself; `/…/lessons/:id/longread` opens it through a lesson of a course. */
+  const entity = pathname.includes('/longreads/');
   const { state, reload } = useAsyncData(async () => {
+    if (entity) {
+      const [info, draft] = await Promise.all([getLongread(id), getLongreadDraft(longreadTarget(id))]);
+      const first = info.placements[0];
+      return { title: info.title, draft, info, target: longreadTarget(id), back: first ? `${instructor ? '/instructor/courses' : '/admin/courses'}/${first.courseId}${instructor ? '/edit' : ''}` : instructor ? '/instructor/courses' : '/admin/courses' };
+    }
     const [lesson, draft] = await Promise.all([getLesson(id), getLongreadDraft(id)]);
-    return { lesson, draft };
-  }, [id], { error: t('longread.loadError'), notFound: t('longread.notFound'), unauthenticated: t('longread.forbidden') });
-  const instructor = useLocation().pathname.startsWith('/instructor/');
+    return { title: lesson.title, draft, info: null as LongreadInfo | null, target: id, back: instructor ? `/instructor/courses/${lesson.courseId}/edit` : `/admin/courses/${lesson.courseId}` };
+  }, [id, entity], { error: t('longread.loadError'), notFound: t('longread.notFound'), unauthenticated: t('longread.forbidden') });
   const body = state.status === 'loaded'
-    ? <Editor key={`${id}-${state.data.draft.revision}`} initial={state.data.draft} title={state.data.lesson.title} back={instructor ? `/instructor/courses/${state.data.lesson.courseId}/edit` : `/admin/courses/${state.data.lesson.courseId}`} reload={() => void reload()} />
+    ? <Editor key={`${id}-${state.data.draft.revision}`} initial={state.data.draft} title={state.data.title} target={state.data.target} info={state.data.info} base={instructor ? '/instructor' : '/admin'} back={state.data.back} reload={() => void reload()} />
     : <PageState variant={state.status === 'loading' ? 'loading' : 'error'} message={state.status === 'loading' ? t('longread.loading') : state.message} action={state.status !== 'loading' && <button type="button" onClick={() => void reload()}>{t('longread.retry')}</button>} />;
   return instructor ? <InstructorPageLayout>{body}</InstructorPageLayout> : <AdminPageLayout brandLabel={t('admin.navLink')} sidebarLabel={t('admin.sidebarLabel')} navItems={[{ label: t('admin.lessons.title'), href: '/admin/lessons', isCurrent: true }]}>{body}</AdminPageLayout>;
 }
 
-function Editor({ initial, title, back, reload }: { initial: LongreadDraft; title: string; back: string; reload: () => void }) {
+function Editor({ initial, title, target, info, base, back, reload }: { initial: LongreadDraft; title: string; target: string; info: LongreadInfo | null; base: string; back: string; reload: () => void }) {
   const { t } = useTranslation();
   const [questionBusy, setQuestionBusy] = useState(false);
-  const editor = useLongreadEditor(initial, questionBusy);
+  const editor = useLongreadEditor(initial, questionBusy, target);
+  /** Files, images and exercises hang on a lesson of a course until they move onto the longread itself. */
+  const lessonId = initial.lessonId ?? '';
+  const hasLesson = Boolean(lessonId);
+  const addable = hasLesson ? blockTypes : blockTypes.filter((type) => !courseOnlyTypes.includes(type));
   const [publishing, setPublishing] = useState(false), [publishMessage, setPublishMessage] = useState('');
   const { chapters } = editor.document;
   const [chapterKey, setChapterKey] = useState(chapters[0]!.key);
@@ -88,7 +101,7 @@ function Editor({ initial, title, back, reload }: { initial: LongreadDraft; titl
     <AdminPageHeader eyebrow={t('longread.editor')} title={title} action={<div className="admin-table-actions lr-toolbar">
       {action(t(publishing ? 'longreadExercises.sending' : 'longreadExercises.publish'), () => {
         if (publishing) return; setPublishing(true); setPublishMessage('');
-        void publishLongread(initial.lessonId, editor.revision()).then((result) => setPublishMessage(t('longreadExercises.published', { version: result.version }))).catch((cause) => setPublishMessage(t(exerciseError(cause)))).finally(() => setPublishing(false));
+        void publishLongread(target, editor.revision()).then((result) => setPublishMessage(t('longreadExercises.published', { version: result.version }))).catch((cause) => setPublishMessage(t(exerciseError(cause)))).finally(() => setPublishing(false));
       }, publishing || questionBusy || editor.dirty || editor.status !== 'saved')}
       {action(t('longreadReader.preview'), () => setPreview(true), editor.dirty || editor.status !== 'saved' || chapter.hidden)}
       {action(t('longread.undo'), editor.undo, !editor.canUndo)}{action(t('longread.redo'), editor.redo, !editor.canRedo)}
@@ -96,13 +109,22 @@ function Editor({ initial, title, back, reload }: { initial: LongreadDraft; titl
       {editor.status === 'error' && action(t('longread.retry'), editor.retry)}
     </div>} />
     {publishMessage && <p role="status">{publishMessage}</p>}
+    {info ? <section className="admin-card lr-panel" aria-labelledby="lr-used-title">
+      <h2 id="lr-used-title">{t('longread.usedIn')}</h2>
+      {info.placements.length
+        ? <ul>{info.placements.map((place) => <li key={place.id}><Link to={`${base}/courses/${place.courseId}${base === '/instructor' ? '/edit' : ''}`}>{place.courseTitle}</Link>{place.status === 'draft' ? ` · ${t('longread.usedInDraftBadge')}` : ''}</li>)}</ul>
+        : <p>{t('longread.usedInNone')}</p>}
+      {info.otherCourses > 0 && <p>{t('longread.usedInOthers', { count: info.otherCourses })}</p>}
+      <p>{t('longread.usedInWarning')}</p>
+      {!hasLesson && <p>{t('longread.needsCourse')}</p>}
+    </section> : initial.longreadId ? <p><Link to={`${base}/longreads/${initial.longreadId}`}>{t('longread.openLongread')}</Link></p> : null}
     {(editor.status === 'error' || editor.status === 'conflict' || editor.status === 'invalid') && <section className="lr-warning" role="alert">
       <p>{t(`longread.messages.${editor.status}`)}</p>
       {editor.status === 'conflict' && action(t('longread.reload'), () => { if (window.confirm(t('longread.discard'))) reload(); })}
       {action(t('longread.copyEdits'), () => { setRecovery(editor.recovery()); setCopied(false); })}
     </section>}
     <ReaderSettings settings={editor.document.settings ?? initial.settings} onChange={(patch) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), ...patch } }))} />
-    <CoverEditor lessonId={initial.lessonId} label={t('longreadFiles.documentCover')} value={editor.document.settings?.cover} onChange={(cover) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), cover } }))} />
+    {hasLesson && <CoverEditor lessonId={lessonId} label={t('longreadFiles.documentCover')} value={editor.document.settings?.cover} onChange={(cover) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), cover } }))} />}
     <Dialog open={preview} onClose={() => setPreview(false)} labelledBy="longread-preview-title" className="admin-preview-overlay" initialFocusRef={previewClose}>
       {preview && <div style={{ maxWidth: 1400, marginInline: 'auto' }}>
         <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, position: 'sticky', top: 0, zIndex: 2, background: 'var(--color-surface)', padding: 8 }}>
@@ -110,7 +132,7 @@ function Editor({ initial, title, back, reload }: { initial: LongreadDraft; titl
           <button className="admin-btn admin-btn--secondary" type="button" ref={previewClose} onClick={() => setPreview(false)}>{t('longread.close')}</button>
         </header>
         <Suspense fallback={<PageState variant="loading" message={t('longreadReader.loading')} />}>
-          <LongreadPreview lessonId={initial.lessonId} chapterId={editor.serverId(chapter.key)} />
+          <LongreadPreview target={target} chapterId={editor.serverId(chapter.key)} />
         </Suspense>
       </div>}
     </Dialog>
@@ -145,7 +167,7 @@ function Editor({ initial, title, back, reload }: { initial: LongreadDraft; titl
             {action(t('longread.delete'), () => setRemove({ chapter: chapter.key }), chapters.length === 1)}
           </div>
         </div>
-        <CoverEditor lessonId={initial.lessonId} label={t('longreadFiles.chapterCover')} value={chapter.cover} onChange={(cover) => updateChapter((item) => ({ ...item, cover }))} />
+        {hasLesson && <CoverEditor lessonId={lessonId} label={t('longreadFiles.chapterCover')} value={chapter.cover} onChange={(cover) => updateChapter((item) => ({ ...item, cover }))} />}
         {!chapter.blocks.length && <p>{t('longread.empty')}</p>}
         {chapter.blocks.map((block, index) => <article key={block.key} className={`admin-card lr-panel lr-block${block.key === blockKey ? ' lr-selected' : ''}`} aria-label={`${index + 1}. ${label(block)}`} onKeyDown={(event) => {
           if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) { event.preventDefault(); moveBlock(block.key, event.key === 'ArrowUp' ? -1 : 1); }
@@ -157,12 +179,12 @@ function Editor({ initial, title, back, reload }: { initial: LongreadDraft; titl
           </div>
           {!editableBlock(block) ? <p>{t('longread.unknownMessage')}</p>
             : block.type === 'continue' ? <ContinueEditor content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} />
-            : block.type === 'exercise' ? <ExerciseEditor key={block.key} lessonId={initial.lessonId} content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} ready={!editor.dirty && editor.status === 'saved' && !questionBusy && !publishing} revision={editor.revision} adoptRevision={editor.adoptRevision} onBusy={setQuestionBusy} />
-            : block.type === 'audio' ? <AudioEditor lessonId={initial.lessonId} content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} />
-            : block.type === 'video' ? <VideoEditor lessonId={initial.lessonId} content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} />
-            : block.type === 'embed' ? <EmbedEditor lessonId={initial.lessonId} content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} />
-            : block.type === 'image' ? <ImageFields lessonId={initial.lessonId} image={block.content as unknown as LongreadImage} onChange={(patch) => updateBlock(block.key, (item) => ({ ...item, content: { ...item.content, ...patch } }))} />
-            : block.type === 'attachments' ? <AttachmentEditor lessonId={initial.lessonId} files={block.content.files as { fileId: string; label?: string }[]} onChange={(update) => updateBlock(block.key, (item) => ({ ...item, content: { files: update(item.content.files as { fileId: string; label?: string }[]) } }))} />
+            : block.type === 'exercise' ? <ExerciseEditor key={block.key} lessonId={lessonId} content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} ready={!editor.dirty && editor.status === 'saved' && !questionBusy && !publishing} revision={editor.revision} adoptRevision={editor.adoptRevision} onBusy={setQuestionBusy} />
+            : block.type === 'audio' ? <AudioEditor lessonId={lessonId} content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} />
+            : block.type === 'video' ? <VideoEditor lessonId={lessonId} content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} />
+            : block.type === 'embed' ? <EmbedEditor lessonId={target} content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} />
+            : block.type === 'image' ? <ImageFields lessonId={lessonId} image={block.content as unknown as LongreadImage} onChange={(patch) => updateBlock(block.key, (item) => ({ ...item, content: { ...item.content, ...patch } }))} />
+            : block.type === 'attachments' ? <AttachmentEditor lessonId={lessonId} files={block.content.files as { fileId: string; label?: string }[]} onChange={(update) => updateBlock(block.key, (item) => ({ ...item, content: { files: update(item.content.files as { fileId: string; label?: string }[]) } }))} />
             : block.type === 'divider' ? <hr />
             : block.type === 'code' ? <>
               <label htmlFor={`code-${block.key}`}>{t('longread.codeText')}</label>
@@ -177,7 +199,7 @@ function Editor({ initial, title, back, reload }: { initial: LongreadDraft; titl
         </article>)}
         <div className="admin-card lr-panel">
           <label htmlFor="lr-block-type">{t('longread.blockType')}</label>
-          <select id="lr-block-type" value={blockType} onChange={(event) => setBlockType(event.target.value as AddableBlockType)}>{blockTypes.map((type) => <option value={type} key={type}>{t(`longread.types.${type}`)}</option>)}</select>
+          <select id="lr-block-type" value={blockType} onChange={(event) => setBlockType(event.target.value as AddableBlockType)}>{addable.map((type) => <option value={type} key={type}>{t(`longread.types.${type}`)}</option>)}</select>
           {action(t('longread.addBlock'), () => { const block = newBlock(blockType, (n) => t('longread.composite.newItem', { number: n })); updateChapter((item) => ({ ...item, blocks: [...item.blocks, block] })); setBlockKey(block.key); }, chapter.blocks.length >= 1000)}
         </div>
       </section>

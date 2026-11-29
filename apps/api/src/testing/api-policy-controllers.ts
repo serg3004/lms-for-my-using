@@ -26,6 +26,7 @@ import { LearnerDashboardController } from '../modules/learner-dashboard/learner
 import { LibraryFoldersController } from '../modules/library-folders/library-folders.controller.js';
 import { LessonsController } from '../modules/lessons/lessons.controller.js';
 import { LongreadFilesController } from '../modules/longreads/longread-files.controller.js';
+import { LongreadEntityController } from '../modules/longreads/longread-entity.controller.js';
 import { LongreadsController } from '../modules/longreads/longreads.controller.js';
 import { ManagerController } from '../modules/manager/manager.controller.js';
 import { MaterialMalwareScanController } from '../modules/course-materials/material-malware-scan.controller.js';
@@ -80,6 +81,7 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'lessons/lessons.controller.ts', Controller: LessonsController },
   { file: 'longreads/longread-files.controller.ts', Controller: LongreadFilesController },
   { file: 'longreads/longreads.controller.ts', Controller: LongreadsController },
+  { file: 'longreads/longread-entity.controller.ts', Controller: LongreadEntityController },
   { file: 'manager/manager.controller.ts', Controller: ManagerController },
   { file: 'memberships/memberships.controller.ts', Controller: MembershipsController },
   { file: 'notifications/notifications.controller.ts', Controller: NotificationsController },

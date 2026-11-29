@@ -18,7 +18,7 @@ export function publicExerciseQuestion(question: FrozenQuestion, seed: string) {
     ...(question.definition ? { definition: publicQuestionDefinition(question.definition, seed) } : {}) };
 }
 /** Resolve references under the publication transaction. Only version snapshots contain answer keys. */
-export async function captureExerciseQuestions(db: Pick<Prisma.TransactionClient, '$queryRaw'>, lessonId: string, organizationId: string, chapters: SnapshotChapter[]) {
+export async function captureExerciseQuestions(db: Pick<Prisma.TransactionClient, '$queryRaw'>, lessonId: string | null, organizationId: string, chapters: SnapshotChapter[]) {
   const blocks = chapters.flatMap((chapter) => chapter.blocks.filter((block) => block.type === 'exercise'));
   const ids = blocks.flatMap((block) => { const value = exerciseContentSchema.safeParse(block.content); return value.success && value.data.questionId ? [value.data.questionId] : []; });
   // One PostgreSQL statement supplies one MVCC snapshot, including keys/options/parent settings.
@@ -47,7 +47,7 @@ export async function captureExerciseQuestions(db: Pick<Prisma.TransactionClient
     const parsed = exerciseContentSchema.safeParse(block.content);
     const row = parsed.success && parsed.data.questionId ? byId.get(parsed.data.questionId) : null;
     const placement = row?.placements.find((candidate) => candidate.blockId === block.id);
-    const source = (placement ? placement.active : row?.lessonId === lessonId) ? row?.question : null;
+    const source = (placement ? placement.active : lessonId !== null && row?.lessonId === lessonId) ? row?.question : null;
     try {
       if (!parsed.success || !source || !block.id) throw new Error('Missing exercise question');
       const definition = validateQuestionDefinition(source.type, source.definition);

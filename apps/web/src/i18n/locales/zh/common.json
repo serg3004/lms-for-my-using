@@ -3966,6 +3966,14 @@
     "selectedCount": "已选择：{{count}}"
   },
   "longread": {
+    "usedIn": "使用位置",
+    "usedInNone": "此长文尚未用于任何课程。",
+    "usedInWarning": "修改会在所有使用此长文的课程中生效。",
+    "usedInOthers": "您无权查看的其他课程：{{count}}",
+    "usedInDraftBadge": "草稿",
+    "needsCourse": "将长文用于课程后，才能使用图片、文件、音频、视频和练习。",
+    "openLongread": "单独打开长文",
+    "backToCourses": "返回课程",
     "editor": "长文编辑器",
     "openEditor": "打开长文编辑器",
     "back": "返回课程课时",

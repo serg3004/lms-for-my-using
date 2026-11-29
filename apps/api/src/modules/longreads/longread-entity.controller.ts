@@ -1,0 +1,159 @@
+import { longreadCompletionInputSchema } from '@lms/shared/longread-progress';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, ParseUUIDPipe, Patch, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
+import { z } from 'zod';
+
+import { AuthGuard, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
+import type { AuthenticatedRequest } from '../auth/public.js';
+import { resolveLongreadEmbed } from './longread-embed.js';
+import { LongreadEntityService } from './longread-entity.service.js';
+import { LongreadReaderService } from './longread-reader.service.js';
+import { LongreadVersionsService } from './longread-versions.service.js';
+import { LongreadsService } from './longreads.service.js';
+import { longreadPositionSchema, longreadPreviewQuerySchema, longreadReaderQuerySchema, saveLongreadSchema } from './longreads.schemas.js';
+
+const revisionSchema = z.object({ revision: z.number().int().min(1) }).strict();
+const titleSchema = z.object({ title: z.string().trim().min(1).max(200) }).strict();
+const attachSchema = z.object({ courseId: z.string().uuid(), required: z.boolean().default(true) }).strict();
+const courseQuerySchema = z.object({ courseId: z.string().uuid(), chapter: z.string().min(1).max(100).optional() }).strict();
+
+/**
+ * PR 547: the longread as an entity of its own. Authors reach the draft, publishing, versions and preview here by the
+ * longread id (no course needed); learners still read through a course the longread is used in. The lesson routes in
+ * `LongreadsController` stay as the transitional layer.
+ */
+@Controller('longreads')
+@UseGuards(AuthGuard, RolesGuard)
+export class LongreadEntityController {
+  constructor(
+    private readonly entities: LongreadEntityService,
+    private readonly longreads: LongreadsService,
+    private readonly versions: LongreadVersionsService,
+    private readonly reader: LongreadReaderService,
+  ) {}
+
+  @Post()
+  @Roles(...rolePolicies.lessonsCreate)
+  create(@Body() body: unknown, @Req() req: AuthenticatedRequest) {
+    return this.entities.create(req.currentUser!, titleSchema.parse(body).title);
+  }
+
+  @Get(':id')
+  @Roles(...rolePolicies.lessonsCreate)
+  get(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
+    return this.entities.get(id, req.currentUser!);
+  }
+
+  @Patch(':id')
+  @Roles(...rolePolicies.lessonsCreate)
+  rename(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
+    return this.entities.rename(id, req.currentUser!, titleSchema.parse(body).title);
+  }
+
+  @Post(':id/placements')
+  @Roles(...rolePolicies.lessonsCreate)
+  attach(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
+    return this.entities.attach(id, req.currentUser!, attachSchema.parse(body));
+  }
+
+  @Delete(':id/placements/:placementId')
+  @Roles(...rolePolicies.lessonsCreate)
+  detach(@Param('id', ParseUUIDPipe) id: string, @Param('placementId', ParseUUIDPipe) placementId: string, @Req() req: AuthenticatedRequest) {
+    return this.entities.detach(id, placementId, req.currentUser!);
+  }
+
+  @Get(':id/draft')
+  @Roles(...rolePolicies.lessonsCreate)
+  async getDraft(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
+    await this.entities.assertAuthor(id, req.currentUser!);
+    return this.longreads.getDraft({ longreadId: id }, req.currentUser!.organizationId);
+  }
+
+  @Put(':id/draft')
+  @Roles(...rolePolicies.lessonsCreate)
+  async saveDraft(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
+    const input = saveLongreadSchema.parse(body);
+    await this.entities.assertAuthor(id, req.currentUser!);
+    return this.longreads.saveDraft({ longreadId: id }, req.currentUser!.organizationId, input, req.currentUser!.id);
+  }
+
+  @Post(':id/embed/resolve')
+  @Roles(...rolePolicies.lessonsCreate)
+  async resolveEmbed(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
+    const { input } = z.object({ input: z.string().trim().min(1).max(8192) }).strict().parse(body);
+    await this.entities.assertAuthor(id, req.currentUser!);
+    return resolveLongreadEmbed(input);
+  }
+
+  @Post(':id/chapters/:chapterId/duplicate')
+  @Roles(...rolePolicies.lessonsCreate)
+  async duplicateChapter(@Param('id', ParseUUIDPipe) id: string, @Param('chapterId', ParseUUIDPipe) chapterId: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
+    const { revision } = revisionSchema.parse(body);
+    await this.entities.assertAuthor(id, req.currentUser!);
+    return this.longreads.duplicateChapter({ longreadId: id }, chapterId, req.currentUser!.organizationId, revision, req.currentUser!.id);
+  }
+
+  @Get(':id/publish-check')
+  @Roles(...rolePolicies.lessonsCreate)
+  async publishCheck(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
+    await this.entities.assertAuthor(id, req.currentUser!);
+    return this.versions.publishCheck({ longreadId: id }, req.currentUser!.organizationId);
+  }
+
+  @Post(':id/publish')
+  @Roles(...rolePolicies.lessonsCreate)
+  async publish(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
+    const { revision } = revisionSchema.parse(body);
+    await this.entities.assertAuthor(id, req.currentUser!);
+    return this.versions.publish({ longreadId: id }, req.currentUser!.organizationId, revision, req.currentUser!.id);
+  }
+
+  @Post(':id/unpublish')
+  @Roles(...rolePolicies.lessonsCreate)
+  async unpublish(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
+    await this.entities.assertAuthor(id, req.currentUser!);
+    return this.versions.unpublish({ longreadId: id }, req.currentUser!.organizationId, req.currentUser!.id);
+  }
+
+  @Get(':id/versions')
+  @Roles(...rolePolicies.lessonsCreate)
+  async listVersions(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
+    await this.entities.assertAuthor(id, req.currentUser!);
+    return this.versions.listVersions({ longreadId: id }, req.currentUser!.organizationId);
+  }
+
+  @Post(':id/versions/:number/restore')
+  @Roles(...rolePolicies.lessonsCreate)
+  async restoreVersion(@Param('id', ParseUUIDPipe) id: string, @Param('number', ParseIntPipe) number: number, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
+    const { revision } = revisionSchema.parse(body);
+    await this.entities.assertAuthor(id, req.currentUser!);
+    return this.versions.restoreVersion({ longreadId: id }, req.currentUser!.organizationId, number, revision, req.currentUser!.id);
+  }
+
+  @Get(':id/preview')
+  @Roles(...rolePolicies.lessonsCreate)
+  async preview(@Param('id', ParseUUIDPipe) id: string, @Query() query: unknown, @Req() req: AuthenticatedRequest) {
+    await this.entities.assertAuthor(id, req.currentUser!);
+    return this.reader.preview({ longreadId: id }, req.currentUser!.organizationId, longreadPreviewQuerySchema.parse(query).chapterId);
+  }
+
+  /** Learners read the published version through the course they open it in (`courseId`); progress is still kept per course. */
+  @Get(':id/published')
+  @Roles(...rolePolicies.lessonsRead)
+  async readPublished(@Param('id', ParseUUIDPipe) id: string, @Query() query: unknown, @Req() req: AuthenticatedRequest) {
+    const { courseId, chapter } = courseQuerySchema.parse(query);
+    longreadReaderQuerySchema.parse(chapter ? { chapter } : {});
+    return this.reader.read(await this.entities.lessonInCourse(id, courseId, req.currentUser!.organizationId), req.currentUser!, chapter);
+  }
+
+  @Put(':id/position')
+  @Roles(...rolePolicies.lessonsRead)
+  async saveReadingPosition(@Param('id', ParseUUIDPipe) id: string, @Query('courseId', ParseUUIDPipe) courseId: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
+    return this.reader.position(await this.entities.lessonInCourse(id, courseId, req.currentUser!.organizationId), req.currentUser!, longreadPositionSchema.parse(body));
+  }
+
+  @Post(':id/completion')
+  @Roles(...rolePolicies.lessonsRead)
+  async completeChapter(@Param('id', ParseUUIDPipe) id: string, @Query('courseId', ParseUUIDPipe) courseId: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
+    return this.reader.complete(await this.entities.lessonInCourse(id, courseId, req.currentUser!.organizationId), req.currentUser!, longreadCompletionInputSchema.parse(body));
+  }
+}

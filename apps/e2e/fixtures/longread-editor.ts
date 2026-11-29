@@ -4,6 +4,7 @@ import type { LongreadDraft, SaveLongread } from '../../web/src/shared/api/longr
 
 export const longreadLessonId = '38300000-0000-4000-8000-000000000001';
 export const longreadCourseId = '38300000-0000-4000-8000-000000000002';
+export const longreadEntityId = '38300000-0000-4000-8000-000000000009';
 export const longreadFixture: LongreadDraft = {
   lessonId: longreadLessonId, revision: 1, schemaVersion: 1,
   settings: { readingOrder: 'free', requiredChapters: 0, tableOfContents: 'expanded', direction: 'ltr', allowCopy: true },
@@ -22,7 +23,7 @@ export function longreadEditorServer(initial: LongreadDraft = longreadFixture) {
   let stored = structuredClone(initial), failure = 0;
   const writes: SaveLongread[] = [];
   let held: (() => void) | null = null, hold = false;
-  async function attach(page: Page, options: { locale?: 'ru' | 'en' | 'kk' | 'zh'; role?: 'admin' | 'instructor'; denied?: number; beforeNavigate?: () => Promise<void> } = {}) {
+  async function attach(page: Page, options: { locale?: 'ru' | 'en' | 'kk' | 'zh'; role?: 'admin' | 'instructor'; denied?: number; entity?: { placements: number }; beforeNavigate?: () => Promise<void> } = {}) {
     const role = options.role ?? 'admin';
     await page.route('**/api/v1/**', async (route) => {
       const path = new URL(route.request().url()).pathname.replace('/api/v1', '');
@@ -32,7 +33,11 @@ export function longreadEditorServer(initial: LongreadDraft = longreadFixture) {
       if (path === '/notifications/unread-count') return route.fulfill({ json: { count: 0 } });
       if (path.endsWith('/features')) return route.fulfill({ json: { longreadEnabled: true } });
       if (path === `/lessons/${longreadLessonId}`) return route.fulfill({ json: { id: longreadLessonId, courseId: longreadCourseId, title: 'Безопасная работа', type: 'longread', status: 'draft', order: 0 } });
-      if (path === `/lessons/${longreadLessonId}/longread`) {
+      if (options.entity && path === `/longreads/${longreadEntityId}`) {
+        return route.fulfill({ json: { id: longreadEntityId, title: 'Безопасная работа', createdBy: null, draftRevision: stored.revision, published: false, otherCourses: 1,
+          placements: options.entity.placements ? [{ id: '38300000-0000-4000-8000-00000000000a', courseId: longreadCourseId, courseTitle: 'Безопасность', lessonId: longreadLessonId, order: 0, required: true, status: 'draft' }] : [] } });
+      }
+      if (path === `/lessons/${longreadLessonId}/longread` || (options.entity && path === `/longreads/${longreadEntityId}/draft`)) {
         if (options.denied) return route.fulfill({ status: options.denied, json: { message: 'Not available' } });
         if (method === 'GET') return route.fulfill({ json: stored });
         if (method === 'PUT') {
@@ -49,7 +54,7 @@ export function longreadEditorServer(initial: LongreadDraft = longreadFixture) {
       return route.fulfill({ status: 404, json: { message: 'Unknown synthetic editor route' } });
     });
     await options.beforeNavigate?.();
-    await page.goto(`/${role}/lessons/${longreadLessonId}/longread`);
+    await page.goto(options.entity ? `/${role}/longreads/${longreadEntityId}` : `/${role}/lessons/${longreadLessonId}/longread`);
     if (!options.denied) {
       await expect(page.getByRole('heading', { level: 1, name: 'Безопасная работа' })).toBeVisible();
       if (['paragraph', 'heading', 'quote', 'note', 'list'].includes(initial.chapters[0]?.blocks[0]?.type ?? '')) await expect(page.locator('.tiptap:not(.admin-textarea)')).toBeVisible();

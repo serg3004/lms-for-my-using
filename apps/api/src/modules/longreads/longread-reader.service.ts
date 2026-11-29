@@ -10,6 +10,7 @@ import { LongreadsService } from './longreads.service.js';
 import { LongreadVersionsService } from './longread-versions.service.js';
 import { readerView, readingState, validHeading, visibleReaderChapters, type ReaderSnapshot, type ReadingState } from './longread-reader.js';
 import type { LongreadPositionInput } from './longreads.schemas.js';
+import type { DocRef } from './longread-document-ref.js';
 
 type ReaderActor = Pick<CurrentUser, 'id' | 'organizationId' | 'roles'>;
 
@@ -63,11 +64,13 @@ export class LongreadReaderService {
       const index = snapshot.chapters.findIndex((c) => c.anchor === anchor);
       if (index < 0 || !chapterAccessible(snapshot, learning, index)) throw new NotFoundException('Longread chapter not found');
       if (input.mode === 'bookmark' && previous.chapter !== anchor) throw new ConflictException('Reading chapter changed');
-      if (!learning.chapters[anchor]) learning.chapters[anchor] = { enteredAt: now.toISOString(), passed: [] };
+      // The record is keyed by the anchor stored in the version, never by the text of the request.
+      const key = snapshot.chapters[index]!.anchor;
+      if (!learning.chapters[key]) learning.chapters[key] = { enteredAt: now.toISOString(), passed: [] };
       const attempts = await tx.assessmentAttempt.findMany({ where: { organizationId: actor.organizationId, userId: actor.id, longreadRevisionId: row.longreadRevision.id, deletedAt: null }, select: { status: true, longreadBlockId: true, assessmentId: true, countsTowardResults: true, answers: { where: { deletedAt: null }, select: { isCorrect: true } } } });
       let completion = await completionState(tx, row.longreadRevision.documentId, snapshot, learning, attempts, now);
       const current = completion.chapters[index]!;
-      const saved = learning.chapters[anchor]!;
+      const saved = learning.chapters[key]!;
       if (input.action === 'continue') {
         const gate = current.gates.find((g) => g.blockId === input.blockId);
         if (!gate) throw new NotFoundException('Continue block not found');
@@ -97,12 +100,12 @@ export class LongreadReaderService {
   }
 
   /** Author-only draft read: deliberately never calls the published reader/pinning path. */
-  async preview(lessonId: string, organizationId: string, chapterId?: string) {
-    const draft = await this.drafts.getDraft(lessonId, organizationId);
+  async preview(ref: DocRef, organizationId: string, chapterId?: string) {
+    const draft = await this.drafts.getDraft(ref, organizationId);
     const chapters = draft.chapters.filter((chapter) => !chapter.hidden);
     const selected = chapterId ? chapters.find((chapter) => chapter.id === chapterId) : chapters[0];
     if (!selected) throw new NotFoundException('Longread chapter not found');
-    const captured = await captureExerciseQuestions(this.prisma, lessonId, organizationId, chapters);
+    const captured = await captureExerciseQuestions(this.prisma, draft.lessonId, organizationId, chapters);
     const projected = captured.chapters.map((chapter) => ({ ...chapter, blocks: chapter.blocks.map(({ question, ...block }) => ({ ...block, ...(question ? { question: publicExerciseQuestion(question, `preview:${block.id}`) } : {}) })) }));
     const snapshot = { ...draft, version: draft.revision, chapters: visibleReaderChapters(projected as unknown as ReaderSnapshot['chapters']) };
     return { ...readerView(snapshot, { version: draft.revision, chapter: selected.anchor, headingIndex: null, maxReached: chapters.length - 1 }, undefined, true), draftRevision: draft.revision };
