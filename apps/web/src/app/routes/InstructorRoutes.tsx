@@ -37,6 +37,7 @@ export function InstructorRoutes() {
       <Route index element={<Navigate replace to="/instructor/dashboard" />} />
       <Route path="dashboard" element={<InstructorDashboardPage />} />
       <Route path="lessons/:id/longread" element={<LongreadEditorPage />} />
+      <Route path="longreads/:id" element={<LongreadEditorPage />} />
       <Route path="courses" element={<InstructorCoursesPage />} />
       <Route path="courses/analytics/*" element={<InstructorCourseAnalyticsPage />} />
       <Route path="courses/new" element={<InstructorCourseFormPage mode="create" />} />

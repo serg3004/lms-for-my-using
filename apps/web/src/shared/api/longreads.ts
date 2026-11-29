@@ -11,7 +11,8 @@ export type LongreadBlock = {
 export type LongreadImage = { fileId: string | null; alt: string; caption: string; width: number; align: 'start' | 'center' | 'end' };
 export type LongreadChapter = { id: string; title: string; hidden: boolean; anchor: string; cover?: LongreadImage | null; blocks: LongreadBlock[] };
 export type LongreadDraft = {
-  lessonId: string; revision: number; schemaVersion: number;
+  /** The course lesson the files and exercises of the document hang on; null for a longread used in no course. */
+  lessonId: string | null; longreadId?: string | null; revision: number; schemaVersion: number;
   settings: { readingOrder: 'free' | 'sequential'; requiredChapters: number; tableOfContents: 'expanded' | 'collapsed' | 'off'; direction: 'ltr' | 'rtl'; allowCopy: boolean; cover?: LongreadImage | null };
   chapters: LongreadChapter[];
 };
@@ -19,10 +20,20 @@ export type SaveLongread = {
   revision: number; settings: LongreadDraft['settings'];
   chapters: { id?: string; title: string; hidden: boolean; cover?: LongreadImage | null; blocks: { id?: string; type: string; schemaVersion: number; title: string | null; hidden: boolean; content: Record<string, unknown> }[] }[];
 };
-const path = (id: string) => `/lessons/${encodeURIComponent(id)}/longread`;
+/** An editor addresses the document either by a lesson (`<id>`) or by the longread itself (`longread:<id>`). */
+export const longreadTarget = (longreadId: string) => `longread:${longreadId}`;
+const entityPrefix = 'longread:';
+const path = (id: string) => id.startsWith(entityPrefix) ? `/longreads/${encodeURIComponent(id.slice(entityPrefix.length))}` : `/lessons/${encodeURIComponent(id)}/longread`;
+const draftPath = (id: string) => id.startsWith(entityPrefix) ? `${path(id)}/draft` : path(id);
 export const resolveLongreadEmbed = (id: string, input: string) => apiRequest<EmbedSource>(`${path(id)}/embed/resolve`, { method: 'POST', body: JSON.stringify({ input }) });
-export const getLongreadDraft = (id: string) => apiRequest<LongreadDraft>(path(id));
-export const saveLongreadDraft = (id: string, input: SaveLongread) => apiRequest<LongreadDraft>(path(id), { method: 'PUT', body: JSON.stringify(input) });
+export const getLongreadDraft = (id: string) => apiRequest<LongreadDraft>(draftPath(id));
+export const saveLongreadDraft = (id: string, input: SaveLongread) => apiRequest<LongreadDraft>(draftPath(id), { method: 'PUT', body: JSON.stringify(input) });
+
+export type LongreadInfo = {
+  id: string; title: string; createdBy: string | null; draftRevision: number | null; published: boolean; otherCourses: number;
+  placements: { id: string; courseId: string; courseTitle: string; lessonId: string; order: number; required: boolean; status: 'draft' | 'published' | 'archived' }[];
+};
+export const getLongread = (longreadId: string, signal?: AbortSignal) => apiRequest<LongreadInfo>(`/longreads/${encodeURIComponent(longreadId)}`, { signal });
 
 
 export type ReaderBlock = { id?: string; question?: PublicExerciseQuestion; type: string; schemaVersion: number; title?: string | null; hidden?: boolean; content: unknown };

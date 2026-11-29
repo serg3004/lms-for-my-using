@@ -3966,6 +3966,14 @@
     "selectedCount": "Selected: {{count}}"
   },
   "longread": {
+    "usedIn": "Where it is used",
+    "usedInNone": "This longread is not used in any course yet.",
+    "usedInWarning": "An edit shows in every course that uses this longread.",
+    "usedInOthers": "More courses you cannot open: {{count}}",
+    "usedInDraftBadge": "draft",
+    "needsCourse": "Images, files, audio, video and exercises become available once the longread is used in a course.",
+    "openLongread": "Open the longread itself",
+    "backToCourses": "Back to courses",
     "editor": "Longread editor",
     "openEditor": "Open longread editor",
     "back": "Back to course lessons",

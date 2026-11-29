@@ -1,4 +1,5 @@
 import { checkLongreadFiles } from './longread-file-references.js';
+import { documentWhere, placementLessons, refKey, refLessonId, type DocRef } from './longread-document-ref.js';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
@@ -105,18 +106,21 @@ export class LongreadsService {
     }
   }
 
-  async getDraft(lessonId: string, organizationId: string) {
+  async getDraft(ref: DocRef, organizationId: string) {
     await this.ensureEnabled(organizationId);
     const document = await this.prisma.longreadDocument.findFirst({
-      where: { lessonId, organizationId, lesson: { deletedAt: null } },
+      where: documentWhere(ref, organizationId),
       include: {
         chapters: { orderBy: { order: 'asc' }, include: { blocks: { orderBy: { order: 'asc' } } } },
       },
     });
     if (!document) throw new NotFoundException('Longread not found');
+    // The lesson the files and exercises of the document hang on: the one asked for, otherwise the first course it is used in.
+    const lessonId = (await placementLessons(this.prisma, organizationId, document.id, refLessonId(ref)))[0]?.lessonId ?? refLessonId(ref);
 
     return {
       lessonId,
+      longreadId: document.longreadId,
       revision: document.draftRevision,
       schemaVersion: document.schemaVersion,
       settings: { ...longreadSettingsSchema.parse({}), ...(document.settings as object) } as LongreadSettings,
@@ -139,7 +143,7 @@ export class LongreadsService {
     };
   }
 
-  async saveDraft(lessonId: string, organizationId: string, input: SaveLongreadInput, actorId: string | null) {
+  async saveDraft(ref: DocRef, organizationId: string, input: SaveLongreadInput, actorId: string | null) {
     await this.ensureEnabled(organizationId);
 
     const blockCount = input.chapters.reduce((sum, chapter) => sum + chapter.blocks.length, 0);
@@ -168,7 +172,7 @@ export class LongreadsService {
 
     const revision = await this.prisma.$transaction(async (tx) => {
       const document = await tx.longreadDocument.findFirst({
-        where: { lessonId, organizationId, lesson: { deletedAt: null } },
+        where: documentWhere(ref, organizationId),
         select: { id: true, draftRevision: true },
       });
       if (!document) throw new NotFoundException('Longread not found');
@@ -246,17 +250,17 @@ export class LongreadsService {
       return input.revision + 1;
     });
 
-    await this.recordUpdated(lessonId, organizationId, actorId, revision, input.chapters.length, blockCount);
-    return this.getDraft(lessonId, organizationId);
+    await this.recordUpdated(ref, organizationId, actorId, revision, input.chapters.length, blockCount);
+    return this.getDraft(ref, organizationId);
   }
 
   /** Deep copy of a chapter (blocks and nested ids included) placed right after the original. */
-  async duplicateChapter(lessonId: string, chapterId: string, organizationId: string, revision: number, actorId: string | null) {
+  async duplicateChapter(ref: DocRef, chapterId: string, organizationId: string, revision: number, actorId: string | null) {
     await this.ensureEnabled(organizationId);
 
     await this.prisma.$transaction(async (tx) => {
       const document = await tx.longreadDocument.findFirst({
-        where: { lessonId, organizationId, lesson: { deletedAt: null } },
+        where: documentWhere(ref, organizationId),
         select: { id: true },
       });
       if (!document) throw new NotFoundException('Longread not found');
@@ -308,13 +312,13 @@ export class LongreadsService {
       }
     });
 
-    this.lastAudit.delete(lessonId);
-    await this.recordUpdated(lessonId, organizationId, actorId, revision + 1, null, null, 'chapter_duplicated');
-    return this.getDraft(lessonId, organizationId);
+    this.lastAudit.delete(refKey(ref));
+    await this.recordUpdated(ref, organizationId, actorId, revision + 1, null, null, 'chapter_duplicated');
+    return this.getDraft(ref, organizationId);
   }
 
   private async recordUpdated(
-    lessonId: string,
+    ref: DocRef,
     organizationId: string,
     actorId: string | null,
     revision: number,
@@ -323,15 +327,16 @@ export class LongreadsService {
     operation = 'saved',
   ) {
     const now = Date.now();
-    const last = this.lastAudit.get(lessonId);
+    const key = refKey(ref);
+    const last = this.lastAudit.get(key);
     if (last !== undefined && now - last < AUDIT_THROTTLE_MS) return;
-    this.lastAudit.set(lessonId, now);
+    this.lastAudit.set(key, now);
     await this.auditLog.record({
       organizationId,
       actorId,
       action: 'longread.updated',
-      targetType: 'lesson',
-      targetId: lessonId,
+      targetType: typeof ref !== 'string' && 'longreadId' in ref ? 'longread' : 'lesson',
+      targetId: typeof ref !== 'string' && 'longreadId' in ref ? ref.longreadId : refLessonId(ref)!,
       summary: 'Updated longread draft',
       metadata: { revision, operation, ...(chapters !== null ? { chapters, blocks } : {}) },
     });

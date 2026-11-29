@@ -26,7 +26,7 @@ export function readerDraft(): LongreadDraft {
 function document(draft: LongreadDraft, chapter: string, headingIndex: number | null, preview: boolean, maxReached: number): LongreadReaderDocument {
   const visible = draft.chapters.filter((item) => !item.hidden);
   const index = visible.findIndex((item) => item.anchor === chapter);
-  return { lessonId: draft.lessonId, version: preview ? null : 1, preview, schemaVersion: 1, settings: draft.settings,
+  return { lessonId: draft.lessonId ?? '', version: preview ? null : 1, preview, schemaVersion: 1, settings: draft.settings,
     chapters: visible.map((item, position) => ({ title: item.title, anchor: item.anchor, ...(item.cover ? { cover: item.cover } : {}), blocks: !preview && draft.settings.readingOrder === 'sequential' && position > maxReached ? [] : item.blocks.filter((block) => !block.hidden) })),
     navigation: { chapter, headingIndex, previousAnchor: visible[index - 1]?.anchor ?? null, nextAnchor: visible[index + 1]?.anchor ?? null,
       allowedAnchors: visible.slice(0, preview || draft.settings.readingOrder === 'free' ? visible.length : maxReached + 2).map((item) => item.anchor) } };

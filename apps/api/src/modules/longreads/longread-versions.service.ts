@@ -3,6 +3,7 @@ import { frozenAssessmentQuestionSchema } from '../../common/assessment-frozen.j
 import { captureExerciseQuestions, publicExerciseQuestion, visibleExercises } from './longread-exercise-snapshot.js';
 import { stableJson } from '../../common/stable-json.js';
 import { checkLongreadFiles } from './longread-file-references.js';
+import { documentWhere, placementLessons, refLessonId, type DocRef } from './longread-document-ref.js';
 import { ConflictException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
@@ -14,7 +15,8 @@ import { LongreadsService } from './longreads.service.js';
 
 type Tx = Prisma.TransactionClient;
 
-const documentScope = (lessonId: string, organizationId: string) => ({ lessonId, organizationId, lesson: { deletedAt: null } });
+const documentScope = documentWhere;
+const auditTarget = (ref: DocRef) => (typeof ref !== 'string' && 'longreadId' in ref ? { targetType: 'longread', targetId: ref.longreadId } : { targetType: 'lesson', targetId: refLessonId(ref)! });
 
 function readSettings(raw: unknown): LongreadSettings {
   return { ...longreadSettingsSchema.parse({}), ...(typeof raw === 'object' && raw !== null ? raw : {}) } as LongreadSettings;
@@ -53,10 +55,11 @@ export class LongreadVersionsService {
     }));
   }
 
-  async publishCheck(lessonId: string, organizationId: string) {
+  async publishCheck(ref: DocRef, organizationId: string) {
     await this.longreads.ensureEnabled(organizationId);
-    const document = await this.prisma.longreadDocument.findFirst({ where: documentScope(lessonId, organizationId), select: { id: true, settings: true } });
+    const document = await this.prisma.longreadDocument.findFirst({ where: documentScope(ref, organizationId), select: { id: true, settings: true } });
     if (!document) throw new NotFoundException('Longread not found');
+    const lessonId = (await placementLessons(this.prisma, organizationId, document.id, refLessonId(ref)))[0]?.lessonId ?? refLessonId(ref);
     const captured = await captureExerciseQuestions(this.prisma, lessonId, organizationId, await this.draftSnapshot(this.prisma, document.id));
     const snapshot = captured.chapters;
     const reasons = [...captured.reasons, ...checkPublishable(snapshot, readSettings(document.settings)), ...await checkLongreadFiles(this.prisma, document.id, { settings: document.settings, chapters: snapshot }, true)];
@@ -64,14 +67,16 @@ export class LongreadVersionsService {
   }
 
   /** Publish or republish: cuts an immutable version from the draft and makes it the one learners open. */
-  async publish(lessonId: string, organizationId: string, draftRevision: number, actorId: string | null) {
+  async publish(ref: DocRef, organizationId: string, draftRevision: number, actorId: string | null) {
     await this.longreads.ensureEnabled(organizationId);
 
     const result = await this.prisma.$transaction(async (tx) => {
-      const found = await tx.longreadDocument.findFirst({ where: documentScope(lessonId, organizationId), select: { id: true } });
+      const found = await tx.longreadDocument.findFirst({ where: documentScope(ref, organizationId), select: { id: true } });
       if (!found) throw new NotFoundException('Longread not found');
       await this.lockDocument(tx, found.id);
       const document = await tx.longreadDocument.findUniqueOrThrow({ where: { id: found.id } });
+      const places = await placementLessons(tx, organizationId, document.id, refLessonId(ref));
+      const lessonId = places[0]?.lessonId ?? refLessonId(ref);
 
       if (document.draftRevision !== draftRevision) {
         throw new ConflictException({ message: 'Longread was changed by someone else', currentRevision: document.draftRevision });
@@ -84,7 +89,7 @@ export class LongreadVersionsService {
       const reasons = [...captured.reasons, ...checkPublishable(snapshot, settings), ...await checkLongreadFiles(tx, document.id, { settings, chapters: snapshot }, true)];
       if (reasons.length) throw new UnprocessableEntityException({ message: 'The longread cannot be published', reasons });
       const exercises = visibleExercises(snapshot);
-      if (exercises.length) {
+      if (exercises.length && lessonId) {
         const lesson = await tx.lesson.findUniqueOrThrow({ where: { id: lessonId }, select: { courseId: true } });
         await tx.assessmentPlacement.createMany({
           data: exercises.map((block) => ({
@@ -119,7 +124,9 @@ export class LongreadVersionsService {
       }
 
       await tx.longreadDocument.update({ where: { id: document.id }, data: { publishedRevisionId: revision.id } });
-      await tx.lesson.update({ where: { id: lessonId, organizationId }, data: { status: 'published' }, select: { id: true } });
+      // Every course that shows this longread now offers the new version.
+      const shown = [...new Set([...places.map((place) => place.lessonId), ...(lessonId ? [lessonId] : [])])];
+      if (shown.length) await tx.lesson.updateMany({ where: { id: { in: shown }, organizationId }, data: { status: 'published' } });
       return { version: revision.number, publishedAt: revision.createdAt, republished };
     });
 
@@ -127,8 +134,7 @@ export class LongreadVersionsService {
       organizationId,
       actorId,
       action: 'longread.published',
-      targetType: 'lesson',
-      targetId: lessonId,
+      ...auditTarget(ref),
       summary: `Published longread version ${result.version}`,
       metadata: { version: result.version, republished: result.republished },
     });
@@ -136,29 +142,30 @@ export class LongreadVersionsService {
   }
 
   /** New openings stop at once; versions, learners' pinned versions and their results stay. */
-  async unpublish(lessonId: string, organizationId: string, actorId: string | null) {
+  async unpublish(ref: DocRef, organizationId: string, actorId: string | null) {
     await this.longreads.ensureEnabled(organizationId);
     await this.prisma.$transaction(async (tx) => {
-      const found = await tx.longreadDocument.findFirst({ where: documentScope(lessonId, organizationId), select: { id: true } });
+      const found = await tx.longreadDocument.findFirst({ where: documentScope(ref, organizationId), select: { id: true } });
       if (!found) throw new NotFoundException('Longread not found');
       await this.lockDocument(tx, found.id);
       await tx.longreadDocument.update({ where: { id: found.id }, data: { publishedRevisionId: null } });
-      await tx.lesson.update({ where: { id: lessonId, organizationId }, data: { status: 'draft' }, select: { id: true } });
+      const places = await placementLessons(tx, organizationId, found.id, refLessonId(ref));
+      const shown = [...new Set([...places.map((place) => place.lessonId), ...(refLessonId(ref) ? [refLessonId(ref)!] : [])])];
+      if (shown.length) await tx.lesson.updateMany({ where: { id: { in: shown }, organizationId }, data: { status: 'draft' } });
     });
     await this.auditLog.record({
       organizationId,
       actorId,
       action: 'longread.unpublished',
-      targetType: 'lesson',
-      targetId: lessonId,
+      ...auditTarget(ref),
       summary: 'Unpublished longread',
     });
   }
 
-  async listVersions(lessonId: string, organizationId: string) {
+  async listVersions(ref: DocRef, organizationId: string) {
     await this.longreads.ensureEnabled(organizationId);
     const document = await this.prisma.longreadDocument.findFirst({
-      where: documentScope(lessonId, organizationId),
+      where: documentScope(ref, organizationId),
       select: {
         draftRevision: true,
         publishedRevisionId: true,
@@ -181,12 +188,13 @@ export class LongreadVersionsService {
   }
 
   /** Replaces the draft with a copy of an old version; the version itself, and every other one, is left untouched. */
-  async restoreVersion(lessonId: string, organizationId: string, number: number, draftRevision: number, actorId: string | null) {
+  async restoreVersion(ref: DocRef, organizationId: string, number: number, draftRevision: number, actorId: string | null) {
     await this.longreads.ensureEnabled(organizationId);
     await this.prisma.$transaction(async (tx) => {
-      const found = await tx.longreadDocument.findFirst({ where: documentScope(lessonId, organizationId), select: { id: true } });
+      const found = await tx.longreadDocument.findFirst({ where: documentScope(ref, organizationId), select: { id: true } });
       if (!found) throw new NotFoundException('Longread not found');
       await this.lockDocument(tx, found.id);
+      const lessonId = (await placementLessons(tx, organizationId, found.id, refLessonId(ref)))[0]?.lessonId ?? refLessonId(ref);
 
       const revision = await tx.longreadRevision.findUnique({ where: { documentId_number: { documentId: found.id, number } } });
       if (!revision) throw new NotFoundException('Version not found');
@@ -202,7 +210,7 @@ export class LongreadVersionsService {
 
       await tx.longreadChapter.deleteMany({ where: { documentId: found.id } });
       const restoredQuestions = new Map<string, string>(), restoredAssessments = new Map<string, string>();
-      const lesson = await tx.lesson.findUniqueOrThrow({ where: { id: lessonId, organizationId }, select: { courseId: true } });
+      const lesson = lessonId ? await tx.lesson.findUniqueOrThrow({ where: { id: lessonId, organizationId }, select: { courseId: true } }) : null;
       for (const [chapterIndex, chapter] of asSnapshot(revision.snapshot).entries()) {
         const created = await tx.longreadChapter.create({
           data: { organizationId, documentId: found.id, order: chapterIndex, title: chapter.title, anchor: chapter.anchor, hidden: chapter.hidden, ...(chapter.cover ? { cover: chapter.cover } : {}) },
@@ -216,7 +224,7 @@ export class LongreadVersionsService {
             if (!questionId) {
               let assessmentId = restoredAssessments.get(frozen.assessment.id);
               if (!assessmentId) {
-                const assessment = await tx.assessment.create({ data: { organizationId, courseId: lesson.courseId, lessonId,
+                const assessment = await tx.assessment.create({ data: { organizationId, courseId: lesson?.courseId ?? null, lessonId,
                   title: frozen.assessment.title, createdBy: actorId, isLongreadExercise: true, slug: `longread-restored-${randomUUID()}`, passingScore: frozen.assessment.passingScore,
                   maxAttempts: frozen.assessment.maxAttempts, availableAfterCourseCompletion: false, status: 'draft' } });
                 assessmentId = assessment.id; restoredAssessments.set(frozen.assessment.id, assessmentId);
@@ -248,12 +256,11 @@ export class LongreadVersionsService {
       organizationId,
       actorId,
       action: 'longread.version_restored',
-      targetType: 'lesson',
-      targetId: lessonId,
+      ...auditTarget(ref),
       summary: `Restored longread version ${number} into the draft`,
       metadata: { version: number },
     });
-    return this.longreads.getDraft(lessonId, organizationId);
+    return this.longreads.getDraft(ref, organizationId);
   }
 
   /**
@@ -267,7 +274,7 @@ export class LongreadVersionsService {
       select: { id: true, courseId: true },
     });
     const document = lesson
-      ? await this.prisma.longreadDocument.findFirst({ where: { lessonId, organizationId }, include: { publishedRevision: true } })
+      ? await this.prisma.longreadDocument.findFirst({ where: { organizationId, OR: [{ lessonId }, { longread: { placements: { some: { lessonId, deletedAt: null } } } }] }, include: { publishedRevision: true } })
       : null;
     if (!lesson || !document?.publishedRevision) throw new NotFoundException('Longread not found');
 

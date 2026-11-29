@@ -18,7 +18,8 @@ export class LongreadFilesService {
   private async document(lessonId: string, organizationId: string) {
     await this.drafts.ensureEnabled(organizationId);
     const doc = await this.prisma.longreadDocument.findFirst({ where: { lessonId, organizationId, lesson: { deletedAt: null, course: { deletedAt: null } } }, select: { id: true, lesson: { select: { courseId: true } } } });
-    if (!doc) throw new NotFoundException('Longread not found'); return doc;
+    if (!doc?.lesson) throw new NotFoundException('Longread not found');
+    return { id: doc.id, lesson: doc.lesson };
   }
   private async owned(lessonId: string, fileId: string, organizationId: string) {
     const doc = await this.document(lessonId, organizationId);

@@ -10,6 +10,7 @@ import { LongreadsService } from './longreads.service.js';
 import { LongreadVersionsService } from './longread-versions.service.js';
 import { readerView, readingState, validHeading, visibleReaderChapters, type ReaderSnapshot, type ReadingState } from './longread-reader.js';
 import type { LongreadPositionInput } from './longreads.schemas.js';
+import type { DocRef } from './longread-document-ref.js';
 
 type ReaderActor = Pick<CurrentUser, 'id' | 'organizationId' | 'roles'>;
 
@@ -97,12 +98,12 @@ export class LongreadReaderService {
   }
 
   /** Author-only draft read: deliberately never calls the published reader/pinning path. */
-  async preview(lessonId: string, organizationId: string, chapterId?: string) {
-    const draft = await this.drafts.getDraft(lessonId, organizationId);
+  async preview(ref: DocRef, organizationId: string, chapterId?: string) {
+    const draft = await this.drafts.getDraft(ref, organizationId);
     const chapters = draft.chapters.filter((chapter) => !chapter.hidden);
     const selected = chapterId ? chapters.find((chapter) => chapter.id === chapterId) : chapters[0];
     if (!selected) throw new NotFoundException('Longread chapter not found');
-    const captured = await captureExerciseQuestions(this.prisma, lessonId, organizationId, chapters);
+    const captured = await captureExerciseQuestions(this.prisma, draft.lessonId, organizationId, chapters);
     const projected = captured.chapters.map((chapter) => ({ ...chapter, blocks: chapter.blocks.map(({ question, ...block }) => ({ ...block, ...(question ? { question: publicExerciseQuestion(question, `preview:${block.id}`) } : {}) })) }));
     const snapshot = { ...draft, version: draft.revision, chapters: visibleReaderChapters(projected as unknown as ReaderSnapshot['chapters']) };
     return { ...readerView(snapshot, { version: draft.revision, chapter: selected.anchor, headingIndex: null, maxReached: chapters.length - 1 }, undefined, true), draftRevision: draft.revision };

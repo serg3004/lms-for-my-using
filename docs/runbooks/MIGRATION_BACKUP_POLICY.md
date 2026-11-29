@@ -18,6 +18,14 @@ and compare counts: `longread_documents`, `longreads` and `longread_placements` 
 API ignores them and keeps working through the lesson. The backfill is safe to run again; to undo it before the new API
 is live, delete the rows of `longread_placements` and `longreads` and set `longread_documents.longread_id` to null.
 
+## Longread without a lesson migration (PR 547)
+
+Deploy `20261129150000_longread_standalone` before the API. It is additive: `longread_documents.lesson_id` becomes
+nullable (the unique key stays; several null links are not duplicates) and `longreads.created_by` is added (nullable,
+`SET NULL` on user delete). Existing rows keep their lesson links and need no backfill. On application rollback keep the
+column changes: the old API reads documents through their lessons and ignores the rest. Do not set `lesson_id` back to
+`NOT NULL` while a longread created without a course exists: it has no lesson to point at, and the old API cannot open it.
+
 ## Checklist voice recordings migration (PR 509)
 
 Deploy `20261125120000_checklist_voice_notes` before the API. It is additive: the

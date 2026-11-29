@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { fillRich } from '../fixtures/rich-fill.js';
-import { longreadCompositeFixture, longreadCourseId, longreadEditorServer, longreadFixture, longreadLessonId } from '../fixtures/longread-editor.js';
+import { longreadCompositeFixture, longreadCourseId, longreadEntityId, longreadEditorServer, longreadFixture, longreadLessonId } from '../fixtures/longread-editor.js';
 
 test('creating a longread from the lesson form opens its draft editor', async ({ page }) => {
   const server = longreadEditorServer(); await server.attach(page);
@@ -288,4 +288,31 @@ test('PR 439: a longread paragraph is aligned in the formatting window, saved on
   await page.getByRole('textbox', { name: 'Текст', exact: true }).click();
   await page.keyboard.press('ControlOrMeta+A'); await page.keyboard.press('ControlOrMeta+Shift+L');
   await expect.poll(() => JSON.stringify(server.snapshot().chapters[1]!.blocks[0]?.content)).not.toContain('align');
+});
+
+test('a longread without a course opens by its own address, shows where it is used and offers no file blocks', async ({ page }) => {
+  const draft = { ...structuredClone(longreadFixture), lessonId: null, longreadId: longreadEntityId };
+  const server = longreadEditorServer(draft); await server.attach(page, { entity: { placements: 0 } });
+  await expect(page).toHaveURL(new RegExp(`/admin/longreads/${longreadEntityId}$`));
+  const used = page.getByRole('region', { name: 'Где используется', exact: true });
+  await expect(used.getByText('Лонгрид пока не подключён ни к одному курсу.')).toBeVisible();
+  await expect(used.getByText('Правка видна во всех курсах, где подключён лонгрид.')).toBeVisible();
+  await expect(used.getByText('Ещё курсов, к которым у вас нет доступа: 1')).toBeVisible();
+  await expect(used.getByText(/Картинки, файлы, аудио, видео и упражнения доступны после подключения/)).toBeVisible();
+  const types = await page.getByLabel('Тип нового блока', { exact: true }).locator('option').evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
+  expect(types).toContain('paragraph'); expect(types).toContain('embed');
+  for (const hidden of ['image', 'attachments', 'audio', 'video', 'exercise']) expect(types).not.toContain(hidden);
+  await page.getByLabel('Тип нового блока', { exact: true }).selectOption('divider');
+  await page.getByRole('button', { name: 'Добавить блок', exact: true }).click();
+  await expect.poll(() => server.snapshot().chapters[0]!.blocks.at(-1)?.type).toBe('divider');
+});
+
+test('a longread used in a course lists the course and keeps the file blocks', async ({ page }) => {
+  const draft = { ...structuredClone(longreadFixture), longreadId: longreadEntityId };
+  const server = longreadEditorServer(draft); await server.attach(page, { entity: { placements: 1 } });
+  const used = page.getByRole('region', { name: 'Где используется', exact: true });
+  await expect(used.getByRole('link', { name: 'Безопасность' })).toHaveAttribute('href', `/admin/courses/${longreadCourseId}`);
+  expect(await page.getByLabel('Тип нового блока', { exact: true }).locator('option[value="image"]').count()).toBe(1);
+  await expect(page.getByRole('region', { name: 'Где используется', exact: true }).getByText(/доступны после подключения/)).toHaveCount(0);
+  void server;
 });

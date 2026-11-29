@@ -568,6 +568,7 @@ model User {
   notifications              Notification[]
   checklistsCreated          Checklist[]                @relation("ChecklistCreatedBy")
   assessmentsCreated        Assessment[]
+  longreadsCreated          Longread[]                  @relation("LongreadCreator")
   assessmentFoldersCreated  AssessmentFolder[]
   libraryFoldersCreated     LibraryFolder[]    @relation("LibraryFolderCreatedBy")
   checklistFoldersCreated    ChecklistFolder[]          @relation("ChecklistFolderCreatedBy")
@@ -2542,7 +2543,7 @@ model OutboxEvent {
 model LongreadDocument {
   id                  String             @id @default(uuid()) @db.Uuid
   organizationId      String             @map("organization_id") @db.Uuid
-  lessonId            String             @unique @map("lesson_id") @db.Uuid
+  lessonId            String?            @unique @map("lesson_id") @db.Uuid
   /// PR 546: the standalone longread this document belongs to; filled for every document (null only for a row not yet moved).
   longreadId          String?            @unique @map("longread_id") @db.Uuid
   schemaVersion       Int                @default(1) @map("schema_version")
@@ -2552,7 +2553,7 @@ model LongreadDocument {
   createdAt           DateTime           @default(now()) @map("created_at") @db.Timestamptz
   updatedAt           DateTime           @updatedAt @map("updated_at") @db.Timestamptz
   organization        Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  lesson              Lesson             @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  lesson              Lesson?            @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   longread            Longread?          @relation(fields: [longreadId], references: [id], onDelete: SetNull)
   /// Monotonic counter of published versions; incremented under a row lock, so numbers never repeat.
   lastRevisionNumber  Int                @default(0) @map("last_revision_number")
@@ -2575,10 +2576,14 @@ model Longread {
   title          String
   /// Unique in the organization; fixed when the longread is created and not changed by renaming the lesson.
   slug           String
+  /// Who created it as a standalone longread; null for longreads that were moved from lessons. An instructor who is not
+  /// an instructor of a course the longread is used in may still edit what they created.
+  createdBy      String?             @map("created_by") @db.Uuid
   createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt      DateTime?           @map("deleted_at") @db.Timestamptz
   organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  creator        User?               @relation("LongreadCreator", fields: [createdBy], references: [id], onDelete: SetNull)
   document       LongreadDocument?
   placements     LongreadPlacement[]
 

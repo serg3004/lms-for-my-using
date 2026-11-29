@@ -7,7 +7,8 @@ type History = { past: EditorDocument[]; present: EditorDocument; future: Editor
 export type SaveStatus = 'saved' | 'changed' | 'saving' | 'error' | 'conflict' | 'invalid';
 
 /** Serial autosave. A response assigns server ids to the exact sent snapshot, never to later edits. */
-export function useLongreadEditor(initial: LongreadDraft, paused = false) {
+/** `target` is what the draft is saved to: the lesson id (default) or `longreadTarget(id)`. */
+export function useLongreadEditor(initial: LongreadDraft, paused = false, target: string = initial.lessonId ?? '') {
   const [history, setHistory] = useState<History>(() => ({ past: [], present: fromDraft(initial), future: [] }));
   const [status, setStatus] = useState<SaveStatus>('saved');
   const [retry, setRetry] = useState(0);
@@ -35,7 +36,7 @@ export function useLongreadEditor(initial: LongreadDraft, paused = false) {
       const sent = present.current;
       const revision = metadata.current.revision;
       state.current = 'saving'; setStatus('saving');
-      void saveLongreadDraft(initial.lessonId, toSave(sent, revision, initial.settings, metadata.current.ids)).then((saved) => {
+      void saveLongreadDraft(target, toSave(sent, revision, initial.settings, metadata.current.ids)).then((saved) => {
         if (!active.current) return;
         // A concurrent newer read-back must not be mistaken for the snapshot just saved.
         if (saved.revision !== revision + 1) { state.current = 'conflict'; setStatus('conflict'); return; }
@@ -49,11 +50,11 @@ export function useLongreadEditor(initial: LongreadDraft, paused = false) {
       });
     }, 900);
     return () => window.clearTimeout(timer);
-  }, [history.present, initial.lessonId, initial.settings, retry, status, paused]);
+  }, [history.present, target, initial.settings, retry, status, paused]);
   return { document: history.present, change, undo, redo, canUndo: history.past.length > 0, canRedo: history.future.length > 0,
     revision: () => metadata.current.revision,
     adoptRevision: (revision: number) => { metadata.current.revision = revision; setRetry((n) => n + 1); },
     serverId: (key: string) => metadata.current.ids.get(key),
     status, dirty, retry: () => { state.current = 'changed'; setRetry((n) => n + 1); },
-    recovery: () => JSON.stringify({ lessonId: initial.lessonId, schemaVersion: initial.schemaVersion, ...toSave(present.current, metadata.current.revision, initial.settings, metadata.current.ids) }, null, 2) };
+    recovery: () => JSON.stringify({ lessonId: initial.lessonId, longreadId: initial.longreadId ?? null, schemaVersion: initial.schemaVersion, ...toSave(present.current, metadata.current.revision, initial.settings, metadata.current.ids) }, null, 2) };
 }

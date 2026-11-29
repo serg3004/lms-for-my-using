@@ -5,10 +5,11 @@ import { useAsyncData } from '../../shared/useAsyncData.js';
 import { PageState } from '../../shared/ui.js';
 import { LongreadReader } from './LongreadReader.js';
 
-export default function LongreadPreview({ lessonId, chapterId }: { lessonId: string; chapterId?: string }) {
+/** `target` is a lesson id or `longreadTarget(id)`. */
+export default function LongreadPreview({ target, chapterId }: { target: string; chapterId?: string }) {
   const { t } = useTranslation(); const [width, setWidth] = useState('100%');
   const [local, setLocal] = useState<LongreadReaderDocument | null>(null);
-  const { state, reload } = useAsyncData((signal) => getLongreadPreview(lessonId, chapterId, signal), [lessonId, chapterId], { error: t('longreadReader.previewError'), notFound: t('longreadReader.unavailable'), unauthenticated: t('longread.forbidden') });
+  const { state, reload } = useAsyncData((signal) => getLongreadPreview(target, chapterId, signal), [target, chapterId], { error: t('longreadReader.previewError'), notFound: t('longreadReader.unavailable'), unauthenticated: t('longread.forbidden') });
   if (state.status !== 'loaded') return <PageState variant={state.status === 'loading' ? 'loading' : 'error'} message={state.status === 'loading' ? t('longreadReader.loading') : state.message} action={state.status !== 'loading' && <button type="button" onClick={() => void reload()}>{t('longread.retry')}</button>} />;
   const data = local ?? state.data;
   return <>
