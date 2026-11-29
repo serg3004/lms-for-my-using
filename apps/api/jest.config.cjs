@@ -26,6 +26,7 @@ module.exports = {
     '/src/integration/longread-entity-api\\.database\\.spec\\.ts$',
     '/src/integration/longread-progress-place\\.database\\.spec\\.ts$',
     '/src/integration/longread-analytics\\.database\\.spec\\.ts$',
+    '/src/integration/longread-acceptance\\.database\\.spec\\.ts$',
     '/src/integration/longread-assignments\\.database\\.spec\\.ts$',
     '/src/integration/longread-files-exercises-place\\.database\\.spec\\.ts$',
     '/src/integration/assessment-question-types\\.database\\.spec\\.ts$',
