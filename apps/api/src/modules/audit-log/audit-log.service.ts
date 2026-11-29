@@ -71,6 +71,7 @@ export type AuditLogAction =
   | 'longread.created'
   | 'longread.attached'
   | 'longread.detached'
+  | 'longread.progress_reset'
   | 'longread.updated'
   | 'longread.published'
   | 'longread.unpublished'

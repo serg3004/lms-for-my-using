@@ -2072,7 +2072,7 @@ The lesson routes `/lessons/:id/longread…` stay as the transitional layer and 
 - `GET /longreads/:id` returns `{ id, title, createdBy, draftRevision, published, placements: [{ id, courseId, courseTitle, lessonId, order, required, status }], otherCourses }`:
   where the longread is used. An instructor sees only the courses they teach; the number of the others is `otherCourses`.
 - `PATCH /longreads/:id { title }` renames it.
-- `POST /longreads/:id/placements { courseId, required? }` uses the longread in a course by adding a lesson of type
+- `POST /longreads/:id/placements { courseId, required?, readAgain? }` uses the longread in a course by adding a lesson of type
   `longread` that shows the same document (`409` if it is already used there; the lesson is published when the longread is).
   `DELETE /longreads/:id/placements/:placementId` takes it out: the lesson and placement are soft-deleted, the longread, its
   other courses and every learner's progress and results stay.
@@ -2085,11 +2085,34 @@ The lesson routes `/lessons/:id/longread…` stay as the transitional layer and 
   publishing a longread without one is refused as `question_unavailable`.
 - `GET /longreads/:id/published?courseId=&chapter=`, `PUT /longreads/:id/position?courseId=` and
   `POST /longreads/:id/completion?courseId=` are the learner calls through the course the longread is used in
-  (`404` if it is not used there); entitlement and progress are those of the course lesson (progress by place is PR 548).
+  (`404` if it is not used there); entitlement and progress are those of the course lesson. Since PR 548 `courseId` may be left out: see the next section.
 - Who may edit: the organization administrator, the creator, and instructors of a course the longread is used in. Anyone else,
   and any other organization, gets `404`.
 - Audit: `longread.created`, `longread.attached`, `longread.detached` (target type `longread`); draft, publish and restore
   calls by id are recorded with target type `longread`.
+
+## Longread progress by place (PR 548)
+
+Progress is kept per place: a course (the course lesson's `progress` row, as before) or the longread read on its own
+(`longread_readings`, one row per person and longread). Reading in one place never completes the other.
+
+- `GET /longreads/:id/published`, `PUT /longreads/:id/position` and `POST /longreads/:id/completion` read the standalone place
+  when `courseId` is left out. The answer has `lessonId: null`. Until assignments reach longreads (PR 552) a learner-only
+  user gets `404` there (no way to be given the longread outside a course); administrators, managers and instructors can
+  read it. An unpublished or deleted longread is `404`.
+- What a person read on their own **before** the longread came into a course carries into that course the first time they
+  open it there (position, finished chapters and the version they started on; the course counts it when it recomputes
+  completion). Reading on one's own after the longread is in the course is not counted. `POST /longreads/:id/placements`
+  accepts `readAgain: true` to switch the carry-over off for that course; `GET /longreads/:id` returns `readAgain` per place.
+- `POST /longreads/:id/progress/reset { courseId?, userIds?, groupIds?, departmentIds?, includeDescendants? }` makes people
+  read again in one place (`courseId` null or left out = standalone). Needs at least one target. Roles are those of
+  `usersUpdate` (administrator, manager); a manager reaches only people of their own team, the others are counted as
+  `skipped`. Answers `{ reset, skipped }`; `skipped` also counts people who have no progress in that place. For each person the
+  replaced result (`status`, `score`, `completedAt`, `version`) is written to `longread_progress_resets`, the live row starts
+  from the beginning on the latest published version, and a `longread_reset` notification is created (link to the lesson
+  for a course place, none for standalone). Audit: `longread.progress_reset`.
+- Exercises are still counted by version (their attempts hang on the course lesson); counting them by place comes with the
+  files and exercises of a standalone longread (PR 549).
 
 ## Longread learner reader and author preview (PR 385)
 

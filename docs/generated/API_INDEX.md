@@ -386,6 +386,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `DELETE` | `/api/v1/longreads/{id}/placements/{placementId}` | `LongreadEntity` | `bearer` |
 | `PUT` | `/api/v1/longreads/{id}/position` | `LongreadEntity` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/preview` | `LongreadEntity` | `bearer` |
+| `POST` | `/api/v1/longreads/{id}/progress/reset` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/publish` | `LongreadEntity` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/publish-check` | `LongreadEntity` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/published` | `LongreadEntity` | `bearer` |

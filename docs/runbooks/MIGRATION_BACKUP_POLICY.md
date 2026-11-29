@@ -26,6 +26,15 @@ nullable (the unique key stays; several null links are not duplicates) and `long
 column changes: the old API reads documents through their lessons and ignores the rest. Do not set `lesson_id` back to
 `NOT NULL` while a longread created without a course exists: it has no lesson to point at, and the old API cannot open it.
 
+## Longread progress by place migration (PR 548)
+
+Deploy `20261129170000_longread_progress_by_place` before the API. It is additive: the column
+`longread_placements.read_again` (default false) and the tables `longread_readings` (one row per person and longread,
+read on their own) and `longread_progress_resets` (the history of "read again"). The course `progress` table is not
+touched, so every existing progress row, position and result stays as it was. On application rollback keep the tables: the
+old API ignores them. The two tables hold people's reading state; do not drop them while the new API has been live, or
+standalone reading and the reset history are lost.
+
 ## Checklist voice recordings migration (PR 509)
 
 Deploy `20261125120000_checklist_voice_notes` before the API. It is additive: the

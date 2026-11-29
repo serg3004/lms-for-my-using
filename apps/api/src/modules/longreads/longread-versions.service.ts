@@ -5,7 +5,7 @@ import { stableJson } from '../../common/stable-json.js';
 import { checkLongreadFiles } from './longread-file-references.js';
 import { documentWhere, placementLessons, refLessonId, type DocRef } from './longread-document-ref.js';
 import { ConflictException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Prisma, type LongreadRevision } from '@prisma/client';
 
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
@@ -286,9 +286,15 @@ export class LongreadVersionsService {
     if (progress?.longreadRevision) {
       revision = progress.longreadRevision;
     } else if (!progress) {
+      // PR 548: what the person already read on their own comes along (unless the placement says "read again here").
+      const carried = await this.carriedReading(lessonId, document.longreadId, organizationId, userId);
+      if (carried?.longreadRevision) revision = carried.longreadRevision;
       try {
         await this.prisma.progress.create({
-          data: { organizationId, courseId: lesson.courseId, lessonId, userId, status: 'in_progress', longreadRevisionId: revision.id },
+          data: {
+            organizationId, courseId: lesson.courseId, lessonId, userId, status: 'in_progress', longreadRevisionId: revision.id,
+            ...(carried ? { longreadReadingState: carried.longreadReadingState as Prisma.InputJsonValue } : {}),
+          },
         });
       } catch (error) {
         // A concurrent first open created the row; the unique key makes that the winner.
@@ -303,6 +309,42 @@ export class LongreadVersionsService {
     });
     if (pinned?.longreadRevision) revision = pinned.longreadRevision;
 
+    return this.publishedView(revision, userId, lessonId);
+  }
+
+  /** The standalone place (no course): its own reading row pins the version the person started on. */
+  async readPublishedStandalone(longreadId: string, organizationId: string, userId: string) {
+    if (!(await this.longreads.isEnabled(organizationId))) throw new NotFoundException('Not found');
+    const document = await this.prisma.longreadDocument.findFirst({
+      where: { longreadId, organizationId, longread: { deletedAt: null } }, include: { publishedRevision: true },
+    });
+    if (!document?.publishedRevision) throw new NotFoundException('Longread not found');
+    let revision = document.publishedRevision;
+    const existing = await this.prisma.longreadReading.findUnique({ where: { longreadId_userId: { longreadId, userId } }, select: { id: true, longreadRevision: true } });
+    if (existing?.longreadRevision) revision = existing.longreadRevision;
+    else if (!existing) {
+      try {
+        await this.prisma.longreadReading.create({ data: { organizationId, longreadId, userId, status: 'in_progress', longreadRevisionId: revision.id } });
+      } catch (error) {
+        if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')) throw error;
+      }
+    } else await this.prisma.longreadReading.updateMany({ where: { id: existing.id, longreadRevisionId: null }, data: { longreadRevisionId: revision.id } });
+    const pinned = await this.prisma.longreadReading.findUnique({ where: { longreadId_userId: { longreadId, userId } }, select: { longreadRevision: true } });
+    if (pinned?.longreadRevision) revision = pinned.longreadRevision;
+    return this.publishedView(revision, userId, null);
+  }
+
+  /** The reading a person did on their own, offered to the course that now uses the same longread. */
+  private async carriedReading(lessonId: string, longreadId: string | null, organizationId: string, userId: string) {
+    if (!longreadId) return null;
+    const placement = await this.prisma.longreadPlacement.findFirst({ where: { lessonId, longreadId, organizationId, deletedAt: null }, select: { readAgain: true, createdAt: true } });
+    if (!placement || placement.readAgain) return null;
+    const reading = await this.prisma.longreadReading.findUnique({ where: { longreadId_userId: { longreadId, userId } }, select: { createdAt: true, longreadReadingState: true, longreadRevision: true } });
+    // Only what was read before the longread came into the course; reading it alone afterwards is a different place.
+    return reading && reading.createdAt < placement.createdAt ? reading : null;
+  }
+
+  private publishedView(revision: LongreadRevision, userId: string, lessonId: string | null) {
     return {
       lessonId,
       version: revision.number,

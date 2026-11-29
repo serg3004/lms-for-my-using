@@ -3450,6 +3450,10 @@
     "markAllRead": "全部标记为已读",
     "loadError": "无法加载通知。",
     "types": {
+      "longread_reset": {
+        "title": "请重新阅读长文",
+        "message": "请您重新学习长文“{{longreadTitle}}”。"
+      },
       "assessment_assigned": {
         "title": "已分配测验",
         "message": "您已获分配测验《{{assessmentTitle}}》。"
@@ -3969,6 +3973,21 @@
     "usedIn": "使用位置",
     "usedInNone": "此长文尚未用于任何课程。",
     "usedInWarning": "修改会在所有使用此长文的课程中生效。",
+    "resetTitle": "要求重新学习",
+    "resetHint": "之前的结果会保留在历史中；对方会收到通知，并从最新发布版本的开头重新阅读。",
+    "resetPlace": "重置范围",
+    "resetPlaceOwn": "自主阅读（不在课程中）",
+    "resetFind": "查找员工",
+    "resetChosen": "已选员工",
+    "resetRemove": "移除",
+    "resetDepartment": "部门",
+    "resetDepartmentNone": "不选部门",
+    "resetDescendants": "包含下级部门",
+    "resetAction": "重置进度",
+    "resetCancel": "取消",
+    "resetConfirm": "所选人员在此处的进度将被重置，之前的结果会保留在历史中。",
+    "resetDone": "已重置：{{reset}}，已跳过：{{skipped}}（此处没有进度，或不在您的范围内）。",
+    "resetError": "无法重置进度，请稍后重试。",
     "usedInOthers": "您无权查看的其他课程：{{count}}",
     "usedInDraftBadge": "草稿",
     "needsCourse": "将长文用于课程后，才能使用图片、文件、音频、视频和练习。",

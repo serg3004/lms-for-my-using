@@ -75,7 +75,7 @@ export class LongreadEntityService {
         document: { select: { draftRevision: true, publishedRevisionId: true } },
         placements: {
           where: { deletedAt: null, lesson: { deletedAt: null }, course: { deletedAt: null } }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-          select: { id: true, courseId: true, lessonId: true, order: true, required: true, course: { select: { id: true, title: true, organizationId: true } }, lesson: { select: { status: true } } },
+          select: { id: true, courseId: true, lessonId: true, order: true, required: true, readAgain: true, course: { select: { id: true, title: true, organizationId: true } }, lesson: { select: { status: true } } },
         },
       },
     });
@@ -87,7 +87,7 @@ export class LongreadEntityService {
     return {
       id: longread.id, title: longread.title, createdBy: longread.createdBy, createdAt: longread.createdAt, updatedAt: longread.updatedAt,
       draftRevision: longread.document?.draftRevision ?? null, published: longread.document?.publishedRevisionId != null,
-      placements: visible.map((place) => ({ id: place.id, courseId: place.courseId, courseTitle: place.course.title, lessonId: place.lessonId, order: place.order, required: place.required, status: place.lesson.status })),
+      placements: visible.map((place) => ({ id: place.id, courseId: place.courseId, courseTitle: place.course.title, lessonId: place.lessonId, order: place.order, required: place.required, readAgain: place.readAgain, status: place.lesson.status })),
       otherCourses: longread.placements.length - visible.length,
     };
   }
@@ -99,7 +99,7 @@ export class LongreadEntityService {
   }
 
   /** Uses the longread in a course: a lesson of the course that shows the same document. Progress of other courses is untouched. */
-  async attach(longreadId: string, user: CourseScopedUser, input: { courseId: string; required: boolean }) {
+  async attach(longreadId: string, user: CourseScopedUser, input: { courseId: string; required: boolean; readAgain: boolean }) {
     const longread = await this.assertAuthor(longreadId, user);
     await this.policy.assertCourseAccess(input.courseId, user);
     const course = await this.prisma.course.findFirst({ where: { id: input.courseId, organizationId: user.organizationId, deletedAt: null }, select: { id: true } });
@@ -118,7 +118,7 @@ export class LongreadEntityService {
         select: { id: true },
       });
       await tx.longreadPlacement.create({
-        data: { organizationId: user.organizationId, longreadId, courseId: input.courseId, lessonId: lesson.id, order, required: input.required },
+        data: { organizationId: user.organizationId, longreadId, courseId: input.courseId, lessonId: lesson.id, order, required: input.required, readAgain: input.readAgain },
       });
     });
     await this.auditLog.record({
