@@ -165,7 +165,7 @@ Owner: `packages/shared/src/permission-catalog.ts`; the route table is `apps/api
 | `user.read` | users | `team`, `department`, `organization` | yes | - | `usersRead` | `admin`, `manager` | 2 |
 | `user.create` | users | `department`, `organization` | yes | `user.read` | `usersCreate` | `admin`, `manager` | 2 |
 | `user.import` | users | `department`, `organization` | yes | `user.read` | `usersImport` | `admin`, `manager` | 1 |
-| `user.update` | users | `department`, `organization` | yes | `user.read` | `usersUpdate` | `admin`, `manager` | 1 |
+| `user.update` | users | `department`, `organization` | yes | `user.read` | `usersUpdate` | `admin`, `manager` | 2 |
 | `user.deactivate` | users | `department`, `organization` | yes | `user.read` | `usersDeactivate` | `admin`, `manager` | 4 |
 | `user.reset-password` | users | `department`, `organization` | yes | `user.read` | `usersResetPassword` | `admin`, `manager` | 8 |
 | `user.invitation.manage` | users | `organization` | no | - | `usersCreate` | `admin`, `manager` | 15 |

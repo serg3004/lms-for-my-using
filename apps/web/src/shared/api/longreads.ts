@@ -31,7 +31,7 @@ export const saveLongreadDraft = (id: string, input: SaveLongread) => apiRequest
 
 export type LongreadInfo = {
   id: string; title: string; createdBy: string | null; draftRevision: number | null; published: boolean; otherCourses: number;
-  placements: { id: string; courseId: string; courseTitle: string; lessonId: string; order: number; required: boolean; status: 'draft' | 'published' | 'archived' }[];
+  placements: { id: string; courseId: string; courseTitle: string; lessonId: string; order: number; required: boolean; readAgain?: boolean; status: 'draft' | 'published' | 'archived' }[];
 };
 export const getLongread = (longreadId: string, signal?: AbortSignal) => apiRequest<LongreadInfo>(`/longreads/${encodeURIComponent(longreadId)}`, { signal });
 
@@ -66,3 +66,8 @@ export const finishLongreadTest = (id: string, version: number, assessmentId: st
 export const publishLongread = (id: string, revision: number) => apiRequest<{ version: number }>(`${path(id)}/publish`, { method: 'POST', body: JSON.stringify({ revision }) });
 
 export const completeLongreadChapter = (id: string, input: { version: number; chapter: string; blockId?: string }) => apiRequest<LongreadReaderDocument>(`${path(id)}/completion`, { method: 'POST', body: JSON.stringify(input) });
+
+/** PR 548: people (or a department) read the longread again, in one place: a course, or on their own when `courseId` is null. */
+export type ResetLongreadProgress = { courseId: string | null; userIds: string[]; departmentIds: string[]; includeDescendants: boolean };
+export const resetLongreadProgress = (longreadId: string, input: ResetLongreadProgress) =>
+  apiRequest<{ reset: number; skipped: number }>(`/longreads/${encodeURIComponent(longreadId)}/progress/reset`, { method: 'POST', body: JSON.stringify(input) });

@@ -283,6 +283,7 @@ export const permissionRouteMap: Readonly<Record<string, readonly PermissionActi
   'LongreadEntityController.readPublished': ['longread.read'],
   'LongreadEntityController.rename': ['longread.edit'],
   'LongreadEntityController.resolveEmbed': ['longread.edit'],
+  'LongreadEntityController.resetProgress': ['user.update'],
   'LongreadEntityController.restoreVersion': ['longread.edit'],
   'LongreadEntityController.saveDraft': ['longread.edit'],
   'LongreadEntityController.saveReadingPosition': ['longread.read'],

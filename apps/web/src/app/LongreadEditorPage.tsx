@@ -1,3 +1,4 @@
+import { ResetProgress } from '../features/longread-progress/ResetProgress.js';
 import { ContinueEditor } from '../features/longread-progress/ContinueEditor.js';
 import { RichTextField } from '../shared/RichTextField.js';
 import { ExerciseEditor } from '../features/longread-exercises/ExerciseEditor.js';
@@ -118,6 +119,7 @@ function Editor({ initial, title, target, info, base, back, reload }: { initial:
       <p>{t('longread.usedInWarning')}</p>
       {!hasLesson && <p>{t('longread.needsCourse')}</p>}
     </section> : initial.longreadId ? <p><Link to={`${base}/longreads/${initial.longreadId}`}>{t('longread.openLongread')}</Link></p> : null}
+    {info && base === '/admin' && <ResetProgress info={info} />}
     {(editor.status === 'error' || editor.status === 'conflict' || editor.status === 'invalid') && <section className="lr-warning" role="alert">
       <p>{t(`longread.messages.${editor.status}`)}</p>
       {editor.status === 'conflict' && action(t('longread.reload'), () => { if (window.confirm(t('longread.discard'))) reload(); })}

@@ -471,6 +471,8 @@ model Organization {
   longreadDocuments          LongreadDocument[]
   longreads                  Longread[]
   longreadPlacements         LongreadPlacement[]
+  longreadReadings           LongreadReading[]
+  longreadProgressResets     LongreadProgressReset[]
   longreadChapters           LongreadChapter[]
   longreadRevisions          LongreadRevision[]
   longreadBlocks             LongreadBlock[]
@@ -569,6 +571,9 @@ model User {
   checklistsCreated          Checklist[]                @relation("ChecklistCreatedBy")
   assessmentsCreated        Assessment[]
   longreadsCreated          Longread[]                  @relation("LongreadCreator")
+  longreadReadings          LongreadReading[]           @relation("LongreadReader")
+  longreadResetsOfUser      LongreadProgressReset[]     @relation("LongreadResetUser")
+  longreadResetsByUser      LongreadProgressReset[]     @relation("LongreadResetActor")
   assessmentFoldersCreated  AssessmentFolder[]
   libraryFoldersCreated     LibraryFolder[]    @relation("LibraryFolderCreatedBy")
   checklistFoldersCreated    ChecklistFolder[]          @relation("ChecklistFolderCreatedBy")
@@ -2586,6 +2591,8 @@ model Longread {
   creator        User?               @relation("LongreadCreator", fields: [createdBy], references: [id], onDelete: SetNull)
   document       LongreadDocument?
   placements     LongreadPlacement[]
+  readings       LongreadReading[]
+  resets         LongreadProgressReset[]
 
   @@unique([organizationId, slug])
   @@index([organizationId, deletedAt])
@@ -2602,6 +2609,8 @@ model LongreadPlacement {
   lessonId       String       @unique @map("lesson_id") @db.Uuid
   order          Int          @default(0)
   required       Boolean      @default(true)
+  /// PR 548: true = what a learner read on their own does not carry over into this course; they read it again here.
+  readAgain      Boolean      @default(false) @map("read_again")
   createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt      DateTime?    @map("deleted_at") @db.Timestamptz
@@ -2613,6 +2622,52 @@ model LongreadPlacement {
   @@index([longreadId])
   @@index([organizationId, courseId, deletedAt])
   @@map("longread_placements")
+}
+
+/// PR 548: the progress of a person who reads a longread on their own (no course). Same shape as the course progress row
+/// (`Progress`), so the reader keeps one code path; the course keeps counting only what was read in the course.
+model LongreadReading {
+  id                   String            @id @default(uuid()) @db.Uuid
+  organizationId       String            @map("organization_id") @db.Uuid
+  longreadId           String            @map("longread_id") @db.Uuid
+  userId               String            @map("user_id") @db.Uuid
+  status               ProgressStatus    @default(in_progress)
+  score                Int?
+  completedAt          DateTime?         @map("completed_at") @db.Timestamptz
+  createdAt            DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt            DateTime          @updatedAt @map("updated_at") @db.Timestamptz
+  longreadReadingState Json              @default("{}") @map("longread_reading_state")
+  longreadRevisionId   String?           @map("longread_revision_id") @db.Uuid
+  organization         Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  longread             Longread          @relation(fields: [longreadId], references: [id], onDelete: Cascade)
+  user                 User              @relation("LongreadReader", fields: [userId], references: [id], onDelete: Restrict)
+  longreadRevision     LongreadRevision? @relation(fields: [longreadRevisionId], references: [id], onDelete: SetNull)
+
+  @@unique([longreadId, userId])
+  @@index([organizationId, status])
+  @@index([userId])
+  @@map("longread_readings")
+}
+
+/// PR 548: "make them read it again". The previous result stays here, the live progress row starts from the beginning.
+model LongreadProgressReset {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  longreadId     String       @map("longread_id") @db.Uuid
+  /// Null = the standalone reading; otherwise the course whose progress was reset.
+  courseId       String?      @map("course_id") @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  resetBy        String?      @map("reset_by") @db.Uuid
+  /// `{ status, score, completedAt, version }` of the result that was replaced.
+  previous       Json
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  longread       Longread     @relation(fields: [longreadId], references: [id], onDelete: Cascade)
+  user           User         @relation("LongreadResetUser", fields: [userId], references: [id], onDelete: Restrict)
+  actor          User?        @relation("LongreadResetActor", fields: [resetBy], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, longreadId, userId])
+  @@map("longread_progress_resets")
 }
 
 model LongreadChapter {
@@ -2676,6 +2731,7 @@ model LongreadRevision {
   createdBy           User?               @relation(fields: [createdById], references: [id], onDelete: SetNull)
   publishedFor        LongreadDocument?   @relation("PublishedRevision")
   progress            Progress[]
+  readings            LongreadReading[]
   assessmentAttempts  AssessmentAttempt[]
 
   @@unique([documentId, number])

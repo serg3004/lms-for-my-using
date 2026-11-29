@@ -6,6 +6,7 @@ import { AuthGuard, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { resolveLongreadEmbed } from './longread-embed.js';
 import { LongreadEntityService } from './longread-entity.service.js';
+import { LongreadProgressService, resetProgressSchema } from './longread-progress.service.js';
 import { LongreadReaderService } from './longread-reader.service.js';
 import { LongreadVersionsService } from './longread-versions.service.js';
 import { LongreadsService } from './longreads.service.js';
@@ -13,8 +14,9 @@ import { longreadPositionSchema, longreadPreviewQuerySchema, longreadReaderQuery
 
 const revisionSchema = z.object({ revision: z.number().int().min(1) }).strict();
 const titleSchema = z.object({ title: z.string().trim().min(1).max(200) }).strict();
-const attachSchema = z.object({ courseId: z.string().uuid(), required: z.boolean().default(true) }).strict();
-const courseQuerySchema = z.object({ courseId: z.string().uuid(), chapter: z.string().min(1).max(100).optional() }).strict();
+const attachSchema = z.object({ courseId: z.string().uuid(), required: z.boolean().default(true), readAgain: z.boolean().default(false) }).strict();
+/** No `courseId` = the standalone place: the longread is read on its own, with its own progress. */
+const courseQuerySchema = z.object({ courseId: z.string().uuid().optional(), chapter: z.string().min(1).max(100).optional() }).strict();
 
 /**
  * PR 547: the longread as an entity of its own. Authors reach the draft, publishing, versions and preview here by the
@@ -29,6 +31,7 @@ export class LongreadEntityController {
     private readonly longreads: LongreadsService,
     private readonly versions: LongreadVersionsService,
     private readonly reader: LongreadReaderService,
+    private readonly progress: LongreadProgressService,
   ) {}
 
   @Post()
@@ -136,24 +139,36 @@ export class LongreadEntityController {
     return this.reader.preview({ longreadId: id }, req.currentUser!.organizationId, longreadPreviewQuerySchema.parse(query).chapterId);
   }
 
-  /** Learners read the published version through the course they open it in (`courseId`); progress is still kept per course. */
+  /** The place a person reads in: the course named by `courseId`, or the longread on its own. */
+  private place(id: string, courseId: string | undefined, req: AuthenticatedRequest) {
+    return courseId ? this.entities.lessonInCourse(id, courseId, req.currentUser!.organizationId) : Promise.resolve({ longreadId: id });
+  }
+
+  /** Progress is kept per place: the course named by `courseId`, or on its own when it is left out. */
   @Get(':id/published')
   @Roles(...rolePolicies.lessonsRead)
   async readPublished(@Param('id', ParseUUIDPipe) id: string, @Query() query: unknown, @Req() req: AuthenticatedRequest) {
     const { courseId, chapter } = courseQuerySchema.parse(query);
     longreadReaderQuerySchema.parse(chapter ? { chapter } : {});
-    return this.reader.read(await this.entities.lessonInCourse(id, courseId, req.currentUser!.organizationId), req.currentUser!, chapter);
+    return this.reader.read(await this.place(id, courseId, req), req.currentUser!, chapter);
   }
 
   @Put(':id/position')
   @Roles(...rolePolicies.lessonsRead)
-  async saveReadingPosition(@Param('id', ParseUUIDPipe) id: string, @Query('courseId', ParseUUIDPipe) courseId: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
-    return this.reader.position(await this.entities.lessonInCourse(id, courseId, req.currentUser!.organizationId), req.currentUser!, longreadPositionSchema.parse(body));
+  async saveReadingPosition(@Param('id', ParseUUIDPipe) id: string, @Query('courseId', new ParseUUIDPipe({ optional: true })) courseId: string | undefined, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
+    return this.reader.position(await this.place(id, courseId, req), req.currentUser!, longreadPositionSchema.parse(body));
   }
 
   @Post(':id/completion')
   @Roles(...rolePolicies.lessonsRead)
-  async completeChapter(@Param('id', ParseUUIDPipe) id: string, @Query('courseId', ParseUUIDPipe) courseId: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
-    return this.reader.complete(await this.entities.lessonInCourse(id, courseId, req.currentUser!.organizationId), req.currentUser!, longreadCompletionInputSchema.parse(body));
+  async completeChapter(@Param('id', ParseUUIDPipe) id: string, @Query('courseId', new ParseUUIDPipe({ optional: true })) courseId: string | undefined, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
+    return this.reader.complete(await this.place(id, courseId, req), req.currentUser!, longreadCompletionInputSchema.parse(body));
+  }
+
+  /** The administrator, and a manager for their own team: people (or a group, a department) read the longread again. */
+  @Post(':id/progress/reset')
+  @Roles(...rolePolicies.usersUpdate)
+  resetProgress(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
+    return this.progress.reset(id, req.currentUser!, resetProgressSchema.parse(body));
   }
 }

@@ -13,13 +13,25 @@ import type { LongreadPositionInput } from './longreads.schemas.js';
 import type { DocRef } from './longread-document-ref.js';
 
 type ReaderActor = Pick<CurrentUser, 'id' | 'organizationId' | 'roles'>;
+/** Where a person reads: through a course lesson (a string is a lesson id) or on their own, without a course. */
+export type ReadPlace = string | { lessonId: string } | { longreadId: string };
+const standaloneOf = (place: ReadPlace) => (typeof place === 'object' && 'longreadId' in place ? place.longreadId : null);
+const lessonOf = (place: ReadPlace) => (typeof place === 'string' ? place : 'lessonId' in place ? place.lessonId : '');
 
 @Injectable()
 export class LongreadReaderService {
   constructor(private readonly prisma: PrismaService, private readonly versions: LongreadVersionsService, private readonly drafts: LongreadsService, private readonly learningTargets: LearningTargetResolverService = new LearningTargetResolverService(prisma)) {}
 
-  private async snapshot(lessonId: string, actor: ReaderActor): Promise<ReaderSnapshot> {
+  private async snapshot(place: ReadPlace, actor: ReaderActor): Promise<ReaderSnapshot> {
     const { organizationId, id: userId } = actor;
+    const longreadId = standaloneOf(place), lessonId = lessonOf(place);
+    if (longreadId) {
+      const longread = await this.prisma.longread.findFirst({ where: { id: longreadId, organizationId, deletedAt: null }, select: { id: true } });
+      // Until assignments reach longreads (PR 552) a learner has no way to be given one outside a course.
+      if (!longread || (isLearnerOnly(actor.roles) && !isOrgWideGrant(actor))) throw new NotFoundException('Longread not found');
+      const published = await this.versions.readPublishedStandalone(longreadId, organizationId, userId);
+      return { ...published, chapters: visibleReaderChapters(published.chapters) };
+    }
     const lesson = await this.prisma.lesson.findFirst({ where: { id: lessonId, organizationId, deletedAt: null, type: 'longread', course: { deletedAt: null } }, select: { courseId: true, course: { select: { status: true, selfEnrollmentEnabled: true } } } });
     if (!lesson) throw new NotFoundException('Longread not found');
     if (isLearnerOnly(actor.roles) && !isOrgWideGrant(actor)) {
@@ -30,26 +42,34 @@ export class LongreadReaderService {
     return { ...published, chapters: visibleReaderChapters(published.chapters) };
   }
 
-  async read(lessonId: string, actor: ReaderActor, chapter?: string) {
+  async read(lessonId: ReadPlace, actor: ReaderActor, chapter?: string) {
     return this.visit(lessonId, actor, { chapter });
   }
 
-  async position(lessonId: string, actor: ReaderActor, input: LongreadPositionInput) {
+  async position(lessonId: ReadPlace, actor: ReaderActor, input: LongreadPositionInput) {
     return this.visit(lessonId, actor, input);
   }
 
-  async complete(lessonId: string, actor: ReaderActor, input: { version: number; chapter: string; blockId?: string }) {
+  async complete(lessonId: ReadPlace, actor: ReaderActor, input: { version: number; chapter: string; blockId?: string }) {
     return this.visit(lessonId, actor, { ...input, action: input.blockId ? 'continue' : 'complete' });
   }
 
-  private async visit(lessonId: string, actor: ReaderActor, input: { chapter?: string; version?: number; headingIndex?: number | null; mode?: 'navigate' | 'bookmark'; action?: 'continue' | 'complete'; blockId?: string }) {
-    const snapshot = await this.snapshot(lessonId, actor);
+  private async visit(place: ReadPlace, actor: ReaderActor, input: { chapter?: string; version?: number; headingIndex?: number | null; mode?: 'navigate' | 'bookmark'; action?: 'continue' | 'complete'; blockId?: string }) {
+    const snapshot = await this.snapshot(place, actor);
+    const longreadId = standaloneOf(place), lessonId = lessonOf(place);
     if (input.version !== undefined && snapshot.version !== input.version) throw new ConflictException('Longread version changed');
     return this.prisma.$transaction(async (tx) => {
-      const found = await tx.progress.findFirst({ where: { lessonId, organizationId: actor.organizationId, userId: actor.id, deletedAt: null }, select: { id: true } });
+      const include = { longreadRevision: { select: { id: true, number: true, documentId: true } } };
+      // The two places keep the same row shape; only the table differs, so nothing below knows which one it is.
+      const found = longreadId
+        ? await tx.longreadReading.findFirst({ where: { longreadId, organizationId: actor.organizationId, userId: actor.id }, select: { id: true } })
+        : await tx.progress.findFirst({ where: { lessonId, organizationId: actor.organizationId, userId: actor.id, deletedAt: null }, select: { id: true } });
       if (!found) throw new NotFoundException('Longread not found');
-      await tx.$queryRaw`SELECT id FROM progress WHERE id = ${found.id}::uuid FOR UPDATE`;
-      const row = await tx.progress.findUniqueOrThrow({ where: { id: found.id }, include: { longreadRevision: { select: { id: true, number: true, documentId: true } } } });
+      if (longreadId) await tx.$queryRaw`SELECT id FROM longread_readings WHERE id = ${found.id}::uuid FOR UPDATE`;
+      else await tx.$queryRaw`SELECT id FROM progress WHERE id = ${found.id}::uuid FOR UPDATE`;
+      const row = longreadId
+        ? await tx.longreadReading.findUniqueOrThrow({ where: { id: found.id }, include })
+        : await tx.progress.findUniqueOrThrow({ where: { id: found.id }, include });
       if (!row.longreadRevision || row.longreadRevision.number !== snapshot.version) throw new ConflictException('Longread version changed');
       const [clock] = await tx.$queryRaw<{ now: Date }[]>`SELECT clock_timestamp() AS now`;
       const now = clock!.now;
@@ -90,11 +110,14 @@ export class LongreadReaderService {
       const view = completionView({ ...unmasked, settings: snapshot.settings }, completion);
       const shown = view.chapters[index]!;
       if (input.headingIndex !== undefined && !validHeading(shown, input.headingIndex)) throw new BadRequestException('Invalid reading heading');
-      const data: Prisma.ProgressUpdateInput = { longreadReadingState: { ...state, learning: history } as unknown as Prisma.InputJsonValue };
-      data.score = completion.percentage;
-      data.status = completion.completed ? 'completed' : 'in_progress';
-      data.completedAt = completion.completed ? new Date(Math.max(...completion.chapters.filter((c) => c.required && c.completedAt).map((c) => new Date(c.completedAt!).getTime()))) : null;
-      await tx.progress.update({ where: { id: row.id }, data });
+      const data = {
+        longreadReadingState: { ...state, learning: history } as unknown as Prisma.InputJsonValue,
+        score: completion.percentage,
+        status: completion.completed ? 'completed' as const : 'in_progress' as const,
+        completedAt: completion.completed ? new Date(Math.max(...completion.chapters.filter((c) => c.required && c.completedAt).map((c) => new Date(c.completedAt!).getTime()))) : null,
+      };
+      if (longreadId) await tx.longreadReading.update({ where: { id: row.id }, data });
+      else await tx.progress.update({ where: { id: row.id }, data });
       return view;
     });
   }

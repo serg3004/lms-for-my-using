@@ -3450,6 +3450,10 @@
     "markAllRead": "Mark all as read",
     "loadError": "Unable to load notifications.",
     "types": {
+      "longread_reset": {
+        "title": "Read the longread again",
+        "message": "You are asked to go through the longread “{{longreadTitle}}” again."
+      },
       "assessment_assigned": {
         "title": "Assessment assigned",
         "message": "You have been assigned {{assessmentTitle}}."
@@ -3969,6 +3973,21 @@
     "usedIn": "Where it is used",
     "usedInNone": "This longread is not used in any course yet.",
     "usedInWarning": "An edit shows in every course that uses this longread.",
+    "resetTitle": "Make them read it again",
+    "resetHint": "The earlier result stays in the history; the person gets a notification and starts from the beginning on the latest published version.",
+    "resetPlace": "Where to reset",
+    "resetPlaceOwn": "Reading on their own (no course)",
+    "resetFind": "Find an employee",
+    "resetChosen": "Chosen employees",
+    "resetRemove": "Remove",
+    "resetDepartment": "Department",
+    "resetDepartmentNone": "No department",
+    "resetDescendants": "Include sub-departments",
+    "resetAction": "Reset progress",
+    "resetCancel": "Cancel",
+    "resetConfirm": "The progress of the chosen people in this place will be reset. The earlier result stays in the history.",
+    "resetDone": "Reset: {{reset}}, skipped: {{skipped}} (no progress in this place, or outside your scope).",
+    "resetError": "Could not reset the progress. Try again later.",
     "usedInOthers": "More courses you cannot open: {{count}}",
     "usedInDraftBadge": "draft",
     "needsCourse": "Images, files, audio, video and exercises become available once the longread is used in a course.",
