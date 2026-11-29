@@ -76,12 +76,14 @@ test('admin manages users and pending invitations', async ({ page, isolatedUser 
   await expect(editDialog).not.toBeVisible();
   await expect(page.getByRole('row').filter({ hasText: 'Updated admin user' })).toBeVisible();
 
-  await row.getByRole('button', { name: 'Деактивировать' }).click();
+  await row.getByRole('button', { name: /Ещё действия/ }).click();
+  await page.getByRole('menuitem', { name: 'Деактивировать' }).click();
   const deactivateDialog = page.getByRole('dialog', { name: 'Деактивировать пользователя' });
   await expect(deactivateDialog).toContainText('Пользователь потеряет доступ к системе.');
   await deactivateDialog.getByRole('button', { name: 'Деактивировать', exact: true }).click();
   await expect(row.getByText('Заблокирован')).toBeVisible();
-  await row.getByRole('button', { name: 'Активировать' }).click();
+  await row.getByRole('button', { name: /Ещё действия/ }).click();
+  await page.getByRole('menuitem', { name: 'Активировать' }).click();
   await expect(row.getByText('Активен')).toBeVisible();
 
   await test.step('extend, resend and revoke a pending invitation', async () => {
