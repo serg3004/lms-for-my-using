@@ -61,16 +61,48 @@ export class LongreadsService {
     if (!(await this.isEnabled(organizationId, db))) throw new NotFoundException('Not found');
   }
 
-  /** Called by the lessons service inside its transaction: every longread lesson starts with one empty chapter. */
+  /**
+   * Called by the lessons service inside its transaction: every longread lesson starts with one empty chapter.
+   * PR 546: it also gets its own longread (the standalone entity) and the placement in the lesson's course.
+   */
   async createForLesson(tx: Tx, organizationId: string, lessonId: string) {
     await this.ensureEnabled(organizationId, tx);
-    const document = await tx.longreadDocument.create({
-      data: { organizationId, lessonId, schemaVersion: LONGREAD_SCHEMA_VERSION, settings: longreadSettingsSchema.parse({}) },
+    const lesson = await tx.lesson.findUniqueOrThrow({ where: { id: lessonId }, select: { title: true, slug: true, courseId: true, order: true } });
+    const taken = await tx.longread.findFirst({ where: { organizationId, slug: lesson.slug }, select: { id: true } });
+    const longread = await tx.longread.create({
+      data: { organizationId, title: lesson.title, slug: taken ? `${lesson.slug}-${lessonId.slice(0, 8)}` : lesson.slug },
       select: { id: true },
+    });
+    const document = await tx.longreadDocument.create({
+      data: { organizationId, lessonId, longreadId: longread.id, schemaVersion: LONGREAD_SCHEMA_VERSION, settings: longreadSettingsSchema.parse({}) },
+      select: { id: true },
+    });
+    await tx.longreadPlacement.create({
+      data: { organizationId, longreadId: longread.id, courseId: lesson.courseId, lessonId, order: lesson.order },
     });
     await tx.longreadChapter.create({
       data: { organizationId, documentId: document.id, order: 0, title: 'Глава 1', anchor: newAnchor() },
     });
+  }
+
+  /**
+   * PR 546 transitional layer: the lesson is still where a course edits a longread's title, order and removal, so the
+   * longread and its placement follow it. Lessons that are not longreads are skipped.
+   */
+  async syncFromLessons(organizationId: string, lessonIds: string[]) {
+    if (lessonIds.length === 0) return;
+    const lessons = await this.prisma.lesson.findMany({
+      where: { id: { in: lessonIds }, organizationId, type: 'longread' },
+      select: { id: true, title: true, order: true, deletedAt: true },
+    });
+    for (const lesson of lessons) {
+      const placement = await this.prisma.longreadPlacement.findUnique({ where: { lessonId: lesson.id }, select: { longreadId: true } });
+      if (!placement) continue;
+      await this.prisma.$transaction([
+        this.prisma.longreadPlacement.update({ where: { lessonId: lesson.id }, data: { order: lesson.order, deletedAt: lesson.deletedAt }, select: { id: true } }),
+        this.prisma.longread.update({ where: { id: placement.longreadId }, data: { title: lesson.title, deletedAt: lesson.deletedAt }, select: { id: true } }),
+      ]);
+    }
   }
 
   async getDraft(lessonId: string, organizationId: string) {

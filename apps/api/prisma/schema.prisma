@@ -469,6 +469,8 @@ model Organization {
   checklistIdempotencyKeys   ChecklistIdempotencyKey[]
   theme                      OrganizationTheme?
   longreadDocuments          LongreadDocument[]
+  longreads                  Longread[]
+  longreadPlacements         LongreadPlacement[]
   longreadChapters           LongreadChapter[]
   longreadRevisions          LongreadRevision[]
   longreadBlocks             LongreadBlock[]
@@ -1021,6 +1023,7 @@ model Course {
   positionCourses       PositionCourse[]
 
   assessmentPlacements AssessmentPlacement[]
+  longreadPlacements LongreadPlacement[]
   assessmentAttempts   AssessmentAttempt[]
 
   /// PR 581: the folder of the course list (scope `course`); null = the root level.
@@ -1069,6 +1072,7 @@ model Lesson {
   progress       Progress[]
   assessments    Assessment[]
   longread       LongreadDocument?
+  longreadPlacement LongreadPlacement?
 
   assessmentPlacements AssessmentPlacement[]
 
@@ -2539,6 +2543,8 @@ model LongreadDocument {
   id                  String             @id @default(uuid()) @db.Uuid
   organizationId      String             @map("organization_id") @db.Uuid
   lessonId            String             @unique @map("lesson_id") @db.Uuid
+  /// PR 546: the standalone longread this document belongs to; filled for every document (null only for a row not yet moved).
+  longreadId          String?            @unique @map("longread_id") @db.Uuid
   schemaVersion       Int                @default(1) @map("schema_version")
   draftRevision       Int                @default(1) @map("draft_revision")
   /// Reader settings (reading order, required chapters, table of contents, text direction); validated by the API.
@@ -2547,6 +2553,7 @@ model LongreadDocument {
   updatedAt           DateTime           @updatedAt @map("updated_at") @db.Timestamptz
   organization        Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   lesson              Lesson             @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  longread            Longread?          @relation(fields: [longreadId], references: [id], onDelete: SetNull)
   /// Monotonic counter of published versions; incremented under a row lock, so numbers never repeat.
   lastRevisionNumber  Int                @default(0) @map("last_revision_number")
   /// The version learners open; null while the longread is unpublished.
@@ -2558,6 +2565,49 @@ model LongreadDocument {
 
   @@index([organizationId])
   @@map("longread_documents")
+}
+
+/// PR 546: the longread as an entity of its own (like a checklist or a test). For now every longread still has exactly one
+/// document and one placement (its lesson); later PRs move reading, progress and files onto this table.
+model Longread {
+  id             String              @id @default(uuid()) @db.Uuid
+  organizationId String              @map("organization_id") @db.Uuid
+  title          String
+  /// Unique in the organization; fixed when the longread is created and not changed by renaming the lesson.
+  slug           String
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt      DateTime?           @map("deleted_at") @db.Timestamptz
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  document       LongreadDocument?
+  placements     LongreadPlacement[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, deletedAt])
+  @@map("longreads")
+}
+
+/// PR 546: where a longread is used in a course. The lesson stays the course-side anchor (progress and order live there)
+/// until the reading moves onto the longread itself.
+model LongreadPlacement {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  longreadId     String       @map("longread_id") @db.Uuid
+  courseId       String       @map("course_id") @db.Uuid
+  lessonId       String       @unique @map("lesson_id") @db.Uuid
+  order          Int          @default(0)
+  required       Boolean      @default(true)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt      DateTime?    @map("deleted_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  longread       Longread     @relation(fields: [longreadId], references: [id], onDelete: Cascade)
+  course         Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lesson         Lesson       @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([longreadId])
+  @@index([organizationId, courseId, deletedAt])
+  @@map("longread_placements")
 }
 
 model LongreadChapter {
