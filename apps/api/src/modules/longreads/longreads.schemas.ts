@@ -16,6 +16,8 @@ export const longreadSettingsSchema = z.object({
   direction: z.enum(['ltr', 'rtl']).default('ltr'),
   allowCopy: z.boolean().default(true),
   cover: imageContentSchema.nullable().optional(),
+  /** PR 555: the longread is graded by one of its tests (its last final result) or not graded at all (the default). */
+  grading: z.object({ mode: z.enum(['none', 'test']).default('none'), assessmentId: uuid.nullable().default(null) }).strict().optional(),
 }).strict();
 export type LongreadSettings = z.infer<typeof longreadSettingsSchema>;
 

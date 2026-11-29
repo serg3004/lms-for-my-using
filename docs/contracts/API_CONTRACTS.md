@@ -2179,6 +2179,18 @@ standalone test: `longread_assignments(longread_id, user_id, due_at, reminded_at
   An unknown place or a longread the caller may not manage is 404. Reading time is the time from entering a chapter to finishing it.
 - `GET /longreads/:id/analytics/export?place=…&locale=ru|en|kk|zh` → XLSX `longread-analytics.xlsx` (sheets: summary, chapters, exercises, readers; at most 5000 reader rows).
 
+## Continue button look and grading by a test (PR 555)
+
+- The `continue` block content may carry `label` (text, at most 60 characters, trimmed; empty means the default word) and `color`
+  (`primary` default, `secondary`, `danger`; the three button looks of the design system, never a free colour). Both are optional and a
+  block without them parses and gates exactly as before; the server still decides what is open (`mode`, `minViewSeconds`), and the part
+  after a closed button is not sent and `complete` for it answers 422.
+- The longread settings may carry `grading: { mode: 'none' | 'test', assessmentId }`. With `mode: 'test'`, publishing needs that test in a
+  visible exercise block, otherwise 422 with reason `grading_test_missing`. Without `grading` (or `none`) nothing changes.
+- `GET /longreads/:id/analytics` adds `grading: { assessmentId, title, graded, passed, averagePercent } | null` (of the published
+  version, for the chosen place) and `grade: { percent, passed } | null` on each reader: the last final result of that test in the
+  place the person reads in. The XLSX gets a grade column for the readers sheet when the longread is graded.
+
 ## Longread learner reader and author preview (PR 385)
 
 `LearnerLessonDetailPage` opens the published reader for a longread. Before pinning or returning content, the API

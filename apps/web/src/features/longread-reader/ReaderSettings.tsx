@@ -1,8 +1,18 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { LongreadDraft } from '../../shared/api/longreads.js';
+import { getLongreadQuestionBank, type LongreadDraft } from '../../shared/api/longreads.js';
 type Settings = LongreadDraft['settings'];
-export function ReaderSettings({ settings, onChange }: { settings: Settings; onChange: (patch: Partial<Settings>) => void }) {
+/** PR 555: `target` is the longread (or lesson) id used to list the tests the longread may be graded by. */
+export function ReaderSettings({ settings, onChange, target }: { settings: Settings; onChange: (patch: Partial<Settings>) => void; target?: string }) {
   const { t } = useTranslation();
+  const grading = settings.grading ?? { mode: 'none' as const, assessmentId: null };
+  const [tests, setTests] = useState<{ id: string; title: string }[]>([]);
+  useEffect(() => {
+    if (grading.mode !== 'test' || !target) return;
+    let current = true;
+    void getLongreadQuestionBank(target).then((bank) => { if (current) setTests(bank.map(({ id, title }) => ({ id, title }))); }).catch(() => undefined);
+    return () => { current = false; };
+  }, [grading.mode, target]);
   return <details className="admin-card" style={{ marginBlock: 16 }}>
     <summary style={{ minHeight: 44, cursor: 'pointer' }}>{t('longreadReader.settings')}</summary>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,240px),1fr))', gap: 16, marginTop: 12 }}>
@@ -16,6 +26,13 @@ export function ReaderSettings({ settings, onChange }: { settings: Settings; onC
       <div><label htmlFor="lr-direction">{t('longreadReader.direction')}</label><select id="lr-direction" value={settings.direction} onChange={(event) => onChange({ direction: event.target.value as Settings['direction'] })}>
         <option value="ltr">{t('longreadReader.ltr')}</option><option value="rtl">{t('longreadReader.rtl')}</option>
       </select></div>
+      <div><label htmlFor="lr-grading">{t('longreadReader.grading')}</label><select id="lr-grading" aria-describedby="lr-grading-help" value={grading.mode} onChange={(event) => onChange({ grading: { mode: event.target.value as 'none' | 'test', assessmentId: event.target.value === 'test' ? grading.assessmentId : null } })}>
+        <option value="none">{t('longreadReader.gradingNone')}</option><option value="test">{t('longreadReader.gradingTest')}</option>
+      </select><p id="lr-grading-help">{t('longreadReader.gradingHelp')}</p></div>
+      {grading.mode === 'test' && <div><label htmlFor="lr-grading-test">{t('longreadReader.gradingTestPick')}</label><select id="lr-grading-test" value={grading.assessmentId ?? ''} onChange={(event) => onChange({ grading: { mode: 'test', assessmentId: event.target.value || null } })}>
+        <option value="">{t('longreadReader.gradingTestNone')}</option>
+        {tests.map((test) => <option key={test.id} value={test.id}>{test.title}</option>)}
+      </select></div>}
       <label><input style={{ width: 'auto' }} type="checkbox" checked={settings.allowCopy} onChange={(event) => onChange({ allowCopy: event.target.checked })} /> {t('longreadReader.allowCopy')}</label>
     </div>
   </details>;

@@ -65,3 +65,39 @@ test('refresh recovers from a network failure and clears the stale error', async
   const alert = page.getByRole('alert'); await expect(alert).toContainText('Не удалось выполнить действие');
   await alert.getByRole('button', { name: 'Обновить проверку', exact: true }).click(); await expect(alert).toHaveCount(0);
 });
+
+// PR 555: the text and the colour of the Continue button, and grading the longread by one of its tests.
+test('PR 555: the author names and colours the Continue button, the saved block carries both; an untouched button stays as it was', async ({ page }) => {
+  const { continueEditorServer } = await import('../fixtures/longread-progress.js');
+  const server = continueEditorServer();
+  await server.attach(page);
+  const mode = page.getByLabel('Условие продолжения');
+  await expect(mode).toBeVisible();
+  await expect(page.getByLabel('Цвет кнопки')).toHaveValue('primary');
+  await page.getByLabel('Цвет кнопки').selectOption('danger');
+  await page.getByLabel('Текст кнопки (пусто — «Продолжить»)').fill('Дальше');
+  await expect.poll(() => server.writes.length).toBeGreaterThan(0);
+  const content = server.writes.at(-1)!.chapters[0]!.blocks[0]!.content;
+  expect(content).toMatchObject({ mode: 'correct', minViewSeconds: 30, label: 'Дальше', color: 'danger' });
+  // Back to the defaults: nothing is stored for them any more.
+  await page.getByLabel('Цвет кнопки').selectOption('primary');
+  await page.getByLabel('Текст кнопки (пусто — «Продолжить»)').fill('');
+  await expect.poll(() => { const last = server.writes.at(-1)!.chapters[0]!.blocks[0]!.content as Record<string, unknown>; return 'label' in last || 'color' in last; }).toBe(false);
+  expect(server.writes.at(-1)!.chapters[0]!.blocks[0]!.content).toEqual({ mode: 'correct', minViewSeconds: 30 });
+});
+
+test('PR 555: the author grades the longread by one of its tests and the choice is saved with the settings', async ({ page }) => {
+  const { continueEditorServer } = await import('../fixtures/longread-progress.js');
+  const { longreadEntityId } = await import('../fixtures/longread-editor.js');
+  const server = continueEditorServer();
+  await server.attach(page, { entity: { placements: 1 }, beforeNavigate: async () => {
+    await page.route(`**/api/v1/longreads/${longreadEntityId}/questions`, (route) => route.fulfill({ json: [{ id: '55500000-0000-4000-8000-0000000000a1', title: 'Итоговый тест', passingScore: 70, maxAttempts: 3, questions: [] }] }));
+  } });
+  await page.getByText('Настройки читателя').click();
+  await expect(page.getByLabel('Оценивание лонгрида')).toHaveValue('none');
+  await page.getByLabel('Оценивание лонгрида').selectOption('test');
+  await page.getByLabel('Тест для оценки').selectOption('55500000-0000-4000-8000-0000000000a1');
+  await expect.poll(() => server.writes.at(-1)?.settings?.grading).toEqual({ mode: 'test', assessmentId: '55500000-0000-4000-8000-0000000000a1' });
+  await page.getByLabel('Оценивание лонгрида').selectOption('none');
+  await expect.poll(() => server.writes.at(-1)?.settings?.grading).toEqual({ mode: 'none', assessmentId: null });
+});

@@ -1,7 +1,7 @@
 /// <reference types="jest" />
 
 import { randomUUID } from 'node:crypto';
-import { NotFoundException } from '@nestjs/common';
+import { NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 
 import { PrismaService } from '../database/prisma.service.js';
 import type { CurrentUser } from '../modules/auth/public.js';
@@ -160,5 +160,24 @@ describe('standalone longread acceptance — database (PR 554)', () => {
     await expect(reader.read({ longreadId: id }, foreignAdmin)).rejects.toThrow(NotFoundException);
     expect(await assignments.listMine(otherOrg, foreignLearner.id)).toEqual([]);
     expect(await assignments.listAssignable(otherOrg)).toEqual([]);
+  });
+  // PR 555: a button with its own text and colour closes the part after it on the server, whatever the client asks for.
+  it('keeps the part after a styled Continue button closed on a direct request to the server', async () => {
+    const { id } = await entities.create(admin, 'Gated');
+    const draft = await drafts.getDraft({ longreadId: id }, org);
+    const paragraph = (text: string) => ({ type: 'paragraph', schemaVersion: 1, content: { runs: [{ text }] } });
+    const saved = await drafts.saveDraft({ longreadId: id }, org, { revision: draft.revision, settings, chapters: [{ id: draft.chapters[0]!.id, title: 'Only', hidden: false, blocks: [paragraph('Open part'), { type: 'continue', schemaVersion: 1, content: { mode: 'free', minViewSeconds: 3600, label: 'Go on', color: 'danger' } }, paragraph('Closed part')] }] } as never);
+    await versions.publish({ longreadId: id }, org, saved.revision, admin.id);
+    await assignments.assign(id, admin, { target: 'user', targetId: ann.id, dueAt: due });
+
+    const view = await reader.read({ longreadId: id }, ann);
+    const texts = view.chapters[0]!.blocks.map((block) => block.type === 'paragraph' ? (block.content as { runs: { text: string }[] }).runs[0]!.text : block.type);
+    expect(texts).toEqual(['Open part', 'continue']);
+    const gate = view.chapters[0]!.blocks[1]!;
+    expect(gate.content).toMatchObject({ label: 'Go on', color: 'danger' });
+    await expect(reader.complete({ longreadId: id }, ann, { version: view.version!, chapter: view.navigation.chapter, blockId: gate.id })).rejects.toThrow(UnprocessableEntityException);
+    await expect(reader.complete({ longreadId: id }, ann, { version: view.version!, chapter: view.navigation.chapter })).rejects.toThrow(UnprocessableEntityException);
+    const again = await reader.read({ longreadId: id }, ann);
+    expect(again.chapters[0]!.blocks).toHaveLength(2);
   });
 });

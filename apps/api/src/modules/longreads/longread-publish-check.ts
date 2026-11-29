@@ -4,7 +4,7 @@ import { isKnownBlockType, validateBlockContent } from './longread-blocks.js';
 
 export type SnapshotBlock = { id?: string; question?: import('./longread-exercise-snapshot.js').FrozenQuestion; type: string; schemaVersion: number; content: unknown; title?: string | null; hidden?: boolean };
 export type SnapshotChapter = { title: string; anchor: string; hidden: boolean; cover?: z.infer<typeof imageContentSchema>; blocks: SnapshotBlock[] };
-export type PublishRefusalCode = 'empty_document' | 'unknown_block' | 'invalid_block' | 'broken_link' | 'required_chapters_exceed_visible' | 'file_unavailable' | 'question_unavailable';
+export type PublishRefusalCode = 'empty_document' | 'unknown_block' | 'invalid_block' | 'broken_link' | 'required_chapters_exceed_visible' | 'file_unavailable' | 'question_unavailable' | 'grading_test_missing';
 export type PublishRefusal = { code: PublishRefusalCode; message: string; chapter?: string; blockIndex?: number };
 
 /** All `href` values of a block, wherever they sit in its content (runs, table cells, nested blocks). */
@@ -23,7 +23,7 @@ function collectHrefs(value: unknown, found: string[] = []): string[] {
  * Reasons why a draft cannot be published; an empty list means it can. Media and question blocks (PR 386-389) add their
  * own checks through the same list, so the publish endpoint and the pre-check always agree.
  */
-export function checkPublishable(chapters: SnapshotChapter[], settings: { requiredChapters?: number }): PublishRefusal[] {
+export function checkPublishable(chapters: SnapshotChapter[], settings: { requiredChapters?: number; grading?: { mode: 'none' | 'test'; assessmentId: string | null } }): PublishRefusal[] {
   const refusals: PublishRefusal[] = [];
   const visible = chapters.filter((chapter) => !chapter.hidden);
   if (!visible.some((chapter) => chapter.blocks.some((block) => !block.hidden))) {
@@ -31,6 +31,13 @@ export function checkPublishable(chapters: SnapshotChapter[], settings: { requir
   }
   if ((settings.requiredChapters ?? 0) > visible.length) {
     refusals.push({ code: 'required_chapters_exceed_visible', message: 'Required chapters exceed the number of visible chapters' });
+  }
+
+  if (settings.grading?.mode === 'test') {
+    const tests = new Set(visible.flatMap((chapter) => chapter.blocks.filter((block) => block.type === 'exercise' && !block.hidden).map((block) => block.question?.assessment.id)));
+    if (!settings.grading.assessmentId || !tests.has(settings.grading.assessmentId)) {
+      refusals.push({ code: 'grading_test_missing', message: 'The test the longread is graded by is not used in a visible exercise' });
+    }
   }
 
   const anchors = new Set(chapters.map((chapter) => chapter.anchor));

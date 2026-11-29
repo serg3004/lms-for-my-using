@@ -3569,6 +3569,9 @@
       "back": "Менің материалдарым"
     },
   "longreadAnalytics": {
+    "colGrade": "Баға",
+    "gradeAverage": "Орташа баға: {{title}}",
+    "gradePassed": "Тапсырды: {{passed}} / {{graded}}",
     "open": "Талдау",
     "title": "Лонгрид талдауы",
     "back": "Артқа",
@@ -4308,6 +4311,12 @@
     }
   },
   "longreadReader": {
+    "grading": "Лонгридті бағалау",
+    "gradingNone": "Бағасыз",
+    "gradingTest": "Тест бойынша",
+    "gradingHelp": "Оқырманның бағасы — таңдалған тесттің соңғы қорытынды нәтижесі; ол лонгрид талдауында көрінеді.",
+    "gradingTestPick": "Бағалау тесті",
+    "gradingTestNone": "Тестті таңдаңыз",
     "reader": "Лонгрид оқу",
     "chapter": "Тарау",
     "contents": "Мазмұн",
@@ -4594,6 +4603,13 @@
     "error": "Кезекті жүктеу немесе бағаны сақтау мүмкін болмады."
   },
   "longreadProgress": {
+    "buttonText": "Түйме мәтіні (бос — «Жалғастыру»)",
+    "buttonColor": "Түйме түсі",
+    "colors": {
+      "primary": "Негізгі",
+      "secondary": "Бейтарап",
+      "danger": "Қызыл"
+    },
     "continue": "Жалғастыру",
     "continued": "Жалғастырылды",
     "mode": "Жалғастыру шарты",
