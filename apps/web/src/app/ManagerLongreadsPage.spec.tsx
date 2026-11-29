@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const reactMocks = vi.hoisted(() => ({ useEffect: vi.fn(), useState: vi.fn() }));
 vi.mock('react', async () => ({ ...(await vi.importActual<typeof import('react')>('react')), ...reactMocks }));
+import { MemoryRouter } from 'react-router-dom';
 import { ManagerLongreadsPage } from './ManagerLongreadsPage';
 
 afterEach(() => { reactMocks.useEffect.mockReset(); reactMocks.useState.mockReset(); });
@@ -13,11 +14,11 @@ const loaded = (data: unknown[]) => reactMocks.useState.mockImplementation((init
 describe('ManagerLongreadsPage (PR 552)', () => {
   it('lists published longreads with an assign button', () => {
     loaded([{ id: 'l1', title: 'Safety rules' }]);
-    const html = renderToStaticMarkup(<ManagerLongreadsPage />);
-    expect(html).toContain('Safety rules'); expect(html).toContain('Назначить');
+    const html = renderToStaticMarkup(<MemoryRouter><ManagerLongreadsPage /></MemoryRouter>);
+    expect(html).toContain('Safety rules'); expect(html).toContain('Назначить'); expect(html).toContain('/manager/longreads/l1/analytics');
   });
   it('shows an empty state', () => {
     loaded([]);
-    expect(renderToStaticMarkup(<ManagerLongreadsPage />)).toContain('Нет опубликованных лонгридов.');
+    expect(renderToStaticMarkup(<MemoryRouter><ManagerLongreadsPage /></MemoryRouter>)).toContain('Нет опубликованных лонгридов.');
   });
 });

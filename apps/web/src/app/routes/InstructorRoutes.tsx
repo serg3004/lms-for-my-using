@@ -7,6 +7,7 @@ const ChecklistAnswerSetsPage = lazy(() => import('../ChecklistAnswerSetsPage.js
 
 const ChecklistScalesPage = lazy(() => import('../ChecklistScalesPage.js').then((m) => ({ default: m.ChecklistScalesPage })));
 
+const LongreadAnalyticsPage = lazy(() => import('../LongreadAnalyticsPage.js').then((m) => ({ default: m.LongreadAnalyticsPage })));
 const LongreadEditorPage = lazy(() => import('../LongreadEditorPage.js').then((m) => ({ default: m.LongreadEditorPage })));
 
 const InstructorCourseAnalyticsPage = lazy(() => import('../CourseAnalyticsPages.js').then((m) => ({ default: m.InstructorCourseAnalyticsPage })));
@@ -38,6 +39,7 @@ export function InstructorRoutes() {
       <Route path="dashboard" element={<InstructorDashboardPage />} />
       <Route path="lessons/:id/longread" element={<LongreadEditorPage />} />
       <Route path="longreads/:id" element={<LongreadEditorPage />} />
+      <Route path="longreads/:id/analytics" element={<LongreadAnalyticsPage />} />
       <Route path="courses" element={<InstructorCoursesPage />} />
       <Route path="courses/analytics/*" element={<InstructorCourseAnalyticsPage />} />
       <Route path="courses/new" element={<InstructorCourseFormPage mode="create" />} />

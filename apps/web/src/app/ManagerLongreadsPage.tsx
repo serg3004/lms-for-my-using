@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 import { LongreadAssignDialog } from '../features/longread-library/LongreadAssignDialog.js';
@@ -22,6 +23,7 @@ export function ManagerLongreadsPage() {
   const columns: Column<Item>[] = [
     { key: 'title', label: t('manager.longreads.columnTitle'), priority: 'primary', render: (item) => item.title },
     { key: 'action', label: t('manager.longreads.columnAction'), priority: 'primary', render: (item) => <Button variant="secondary" size="sm" type="button" onClick={() => setSelected(item)}>{t('manager.longreads.assign')}</Button> },
+    { key: 'analytics', label: t('longreadAnalytics.title'), priority: 'secondary', render: (item) => <Link to={`/manager/longreads/${encodeURIComponent(item.id)}/analytics`}>{t('longreadAnalytics.open')}</Link> },
   ];
   return <ManagerPageLayout>
     <div style={{ marginBottom: '22px' }}>

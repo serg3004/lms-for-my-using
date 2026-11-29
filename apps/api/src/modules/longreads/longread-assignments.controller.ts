@@ -1,7 +1,8 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, Param, ParseUUIDPipe, Post, Query, Req, StreamableFile, UseGuards } from '@nestjs/common';
 
 import { AuthGuard, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
+import { LongreadAnalyticsService, analyticsExportSchema, analyticsQuerySchema } from './longread-analytics.service.js';
 import { LongreadAssignmentsService, longreadAssignmentInput, longreadLinkInput } from './longread-assignments.service.js';
 
 /**
@@ -11,7 +12,7 @@ import { LongreadAssignmentsService, longreadAssignmentInput, longreadLinkInput 
 @Controller('longreads')
 @UseGuards(AuthGuard, RolesGuard)
 export class LongreadAssignmentsController {
-  constructor(private readonly assignments: LongreadAssignmentsService) {}
+  constructor(private readonly assignments: LongreadAssignmentsService, private readonly analytics: LongreadAnalyticsService) {}
 
   @Get('standalone/mine')
   @Roles(...rolePolicies.lessonsRead)
@@ -61,5 +62,22 @@ export class LongreadAssignmentsController {
   openLink(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
     const { id: userId, organizationId } = req.currentUser!;
     return this.assignments.openLink(id, organizationId, userId, longreadLinkInput.parse(body).token);
+  }
+
+  /** PR 553: analytics of the longread by the place it is read in; a manager sees only their team, an instructor only their courses. */
+  @Get(':id/analytics')
+  @Header('Cache-Control', 'private, no-store')
+  @Roles(...rolePolicies.lessonsCreate, ...rolePolicies.usersUpdate)
+  getAnalytics(@Param('id', ParseUUIDPipe) id: string, @Query() query: unknown, @Req() req: AuthenticatedRequest) {
+    return this.analytics.analytics(id, req.currentUser!, analyticsQuerySchema.parse(query));
+  }
+
+  @Get(':id/analytics/export')
+  @Header('Cache-Control', 'private, no-store')
+  @Roles(...rolePolicies.lessonsCreate, ...rolePolicies.usersUpdate)
+  async exportAnalytics(@Param('id', ParseUUIDPipe) id: string, @Query() query: unknown, @Req() req: AuthenticatedRequest) {
+    const { place, locale } = analyticsExportSchema.parse(query);
+    const { file } = await this.analytics.exportXlsx(id, req.currentUser!, place, locale);
+    return new StreamableFile(file, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', disposition: 'attachment; filename="longread-analytics.xlsx"' });
   }
 }

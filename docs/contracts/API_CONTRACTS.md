@@ -2170,6 +2170,15 @@ standalone test: `longread_assignments(longread_id, user_id, due_at, reminded_at
 - A background job sends one `longread_due_soon` notification a day before the due date to people who have not finished.
   Resetting reading (PR 548) now links its notification to `/learn/longreads/:id` for the standalone place.
 
+## Longread analytics (PR 553)
+
+- `GET /longreads/:id/analytics?place=all|standalone|<courseId>&page=1&perPage=25` (`private, no-store`; roles as for assignments:
+  administrator, author or instructor of a course that uses the longread, manager for their own team). Answer:
+  `{ longread, place, places[{ key, kind, title, readers, completed, inProgress, notStarted, completionPercent, averageProgress, medianSecondsToFinish }], summary, chapters[{ anchor, title, entered, completed, medianSeconds }], exercises[{ assessmentId, title, attempts, people, passed, averagePercent }], readers{ total, page, perPage, items[{ userId, name, department, place, status, percent, chapter, startedAt, updatedAt, completedAt }] } }`.
+  `summary` of `all` is the sum of `places`; course and standalone numbers are never mixed. People assigned but not yet reading count as `not_started`.
+  An unknown place or a longread the caller may not manage is 404. Reading time is the time from entering a chapter to finishing it.
+- `GET /longreads/:id/analytics/export?place=…&locale=ru|en|kk|zh` → XLSX `longread-analytics.xlsx` (sheets: summary, chapters, exercises, readers; at most 5000 reader rows).
+
 ## Longread learner reader and author preview (PR 385)
 
 `LearnerLessonDetailPage` opens the published reader for a longread. Before pinning or returning content, the API

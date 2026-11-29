@@ -11,6 +11,7 @@ import { Module } from '@nestjs/common';
 
 import { AuthModule } from '../auth/auth.module.js';
 import { LongreadVersionsService } from './longread-versions.service.js';
+import { LongreadAnalyticsService } from './longread-analytics.service.js';
 import { LongreadAssignmentsController } from './longread-assignments.controller.js';
 import { LongreadAssignmentsService } from './longread-assignments.service.js';
 import { BackgroundJobsModule } from '../background-jobs/public.js';
@@ -22,7 +23,7 @@ import { LongreadsService } from './longreads.service.js';
 @Module({
   imports: [AuthModule, BackgroundJobsModule, CourseMaterialsModule, UploadModule],
   controllers: [LongreadsController, LongreadAssignmentsController, LongreadEntityController, LongreadEntityFilesController, LongreadFilesController],
-  providers: [LongreadAssignmentsService, LongreadEntityService, LongreadExercisesService, LongreadQuestionBankService, LongreadFilesService, LongreadsService, LongreadVersionsService, LongreadReaderService, LongreadProgressService],
+  providers: [LongreadAnalyticsService, LongreadAssignmentsService, LongreadEntityService, LongreadExercisesService, LongreadQuestionBankService, LongreadFilesService, LongreadsService, LongreadVersionsService, LongreadReaderService, LongreadProgressService],
   exports: [LongreadsService],
 })
 export class LongreadsModule {}
