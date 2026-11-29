@@ -198,6 +198,37 @@
     "brandSub": "学习平台"
   },
   "admin": {
+      "longreadAssign": {
+        "open": "分配与链接",
+        "title": "分配：{{title}}",
+        "target": "分配给",
+        "user": "员工",
+        "group": "小组",
+        "department": "部门（含下级部门）",
+        "recipient": "接收人",
+        "choose": "请选择",
+        "due": "截止时间",
+        "dueLabel": "截止 {{date}}",
+        "assign": "分配",
+        "assigned": "已分配给员工：{{count}}",
+        "who": "已分配给",
+        "nobody": "尚未分配给任何人。",
+        "status": {
+          "not_started": "未开始",
+          "in_progress": "阅读中",
+          "completed": "已读完"
+        },
+        "linkTitle": "链接和二维码",
+        "linkHint": "员工登录后打开链接，自行阅读长文。新链接会使旧链接失效。",
+        "linkActive": "当前有一个有效链接。",
+        "rotate": "创建新链接",
+        "revoke": "撤销链接",
+        "link": "长文链接",
+        "qr": "下载二维码",
+        "linkReady": "新链接已就绪，之前的链接已撤销。",
+        "linkRevoked": "链接已撤销。",
+        "error": "无法对长文执行该操作。"
+      },
     "longreadList": {
       "eyebrow": "资料",
       "title": "长文",
@@ -3294,6 +3325,7 @@
       "tableLabel": "员工进度详情"
     },
     "navAssessments": "测试",
+    "navLongreads": "长文",
     "assessments": {
       "title": "团队测试",
       "subtitle": "把已发布的独立测试分配给你的团队，并分享链接或二维码。",
@@ -3304,6 +3336,16 @@
       "columnAction": "操作",
       "assign": "分配"
     },
+      "longreads": {
+        "title": "团队长文",
+        "subtitle": "将已发布的长文分配给您团队的员工和小组。",
+        "empty": "没有已发布的长文。",
+        "loading": "正在加载长文…",
+        "loadError": "无法加载长文。",
+        "columnTitle": "长文",
+        "columnAction": "操作",
+        "assign": "分配"
+      },
     "navChecklists": "检查表",
     "checklists": {
       "eyebrow": "在岗培训",
@@ -3500,12 +3542,46 @@
   "accountSwitcher": {
     "button": "切换账户"
   },
+    "materials": {
+      "navLink": "我的材料",
+      "title": "我的材料",
+      "subtitle": "直接分配给您的长文和测试，含截止时间和状态。",
+      "empty": "目前没有分配给您的内容。",
+      "loading": "正在加载材料…",
+      "loadError": "无法加载材料。",
+      "sessionExpired": "会话已过期，请重新登录。",
+      "colTitle": "材料",
+      "colKind": "类型",
+      "colDue": "截止时间",
+      "colStatus": "状态",
+      "kind": {
+        "longread": "长文",
+        "assessment": "测试"
+      },
+      "status": {
+        "notStarted": "未开始",
+        "inProgress": "进行中",
+        "completed": "已完成",
+        "pendingReview": "待审核",
+        "overdue": "已逾期"
+      },
+      "longreadUnavailable": "您无法访问此长文：它未分配给您、链接已撤销或尚未发布。",
+      "back": "我的材料"
+    },
   "notifications": {
     "bell": "通知",
     "empty": "暂无通知。",
     "markAllRead": "全部标记为已读",
     "loadError": "无法加载通知。",
     "types": {
+        "longread_assigned": {
+          "title": "已分配长文",
+          "message": "您已被分配长文“{{longreadTitle}}”。"
+        },
+        "longread_due_soon": {
+          "title": "长文即将到期",
+          "message": "请在截止时间前阅读长文“{{longreadTitle}}”。"
+        },
       "longread_reset": {
         "title": "请重新阅读长文",
         "message": "请您重新学习长文“{{longreadTitle}}”。"

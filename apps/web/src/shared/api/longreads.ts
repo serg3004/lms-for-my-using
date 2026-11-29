@@ -92,3 +92,18 @@ export const completeLongreadChapter = (id: string, input: { version: number; ch
 export type ResetLongreadProgress = { courseId: string | null; userIds: string[]; departmentIds: string[]; includeDescendants: boolean };
 export const resetLongreadProgress = (longreadId: string, input: ResetLongreadProgress) =>
   apiRequest<{ reset: number; skipped: number }>(`/longreads/${encodeURIComponent(longreadId)}/progress/reset`, { method: 'POST', body: JSON.stringify(input) });
+
+/** PR 552: giving a longread to people, "my materials" and the link. */
+export type LongreadAssignmentTarget = 'user' | 'group' | 'department';
+export type LongreadReadingStatus = 'not_started' | 'in_progress' | 'completed';
+export type LongreadAssigned = { linkEnabled: boolean; items: { userId: string; name: string; dueAt: string; status: LongreadReadingStatus }[] };
+export type MyLongread = { longreadId: string; title: string; dueAt: string; status: LongreadReadingStatus };
+const assignPath = (id: string) => `/longreads/${encodeURIComponent(id)}`;
+export const listMyLongreads = (signal?: AbortSignal) => apiRequest<MyLongread[]>('/longreads/standalone/mine', { signal });
+export const listAssignableLongreads = (signal?: AbortSignal) => apiRequest<{ id: string; title: string }[]>('/longreads/standalone/assignable', { signal });
+export const listLongreadAssigned = (id: string, signal?: AbortSignal) => apiRequest<LongreadAssigned>(`${assignPath(id)}/assignments`, { signal });
+export const assignLongread = (id: string, input: { target: LongreadAssignmentTarget; targetId: string; dueAt: string }) =>
+  apiRequest<{ assigned: number; changed: number }>(`${assignPath(id)}/assignments`, { method: 'POST', body: JSON.stringify(input) });
+export const setLongreadLink = (id: string, enable: boolean) => apiRequest<{ token: string | null }>(`${assignPath(id)}/link`, { method: enable ? 'POST' : 'DELETE' });
+export const openLongreadLink = (id: string, token: string) => apiRequest<{ allowed: true; title: string }>(`${assignPath(id)}/link/open`, { method: 'POST', body: JSON.stringify({ token }) });
+export const getLongreadAccess = (id: string, signal?: AbortSignal) => apiRequest<{ allowed: true; title: string }>(`${assignPath(id)}/standalone/access`, { signal });

@@ -35,6 +35,14 @@ touched, so every existing progress row, position and result stays as it was. On
 old API ignores them. The two tables hold people's reading state; do not drop them while the new API has been live, or
 standalone reading and the reset history are lost.
 
+## Longread assignments migration (PR 552)
+
+Deploy `20261129210000_longread_assignments` before the API. It adds the nullable `longreads.standalone_token_hash` and two new
+tables, `longread_assignments` (a longread given to a person with a due date, cascade-deleted with the longread, the user and
+the organization) and `longread_link_access` (people who opened the current link). No existing data is changed, so nothing is
+backfilled. On application rollback leave the tables: the old API ignores them. Until the API is rolled forward again, a learner
+cannot read a standalone longread (as before this PR), and a link that was handed out stops working.
+
 ## Longread folders migration (PR 550)
 
 Deploy `20261129200000_longread_folders` before the API. It adds the optional `longreads.folder_id` (composite foreign key to

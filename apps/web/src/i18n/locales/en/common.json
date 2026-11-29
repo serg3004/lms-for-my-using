@@ -198,6 +198,37 @@
     "brandSub": "Learning Platform"
   },
   "admin": {
+      "longreadAssign": {
+        "open": "Assign and link",
+        "title": "Assign: {{title}}",
+        "target": "Assign to",
+        "user": "Employee",
+        "group": "Group",
+        "department": "Department with sub-departments",
+        "recipient": "Recipient",
+        "choose": "Choose",
+        "due": "Due",
+        "dueLabel": "due {{date}}",
+        "assign": "Assign",
+        "assigned": "Assigned to employees: {{count}}",
+        "who": "Assigned to",
+        "nobody": "Nobody has it yet.",
+        "status": {
+          "not_started": "not started",
+          "in_progress": "reading",
+          "completed": "finished"
+        },
+        "linkTitle": "Link and QR code",
+        "linkHint": "An employee opens the link after signing in and reads the longread on their own. A new link revokes the old one.",
+        "linkActive": "A link is active now.",
+        "rotate": "Create a new link",
+        "revoke": "Revoke the link",
+        "link": "Longread link",
+        "qr": "Download QR code",
+        "linkReady": "The new link is ready. Earlier links are revoked.",
+        "linkRevoked": "The link is revoked.",
+        "error": "Unable to complete the action on the longread."
+      },
     "longreadList": {
       "eyebrow": "Materials",
       "title": "Longreads",
@@ -3294,6 +3325,7 @@
       "tableLabel": "Employee progress details"
     },
     "navAssessments": "Assessments",
+    "navLongreads": "Longreads",
     "assessments": {
       "title": "Assessments for your team",
       "subtitle": "Assign published standalone tests to your team and share a link or QR code.",
@@ -3304,6 +3336,16 @@
       "columnAction": "Action",
       "assign": "Assign"
     },
+      "longreads": {
+        "title": "Longreads for the team",
+        "subtitle": "Give published longreads to employees and groups of your team.",
+        "empty": "There are no published longreads.",
+        "loading": "Loading longreads…",
+        "loadError": "Unable to load longreads.",
+        "columnTitle": "Longread",
+        "columnAction": "Action",
+        "assign": "Assign"
+      },
     "navChecklists": "Checklists",
     "checklists": {
       "eyebrow": "Workplace training",
@@ -3500,12 +3542,46 @@
   "accountSwitcher": {
     "button": "Switch account"
   },
+    "materials": {
+      "navLink": "My materials",
+      "title": "My materials",
+      "subtitle": "Longreads and tests given to you directly, with due dates and status.",
+      "empty": "Nothing has been given to you yet.",
+      "loading": "Loading materials…",
+      "loadError": "Unable to load materials.",
+      "sessionExpired": "Your session has expired. Sign in again.",
+      "colTitle": "Material",
+      "colKind": "Type",
+      "colDue": "Due",
+      "colStatus": "Status",
+      "kind": {
+        "longread": "Longread",
+        "assessment": "Test"
+      },
+      "status": {
+        "notStarted": "Not started",
+        "inProgress": "In progress",
+        "completed": "Done",
+        "pendingReview": "Under review",
+        "overdue": "Overdue"
+      },
+      "longreadUnavailable": "This longread is not available to you: it is not assigned, the link was revoked or it is not published.",
+      "back": "My materials"
+    },
   "notifications": {
     "bell": "Notifications",
     "empty": "No notifications yet.",
     "markAllRead": "Mark all as read",
     "loadError": "Unable to load notifications.",
     "types": {
+        "longread_assigned": {
+          "title": "Longread assigned",
+          "message": "You have been given the longread “{{longreadTitle}}”."
+        },
+        "longread_due_soon": {
+          "title": "Longread due soon",
+          "message": "Read the longread “{{longreadTitle}}” before the due date."
+        },
       "longread_reset": {
         "title": "Read the longread again",
         "message": "You are asked to go through the longread “{{longreadTitle}}” again."

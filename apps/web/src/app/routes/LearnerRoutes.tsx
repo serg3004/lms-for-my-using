@@ -20,6 +20,8 @@ const LearnerHomePage = lazy(() => import('../LearnerHomePage.js').then((m) => (
 const LearnerLessonDetailPage = lazy(() => import('../LearnerLessonDetailPage.js').then((m) => ({ default: m.LearnerLessonDetailPage })));
 const LearnerLessonMaterialsPage = lazy(() => import('../LearnerLessonMaterialsPage.js').then((m) => ({ default: m.LearnerLessonMaterialsPage })));
 const LearnerLessonsPage = lazy(() => import('../LearnerLessonsPage.js').then((m) => ({ default: m.LearnerLessonsPage })));
+const LearnerMaterialsPage = lazy(() => import('../LearnerMaterialsPage.js').then((m) => ({ default: m.LearnerMaterialsPage })));
+const LearnerLongreadPage = lazy(() => import('../LearnerLongreadPage.js').then((m) => ({ default: m.LearnerLongreadPage })));
 const LearnerNotificationsPage = lazy(() => import('../LearnerNotificationsPage.js').then((m) => ({ default: m.LearnerNotificationsPage })));
 const LearnerProgressPage = lazy(() => import('../LearnerProgressPage.js').then((m) => ({ default: m.LearnerProgressPage })));
 
@@ -33,6 +35,12 @@ function LearnerAssessmentTakingRoute() {
   const { assessmentId } = useParams();
   const [params] = useSearchParams();
   return assessmentId ? <LearnerAssessmentTakingPage assessmentId={assessmentId} token={params.get('token') ?? undefined} /> : <NotFoundPage />;
+}
+
+function LearnerLongreadRoute() {
+  const { longreadId } = useParams();
+  const [params] = useSearchParams();
+  return longreadId ? <LearnerLongreadPage longreadId={longreadId} token={params.get('token') ?? undefined} /> : <NotFoundPage />;
 }
 
 function LearnerLayoutRoute() {
@@ -54,6 +62,8 @@ export function LearnerRoutes() {
       <Route path="/learn/progress" element={<LearnerProgressPage />} />
       <Route path="/learn/assignments" element={<LearnerAssignmentsPage />} />
       <Route path="/learn/assessments" element={<LearnerAssessmentsPage />} />
+      <Route path="/learn/materials" element={<LearnerMaterialsPage />} />
+      <Route path="/learn/longreads/:longreadId" element={<LearnerLongreadRoute />} />
       <Route path="/learn/assessment-reviews" element={<AssessmentReviewQueuePage />} />
       <Route path="/learn/checklists" element={<LearnerChecklistsRoute />} />
       <Route path="/learn/certificates" element={<LearnerCertificatesPage />} />

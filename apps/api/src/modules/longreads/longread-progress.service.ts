@@ -71,7 +71,7 @@ export class LongreadProgressService {
         else await tx.longreadReading.update({ where: { id: row.id }, data: fresh });
         await tx.notification.create({ data: {
           organizationId, userId, type: 'longread_reset', data: { longreadId, longreadTitle: longread.title },
-          link: lessonId ? `/learn/lessons/${lessonId}` : null,
+          link: lessonId ? `/learn/lessons/${lessonId}` : `/learn/longreads/${longreadId}`,
         } });
         reset += 1;
       }

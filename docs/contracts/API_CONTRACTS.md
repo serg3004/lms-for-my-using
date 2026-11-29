@@ -2146,6 +2146,30 @@ Files, images, audio, video and exercises hang on the longread itself, not on a 
 - `POST /longreads { title, folderId? }` creates a standalone longread, optionally in a `longread` folder (404 for a foreign or
   wrong-scope folder). Instructors get 403; attaching to a course stays `POST /longreads/:id/placements`.
 
+## Longread assignment, link and my materials (PR 552)
+
+The standalone place (a longread read on its own, without a course) is no longer closed to learners. Same model as the
+standalone test: `longread_assignments(longread_id, user_id, due_at, reminded_at)` and a link token on the longread.
+
+- `GET /longreads/standalone/mine` (any reader): `[{ longreadId, title, dueAt, status: 'not_started'|'in_progress'|'completed' }]`
+  for published longreads given to the person, nearest due date first.
+- `GET /longreads/standalone/assignable` (administrator, manager): `[{ id, title }]`, the published longreads that can be given out.
+- `POST /longreads/:id/assignments { target: 'user'|'group'|'department', targetId, dueAt }` → `{ assigned, changed }`. Allowed to the
+  administrator, the author (or an instructor of a course that uses the longread) and a manager; a manager reaches only people of
+  their own team (404 for anyone else). A longread that is not published is 404. Giving it again with the same due date changes
+  nothing; a new due date resets the reminder. Each changed assignment creates a `longread_assigned` notification.
+- `GET /longreads/:id/assignments` → `{ linkEnabled, items: [{ userId, name, dueAt, status }] }`, a manager sees only their team.
+- `POST /longreads/:id/link` → `{ token }` creates or replaces the link, `DELETE /longreads/:id/link` → `{ token: null }` revokes it;
+  administrator and author only (403 for a manager). Both delete the access of everyone who opened the previous link. Only the SHA-256 of
+  the token is stored. The link is `/learn/longreads/:id?token=<token>`.
+- `POST /longreads/:id/link/open { token }` → `{ allowed, title }`: a signed-in person opens the current link and may then read the
+  longread; a wrong, renewed or revoked token and an unpublished longread are 404.
+- `GET /longreads/:id/standalone/access` → `{ allowed, title }` or 404 for a learner without an assignment or an opened link.
+- Reading a longread on its own (`GET /longreads/:id/published` and the position, completion, exercise and file calls without
+  `courseId`) needs, for a learner, an assignment or an opened link; 404 otherwise. Staff roles read as before.
+- A background job sends one `longread_due_soon` notification a day before the due date to people who have not finished.
+  Resetting reading (PR 548) now links its notification to `/learn/longreads/:id` for the standalone place.
+
 ## Longread learner reader and author preview (PR 385)
 
 `LearnerLessonDetailPage` opens the published reader for a longread. Before pinning or returning content, the API

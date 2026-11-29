@@ -82,7 +82,7 @@ describe('longread progress by place (PR 548) — database', () => {
 
     await finish(lessonA, staff);
     expect(await lessonRow(lessonA, staff.id)).toMatchObject({ status: 'completed', score: 100 });
-    // A learner has no way to be given a longread outside a course yet (assignments come in PR 552).
+    // A learner who was not given the longread (PR 552: by assignment or link) cannot read it on their own.
     await expect(reader.read({ longreadId: id }, learner)).rejects.toThrow(NotFoundException);
     expect(await prisma.longreadReading.count({ where: { userId: learner.id } })).toBe(0);
   });
@@ -123,7 +123,7 @@ describe('longread progress by place (PR 548) — database', () => {
     await progress.reset(id, admin, { userIds: [staff.id], groupIds: [], departmentIds: [], includeDescendants: false });
     expect(await readingRow(id, staff.id)).toMatchObject({ status: 'in_progress', longreadRevisionId: null });
     expect(await prisma.longreadProgressReset.count({ where: { userId: staff.id, courseId: null } })).toBe(1);
-    expect(await prisma.notification.findFirstOrThrow({ where: { userId: staff.id } })).toMatchObject({ link: null });
+    expect(await prisma.notification.findFirstOrThrow({ where: { userId: staff.id } })).toMatchObject({ link: `/learn/longreads/${id}` });
   });
 
   it('lets a manager reset only their own team, and a group resets all its members', async () => {
