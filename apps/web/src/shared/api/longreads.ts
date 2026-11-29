@@ -29,6 +29,10 @@ export const resolveLongreadEmbed = (id: string, input: string) => apiRequest<Em
 export const getLongreadDraft = (id: string) => apiRequest<LongreadDraft>(draftPath(id));
 export const saveLongreadDraft = (id: string, input: SaveLongread) => apiRequest<LongreadDraft>(draftPath(id), { method: 'PUT', body: JSON.stringify(input) });
 
+/** PR 550: a row of the longread list (the folder it lies in, whether it is published, the courses it is used in). */
+export type LongreadListItem = { id: string; title: string; folderId: string | null; createdBy: string | null; createdAt: string; updatedAt: string; published: boolean; courses: { id: string; title: string }[] };
+export const listLongreads = (signal?: AbortSignal) => apiRequest<LongreadListItem[]>('/longreads', { signal });
+
 export type LongreadInfo = {
   id: string; title: string; createdBy: string | null; draftRevision: number | null; published: boolean; otherCourses: number;
   placements: { id: string; courseId: string; courseTitle: string; lessonId: string; order: number; required: boolean; readAgain?: boolean; status: 'draft' | 'published' | 'archived' }[];

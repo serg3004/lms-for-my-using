@@ -198,6 +198,24 @@
     "brandSub": "学习平台"
   },
   "admin": {
+    "longreadList": {
+      "eyebrow": "资料",
+      "title": "长文",
+      "subtitle": "长文按文件夹整理，并可接入课程。",
+      "empty": "这里还没有长文。",
+      "loadError": "无法加载长文。",
+      "newFolder": "新建文件夹",
+      "search": "搜索",
+      "searchLabel": "搜索长文",
+      "colTitle": "名称",
+      "colStatus": "状态",
+      "colCourses": "所在课程",
+      "colUpdated": "修改时间",
+      "published": "已发布",
+      "draft": "草稿",
+      "notUsed": "未接入课程",
+      "coursesCount": "所在课程：{{count}}"
+    },
     "materialLibrary": {
       "title": "资料库",
       "subtitle": "独立存在、可连接到课程和课时的资料。",
@@ -227,6 +245,7 @@
       "dashboard": "仪表盘",
       "courses": "课程",
       "lessons": "活动",
+      "longreads": "长文",
       "materials": "资料",
       "assessments": "测试",
       "users": "用户",
@@ -5176,6 +5195,14 @@
     "imageError": "无法打开或上传图片。支持最大 8 MB 的 JPEG、PNG、GIF 和 WebP。"
   },
   "libraryFolders": {
+    "longread": {
+      "root": "全部长文",
+      "tree": "长文文件夹",
+      "contents": "文件夹：{{folders}}，长文：{{items}}",
+      "unfile": "文件夹中的长文不会被删除，而是移到根目录：{{count}}（{{names}}）。",
+      "selectAll": "选择所有长文和文件夹",
+      "selectItem": "选择长文“{{title}}”"
+    },
     "material": {
       "root": "整个资料库",
       "tree": "资料文件夹",

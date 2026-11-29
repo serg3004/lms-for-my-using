@@ -2128,6 +2128,16 @@ Files, images, audio, video and exercises hang on the longread itself, not on a 
 - `Assessment` and `AssessmentPlacement` carry `longreadId`; `POST /assessments/:id/placements` accepts `{ longreadId, blockId }` with no
   `courseId`/`lessonId`. The result of a longread exercise has `longread: { lessonId: string | null, longreadId, version }`.
 
+
+## Longread list and folders (PR 550)
+
+- `GET /longreads` lists longreads: `[{ id, title, folderId, createdBy, createdAt, updatedAt, published, courses: [{ id, title }] }]`
+  sorted by title, at most 1000. The administrator sees every longread of the organization; an instructor sees the ones they
+  created or that are used in a course they teach (same rule as the editor). Deleted longreads are not listed.
+- Folders are the shared `/library-folders` tree with `scope: 'longread'`; `Longread.folderId` is optional (null = the root, so
+  every existing longread stays in the root). Moving a longread is `POST /library-folders/bulk { scope: 'longread', kind: 'item', action: 'move', ids, parentId }`.
+  Deleting a folder moves its longreads to the root; a longread is never deleted from the folder list. Only administrators
+  manage the folders (403 otherwise); the list itself is open to everyone who may edit longreads.
 ## Longread learner reader and author preview (PR 385)
 
 `LearnerLessonDetailPage` opens the published reader for a longread. Before pinning or returning content, the API
@@ -2730,7 +2740,7 @@ The assessment folder response also includes `color`. Create and update accept
 
 ### Library folders: courses and assignments (PR 581)
 
-One folder tree per section: `scope` is `course`, `assignment` or `material` (PR 582). Folders are stored in `library_folders`
+One folder tree per section: `scope` is `course`, `assignment`, `material` (PR 582) or `longread` (PR 550). Folders are stored in `library_folders`
 (organization, scope, parent, name, colour). `Course.folderId` and `Assignment.folderId` are optional; a null
 value means the root, so all existing courses and assignments stay in the root.
 

@@ -35,6 +35,14 @@ touched, so every existing progress row, position and result stays as it was. On
 old API ignores them. The two tables hold people's reading state; do not drop them while the new API has been live, or
 standalone reading and the reset history are lost.
 
+## Longread folders migration (PR 550)
+
+Deploy `20261129200000_longread_folders` before the API. It adds the optional `longreads.folder_id` (composite foreign key to
+`library_folders`, `RESTRICT`) with an index, and widens the check of `library_folders.scope` with the value `longread`. No
+data is changed: every longread stays at the root level. On application rollback keep the column: the old API ignores it, and
+the old scope check would refuse to start a database where `longread` folders exist, so delete those folders first if the check
+has to be restored.
+
 ## Longread exercises by longread migration (PR 549)
 
 Deploy `20261129190000_longread_exercises_by_longread` before the API. It adds `assessments.longread_id` and

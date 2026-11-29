@@ -40,6 +40,12 @@ export class LongreadEntityController {
     private readonly exercises: LongreadExercisesService,
   ) {}
 
+  @Get()
+  @Roles(...rolePolicies.lessonsCreate)
+  list(@Req() req: AuthenticatedRequest) {
+    return this.entities.list(req.currentUser!);
+  }
+
   @Post()
   @Roles(...rolePolicies.lessonsCreate)
   create(@Body() body: unknown, @Req() req: AuthenticatedRequest) {

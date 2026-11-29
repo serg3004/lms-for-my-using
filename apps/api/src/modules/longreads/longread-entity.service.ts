@@ -44,6 +44,31 @@ export class LongreadEntityService {
     return longread;
   }
 
+  /**
+   * PR 550: the list of longreads (the folders are the shared library folders of scope `longread`). The administrator sees
+   * every longread of the organization; an instructor sees the ones they created or that are used in a course they teach.
+   */
+  async list(user: CourseScopedUser) {
+    await this.longreads.ensureEnabled(user.organizationId);
+    const scoped = this.policy.isInstructorScoped(user);
+    const rows = await this.prisma.longread.findMany({
+      where: {
+        organizationId: user.organizationId, deletedAt: null,
+        ...(scoped ? { OR: [{ createdBy: user.id }, { placements: { some: { deletedAt: null, lesson: { deletedAt: null }, course: this.policy.courseWhere(user) } } }] } : {}),
+      },
+      orderBy: [{ title: 'asc' }, { id: 'asc' }], take: 1000,
+      select: {
+        id: true, title: true, folderId: true, createdBy: true, createdAt: true, updatedAt: true,
+        document: { select: { publishedRevisionId: true } },
+        placements: { where: { deletedAt: null, lesson: { deletedAt: null }, course: scoped ? this.policy.courseWhere(user) : { deletedAt: null } }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { course: { select: { id: true, title: true } } } },
+      },
+    });
+    return rows.map((row) => ({
+      id: row.id, title: row.title, folderId: row.folderId, createdBy: row.createdBy, createdAt: row.createdAt, updatedAt: row.updatedAt,
+      published: row.document?.publishedRevisionId != null, courses: row.placements.map((place) => ({ id: place.course.id, title: place.course.title })),
+    }));
+  }
+
   /** A longread that belongs to no course yet: one document with one empty chapter. */
   async create(user: CourseScopedUser, title: string) {
     await this.longreads.ensureEnabled(user.organizationId);
