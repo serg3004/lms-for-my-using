@@ -140,4 +140,24 @@ describe('longread analytics by place (PR 553) — database', () => {
     const alone = new ExcelJS.Workbook(); await alone.xlsx.load((await analytics.exportXlsx(id, admin, 'standalone', 'en')).file as never);
     expect(alone.getWorksheet('Readers')!.rowCount).toBe(4);
   });
+  // PR 555: graded by a test, the grade is the last final result of that test in the same place.
+  it('shows the grade by the chosen test per reader and place, only when the longread is graded', async () => {
+    const test = await prisma.assessment.findFirstOrThrow({ where: { organizationId: org, longreadId: id } });
+    expect((await analytics.analytics(id, admin, { place: 'all', page: 1, perPage: 25 })).grading).toBeNull();
+    await prisma.assessmentAttempt.create({ data: { organizationId: org, assessmentId: test.id, userId: ann.id, courseId: null, status: 'completed', score: 40, maxScore: 100, percentage: 40, passed: false, startedAt: new Date('2020-01-01T00:00:00Z'), completedAt: new Date('2020-01-01T00:00:00Z'), createdAt: new Date('2020-01-01T00:00:00Z') } });
+    const revision = (await prisma.longreadDocument.findFirstOrThrow({ where: { organizationId: org, longreadId: id }, select: { publishedRevisionId: true } })).publishedRevisionId!;
+    await prisma.longreadRevision.update({ where: { id: revision }, data: { settings: { grading: { mode: 'test', assessmentId: test.id } } } });
+
+    const alone = await analytics.analytics(id, admin, { place: 'standalone', page: 1, perPage: 25 });
+    expect(alone.grading).toEqual({ assessmentId: test.id, title: 'Check', graded: 1, passed: 1, averagePercent: 100 });
+    expect(Object.fromEntries(alone.readers.items.map((row) => [row.userId, row.grade]))).toEqual({ [ann.id]: { percent: 100, passed: true }, [bob.id]: null, [outsider.id]: null });
+    const inCourse = await analytics.analytics(id, admin, { place: courseA, page: 1, perPage: 25 });
+    expect(inCourse.grading).toMatchObject({ graded: 2, passed: 1, averagePercent: 70 });
+    expect(Object.fromEntries(inCourse.readers.items.map((row) => [row.userId, row.grade?.percent ?? null]))).toEqual({ [ann.id]: null, [bob.id]: 50, [outsider.id]: 90 });
+
+    const { file } = await analytics.exportXlsx(id, admin, 'standalone', 'en');
+    const book = new ExcelJS.Workbook(); await book.xlsx.load(file as never);
+    const header = book.getWorksheet('Readers')!.getRow(1).values as unknown[];
+    expect(header).toContain('Test score, %');
+  });
 });

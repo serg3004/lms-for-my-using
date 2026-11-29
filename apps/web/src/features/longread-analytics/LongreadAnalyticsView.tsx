@@ -43,6 +43,7 @@ export function LongreadAnalyticsView({ longreadId, backHref }: { longreadId: st
     { key: 'place', priority: 'secondary', label: t('longreadAnalytics.colPlace'), render: (row) => row.place?.title ?? t('longreadAnalytics.standalone') },
     { key: 'status', priority: 'primary', label: t('longreadAnalytics.colStatus'), render: (row) => <Badge variant={row.status === 'completed' ? 'published' : 'draft'}>{statusLabel(row.status)}</Badge> },
     { key: 'percent', priority: 'secondary', label: t('longreadAnalytics.colProgress'), align: 'end', render: (row) => `${row.percent}%` },
+    ...(data.grading ? [{ key: 'grade', priority: 'secondary' as const, label: t('longreadAnalytics.colGrade'), align: 'end' as const, render: (row: Reader) => row.grade ? `${row.grade.percent}%` : '—' }] : []),
     { key: 'updated', priority: 'tertiary', label: t('longreadAnalytics.colUpdated'), render: (row) => date(row.completedAt ?? row.updatedAt) },
   ];
   const chapterColumns: Column<LongreadAnalytics['chapters'][number]>[] = [
@@ -81,6 +82,7 @@ export function LongreadAnalyticsView({ longreadId, backHref }: { longreadId: st
       <StatCard label={t('longreadAnalytics.completion')} value={`${summary.completionPercent}%`} />
       <StatCard label={t('longreadAnalytics.averageProgress')} value={`${summary.averageProgress}%`} />
       <StatCard label={t('longreadAnalytics.medianFinish')} value={minutes(summary.medianSecondsToFinish)} />
+      {data.grading && <StatCard label={t('longreadAnalytics.gradeAverage', { title: data.grading.title })} value={`${data.grading.averagePercent}%`} trend={t('longreadAnalytics.gradePassed', { passed: data.grading.passed, graded: data.grading.graded })} />}
     </div>
     <h2>{t('longreadAnalytics.chapters')}</h2>
     <DataTable columns={chapterColumns} density="dense" rows={data.chapters} keyExtractor={(row) => row.anchor} label={t('longreadAnalytics.chapters')} emptyMessage={t('longreadAnalytics.noChapters')} responsiveDetails={details(t('longreadAnalytics.chapters'))} />

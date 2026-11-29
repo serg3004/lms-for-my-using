@@ -14,6 +14,17 @@ describe('checkPublishable (PR 382)', () => {
     expect(checkPublishable([chapter('ch-a', [{ ...paragraph('hidden'), hidden: true }])], {})[0]).toMatchObject({ code: 'empty_document' });
   });
 
+  it('PR 555: a longread graded by a test needs that test in a visible exercise', () => {
+    const exercise = (testId: string, hidden = false) => ({ id: '55500000-0000-4000-8000-000000000001', type: 'exercise', schemaVersion: 1, hidden, content: {}, question: { assessment: { id: testId } } }) as unknown as SnapshotChapter['blocks'][number];
+    const grading = (assessmentId: string | null) => ({ grading: { mode: 'test' as const, assessmentId } });
+    const body = [paragraph('x'), exercise('test-1')];
+    expect(checkPublishable([chapter('ch-a', body)], grading('test-1'))).toEqual([]);
+    expect(checkPublishable([chapter('ch-a', body)], grading('other'))[0]).toMatchObject({ code: 'grading_test_missing' });
+    expect(checkPublishable([chapter('ch-a', body)], grading(null))[0]).toMatchObject({ code: 'grading_test_missing' });
+    expect(checkPublishable([chapter('ch-a', [paragraph('x'), exercise('test-1', true)])], grading('test-1'))[0]).toMatchObject({ code: 'grading_test_missing' });
+    expect(checkPublishable([chapter('ch-a', [paragraph('x')])], { grading: { mode: 'none', assessmentId: null } })).toEqual([]);
+  });
+
   it('reports unknown and invalid blocks, broken links and impossible required chapters with their place', () => {
     const reasons = checkPublishable(
       [chapter('ch-a', [paragraph('ok'), { type: 'widget', schemaVersion: 1, content: {} }, { type: 'heading', schemaVersion: 1, content: { level: 9, runs: [] } }, paragraph('l', '#gone')])],

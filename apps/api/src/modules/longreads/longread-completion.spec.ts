@@ -23,6 +23,16 @@ describe('longread completion policy', () => {
     expect(exerciseReasons([exercise(a)], [row], false)).toEqual([]);
     expect(exerciseReasons([exercise(a)], [row, { ...row, answers: [{ isCorrect: true }] }], true)).toEqual([]);
   });
+  it('PR 555: a button with its own text and colour is gated exactly like an old one, and the closed part is not sent', async () => {
+    const styled: ReaderSnapshot = { ...snapshot, chapters: [{ ...snapshot.chapters[0]!, blocks: snapshot.chapters[0]!.blocks.map((block) => block.id === gate ? { ...block, content: { ...(block.content as object), label: 'Go on', color: 'danger' } } : block) }, ...snapshot.chapters.slice(1)] };
+    const learning: VersionLearning = { chapters: { first: { enteredAt: '2026-11-01T00:00:00Z', passed: [] } } };
+    const now = new Date('2026-11-01T00:00:05Z');
+    const [plain, own] = await Promise.all([snapshot, styled].map((value) => completionState({ courseMaterial: {} } as never, 'document', value, learning, [], now)));
+    expect(own).toEqual(plain);
+    const view = completionView({ chapters: styled.chapters, navigation: { chapter: 'first', allowedAnchors: [], nextAnchor: 'second' } }, own);
+    expect(view.chapters[0]?.blocks.map((block) => block.id)).toEqual([a, gate]);
+    expect(view.chapters[0]?.blocks[1]?.content).toMatchObject({ label: 'Go on', color: 'danger' });
+  });
   it('the first gate excludes B and time is evaluated against the supplied server clock', async () => {
     const learning: VersionLearning = { chapters: { first: { enteredAt: '2026-11-01T00:00:00Z', passed: [] } } };
     const row = { longreadBlockId: a, countsTowardResults: false, assessmentId: 'test', answers: [{ isCorrect: true }] };

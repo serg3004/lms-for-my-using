@@ -13,7 +13,7 @@ export type LongreadChapter = { id: string; title: string; hidden: boolean; anch
 export type LongreadDraft = {
   /** The course lesson the files and exercises of the document hang on; null for a longread used in no course. */
   lessonId: string | null; longreadId?: string | null; revision: number; schemaVersion: number;
-  settings: { readingOrder: 'free' | 'sequential'; requiredChapters: number; tableOfContents: 'expanded' | 'collapsed' | 'off'; direction: 'ltr' | 'rtl'; allowCopy: boolean; cover?: LongreadImage | null };
+  settings: { readingOrder: 'free' | 'sequential'; requiredChapters: number; tableOfContents: 'expanded' | 'collapsed' | 'off'; direction: 'ltr' | 'rtl'; allowCopy: boolean; cover?: LongreadImage | null; grading?: { mode: 'none' | 'test'; assessmentId: string | null } };
   chapters: LongreadChapter[];
 };
 export type SaveLongread = {
@@ -114,9 +114,11 @@ export type LongreadAnalytics = {
   longread: { id: string; title: string }; place: string;
   places: (LongreadAnalyticsSummary & { key: string; kind: 'standalone' | 'course'; title: string | null })[];
   summary: LongreadAnalyticsSummary;
+  /** PR 555: set when the longread is graded by a test; null otherwise. */
+  grading: { assessmentId: string; title: string; graded: number; passed: number; averagePercent: number } | null;
   chapters: { anchor: string; title: string; entered: number; completed: number; medianSeconds: number | null }[];
   exercises: { assessmentId: string; title: string; attempts: number; people: number; passed: number; averagePercent: number }[];
-  readers: { total: number; page: number; perPage: number; items: { userId: string; name: string; department: string | null; place: { courseId: string; title: string } | null; status: LongreadReadingStatus; percent: number; chapter: string | null; startedAt: string | null; updatedAt: string | null; completedAt: string | null }[] };
+  readers: { total: number; page: number; perPage: number; items: { userId: string; name: string; department: string | null; place: { courseId: string; title: string } | null; status: LongreadReadingStatus; percent: number; chapter: string | null; startedAt: string | null; updatedAt: string | null; completedAt: string | null; grade: { percent: number; passed: boolean } | null }[] };
 };
 export const getLongreadAnalytics = (id: string, query: { place: string; page: number }, signal?: AbortSignal) =>
   apiRequest<LongreadAnalytics>(`${assignPath(id)}/analytics?${new URLSearchParams({ place: query.place, page: String(query.page), perPage: '25' })}`, { signal });

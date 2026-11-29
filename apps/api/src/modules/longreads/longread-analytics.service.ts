@@ -8,6 +8,7 @@ import { PrismaService } from '../../database/prisma.service.js';
 import { CourseAccessPolicy, type CourseScopedUser } from '../course-access/public.js';
 import { ManagerTeamScope, isManagerTeamScoped, type TeamScopeActor } from '../manager-team-scope/public.js';
 import { LongreadAssignmentsService } from './longread-assignments.service.js';
+import { longreadSettingsSchema } from './longreads.schemas.js';
 
 type Actor = CourseScopedUser & TeamScopeActor;
 type Status = 'not_started' | 'in_progress' | 'completed';
@@ -48,7 +49,8 @@ export class LongreadAnalyticsService {
     const organizationId = actor.organizationId;
     const userWhere: Prisma.UserWhereInput = { deletedAt: null, ...(isManagerTeamScoped(actor) ? this.teamScope.user(actor) : {}) };
     const courseFilter: Prisma.CourseWhereInput = this.policy.isInstructorScoped(actor) ? this.policy.courseWhere(actor) : { deletedAt: null };
-    const document = await this.prisma.longreadDocument.findFirst({ where: { longreadId, organizationId }, select: { publishedRevision: { select: { number: true, snapshot: true } } } });
+    const document = await this.prisma.longreadDocument.findFirst({ where: { longreadId, organizationId }, select: { publishedRevision: { select: { number: true, snapshot: true, settings: true } } } });
+    const grading = longreadSettingsSchema.shape.grading.safeParse((document?.publishedRevision?.settings as { grading?: unknown } | null)?.grading);
     const snapshot = (document?.publishedRevision?.snapshot ?? []) as { anchor: string; title: string; hidden?: boolean }[];
     const chapters = snapshot.filter((chapter) => !chapter.hidden).map(({ anchor, title }) => ({ anchor, title }));
     const placements = await this.prisma.longreadPlacement.findMany({
@@ -77,7 +79,7 @@ export class LongreadAnalyticsService {
     const rows: Row[] = [...standalone.map((item) => toRow('standalone', item)), ...progress.map((item) => toRow(item.courseId, item))];
     const reading = new Set(standalone.map((item) => item.userId));
     const waiting: Row[] = assigned.filter((item) => !reading.has(item.userId)).map((item) => ({ key: 'standalone', userId: item.userId, status: 'not_started' as const, percent: 0, chapter: null, startedAt: null, completedAt: null, updatedAt: null, chapters: {} }));
-    return { longread, chapters, placements, rows: [...rows, ...waiting] };
+    return { longread, chapters, placements, rows: [...rows, ...waiting], gradedBy: grading.success && grading.data?.mode === 'test' ? grading.data.assessmentId : null, userWhere };
   }
 
   async analytics(longreadId: string, actor: Actor, query: AnalyticsQuery) {
@@ -117,17 +119,35 @@ export class LongreadAnalyticsService {
         averagePercent: Math.round(mine.reduce((sum, attempt) => sum + attempt.percentage, 0) / mine.length) };
     }).sort((a, b) => a.title.localeCompare(b.title));
 
+    // PR 555: when the longread is graded by a test, the grade is the last final result of that test in the same place.
+    const grades = new Map<string, { percent: number; passed: boolean }>();
+    let gradingTest: { assessmentId: string; title: string } | null = null;
+    if (data.gradedBy) {
+      const test = await this.prisma.assessment.findFirst({ where: { id: data.gradedBy, organizationId, longreadId, deletedAt: null }, select: { id: true, title: true } });
+      if (test) {
+        gradingTest = { assessmentId: test.id, title: test.title };
+        const finals = await this.prisma.assessmentAttempt.findMany({
+          where: { organizationId, assessmentId: test.id, deletedAt: null, countsTowardResults: true, status: 'completed', user: data.userWhere },
+          orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], take: limit, select: { userId: true, courseId: true, percentage: true, passed: true },
+        });
+        for (const attempt of finals) { const key = `${attempt.userId}:${attempt.courseId ?? 'standalone'}`; if (!grades.has(key)) grades.set(key, { percent: Math.round(attempt.percentage), passed: attempt.passed }); }
+      }
+    }
+    const gradeOf = (row: Row) => gradingTest ? grades.get(`${row.userId}:${row.key}`) ?? null : null;
+    const graded = rows.map(gradeOf).filter((grade): grade is { percent: number; passed: boolean } => grade !== null);
+    const gradingSummary = gradingTest ? { ...gradingTest, graded: graded.length, passed: graded.filter((grade) => grade.passed).length, averagePercent: graded.length ? Math.round(graded.reduce((sum, grade) => sum + grade.percent, 0) / graded.length) : 0 } : null;
+
     const sorted = [...rows].sort((a, b) => (b.updatedAt?.getTime() ?? 0) - (a.updatedAt?.getTime() ?? 0) || a.userId.localeCompare(b.userId));
     const slice = sorted.slice((query.page - 1) * query.perPage, query.page * query.perPage);
     const people = await this.people(organizationId, slice.map((row) => row.userId));
     const chapterTitle = new Map(data.chapters.map((chapter) => [chapter.anchor, chapter.title]));
     return {
-      longread: { id: data.longread.id, title: data.longread.title }, place: query.place, places, summary: summarize(rows), chapters: funnel, exercises,
+      longread: { id: data.longread.id, title: data.longread.title }, place: query.place, places, summary: summarize(rows), grading: gradingSummary, chapters: funnel, exercises,
       readers: {
         total: rows.length, page: query.page, perPage: query.perPage,
         items: slice.map((row) => ({
           userId: row.userId, name: people.get(row.userId)?.name ?? '', department: people.get(row.userId)?.department ?? null, place: row.key === 'standalone' ? null : { courseId: row.key, title: titles.get(row.key)! },
-          status: row.status, percent: row.percent, chapter: row.chapter ? chapterTitle.get(row.chapter) ?? null : null, startedAt: row.startedAt, updatedAt: row.updatedAt, completedAt: row.completedAt,
+          status: row.status, percent: row.percent, chapter: row.chapter ? chapterTitle.get(row.chapter) ?? null : null, startedAt: row.startedAt, updatedAt: row.updatedAt, completedAt: row.completedAt, grade: gradeOf(row),
         })),
       },
     };
@@ -165,15 +185,15 @@ export class LongreadAnalyticsService {
         [text.total, all.summary.readers, all.summary.completed, all.summary.inProgress, all.summary.notStarted, all.summary.completionPercent, all.summary.averageProgress]]);
     sheet(text.sheetChapters, [text.chapter, text.entered, text.finished, text.medianMinutes], all.chapters.map((row) => [row.title, row.entered, row.completed, row.medianSeconds === null ? null : Math.round(row.medianSeconds / 6) / 10]));
     sheet(text.sheetExercises, [text.exercise, text.attempts, text.people, text.passed, text.averageScore], all.exercises.map((row) => [row.title, row.attempts, row.people, row.passed, row.averagePercent]));
-    sheet(text.sheetReaders, [text.employee, text.department, text.place, text.status, text.progress, text.lastChapter, text.startedAt, text.finishedAt],
-      items.map((row) => [row.name, row.department, row.place ? row.place.title : text.standalone, text.statuses[row.status], row.percent, row.chapter, row.startedAt ? row.startedAt.toISOString() : null, row.completedAt ? row.completedAt.toISOString() : null]));
+    sheet(text.sheetReaders, [text.employee, text.department, text.place, text.status, text.progress, text.lastChapter, ...(all.grading ? [text.grade] : []), text.startedAt, text.finishedAt],
+      items.map((row) => [row.name, row.department, row.place ? row.place.title : text.standalone, text.statuses[row.status], row.percent, row.chapter, ...(all.grading ? [row.grade ? row.grade.percent : null] : []), row.startedAt ? row.startedAt.toISOString() : null, row.completedAt ? row.completedAt.toISOString() : null]));
     return { file: Buffer.from(await workbook.xlsx.writeBuffer()), title: all.longread.title };
   }
 }
 
 const labels = {
-  en: { sheetSummary: 'Summary', sheetChapters: 'Chapters', sheetExercises: 'Exercises', sheetReaders: 'Readers', place: 'Place', standalone: 'On its own', total: 'Total', readers: 'Readers', completed: 'Finished', inProgress: 'Reading', notStarted: 'Not started', completion: 'Completion (%)', averageProgress: 'Average progress (%)', chapter: 'Chapter', entered: 'Opened', finished: 'Finished', medianMinutes: 'Median time to finish (min)', exercise: 'Exercise', attempts: 'Attempts', people: 'People', passed: 'Passed', averageScore: 'Average score (%)', employee: 'Employee', department: 'Department', status: 'Status', progress: 'Progress (%)', lastChapter: 'Chapter now', startedAt: 'Started (UTC)', finishedAt: 'Finished (UTC)', statuses: { not_started: 'Not started', in_progress: 'Reading', completed: 'Finished' } },
-  ru: { sheetSummary: 'Сводка', sheetChapters: 'Главы', sheetExercises: 'Упражнения', sheetReaders: 'Кто читает', place: 'Место', standalone: 'Самостоятельно', total: 'Итого', readers: 'Читателей', completed: 'Прочитали', inProgress: 'Читают', notStarted: 'Не начали', completion: 'Завершили (%)', averageProgress: 'Средний прогресс (%)', chapter: 'Глава', entered: 'Открыли', finished: 'Прошли', medianMinutes: 'Медианное время до завершения (мин)', exercise: 'Упражнение', attempts: 'Попытки', people: 'Человек', passed: 'Сдали', averageScore: 'Средний балл (%)', employee: 'Сотрудник', department: 'Подразделение', status: 'Статус', progress: 'Прогресс (%)', lastChapter: 'Сейчас в главе', startedAt: 'Начал (UTC)', finishedAt: 'Закончил (UTC)', statuses: { not_started: 'Не начал', in_progress: 'Читает', completed: 'Прочитал' } },
-  kk: { sheetSummary: 'Жиынтық', sheetChapters: 'Тараулар', sheetExercises: 'Жаттығулар', sheetReaders: 'Кім оқиды', place: 'Орны', standalone: 'Өз бетінше', total: 'Барлығы', readers: 'Оқырмандар', completed: 'Оқып бітірді', inProgress: 'Оқып жатыр', notStarted: 'Бастаған жоқ', completion: 'Аяқтау (%)', averageProgress: 'Орташа прогресс (%)', chapter: 'Тарау', entered: 'Ашты', finished: 'Өтті', medianMinutes: 'Аяқтауға кеткен медиан уақыт (мин)', exercise: 'Жаттығу', attempts: 'Талпыныстар', people: 'Адам', passed: 'Тапсырды', averageScore: 'Орташа ұпай (%)', employee: 'Қызметкер', department: 'Бөлімше', status: 'Мәртебе', progress: 'Прогресс (%)', lastChapter: 'Қазіргі тарау', startedAt: 'Бастады (UTC)', finishedAt: 'Аяқтады (UTC)', statuses: { not_started: 'Бастаған жоқ', in_progress: 'Оқып жатыр', completed: 'Оқып бітірді' } },
-  zh: { sheetSummary: '汇总', sheetChapters: '章节', sheetExercises: '练习', sheetReaders: '阅读者', place: '位置', standalone: '独立阅读', total: '合计', readers: '阅读人数', completed: '已读完', inProgress: '阅读中', notStarted: '未开始', completion: '完成率 (%)', averageProgress: '平均进度 (%)', chapter: '章节', entered: '打开', finished: '读完', medianMinutes: '完成用时中位数（分钟）', exercise: '练习', attempts: '作答次数', people: '人数', passed: '通过', averageScore: '平均得分 (%)', employee: '员工', department: '部门', status: '状态', progress: '进度 (%)', lastChapter: '当前章节', startedAt: '开始 (UTC)', finishedAt: '完成 (UTC)', statuses: { not_started: '未开始', in_progress: '阅读中', completed: '已读完' } },
+  en: { grade: 'Test score, %', sheetSummary: 'Summary', sheetChapters: 'Chapters', sheetExercises: 'Exercises', sheetReaders: 'Readers', place: 'Place', standalone: 'On its own', total: 'Total', readers: 'Readers', completed: 'Finished', inProgress: 'Reading', notStarted: 'Not started', completion: 'Completion (%)', averageProgress: 'Average progress (%)', chapter: 'Chapter', entered: 'Opened', finished: 'Finished', medianMinutes: 'Median time to finish (min)', exercise: 'Exercise', attempts: 'Attempts', people: 'People', passed: 'Passed', averageScore: 'Average score (%)', employee: 'Employee', department: 'Department', status: 'Status', progress: 'Progress (%)', lastChapter: 'Chapter now', startedAt: 'Started (UTC)', finishedAt: 'Finished (UTC)', statuses: { not_started: 'Not started', in_progress: 'Reading', completed: 'Finished' } },
+  ru: { grade: 'Оценка по тесту, %', sheetSummary: 'Сводка', sheetChapters: 'Главы', sheetExercises: 'Упражнения', sheetReaders: 'Кто читает', place: 'Место', standalone: 'Самостоятельно', total: 'Итого', readers: 'Читателей', completed: 'Прочитали', inProgress: 'Читают', notStarted: 'Не начали', completion: 'Завершили (%)', averageProgress: 'Средний прогресс (%)', chapter: 'Глава', entered: 'Открыли', finished: 'Прошли', medianMinutes: 'Медианное время до завершения (мин)', exercise: 'Упражнение', attempts: 'Попытки', people: 'Человек', passed: 'Сдали', averageScore: 'Средний балл (%)', employee: 'Сотрудник', department: 'Подразделение', status: 'Статус', progress: 'Прогресс (%)', lastChapter: 'Сейчас в главе', startedAt: 'Начал (UTC)', finishedAt: 'Закончил (UTC)', statuses: { not_started: 'Не начал', in_progress: 'Читает', completed: 'Прочитал' } },
+  kk: { grade: 'Тест бағасы, %', sheetSummary: 'Жиынтық', sheetChapters: 'Тараулар', sheetExercises: 'Жаттығулар', sheetReaders: 'Кім оқиды', place: 'Орны', standalone: 'Өз бетінше', total: 'Барлығы', readers: 'Оқырмандар', completed: 'Оқып бітірді', inProgress: 'Оқып жатыр', notStarted: 'Бастаған жоқ', completion: 'Аяқтау (%)', averageProgress: 'Орташа прогресс (%)', chapter: 'Тарау', entered: 'Ашты', finished: 'Өтті', medianMinutes: 'Аяқтауға кеткен медиан уақыт (мин)', exercise: 'Жаттығу', attempts: 'Талпыныстар', people: 'Адам', passed: 'Тапсырды', averageScore: 'Орташа ұпай (%)', employee: 'Қызметкер', department: 'Бөлімше', status: 'Мәртебе', progress: 'Прогресс (%)', lastChapter: 'Қазіргі тарау', startedAt: 'Бастады (UTC)', finishedAt: 'Аяқтады (UTC)', statuses: { not_started: 'Бастаған жоқ', in_progress: 'Оқып жатыр', completed: 'Оқып бітірді' } },
+  zh: { grade: '测试成绩，%', sheetSummary: '汇总', sheetChapters: '章节', sheetExercises: '练习', sheetReaders: '阅读者', place: '位置', standalone: '独立阅读', total: '合计', readers: '阅读人数', completed: '已读完', inProgress: '阅读中', notStarted: '未开始', completion: '完成率 (%)', averageProgress: '平均进度 (%)', chapter: '章节', entered: '打开', finished: '读完', medianMinutes: '完成用时中位数（分钟）', exercise: '练习', attempts: '作答次数', people: '人数', passed: '通过', averageScore: '平均得分 (%)', employee: '员工', department: '部门', status: '状态', progress: '进度 (%)', lastChapter: '当前章节', startedAt: '开始 (UTC)', finishedAt: '完成 (UTC)', statuses: { not_started: '未开始', in_progress: '阅读中', completed: '已读完' } },
 } as const;

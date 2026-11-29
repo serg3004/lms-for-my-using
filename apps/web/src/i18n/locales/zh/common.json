@@ -3569,6 +3569,9 @@
       "back": "我的材料"
     },
   "longreadAnalytics": {
+    "colGrade": "成绩",
+    "gradeAverage": "平均成绩：{{title}}",
+    "gradePassed": "通过：{{passed}} / {{graded}}",
     "open": "数据分析",
     "title": "长文数据分析",
     "back": "返回",
@@ -4308,6 +4311,12 @@
     }
   },
   "longreadReader": {
+    "grading": "长文评分",
+    "gradingNone": "不评分",
+    "gradingTest": "按测试评分",
+    "gradingHelp": "读者的成绩是所选测试的最近一次最终结果，并显示在长文分析中。",
+    "gradingTestPick": "用于评分的测试",
+    "gradingTestNone": "请选择测试",
     "reader": "长文阅读",
     "chapter": "章节",
     "contents": "目录",
@@ -4594,6 +4603,13 @@
     "error": "无法加载队列或保存评分。"
   },
   "longreadProgress": {
+    "buttonText": "按钮文字（留空为“继续”）",
+    "buttonColor": "按钮颜色",
+    "colors": {
+      "primary": "主要",
+      "secondary": "中性",
+      "danger": "红色"
+    },
     "continue": "继续",
     "continued": "已继续",
     "mode": "继续条件",

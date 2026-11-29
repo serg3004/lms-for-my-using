@@ -1,6 +1,6 @@
 import { createContext, useContext, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { CompletionReason, LongreadCompletion } from '@lms/shared/longread-progress';
+import { continueContentSchema, type CompletionReason, type LongreadCompletion } from '@lms/shared/longread-progress';
 import { completeLongreadChapter, getPublishedLongread, type LongreadReaderDocument } from '../../shared/api/longreads.js';
 import { ApiClientError } from '../../shared/apiClient.js';
 const errorKey = (cause: unknown) => cause instanceof ApiClientError && cause.status === 409 ? 'longreadProgress.changed' : 'longreadProgress.failed';
@@ -36,13 +36,15 @@ export function CompletionRuntime({ data, onUpdate, children }: { data: Longread
   };
   return <Context.Provider value={{ data, busy, action, refresh }}>{children}{error && <div role="alert"><p>{t(error)}</p><button type="button" className="admin-btn admin-btn--secondary" onClick={() => void refresh()}>{t('longreadProgress.refresh')}</button></div>}</Context.Provider>;
 }
-export function ContinueBlock({ blockId }: { blockId?: string }) {
+export function ContinueBlock({ blockId, content }: { blockId?: string; content?: unknown }) {
   const runtime = useCompletion(), { t } = useTranslation();
   if (!runtime) return null;
+  // PR 555: an old button has no text and no colour and looks as before.
+  const parsed = continueContentSchema.safeParse(content ?? {}), look = parsed.success ? parsed.data : {} as { label?: string; color?: 'primary' | 'secondary' | 'danger' };
   const { data, busy, action } = runtime, gate = data.completion?.chapters.find((c) => c.anchor === data.navigation.chapter)?.gates.find((g) => g.blockId === blockId);
   return <section aria-label={t('longreadProgress.continue')} style={{ marginBlock: 24 }}>
     {!data.preview && gate && <CompletionReasons reasons={gate.reasons} />}
-    <button type="button" className="admin-btn admin-btn--primary" style={{ minHeight: 44 }} disabled={busy || !data.preview && (!gate || gate.passed || !!gate.reasons.length)} onClick={() => void action(blockId)}>{t(gate?.passed ? 'longreadProgress.continued' : 'longreadProgress.continue')}</button>
+    <button type="button" className={`admin-btn admin-btn--${look.color ?? 'primary'}`} style={{ minHeight: 44 }} disabled={busy || !data.preview && (!gate || gate.passed || !!gate.reasons.length)} onClick={() => void action(blockId)}>{gate?.passed ? t('longreadProgress.continued') : look.label || t('longreadProgress.continue')}</button>
     {data.preview && <p>{t('longreadProgress.preview')}</p>}
   </section>;
 }

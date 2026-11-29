@@ -3569,6 +3569,9 @@
       "back": "My materials"
     },
   "longreadAnalytics": {
+    "colGrade": "Grade",
+    "gradeAverage": "Average grade: {{title}}",
+    "gradePassed": "Passed: {{passed}} of {{graded}}",
     "open": "Analytics",
     "title": "Longread analytics",
     "back": "Back",
@@ -4308,6 +4311,12 @@
     }
   },
   "longreadReader": {
+    "grading": "Longread grading",
+    "gradingNone": "Not graded",
+    "gradingTest": "By a test",
+    "gradingHelp": "A reader's grade is the last final result of the chosen test; it is shown in the longread analytics.",
+    "gradingTestPick": "Test used for grading",
+    "gradingTestNone": "Choose a test",
     "reader": "Longread reader",
     "chapter": "Chapter",
     "contents": "Contents",
@@ -4594,6 +4603,13 @@
     "error": "Could not load the queue or save the grade."
   },
   "longreadProgress": {
+    "buttonText": "Button text (empty — “Continue”)",
+    "buttonColor": "Button colour",
+    "colors": {
+      "primary": "Primary",
+      "secondary": "Neutral",
+      "danger": "Red"
+    },
     "continue": "Continue",
     "continued": "Continued",
     "mode": "Continue condition",

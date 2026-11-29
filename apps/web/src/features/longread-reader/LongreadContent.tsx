@@ -54,7 +54,7 @@ function Code({ code, language, allowCopy, t }: { code: string; language: string
 export function LongreadContent({ blocks, chapter, allowCopy, navigate, t }: { blocks: ReaderBlock[]; chapter: string; allowCopy: boolean; navigate: (chapter: string) => void; t: TFunction }) {
   return <>{blocks.map((block, index) => {
     if (block.hidden) return null;
-    if (block.type === 'continue' && block.schemaVersion === 1) return <ContinueBlock key={block.id ?? index} blockId={block.id} />;
+    if (block.type === 'continue' && block.schemaVersion === 1) return <ContinueBlock key={block.id ?? index} blockId={block.id} content={block.content} />;
     if (block.type === 'exercise' && block.schemaVersion === 1) return <ExerciseBlock key={block.id ?? index} block={block} />;
     const value = safeBlock(block);
     if (!value) return <p key={index} role="note">{t('longreadReader.unsupported')}</p>;
