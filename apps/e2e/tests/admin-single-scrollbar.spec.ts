@@ -3,12 +3,14 @@ import { openFormattingEditor } from '../fixtures/checklist-formatting.js';
 
 // PR 434: the admin page has one vertical scrollbar. On a wide screen the content area scrolls and the page itself does not
 // (the 1px `.ui-visually-hidden` helpers of the fields used to leak into the document and add a second bar); on a phone the
-// document is the only thing that scrolls.
+// document is the only thing that scrolls. The sidebar menu may scroll inside itself when it is taller than the window (it used
+// to wrap into a second column instead, which cut off "Настройки"), so it is not counted as a page scrollbar.
 const verticalScrollers = (page: Page) => page.evaluate(() => {
   const found: string[] = [];
   if (document.documentElement.scrollHeight > window.innerHeight + 1) found.push('document');
   for (const el of Array.from(document.querySelectorAll('main, aside, nav, section, div'))) {
     const style = getComputedStyle(el);
+    if (el.matches('nav.admin-nav')) continue;
     if ((style.overflowY === 'auto' || style.overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 1 && el.getBoundingClientRect().width > 0) found.push(`${el.tagName.toLowerCase()}.${(el as HTMLElement).className}`);
   }
   return found;
