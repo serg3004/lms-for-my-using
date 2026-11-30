@@ -4152,6 +4152,27 @@
     "requiredMark": "*",
     "selectedCount": "Selected: {{count}}"
   },
+  "longreadCanvas": {
+    "gallery": "Block gallery",
+    "search": "Search by name",
+    "recent": "Recently used",
+    "noMatches": "No blocks found",
+    "sample": "Sample text",
+    "insertAt": "Insert a block at position {{number}}",
+    "dragChapter": "Drag chapter “{{name}}”",
+    "dragBlock": "Drag block “{{name}}”",
+    "dragHelp": "Drag with a mouse or touch. On a keyboard, use Alt and the Up or Down arrow.",
+    "moved": "Moved to position {{number}}",
+    "blockActions": "Actions for block “{{name}}”",
+    "groups": {
+      "text": "Text and headings",
+      "lists": "Lists",
+      "callouts": "Quotes and callouts",
+      "media": "Media",
+      "layout": "Columns and tables",
+      "interactive": "Interactive"
+    }
+  },
   "longread": {
     "usedIn": "Where it is used",
     "usedInNone": "This longread is not used in any course yet.",

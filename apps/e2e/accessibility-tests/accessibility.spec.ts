@@ -111,6 +111,7 @@ test.describe('WCAG AA browser baseline', () => {
   for (const role of ['admin', 'instructor'] as const) for (const width of [375, 1440]) {
     test(`${role} longread image editor is accessible at ${width}px`, async ({ page }, testInfo) => {
       await page.setViewportSize({ width, height: 900 }); await longreadFileServer().editor(page, { role });
+      await page.getByRole('button', { name: 'Настройки читателя', exact: true }).click();
       await page.locator('summary').filter({ hasText: /^Обложка документа$/ }).click();
       await auditAccessibility(page, testInfo, 'longread-media-editor');
     });
@@ -135,6 +136,9 @@ test.describe('WCAG AA browser baseline', () => {
       await page.setViewportSize({ width, height: 900 });
       const server = longreadEditorServer(); await server.attach(page);
       await auditAccessibility(page, testInfo, 'longread-editor');
+      await page.getByRole('button', { name: 'Вставить блок на позицию 2', exact: true }).click();
+      await auditAccessibility(page, testInfo, 'longread-block-gallery', 'dialog.lr-gallery');
+      await page.getByRole('searchbox', { name: 'Поиск по названию' }).press('Escape');
       server.failNext(409);
       await page.getByLabel('Название главы', { exact: true }).fill('Моя глава');
       await expect(page.getByRole('alert')).toContainText('Документ изменён');

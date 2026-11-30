@@ -14,7 +14,7 @@ const DepthLimit = Extension.create({
 });
 
 /** `bare` hides the toolbar (table cells): the same formatting window opens on a selection. */
-export function RichTextEditor({ block, onChange, t, bare = false, label }: { block: EditorBlock; onChange: (content: Record<string, unknown>) => void; t: TFunction; bare?: boolean; label?: string }) {
+export function RichTextEditor({ block, onChange, t, bare = false, label, onSlash }: { block: EditorBlock; onChange: (content: Record<string, unknown>) => void; t: TFunction; bare?: boolean; label?: string; onSlash?: () => void }) {
   const formatting = useFormattingWindow(false);
   const [linkOpen, setLinkOpen] = useState(false), [href, setHref] = useState(''), [linkError, setLinkError] = useState(false);
   const linkId = useId();
@@ -27,6 +27,11 @@ export function RichTextEditor({ block, onChange, t, bare = false, label }: { bl
     editorProps: {
       attributes: { role: 'textbox', 'aria-label': label ?? t('longread.types.paragraph'), 'aria-multiline': 'true', spellcheck: 'true' },
       handleDOMEvents: { contextmenu: (_view, event) => formatting.handleContextMenu(event), keydown: (_view, event) => formatting.handleKeyDown(event) },
+      handleTextInput: (view, from, to, text) => {
+        if (!onSlash || text !== '/' || from !== to || view.state.doc.resolve(from).parent.content.size !== 0) return false;
+        onSlash();
+        return true;
+      },
       handlePaste: (_view, event) => {
         event.preventDefault();
         const text = clipboardText(event.clipboardData?.getData('text/plain') ?? '', event.clipboardData?.getData('text/html') ?? '');

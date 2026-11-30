@@ -35,6 +35,7 @@ test('author edits all seven question formats and keeps the linked question sett
   const server = exerciseEditorServer(); await server.attach(page);
   for (let i = 0; i < 7; i++) {
     const block = page.getByRole('article', { name: `${i + 1}. Задание`, exact: true });
+    await block.locator('button[aria-pressed]').first().click();
     await block.getByRole('button', { name: 'Изменить вопрос', exact: true }).click(); const form = block.getByRole('region', { name: 'Редактор вопроса', exact: true });
     await form.getByLabel('Название вопроса', { exact: true }).fill(`Updated ${i}`);
     await form.getByRole('button', { name: 'Сохранить и связать вопрос', exact: true }).click(); await expect(form).toHaveCount(0);

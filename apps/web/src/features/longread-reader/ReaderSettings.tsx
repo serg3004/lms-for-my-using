@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { getLongreadQuestionBank, type LongreadDraft } from '../../shared/api/longreads.js';
 type Settings = LongreadDraft['settings'];
 /** PR 555: `target` is the longread (or lesson) id used to list the tests the longread may be graded by. */
-export function ReaderSettings({ settings, onChange, target }: { settings: Settings; onChange: (patch: Partial<Settings>) => void; target?: string }) {
+export function ReaderSettings({ settings, onChange, target, inline = false }: { settings: Settings; onChange: (patch: Partial<Settings>) => void; target?: string; inline?: boolean }) {
   const { t } = useTranslation();
   const grading = settings.grading ?? { mode: 'none' as const, assessmentId: null };
   const [tests, setTests] = useState<{ id: string; title: string }[]>([]);
@@ -13,9 +13,7 @@ export function ReaderSettings({ settings, onChange, target }: { settings: Setti
     void getLongreadQuestionBank(target).then((bank) => { if (current) setTests(bank.map(({ id, title }) => ({ id, title }))); }).catch(() => undefined);
     return () => { current = false; };
   }, [grading.mode, target]);
-  return <details className="admin-card" style={{ marginBlock: 16 }}>
-    <summary style={{ minHeight: 44, cursor: 'pointer' }}>{t('longreadReader.settings')}</summary>
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,240px),1fr))', gap: 16, marginTop: 12 }}>
+  const fields = <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,240px),1fr))', gap: 16, marginTop: 12 }}>
       <div><label htmlFor="lr-reading-order">{t('longreadReader.order')}</label><select id="lr-reading-order" value={settings.readingOrder} onChange={(event) => onChange({ readingOrder: event.target.value as Settings['readingOrder'] })}>
         <option value="free">{t('longreadReader.free')}</option><option value="sequential">{t('longreadReader.sequential')}</option>
       </select></div>
@@ -35,6 +33,10 @@ export function ReaderSettings({ settings, onChange, target }: { settings: Setti
       </select></div>}
       <label><input style={{ width: 'auto' }} type="checkbox" checked={settings.allowCopy} onChange={(event) => onChange({ allowCopy: event.target.checked })} /> {t('longreadReader.allowCopy')}</label>
       <label><input style={{ width: 'auto' }} type="checkbox" checked={settings.allowPrint === true} onChange={(event) => onChange({ allowPrint: event.target.checked })} /> {t('longreadReader.allowPrint')}</label>
-    </div>
+    </div>;
+  if (inline) return fields;
+  return <details className="admin-card" style={{ marginBlock: 16 }}>
+    <summary style={{ minHeight: 44, cursor: 'pointer' }}>{t('longreadReader.settings')}</summary>
+    {fields}
   </details>;
 }

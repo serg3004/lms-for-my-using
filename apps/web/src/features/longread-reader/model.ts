@@ -9,7 +9,7 @@ export type ListContent = { align?: 'center' | 'right' | 'justify'; ordered: boo
 export type CodeContent = { code: string; language: string };
 export { safeImage };
 export type SafeBlock = { type: 'audio'; content: LongreadAudio } | { type: 'video'; content: LongreadVideo } | { type: 'embed'; content: LongreadEmbed } | { type: 'image'; content: LongreadImage } | { type: 'attachments'; content: { files: { fileId: string; label?: string }[] } } | { type: 'paragraph' | 'heading' | 'quote' | 'note'; content: TextContent } | { type: 'list'; content: ListContent } | { type: 'code'; content: CodeContent } | { type: 'divider'; content: Record<string, never> };
-function runsValid(raw: unknown): raw is Run[] {
+export function runsValid(raw: unknown): raw is Run[] {
   return Array.isArray(raw) && raw.length <= 500 && raw.every((run) => run && typeof run === 'object' && typeof run.text === 'string' && run.text.length <= 20_000
     && ['bold', 'italic', 'underline', 'code'].every((mark) => run[mark] === undefined || typeof run[mark] === 'boolean')
     && (run.href === undefined || (typeof run.href === 'string' && safeHref(run.href))) && runStyleValid(run));

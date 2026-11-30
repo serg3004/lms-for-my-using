@@ -82,17 +82,21 @@ export function longreadReaderServer(settings: Partial<LongreadDraft['settings']
   return { attach, reads, writes, cursor: () => ({ ...cursor }), failNext: (status: number) => { fail = status; }, draft };
 }
 
+export async function mockLongreadPreview(page: Page, snapshot: () => LongreadDraft, previewReads: string[] = []) {
+  await page.route(`**/api/v1/lessons/${longreadLessonId}/longread/preview?*`, (route) => {
+    const current = snapshot(), id = new URL(route.request().url()).searchParams.get('chapterId');
+    const selected = current.chapters.find((chapter) => chapter.id === id && !chapter.hidden) ?? current.chapters[0]!;
+    previewReads.push(route.request().url());
+    return route.fulfill({ json: document(current, selected.anchor, null, true, current.chapters.length - 1) });
+  });
+}
+
 export async function openLongreadPreview(page: Page, options: { role?: 'admin' | 'instructor'; direction?: 'ltr' | 'rtl'; chapter?: number } = {}) {
   const draft = readerDraft(); draft.settings.direction = options.direction ?? 'ltr';
   const editor = longreadEditorServer(draft); await editor.attach(page, { role: options.role });
   const forbiddenWrites: string[] = [], previewReads: string[] = [];
   page.on('request', (req) => { if (req.method() !== 'GET' && /\/(progress|assessment-attempts|certificates|position)(?:\?|$|\/)/.test(new URL(req.url()).pathname)) forbiddenWrites.push(req.url()); });
-  await page.route(`**/api/v1/lessons/${longreadLessonId}/longread/preview?*`, (route) => {
-    const current = editor.snapshot(), id = new URL(route.request().url()).searchParams.get('chapterId');
-    const selected = current.chapters.find((chapter) => chapter.id === id && !chapter.hidden) ?? current.chapters[0]!;
-    previewReads.push(route.request().url());
-    return route.fulfill({ json: document(current, selected.anchor, null, true, current.chapters.length - 1) });
-  });
+  await mockLongreadPreview(page, editor.snapshot, previewReads);
   if ((options.chapter ?? 0) > 0) await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: `${options.chapter! + 1}. ${draft.chapters[options.chapter!]!.title}`, exact: true }).click();
   await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: /Предпросмотр/ });
