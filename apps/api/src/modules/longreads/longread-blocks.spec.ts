@@ -142,3 +142,23 @@ describe('longread text styles and rich captions (PR 430)', () => {
     expect(JSON.stringify(image)).toContain('Подпись');
   });
 });
+
+describe('learning package preparation (PR 561)', () => {
+  it('decides for every known block type how it travels in a package, and for nothing else', async () => {
+    const { PACKAGE_BLOCK_SUPPORT } = await import('@lms/shared/longread-package');
+    const { KNOWN_BLOCK_TYPES } = await import('./longread-blocks.js');
+    expect(Object.keys(PACKAGE_BLOCK_SUPPORT).sort()).toEqual([...KNOWN_BLOCK_TYPES].sort());
+  });
+
+  it('stores the package settings with the longread and refuses a made-up field', async () => {
+    const { longreadSettingsSchema } = await import('./longreads.schemas.js');
+    const { exchangeContentSchema } = await import('./longread-exchange-format.js');
+    expect(longreadSettingsSchema.parse({}).package).toBeUndefined();
+    expect(longreadSettingsSchema.parse({ package: {} }).package).toEqual({ viewDays: null, blockPrint: false });
+    expect(longreadSettingsSchema.parse({ package: { viewDays: 14, blockPrint: true } }).package).toEqual({ viewDays: 14, blockPrint: true });
+    expect(longreadSettingsSchema.safeParse({ package: { viewDays: 0 } }).success).toBe(false);
+    expect(longreadSettingsSchema.safeParse({ package: { profile: 'scorm12' } }).success).toBe(false);
+    // The exchange file carries the settings as they are, so a copy keeps the package settings.
+    expect(exchangeContentSchema.shape.settings.parse({ package: { viewDays: 7 } }).package).toEqual({ viewDays: 7, blockPrint: false });
+  });
+});

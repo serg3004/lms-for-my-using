@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { chapterBackgroundSchema, longreadThemeSchema } from '@lms/shared/longread-theme';
+import { longreadPackageSettingsSchema } from '@lms/shared/longread-package';
 import { blockTypeSchema, imageContentSchema, LONGREAD_SCHEMA_VERSION, validateBlockContent } from './longread-blocks.js';
 
 export const MAX_CHAPTERS = 200;
@@ -64,6 +65,8 @@ export const longreadSettingsSchema = z.object({
   languageVersions: z.partialRecord(z.enum(['ru', 'en', 'kk', 'zh']), languageVersionSchema).optional(),
   allowCopy: z.boolean().default(true),
   allowPrint: z.boolean().default(false),
+  /** PR 561: for a later SCORM/xAPI package (view term, no printing); stored and carried with the longread, applied by no one yet. */
+  package: longreadPackageSettingsSchema.optional(),
   cover: imageContentSchema.nullable().optional(),
   /** PR 557: accent colour and fonts; absent = the plain look. */
   theme: longreadThemeSchema.optional(),
