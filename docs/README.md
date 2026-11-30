@@ -75,6 +75,7 @@ Root `docs/` is not a writable backlog. Old trackers and the frozen development 
 - release readiness checklist and code-quality plan (note for future work, nothing implemented): [`product/future/RELEASE_READINESS_CHECKLIST.md`](./product/future/RELEASE_READINESS_CHECKLIST.md)
 - test description and result events prepared for a future SCORM/xAPI export (nothing is exported yet): [`contracts/ASSESSMENT_EXPORT_MAPPING.md`](./contracts/ASSESSMENT_EXPORT_MAPPING.md)
 - longread description prepared for a future SCORM/xAPI package (nothing is exported yet): [`contracts/LONGREAD_PACKAGE_MODEL.md`](./contracts/LONGREAD_PACKAGE_MODEL.md)
+- longread content prepared for a future Knowledge base article (nothing is moved yet): [`contracts/LONGREAD_ARTICLE_FORMAT.md`](./contracts/LONGREAD_ARTICLE_FORMAT.md)
 - terminology conflicts: [`contracts/GLOSSARY.md`](./contracts/GLOSSARY.md)
 - architecture boundaries/decisions: [`architecture/ARCHITECTURE_MODULE_BOUNDARIES.md`](./architecture/ARCHITECTURE_MODULE_BOUNDARIES.md), [`architecture/adr/`](./architecture/adr/)
 - local/operational procedures: [`runbooks/`](./runbooks/)
