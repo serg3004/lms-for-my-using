@@ -2179,6 +2179,40 @@ standalone test: `longread_assignments(longread_id, user_id, due_at, reminded_at
   An unknown place or a longread the caller may not manage is 404. Reading time is the time from entering a chapter to finishing it.
 - `GET /longreads/:id/analytics/export?place=…&locale=ru|en|kk|zh` → XLSX `longread-analytics.xlsx` (sheets: summary, chapters, exercises, readers; at most 5000 reader rows).
 
+## Longread visual blocks and link preview (PR 556)
+
+Six more known schema-version-1 block types, all strict data (no HTML, unknown keys rejected). They are top-level
+blocks only; they cannot be nested in columns, tabs or an accordion. Rich-text fields are cleaned like image captions.
+
+- `markedimage`: `{ fileId: uuid|null, alt, caption, markers: [{ id, x, y, label, text, color, icon }] }`; at most 30
+  markers with unique ids; `x`/`y` are percentages 0–100 of the picture; `color` is `#RRGGBB`; `icon` is one of
+  `info|warning|check|star|question`.
+- `imagetext`: `{ fileId: uuid|null, alt, title, body, items: string[≤10], position: top|center|bottom, textColor:
+  light|dark, shade: 0–80, height: small|medium|large }`.
+- `timeline`: `{ orientation: vertical|horizontal, events: [{ id, label, title, text }] }`; 1–30 unique events.
+- `flashcards`: `{ perRow: 1–5, cards: [{ id, front, back }] }`; 1–20 unique cards.
+- `linkpreview`: `{ url: https-url|null, title, description, siteName, imageUrl: https-url|null }`. Addresses use the
+  same rules as direct video URLs (HTTPS, no credentials or port, public-form host name). The reader only shows these
+  stored values; it opens the page in a new tab (`rel="noopener noreferrer nofollow"`) and loads the picture with no referrer.
+- `dialogue`: `{ stepByStep: boolean, characters: [{ id, name, color }] (1–6), lines: [{ id, characterId, text }] (1–60) }`;
+  every line must belong to a character of the same dialogue.
+
+`markedimage` and `imagetext` pictures are owned image references like `image` (same publication checks, snapshots,
+restore and cleanup). A null picture or a `linkpreview` without an address is a draft placeholder and blocks publication
+(`file_unavailable`).
+
+`POST /lessons/:id/longread/link-preview` and `POST /longreads/:id/link-preview` accept strict `{ url: string }`
+(1–2048 characters) with `lessonsCreate`, lesson course scope or longread authorship, and answer
+`{ url, title, description, siteName, imageUrl }` read by the **server**. This is the only place where the server
+fetches an author-supplied address, so it is guarded against reaching internal addresses (SSRF): HTTPS only, no
+credentials or custom port, the host is resolved by the server and every resolved address must be public (loopback,
+private, link-local, shared CGNAT, multicast, reserved and documentation ranges, IPv4-mapped IPv6 included, are refused
+— one non-public answer refuses the whole request), the connection is pinned to the checked address (no second DNS
+lookup), redirects are followed by hand at most 3 times and each target is checked again, the wait is 5 seconds, only
+`text/html` answers are read and at most 512 KiB of them. Only plain text (tags and entities removed, length-limited) and
+one HTTPS picture address are returned; no HTML is stored. A refused address answers 400, an unreachable or unreadable
+page 502.
+
 ## Continue button look and grading by a test (PR 555)
 
 - The `continue` block content may carry `label` (text, at most 60 characters, trimmed; empty means the default word) and `color`
@@ -3007,7 +3041,7 @@ attempt on the server. The lookup is scoped to the caller and placement.
 
 The assessment description, question and answer option accept an optional nullable `material` field in the editor API. The question and option fields also apply to question bank and longread exercise writes. The field contains a JSON-encoded record. A `link` write accepts `url` (an HTTPS address or one iframe), `caption` and `alt`. The server stores a canonical URL, provider and identifier. An image uses `kind: "file"` and an opaque `fileId`, with the same optional text fields. A null clears the attachment. Legacy image URLs remain supported. Question and option materials are copied into attempt and longread snapshots.
 
-The learner browser embeds YouTube, Vimeo, Google Drive file previews, OneDrive embed URLs with a resource ID and SharePoint `embed.aspx` URLs with a file identifier. Other HTTPS addresses, including provider share links without a usable embed ID, open in a new tab. Private files require the provider's own sharing permissions or sign-in. Every embedded link also has a new-tab action. The server does not fetch author-supplied URLs.
+The learner browser embeds YouTube, Vimeo, Google Drive file previews, OneDrive embed URLs with a resource ID and SharePoint `embed.aspx` URLs with a file identifier. Other HTTPS addresses, including provider share links without a usable embed ID, open in a new tab. Private files require the provider's own sharing permissions or sign-in. Every embedded link also has a new-tab action. The server does not fetch author-supplied URLs, except for the guarded link preview of a longread (PR 556).
 
 Authors can send multipart `file` data to `POST /api/v1/assessment-images` or list organization images with `GET /api/v1/assessment-images` using the returned `nextCursor` for the next page. Upload requires a validated JPEG, PNG, GIF or WebP up to 8 MiB. `GET /api/v1/assessment-images/:id` issues a short-lived read URL for a known image ID in the authenticated user's organization. Image IDs belong to the organization's reusable library. `GET /api/v1/assessment-images/:id/content` returns the image bytes for authors (`assessment.author`, organization-scoped, `private, no-store`) so the browser image editor can draw it on a canvas; the editor saves the result as a new image through the same upload route, and a `kind: file` material may carry `originalId`, the image it was edited from, so the author can restore it.
 

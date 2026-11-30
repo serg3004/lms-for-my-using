@@ -3,6 +3,8 @@ import { RichText, plainText } from '../../shared/RichText.js';
 import { ExerciseBlock } from '../longread-exercises/ExerciseBlock.js';
 import { MediaImage, MediaAttachment } from '../longread-files/Media.js';
 import { MediaPlayer, EmbeddedVideo } from '../longread-media/MediaPlayback.js';
+import { VisualBlock } from '../longread-visual/VisualBlocks.js';
+import { isVisualType } from '../longread-visual/model.js';
 import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import type { ReaderBlock } from '../../shared/api/longreads.js';
@@ -56,6 +58,7 @@ export function LongreadContent({ blocks, chapter, allowCopy, navigate, t }: { b
     if (block.hidden) return null;
     if (block.type === 'continue' && block.schemaVersion === 1) return <ContinueBlock key={block.id ?? index} blockId={block.id} content={block.content} />;
     if (block.type === 'exercise' && block.schemaVersion === 1) return <ExerciseBlock key={block.id ?? index} block={block} />;
+    if (block.schemaVersion === 1 && isVisualType(block.type)) return <VisualBlock key={block.id ?? index} type={block.type} content={block.content} />;
     const value = safeBlock(block);
     if (!value) return <p key={index} role="note">{t('longreadReader.unsupported')}</p>;
     if (value.type === 'audio' || value.type === 'video') return <MediaPlayer key={index} type={value.type} content={value.content} />;

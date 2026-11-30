@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import { canonicalHttpsUrl, dialogueContentSchema, flashcardsContentSchema, imageTextContentSchema, linkPreviewContentSchema, markedImageContentSchema, timelineContentSchema } from './longread-visual.js';
+
+const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+
+describe('PR 556 visual longread blocks', () => {
+  it('accepts a marked image and rejects out-of-range or duplicate markers', () => {
+    const marker = { id: id(1), x: 10, y: 90, label: 'Pump', text: '', color: '#112233', icon: 'info' as const };
+    expect(markedImageContentSchema.safeParse({ fileId: id(9), markers: [marker] }).success).toBe(true);
+    expect(markedImageContentSchema.safeParse({ markers: [{ ...marker, x: 101 }] }).success).toBe(false);
+    expect(markedImageContentSchema.safeParse({ markers: [marker, marker] }).success).toBe(false);
+    expect(markedImageContentSchema.safeParse({ markers: [{ ...marker, color: 'red' }] }).success).toBe(false);
+    expect(markedImageContentSchema.safeParse({ markers: Array.from({ length: 31 }, (_, n) => ({ ...marker, id: id(n + 1) })) }).success).toBe(false);
+  });
+  it('bounds text on image and rejects unknown keys', () => {
+    expect(imageTextContentSchema.parse({}).shade).toBe(40);
+    expect(imageTextContentSchema.safeParse({ shade: 90 }).success).toBe(false);
+    expect(imageTextContentSchema.safeParse({ html: '<b>x</b>' }).success).toBe(false);
+    expect(imageTextContentSchema.safeParse({ items: Array.from({ length: 11 }, () => 'x') }).success).toBe(false);
+  });
+  it('requires at least one unique timeline event and one card', () => {
+    expect(timelineContentSchema.safeParse({ events: [] }).success).toBe(false);
+    expect(timelineContentSchema.safeParse({ events: [{ id: id(1), label: '2024', title: 'Start' }] }).success).toBe(true);
+    expect(timelineContentSchema.safeParse({ events: [{ id: id(1), label: 'a', title: 'b' }, { id: id(1), label: 'c', title: 'd' }] }).success).toBe(false);
+    expect(flashcardsContentSchema.safeParse({ perRow: 6, cards: [{ id: id(1), front: 'a', back: 'b' }] }).success).toBe(false);
+    expect(flashcardsContentSchema.safeParse({ cards: [{ id: id(1), front: 'a', back: 'b' }] }).success).toBe(true);
+  });
+  it('keeps only public HTTPS link previews', () => {
+    expect(canonicalHttpsUrl('https://example.com/page#x')).toBe('https://example.com/page');
+    for (const bad of ['http://example.com', 'https://user:pw@example.com', 'https://example.com:8443', 'https://localhost', 'https://10.0.0.1', 'https://[::1]/', 'javascript:alert(1)', 'https://intranet.internal']) expect(canonicalHttpsUrl(bad)).toBeNull();
+    expect(linkPreviewContentSchema.safeParse({ url: 'http://example.com' }).success).toBe(false);
+    expect(linkPreviewContentSchema.safeParse({ url: 'https://example.com', imageUrl: 'http://example.com/a.png' }).success).toBe(false);
+  });
+  it('checks that dialogue lines belong to a character of the dialogue', () => {
+    const characters = [{ id: id(1), name: 'Anna', color: '#112233' }, { id: id(2), name: 'Ben', color: '#445566' }];
+    expect(dialogueContentSchema.safeParse({ characters, lines: [{ id: id(3), characterId: id(1), text: 'Hi' }] }).success).toBe(true);
+    expect(dialogueContentSchema.safeParse({ characters, lines: [{ id: id(3), characterId: id(7), text: 'Hi' }] }).success).toBe(false);
+  });
+});

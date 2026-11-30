@@ -13,6 +13,7 @@ module.exports = {
     '^@lms/shared/assessment-presentation$': '<rootDir>/../../packages/shared/src/assessment-presentation.ts',
     '^@lms/shared/assessment-question-types$': '<rootDir>/../../packages/shared/src/assessment-question-types.ts',
     '^@lms/shared/longread-media$': '<rootDir>/../../packages/shared/src/longread-media.ts',
+    '^@lms/shared/longread-visual$': '<rootDir>/../../packages/shared/src/longread-visual.ts',
     '^@lms/shared/permission-catalog$': '<rootDir>/../../packages/shared/src/permission-catalog.ts',
     '^@lms/shared/constants/folder-colors$': '<rootDir>/../../packages/shared/src/constants/folder-colors.ts',
     '^@lms/shared/constants/roles$': '<rootDir>/../../packages/shared/src/constants/roles.ts',

@@ -4270,7 +4270,13 @@
       "video": "视频",
       "embed": "嵌入视频",
       "exercise": "练习",
-      "continue": "继续"
+      "continue": "继续",
+      "timeline": "时间线",
+      "flashcards": "闪卡",
+      "markedimage": "带标记的图片",
+      "imagetext": "图片上的文字",
+      "linkpreview": "带预览的链接",
+      "dialogue": "对话"
     },
     "tones": {
       "info": "信息",
@@ -4402,6 +4408,87 @@
     "saveError": "无法保存设置。请检查其状态后重试。",
     "loading": "正在加载长文阅读设置…",
     "addLesson": "添加长文阅读"
+  },
+  "longreadVisual": {
+    "markers": "图片上的标记",
+    "front": "正面",
+    "back": "背面",
+    "flipHint": "点击翻转",
+    "noLink": "未设置链接",
+    "opensNewTab": "将在新标签页中打开",
+    "next": "下一条（{{shown}}/{{total}}）",
+    "showAll": "全部显示",
+    "again": "重新开始",
+    "placeHint": "点击图片放置所选标记，或用数字输入位置。",
+    "newMarker": "标记 {{number}}",
+    "addMarker": "添加标记",
+    "selectMarker": "选择要放置的标记",
+    "markerLabel": "标记名称",
+    "markerText": "提示文字",
+    "markerColor": "颜色",
+    "markerIcon": "图标",
+    "icons": {
+      "info": "信息",
+      "warning": "注意",
+      "check": "完成",
+      "star": "重要",
+      "question": "问题"
+    },
+    "imageTitle": "图片上的标题",
+    "imageBody": "文字",
+    "imageItems": "列表（每行一项，最多 10 项）",
+    "position": "文字位置",
+    "positions": {
+      "top": "顶部",
+      "center": "居中",
+      "bottom": "底部"
+    },
+    "textColor": "文字颜色",
+    "textColors": {
+      "light": "浅色",
+      "dark": "深色"
+    },
+    "shade": "文字下方的遮罩：{{value}}%",
+    "height": "区块高度",
+    "heights": {
+      "small": "低",
+      "medium": "中",
+      "large": "高"
+    },
+    "orientation": "排列方式",
+    "orientations": {
+      "vertical": "纵向",
+      "horizontal": "横向"
+    },
+    "eventLabel": "日期或阶段",
+    "eventTitle": "事件",
+    "eventText": "说明",
+    "addEvent": "添加事件",
+    "perRow": "每行卡片数",
+    "addCard": "添加卡片",
+    "linkAddress": "页面地址（仅限 https）",
+    "linkHelp": "服务器会自行读取页面的标题、说明和图片。不接受内部网络地址。",
+    "fetchPreview": "获取预览",
+    "previewFailed": "无法获取预览。请确认页面可公开访问，且地址以 https:// 开头。",
+    "linkTitle": "标题",
+    "linkDescription": "说明",
+    "removeLinkImage": "移除预览图片",
+    "stepByStep": "逐步显示台词",
+    "characters": "角色",
+    "characterName": "角色名称",
+    "addCharacter": "添加角色",
+    "lines": "台词",
+    "speaker": "说话人",
+    "lineText": "台词内容",
+    "addLine": "添加台词",
+    "new": {
+      "eventLabel": "日期 {{number}}",
+      "eventTitle": "事件 {{number}}",
+      "front": "问题 {{number}}",
+      "back": "答案 {{number}}",
+      "character": "角色 {{number}}",
+      "line": "台词 {{number}}"
+    }
   },
   "longreadMedia": {
     "upload": {

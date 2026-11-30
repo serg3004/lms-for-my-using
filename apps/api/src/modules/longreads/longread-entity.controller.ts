@@ -7,6 +7,7 @@ import { finishLongreadTestSchema, writeLongreadQuestionSchema } from '@lms/shar
 import { AuthGuard, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { resolveLongreadEmbed } from './longread-embed.js';
+import { fetchLinkPreview } from './longread-link-preview.js';
 import { LongreadEntityService } from './longread-entity.service.js';
 import { LongreadExercisesService } from './longread-exercises.service.js';
 import { LongreadQuestionBankService } from './longread-question-bank.service.js';
@@ -107,6 +108,14 @@ export class LongreadEntityController {
     const { input } = z.object({ input: z.string().trim().min(1).max(8192) }).strict().parse(body);
     await this.entities.assertAuthor(id, req.currentUser!);
     return resolveLongreadEmbed(input);
+  }
+
+  @Post(':id/link-preview')
+  @Roles(...rolePolicies.lessonsCreate)
+  async linkPreview(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
+    const { url } = z.object({ url: z.string().trim().min(1).max(2048) }).strict().parse(body);
+    await this.entities.assertAuthor(id, req.currentUser!);
+    return fetchLinkPreview(url);
   }
 
   @Post(':id/chapters/:chapterId/duplicate')

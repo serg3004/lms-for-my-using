@@ -4,6 +4,7 @@ import { continueContentSchema } from '@lms/shared/longread-progress';
 import { exerciseContentSchema } from '@lms/shared/longread-exercises';
 import { audioContentSchema, videoContentSchema, embedContentSchema } from '@lms/shared/longread-media';
 import type { LongreadDraft, SaveLongread } from '../../shared/api/longreads.js';
+import { isVisualType, newVisualContent, visualContentValid, VISUAL_BLOCK_TYPES, type VisualBlockType } from '../longread-visual/model.js';
 import { containerDepth, countNested, emptyTable, MAX_CONTAINER_DEPTH, MAX_ITEMS, MAX_NESTED_BLOCKS, MAX_SLOT_BLOCKS, slotsOf, tableValid, type NestedBlock, type TableContent } from './composite.js';
 
 export type Run = { text: string; bold?: boolean; italic?: boolean; underline?: boolean; code?: boolean; href?: string; color?: string; size?: number; uppercase?: boolean };
@@ -12,10 +13,10 @@ export const runStyleValid = (run: Run) => (run.color === undefined || typeof ru
   && (run.size === undefined || (DESCRIPTION_SIZES as readonly number[]).includes(run.size as number)) && (run.uppercase === undefined || typeof run.uppercase === 'boolean');
 export type TextBlockType = 'paragraph' | 'heading' | 'list' | 'quote' | 'note' | 'divider' | 'code';
 export type CompositeBlockType = 'table' | 'columns' | 'tabs' | 'accordion';
-export type AddableBlockType = TextBlockType | CompositeBlockType | 'image' | 'attachments' | 'audio' | 'video' | 'embed' | 'exercise' | 'continue';
+export type AddableBlockType = TextBlockType | CompositeBlockType | VisualBlockType | 'image' | 'attachments' | 'audio' | 'video' | 'embed' | 'exercise' | 'continue';
 export const textBlockTypes: TextBlockType[] = ['paragraph', 'heading', 'list', 'quote', 'note', 'divider', 'code'];
 export const compositeTypes: string[] = ['table', 'columns', 'tabs', 'accordion'];
-export const blockTypes: AddableBlockType[] = [...textBlockTypes, 'image', 'attachments', 'audio', 'video', 'embed', 'exercise', 'continue', 'table', 'columns', 'tabs', 'accordion'];
+export const blockTypes: AddableBlockType[] = [...textBlockTypes, 'image', 'attachments', 'audio', 'video', 'embed', 'exercise', 'continue', 'table', 'columns', 'tabs', 'accordion', ...VISUAL_BLOCK_TYPES];
 export type EditorBlock = { key: string; type: string; schemaVersion: number; title: string | null; hidden: boolean; content: Record<string, unknown> };
 export type EditorChapter = { cover?: LongreadDraft['settings']['cover']; key: string; title: string; hidden: boolean; blocks: EditorBlock[] };
 export type EditorDocument = { chapters: EditorChapter[]; settings?: LongreadDraft['settings'] };
@@ -48,8 +49,9 @@ export function toSave(document: EditorDocument, revision: number, settings: Lon
     blocks: chapter.blocks.map(({ key, ...block }) => ({ ...(ids.has(key) ? { id: ids.get(key) } : {}), ...block })),
   })) };
 }
-export function newBlock(type: AddableBlockType, itemTitle: (number: number) => string = String): EditorBlock {
-  const content: Record<AddableBlockType, Record<string, unknown>> = {
+export function newBlock(type: AddableBlockType, itemTitle: (number: number) => string = String, visualText?: (key: string, number: number) => string): EditorBlock {
+  if (isVisualType(type)) return { key: crypto.randomUUID(), type, schemaVersion: 1, title: null, hidden: false, content: newVisualContent(type, visualText) };
+  const content: Record<Exclude<AddableBlockType, VisualBlockType>, Record<string, unknown>> = {
     exercise: exerciseContentSchema.parse({}),
     continue: continueContentSchema.parse({}),
     paragraph: { runs: [] }, heading: { level: 2, runs: [] }, quote: { runs: [], caption: '' },
@@ -61,7 +63,7 @@ export function newBlock(type: AddableBlockType, itemTitle: (number: number) => 
     tabs: { items: [1, 2].map((n) => ({ id: crypto.randomUUID(), title: itemTitle(n), blocks: [] })) },
     accordion: { items: [1, 2].map((n) => ({ id: crypto.randomUUID(), title: itemTitle(n), open: false, blocks: [] })) },
   };
-  return { key: crypto.randomUUID(), type, schemaVersion: 1, title: null, hidden: false, content: content[type] };
+  return { key: crypto.randomUUID(), type, schemaVersion: 1, title: null, hidden: false, content: content[type as Exclude<AddableBlockType, VisualBlockType>] };
 }
 export function copyContent(value: unknown, ids = new Map<string, string>()): unknown {
   if (Array.isArray(value)) return value.map((item) => copyContent(item, ids));
@@ -101,6 +103,7 @@ function contentValid(block: EditorBlock): boolean {
   if (block.type === 'audio') return audioContentSchema.safeParse(block.content).success;
   if (block.type === 'video') return videoContentSchema.safeParse(block.content).success;
   if (block.type === 'embed') return embedContentSchema.safeParse(block.content).success;
+  if (isVisualType(block.type)) return visualContentValid(block.type, block.content);
   if (block.type === 'code') return typeof block.content.code === 'string' && block.content.code.length <= 50_000;
   if (block.type === 'divider') return true;
   if (block.content.align !== undefined && !blockAlign(block.content.align)) return false;

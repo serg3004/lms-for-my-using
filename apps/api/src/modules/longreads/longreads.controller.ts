@@ -16,6 +16,7 @@ import { longreadPositionSchema, longreadPreviewQuerySchema, longreadReaderQuery
 import { LongreadVersionsService } from './longread-versions.service.js';
 import { LongreadsService } from './longreads.service.js';
 import { resolveLongreadEmbed } from './longread-embed.js';
+import { fetchLinkPreview } from './longread-link-preview.js';
 
 const duplicateChapterSchema = z.object({ revision: z.number().int().min(1) }).strict();
 /** `revision` is the draft revision the author saw: publishing or restoring a draft that changed since is a 409. */
@@ -93,6 +94,15 @@ export class LongreadsController {
     const { input } = z.object({ input: z.string().trim().min(1).max(8192) }).strict().parse(body);
     await this.longreadsService.getDraft(lessonId, request.currentUser!.organizationId);
     return resolveLongreadEmbed(input);
+  }
+
+  @Post('lessons/:id/longread/link-preview')
+  @Roles(...rolePolicies.lessonsCreate)
+  @CourseScope('param', 'id', 'lesson')
+  async linkPreview(@Param('id', ParseUUIDPipe) lessonId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
+    const { url } = z.object({ url: z.string().trim().min(1).max(2048) }).strict().parse(body);
+    await this.longreadsService.getDraft(lessonId, request.currentUser!.organizationId);
+    return fetchLinkPreview(url);
   }
 
   @Put('lessons/:id/longread')
