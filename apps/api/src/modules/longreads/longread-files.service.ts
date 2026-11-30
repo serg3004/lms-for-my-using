@@ -8,12 +8,14 @@ import type { CurrentUser } from '../auth/public.js';
 import { LongreadsService } from './longreads.service.js';
 import { documentWhere, placementLessons, refLessonId, type DocRef } from './longread-document-ref.js';
 import { LongreadReaderService, type ReadPlace } from './longread-reader.service.js';
+import { isAnimatedLongreadImage } from './longread-image-animation.js';
 
 export const createLongreadFilesSchema = z.object({ files: z.array(z.object({ fileName: z.string().min(1).max(255), mimeType: z.string().min(1), sizeBytes: z.number().int().positive() }).strict()).min(1).max(20) }).strict();
 const descriptor = { id: true, fileName: true, mimeType: true, sizeBytes: true, scanStatus: true, scanReason: true } as const;
 
 @Injectable()
 export class LongreadFilesService {
+  private readonly imageAnimation = new Map<string, Promise<boolean>>();
   constructor(private readonly prisma: PrismaService, private readonly drafts: LongreadsService, private readonly reader: LongreadReaderService,
     private readonly storage: UploadService, private readonly materials: CourseMaterialsService, private readonly scanner: MaterialMalwareScanService, private readonly multipart: MaterialMultipartUploadService) {}
   /** The files belong to the document. A course lesson is only recorded on them when there is one (PR 549: not for a longread in no course). */
@@ -76,15 +78,32 @@ export class LongreadFilesService {
   }
   async url(ref: DocRef, fileId: string, actor: CurrentUser, preview: boolean, version?: number, place: ReadPlace = typeof ref === 'string' ? ref : ref) {
     const file = await this.owned(ref, fileId, actor.organizationId);
+    let allowPrint = false;
     if (!preview) {
       const view = await this.reader.read(place, actor);
       if (version !== undefined && version !== view.version || !collectFileIds(view).has(file.id)) throw new NotFoundException('Longread file not found');
+      allowPrint = view.settings.allowPrint;
     }
     if (file.status !== 'active' || file.scanStatus !== 'available' || !file.objectKey) throw new NotFoundException('Longread file not found');
     const configuredTtl = Number(process.env['S3_PRESIGNED_TTL_SECONDS'] ?? 300);
     const expiresIn = Number.isFinite(configuredTtl) ? Math.min(300, Math.max(1, Math.floor(configuredTtl))) : 300;
     const inline = isLongreadImage(file.mimeType ?? '') || isLongreadAudio(file.mimeType ?? '') || isLongreadVideo(file.mimeType ?? '') || isLongreadFont(file.mimeType ?? '');
-    const url = inline ? await this.storage.getInlinePresignedUrl(file.objectKey, file.mimeType!, expiresIn) : await this.storage.getPresignedUrl(file.objectKey, file.fileName!, expiresIn);
-    return { url, expiresIn, fileName: file.fileName, mimeType: file.mimeType, sizeBytes: file.sizeBytes };
+    const [url, animated] = await Promise.all([
+      inline ? this.storage.getInlinePresignedUrl(file.objectKey, file.mimeType!, expiresIn) : this.storage.getPresignedUrl(file.objectKey, file.fileName!, expiresIn),
+      allowPrint && isLongreadImage(file.mimeType ?? '') ? this.animatedImage(file.objectKey, file.mimeType, file.sizeBytes ?? 0) : undefined,
+    ]);
+    return { url, expiresIn, fileName: file.fileName, mimeType: file.mimeType, sizeBytes: file.sizeBytes, ...(animated === undefined ? {} : { animated }) };
+  }
+
+  private animatedImage(key: string, mime: string | null, size: number) {
+    const cached = this.imageAnimation.get(key);
+    if (cached) return cached;
+    if (this.imageAnimation.size >= 256) this.imageAnimation.delete(this.imageAnimation.keys().next().value!);
+    const pending = isAnimatedLongreadImage(mime, size, (start, end) => this.storage.getObjectRange(key, start, end)).catch(() => {
+      if (this.imageAnimation.get(key) === pending) this.imageAnimation.delete(key);
+      return true;
+    });
+    this.imageAnimation.set(key, pending);
+    return pending;
   }
 }

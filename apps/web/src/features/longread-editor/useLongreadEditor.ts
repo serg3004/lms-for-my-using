@@ -13,7 +13,7 @@ export function useLongreadEditor(initial: LongreadDraft, paused = false, target
   const [status, setStatus] = useState<SaveStatus>('saved');
   const [retry, setRetry] = useState(0);
   const present = useRef(history.present); present.current = history.present;
-  const metadata = useRef({ revision: initial.revision, ids: initialIds(initial), saved: JSON.stringify(history.present) });
+  const metadata = useRef({ revision: initial.revision, ids: initialIds(initial), chapters: initial.chapters, saved: JSON.stringify(history.present) });
   const state = useRef<SaveStatus>('saved');
   const active = useRef(true);
   useEffect(() => { active.current = true; return () => { active.current = false; }; }, []);
@@ -40,7 +40,7 @@ export function useLongreadEditor(initial: LongreadDraft, paused = false, target
         if (!active.current) return;
         // A concurrent newer read-back must not be mistaken for the snapshot just saved.
         if (saved.revision !== revision + 1) { state.current = 'conflict'; setStatus('conflict'); return; }
-        metadata.current = { revision: saved.revision, ids: savedIds(sent, saved), saved: JSON.stringify(sent) };
+        metadata.current = { revision: saved.revision, ids: savedIds(sent, saved), chapters: saved.chapters, saved: JSON.stringify(sent) };
         const nextStatus = JSON.stringify(present.current) === metadata.current.saved ? 'saved' : 'changed';
         state.current = nextStatus; setStatus(nextStatus); setRetry(0);
       }).catch((error: unknown) => {
@@ -55,6 +55,7 @@ export function useLongreadEditor(initial: LongreadDraft, paused = false, target
     revision: () => metadata.current.revision,
     adoptRevision: (revision: number) => { metadata.current.revision = revision; setRetry((n) => n + 1); },
     serverId: (key: string) => metadata.current.ids.get(key),
+    chapterAnchor: (key: string) => metadata.current.chapters.find((chapter) => chapter.id === metadata.current.ids.get(key))?.anchor,
     status, dirty, retry: () => { state.current = 'changed'; setRetry((n) => n + 1); },
     recovery: () => JSON.stringify({ lessonId: initial.lessonId, longreadId: initial.longreadId ?? null, schemaVersion: initial.schemaVersion, ...toSave(present.current, metadata.current.revision, initial.settings, metadata.current.ids) }, null, 2) };
 }

@@ -15,7 +15,7 @@ export type LongreadChapter = { id: string; title: string; hidden: boolean; anch
 export type LongreadDraft = {
   /** The course lesson the files and exercises of the document hang on; null for a longread used in no course. */
   lessonId: string | null; longreadId?: string | null; revision: number; schemaVersion: number;
-  settings: { readingOrder: 'free' | 'sequential'; requiredChapters: number; tableOfContents: 'expanded' | 'collapsed' | 'off'; direction: 'ltr' | 'rtl'; allowCopy: boolean; cover?: LongreadImage | null; theme?: LongreadTheme; grading?: { mode: 'none' | 'test'; assessmentId: string | null } };
+  settings: { readingOrder: 'free' | 'sequential'; requiredChapters: number; tableOfContents: 'expanded' | 'collapsed' | 'off'; direction: 'ltr' | 'rtl'; allowCopy: boolean; allowPrint?: boolean; cover?: LongreadImage | null; theme?: LongreadTheme; grading?: { mode: 'none' | 'test'; assessmentId: string | null } };
   chapters: LongreadChapter[];
 };
 export type SaveLongread = {
@@ -77,7 +77,7 @@ export const saveReadingPosition = (id: string, input: { version: number; chapte
 export type LongreadFile = { id: string; fileName: string; mimeType: string; sizeBytes: number; scanStatus: 'pending' | 'scanning' | 'available' | 'rejected' | null; scanReason?: string | null };
 export const createLongreadFiles = (id: string, files: { fileName: string; mimeType: string; sizeBytes: number }[]) => apiRequest<LongreadFile[]>(`${longreadPath(id)}/files`, { method: 'POST', body: JSON.stringify({ files }) });
 export const getLongreadFile = (id: string, fileId: string, signal?: AbortSignal) => apiRequest<LongreadFile>(`${longreadPath(id)}/files/${encodeURIComponent(fileId)}`, { signal });
-export const getLongreadFileUrl = (id: string, fileId: string, version: number | null, signal?: AbortSignal) => apiRequest<{ url: string; expiresIn: number; fileName: string; mimeType: string; sizeBytes: number }>(`${longreadPath(id)}/files/${encodeURIComponent(fileId)}/${version === null ? 'preview' : `download?version=${version}`}`, { signal });
+export const getLongreadFileUrl = (id: string, fileId: string, version: number | null, signal?: AbortSignal) => apiRequest<{ url: string; expiresIn: number; fileName: string; mimeType: string; sizeBytes: number; animated?: boolean }>(`${longreadPath(id)}/files/${encodeURIComponent(fileId)}/${version === null ? 'preview' : `download?version=${version}`}`, { signal });
 
 export type LongreadBankQuestion = { id: string; assessmentId: string; type: QuestionType; title: string; text: string | null; definition: QuestionDefinition | null;
   scoringMode: QuestionScoringMode; material?: string | null; updatedAt: string; options: { id: string; text: string | null; imageUrl: string | null; material?: string | null; isCorrect: boolean; order: number }[] };

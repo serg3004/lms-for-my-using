@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { longreadReaderServer, openLongreadPreview } from '../fixtures/longread-reader.js';
-import { longreadLessonId } from '../fixtures/longread-editor.js';
+import { longreadReaderServer, openLongreadPreview, readerDraft } from '../fixtures/longread-reader.js';
+import { longreadEditorServer, longreadEntityId, longreadLessonId } from '../fixtures/longread-editor.js';
 
 test('published reader builds H2/H3 contents, preserves hidden contents headings, collapses the panel and restores reading position', async ({ page, context }) => {
   const server = longreadReaderServer(); await server.attach(page);
@@ -34,6 +34,68 @@ test('contents off removes the panel without an empty column; code stays inert a
   await expect(page.locator('.longread-reader script,.longread-reader iframe')).toHaveCount(0);
   const widths = await page.locator('.longread-reader article').evaluate((article) => ({ article: article.getBoundingClientRect().width, parent: article.parentElement!.getBoundingClientRect().width }));
   expect(Math.abs(widths.article - widths.parent)).toBeLessThan(2);
+});
+
+test('printing is opt-in and uses a chapter layout with static media placeholders', async ({ page, context }) => {
+  await longreadReaderServer().attach(page);
+  await expect(page.getByRole('button', { name: 'Печать главы / PDF' })).toHaveCount(0);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.longread-reader')).toBeHidden();
+
+  const printable = await context.newPage();
+  await printable.setViewportSize({ width: 375, height: 900 });
+  await printable.addInitScript(() => { window.print = () => document.body.setAttribute('data-printed', 'yes'); });
+  const server = longreadReaderServer({ allowPrint: true, allowCopy: false });
+  const images = { still: '55800000-0000-4000-8000-000000000001', animated: '55800000-0000-4000-8000-000000000002' };
+  server.draft.chapters[0]!.blocks.push(
+    { id: 'video', type: 'video', schemaVersion: 1, known: true, content: { source: 'url', url: 'https://media.example.com/clip.mp4', caption: 'Подпись видео' } },
+    { id: 'lottie', type: 'lottie', schemaVersion: 1, known: false, content: {} },
+    ...Object.entries(images).map(([alt, fileId]) => ({ id: fileId, type: 'image', schemaVersion: 1, known: true, content: { fileId, alt, caption: '', width: 100, align: 'center' } })),
+  );
+  await server.attach(printable, { beforeNavigate: async () => {
+    await printable.route('https://media.example.com/clip.mp4', (route) => route.abort());
+    await printable.route(/\/files\/55800000-0000-4000-8000-00000000000[12]\/download/, (route) => route.fulfill({ json: {
+      url: '/pr558-image.png', expiresIn: 300, animated: route.request().url().includes(images.animated),
+    } }));
+    await printable.route('**/pr558-image.png', (route) => route.fulfill({ contentType: 'image/png',
+      body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aAzsAAAAASUVORK5CYII=', 'base64'),
+    }));
+  } });
+  await expect(printable.locator('video')).toBeVisible();
+  await expect(printable.getByRole('img', { name: 'animated' })).toBeAttached();
+  await printable.getByRole('button', { name: 'Печать главы / PDF' }).click();
+  await expect(printable.locator('body')).toHaveAttribute('data-printed', 'yes');
+  expect(await printable.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await printable.emulateMedia({ media: 'print' });
+  await expect(printable.getByRole('heading', { name: 'Подготовка', exact: true })).toBeVisible();
+  await expect(printable.getByText('Подпись видео', { exact: true }).last()).toBeVisible();
+  await expect(printable.locator('.lr-print-media svg')).toHaveCount(3);
+  await expect(printable.locator('.lr-print-media').first()).toBeVisible();
+  await expect(printable.locator('.lr-print-media').last()).toBeVisible();
+  await expect(printable.locator('video')).toBeHidden();
+  await expect(printable.getByRole('img', { name: 'animated' })).toBeHidden();
+  await expect(printable.getByRole('img', { name: 'still' })).toBeVisible();
+  await expect(printable.getByRole('navigation')).toHaveCount(0);
+  await expect(printable.getByRole('button')).toHaveCount(0);
+  await expect(printable.locator('.longread-reader')).not.toContainText('SECRET HIDDEN');
+});
+
+for (const standalone of [false, true]) test(`a copied chapter link opens the learner's ${standalone ? 'standalone' : 'course'} reader`, async ({ page, context }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: async (text: string) => sessionStorage.setItem('chapterLink', text) },
+  }));
+  const editor = longreadEditorServer(readerDraft());
+  await editor.attach(page, { entity: standalone ? { placements: 0 } : undefined });
+  await page.getByRole('button', { name: '2. Практика', exact: true }).click();
+  await page.getByRole('button', { name: 'Скопировать ссылку на главу' }).click();
+  await expect(page.getByText('Ссылка на главу скопирована.')).toBeVisible();
+  const copied = new URL((await page.evaluate(() => sessionStorage.getItem('chapterLink')))!);
+  expect(copied.pathname + copied.hash).toBe(`${standalone ? `/learn/longreads/${longreadEntityId}` : `/learn/lessons/${longreadLessonId}`}#chapter=practice`);
+
+  const reader = await context.newPage();
+  await longreadReaderServer().attach(reader, { standalone, hash: copied.hash });
+  await expect(reader.locator('[data-chapter-title]')).toHaveText('Практика');
+  await expect(reader.getByRole('heading', { name: 'Практическая часть', exact: true })).toBeVisible();
 });
 
 test('sequential navigation uses server permissions and rejects a direct jump to a locked or hidden chapter', async ({ page, context }) => {
@@ -99,12 +161,13 @@ test('reader settings and heading contents visibility save through the editor', 
   await page.getByText('Настройки читателя', { exact: true }).click();
   await page.getByLabel('Направление текста', { exact: true }).selectOption('rtl');
   await page.getByLabel('Оглавление', { exact: true }).selectOption('off');
+  await page.getByLabel('Разрешить печать', { exact: true }).check();
   await page.getByLabel('Число обязательных глав', { exact: true }).fill('2');
   await expect.poll(() => editor.snapshot().settings.direction).toBe('rtl');
   await page.getByRole('button', { name: '1. Заголовок', exact: true }).click();
   await page.getByLabel('Скрыть заголовок из оглавления', { exact: true }).check();
   await expect.poll(() => editor.snapshot().chapters[0]!.blocks[0]!.content.excludeFromToc).toBe(true);
-  expect(editor.snapshot().settings).toMatchObject({ direction: 'rtl', tableOfContents: 'off', requiredChapters: 2 });
+  expect(editor.snapshot().settings).toMatchObject({ direction: 'rtl', tableOfContents: 'off', requiredChapters: 2, allowPrint: true });
 });
 
 for (const locale of ['en', 'kk', 'zh'] as const) test(`reader controls are localized in ${locale}`, async ({ page }) => {

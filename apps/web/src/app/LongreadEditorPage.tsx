@@ -7,6 +7,7 @@ import { exerciseError } from '../features/longread-exercises/ExerciseRuntime.js
 import { AttachmentEditor, CoverEditor, ImageFields } from '../features/longread-files/FileEditors.js';
 import type { LongreadImage } from '../shared/api/longreads.js';
 import { ReaderSettings } from '../features/longread-reader/ReaderSettings.js';
+import { chapterHash } from '../features/longread-reader/model.js';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -81,6 +82,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
   const [preview, setPreview] = useState(false);
   const previewClose = useRef<HTMLButtonElement>(null);
   const [copied, setCopied] = useState(false);
+  const [linkFeedback, setLinkFeedback] = useState<{ chapterKey: string; copied: boolean }>();
   const chapterInput = useRef<HTMLInputElement>(null), recoveryInput = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     if (!editor.dirty) return;
@@ -103,6 +105,17 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
   const action = (label: string, click: () => void, disabled = false) => <button className="admin-btn admin-btn--secondary" type="button" disabled={disabled} onClick={click}>{label}</button>;
   const label = (block: EditorBlock) => block.title || (editableBlock(block) ? t(`longread.types.${block.type}`) : t('longread.unknown'));
   const chapterIndex = chapters.findIndex((item) => item.key === chapter.key);
+  const anchor = chapter.hidden ? undefined : editor.chapterAnchor(chapter.key);
+  async function copyChapterLink(chapterAnchor: string) {
+    const path = info ? `/learn/longreads/${encodeURIComponent(info.id)}` : `/learn/lessons/${encodeURIComponent(target)}`;
+    const url = new URL(`${path}${chapterHash(chapterAnchor)}`, window.location.origin);
+    try {
+      await navigator.clipboard.writeText(url.href);
+      setLinkFeedback({ chapterKey: chapter.key, copied: true });
+    } catch {
+      setLinkFeedback({ chapterKey: chapter.key, copied: false });
+    }
+  }
   return <MediaPlaybackProvider><div className="lr-editor" onKeyDownCapture={(event) => {
     if (event.target instanceof Element && event.target.closest('dialog[open]')) return;
     if ((event.ctrlKey || event.metaKey) && !event.altKey && (event.key.toLowerCase() === 'z' || event.key.toLowerCase() === 'y')) {
@@ -188,7 +201,9 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
               editor.change((doc) => ({ chapters: [...doc.chapters.slice(0, chapterIndex + 1), next, ...doc.chapters.slice(chapterIndex + 1)] })); setChapterKey(next.key); setBlockKey(next.blocks[0]?.key ?? null);
             }, chapters.length >= 200)}
             {action(t('longread.delete'), () => setRemove({ chapter: chapter.key }), chapters.length === 1)}
+            {action(t('longreadReader.copyChapterLink'), () => { if (anchor) void copyChapterLink(anchor); }, !anchor)}
           </div>
+          {linkFeedback?.chapterKey === chapter.key && <p role="status">{t(linkFeedback.copied ? 'longreadReader.chapterLinkCopied' : 'longreadReader.chapterLinkError')}</p>}
         </div>
         <CoverEditor lessonId={lessonId} label={t('longreadFiles.chapterCover')} value={chapter.cover} onChange={(cover) => updateChapter((item) => ({ ...item, cover }))} />
         <ChapterBackground value={chapter.background} onChange={(background) => updateChapter((item) => ({ ...item, background }))} />
