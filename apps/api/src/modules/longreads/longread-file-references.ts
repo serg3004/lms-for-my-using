@@ -19,6 +19,8 @@ export async function checkLongreadFiles(db: Pick<Prisma.TransactionClient, 'cou
     }
     if (item.type === 'embed' && !content?.source) missing = true;
     if (item.type === 'image') { const content = item.content as { fileId?: string | null }; const id = normalizeFileId(content?.fileId); if (id) images.add(id); else missing = true; }
+    if (item.type === 'markedimage' || item.type === 'imagetext') { const id = normalizeFileId((content as { fileId?: string | null } | undefined)?.fileId); if (id) images.add(id); else missing = true; }
+    if (item.type === 'linkpreview' && !(content as { url?: unknown } | undefined)?.url) missing = true;
     if (item.type === 'attachments') { const files = (item.content as { files?: { fileId: string }[] })?.files; if (!Array.isArray(files) || !files.length) missing = true; if (Array.isArray(files)) files.forEach((file) => { const id = normalizeFileId(file?.fileId); if (id) attachments.add(id); else missing = true; }); }
     if (typeof item.type === 'string' && !['columns', 'tabs', 'accordion', 'table'].includes(item.type)) return;
     if (item.cover && typeof item.cover === 'object') { const id = normalizeFileId((item.cover as { fileId?: string }).fileId); if (id) images.add(id); else missing = true; }

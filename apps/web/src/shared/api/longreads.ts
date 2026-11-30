@@ -3,6 +3,7 @@ import type { ExerciseStates, ExerciseResult, PublicExerciseQuestion, WriteLongr
 import type { AssessmentAnswer, QuestionDefinition, QuestionType, QuestionScoringMode } from '@lms/shared/assessment-question-types';
 import { apiDownloadRequest, apiRequest } from '../apiClient.js';
 import type { EmbedSource } from '@lms/shared/longread-media';
+import type { LongreadLinkPreview } from '@lms/shared/longread-visual';
 
 export type LongreadBlock = {
   id: string; type: string; schemaVersion: number; known: boolean;
@@ -124,3 +125,5 @@ export const getLongreadAnalytics = (id: string, query: { place: string; page: n
   apiRequest<LongreadAnalytics>(`${assignPath(id)}/analytics?${new URLSearchParams({ place: query.place, page: String(query.page), perPage: '25' })}`, { signal });
 export const downloadLongreadAnalytics = (id: string, place: string, locale: string) =>
   apiDownloadRequest(`${assignPath(id)}/analytics/export?${new URLSearchParams({ place, locale })}`, 60_000);
+/** PR 556: the server reads the title, description and picture address of a page; only public HTTPS addresses are allowed. */
+export const fetchLongreadLinkPreview = (id: string, url: string) => apiRequest<LongreadLinkPreview>(`${longreadPath(id)}/link-preview`, { method: 'POST', body: JSON.stringify({ url }) });

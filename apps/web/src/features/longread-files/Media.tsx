@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { getLongreadFile, getLongreadFileUrl, type LongreadImage } from '../../shared/api/longreads.js';
 
 export const LongreadMediaContext = createContext<{ lessonId: string; version: number | null } | null>(null);
-export function MediaImage({ image }: { image: LongreadImage }) {
-  const source = useContext(LongreadMediaContext), { t } = useTranslation();
+/** The address of a longread picture: checked by the server, renewed before it expires, retried while the file is still being scanned. */
+export function useLongreadImageUrl(fileId: string | null) {
+  const source = useContext(LongreadMediaContext);
   const [url, setUrl] = useState(''), [error, setError] = useState(false), [retry, setRetry] = useState(0);
-  const fileId = image.fileId, lessonId = source?.lessonId, version = source?.version;
+  const lessonId = source?.lessonId, version = source?.version;
   useEffect(() => {
     const changed = (event: Event) => { if ((event as CustomEvent<{ lessonId: string }>).detail?.lessonId === lessonId) setRetry((n) => n + 1); };
     window.addEventListener('longread-files-updated', changed);
@@ -34,10 +35,16 @@ export function MediaImage({ image }: { image: LongreadImage }) {
     }
     void load(); return () => { controller.abort(); clearTimeout(timer); };
   }, [fileId, lessonId, version, retry]);
+  return { url, error, failed: () => { setUrl(''); setError(true); }, retry: () => setRetry((n) => n + 1) };
+}
+export function MediaImage({ image }: { image: LongreadImage }) {
+  const { t } = useTranslation();
+  const { url, error, failed, retry } = useLongreadImageUrl(image.fileId);
+  const setRetry = retry; const fileId = image.fileId;
   if (!fileId) return <p>{t('longreadFiles.noImage')}</p>;
   return <figure style={{ width: `${image.width}%`, maxWidth: '100%', marginBlock: 16, marginInlineStart: image.align === 'start' ? 0 : 'auto', marginInlineEnd: image.align === 'end' ? 0 : 'auto', overflowWrap: 'anywhere' }}>
-    {url ? <img src={url} alt={image.alt} loading="lazy" style={{ display: 'block', width: '100%', maxWidth: '100%', height: 'auto' }} onError={() => { setUrl(''); setError(true); }} />
-      : <p role="status">{t(error ? 'longreadFiles.unavailable' : 'longreadFiles.checking')}{error && <button type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44 }} onClick={() => setRetry((n) => n + 1)}>{t('longread.retry')}</button>}</p>}
+    {url ? <img src={url} alt={image.alt} loading="lazy" style={{ display: 'block', width: '100%', maxWidth: '100%', height: 'auto' }} onError={failed} />
+      : <p role="status">{t(error ? 'longreadFiles.unavailable' : 'longreadFiles.checking')}{error && <button type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44 }} onClick={setRetry}>{t('longread.retry')}</button>}</p>}
     {plainText(image.caption) && <figcaption><RichText value={image.caption} /></figcaption>}
   </figure>;
 }

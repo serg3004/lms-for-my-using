@@ -4270,7 +4270,13 @@
       "video": "Video",
       "embed": "Embedded video",
       "exercise": "Exercise",
-      "continue": "Continue"
+      "continue": "Continue",
+      "timeline": "Timeline",
+      "flashcards": "Flash cards",
+      "markedimage": "Marked image",
+      "imagetext": "Text on image",
+      "linkpreview": "Link with preview",
+      "dialogue": "Dialogue"
     },
     "tones": {
       "info": "Information",
@@ -4402,6 +4408,87 @@
     "saveError": "Unable to save the setting. Check its state and try again.",
     "loading": "Loading the longread setting…",
     "addLesson": "Add longread"
+  },
+  "longreadVisual": {
+    "markers": "Marks on the image",
+    "front": "Front side",
+    "back": "Back side",
+    "flipHint": "Press to flip",
+    "noLink": "No link set",
+    "opensNewTab": "Opens in a new tab",
+    "next": "Next ({{shown}} of {{total}})",
+    "showAll": "Show all",
+    "again": "Start over",
+    "placeHint": "Click the image to place the selected mark, or enter the position as numbers.",
+    "newMarker": "Mark {{number}}",
+    "addMarker": "Add mark",
+    "selectMarker": "Select the mark to place",
+    "markerLabel": "Mark name",
+    "markerText": "Tooltip text",
+    "markerColor": "Colour",
+    "markerIcon": "Icon",
+    "icons": {
+      "info": "Information",
+      "warning": "Warning",
+      "check": "Done",
+      "star": "Important",
+      "question": "Question"
+    },
+    "imageTitle": "Title on the image",
+    "imageBody": "Text",
+    "imageItems": "List (one item per line, up to 10)",
+    "position": "Text position",
+    "positions": {
+      "top": "Top",
+      "center": "Centre",
+      "bottom": "Bottom"
+    },
+    "textColor": "Text colour",
+    "textColors": {
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "shade": "Darkening under the text: {{value}}%",
+    "height": "Block height",
+    "heights": {
+      "small": "Low",
+      "medium": "Medium",
+      "large": "High"
+    },
+    "orientation": "Layout",
+    "orientations": {
+      "vertical": "Vertical",
+      "horizontal": "Horizontal"
+    },
+    "eventLabel": "Date or stage",
+    "eventTitle": "Event",
+    "eventText": "Description",
+    "addEvent": "Add event",
+    "perRow": "Cards per row",
+    "addCard": "Add card",
+    "linkAddress": "Page address (https only)",
+    "linkHelp": "The server reads the title, description and picture of the page itself. Internal network addresses are not accepted.",
+    "fetchPreview": "Get preview",
+    "previewFailed": "The preview could not be fetched. Check that the page is public and the address starts with https://.",
+    "linkTitle": "Title",
+    "linkDescription": "Description",
+    "removeLinkImage": "Remove preview picture",
+    "stepByStep": "Show lines step by step",
+    "characters": "Characters",
+    "characterName": "Character name",
+    "addCharacter": "Add character",
+    "lines": "Lines",
+    "speaker": "Speaker",
+    "lineText": "Line text",
+    "addLine": "Add line",
+    "new": {
+      "eventLabel": "Date {{number}}",
+      "eventTitle": "Event {{number}}",
+      "front": "Question {{number}}",
+      "back": "Answer {{number}}",
+      "character": "Character {{number}}",
+      "line": "Line {{number}}"
+    }
   },
   "longreadMedia": {
     "upload": {

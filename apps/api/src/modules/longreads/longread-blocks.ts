@@ -4,6 +4,7 @@ import { BLOCK_ALIGNS, DESCRIPTION_SIZES } from '@lms/shared/checklist-descripti
 import { richTextSchema } from '@lms/shared/rich-text';
 import { exerciseContentSchema } from '@lms/shared/longread-exercises';
 import { audioContentSchema, videoContentSchema, embedContentSchema } from '@lms/shared/longread-media';
+import { visualBlockSchemas } from '@lms/shared/longread-visual';
 
 /**
  * PR 381: the registry of longread block types. Every known type has a strict payload schema that is
@@ -230,6 +231,7 @@ const KNOWN_BLOCKS = {
   continue: continueContentSchema,
   audio: audioContentSchema, video: videoContentSchema, embed: embedContentSchema,
   image: imageContentSchema, attachments: attachmentsSchema,
+  ...visualBlockSchemas,
   paragraph: paragraphSchema,
   heading: headingSchema,
   list: listSchema,

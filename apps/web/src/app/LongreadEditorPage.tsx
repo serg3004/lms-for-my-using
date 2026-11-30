@@ -25,6 +25,8 @@ import { blockTypes, compositeTypes, copyBlock, editableBlock, moveItem, newBloc
 import { RichTextEditor } from '../features/longread-editor/RichTextEditor.js';
 import { ListPreview, TextPreview } from '../features/longread-editor/BlockPreview.js';
 import { CompositeBlockEditor } from '../features/longread-editor/CompositeBlocks.js';
+import { VisualEditor } from '../features/longread-visual/VisualEditors.js';
+import { isVisualType } from '../features/longread-visual/model.js';
 import '../features/longread-editor/editor.css';
 
 const LongreadPreview = lazy(() => import('../features/longread-reader/LongreadPreview.js'));
@@ -202,6 +204,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
             : block.type === 'embed' ? <EmbedEditor lessonId={target} content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} />
             : block.type === 'image' ? <ImageFields lessonId={lessonId} image={block.content as unknown as LongreadImage} onChange={(patch) => updateBlock(block.key, (item) => ({ ...item, content: { ...item.content, ...patch } }))} />
             : block.type === 'attachments' ? <AttachmentEditor lessonId={lessonId} files={block.content.files as { fileId: string; label?: string }[]} onChange={(update) => updateBlock(block.key, (item) => ({ ...item, content: { files: update(item.content.files as { fileId: string; label?: string }[]) } }))} />
+            : isVisualType(block.type) ? <VisualEditor lessonId={lessonId} target={target} type={block.type} content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} />
             : block.type === 'divider' ? <hr />
             : block.type === 'code' ? <>
               <label htmlFor={`code-${block.key}`}>{t('longread.codeText')}</label>
@@ -217,7 +220,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
         <div className="admin-card lr-panel">
           <label htmlFor="lr-block-type">{t('longread.blockType')}</label>
           <select id="lr-block-type" value={blockType} onChange={(event) => setBlockType(event.target.value as AddableBlockType)}>{addable.map((type) => <option value={type} key={type}>{t(`longread.types.${type}`)}</option>)}</select>
-          {action(t('longread.addBlock'), () => { const block = newBlock(blockType, (n) => t('longread.composite.newItem', { number: n })); updateChapter((item) => ({ ...item, blocks: [...item.blocks, block] })); setBlockKey(block.key); }, chapter.blocks.length >= 1000)}
+          {action(t('longread.addBlock'), () => { const block = newBlock(blockType, (n) => t('longread.composite.newItem', { number: n }), (key, number) => t(`longreadVisual.new.${key}`, { number })); updateChapter((item) => ({ ...item, blocks: [...item.blocks, block] })); setBlockKey(block.key); }, chapter.blocks.length >= 1000)}
         </div>
       </section>
       <aside className="admin-card lr-panel" aria-label={t('longread.properties')}>
