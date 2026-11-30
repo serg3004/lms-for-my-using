@@ -1,5 +1,6 @@
-import { Body, Controller, Get, Header, Param, ParseUUIDPipe, Post, Req, StreamableFile, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, Header, Param, ParseUUIDPipe, Post, Req, StreamableFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { randomUUID } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -12,6 +13,16 @@ import { MAX_EXCHANGE_BYTES, exchangeError } from './longread-exchange-format.js
 import { LongreadExchangeService } from './longread-exchange.service.js';
 
 const codeSchema = z.object({ code: z.string().trim().length(32) }).strict();
+const uploadDirectory = tmpdir();
+const uploadPaths = new WeakMap<object, string>();
+const exchangeUpload = diskStorage({
+  destination: uploadDirectory,
+  filename(req, _file, callback) {
+    const name = `lms-longread-import-${randomUUID()}`;
+    uploadPaths.set(req, join(uploadDirectory, name));
+    callback(null, name);
+  },
+});
 
 @Controller('longreads')
 @UseGuards(AuthGuard, RolesGuard)
@@ -48,15 +59,17 @@ export class LongreadExchangeController {
   @Post('exchange/import')
   @Roles(...rolePolicies.lessonsCreate)
   @UseInterceptors(FileInterceptor('file', {
-    storage: diskStorage({ destination: tmpdir() }),
+    storage: exchangeUpload,
     limits: { fileSize: MAX_EXCHANGE_BYTES + 1, files: 1, fields: 0 },
   }))
-  async importFile(@UploadedFile() file: Express.Multer.File | undefined, @Req() req: AuthenticatedRequest) {
-    if (!file) throw exchangeError('invalidFile');
+  async importFile(@Req() req: AuthenticatedRequest) {
+    const path = uploadPaths.get(req);
+    if (!path) throw exchangeError('invalidFile');
+    uploadPaths.delete(req);
     try {
-      return await this.exchange.importFile(file.path, req.currentUser!);
+      return await this.exchange.importFile(path, req.currentUser!);
     } finally {
-      await rm(file.path, { force: true });
+      await rm(path, { force: true });
     }
   }
 

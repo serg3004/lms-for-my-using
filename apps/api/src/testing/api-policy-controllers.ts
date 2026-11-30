@@ -29,6 +29,7 @@ import { LongreadFilesController } from '../modules/longreads/longread-files.con
 import { LongreadAssignmentsController } from '../modules/longreads/longread-assignments.controller.js';
 import { LongreadEntityController } from '../modules/longreads/longread-entity.controller.js';
 import { LongreadEntityFilesController } from '../modules/longreads/longread-entity-files.controller.js';
+import { LongreadExchangeController } from '../modules/longreads/longread-exchange.controller.js';
 import { LongreadsController } from '../modules/longreads/longreads.controller.js';
 import { ManagerController } from '../modules/manager/manager.controller.js';
 import { MaterialMalwareScanController } from '../modules/course-materials/material-malware-scan.controller.js';
@@ -86,6 +87,7 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'longreads/longread-assignments.controller.ts', Controller: LongreadAssignmentsController },
   { file: 'longreads/longread-entity.controller.ts', Controller: LongreadEntityController },
   { file: 'longreads/longread-entity-files.controller.ts', Controller: LongreadEntityFilesController },
+  { file: 'longreads/longread-exchange.controller.ts', Controller: LongreadExchangeController },
   { file: 'manager/manager.controller.ts', Controller: ManagerController },
   { file: 'memberships/memberships.controller.ts', Controller: MembershipsController },
   { file: 'notifications/notifications.controller.ts', Controller: NotificationsController },
