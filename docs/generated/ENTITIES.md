@@ -8,6 +8,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 
 | Model |
 |---|
+| `AiRequestLog` |
 | `Assessment` |
 | `AssessmentAnalyticsLayout` |
 | `AssessmentAnswerOption` |
@@ -83,6 +84,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `OrgStructureEvent` |
 | `OrgStructureImportPreview` |
 | `Organization` |
+| `OrganizationAiSettings` |
 | `OrganizationTheme` |
 | `OutboxEvent` |
 | `PasswordHistory` |
