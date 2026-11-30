@@ -1,7 +1,7 @@
 import { BadRequestException, PayloadTooLargeException, type HttpException } from '@nestjs/common';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
-import { open } from 'node:fs/promises';
+import type { FileHandle } from 'node:fs/promises';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { z } from 'zod';
@@ -121,48 +121,43 @@ export async function writeExchangeFile(path: string, manifest: ExchangeManifest
   return length;
 }
 
-export async function withExchangeFile<T>(path: string, load: (manifest: ExchangeManifest, readFile: ReadExchangeFile) => Promise<T>) {
-  const handle = await open(path, 'r');
-  try {
-    const { size } = await handle.stat();
-    if (size > MAX_EXCHANGE_BYTES) throw exchangeError('tooLarge');
-    if (size <= prefixSize + signatureSize) throw exchangeError('invalidFile');
-    const read = async (position: number, length: number) => {
-      const buffer = Buffer.allocUnsafe(length);
-      let offset = 0;
-      while (offset < length) {
-        const { bytesRead } = await handle.read(buffer, offset, length - offset, position + offset);
-        if (!bytesRead) throw exchangeError('invalidFile');
-        offset += bytesRead;
-      }
-      return buffer;
-    };
-    const prefix = await read(0, prefixSize);
-    if (!magic.equals(prefix.subarray(0, magic.length))) throw exchangeError('invalidFile');
-    const metadataLength = prefix.readUInt32BE(magic.length);
-    const bodyEnd = size - signatureSize;
-    if (!metadataLength || metadataLength > maxManifestBytes || prefixSize + metadataLength > bodyEnd) throw exchangeError('invalidFile');
-
-    const mac = signature();
-    for await (const chunk of handle.createReadStream({ start: 0, end: bodyEnd - 1, autoClose: false })) mac.update(chunk as Buffer);
-    if (!timingSafeEqual(mac.digest(), await read(bodyEnd, signatureSize))) throw exchangeError('foreignFile');
-
-    let value: unknown;
-    try {
-      value = JSON.parse((await read(prefixSize, metadataLength)).toString('utf8'));
-    } catch {
-      throw exchangeError('invalidFile');
+export async function readExchangeFile<T>(handle: FileHandle, load: (manifest: ExchangeManifest, readFile: ReadExchangeFile) => Promise<T>) {
+  const { size } = await handle.stat();
+  if (size > MAX_EXCHANGE_BYTES) throw exchangeError('tooLarge');
+  if (size <= prefixSize + signatureSize) throw exchangeError('invalidFile');
+  const read = async (position: number, length: number) => {
+    const buffer = Buffer.allocUnsafe(length);
+    let offset = 0;
+    while (offset < length) {
+      const { bytesRead } = await handle.read(buffer, offset, length - offset, position + offset);
+      if (!bytesRead) throw exchangeError('invalidFile');
+      offset += bytesRead;
     }
-    const manifest = validateExchangeManifest(value);
-    let offset = prefixSize + metadataLength;
-    const offsets = new Map(manifest.files.map((file) => {
-      const position = offset;
-      offset += file.sizeBytes;
-      return [file.id, position];
-    }));
-    if (offset !== bodyEnd) throw exchangeError('invalidFile');
-    return await load(manifest, (file) => read(offsets.get(file.id)!, file.sizeBytes));
-  } finally {
-    await handle.close();
+    return buffer;
+  };
+  const prefix = await read(0, prefixSize);
+  if (!magic.equals(prefix.subarray(0, magic.length))) throw exchangeError('invalidFile');
+  const metadataLength = prefix.readUInt32BE(magic.length);
+  const bodyEnd = size - signatureSize;
+  if (!metadataLength || metadataLength > maxManifestBytes || prefixSize + metadataLength > bodyEnd) throw exchangeError('invalidFile');
+
+  const mac = signature();
+  for await (const chunk of handle.createReadStream({ start: 0, end: bodyEnd - 1, autoClose: false })) mac.update(chunk as Buffer);
+  if (!timingSafeEqual(mac.digest(), await read(bodyEnd, signatureSize))) throw exchangeError('foreignFile');
+
+  let value: unknown;
+  try {
+    value = JSON.parse((await read(prefixSize, metadataLength)).toString('utf8'));
+  } catch {
+    throw exchangeError('invalidFile');
   }
+  const manifest = validateExchangeManifest(value);
+  let offset = prefixSize + metadataLength;
+  const offsets = new Map(manifest.files.map((file) => {
+    const position = offset;
+    offset += file.sizeBytes;
+    return [file.id, position];
+  }));
+  if (offset !== bodyEnd) throw exchangeError('invalidFile');
+  return await load(manifest, (file) => read(offsets.get(file.id)!, file.sizeBytes));
 }

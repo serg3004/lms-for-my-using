@@ -1,11 +1,12 @@
 import { Body, Controller, Get, Header, Param, ParseUUIDPipe, Post, Req, StreamableFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { randomUUID } from 'node:crypto';
-import { createReadStream } from 'node:fs';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { constants, createReadStream, createWriteStream } from 'node:fs';
+import { mkdtemp, open, rm, type FileHandle } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { diskStorage } from 'multer';
+import type { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import type { StorageEngine } from 'multer';
 import { z } from 'zod';
 
 import { AuthGuard, Roles, RolesGuard, rolePolicies, type AuthenticatedRequest } from '../auth/public.js';
@@ -13,16 +14,45 @@ import { MAX_EXCHANGE_BYTES, exchangeError } from './longread-exchange-format.js
 import { LongreadExchangeService } from './longread-exchange.service.js';
 
 const codeSchema = z.object({ code: z.string().trim().length(32) }).strict();
-const uploadDirectory = tmpdir();
-const uploadPaths = new WeakMap<object, string>();
-const exchangeUpload = diskStorage({
-  destination: uploadDirectory,
-  filename(req, _file, callback) {
-    const name = `lms-longread-import-${randomUUID()}`;
-    uploadPaths.set(req, join(uploadDirectory, name));
-    callback(null, name);
+type ExchangeUpload = { file: FileHandle; directory: string; size: number };
+const uploads = new WeakMap<object, ExchangeUpload>();
+
+async function storeUpload(stream: Readable): Promise<ExchangeUpload> {
+  const directory = await mkdtemp(join(tmpdir(), 'lms-longread-import-'));
+  try {
+    const path = join(directory, 'draft.longread');
+    const destination = createWriteStream(path, { flags: 'wx', mode: 0o600 });
+    await pipeline(stream, destination);
+    const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW);
+    return { file, directory, size: destination.bytesWritten };
+  } catch (error) {
+    await rm(directory, { recursive: true, force: true });
+    throw error;
+  }
+}
+
+async function removeUpload(req: object) {
+  const upload = uploads.get(req);
+  if (!upload) return;
+  uploads.delete(req);
+  try {
+    await upload.file.close();
+  } finally {
+    await rm(upload.directory, { recursive: true, force: true });
+  }
+}
+
+const exchangeUpload: StorageEngine = {
+  _handleFile(req, file, callback) {
+    void storeUpload(file.stream).then((upload) => {
+      uploads.set(req, upload);
+      callback(null, { size: upload.size });
+    }, callback);
   },
-});
+  _removeFile(req, _file, callback) {
+    void removeUpload(req).then(() => callback(null), callback);
+  },
+};
 
 @Controller('longreads')
 @UseGuards(AuthGuard, RolesGuard)
@@ -63,13 +93,12 @@ export class LongreadExchangeController {
     limits: { fileSize: MAX_EXCHANGE_BYTES + 1, files: 1, fields: 0 },
   }))
   async importFile(@Req() req: AuthenticatedRequest) {
-    const path = uploadPaths.get(req);
-    if (!path) throw exchangeError('invalidFile');
-    uploadPaths.delete(req);
+    const upload = uploads.get(req);
+    if (!upload) throw exchangeError('invalidFile');
     try {
-      return await this.exchange.importFile(path, req.currentUser!);
+      return await this.exchange.importFile(upload.file, req.currentUser!);
     } finally {
-      await rm(path, { force: true });
+      await removeUpload(req);
     }
   }
 

@@ -1,6 +1,7 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import type { FileHandle } from 'node:fs/promises';
 import { exerciseContentSchema } from '@lms/shared/longread-exercises';
 import { assessmentImageTypes } from '@lms/shared/longread-media';
 
@@ -12,7 +13,7 @@ import { placementLessons } from './longread-document-ref.js';
 import { captureExerciseQuestions } from './longread-exercise-snapshot.js';
 import { copyDocumentContent, exchangeFileIds, mapQuestionImages, validateExchangeContent } from './longread-exchange-content.js';
 import {
-  exchangeContentSchema, exchangeError, exchangeHeader, validateExchangeManifest, withExchangeFile, writeExchangeFile,
+  exchangeContentSchema, exchangeError, exchangeHeader, validateExchangeManifest, readExchangeFile, writeExchangeFile,
   type ExchangeContent, type ExchangeFile, type ExchangeManifest, type ReadExchangeFile,
 } from './longread-exchange-format.js';
 import { checkLongreadFiles } from './longread-file-references.js';
@@ -67,9 +68,9 @@ export class LongreadExchangeService {
     return writeExchangeFile(path, manifest, readFile);
   }
 
-  async importFile(path: string, actor: Actor) {
+  async importFile(file: FileHandle, actor: Actor) {
     await this.drafts.ensureEnabled(actor.organizationId);
-    return withExchangeFile(path, (manifest, readFile) => this.createCopy(manifest, readFile, actor));
+    return readExchangeFile(file, (manifest, readFile) => this.createCopy(manifest, readFile, actor));
   }
 
   async redeemCode(code: string, actor: Actor) {

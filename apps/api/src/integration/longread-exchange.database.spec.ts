@@ -1,7 +1,7 @@
 /// <reference types="jest" />
 
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, open, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { jest } from '@jest/globals';
@@ -36,6 +36,15 @@ describe('longread exchange — database', () => {
     return prisma.user.create({ data: {
       organizationId, email: `exchange-${randomUUID()}@example.invalid`, passwordHash: 'unused', firstName: 'Longread', lastName: 'Author',
     } });
+  }
+
+  async function importFrom(path: string, receiver: Awaited<ReturnType<typeof actor>>) {
+    const file = await open(path, 'r');
+    try {
+      return await exchange.importFile(file, receiver);
+    } finally {
+      await file.close();
+    }
   }
 
   async function fixture() {
@@ -123,7 +132,7 @@ describe('longread exchange — database', () => {
     const { owner, receiver, source, assessment, question, coverId, animationId, questionImageId } = await fixture();
     const path = join(directory, 'draft.longread');
     await exchange.exportTo(source.id, owner, path);
-    const imported = await exchange.importFile(path, receiver);
+    const imported = await importFrom(path, receiver);
     const draft = await drafts.getDraft({ longreadId: imported.id }, receiver.organizationId);
     expect(draft.createdBy).toBe(receiver.id);
     expect(draft.chapters[0]).toMatchObject({ title: 'Chapter', anchor: source.draft.chapters[0]!.anchor, background: '#FFFFFF' });
@@ -169,12 +178,12 @@ describe('longread exchange — database', () => {
     await expect(exchange.issueCode(source.id, colleague)).rejects.toThrow('Longread not found');
     await expect(exchange.exportTo(source.id, receiver, valid)).rejects.toThrow('Longread not found');
     await writeFile(invalid, 'This is unrelated to longread exchange');
-    await expect(exchange.importFile(invalid, receiver)).rejects.toThrow('damaged');
+    await expect(importFrom(invalid, receiver)).rejects.toThrow('damaged');
     await exchange.exportTo(source.id, owner, valid);
     const bytes = await readFile(valid);
     bytes[bytes.length - 33] = bytes[bytes.length - 33]! ^ 1;
     await writeFile(invalid, bytes);
-    await expect(exchange.importFile(invalid, receiver)).rejects.toThrow('changed');
+    await expect(importFrom(invalid, receiver)).rejects.toThrow('changed');
     expect(await prisma.longread.count({ where: { organizationId: receiver.organizationId } })).toBe(0);
   });
 
