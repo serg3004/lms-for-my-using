@@ -7,8 +7,11 @@ export const fileTypes: Record<string, string> = {
   pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   mp3: 'audio/mpeg', wav: 'audio/wav', mp4: 'video/mp4', webm: 'video/webm',
+  woff2: 'font/woff2', woff: 'font/woff',
 };
-export type FileCategory = 'image' | 'attachments' | 'audio' | 'video';
+export type FileCategory = 'image' | 'attachments' | 'audio' | 'video' | 'font';
+/** PR 557: a font file stays well under the 50 MB of the other files. */
+export const MAX_FONT_BYTES = 2 * 1024 * 1024;
 const categoryOf = (kind: boolean | FileCategory): FileCategory => typeof kind === 'boolean' ? kind ? 'image' : 'attachments' : kind;
 const matchesCategory = (mime: string, kind: FileCategory) => kind === 'attachments' ? mime.startsWith('application/') : mime.startsWith(`${kind}/`);
 export const acceptFiles = (kind: boolean | FileCategory) => Object.keys(fileTypes).filter((ext) => matchesCategory(fileTypes[ext]!, categoryOf(kind))).map((ext) => `.${ext}`).join(',');
@@ -18,7 +21,7 @@ export function prepareFiles(raw: File[], kind: boolean | FileCategory): File[] 
   return raw.map((file) => {
     const type = fileTypes[file.name.split('.').at(-1)?.toLowerCase() ?? ''];
     if (!type || !matchesCategory(type, category)) throw new Error('type');
-    if (!file.size || file.size > 50 * 1024 * 1024) throw new Error('size');
+    if (!file.size || file.size > (category === 'font' ? MAX_FONT_BYTES : 50 * 1024 * 1024)) throw new Error('size');
     return new File([file], file.name, { type });
   });
 }

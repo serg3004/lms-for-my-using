@@ -55,6 +55,7 @@ const adminOnlyAssessmentRoutes = [
   'AssessmentsController.attachPlacement',
   'AssessmentsController.detachPlacement',
   'AssessmentsController.listPlacements',
+  'LongreadEntityController.saveDefaultTheme',
 ];
 
 type Route = { id: string; file: string; roles: readonly UserRole[] };

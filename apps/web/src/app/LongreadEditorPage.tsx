@@ -27,6 +27,9 @@ import { ListPreview, TextPreview } from '../features/longread-editor/BlockPrevi
 import { CompositeBlockEditor } from '../features/longread-editor/CompositeBlocks.js';
 import { VisualEditor } from '../features/longread-visual/VisualEditors.js';
 import { isVisualType } from '../features/longread-visual/model.js';
+import { ChapterBackground, ThemePanel } from '../features/longread-theme/ThemePanel.js';
+import { TemplatePicker } from '../features/longread-theme/TemplatePicker.js';
+import { useSession } from '../shared/session.js';
 import '../features/longread-editor/editor.css';
 
 const LongreadPreview = lazy(() => import('../features/longread-reader/LongreadPreview.js'));
@@ -64,7 +67,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
   const [questionBusy, setQuestionBusy] = useState(false);
   const editor = useLongreadEditor(initial, questionBusy, target);
   /** Files, images and exercises hang on the longread itself (or on its lesson when it is opened through a course), so they work without a course. */
-  const lessonId = target;
+  const lessonId = target, { currentUser } = useSession(), isAdmin = currentUser?.roles.includes('admin') ?? false;
   const addable = blockTypes;
   const [publishing, setPublishing] = useState(false), [publishMessage, setPublishMessage] = useState('');
   const { chapters } = editor.document;
@@ -144,6 +147,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
     </section>}
     <ReaderSettings target={target} settings={editor.document.settings ?? initial.settings} onChange={(patch) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), ...patch } }))} />
     <CoverEditor lessonId={lessonId} label={t('longreadFiles.documentCover')} value={editor.document.settings?.cover} onChange={(cover) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), cover } }))} />
+    <ThemePanel lessonId={lessonId} theme={editor.document.settings?.theme} canSetDefault={isAdmin} onChange={(theme) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), theme } }))} />
     <Dialog open={preview} onClose={() => setPreview(false)} labelledBy="longread-preview-title" className="admin-preview-overlay" initialFocusRef={previewClose}>
       {preview && <div style={{ maxWidth: 1400, marginInline: 'auto' }}>
         <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, position: 'sticky', top: 0, zIndex: 2, background: 'var(--color-surface)', padding: 8 }}>
@@ -187,6 +191,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
           </div>
         </div>
         <CoverEditor lessonId={lessonId} label={t('longreadFiles.chapterCover')} value={chapter.cover} onChange={(cover) => updateChapter((item) => ({ ...item, cover }))} />
+        <ChapterBackground value={chapter.background} onChange={(background) => updateChapter((item) => ({ ...item, background }))} />
         {!chapter.blocks.length && <p>{t('longread.empty')}</p>}
         {chapter.blocks.map((block, index) => <article key={block.key} className={`admin-card lr-panel lr-block${block.key === blockKey ? ' lr-selected' : ''}`} aria-label={`${index + 1}. ${label(block)}`} onKeyDown={(event) => {
           if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) { event.preventDefault(); moveBlock(block.key, event.key === 'ArrowUp' ? -1 : 1); }
@@ -222,6 +227,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
           <select id="lr-block-type" value={blockType} onChange={(event) => setBlockType(event.target.value as AddableBlockType)}>{addable.map((type) => <option value={type} key={type}>{t(`longread.types.${type}`)}</option>)}</select>
           {action(t('longread.addBlock'), () => { const block = newBlock(blockType, (n) => t('longread.composite.newItem', { number: n }), (key, number) => t(`longreadVisual.new.${key}`, { number })); updateChapter((item) => ({ ...item, blocks: [...item.blocks, block] })); setBlockKey(block.key); }, chapter.blocks.length >= 1000)}
         </div>
+        <TemplatePicker blockCount={chapter.blocks.length} onInsert={(blocks) => { updateChapter((item) => ({ ...item, blocks: [...item.blocks, ...blocks] })); setBlockKey(blocks[0]?.key ?? null); }} />
       </section>
       <aside className="admin-card lr-panel" aria-label={t('longread.properties')}>
         <h2>{t('longread.properties')}</h2>

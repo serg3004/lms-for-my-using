@@ -21,6 +21,7 @@ import { assertSafeTestDatabase } from './database-test-safety.js';
 import { officeZip, mediaContainer } from './longread-files.fixtures.js';
 
 const png = Buffer.from('89504e470d0a1a0a0000000049454e44', 'hex'), pdf = Buffer.from('%PDF-1.7\nsynthetic content\n%%EOF');
+const woff2 = (size = 64) => { const bytes = Buffer.alloc(size); bytes.write('wOF2', 0, 'latin1'); bytes.writeUInt32BE(0x00010000, 4); bytes.writeUInt32BE(size, 8); return bytes; };
 const image = (fileId: string) => ({ fileId, alt: 'Safety equipment', caption: 'Caption', width: 75, align: 'center' as const });
 
 describe('longread files, scan pipeline, immutable references and live download access — database', () => {
@@ -119,6 +120,32 @@ describe('longread files, scan pipeline, immutable references and live download 
     await expect(files.url(lessonId, next, newLearner, false, 2)).resolves.toMatchObject({ fileName: 'next.png' });
     const restored = await versions.restoreVersion(lessonId, org, 1, updated.revision, admin.id); expect(restored.settings.cover).toEqual(image(first)); expect(restored.chapters[0]!.cover).toEqual(image(first));
     await expect(files.upload(lessonId, first, org, { originalname: 'picture.png', mimetype: 'image/png', size: png.length, buffer: png } as Express.Multer.File)).rejects.toThrow(ConflictException);
+  });
+  it('PR 557: keeps a theme with an uploaded font and a chapter background through publish, copy and restore, and refuses a font that is not one', async () => {
+    const bytes = woff2(), fontId = await clean('Brand.woff2', 'font/woff2', bytes), picture = await clean();
+    await expect(files.create(lessonId, org, { files: [{ fileName: 'Brand.woff2', mimeType: 'font/woff2', sizeBytes: 3 * 1024 * 1024 }] })).rejects.toThrow(BadRequestException);
+    const fake = await create('Fake.woff2', 'font/woff2', png);
+    await expect(files.upload(lessonId, fake.id, org, { originalname: 'Fake.woff2', mimetype: 'font/woff2', size: png.length, buffer: png } as Express.Multer.File)).rejects.toThrow(BadRequestException);
+    const theme = { accent: '#1565C0', headingFont: { kind: 'custom' as const, fileId: fontId, name: 'Brand', rightsConfirmed: true as const }, bodyFont: { kind: 'preset' as const, preset: 'serif' as const } };
+    const draft = await drafts.getDraft(lessonId, org);
+    const input = (value: unknown, background?: string | null) => ({ revision: draft.revision, settings: { ...draft.settings, theme: value }, chapters: [{ id: draft.chapters[0]!.id, title: 'First', hidden: false, ...(background !== undefined ? { background } : {}), blocks: [{ type: 'image', schemaVersion: 1, content: image(picture) }] }] }) as never;
+    await expect(drafts.saveDraft(lessonId, org, input({ ...theme, headingFont: { ...theme.headingFont, fileId: picture } }, null), admin.id)).rejects.toThrow(BadRequestException);
+    await expect(drafts.saveDraft(lessonId, org, input({ ...theme, headingFont: { ...theme.headingFont, fileId: randomUUID() } }, null), admin.id)).rejects.toThrow(BadRequestException);
+    const saved = await drafts.saveDraft(lessonId, org, input(theme, '#FFF4E0'), admin.id);
+    const stored = await drafts.getDraft(lessonId, org);
+    expect(stored.settings.theme).toEqual(theme); expect(stored.chapters[0]!.background).toBe('#FFF4E0');
+    await versions.publish(lessonId, org, saved.revision, admin.id);
+    const view = await reader.read(lessonId, learner);
+    expect(view.settings.theme).toEqual(theme); expect(view.chapters[0]!.background).toBe('#FFF4E0');
+    await expect(files.url(lessonId, fontId, learner, false, 1)).resolves.toMatchObject({ mimeType: 'font/woff2', url: expect.stringContaining('inline=1') });
+    await expect(files.url(lessonId, fontId, outsider, false, 1)).rejects.toThrow();
+    await drafts.duplicateChapter(lessonId, stored.chapters[0]!.id, org, stored.revision, admin.id);
+    expect((await drafts.getDraft(lessonId, org)).chapters[1]!.background).toBe('#FFF4E0');
+    const next = await drafts.getDraft(lessonId, org);
+    const cleared = await drafts.saveDraft(lessonId, org, { revision: next.revision, settings: { ...next.settings, theme: undefined }, chapters: next.chapters.map((chapter) => ({ ...chapter, background: null, blocks: [{ type: 'image', schemaVersion: 1, content: image(picture) }] })) } as never, admin.id);
+    expect((await drafts.getDraft(lessonId, org)).chapters.every((chapter) => !chapter.background)).toBe(true);
+    const restored = await versions.restoreVersion(lessonId, org, 1, cleared.revision, admin.id);
+    expect(restored.settings.theme).toEqual(theme); expect(restored.chapters[0]!.background).toBe('#FFF4E0');
   });
   it('uses real role/course guards and draft file preview does not create learning records', async () => {
     const id = await clean();

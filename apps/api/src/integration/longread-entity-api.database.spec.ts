@@ -65,6 +65,22 @@ describe('longread entity routes (PR 547) — database', () => {
     }
   });
 
+  it('PR 557: the default theme starts new longreads, refuses a custom font or a pale accent, and a broken stored value is ignored', async () => {
+    expect(await entities.defaultTheme(org)).toBeNull();
+    const theme = { accent: '#1565C0', headingFont: { kind: 'preset' as const, preset: 'serif' as const }, bodyFont: { kind: 'preset' as const, preset: 'system' as const } };
+    await expect(entities.saveDefaultTheme(admin, { ...theme, accent: '#FFEB3B' })).rejects.toThrow();
+    await expect(entities.saveDefaultTheme(admin, { ...theme, bodyFont: { kind: 'custom', fileId: randomUUID(), name: 'Own', rightsConfirmed: true } })).rejects.toThrow();
+    await expect(entities.saveDefaultTheme(admin, { ...theme, extra: 1 })).rejects.toThrow();
+    expect(await entities.saveDefaultTheme(admin, theme)).toEqual({ theme });
+    expect(await prisma.auditLog.count({ where: { organizationId: org, action: 'longread.default_theme_changed' } })).toBe(1);
+    const created = await entities.create(admin, 'Themed');
+    expect((await drafts.getDraft({ longreadId: created.id }, org)).settings.theme).toEqual(theme);
+    expect(await entities.defaultTheme(otherOrg)).toBeNull();
+    await prisma.organization.update({ where: { id: org }, data: { longreadDefaultTheme: { accent: 'red', css: 'x' } } });
+    expect(await entities.defaultTheme(org)).toBeNull();
+    const plain = await entities.create(admin, 'Plain');
+    expect((await drafts.getDraft({ longreadId: plain.id }, org)).settings.theme).toBeUndefined();
+  });
   it('creates a longread without a course, edits, previews, publishes and unpublishes it', async () => {
     const created = await entities.create(admin, 'Safety basics');
     expect(await entities.get(created.id, admin)).toMatchObject({ title: 'Safety basics', published: false, placements: [], otherCourses: 0, createdBy: admin.id });

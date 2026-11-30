@@ -40,15 +40,18 @@ const ALLOWED_MIME_TYPES = new Set([
   ...LEGACY_OFFICE_TYPES,
 ]);
 
-export function validateUploadMetadata(fileName: string, mimeType: string, sizeBytes: number): void {
+/** PR 557: fonts are accepted only where the caller opts in (the longread theme); every other upload path still refuses them. */
+export const FONT_MIME_TYPES: ReadonlySet<string> = new Set(['font/woff2', 'font/woff']);
+
+export function validateUploadMetadata(fileName: string, mimeType: string, sizeBytes: number, extraTypes?: ReadonlySet<string>): void {
   validateFileName(fileName);
-  if (!ALLOWED_MIME_TYPES.has(mimeType)) throw new BadRequestException(`File type "${mimeType}" is not allowed`);
+  if (!ALLOWED_MIME_TYPES.has(mimeType) && !extraTypes?.has(mimeType)) throw new BadRequestException(`File type "${mimeType}" is not allowed`);
   if (!Number.isSafeInteger(sizeBytes) || sizeBytes <= 0) throw new BadRequestException('File is empty');
   if (sizeBytes > MAX_UPLOAD_FILE_SIZE_BYTES) throw new BadRequestException('File exceeds maximum allowed size');
 }
 
-export function validateUploadFile(file: Express.Multer.File): void {
-  validateUploadMetadata(file.originalname, file.mimetype, file.size);
+export function validateUploadFile(file: Express.Multer.File, extraTypes?: ReadonlySet<string>): void {
+  validateUploadMetadata(file.originalname, file.mimetype, file.size, extraTypes);
 
   if (!matchesDeclaredMimeType(file.buffer, file.mimetype)) {
     throw new BadRequestException('File content does not match declared file type');
@@ -186,6 +189,9 @@ function matchesDeclaredMimeType(buffer: Buffer, mimeType: string): boolean {
   if (mimeType === WAV_MIME_TYPE) {
     return buffer.subarray(0, 4).toString('ascii') === 'RIFF' && buffer.subarray(8, 12).toString('ascii') === 'WAVE';
   }
+
+  if (mimeType === 'font/woff2') return buffer.subarray(0, 4).toString('latin1') === 'wOF2';
+  if (mimeType === 'font/woff') return buffer.subarray(0, 4).toString('latin1') === 'wOFF';
 
   if (LEGACY_OFFICE_TYPES.has(mimeType)) return startsWithBytes(buffer, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
 

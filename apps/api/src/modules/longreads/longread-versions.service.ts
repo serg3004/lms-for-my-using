@@ -51,6 +51,7 @@ export class LongreadVersionsService {
       anchor: chapter.anchor,
       hidden: chapter.hidden,
       ...(chapter.cover ? { cover: chapter.cover as unknown as NonNullable<SnapshotChapter['cover']> } : {}),
+      ...(chapter.background ? { background: chapter.background } : {}),
       blocks: chapter.blocks.map((block) => ({ ...(['exercise', 'continue'].includes(block.type) ? { id: block.id } : {}), type: block.type, schemaVersion: block.schemaVersion, content: block.content, title: block.title, hidden: block.hidden })),
     }));
   }
@@ -215,7 +216,7 @@ export class LongreadVersionsService {
       const document = await tx.longreadDocument.findUniqueOrThrow({ where: { id: found.id }, select: { longreadId: true } });
       for (const [chapterIndex, chapter] of asSnapshot(revision.snapshot).entries()) {
         const created = await tx.longreadChapter.create({
-          data: { organizationId, documentId: found.id, order: chapterIndex, title: chapter.title, anchor: chapter.anchor, hidden: chapter.hidden, ...(chapter.cover ? { cover: chapter.cover } : {}) },
+          data: { organizationId, documentId: found.id, order: chapterIndex, title: chapter.title, anchor: chapter.anchor, hidden: chapter.hidden, ...(chapter.cover ? { cover: chapter.cover } : {}), ...(chapter.background ? { background: chapter.background } : {}) },
           select: { id: true },
         });
         for (const [blockIndex, block] of chapter.blocks.entries()) {
@@ -359,6 +360,7 @@ export class LongreadVersionsService {
           title: chapter.title,
           anchor: chapter.anchor,
           ...(chapter.cover ? { cover: chapter.cover } : {}),
+          ...(chapter.background ? { background: chapter.background } : {}),
           blocks: chapter.blocks.map((block) => ({ ...(block.id ? { id: block.id } : {}), type: block.type, schemaVersion: block.schemaVersion, content: block.content, title: block.title, hidden: block.hidden, ...(block.type === 'exercise' && block.question ? { question: publicExerciseQuestion(block.question, `${revision.id}:${userId}:${block.id}`) } : {}) })),
         })),
     };

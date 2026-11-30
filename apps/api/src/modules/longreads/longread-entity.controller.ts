@@ -63,6 +63,19 @@ export class LongreadEntityController {
     return this.entities.create(req.currentUser!, input.title, input.folderId ?? null);
   }
 
+  /** PR 557: the look new longreads start with. Declared before `:id` so the word is never read as an id. */
+  @Get('default-theme')
+  @Roles(...rolePolicies.lessonsCreate)
+  async defaultTheme(@Req() req: AuthenticatedRequest) {
+    return { theme: await this.entities.defaultTheme(req.currentUser!.organizationId) };
+  }
+
+  @Put('default-theme')
+  @Roles(...rolePolicies.organizationFeaturesWrite)
+  saveDefaultTheme(@Body() body: unknown, @Req() req: AuthenticatedRequest) {
+    return this.entities.saveDefaultTheme(req.currentUser!, body);
+  }
+
   @Get(':id')
   @Roles(...rolePolicies.lessonsCreate)
   get(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {

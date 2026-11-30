@@ -9,14 +9,14 @@ import { LongreadMediaContext, MediaImage } from './Media.js';
 export const emptyImage = (): LongreadImage => ({ fileId: null, alt: '', caption: '', width: 100, align: 'center' });
 export function UploadPicker({ lessonId, image = false, category, onCreated }: { lessonId: string; image?: boolean; category?: FileCategory; onCreated: (files: LongreadFile[]) => void }) {
   const kind = category ?? (image ? 'image' : 'attachments');
-  const media = kind === 'audio' || kind === 'video';
+  const media = kind === 'audio' || kind === 'video', font = kind === 'font';
   const createdCallback = useRef(onCreated); createdCallback.current = onCreated;
   const { t } = useTranslation(); const id = useId(); const [busy, setBusy] = useState(false), [status, setStatus] = useState(''), [error, setError] = useState('');
   return <div style={{ marginBlock: 12, minWidth: 0 }}>
-    <label htmlFor={id} style={{ display: 'block' }}>{t(media ? `longreadMedia.upload.${kind}` : kind === 'image' ? 'longreadFiles.uploadImage' : 'longreadFiles.uploadFiles')}</label>
+    <label htmlFor={id} style={{ display: 'block' }}>{t(font ? 'longreadTheme.uploadFont' : media ? `longreadMedia.upload.${kind}` : kind === 'image' ? 'longreadFiles.uploadImage' : 'longreadFiles.uploadFiles')}</label>
     <input id={id} type="file" accept={acceptFiles(kind)} multiple={kind === 'attachments'} disabled={busy} style={{ width: '100%', maxWidth: '100%', minHeight: 44 }} onChange={(event) => {
       const selected = [...event.currentTarget.files ?? []]; event.currentTarget.value = ''; if (!selected.length) return;
-      let files: File[]; try { files = prepareFiles(selected, kind); } catch (cause) { setError(t(media ? 'longreadMedia.formats' : `longreadFiles.errors.${cause instanceof Error ? cause.message : 'type'}`)); return; }
+      let files: File[]; try { files = prepareFiles(selected, kind); } catch (cause) { setError(t(font ? 'longreadTheme.fontLimits' : media ? 'longreadMedia.formats' : `longreadFiles.errors.${cause instanceof Error ? cause.message : 'type'}`)); return; }
       setBusy(true); setError(''); setStatus(t('longreadFiles.uploading', { percent: 0 }));
       void (async () => {
         const created = await createLongreadFiles(lessonId, files.map((file) => ({ fileName: file.name, mimeType: file.type, sizeBytes: file.size })));
@@ -29,7 +29,7 @@ export function UploadPicker({ lessonId, image = false, category, onCreated }: {
         setStatus(t('longreadFiles.uploaded'));
       })().catch(() => { setStatus(''); setError(t('longreadFiles.errors.upload')); }).finally(() => setBusy(false));
     }} />
-    <small>{t(media ? 'longreadMedia.formats' : 'longreadFiles.limits')}</small>
+    <small>{t(font ? 'longreadTheme.fontLimits' : media ? 'longreadMedia.formats' : 'longreadFiles.limits')}</small>
     {status && <p role="status">{status}</p>}{error && <p role="alert">{error}</p>}
   </div>;
 }

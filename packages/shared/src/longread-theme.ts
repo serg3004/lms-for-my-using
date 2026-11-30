@@ -1,0 +1,65 @@
+import { z } from 'zod';
+import { appearanceContrast } from './checklist-appearance.js';
+
+/**
+ * PR 557: the look of a longread (accent colour, heading and body fonts) and the background colour of a chapter.
+ * Everything is data (a colour, a preset name, a file id); the reader turns it into CSS custom properties by allowlist.
+ */
+
+export const THEME_INK = '#172033';
+export const THEME_PAPER = '#FFFFFF';
+export const THEME_DARK_PAPER = '#0F172A';
+/** WCAG AA for normal text. */
+export const THEME_MIN_CONTRAST = 4.5;
+export const FONT_PRESETS = ['system', 'serif', 'rounded', 'mono'] as const;
+export type FontPreset = (typeof FONT_PRESETS)[number];
+export const FONT_PRESET_STACKS: Record<FontPreset, string> = {
+  system: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif",
+  serif: "Georgia, 'Noto Serif', 'Times New Roman', serif",
+  rounded: "ui-rounded, 'Nunito', 'Segoe UI', system-ui, sans-serif",
+  mono: "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+};
+/** A font the author uploaded; only WOFF2 and WOFF are accepted. */
+export const FONT_FILE_EXTENSIONS = ['woff2', 'woff'] as const;
+export const FONT_FILE_MIME_TYPES = ['font/woff2', 'font/woff'] as const;
+export const MAX_FONT_FILE_BYTES = 2 * 1024 * 1024;
+
+const hexColor = z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Colour must be #RRGGBB');
+
+export const fontChoiceSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('preset'), preset: z.enum(FONT_PRESETS) }).strict(),
+  /** The author confirms the right to use the font: a custom font cannot be saved without it. */
+  z.object({ kind: z.literal('custom'), fileId: z.guid(), name: z.string().trim().min(1).max(80), rightsConfirmed: z.literal(true) }).strict(),
+]);
+export type FontChoice = z.infer<typeof fontChoiceSchema>;
+const systemFont: FontChoice = { kind: 'preset', preset: 'system' };
+
+export const longreadThemeSchema = z.object({
+  accent: hexColor.nullable().default(null),
+  headingFont: fontChoiceSchema.default(systemFont),
+  bodyFont: fontChoiceSchema.default(systemFont),
+}).strict().superRefine((theme, context) => {
+  if (theme.accent && !accentReadable(theme.accent)) context.addIssue({ code: 'custom', path: ['accent'], message: 'Accent colour is too light: contrast with white must be at least 4.5' });
+});
+export type LongreadTheme = z.infer<typeof longreadThemeSchema>;
+export const DEFAULT_LONGREAD_THEME: LongreadTheme = { accent: null, headingFont: systemFont, bodyFont: systemFont };
+
+/** The accent is used for links, marks and buttons with white text, so it has to be readable on white. */
+export const accentReadable = (accent: string) => appearanceContrast(accent, THEME_PAPER) >= THEME_MIN_CONTRAST;
+/** A chapter background must keep the dark page text readable. */
+export const chapterBackgroundReadable = (color: string) => appearanceContrast(THEME_INK, color) >= THEME_MIN_CONTRAST;
+export const chapterBackgroundSchema = hexColor.refine(chapterBackgroundReadable, 'Background is too dark for the page text: contrast must be at least 4.5');
+
+const channels = (color: string) => [1, 3, 5].map((index) => Number.parseInt(color.slice(index, index + 2), 16));
+const toHex = (values: number[]) => `#${values.map((value) => Math.round(value).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+/** On the dark page the accent is lightened step by step until it reads well (never darkened, never changed in hue). */
+export function accentOnDark(accent: string) {
+  let color = accent.toUpperCase();
+  for (let step = 0; step < 20 && appearanceContrast(color, THEME_DARK_PAPER) < THEME_MIN_CONTRAST; step += 1) color = toHex(channels(color).map((value) => value + (255 - value) * 0.15));
+  return color;
+}
+
+export const fontFamilyOf = (choice: FontChoice | undefined, role: 'heading' | 'body') =>
+  choice?.kind === 'custom' ? `"lr-font-${role}", ${FONT_PRESET_STACKS.system}` : FONT_PRESET_STACKS[choice?.preset ?? 'system'];
+/** Custom font file ids of a theme (zero to two). */
+export const themeFontFileIds = (theme: LongreadTheme | null | undefined) => [theme?.headingFont, theme?.bodyFont].flatMap((font) => font?.kind === 'custom' ? [font.fileId.toLowerCase()] : []);

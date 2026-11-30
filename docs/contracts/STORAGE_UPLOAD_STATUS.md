@@ -250,6 +250,10 @@ Direct multipart browser upload требует provider-side CORS, включа�
 
 Repository documentation/config может описывать требование, но фактический bucket CORS — `LIVE-VERIFY`.
 
+PR 557: шрифты WOFF2/WOFF лонгрида (до 2 МБ) браузер читает через `@font-face` по краткоживущему адресу файла. Шрифт — единственный
+тип, которому нужен CORS на чтение: bucket должен разрешать `GET` для origin сайта (`Access-Control-Allow-Origin`). Без этого
+шрифт не загрузится, текст останется системным шрифтом (ошибки для читателя нет). Это тоже `LIVE-VERIFY`.
+
 ---
 
 ## 12. Historical data / backfill

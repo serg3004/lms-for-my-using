@@ -377,6 +377,8 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/library-folders/{id}/delete-impact` | `LibraryFolders` | `bearer` |
 | `GET` | `/api/v1/longreads` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads` | `LongreadEntity` | `bearer` |
+| `GET` | `/api/v1/longreads/default-theme` | `LongreadEntity` | `bearer` |
+| `PUT` | `/api/v1/longreads/default-theme` | `LongreadEntity` | `bearer` |
 | `GET` | `/api/v1/longreads/standalone/assignable` | `LongreadAssignments` | `bearer` |
 | `GET` | `/api/v1/longreads/standalone/mine` | `LongreadAssignments` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}` | `LongreadEntity` | `bearer` |

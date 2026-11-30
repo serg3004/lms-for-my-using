@@ -379,6 +379,8 @@ model Organization {
   plan                       OrganizationPlan            @default(trial)
   /// PR 381: longread lessons are off until an administrator enables them for the organization.
   longreadEnabled            Boolean                     @default(false) @map("longread_enabled")
+  /// PR 557: the look (accent, preset fonts) new longreads start with; null = the plain look.
+  longreadDefaultTheme       Json?                       @map("longread_default_theme")
   /// PR 480: custom roles grant rights only while an administrator has switched them on for the organization; off by default.
   customRolesEnabled         Boolean                     @default(false) @map("custom_roles_enabled")
   /// PR 503: sending invitations and passwords through the Telegram bot is off until an administrator enables it.
@@ -2735,6 +2737,8 @@ model LongreadChapter {
   anchor         String
   hidden         Boolean          @default(false)
   cover          Json?
+  /// PR 557: background colour `#RRGGBB` of the chapter; null = none.
+  background     String?
   createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz
   organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)

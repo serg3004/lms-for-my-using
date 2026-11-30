@@ -25,7 +25,7 @@ export async function completionState(db: Pick<Prisma.TransactionClient, 'course
     const saved = learning.chapters[chapter.anchor], accessible = chapterAccessible(snapshot, learning, index);
     if (!accessible) return { anchor: chapter.anchor, title: chapter.title, required: index < count, completedAt: saved?.completedAt ?? null, accessible, reasons: [{ code: 'locked' as const }], gates: [] };
     const elapsed = saved ? Math.max(0, (now.getTime() - new Date(saved.enteredAt).getTime()) / 1000) : 0;
-    const files = async (blocks: ReaderChapter['blocks']) => (await checkLongreadFiles(db, documentId, { settings: { cover: snapshot.settings.cover }, chapters: [{ cover: chapter.cover, blocks }] }, true)).length ? [{ code: 'file_unavailable' as const }] : [];
+    const files = async (blocks: ReaderChapter['blocks']) => (await checkLongreadFiles(db, documentId, { settings: { cover: snapshot.settings.cover, theme: snapshot.settings.theme }, chapters: [{ cover: chapter.cover, blocks }] }, true)).length ? [{ code: 'file_unavailable' as const }] : [];
     const gates = await Promise.all(chapter.blocks.flatMap((block, position) => {
       if (block.type !== 'continue' || !block.id) return [];
       return [(async () => {
