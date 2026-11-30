@@ -35,6 +35,13 @@ touched, so every existing progress row, position and result stays as it was. On
 old API ignores them. The two tables hold people's reading state; do not drop them while the new API has been live, or
 standalone reading and the reset history are lost.
 
+## Longread theme migration (PR 557)
+
+Deploy `20261130100000_longread_theme` before the API. It adds two nullable columns, `organizations.longread_default_theme` (the look
+new longreads start with) and `longread_chapters.background` (a `#RRGGBB` colour, guarded by a CHECK constraint). No existing row is
+changed, so nothing is backfilled. On application rollback leave the columns: the old API ignores them, and chapters keep their
+backgrounds in the database until the API is rolled forward again.
+
 ## Longread assignments migration (PR 552)
 
 Deploy `20261129210000_longread_assignments` before the API. It adds the nullable `longreads.standalone_token_hash` and two new
