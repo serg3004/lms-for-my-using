@@ -34,7 +34,7 @@ test('PR 556: a link preview is fetched by the server and a refused address show
   const server = longreadEditorServer(); await server.attach(page);
   await page.route(`**/api/v1/lessons/${longreadLessonId}/longread/link-preview`, (route) => {
     const { url } = route.request().postDataJSON() as { url: string };
-    return url.startsWith('https://news.example.com') ? route.fulfill({ json: { url, title: 'Новости цеха', description: 'Свежие правила', siteName: 'Example', imageUrl: null } }) : route.fulfill({ status: 400, json: { message: 'Only public HTTPS addresses are supported' } });
+    return new URL(url).hostname === 'news.example.com' ? route.fulfill({ json: { url, title: 'Новости цеха', description: 'Свежие правила', siteName: 'Example', imageUrl: null } }) : route.fulfill({ status: 400, json: { message: 'Only public HTTPS addresses are supported' } });
   });
   await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: '2. Практика', exact: true }).click();
   await page.getByLabel('Тип нового блока', { exact: true }).selectOption('linkpreview');
