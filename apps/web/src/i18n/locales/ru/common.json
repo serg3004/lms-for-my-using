@@ -441,6 +441,7 @@
       "addInstructor": "Добавить"
     },
     "users": {
+      "moreActions": "Ещё действия: {{name}}",
       "fieldDepartment": "Подразделение",
       "noDepartmentOption": "— Без подразделения —",
       "departmentsLoading": "Загрузка подразделений…",

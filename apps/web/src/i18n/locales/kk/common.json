@@ -441,6 +441,7 @@
       "addInstructor": "Қосу"
     },
     "users": {
+      "moreActions": "Қосымша әрекеттер: {{name}}",
       "fieldDepartment": "Бөлімше",
       "noDepartmentOption": "— Бөлімшесіз —",
       "departmentsLoading": "Бөлімшелер жүктелуде…",

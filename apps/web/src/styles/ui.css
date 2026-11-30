@@ -1537,6 +1537,7 @@
 .ds-menu__hint { margin: 0; padding: 2px 12px 8px; max-width: 260px; color: var(--color-text-muted); font-size: 12.5px; line-height: 1.4; }
 .ds-menu__content [role^='menuitem']:disabled { opacity: 0.5; cursor: not-allowed; }
 .ds-menu__content [role^='menuitem'] { display: block; width: 100%; min-height: 44px; border: 0; border-radius: var(--radius-sm); padding: 9px 12px; background: transparent; color: var(--color-text); text-align: left; text-decoration: none; cursor: pointer; }
+.ds-menu__content .ds-menu__danger { color: var(--color-danger); }
 .ds-menu__content [role^='menuitem']:hover,
 .ds-menu__content [role^='menuitem']:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; background: var(--color-surface-muted); }
 /* global.css's `@media (max-width: 860px)` rule forces every button to a 44px min-height but not
@@ -1741,6 +1742,8 @@
   border: none;
   border-radius: 0;
   box-shadow: none;
+  /* The wrapper scrolls sideways; a clipping table would hide the last column instead. */
+  overflow: visible;
 }
 
 .admin-table-wrap th {
@@ -1751,6 +1754,7 @@
 }
 
 .admin-table-wrap td {
+  overflow-wrap: anywhere;
   border-bottom-color: color-mix(in srgb, var(--color-border) 55%, transparent);
 }
 
@@ -1906,6 +1910,7 @@
 .td-actions {
   display: flex;
   gap: 6px;
+  align-items: center;
 }
 
 /* ── Course edit layout ──────────────────────────────────────────────────── */

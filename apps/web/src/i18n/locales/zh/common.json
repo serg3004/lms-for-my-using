@@ -441,6 +441,7 @@
       "addInstructor": "添加"
     },
     "users": {
+      "moreActions": "更多操作：{{name}}",
       "fieldDepartment": "部门",
       "noDepartmentOption": "— 无部门 —",
       "departmentsLoading": "正在加载部门…",
