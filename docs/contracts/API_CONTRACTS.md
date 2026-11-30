@@ -2278,6 +2278,15 @@ Everything is data (a colour, a preset name, a file id); the reader turns it int
   version, for the chosen place) and `grade: { percent, passed } | null` on each reader: the last final result of that test in the
   place the person reads in. The XLSX gets a grade column for the readers sheet when the longread is graded.
 
+## Package settings of a longread (PR 561)
+
+The longread settings (`PUT .../draft`, `GET .../draft`, the published snapshot, duplicate, restore and the exchange file) may carry
+`package: { viewDays: 1–3650 | null (default null), blockPrint: boolean (default false) }` (strict; any other field is 400).
+They are the settings a later SCORM/xAPI package will use. Nothing applies them yet: reading, printing and files ignore them, and
+there is no export route. A save that omits `package` leaves the stored value unchanged only because the editor sends the settings
+whole; the server stores exactly what it receives. The model of the future package is described in
+`docs/contracts/LONGREAD_PACKAGE_MODEL.md` and `@lms/shared/longread-package`.
+
 ## Longread exchange between organizations (PR 559)
 
 Exchange routes require `lessonsCreate` or the equivalent `longread.edit` permission. Longreads must be enabled for the
