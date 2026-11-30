@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 import type { LongreadDraft, LongreadReaderDocument } from '../../web/src/shared/api/longreads.js';
-import { longreadCourseId, longreadEditorServer, longreadFixture, longreadLessonId } from './longread-editor.js';
+import { longreadCourseId, longreadEditorServer, longreadEntityId, longreadFixture, longreadLessonId } from './longread-editor.js';
 
 export function readerDraft(): LongreadDraft {
   const draft = structuredClone(longreadFixture);
@@ -38,7 +38,8 @@ export function longreadReaderServer(settings: Partial<LongreadDraft['settings']
   let cursor = { chapter: 'intro', headingIndex: null as number | null, maxReached: 0 };
   let fail = 0;
   const writes: { path: string; body: Record<string, unknown> }[] = [], reads: string[] = [];
-  async function attach(page: Page, options: { locale?: 'ru' | 'en' | 'kk' | 'zh'; hash?: string; denied?: number; beforeNavigate?: () => Promise<void> } = {}) {
+  async function attach(page: Page, options: { locale?: 'ru' | 'en' | 'kk' | 'zh'; hash?: string; denied?: number; standalone?: boolean; beforeNavigate?: () => Promise<void> } = {}) {
+    const readPath = options.standalone ? `/longreads/${longreadEntityId}` : `/lessons/${longreadLessonId}/longread`;
     await page.route('**/api/v1/**', async (route) => {
       const url = new URL(route.request().url()), path = url.pathname.replace('/api/v1', ''), method = route.request().method();
       if (method === 'GET') reads.push(path);
@@ -49,7 +50,8 @@ export function longreadReaderServer(settings: Partial<LongreadDraft['settings']
       if (path === `/lessons/${longreadLessonId}`) return route.fulfill({ json: lesson });
       if (path === `/courses/${longreadCourseId}`) return route.fulfill({ json: { id: longreadCourseId, title: 'Охрана труда', status: 'published', organizationId: 'reader-org' } });
       if (path === `/courses/${longreadCourseId}/lessons`) return route.fulfill({ json: [lesson] });
-      if (path === `/lessons/${longreadLessonId}/longread/published`) {
+      if (options.standalone && path === `${readPath}/standalone/access`) return route.fulfill({ json: { allowed: true, title: lesson.title } });
+      if (path === `${readPath}/published`) {
         if (options.denied) return route.fulfill({ status: options.denied, json: { message: 'Unavailable' } });
         const chapter = url.searchParams.get('chapter') ?? cursor.chapter;
         const index = draft.chapters.filter((item) => !item.hidden).findIndex((item) => item.anchor === chapter);
@@ -58,7 +60,7 @@ export function longreadReaderServer(settings: Partial<LongreadDraft['settings']
       }
       if (method !== 'GET') {
         const body = route.request().postDataJSON() as Record<string, unknown>; writes.push({ path, body });
-        if (path === `/lessons/${longreadLessonId}/longread/position`) {
+        if (path === `${readPath}/position`) {
           if (fail && body.mode === 'navigate') { const status = fail; fail = 0; return route.fulfill({ status, json: { message: 'Fixture failure' } }); }
           const index = draft.chapters.filter((item) => !item.hidden).findIndex((item) => item.anchor === body.chapter);
           if (index < 0 || draft.settings.readingOrder === 'sequential' && index > cursor.maxReached + 1) return route.fulfill({ status: 404, json: { message: 'Unavailable chapter' } });
@@ -70,7 +72,8 @@ export function longreadReaderServer(settings: Partial<LongreadDraft['settings']
       return route.fulfill({ status: 404, json: { message: 'Unknown synthetic reader route' } });
     });
     await options.beforeNavigate?.();
-    await page.goto(`/learn/lessons/${longreadLessonId}${options.hash ?? ''}`);
+    const readerPath = options.standalone ? `/learn${readPath}` : `/learn/lessons/${longreadLessonId}`;
+    await page.goto(`${readerPath}${options.hash ?? ''}`);
     if (!options.denied && !options.hash?.includes('hidden') && !(settings.readingOrder === 'sequential' && options.hash?.includes('finish'))) {
       await expect(page.locator('.longread-reader')).toBeVisible();
       await expect(page.getByRole('heading', { level: 1, name: 'Безопасная работа' })).toBeVisible();

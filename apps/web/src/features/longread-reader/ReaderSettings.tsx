@@ -34,6 +34,7 @@ export function ReaderSettings({ settings, onChange, target }: { settings: Setti
         {tests.map((test) => <option key={test.id} value={test.id}>{test.title}</option>)}
       </select></div>}
       <label><input style={{ width: 'auto' }} type="checkbox" checked={settings.allowCopy} onChange={(event) => onChange({ allowCopy: event.target.checked })} /> {t('longreadReader.allowCopy')}</label>
+      <label><input style={{ width: 'auto' }} type="checkbox" checked={settings.allowPrint === true} onChange={(event) => onChange({ allowPrint: event.target.checked })} /> {t('longreadReader.allowPrint')}</label>
     </div>
   </details>;
 }

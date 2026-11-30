@@ -4362,6 +4362,13 @@
     "ltr": "Left to right (LTR)",
     "rtl": "Right to left (RTL)",
     "allowCopy": "Show copy buttons (not copy protection)",
+    "allowPrint": "Allow printing",
+    "printChapter": "Print chapter / PDF",
+    "printVideo": "Video",
+    "printAnimation": "Animation",
+    "copyChapterLink": "Copy chapter link",
+    "chapterLinkCopied": "Chapter link copied.",
+    "chapterLinkError": "Could not copy the chapter link.",
     "excludeFromToc": "Exclude heading from contents"
   },
   "longreadFiles": {

@@ -4362,6 +4362,13 @@
     "ltr": "Слева направо (LTR)",
     "rtl": "Справа налево (RTL)",
     "allowCopy": "Показывать кнопки копирования (не защита от копирования)",
+    "allowPrint": "Разрешить печать",
+    "printChapter": "Печать главы / PDF",
+    "printVideo": "Видео",
+    "printAnimation": "Анимация",
+    "copyChapterLink": "Скопировать ссылку на главу",
+    "chapterLinkCopied": "Ссылка на главу скопирована.",
+    "chapterLinkError": "Не удалось скопировать ссылку на главу.",
     "excludeFromToc": "Скрыть заголовок из оглавления"
   },
   "longreadFiles": {

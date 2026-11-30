@@ -4,7 +4,7 @@ import type { ReaderSnapshot } from './longread-reader.js';
 import type { VersionLearning } from '@lms/shared/longread-progress';
 const a = '39000000-0000-4000-8000-000000000001', gate = '39000000-0000-4000-8000-000000000002', b = '39000000-0000-4000-8000-000000000003';
 const exercise = (id: string) => ({ id, type: 'exercise', schemaVersion: 1, content: exerciseContentSchema.parse({ maxAttempts: 2 }) });
-const snapshot: ReaderSnapshot = { lessonId: 'lesson', version: 1, schemaVersion: 1, settings: { readingOrder: 'free', requiredChapters: 1, tableOfContents: 'off', direction: 'ltr', allowCopy: true }, chapters: [
+const snapshot: ReaderSnapshot = { lessonId: 'lesson', version: 1, schemaVersion: 1, settings: { readingOrder: 'free', requiredChapters: 1, tableOfContents: 'off', direction: 'ltr', allowCopy: true, allowPrint: false }, chapters: [
   { title: 'First', anchor: 'first', blocks: [exercise(a), { id: gate, type: 'continue', schemaVersion: 1, content: { mode: 'correct', minViewSeconds: 10 } }, exercise(b)] },
   { title: 'Second', anchor: 'second', blocks: [] }, { title: 'Optional', anchor: 'optional', blocks: [] },
 ] };

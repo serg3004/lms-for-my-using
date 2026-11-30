@@ -4362,6 +4362,13 @@
     "ltr": "从左到右（LTR）",
     "rtl": "从右到左（RTL）",
     "allowCopy": "显示复制按钮（不提供复制保护）",
+    "allowPrint": "允许打印",
+    "printChapter": "打印章节 / PDF",
+    "printVideo": "视频",
+    "printAnimation": "动画",
+    "copyChapterLink": "复制章节链接",
+    "chapterLinkCopied": "已复制章节链接。",
+    "chapterLinkError": "无法复制章节链接。",
     "excludeFromToc": "在目录中隐藏此标题"
   },
   "longreadFiles": {
