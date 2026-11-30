@@ -5,12 +5,14 @@ import { getPublishedLongread, saveReadingPosition, type LongreadReaderDocument 
 import { PageState } from '../../shared/ui.js';
 import { LongreadReader } from './LongreadReader.js';
 import { chapterHash, readHash } from './model.js';
+import './print.css';
 
 /** `lessonId` is a lesson of a course, or `longread:<id>` for a longread read on its own (PR 552), where `back` is the way out. */
 export default function LongreadLessonReader({ lessonId, title, courseId, courseTitle, back }: { lessonId: string; title: string; courseId?: string; courseTitle?: string; back?: { href: string; label: string } }) {
   const { t } = useTranslation();
   const place = useCallback((doc: LongreadReaderDocument): LongreadReaderDocument => (doc.lessonId as string | null) ? doc : { ...doc, lessonId }, [lessonId]);
   const [data, setData] = useState<LongreadReaderDocument | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), [bookmarkFailed, setBookmarkFailed] = useState(false);
+  const [scrollToChapter, setScrollToChapter] = useState(false);
   const isNavigating = useRef(false);
   const current = useRef(data); current.current = data;
   const pending = useRef<AbortController | null>(null), bookmarkRequest = useRef<AbortController | null>(null);
@@ -24,8 +26,9 @@ export default function LongreadLessonReader({ lessonId, title, courseId, course
       const original = target && current.current ? current.current : await getPublishedLongread(lessonId, hash.chapter, controller.signal);
       if (original.version === null) throw new Error('Invalid published version');
       const saved = await saveReadingPosition(lessonId, { version: original.version, chapter: target?.chapter ?? original.navigation.chapter,
-        headingIndex: target ? target.index : hash.headingIndex ?? original.navigation.headingIndex, mode: 'navigate' }, controller.signal);
+        headingIndex: target ? target.index : hash.chapter ? hash.headingIndex ?? null : original.navigation.headingIndex, mode: 'navigate' }, controller.signal);
       if (controller.signal.aborted) return;
+      setScrollToChapter(!target && !!hash.chapter && hash.headingIndex === undefined);
       setData(place(saved)); setBookmarkFailed(false);
       const url = chapterHash(saved.navigation.chapter, saved.navigation.headingIndex);
       if (target) window.history.pushState(null, '', url); else window.history.replaceState(null, '', url);
@@ -47,13 +50,14 @@ export default function LongreadLessonReader({ lessonId, title, courseId, course
     }).catch((cause: unknown) => { if (!controller.signal.aborted && !(cause instanceof ApiClientError && cause.status === 409)) setBookmarkFailed(true); });
   }, [lessonId]);
   if (!data) return <PageState variant={error ? 'error' : 'loading'} message={error || t('longreadReader.loading')} action={error && <button type="button" onClick={() => void load()}>{t('longread.retry')}</button>} />;
-  return <>
-    <a href={back?.href ?? `/learn/courses/${encodeURIComponent(courseId ?? '')}`}>← {back?.label ?? courseTitle}</a>
+  const canPrint = data.settings.allowPrint === true;
+  return <div className={`lr-print-page${canPrint ? '' : ' lr-print-off'}`}>
+    <a className="lr-no-print" href={back?.href ?? `/learn/courses/${encodeURIComponent(courseId ?? '')}`}>← {back?.label ?? courseTitle}</a>
     <h1>{title}</h1>
-    <p>{t('longreadReader.version', { number: data.version })}</p>
-    {error && <div role="alert"><p>{error}</p><button type="button" onClick={() => void load(retryTarget.current ?? undefined)}>{t('longread.retry')}</button></div>}
-    {busy && <p role="status">{t('longreadReader.loading')}</p>}
-    {bookmarkFailed && <p role="status">{t('longreadReader.bookmarkFailed')}</p>}
-    <LongreadReader data={data} onUpdate={(doc) => setData(place(doc))} busy={busy} onNavigate={(chapter, index) => load({ chapter, index })} onBookmark={bookmark} />
-  </>;
+    <p className="lr-no-print">{t('longreadReader.version', { number: data.version })}</p>
+    {error && <div className="lr-no-print" role="alert"><p>{error}</p><button type="button" onClick={() => void load(retryTarget.current ?? undefined)}>{t('longread.retry')}</button></div>}
+    {busy && <p className="lr-no-print" role="status">{t('longreadReader.loading')}</p>}
+    {bookmarkFailed && <p className="lr-no-print" role="status">{t('longreadReader.bookmarkFailed')}</p>}
+    <LongreadReader data={data} onUpdate={(doc) => setData(place(doc))} busy={busy} onNavigate={(chapter, index) => load({ chapter, index })} onBookmark={bookmark} scrollToChapter={scrollToChapter} />
+  </div>;
 }

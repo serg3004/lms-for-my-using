@@ -8,6 +8,7 @@ export const LongreadMediaContext = createContext<{ lessonId: string; version: n
 export function useLongreadImageUrl(fileId: string | null) {
   const source = useContext(LongreadMediaContext);
   const [url, setUrl] = useState(''), [error, setError] = useState(false), [retry, setRetry] = useState(0);
+  const [animated, setAnimated] = useState(false);
   const lessonId = source?.lessonId, version = source?.version;
   useEffect(() => {
     const changed = (event: Event) => { if ((event as CustomEvent<{ lessonId: string }>).detail?.lessonId === lessonId) setRetry((n) => n + 1); };
@@ -15,13 +16,17 @@ export function useLongreadImageUrl(fileId: string | null) {
     return () => window.removeEventListener('longread-files-updated', changed);
   }, [lessonId]);
   useEffect(() => {
-    setUrl(''); setError(false);
+    setUrl(''); setError(false); setAnimated(false);
     if (!fileId || !lessonId || version === undefined) return;
     const controller = new AbortController(); let timer: ReturnType<typeof setTimeout> | undefined, tries = 0;
     async function load() {
       try {
         const result = await getLongreadFileUrl(lessonId!, fileId!, version!, controller.signal);
-        if (!controller.signal.aborted) { setUrl(result.url); setError(false); timer = setTimeout(() => void load(), Math.max(1, result.expiresIn - 10) * 1000); }
+        if (!controller.signal.aborted) {
+          setAnimated(result.animated === true);
+          setUrl(result.url); setError(false);
+          timer = setTimeout(() => void load(), Math.max(1, result.expiresIn - 10) * 1000);
+        }
       } catch {
         if (controller.signal.aborted) return;
         if (version === null && tries++ < 40) {
@@ -35,16 +40,29 @@ export function useLongreadImageUrl(fileId: string | null) {
     }
     void load(); return () => { controller.abort(); clearTimeout(timer); };
   }, [fileId, lessonId, version, retry]);
-  return { url, error, failed: () => { setUrl(''); setError(true); }, retry: () => setRetry((n) => n + 1) };
+  return { url, animated, error, failed: () => { setUrl(''); setError(true); }, retry: () => setRetry((n) => n + 1) };
+}
+
+export function PrintMediaPlaceholder({ kind, caption }: { kind: 'video' | 'animation'; caption?: string }) {
+  const { t } = useTranslation();
+  return <div hidden className="lr-print-media">
+    <svg aria-hidden="true" width="56" height="40" viewBox="0 0 56 40" fill="none" stroke="currentColor" strokeWidth="2">
+      <rect x="1" y="1" width="54" height="38" rx="3" />
+      <path d="M23 12v16l13-8z" />
+    </svg>
+    <div>{t(kind === 'video' ? 'longreadReader.printVideo' : 'longreadReader.printAnimation')}</div>
+    {plainText(caption ?? '') && <RichText value={caption ?? ''} />}
+  </div>;
 }
 export function MediaImage({ image }: { image: LongreadImage }) {
   const { t } = useTranslation();
-  const { url, error, failed, retry } = useLongreadImageUrl(image.fileId);
+  const { url, animated, error, failed, retry } = useLongreadImageUrl(image.fileId);
   const setRetry = retry; const fileId = image.fileId;
   if (!fileId) return <p>{t('longreadFiles.noImage')}</p>;
   return <figure style={{ width: `${image.width}%`, maxWidth: '100%', marginBlock: 16, marginInlineStart: image.align === 'start' ? 0 : 'auto', marginInlineEnd: image.align === 'end' ? 0 : 'auto', overflowWrap: 'anywhere' }}>
-    {url ? <img src={url} alt={image.alt} loading="lazy" style={{ display: 'block', width: '100%', maxWidth: '100%', height: 'auto' }} onError={failed} />
+    {url ? <img className={animated ? 'lr-no-print' : undefined} src={url} alt={image.alt} loading="lazy" style={{ display: 'block', width: '100%', maxWidth: '100%', height: 'auto' }} onError={failed} />
       : <p role="status">{t(error ? 'longreadFiles.unavailable' : 'longreadFiles.checking')}{error && <button type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44 }} onClick={setRetry}>{t('longread.retry')}</button>}</p>}
+    {animated && <PrintMediaPlaceholder kind="animation" />}
     {plainText(image.caption) && <figcaption><RichText value={image.caption} /></figcaption>}
   </figure>;
 }

@@ -4362,6 +4362,13 @@
     "ltr": "Солдан оңға (LTR)",
     "rtl": "Оңнан солға (RTL)",
     "allowCopy": "Көшіру батырмаларын көрсету (көшіруден қорғау емес)",
+    "allowPrint": "Басып шығаруға рұқсат беру",
+    "printChapter": "Тарауды басып шығару / PDF",
+    "printVideo": "Бейне",
+    "printAnimation": "Анимация",
+    "copyChapterLink": "Тарау сілтемесін көшіру",
+    "chapterLinkCopied": "Тарау сілтемесі көшірілді.",
+    "chapterLinkError": "Тарау сілтемесін көшіру мүмкін болмады.",
     "excludeFromToc": "Тақырыпты мазмұннан жасыру"
   },
   "longreadFiles": {

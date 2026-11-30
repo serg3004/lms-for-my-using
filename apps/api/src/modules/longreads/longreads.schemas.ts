@@ -16,6 +16,7 @@ export const longreadSettingsSchema = z.object({
   tableOfContents: z.enum(['expanded', 'collapsed', 'off']).default('expanded'),
   direction: z.enum(['ltr', 'rtl']).default('ltr'),
   allowCopy: z.boolean().default(true),
+  allowPrint: z.boolean().default(false),
   cover: imageContentSchema.nullable().optional(),
   /** PR 557: accent colour and fonts; absent = the plain look. */
   theme: longreadThemeSchema.optional(),

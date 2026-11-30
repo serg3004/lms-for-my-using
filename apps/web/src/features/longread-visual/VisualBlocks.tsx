@@ -2,16 +2,16 @@ import { useId, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LongreadDialogue, LongreadFlashcards, LongreadImageText, LongreadLinkPreview, LongreadMarkedImage, LongreadTimeline } from '@lms/shared/longread-visual';
 import { RichText, plainText } from '../../shared/RichText.js';
-import { useLongreadImageUrl } from '../longread-files/Media.js';
+import { PrintMediaPlaceholder, useLongreadImageUrl } from '../longread-files/Media.js';
 import { ICON_GLYPHS, parseVisualBlock, type VisualBlockType } from './model.js';
 import './visual.css';
 
 /** A picture of a longread without its own caption; shows a status line while the file is checked or when it is unavailable. */
 function Picture({ fileId, alt, className }: { fileId: string | null; alt: string; className?: string }) {
-  const { t } = useTranslation(); const { url, error, failed, retry } = useLongreadImageUrl(fileId);
+  const { t } = useTranslation(); const { url, animated, error, failed, retry } = useLongreadImageUrl(fileId);
   if (!fileId) return <p className="lv-status">{t('longreadFiles.noImage')}</p>;
   if (!url) return <p className="lv-status" role="status">{t(error ? 'longreadFiles.unavailable' : 'longreadFiles.checking')}{error && <button type="button" className="admin-btn admin-btn--secondary" onClick={retry}>{t('longread.retry')}</button>}</p>;
-  return <img className={className} src={url} alt={alt} loading="lazy" onError={failed} />;
+  return <><img className={animated ? `${className ?? ''} lr-no-print` : className} src={url} alt={alt} loading="lazy" onError={failed} />{animated && <PrintMediaPlaceholder kind="animation" />}</>;
 }
 
 /** Marked image: round marks on the picture and the same marks as a list, so nothing depends on hovering or on aiming at a small dot. */
