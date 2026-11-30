@@ -122,7 +122,7 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
         <h2 data-chapter-title tabIndex={-1}>{chapter.title}</h2>
         {safeImage(chapter.cover) && <MediaImage image={chapter.cover} />}
         <div className={background ? 'lr-bg' : undefined} style={background ? { '--lr-bg': background } as CSSProperties : undefined}>
-        <ExerciseRuntime key={`${data.lessonId}:${data.version}:${data.preview}`} data={data}><LongreadContent blocks={chapter.blocks} chapter={chapter.anchor} allowCopy={data.settings.allowCopy} navigate={(anchor) => void navigate(anchor)} t={t} /></ExerciseRuntime>
+        <ExerciseRuntime key={`${data.lessonId}:${data.version}:${data.preview}`} data={data}><LongreadContent inReader blocks={chapter.blocks} chapter={chapter.anchor} allowCopy={data.settings.allowCopy} navigate={(anchor) => void navigate(anchor)} t={t} /></ExerciseRuntime>
         {!chapter.blocks.length && <p>{t('longreadReader.emptyChapter')}</p>}
         </div>
         {completion && <div className="lr-no-print"><CompletionStatus completion={completion} currentAnchor={chapter.anchor} /></div>}

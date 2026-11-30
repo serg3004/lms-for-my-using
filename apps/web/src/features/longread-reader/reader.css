@@ -66,11 +66,13 @@
   .lr-reading-tools > :empty { display: none; }
 
   .lr-print-article {
+    --lr-line-height: 1.65;
+
     inline-size: 100%;
     max-inline-size: 68ch;
     min-inline-size: 0;
     margin-inline: auto;
-    line-height: 1.65;
+    line-height: var(--lr-line-height);
   }
 
   .lr-print-article [data-chapter-title],

@@ -13,7 +13,7 @@ import { MAX_CONTAINER_DEPTH, MAX_ITEMS, MAX_SLOT_BLOCKS, tableValid, type Colum
 import { Tabs } from '../../shared/ui.js';
 import { headingId, runsValid, safeBlock, type ListContent } from './model.js';
 
-const textStyle: CSSProperties = { overflowWrap: 'anywhere', whiteSpace: 'pre-wrap', lineHeight: 1.65 };
+const textStyle: CSSProperties = { overflowWrap: 'anywhere', whiteSpace: 'pre-wrap', lineHeight: 'var(--lr-line-height, 1.8)' };
 const alignStyle = (align?: string): CSSProperties => align ? { textAlign: align as CSSProperties['textAlign'] } : {};
 function Runs({ runs, navigate }: { runs: Run[]; navigate: (chapter: string) => void }) {
   return <>{runs.map((run, index) => {
@@ -55,7 +55,7 @@ function Code({ code, language, allowCopy, t }: { code: string; language: string
     {copied && <p className="lr-no-print" role="status">{t('longread.copied')}</p>}
   </section>;
 }
-type ContentProps = { blocks: ReaderBlock[]; chapter: string; allowCopy: boolean; navigate: (chapter: string) => void; t: TFunction; depth?: number };
+type ContentProps = { blocks: ReaderBlock[]; chapter: string; allowCopy: boolean; navigate: (chapter: string) => void; t: TFunction; depth?: number; inReader?: boolean };
 type CompositeProps = Omit<ContentProps, 'blocks'> & { block: ReaderBlock; depth: number };
 
 function Composite({ block, depth, ...props }: CompositeProps) {
@@ -103,10 +103,10 @@ function Composite({ block, depth, ...props }: CompositeProps) {
   </>;
 }
 
-export function LongreadContent({ blocks, chapter, allowCopy, navigate, t, depth = 0 }: ContentProps) {
+export function LongreadContent({ blocks, chapter, allowCopy, navigate, t, depth = 0, inReader = false }: ContentProps) {
   return <>{blocks.map((block, index) => {
     if (block.hidden) return null;
-    if (block.schemaVersion === 1 && compositeTypes.includes(block.type)) return <Composite key={block.id ?? index} {...{ block, chapter, allowCopy, navigate, t, depth }} />;
+    if (block.schemaVersion === 1 && compositeTypes.includes(block.type)) return <Composite key={block.id ?? index} {...{ block, chapter, allowCopy, navigate, t, depth, inReader }} />;
     if (block.type === 'continue' && block.schemaVersion === 1) return <div className="lr-no-print" key={block.id ?? index}><ContinueBlock blockId={block.id} content={block.content} /></div>;
     if (block.type === 'exercise' && block.schemaVersion === 1) return <div className="lr-no-print" key={block.id ?? index}><ExerciseBlock block={block} /></div>;
     if (block.schemaVersion === 1 && isVisualType(block.type)) return <VisualBlock key={block.id ?? index} type={block.type} content={block.content} />;
@@ -125,7 +125,9 @@ export function LongreadContent({ blocks, chapter, allowCopy, navigate, t, depth
     if (value.type === 'list') return <div key={index} style={{ ...textStyle, ...alignStyle(value.content.align) }}><List content={value.content} navigate={navigate} /></div>;
     const body = <Runs runs={value.content.runs} navigate={navigate} />;
     if (value.type === 'heading') {
-      const Heading = value.content.level === 3 ? 'h4' : 'h3';
+      const level = value.content.level ?? 2;
+      const headingLevel = inReader ? Math.max(3, level + 1) : level;
+      const Heading = `h${headingLevel}` as 'h1' | 'h2' | 'h3' | 'h4';
       return <Heading key={index} id={headingId(chapter, index)} data-reader-heading={index} tabIndex={-1} style={{ overflowWrap: 'anywhere', scrollMarginTop: 100, ...alignStyle(value.content.align) }}>{body}</Heading>;
     }
     if (value.type === 'quote') return <blockquote key={index} style={{ ...textStyle, ...alignStyle(value.content.align), marginInline: 0, paddingInlineStart: 20, borderInlineStart: '3px solid var(--color-primary)' }}>{body}{plainText(value.content.caption ?? '') && <footer><RichText value={value.content.caption ?? ''} /></footer>}</blockquote>;
