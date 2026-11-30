@@ -54,7 +54,6 @@ export default function LongreadLessonReader({ lessonId, title, courseId, course
   return <div className={`lr-print-page${canPrint ? '' : ' lr-print-off'}`}>
     <a className="lr-no-print" href={back?.href ?? `/learn/courses/${encodeURIComponent(courseId ?? '')}`}>← {back?.label ?? courseTitle}</a>
     <h1>{title}</h1>
-    <p className="lr-no-print">{t('longreadReader.version', { number: data.version })}</p>
     {error && <div className="lr-no-print" role="alert"><p>{error}</p><button type="button" onClick={() => void load(retryTarget.current ?? undefined)}>{t('longread.retry')}</button></div>}
     {busy && <p className="lr-no-print" role="status">{t('longreadReader.loading')}</p>}
     {bookmarkFailed && <p className="lr-no-print" role="status">{t('longreadReader.bookmarkFailed')}</p>}

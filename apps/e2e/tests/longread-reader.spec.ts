@@ -21,7 +21,7 @@ test('published reader builds H2/H3 contents, preserves hidden contents headings
   expect(server.writes.every((item) => item.path.endsWith('/longread/position'))).toBe(true);
 });
 
-test('contents off removes the panel without an empty column; code stays inert and copy restrictions preserve keyboard access', async ({ page }) => {
+test('contents off keeps chapter navigation; code stays inert and copy restrictions preserve keyboard access', async ({ page }) => {
   const server = longreadReaderServer({ tableOfContents: 'off', allowCopy: false });
   server.draft.chapters[0]!.blocks.find((block) => block.type === 'code')!.content.code = '<script>window.longreadAttack = true</script>';
   await server.attach(page);
@@ -32,8 +32,7 @@ test('contents off removes the panel without an empty column; code stays inert a
   await expect(code).toContainText('<script>');
   expect(await page.evaluate(() => 'longreadAttack' in window)).toBe(false);
   await expect(page.locator('.longread-reader script,.longread-reader iframe')).toHaveCount(0);
-  const widths = await page.locator('.longread-reader article').evaluate((article) => ({ article: article.getBoundingClientRect().width, parent: article.parentElement!.getBoundingClientRect().width }));
-  expect(Math.abs(widths.article - widths.parent)).toBeLessThan(2);
+  await expect(page.getByRole('navigation', { name: 'Главы', exact: true }).locator('[aria-current=step]')).toContainText('Текущая');
 });
 
 test('printing is opt-in and uses a chapter layout with static media placeholders', async ({ page, context }) => {
@@ -101,11 +100,13 @@ for (const standalone of [false, true]) test(`a copied chapter link opens the le
 
 test('sequential navigation uses server permissions and rejects a direct jump to a locked or hidden chapter', async ({ page, context }) => {
   const server = longreadReaderServer({ readingOrder: 'sequential', requiredChapters: 2 }); await server.attach(page);
-  await expect(page.getByLabel('Главы', { exact: true }).locator('option[value="finish"]')).toBeDisabled();
+  const chapters = page.getByRole('navigation', { name: 'Главы', exact: true });
+  await expect(chapters.getByRole('button', { name: 'Итоги Закрыта' })).toBeDisabled();
+  await expect(page.getByText('Чтобы продолжить, откройте главу «Практика».')).toBeVisible();
   const locked = await context.newPage(); await server.attach(locked, { hash: '#chapter=finish' });
   await expect(locked.getByRole('alert')).toContainText('недоступны'); await expect(locked.getByText('Третья глава. Итоги занятия.', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Следующая глава', exact: true }).click(); await expect.poll(() => server.cursor().maxReached).toBe(1);
-  await expect(page.getByLabel('Главы', { exact: true }).locator('option[value="finish"]')).toBeEnabled();
+  await expect(chapters.getByRole('button', { name: 'Итоги Доступна' })).toBeEnabled();
   await page.getByRole('button', { name: 'Следующая глава', exact: true }).click(); await expect(page.getByText('Третья глава. Итоги занятия.', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Предыдущая глава', exact: true }).click(); await expect.poll(() => server.cursor().chapter).toBe('practice');
   const hidden = await context.newPage(); await server.attach(hidden, { hash: '#chapter=hidden' });
@@ -115,7 +116,10 @@ test('sequential navigation uses server permissions and rejects a direct jump to
 test('a stable chapter hash opens the chapter and browser back restores navigation', async ({ page }) => {
   const server = longreadReaderServer(); await server.attach(page, { hash: '#chapter=practice' });
   await expect(page.getByRole('heading', { name: 'Практическая часть', exact: true })).toBeVisible();
-  await page.getByLabel('Главы', { exact: true }).selectOption('finish'); await expect.poll(() => server.cursor().chapter).toBe('finish');
+  const finish = page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: 'Итоги Доступна' });
+  await finish.focus(); await finish.press('Enter');
+  await expect(page.locator('[data-chapter-title]')).toBeFocused();
+  await expect.poll(() => server.cursor().chapter).toBe('finish');
   // The server cursor moves before the page pushes its history entry; going back too early leaves the reader.
   await expect.poll(() => new URL(page.url()).hash).toContain('chapter=finish');
   await page.goBack(); await expect(page.getByRole('heading', { name: 'Практическая часть', exact: true })).toBeVisible();
@@ -125,7 +129,7 @@ test('a stable chapter hash opens the chapter and browser back restores navigati
 test('RTL keeps mixed text, numbers, links and code readable on a narrow screen', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 900 }); const server = longreadReaderServer({ direction: 'rtl' }); await server.attach(page);
   await expect(page.locator('.longread-reader')).toHaveAttribute('dir', 'rtl');
-  await expect(page.locator('.longread-reader bdi[dir="ltr"]').first()).toHaveText('1 / 3');
+  await expect(page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button')).toHaveCount(3);
   await expect(page.getByRole('link', { name: 'Инструкция 123', exact: true })).toHaveAttribute('href', 'https://example.invalid/guide/123');
   await expect(page.locator('.longread-reader pre')).toHaveAttribute('dir', 'ltr');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -148,7 +152,8 @@ for (const role of ['admin', 'instructor'] as const) test(`${role} previews chap
   expect((await dialog.locator('.longread-reader').boundingBox())!.width).toBeLessThanOrEqual(375);
   await dialog.getByLabel('Ширина предпросмотра', { exact: true }).selectOption('768px');
   expect((await dialog.locator('.longread-reader').boundingBox())!.width).toBeLessThanOrEqual(768);
-  await dialog.getByLabel('Главы', { exact: true }).selectOption('intro');
+  await expect(dialog.locator('header').getByLabel('Ширина предпросмотра')).toBeVisible();
+  await dialog.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: /Введение/ }).click();
   await expect(dialog.getByRole('heading', { name: 'Только в тексте', exact: true })).toBeVisible();
   await dialog.getByRole('button', { name: 'Следующая глава', exact: true }).click();
   await page.keyboard.press('Escape'); await expect(dialog).not.toBeVisible();

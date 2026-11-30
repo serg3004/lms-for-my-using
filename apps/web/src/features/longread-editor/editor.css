@@ -49,6 +49,34 @@
   .lr-gallery-sample :is(h1, h2, h3, pre) { font-size: .875rem; margin-block: 4px; }
   .lr-media-sample { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; background: var(--color-background); border-radius: 6px; }
   .lr-media-sample span { font-size: 1.25rem; }
+  .lr-preview-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px 12px;
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    padding: 8px;
+    background: var(--color-surface);
+  }
+
+  .lr-preview-toolbar h2 {
+    flex: 1 1 12rem;
+    min-width: 0;
+    margin-block: 4px;
+    overflow-wrap: anywhere;
+    font-size: clamp(1rem, 3vw, 1.25rem);
+  }
+
+  .lr-preview-toolbar select { min-height: 44px; max-width: 40%; }
+
+  .lr-preview-toolbar > button {
+    flex: 0 0 44px;
+    min-height: 44px;
+    padding-inline: 0;
+    font-size: 1.25rem;
+  }
+
   @media (hover: hover) and (pointer: fine) and (width >= 760px) {
     .lr-block:not(:hover, :focus-within, .lr-selected, [data-dragging]) .lr-block-actions,
     .lr-chapter-row:not(:hover, :focus-within, [data-dragging]) .lr-drag { opacity: 0; }

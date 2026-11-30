@@ -4339,6 +4339,16 @@
     }
   },
   "longreadReader": {
+    "progress": "已完成 {{completed}} / {{total}} 个必读章节",
+    "chapterCurrent": "当前章节",
+    "chapterStatus": {
+      "completed": "已完成",
+      "locked": "已锁定",
+      "available": "可阅读"
+    },
+    "unlockAfterCompletion": "完成“{{chapter}}”后即可继续阅读。",
+    "unlockAfterReading": "打开“{{chapter}}”后即可继续阅读。",
+    "unlockPrevious": "请先完成前面的章节以解锁本章。",
     "grading": "长文评分",
     "gradingNone": "不评分",
     "gradingTest": "按测试评分",
@@ -4879,7 +4889,7 @@
     "refresh": "刷新检查",
     "preview": "预览：条件不限制阅读，进度不会保存。",
     "changed": "版本或章节已更改，请重新打开课程。",
-    "failed": "操作失败。请刷新条件并重试。",
+    "failed": "操作失败。请重试。",
     "reasons": {
       "unanswered": "请完成按钮上方的练习。",
       "incorrect": "存在错误答案，请修改后重新检查。",

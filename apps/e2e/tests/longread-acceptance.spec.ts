@@ -78,7 +78,7 @@ test('real longread: author → v1 → learner → v2 → second learner; negati
       for (let i = 3; i < 7; i++) await answer(page, i);
       await page.getByRole('button', { name: 'Продолжить', exact: true }).last().click();
       await page.getByRole('button', { name: 'Завершить главу', exact: true }).click();
-      await expect(page.getByRole('region', { name: 'Состояние прохождения', exact: true })).toContainText('Готово');
+      await expect(page.getByRole('progressbar', { name: 'Пройдено 1 из 1 обязательных глав', exact: true })).toHaveAttribute('value', '1');
       await page.getByRole('button', { name: 'Завершить итоговый тест', exact: true }).click();
       await expect(page.getByRole('link', { name: 'Открыть результат', exact: true })).toBeVisible();
       await page.reload();

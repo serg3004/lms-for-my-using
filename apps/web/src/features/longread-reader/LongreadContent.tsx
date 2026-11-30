@@ -13,7 +13,7 @@ import { MAX_CONTAINER_DEPTH, MAX_ITEMS, MAX_SLOT_BLOCKS, tableValid, type Colum
 import { Tabs } from '../../shared/ui.js';
 import { headingId, runsValid, safeBlock, type ListContent } from './model.js';
 
-const textStyle: CSSProperties = { overflowWrap: 'anywhere', whiteSpace: 'pre-wrap', lineHeight: 1.8 };
+const textStyle: CSSProperties = { overflowWrap: 'anywhere', whiteSpace: 'pre-wrap', lineHeight: 1.65 };
 const alignStyle = (align?: string): CSSProperties => align ? { textAlign: align as CSSProperties['textAlign'] } : {};
 function Runs({ runs, navigate }: { runs: Run[]; navigate: (chapter: string) => void }) {
   return <>{runs.map((run, index) => {
@@ -125,7 +125,7 @@ export function LongreadContent({ blocks, chapter, allowCopy, navigate, t, depth
     if (value.type === 'list') return <div key={index} style={{ ...textStyle, ...alignStyle(value.content.align) }}><List content={value.content} navigate={navigate} /></div>;
     const body = <Runs runs={value.content.runs} navigate={navigate} />;
     if (value.type === 'heading') {
-      const Heading = `h${value.content.level}` as 'h1' | 'h2' | 'h3';
+      const Heading = value.content.level === 3 ? 'h4' : 'h3';
       return <Heading key={index} id={headingId(chapter, index)} data-reader-heading={index} tabIndex={-1} style={{ overflowWrap: 'anywhere', scrollMarginTop: 100, ...alignStyle(value.content.align) }}>{body}</Heading>;
     }
     if (value.type === 'quote') return <blockquote key={index} style={{ ...textStyle, ...alignStyle(value.content.align), marginInline: 0, paddingInlineStart: 20, borderInlineStart: '3px solid var(--color-primary)' }}>{body}{plainText(value.content.caption ?? '') && <footer><RichText value={value.content.caption ?? ''} /></footer>}</blockquote>;

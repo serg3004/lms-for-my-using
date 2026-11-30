@@ -4339,6 +4339,16 @@
     }
   },
   "longreadReader": {
+    "progress": "{{completed}} of {{total}} required chapters completed",
+    "chapterCurrent": "Current",
+    "chapterStatus": {
+      "completed": "Completed",
+      "locked": "Locked",
+      "available": "Available"
+    },
+    "unlockAfterCompletion": "Complete “{{chapter}}” to continue.",
+    "unlockAfterReading": "Open “{{chapter}}” to continue.",
+    "unlockPrevious": "Finish the earlier chapters to unlock this chapter.",
     "grading": "Longread grading",
     "gradingNone": "Not graded",
     "gradingTest": "By a test",
@@ -4879,7 +4889,7 @@
     "refresh": "Refresh checks",
     "preview": "Preview: conditions do not block reading and progress is not saved.",
     "changed": "The version or chapter changed. Reopen the lesson.",
-    "failed": "The action failed. Refresh the conditions and retry.",
+    "failed": "The action could not be completed. Try again.",
     "reasons": {
       "unanswered": "Answer the exercises above the button.",
       "incorrect": "Some answers are incorrect. Correct them and check again.",
