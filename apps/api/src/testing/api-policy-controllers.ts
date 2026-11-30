@@ -1,3 +1,4 @@
+import { AiController } from '../modules/ai/ai.controller.js';
 import { AssessmentAttemptsController } from '../modules/assessment-attempts/assessment-attempts.controller.js';
 import { AssessmentQuestionsController } from '../modules/assessment-questions/assessment-questions.controller.js';
 import { AssessmentFoldersController } from '../modules/assessments/assessment-folders.controller.js';
@@ -85,6 +86,7 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'longreads/longread-files.controller.ts', Controller: LongreadFilesController },
   { file: 'longreads/longreads.controller.ts', Controller: LongreadsController },
   { file: 'longreads/longread-assignments.controller.ts', Controller: LongreadAssignmentsController },
+  { file: 'ai/ai.controller.ts', Controller: AiController },
   { file: 'longreads/longread-entity.controller.ts', Controller: LongreadEntityController },
   { file: 'longreads/longread-entity-files.controller.ts', Controller: LongreadEntityFilesController },
   { file: 'longreads/longread-exchange.controller.ts', Controller: LongreadExchangeController },

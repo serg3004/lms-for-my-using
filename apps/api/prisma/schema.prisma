@@ -446,6 +446,8 @@ model Organization {
   orgExternalReferences      OrgExternalReference[]
   materialFileDeletionAudits MaterialFileDeletionAudit[]
   auditLogs                  AuditLog[]
+  aiSettings                 OrganizationAiSettings?
+  aiRequests                 AiRequestLog[]
   notifications              Notification[]
   checklists                 Checklist[]
   assessmentFolders          AssessmentFolder[]
@@ -2908,4 +2910,41 @@ model AssessmentFeedbackResponse {
   @@index([assessmentId, createdAt])
   @@index([organizationId, userId])
   @@map("assessment_feedback_responses")
+}
+
+/// PR 560: what an organization allows of the AI layer. One row per organization; no row = everything off.
+model OrganizationAiSettings {
+  organizationId  String       @id @map("organization_id") @db.Uuid
+  enabled         Boolean      @default(false)
+  /// Functions the organization allows (values of AI_FEATURES); a function also needs an implementation to be offered.
+  features        String[]     @default([])
+  monthlyLimit    Int          @default(200) @map("monthly_limit")
+  dailyUserLimit  Int          @default(20) @map("daily_user_limit")
+  /// The agreement to send the selected text to an outside service: when, by whom, and to which text version.
+  consentVersion  Int?         @map("consent_version")
+  consentAt       DateTime?    @map("consent_at") @db.Timestamptz
+  consentBy       String?      @map("consent_by") @db.Uuid
+  updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("organization_ai_settings")
+}
+
+/// PR 560: the journal of AI requests. It never holds the text sent, the answer, a picture or a key: only counts and the outcome.
+model AiRequestLog {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  userId         String?      @map("user_id") @db.Uuid
+  feature        String
+  provider       String
+  outcome        String
+  inputChars     Int          @default(0) @map("input_chars")
+  outputChars    Int          @default(0) @map("output_chars")
+  durationMs     Int          @default(0) @map("duration_ms")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, userId, createdAt])
+  @@map("ai_request_logs")
 }

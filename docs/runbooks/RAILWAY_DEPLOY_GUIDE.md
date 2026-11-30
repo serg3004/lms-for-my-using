@@ -140,6 +140,8 @@ ALLOW_IN_MEMORY_RATE_LIMIT=true
 
 Бот создаёт владелец у @BotFather. У `api` задаются `TELEGRAM_BOT_TOKEN` (секрет, в чат и репозиторий не попадает), `TELEGRAM_BOT_USERNAME` (без `@`), `TELEGRAM_WEBHOOK_SECRET` (случайная строка 32+ знаков; Telegram присылает её в заголовке `X-Telegram-Bot-Api-Secret-Token`), `FRONTEND_URL` (адрес сайта для ссылок в сообщениях); необязательно `TELEGRAM_DAILY_LIMIT` (по умолчанию 300 сообщений в сутки на организацию). Вебхук регистрируется один раз после выкладки: `curl -sS "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" --data-urlencode "url=https://<адрес api>/telegram/webhook" --data-urlencode "secret_token=$TELEGRAM_WEBHOOK_SECRET" --data-urlencode 'allowed_updates=["message"]'`. Администратор организации включает канал в настройках функций. Без токена отправка отвечает 409 «Telegram is not configured». В логах и аудите нет текста сообщений, ссылок и паролей; при утечке токена его перевыпускают у @BotFather и обновляют переменную. Реальная проверка владельцем описана в `docs/product/future/OWNER_CHECKS.md`.
 
+**AI-помощник (PR 560).** Переменная `AI_PROVIDER` у `api`: `off` (по умолчанию) или `test` (только вне рабочего окружения). Реальный поставщик пока не подключён, ключ `AI_API_KEY` зарезервирован и нигде не выводится. Пока `off`, экран «AI-помощник» в админке сохраняет настройки, а запросы отвечают «AI не подключён».
+
 ### Storage
 
 Storage configuration — S3-compatible и provider-neutral.

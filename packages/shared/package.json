@@ -12,6 +12,11 @@
       "development": "./src/longread-visual.ts",
       "import": "./dist/longread-visual.js"
     },
+    "./ai": {
+      "types": "./src/ai.ts",
+      "development": "./src/ai.ts",
+      "import": "./dist/ai.js"
+    },
     "./longread-theme": {
       "types": "./src/longread-theme.ts",
       "development": "./src/longread-theme.ts",

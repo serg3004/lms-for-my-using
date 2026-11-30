@@ -35,6 +35,13 @@ touched, so every existing progress row, position and result stays as it was. On
 old API ignores them. The two tables hold people's reading state; do not drop them while the new API has been live, or
 standalone reading and the reset history are lost.
 
+## AI layer migration (PR 560)
+
+Deploy `20261130120000_ai_layer` before the API. It only adds two new tables, `organization_ai_settings` (one row per organization;
+no row means everything is off) and `ai_request_logs` (counts only: function, outcome, sizes, who and when; never a text, a picture
+or a key). No existing row is changed, so nothing is backfilled. On application rollback leave the tables: the old API ignores
+them. Retention of `ai_request_logs` follows the audit-log rules and is decided together with the first real provider.
+
 ## Longread theme migration (PR 557)
 
 Deploy `20261130100000_longread_theme` before the API. It adds two nullable columns, `organizations.longread_default_theme` (the look
