@@ -4,7 +4,7 @@ import type { TFunction } from 'i18next';
 import { formatDate } from '../../shared/formatDate.js';
 
 import type { ReactNode } from 'react';
-import { DataTable, StatusBadge, type Column, type DataTableSelection } from '../../shared/ui.js';
+import { DataTable, MoreMenu, StatusBadge, type Column, type DataTableSelection } from '../../shared/ui.js';
 import type { UserFieldView } from '../../shared/api/userFields.js';
 import { displayValue, fieldLabel, languageOf } from '../user-fields/model.js';
 import { isNoEmail, userName, type AdminUserSummary, type UserStatus } from './model.js';
@@ -30,7 +30,26 @@ export function AdminUsersTable({ extraFields = [], selection, batchActions, use
     { key: 'status', label: t('admin.users.col.status', 'Status'), priority: 'primary', render: (u) => <StatusBadge tone={statusTone(u.status)}>{t(`admin.users.status.${u.status}`, u.status)}</StatusBadge> },
     { key: 'lastLogin', label: t('admin.users.col.lastLogin', 'Last login'), priority: 'tertiary', render: (u) => u.lastLoginAt ? formatDate(u.lastLoginAt, undefined, { dateStyle: 'medium', timeStyle: 'short' }) : t('admin.users.never', 'Never') },
     ...fieldColumns,
-    { key: 'actions', label: t('admin.users.col.actions', 'Actions'), priority: 'secondary', render: (u) => <div className="td-actions"><button className="admin-btn admin-btn--sm admin-btn--secondary" onClick={() => onEdit(u)} type="button">{t('admin.users.edit', 'Edit')}</button>{onRights ? <button className="admin-btn admin-btn--sm admin-btn--secondary" onClick={() => onRights(u)} type="button">{t('admin.users.rights', 'Rights')}</button> : null}{u.status === 'active' ? <button className="admin-btn admin-btn--sm admin-btn--secondary" onClick={() => onResetPassword(u)} type="button">{t('admin.users.resetPassword', 'Reset password')}</button> : null}{(u.status === 'active' || u.status === 'invited') && onTelegram ? <button className="admin-btn admin-btn--sm admin-btn--secondary" onClick={() => onTelegram(u)} type="button">{t('telegram.action')}</button> : null}{(u.status === 'active' || u.status === 'invited') && onLink ? <button className="admin-btn admin-btn--sm admin-btn--secondary" onClick={() => onLink(u)} type="button">{t('pwa.send.action')}</button> : null}{u.status === 'active' && onTemporaryPassword ? <button className="admin-btn admin-btn--sm admin-btn--secondary" onClick={() => onTemporaryPassword(u)} type="button">{t('security.tempAction')}</button> : null}<a className="admin-btn admin-btn--sm admin-btn--secondary" href={`/admin/users/${u.id}/logins`}>{t('security.journalLink')}</a><a className="admin-btn admin-btn--sm admin-btn--secondary" href={`/admin/results/courses/user/${u.id}`}>{t('courseAnalytics.userLink', 'Course report')}</a>{u.status === 'archived' ? (onRestore ? <button className="admin-btn admin-btn--sm admin-btn--secondary" onClick={() => onRestore(u)} type="button">{t('security.restoreAction')}</button> : null) : <button className={`admin-btn admin-btn--sm ${u.status === 'active' ? 'admin-btn--danger' : 'admin-btn--secondary'}`} onClick={() => onToggleStatus(u)} type="button">{u.status === 'active' ? t('admin.users.deactivate', 'Deactivate') : t('admin.users.activate', 'Activate')}</button>}{u.status !== 'archived' && onArchive ? <button className="admin-btn admin-btn--sm admin-btn--danger" onClick={() => onArchive(u)} type="button">{t('security.archiveAction')}</button> : null}</div> },
+    { key: 'actions', label: t('admin.users.col.actions', 'Actions'), priority: 'secondary', render: (u) => {
+      const live = u.status === 'active', reachable = live || u.status === 'invited';
+      // Visual rule 2: the two everyday actions stay on the row, the rest sits in the "⋯" menu, so the row fits at any width and zoom.
+      return <div className="td-actions">
+        <button className="admin-btn admin-btn--sm admin-btn--secondary" onClick={() => onEdit(u)} type="button">{t('admin.users.edit', 'Edit')}</button>
+        {onRights ? <button className="admin-btn admin-btn--sm admin-btn--secondary" onClick={() => onRights(u)} type="button">{t('admin.users.rights', 'Rights')}</button> : null}
+        <MoreMenu label={t('admin.users.moreActions', { name: userName(u), defaultValue: 'More actions: {{name}}' })}>
+          {live ? <button onClick={() => onResetPassword(u)} role="menuitem" type="button">{t('admin.users.resetPassword', 'Reset password')}</button> : null}
+          {reachable && onTelegram ? <button onClick={() => onTelegram(u)} role="menuitem" type="button">{t('telegram.action')}</button> : null}
+          {reachable && onLink ? <button onClick={() => onLink(u)} role="menuitem" type="button">{t('pwa.send.action')}</button> : null}
+          {live && onTemporaryPassword ? <button onClick={() => onTemporaryPassword(u)} role="menuitem" type="button">{t('security.tempAction')}</button> : null}
+          <a href={`/admin/users/${u.id}/logins`} role="menuitem">{t('security.journalLink')}</a>
+          <a href={`/admin/results/courses/user/${u.id}`} role="menuitem">{t('courseAnalytics.userLink', 'Course report')}</a>
+          {u.status === 'archived'
+            ? (onRestore ? <button onClick={() => onRestore(u)} role="menuitem" type="button">{t('security.restoreAction')}</button> : null)
+            : <button className={live ? 'ds-menu__danger' : undefined} onClick={() => onToggleStatus(u)} role="menuitem" type="button">{live ? t('admin.users.deactivate', 'Deactivate') : t('admin.users.activate', 'Activate')}</button>}
+          {u.status !== 'archived' && onArchive ? <button className="ds-menu__danger" onClick={() => onArchive(u)} role="menuitem" type="button">{t('security.archiveAction')}</button> : null}
+        </MoreMenu>
+      </div>;
+    } },
   ];
   return <DataTable selection={selection} batchActions={batchActions} label={t('admin.users.title', 'Users')} columns={columns} density="dense" rows={users} keyExtractor={(u) => u.id} emptyMessage={t('admin.users.empty', 'No users match the current filters.')} responsiveDetails={{ label: t('courses.details'), expandLabel: (u) => `${t('courses.details')}: ${userName(u)}`, collapseLabel: (u) => `${t('courses.details')}: ${userName(u)}` }} />;
 }

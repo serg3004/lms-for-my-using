@@ -441,6 +441,7 @@
       "addInstructor": "Add"
     },
     "users": {
+      "moreActions": "More actions: {{name}}",
       "fieldDepartment": "Department",
       "noDepartmentOption": "— No department —",
       "departmentsLoading": "Loading departments…",
