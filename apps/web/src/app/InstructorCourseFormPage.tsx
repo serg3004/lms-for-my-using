@@ -1,3 +1,4 @@
+import { ImportLongreadDialog } from '../features/longread-library/LongreadExchangeDialogs.js';
 import { getOrganizationFeatures } from '../shared/api/organizations.js';
 import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -46,6 +47,7 @@ export function InstructorCourseFormPage({ mode, courseId }: InstructorCourseFor
   const [lessonTitle, setLessonTitle] = useState('');
   const [longreadLesson, setLongreadLesson] = useState(false);
   const [longreadEnabled, setLongreadEnabled] = useState(false);
+  const [importingLongread, setImportingLongread] = useState(false);
   const [lessonErrors, setLessonErrors] = useState<FormValidationErrors<LessonField>>({});
   const [lessonDialogState, setLessonDialogState] = useState<LessonDialogState>({ status: 'idle' });
   const addLessonDialogRef = useRef<HTMLDialogElement>(null);
@@ -309,6 +311,9 @@ export function InstructorCourseFormPage({ mode, courseId }: InstructorCourseFor
                   <button type="button" className="admin-btn" onClick={openAddLessonDialog}>
                     {t('instructor.courseForm.addLesson')}
                   </button>
+                  {longreadEnabled && <button type="button" className="admin-btn admin-btn--secondary" onClick={() => setImportingLongread(true)}>
+                    {t('longreadExchange.import')}
+                  </button>}
                 </>
               )}
 
@@ -353,6 +358,10 @@ export function InstructorCourseFormPage({ mode, courseId }: InstructorCourseFor
         </form>
       )}
 
+      {importingLongread && <ImportLongreadDialog onClose={() => setImportingLongread(false)} onImported={({ id }) => {
+        setImportingLongread(false);
+        void navigate(`/instructor/longreads/${encodeURIComponent(id)}`);
+      }} />}
       <dialog className="admin-dialog" ref={addLessonDialogRef} onClose={() => setShowAddLesson(false)}>
         <div className="admin-dialog__header">
           <h2>{t('instructor.courseForm.addLessonDialogTitle')}</h2>

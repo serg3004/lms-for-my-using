@@ -109,7 +109,7 @@ export class LessonsService {
 
     const created = await this.prisma.$transaction(async (tx) => {
       const lesson = await tx.lesson.create({ data: input, select: lessonSelect });
-      if (input.type === 'longread') await this.longreads.createForLesson(tx, input.organizationId, lesson.id);
+      if (input.type === 'longread') await this.longreads.createForLesson(tx, input.organizationId, lesson.id, actorId);
       return lesson;
     });
 

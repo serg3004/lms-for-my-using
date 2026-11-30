@@ -16,6 +16,7 @@ import { InstructorPageLayout } from '../shared/instructorLayout.js';
 import { ConfirmDialog, Dialog, PageState } from '../shared/ui.js';
 import { getLesson } from '../shared/api/lessons.js';
 import { AttachToCourseDialog } from '../features/longread-library/AttachToCourseDialog.js';
+import { ShareLongreadDialog } from '../features/longread-library/LongreadExchangeDialogs.js';
 import { LongreadAssignDialog } from '../features/longread-library/LongreadAssignDialog.js';
 import { detachLongread, getLongread, getLongreadDraft, longreadTarget, type LongreadDraft, type LongreadInfo } from '../shared/api/longreads.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
@@ -63,12 +64,14 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
   const [info, setInfo] = useState(initialInfo);
   const [attaching, setAttaching] = useState(false);
   const [assigning, setAssigning] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [detaching, setDetaching] = useState<LongreadInfo['placements'][number] | null>(null);
   const [placeError, setPlaceError] = useState(false);
   const [questionBusy, setQuestionBusy] = useState(false);
   const editor = useLongreadEditor(initial, questionBusy, target);
   /** Files, images and exercises hang on the longread itself (or on its lesson when it is opened through a course), so they work without a course. */
   const lessonId = target, { currentUser } = useSession(), isAdmin = currentUser?.roles.includes('admin') ?? false;
+  const exchangeId = currentUser && currentUser.id === (info?.createdBy ?? initial.createdBy) ? initial.longreadId : null;
   const addable = blockTypes;
   const [publishing, setPublishing] = useState(false), [publishMessage, setPublishMessage] = useState('');
   const { chapters } = editor.document;
@@ -129,10 +132,12 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
         void publishLongread(target, editor.revision()).then((result) => setPublishMessage(t('longreadExercises.published', { version: result.version }))).catch((cause) => setPublishMessage(t(exerciseError(cause)))).finally(() => setPublishing(false));
       }, publishing || questionBusy || editor.dirty || editor.status !== 'saved')}
       {action(t('longreadReader.preview'), () => setPreview(true), editor.dirty || editor.status !== 'saved' || chapter.hidden)}
+      {exchangeId && action(t('longreadExchange.share'), () => setSharing(true), editor.dirty || editor.status !== 'saved')}
       {action(t('longread.undo'), editor.undo, !editor.canUndo)}{action(t('longread.redo'), editor.redo, !editor.canRedo)}
       <span role="status" aria-live="polite">{t(`longread.states.${editor.status}`)}</span>
       {editor.status === 'error' && action(t('longread.retry'), editor.retry)}
     </div>} />
+    {sharing && exchangeId && <ShareLongreadDialog longreadId={exchangeId} onClose={() => setSharing(false)} />}
     {publishMessage && <p role="status">{publishMessage}</p>}
     {info ? <section className="admin-card lr-panel" aria-labelledby="lr-used-title">
       <h2 id="lr-used-title">{t('longread.usedIn')}</h2>

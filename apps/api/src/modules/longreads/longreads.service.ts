@@ -66,12 +66,12 @@ export class LongreadsService {
    * Called by the lessons service inside its transaction: every longread lesson starts with one empty chapter.
    * PR 546: it also gets its own longread (the standalone entity) and the placement in the lesson's course.
    */
-  async createForLesson(tx: Tx, organizationId: string, lessonId: string) {
+  async createForLesson(tx: Tx, organizationId: string, lessonId: string, createdBy: string | null = null) {
     await this.ensureEnabled(organizationId, tx);
     const lesson = await tx.lesson.findUniqueOrThrow({ where: { id: lessonId }, select: { title: true, slug: true, courseId: true, order: true } });
     const taken = await tx.longread.findFirst({ where: { organizationId, slug: lesson.slug }, select: { id: true } });
     const longread = await tx.longread.create({
-      data: { organizationId, title: lesson.title, slug: taken ? `${lesson.slug}-${lessonId.slice(0, 8)}` : lesson.slug },
+      data: { organizationId, createdBy, title: lesson.title, slug: taken ? `${lesson.slug}-${lessonId.slice(0, 8)}` : lesson.slug },
       select: { id: true },
     });
     const document = await tx.longreadDocument.create({
@@ -111,6 +111,7 @@ export class LongreadsService {
     const document = await this.prisma.longreadDocument.findFirst({
       where: documentWhere(ref, organizationId),
       include: {
+        longread: { select: { createdBy: true } },
         chapters: { orderBy: { order: 'asc' }, include: { blocks: { orderBy: { order: 'asc' } } } },
       },
     });
@@ -121,6 +122,7 @@ export class LongreadsService {
     return {
       lessonId,
       longreadId: document.longreadId,
+      createdBy: document.longread?.createdBy ?? null,
       revision: document.draftRevision,
       schemaVersion: document.schemaVersion,
       settings: { ...longreadSettingsSchema.parse({}), ...(document.settings as object) } as LongreadSettings,

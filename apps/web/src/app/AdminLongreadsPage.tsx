@@ -7,6 +7,7 @@ import { listCourses } from '../shared/api/courses.js';
 import { listLongreads, type LongreadList, type LongreadListItem, type LongreadListQuery } from '../shared/api/longreads.js';
 import { AttachToCourseDialog } from '../features/longread-library/AttachToCourseDialog.js';
 import { LongreadAssignDialog } from '../features/longread-library/LongreadAssignDialog.js';
+import { ImportLongreadDialog } from '../features/longread-library/LongreadExchangeDialogs.js';
 import { CreateLongreadDialog } from '../features/longread-library/CreateLongreadDialog.js';
 import { FolderCreateMenu } from '../shared/folders/FolderCreateMenu.js';
 import { FolderLibraryTable, type FolderLibraryActions } from '../shared/folders/FolderLibraryTable.js';
@@ -38,6 +39,7 @@ export function AdminLongreadsPage() {
   const [page, setPage] = useState(1);
   const [courses, setCourses] = useState<{ id: string; title: string }[]>([]);
   const [creating, setCreating] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [attaching, setAttaching] = useState<LongreadListItem | null>(null);
   const [assigning, setAssigning] = useState<LongreadListItem | null>(null);
 
@@ -89,9 +91,12 @@ export function AdminLongreadsPage() {
         eyebrow={t('admin.longreadList.eyebrow', 'Materials')}
         title={t('admin.longreadList.title', 'Longreads')}
         subtitle={t('admin.longreadList.subtitle', 'Longreads are kept in folders and plugged into courses.')}
-        action={library.data
-          ? <FolderCreateMenu canCreateFolder={canAddSubfolder(library.data.folders, library.id)} itemLabel={t('admin.longreadList.createItem', 'Longread')} onCreateFolder={() => libraryActions.current?.createFolder()} onCreateItem={() => setCreating(true)} t={t} />
-          : <Button variant="primary" type="button" onClick={() => setCreating(true)}>+ {t('admin.longreadList.createItem', 'Longread')}</Button>}
+        action={<div className="admin-table-actions" style={{ flexWrap: 'wrap' }}>
+          <Button variant="secondary" type="button" onClick={() => setImporting(true)}>{t('longreadExchange.import')}</Button>
+          {library.data
+            ? <FolderCreateMenu canCreateFolder={canAddSubfolder(library.data.folders, library.id)} itemLabel={t('admin.longreadList.createItem', 'Longread')} onCreateFolder={() => libraryActions.current?.createFolder()} onCreateItem={() => setCreating(true)} t={t} />
+            : <Button variant="primary" type="button" onClick={() => setCreating(true)}>+ {t('admin.longreadList.createItem', 'Longread')}</Button>}
+        </div>}
       />
       {failed && <p className="admin-form__error" role="alert">{t('admin.longreadList.loadError', 'Unable to load the longreads.')}</p>}
       <FolderLibraryTable<LongreadListItem>
@@ -117,6 +122,9 @@ export function AdminLongreadsPage() {
         footer={<Pagination page={page} pageSize={PAGE_SIZE} total={list?.total ?? 0} onPage={setPage} label={t('admin.longreadList.pagination', 'Longread pages')} prevLabel={t('admin.assessmentBuilder.list.previous')} nextLabel={t('admin.assessmentBuilder.list.next')} />}
         emptyMessage={t('admin.longreadList.empty', 'No longreads here yet.')} t={t}
       />
+      {importing && <ImportLongreadDialog onClose={() => setImporting(false)} onImported={({ id }) => {
+        setImporting(false); void navigate(`/admin/longreads/${encodeURIComponent(id)}`);
+      }} />}
       <CreateLongreadDialog open={creating} folderId={openFolderId} onClose={() => setCreating(false)} onCreated={(created) => { setCreating(false); void navigate(`/admin/longreads/${encodeURIComponent(created.id)}`); }} />
       <LongreadAssignDialog longread={assigning} onClose={() => setAssigning(null)} />
       <AttachToCourseDialog longread={attaching} usedCourseIds={attaching?.courses.map((course) => course.id) ?? []} onClose={() => setAttaching(null)} onAttached={() => { setAttaching(null); void load(); }} />

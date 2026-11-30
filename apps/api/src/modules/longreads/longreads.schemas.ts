@@ -1,29 +1,13 @@
 import { z } from 'zod';
 
 import { chapterBackgroundSchema, longreadThemeSchema } from '@lms/shared/longread-theme';
-import { blockTypeSchema, imageContentSchema, LONGREAD_SCHEMA_VERSION } from './longread-blocks.js';
+import { blockTypeSchema, imageContentSchema, LONGREAD_SCHEMA_VERSION, validateBlockContent } from './longread-blocks.js';
 
 export const MAX_CHAPTERS = 200;
 export const MAX_BLOCKS_PER_CHAPTER = 1000;
 export const MAX_BLOCKS_PER_DOCUMENT = 5000;
 
 const uuid = z.guid();
-
-/** Reader settings; the reader itself arrives in PR 385, the values are stored and validated from the start. */
-export const longreadSettingsSchema = z.object({
-  readingOrder: z.enum(['free', 'sequential']).default('free'),
-  requiredChapters: z.number().int().min(0).max(MAX_CHAPTERS).default(0),
-  tableOfContents: z.enum(['expanded', 'collapsed', 'off']).default('expanded'),
-  direction: z.enum(['ltr', 'rtl']).default('ltr'),
-  allowCopy: z.boolean().default(true),
-  allowPrint: z.boolean().default(false),
-  cover: imageContentSchema.nullable().optional(),
-  /** PR 557: accent colour and fonts; absent = the plain look. */
-  theme: longreadThemeSchema.optional(),
-  /** PR 555: the longread is graded by one of its tests (its last final result) or not graded at all (the default). */
-  grading: z.object({ mode: z.enum(['none', 'test']).default('none'), assessmentId: uuid.nullable().default(null) }).strict().optional(),
-}).strict();
-export type LongreadSettings = z.infer<typeof longreadSettingsSchema>;
 
 export const longreadReaderQuerySchema = z.object({ chapter: z.string().regex(/^[A-Za-z0-9_-]{1,120}$/).optional() }).strict();
 export const longreadPreviewQuerySchema = z.object({ chapterId: uuid.optional() }).strict();
@@ -52,6 +36,41 @@ export const saveChapterSchema = z.object({
   background: chapterBackgroundSchema.nullable().optional(),
   blocks: z.array(saveBlockSchema).max(MAX_BLOCKS_PER_CHAPTER),
 }).strict();
+
+export const anchoredChapterSchema = saveChapterSchema.extend({
+  anchor: z.string().regex(/^[A-Za-z0-9_-]{1,120}$/),
+});
+
+const localizedBlockSchema = saveBlockSchema.extend({ content: z.record(z.string(), z.json()) }).superRefine((block, ctx) => {
+  const result = validateBlockContent(block.type, block.content, block.id);
+  if (!result.ok) ctx.addIssue({ code: 'custom', path: ['content'], message: result.message });
+});
+const localizedChapterSchema = anchoredChapterSchema.extend({
+  blocks: z.array(localizedBlockSchema).max(MAX_BLOCKS_PER_CHAPTER),
+});
+
+const languageVersionSchema = z.object({
+  title: z.string().trim().min(1).max(200),
+  chapters: z.array(localizedChapterSchema).min(1).max(MAX_CHAPTERS)
+    .refine((chapters) => chapters.reduce((count, chapter) => count + chapter.blocks.length, 0) <= MAX_BLOCKS_PER_DOCUMENT),
+}).strict();
+
+/** Reader settings; the reader itself arrives in PR 385, the values are stored and validated from the start. */
+export const longreadSettingsSchema = z.object({
+  readingOrder: z.enum(['free', 'sequential']).default('free'),
+  requiredChapters: z.number().int().min(0).max(MAX_CHAPTERS).default(0),
+  tableOfContents: z.enum(['expanded', 'collapsed', 'off']).default('expanded'),
+  direction: z.enum(['ltr', 'rtl']).default('ltr'),
+  languageVersions: z.partialRecord(z.enum(['ru', 'en', 'kk', 'zh']), languageVersionSchema).optional(),
+  allowCopy: z.boolean().default(true),
+  allowPrint: z.boolean().default(false),
+  cover: imageContentSchema.nullable().optional(),
+  /** PR 557: accent colour and fonts; absent = the plain look. */
+  theme: longreadThemeSchema.optional(),
+  /** PR 555: the longread is graded by one of its tests (its last final result) or not graded at all (the default). */
+  grading: z.object({ mode: z.enum(['none', 'test']).default('none'), assessmentId: uuid.nullable().default(null) }).strict().optional(),
+}).strict();
+export type LongreadSettings = z.infer<typeof longreadSettingsSchema>;
 
 /** The whole draft in one atomic save (autosave): `revision` is the revision the client edited. */
 export const saveLongreadSchema = z.object({

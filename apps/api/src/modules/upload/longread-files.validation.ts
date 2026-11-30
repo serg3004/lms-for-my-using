@@ -3,10 +3,15 @@ import { FONT_MIME_TYPES, MAX_ZIP_COMPRESSION_RATIO, MAX_ZIP_ENTRY_COUNT, MAX_ZI
 import { MAX_FONT_FILE_BYTES } from '@lms/shared/longread-theme';
 import { inspectLongreadMedia } from './longread-media.validation.js';
 
+const LOTTIE_MIME_TYPE = 'application/json';
+const MAX_LOTTIE_BYTES = 1024 * 1024;
+const extraTypes = new Set([...FONT_MIME_TYPES, LOTTIE_MIME_TYPE]);
+
 export const LONGREAD_FILE_TYPES: Record<string, string[]> = {
   'image/jpeg': ['jpg', 'jpeg'], 'image/png': ['png'], 'image/gif': ['gif'], 'image/webp': ['webp'],
   'audio/mpeg': ['mp3'], 'audio/wav': ['wav'], 'video/mp4': ['mp4'], 'video/webm': ['webm'],
   'font/woff2': ['woff2'], 'font/woff': ['woff'],
+  [LOTTIE_MIME_TYPE]: ['json'],
   'application/pdf': ['pdf'], 'application/msword': ['doc'], 'application/vnd.ms-powerpoint': ['ppt'], 'application/vnd.ms-excel': ['xls'],
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['docx'],
   'application/vnd.openxmlformats-officedocument.presentationml.presentation': ['pptx'],
@@ -16,10 +21,12 @@ export const isLongreadImage = (mimeType: string) => mimeType.startsWith('image/
 export const isLongreadAudio = (mimeType: string) => ['audio/mpeg', 'audio/wav'].includes(mimeType);
 export const isLongreadVideo = (mimeType: string) => ['video/mp4', 'video/webm'].includes(mimeType);
 export const isLongreadFont = (mimeType: string) => FONT_MIME_TYPES.has(mimeType);
-export const isLongreadAttachment = (mimeType: string) => Object.hasOwn(LONGREAD_FILE_TYPES, mimeType) && !isLongreadFont(mimeType) && !isLongreadImage(mimeType) && !isLongreadAudio(mimeType) && !isLongreadVideo(mimeType);
+export const isLongreadAnimation = (mimeType: string) => mimeType === LOTTIE_MIME_TYPE || mimeType === 'image/gif';
+export const isLongreadAttachment = (mimeType: string) => Object.hasOwn(LONGREAD_FILE_TYPES, mimeType) && !isLongreadFont(mimeType) && !isLongreadImage(mimeType) && !isLongreadAudio(mimeType) && !isLongreadVideo(mimeType) && !isLongreadAnimation(mimeType);
 export function validateLongreadFileMetadata(fileName: string, mimeType: string, sizeBytes: number) {
-  validateUploadMetadata(fileName, mimeType, sizeBytes, FONT_MIME_TYPES);
+  validateUploadMetadata(fileName, mimeType, sizeBytes, extraTypes);
   if (isLongreadFont(mimeType) && sizeBytes > MAX_FONT_FILE_BYTES) throw new BadRequestException('A font file must not exceed 2 MiB');
+  if (mimeType === LOTTIE_MIME_TYPE && sizeBytes > MAX_LOTTIE_BYTES) throw new BadRequestException('A Lottie file must not exceed 1 MiB');
   const extension = fileName.split('.').at(-1)?.toLowerCase();
   if (!extension || !LONGREAD_FILE_TYPES[mimeType]?.includes(extension) || /[\\/]/.test(fileName)) throw new BadRequestException('File extension does not match an allowed longread type');
 }
@@ -35,9 +42,31 @@ export function collectFileIds(value: unknown, found = new Set<string>()): Set<s
 
 type RangeReader = (start: number, end: number) => Promise<Buffer>;
 const fail = (): never => { throw new BadRequestException('File content does not match its declared type or is unsafe'); };
+
+function validateLottie(bytes: Buffer) {
+  let data: { v?: unknown; fr?: unknown; w?: unknown; h?: unknown; ip?: unknown; op?: unknown; layers?: unknown } | null;
+  try {
+    data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+  } catch {
+    return fail();
+  }
+  const dimension = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value > 0;
+  if (!data || typeof data.v !== 'string' || !/^\d+(?:\.\d+){1,3}$/.test(data.v) ||
+    !dimension(data.fr) || !dimension(data.w) || !dimension(data.h) ||
+    typeof data.ip !== 'number' || typeof data.op !== 'number' || !Number.isFinite(data.ip) || !Number.isFinite(data.op) ||
+    data.op <= data.ip || !Array.isArray(data.layers)) fail();
+}
+
+export function validateBufferedLongreadFile(file: Express.Multer.File) {
+  validateLongreadFileMetadata(file.originalname, file.mimetype, file.size);
+  if (file.mimetype === LOTTIE_MIME_TYPE) validateLottie(file.buffer);
+  else validateUploadFile(file, FONT_MIME_TYPES);
+}
+
 /** Shared post-scan validator for buffered and multipart uploads. Each range is at most 1 MiB. */
 export async function validateLongreadObject(file: { fileName: string; mimeType: string; sizeBytes: number }, range: RangeReader) {
   validateLongreadFileMetadata(file.fileName, file.mimeType, file.sizeBytes);
+  if (file.mimeType === LOTTIE_MIME_TYPE) return validateLottie(await range(0, file.sizeBytes - 1));
   const head = await range(0, Math.min(file.sizeBytes, 8192) - 1);
   validateUploadFile({ originalname: file.fileName, mimetype: file.mimeType, size: file.sizeBytes, buffer: head } as Express.Multer.File, FONT_MIME_TYPES);
   if (isLongreadFont(file.mimeType) && (head.length < 44 || head.readUInt32BE(8) !== file.sizeBytes)) fail();

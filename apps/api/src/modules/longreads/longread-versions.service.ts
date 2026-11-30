@@ -348,12 +348,14 @@ export class LongreadVersionsService {
   }
 
   private publishedView(revision: LongreadRevision, userId: string, lessonId: string | null) {
+    const settings = readSettings(revision.settings);
+    delete settings.languageVersions;
     return {
       lessonId,
       version: revision.number,
       publishedAt: revision.createdAt,
       schemaVersion: revision.schemaVersion,
-      settings: readSettings(revision.settings),
+      settings,
       chapters: asSnapshot(revision.snapshot)
         .filter((chapter) => !chapter.hidden)
         .map((chapter) => ({

@@ -23,6 +23,7 @@ module.exports = {
   },
   roots: ['<rootDir>/src'],
   testPathIgnorePatterns: [
+    '/src/integration/longread-exchange\\.database\\.spec\\.ts$',
     '/src/integration/longread-exercises\\.database\\.spec\\.ts$',
     '/src/integration/longread-entity\\.database\\.spec\\.ts$',
     '/src/integration/longread-entity-api\\.database\\.spec\\.ts$',
