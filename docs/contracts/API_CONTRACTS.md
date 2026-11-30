@@ -2250,6 +2250,22 @@ Everything is data (a colour, a preset name, a file id); the reader turns it int
   version, for the chosen place) and `grade: { percent, passed } | null` on each reader: the last final result of that test in the
   place the person reads in. The XLSX gets a grade column for the readers sheet when the longread is graded.
 
+## Longread exchange between organizations (PR 559)
+
+Exchange routes require `lessonsCreate` or the equivalent `longread.edit` permission. Longreads must be enabled for the
+organizations involved. Export and code issuance additionally require ownership of an active longread in the caller's organization.
+
+- `GET /longreads/:id/exchange/export` downloads the saved draft as a signed `.longread` file, up to 256 MiB.
+- `POST /longreads/:id/exchange/code` returns `{ code, expiresAt }`. The new code replaces the previous code and lasts 24 hours.
+- `POST /longreads/exchange/import` accepts a multipart `file` from the same installation.
+- `POST /longreads/exchange/redeem` accepts `{ code }` and consumes it in the transaction that saves the copy.
+
+Both import routes return `{ id, title }` for a standalone draft owned by the caller. The draft has its own chapters, blocks,
+questions, and stored files. Chapter anchors, settings, theme and localized content are preserved. On author draft routes,
+`settings.languageVersions` accepts optional `ru`, `en`, `kk`, and `zh` entries with a `title` and ordered `chapters` with
+anchors. Exchange failures provide a reason in `error.details[].code`. The file signature, contents and types are validated on
+import. File limits and storage behavior are documented in [STORAGE_UPLOAD_STATUS.md](STORAGE_UPLOAD_STATUS.md).
+
 ## Longread learner reader and author preview (PR 385)
 
 `LearnerLessonDetailPage` opens the published reader for a longread. Before pinning or returning content, the API
