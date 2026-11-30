@@ -76,7 +76,17 @@ const decode = (value: string) => value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,
   if (code[0] === '#') { const point = code[1]!.toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10); return Number.isFinite(point) && point > 31 && point < 0x10ffff ? String.fromCodePoint(point) : ''; }
   return ENTITIES[code.toLowerCase()] ?? match;
 });
-const clean = (value: string | undefined, max: number) => decode((value ?? '').replace(/<[^>]*>/g, ' ')).replace(/\p{Cc}+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+/** Plain text only: tags are stripped until none is left, then entities are decoded (the result is only ever rendered as text). */
+function stripMarkup(value: string): string {
+  let text = value;
+  for (let guard = 0; guard < 10; guard += 1) {
+    const next = text.replace(/<[^<>]*>/g, ' ');
+    if (next === text) break;
+    text = next;
+  }
+  return decode(text.replace(/[<>]/g, ' '));
+}
+const clean = (value: string | undefined, max: number) => stripMarkup(value ?? '').replace(/\p{Cc}+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
 function metaTags(html: string): Map<string, string> {
   const result = new Map<string, string>();
