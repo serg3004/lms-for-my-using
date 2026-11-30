@@ -32,6 +32,19 @@ describe('safe longread reader and contents', () => {
     expect(root.querySelector('script')).toBeNull(); expect(root.textContent).not.toContain('Копировать код');
     expect(root.querySelector('a[href="https://example.test/123"] bdi')).not.toBeNull();
   });
+  it('PR 557: applies a valid theme and chapter background in the reader and ignores broken ones', () => {
+    const themed = { ...document, settings: { ...document.settings, theme: { accent: '#1565C0', headingFont: { kind: 'preset' as const, preset: 'serif' as const }, bodyFont: { kind: 'preset' as const, preset: 'system' as const } } },
+      chapters: [{ ...document.chapters[0]!, background: '#FFF4E0' }] };
+    const root = globalThis.document.createElement('div'); root.innerHTML = renderToStaticMarkup(<LongreadReader data={themed} onNavigate={() => {}} />);
+    const section = root.querySelector<HTMLElement>('section.longread-reader')!;
+    expect(section.className).toContain('lr-themed'); expect(section.className).toContain('lr-accent');
+    expect(section.style.getPropertyValue('--lr-accent-light')).toBe('#1565C0'); expect(section.style.getPropertyValue('--lr-heading')).toMatch(/serif/);
+    expect(root.querySelector<HTMLElement>('article .lr-bg')?.style.getPropertyValue('--lr-bg')).toBe('#FFF4E0');
+    const broken = { ...themed, settings: { ...themed.settings, theme: { accent: '#FFEB3B' } }, chapters: [{ ...themed.chapters[0]!, background: 'url(javascript:1)' }] };
+    root.innerHTML = renderToStaticMarkup(<LongreadReader data={broken as never} onNavigate={() => {}} />);
+    expect(root.querySelector('section.longread-reader')!.className).not.toContain('lr-themed'); expect(root.querySelector('.lr-bg')).toBeNull();
+    expect(root.querySelector('style')).toBeNull();
+  });
   it.each(['javascript:alert(1)', 'data:text/html,hi', 'vbscript:bad'])('refuses a dangerous run URL: %s', (href) => {
     expect(safeBlock({ type: 'paragraph', schemaVersion: 1, content: { runs: [{ text: 'label', href }] } })).toBeNull();
   });

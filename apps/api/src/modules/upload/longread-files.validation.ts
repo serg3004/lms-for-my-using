@@ -1,10 +1,12 @@
 import { BadRequestException } from '@nestjs/common';
-import { MAX_ZIP_COMPRESSION_RATIO, MAX_ZIP_ENTRY_COUNT, MAX_ZIP_UNCOMPRESSED_BYTES, validateUploadFile, validateUploadMetadata } from './upload.validation.js';
+import { FONT_MIME_TYPES, MAX_ZIP_COMPRESSION_RATIO, MAX_ZIP_ENTRY_COUNT, MAX_ZIP_UNCOMPRESSED_BYTES, validateUploadFile, validateUploadMetadata } from './upload.validation.js';
+import { MAX_FONT_FILE_BYTES } from '@lms/shared/longread-theme';
 import { inspectLongreadMedia } from './longread-media.validation.js';
 
 export const LONGREAD_FILE_TYPES: Record<string, string[]> = {
   'image/jpeg': ['jpg', 'jpeg'], 'image/png': ['png'], 'image/gif': ['gif'], 'image/webp': ['webp'],
   'audio/mpeg': ['mp3'], 'audio/wav': ['wav'], 'video/mp4': ['mp4'], 'video/webm': ['webm'],
+  'font/woff2': ['woff2'], 'font/woff': ['woff'],
   'application/pdf': ['pdf'], 'application/msword': ['doc'], 'application/vnd.ms-powerpoint': ['ppt'], 'application/vnd.ms-excel': ['xls'],
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['docx'],
   'application/vnd.openxmlformats-officedocument.presentationml.presentation': ['pptx'],
@@ -13,9 +15,11 @@ export const LONGREAD_FILE_TYPES: Record<string, string[]> = {
 export const isLongreadImage = (mimeType: string) => mimeType.startsWith('image/') && Object.hasOwn(LONGREAD_FILE_TYPES, mimeType);
 export const isLongreadAudio = (mimeType: string) => ['audio/mpeg', 'audio/wav'].includes(mimeType);
 export const isLongreadVideo = (mimeType: string) => ['video/mp4', 'video/webm'].includes(mimeType);
-export const isLongreadAttachment = (mimeType: string) => Object.hasOwn(LONGREAD_FILE_TYPES, mimeType) && !isLongreadImage(mimeType) && !isLongreadAudio(mimeType) && !isLongreadVideo(mimeType);
+export const isLongreadFont = (mimeType: string) => FONT_MIME_TYPES.has(mimeType);
+export const isLongreadAttachment = (mimeType: string) => Object.hasOwn(LONGREAD_FILE_TYPES, mimeType) && !isLongreadFont(mimeType) && !isLongreadImage(mimeType) && !isLongreadAudio(mimeType) && !isLongreadVideo(mimeType);
 export function validateLongreadFileMetadata(fileName: string, mimeType: string, sizeBytes: number) {
-  validateUploadMetadata(fileName, mimeType, sizeBytes);
+  validateUploadMetadata(fileName, mimeType, sizeBytes, FONT_MIME_TYPES);
+  if (isLongreadFont(mimeType) && sizeBytes > MAX_FONT_FILE_BYTES) throw new BadRequestException('A font file must not exceed 2 MiB');
   const extension = fileName.split('.').at(-1)?.toLowerCase();
   if (!extension || !LONGREAD_FILE_TYPES[mimeType]?.includes(extension) || /[\\/]/.test(fileName)) throw new BadRequestException('File extension does not match an allowed longread type');
 }
@@ -35,7 +39,8 @@ const fail = (): never => { throw new BadRequestException('File content does not
 export async function validateLongreadObject(file: { fileName: string; mimeType: string; sizeBytes: number }, range: RangeReader) {
   validateLongreadFileMetadata(file.fileName, file.mimeType, file.sizeBytes);
   const head = await range(0, Math.min(file.sizeBytes, 8192) - 1);
-  validateUploadFile({ originalname: file.fileName, mimetype: file.mimeType, size: file.sizeBytes, buffer: head } as Express.Multer.File);
+  validateUploadFile({ originalname: file.fileName, mimetype: file.mimeType, size: file.sizeBytes, buffer: head } as Express.Multer.File, FONT_MIME_TYPES);
+  if (isLongreadFont(file.mimeType) && (head.length < 44 || head.readUInt32BE(8) !== file.sizeBytes)) fail();
   if (isLongreadAudio(file.mimeType) || isLongreadVideo(file.mimeType)) await inspectLongreadMedia(file.mimeType, file.sizeBytes, head, range);
   const extension = file.fileName.split('.').at(-1)!.toLowerCase();
   if (['docx', 'pptx', 'xlsx'].includes(extension)) await inspectZip(extension, file.sizeBytes, range);

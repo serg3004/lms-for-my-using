@@ -130,6 +130,7 @@ export class LongreadsService {
         anchor: chapter.anchor,
         hidden: chapter.hidden,
         ...(chapter.cover ? { cover: imageContentSchema.parse(chapter.cover) } : {}),
+        ...(chapter.background ? { background: chapter.background } : {}),
         blocks: chapter.blocks.map((block) => ({
           id: block.id,
           type: block.type,
@@ -222,10 +223,10 @@ export class LongreadsService {
       for (const [chapterIndex, chapter] of input.chapters.entries()) {
         let chapterId = chapter.id;
         if (chapterId) {
-          await tx.longreadChapter.update({ where: { id: chapterId }, data: { order: chapterIndex, title: chapter.title, hidden: chapter.hidden, ...(chapter.cover !== undefined ? { cover: chapter.cover ?? Prisma.JsonNull } : {}) } });
+          await tx.longreadChapter.update({ where: { id: chapterId }, data: { order: chapterIndex, title: chapter.title, hidden: chapter.hidden, ...(chapter.cover !== undefined ? { cover: chapter.cover ?? Prisma.JsonNull } : {}), ...(chapter.background !== undefined ? { background: chapter.background } : {}) } });
         } else {
           const created = await tx.longreadChapter.create({
-            data: { organizationId, documentId: document.id, order: chapterIndex, title: chapter.title, hidden: chapter.hidden, anchor: newAnchor(), ...(chapter.cover ? { cover: chapter.cover } : {}) },
+            data: { organizationId, documentId: document.id, order: chapterIndex, title: chapter.title, hidden: chapter.hidden, anchor: newAnchor(), ...(chapter.cover ? { cover: chapter.cover } : {}), ...(chapter.background ? { background: chapter.background } : {}) },
             select: { id: true },
           });
           chapterId = created.id;
@@ -292,6 +293,7 @@ export class LongreadsService {
           title: `${source.title} (копия)`.slice(0, 200),
           hidden: source.hidden,
           ...(source.cover ? { cover: source.cover } : {}),
+          ...(source.background ? { background: source.background } : {}),
           anchor: newAnchor(),
         },
         select: { id: true },

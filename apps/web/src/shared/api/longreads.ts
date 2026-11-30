@@ -4,22 +4,23 @@ import type { AssessmentAnswer, QuestionDefinition, QuestionType, QuestionScorin
 import { apiDownloadRequest, apiRequest } from '../apiClient.js';
 import type { EmbedSource } from '@lms/shared/longread-media';
 import type { LongreadLinkPreview } from '@lms/shared/longread-visual';
+import type { LongreadTheme } from '@lms/shared/longread-theme';
 
 export type LongreadBlock = {
   id: string; type: string; schemaVersion: number; known: boolean;
   title?: string | null; hidden?: boolean; content: Record<string, unknown>;
 };
 export type LongreadImage = { fileId: string | null; alt: string; caption: string; width: number; align: 'start' | 'center' | 'end' };
-export type LongreadChapter = { id: string; title: string; hidden: boolean; anchor: string; cover?: LongreadImage | null; blocks: LongreadBlock[] };
+export type LongreadChapter = { id: string; title: string; hidden: boolean; anchor: string; cover?: LongreadImage | null; background?: string | null; blocks: LongreadBlock[] };
 export type LongreadDraft = {
   /** The course lesson the files and exercises of the document hang on; null for a longread used in no course. */
   lessonId: string | null; longreadId?: string | null; revision: number; schemaVersion: number;
-  settings: { readingOrder: 'free' | 'sequential'; requiredChapters: number; tableOfContents: 'expanded' | 'collapsed' | 'off'; direction: 'ltr' | 'rtl'; allowCopy: boolean; cover?: LongreadImage | null; grading?: { mode: 'none' | 'test'; assessmentId: string | null } };
+  settings: { readingOrder: 'free' | 'sequential'; requiredChapters: number; tableOfContents: 'expanded' | 'collapsed' | 'off'; direction: 'ltr' | 'rtl'; allowCopy: boolean; cover?: LongreadImage | null; theme?: LongreadTheme; grading?: { mode: 'none' | 'test'; assessmentId: string | null } };
   chapters: LongreadChapter[];
 };
 export type SaveLongread = {
   revision: number; settings: LongreadDraft['settings'];
-  chapters: { id?: string; title: string; hidden: boolean; cover?: LongreadImage | null; blocks: { id?: string; type: string; schemaVersion: number; title: string | null; hidden: boolean; content: Record<string, unknown> }[] }[];
+  chapters: { id?: string; title: string; hidden: boolean; cover?: LongreadImage | null; background?: string | null; blocks: { id?: string; type: string; schemaVersion: number; title: string | null; hidden: boolean; content: Record<string, unknown> }[] }[];
 };
 /** An editor addresses the document either by a lesson (`<id>`) or by the longread itself (`longread:<id>`). */
 export const longreadTarget = (longreadId: string) => `longread:${longreadId}`;
@@ -27,6 +28,9 @@ const entityPrefix = 'longread:';
 export const longreadPath = (id: string) => id.startsWith(entityPrefix) ? `/longreads/${encodeURIComponent(id.slice(entityPrefix.length))}` : `/lessons/${encodeURIComponent(id)}/longread`;
 const draftPath = (id: string) => id.startsWith(entityPrefix) ? `${longreadPath(id)}/draft` : longreadPath(id);
 export const resolveLongreadEmbed = (id: string, input: string) => apiRequest<EmbedSource>(`${longreadPath(id)}/embed/resolve`, { method: 'POST', body: JSON.stringify({ input }) });
+/** PR 557: the look new longreads start with; saving it is for administrators. */
+export const getDefaultLongreadTheme = () => apiRequest<{ theme: LongreadTheme | null }>('/longreads/default-theme');
+export const saveDefaultLongreadTheme = (theme: LongreadTheme) => apiRequest<{ theme: LongreadTheme }>('/longreads/default-theme', { method: 'PUT', body: JSON.stringify(theme) });
 export const getLongreadDraft = (id: string) => apiRequest<LongreadDraft>(draftPath(id));
 export const saveLongreadDraft = (id: string, input: SaveLongread) => apiRequest<LongreadDraft>(draftPath(id), { method: 'PUT', body: JSON.stringify(input) });
 
@@ -59,7 +63,7 @@ export const getLongread = (longreadId: string, signal?: AbortSignal) => apiRequ
 
 
 export type ReaderBlock = { id?: string; question?: PublicExerciseQuestion; type: string; schemaVersion: number; title?: string | null; hidden?: boolean; content: unknown };
-export type ReaderChapter = { title: string; anchor: string; cover?: LongreadImage | null; blocks: ReaderBlock[] };
+export type ReaderChapter = { title: string; anchor: string; cover?: LongreadImage | null; background?: string; blocks: ReaderBlock[] };
 export type LongreadReaderDocument = {
   completion?: LongreadCompletion;
   lessonId: string; version: number | null; schemaVersion: number; preview: boolean; draftRevision?: number;

@@ -3,6 +3,8 @@ import { ExerciseRuntime } from '../longread-exercises/ExerciseRuntime.js';
 import { LongreadMediaContext, MediaImage } from '../longread-files/Media.js';
 import { MediaPlaybackProvider } from '../longread-media/MediaPlayback.js';
 import { safeImage } from './model.js';
+import { ThemeFontFaces } from '../longread-theme/FontFaces.js';
+import { readBackground, themeProps } from '../longread-theme/model.js';
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LongreadReaderDocument } from '../../shared/api/longreads.js';
@@ -55,6 +57,7 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
     return () => { observer.disconnect(); cancelAnimationFrame(frame); clearTimeout(timer); };
   }, [chapter, data.navigation.headingIndex, onBookmark]);
   if (!chapter) return <p role="alert">{t('longreadReader.unavailable')}</p>;
+  const look = themeProps(data.settings.theme), background = readBackground(chapter.background);
   const currentIndex = data.chapters.indexOf(chapter);
   async function navigate(anchor: string, index?: number | null) {
     if (busy) return;
@@ -66,7 +69,8 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
       {entry.children.length > 0 && toc(entry.children)}
     </li>)}</ul>;
   }
-  return <CompletionRuntime data={data} onUpdate={onUpdate}><MediaPlaybackProvider key={data.lessonId}><LongreadMediaContext.Provider value={{ lessonId: data.lessonId, version: data.version }}><section className="longread-reader" dir={data.settings.direction} style={{ minWidth: 0, width: '100%' }} aria-label={t('longreadReader.reader')}>
+  return <CompletionRuntime data={data} onUpdate={onUpdate}><MediaPlaybackProvider key={data.lessonId}><LongreadMediaContext.Provider value={{ lessonId: data.lessonId, version: data.version }}><section className={`longread-reader${look ? ` ${look.className}` : ''}`} dir={data.settings.direction} style={{ minWidth: 0, width: '100%', ...look?.style }} aria-label={t('longreadReader.reader')}>
+    <ThemeFontFaces theme={data.settings.theme} />
     {safeImage(data.settings.cover) && <MediaImage image={data.settings.cover} />}
     {data.preview && <p role="note">{t('longreadReader.previewNotice')}</p>}
     <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBlock: 16 }}>
@@ -87,8 +91,10 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
       <article ref={article} style={{ ...card, flex: '4 1 480px', overflowWrap: 'anywhere' }}>
         <h2 data-chapter-title tabIndex={-1} style={{ marginTop: 0, scrollMarginTop: 100 }}>{chapter.title}</h2>
         {safeImage(chapter.cover) && <MediaImage image={chapter.cover} />}
+        <div className={background ? 'lr-bg' : undefined} style={background ? { '--lr-bg': background } as CSSProperties : undefined}>
         <ExerciseRuntime key={`${data.lessonId}:${data.version}:${data.preview}`} data={data}><LongreadContent blocks={chapter.blocks} chapter={chapter.anchor} allowCopy={data.settings.allowCopy} navigate={(anchor) => void navigate(anchor)} t={t} /></ExerciseRuntime>
         {!chapter.blocks.length && <p>{t('longreadReader.emptyChapter')}</p>}
+        </div>
         {data.completion && !data.preview && <CompletionStatus completion={data.completion} currentAnchor={chapter.anchor} />}
         <nav aria-label={t('longreadReader.navigation')} style={{ marginTop: 24, justifyContent: 'space-between' }}>
           <button className="admin-btn admin-btn--secondary" style={control} type="button" disabled={busy || !data.navigation.previousAnchor} onClick={() => data.navigation.previousAnchor && void navigate(data.navigation.previousAnchor)}>{t('longreadReader.previous')}</button>

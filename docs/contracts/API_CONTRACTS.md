@@ -2213,6 +2213,31 @@ lookup), redirects are followed by hand at most 3 times and each target is check
 one HTTPS picture address are returned; no HTML is stored. A refused address answers 400, an unreachable or unreadable
 page 502.
 
+## Look of a longread (PR 557)
+
+Everything is data (a colour, a preset name, a file id); the reader turns it into CSS variables by allowlist. No CSS or HTML is stored.
+
+- The longread settings may carry `theme: { accent: '#RRGGBB' | null, headingFont, bodyFont }` (strict). A font is
+  `{ kind: 'preset', preset: 'system' | 'serif' | 'rounded' | 'mono' }` or
+  `{ kind: 'custom', fileId, name (1–80), rightsConfirmed: true }`: the author confirms the right to use the font, and a custom font
+  cannot be saved without it. The accent must read on white (WCAG AA, contrast at least 4.5), otherwise 400. On the dark page the
+  reader lightens the accent until it reads there too; in the high-contrast mode the mode's own colours win.
+- A chapter may carry `background: '#RRGGBB' | null` (column `longread_chapters.background`, a DB check allows only that form).
+  It must keep the dark page text readable (contrast at least 4.5), otherwise 400; on the dark page it is only a faint tint.
+  Save leaves an omitted `background` unchanged and clears it with `null`; duplicate, publish (snapshot), restore and the learner
+  read carry it.
+- Custom font files are owned files of the longread like pictures: `font/woff2` (`.woff2`) and `font/woff` (`.woff`), the file
+  header (`wOF2`/`wOFF`) and the declared length are checked after the upload, at most **2 MiB**; the same upload, scan and
+  immutability rules apply. Fonts are accepted only by the longread file routes (every other upload path still refuses them) and are
+  never attachments. A reference to a file that is not a font, or is not in this longread, answers 400; publishing needs the font
+  scanned. The reader loads the font through the same short-lived file address as a picture (`font-src` allows `https:`), and the
+  text stays in the system font until it arrives or if it cannot be loaded.
+- `GET /longreads/default-theme` (`lessonsCreate`) answers `{ theme: LongreadTheme | null }`: the look new standalone longreads
+  start with (an invalid stored value is ignored). `PUT /longreads/default-theme` (administrator only) takes a theme, refuses a
+  custom font (a font belongs to one longread's files) and a pale accent, and is audited as `longread.default_theme_changed`
+  (target `organization`). The value lives in `organizations.longread_default_theme`.
+- Block templates (15 ready sets built from ordinary blocks) are created in the editor and need no API.
+
 ## Continue button look and grading by a test (PR 555)
 
 - The `continue` block content may carry `label` (text, at most 60 characters, trimmed; empty means the default word) and `color`

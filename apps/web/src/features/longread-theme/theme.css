@@ -1,0 +1,14 @@
+/* PR 557: the look of a longread. Colours come from validated variables set by the reader; contrast mode keeps its own colours. */
+@layer features {
+  .lr-themed{font-family:var(--lr-body)}
+  .lr-themed :is(h1,h2,h3,h4){font-family:var(--lr-heading)}
+  .lr-accent{--color-primary:var(--lr-accent-light);--color-on-primary:#fff}
+  [data-theme=dark] .lr-accent{--color-primary:var(--lr-accent-dark);--color-on-primary:#10131a}
+  .lr-bg{padding:16px;border-radius:12px;background:var(--lr-bg)}
+  [data-theme=dark] .lr-bg{background:color-mix(in srgb,var(--lr-bg) 16%,transparent)}
+  [data-theme=contrast] .lr-bg{background:none}
+  .lr-theme__row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-block:12px}
+  .lr-theme__row>*{min-width:0}
+  .lr-theme__custom{flex-basis:100%}
+  .lr-theme__sample{border:1px solid var(--color-border);border-radius:12px;padding:16px;margin-block:12px}
+}

@@ -1,5 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
-import { collectFileIds, normalizeFileId, validateLongreadFileMetadata, validateLongreadObject } from './longread-files.validation.js';
+import { validateUploadMetadata } from './upload.validation.js';
+import { collectFileIds, isLongreadAttachment, isLongreadFont, normalizeFileId, validateLongreadFileMetadata, validateLongreadObject } from './longread-files.validation.js';
 
 import { compound, officeZip } from '../../integration/longread-files.fixtures.js';
 const read = (bytes: Buffer) => async (start: number, end: number) => bytes.subarray(start, end + 1);
@@ -11,6 +12,22 @@ describe('longread upload policy and bounded content inspection', () => {
   ])('permits %s with matching metadata and the 50 MB boundary', (extension, type) => {
     expect(() => validateLongreadFileMetadata(`file.${extension}`, type, 50 * 1024 * 1024)).not.toThrow();
     expect(() => validateLongreadFileMetadata(`file.${extension}`, type, 50 * 1024 * 1024 + 1)).toThrow(BadRequestException);
+  });
+  it('PR 557: accepts WOFF2/WOFF fonts for longreads only, up to 2 MiB, and checks the header and the declared length', async () => {
+    const font = (signature: string, size = 64) => { const bytes = Buffer.alloc(size); bytes.write(signature, 0, 'latin1'); bytes.writeUInt32BE(size, 8); return bytes; };
+    for (const [name, type, signature] of [['Brand.woff2', 'font/woff2', 'wOF2'], ['Brand.woff', 'font/woff', 'wOFF']] as const) {
+      const bytes = font(signature), meta = { fileName: name, mimeType: type, sizeBytes: bytes.length };
+      expect(() => validateLongreadFileMetadata(name, type, 2 * 1024 * 1024)).not.toThrow();
+      expect(() => validateLongreadFileMetadata(name, type, 2 * 1024 * 1024 + 1)).toThrow(BadRequestException);
+      await expect(validateLongreadObject(meta, read(bytes))).resolves.toBeUndefined();
+      await expect(validateLongreadObject(meta, read(font('abcd')))).rejects.toThrow();
+      await expect(validateLongreadObject({ ...meta, sizeBytes: 65 }, read(Buffer.concat([bytes, Buffer.alloc(1)])))).rejects.toThrow();
+    }
+    expect(() => validateLongreadFileMetadata('Brand.ttf', 'font/woff2', 100)).toThrow();
+    expect(() => validateLongreadFileMetadata('Brand.woff2', 'font/ttf', 100)).toThrow();
+    expect(() => validateUploadMetadata('Brand.woff2', 'font/woff2', 100)).toThrow(BadRequestException);
+    expect(isLongreadAttachment('font/woff2')).toBe(false);
+    expect(isLongreadFont('font/woff')).toBe(true);
   });
   it.each(['evil.svg', 'image.png.exe', 'folder/file.png', '../file.png', 'image.pdf'])('rejects misleading or unsafe image metadata: %s', (name) => expect(() => validateLongreadFileMetadata(name, 'image/png', 100)).toThrow());
   it.each([

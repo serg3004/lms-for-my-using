@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { chapterBackgroundSchema, longreadThemeSchema } from '@lms/shared/longread-theme';
 import { blockTypeSchema, imageContentSchema, LONGREAD_SCHEMA_VERSION } from './longread-blocks.js';
 
 export const MAX_CHAPTERS = 200;
@@ -16,6 +17,8 @@ export const longreadSettingsSchema = z.object({
   direction: z.enum(['ltr', 'rtl']).default('ltr'),
   allowCopy: z.boolean().default(true),
   cover: imageContentSchema.nullable().optional(),
+  /** PR 557: accent colour and fonts; absent = the plain look. */
+  theme: longreadThemeSchema.optional(),
   /** PR 555: the longread is graded by one of its tests (its last final result) or not graded at all (the default). */
   grading: z.object({ mode: z.enum(['none', 'test']).default('none'), assessmentId: uuid.nullable().default(null) }).strict().optional(),
 }).strict();
@@ -44,6 +47,8 @@ export const saveChapterSchema = z.object({
   title: z.string().trim().min(1).max(200),
   hidden: z.boolean().default(false),
   cover: imageContentSchema.nullable().optional(),
+  /** PR 557: background colour of the chapter (light enough for the page text); null/absent = none. */
+  background: chapterBackgroundSchema.nullable().optional(),
   blocks: z.array(saveBlockSchema).max(MAX_BLOCKS_PER_CHAPTER),
 }).strict();
 

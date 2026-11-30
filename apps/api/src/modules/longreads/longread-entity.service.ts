@@ -1,4 +1,5 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { longreadThemeSchema, themeFontFileIds, type LongreadTheme } from '@lms/shared/longread-theme';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 
@@ -96,19 +97,36 @@ export class LongreadEntityService {
     };
   }
 
+  /** PR 557: the look new longreads start with (null = the plain look). A stored value that no longer passes the rules is ignored. */
+  async defaultTheme(organizationId: string): Promise<LongreadTheme | null> {
+    const organization = await this.prisma.organization.findUnique({ where: { id: organizationId }, select: { longreadDefaultTheme: true } });
+    const parsed = longreadThemeSchema.safeParse(organization?.longreadDefaultTheme ?? undefined);
+    return organization?.longreadDefaultTheme && parsed.success ? parsed.data : null;
+  }
+
+  /** Only an administrator sets it. A custom font belongs to one longread's files, so the default holds presets only. */
+  async saveDefaultTheme(user: CourseScopedUser, input: unknown) {
+    const theme = longreadThemeSchema.parse(input);
+    if (themeFontFileIds(theme).length) throw new BadRequestException('A custom font cannot be the default: choose a ready font');
+    await this.prisma.organization.update({ where: { id: user.organizationId }, data: { longreadDefaultTheme: theme } });
+    await this.auditLog.record({ organizationId: user.organizationId, actorId: user.id, action: 'longread.default_theme_changed', targetType: 'organization', targetId: user.organizationId, summary: 'Changed the default longread theme' });
+    return { theme };
+  }
+
   /** A longread that belongs to no course yet: one document with one empty chapter. */
   async create(user: CourseScopedUser, title: string, folderId: string | null = null) {
     await this.longreads.ensureEnabled(user.organizationId);
     // Folders are managed by administrators; a longread of an instructor is created at the root level.
     if (folderId && this.policy.isInstructorScoped(user)) throw new ForbiddenException('Not allowed');
     await assertLibraryFolder(this.prisma, user.organizationId, 'longread', folderId);
+    const theme = await this.defaultTheme(user.organizationId);
     const created = await this.prisma.$transaction(async (tx: Tx) => {
       const id = randomUUID();
       const longread = await tx.longread.create({
         data: { id, organizationId: user.organizationId, title, slug: `longread-${id.slice(0, 8)}`, createdBy: user.id, folderId }, select: { id: true, title: true },
       });
       const document = await tx.longreadDocument.create({
-        data: { organizationId: user.organizationId, longreadId: id, schemaVersion: LONGREAD_SCHEMA_VERSION, settings: longreadSettingsSchema.parse({}) }, select: { id: true },
+        data: { organizationId: user.organizationId, longreadId: id, schemaVersion: LONGREAD_SCHEMA_VERSION, settings: longreadSettingsSchema.parse(theme ? { theme } : {}) }, select: { id: true },
       });
       await tx.longreadChapter.create({ data: { organizationId: user.organizationId, documentId: document.id, order: 0, title: 'Глава 1', anchor: newAnchor() } });
       return longread;

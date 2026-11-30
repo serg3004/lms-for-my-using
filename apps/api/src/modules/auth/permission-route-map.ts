@@ -287,6 +287,7 @@ export const permissionRouteMap: Readonly<Record<string, readonly PermissionActi
   'LongreadAssignmentsController.renewLink': ['longread.edit'],
   'LongreadAssignmentsController.revokeLink': ['longread.edit'],
   'LongreadAssignmentsController.openLink': ['longread.read'],
+  'LongreadEntityController.defaultTheme': ['longread.edit'],
   'LongreadEntityController.questions': ['longread.edit'],
   'LongreadEntityController.saveQuestion': ['longread.edit'],
   'LongreadEntityController.previewExercise': ['longread.edit'],

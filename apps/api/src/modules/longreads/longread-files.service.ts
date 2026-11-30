@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { PrismaService } from '../../database/prisma.service.js';
 import { CourseMaterialsService, MaterialMalwareScanService, MaterialMultipartUploadService } from '../course-materials/public.js';
-import { UploadService, collectFileIds, isLongreadImage, isLongreadAudio, isLongreadVideo, validateLongreadFileMetadata, validateUploadFile } from '../upload/public.js';
+import { UploadService, collectFileIds, isLongreadImage, isLongreadAudio, isLongreadVideo, isLongreadFont, FONT_MIME_TYPES, validateLongreadFileMetadata, validateUploadFile } from '../upload/public.js';
 import type { CurrentUser } from '../auth/public.js';
 import { LongreadsService } from './longreads.service.js';
 import { documentWhere, placementLessons, refLessonId, type DocRef } from './longread-document-ref.js';
@@ -50,7 +50,7 @@ export class LongreadFilesService {
   }
   async upload(ref: DocRef, fileId: string, organizationId: string, file: Express.Multer.File) {
     const expected = await this.owned(ref, fileId, organizationId);
-    validateLongreadFileMetadata(file.originalname, file.mimetype, file.size); validateUploadFile(file);
+    validateLongreadFileMetadata(file.originalname, file.mimetype, file.size); validateUploadFile(file, FONT_MIME_TYPES);
     if (expected.fileName !== file.originalname || expected.mimeType !== file.mimetype || expected.sizeBytes !== file.size) throw new BadRequestException('Uploaded file differs from declared metadata');
     await this.reserve(ref, fileId, organizationId);
     try {
@@ -83,7 +83,7 @@ export class LongreadFilesService {
     if (file.status !== 'active' || file.scanStatus !== 'available' || !file.objectKey) throw new NotFoundException('Longread file not found');
     const configuredTtl = Number(process.env['S3_PRESIGNED_TTL_SECONDS'] ?? 300);
     const expiresIn = Number.isFinite(configuredTtl) ? Math.min(300, Math.max(1, Math.floor(configuredTtl))) : 300;
-    const inline = isLongreadImage(file.mimeType ?? '') || isLongreadAudio(file.mimeType ?? '') || isLongreadVideo(file.mimeType ?? '');
+    const inline = isLongreadImage(file.mimeType ?? '') || isLongreadAudio(file.mimeType ?? '') || isLongreadVideo(file.mimeType ?? '') || isLongreadFont(file.mimeType ?? '');
     const url = inline ? await this.storage.getInlinePresignedUrl(file.objectKey, file.mimeType!, expiresIn) : await this.storage.getPresignedUrl(file.objectKey, file.fileName!, expiresIn);
     return { url, expiresIn, fileName: file.fileName, mimeType: file.mimeType, sizeBytes: file.sizeBytes };
   }
