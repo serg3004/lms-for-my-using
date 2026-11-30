@@ -4152,6 +4152,27 @@
     "requiredMark": "*",
     "selectedCount": "已选择：{{count}}"
   },
+  "longreadCanvas": {
+    "gallery": "内容块库",
+    "search": "按名称搜索",
+    "recent": "最近使用",
+    "noMatches": "未找到内容块",
+    "sample": "示例文本",
+    "insertAt": "在第 {{number}} 个位置插入内容块",
+    "dragChapter": "拖动章节“{{name}}”",
+    "dragBlock": "拖动内容块“{{name}}”",
+    "dragHelp": "使用鼠标或手指拖动。使用键盘时，按住 Alt 并按向上或向下箭头键。",
+    "moved": "已移至第 {{number}} 个位置",
+    "blockActions": "内容块“{{name}}”的操作",
+    "groups": {
+      "text": "文本和标题",
+      "lists": "列表",
+      "callouts": "引用和提示框",
+      "media": "媒体",
+      "layout": "分栏和表格",
+      "interactive": "交互内容"
+    }
+  },
   "longread": {
     "usedIn": "使用位置",
     "usedInNone": "此长文尚未用于任何课程。",

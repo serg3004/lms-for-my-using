@@ -336,6 +336,7 @@ for (const role of ['admin', 'instructor'] as const) for (const width of [375, 1
     await blocks.nth(0).scrollIntoViewIfNeeded();
     await expectVisualMatch(page, `${role}-longread-playback-editor-${width}`, false, { fullPage: false, maxDiffPixels: 3000 });
     for (const [index, name] of [[1, 'video'], [2, 'embed']] as const) {
+      await blocks.nth(index).locator('.lr-block-label').click();
       await blocks.nth(index).scrollIntoViewIfNeeded();
       await expectVisualMatch(page, `${role}-longread-playback-editor-${name}-${width}`, false, { fullPage: false, maxDiffPixels: 3000 });
     }

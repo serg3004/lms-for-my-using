@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { longreadEditorServer, longreadLessonId } from '../fixtures/longread-editor.js';
+import { addLongreadBlock, longreadEditorServer, longreadLessonId } from '../fixtures/longread-editor.js';
 
 const types = { timeline: 'Таймлайн', flashcards: 'Флеш-карточки', markedimage: 'Маркированное изображение', imagetext: 'Текст на изображении', linkpreview: 'Ссылка с превью', dialogue: 'Диалог' };
 
@@ -7,8 +7,7 @@ test('PR 556: the six new blocks are added, valid from the start and saved', asy
   const server = longreadEditorServer(); await server.attach(page);
   await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: '2. Практика', exact: true }).click();
   for (const type of Object.keys(types)) {
-    await page.getByLabel('Тип нового блока', { exact: true }).selectOption(type);
-    await page.getByRole('button', { name: 'Добавить блок', exact: true }).click();
+    await addLongreadBlock(page, type);
   }
   await expect.poll(() => server.snapshot().chapters[1]!.blocks.map((block) => block.type)).toEqual(Object.keys(types));
   const [timeline, flashcards] = server.snapshot().chapters[1]!.blocks;
@@ -19,8 +18,7 @@ test('PR 556: the six new blocks are added, valid from the start and saved', asy
 test('PR 556: an author edits a timeline and flash cards, and a card flips by button', async ({ page }) => {
   const server = longreadEditorServer(); await server.attach(page);
   await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: '2. Практика', exact: true }).click();
-  await page.getByLabel('Тип нового блока', { exact: true }).selectOption('flashcards');
-  await page.getByRole('button', { name: 'Добавить блок', exact: true }).click();
+  await addLongreadBlock(page, 'flashcards');
   await page.getByLabel('Лицевая сторона', { exact: true }).first().fill('Что делать при тревоге?');
   await page.getByLabel('Оборотная сторона', { exact: true }).first().fill('Остановить работу');
   await page.getByRole('button', { name: 'Добавить карточку', exact: true }).click();
@@ -37,8 +35,7 @@ test('PR 556: a link preview is fetched by the server and a refused address show
     return new URL(url).hostname === 'news.example.com' ? route.fulfill({ json: { url, title: 'Новости цеха', description: 'Свежие правила', siteName: 'Example', imageUrl: null } }) : route.fulfill({ status: 400, json: { message: 'Only public HTTPS addresses are supported' } });
   });
   await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: '2. Практика', exact: true }).click();
-  await page.getByLabel('Тип нового блока', { exact: true }).selectOption('linkpreview');
-  await page.getByRole('button', { name: 'Добавить блок', exact: true }).click();
+  await addLongreadBlock(page, 'linkpreview');
   await page.getByLabel('Адрес страницы (только https)').fill('https://10.0.0.1/admin');
   await page.getByRole('button', { name: 'Получить превью', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Не удалось получить превью');

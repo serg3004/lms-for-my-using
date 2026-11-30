@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { addLongreadBlock } from '../fixtures/longread-editor.js';
 import { fillRich } from '../fixtures/rich-fill.js';
 import { longreadPlaybackServer, playbackFiles } from '../fixtures/longread-playback.js';
 
@@ -118,6 +119,8 @@ test('a failed provider frame leaves the source link usable and other media work
 
 test('the editor replaces iframe HTML with the server identity and preserves it after reload', async ({ page }) => {
   const server = longreadPlaybackServer(), editor = await server.editor(page);
+  const embed = page.locator('.lr-block').nth(2).locator('.lr-block-label');
+  await embed.click();
   await page.getByLabel('Ссылка YouTube/Vimeo или код iframe', { exact: true }).fill('<iframe src="https://www.youtube.com/embed/abcdefghijk" allowfullscreen></iframe>');
   await page.getByRole('button', { name: 'Применить источник', exact: true }).click();
   await expect.poll(() => server.resolved.length).toBeGreaterThan(0);
@@ -125,11 +128,12 @@ test('the editor replaces iframe HTML with the server identity and preserves it 
   await page.getByLabel('Ссылка YouTube/Vimeo или код iframe', { exact: true }).fill('https://vimeo.com/123456789');
   await page.getByRole('button', { name: 'Применить источник', exact: true }).click();
   await expect.poll(() => JSON.stringify(editor.snapshot())).toContain('123456789');
-  await page.reload(); await expect(page.getByRole('button', { name: 'Загрузить видео Vimeo', exact: true })).toBeVisible();
+  await page.reload(); await embed.click(); await expect(page.getByRole('button', { name: 'Загрузить видео Vimeo', exact: true })).toBeVisible();
 });
 
 test('dangerous iframe input stays text and rejection never overwrites the saved source', async ({ page }) => {
   const server = longreadPlaybackServer(), editor = await server.editor(page); const before = editor.snapshot();
+  await page.locator('.lr-block').nth(2).locator('button[aria-pressed]').click();
   for (const input of ['javascript:window.mediaAttack=1', '<iframe srcdoc="<script>window.mediaAttack=1</script>"></iframe>', '<iframe src="https://evil.example"></iframe>']) {
     await page.getByLabel('Ссылка YouTube/Vimeo или код iframe', { exact: true }).fill(input);
     await page.getByRole('button', { name: 'Применить источник', exact: true }).click();
@@ -142,7 +146,7 @@ test('dangerous iframe input stays text and rejection never overwrites the saved
 test('audio upload uses the existing pipeline and creates a playable draft block', async ({ page }) => {
   const server = longreadPlaybackServer(), editor = await server.editor(page, { empty: true });
   await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: '2. Практика', exact: true }).click();
-  await page.getByLabel('Тип нового блока', { exact: true }).selectOption('audio'); await page.getByRole('button', { name: 'Добавить блок', exact: true }).click();
+  await addLongreadBlock(page, 'audio');
   await page.getByLabel('Загрузить или заменить аудио', { exact: true }).setInputFiles(asset('longread-audio.mp3'));
   await expect.poll(() => server.files.uploaded.length).toBe(1);
   await expect.poll(() => page.locator('audio').evaluate((node) => (node as HTMLAudioElement).duration)).toBeGreaterThan(40);
@@ -153,7 +157,7 @@ test('audio upload uses the existing pipeline and creates a playable draft block
 test('video upload, poster, caption, width and external source survive draft save', async ({ page }) => {
   const server = longreadPlaybackServer(), editor = await server.editor(page, { empty: true });
   await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: '2. Практика', exact: true }).click();
-  await page.getByLabel('Тип нового блока', { exact: true }).selectOption('video'); await page.getByRole('button', { name: 'Добавить блок', exact: true }).click();
+  await addLongreadBlock(page, 'video');
   await page.getByLabel('Загрузить или заменить видео', { exact: true }).setInputFiles(asset('longread-video.mp4'));
   await page.locator('summary').filter({ hasText: /^Постер видео$/ }).click();
   await page.getByLabel('Загрузить или заменить изображение', { exact: true }).setInputFiles(asset('longread-safety.png'));

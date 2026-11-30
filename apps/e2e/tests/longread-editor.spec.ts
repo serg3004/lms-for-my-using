@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { mockLongreadPreview } from '../fixtures/longread-reader.js';
 import { fillRich } from '../fixtures/rich-fill.js';
-import { longreadCompositeFixture, longreadCourseId, longreadEntityId, longreadEditorServer, longreadFixture, longreadLessonId } from '../fixtures/longread-editor.js';
+import { addLongreadBlock, longreadGallery, longreadCompositeFixture, longreadCourseId, longreadEntityId, longreadEditorServer, longreadFixture, longreadLessonId } from '../fixtures/longread-editor.js';
 
 test('creating a longread from the lesson form opens its draft editor', async ({ page }) => {
   const server = longreadEditorServer(); await server.attach(page);
@@ -22,8 +23,7 @@ test('creates H1-H3, quote, note, divider and code with their properties', async
   const server = longreadEditorServer(); await server.attach(page);
   await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: '2. Практика', exact: true }).click();
   for (const type of ['heading', 'quote', 'note', 'divider', 'code']) {
-    await page.getByLabel('Тип нового блока', { exact: true }).selectOption(type);
-    await page.getByRole('button', { name: 'Добавить блок', exact: true }).click();
+    await addLongreadBlock(page, type);
     if (type === 'heading') {
       await page.getByRole('textbox', { name: 'Текст', exact: true }).fill('Правила');
       for (const level of ['1', '3', '2']) await page.getByLabel('Уровень заголовка', { exact: true }).selectOption(level);
@@ -45,8 +45,11 @@ test('block names, visibility, duplication and movement persist with new identit
   const server = longreadEditorServer(); await server.attach(page);
   const properties = page.getByRole('complementary', { name: 'Свойства блока', exact: true });
   await properties.getByLabel('Название блока', { exact: true }).fill('Инструкция');
-  await properties.getByRole('button', { name: 'Скрыть', exact: true }).click();
-  await properties.getByRole('button', { name: 'Создать копию', exact: true }).click();
+  const actions = page.getByRole('button', { name: 'Действия с блоком «Инструкция»', exact: true });
+  await actions.click();
+  await page.getByRole('menuitem', { name: 'Скрыть', exact: true }).click();
+  await actions.click();
+  await page.getByRole('menuitem', { name: 'Создать копию', exact: true }).click();
   await properties.getByLabel('Переместить в главу', { exact: true }).selectOption(longreadFixture.chapters[1]!.id);
   await expect.poll(() => server.snapshot().chapters[1]!.blocks.length).toBe(1);
   const original = server.snapshot().chapters[0]!.blocks[0]!, copy = server.snapshot().chapters[1]!.blocks[0]!;
@@ -68,7 +71,7 @@ test('unknown block content is preserved without rendering active HTML', async (
 test('two chapters, formatting, three list levels and code survive closing and reopening', async ({ page, context }) => {
   const server = longreadEditorServer(); await server.attach(page);
   await page.getByLabel('Название главы', { exact: true }).fill('Введение и правила');
-  await expect(page.getByRole('status')).toContainText('Сохранено');
+  await expect(page.locator('.lr-save-status')).toContainText('Сохранено');
   await expect.poll(() => server.writes.length).toBe(1);
   const saved = server.snapshot();
   await page.close(); const reopened = await context.newPage(); await server.attach(reopened);
@@ -77,6 +80,7 @@ test('two chapters, formatting, three list levels and code survive closing and r
   expect(saved.chapters).toHaveLength(2);
   expect(saved.chapters[0]!.blocks[0]!.content).toEqual({ runs: [{ text: 'Безопасная работа', bold: true }, { text: ' начинается с подготовки. ' }, { text: 'Инструкция', italic: true, underline: true, href: 'https://example.invalid/guide' }] });
   expect(saved.chapters[0]!.blocks[1]!.content.items).toMatchObject([{ level: 1 }, { level: 2 }, { level: 3 }]);
+  await reopened.getByRole('button', { name: '3. Код', exact: true }).click();
   await expect(reopened.getByLabel('Текст кода', { exact: true })).toHaveValue('const ready = true;\n// Код остаётся текстом');
 });
 
@@ -119,6 +123,7 @@ test('list nesting stops at level three and pasted code is never executed', asyn
   await expect(page.getByRole('button', { name: 'Увеличить отступ', exact: true })).toBeDisabled();
   await list.press('Tab'); await list.press('Tab');
   expect(await list.locator('ul ul ul ul').count()).toBe(0);
+  await page.getByRole('button', { name: '3. Код', exact: true }).click();
   await page.getByLabel('Текст кода', { exact: true }).fill('<script>window.codeAttack = true</script>');
   await expect.poll(() => server.snapshot().revision).toBeGreaterThan(1);
   expect(await page.evaluate(() => 'codeAttack' in window)).toBe(false);
@@ -143,16 +148,19 @@ test('two windows conflict without overwriting; local edits can be copied and th
 
 test('chapter and block actions, keyboard reordering, confirmation, undo and redo', async ({ page }) => {
   const server = longreadEditorServer(); await server.attach(page);
-  const chapterActions = page.getByRole('group', { name: 'Действия с главой' });
-  await chapterActions.getByRole('button', { name: 'Скрыть', exact: true }).click();
-  await chapterActions.getByRole('button', { name: 'Создать копию', exact: true }).click();
+  const chapterAction = async (name: string) => {
+    await page.getByRole('button', { name: 'Действия с главой' }).click();
+    await page.getByRole('menuitem', { name, exact: true }).click();
+  };
+  await chapterAction('Скрыть');
+  await chapterAction('Создать копию');
   await expect(page.getByLabel('Название главы', { exact: true })).toHaveValue('Введение (копия)');
   await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: /2\. Введение \(копия\)/ }).press('Alt+ArrowUp');
-  await chapterActions.getByRole('button', { name: 'Удалить', exact: true }).click();
+  await chapterAction('Удалить');
   await page.getByRole('dialog').press('ControlOrMeta+z');
-  await expect(page.locator('.lr-chapters button')).toHaveCount(3);
+  await expect(page.locator('.lr-chapter-link')).toHaveCount(3);
   await page.getByRole('dialog').getByRole('button', { name: 'Отмена', exact: true }).click();
-  await chapterActions.getByRole('button', { name: 'Удалить', exact: true }).click();
+  await chapterAction('Удалить');
   await page.getByRole('dialog').getByRole('button', { name: 'Удалить', exact: true }).click();
   await page.getByRole('button', { name: 'Отменить', exact: true }).click();
   await page.getByRole('button', { name: 'Повторить правку', exact: true }).click();
@@ -165,10 +173,10 @@ test('failed autosave retains edits and retry works, including typing during a r
   await page.getByLabel('Название главы', { exact: true }).fill('Сохранить после ошибки');
   await expect(page.getByRole('alert')).toContainText('Не удалось сохранить');
   server.pause(); await page.getByRole('button', { name: 'Повторить', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Сохраняем');
+  await expect(page.locator('.lr-save-status')).toContainText('Сохраняем');
   await page.getByLabel('Название главы', { exact: true }).fill('Правка во время сохранения'); server.resume();
   await expect.poll(() => server.snapshot().chapters[0]!.title).toBe('Правка во время сохранения');
-  await expect(page.getByRole('status')).toContainText('Сохранено');
+  await expect(page.locator('.lr-save-status')).toContainText('Сохранено');
 });
 
 for (const locale of ['en', 'kk', 'zh'] as const) test(`editor controls are translated in ${locale}`, async ({ page }) => {
@@ -184,8 +192,7 @@ for (const denied of [403, 404]) test(`editor handles ${denied} without displayi
 test('table: add row and column, merge and split cells keep every text after reload', async ({ page }) => {
   const server = longreadEditorServer(); await server.attach(page);
   await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: '2. Практика', exact: true }).click();
-  await page.getByLabel('Тип нового блока', { exact: true }).selectOption('table');
-  await page.getByRole('button', { name: 'Добавить блок', exact: true }).click();
+  await addLongreadBlock(page, 'table');
   const cell = (row: number, column: number) => page.getByRole('textbox', { name: `Ячейка: строка ${row}, столбец ${column}`, exact: true });
   await fillRich(page, cell(1, 1), 'A'); await fillRich(page, cell(1, 2), 'B'); await fillRich(page, cell(2, 1), 'C'); await fillRich(page, cell(2, 2), 'D');
   await page.getByRole('button', { name: 'Строка ниже', exact: true }).click();
@@ -212,6 +219,7 @@ test('table: add row and column, merge and split cells keep every text after rel
 test('tabs convert to an accordion and back without losing order, titles or nested blocks', async ({ page }) => {
   const server = longreadEditorServer(longreadCompositeFixture()); await server.attach(page);
   const before = structuredClone(server.snapshot().chapters[0]!.blocks[1]!.content);
+  await page.getByRole('button', { name: '2. Вкладки', exact: true }).click();
   await page.getByRole('button', { name: 'Преобразовать в аккордеон', exact: true }).click();
   await expect.poll(() => server.snapshot().chapters[0]!.blocks[1]!.type).toBe('accordion');
   await expect(page.getByLabel('Название', { exact: true })).toHaveCount(2);
@@ -222,18 +230,22 @@ test('tabs convert to an accordion and back without losing order, titles or nest
 
 test('nested blocks can be added to a tab and a column, a tab can be removed, and a copy gets new ids', async ({ page }) => {
   const server = longreadEditorServer(longreadCompositeFixture()); await server.attach(page);
+  await page.getByRole('button', { name: '2. Вкладки', exact: true }).click();
   const tabs = page.getByRole('group', { name: 'Вкладки', exact: true });
   await tabs.getByRole('button', { name: '2. Работа', exact: true }).click();
   await page.getByRole('group', { name: 'Работа', exact: true }).getByRole('button', { name: 'Добавить вложенный блок' }).click();
   await expect.poll(() => (server.snapshot().chapters[0]!.blocks[1]!.content as { items: { blocks: unknown[] }[] }).items[1]!.blocks.length).toBe(2);
+  await page.getByRole('button', { name: '3. Колонки', exact: true }).click();
   await page.getByRole('group', { name: 'Колонка 2', exact: true }).getByLabel('Тип вложенного блока').selectOption('divider');
   await page.getByRole('group', { name: 'Колонка 2', exact: true }).getByRole('button', { name: 'Добавить вложенный блок' }).click();
   await expect.poll(() => (server.snapshot().chapters[0]!.blocks[2]!.content as { columns: { blocks: unknown[] }[] }).columns[1]!.blocks.length).toBe(2);
 
+  await page.getByRole('button', { name: '2. Вкладки', exact: true }).click();
+  await tabs.getByRole('button', { name: '2. Работа', exact: true }).click();
   await page.getByRole('region', { name: 'Вкладки: Работа' }).getByRole('button', { name: 'Удалить вкладку или раздел', exact: true }).click();
   await expect.poll(() => (server.snapshot().chapters[0]!.blocks[1]!.content as { items: unknown[] }).items.length).toBe(1);
-  await page.getByRole('button', { name: /^2\. Вкладки$/ }).click();
-  await page.getByRole('complementary', { name: 'Свойства блока', exact: true }).getByRole('button', { name: 'Создать копию', exact: true }).click();
+  await page.getByRole('button', { name: 'Действия с блоком «Вкладки»', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Создать копию', exact: true }).click();
   await expect.poll(() => server.snapshot().chapters[0]!.blocks.length).toBe(4);
   const ids = (block: { content: unknown }): string[] => JSON.stringify(block.content).match(/[0-9a-f]{8}-[0-9a-f-]{27}/g) ?? [];
   const [original, copy] = [server.snapshot().chapters[0]!.blocks[1]!, server.snapshot().chapters[0]!.blocks[2]!];
@@ -252,8 +264,7 @@ test('composite blocks fit a 375px screen without page scrolling', async ({ page
 test('the formatting window of the sheets opens on selected longread text and its colour, size and capitals are saved', async ({ page }) => {
   const server = longreadEditorServer(); await server.attach(page);
   await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: '2. Практика', exact: true }).click();
-  await page.getByLabel('Тип нового блока', { exact: true }).selectOption('paragraph');
-  await page.getByRole('button', { name: 'Добавить блок', exact: true }).click();
+  await addLongreadBlock(page, 'paragraph');
   const text = page.getByRole('textbox', { name: 'Текст', exact: true });
   await fillRich(page, text, 'Важно');
   await page.keyboard.press('ControlOrMeta+A'); await page.keyboard.press('Shift+F10');
@@ -270,8 +281,7 @@ test('the formatting window of the sheets opens on selected longread text and it
 test('PR 439: a longread paragraph is aligned in the formatting window, saved on the block and kept after reload; table cells have no alignment row', async ({ page }) => {
   const server = longreadEditorServer(); await server.attach(page);
   await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: '2. Практика', exact: true }).click();
-  await page.getByLabel('Тип нового блока', { exact: true }).selectOption('paragraph');
-  await page.getByRole('button', { name: 'Добавить блок', exact: true }).click();
+  await addLongreadBlock(page, 'paragraph');
   const text = page.getByRole('textbox', { name: 'Текст', exact: true });
   await fillRich(page, text, 'По центру');
   await page.keyboard.press('ControlOrMeta+A'); await page.keyboard.press('Shift+F10');
@@ -299,11 +309,12 @@ test('a longread without a course opens by its own address, shows where it is us
   await expect(used.getByText('Правка видна во всех курсах, где подключён лонгрид.')).toBeVisible();
   await expect(used.getByText('Ещё курсов, к которым у вас нет доступа: 1')).toBeVisible();
   await expect(used.getByText(/доступны после подключения/)).toHaveCount(0);
-  const types = await page.getByLabel('Тип нового блока', { exact: true }).locator('option').evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
+  await page.getByRole('button', { name: /^Вставить блок на позицию / }).last().click();
+  const types = await longreadGallery(page).locator('[data-block-type]').evaluateAll((options) => options.map((option) => option.getAttribute('data-block-type')));
+  await longreadGallery(page).press('Escape');
   expect(types).toContain('paragraph'); expect(types).toContain('embed');
   for (const kept of ['image', 'attachments', 'audio', 'video', 'exercise']) expect(types).toContain(kept);
-  await page.getByLabel('Тип нового блока', { exact: true }).selectOption('divider');
-  await page.getByRole('button', { name: 'Добавить блок', exact: true }).click();
+  await addLongreadBlock(page, 'divider');
   await expect.poll(() => server.snapshot().chapters[0]!.blocks.at(-1)?.type).toBe('divider');
 });
 
@@ -312,7 +323,8 @@ test('a longread used in a course lists the course and keeps the file blocks', a
   const server = longreadEditorServer(draft); await server.attach(page, { entity: { placements: 1 } });
   const used = page.getByRole('region', { name: 'Где используется', exact: true });
   await expect(used.getByRole('link', { name: 'Безопасность' })).toHaveAttribute('href', `/admin/courses/${longreadCourseId}`);
-  expect(await page.getByLabel('Тип нового блока', { exact: true }).locator('option[value="image"]').count()).toBe(1);
+  await page.getByRole('button', { name: /^Вставить блок на позицию / }).last().click();
+  await expect(longreadGallery(page).locator('[data-block-type="image"]')).toHaveCount(1);
   await expect(page.getByRole('region', { name: 'Где используется', exact: true }).getByText(/доступны после подключения/)).toHaveCount(0);
   void server;
 });
@@ -334,4 +346,77 @@ test('PR 551: a longread is taken out of a course from its "where it is used" pa
   await expect(used.getByText('Лонгрид пока не подключён ни к одному курсу.')).toBeVisible();
   expect(calls).toEqual([expect.stringMatching(/^DELETE .*\/placements\/38300000-0000-4000-8000-00000000000a$/)]);
   await expect(used.getByRole('button', { name: 'Подключить в курс' })).toBeVisible();
+});
+
+test('gallery inserts between blocks, supports slash, and keeps insertion in autosave and history', async ({ page }) => {
+  const server = longreadEditorServer();
+  await server.attach(page);
+  const gallery = longreadGallery(page);
+  const gap = page.getByRole('button', { name: 'Вставить блок на позицию 2', exact: true });
+  await gap.click();
+  const search = gallery.getByRole('searchbox', { name: 'Поиск по названию' });
+  await expect(search).toBeFocused();
+  await search.fill('Разделитель');
+  await expect(gallery.locator('.lr-gallery-sample hr')).toBeVisible();
+  await search.press('Enter');
+  const order = () => server.snapshot().chapters[0]!.blocks.map((block) => block.type);
+  await expect.poll(order).toEqual(['paragraph', 'divider', 'list', 'code']);
+  await expect(page.getByRole('article', { name: '2. Разделитель' }).locator('hr')).toBeVisible();
+  await page.getByRole('button', { name: 'Отменить', exact: true }).click();
+  await expect.poll(order).toEqual(['paragraph', 'list', 'code']);
+  await page.getByRole('button', { name: 'Повторить правку', exact: true }).click();
+  await expect.poll(order).toEqual(['paragraph', 'divider', 'list', 'code']);
+
+  await gap.press('/');
+  await expect(gallery.getByRole('heading', { name: 'Недавние' })).toBeVisible();
+  await search.fill('Заголовок');
+  await search.press('Enter');
+  const text = page.getByRole('textbox', { name: 'Текст', exact: true });
+  await expect(text).toBeFocused();
+  await text.press('/');
+  await expect(search).toBeFocused();
+  await search.press('Escape');
+  await expect(text).toHaveText('');
+  await text.fill('Новый раздел');
+  await page.getByRole('button', { name: '1. Текст', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Новый раздел', level: 2 })).toBeVisible();
+  await expect.poll(order).toEqual(['paragraph', 'heading', 'divider', 'list', 'code']);
+  await mockLongreadPreview(page, server.snapshot);
+  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
+  const preview = page.getByRole('dialog', { name: /Предпросмотр/ });
+  const heading = preview.getByRole('heading', { name: 'Новый раздел', level: 2 });
+  await expect(heading).toBeVisible();
+  await expect(heading.locator('xpath=following-sibling::*[1]')).toHaveJSProperty('tagName', 'HR');
+});
+
+test.describe('touch reordering', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  test('reorders blocks by keyboard and chapters and blocks by touch', async ({ page, context }) => {
+    const server = longreadEditorServer();
+    await server.attach(page);
+    const firstId = longreadFixture.chapters[0]!.id;
+    const blockOrder = () => server.snapshot().chapters.find((chapter) => chapter.id === firstId)!.blocks.map((block) => block.type);
+    await page.getByRole('button', { name: 'Перетащить блок «Список»' }).press('Alt+ArrowUp');
+    await expect.poll(blockOrder).toEqual(['list', 'paragraph', 'code']);
+    const session = await context.newCDPSession(page);
+    async function drag(rows: string, from: number, to: number) {
+      const target = page.locator(rows).nth(to);
+      const handle = page.locator(rows).nth(from).locator('.lr-drag');
+      await handle.scrollIntoViewIfNeeded();
+      const start = (await handle.boundingBox())!, end = (await target.boundingBox())!;
+      const x = Math.round(start.x + start.width / 2), y = Math.round(start.y + start.height / 2);
+      const finish = Math.round(end.y + end.height / 2);
+      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      for (let step = 1; step <= 12; step++) {
+        await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: Math.round(y + (finish - y) * step / 12) }] });
+      }
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    }
+
+    await drag('.lr-chapter-row', 1, 0);
+    await expect.poll(() => server.snapshot().chapters[1]!.id).toBe(firstId);
+    await page.getByRole('button', { name: '1. Список' }).click();
+    await drag('.lr-block', 1, 0);
+    await expect.poll(blockOrder).toEqual(['paragraph', 'list', 'code']);
+  });
 });

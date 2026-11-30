@@ -88,3 +88,12 @@ export function longreadCompositeFixture(): LongreadDraft {
   ];
   return draft;
 }
+
+export function longreadGallery(page: Page) {
+  return page.getByRole('dialog', { name: 'Галерея блоков', exact: true });
+}
+
+export async function addLongreadBlock(page: Page, type: string) {
+  await page.getByRole('button', { name: /^Вставить блок на позицию / }).last().click();
+  await longreadGallery(page).locator(`[data-block-type="${type}"]`).first().click();
+}

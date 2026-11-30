@@ -87,7 +87,8 @@ for (const standalone of [false, true]) test(`a copied chapter link opens the le
   const editor = longreadEditorServer(readerDraft());
   await editor.attach(page, { entity: standalone ? { placements: 0 } : undefined });
   await page.getByRole('button', { name: '2. Практика', exact: true }).click();
-  await page.getByRole('button', { name: 'Скопировать ссылку на главу' }).click();
+  await page.getByRole('button', { name: 'Действия с главой' }).click();
+  await page.getByRole('menuitem', { name: 'Скопировать ссылку на главу' }).click();
   await expect(page.getByText('Ссылка на главу скопирована.')).toBeVisible();
   const copied = new URL((await page.evaluate(() => sessionStorage.getItem('chapterLink')))!);
   expect(copied.pathname + copied.hash).toBe(`${standalone ? `/learn/longreads/${longreadEntityId}` : `/learn/lessons/${longreadLessonId}`}#chapter=practice`);

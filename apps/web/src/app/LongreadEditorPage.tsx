@@ -8,12 +8,12 @@ import { AttachmentEditor, CoverEditor, ImageFields } from '../features/longread
 import type { LongreadImage } from '../shared/api/longreads.js';
 import { ReaderSettings } from '../features/longread-reader/ReaderSettings.js';
 import { chapterHash } from '../features/longread-reader/model.js';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AdminPageLayout, AdminPageHeader } from '../shared/adminPage.js';
 import { InstructorPageLayout } from '../shared/instructorLayout.js';
-import { ConfirmDialog, Dialog, PageState } from '../shared/ui.js';
+import { ConfirmDialog, Dialog, MoreMenu, PageState, StatusBadge } from '../shared/ui.js';
 import { getLesson } from '../shared/api/lessons.js';
 import { AttachToCourseDialog } from '../features/longread-library/AttachToCourseDialog.js';
 import { ShareLongreadDialog } from '../features/longread-library/LongreadExchangeDialogs.js';
@@ -23,9 +23,13 @@ import { useAsyncData } from '../shared/useAsyncData.js';
 import { useLongreadEditor } from '../features/longread-editor/useLongreadEditor.js';
 import { AudioEditor, VideoEditor, EmbedEditor } from '../features/longread-media/MediaEditors.js';
 import { MediaPlaybackProvider } from '../features/longread-media/MediaPlayback.js';
-import { blockTypes, compositeTypes, copyBlock, editableBlock, moveItem, newBlock, type AddableBlockType, type EditorBlock, type EditorChapter } from '../features/longread-editor/model.js';
+import { compositeTypes, copyBlock, editableBlock, type EditorBlock, type EditorChapter } from '../features/longread-editor/model.js';
 import { RichTextEditor } from '../features/longread-editor/RichTextEditor.js';
-import { ListPreview, TextPreview } from '../features/longread-editor/BlockPreview.js';
+import { BlockGallery, PageBlock } from '../features/longread-editor/BlockGallery.js';
+import { EditorSort, reorder, SortableRow } from '../features/longread-editor/EditorSort.js';
+import { LongreadMediaContext, MediaImage } from '../features/longread-files/Media.js';
+import { ThemeFontFaces } from '../features/longread-theme/FontFaces.js';
+import { readBackground, themeProps } from '../features/longread-theme/model.js';
 import { CompositeBlockEditor } from '../features/longread-editor/CompositeBlocks.js';
 import { VisualEditor } from '../features/longread-visual/VisualEditors.js';
 import { isVisualType } from '../features/longread-visual/model.js';
@@ -33,6 +37,11 @@ import { ChapterBackground, ThemePanel } from '../features/longread-theme/ThemeP
 import { TemplatePicker } from '../features/longread-theme/TemplatePicker.js';
 import { useSession } from '../shared/session.js';
 import '../features/longread-editor/editor.css';
+
+function focusBlock(key: string) {
+  const block = document.getElementById(`lr-block-${key}`);
+  (block?.querySelector<HTMLElement>('.tiptap, textarea') ?? block?.querySelector<HTMLElement>('.lr-block-label'))?.focus();
+}
 
 const LongreadPreview = lazy(() => import('../features/longread-reader/LongreadPreview.js'));
 
@@ -72,14 +81,19 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
   /** Files, images and exercises hang on the longread itself (or on its lesson when it is opened through a course), so they work without a course. */
   const lessonId = target, { currentUser } = useSession(), isAdmin = currentUser?.roles.includes('admin') ?? false;
   const exchangeId = currentUser && currentUser.id === (info?.createdBy ?? initial.createdBy) ? initial.longreadId : null;
-  const addable = blockTypes;
   const [publishing, setPublishing] = useState(false), [publishMessage, setPublishMessage] = useState('');
   const { chapters } = editor.document;
   const [chapterKey, setChapterKey] = useState(chapters[0]!.key);
   const chapter = chapters.find((item) => item.key === chapterKey) ?? chapters[0]!;
   const [blockKey, setBlockKey] = useState<string | null>(chapter.blocks[0]?.key ?? null);
   const selected = chapter.blocks.find((block) => block.key === blockKey);
-  const [blockType, setBlockType] = useState<AddableBlockType>('paragraph');
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [gallery, setGallery] = useState<{ chapter: string; before: string | null } | null>(null);
+  const blockCount = chapters.reduce((sum, item) => sum + item.blocks.length, 0);
+  const available = Math.min(1000 - chapter.blocks.length, 5000 - blockCount);
+  const settings = editor.document.settings ?? initial.settings;
+  const look = themeProps(settings.theme);
+  const background = readBackground(chapter.background);
   const [remove, setRemove] = useState<{ chapter: string; block?: string } | null>(null);
   const [recovery, setRecovery] = useState<string | null>(null);
   const [preview, setPreview] = useState(false);
@@ -103,9 +117,34 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
   function updateBlock(key: string, update: (value: EditorBlock) => EditorBlock) {
     updateChapter((item) => ({ ...item, blocks: item.blocks.map((block) => block.key === key ? update(block) : block) }));
   }
-  function moveChapter(delta: number) { editor.change((doc) => ({ chapters: moveItem(doc.chapters, doc.chapters.findIndex((item) => item.key === chapter.key), delta) })); }
-  function moveBlock(key: string, delta: number) { updateChapter((item) => ({ ...item, blocks: moveItem(item.blocks, item.blocks.findIndex((block) => block.key === key), delta) })); }
-  const action = (label: string, click: () => void, disabled = false) => <button className="admin-btn admin-btn--secondary" type="button" disabled={disabled} onClick={click}>{label}</button>;
+  function selectBlock(key: string) {
+    setBlockKey(key);
+    setSettingsOpen(false);
+  }
+  function moveChapter(key: string, destination: number | string) { editor.change((doc) => ({ chapters: reorder(doc.chapters, key, destination) })); }
+  function moveBlock(key: string, destination: number | string) { updateChapter((item) => ({ ...item, blocks: reorder(item.blocks, key, destination) })); }
+  function openGallery(index: number) {
+    if (available > 0) setGallery({ chapter: chapter.key, before: chapter.blocks[index]?.key ?? null });
+  }
+  function insertFromGallery(block: EditorBlock) {
+    if (!gallery || gallery.chapter !== chapter.key || available < 1) return;
+    const before = gallery.before;
+    updateChapter((item) => {
+      const index = before === null ? item.blocks.length : item.blocks.findIndex((entry) => entry.key === before);
+      if (index === -1) return item;
+      return { ...item, blocks: [...item.blocks.slice(0, index), block, ...item.blocks.slice(index)] };
+    });
+    selectBlock(block.key);
+    setGallery(null);
+    requestAnimationFrame(() => requestAnimationFrame(() => focusBlock(block.key)));
+  }
+  const action = (label: string, click: () => void, disabled = false, primary = false) => <button className={`admin-btn admin-btn--${primary ? 'primary' : 'secondary'}`} type="button" disabled={disabled} onClick={click}>{label}</button>;
+  const menuAction = (label: string, click: () => void, disabled = false) => <button className="ds-menu__item" role="menuitem" type="button" disabled={disabled} onClick={click}>{label}</button>;
+  const gap = (index: number) => <div className="lr-gap"><button type="button" className="ds-button ds-button--text ds-button--icon"
+    aria-label={t('longreadCanvas.insertAt', { number: index + 1 })} aria-haspopup="dialog" aria-keyshortcuts="/" title={t('longread.addBlock')}
+    disabled={available < 1} onClick={() => openGallery(index)} onKeyDown={(event) => {
+      if (event.key === '/' && !event.altKey && !event.ctrlKey && !event.metaKey) { event.preventDefault(); openGallery(index); }
+    }}>+</button></div>;
   const label = (block: EditorBlock) => block.title || (editableBlock(block) ? t(`longread.types.${block.type}`) : t('longread.unknown'));
   const chapterIndex = chapters.findIndex((item) => item.key === chapter.key);
   const anchor = chapter.hidden ? undefined : editor.chapterAnchor(chapter.key);
@@ -119,22 +158,23 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
       setLinkFeedback({ chapterKey: chapter.key, copied: false });
     }
   }
-  return <MediaPlaybackProvider><div className="lr-editor" onKeyDownCapture={(event) => {
+  return <MediaPlaybackProvider><LongreadMediaContext.Provider value={{ lessonId, version: null }}><div className="lr-editor" onKeyDownCapture={(event) => {
     if (event.target instanceof Element && event.target.closest('dialog[open]')) return;
     if ((event.ctrlKey || event.metaKey) && !event.altKey && (event.key.toLowerCase() === 'z' || event.key.toLowerCase() === 'y')) {
       event.preventDefault(); if (event.shiftKey || event.key.toLowerCase() === 'y') editor.redo(); else editor.undo();
     }
   }}>
     <Link to={back}>← {t('longread.back')}</Link>
-    <AdminPageHeader eyebrow={t('longread.editor')} title={title} action={<div className="admin-table-actions lr-toolbar">
-      {action(t(publishing ? 'longreadExercises.sending' : 'longreadExercises.publish'), () => {
+    <AdminPageHeader eyebrow={t('longread.editor')} title={title} primary={action(t(publishing ? 'longreadExercises.sending' : 'longreadExercises.publish'), () => {
         if (publishing) return; setPublishing(true); setPublishMessage('');
         void publishLongread(target, editor.revision()).then((result) => setPublishMessage(t('longreadExercises.published', { version: result.version }))).catch((cause) => setPublishMessage(t(exerciseError(cause)))).finally(() => setPublishing(false));
-      }, publishing || questionBusy || editor.dirty || editor.status !== 'saved')}
+      }, publishing || questionBusy || editor.dirty || editor.status !== 'saved', true)} action={<div className="admin-table-actions lr-toolbar">
       {action(t('longreadReader.preview'), () => setPreview(true), editor.dirty || editor.status !== 'saved' || chapter.hidden)}
       {exchangeId && action(t('longreadExchange.share'), () => setSharing(true), editor.dirty || editor.status !== 'saved')}
-      {action(t('longread.undo'), editor.undo, !editor.canUndo)}{action(t('longread.redo'), editor.redo, !editor.canRedo)}
-      <span role="status" aria-live="polite">{t(`longread.states.${editor.status}`)}</span>
+      <button className="ds-button ds-button--text ds-button--icon" type="button" aria-label={t('longread.undo')} title={t('longread.undo')} disabled={!editor.canUndo} onClick={editor.undo}>↶</button>
+      <button className="ds-button ds-button--text ds-button--icon" type="button" aria-label={t('longread.redo')} title={t('longread.redo')} disabled={!editor.canRedo} onClick={editor.redo}>↷</button>
+      <span className="lr-save-status" role="status" aria-live="polite"><StatusBadge tone={editor.status === 'saved' ? 'success' : editor.status === 'error' || editor.status === 'conflict' || editor.status === 'invalid' ? 'danger' : 'neutral'}>{t(`longread.states.${editor.status}`)}</StatusBadge></span>
+      <button className="admin-btn admin-btn--secondary" type="button" aria-expanded={settingsOpen} aria-controls="lr-settings" onClick={() => setSettingsOpen((open) => !open)}>{t('longreadReader.settings')}</button>
       {editor.status === 'error' && action(t('longread.retry'), editor.retry)}
     </div>} />
     {sharing && exchangeId && <ShareLongreadDialog longreadId={exchangeId} onClose={() => setSharing(false)} />}
@@ -163,9 +203,6 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
       {editor.status === 'conflict' && action(t('longread.reload'), () => { if (window.confirm(t('longread.discard'))) reload(); })}
       {action(t('longread.copyEdits'), () => { setRecovery(editor.recovery()); setCopied(false); })}
     </section>}
-    <ReaderSettings target={target} settings={editor.document.settings ?? initial.settings} onChange={(patch) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), ...patch } }))} />
-    <CoverEditor lessonId={lessonId} label={t('longreadFiles.documentCover')} value={editor.document.settings?.cover} onChange={(cover) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), cover } }))} />
-    <ThemePanel lessonId={lessonId} theme={editor.document.settings?.theme} canSetDefault={isAdmin} onChange={(theme) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), theme } }))} />
     <Dialog open={preview} onClose={() => setPreview(false)} labelledBy="longread-preview-title" className="admin-preview-overlay" initialFocusRef={previewClose}>
       {preview && <div style={{ maxWidth: 1400, marginInline: 'auto' }}>
         <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, position: 'sticky', top: 0, zIndex: 2, background: 'var(--color-surface)', padding: 8 }}>
@@ -177,51 +214,84 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
         </Suspense>
       </div>}
     </Dialog>
-    <div className="lr-layout" style={{ alignItems: 'start' }}>
-      <nav className="admin-card lr-panel" style={{ display: 'block' }} aria-label={t('longread.chapters')}>
+    <div className="lr-layout">
+      <nav className="lr-chapter-nav" aria-label={t('longread.chapters')}>
         <h2>{t('longread.chapters')}</h2>
-        <ol className="lr-chapters" style={{ listStyle: 'none', padding: 0 }}>{chapters.map((item, index) => <li key={item.key}>
-          <button className="admin-btn admin-btn--secondary" style={{ width: '100%', textAlign: 'start', marginBlock: 4, borderColor: item.key === chapter.key ? 'var(--color-primary)' : undefined }} type="button" aria-current={item.key === chapter.key ? 'true' : undefined} onClick={() => { setChapterKey(item.key); setBlockKey(item.blocks[0]?.key ?? null); }} onKeyDown={(event) => {
-            if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) { event.preventDefault(); editor.change((doc) => ({ chapters: moveItem(doc.chapters, index, event.key === 'ArrowUp' ? -1 : 1) })); }
-          }}>{index + 1}. {item.title || t('longread.untitled')}{item.hidden ? ` · ${t('longread.hidden')}` : ''}</button>
-        </li>)}</ol>
+        <EditorSort items={chapters} onMove={moveChapter}>
+          <ol className="lr-chapters">{chapters.map((item, index) => <SortableRow as="li" key={item.key} itemKey={item.key} className="lr-chapter-row"
+            label={t('longreadCanvas.dragChapter', { name: item.title || t('longread.untitled') })} onMove={moveChapter}>{(handle) => <>
+            <button className="ds-button ds-button--text lr-chapter-link" type="button"
+              aria-current={item.key === chapter.key ? 'true' : undefined} title={item.title || t('longread.untitled')}
+              onClick={() => { setChapterKey(item.key); setBlockKey(item.blocks[0]?.key ?? null); }}>
+              <span>{index + 1}. {item.title || t('longread.untitled')}{item.hidden ? ` · ${t('longread.hidden')}` : ''}</span>
+            </button>
+            {handle}
+          </>}</SortableRow>)}</ol>
+        </EditorSort>
         {action(t('longread.addChapter'), () => {
           const next: EditorChapter = { key: crypto.randomUUID(), title: t('longread.newChapter', { number: chapters.length + 1 }), hidden: false, blocks: [] };
           editor.change((doc) => ({ chapters: [...doc.chapters, next] })); setChapterKey(next.key); setBlockKey(null);
         }, chapters.length >= 200)}
-        <p>{t('longread.moveHint')}</p>
       </nav>
-      <section className="lr-canvas" aria-label={t('longread.workspace')}>
-        <div className="admin-card lr-panel">
-          <h2>{chapter.title || t('longread.untitled')}</h2>
-          <label htmlFor="lr-chapter-title">{t('longread.chapterTitle')}</label>
-          <input id="lr-chapter-title" ref={chapterInput} value={chapter.title} maxLength={200} aria-invalid={!chapter.title.trim()} onChange={(event) => updateChapter((item) => ({ ...item, title: event.target.value }))} />
-          <div className="admin-table-actions lr-toolbar" role="group" aria-label={t('longread.chapterActions')}>
-            {action(t('longread.rename'), () => chapterInput.current?.focus())}
-            {action(t('longread.up'), () => moveChapter(-1), chapterIndex === 0)}
-            {action(t('longread.down'), () => moveChapter(1), chapterIndex === chapters.length - 1)}
-            {action(t(chapter.hidden ? 'longread.show' : 'longread.hide'), () => updateChapter((item) => ({ ...item, hidden: !item.hidden })))}
-            {action(t('longread.duplicate'), () => {
+      <section className={`lr-canvas longread-reader ${look?.className ?? ''}`} style={look?.style} aria-label={t('longread.workspace')} dir={settings.direction}>
+        <ThemeFontFaces theme={settings.theme} />
+        <div className="lr-chapter-heading">
+          <input id="lr-chapter-title" aria-label={t('longread.chapterTitle')} ref={chapterInput} value={chapter.title} maxLength={200}
+            aria-invalid={!chapter.title.trim()} onChange={(event) => updateChapter((item) => ({ ...item, title: event.target.value }))} />
+          <MoreMenu label={t('longread.chapterActions')}>
+            {menuAction(t('longread.rename'), () => requestAnimationFrame(() => requestAnimationFrame(() => chapterInput.current?.focus())))}
+            {menuAction(t('longread.up'), () => moveChapter(chapter.key, -1), chapterIndex === 0)}
+            {menuAction(t('longread.down'), () => moveChapter(chapter.key, 1), chapterIndex === chapters.length - 1)}
+            {menuAction(t(chapter.hidden ? 'longread.show' : 'longread.hide'), () => updateChapter((item) => ({ ...item, hidden: !item.hidden })))}
+            {menuAction(t('longread.duplicate'), () => {
               const next = { ...chapter, key: crypto.randomUUID(), title: t('longread.copyName', { name: chapter.title }).slice(0, 200), blocks: chapter.blocks.map(copyBlock) };
               editor.change((doc) => ({ chapters: [...doc.chapters.slice(0, chapterIndex + 1), next, ...doc.chapters.slice(chapterIndex + 1)] })); setChapterKey(next.key); setBlockKey(next.blocks[0]?.key ?? null);
-            }, chapters.length >= 200)}
-            {action(t('longread.delete'), () => setRemove({ chapter: chapter.key }), chapters.length === 1)}
-            {action(t('longreadReader.copyChapterLink'), () => { if (anchor) void copyChapterLink(anchor); }, !anchor)}
-          </div>
-          {linkFeedback?.chapterKey === chapter.key && <p role="status">{t(linkFeedback.copied ? 'longreadReader.chapterLinkCopied' : 'longreadReader.chapterLinkError')}</p>}
+            }, chapters.length >= 200 || blockCount + chapter.blocks.length > 5000)}
+            {menuAction(t('longreadReader.copyChapterLink'), () => { if (anchor) void copyChapterLink(anchor); }, !anchor)}
+            {menuAction(t('longread.delete'), () => setRemove({ chapter: chapter.key }), chapters.length === 1)}
+          </MoreMenu>
         </div>
-        <CoverEditor lessonId={lessonId} label={t('longreadFiles.chapterCover')} value={chapter.cover} onChange={(cover) => updateChapter((item) => ({ ...item, cover }))} />
-        <ChapterBackground value={chapter.background} onChange={(background) => updateChapter((item) => ({ ...item, background }))} />
+        {linkFeedback?.chapterKey === chapter.key && <p role="status">{t(linkFeedback.copied ? 'longreadReader.chapterLinkCopied' : 'longreadReader.chapterLinkError')}</p>}
+        {chapter.cover?.fileId && <MediaImage image={chapter.cover} />}
+        <div className={background ? 'lr-bg' : undefined} style={background ? { '--lr-bg': background } as CSSProperties : undefined}>
         {!chapter.blocks.length && <p>{t('longread.empty')}</p>}
-        {chapter.blocks.map((block, index) => <article key={block.key} className={`admin-card lr-panel lr-block${block.key === blockKey ? ' lr-selected' : ''}`} aria-label={`${index + 1}. ${label(block)}`} onKeyDown={(event) => {
-          if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) { event.preventDefault(); moveBlock(block.key, event.key === 'ArrowUp' ? -1 : 1); }
-        }}>
-          <div className="admin-table-actions lr-toolbar">
-            <button className="admin-btn admin-btn--secondary" type="button" aria-pressed={block.key === blockKey} onClick={() => setBlockKey(block.key)}>{index + 1}. {label(block)}</button>
-            {block.hidden && <span>{t('longread.hidden')}</span>}
-            {action(t('longread.up'), () => moveBlock(block.key, -1), index === 0)}{action(t('longread.down'), () => moveBlock(block.key, 1), index === chapter.blocks.length - 1)}
-          </div>
-          {!editableBlock(block) ? <p>{t('longread.unknownMessage')}</p>
+        <EditorSort items={chapter.blocks} onMove={moveBlock}>
+        {chapter.blocks.map((block, index) => <Fragment key={block.key}>
+          {gap(index)}
+          <SortableRow as="article" itemKey={block.key} className={`lr-block${block.key === blockKey ? ' lr-selected' : ''}`}
+            label={`${index + 1}. ${label(block)}`} dragLabel={t('longreadCanvas.dragBlock', { name: label(block) })} onMove={moveBlock}>{(handle) => <div id={`lr-block-${block.key}`}>
+            <div className="lr-block-actions">
+              {handle}
+              <button className="ds-button ds-button--text lr-block-label" type="button" aria-pressed={block.key === blockKey}
+                onClick={() => selectBlock(block.key)}>{index + 1}. {label(block)}</button>
+              {block.hidden && <StatusBadge>{t('longread.hidden')}</StatusBadge>}
+              <MoreMenu label={t('longreadCanvas.blockActions', { name: label(block) })}>
+                {menuAction(t('longread.properties'), () => {
+                  selectBlock(block.key);
+                  requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('lr-block-name')?.focus()));
+                })}
+                {menuAction(t('longread.up'), () => moveBlock(block.key, -1), index === 0)}
+                {menuAction(t('longread.down'), () => moveBlock(block.key, 1), index === chapter.blocks.length - 1)}
+                {menuAction(t(block.hidden ? 'longread.show' : 'longread.hide'), () => updateBlock(block.key, (item) => ({ ...item, hidden: !item.hidden })))}
+                {menuAction(t('longread.duplicate'), () => {
+                  const copy = copyBlock(block);
+                  updateChapter((item) => {
+                    const position = item.blocks.findIndex((entry) => entry.key === block.key) + 1;
+                    return { ...item, blocks: [...item.blocks.slice(0, position), copy, ...item.blocks.slice(position)] };
+                  });
+                  setBlockKey(copy.key);
+                }, available < 1)}
+                {menuAction(t('longread.delete'), () => setRemove({ chapter: chapter.key, block: block.key }))}
+              </MoreMenu>
+            </div>
+            {!editableBlock(block) ? <p>{t('longread.unknownMessage')}</p>
+            : block.key !== blockKey ? <div className="lr-block-reading">
+              <div inert={!['paragraph', 'heading', 'list', 'quote', 'note', 'divider', 'table'].includes(block.type)}><PageBlock block={block} t={t} /></div>
+              <button className="lr-edit-hit" type="button" tabIndex={-1} aria-hidden="true" onClick={() => {
+                selectBlock(block.key);
+                requestAnimationFrame(() => focusBlock(block.key));
+              }} />
+            </div>
             : block.type === 'continue' ? <ContinueEditor content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} />
             : block.type === 'exercise' ? <ExerciseEditor key={block.key} lessonId={lessonId} content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} ready={!editor.dirty && editor.status === 'saved' && !questionBusy && !publishing} revision={editor.revision} adoptRevision={editor.adoptRevision} onBusy={setQuestionBusy} />
             : block.type === 'audio' ? <AudioEditor lessonId={lessonId} content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} />
@@ -238,27 +308,29 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
             </>
             : compositeTypes.includes(block.type) ? <CompositeBlockEditor block={block} t={t} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))}
               onConvert={(type, content) => updateBlock(block.key, (item) => ({ ...item, type, content }))} />
-            : block.key === blockKey ? <RichTextEditor key={`${block.key}-${Boolean(block.content.ordered)}`} block={block} t={t} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} />
-            : block.type === 'list' ? <ListPreview block={block} />
-            : <TextPreview block={block} />}
-        </article>)}
-        <div className="admin-card lr-panel">
-          <label htmlFor="lr-block-type">{t('longread.blockType')}</label>
-          <select id="lr-block-type" value={blockType} onChange={(event) => setBlockType(event.target.value as AddableBlockType)}>{addable.map((type) => <option value={type} key={type}>{t(`longread.types.${type}`)}</option>)}</select>
-          {action(t('longread.addBlock'), () => { const block = newBlock(blockType, (n) => t('longread.composite.newItem', { number: n }), (key, number) => t(`longreadVisual.new.${key}`, { number })); updateChapter((item) => ({ ...item, blocks: [...item.blocks, block] })); setBlockKey(block.key); }, chapter.blocks.length >= 1000)}
+            : <RichTextEditor key={`${block.key}-${Boolean(block.content.ordered)}`} block={block} t={t}
+              onSlash={available > 0 ? () => openGallery(index + 1) : undefined}
+              onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} />}
+          </div>}</SortableRow>
+        </Fragment>)}
+        </EditorSort>
+        {gap(chapter.blocks.length)}
         </div>
-        <TemplatePicker blockCount={chapter.blocks.length} onInsert={(blocks) => { updateChapter((item) => ({ ...item, blocks: [...item.blocks, ...blocks] })); setBlockKey(blocks[0]?.key ?? null); }} />
+        <TemplatePicker blockCount={1000 - available} onInsert={(blocks) => { updateChapter((item) => ({ ...item, blocks: [...item.blocks, ...blocks] })); setBlockKey(blocks[0]?.key ?? null); }} />
       </section>
-      <aside className="admin-card lr-panel" aria-label={t('longread.properties')}>
-        <h2>{t('longread.properties')}</h2>
+      <div className="lr-inspector">
+        <aside id="lr-settings" hidden={!settingsOpen} aria-label={t('longreadReader.settings')}>
+          <ReaderSettings inline target={target} settings={editor.document.settings ?? initial.settings} onChange={(patch) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), ...patch } }))} />
+          <CoverEditor lessonId={lessonId} label={t('longreadFiles.documentCover')} value={editor.document.settings?.cover} onChange={(cover) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), cover } }))} />
+          <ThemePanel lessonId={lessonId} theme={editor.document.settings?.theme} canSetDefault={isAdmin} onChange={(theme) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), theme } }))} />
+          <CoverEditor lessonId={lessonId} label={t('longreadFiles.chapterCover')} value={chapter.cover} onChange={(cover) => updateChapter((item) => ({ ...item, cover }))} />
+          <ChapterBackground value={chapter.background} onChange={(background) => updateChapter((item) => ({ ...item, background }))} />
+        </aside>
+        <aside hidden={settingsOpen} aria-label={t('longread.properties')}>
+          <h2>{t('longread.properties')}</h2>
         {!selected ? <p>{t('longread.selectBlock')}</p> : <>
           <label htmlFor="lr-block-name">{t('longread.blockName')}</label>
           <input id="lr-block-name" maxLength={200} value={selected.title ?? ''} onChange={(event) => updateBlock(selected.key, (item) => ({ ...item, title: event.target.value || null }))} />
-          <div className="admin-table-actions lr-toolbar">
-            {action(t(selected.hidden ? 'longread.show' : 'longread.hide'), () => updateBlock(selected.key, (item) => ({ ...item, hidden: !item.hidden })))}
-            {action(t('longread.duplicate'), () => { const block = copyBlock(selected); updateChapter((item) => { const i = item.blocks.findIndex((b) => b.key === selected.key); return { ...item, blocks: [...item.blocks.slice(0, i + 1), block, ...item.blocks.slice(i + 1)] }; }); setBlockKey(block.key); }, chapter.blocks.length >= 1000)}
-            {action(t('longread.delete'), () => setRemove({ chapter: chapter.key, block: selected.key }))}
-          </div>
           <label htmlFor="lr-move-chapter">{t('longread.moveToChapter')}</label>
           <select id="lr-move-chapter" value={chapter.key} onChange={(event) => {
             const destination = event.target.value;
@@ -272,8 +344,10 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
             {selected.type === 'code' && <><label htmlFor="lr-language">{t('longread.language')}</label><input id="lr-language" maxLength={40} value={String(selected.content.language ?? '')} onChange={(event) => updateBlock(selected.key, (item) => ({ ...item, content: { ...item.content, language: event.target.value } }))} /></>}
           </>}
         </>}
-      </aside>
+        </aside>
+      </div>
     </div>
+    <BlockGallery open={gallery !== null} onClose={() => setGallery(null)} onInsert={insertFromGallery} />
     <ConfirmDialog open={!!remove} title={t('longread.deleteTitle')} message={t('longread.deleteMessage')} confirmLabel={t('longread.delete')} cancelLabel={t('longread.cancel')} danger onCancel={() => setRemove(null)} onConfirm={() => {
       if (!remove) return;
       editor.change((doc) => ({ chapters: remove.block ? doc.chapters.map((item) => item.key === remove.chapter ? { ...item, blocks: item.blocks.filter((b) => b.key !== remove.block) } : item) : doc.chapters.length > 1 ? doc.chapters.filter((item) => item.key !== remove.chapter) : doc.chapters })); setRemove(null);
@@ -286,5 +360,5 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
       {copied && <p role="status">{t('longread.copied')}</p>}
       {action(t('longread.close'), () => setRecovery(null))}
     </Dialog>
-  </div></MediaPlaybackProvider>;
+  </div></LongreadMediaContext.Provider></MediaPlaybackProvider>;
 }
