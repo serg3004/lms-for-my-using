@@ -92,6 +92,9 @@ export async function runSerializableWithRetry<T>(
       const isSerializationFailure =
         error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034';
       if (!isSerializationFailure || attempt === maxAttempts) throw error;
+      // Short jittered backoff: immediate retries of two identical concurrent requests can all
+      // collide with a slower winner and exhaust the attempts before it commits.
+      await new Promise((resolve) => setTimeout(resolve, attempt * 60 + Math.floor(Math.random() * 60)));
     }
   }
   throw new Error('unreachable: runSerializableWithRetry exhausted attempts without returning or throwing');
