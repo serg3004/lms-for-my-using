@@ -1115,3 +1115,11 @@ Migration `20261129100000_assessment_co_editing` adds `assessments.co_author_ids
 ### Feedback form of a test (PR 544)
 
 Migration `20261129120000_assessment_feedback_form` adds `assessments.feedback` (`JSONB`, nullable, so no existing test gets a form) and creates `assessment_feedback_templates` (templates saved by users, soft-deleted) and `assessment_feedback_responses` (one row per attempt, cascade on test, attempt and user delete; the form as the employee saw it is stored next to the answers). Apply the migration before starting the new API. On application rollback, leave the column and the tables in place; the older version ignores them, and the forms simply stop being shown until the new version returns.
+
+### Longread exchange (PR 559)
+
+Apply migration `20261130120000_longread_exchange` before deploying the API. It creates `longread_exchange_codes` for
+hashed, expiring codes and recovers missing owners of course longreads from the original lesson creation audit event
+when its actor still exists. Existing owners are retained. Check the backfill on a copy of the production database.
+On application rollback, retain the table and owner values. Imported drafts and their storage objects follow the
+ordinary backup policy for longreads.

@@ -369,8 +369,8 @@ function failedResponseError(response: Response, body: unknown) {
   );
 }
 
-export async function apiRequest<TResponse>(path: string, init: RequestInit = {}) {
-  const response = await apiResponse(path, init, init.body instanceof FormData ? UPLOAD_TIMEOUT_MS : REQUEST_TIMEOUT_MS);
+export async function apiRequest<TResponse>(path: string, init: RequestInit = {}, timeoutMs = init.body instanceof FormData ? UPLOAD_TIMEOUT_MS : REQUEST_TIMEOUT_MS) {
+  const response = await apiResponse(path, init, timeoutMs);
   const body = await parseJsonResponse(response);
 
   if (!response.ok) {

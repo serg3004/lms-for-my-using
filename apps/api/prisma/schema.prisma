@@ -2598,8 +2598,7 @@ model Longread {
   title          String
   /// Unique in the organization; fixed when the longread is created and not changed by renaming the lesson.
   slug           String
-  /// Who created it as a standalone longread; null for longreads that were moved from lessons. An instructor who is not
-  /// an instructor of a course the longread is used in may still edit what they created.
+  /// The creator can exchange the longread and may edit it without a course. Null if the creator is unknown.
   createdBy      String?             @map("created_by") @db.Uuid
   /// PR 550: the folder of the longread list (scope `longread` of `LibraryFolder`); null = the root level.
   folderId       String?             @map("folder_id") @db.Uuid
@@ -2613,6 +2612,7 @@ model Longread {
   folder         LibraryFolder?      @relation("LongreadFolder", fields: [organizationId, folderId], references: [organizationId, id], onDelete: Restrict)
   document       LongreadDocument?
   placements     LongreadPlacement[]
+  exchangeCode   LongreadExchangeCode?
   readings       LongreadReading[]
   assignments    LongreadAssignment[]
   linkAccess     LongreadLinkAccess[]
@@ -2624,6 +2624,16 @@ model Longread {
   @@index([organizationId, deletedAt])
   @@index([organizationId, folderId])
   @@map("longreads")
+}
+
+/// At most one expiring, single-use exchange code per longread; only its SHA-256 hash is stored.
+model LongreadExchangeCode {
+  longreadId String   @id @map("longread_id") @db.Uuid
+  tokenHash  String   @unique @map("token_hash")
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz
+  longread   Longread @relation(fields: [longreadId], references: [id], onDelete: Cascade)
+
+  @@map("longread_exchange_codes")
 }
 
 /// PR 546: where a longread is used in a course. The lesson stays the course-side anchor (progress and order live there)

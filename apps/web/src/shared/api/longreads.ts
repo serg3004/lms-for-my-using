@@ -1,7 +1,7 @@
 import type { LongreadCompletion } from '@lms/shared/longread-progress';
 import type { ExerciseStates, ExerciseResult, PublicExerciseQuestion, WriteLongreadQuestion } from '@lms/shared/longread-exercises';
 import type { AssessmentAnswer, QuestionDefinition, QuestionType, QuestionScoringMode } from '@lms/shared/assessment-question-types';
-import { apiDownloadRequest, apiRequest } from '../apiClient.js';
+import { apiDownloadRequest, apiRequest, UPLOAD_TIMEOUT_MS } from '../apiClient.js';
 import type { EmbedSource } from '@lms/shared/longread-media';
 import type { LongreadLinkPreview } from '@lms/shared/longread-visual';
 import type { LongreadTheme } from '@lms/shared/longread-theme';
@@ -14,7 +14,7 @@ export type LongreadImage = { fileId: string | null; alt: string; caption: strin
 export type LongreadChapter = { id: string; title: string; hidden: boolean; anchor: string; cover?: LongreadImage | null; background?: string | null; blocks: LongreadBlock[] };
 export type LongreadDraft = {
   /** The course lesson the files and exercises of the document hang on; null for a longread used in no course. */
-  lessonId: string | null; longreadId?: string | null; revision: number; schemaVersion: number;
+  lessonId: string | null; longreadId?: string | null; createdBy?: string | null; revision: number; schemaVersion: number;
   settings: { readingOrder: 'free' | 'sequential'; requiredChapters: number; tableOfContents: 'expanded' | 'collapsed' | 'off'; direction: 'ltr' | 'rtl'; allowCopy: boolean; allowPrint?: boolean; cover?: LongreadImage | null; theme?: LongreadTheme; grading?: { mode: 'none' | 'test'; assessmentId: string | null } };
   chapters: LongreadChapter[];
 };
@@ -131,3 +131,15 @@ export const downloadLongreadAnalytics = (id: string, place: string, locale: str
   apiDownloadRequest(`${assignPath(id)}/analytics/export?${new URLSearchParams({ place, locale })}`, 60_000);
 /** PR 556: the server reads the title, description and picture address of a page; only public HTTPS addresses are allowed. */
 export const fetchLongreadLinkPreview = (id: string, url: string) => apiRequest<LongreadLinkPreview>(`${longreadPath(id)}/link-preview`, { method: 'POST', body: JSON.stringify({ url }) });
+
+export const downloadLongreadExchange = (id: string) =>
+  apiDownloadRequest(`${assignPath(id)}/exchange/export`, UPLOAD_TIMEOUT_MS);
+export const issueLongreadExchangeCode = (id: string) =>
+  apiRequest<{ code: string; expiresAt: string }>(`${assignPath(id)}/exchange/code`, { method: 'POST' });
+export const importLongreadFile = (file: File) => {
+  const body = new FormData();
+  body.append('file', file);
+  return apiRequest<{ id: string; title: string }>('/longreads/exchange/import', { method: 'POST', body });
+};
+export const redeemLongreadExchangeCode = (code: string) =>
+  apiRequest<{ id: string; title: string }>('/longreads/exchange/redeem', { method: 'POST', body: JSON.stringify({ code }) }, UPLOAD_TIMEOUT_MS);

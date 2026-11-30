@@ -276,6 +276,20 @@ export class UploadService {
     return bytes.length > maxBytes ? null : Buffer.from(bytes);
   }
 
+  async getObjectSize(key: string): Promise<number | undefined> {
+    const { s3, bucket } = this.requireStorage();
+    const object = await s3.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+    return object.ContentLength;
+  }
+
+  /** Only for bytes verified against an exchange signature and checked by the longread importer. */
+  async putVerifiedExchangeObject(key: string, mimeType: string, bytes: Buffer): Promise<void> {
+    const { s3, bucket } = this.requireStorage();
+    await s3.send(new PutObjectCommand({
+      Bucket: bucket, Key: key, Body: bytes, ContentType: mimeType, ContentLength: bytes.length,
+    }));
+  }
+
   /** Bounded content inspection after scanning; never buffers the entire multipart object. */
   async getObjectRange(key: string, start: number, end: number): Promise<Buffer> {
     if (end < start || end - start + 1 > 1024 * 1024) throw new Error('Invalid inspection range');

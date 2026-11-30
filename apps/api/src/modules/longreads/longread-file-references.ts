@@ -1,9 +1,9 @@
 import { BadRequestException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
-import { isLongreadImage, isLongreadAudio, isLongreadVideo, isLongreadFont, isLongreadAttachment, normalizeFileId } from '../upload/public.js';
+import { isLongreadImage, isLongreadAudio, isLongreadVideo, isLongreadFont, isLongreadAttachment, isLongreadAnimation, normalizeFileId } from '../upload/public.js';
 
 export async function checkLongreadFiles(db: Pick<Prisma.TransactionClient, 'courseMaterial'>, documentId: string, value: unknown, publishing = false) {
-  const images = new Set<string>(), attachments = new Set<string>(), audio = new Set<string>(), video = new Set<string>(), fonts = new Set<string>(); let missing = false;
+  const images = new Set<string>(), attachments = new Set<string>(), audio = new Set<string>(), video = new Set<string>(), fonts = new Set<string>(), animations = new Set<string>(); let missing = false;
   function reference(raw: unknown, target: Set<string>) {
     const id = normalizeFileId(raw); if (id) target.add(id); else missing = true;
   }
@@ -13,6 +13,7 @@ export async function checkLongreadFiles(db: Pick<Prisma.TransactionClient, 'cou
     const item = raw as Record<string, unknown>;
     const content = item.content as Record<string, unknown> | undefined;
     if (item.kind === 'custom' && item.rightsConfirmed === true && typeof item.name === 'string') reference(item.fileId, fonts);
+    if ((item.type === 'animation' || item.type === 'lottie') && content?.fileId) reference(content.fileId, animations);
     if (item.type === 'audio') reference(content?.fileId, audio);
     if (item.type === 'video') {
       if (content?.source === 'file') reference(content.fileId, video);
@@ -28,9 +29,9 @@ export async function checkLongreadFiles(db: Pick<Prisma.TransactionClient, 'cou
     Object.values(item).forEach(walk);
   }
   walk(value);
-  const ids = [...new Set([...images, ...attachments, ...audio, ...video, ...fonts])];
+  const ids = [...new Set([...images, ...attachments, ...audio, ...video, ...fonts, ...animations])];
   const files = ids.length ? await db.courseMaterial.findMany({ where: { id: { in: ids }, longreadDocumentId: documentId, deletedAt: null }, select: { id: true, mimeType: true, scanStatus: true, objectKey: true, status: true } }) : [];
-  const invalid = files.length !== ids.length || files.some((file) => images.has(file.id) && !isLongreadImage(file.mimeType ?? '') || attachments.has(file.id) && !isLongreadAttachment(file.mimeType ?? '') || audio.has(file.id) && !isLongreadAudio(file.mimeType ?? '') || video.has(file.id) && !isLongreadVideo(file.mimeType ?? '') || fonts.has(file.id) && !isLongreadFont(file.mimeType ?? ''));
+  const invalid = files.length !== ids.length || files.some((file) => images.has(file.id) && !isLongreadImage(file.mimeType ?? '') || attachments.has(file.id) && !isLongreadAttachment(file.mimeType ?? '') || audio.has(file.id) && !isLongreadAudio(file.mimeType ?? '') || video.has(file.id) && !isLongreadVideo(file.mimeType ?? '') || fonts.has(file.id) && !isLongreadFont(file.mimeType ?? '') || animations.has(file.id) && !isLongreadAnimation(file.mimeType ?? ''));
   if (!publishing) {
     if (invalid) throw new BadRequestException('File does not belong to this longread or has the wrong type');
     if (ids.length) await db.courseMaterial.updateMany({ where: { id: { in: ids }, longreadDocumentId: documentId }, data: { updatedAt: new Date() } });
