@@ -69,6 +69,7 @@ export type AuditLogAction =
   | 'lesson.updated'
   | 'lesson.deleted'
   | 'longread.created'
+  | 'ai.settings_changed'
   | 'longread.default_theme_changed'
   | 'longread.attached'
   | 'longread.detached'

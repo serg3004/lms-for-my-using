@@ -24,6 +24,7 @@ import { DepartmentsModule } from './modules/departments/departments.module.js';
 import { GroupsModule } from './modules/groups/groups.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { LessonsModule } from './modules/lessons/lessons.module.js';
+import { AiModule } from './modules/ai/ai.module.js';
 import { LongreadsModule } from './modules/longreads/longreads.module.js';
 import { ManagerModule } from './modules/manager/manager.module.js';
 import { MembershipsModule } from './modules/memberships/memberships.module.js';
@@ -105,6 +106,7 @@ import { UserFieldsModule } from './modules/user-fields/public.js';
     GroupsModule,
     HealthModule,
     LessonsModule,
+    AiModule,
     LongreadsModule,
     ManagerModule,
     MembershipsModule,

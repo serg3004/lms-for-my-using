@@ -4416,6 +4416,56 @@
     "loading": "Loading the longread setting…",
     "addLesson": "Add longread"
   },
+  "ai": {
+    "navTitle": "AI assistant",
+    "eyebrow": "Settings",
+    "title": "AI assistant",
+    "subtitle": "Turn the assistant on for the organization: translation, exercises, pictures. Everything stays off until you agree and switch it on.",
+    "loading": "Loading settings…",
+    "loadError": "The settings could not be loaded. Reload the page.",
+    "noProvider": "No AI service is connected on the server yet. The settings are saved, but authors get the functions only after one is connected.",
+    "enabled": "Turn the AI assistant on for the organization",
+    "consent": "I agree that the text an author selects (not a whole material) is sent to an outside AI service to get a draft. The author always checks the result and publishes it themselves.",
+    "consentOutdated": "The consent text has changed. Please agree again.",
+    "consentInfo": "Agreed on {{date}} by {{name}}.",
+    "needConsent": "Agree to the transfer to switch the AI assistant on.",
+    "features": "Allowed functions",
+    "featuresHint": "Authors see a function only when it is allowed here and connected in the editor.",
+    "feature": {
+      "translate": "Translation",
+      "exercise": "Exercise or test from text",
+      "image": "Picture creation",
+      "image_description": "Picture description",
+      "image_animation": "Bringing a picture to life"
+    },
+    "monthlyLimit": "Requests per month for the organization",
+    "dailyUserLimit": "Requests per day for one person",
+    "limitHint": "From 0 to {{max}}. 0 forbids requests.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "saveError": "Could not save. Check the values and try again.",
+    "usageTitle": "Usage and journal",
+    "usageMonth": "This month: {{used}} of {{limit}} requests.",
+    "usageNote": "The journal holds only the function, the outcome and the size in characters. No texts, pictures or keys.",
+    "usageEmpty": "No requests yet.",
+    "col": {
+      "time": "When",
+      "user": "Who",
+      "feature": "Function",
+      "outcome": "Outcome",
+      "size": "Characters (in / out)"
+    },
+    "outcome": {
+      "ok": "done",
+      "refused": "refused",
+      "error": "error"
+    },
+    "draftButton": "Suggest (AI)",
+    "draftWorking": "Preparing a draft…",
+    "draftNote": "This is a draft: check it before use.",
+    "draftError": "AI is unavailable right now. Try again later."
+  },
   "longreadTheme": {
     "title": "Appearance",
     "help": "The colour and fonts apply in reading and in preview. A colour that is hard to read is not applied.",

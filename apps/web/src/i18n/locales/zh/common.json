@@ -4416,6 +4416,56 @@
     "loading": "正在加载长文阅读设置…",
     "addLesson": "添加长文阅读"
   },
+  "ai": {
+    "navTitle": "AI 助手",
+    "eyebrow": "设置",
+    "title": "AI 助手",
+    "subtitle": "为组织开启助手：翻译、练习、图片。在您同意并开启之前，一切均为关闭状态。",
+    "loading": "正在加载设置…",
+    "loadError": "设置加载失败，请刷新页面。",
+    "noProvider": "服务器尚未连接 AI 服务。设置会保存，但连接后作者才能使用这些功能。",
+    "enabled": "为组织开启 AI 助手",
+    "consent": "我同意将作者选定的文本（而非整份材料）发送到外部 AI 服务以获取草稿。作者始终会检查结果并自行发布。",
+    "consentOutdated": "同意文本已更新，请重新同意。",
+    "consentInfo": "{{name}} 于 {{date}} 表示同意。",
+    "needConsent": "请先确认同意，才能开启 AI 助手。",
+    "features": "允许的功能",
+    "featuresHint": "只有在此处允许且编辑器中已接入时，作者才会看到相应功能。",
+    "feature": {
+      "translate": "翻译",
+      "exercise": "根据文本生成练习或测验",
+      "image": "生成图片",
+      "image_description": "图片描述",
+      "image_animation": "让图片动起来"
+    },
+    "monthlyLimit": "组织每月请求数",
+    "dailyUserLimit": "每人每天请求数",
+    "limitHint": "0 到 {{max}}。0 表示禁止请求。",
+    "save": "保存",
+    "saving": "正在保存…",
+    "saved": "已保存。",
+    "saveError": "保存失败。请检查数值后重试。",
+    "usageTitle": "用量与日志",
+    "usageMonth": "本月：{{used}} / {{limit}} 次请求。",
+    "usageNote": "日志中只有功能、结果和字符数，没有文本、图片或密钥。",
+    "usageEmpty": "暂无请求。",
+    "col": {
+      "time": "时间",
+      "user": "用户",
+      "feature": "功能",
+      "outcome": "结果",
+      "size": "字符数（输入 / 输出）"
+    },
+    "outcome": {
+      "ok": "完成",
+      "refused": "拒绝",
+      "error": "错误"
+    },
+    "draftButton": "建议（AI）",
+    "draftWorking": "正在准备草稿…",
+    "draftNote": "这是草稿：使用前请检查。",
+    "draftError": "AI 暂时不可用，请稍后再试。"
+  },
   "longreadTheme": {
     "title": "外观",
     "help": "颜色和字体在阅读和预览中生效。可读性差的颜色不会被应用。",
