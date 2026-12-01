@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 function chapterSpeech(article: HTMLElement): string {
   const title = article.querySelector('[data-chapter-title]')?.textContent;
   const body = article.querySelector('.lr-chapter-body');
-  const pieces = [title, '\n'];
+  const pieces = [title ?? '', '\n'];
   if (!body) return pieces.join('');
   const content = document.createTreeWalker(body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
@@ -17,7 +17,7 @@ function chapterSpeech(article: HTMLElement): string {
   });
   while (content.nextNode()) {
     const node = content.currentNode;
-    if (node.nodeType === Node.TEXT_NODE) pieces.push(node.textContent);
+    if (node.nodeType === Node.TEXT_NODE) pieces.push(node.textContent ?? '');
     else if (node instanceof HTMLImageElement && node.alt) pieces.push(`\n${node.alt}\n`);
     else if (node instanceof HTMLElement && node.matches('br, p, h3, h4, li, pre, summary, figcaption')) pieces.push('\n');
   }

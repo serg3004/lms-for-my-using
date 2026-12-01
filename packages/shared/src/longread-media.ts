@@ -1,3 +1,4 @@
+import { DomUtils, parseDocument } from 'htmlparser2';
 import { z } from 'zod';
 import { richTextSchema } from './rich-text.js';
 
@@ -58,7 +59,9 @@ export function vttCueText(text: string): string {
     const lines = block.split('\n');
     if (/^(?:NOTE|STYLE|REGION)(?:[ \t]|$)/.test(lines[0] ?? '')) return [];
     const index = timing.test(lines[0] ?? '') ? 0 : timing.test(lines[1] ?? '') ? 1 : -1;
-    return index < 0 ? [] : [lines.slice(index + 1).join('\n').replace(/<[^>]*>/g, '').trim()];
+    if (index < 0) return [];
+    const cue = parseDocument(lines.slice(index + 1).join('\n'));
+    return [DomUtils.textContent(cue).trim()];
   }).filter(Boolean).join('\n\n');
 }
 

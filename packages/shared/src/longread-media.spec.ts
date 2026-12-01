@@ -28,8 +28,8 @@ describe('longread media source boundaries', () => {
 it('preserves legacy media and accepts only WebVTT with readable cues', () => {
   const audio = { fileId: null, caption: '' };
   expect(audioContentSchema.parse(audio)).toEqual(audio);
-  const text = 'WEBVTT\r\n\r\nNOTE a comment\r\n\r\n1\r\n00:00:01.000 --> 00:00:02.000\r\n<v Speaker>First cue</v>';
+  const text = 'WEBVTT\r\n\r\nNOTE a comment\r\n\r\n1\r\n00:00:01.000 --> 00:00:02.000\r\n<v Speaker>First &amp; second cues</v>';
   expect(audioContentSchema.parse({ ...audio, transcript: { kind: 'vtt', text } }).transcript?.text).toBe(text);
-  expect(vttCueText(text)).toBe('First cue');
+  expect(vttCueText(text)).toBe('First & second cues');
   expect(audioContentSchema.safeParse({ ...audio, transcript: { kind: 'vtt', text: 'WEBVTT\n\nNOTE a comment' } }).success).toBe(false);
 });
