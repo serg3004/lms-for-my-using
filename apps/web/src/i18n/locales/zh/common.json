@@ -282,7 +282,17 @@
       "libraryTitle": "接入资料库中的长文",
       "libraryChoose": "长文",
       "libraryPlaceholder": "选择长文",
-      "libraryNone": "没有可接入的长文了。"
+      "libraryNone": "没有可接入的长文了。",
+      "filters": "列表筛选",
+      "resetFilters": "重置筛选",
+      "delete": "删除",
+      "deleteItem": "删除长文“{{title}}”",
+      "deleteTitle": "删除这篇长文？",
+      "deleteMessage": "“{{title}}”将从列表中消失，读者将无法再打开。员工的成绩会保留。",
+      "deleteUsed": "该长文已用于课程：{{courses}}。请先在长文编辑器中将其从课程中移除，然后才能删除。",
+      "deleteInUse": "该长文已用于课程。请先在长文编辑器中将其从课程中移除。",
+      "deleteError": "无法删除长文，请重试。",
+      "cancel": "取消"
     },
     "materialLibrary": {
       "title": "资料库",
@@ -4716,6 +4726,39 @@
         "safety": "安全规则"
       }
     }
+  },
+  "longreadMarks": {
+    "searchLabel": "在本长文中搜索",
+    "searchPlaceholder": "词语或短语",
+    "found": "找到的位置：{{count}}",
+    "foundFirst": "仅显示前 {{count}} 处",
+    "nothing": "未找到任何内容",
+    "bookmark": "书签",
+    "unbookmark": "移除书签",
+    "edit": "笔记与高亮",
+    "noteLabel": "我的笔记",
+    "noteField": "对本段的笔记",
+    "private": "仅你自己可见",
+    "saveNote": "保存笔记",
+    "deleteNote": "删除笔记",
+    "close": "关闭",
+    "colorLabel": "高亮颜色",
+    "noColor": "无颜色",
+    "highlighted": "已高亮：{{color}}",
+    "colors": {
+      "yellow": "黄色",
+      "green": "绿色",
+      "blue": "蓝色",
+      "pink": "粉色"
+    },
+    "panelTitle": "我的标记",
+    "empty": "还没有标记。点击任意段落旁的星标或铅笔。",
+    "unavailable": "该部分尚未开放或内容块已删除",
+    "clear": "移除标记：{{text}}",
+    "clearShort": "移除",
+    "export": "将笔记导出为文件",
+    "fileName": "我的笔记",
+    "failed": "无法保存标记。请检查网络后重试。"
   },
   "longreadImageMotion": {
     "open": "添加动画",

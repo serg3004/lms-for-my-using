@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 
 import { AdminPageHeader, AdminPageLayout } from '../shared/adminPage.js';
 import { listCourses } from '../shared/api/courses.js';
-import { listLongreads, type LongreadList, type LongreadListItem, type LongreadListQuery } from '../shared/api/longreads.js';
+import { ApiClientError } from '../shared/apiClient.js';
+import { deleteLongread, listLongreads, type LongreadList, type LongreadListItem, type LongreadListQuery } from '../shared/api/longreads.js';
 import { AttachToCourseDialog } from '../features/longread-library/AttachToCourseDialog.js';
 import { LongreadAssignDialog } from '../features/longread-library/LongreadAssignDialog.js';
 import { ImportLongreadDialog } from '../features/longread-library/LongreadExchangeDialogs.js';
@@ -13,7 +14,7 @@ import { FolderCreateMenu } from '../shared/folders/FolderCreateMenu.js';
 import { FolderLibraryTable, type FolderLibraryActions } from '../shared/folders/FolderLibraryTable.js';
 import { canAddSubfolder } from '../shared/folders/folderTree.js';
 import { useLibraryFolders } from '../shared/folders/useLibraryFolders.js';
-import { Badge, Button, Pagination, type Column } from '../shared/ui.js';
+import { Badge, Button, ConfirmDialog, Pagination, type Column } from '../shared/ui.js';
 
 const PAGE_SIZE = 50;
 type Status = '' | 'published' | 'draft';
@@ -42,6 +43,7 @@ export function AdminLongreadsPage() {
   const [importing, setImporting] = useState(false);
   const [attaching, setAttaching] = useState<LongreadListItem | null>(null);
   const [assigning, setAssigning] = useState<LongreadListItem | null>(null);
+  const [deleting, setDeleting] = useState<LongreadListItem | null>(null), [deleteBusy, setDeleteBusy] = useState(false), [deleteError, setDeleteError] = useState('');
 
   const libraryLoading = library.status === 'loading';
   const openFolderId = library.status === 'loaded' ? library.id : null;
@@ -74,15 +76,24 @@ export function AdminLongreadsPage() {
     { key: 'courses', priority: 'secondary', label: t('admin.longreadList.colCourses', 'In courses'), render: (item) => item.courses.length > 0
       ? <span title={item.courses.map((course) => course.title).join(', ')}>{t('admin.longreadList.coursesCount', { count: item.courses.length })}</span>
       : t('admin.longreadList.notUsed', 'Not used in a course') },
-    { key: 'updated', priority: 'secondary', label: t('admin.longreadList.colUpdated', 'Changed'), render: (item) => date(item.updatedAt) },
+    { key: 'updated', priority: 'secondary', label: t('admin.longreadList.colUpdated', 'Changed'), render: (item) => <span style={{ whiteSpace: 'nowrap' }}>{date(item.updatedAt)}</span> },
     /** The folder rows put their actions menu here; a longread row offers to use it in a course. */
-    { key: 'actions', priority: 'secondary', label: '', render: (item) => <div className="td-actions">
+    { key: 'actions', priority: 'secondary', label: '', render: (item) => <div className="td-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: 4, justifyContent: 'flex-end', whiteSpace: 'nowrap' }}>
       <Button variant="ghost" size="sm" type="button" onClick={() => setAttaching(item)}>{t('admin.longreadList.attach', 'Use in course')}</Button>
       {item.published && <Button variant="ghost" size="sm" type="button" onClick={() => setAssigning(item)}>{t('admin.longreadAssign.open')}</Button>}
       <a href={`/admin/longreads/${encodeURIComponent(item.id)}/analytics`}>{t('longreadAnalytics.open')}</a>
+      <Button variant="ghost" size="sm" type="button" aria-label={t('admin.longreadList.deleteItem', { title: item.title })} onClick={() => { setDeleteError(''); setDeleting(item); }}>{t('admin.longreadList.delete')}</Button>
     </div> },
   ];
 
+  async function confirmDelete() {
+    if (!deleting) return;
+    setDeleteBusy(true); setDeleteError('');
+    try { await deleteLongread(deleting.id); setDeleting(null); void load(); }
+    catch (cause) { setDeleteError(cause instanceof ApiClientError && cause.status === 409 ? t('admin.longreadList.deleteInUse') : t('admin.longreadList.deleteError')); }
+    finally { setDeleteBusy(false); }
+  }
+  const filtered = term !== '' || status !== '' || courseId !== '' || sort !== 'title';
   const counts = list?.counts;
   const option = (value: Status, key: string, fallback: string, count: number | undefined) => <option value={value}>{t(key, { defaultValue: fallback, count: count ?? 0 })}</option>;
   return (
@@ -101,23 +112,32 @@ export function AdminLongreadsPage() {
       {failed && <p className="admin-form__error" role="alert">{t('admin.longreadList.loadError', 'Unable to load the longreads.')}</p>}
       <FolderLibraryTable<LongreadListItem>
         actionsRef={libraryActions} library={library} items={list?.items ?? []} columns={columns} itemTitle={(item) => item.title}
-        showFolders={!wholeLibrary && status === '' && page === 1} afterChange={() => void load()} label={t('admin.longreadList.title', 'Longreads')}
-        toolbar={<div className="admin-table-actions" style={{ flexWrap: 'wrap', marginBlockEnd: 12 }}>
-          <input type="search" value={search} maxLength={100} placeholder={t('admin.longreadList.search', 'Search')} aria-label={t('admin.longreadList.searchLabel', 'Search longreads')} onChange={(event) => setSearch(event.target.value)} />
-          <select aria-label={t('admin.longreadList.filterStatus', 'State')} value={status} onChange={(event) => setStatus(event.target.value as Status)}>
-            {option('', 'admin.longreadList.statusAll', 'All ({{count}})', counts?.all)}
-            {option('published', 'admin.longreadList.statusPublished', 'Published ({{count}})', counts?.published)}
-            {option('draft', 'admin.longreadList.statusDraft', 'Drafts ({{count}})', counts?.draft)}
-          </select>
-          <select aria-label={t('admin.longreadList.filterCourse', 'Course')} value={courseId} onChange={(event) => setCourseId(event.target.value)}>
-            <option value="">{t('admin.longreadList.courseAll', 'All courses')}</option>
-            {courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
-          </select>
-          <select aria-label={t('admin.longreadList.sort', 'Sort')} value={sort} onChange={(event) => setSort(event.target.value as Sort)}>
-            <option value="title">{t('admin.longreadList.sortTitle', 'By title')}</option>
-            <option value="updatedAt">{t('admin.longreadList.sortUpdated', 'Recently changed first')}</option>
-            <option value="createdAt">{t('admin.longreadList.sortCreated', 'Newest first')}</option>
-          </select>
+        showFolders={!wholeLibrary && status === '' && page === 1} hideEmptyTree afterChange={() => void load()} label={t('admin.longreadList.title', 'Longreads')}
+        toolbar={<div className="lr-list-filters" role="search" aria-label={t('admin.longreadList.filters')} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 12, alignItems: 'end', marginBlockEnd: 12 }}>
+          <label style={{ display: 'grid', gap: 4, minWidth: 0 }}>{t('admin.longreadList.searchLabel', 'Search longreads')}
+            <input type="search" value={search} maxLength={100} placeholder={t('admin.longreadList.search', 'Search')} onChange={(event) => setSearch(event.target.value)} />
+          </label>
+          <label style={{ display: 'grid', gap: 4, minWidth: 0 }}>{t('admin.longreadList.filterStatus', 'State')}
+            <select value={status} onChange={(event) => setStatus(event.target.value as Status)}>
+              {option('', 'admin.longreadList.statusAll', 'All ({{count}})', counts?.all)}
+              {option('published', 'admin.longreadList.statusPublished', 'Published ({{count}})', counts?.published)}
+              {option('draft', 'admin.longreadList.statusDraft', 'Drafts ({{count}})', counts?.draft)}
+            </select>
+          </label>
+          <label style={{ display: 'grid', gap: 4, minWidth: 0 }}>{t('admin.longreadList.filterCourse', 'Course')}
+            <select value={courseId} onChange={(event) => setCourseId(event.target.value)}>
+              <option value="">{t('admin.longreadList.courseAll', 'All courses')}</option>
+              {courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
+            </select>
+          </label>
+          <label style={{ display: 'grid', gap: 4, minWidth: 0 }}>{t('admin.longreadList.sort', 'Sort')}
+            <select value={sort} onChange={(event) => setSort(event.target.value as Sort)}>
+              <option value="title">{t('admin.longreadList.sortTitle', 'By title')}</option>
+              <option value="updatedAt">{t('admin.longreadList.sortUpdated', 'Recently changed first')}</option>
+              <option value="createdAt">{t('admin.longreadList.sortCreated', 'Newest first')}</option>
+            </select>
+          </label>
+          {filtered && <Button variant="secondary" type="button" onClick={() => { setSearch(''); setTerm(''); setStatus(''); setCourseId(''); setSort('title'); }}>{t('admin.longreadList.resetFilters')}</Button>}
         </div>}
         footer={<Pagination page={page} pageSize={PAGE_SIZE} total={list?.total ?? 0} onPage={setPage} label={t('admin.longreadList.pagination', 'Longread pages')} prevLabel={t('admin.assessmentBuilder.list.previous')} nextLabel={t('admin.assessmentBuilder.list.next')} />}
         emptyMessage={t('admin.longreadList.empty', 'No longreads here yet.')} t={t}
@@ -126,6 +146,13 @@ export function AdminLongreadsPage() {
         setImporting(false); void navigate(`/admin/longreads/${encodeURIComponent(id)}`);
       }} />}
       <CreateLongreadDialog open={creating} folderId={openFolderId} onClose={() => setCreating(false)} onCreated={(created) => { setCreating(false); void navigate(`/admin/longreads/${encodeURIComponent(created.id)}`); }} />
+      <ConfirmDialog open={deleting !== null} danger busy={deleteBusy} title={t('admin.longreadList.deleteTitle')} confirmLabel={t('admin.longreadList.delete')} cancelLabel={t('admin.longreadList.cancel')}
+        onConfirm={() => void confirmDelete()} onCancel={() => { if (!deleteBusy) setDeleting(null); }}
+        message={<>
+          <p>{t('admin.longreadList.deleteMessage', { title: deleting?.title ?? '' })}</p>
+          {(deleting?.courses.length ?? 0) > 0 && <p role="note">{t('admin.longreadList.deleteUsed', { courses: deleting?.courses.map((course) => course.title).join(', ') })}</p>}
+          {deleteError && <p role="alert" className="admin-form__error">{deleteError}</p>}
+        </>} />
       <LongreadAssignDialog longread={assigning} onClose={() => setAssigning(null)} />
       <AttachToCourseDialog longread={attaching} usedCourseIds={attaching?.courses.map((course) => course.id) ?? []} onClose={() => setAttaching(null)} onAttached={() => { setAttaching(null); void load(); }} />
     </AdminPageLayout>

@@ -2338,6 +2338,24 @@ questions, and stored files. Chapter anchors, settings, theme and localized cont
 anchors. Exchange failures provide a reason in `error.details[].code`. The file signature, contents and types are validated on
 import. File limits and storage behavior are documented in [STORAGE_UPLOAD_STATUS.md](STORAGE_UPLOAD_STATUS.md).
 
+## Longread reader marks and deleting a longread (PR 593)
+
+A reader keeps their own bookmarks, colour highlights and notes per place: a course lesson (`/lessons/:id/longread/marks…`) or a
+longread read on its own (`/longreads/:id/marks…`). Both pairs of routes need `longread.read` and the same access check as reading.
+
+- `GET …/marks` answers `LongreadMark[]` (`{ blockId, bookmarked, color, note, updatedAt }`) of the signed-in user only (`private, no-store`).
+  Nobody else reads them, including a manager or an administrator: every query is scoped by the session user.
+- `PUT …/marks/:blockId` takes a strict body with at least one of `bookmarked` (boolean), `color` (`yellow|green|blue|pink|null`) and
+  `note` (text up to 1000 characters or `null`; trimmed). It answers `{ mark }`; `mark` is `null` when nothing is left and the row was removed.
+  The block id must be a UUID; more than 300 marks in a place is 409. Two quick taps on one block do not make two rows.
+- `DELETE …/marks/:blockId` removes the row (repeating it changes nothing).
+- Marks are stored in `longread_reader_marks`, apart from the reading progress, so resetting progress (PR 548) does not touch them.
+  Search over the text is done in the browser over the chapters the server already sent: text of a closed chapter or behind a closed
+  «Continue» is never sent, so it cannot be found.
+- `DELETE /longreads/:id` (`longread.edit`, only the administrator or the creator) marks the longread deleted, closes its standalone link and writes the
+  audit action `longread.deleted`. A longread that is still in a course answers 409 with code `longread_in_use`: detach it from the courses first.
+  Results already collected stay in the database.
+
 ## Longread learner reader and author preview (PR 385)
 
 `LearnerLessonDetailPage` opens the published reader for a longread. Before pinning or returning content, the API

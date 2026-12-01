@@ -171,6 +171,27 @@ export class LongreadEntityService {
     return this.get(longreadId, user);
   }
 
+  /**
+   * PR 593: deletes a longread of the list. It is hidden everywhere (list, readers, "my materials", the link stops working) and the rows stay, so nothing
+   * learners did is lost. A longread still used in a course is not deleted: take it out of the course first, so no course is left with a hole. Only the
+   * administrator and the creator may delete.
+   */
+  async remove(longreadId: string, user: CourseScopedUser) {
+    const longread = await this.assertAuthor(longreadId, user);
+    if (this.policy.isInstructorScoped(user) && longread.createdBy !== user.id) throw new ForbiddenException('Not allowed');
+    const used = await this.prisma.longreadPlacement.findMany({
+      where: { longreadId, organizationId: user.organizationId, deletedAt: null, lesson: { deletedAt: null }, course: { deletedAt: null } }, select: { course: { select: { title: true } } }, take: 5,
+    });
+    if (used.length) throw new ConflictException({ message: 'Longread is used in a course', code: 'longread_in_use', courses: used.map(({ course }) => course.title) });
+    const now = new Date();
+    await this.prisma.longread.update({ where: { id: longreadId }, data: { deletedAt: now, standaloneTokenHash: null }, select: { id: true } });
+    await this.auditLog.record({
+      organizationId: user.organizationId, actorId: user.id, action: 'longread.deleted', targetType: 'longread', targetId: longreadId,
+      summary: `Deleted longread ${longread.title}`,
+    });
+    return { id: longreadId };
+  }
+
   /** Uses the longread in a course: a lesson of the course that shows the same document. Progress of other courses is untouched. */
   async attach(longreadId: string, user: CourseScopedUser, input: { courseId: string; required: boolean; readAgain: boolean }) {
     const longread = await this.assertAuthor(longreadId, user);

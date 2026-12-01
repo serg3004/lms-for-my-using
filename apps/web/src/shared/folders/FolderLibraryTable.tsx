@@ -33,7 +33,7 @@ export type FolderLibraryActions = { createFolder: () => void };
  * the items already filtered by the open folder and its own columns; this component owns everything about folders.
  * Items are moved between folders but never deleted from here.
  */
-export function FolderLibraryTable<Item extends Selectable>({ actionsRef, library, items, columns, itemTitle, showFolders, afterChange, toolbar, footer, emptyMessage, label, t }: {
+export function FolderLibraryTable<Item extends Selectable>({ actionsRef, library, items, columns, itemTitle, showFolders, afterChange, toolbar, footer, emptyMessage, label, hideEmptyTree, t }: {
   actionsRef?: Ref<FolderLibraryActions>;
   library: LibraryFolders;
   items: Item[];
@@ -45,6 +45,8 @@ export function FolderLibraryTable<Item extends Selectable>({ actionsRef, librar
   /** Called after an item was moved, so the section reloads its own list. */
   afterChange: () => void;
   toolbar?: ReactNode;
+  /** With no folders the tree is one button that repeats the breadcrumb: leave it out (PR 593). */
+  hideEmptyTree?: boolean;
   footer?: ReactNode;
   emptyMessage: string;
   label: string;
@@ -230,7 +232,7 @@ export function FolderLibraryTable<Item extends Selectable>({ actionsRef, librar
     {library.stale && <p role="status">{t('admin.checklists.folders.staleFolder')}</p>}
     {library.data && <>
       <FolderBreadcrumbs folders={folderPath(folders, library.id)} label={t('admin.checklists.folders.crumbs')} rootLabel={rootLabel} onSelect={library.select} />
-      <nav className="assessment-folder-tree" aria-label={t(`libraryFolders.${scope}.tree`)}>
+      {!(hideEmptyTree && folders.length === 0) && <nav className="assessment-folder-tree" aria-label={t(`libraryFolders.${scope}.tree`)}>
         <button className="checklist-library__open" type="button" aria-current={library.id === null ? 'page' : undefined}
           onClick={() => library.select(null)} {...drag.drop(null, drop)}>{rootLabel} ({library.data.rootItemCount})</button>
         <FolderTreeRows folders={folders} expanded={library.expanded} render={({ folder, level, hasChildren }) => {
@@ -246,7 +248,7 @@ export function FolderLibraryTable<Item extends Selectable>({ actionsRef, librar
             </button>
           </div>;
         }} />
-      </nav>
+      </nav>}
     </>}
     {error && <p role="alert">{error}</p>}
     {report && <div role="status" className="ui-state admin-inline-banner">

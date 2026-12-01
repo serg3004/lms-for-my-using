@@ -4,6 +4,7 @@ module.exports = {
   ...baseConfig,
   testMatch: [
     '<rootDir>/src/integration/longread-exchange.database.spec.ts',
+    '<rootDir>/src/integration/longread-reader-marks.database.spec.ts',
     '<rootDir>/src/integration/longread-exercises.database.spec.ts',
     '<rootDir>/src/integration/longread-acceptance.database.spec.ts',
     '<rootDir>/src/integration/assessment-question-types.database.spec.ts',

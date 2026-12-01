@@ -491,6 +491,7 @@ model Organization {
   assessmentAssignments AssessmentAssignment[]
   longreadAssignments   LongreadAssignment[]
   longreadLinkAccess    LongreadLinkAccess[]
+  longreadReaderMarks   LongreadReaderMark[]
 
   checklistAnalyticsFilterSets ChecklistAnalyticsFilterSet[]
   checklistAnalyticsDashboardLayouts ChecklistAnalyticsDashboardLayout[]
@@ -604,6 +605,7 @@ model User {
   assessmentAssignments AssessmentAssignment[]
   longreadAssignments   LongreadAssignment[]
   longreadLinkAccess    LongreadLinkAccess[]
+  longreadReaderMarks   LongreadReaderMark[]
 
   @@unique([organizationId, email])
   @@unique([id, organizationId])
@@ -2693,6 +2695,29 @@ model LongreadLinkAccess {
   @@id([longreadId, userId])
   @@index([organizationId, userId])
   @@map("longread_link_access")
+}
+
+/// PR 593: a reader's own bookmark, note and highlight on one block. Private to the person: no route returns it to anyone else, and
+/// resetting a progress (PR 548) never touches it. `place` is where it was made: the lesson id of a course, or the longread id when it
+/// is read on its own, so the same longread keeps separate marks per place like it keeps separate progress.
+model LongreadReaderMark {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  place          String       @db.Uuid
+  blockId        String       @map("block_id") @db.Uuid
+  bookmarked     Boolean      @default(false)
+  /// One of the fixed highlight colours (`yellow`, `green`, `blue`, `pink`); null = no highlight.
+  color          String?
+  note           String?
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, place, blockId])
+  @@index([organizationId, userId, place])
+  @@map("longread_reader_marks")
 }
 
 model LongreadReading {

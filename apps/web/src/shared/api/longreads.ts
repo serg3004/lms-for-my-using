@@ -4,6 +4,7 @@ import type { AssessmentAnswer, QuestionDefinition, QuestionType, QuestionScorin
 import { apiDownloadRequest, apiRequest, UPLOAD_TIMEOUT_MS } from '../apiClient.js';
 import type { EmbedSource } from '@lms/shared/longread-media';
 import type { LongreadImageMotion, LongreadLinkPreview } from '@lms/shared/longread-visual';
+import type { LongreadMark, LongreadMarkInput } from '@lms/shared/longread-progress';
 import type { LongreadBlockSettings, LongreadPublishWarning, LongreadTheme } from '@lms/shared/longread-theme';
 
 export type LongreadBlock = {
@@ -73,6 +74,13 @@ export type LongreadReaderDocument = {
 export const getPublishedLongread = (id: string, chapter?: string, signal?: AbortSignal) => apiRequest<LongreadReaderDocument>(`${longreadPath(id)}/published${chapter ? `?${new URLSearchParams({ chapter })}` : ''}`, { signal });
 export const getLongreadPreview = (id: string, chapterId?: string, signal?: AbortSignal) => apiRequest<LongreadReaderDocument>(`${longreadPath(id)}/preview${chapterId ? `?${new URLSearchParams({ chapterId })}` : ''}`, { signal });
 export const saveReadingPosition = (id: string, input: { version: number; chapter: string; headingIndex?: number | null; mode: 'navigate' | 'bookmark' }, signal?: AbortSignal) => apiRequest<LongreadReaderDocument>(`${longreadPath(id)}/position`, { method: 'PUT', body: JSON.stringify(input), signal });
+
+/** PR 593: the reader's own bookmarks, notes and highlights in this place (a course lesson, or the longread read on its own). */
+export const listLongreadMarks = (id: string, signal?: AbortSignal) => apiRequest<LongreadMark[]>(`${longreadPath(id)}/marks`, { signal });
+export const saveLongreadMark = (id: string, blockId: string, input: LongreadMarkInput) => apiRequest<{ mark: LongreadMark | null }>(`${longreadPath(id)}/marks/${encodeURIComponent(blockId)}`, { method: 'PUT', body: JSON.stringify(input) });
+export const deleteLongreadMark = (id: string, blockId: string) => apiRequest<void>(`${longreadPath(id)}/marks/${encodeURIComponent(blockId)}`, { method: 'DELETE' });
+/** PR 593: deletes a longread that is in no course. */
+export const deleteLongread = (longreadId: string) => apiRequest<{ id: string }>(`/longreads/${encodeURIComponent(longreadId)}`, { method: 'DELETE' });
 
 export type LongreadFile = { id: string; fileName: string; mimeType: string; sizeBytes: number; scanStatus: 'pending' | 'scanning' | 'available' | 'rejected' | null; scanReason?: string | null };
 export const createLongreadFiles = (id: string, files: { fileName: string; mimeType: string; sizeBytes: number }[]) => apiRequest<LongreadFile[]>(`${longreadPath(id)}/files`, { method: 'POST', body: JSON.stringify({ files }) });
