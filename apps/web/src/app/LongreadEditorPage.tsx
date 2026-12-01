@@ -8,6 +8,8 @@ import { AttachmentEditor, CoverEditor, ImageFields } from '../features/longread
 import type { LongreadImage } from '../shared/api/longreads.js';
 import { ReaderSettings } from '../features/longread-reader/ReaderSettings.js';
 import { chapterHash } from '../features/longread-reader/model.js';
+import { PreviewToolbar } from '../features/longread-reader/PreviewToolbar.js';
+import { usePreviewPrefs } from '../features/longread-reader/previewPrefs.js';
 import { Fragment, lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -83,7 +85,11 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
   const exchangeId = currentUser && currentUser.id === (info?.createdBy ?? initial.createdBy) ? initial.longreadId : null;
   const [publishing, setPublishing] = useState(false), [publishMessage, setPublishMessage] = useState('');
   const { chapters } = editor.document;
-  const [chapterKey, setChapterKey] = useState(chapters[0]!.key);
+  /** PR 587: an address with `?preview=<chapter id>` opens the editor with that chapter's preview, for a colleague who may edit it. */
+  const { search, pathname: editorPath } = useLocation();
+  const wantedPreview = new URLSearchParams(search).get('preview');
+  const wantedChapter = wantedPreview ? chapters.find((item) => item.key === wantedPreview) : undefined;
+  const [chapterKey, setChapterKey] = useState((wantedChapter ?? chapters[0]!).key);
   const chapter = chapters.find((item) => item.key === chapterKey) ?? chapters[0]!;
   const [blockKey, setBlockKey] = useState<string | null>(chapter.blocks[0]?.key ?? null);
   const selected = chapter.blocks.find((block) => block.key === blockKey);
@@ -96,8 +102,8 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
   const background = readBackground(chapter.background);
   const [remove, setRemove] = useState<{ chapter: string; block?: string } | null>(null);
   const [recovery, setRecovery] = useState<string | null>(null);
-  const [preview, setPreview] = useState(false);
-  const [previewWidth, setPreviewWidth] = useState('100%');
+  const [preview, setPreview] = useState(() => Boolean(wantedChapter));
+  const previewPrefs = usePreviewPrefs();
   const previewClose = useRef<HTMLButtonElement>(null);
   const [copied, setCopied] = useState(false);
   const [linkFeedback, setLinkFeedback] = useState<{ chapterKey: string; copied: boolean }>();
@@ -170,7 +176,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
         if (publishing) return; setPublishing(true); setPublishMessage('');
         void publishLongread(target, editor.revision()).then((result) => setPublishMessage(t('longreadExercises.published', { version: result.version }))).catch((cause) => setPublishMessage(t(exerciseError(cause)))).finally(() => setPublishing(false));
       }, publishing || questionBusy || editor.dirty || editor.status !== 'saved', true)} action={<div className="admin-table-actions lr-toolbar">
-      {action(t('longreadReader.preview'), () => { setPreviewWidth('100%'); setPreview(true); }, editor.dirty || editor.status !== 'saved' || chapter.hidden)}
+      {action(t('longreadReader.preview'), () => setPreview(true), editor.dirty || editor.status !== 'saved' || chapter.hidden)}
       {exchangeId && action(t('longreadExchange.share'), () => setSharing(true), editor.dirty || editor.status !== 'saved')}
       <button className="ds-button ds-button--text ds-button--icon" type="button" aria-label={t('longread.undo')} title={t('longread.undo')} disabled={!editor.canUndo} onClick={editor.undo}>↶</button>
       <button className="ds-button ds-button--text ds-button--icon" type="button" aria-label={t('longread.redo')} title={t('longread.redo')} disabled={!editor.canRedo} onClick={editor.redo}>↷</button>
@@ -208,16 +214,13 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
       {preview && <div style={{ maxWidth: 1400, marginInline: 'auto' }}>
         <header className="lr-preview-toolbar">
           <h2 id="longread-preview-title"><span className="ui-visually-hidden">{t('longreadReader.preview')} · </span>{title}</h2>
-          <select aria-label={t('longreadReader.previewWidth')} value={previewWidth} onChange={(event) => setPreviewWidth(event.target.value)}>
-            <option value="100%">{t('longreadReader.desktop')}</option>
-            <option value="768px">{t('longreadReader.tablet')}</option>
-            <option value="375px">{t('longreadReader.phone')}</option>
-          </select>
+          <PreviewToolbar device={previewPrefs.device} theme={previewPrefs.theme} onDevice={previewPrefs.setDevice} onTheme={previewPrefs.setTheme}
+            address={editor.serverId(chapter.key) ? `${window.location.origin}${editorPath}?preview=${encodeURIComponent(editor.serverId(chapter.key)!)}` : null} />
           <button className="admin-btn admin-btn--secondary" type="button" ref={previewClose}
             aria-label={t('longread.close')} onClick={() => setPreview(false)}>×</button>
         </header>
         <Suspense fallback={<PageState variant="loading" message={t('longreadReader.loading')} />}>
-          <LongreadPreview width={previewWidth} target={target} chapterId={editor.serverId(chapter.key)} />
+          <LongreadPreview device={previewPrefs.device} theme={previewPrefs.theme} target={target} chapterId={editor.serverId(chapter.key)} />
         </Suspense>
       </div>}
     </Dialog>

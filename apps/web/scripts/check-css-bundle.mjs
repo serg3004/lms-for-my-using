@@ -27,7 +27,8 @@ const assetDirectory = new URL('../dist/assets/', import.meta.url);
 // (check map) needs new rules. The extra ~10 KiB costs a few tenths of a second on the slowest phone connection.
 // Bumped 110 KiB -> 120 KiB for PR 557 (longread look: theme panel, fonts, chapter background, templates): PR 556 left ~100 B of headroom,
 // so every following longread block or panel would have stopped at this check. The new rules are small (~1 KB); the rest is room for PR 558+.
-const maximumCssBytes = 120 * 1024;
+// Bumped 120 KiB -> 124 KiB for PR 587 (preview as reader: device switch, frames, preview-only theme): the new rules are ~0.6 KB over the cap.
+const maximumCssBytes = 124 * 1024;
 
 const cssAssets = (await readdir(assetDirectory)).filter((file) => file.endsWith('.css'));
 
