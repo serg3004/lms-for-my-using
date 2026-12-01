@@ -1952,7 +1952,7 @@ a learner gets 403, a foreign organization or foreign course 404):
 | Call | Purpose |
 |---|---|
 | `GET /lessons/:id/longread` | Whole draft: `revision`, `schemaVersion`, `settings`, chapters with blocks (`known: false` marks a block type this server does not know). |
-| `PUT /lessons/:id/longread` | Atomic save of the whole draft (autosave): `{ revision, settings?, chapters: [{ id?, title, hidden, blocks: [{ id?, type, schemaVersion, content }] }] }`. Chapters and blocks without `id` are created, omitted ones are deleted, order is the array order. Returns the saved draft with `revision + 1`. |
+| `PUT /lessons/:id/longread` | Atomic save of the whole draft (autosave): `{ revision, settings?, chapters: [{ id?, title, hidden, blocks: [{ id?, type, schemaVersion, content, settings? }] }] }`. Chapters and blocks without `id` are created, omitted ones are deleted, order is the array order. Returns the saved draft with `revision + 1`. |
 | `POST /lessons/:id/longread/chapters/:chapterId/duplicate` | `{ revision }`; deep copy of the chapter right after the original, with new block ids, new ids inside the content and a new anchor. Returns the draft. |
 
 **Optimistic revision.** `revision` must equal the stored `draftRevision`. The check is a single atomic
@@ -1966,6 +1966,10 @@ or an in-document `#anchor` (no `javascript:`/`data:`), a block is at most 100 K
 most 200 chapters and 5000 blocks. A block of an unknown type is stored and returned unchanged (only "JSON object up to 100 KB"
 is checked), so an older server never destroys content written by a newer one. Composite types and image/attachment schemas are specified in the PR 384/386 sections below;
 audio/video and question types remain PR 387-389.
+
+**Block appearance (PR 586).** An optional strict block-level `settings` object is accepted and returned by draft endpoints for course and standalone longreads. It follows the block through duplication, preview, publication, restoration and exchange. With the field absent, existing clients retain the stored value on update and existing blocks have their previous appearance. Send `{}` to clear the settings. Allowed fields are `background` (`surface`, `muted`, `accent`), `backgroundOpacity` (integer from 0 to 100), `paddingTop` and `paddingBottom` (`small`, `medium`, `large`), `border`, `rounded`, `shadow` (booleans), `align` (`start`, `center`, `end`) and `width` (`narrow`, `normal`, `full`).
+
+**Image descriptions (PR 586).** Image blocks and covers accept an optional `decorative` boolean. The reader renders a decorative image with empty alternative text. Both publish endpoints and their pre-checks return a `warnings` array. A visible image with a file, blank `alt` and no decorative flag yields `{ code: "missing_image_description", chapter?, chapterIndex?, blockIndex? }`. Indices are zero-based draft positions. A chapter cover omits `blockIndex`, and the document cover omits both indices. Warnings do not affect `ok` on pre-check or prevent publication.
 
 **Audit.** `longread.updated` (target: the lesson) is written at most once per lesson per 5 minutes per API process, because
 autosave is frequent; `organization.features_updated` for the flag.
@@ -2015,8 +2019,8 @@ editing or restoring the draft never changes one. Everything is behind the `long
 
 | Call | Roles | Purpose |
 |---|---|---|
-| `GET /lessons/:id/longread/publish-check` | `lessonsCreate` | `{ ok, reasons }`; the same check publish runs. |
-| `POST /lessons/:id/longread/publish` `{ revision }` | `lessonsCreate` | Publish or republish. `revision` is the draft revision the author saw: a different current one is `409 { currentRevision }`. Result `{ version, publishedAt }`. |
+| `GET /lessons/:id/longread/publish-check` | `lessonsCreate` | `{ ok, reasons, warnings }`; the same check publish runs. |
+| `POST /lessons/:id/longread/publish` `{ revision }` | `lessonsCreate` | Publish or republish. `revision` is the draft revision the author saw: a different current one is `409 { currentRevision }`. Result `{ version, publishedAt, warnings }`. |
 | `POST /lessons/:id/longread/unpublish` | `lessonsCreate` | New openings stop (404); versions, pinned versions and learners' progress stay. |
 | `GET /lessons/:id/longread/versions` | `lessonsCreate` | `{ draftRevision, versions: [{ number, createdAt, author, published }] }`, newest first. |
 | `POST /lessons/:id/longread/versions/:number/restore` `{ revision }` | `lessonsCreate` | Replaces the draft with a copy of that version (new block and chapter ids, same anchors, settings restored; `draftRevision + 1`, stale revision is 409). The version itself and all others are untouched. Returns the draft. |

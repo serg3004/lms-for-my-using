@@ -4,13 +4,13 @@ import type { AssessmentAnswer, QuestionDefinition, QuestionType, QuestionScorin
 import { apiDownloadRequest, apiRequest, UPLOAD_TIMEOUT_MS } from '../apiClient.js';
 import type { EmbedSource } from '@lms/shared/longread-media';
 import type { LongreadLinkPreview } from '@lms/shared/longread-visual';
-import type { LongreadTheme } from '@lms/shared/longread-theme';
+import type { LongreadBlockSettings, LongreadImageWarning, LongreadTheme } from '@lms/shared/longread-theme';
 
 export type LongreadBlock = {
   id: string; type: string; schemaVersion: number; known: boolean;
-  title?: string | null; hidden?: boolean; content: Record<string, unknown>;
+  title?: string | null; hidden?: boolean; settings?: LongreadBlockSettings; content: Record<string, unknown>;
 };
-export type LongreadImage = { fileId: string | null; alt: string; caption: string; width: number; align: 'start' | 'center' | 'end' };
+export type LongreadImage = { fileId: string | null; alt: string; decorative?: boolean; caption: string; width: number; align: 'start' | 'center' | 'end' };
 export type LongreadChapter = { id: string; title: string; hidden: boolean; anchor: string; cover?: LongreadImage | null; background?: string | null; blocks: LongreadBlock[] };
 export type LongreadDraft = {
   /** The course lesson the files and exercises of the document hang on; null for a longread used in no course. */
@@ -20,7 +20,7 @@ export type LongreadDraft = {
 };
 export type SaveLongread = {
   revision: number; settings: LongreadDraft['settings'];
-  chapters: { id?: string; title: string; hidden: boolean; cover?: LongreadImage | null; background?: string | null; blocks: { id?: string; type: string; schemaVersion: number; title: string | null; hidden: boolean; content: Record<string, unknown> }[] }[];
+  chapters: { id?: string; title: string; hidden: boolean; cover?: LongreadImage | null; background?: string | null; blocks: { id?: string; type: string; schemaVersion: number; title: string | null; hidden: boolean; settings?: LongreadBlockSettings; content: Record<string, unknown> }[] }[];
 };
 /** An editor addresses the document either by a lesson (`<id>`) or by the longread itself (`longread:<id>`). */
 export const longreadTarget = (longreadId: string) => `longread:${longreadId}`;
@@ -62,7 +62,7 @@ export type LongreadInfo = {
 export const getLongread = (longreadId: string, signal?: AbortSignal) => apiRequest<LongreadInfo>(`/longreads/${encodeURIComponent(longreadId)}`, { signal });
 
 
-export type ReaderBlock = { id?: string; question?: PublicExerciseQuestion; type: string; schemaVersion: number; title?: string | null; hidden?: boolean; content: unknown };
+export type ReaderBlock = { id?: string; question?: PublicExerciseQuestion; type: string; schemaVersion: number; title?: string | null; hidden?: boolean; settings?: LongreadBlockSettings; content: unknown };
 export type ReaderChapter = { title: string; anchor: string; cover?: LongreadImage | null; background?: string; blocks: ReaderBlock[] };
 export type LongreadReaderDocument = {
   completion?: LongreadCompletion;
@@ -89,7 +89,7 @@ export const submitLongreadExercise = (id: string, blockId: string, input: { ver
 export const previewLongreadExercise = (id: string, blockId: string, revision: number, answer: AssessmentAnswer) => apiRequest<ExerciseResult>(`${longreadPath(id)}/exercises/${encodeURIComponent(blockId)}/preview`, { method: 'POST', body: JSON.stringify({ revision, answer }) });
 export const finishLongreadTest = (id: string, version: number, assessmentId: string) => apiRequest<{ attemptId: string; state: ExerciseStates }>(`${longreadPath(id)}/exercises/finish`, { method: 'POST', body: JSON.stringify({ version, assessmentId }) });
 
-export const publishLongread = (id: string, revision: number) => apiRequest<{ version: number }>(`${longreadPath(id)}/publish`, { method: 'POST', body: JSON.stringify({ revision }) });
+export const publishLongread = (id: string, revision: number) => apiRequest<{ version: number; warnings?: LongreadImageWarning[] }>(`${longreadPath(id)}/publish`, { method: 'POST', body: JSON.stringify({ revision }) });
 
 export const completeLongreadChapter = (id: string, input: { version: number; chapter: string; blockId?: string }) => apiRequest<LongreadReaderDocument>(`${longreadPath(id)}/completion`, { method: 'POST', body: JSON.stringify(input) });
 

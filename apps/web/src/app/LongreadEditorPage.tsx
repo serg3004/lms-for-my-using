@@ -5,6 +5,9 @@ import { ExerciseEditor } from '../features/longread-exercises/ExerciseEditor.js
 import { publishLongread } from '../shared/api/longreads.js';
 import { exerciseError } from '../features/longread-exercises/ExerciseRuntime.js';
 import { AttachmentEditor, CoverEditor, ImageFields } from '../features/longread-files/FileEditors.js';
+import type { LongreadImageWarning } from '@lms/shared/longread-theme';
+import { BlockAppearance } from '../features/longread-theme/BlockAppearance.js';
+import { BlockSettingsFields } from '../features/longread-editor/BlockSettingsFields.js';
 import type { LongreadImage } from '../shared/api/longreads.js';
 import { ReaderSettings } from '../features/longread-reader/ReaderSettings.js';
 import { chapterHash } from '../features/longread-reader/model.js';
@@ -94,6 +97,20 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
   const [blockKey, setBlockKey] = useState<string | null>(chapter.blocks[0]?.key ?? null);
   const selected = chapter.blocks.find((block) => block.key === blockKey);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [blockPanelOpen, setBlockPanelOpen] = useState(false);
+  const blockPanelVisible = blockPanelOpen && !!selected && !settingsOpen;
+  const blockPanelClose = useRef<HTMLButtonElement>(null);
+  const [imageWarnings, setImageWarnings] = useState<LongreadImageWarning[]>([]);
+  useEffect(() => {
+    if (!blockPanelVisible) return;
+    blockPanelClose.current?.focus({ preventScroll: true });
+    if (window.matchMedia('(width < 760px)').matches) {
+      const block = document.getElementById(`lr-block-${blockKey}`);
+      const sheetTop = blockPanelClose.current?.getBoundingClientRect().top ?? 0;
+      const bounds = block?.getBoundingClientRect();
+      if (bounds && (bounds.bottom > sheetTop || bounds.top < 0)) block?.scrollIntoView({ block: 'start' });
+    }
+  }, [blockPanelVisible, blockKey]);
   const [gallery, setGallery] = useState<{ chapter: string; before: string | null } | null>(null);
   const blockCount = chapters.reduce((sum, item) => sum + item.blocks.length, 0);
   const available = Math.min(1000 - chapter.blocks.length, 5000 - blockCount);
@@ -124,9 +141,14 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
   function updateBlock(key: string, update: (value: EditorBlock) => EditorBlock) {
     updateChapter((item) => ({ ...item, blocks: item.blocks.map((block) => block.key === key ? update(block) : block) }));
   }
-  function selectBlock(key: string) {
+  function selectBlock(key: string, openPanel = false) {
     setBlockKey(key);
     setSettingsOpen(false);
+    setBlockPanelOpen(openPanel);
+  }
+  function closeBlockPanel() {
+    setBlockPanelOpen(false);
+    if (selected) document.getElementById(`lr-select-${selected.key}`)?.focus();
   }
   function moveChapter(key: string, destination: number | string) { editor.change((doc) => ({ chapters: reorder(doc.chapters, key, destination) })); }
   function moveBlock(key: string, destination: number | string) { updateChapter((item) => ({ ...item, blocks: reorder(item.blocks, key, destination) })); }
@@ -141,9 +163,9 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
       if (index === -1) return item;
       return { ...item, blocks: [...item.blocks.slice(0, index), block, ...item.blocks.slice(index)] };
     });
-    selectBlock(block.key);
+    selectBlock(block.key, ['image', 'heading', 'quote', 'note', 'code'].includes(block.type));
     setGallery(null);
-    requestAnimationFrame(() => requestAnimationFrame(() => focusBlock(block.key)));
+    if (block.type !== 'image') requestAnimationFrame(() => requestAnimationFrame(() => focusBlock(block.key)));
   }
   const action = (label: string, click: () => void, disabled = false, primary = false) => <button className={`admin-btn admin-btn--${primary ? 'primary' : 'secondary'}`} type="button" disabled={disabled} onClick={click}>{label}</button>;
   const menuAction = (label: string, click: () => void, disabled = false) => <button className="ds-menu__item" role="menuitem" type="button" disabled={disabled} onClick={click}>{label}</button>;
@@ -167,25 +189,42 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
   }
   return <MediaPlaybackProvider><LongreadMediaContext.Provider value={{ lessonId, version: null }}><div className="lr-editor" onKeyDownCapture={(event) => {
     if (event.target instanceof Element && event.target.closest('dialog[open]')) return;
+    if (event.key === 'Escape' && blockPanelVisible && !event.defaultPrevented) {
+      closeBlockPanel();
+      return;
+    }
     if ((event.ctrlKey || event.metaKey) && !event.altKey && (event.key.toLowerCase() === 'z' || event.key.toLowerCase() === 'y')) {
       event.preventDefault(); if (event.shiftKey || event.key.toLowerCase() === 'y') editor.redo(); else editor.undo();
     }
   }}>
     <Link to={back}>← {t('longread.back')}</Link>
     <AdminPageHeader eyebrow={t('longread.editor')} title={title} primary={action(t(publishing ? 'longreadExercises.sending' : 'longreadExercises.publish'), () => {
-        if (publishing) return; setPublishing(true); setPublishMessage('');
-        void publishLongread(target, editor.revision()).then((result) => setPublishMessage(t('longreadExercises.published', { version: result.version }))).catch((cause) => setPublishMessage(t(exerciseError(cause)))).finally(() => setPublishing(false));
+        if (publishing) return; setPublishing(true); setPublishMessage(''); setImageWarnings([]);
+        void publishLongread(target, editor.revision()).then((result) => {
+          setPublishMessage(t('longreadExercises.published', { version: result.version }));
+          setImageWarnings(result.warnings ?? []);
+        }).catch((cause) => setPublishMessage(t(exerciseError(cause)))).finally(() => setPublishing(false));
       }, publishing || questionBusy || editor.dirty || editor.status !== 'saved', true)} action={<div className="admin-table-actions lr-toolbar">
       {action(t('longreadReader.preview'), () => setPreview(true), editor.dirty || editor.status !== 'saved' || chapter.hidden)}
       {exchangeId && action(t('longreadExchange.share'), () => setSharing(true), editor.dirty || editor.status !== 'saved')}
       <button className="ds-button ds-button--text ds-button--icon" type="button" aria-label={t('longread.undo')} title={t('longread.undo')} disabled={!editor.canUndo} onClick={editor.undo}>↶</button>
       <button className="ds-button ds-button--text ds-button--icon" type="button" aria-label={t('longread.redo')} title={t('longread.redo')} disabled={!editor.canRedo} onClick={editor.redo}>↷</button>
       <span className="lr-save-status" role="status" aria-live="polite"><StatusBadge tone={editor.status === 'saved' ? 'success' : editor.status === 'error' || editor.status === 'conflict' || editor.status === 'invalid' ? 'danger' : 'neutral'}>{t(`longread.states.${editor.status}`)}</StatusBadge></span>
-      <button className="admin-btn admin-btn--secondary" type="button" aria-expanded={settingsOpen} aria-controls="lr-settings" onClick={() => setSettingsOpen((open) => !open)}>{t('longreadReader.settings')}</button>
+      <button className="admin-btn admin-btn--secondary" type="button" aria-expanded={settingsOpen} aria-controls="lr-settings" onClick={() => { setBlockPanelOpen(false); setSettingsOpen((open) => !open); }}>{t('longreadReader.settings')}</button>
       {editor.status === 'error' && action(t('longread.retry'), editor.retry)}
     </div>} />
     {sharing && exchangeId && <ShareLongreadDialog longreadId={exchangeId} onClose={() => setSharing(false)} />}
-    {publishMessage && <p role="status">{publishMessage}</p>}
+    <div role="status">
+      {publishMessage && <p>{publishMessage}</p>}
+      {!!imageWarnings.length && <>
+        <p>{t('longreadBlockSettings.warning')}</p>
+        <ul>{imageWarnings.map(({ chapter, chapterIndex, blockIndex }) => <li key={`${chapterIndex}-${blockIndex}`}>
+          {chapterIndex === undefined ? t('longreadFiles.documentCover')
+            : blockIndex === undefined ? t('longreadBlockSettings.chapterCover', { chapter, number: chapterIndex + 1 })
+              : t('longreadBlockSettings.blockLocation', { chapter, number: chapterIndex + 1, block: blockIndex + 1 })}
+        </li>)}</ul>
+      </>}
+    </div>
     {info ? <section className="admin-card lr-panel" aria-labelledby="lr-used-title">
       <h2 id="lr-used-title">{t('longread.usedIn')}</h2>
       {info.placements.length
@@ -272,14 +311,12 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
             label={`${index + 1}. ${label(block)}`} dragLabel={t('longreadCanvas.dragBlock', { name: label(block) })} onMove={moveBlock}>{(handle) => <div id={`lr-block-${block.key}`}>
             <div className="lr-block-actions">
               {handle}
-              <button className="ds-button ds-button--text lr-block-label" type="button" aria-pressed={block.key === blockKey}
-                onClick={() => selectBlock(block.key)}>{index + 1}. {label(block)}</button>
+              <button className="ds-button ds-button--text lr-block-label" type="button" id={`lr-select-${block.key}`} aria-pressed={block.key === blockKey}
+                aria-expanded={blockPanelVisible && block.key === blockKey} aria-controls="lr-block-settings"
+                onClick={() => selectBlock(block.key, true)}>{index + 1}. {label(block)}</button>
               {block.hidden && <StatusBadge>{t('longread.hidden')}</StatusBadge>}
               <MoreMenu label={t('longreadCanvas.blockActions', { name: label(block) })}>
-                {menuAction(t('longread.properties'), () => {
-                  selectBlock(block.key);
-                  requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('lr-block-name')?.focus()));
-                })}
+                {menuAction(t('longread.properties'), () => selectBlock(block.key, true))}
                 {menuAction(t('longread.up'), () => moveBlock(block.key, -1), index === 0)}
                 {menuAction(t('longread.down'), () => moveBlock(block.key, 1), index === chapter.blocks.length - 1)}
                 {menuAction(t(block.hidden ? 'longread.show' : 'longread.hide'), () => updateBlock(block.key, (item) => ({ ...item, hidden: !item.hidden })))}
@@ -294,6 +331,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
                 {menuAction(t('longread.delete'), () => setRemove({ chapter: chapter.key, block: block.key }))}
               </MoreMenu>
             </div>
+            <BlockAppearance settings={block.key === blockKey || !editableBlock(block) ? block.settings : undefined}>
             {!editableBlock(block) ? <p>{t('longread.unknownMessage')}</p>
             : block.key !== blockKey ? <div className="lr-block-reading">
               <div inert={!['paragraph', 'heading', 'list', 'quote', 'note', 'divider', 'table'].includes(block.type)}><PageBlock block={block} t={t} /></div>
@@ -307,7 +345,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
             : block.type === 'audio' ? <AudioEditor lessonId={lessonId} content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} />
             : block.type === 'video' ? <VideoEditor lessonId={lessonId} content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} />
             : block.type === 'embed' ? <EmbedEditor lessonId={target} content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} />
-            : block.type === 'image' ? <ImageFields lessonId={lessonId} image={block.content as unknown as LongreadImage} onChange={(patch) => updateBlock(block.key, (item) => ({ ...item, content: { ...item.content, ...patch } }))} />
+            : block.type === 'image' ? <MediaImage image={{ ...block.content as unknown as LongreadImage, align: block.settings?.align ?? (block.content.align as LongreadImage['align']) }} />
             : block.type === 'attachments' ? <AttachmentEditor lessonId={lessonId} files={block.content.files as { fileId: string; label?: string }[]} onChange={(update) => updateBlock(block.key, (item) => ({ ...item, content: { files: update(item.content.files as { fileId: string; label?: string }[]) } }))} />
             : isVisualType(block.type) ? <VisualEditor lessonId={lessonId} target={target} type={block.type} content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} />
             : block.type === 'divider' ? <hr />
@@ -321,6 +359,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
             : <RichTextEditor key={`${block.key}-${Boolean(block.content.ordered)}`} block={block} t={t}
               onSlash={available > 0 ? () => openGallery(index + 1) : undefined}
               onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} />}
+            </BlockAppearance>
           </div>}</SortableRow>
         </Fragment>)}
         </EditorSort>
@@ -328,7 +367,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
         </div>
         <TemplatePicker blockCount={1000 - available} onInsert={(blocks) => { updateChapter((item) => ({ ...item, blocks: [...item.blocks, ...blocks] })); setBlockKey(blocks[0]?.key ?? null); }} />
       </section>
-      <div className="lr-inspector">
+      <div className="lr-inspector" hidden={!settingsOpen && !blockPanelVisible}>
         <aside id="lr-settings" hidden={!settingsOpen} aria-label={t('longreadReader.settings')}>
           <ReaderSettings inline target={target} settings={editor.document.settings ?? initial.settings} onChange={(patch) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), ...patch } }))} />
           <CoverEditor lessonId={lessonId} label={t('longreadFiles.documentCover')} value={editor.document.settings?.cover} onChange={(cover) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), cover } }))} />
@@ -336,9 +375,12 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
           <CoverEditor lessonId={lessonId} label={t('longreadFiles.chapterCover')} value={chapter.cover} onChange={(cover) => updateChapter((item) => ({ ...item, cover }))} />
           <ChapterBackground value={chapter.background} onChange={(background) => updateChapter((item) => ({ ...item, background }))} />
         </aside>
-        <aside hidden={settingsOpen} aria-label={t('longread.properties')}>
-          <h2>{t('longread.properties')}</h2>
-        {!selected ? <p>{t('longread.selectBlock')}</p> : <>
+        <aside className="lr-block-settings" id="lr-block-settings" hidden={!blockPanelVisible} aria-labelledby="lr-block-settings-title">
+          <div className="lr-block-settings-heading">
+            <h2 id="lr-block-settings-title">{t('longread.properties')}</h2>
+            <button ref={blockPanelClose} type="button" className="ds-button ds-button--text ds-button--icon" aria-label={t('longread.close')} onClick={closeBlockPanel}>×</button>
+          </div>
+        {blockPanelVisible && selected && <>
           <label htmlFor="lr-block-name">{t('longread.blockName')}</label>
           <input id="lr-block-name" maxLength={200} value={selected.title ?? ''} onChange={(event) => updateBlock(selected.key, (item) => ({ ...item, title: event.target.value || null }))} />
           <label htmlFor="lr-move-chapter">{t('longread.moveToChapter')}</label>
@@ -346,7 +388,10 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
             const destination = event.target.value;
             editor.change((doc) => ({ chapters: doc.chapters.map((item) => item.key === destination ? { ...item, blocks: [...item.blocks, selected] } : item.key === chapter.key ? { ...item, blocks: item.blocks.filter((b) => b.key !== selected.key) } : item) })); setChapterKey(destination);
           }}>{chapters.map((item) => <option key={item.key} value={item.key} disabled={item.key !== chapter.key && item.blocks.length >= 1000}>{item.title || t('longread.untitled')}</option>)}</select>
+          <BlockSettingsFields value={selected.settings} onChange={(value) => updateBlock(selected.key, (item) => ({ ...item, settings: value }))} />
           {editableBlock(selected) && <>
+            {selected.type === 'image' && <ImageFields key={selected.key} lessonId={lessonId} image={selected.content as unknown as LongreadImage} inBlockSettings
+              onChange={(patch) => updateBlock(selected.key, (item) => ({ ...item, content: { ...item.content, ...patch } }))} />}
             {selected.type === 'heading' && <><label style={{ display: 'block', marginBlock: 12 }}><input type="checkbox" style={{ width: 'auto' }} checked={Boolean(selected.content.excludeFromToc)} onChange={(event) => updateBlock(selected.key, (item) => ({ ...item, content: { ...item.content, excludeFromToc: event.target.checked } }))} /> {t('longreadReader.excludeFromToc')}</label><label htmlFor="lr-level">{t('longread.headingLevel')}</label><select id="lr-level" value={Number(selected.content.level)} onChange={(event) => updateBlock(selected.key, (item) => ({ ...item, content: { ...item.content, level: Number(event.target.value) } }))}>{[1, 2, 3].map((n) => <option key={n} value={n}>H{n}</option>)}</select></>}
             {selected.type === 'list' && <label><input type="checkbox" checked={Boolean(selected.content.ordered)} onChange={(event) => updateBlock(selected.key, (item) => ({ ...item, content: { ...item.content, ordered: event.target.checked } }))} /> {t('longread.ordered')}</label>}
             {selected.type === 'note' && <><label htmlFor="lr-tone">{t('longread.noteTone')}</label><select id="lr-tone" value={String(selected.content.tone)} onChange={(event) => updateBlock(selected.key, (item) => ({ ...item, content: { ...item.content, tone: event.target.value } }))}>{['info', 'success', 'warning', 'danger'].map((tone) => <option key={tone} value={tone}>{t(`longread.tones.${tone}`)}</option>)}</select></>}

@@ -63,3 +63,28 @@ export const fontFamilyOf = (choice: FontChoice | undefined, role: 'heading' | '
   choice?.kind === 'custom' ? `"lr-font-${role}", ${FONT_PRESET_STACKS.system}` : FONT_PRESET_STACKS[choice?.preset ?? 'system'];
 /** Custom font file ids of a theme (zero to two). */
 export const themeFontFileIds = (theme: LongreadTheme | null | undefined) => [theme?.headingFont, theme?.bodyFont].flatMap((font) => font?.kind === 'custom' ? [font.fileId.toLowerCase()] : []);
+
+export const BLOCK_BACKGROUNDS = ['surface', 'muted', 'accent'] as const;
+export const BLOCK_SPACING = ['small', 'medium', 'large'] as const;
+export const BLOCK_WIDTHS = ['narrow', 'normal', 'full'] as const;
+export const BLOCK_ALIGNMENT = ['start', 'center', 'end'] as const;
+
+export const longreadBlockSettingsSchema = z.object({
+  background: z.enum(BLOCK_BACKGROUNDS).optional(),
+  backgroundOpacity: z.number().int().min(0).max(100).optional(),
+  paddingTop: z.enum(BLOCK_SPACING).optional(),
+  paddingBottom: z.enum(BLOCK_SPACING).optional(),
+  border: z.boolean().optional(),
+  rounded: z.boolean().optional(),
+  shadow: z.boolean().optional(),
+  align: z.enum(BLOCK_ALIGNMENT).optional(),
+  width: z.enum(BLOCK_WIDTHS).optional(),
+}).strict();
+export type LongreadBlockSettings = z.infer<typeof longreadBlockSettingsSchema>;
+
+export type LongreadImageWarning = {
+  code: 'missing_image_description';
+  chapter?: string;
+  chapterIndex?: number;
+  blockIndex?: number;
+};
