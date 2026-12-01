@@ -60,7 +60,7 @@ export function MediaImage({ image }: { image: LongreadImage }) {
   const setRetry = retry; const fileId = image.fileId;
   if (!fileId) return <p>{t('longreadFiles.noImage')}</p>;
   return <figure style={{ width: `${image.width}%`, maxWidth: '100%', marginBlock: 16, marginInlineStart: image.align === 'start' ? 0 : 'auto', marginInlineEnd: image.align === 'end' ? 0 : 'auto', overflowWrap: 'anywhere' }}>
-    {url ? <img className={animated ? 'lr-no-print' : undefined} src={url} alt={image.alt} loading="lazy" style={{ display: 'block', width: '100%', maxWidth: '100%', height: 'auto' }} onError={failed} />
+    {url ? <img className={animated ? 'lr-no-print' : undefined} src={url} alt={image.decorative ? '' : image.alt} loading="lazy" style={{ display: 'block', width: '100%', maxWidth: '100%', height: 'auto' }} onError={failed} />
       : <p role="status">{t(error ? 'longreadFiles.unavailable' : 'longreadFiles.checking')}{error && <button type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44 }} onClick={setRetry}>{t('longread.retry')}</button>}</p>}
     {animated && <PrintMediaPlaceholder kind="animation" />}
     {plainText(image.caption) && <figcaption><RichText value={image.caption} /></figcaption>}

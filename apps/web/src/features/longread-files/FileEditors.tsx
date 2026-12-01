@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { plainText } from '../../shared/RichText.js';
+import { AiDraftButton } from '../ai-assist/AiDraftButton.js';
 import { RichTextField } from '../../shared/RichTextField.js';
 import { useTranslation } from 'react-i18next';
 import { createLongreadFiles, getLongreadFile, longreadPath, type LongreadFile, type LongreadImage } from '../../shared/api/longreads.js';
@@ -7,24 +9,25 @@ import { acceptFiles, prepareFiles, isAttachmentsContent, type FileCategory } fr
 import { LongreadMediaContext, MediaImage } from './Media.js';
 
 export const emptyImage = (): LongreadImage => ({ fileId: null, alt: '', caption: '', width: 100, align: 'center' });
-export function UploadPicker({ lessonId, image = false, category, onCreated }: { lessonId: string; image?: boolean; category?: FileCategory; onCreated: (files: LongreadFile[]) => void }) {
+export function UploadPicker({ lessonId, image = false, category, label, afterUpload = false, onCreated }: { lessonId: string; image?: boolean; category?: FileCategory; label?: string; afterUpload?: boolean; onCreated: (files: LongreadFile[]) => void }) {
   const kind = category ?? (image ? 'image' : 'attachments');
   const media = kind === 'audio' || kind === 'video', font = kind === 'font';
   const createdCallback = useRef(onCreated); createdCallback.current = onCreated;
   const { t } = useTranslation(); const id = useId(); const [busy, setBusy] = useState(false), [status, setStatus] = useState(''), [error, setError] = useState('');
   return <div style={{ marginBlock: 12, minWidth: 0 }}>
-    <label htmlFor={id} style={{ display: 'block' }}>{t(font ? 'longreadTheme.uploadFont' : media ? `longreadMedia.upload.${kind}` : kind === 'image' ? 'longreadFiles.uploadImage' : 'longreadFiles.uploadFiles')}</label>
+    <label htmlFor={id} style={{ display: 'block' }}>{label ?? t(font ? 'longreadTheme.uploadFont' : media ? `longreadMedia.upload.${kind}` : kind === 'image' ? 'longreadFiles.uploadImage' : 'longreadFiles.uploadFiles')}</label>
     <input id={id} type="file" accept={acceptFiles(kind)} multiple={kind === 'attachments'} disabled={busy} style={{ width: '100%', maxWidth: '100%', minHeight: 44 }} onChange={(event) => {
       const selected = [...event.currentTarget.files ?? []]; event.currentTarget.value = ''; if (!selected.length) return;
       let files: File[]; try { files = prepareFiles(selected, kind); } catch (cause) { setError(t(font ? 'longreadTheme.fontLimits' : media ? 'longreadMedia.formats' : `longreadFiles.errors.${cause instanceof Error ? cause.message : 'type'}`)); return; }
       setBusy(true); setError(''); setStatus(t('longreadFiles.uploading', { percent: 0 }));
       void (async () => {
         const created = await createLongreadFiles(lessonId, files.map((file) => ({ fileName: file.name, mimeType: file.type, sizeBytes: file.size })));
-        createdCallback.current(created);
+        if (!afterUpload) createdCallback.current(created);
         for (let i = 0; i < files.length; i++) {
           const fileId = created[i]!.id, path = `${longreadPath(lessonId)}/files/${encodeURIComponent(fileId)}`;
           await uploadMaterialFileWithProgress(fileId, files[i]!, (percent) => setStatus(t('longreadFiles.uploading', { percent: Math.round((i * 100 + percent) / files.length) })), { buffered: `${path}/content`, multipart: `${path}/multipart` });
         }
+        if (afterUpload) createdCallback.current(created);
         window.dispatchEvent(new CustomEvent('longread-files-updated', { detail: { lessonId } }));
         setStatus(t('longreadFiles.uploaded'));
       })().catch(() => { setStatus(''); setError(t('longreadFiles.errors.upload')); }).finally(() => setBusy(false));
@@ -50,17 +53,25 @@ export function FileStatus({ lessonId, fileId }: { lessonId: string; fileId: str
   }, [lessonId, fileId, retry]);
   return <span role="status" style={{ overflowWrap: 'anywhere' }}>{error ? <>{t('longreadFiles.unavailable')} <button type="button" onClick={() => setRetry((n) => n + 1)}>{t('longread.retry')}</button></> : `${file?.fileName ?? ''} · ${t(`longreadFiles.scan.${file?.scanStatus ?? 'pending'}`)}`}</span>;
 }
-export function ImageFields({ lessonId, image, onChange }: { lessonId: string; image: LongreadImage; onChange: (patch: Partial<LongreadImage>) => void }) {
+export function ImageFields({ lessonId, image, onChange, inBlockSettings = false }: { lessonId: string; image: LongreadImage; inBlockSettings?: boolean; onChange: (patch: Partial<LongreadImage>) => void }) {
   const { t } = useTranslation(), id = useId();
+  const current = useRef(image);
+  current.current = image;
   if (!image || typeof image.alt !== 'string' || typeof image.caption !== 'string' || typeof image.width !== 'number' || typeof image.align !== 'string' || image.fileId !== null && typeof image.fileId !== 'string') return <p>{t('longread.unknownMessage')}</p>;
   return <div style={{ minWidth: 0 }}>
-    <UploadPicker lessonId={lessonId} image onCreated={(files) => onChange({ fileId: files[0]!.id })} />
-    {image.fileId && <><FileStatus lessonId={lessonId} fileId={image.fileId} /><LongreadMediaContext.Provider value={{ lessonId, version: null }}><MediaImage image={image} /></LongreadMediaContext.Provider>
+    <UploadPicker lessonId={lessonId} image afterUpload={inBlockSettings} label={inBlockSettings && image.fileId ? t('longreadBlockSettings.replaceImage') : undefined} onCreated={(files) => onChange({ fileId: files[0]!.id })} />
+    {image.fileId && <><FileStatus lessonId={lessonId} fileId={image.fileId} />{!inBlockSettings && <LongreadMediaContext.Provider value={{ lessonId, version: null }}><MediaImage image={image} /></LongreadMediaContext.Provider>}
       <button type="button" className="admin-btn admin-btn--secondary" onClick={() => onChange({ fileId: null })}>{t('longreadFiles.removeImage')}</button></>}
-    <label htmlFor={`${id}-alt`} style={{ display: 'block', marginBlockStart: 12 }}>{t('longreadFiles.alt')}</label><input id={`${id}-alt`} value={image.alt} maxLength={2000} onChange={(event) => onChange({ alt: event.target.value })} />
+    <label htmlFor={`${id}-alt`} style={{ display: 'block', marginBlockStart: 12 }}>{t('longreadFiles.alt')}</label><input id={`${id}-alt`} value={image.alt} maxLength={2000} disabled={image.decorative} aria-describedby={`${id}-alt-hint`} onChange={(event) => onChange({ alt: event.target.value })} />
+    <small id={`${id}-alt-hint`}>{t('longreadBlockSettings.altHint')}</small>
+    <label><input type="checkbox" checked={image.decorative ?? false} onChange={(event) => onChange({ decorative: event.target.checked })} /> {t('longreadBlockSettings.decorative')}</label>
+    {inBlockSettings && image.fileId && !image.decorative && <AiDraftButton key={image.fileId} feature="image_description"
+      text={plainText(image.caption)} label={t('longreadBlockSettings.suggestAlt')} onDraft={(alt) => {
+        if (current.current.fileId === image.fileId && current.current.alt === image.alt && !current.current.decorative) onChange({ alt: alt.slice(0, 2000) });
+      }} />}
     <RichTextField id={`${id}-caption`} label={t('longreadFiles.caption')} value={image.caption} maxLength={2000} onChange={(next) => onChange({ caption: next })} />
     <label htmlFor={`${id}-width`} style={{ display: 'block' }}>{t('longreadFiles.width')}</label><input id={`${id}-width`} type="number" min={10} max={100} value={image.width} onChange={(event) => onChange({ width: Number(event.target.value) })} />
-    <label htmlFor={`${id}-align`} style={{ display: 'block' }}>{t('longreadFiles.align')}</label><select id={`${id}-align`} value={image.align} onChange={(event) => onChange({ align: event.target.value as LongreadImage['align'] })}>{(['start', 'center', 'end'] as const).map((value) => <option value={value} key={value}>{t(`longreadFiles.${value}`)}</option>)}</select>
+    <label htmlFor={`${id}-align`} style={{ display: 'block' }}>{t(inBlockSettings ? 'longreadBlockSettings.imageAlign' : 'longreadFiles.align')}</label><select id={`${id}-align`} value={image.align} onChange={(event) => onChange({ align: event.target.value as LongreadImage['align'] })}>{(['start', 'center', 'end'] as const).map((value) => <option value={value} key={value}>{t(`longreadFiles.${value}`)}</option>)}</select>
   </div>;
 }
 export function CoverEditor({ lessonId, value, onChange, label }: { lessonId: string; value?: LongreadImage | null; onChange: (image: LongreadImage | null) => void; label: string }) {

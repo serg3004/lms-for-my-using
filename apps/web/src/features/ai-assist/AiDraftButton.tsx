@@ -10,7 +10,6 @@ type Props = { feature: AiFeature; text: string; language?: 'ru' | 'en' | 'kk' |
 /**
  * PR 560: the one entry point editors use for an AI function. It renders nothing unless the organization allows the function,
  * sends only the text it is given, and hands the answer back as a draft for the author to check (nothing is saved here).
- * Nothing mounts it yet: PR 586 (picture description) and PR 596 (translation) connect it.
  */
 export function AiDraftButton({ feature, text, language, label, onDraft }: Props) {
   const { t } = useTranslation();

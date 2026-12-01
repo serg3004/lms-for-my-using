@@ -11,4 +11,6 @@
   .lr-theme__row>*{min-width:0}
   .lr-theme__custom{flex-basis:100%}
   .lr-theme__sample{border:1px solid var(--color-border);border-radius:12px;padding:16px;margin-block:12px}
+  .lr-block-appearance[data-background] a{color:color-mix(in srgb,var(--color-primary),var(--color-text))}
+  [data-theme=contrast] .lr-block-appearance{--lr-block-contrast:transparent}
 }

@@ -87,7 +87,7 @@ describe('longread entity routes (PR 547) — database', () => {
     const saved = await write(created.id, 'Wear a helmet');
     expect(saved).toMatchObject({ lessonId: null, longreadId: created.id });
     expect(text(saved)).toContain('Wear a helmet');
-    expect(await versions.publishCheck({ longreadId: created.id }, org)).toEqual({ ok: true, reasons: [] });
+    expect(await versions.publishCheck({ longreadId: created.id }, org)).toEqual({ ok: true, reasons: [], warnings: [] });
     expect(JSON.stringify(await reader.preview({ longreadId: created.id }, org))).toContain('Wear a helmet');
     expect(await versions.publish({ longreadId: created.id }, org, saved.revision, admin.id)).toMatchObject({ version: 1 });
     expect((await entities.get(created.id, admin)).published).toBe(true);

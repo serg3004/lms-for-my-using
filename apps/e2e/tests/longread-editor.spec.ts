@@ -43,6 +43,7 @@ test('creates H1-H3, quote, note, divider and code with their properties', async
 
 test('block names, visibility, duplication and movement persist with new identities', async ({ page }) => {
   const server = longreadEditorServer(); await server.attach(page);
+  await page.locator('.lr-block-label').first().click();
   const properties = page.getByRole('complementary', { name: 'Свойства блока', exact: true });
   await properties.getByLabel('Название блока', { exact: true }).fill('Инструкция');
   const actions = page.getByRole('button', { name: 'Действия с блоком «Инструкция»', exact: true });
@@ -416,6 +417,7 @@ test.describe('touch reordering', () => {
     await drag('.lr-chapter-row', 1, 0);
     await expect.poll(() => server.snapshot().chapters[1]!.id).toBe(firstId);
     await page.getByRole('button', { name: '1. Список' }).click();
+    await page.locator('#lr-block-settings').getByRole('button', { name: 'Закрыть', exact: true }).click();
     await drag('.lr-block', 1, 0);
     await expect.poll(blockOrder).toEqual(['paragraph', 'list', 'code']);
   });

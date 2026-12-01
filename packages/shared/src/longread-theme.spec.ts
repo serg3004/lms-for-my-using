@@ -1,3 +1,4 @@
+import { longreadBlockSettingsSchema } from './longread-theme.js';
 import { describe, expect, it } from 'vitest';
 import { accentOnDark, accentReadable, chapterBackgroundSchema, fontFamilyOf, longreadThemeSchema, THEME_DARK_PAPER, themeFontFileIds } from './longread-theme.js';
 import { appearanceContrast } from './checklist-appearance.js';
@@ -38,4 +39,14 @@ describe('PR 557 longread theme', () => {
     expect(appearanceContrast(accentOnDark('#1B2A8F'), THEME_DARK_PAPER)).toBeGreaterThanOrEqual(4.5);
     expect(accentOnDark('#9FC5FF')).toBe('#9FC5FF');
   });
+});
+
+
+it('accepts only theme tokens and bounded block appearance settings', () => {
+  expect(longreadBlockSettingsSchema.parse({})).toEqual({});
+  expect(longreadBlockSettingsSchema.parse({ background: 'accent', backgroundOpacity: 0, paddingTop: 'large', border: true, rounded: true, shadow: true, align: 'end', width: 'full' }))
+    .toMatchObject({ background: 'accent', backgroundOpacity: 0, align: 'end' });
+  for (const value of [{ background: '#081020' }, { backgroundOpacity: 101 }, { width: '100vw' }, { paddingTop: -1 }, { color: 'red' }]) {
+    expect(longreadBlockSettingsSchema.safeParse(value).success).toBe(false);
+  }
 });

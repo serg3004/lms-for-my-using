@@ -17,10 +17,12 @@ test('learner sees document/chapter covers, alt, captions and downloads an attac
 test('image replacement keeps its caption/alt/geometry after saving and reloading', async ({ page }) => {
   const files = longreadFileServer(), server = await files.editor(page);
   const block = page.getByRole('article', { name: '1. Изображение', exact: true });
-  await block.getByLabel('Альтернативный текст', { exact: false }).fill('Новая схема 123');
-  await fillRich(page, block.getByRole('textbox', { name: 'Подпись', exact: true }), 'Новая подпись'); await block.getByLabel('Ширина, %').fill(''); await expect(block.getByLabel('Ширина, %')).toBeVisible(); await block.getByLabel('Ширина, %').fill('60');
-  await block.getByLabel('Выравнивание').selectOption('end');
-  await block.getByLabel('Загрузить или заменить изображение').setInputFiles(imageFile());
+  await block.getByRole('button', { name: '1. Изображение', exact: true }).click();
+  const panel = page.locator('#lr-block-settings');
+  await panel.getByLabel('Альтернативный текст', { exact: false }).fill('Новая схема 123');
+  await fillRich(page, panel.getByRole('textbox', { name: 'Подпись', exact: true }), 'Новая подпись'); await panel.getByLabel('Ширина, %').fill(''); await expect(panel.getByLabel('Ширина, %')).toBeVisible(); await panel.getByLabel('Ширина, %').fill('60');
+  await panel.getByLabel('Расположение изображения', { exact: true }).selectOption('end');
+  await panel.getByLabel('Заменить изображение').setInputFiles(imageFile());
   await expect.poll(() => files.uploaded.length).toBe(1);
   await expect.poll(() => server.snapshot().chapters[0]!.blocks[0]!.content).toMatchObject({ alt: 'Новая схема 123', caption: expect.stringContaining('Новая подпись'), width: 60, align: 'end', fileId: files.uploaded[0] });
   await page.reload(); await expect(block.getByAltText('Новая схема 123')).toBeVisible(); await expect(block.locator('figcaption').filter({ hasText: 'Новая подпись' })).toBeVisible();
@@ -69,8 +71,10 @@ for (const width of [375, 768, 1440]) test(`media is responsive in RTL at ${widt
   await page.setViewportSize({ width, height: 900 }); await longreadFileServer().reader(page, 'rtl');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
-for (const [locale, label] of [['en', 'Upload or replace image'], ['kk', 'Кескінді жүктеу немесе ауыстыру'], ['zh', '上传或替换图片']] as const) test(`media controls are localized in ${locale}`, async ({ page }) => {
-  await longreadFileServer().editor(page, { locale }); await expect(page.getByRole('article').first().getByLabel(label)).toBeVisible();
+for (const [locale, label] of [['en', 'Replace image'], ['kk', 'Суретті ауыстыру'], ['zh', '更换图片']] as const) test(`media controls are localized in ${locale}`, async ({ page }) => {
+  await longreadFileServer().editor(page, { locale });
+  await page.locator('.lr-block-label').first().click();
+  await expect(page.locator('#lr-block-settings').getByLabel(label)).toBeVisible();
 });
 
 for (const role of ['admin', 'instructor'] as const) test(`${role} attachment controls fit 375px after fonts load`, async ({ page }) => {

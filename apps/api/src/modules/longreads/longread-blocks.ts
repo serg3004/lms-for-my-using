@@ -4,6 +4,7 @@ import { BLOCK_ALIGNS, DESCRIPTION_SIZES } from '@lms/shared/checklist-descripti
 import { richTextSchema } from '@lms/shared/rich-text';
 import { exerciseContentSchema } from '@lms/shared/longread-exercises';
 import { audioContentSchema, videoContentSchema, embedContentSchema } from '@lms/shared/longread-media';
+import { longreadBlockSettingsSchema } from '@lms/shared/longread-theme';
 import { visualBlockSchemas } from '@lms/shared/longread-visual';
 
 /**
@@ -119,6 +120,7 @@ const nestedBlockShape = z.object({
   title: z.string().trim().max(200).nullable().optional(),
   hidden: z.boolean().optional(),
   content: z.unknown(),
+  settings: longreadBlockSettingsSchema.optional(),
 }).strict();
 
 const slotBlocks = z.array(z.unknown()).max(MAX_BLOCKS_PER_SLOT);
@@ -221,6 +223,7 @@ export function collectContentIds(value: unknown, found: string[] = []): string[
 
 export const imageContentSchema = z.object({
   fileId: z.guid().nullable().default(null), alt: z.string().max(2000).default(''),
+  decorative: z.boolean().optional(),
   caption: richTextSchema(2000).default(''), width: z.number().int().min(10).max(100).default(100),
   align: z.enum(['start', 'center', 'end']).default('center'),
 }).strict();

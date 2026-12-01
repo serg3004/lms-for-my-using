@@ -9,7 +9,8 @@ import { Prisma, type LongreadRevision } from '@prisma/client';
 
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
-import { checkPublishable, type SnapshotChapter } from './longread-publish-check.js';
+import { longreadBlockSettingsSchema } from '@lms/shared/longread-theme';
+import { checkPublishable, imageDescriptionWarnings, type SnapshotChapter } from './longread-publish-check.js';
 import { longreadSettingsSchema, type LongreadSettings } from './longreads.schemas.js';
 import { LongreadsService } from './longreads.service.js';
 
@@ -52,7 +53,11 @@ export class LongreadVersionsService {
       hidden: chapter.hidden,
       ...(chapter.cover ? { cover: chapter.cover as unknown as NonNullable<SnapshotChapter['cover']> } : {}),
       ...(chapter.background ? { background: chapter.background } : {}),
-      blocks: chapter.blocks.map((block) => ({ ...(['exercise', 'continue'].includes(block.type) ? { id: block.id } : {}), type: block.type, schemaVersion: block.schemaVersion, content: block.content, title: block.title, hidden: block.hidden })),
+      blocks: chapter.blocks.map((block) => ({
+        ...(['exercise', 'continue'].includes(block.type) ? { id: block.id } : {}),
+        type: block.type, schemaVersion: block.schemaVersion, content: block.content, title: block.title, hidden: block.hidden,
+        ...(block.settings ? { settings: longreadBlockSettingsSchema.parse(block.settings) } : {}),
+      })),
     }));
   }
 
@@ -63,8 +68,9 @@ export class LongreadVersionsService {
     const lessonId = (await placementLessons(this.prisma, organizationId, document.id, refLessonId(ref)))[0]?.lessonId ?? refLessonId(ref);
     const captured = await captureExerciseQuestions(this.prisma, { lessonId, longreadId: document.longreadId }, organizationId, await this.draftSnapshot(this.prisma, document.id));
     const snapshot = captured.chapters;
-    const reasons = [...captured.reasons, ...checkPublishable(snapshot, readSettings(document.settings)), ...await checkLongreadFiles(this.prisma, document.id, { settings: document.settings, chapters: snapshot }, true)];
-    return { ok: reasons.length === 0, reasons };
+    const settings = readSettings(document.settings);
+    const reasons = [...captured.reasons, ...checkPublishable(snapshot, settings), ...await checkLongreadFiles(this.prisma, document.id, { settings: document.settings, chapters: snapshot }, true)];
+    return { ok: reasons.length === 0, reasons, warnings: imageDescriptionWarnings(snapshot, settings.cover) };
   }
 
   /** Publish or republish: cuts an immutable version from the draft and makes it the one learners open. */
@@ -129,7 +135,7 @@ export class LongreadVersionsService {
       // Every course that shows this longread now offers the new version.
       const shown = [...new Set([...places.map((place) => place.lessonId), ...(lessonId ? [lessonId] : [])])];
       if (shown.length) await tx.lesson.updateMany({ where: { id: { in: shown }, organizationId }, data: { status: 'published' } });
-      return { version: revision.number, publishedAt: revision.createdAt, republished };
+      return { version: revision.number, publishedAt: revision.createdAt, republished, warnings: imageDescriptionWarnings(snapshot, settings.cover) };
     });
 
     await this.auditLog.record({
@@ -140,7 +146,7 @@ export class LongreadVersionsService {
       summary: `Published longread version ${result.version}`,
       metadata: { version: result.version, republished: result.republished },
     });
-    return { version: result.version, publishedAt: result.publishedAt };
+    return { version: result.version, publishedAt: result.publishedAt, warnings: result.warnings };
   }
 
   /** New openings stop at once; versions, learners' pinned versions and their results stay. */
@@ -248,6 +254,7 @@ export class LongreadVersionsService {
               type: block.type,
               schemaVersion: block.schemaVersion,
               content,
+              settings: block.settings,
               title: block.title ?? null,
               hidden: block.hidden ?? false,
             },
@@ -363,7 +370,7 @@ export class LongreadVersionsService {
           anchor: chapter.anchor,
           ...(chapter.cover ? { cover: chapter.cover } : {}),
           ...(chapter.background ? { background: chapter.background } : {}),
-          blocks: chapter.blocks.map((block) => ({ ...(block.id ? { id: block.id } : {}), type: block.type, schemaVersion: block.schemaVersion, content: block.content, title: block.title, hidden: block.hidden, ...(block.type === 'exercise' && block.question ? { question: publicExerciseQuestion(block.question, `${revision.id}:${userId}:${block.id}`) } : {}) })),
+          blocks: chapter.blocks.map((block) => ({ ...(block.id ? { id: block.id } : {}), type: block.type, schemaVersion: block.schemaVersion, content: block.content, title: block.title, hidden: block.hidden, ...(block.settings ? { settings: block.settings } : {}), ...(block.type === 'exercise' && block.question ? { question: publicExerciseQuestion(block.question, `${revision.id}:${userId}:${block.id}`) } : {}) })),
         })),
     };
   }

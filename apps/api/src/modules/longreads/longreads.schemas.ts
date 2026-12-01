@@ -4,6 +4,8 @@ import { chapterBackgroundSchema, longreadThemeSchema } from '@lms/shared/longre
 import { longreadPackageSettingsSchema } from '@lms/shared/longread-package';
 import { blockTypeSchema, imageContentSchema, LONGREAD_SCHEMA_VERSION, validateBlockContent } from './longread-blocks.js';
 
+import { longreadBlockSettingsSchema } from '@lms/shared/longread-theme';
+
 export const MAX_CHAPTERS = 200;
 export const MAX_BLOCKS_PER_CHAPTER = 1000;
 export const MAX_BLOCKS_PER_DOCUMENT = 5000;
@@ -26,6 +28,7 @@ export const saveBlockSchema = z.object({
   hidden: z.boolean().optional(),
   schemaVersion: z.number().int().min(1).max(1000).default(LONGREAD_SCHEMA_VERSION),
   content: z.unknown(),
+  settings: longreadBlockSettingsSchema.optional(),
 }).strict();
 
 export const saveChapterSchema = z.object({

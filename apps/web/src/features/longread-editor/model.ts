@@ -1,6 +1,6 @@
 import { isImageContent, isAttachmentsContent } from '../longread-files/model.js';
 import { blockAlign, DESCRIPTION_SIZES } from '@lms/shared/checklist-description';
-import { chapterBackgroundSchema, longreadThemeSchema } from '@lms/shared/longread-theme';
+import { chapterBackgroundSchema, longreadBlockSettingsSchema, longreadThemeSchema, type LongreadBlockSettings } from '@lms/shared/longread-theme';
 import { continueContentSchema } from '@lms/shared/longread-progress';
 import { exerciseContentSchema } from '@lms/shared/longread-exercises';
 import { audioContentSchema, videoContentSchema, embedContentSchema } from '@lms/shared/longread-media';
@@ -18,14 +18,14 @@ export type AddableBlockType = TextBlockType | CompositeBlockType | VisualBlockT
 export const textBlockTypes: TextBlockType[] = ['paragraph', 'heading', 'list', 'quote', 'note', 'divider', 'code'];
 export const compositeTypes: string[] = ['table', 'columns', 'tabs', 'accordion'];
 export const blockTypes: AddableBlockType[] = [...textBlockTypes, 'image', 'attachments', 'audio', 'video', 'embed', 'exercise', 'continue', 'table', 'columns', 'tabs', 'accordion', ...VISUAL_BLOCK_TYPES];
-export type EditorBlock = { key: string; type: string; schemaVersion: number; title: string | null; hidden: boolean; content: Record<string, unknown> };
+export type EditorBlock = { key: string; type: string; schemaVersion: number; title: string | null; hidden: boolean; settings?: LongreadBlockSettings; content: Record<string, unknown> };
 export type EditorChapter = { cover?: LongreadDraft['settings']['cover']; background?: string | null; key: string; title: string; hidden: boolean; blocks: EditorBlock[] };
 export type EditorDocument = { chapters: EditorChapter[]; settings?: LongreadDraft['settings'] };
 export const safeHref = (value: string) => /^(?:https?:\/\/[^\s]+|mailto:[^\s]+|#[A-Za-z0-9_-]+)$/i.test(value) && value.length <= 2048;
 export const editableBlock = (block: EditorBlock) => block.schemaVersion === 1 && blockTypes.includes(block.type as AddableBlockType);
 export function fromDraft(draft: LongreadDraft): EditorDocument {
   return { settings: structuredClone(draft.settings), chapters: draft.chapters.map((chapter) => ({ key: chapter.id, title: chapter.title, hidden: chapter.hidden, ...(chapter.cover ? { cover: structuredClone(chapter.cover) } : {}), ...(chapter.background ? { background: chapter.background } : {}),
-    blocks: chapter.blocks.map((block) => ({ key: block.id, type: block.type, schemaVersion: block.schemaVersion, title: block.title ?? null, hidden: block.hidden ?? false, content: structuredClone(block.content) })) })) };
+    blocks: chapter.blocks.map((block) => ({ key: block.id, type: block.type, schemaVersion: block.schemaVersion, title: block.title ?? null, hidden: block.hidden ?? false, ...(block.settings ? { settings: structuredClone(block.settings) } : {}), content: structuredClone(block.content) })) })) };
 }
 export function initialIds(draft: LongreadDraft): Map<string, string> {
   return new Map(draft.chapters.flatMap((chapter) => [[chapter.id, chapter.id], ...chapter.blocks.map((block) => [block.id, block.id])]) as [string, string][]);
@@ -92,7 +92,7 @@ export function documentValid(document: EditorDocument): boolean {
   if (document.chapters.some((chapter) => chapter.background && !chapterBackgroundSchema.safeParse(chapter.background).success)) return false;
   return document.chapters.length > 0 && document.chapters.length <= 200 && document.chapters.every((chapter) =>
     chapter.title.trim().length > 0 && chapter.title.length <= 200 && chapter.blocks.length <= 1000 && chapter.blocks.every((block) =>
-      (block.title?.length ?? 0) <= 200 && new TextEncoder().encode(JSON.stringify(block.content)).length <= 100_000 && contentValid(block)))
+      (block.title?.length ?? 0) <= 200 && new TextEncoder().encode(JSON.stringify(block.content)).length <= 100_000 && (block.settings === undefined || longreadBlockSettingsSchema.safeParse(block.settings).success) && contentValid(block)))
     && document.chapters.reduce((count, chapter) => count + chapter.blocks.length, 0) <= 5000;
 }
 function contentValid(block: EditorBlock): boolean {
