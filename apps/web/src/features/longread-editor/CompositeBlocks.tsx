@@ -136,10 +136,23 @@ const defaultBackgrounds = {
 
 function SectionEditor({ content, t, onChange, lessonId, depth = 1 }: EditorProps) {
   const parsed = longreadSectionSchema.safeParse(content);
+  const latest = useRef(parsed.data);
+  latest.current = parsed.data;
   if (!parsed.success) return <p>{t('longread.unknownMessage')}</p>;
   const section = parsed.data;
   const { background } = section;
-  const change = (patch: Partial<LongreadSection>) => onChange({ ...section, ...patch });
+  const change = (patch: Partial<LongreadSection>) => {
+    const next = { ...(latest.current ?? section), ...patch };
+    latest.current = next;
+    onChange(next);
+  };
+  // The video and poster uploads may finish before React renders the updated section.
+  const changeFile = (fileId: string | null, poster = false) => {
+    const current = latest.current?.background;
+    if (!current || current.kind !== background.kind) return;
+    if (poster && current.kind === 'video') change({ background: { ...current, poster: { fileId } } });
+    if (!poster && (current.kind === 'image' || current.kind === 'video')) change({ background: { ...current, fileId } });
+  };
   const select = <T extends string,>(label: string, values: readonly T[], value: T, update: (next: T) => void) =>
     <label>{t(`longreadSection.${label}`)}
       <select value={value} onChange={(event) => update(event.target.value as T)}>
@@ -163,9 +176,9 @@ function SectionEditor({ content, t, onChange, lessonId, depth = 1 }: EditorProp
     </div>
     {(background.kind === 'image' || background.kind === 'video') && <>
       <SectionFile key={background.kind} t={t} lessonId={lessonId} category={background.kind} fileId={background.fileId}
-        label={t(`longreadSection.options.${background.kind}`)} change={(fileId) => change({ background: { ...background, fileId } })} />
+        label={t(`longreadSection.options.${background.kind}`)} change={changeFile} />
       {background.kind === 'video' && <SectionFile key="poster" t={t} lessonId={lessonId} category="image" fileId={background.poster.fileId}
-        label={t('longreadSection.poster')} change={(fileId) => change({ background: { ...background, poster: { fileId } } })} />}
+        label={t('longreadSection.poster')} change={(fileId) => changeFile(fileId, true)} />}
       <label>{t('longreadSection.dim')} ({background.dim}%)
         <input type="range" min={0} max={100} value={background.dim} onChange={(event) => change({ background: { ...background, dim: Number(event.target.value) } })} />
       </label>

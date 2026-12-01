@@ -4233,7 +4233,7 @@
   },
   "longreadSection": {
     "height": "分区高度",
-    "align": "文本对齐",
+    "align": "内容对齐",
     "width": "内容列宽",
     "padding": "内边距",
     "background": "分区背景",

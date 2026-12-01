@@ -54,7 +54,8 @@ export function SectionBlock({ section, children, t, inReader }: { section: Long
   const contentStyle: CSSProperties = {
     ...(media ? mediaForeground : sectionForeground), color: 'var(--color-text)',
     gridArea: '1 / 1', position: 'relative', alignSelf: 'center',
-    boxSizing: 'border-box', inlineSize: '100%', maxInlineSize: widths[section.width], marginInline: 'auto',
+    boxSizing: 'border-box', inlineSize: '100%', maxInlineSize: widths[section.width],
+    marginInline: section.align === 'center' ? 'auto' : section.align === 'start' ? '0 auto' : 'auto 0',
     padding: `${spacing[section.padding]} clamp(.75rem, 4cqi, 2rem)`, textAlign: section.align,
   };
 

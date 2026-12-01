@@ -4233,7 +4233,7 @@
   },
   "longreadSection": {
     "height": "Section height",
-    "align": "Text alignment",
+    "align": "Content alignment",
     "width": "Column width",
     "padding": "Padding",
     "background": "Section background",
