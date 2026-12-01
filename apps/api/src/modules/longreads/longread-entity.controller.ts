@@ -1,4 +1,4 @@
-import { longreadCompletionInputSchema } from '@lms/shared/longread-progress';
+import { longreadCompletionInputSchema, longreadMarkInputSchema } from '@lms/shared/longread-progress';
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, ParseUUIDPipe, Patch, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
 import { assessmentAnswerSchema } from '@lms/shared/assessment-question-types';
@@ -12,6 +12,7 @@ import { LongreadEntityService } from './longread-entity.service.js';
 import { LongreadExercisesService } from './longread-exercises.service.js';
 import { LongreadQuestionBankService } from './longread-question-bank.service.js';
 import { LongreadProgressService, resetProgressSchema } from './longread-progress.service.js';
+import { LongreadMarksService } from './longread-marks.service.js';
 import { LongreadReaderService } from './longread-reader.service.js';
 import { LongreadVersionsService } from './longread-versions.service.js';
 import { LongreadsService } from './longreads.service.js';
@@ -45,6 +46,7 @@ export class LongreadEntityController {
     private readonly longreads: LongreadsService,
     private readonly versions: LongreadVersionsService,
     private readonly reader: LongreadReaderService,
+    private readonly marks: LongreadMarksService,
     private readonly progress: LongreadProgressService,
     private readonly questionBank: LongreadQuestionBankService,
     private readonly exercises: LongreadExercisesService,
@@ -86,6 +88,13 @@ export class LongreadEntityController {
   @Roles(...rolePolicies.lessonsCreate)
   rename(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
     return this.entities.rename(id, req.currentUser!, titleSchema.parse(body).title);
+  }
+
+  /** PR 593: deleting needs the longread to be out of every course first (take it out with «Disconnect from course»). */
+  @Delete(':id')
+  @Roles(...rolePolicies.lessonsCreate)
+  remove(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
+    return this.entities.remove(id, req.currentUser!);
   }
 
   @Post(':id/placements')
@@ -201,6 +210,25 @@ export class LongreadEntityController {
   @Roles(...rolePolicies.lessonsRead)
   async saveReadingPosition(@Param('id', ParseUUIDPipe) id: string, @Query('courseId', new ParseUUIDPipe({ optional: true })) courseId: string | undefined, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
     return this.reader.position(await this.place(id, courseId, req), req.currentUser!, longreadPositionSchema.parse(body));
+  }
+
+  /** PR 593: the reader's own bookmarks, notes and highlights in this place. Always the signed-in person's own. */
+  @Get(':id/marks')
+  @Roles(...rolePolicies.lessonsRead)
+  async listMarks(@Param('id', ParseUUIDPipe) id: string, @Query('courseId', new ParseUUIDPipe({ optional: true })) courseId: string | undefined, @Req() req: AuthenticatedRequest) {
+    return this.marks.list(await this.place(id, courseId, req), req.currentUser!);
+  }
+
+  @Put(':id/marks/:blockId')
+  @Roles(...rolePolicies.lessonsRead)
+  async saveMark(@Param('id', ParseUUIDPipe) id: string, @Param('blockId', ParseUUIDPipe) blockId: string, @Query('courseId', new ParseUUIDPipe({ optional: true })) courseId: string | undefined, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
+    return { mark: await this.marks.save(await this.place(id, courseId, req), req.currentUser!, blockId, longreadMarkInputSchema.parse(body)) };
+  }
+
+  @Delete(':id/marks/:blockId')
+  @Roles(...rolePolicies.lessonsRead)
+  async deleteMark(@Param('id', ParseUUIDPipe) id: string, @Param('blockId', ParseUUIDPipe) blockId: string, @Query('courseId', new ParseUUIDPipe({ optional: true })) courseId: string | undefined, @Req() req: AuthenticatedRequest) {
+    await this.marks.remove(await this.place(id, courseId, req), req.currentUser!, blockId);
   }
 
   @Post(':id/completion')

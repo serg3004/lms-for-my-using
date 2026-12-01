@@ -362,6 +362,9 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/lessons/{id}/longread/files/{fileId}/multipart/{uploadId}/complete` | `LongreadFiles` | `bearer` |
 | `GET` | `/api/v1/lessons/{id}/longread/files/{fileId}/preview` | `LongreadFiles` | `bearer` |
 | `POST` | `/api/v1/lessons/{id}/longread/link-preview` | `Longreads` | `bearer` |
+| `GET` | `/api/v1/lessons/{id}/longread/marks` | `Longreads` | `bearer` |
+| `PUT` | `/api/v1/lessons/{id}/longread/marks/{blockId}` | `Longreads` | `bearer` |
+| `DELETE` | `/api/v1/lessons/{id}/longread/marks/{blockId}` | `Longreads` | `bearer` |
 | `PUT` | `/api/v1/lessons/{id}/longread/position` | `Longreads` | `bearer` |
 | `GET` | `/api/v1/lessons/{id}/longread/preview` | `Longreads` | `bearer` |
 | `POST` | `/api/v1/lessons/{id}/longread/publish` | `Longreads` | `bearer` |
@@ -390,6 +393,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/longreads/standalone/mine` | `LongreadAssignments` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}` | `LongreadEntity` | `bearer` |
 | `PATCH` | `/api/v1/longreads/{id}` | `LongreadEntity` | `bearer` |
+| `DELETE` | `/api/v1/longreads/{id}` | `LongreadEntity` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/analytics` | `LongreadAssignments` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/analytics/export` | `LongreadAssignments` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/assignments` | `LongreadAssignments` | `bearer` |
@@ -417,6 +421,9 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `DELETE` | `/api/v1/longreads/{id}/link` | `LongreadAssignments` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/link-preview` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/link/open` | `LongreadAssignments` | `bearer` |
+| `GET` | `/api/v1/longreads/{id}/marks` | `LongreadEntity` | `bearer` |
+| `PUT` | `/api/v1/longreads/{id}/marks/{blockId}` | `LongreadEntity` | `bearer` |
+| `DELETE` | `/api/v1/longreads/{id}/marks/{blockId}` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/placements` | `LongreadEntity` | `bearer` |
 | `DELETE` | `/api/v1/longreads/{id}/placements/{placementId}` | `LongreadEntity` | `bearer` |
 | `PUT` | `/api/v1/longreads/{id}/position` | `LongreadEntity` | `bearer` |

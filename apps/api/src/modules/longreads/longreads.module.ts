@@ -6,6 +6,7 @@ import { LongreadFilesService } from './longread-files.service.js';
 import { LongreadFilesController } from './longread-files.controller.js';
 import { LongreadEntityFilesController } from './longread-entity-files.controller.js';
 import { LongreadProgressService } from './longread-progress.service.js';
+import { LongreadMarksService } from './longread-marks.service.js';
 import { LongreadReaderService } from './longread-reader.service.js';
 import { Module } from '@nestjs/common';
 
@@ -25,7 +26,7 @@ import { LongreadsService } from './longreads.service.js';
 @Module({
   imports: [AuthModule, BackgroundJobsModule, CourseMaterialsModule, UploadModule],
   controllers: [LongreadsController, LongreadAssignmentsController, LongreadEntityController, LongreadExchangeController, LongreadEntityFilesController, LongreadFilesController],
-  providers: [LongreadAnalyticsService, LongreadAssignmentsService, LongreadEntityService, LongreadExchangeService, LongreadExercisesService, LongreadQuestionBankService, LongreadFilesService, LongreadsService, LongreadVersionsService, LongreadReaderService, LongreadProgressService],
+  providers: [LongreadAnalyticsService, LongreadAssignmentsService, LongreadEntityService, LongreadExchangeService, LongreadExercisesService, LongreadQuestionBankService, LongreadFilesService, LongreadsService, LongreadVersionsService, LongreadReaderService, LongreadMarksService, LongreadProgressService],
   exports: [LongreadsService],
 })
 export class LongreadsModule {}

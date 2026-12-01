@@ -72,7 +72,7 @@ export type AuditLogAction =
   | 'ai.settings_changed'
   | 'longread.default_theme_changed'
   | 'longread.attached'
-  | 'longread.detached'
+  | 'longread.detached' | 'longread.deleted'
   | 'longread.progress_reset'
   | 'longread.updated'
   | 'longread.published'

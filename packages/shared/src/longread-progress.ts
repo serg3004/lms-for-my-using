@@ -26,3 +26,18 @@ export function publicLongreadProgress<T extends { longreadReadingState?: unknow
   const summary = history.success ? history.data[String(raw?.version)]?.summary : undefined;
   return { ...value, ...(summary ? { longread: summary } : {}) };
 }
+
+/**
+ * PR 593: a reader's own bookmark, note and highlight on one block. Plain text only (no markup), fixed highlight colours, bounded counts.
+ * A key that is left out is not changed; `null` clears a note or a colour. When nothing is left the mark is deleted.
+ */
+export const MARK_COLORS = ['yellow', 'green', 'blue', 'pink'] as const;
+export const MAX_MARK_NOTE_LENGTH = 1000;
+export const MAX_READER_MARKS = 300;
+export const longreadMarkInputSchema = z.object({
+  bookmarked: z.boolean().optional(),
+  color: z.enum(MARK_COLORS).nullable().optional(),
+  note: z.string().trim().max(MAX_MARK_NOTE_LENGTH).nullable().optional(),
+}).strict().refine((value) => Object.keys(value).length > 0, 'Nothing to save');
+export type LongreadMarkInput = z.infer<typeof longreadMarkInputSchema>;
+export type LongreadMark = { blockId: string; bookmarked: boolean; color: (typeof MARK_COLORS)[number] | null; note: string | null; updatedAt: string };

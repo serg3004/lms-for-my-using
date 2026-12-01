@@ -1123,3 +1123,11 @@ hashed, expiring codes and recovers missing owners of course longreads from the 
 when its actor still exists. Existing owners are retained. Check the backfill on a copy of the production database.
 On application rollback, retain the table and owner values. Imported drafts and their storage objects follow the
 ordinary backup policy for longreads.
+
+### Longread reader marks (PR 593)
+
+Apply migration `20261201150000_longread_reader_marks` before deploying the API. It only creates `longread_reader_marks`
+(one row per user, place and block; cascade on user and organization delete), so no existing row changes. Check it on a copy of
+the production database. On application rollback, leave the table in place; the older version ignores it and readers simply stop
+seeing their bookmarks and notes until the new version returns. The rows hold personal notes: they follow the ordinary backup
+policy and are never exported with analytics.

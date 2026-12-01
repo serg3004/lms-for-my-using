@@ -28,6 +28,14 @@ async function mockApi(page: Page, state: { folders: Folder[]; items: Item[] }, 
       state.items.push(longread('created', body.title, body.folderId ?? null, false));
       return route.fulfill({ json: { id: 'created', title: body.title } });
     }
+    if (/^\/longreads\/[^/]+$/.test(path) && method === 'DELETE') {
+      const id = path.split('/')[2]!;
+      calls.push({ method, path, body: null });
+      const item = state.items.find((entry) => entry.id === id);
+      if (item?.courses.length) return route.fulfill({ status: 409, json: { code: 'longread_in_use', message: 'Conflict' } });
+      state.items = state.items.filter((entry) => entry.id !== id);
+      return route.fulfill({ json: { id } });
+    }
     if (/^\/longreads\/[^/]+\/placements$/.test(path) && method === 'POST') {
       const body = request.postDataJSON() as { courseId: string; required: boolean };
       calls.push({ method, path, body });
@@ -122,11 +130,11 @@ test.describe('Longread folders (PR 550)', () => {
 
     // The list is asked for the root level; the state filter shows the counts of this level.
     expect(calls.find((call) => call.path.startsWith('/longreads?'))?.path).toContain('folderId=root');
-    await expect(page.getByLabel('Состояние', { exact: true }).locator('option')).toHaveText(['Все (2)', 'Опубликованные (1)', 'Черновики (1)']);
-    await page.getByLabel('Состояние', { exact: true }).selectOption('draft');
+    await expect(page.getByLabel('Состояние').locator('option')).toHaveText(['Все (2)', 'Опубликованные (1)', 'Черновики (1)']);
+    await page.getByLabel('Состояние').selectOption('draft');
     await expect(page.getByRole('row', { name: /Правила склада/ })).toHaveCount(0);
     await expect(page.getByRole('row', { name: /Скрипты звонков/ })).toBeVisible();
-    await page.getByLabel('Состояние', { exact: true }).selectOption('');
+    await page.getByLabel('Состояние').selectOption('');
 
     // A search looks through every folder.
     await page.getByPlaceholder('Поиск').fill('охрана');
@@ -154,6 +162,34 @@ test.describe('Longread folders (PR 550)', () => {
     await dialog.getByRole('button', { name: 'Создать', exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/longreads\/created$/);
     expect(calls.find((call) => call.method === 'POST' && call.path === '/longreads')?.body).toEqual({ title: 'Новый материал', folderId: 'training' });
+  });
+
+  test('names every filter, resets them and deletes a longread from its row after a confirmation (PR 593)', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const calls: { method: string; path: string; body: unknown }[] = [];
+    const state = { folders: [], items: [longread('l1', 'Охрана труда', null, true, ['Допуск']), longread('l2', 'Скрипты звонков', null, false)] };
+    await mockApi(page, state, calls);
+    await page.goto('/admin/longreads');
+    const filters = page.getByRole('search');
+    for (const name of ['Поиск лонгридов', 'Состояние', 'Курс', 'Сортировка']) await expect(filters.getByLabel(name).first()).toBeVisible();
+    await expect(filters.getByRole('button', { name: 'Сбросить фильтры' })).toHaveCount(0);
+    await page.getByLabel('Состояние').selectOption('draft');
+    await expect(page.getByRole('row', { name: /Охрана труда/ })).toHaveCount(0);
+    await filters.getByRole('button', { name: 'Сбросить фильтры' }).click();
+    await expect(page.getByRole('row', { name: /Охрана труда/ })).toBeVisible();
+
+    // A longread used in a course is refused with the reason; a free one is deleted.
+    await page.getByRole('button', { name: 'Удалить лонгрид «Охрана труда»' }).click();
+    let confirm = page.getByRole('dialog', { name: 'Удалить лонгрид?' });
+    await expect(confirm).toContainText('Допуск');
+    await confirm.getByRole('button', { name: 'Удалить', exact: true }).click();
+    await expect(confirm.getByRole('alert')).toContainText('подключён к курсу');
+    await confirm.getByRole('button', { name: 'Отмена' }).click();
+    await page.getByRole('button', { name: 'Удалить лонгрид «Скрипты звонков»' }).click();
+    confirm = page.getByRole('dialog', { name: 'Удалить лонгрид?' });
+    await confirm.getByRole('button', { name: 'Удалить', exact: true }).click();
+    await expect(page.getByRole('row', { name: /Скрипты звонков/ })).toHaveCount(0);
+    expect(calls.filter((call) => call.method === 'DELETE').map((call) => call.path)).toEqual(['/longreads/l1', '/longreads/l2']);
   });
 
   test('keeps the list on a 360px screen without horizontal scrolling', async ({ page }) => {

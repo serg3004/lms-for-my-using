@@ -282,7 +282,17 @@
       "libraryTitle": "Use a longread from the library",
       "libraryChoose": "Longread",
       "libraryPlaceholder": "Choose a longread",
-      "libraryNone": "There is no longread left to use."
+      "libraryNone": "There is no longread left to use.",
+      "filters": "List filters",
+      "resetFilters": "Reset filters",
+      "delete": "Delete",
+      "deleteItem": "Delete longread “{{title}}”",
+      "deleteTitle": "Delete the longread?",
+      "deleteMessage": "“{{title}}” disappears from the list and readers can no longer open it. Employees' results are kept.",
+      "deleteUsed": "The longread is used in courses: {{courses}}. Take it out of the courses in the longread editor first, then it can be deleted.",
+      "deleteInUse": "The longread is used in a course. Take it out of the courses in the longread editor first.",
+      "deleteError": "Could not delete the longread. Try again.",
+      "cancel": "Cancel"
     },
     "materialLibrary": {
       "title": "Material library",
@@ -4716,6 +4726,39 @@
         "safety": "Safety rules"
       }
     }
+  },
+  "longreadMarks": {
+    "searchLabel": "Search this longread",
+    "searchPlaceholder": "A word or phrase",
+    "found": "Places found: {{count}}",
+    "foundFirst": "The first {{count}} places",
+    "nothing": "Nothing found",
+    "bookmark": "Bookmark",
+    "unbookmark": "Remove bookmark",
+    "edit": "Note and highlight",
+    "noteLabel": "My note",
+    "noteField": "Note on this paragraph",
+    "private": "Only you can see it",
+    "saveNote": "Save note",
+    "deleteNote": "Delete note",
+    "close": "Close",
+    "colorLabel": "Highlight colour",
+    "noColor": "No colour",
+    "highlighted": "Highlighted: {{color}}",
+    "colors": {
+      "yellow": "Yellow",
+      "green": "Green",
+      "blue": "Blue",
+      "pink": "Pink"
+    },
+    "panelTitle": "My marks",
+    "empty": "No marks yet. Press the star or the pencil next to any paragraph.",
+    "unavailable": "The section is still closed or the block was removed",
+    "clear": "Remove marks: {{text}}",
+    "clearShort": "Remove",
+    "export": "Export notes to a file",
+    "fileName": "My notes",
+    "failed": "Could not save the mark. Check the connection and try again."
   },
   "longreadImageMotion": {
     "open": "Animate",

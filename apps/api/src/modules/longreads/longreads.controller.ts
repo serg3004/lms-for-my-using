@@ -1,10 +1,11 @@
-import { longreadCompletionInputSchema } from '@lms/shared/longread-progress';
+import { longreadCompletionInputSchema, longreadMarkInputSchema } from '@lms/shared/longread-progress';
 import { LongreadExercisesService } from './longread-exercises.service.js';
 import { LongreadQuestionBankService } from './longread-question-bank.service.js';
 import { writeLongreadQuestionSchema, finishLongreadTestSchema } from '@lms/shared/longread-exercises';
 import { assessmentAnswerSchema } from '@lms/shared/assessment-question-types';
+import { LongreadMarksService } from './longread-marks.service.js';
 import { LongreadReaderService } from './longread-reader.service.js';
-import { Body, Controller, Get, Param, ParseIntPipe, ParseUUIDPipe, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, ParseUUIDPipe, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
 
 import { AuthGuard } from '../auth/public.js';
@@ -32,6 +33,7 @@ export class LongreadsController {
     private readonly reader: LongreadReaderService,
     private readonly exercises?: LongreadExercisesService,
     private readonly questionBank?: LongreadQuestionBankService,
+    private readonly marks?: LongreadMarksService,
   ) {}
 
   @Get('lessons/:id/longread/questions')
@@ -180,6 +182,28 @@ export class LongreadsController {
   @CourseScope('param', 'id', 'lesson')
   saveReadingPosition(@Param('id', ParseUUIDPipe) lessonId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     return this.reader.position(lessonId, request.currentUser!, longreadPositionSchema.parse(body));
+  }
+
+  /** PR 593: the reader's own bookmarks, notes and highlights in this lesson. Always the signed-in person's own. */
+  @Get('lessons/:id/longread/marks')
+  @Roles(...rolePolicies.lessonsRead)
+  @CourseScope('param', 'id', 'lesson')
+  listMarks(@Param('id', ParseUUIDPipe) lessonId: string, @Req() request: AuthenticatedRequest) {
+    return this.marks!.list(lessonId, request.currentUser!);
+  }
+
+  @Put('lessons/:id/longread/marks/:blockId')
+  @Roles(...rolePolicies.lessonsRead)
+  @CourseScope('param', 'id', 'lesson')
+  async saveMark(@Param('id', ParseUUIDPipe) lessonId: string, @Param('blockId', ParseUUIDPipe) blockId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
+    return { mark: await this.marks!.save(lessonId, request.currentUser!, blockId, longreadMarkInputSchema.parse(body)) };
+  }
+
+  @Delete('lessons/:id/longread/marks/:blockId')
+  @Roles(...rolePolicies.lessonsRead)
+  @CourseScope('param', 'id', 'lesson')
+  async deleteMark(@Param('id', ParseUUIDPipe) lessonId: string, @Param('blockId', ParseUUIDPipe) blockId: string, @Req() request: AuthenticatedRequest) {
+    await this.marks!.remove(lessonId, request.currentUser!, blockId);
   }
 
   @Post('lessons/:id/longread/completion')

@@ -15,14 +15,19 @@ Object.defineProperty(window, 'matchMedia', { writable: true, value: () => ({ ma
 HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) { this.setAttribute('open', ''); };
 HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) { this.removeAttribute('open'); };
 
-const api = vi.hoisted(() => ({ listLongreads: vi.fn(), listLibraryFolders: vi.fn(), listCourses: vi.fn() }));
-vi.mock('../shared/api/longreads.js', () => ({ listLongreads: api.listLongreads }));
+const api = vi.hoisted(() => ({ deleteLongread: vi.fn(), listLongreads: vi.fn(), listLibraryFolders: vi.fn(), listCourses: vi.fn() }));
+vi.mock('../shared/api/longreads.js', () => ({ listLongreads: api.listLongreads, deleteLongread: api.deleteLongread }));
 vi.mock('../shared/api/courses.js', () => ({ listCourses: api.listCourses }));
 vi.mock('../shared/api/libraryFolders.js', async (importOriginal) => ({ ...await importOriginal<typeof import('../shared/api/libraryFolders.js')>(), listLibraryFolders: api.listLibraryFolders }));
 
 const longread = (id: string, title: string, folderId: string | null, published: boolean, courses: string[] = []) =>
   ({ id, title, folderId, createdBy: null, createdAt: '2026-11-01T00:00:00.000Z', updatedAt: '2026-11-02T00:00:00.000Z', published, courses: courses.map((name, i) => ({ id: `${id}-${i}`, title: name })) });
 const folder = { id: 'f1', name: 'Training', parentId: null, color: 'purple', childFolderCount: 0, itemCount: 1, totalItemCount: 1, canManage: true };
+
+const confirmButton = () => {
+  const dialog = Array.from(document.querySelectorAll('dialog')).find((d) => d.textContent?.includes('Удалить лонгрид?'))!;
+  return Array.from(dialog.querySelectorAll('button')).find((node) => node.textContent === 'Удалить') as HTMLElement;
+};
 
 async function mount(path = '/admin/longreads') {
   const host = document.createElement('div');
@@ -80,7 +85,7 @@ describe('AdminLongreadsPage (PR 550)', () => {
   it('asks the server for the open folder at the root, and filters by state with the counts it returns', async () => {
     const host = await mount();
     expect(api.listLongreads.mock.calls.at(-1)![0]).toMatchObject({ folderId: 'root', sort: 'title', page: 1, perPage: 50 });
-    const select = host.querySelector<HTMLSelectElement>('select[aria-label="Состояние"]')!;
+    const select = Array.from(host.querySelectorAll('label')).find((label) => label.textContent?.startsWith('Состояние'))!.querySelector('select')!;
     expect(Array.from(select.options).map((option) => option.textContent)).toEqual(['Все (2)', 'Опубликованные (1)', 'Черновики (1)']);
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')!.set!.call(select, 'draft');
@@ -94,5 +99,40 @@ describe('AdminLongreadsPage (PR 550)', () => {
     const button = Array.from(host.querySelectorAll('tr[data-row-key="item:l2"] button')).find((node) => node.textContent === 'Подключить в курс')!;
     await act(async () => { (button as HTMLElement).click(); });
     expect(document.body.textContent).toContain('Подключить «Onboarding» в курс');
+  });
+
+  it('names every filter with a visible label and offers to reset them', async () => {
+    const host = await mount();
+    const labels = Array.from(host.querySelectorAll('.lr-list-filters > label')).map((label) => label.firstChild?.textContent);
+    expect(labels).toEqual(['Поиск лонгридов', 'Состояние', 'Курс', 'Сортировка']);
+    expect(Array.from(host.querySelectorAll('.lr-list-filters button'))).toHaveLength(0);
+    const select = Array.from(host.querySelectorAll('label')).find((label) => label.textContent?.startsWith('Состояние'))!.querySelector('select')!;
+    await act(async () => { Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')!.set!.call(select, 'draft'); select.dispatchEvent(new Event('change', { bubbles: true })); });
+    const reset = host.querySelector<HTMLButtonElement>('.lr-list-filters button')!;
+    expect(reset.textContent).toBe('Сбросить фильтры');
+    await act(async () => { reset.click(); });
+    expect(api.listLongreads.mock.calls.at(-1)![0]).not.toHaveProperty('status');
+  });
+
+  it('deletes a longread after confirmation and reloads the list', async () => {
+    api.deleteLongread.mockResolvedValue({ id: 'l2' });
+    const host = await mount();
+    const row = 'tr[data-row-key="item:l2"]';
+    await act(async () => { (host.querySelector(`${row} [aria-label="Удалить лонгрид «Onboarding»"]`) as HTMLElement).click(); });
+    expect(document.body.textContent).toContain('Удалить лонгрид?');
+    const calls = api.listLongreads.mock.calls.length;
+    await act(async () => { confirmButton().click(); });
+    expect(api.deleteLongread).toHaveBeenCalledWith('l2');
+    expect(api.listLongreads.mock.calls.length).toBeGreaterThan(calls);
+  });
+
+  it('says why a longread used in a course is not deleted', async () => {
+    const { ApiClientError } = await import('../shared/apiClient.js');
+    api.deleteLongread.mockRejectedValue(new ApiClientError('Conflict', 409));
+    const host = await mount('/admin/longreads?folder=f1');
+    await act(async () => { (host.querySelector('tr[data-row-key="item:l1"] [aria-label="Удалить лонгрид «Safety»"]') as HTMLElement).click(); });
+    expect(document.body.textContent).toContain('Course A, Course B');
+    await act(async () => { confirmButton().click(); });
+    expect(Array.from(document.querySelectorAll('dialog')).find((d) => d.textContent?.includes('Удалить лонгрид?'))?.querySelector('[role="alert"]')?.textContent).toContain('подключён к курсу');
   });
 });

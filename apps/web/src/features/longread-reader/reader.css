@@ -100,3 +100,26 @@
     .lr-reading-layout { grid-template-columns: minmax(10rem, 15rem) minmax(0, 1fr); }
   }
 }
+/* PR 593: search, bookmarks, notes and highlights */
+.lr-mark{position:relative;border-inline-start:4px solid transparent;padding-inline-start:4px}
+.lr-mark[data-mark-color=yellow]{background:rgb(250 204 21/.28);border-inline-start-color:#ca8a04}
+.lr-mark[data-mark-color=green]{background:rgb(34 197 94/.22);border-inline-start-color:#15803d}
+.lr-mark[data-mark-color=blue]{background:rgb(59 130 246/.2);border-inline-start-color:#1d4ed8}
+.lr-mark[data-mark-color=pink]{background:rgb(236 72 153/.2);border-inline-start-color:#be185d}
+.lr-mark.lr-found{outline:3px solid #1d4ed8;outline-offset:2px}
+.lr-mark-bar{position:absolute;inset-block-start:0;inset-inline-end:0;display:flex;opacity:0;background:var(--color-surface,#fff);border:1px solid var(--color-border,#cbd5e1);border-radius:8px}
+.lr-mark:hover>.lr-mark-bar,.lr-mark:focus-within>.lr-mark-bar,.lr-mark[data-marked]>.lr-mark-bar{opacity:1}
+@media (hover:none){.lr-mark-bar{opacity:1}}
+.lr-mark-btn{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.lr-mark-note{margin:4px 0 0;padding:8px;border-radius:8px;background:var(--color-surface-muted,#f1f5f9);overflow-wrap:anywhere}
+.lr-mark-editor{display:grid;gap:6px;padding:8px;margin-block-start:4px;border:1px solid var(--color-border,#cbd5e1);border-radius:8px;background:var(--color-surface,#fff)}
+.lr-mark-colors,.lr-mark-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lr-mark-swatch{border:2px solid #475569;border-radius:50%;cursor:pointer;background:var(--swatch)}
+.lr-mark-swatch[aria-pressed=true]{outline:3px solid #1d4ed8;outline-offset:2px}
+.lr-mark-swatch[data-color=yellow]{--swatch:#facc15}.lr-mark-swatch[data-color=green]{--swatch:#4ade80}.lr-mark-swatch[data-color=blue]{--swatch:#60a5fa}.lr-mark-swatch[data-color=pink]{--swatch:#f472b6}
+.lr-search,.lr-marks-panel{display:grid;gap:6px;min-width:0}
+.lr-search-hits{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.lr-search-hit{display:grid;gap:2px;width:100%;min-height:44px;padding:6px 8px;text-align:start;border:1px solid var(--color-border,#cbd5e1);border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}
+.lr-search-hit mark{background:#fde047;color:#111827}
+@media print{.lr-mark{border-inline-start-color:transparent}}
+[data-theme=contrast] .lr-mark[data-mark-color]{background:transparent}

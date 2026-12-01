@@ -15,6 +15,7 @@ import { compositeTypes, type Run } from '../longread-editor/model.js';
 import { MAX_CONTAINER_DEPTH, MAX_ITEMS, MAX_SLOT_BLOCKS, tableValid, type ColumnsContent, type ItemsContent, type TableContent } from '../longread-editor/composite.js';
 import { Tabs } from '../../shared/ui.js';
 import { headingId, runsValid, safeBlock, type ListContent } from './model.js';
+import { isMarkable, MarkableBlock } from './ReaderTools.js';
 
 export const chapterColumn: CSSProperties = { maxInlineSize: 'var(--lr-reading-width, 68ch)', marginInline: 'auto' };
 const textStyle: CSSProperties = { overflowWrap: 'anywhere', whiteSpace: 'pre-wrap', lineHeight: 'var(--lr-line-height, 1.8)' };
@@ -121,7 +122,7 @@ export function LongreadContent({ blocks, chapter, allowCopy, navigate, t, depth
         <BlockAppearance settings={{ effect, speed, delay }}>{renderBlock(block, index)}</BlockAppearance>
       </div>;
     }
-    const content = <BlockAppearance key={key} settings={block.settings}>{renderBlock(block, index)}</BlockAppearance>;
+    const content = <BlockAppearance key={key} settings={block.settings}>{inReader && typeof block.id === 'string' && isMarkable(block.type) ? <MarkableBlock blockId={block.id}>{renderBlock(block, index)}</MarkableBlock> : renderBlock(block, index)}</BlockAppearance>;
     return wideChapter ? <div key={key} style={chapterColumn}>{content}</div> : content;
   })}</>;
 

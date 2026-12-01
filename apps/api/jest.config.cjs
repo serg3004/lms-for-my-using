@@ -35,6 +35,7 @@ module.exports = {
     '/src/integration/longread-acceptance\\.database\\.spec\\.ts$',
     '/src/integration/longread-assignments\\.database\\.spec\\.ts$',
     '/src/integration/longread-files-exercises-place\\.database\\.spec\\.ts$',
+    '/src/integration/longread-reader-marks\\.database\\.spec\\.ts$',
     '/src/integration/assessment-question-types\\.database\\.spec\\.ts$',
     '/src/integration/assessment-survey-mode\\.database\\.spec\\.ts$',
     '/src/integration/assessment-co-editing\\.database\\.spec\\.ts$',

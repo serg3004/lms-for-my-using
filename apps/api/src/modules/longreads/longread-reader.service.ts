@@ -22,7 +22,11 @@ const lessonOf = (place: ReadPlace) => (typeof place === 'string' ? place : 'les
 export class LongreadReaderService {
   constructor(private readonly prisma: PrismaService, private readonly versions: LongreadVersionsService, private readonly drafts: LongreadsService, private readonly learningTargets: LearningTargetResolverService = new LearningTargetResolverService(prisma)) {}
 
-  private async snapshot(place: ReadPlace, actor: ReaderActor): Promise<ReaderSnapshot> {
+  /**
+   * Who may read: in a course, the person the course is open to; on its own, the person it was given to or who opened its link. Everyone else
+   * gets "not found". Returns the place as one id (the lesson of a course, or the longread read on its own), the way the reader's own marks keep it.
+   */
+  async assertReadable(place: ReadPlace, actor: ReaderActor): Promise<{ place: string; longreadId: string | null; lessonId: string }> {
     const { organizationId, id: userId } = actor;
     const longreadId = standaloneOf(place), lessonId = lessonOf(place);
     if (longreadId) {
@@ -36,8 +40,7 @@ export class LongreadReaderService {
         ]);
         if (!assignment && !link) throw new NotFoundException('Longread not found');
       }
-      const published = await this.versions.readPublishedStandalone(longreadId, organizationId, userId);
-      return { ...published, chapters: visibleReaderChapters(published.chapters) };
+      return { place: longreadId, longreadId, lessonId: '' };
     }
     const lesson = await this.prisma.lesson.findFirst({ where: { id: lessonId, organizationId, deletedAt: null, type: 'longread', course: { deletedAt: null } }, select: { courseId: true, course: { select: { status: true, selfEnrollmentEnabled: true } } } });
     if (!lesson) throw new NotFoundException('Longread not found');
@@ -45,7 +48,15 @@ export class LongreadReaderService {
       const resolution = await this.learningTargets.resolveForUser(organizationId, userId, lesson.courseId, { course: lesson.course });
       if (lesson.course.status !== 'published' || !resolution.isEntitled) throw new NotFoundException('Longread not found');
     }
-    const published = await this.versions.readPublished(lessonId, organizationId, userId);
+    return { place: lessonId, longreadId: null, lessonId };
+  }
+
+  private async snapshot(place: ReadPlace, actor: ReaderActor): Promise<ReaderSnapshot> {
+    const { organizationId, id: userId } = actor;
+    const where = await this.assertReadable(place, actor);
+    const published = where.longreadId
+      ? await this.versions.readPublishedStandalone(where.longreadId, organizationId, userId)
+      : await this.versions.readPublished(where.lessonId, organizationId, userId);
     return { ...published, chapters: visibleReaderChapters(published.chapters) };
   }
 
