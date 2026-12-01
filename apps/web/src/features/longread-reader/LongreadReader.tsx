@@ -9,8 +9,9 @@ import { MotionContext, readMotion } from '../longread-motion/model.js';
 import { useTranslation } from 'react-i18next';
 import type { LongreadReaderDocument } from '../../shared/api/longreads.js';
 import { chapterContents, chapterHash, headingId, safeImage, type TocEntry } from './model.js';
-import { LongreadContent } from './LongreadContent.js';
 import './reader.css';
+import { sectionColorTokens } from './SectionBlock.js';
+import { chapterColumn, LongreadContent } from './LongreadContent.js';
 
 /** PR 588: the moving parts are a separate chunk, fetched only for longreads with animations turned on. */
 const MotionLayer = lazy(() => import('../longread-motion/MotionLayer.js'));
@@ -60,6 +61,8 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
   }, [chapter, data.navigation.headingIndex, onBookmark]);
   if (!chapter) return <p role="alert">{t('longreadReader.unavailable')}</p>;
   const look = themeProps(data.settings.theme), motion = readMotion(data.settings.theme), background = readBackground(chapter.background);
+  const wideChapter = chapter.blocks.some((block) => block.type === 'section' && block.schemaVersion === 1 && !block.hidden);
+  const column = wideChapter ? chapterColumn : undefined;
   const animated = Boolean(motion?.enabled) || chapter.blocks.some((block) => block.settings?.effect && block.settings.effect !== 'none');
   const cover = (image: Parameters<typeof MediaImage>[0]['image']): ReactNode => motion?.enabled && motion.parallax ? <div data-lr-parallax=""><MediaImage image={image} /></div> : <MediaImage image={image} />;
   const completion = data.preview ? undefined : data.completion;
@@ -124,15 +127,15 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
           <nav className="lr-reading-contents" id={tocId} hidden={!tocOpen} aria-label={t('longreadReader.contents')}>{toc(contents)}</nav>
         </>}
       </div>
-      <article className={`lr-print-article${motion?.enabled && motion.stickyTitle ? ' lr-sticky-title' : ''}`} ref={article}>
-        <h2 data-chapter-title tabIndex={-1}>{chapter.title}</h2>
-        {safeImage(chapter.cover) && cover(chapter.cover)}
-        <div className={background ? 'lr-bg' : undefined} style={background ? { '--lr-bg': background } as CSSProperties : undefined}>
-        <ExerciseRuntime key={`${data.lessonId}:${data.version}:${data.preview}`} data={data}><LongreadContent inReader blocks={chapter.blocks} chapter={chapter.anchor} allowCopy={data.settings.allowCopy} navigate={(anchor) => void navigate(anchor)} t={t} /></ExerciseRuntime>
+      <article className={`lr-print-article${motion?.enabled && motion.stickyTitle ? ' lr-sticky-title' : ''}`} ref={article} style={{ ...sectionColorTokens, maxInlineSize: wideChapter ? 'none' : undefined }}>
+        <h2 data-chapter-title tabIndex={-1} style={column}>{chapter.title}</h2>
+        {safeImage(chapter.cover) && (wideChapter ? <div style={column}>{cover(chapter.cover)}</div> : cover(chapter.cover))}
+        <div className={background ? 'lr-chapter-body lr-bg' : 'lr-chapter-body'} style={background ? { '--lr-bg': background } as CSSProperties : undefined}>
+        <ExerciseRuntime key={`${data.lessonId}:${data.version}:${data.preview}`} data={data}><LongreadContent inReader wideChapter={wideChapter} chapterPadding={Boolean(background)} blocks={chapter.blocks} chapter={chapter.anchor} allowCopy={data.settings.allowCopy} navigate={(anchor) => void navigate(anchor)} t={t} /></ExerciseRuntime>
         {!chapter.blocks.length && <p>{t('longreadReader.emptyChapter')}</p>}
         </div>
-        {completion && <div className="lr-no-print"><CompletionStatus completion={completion} currentAnchor={chapter.anchor} /></div>}
-        <nav className="lr-reading-navigation lr-no-print" aria-label={t('longreadReader.navigation')}>
+        {completion && <div className="lr-no-print" style={column}><CompletionStatus completion={completion} currentAnchor={chapter.anchor} /></div>}
+        <nav className="lr-reading-navigation lr-no-print" style={column} aria-label={t('longreadReader.navigation')}>
           <button className="admin-btn admin-btn--secondary" style={control} type="button" disabled={busy || !data.navigation.previousAnchor} onClick={() => data.navigation.previousAnchor && void navigate(data.navigation.previousAnchor)}>{t('longreadReader.previous')}</button>
           <button className="admin-btn admin-btn--primary" style={control} type="button" disabled={busy || !data.navigation.nextAnchor} onClick={() => data.navigation.nextAnchor && void navigate(data.navigation.nextAnchor)}>{t('longreadReader.next')}</button>
         </nav>

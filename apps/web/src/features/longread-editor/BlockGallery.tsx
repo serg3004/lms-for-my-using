@@ -11,7 +11,7 @@ const groups = {
   lists: ['list'],
   callouts: ['quote', 'note'],
   media: ['image', 'animation', 'imagetext', 'markedimage', 'audio', 'video', 'embed', 'attachments', 'linkpreview'],
-  layout: ['columns', 'table'],
+  layout: ['section', 'columns', 'table'],
   interactive: ['tabs', 'accordion', 'timeline', 'flashcards', 'dialogue', 'exercise', 'continue'],
 } satisfies Record<string, AddableBlockType[]>;
 const recentKey = 'longread-blocks-recent';
@@ -26,7 +26,7 @@ function getRecent(): AddableBlockType[] {
 }
 
 const mediaIcons: Partial<Record<string, string>> = {
-  image: '▧', animation: '◐', imagetext: '▧', markedimage: '⊕', audio: '♪', video: '▶', embed: '▶', attachments: '↧', linkpreview: '↗', exercise: '?',
+  section: '▤', image: '▧', animation: '◐', imagetext: '▧', markedimage: '⊕', audio: '♪', video: '▶', embed: '▶', attachments: '↧', linkpreview: '↗', exercise: '?',
 };
 
 export function PageBlock({ block, t, preview = false }: { block: EditorBlock; t: TFunction; preview?: boolean }) {

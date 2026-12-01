@@ -29,7 +29,8 @@ const assetDirectory = new URL('../dist/assets/', import.meta.url);
 // so every following longread block or panel would have stopped at this check. The new rules are small (~1 KB); the rest is room for PR 558+.
 // Bumped 120 KiB -> 124 KiB for PR 587 (preview as reader: device switch, frames, preview-only theme): the new rules are ~0.6 KB over the cap.
 // Bumped 124 KiB -> 126 KiB for PR 590 (animated illustrations): the player has its own 0.8 KB stylesheet loaded only on pages with an animation, but every chunk counts here.
-const maximumCssBytes = 126 * 1024;
+// PR 589 keeps font assets separate, and the animation player reuses the reader’s print styles. Both fit the 120 KiB cap.
+const maximumCssBytes = 120 * 1024;
 
 const cssAssets = (await readdir(assetDirectory)).filter((file) => file.endsWith('.css'));
 

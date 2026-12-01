@@ -102,8 +102,48 @@ export const longreadBlockSettingsSchema = z.object({
 }).strict();
 export type LongreadBlockSettings = z.infer<typeof longreadBlockSettingsSchema>;
 
-export type LongreadImageWarning = {
-  code: 'missing_image_description';
+export const MAX_LONGREAD_CONTAINER_DEPTH = 3;
+export const MAX_LONGREAD_SLOT_BLOCKS = 50;
+export const SECTION_HEIGHTS = ['content', 'screen'] as const;
+export const SECTION_BACKGROUNDS = ['color', 'gradient', 'image', 'video'] as const;
+const sectionColor = z.enum(BLOCK_BACKGROUNDS);
+const sectionFile = z.guid().nullable();
+
+export const longreadNestedBlockSchema = z.object({
+  id: z.guid(),
+  type: z.string().regex(/^[a-z][a-z0-9_]{0,39}$/),
+  schemaVersion: z.number().int().min(1).max(1000).default(1),
+  title: z.string().trim().max(200).nullable().optional(),
+  hidden: z.boolean().optional(),
+  content: z.record(z.string(), z.unknown()),
+  settings: longreadBlockSettingsSchema.optional(),
+}).strict();
+
+export const longreadSectionSchema = z.object({
+  height: z.enum(SECTION_HEIGHTS).default('content'),
+  align: z.enum(BLOCK_ALIGNMENT).default('center'),
+  width: z.enum(BLOCK_WIDTHS).default('normal'),
+  padding: z.enum(BLOCK_SPACING).default('medium'),
+  fixed: z.boolean().default(false),
+  background: z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('color'), color: sectionColor }).strict(),
+    z.object({ kind: z.literal('gradient'), from: sectionColor, to: sectionColor }).strict(),
+    z.object({ kind: z.literal('image'), fileId: sectionFile, dim: z.number().int().min(0).max(100) }).strict(),
+    z.object({ kind: z.literal('video'), fileId: sectionFile, poster: z.object({ fileId: sectionFile }).strict(), dim: z.number().int().min(0).max(100) }).strict(),
+  ]).default({ kind: 'color', color: 'surface' }),
+  blocks: z.array(longreadNestedBlockSchema).max(MAX_LONGREAD_SLOT_BLOCKS).default([]),
+}).strict();
+export type LongreadSection = z.infer<typeof longreadSectionSchema>;
+
+/** A black scrim maps any image pixel into the luminance interval between black and this gray. */
+export function sectionMediaTextReadable(dim: number, foreground = THEME_PAPER): boolean {
+  const lightest = toHex(Array<number>(3).fill(Math.ceil(255 * (100 - dim) / 100)));
+  return appearanceContrast(foreground, '#000000') > appearanceContrast(lightest, '#000000')
+    && appearanceContrast(foreground, lightest) >= THEME_MIN_CONTRAST;
+}
+
+export type LongreadPublishWarning = {
+  code: 'missing_image_description' | 'section_contrast';
   chapter?: string;
   chapterIndex?: number;
   blockIndex?: number;

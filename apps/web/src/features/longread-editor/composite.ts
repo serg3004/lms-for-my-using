@@ -1,3 +1,4 @@
+import { MAX_LONGREAD_CONTAINER_DEPTH, MAX_LONGREAD_SLOT_BLOCKS } from '@lms/shared/longread-theme';
 import type { Run } from './model.js';
 
 /** PR 384: pure operations on the composite blocks (table, columns, tabs, accordion). The server re-validates everything. */
@@ -11,9 +12,9 @@ export type ColumnsContent = { count: 2 | 3; columns: { id: string; blocks: Nest
 export const MAX_TABLE_ROWS = 50;
 export const MAX_TABLE_COLUMNS = 12;
 export const MAX_ITEMS = 12;
-export const MAX_SLOT_BLOCKS = 50;
+export const MAX_SLOT_BLOCKS = MAX_LONGREAD_SLOT_BLOCKS;
 export const MAX_NESTED_BLOCKS = 200;
-export const MAX_CONTAINER_DEPTH = 3;
+export const MAX_CONTAINER_DEPTH = MAX_LONGREAD_CONTAINER_DEPTH;
 
 const blankCell = (): TableCell => ({ runs: [], colSpan: 1, rowSpan: 1, covered: false });
 const cloneTable = (table: TableContent): TableContent => structuredClone(table);
@@ -192,6 +193,7 @@ export function countNested(blocks: NestedBlock[]): number {
 
 /** Child block lists of a nested block, whatever container it is. */
 export function slotsOf(block: Pick<NestedBlock, 'type' | 'content'>): NestedBlock[][] {
+  if (block.type === 'section') return Array.isArray(block.content.blocks) ? [block.content.blocks as NestedBlock[]] : [];
   if (block.type === 'columns') return ((block.content as unknown as ColumnsContent).columns ?? []).map((column) => column.blocks);
   if (block.type === 'tabs' || block.type === 'accordion') return ((block.content as unknown as ItemsContent).items ?? []).map((item) => item.blocks);
   return [];
@@ -200,6 +202,6 @@ export function slotsOf(block: Pick<NestedBlock, 'type' | 'content'>): NestedBlo
 /** Depth of containers inside a block (a plain block is 0). */
 export function containerDepth(block: Pick<NestedBlock, 'type' | 'content'>): number {
   const slots = slotsOf(block);
-  if (!['columns', 'tabs', 'accordion'].includes(block.type)) return 0;
+  if (!['section', 'columns', 'tabs', 'accordion'].includes(block.type)) return 0;
   return 1 + Math.max(0, ...slots.flat().map(containerDepth));
 }
