@@ -328,7 +328,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
                 {menuAction(t('longread.delete'), () => setRemove({ chapter: chapter.key, block: block.key }))}
               </MoreMenu>
             </div>
-            <BlockAppearance settings={block.key === blockKey ? block.settings : undefined}>
+            <BlockAppearance settings={block.key === blockKey || !editableBlock(block) ? block.settings : undefined}>
             {!editableBlock(block) ? <p>{t('longread.unknownMessage')}</p>
             : block.key !== blockKey ? <div className="lr-block-reading">
               <div inert={!['paragraph', 'heading', 'list', 'quote', 'note', 'divider', 'table'].includes(block.type)}><PageBlock block={block} t={t} /></div>

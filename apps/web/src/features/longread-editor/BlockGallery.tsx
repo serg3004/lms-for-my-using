@@ -1,3 +1,4 @@
+import { BlockAppearance } from '../longread-theme/BlockAppearance.js';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog } from '../../shared/ui.js';
@@ -30,11 +31,15 @@ const mediaIcons: Partial<Record<string, string>> = {
 
 export function PageBlock({ block, t, preview = false }: { block: EditorBlock; t: TFunction; preview?: boolean }) {
   if (block.type === 'continue') {
-    return <span className={`admin-btn admin-btn--${block.content.color === 'danger' || block.content.color === 'secondary' ? block.content.color : 'primary'}`}>{String(block.content.label || t('longreadProgress.continue'))}</span>;
+    return <BlockAppearance settings={block.settings}>
+      <span className={`admin-btn admin-btn--${block.content.color === 'danger' || block.content.color === 'secondary' ? block.content.color : 'primary'}`}>{String(block.content.label || t('longreadProgress.continue'))}</span>
+    </BlockAppearance>;
   }
   const icon = mediaIcons[block.type];
   if (icon && (preview || block.type === 'exercise')) {
-    return <div className="lr-media-sample"><span aria-hidden="true">{icon}</span>{!preview && (block.title || t(`longread.types.${block.type}`))}</div>;
+    return <BlockAppearance settings={block.settings}>
+      <div className="lr-media-sample"><span aria-hidden="true">{icon}</span>{!preview && (block.title || t(`longread.types.${block.type}`))}</div>
+    </BlockAppearance>;
   }
   return <LongreadContent blocks={[{ ...block, hidden: false }]} chapter={`editor-${block.key}`} allowCopy={false} navigate={() => undefined} t={t} />;
 }
