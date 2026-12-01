@@ -53,7 +53,7 @@ export function ReaderSearch({ chapters, onGo }: { chapters: ReaderChapter[]; on
   return <div className="lr-search" role="search">
     <label htmlFor={`${id}-q`}>{t('longreadMarks.searchLabel')}</label>
     <input id={`${id}-q`} type="search" value={query} maxLength={100} placeholder={t('longreadMarks.searchPlaceholder')} onChange={(event) => setQuery(event.target.value)} />
-    <p className="ui-visually-hidden" role="status" aria-live="polite">{active ? t(hits.length ? 'longreadMarks.found' : 'longreadMarks.nothing', { count: hits.length }) : ''}</p>
+    <p className="ui-visually-hidden" aria-live="polite">{active ? t(hits.length ? 'longreadMarks.found' : 'longreadMarks.nothing', { count: hits.length }) : ''}</p>
     {active && !hits.length && <p>{t('longreadMarks.nothing')}</p>}
     {hits.length > 0 && <>
       <p>{t(hits.length >= MAX_HITS ? 'longreadMarks.foundFirst' : 'longreadMarks.found', { count: hits.length })}</p>
