@@ -1,0 +1,55 @@
+/* PR 594: gallery, before and after, counters, steps with a picture. Kept small: the CSS budget is tight. */
+@layer features {
+  .sc-grid,.sc-carousel,.sc-ba,.sc-counters,.sc-steps{margin-block:16px}
+  .sc-grid ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(max(120px,100%/var(--sc-cols) - 12px),1fr));gap:12px}
+  .sc-grid li{min-width:0;display:flex;flex-direction:column;gap:4px}
+  .sc-grid li>button{padding:0;border:1px solid var(--color-border);border-radius:8px;overflow:hidden;background:none;cursor:zoom-in;min-height:44px}
+  .sc-grid .lv-img{aspect-ratio:4/3;object-fit:cover}
+  .sc-slides,.sc-strip{list-style:none;padding:0;margin:0}
+  .sc-slide:not([data-active]){display:none}
+  .sc-slide figure{margin:0}
+  .sc-carousel{touch-action:pan-y}
+  .sc-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-block:8px}
+  .sc-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+  .sc-strip button{min-width:44px;min-height:44px;border:1px solid var(--color-border);border-radius:8px;background:none;color:inherit}
+  .sc-strip button[aria-current=true]{background:var(--color-primary);color:#fff;border-color:var(--color-primary)}
+  .sc-viewer{max-width:min(96vw,1100px);max-height:96vh;border:0;border-radius:12px;padding:16px;overflow:auto}
+  .sc-viewer::backdrop{background:#000c}
+  .sc-viewer figure{margin:0}
+  .sc-viewer-img{max-height:70vh;width:auto;max-width:100%;margin-inline:auto;display:block}
+  .sc-ba{margin-inline:0}
+  .sc-ba-stage{position:relative;direction:ltr;overflow:hidden;border-radius:12px;--sc-pos:50%}
+  .sc-ba-after{position:absolute;inset:0;clip-path:inset(0 0 0 var(--sc-pos))}
+  .sc-ba-after .lv-img{height:100%;object-fit:cover}
+  .sc-ba-tag{position:absolute;top:8px;padding:2px 10px;border-radius:999px;background:#000b;color:#fff;font-size:.85em}
+  .sc-ba-tag--before{left:8px}.sc-ba-tag--after{right:8px}
+  .sc-ba-line{position:absolute;top:0;bottom:0;left:var(--sc-pos);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 4px #0008;pointer-events:none}
+  .sc-ba-line::after{content:"↔";position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 6px #0009}
+  .sc-ba-stage:focus-within .sc-ba-line::after{outline:3px solid var(--color-primary);outline-offset:2px}
+  .sc-ba-range{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+  .sc-counters{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}
+  .sc-counter{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px;border:1px solid var(--color-border);border-radius:12px;text-align:center;min-width:0}
+  .sc-value{font-size:2rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .sc-counter--ring svg{width:120px;height:120px;transform:rotate(-90deg)}
+  .sc-counter--ring .sc-value{position:absolute;top:40px;font-size:1.4rem}
+  .sc-ring-bg,.sc-ring{fill:none;stroke-width:9}
+  .sc-ring-bg{stroke:var(--color-border)}.sc-ring{stroke:var(--color-primary);stroke-linecap:round}
+  .sc-label{overflow-wrap:anywhere}
+  .sc-steps{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+  .sc-steps-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:24px}
+  .sc-step{padding:16px;border:1px solid var(--color-border);border-radius:12px;min-width:0;overflow-wrap:anywhere}
+  .sc-step--active{border-color:var(--color-primary);box-shadow:0 0 0 2px var(--color-primary)}
+  .sc-step h3{margin-block:0 8px}
+  .sc-step .lv-img{margin-block-end:12px;border-radius:8px}
+  @media (min-width:721px){
+    .sc-steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+    .sc-steps--start .sc-steps-pane{order:-1}
+    .sc-steps-list{gap:min(40vh,320px)}
+    .sc-steps-pane{position:sticky;top:16px}
+  }
+  @media print{
+    .sc-slide:not([data-active]){display:block;break-inside:avoid}
+    .sc-ba-after{position:static;clip-path:none}
+    .sc-steps{display:block}.sc-steps-list{gap:12px}
+  }
+}

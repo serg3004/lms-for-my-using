@@ -44,3 +44,25 @@ test('PR 556: a link preview is fetched by the server and a refused address show
   await expect(page.locator('a.lv-link')).toContainText('Новости цеха');
   await expect.poll(() => server.snapshot().chapters[1]!.blocks[0]?.content).toMatchObject({ url: 'https://news.example.com/a', title: 'Новости цеха' });
 });
+
+test('PR 594: the four showing blocks are added valid from the start and edited', async ({ page }) => {
+  const server = longreadEditorServer(); await server.attach(page);
+  await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: '2. Практика', exact: true }).click();
+  const blocks = () => server.snapshot().chapters[1]!.blocks;
+  await addLongreadBlock(page, 'gallery');
+  await expect.poll(() => blocks()[0]?.content).toMatchObject({ layout: 'grid', items: [{ fileId: null }] });
+  await page.getByRole('button', { name: 'Добавить картинку', exact: true }).click();
+  await expect.poll(() => (blocks()[0]!.content as { items: unknown[] }).items.length).toBe(2);
+  await addLongreadBlock(page, 'beforeafter');
+  await expect.poll(() => blocks()[1]?.content).toMatchObject({ start: 50, before: { fileId: null }, after: { fileId: null } });
+  await addLongreadBlock(page, 'counters');
+  await expect.poll(() => blocks()[2]?.content).toMatchObject({ items: [{ kind: 'number', label: 'Показатель 1' }] });
+  await page.getByRole('button', { name: 'Добавить показатель', exact: true }).click();
+  await page.getByLabel('Вид показателя').last().selectOption('ring');
+  await page.getByLabel('Значение', { exact: true }).last().fill('75');
+  await expect.poll(() => (blocks()[2]!.content as { items: { kind: string; value: number }[] }).items.at(-1)).toMatchObject({ kind: 'ring', value: 75 });
+  await addLongreadBlock(page, 'stepsimage');
+  await expect.poll(() => blocks()[3]?.content).toMatchObject({ steps: [{ title: 'Шаг 1' }, { title: 'Шаг 2' }, { title: 'Шаг 3' }] });
+  await page.getByRole('button', { name: 'Добавить шаг', exact: true }).click();
+  await expect.poll(() => (blocks()[3]!.content as { steps: unknown[] }).steps.length).toBe(4);
+});

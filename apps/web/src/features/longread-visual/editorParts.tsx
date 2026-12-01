@@ -1,0 +1,30 @@
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FileStatus, UploadPicker } from '../longread-files/FileEditors.js';
+import type { VisualBlockType } from './model.js';
+
+export type Content = Record<string, unknown>;
+export type Props = { lessonId: string; target: string; type: VisualBlockType; content: Content; onChange: (content: Content) => void };
+export const btn = 'admin-btn admin-btn--secondary';
+
+export function Row({ index, total, onMove, onRemove, removeDisabled, children }: { index: number; total: number; onMove: (delta: number) => void; onRemove: () => void; removeDisabled?: boolean; children: ReactNode }) {
+  const { t } = useTranslation();
+  return <fieldset className="admin-card" style={{ minWidth: 0, marginBlock: 12, padding: 12 }}>
+    <legend>{index + 1}</legend>
+    {children}
+    <div className="admin-table-actions" role="group">
+      <button type="button" className={btn} disabled={index === 0} onClick={() => onMove(-1)}>{t('longread.up')}</button>
+      <button type="button" className={btn} disabled={index === total - 1} onClick={() => onMove(1)}>{t('longread.down')}</button>
+      <button type="button" className={btn} disabled={removeDisabled} onClick={onRemove}>{t('longread.delete')}</button>
+    </div>
+  </fieldset>;
+}
+export const text = (label: string, id: string, value: string, max: number, onChange: (value: string) => void) => <><label htmlFor={id}>{label}</label><input id={id} value={value} maxLength={max} style={{ width: '100%' }} onChange={(event) => onChange(event.target.value)} /></>;
+
+export function Image({ lessonId, fileId, onPick, onRemove }: { lessonId: string; fileId: string | null; onPick: (fileId: string) => void; onRemove: () => void }) {
+  const { t } = useTranslation();
+  return <>
+    <UploadPicker lessonId={lessonId} image onCreated={(files) => onPick(files[0]!.id)} />
+    {fileId && <><FileStatus lessonId={lessonId} fileId={fileId} /><button type="button" className={btn} onClick={onRemove}>{t('longreadMedia.remove')}</button></>}
+  </>;
+}

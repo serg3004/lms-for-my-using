@@ -88,6 +88,15 @@ function containsBlock(block: SnapshotBlock, match: (block: SnapshotBlock) => bo
   return !block.hidden && (match(block) || childGroups(block).some((group) => group.some((child) => containsBlock(child, match))));
 }
 
+/** PR 594: the pictures inside one block of a gallery, «before and after» or steps, each judged like a single picture. */
+function groupedImages(block: SnapshotBlock): unknown[] {
+  const content = block.content as Record<string, unknown> | undefined;
+  if (block.type === 'gallery') return Array.isArray(content?.items) ? content.items : [];
+  if (block.type === 'beforeafter') return [content?.before, content?.after];
+  if (block.type === 'stepsimage') return Array.isArray(content?.steps) ? content.steps : [];
+  return [];
+}
+
 /** Locations use the order in the draft, including the positions of skipped hidden blocks. */
 export function imageDescriptionWarnings(chapters: SnapshotChapter[], cover?: SnapshotChapter['cover'] | null): LongreadPublishWarning[] {
   const warnings: LongreadPublishWarning[] = [];
@@ -103,7 +112,7 @@ export function imageDescriptionWarnings(chapters: SnapshotChapter[], cover?: Sn
     const where = { chapter: chapter.title, chapterIndex };
     if (needsDescription(chapter.cover)) warnings.push({ code, ...where });
     chapter.blocks.forEach((block, blockIndex) => {
-      if (containsBlock(block, (item) => ['image', 'animation', 'markedimage', 'imagetext'].includes(item.type) && needsDescription(item.content))) warnings.push({ code, ...where, blockIndex });
+      if (containsBlock(block, (item) => (['image', 'animation', 'markedimage', 'imagetext'].includes(item.type) && needsDescription(item.content)) || groupedImages(item).some(needsDescription))) warnings.push({ code, ...where, blockIndex });
     });
   });
   return warnings;

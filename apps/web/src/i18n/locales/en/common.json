@@ -4404,7 +4404,11 @@
       "imagetext": "Text on image",
       "animation": "Animation",
       "linkpreview": "Link with preview",
-      "dialogue": "Dialogue"
+      "dialogue": "Dialogue",
+      "gallery": "Gallery",
+      "beforeafter": "Before and after",
+      "counters": "Animated numbers",
+      "stepsimage": "Steps with a picture"
     },
     "tones": {
       "info": "Information",
@@ -4896,6 +4900,55 @@
     "paused": "Animation is paused",
     "lottieFailed": "The animation could not be shown."
   },
+  "longreadShowcase": {
+    "gallery": "Picture gallery",
+    "previous": "Previous",
+    "next": "Next",
+    "close": "Close",
+    "viewer": "Picture viewer",
+    "pictures": "Gallery pictures",
+    "goTo": "Go to picture {{number}}",
+    "open": "Open picture {{number}} of {{total}}: {{text}}",
+    "openPlain": "Open picture {{number}} of {{total}}",
+    "before": "Before",
+    "after": "After",
+    "slider": "Divider between before and after",
+    "sliderValue": "{{before}} on the left, {{after}} on the right, divider at {{percent}}%",
+    "ringValue": "{{value}} of {{max}}",
+    "steps": "Steps",
+    "layout": "Layout",
+    "layouts": {
+      "grid": "Grid (opens full screen when pressed)",
+      "carousel": "Carousel"
+    },
+    "perRow": "Pictures per row",
+    "addPicture": "Add a picture",
+    "beforePicture": "Picture «before»",
+    "afterPicture": "Picture «after»",
+    "sideLabel": "Label (empty: «Before» or «After»)",
+    "start": "Starting position of the divider: {{value}}%",
+    "counterLabel": "Figure label",
+    "counterKind": "Kind",
+    "kinds": {
+      "number": "Number",
+      "ring": "Ring"
+    },
+    "value": "Value",
+    "whole": "The whole the value is taken from",
+    "decimals": "Decimal places",
+    "prefix": "Before the number (up to 10 characters)",
+    "suffix": "After the number (for example %, pcs)",
+    "addCounter": "Add a figure",
+    "side": "Picture on a wide screen",
+    "sides": {
+      "start": "Left",
+      "end": "Right"
+    },
+    "stepsHint": "The picture stays in place and changes with the step. A step without its own picture keeps the picture of the step before it.",
+    "stepTitle": "Step title",
+    "stepText": "Step text",
+    "addStep": "Add a step"
+  },
   "longreadVisual": {
     "markers": "Marks on the image",
     "front": "Front side",
@@ -4974,7 +5027,9 @@
       "front": "Question {{number}}",
       "back": "Answer {{number}}",
       "character": "Character {{number}}",
-      "line": "Line {{number}}"
+      "line": "Line {{number}}",
+      "counterLabel": "Figure {{number}}",
+      "stepTitle": "Step {{number}}"
     }
   },
   "longreadMedia": {

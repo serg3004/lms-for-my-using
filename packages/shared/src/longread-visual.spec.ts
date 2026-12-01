@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalHttpsUrl, dialogueContentSchema, imageMotionSchema, flashcardsContentSchema, imageTextContentSchema, linkPreviewContentSchema, markedImageContentSchema, timelineContentSchema } from './longread-visual.js';
+import { beforeAfterContentSchema, countersContentSchema, galleryContentSchema, stepsImageContentSchema, canonicalHttpsUrl, dialogueContentSchema, imageMotionSchema, flashcardsContentSchema, imageTextContentSchema, linkPreviewContentSchema, markedImageContentSchema, timelineContentSchema } from './longread-visual.js';
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
@@ -70,5 +70,38 @@ describe('PR 591 picture movement', () => {
     expect(imageMotionSchema.safeParse({ mode: 'steps', steps: [step], callouts: [callout] }).success).toBe(true);
     expect(imageMotionSchema.safeParse({ mode: 'steps', steps: [step], callouts: [{ ...callout, step: 2 }] }).success).toBe(false);
     expect(imageMotionSchema.safeParse({ mode: 'steps', steps: [step], callouts: Array.from({ length: 11 }, (_, i) => ({ ...callout, id: id(i + 1) })) }).success).toBe(false);
+  });
+});
+
+describe('PR 594 showing blocks', () => {
+  it('bounds a gallery: at least one picture, unique ids, at most 24, no unknown keys', () => {
+    const item = { id: id(1), fileId: id(9), alt: 'Pump', caption: 'Pump room' };
+    expect(galleryContentSchema.parse({ items: [item] })).toMatchObject({ layout: 'grid', perRow: 3 });
+    expect(galleryContentSchema.safeParse({ items: [] }).success).toBe(false);
+    expect(galleryContentSchema.safeParse({ items: [item, item] }).success).toBe(false);
+    expect(galleryContentSchema.safeParse({ items: Array.from({ length: 25 }, (_, n) => ({ ...item, id: id(n + 1) })) }).success).toBe(false);
+    expect(galleryContentSchema.safeParse({ layout: 'masonry', items: [item] }).success).toBe(false);
+    expect(galleryContentSchema.safeParse({ items: [{ ...item, html: '<b>x</b>' }] }).success).toBe(false);
+  });
+  it('keeps the before and after divider inside the picture', () => {
+    expect(beforeAfterContentSchema.parse({}).start).toBe(50);
+    expect(beforeAfterContentSchema.safeParse({ start: 101 }).success).toBe(false);
+    expect(beforeAfterContentSchema.safeParse({ before: { fileId: id(1), alt: 'a', label: 'x'.repeat(41) } }).success).toBe(false);
+  });
+  it('checks counters: a ring value lies within its whole, numbers are finite', () => {
+    const base = { id: id(1), label: 'Quality' };
+    expect(countersContentSchema.safeParse({ items: [{ ...base, value: 1200 }] }).success).toBe(true);
+    expect(countersContentSchema.safeParse({ items: [{ ...base, kind: 'ring', value: 75, max: 100 }] }).success).toBe(true);
+    expect(countersContentSchema.safeParse({ items: [{ ...base, kind: 'ring', value: 150, max: 100 }] }).success).toBe(false);
+    expect(countersContentSchema.safeParse({ items: [{ ...base, value: Number.POSITIVE_INFINITY }] }).success).toBe(false);
+    expect(countersContentSchema.safeParse({ items: [{ ...base, value: 1, decimals: 3 }] }).success).toBe(false);
+    expect(countersContentSchema.safeParse({ items: [] }).success).toBe(false);
+  });
+  it('requires titled steps with unique ids', () => {
+    const step = { id: id(1), title: 'Open the valve' };
+    expect(stepsImageContentSchema.parse({ steps: [step] }).side).toBe('end');
+    expect(stepsImageContentSchema.safeParse({ steps: [step, step] }).success).toBe(false);
+    expect(stepsImageContentSchema.safeParse({ steps: [{ ...step, title: '' }] }).success).toBe(false);
+    expect(stepsImageContentSchema.safeParse({ steps: Array.from({ length: 13 }, (_, n) => ({ ...step, id: id(n + 1) })) }).success).toBe(false);
   });
 });

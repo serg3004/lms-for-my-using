@@ -24,6 +24,10 @@ export async function checkLongreadFiles(db: Pick<Prisma.TransactionClient, 'cou
     if (item.type === 'embed' && !content?.source) missing = true;
     if (item.type === 'image') { const content = item.content as { fileId?: string | null }; const id = normalizeFileId(content?.fileId); if (id) images.add(id); else missing = true; }
     if (item.type === 'markedimage' || item.type === 'imagetext') { const id = normalizeFileId((content as { fileId?: string | null } | undefined)?.fileId); if (id) images.add(id); else missing = true; }
+    // PR 594: every picture of a gallery, both sides of «before and after» and each step that has its own picture is a file of this longread.
+    if (item.type === 'gallery') { const items = content?.items; if (Array.isArray(items)) items.forEach((entry) => { const id = normalizeFileId((entry as { fileId?: string | null })?.fileId); if (id) images.add(id); else missing = true; }); }
+    if (item.type === 'beforeafter') for (const side of ['before', 'after'] as const) { const id = normalizeFileId((content?.[side] as { fileId?: string | null } | undefined)?.fileId); if (id) images.add(id); else missing = true; }
+    if (item.type === 'stepsimage') { const steps = content?.steps; if (Array.isArray(steps)) steps.forEach((entry) => { const raw = (entry as { fileId?: string | null })?.fileId; if (raw) { const id = normalizeFileId(raw); if (id) images.add(id); else missing = true; } }); }
     if (item.type === 'linkpreview' && !(content as { url?: unknown } | undefined)?.url) missing = true;
     if (item.type === 'attachments') { const files = (item.content as { files?: { fileId: string }[] })?.files; if (!Array.isArray(files) || !files.length) missing = true; if (Array.isArray(files)) files.forEach((file) => { const id = normalizeFileId(file?.fileId); if (id) attachments.add(id); else missing = true; }); }
     if (item.type === 'section') {

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { embedWatchUrl, embedSourceSchema } from '@lms/shared/longread-media';
 import { plainText } from '@lms/shared/rich-text';
+import { formatCounterValue } from '@lms/shared/longread-visual';
 
 import { KNOWN_BLOCK_TYPES, validateBlockContent } from './longread-blocks.js';
 
@@ -28,6 +29,7 @@ export const ARTICLE_RULES: Readonly<Record<string, ArticleRule>> = {
   image: 'kept', attachments: 'kept', audio: 'kept', video: 'kept',
   section: 'flattened', columns: 'flattened', tabs: 'flattened', accordion: 'flattened',
   flashcards: 'described', timeline: 'described', markedimage: 'described', imagetext: 'described', dialogue: 'described', animation: 'described',
+  gallery: 'described', beforeafter: 'described', counters: 'described', stepsimage: 'described',
   linkpreview: 'described', embed: 'described', exercise: 'described',
   continue: 'dropped',
 };
@@ -94,6 +96,26 @@ function convert(block: Source, language: ArticleLanguage, report: Article['repo
     case 'animation':
       // A knowledge-base article is static: a picture stays a picture, a Lottie or a video is replaced by its description.
       if (content['kind'] === 'image') out.push(image(content)); else if (text(content['alt'])) out.push(para(text(content['alt'])));
+      return;
+    case 'gallery':
+      for (const item of asArray(content['items'])) out.push({ type: 'image', content: { fileId: item['fileId'] ?? null, alt: item['decorative'] === true ? '' : item['alt'] ?? '', caption: text(item['caption']), width: 100, align: 'center' } });
+      return;
+    case 'beforeafter':
+      for (const side of ['before', 'after'] as const) {
+        const item = (content[side] && typeof content[side] === 'object' ? content[side] : {}) as Record<string, unknown>;
+        out.push(image(item));
+        if (text(item['label'])) out.push(para(text(item['label'])));
+      }
+      return;
+    case 'counters':
+      out.push(list(false, asArray(content['items']).map((item) => { const decimals = Number(item['decimals']) || 0; return `${text(item['label'])} — ${formatCounterValue({ value: Number(item['value']), decimals, prefix: text(item['prefix']), suffix: text(item['suffix']) })}${item['kind'] === 'ring' ? ` / ${Number(item['max'])}` : ''}`; })));
+      return;
+    case 'stepsimage':
+      for (const step of asArray(content['steps'])) {
+        out.push(heading(text(step['title'])));
+        if (text(step['text'])) out.push(para(text(step['text'])));
+        if (step['fileId']) out.push({ type: 'image', content: { fileId: step['fileId'], alt: step['decorative'] === true ? '' : step['alt'] ?? '', caption: '', width: 100, align: 'center' } });
+      }
       return;
     case 'markedimage': {
       out.push(image(content));

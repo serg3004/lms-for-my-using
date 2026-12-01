@@ -2201,6 +2201,21 @@ blocks only; they cannot be nested in columns, tabs or an accordion. Rich-text f
 - `dialogue`: `{ stepByStep: boolean, characters: [{ id, name, color }] (1–6), lines: [{ id, characterId, text }] (1–60) }`;
   every line must belong to a character of the same dialogue.
 
+## Longread showing blocks (PR 594)
+
+Four more visual block types (top level only, schema version 1, strict, validated by `visualBlockSchemas` like the other visual blocks):
+
+- `gallery`: `{ layout: grid|carousel, perRow: 2–4, items: [{ id, fileId: uuid|null, alt, decorative, caption ≤ 300 }] }`; 1–24 pictures with unique ids.
+- `beforeafter`: `{ before: { fileId, alt, label ≤ 40 }, after: { … }, caption, start: 0–100 }`.
+- `counters`: `{ items: [{ id, kind: number|ring, value, max > 0, decimals: 0–2, prefix ≤ 10, suffix ≤ 10, label 1–100 }] }`; 1–8 unique items; the value of a ring lies between 0 and `max`; numbers are finite and within ±1 000 000 000.
+- `stepsimage`: `{ side: start|end, steps: [{ id, title 1–150, text (rich, ≤ 1000), fileId|null, alt, decorative }] }`; 1–12 unique steps; a step without a picture keeps the picture of the step before it.
+
+Every picture of these blocks is a file of the same longread and a picture type (`file_unavailable` / 400 for a wrong reference). A null file of a gallery or
+of «before and after» is a draft placeholder and blocks publication, a step without a picture does not. A picture without `alt` (and without `decorative`, which
+«before and after» does not have) gives `missing_image_description` at publication, once per block. In a knowledge-base article the blocks are `described`
+(pictures with captions, the numbers as a list, the steps as headings with text and pictures); in the package they are `script` (`ARTICLE_RULES`, `PACKAGE_BLOCK_SUPPORT`).
+The reader draws them from this data only: nothing is HTML, and with «reduce motion», saved data or paused animations the counters show the final values at once.
+
 ## Longread animation block (PR 590)
 
 A seventh visual block type, `animation` (top level only, schema version 1, strict):

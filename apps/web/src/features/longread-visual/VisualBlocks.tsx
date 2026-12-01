@@ -2,23 +2,16 @@ import { lazy, Suspense, useId, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LongreadAnimation, LongreadDialogue, LongreadFlashcards, LongreadImageText, LongreadLinkPreview, LongreadMarkedImage, LongreadTimeline } from '@lms/shared/longread-visual';
 import { RichText, plainText } from '../../shared/RichText.js';
-import { PrintMediaPlaceholder, useLongreadImageUrl } from '../longread-files/Media.js';
+import { Picture } from './Picture.js';
 import { ICON_GLYPHS, parseVisualBlock, type VisualBlockType } from './model.js';
 import './visual.css';
 
 /** PR 590: the player and its CSS are a separate chunk; the Lottie library is fetched only for a Lottie animation. */
+const ShowcaseView = lazy(() => import('../longread-showcase/ShowcaseView.js'));
 const AnimationView = lazy(() => import('../longread-animation/AnimationView.js'));
 export function AnimationPreview({ content }: { content: LongreadAnimation }) {
   const { t } = useTranslation();
   return <Suspense fallback={<p role="status">{t('longreadFiles.checking')}</p>}><AnimationView content={content} /></Suspense>;
-}
-
-/** A picture of a longread without its own caption; shows a status line while the file is checked or when it is unavailable. */
-function Picture({ fileId, alt, className }: { fileId: string | null; alt: string; className?: string }) {
-  const { t } = useTranslation(); const { url, animated, error, failed, retry } = useLongreadImageUrl(fileId);
-  if (!fileId) return <p className="lv-status">{t('longreadFiles.noImage')}</p>;
-  if (!url) return <p className="lv-status" role="status">{t(error ? 'longreadFiles.unavailable' : 'longreadFiles.checking')}{error && <button type="button" className="admin-btn admin-btn--secondary" onClick={retry}>{t('longread.retry')}</button>}</p>;
-  return <><img className={animated ? `${className ?? ''} lr-no-print` : className} src={url} alt={alt} loading="lazy" onError={failed} />{animated && <PrintMediaPlaceholder kind="animation" />}</>;
 }
 
 /** Marked image: round marks on the picture and the same marks as a list, so nothing depends on hovering or on aiming at a small dot. */
@@ -131,6 +124,7 @@ export function VisualBlock({ type, content, showAll }: { type: VisualBlockType;
   if (type === 'timeline') { const value = parseVisualBlock(type, content); return value ? <TimelineView content={value} /> : unsupported; }
   if (type === 'flashcards') { const value = parseVisualBlock(type, content); return value ? <FlashcardsView content={value} /> : unsupported; }
   if (type === 'linkpreview') { const value = parseVisualBlock(type, content); return value ? <LinkPreviewView content={value} /> : unsupported; }
+  if (type === 'gallery' || type === 'beforeafter' || type === 'counters' || type === 'stepsimage') return <Suspense fallback={<p role="status">{t('longreadFiles.checking')}</p>}><ShowcaseView type={type} content={content} /></Suspense>;
   if (type === 'animation') { const value = parseVisualBlock(type, content); return value ? <AnimationPreview content={value} /> : unsupported; }
   const value = parseVisualBlock('dialogue', content); return value ? <DialogueView content={value} showAll={showAll} /> : unsupported;
 }

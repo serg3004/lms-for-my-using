@@ -10,9 +10,9 @@ const groups = {
   text: ['paragraph', 'heading', 'divider', 'code'],
   lists: ['list'],
   callouts: ['quote', 'note'],
-  media: ['image', 'animation', 'imagetext', 'markedimage', 'audio', 'video', 'embed', 'attachments', 'linkpreview'],
+  media: ['image', 'animation', 'gallery', 'beforeafter', 'imagetext', 'markedimage', 'audio', 'video', 'embed', 'attachments', 'linkpreview'],
   layout: ['section', 'columns', 'table'],
-  interactive: ['tabs', 'accordion', 'timeline', 'flashcards', 'dialogue', 'exercise', 'continue'],
+  interactive: ['tabs', 'accordion', 'timeline', 'flashcards', 'counters', 'stepsimage', 'dialogue', 'exercise', 'continue'],
 } satisfies Record<string, AddableBlockType[]>;
 const recentKey = 'longread-blocks-recent';
 const types: string[] = Object.values(groups).flat();
@@ -26,7 +26,7 @@ function getRecent(): AddableBlockType[] {
 }
 
 const mediaIcons: Partial<Record<string, string>> = {
-  section: '▤', image: '▧', animation: '◐', imagetext: '▧', markedimage: '⊕', audio: '♪', video: '▶', embed: '▶', attachments: '↧', linkpreview: '↗', exercise: '?',
+  section: '▤', image: '▧', animation: '◐', gallery: '▦', beforeafter: '◧', counters: '№', stepsimage: '☰', imagetext: '▧', markedimage: '⊕', audio: '♪', video: '▶', embed: '▶', attachments: '↧', linkpreview: '↗', exercise: '?',
 };
 
 export function PageBlock({ block, t, preview = false }: { block: EditorBlock; t: TFunction; preview?: boolean }) {
