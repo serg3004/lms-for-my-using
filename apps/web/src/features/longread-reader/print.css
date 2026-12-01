@@ -7,7 +7,7 @@
 
   body:has(.lr-print-page),
   body :has(.lr-print-page),
-  .lr-print-page :is(.lr-print-layout, .lr-print-article) {
+  .lr-print-page :is(.lr-print-layout, .lr-print-article, .lr-section) {
     display: block !important;
     position: static !important;
     width: auto !important;

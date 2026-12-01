@@ -32,7 +32,7 @@ export const PACKAGE_BLOCK_MODES = ['page', 'script', 'navigation', 'placeholder
 export type PackageBlockMode = (typeof PACKAGE_BLOCK_MODES)[number];
 
 export const PACKAGE_BLOCK_SUPPORT: Readonly<Record<string, PackageBlockMode>> = {
-  paragraph: 'page', heading: 'page', list: 'page', quote: 'page', note: 'page', divider: 'page', code: 'page', table: 'page', columns: 'page',
+  paragraph: 'page', heading: 'page', list: 'page', quote: 'page', note: 'page', divider: 'page', code: 'page', table: 'page', columns: 'page', section: 'page',
   image: 'page', audio: 'page', video: 'page', attachments: 'page',
   tabs: 'script', accordion: 'script', flashcards: 'script', timeline: 'script', markedimage: 'script', imagetext: 'script', dialogue: 'script',
   continue: 'navigation',

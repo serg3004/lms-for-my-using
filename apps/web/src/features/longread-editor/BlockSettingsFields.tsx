@@ -5,7 +5,7 @@ import { BLOCK_ALIGNMENT, BLOCK_BACKGROUNDS, BLOCK_SPACING, BLOCK_WIDTHS, MAX_MO
 type Settings = LongreadBlockSettings;
 type Choice = 'background' | 'paddingTop' | 'paddingBottom' | 'width' | 'align';
 
-export function BlockSettingsFields({ value = {}, onChange }: { value?: Settings; onChange: (value: Settings) => void }) {
+export function BlockSettingsFields({ value = {}, onChange, motionOnly = false }: { value?: Settings; motionOnly?: boolean; onChange: (value: Settings) => void }) {
   const { t } = useTranslation();
   const id = useId();
   const choice = <K extends Choice>(key: K, options: readonly NonNullable<Settings[K]>[]) => (
@@ -17,6 +17,7 @@ export function BlockSettingsFields({ value = {}, onChange }: { value?: Settings
     </div>
   );
   return <>
+    {!motionOnly && <>
     {choice('background', BLOCK_BACKGROUNDS)}
     {value.background && <label>{t('longreadBlockSettings.backgroundOpacity', { percent: value.backgroundOpacity ?? 100 })}
       <input type="range" min={0} max={100} step={5} value={value.backgroundOpacity ?? 100}
@@ -26,6 +27,7 @@ export function BlockSettingsFields({ value = {}, onChange }: { value?: Settings
     {choice('paddingBottom', BLOCK_SPACING)}
     {choice('width', BLOCK_WIDTHS)}
     {choice('align', BLOCK_ALIGNMENT)}
+    </>}
     <div><label htmlFor={`${id}-effect`}>{t('longreadBlockSettings.effect')}</label>
       <select id={`${id}-effect`} value={value.effect ?? ''} onChange={(event) => onChange({ ...value, effect: (event.target.value || undefined) as Settings['effect'] })}>
         <option value="">{t('longreadBlockSettings.default')}</option>
@@ -41,7 +43,7 @@ export function BlockSettingsFields({ value = {}, onChange }: { value?: Settings
         <input type="range" min={0} max={MAX_MOTION_DELAY} step={1} value={value.delay ?? 0} onChange={(event) => onChange({ ...value, delay: Number(event.target.value) })} />
       </label>
     </>}
-    {(['border', 'rounded', 'shadow'] as const).map((key) => <label key={key}>
+    {!motionOnly && (['border', 'rounded', 'shadow'] as const).map((key) => <label key={key}>
       <input type="checkbox" checked={value[key] ?? false} onChange={(event) => onChange({ ...value, [key]: event.target.checked })} />
       {' '}{t(`longreadBlockSettings.${key}`)}
     </label>)}

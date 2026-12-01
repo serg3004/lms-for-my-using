@@ -1,3 +1,5 @@
+import { longreadSectionSchema } from '@lms/shared/longread-theme';
+import { SectionBlock } from './SectionBlock.js';
 import { BlockAppearance } from '../longread-theme/BlockAppearance.js';
 import { ContinueBlock } from '../longread-progress/CompletionRuntime.js';
 import { RichText, plainText } from '../../shared/RichText.js';
@@ -14,6 +16,7 @@ import { MAX_CONTAINER_DEPTH, MAX_ITEMS, MAX_SLOT_BLOCKS, tableValid, type Colum
 import { Tabs } from '../../shared/ui.js';
 import { headingId, runsValid, safeBlock, type ListContent } from './model.js';
 
+export const chapterColumn: CSSProperties = { maxInlineSize: '68ch', marginInline: 'auto' };
 const textStyle: CSSProperties = { overflowWrap: 'anywhere', whiteSpace: 'pre-wrap', lineHeight: 'var(--lr-line-height, 1.8)' };
 const alignStyle = (align?: string): CSSProperties => align ? { textAlign: align as CSSProperties['textAlign'] } : {};
 function Runs({ runs, navigate }: { runs: Run[]; navigate: (chapter: string) => void }) {
@@ -56,7 +59,7 @@ function Code({ code, language, allowCopy, t }: { code: string; language: string
     {copied && <p className="lr-no-print" role="status">{t('longread.copied')}</p>}
   </section>;
 }
-type ContentProps = { blocks: ReaderBlock[]; chapter: string; allowCopy: boolean; navigate: (chapter: string) => void; t: TFunction; depth?: number; inReader?: boolean };
+type ContentProps = { blocks: ReaderBlock[]; chapter: string; allowCopy: boolean; navigate: (chapter: string) => void; t: TFunction; depth?: number; inReader?: boolean; wideChapter?: boolean; chapterPadding?: boolean };
 type CompositeProps = Omit<ContentProps, 'blocks'> & { block: ReaderBlock; depth: number };
 
 function Composite({ block, depth, ...props }: CompositeProps) {
@@ -83,7 +86,11 @@ function Composite({ block, depth, ...props }: CompositeProps) {
     </table></div>;
   }
   if (depth >= MAX_CONTAINER_DEPTH) return unsupported;
-  const render = (blocks: ReaderBlock[], key: string) => <LongreadContent {...props} blocks={blocks.slice(0, MAX_SLOT_BLOCKS).filter((item) => item && typeof item.type === 'string')} chapter={`${props.chapter}-${id}-${key}`} depth={depth + 1} />;
+  const render = (blocks: ReaderBlock[], key: string) => <LongreadContent {...props} blocks={blocks.slice(0, MAX_SLOT_BLOCKS).filter((item) => item && typeof item.type === 'string')} chapter={`${props.chapter}-${id}-${key}`} depth={depth + 1} wideChapter={false} chapterPadding={false} />;
+  if (block.type === 'section') {
+    const parsed = longreadSectionSchema.safeParse(content);
+    return parsed.success ? <SectionBlock section={parsed.data} t={t} inReader={props.inReader === true}>{render(parsed.data.blocks, 'section')}</SectionBlock> : unsupported;
+  }
   if (block.type === 'columns') {
     const { columns } = content as ColumnsContent;
     if (!Array.isArray(columns) || ![2, 3].includes(columns.length) || !columns.every((column) => Array.isArray(column?.blocks))) return unsupported;
@@ -104,9 +111,19 @@ function Composite({ block, depth, ...props }: CompositeProps) {
   </>;
 }
 
-export function LongreadContent({ blocks, chapter, allowCopy, navigate, t, depth = 0, inReader = false }: ContentProps) {
-  return <>{blocks.map((block, index) => !block.hidden &&
-    <BlockAppearance key={block.id ?? index} settings={block.settings}>{renderBlock(block, index)}</BlockAppearance>)}</>;
+export function LongreadContent({ blocks, chapter, allowCopy, navigate, t, depth = 0, inReader = false, wideChapter = false, chapterPadding = false }: ContentProps) {
+  return <>{blocks.map((block, index) => {
+    if (block.hidden) return null;
+    const key = block.id ?? index;
+    if (block.type === 'section' && block.schemaVersion === 1) {
+      const { effect, speed, delay } = block.settings ?? {};
+      return <div key={key} style={chapterPadding ? { marginInline: -16 } : undefined}>
+        <BlockAppearance settings={{ effect, speed, delay }}>{renderBlock(block, index)}</BlockAppearance>
+      </div>;
+    }
+    const content = <BlockAppearance key={key} settings={block.settings}>{renderBlock(block, index)}</BlockAppearance>;
+    return wideChapter ? <div key={key} style={chapterColumn}>{content}</div> : content;
+  })}</>;
 
   function renderBlock(block: ReaderBlock, index: number) {
     if (block.schemaVersion === 1 && compositeTypes.includes(block.type)) return <Composite key={block.id ?? index} {...{ block, chapter, allowCopy, navigate, t, depth, inReader }} />;

@@ -28,7 +28,8 @@ const assetDirectory = new URL('../dist/assets/', import.meta.url);
 // Bumped 110 KiB -> 120 KiB for PR 557 (longread look: theme panel, fonts, chapter background, templates): PR 556 left ~100 B of headroom,
 // so every following longread block or panel would have stopped at this check. The new rules are small (~1 KB); the rest is room for PR 558+.
 // Bumped 120 KiB -> 124 KiB for PR 587 (preview as reader: device switch, frames, preview-only theme): the new rules are ~0.6 KB over the cap.
-const maximumCssBytes = 124 * 1024;
+// PR 589 keeps font assets separate from the stylesheet and restores the 120 KiB cap.
+const maximumCssBytes = 120 * 1024;
 
 const cssAssets = (await readdir(assetDirectory)).filter((file) => file.endsWith('.css'));
 

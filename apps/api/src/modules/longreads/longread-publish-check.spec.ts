@@ -1,4 +1,4 @@
-import { checkPublishable, imageDescriptionWarnings, type SnapshotChapter } from './longread-publish-check.js';
+import { checkPublishable, imageDescriptionWarnings, sectionContrastWarnings, type SnapshotChapter } from './longread-publish-check.js';
 
 const paragraph = (text: string, href?: string) => ({ type: 'paragraph', schemaVersion: 1, content: { runs: [{ text, ...(href ? { href } : {}) }] } });
 const chapter = (anchor: string, blocks: SnapshotChapter['blocks'], hidden = false): SnapshotChapter => ({ title: anchor, anchor, hidden, blocks });
@@ -53,4 +53,18 @@ it('reports visible images and covers without descriptions separately from publi
     { code: 'missing_image_description', chapter: 'visible', chapterIndex: 1 },
     { code: 'missing_image_description', chapter: 'visible', chapterIndex: 1, blockIndex: 4 },
   ]);
+});
+
+it('warns about section contrast only where visible text may fail on the lightest image pixel', () => {
+  const fileId = '58900000-0000-4000-8000-000000000001';
+  const photo = (dim: number, color?: string) => ({
+    type: 'section', schemaVersion: 1, content: { background: { kind: 'image', fileId, dim }, blocks: [
+      { id: '58900000-0000-4000-8000-000000000002', ...paragraph('Example'), content: { runs: [{ text: 'Example', color }] } },
+    ] },
+  });
+  const chapters = [chapter('intro', [photo(65), photo(0), photo(65, '#777777'), { ...photo(0), hidden: true }]), chapter('hidden', [photo(0)], true)];
+  expect(checkPublishable(chapters, {})).toEqual([]);
+  expect(sectionContrastWarnings(chapters)).toEqual([1, 2].map((blockIndex) => ({
+    code: 'section_contrast', chapter: 'intro', chapterIndex: 0, blockIndex,
+  })));
 });

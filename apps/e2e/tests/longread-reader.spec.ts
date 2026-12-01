@@ -253,3 +253,78 @@ test('reduced motion and the pause button show everything at once without any hi
   await expect(page.locator('[data-lr-state]')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Включить анимации' })).toHaveAttribute('aria-pressed', 'true');
 });
+
+for (const { width, reducedMotion, saveData } of [
+  { width: 1440, reducedMotion: false, saveData: false },
+  { width: 375, reducedMotion: true, saveData: false },
+  { width: 375, reducedMotion: false, saveData: true },
+]) {
+  test(`full-width section on ${width}px (reduced motion: ${reducedMotion}, data saving: ${saveData})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ reducedMotion: reducedMotion ? 'reduce' : 'no-preference' });
+    if (saveData) await page.addInitScript(() => {
+      const connection = Object.assign(new EventTarget(), { saveData: true });
+      Object.defineProperty(navigator, 'connection', { value: connection });
+    });
+    const server = longreadReaderServer({ allowPrint: true, tableOfContents: 'off' });
+    const chapter = server.draft.chapters[0]!;
+    const text = chapter.blocks[3]!;
+    const videoId = '58900000-0000-4000-8000-000000000001';
+    const posterId = '58900000-0000-4000-8000-000000000002';
+    chapter.blocks = [{ ...text, id: '58900000-0000-4000-8000-000000000003', type: 'section', content: {
+      height: 'screen', width: 'narrow', fixed: true,
+      background: { kind: 'video', fileId: videoId, poster: { fileId: posterId }, dim: 65 },
+      blocks: [{ id: text.id, type: 'paragraph', schemaVersion: 1, content: text.content }],
+    } }, text];
+
+    const requests: string[] = [];
+    await server.attach(page, { locale: 'en', beforeNavigate: async () => {
+      await page.route('**/files/*/download?version=1', (route) => {
+        const video = route.request().url().includes(videoId);
+        requests.push(video ? 'video' : 'poster');
+        return route.fulfill({ json: { url: video ? '/section-background.webm' : '/section-poster.png', expiresIn: 60 } });
+      });
+      await page.route('**/section-poster.png', (route) => route.fulfill({
+        contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l9sAAAAASUVORK5CYII=', 'base64'),
+      }));
+      await page.route('**/section-background.webm', (route) => route.fulfill({
+        contentType: 'video/webm', path: new URL('../fixtures/assets/longread-video.webm', import.meta.url).pathname,
+      }));
+    } });
+
+    const section = page.locator('.lr-section');
+    await section.scrollIntoViewIfNeeded();
+    const bounds = (await section.boundingBox())!;
+    const content = (await section.locator('.lr-section-content').boundingBox())!;
+    const chapterBounds = (await page.locator('.lr-chapter-body').boundingBox())!;
+    expect(bounds.width).toBeCloseTo(chapterBounds.width, 0);
+    expect(content.width).toBeLessThanOrEqual(bounds.width);
+    if (width > 375) expect(content.width).toBeLessThan(bounds.width);
+    expect(bounds.height).toBeGreaterThanOrEqual(800);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+
+    const poster = section.locator('.lr-no-print img');
+    const printPoster = section.locator('.lr-print-media img');
+    await expect(poster).toBeVisible();
+    await expect.poll(() => poster.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    const video = section.locator('video');
+    if (reducedMotion || saveData) {
+      await expect(video).toHaveCount(0);
+      expect(requests).toContain('poster');
+      expect(requests).not.toContain('video');
+    } else {
+      await expect(video).toHaveAttribute('autoplay', '');
+      await expect(video).toHaveAttribute('playsinline', '');
+      await expect(video).toHaveJSProperty('muted', true);
+      await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0);
+      expect(requests).toContain('video');
+    }
+
+    await page.emulateMedia({ media: 'print' });
+    await expect(printPoster).toBeVisible();
+    await expect(poster).not.toBeVisible();
+    await expect(video).not.toBeVisible();
+    await expect(section.getByText('Инструкция 123')).toBeVisible();
+    if (width > 375) expect((await page.pdf()).includes(Buffer.from('/Subtype /Image'))).toBe(true);
+  });
+}
