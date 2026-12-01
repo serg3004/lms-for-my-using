@@ -4,13 +4,16 @@ import { LongreadMediaContext, MediaImage } from '../longread-files/Media.js';
 import { MediaPlaybackProvider } from '../longread-media/MediaPlayback.js';
 import { ThemeFontFaces } from '../longread-theme/FontFaces.js';
 import { readBackground, themeProps } from '../longread-theme/model.js';
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { MotionContext, readMotion } from '../longread-motion/model.js';
 import { useTranslation } from 'react-i18next';
 import type { LongreadReaderDocument } from '../../shared/api/longreads.js';
 import { chapterContents, chapterHash, headingId, safeImage, type TocEntry } from './model.js';
 import { LongreadContent } from './LongreadContent.js';
 import './reader.css';
 
+/** PR 588: the moving parts are a separate chunk, fetched only for longreads with animations turned on. */
+const MotionLayer = lazy(() => import('../longread-motion/MotionLayer.js'));
 const control: CSSProperties = { minHeight: 44, maxWidth: '100%' };
 export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onUpdate, scrollToChapter = false }: {
   data: LongreadReaderDocument; busy?: boolean; scrollToChapter?: boolean;
@@ -21,7 +24,7 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
   const { t } = useTranslation();
   const [tocOpen, setTocOpen] = useState(data.settings.tableOfContents === 'expanded');
   const tocId = useId();
-  const article = useRef<HTMLElement>(null), focusAfterMove = useRef(false), lastRestore = useRef('');
+  const section = useRef<HTMLElement>(null), article = useRef<HTMLElement>(null), focusAfterMove = useRef(false), lastRestore = useRef('');
   const chapter = data.chapters.find((item) => item.anchor === data.navigation.chapter);
   const contents = chapter ? chapterContents(chapter) : [];
   const hasToc = data.settings.tableOfContents !== 'off' && contents.length > 0;
@@ -56,7 +59,9 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
     return () => { observer.disconnect(); cancelAnimationFrame(frame); clearTimeout(timer); };
   }, [chapter, data.navigation.headingIndex, onBookmark]);
   if (!chapter) return <p role="alert">{t('longreadReader.unavailable')}</p>;
-  const look = themeProps(data.settings.theme), background = readBackground(chapter.background);
+  const look = themeProps(data.settings.theme), motion = readMotion(data.settings.theme), background = readBackground(chapter.background);
+  const animated = Boolean(motion?.enabled) || chapter.blocks.some((block) => block.settings?.effect && block.settings.effect !== 'none');
+  const cover = (image: Parameters<typeof MediaImage>[0]['image']): ReactNode => motion?.enabled && motion.parallax ? <div data-lr-parallax=""><MediaImage image={image} /></div> : <MediaImage image={image} />;
   const completion = data.preview ? undefined : data.completion;
   const allowed = new Set(data.navigation.allowedAnchors);
   const completed = new Set(completion?.chapters.filter((item) => item.completedAt).map((item) => item.anchor));
@@ -75,9 +80,10 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
       {entry.children.length > 0 && toc(entry.children)}
     </li>)}</ul>;
   }
-  return <CompletionRuntime data={data} onUpdate={onUpdate}><MediaPlaybackProvider key={data.lessonId}><LongreadMediaContext.Provider value={{ lessonId: data.lessonId, version: data.version }}><section className={`longread-reader${look ? ` ${look.className}` : ''}`} dir={data.settings.direction} style={{ minWidth: 0, width: '100%', ...look?.style }} aria-label={t('longreadReader.reader')}>
+  return <MotionContext.Provider value={motion}><CompletionRuntime data={data} onUpdate={onUpdate}><MediaPlaybackProvider key={data.lessonId}><LongreadMediaContext.Provider value={{ lessonId: data.lessonId, version: data.version }}><section ref={section} className={`longread-reader${look ? ` ${look.className}` : ''}`} dir={data.settings.direction} style={{ minWidth: 0, width: '100%', ...look?.style }} aria-label={t('longreadReader.reader')}>
     <ThemeFontFaces theme={data.settings.theme} />
-    {safeImage(data.settings.cover) && <MediaImage image={data.settings.cover} />}
+    {animated && <Suspense fallback={null}><MotionLayer root={section} motion={motion} chapter={chapter.anchor} /></Suspense>}
+    {safeImage(data.settings.cover) && cover(data.settings.cover)}
     {data.preview && <p role="note">{t('longreadReader.previewNotice')}</p>}
     <div className="lr-print-layout lr-reading-layout">
       <div className="lr-reading-sidebar lr-no-print">
@@ -118,9 +124,9 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
           <nav className="lr-reading-contents" id={tocId} hidden={!tocOpen} aria-label={t('longreadReader.contents')}>{toc(contents)}</nav>
         </>}
       </div>
-      <article className="lr-print-article" ref={article}>
+      <article className={`lr-print-article${motion?.enabled && motion.stickyTitle ? ' lr-sticky-title' : ''}`} ref={article}>
         <h2 data-chapter-title tabIndex={-1}>{chapter.title}</h2>
-        {safeImage(chapter.cover) && <MediaImage image={chapter.cover} />}
+        {safeImage(chapter.cover) && cover(chapter.cover)}
         <div className={background ? 'lr-bg' : undefined} style={background ? { '--lr-bg': background } as CSSProperties : undefined}>
         <ExerciseRuntime key={`${data.lessonId}:${data.version}:${data.preview}`} data={data}><LongreadContent inReader blocks={chapter.blocks} chapter={chapter.anchor} allowCopy={data.settings.allowCopy} navigate={(anchor) => void navigate(anchor)} t={t} /></ExerciseRuntime>
         {!chapter.blocks.length && <p>{t('longreadReader.emptyChapter')}</p>}
@@ -132,5 +138,5 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
         </nav>
       </article>
     </div>
-  </section></LongreadMediaContext.Provider></MediaPlaybackProvider></CompletionRuntime>;
+  </section></LongreadMediaContext.Provider></MediaPlaybackProvider></CompletionRuntime></MotionContext.Provider>;
 }

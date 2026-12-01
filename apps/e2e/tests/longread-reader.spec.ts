@@ -214,3 +214,42 @@ for (const denied of [403, 404]) test(`unavailable reader handles ${denied} with
   const server = longreadReaderServer(); await server.attach(page, { denied }); await expect(page.getByRole('alert')).toBeVisible();
   expect(server.reads.some((path) => path === `/lessons/${longreadLessonId}/longread`)).toBe(false);
 });
+
+const motionTheme = { motion: { enabled: true, effect: 'up', speed: 'normal', parallax: false, progressBar: true, stickyTitle: true } } as never;
+
+test('animations are off for an old longread and a block below the fold appears when it is reached (PR 588)', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 420 });
+  await longreadReaderServer().attach(page);
+  await expect(page.getByRole('heading', { name: 'Подготовка', exact: true })).toBeVisible();
+  await expect(page.locator('[data-lr-effect]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Остановить анимации' })).toHaveCount(0);
+  const animated = await page.context().newPage();
+  await animated.setViewportSize({ width: 375, height: 420 });
+  await longreadReaderServer({ theme: motionTheme }).attach(animated);
+  const blocks = animated.locator('[data-lr-effect="up"]');
+  await expect(blocks.first()).toBeVisible();
+  await expect(animated.getByRole('button', { name: 'Остановить анимации' })).toBeVisible();
+  await expect(animated.locator('.lr-motion-bar')).toHaveCount(1);
+  await expect(animated.locator('[data-lr-state="hidden"]').first()).toBeAttached();
+  const code = animated.locator('[data-lr-effect]:has(pre)');
+  await expect(code).toHaveAttribute('data-lr-state', 'hidden');
+  await code.scrollIntoViewIfNeeded();
+  await expect(code).toHaveAttribute('data-lr-state', 'shown');
+  expect(await animated.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('reduced motion and the pause button show everything at once without any hidden block (PR 588)', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 420 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await longreadReaderServer({ theme: motionTheme }).attach(page);
+  await expect(page.getByRole('heading', { name: 'Подготовка', exact: true })).toBeVisible();
+  await expect(page.locator('[data-lr-state]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Остановить анимации' })).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.reload();
+  await expect(page.locator('[data-lr-state="hidden"]').first()).toBeAttached();
+  await page.getByRole('button', { name: 'Остановить анимации' }).click();
+  await expect(page.locator('.longread-reader')).toHaveAttribute('data-lr-paused', '');
+  await expect(page.locator('[data-lr-state]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Включить анимации' })).toHaveAttribute('aria-pressed', 'true');
+});

@@ -34,8 +34,24 @@ export const fontChoiceSchema = z.discriminatedUnion('kind', [
 export type FontChoice = z.infer<typeof fontChoiceSchema>;
 const systemFont: FontChoice = { kind: 'preset', preset: 'system' };
 
+/** PR 588: appearance animations. Everything is off unless the author turns it on; a longread without `motion` looks as before. */
+export const MOTION_EFFECTS = ['none', 'fade', 'up', 'left', 'right'] as const;
+export const MOTION_SPEEDS = ['slow', 'normal', 'fast'] as const;
+export const MAX_MOTION_DELAY = 5;
+export const longreadMotionSchema = z.object({
+  enabled: z.boolean().default(false),
+  effect: z.enum(MOTION_EFFECTS).default('fade'),
+  speed: z.enum(MOTION_SPEEDS).default('normal'),
+  parallax: z.boolean().default(false),
+  progressBar: z.boolean().default(false),
+  stickyTitle: z.boolean().default(false),
+}).strict();
+export type LongreadMotion = z.infer<typeof longreadMotionSchema>;
+export const DEFAULT_LONGREAD_MOTION: LongreadMotion = { enabled: false, effect: 'fade', speed: 'normal', parallax: false, progressBar: false, stickyTitle: false };
+
 export const longreadThemeSchema = z.object({
   accent: hexColor.nullable().default(null),
+  motion: longreadMotionSchema.optional(),
   headingFont: fontChoiceSchema.default(systemFont),
   bodyFont: fontChoiceSchema.default(systemFont),
 }).strict().superRefine((theme, context) => {
@@ -79,6 +95,10 @@ export const longreadBlockSettingsSchema = z.object({
   shadow: z.boolean().optional(),
   align: z.enum(BLOCK_ALIGNMENT).optional(),
   width: z.enum(BLOCK_WIDTHS).optional(),
+  /** PR 588: appearance effect of one block; absent = the longread default, `none` = never animate this block. `delay` is in tenths of a second, 0 to 5. */
+  effect: z.enum(MOTION_EFFECTS).optional(),
+  speed: z.enum(MOTION_SPEEDS).optional(),
+  delay: z.number().int().min(0).max(MAX_MOTION_DELAY).optional(),
 }).strict();
 export type LongreadBlockSettings = z.infer<typeof longreadBlockSettingsSchema>;
 

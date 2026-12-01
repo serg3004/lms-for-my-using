@@ -49,3 +49,16 @@ test('PR 557: an instructor does not see «make default», and a custom font nee
   await page.getByLabel('Подтверждаю, что имею право использовать этот шрифт в материалах').check();
   await expect(page.locator('input[type=file][accept=".woff2,.woff"]')).toBeVisible();
 });
+
+test('PR 588: an author turns animations on for the whole longread; they stay off until then', async ({ page }) => {
+  const server = longreadEditorServer(); await server.attach(page);
+  await page.getByRole('button', { name: 'Настройки читателя', exact: true }).click();
+  await page.locator('details.lr-theme > summary').click();
+  expect(server.snapshot().settings.theme?.motion).toBeUndefined();
+  await expect(page.getByLabel('Появление', { exact: true })).toHaveCount(0);
+  await page.getByLabel('Включить анимации появления').check();
+  await page.getByLabel('Появление', { exact: true }).selectOption('left');
+  await page.getByLabel('Скорость', { exact: true }).selectOption('fast');
+  await page.getByLabel('Полоса прогресса чтения вверху').check();
+  await expect.poll(() => server.snapshot().settings.theme?.motion).toEqual({ enabled: true, effect: 'left', speed: 'fast', parallax: false, progressBar: true, stickyTitle: false });
+});

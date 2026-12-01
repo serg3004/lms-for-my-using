@@ -4152,7 +4152,33 @@
     "requiredMark": "*",
     "selectedCount": "已选择：{{count}}"
   },
+  "longreadMotion": {
+    "title": "动画",
+    "enable": "开启出现动画",
+    "effect": "出现方式",
+    "speed": "速度",
+    "parallax": "封面轻微视差",
+    "progressBar": "顶部阅读进度条",
+    "stickyTitle": "固定章节标题",
+    "help": "默认全部关闭。系统开启“减少动态效果”以及打印时，所有内容会立即显示。",
+    "pause": "暂停动画",
+    "resume": "恢复动画",
+    "effects": {
+      "none": "无",
+      "fade": "淡入",
+      "up": "自下而上",
+      "left": "自左侧",
+      "right": "自右侧"
+    },
+    "speeds": {
+      "slow": "慢",
+      "normal": "正常",
+      "fast": "快"
+    }
+  },
   "longreadBlockSettings": {
+    "effect": "出现效果",
+    "delay": "延迟 — {{seconds}} 秒",
     "background": "区块背景",
     "backgroundOpacity": "背景不透明度 — {{percent}}%",
     "paddingTop": "顶部内边距",

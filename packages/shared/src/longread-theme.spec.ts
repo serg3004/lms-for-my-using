@@ -1,4 +1,4 @@
-import { longreadBlockSettingsSchema } from './longread-theme.js';
+import { longreadBlockSettingsSchema, longreadMotionSchema } from './longread-theme.js';
 import { describe, expect, it } from 'vitest';
 import { accentOnDark, accentReadable, chapterBackgroundSchema, fontFamilyOf, longreadThemeSchema, THEME_DARK_PAPER, themeFontFileIds } from './longread-theme.js';
 import { appearanceContrast } from './checklist-appearance.js';
@@ -49,4 +49,12 @@ it('accepts only theme tokens and bounded block appearance settings', () => {
   for (const value of [{ background: '#081020' }, { backgroundOpacity: 101 }, { width: '100vw' }, { paddingTop: -1 }, { color: 'red' }]) {
     expect(longreadBlockSettingsSchema.safeParse(value).success).toBe(false);
   }
+});
+
+it('keeps animations off by default and bounds the effect settings (PR 588)', () => {
+  expect(longreadThemeSchema.parse({}).motion).toBeUndefined();
+  expect(longreadMotionSchema.parse({})).toEqual({ enabled: false, effect: 'fade', speed: 'normal', parallax: false, progressBar: false, stickyTitle: false });
+  expect(longreadBlockSettingsSchema.parse({ effect: 'up', speed: 'slow', delay: 5 })).toEqual({ effect: 'up', speed: 'slow', delay: 5 });
+  for (const value of [{ effect: 'spin' }, { speed: 'instant' }, { delay: 6 }, { delay: 0.5 }]) expect(longreadBlockSettingsSchema.safeParse(value).success).toBe(false);
+  expect(longreadMotionSchema.safeParse({ enabled: true, bounce: true }).success).toBe(false);
 });

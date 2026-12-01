@@ -8,6 +8,7 @@ import { FileStatus, UploadPicker } from '../longread-files/FileEditors.js';
 import { LongreadMediaContext } from '../longread-files/Media.js';
 import { ThemeFontFaces } from './FontFaces.js';
 import { themeProps } from './model.js';
+import { MotionFields } from '../longread-motion/MotionFields.js';
 
 /** Quick accent colours: every one reads on white (AA). */
 export const ACCENT_SWATCHES = ['#1565C0', '#2E7D32', '#C62828', '#6A1B9A', '#00695C', '#8D4B00'] as const;
@@ -66,6 +67,7 @@ export function ThemePanel({ lessonId, theme, canSetDefault, onChange }: { lesso
     <FontRow role="headingFont" lessonId={lessonId} theme={current} onChange={(patch) => onChange({ ...current, ...patch })} />
     <FontRow role="bodyFont" lessonId={lessonId} theme={current} onChange={(patch) => onChange({ ...current, ...patch })} />
     <p>{t('longreadTheme.fontNote')}</p>
+    <MotionFields value={current.motion} onChange={(motion) => onChange({ ...current, motion })} />
     <LongreadMediaContext.Provider value={{ lessonId, version: null }}>
       <div className={`lr-theme__sample ${sample?.className ?? ''}`} style={sample?.style} aria-label={t('longreadTheme.preview')} role="group">
         <ThemeFontFaces theme={theme} />
