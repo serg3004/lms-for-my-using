@@ -43,6 +43,7 @@ test('creates H1-H3, quote, note, divider and code with their properties', async
 
 test('block names, visibility, duplication and movement persist with new identities', async ({ page }) => {
   const server = longreadEditorServer(); await server.attach(page);
+  await page.locator('.lr-block-label').first().click();
   const properties = page.getByRole('complementary', { name: 'Свойства блока', exact: true });
   await properties.getByLabel('Название блока', { exact: true }).fill('Инструкция');
   const actions = page.getByRole('button', { name: 'Действия с блоком «Инструкция»', exact: true });

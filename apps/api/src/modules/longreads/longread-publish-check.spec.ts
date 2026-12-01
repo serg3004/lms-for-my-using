@@ -1,4 +1,4 @@
-import { checkPublishable, type SnapshotChapter } from './longread-publish-check.js';
+import { checkPublishable, imageDescriptionWarnings, type SnapshotChapter } from './longread-publish-check.js';
 
 const paragraph = (text: string, href?: string) => ({ type: 'paragraph', schemaVersion: 1, content: { runs: [{ text, ...(href ? { href } : {}) }] } });
 const chapter = (anchor: string, blocks: SnapshotChapter['blocks'], hidden = false): SnapshotChapter => ({ title: anchor, anchor, hidden, blocks });
@@ -37,4 +37,20 @@ describe('checkPublishable (PR 382)', () => {
       ['broken_link', 3],
     ]);
   });
+});
+
+
+it('reports visible images and covers without descriptions separately from publication refusals', () => {
+  const image = { fileId: '58600000-0000-4000-8000-000000000001', alt: '  ', caption: '', width: 100, align: 'center' as const };
+  const block = (content: object, hidden = false) => ({ type: 'image', schemaVersion: 1, content, hidden });
+  const chapters: SnapshotChapter[] = [
+    chapter('hidden', [block(image)], true),
+    { ...chapter('visible', [block(image, true), block({ ...image, decorative: true }), block({ ...image, alt: 'машина' }), block({ ...image, fileId: null }), block(image)]), cover: image },
+  ];
+  expect(checkPublishable(chapters, {})).toEqual([]);
+  expect(imageDescriptionWarnings(chapters, image)).toEqual([
+    { code: 'missing_image_description' },
+    { code: 'missing_image_description', chapter: 'visible', chapterIndex: 1 },
+    { code: 'missing_image_description', chapter: 'visible', chapterIndex: 1, blockIndex: 4 },
+  ]);
 });

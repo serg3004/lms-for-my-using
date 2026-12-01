@@ -15,6 +15,7 @@ import { LongreadFilesService } from '../modules/longreads/longread-files.servic
 import { LongreadQuestionBankService } from '../modules/longreads/longread-question-bank.service.js';
 import { LongreadReaderService } from '../modules/longreads/longread-reader.service.js';
 import { LongreadVersionsService } from '../modules/longreads/longread-versions.service.js';
+import type { SaveLongreadInput } from '../modules/longreads/longreads.schemas.js';
 import { LongreadsService } from '../modules/longreads/longreads.service.js';
 import { assertSafeTestDatabase } from './database-test-safety.js';
 
@@ -33,9 +34,9 @@ describe('longread files and exercises without a course (PR 549) — database', 
     return { ...person, roles };
   }
   const settings = { readingOrder: 'free' as const, requiredChapters: 0, direction: 'ltr' as const, allowCopy: true, tableOfContents: 'expanded' as const };
-  async function write(longreadId: string, blocks: { type: string; schemaVersion: number; content: unknown }[]) {
+  async function write(longreadId: string, blocks: SaveLongreadInput['chapters'][number]['blocks']) {
     const draft = await drafts.getDraft({ longreadId }, org);
-    return drafts.saveDraft({ longreadId }, org, { revision: draft.revision, settings, chapters: [{ id: draft.chapters[0]!.id, title: 'Only', hidden: false, blocks: blocks as never }] }, admin.id);
+    return drafts.saveDraft({ longreadId }, org, { revision: draft.revision, settings, chapters: [{ id: draft.chapters[0]!.id, title: 'Only', hidden: false, blocks }] }, admin.id);
   }
 
   beforeAll(async () => {
@@ -71,12 +72,15 @@ describe('longread files and exercises without a course (PR 549) — database', 
     const [file, unused] = await files.create({ longreadId: id }, org, { files: [{ fileName: 'a.png', mimeType: 'image/png', sizeBytes: 100 }, { fileName: 'b.png', mimeType: 'image/png', sizeBytes: 100 }] });
     const row = await prisma.courseMaterial.findUniqueOrThrow({ where: { id: file!.id } });
     expect(row).toMatchObject({ courseId: null, lessonId: null, longreadDocumentId: expect.any(String) });
-    const saved = await write(id, [{ type: 'image', schemaVersion: 1, content: { fileId: file!.id, alt: 'a', caption: '', width: 100, align: 'center' } }]);
+    const settings = { background: 'accent', backgroundOpacity: 70, width: 'narrow' } as const;
+    const saved = await write(id, [{ type: 'image', schemaVersion: 1, settings, content: { fileId: file!.id, alt: '', caption: '', width: 100, align: 'center' } }]);
+    expect(saved.chapters[0]!.blocks[0]!.settings).toEqual(settings);
     // Not uploaded and scanned yet: publishing is refused.
     expect((await versions.publishCheck({ longreadId: id }, org)).ok).toBe(false);
     await prisma.courseMaterial.update({ where: { id: file!.id }, data: { scanStatus: 'available', objectKey: `test/${file!.id}` } });
-    expect(await versions.publishCheck({ longreadId: id }, org)).toEqual({ ok: true, reasons: [] });
-    await versions.publish({ longreadId: id }, org, saved.revision, admin.id);
+    const warnings = [{ code: 'missing_image_description', chapter: saved.chapters[0]!.title, chapterIndex: 0, blockIndex: 0 }];
+    expect(await versions.publishCheck({ longreadId: id }, org)).toEqual({ ok: true, reasons: [], warnings });
+    expect(await versions.publish({ longreadId: id }, org, saved.revision, admin.id)).toMatchObject({ warnings });
     expect(await files.get({ longreadId: id }, file!.id, org)).toMatchObject({ id: file!.id, fileName: 'a.png', scanStatus: 'available' });
     // A file of another longread is not found through this one.
     const other = await entities.create(admin, 'Other');

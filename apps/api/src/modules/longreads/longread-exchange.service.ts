@@ -98,7 +98,7 @@ export class LongreadExchangeService {
       if (!row?.document) throw new NotFoundException('Longread not found');
       const { document } = row;
       const chapters = document.chapters.map(({ id, title, anchor, hidden, cover, background, blocks }) => ({
-        id, title, anchor, hidden, cover, background, blocks: blocks.map(({ id, type, schemaVersion, title, hidden, content }) => ({ id, type, schemaVersion, title, hidden, content })),
+        id, title, anchor, hidden, cover, background, blocks: blocks.map(({ id, type, schemaVersion, title, hidden, content, settings }) => ({ id, type, schemaVersion, title, hidden, content, ...(settings ? { settings } : {}) })),
       }));
       const lesson = (await placementLessons(tx, organizationId, document.id))[0];
       const lessonId = document.lessonId ?? lesson?.lessonId ?? null;

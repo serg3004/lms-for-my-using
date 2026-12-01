@@ -1,8 +1,9 @@
+import type { LongreadBlockSettings, LongreadImageWarning } from '@lms/shared/longread-theme';
 import type { z } from 'zod';
 import type { imageContentSchema } from './longread-blocks.js';
 import { isKnownBlockType, validateBlockContent } from './longread-blocks.js';
 
-export type SnapshotBlock = { id?: string; question?: import('./longread-exercise-snapshot.js').FrozenQuestion; type: string; schemaVersion: number; content: unknown; title?: string | null; hidden?: boolean };
+export type SnapshotBlock = { id?: string; question?: import('./longread-exercise-snapshot.js').FrozenQuestion; type: string; schemaVersion: number; content: unknown; settings?: LongreadBlockSettings; title?: string | null; hidden?: boolean };
 export type SnapshotChapter = { title: string; anchor: string; hidden: boolean; cover?: z.infer<typeof imageContentSchema>; background?: string; blocks: SnapshotBlock[] };
 export type PublishRefusalCode = 'empty_document' | 'unknown_block' | 'invalid_block' | 'broken_link' | 'required_chapters_exceed_visible' | 'file_unavailable' | 'question_unavailable' | 'grading_test_missing';
 export type PublishRefusal = { code: PublishRefusalCode; message: string; chapter?: string; blockIndex?: number };
@@ -61,4 +62,25 @@ export function checkPublishable(chapters: SnapshotChapter[], settings: { requir
     });
   }
   return refusals;
+}
+
+/** Locations use the order in the draft, including the positions of skipped hidden blocks. */
+export function imageDescriptionWarnings(chapters: SnapshotChapter[], cover?: SnapshotChapter['cover'] | null): LongreadImageWarning[] {
+  const warnings: LongreadImageWarning[] = [];
+  const needsDescription = (value: unknown) => {
+    if (!value || typeof value !== 'object') return false;
+    const image = value as Partial<NonNullable<SnapshotChapter['cover']>>;
+    return !!image.fileId && image.decorative !== true && !(typeof image.alt === 'string' && image.alt.trim());
+  };
+  const code = 'missing_image_description';
+  if (needsDescription(cover)) warnings.push({ code });
+  chapters.forEach((chapter, chapterIndex) => {
+    if (chapter.hidden) return;
+    const where = { chapter: chapter.title, chapterIndex };
+    if (needsDescription(chapter.cover)) warnings.push({ code, ...where });
+    chapter.blocks.forEach((block, blockIndex) => {
+      if (!block.hidden && block.type === 'image' && needsDescription(block.content)) warnings.push({ code, ...where, blockIndex });
+    });
+  });
+  return warnings;
 }

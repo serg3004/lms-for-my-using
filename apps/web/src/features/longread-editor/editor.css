@@ -9,6 +9,10 @@
   .lr-canvas { padding: clamp(12px, 3vw, 32px); border-radius: 12px; overflow-wrap: anywhere; }
   .lr-chapter-nav, .lr-inspector { padding: 12px; border: 1px solid var(--color-border); border-radius: 12px; }
   .lr-chapter-nav h2, .lr-inspector h2, .lr-gallery h3 { font-size: 1rem; margin-block: 0 8px; }
+  .lr-inspector:has(.lr-block-settings:not([hidden])) { position: sticky; inset-block-start: 12px; max-height: calc(100dvh - 24px); overflow: auto; }
+  .lr-block-settings-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--color-surface); }
+  .lr-block-settings-heading h2 { margin: 0; }
+  .lr-block-settings-heading button { min-width: 44px; font-size: 1.25rem; }
   .lr-inspector input:not([type='checkbox']), .lr-inspector select { width: 100%; min-width: 0; }
   .lr-inspector label { display: block; margin-block-start: 10px; overflow-wrap: anywhere; }
   .lr-chapter-nav { display: block; }
@@ -84,12 +88,30 @@
   @media (width < 1250px) {
     .lr-layout { grid-template-columns: minmax(0, 10rem) minmax(0, 1fr); }
     .lr-inspector { grid-column: 2; }
+    .lr-inspector:has(.lr-block-settings:not([hidden])) {
+      position: fixed;
+      z-index: 20;
+      inset: 12px 12px 12px auto;
+      width: min(19rem, 100%);
+      box-shadow: var(--shadow-card);
+    }
     .lr-inspector:has(#lr-settings:not([hidden])) { grid-row: 1; }
     .lr-canvas { grid-column: 2; }
   }
   @media (width < 760px) {
     .lr-layout { grid-template-columns: minmax(0, 1fr); }
     .lr-inspector, .lr-canvas { grid-column: 1; }
+    .lr-inspector:has(.lr-block-settings:not([hidden])) {
+      inset: auto 0 0;
+      width: auto;
+      max-height: 48dvh;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+      border-radius: 12px 12px 0 0;
+      overscroll-behavior: contain;
+    }
+    .lr-editor:has(.lr-block-settings:not([hidden])) { padding-block-end: 48dvh; }
+    .lr-block > div { scroll-margin-block-start: 64px; }
+    .lr-block-settings-heading { position: sticky; inset-block-start: 0; z-index: 1; }
     .lr-chapters { max-height: 10rem; overflow-y: auto; }
   }
   @media (prefers-reduced-motion: reduce) {

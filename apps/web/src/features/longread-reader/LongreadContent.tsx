@@ -1,3 +1,4 @@
+import { BlockAppearance } from '../longread-theme/BlockAppearance.js';
 import { ContinueBlock } from '../longread-progress/CompletionRuntime.js';
 import { RichText, plainText } from '../../shared/RichText.js';
 import { ExerciseBlock } from '../longread-exercises/ExerciseBlock.js';
@@ -104,8 +105,10 @@ function Composite({ block, depth, ...props }: CompositeProps) {
 }
 
 export function LongreadContent({ blocks, chapter, allowCopy, navigate, t, depth = 0, inReader = false }: ContentProps) {
-  return <>{blocks.map((block, index) => {
-    if (block.hidden) return null;
+  return <>{blocks.map((block, index) => !block.hidden &&
+    <BlockAppearance key={block.id ?? index} settings={block.settings}>{renderBlock(block, index)}</BlockAppearance>)}</>;
+
+  function renderBlock(block: ReaderBlock, index: number) {
     if (block.schemaVersion === 1 && compositeTypes.includes(block.type)) return <Composite key={block.id ?? index} {...{ block, chapter, allowCopy, navigate, t, depth, inReader }} />;
     if (block.type === 'continue' && block.schemaVersion === 1) return <div className="lr-no-print" key={block.id ?? index}><ContinueBlock blockId={block.id} content={block.content} /></div>;
     if (block.type === 'exercise' && block.schemaVersion === 1) return <div className="lr-no-print" key={block.id ?? index}><ExerciseBlock block={block} /></div>;
@@ -118,20 +121,20 @@ export function LongreadContent({ blocks, chapter, allowCopy, navigate, t, depth
       <PrintMediaPlaceholder kind="video" caption={value.content.caption} />
     </div>;
     if (value.type === 'audio') return <div key={index} className="lr-no-print"><MediaPlayer type="audio" content={value.content} /></div>;
-    if (value.type === 'image') return <MediaImage key={index} image={value.content} />;
+    if (value.type === 'image') return <MediaImage key={index} image={block.settings?.align ? { ...value.content, align: block.settings.align } : value.content} />;
     if (value.type === 'attachments') return <div className="lr-no-print" key={index}>{value.content.files.map((file) => <MediaAttachment key={file.fileId} {...file} />)}</div>;
     if (value.type === 'divider') return <hr key={index} />;
     if (value.type === 'code') return <Code key={index} {...value.content} allowCopy={allowCopy} t={t} />;
-    if (value.type === 'list') return <div key={index} style={{ ...textStyle, ...alignStyle(value.content.align) }}><List content={value.content} navigate={navigate} /></div>;
+    if (value.type === 'list') return <div key={index} style={{ ...textStyle, ...alignStyle(block.settings?.align ?? value.content.align) }}><List content={value.content} navigate={navigate} /></div>;
     const body = <Runs runs={value.content.runs} navigate={navigate} />;
     if (value.type === 'heading') {
       const level = value.content.level ?? 2;
       const headingLevel = inReader ? Math.max(3, level + 1) : level;
       const Heading = `h${headingLevel}` as 'h1' | 'h2' | 'h3' | 'h4';
-      return <Heading key={index} id={headingId(chapter, index)} data-reader-heading={index} tabIndex={-1} style={{ overflowWrap: 'anywhere', scrollMarginTop: 100, ...alignStyle(value.content.align) }}>{body}</Heading>;
+      return <Heading key={index} id={headingId(chapter, index)} data-reader-heading={index} tabIndex={-1} style={{ overflowWrap: 'anywhere', scrollMarginTop: 100, ...alignStyle(block.settings?.align ?? value.content.align) }}>{body}</Heading>;
     }
-    if (value.type === 'quote') return <blockquote key={index} style={{ ...textStyle, ...alignStyle(value.content.align), marginInline: 0, paddingInlineStart: 20, borderInlineStart: '3px solid var(--color-primary)' }}>{body}{plainText(value.content.caption ?? '') && <footer><RichText value={value.content.caption ?? ''} /></footer>}</blockquote>;
-    if (value.type === 'note') return <aside key={index} role="note" style={{ ...textStyle, ...alignStyle(value.content.align), padding: 16, border: '1px solid var(--color-border)', borderRadius: 12 }}>{body}</aside>;
-    return <p key={index} style={{ ...textStyle, ...alignStyle(value.content.align) }}>{body}</p>;
-  })}</>;
+    if (value.type === 'quote') return <blockquote key={index} style={{ ...textStyle, ...alignStyle(block.settings?.align ?? value.content.align), marginInline: 0, paddingInlineStart: 20, borderInlineStart: '3px solid var(--color-primary)' }}>{body}{plainText(value.content.caption ?? '') && <footer><RichText value={value.content.caption ?? ''} /></footer>}</blockquote>;
+    if (value.type === 'note') return <aside key={index} role="note" style={{ ...textStyle, ...alignStyle(block.settings?.align ?? value.content.align), padding: 16, border: '1px solid var(--color-border)', borderRadius: 12 }}>{body}</aside>;
+    return <p key={index} style={{ ...textStyle, ...alignStyle(block.settings?.align ?? value.content.align) }}>{body}</p>;
+  }
 }

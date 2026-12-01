@@ -2771,6 +2771,7 @@ model LongreadBlock {
   type           String
   schemaVersion  Int             @default(1) @map("schema_version")
   content        Json
+  settings       Json?
   title          String?
   hidden         Boolean         @default(false)
   createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz

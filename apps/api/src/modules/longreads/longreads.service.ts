@@ -1,3 +1,4 @@
+import { longreadBlockSettingsSchema } from '@lms/shared/longread-theme';
 import { checkLongreadFiles } from './longread-file-references.js';
 import { documentWhere, placementLessons, refKey, refLessonId, type DocRef } from './longread-document-ref.js';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
@@ -141,6 +142,7 @@ export class LongreadsService {
           schemaVersion: block.schemaVersion,
           known: isKnownBlockType(block.type),
           content: block.content,
+          ...(block.settings ? { settings: longreadBlockSettingsSchema.parse(block.settings) } : {}),
         })),
       })),
     };
@@ -239,11 +241,12 @@ export class LongreadsService {
             await tx.longreadBlock.update({
               where: { id: block.id },
               data: { chapterId, order: blockIndex, type: block.type, schemaVersion: block.schemaVersion, content,
+                ...(block.settings !== undefined ? { settings: block.settings } : {}),
                 ...(block.title !== undefined ? { title: block.title } : {}), ...(block.hidden !== undefined ? { hidden: block.hidden } : {}) },
             });
           } else {
             await tx.longreadBlock.create({
-              data: { organizationId, chapterId, order: blockIndex, type: block.type, schemaVersion: block.schemaVersion, content, title: block.title ?? null, hidden: block.hidden ?? false },
+              data: { organizationId, chapterId, order: blockIndex, type: block.type, schemaVersion: block.schemaVersion, content, settings: block.settings, title: block.title ?? null, hidden: block.hidden ?? false },
             });
           }
         }
@@ -310,6 +313,7 @@ export class LongreadsService {
             title: block.title,
             hidden: block.hidden,
             schemaVersion: block.schemaVersion,
+            ...(block.settings ? { settings: block.settings } : {}),
             content: remapContentIds(block.content) as Prisma.InputJsonObject,
           },
         });
