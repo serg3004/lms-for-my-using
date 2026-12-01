@@ -4648,6 +4648,115 @@
       }
     }
   },
+  "longreadImageMotion": {
+    "open": "Animate",
+    "edit": "Edit animation",
+    "title": "Animate the picture",
+    "modes": "Way to animate",
+    "mode": {
+      "preset": "Pick",
+      "parts": "By parts",
+      "steps": "Steps and callouts"
+    },
+    "replay": "Replay",
+    "save": "Save",
+    "cancel": "Cancel",
+    "remove": "Remove animation",
+    "invalid": "Check the animation settings.",
+    "needPart": "Outline at least one area, or add one with the button.",
+    "needStep": "Add at least one step.",
+    "speed": "Speed",
+    "speeds": {
+      "slow": "Slow",
+      "normal": "Normal",
+      "fast": "Fast"
+    },
+    "repeat": "Repeat",
+    "repeats": {
+      "once": "Once",
+      "loop": "Loop"
+    },
+    "printFrame": "Frame for print and PDF",
+    "printFrames": {
+      "start": "The picture without movement",
+      "end": "The end state"
+    },
+    "reduceHint": "A reader who has «reduce motion» or data saving on sees the end state without movement. The reader always has a «Pause» button.",
+    "pick": "Press a variant: it is shown large on the left at once.",
+    "presets": "Ready variants",
+    "preset": {
+      "zoom": "Smooth zoom in",
+      "panRight": "Pan right",
+      "panLeft": "Pan left",
+      "kenBurns": "Zoom with pan",
+      "sway": "Gentle sway",
+      "pulse": "Pulse",
+      "revealLeft": "Reveal from the left",
+      "revealBottom": "Reveal from the bottom",
+      "revealCircle": "Circular reveal",
+      "shimmer": "Soft shimmer of light"
+    },
+    "finishContour": "Close the contour",
+    "drawing": {
+      "rect": "Drag a frame over the picture.",
+      "ellipse": "Drag an oval over the picture.",
+      "free": "Place points along the outline; to finish, press «Close the contour» or the first point."
+    },
+    "placingHint": "Press the picture where the callout goes.",
+    "partsHint": "Outline an area and pick a movement for it; the rest of the picture stays still. Areas on a calm background work best. Without a mouse use «Add an area» and the position fields.",
+    "tools": "How to outline",
+    "shape": {
+      "rect": "Rectangle",
+      "ellipse": "Oval",
+      "free": "Free contour"
+    },
+    "addArea": "Add an area",
+    "area": "Area {{n}}",
+    "motion": "Movement",
+    "partMotion": {
+      "sway": "Sway",
+      "pulse": "Pulse",
+      "rotate": "Rotate",
+      "appear": "Appear",
+      "float": "Float up and down",
+      "glow": "Glow"
+    },
+    "delay": "Delay, s",
+    "left": "Left, %",
+    "top": "Top, %",
+    "right": "Right, %",
+    "bottom": "Bottom, %",
+    "earlier": "Move area {{n}} earlier",
+    "later": "Move area {{n}} later",
+    "deleteArea": "Delete area {{n}}",
+    "stepsHint": "Up to five steps: scale, position, rotation and opacity. Callouts appear at the step you choose.",
+    "step": "Step {{n}}",
+    "scale": "Scale, %",
+    "moveX": "Horizontal shift, %",
+    "moveY": "Vertical shift, %",
+    "rotate": "Rotation, °",
+    "opacity": "Opacity, %",
+    "deleteStep": "Delete step {{n}}",
+    "addStep": "Add a step",
+    "callouts": "Callouts",
+    "calloutKind": "Kind",
+    "kind": {
+      "arrow": "Arrow",
+      "frame": "Frame",
+      "highlight": "Highlight",
+      "marker": "Numbered marker",
+      "label": "Label"
+    },
+    "calloutText": "Text",
+    "appearsAt": "Appears at",
+    "width": "Width, %",
+    "height": "Height, %",
+    "place": "Point on the picture",
+    "deleteCallout": "Delete callout {{n}}",
+    "addCallout": "Add a callout",
+    "play": "Play animation",
+    "pause": "Pause animation"
+  },
   "longreadAnimation": {
     "title": "Animation",
     "kind": "Kind of animation",

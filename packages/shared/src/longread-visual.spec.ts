@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalHttpsUrl, dialogueContentSchema, flashcardsContentSchema, imageTextContentSchema, linkPreviewContentSchema, markedImageContentSchema, timelineContentSchema } from './longread-visual.js';
+import { canonicalHttpsUrl, dialogueContentSchema, imageMotionSchema, flashcardsContentSchema, imageTextContentSchema, linkPreviewContentSchema, markedImageContentSchema, timelineContentSchema } from './longread-visual.js';
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
@@ -35,5 +35,40 @@ describe('PR 556 visual longread blocks', () => {
     const characters = [{ id: id(1), name: 'Anna', color: '#112233' }, { id: id(2), name: 'Ben', color: '#445566' }];
     expect(dialogueContentSchema.safeParse({ characters, lines: [{ id: id(3), characterId: id(1), text: 'Hi' }] }).success).toBe(true);
     expect(dialogueContentSchema.safeParse({ characters, lines: [{ id: id(3), characterId: id(7), text: 'Hi' }] }).success).toBe(false);
+  });
+});
+
+describe('PR 591 picture movement', () => {
+  const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+  const base = { mode: 'preset' as const };
+  it('accepts a preset and fills the defaults', () => {
+    const parsed = imageMotionSchema.parse({ ...base, preset: 'kenBurns' });
+    expect(parsed).toMatchObject({ speed: 'normal', repeat: 'loop', printFrame: 'start', parts: [], steps: [], callouts: [] });
+  });
+  it('rejects unknown presets, extra fields and any markup', () => {
+    expect(imageMotionSchema.safeParse({ ...base, preset: 'explode' }).success).toBe(false);
+    expect(imageMotionSchema.safeParse({ ...base, css: 'x' }).success).toBe(false);
+    expect(imageMotionSchema.safeParse({ ...base, callouts: [{ id: id(1), kind: 'label', x: 1, y: 1, text: '<b>x</b>'.repeat(30) }] }).success).toBe(false);
+  });
+  it('checks shapes of areas', () => {
+    const rect = { id: id(1), shape: 'rect', points: [{ x: 10, y: 10 }, { x: 50, y: 60 }] };
+    expect(imageMotionSchema.safeParse({ mode: 'parts', parts: [rect] }).success).toBe(true);
+    expect(imageMotionSchema.safeParse({ mode: 'parts', parts: [{ ...rect, points: [{ x: 1, y: 1 }, { x: 2, y: 2 }, { x: 3, y: 3 }] }] }).success).toBe(false);
+    expect(imageMotionSchema.safeParse({ mode: 'parts', parts: [{ ...rect, shape: 'free' }] }).success).toBe(false);
+    expect(imageMotionSchema.safeParse({ mode: 'parts', parts: [{ ...rect, points: [{ x: 101, y: 1 }, { x: 2, y: 2 }] }] }).success).toBe(false);
+    expect(imageMotionSchema.safeParse({ mode: 'parts', parts: [] }).success).toBe(false);
+    expect(imageMotionSchema.safeParse({ mode: 'parts', parts: Array.from({ length: 9 }, (_, i) => ({ ...rect, id: id(i + 1) })) }).success).toBe(false);
+    expect(imageMotionSchema.safeParse({ mode: 'parts', parts: [rect, rect] }).success).toBe(false);
+  });
+  it('limits steps and keeps callouts on existing steps', () => {
+    const step = { scale: 150, x: 5, y: -5, rotate: 3, opacity: 80 };
+    expect(imageMotionSchema.safeParse({ mode: 'steps', steps: [step] }).success).toBe(true);
+    expect(imageMotionSchema.safeParse({ mode: 'steps', steps: [] }).success).toBe(false);
+    expect(imageMotionSchema.safeParse({ mode: 'steps', steps: Array.from({ length: 6 }, () => step) }).success).toBe(false);
+    expect(imageMotionSchema.safeParse({ mode: 'steps', steps: [{ ...step, scale: 400 }] }).success).toBe(false);
+    const callout = { id: id(1), kind: 'arrow', x: 10, y: 10, step: 1 };
+    expect(imageMotionSchema.safeParse({ mode: 'steps', steps: [step], callouts: [callout] }).success).toBe(true);
+    expect(imageMotionSchema.safeParse({ mode: 'steps', steps: [step], callouts: [{ ...callout, step: 2 }] }).success).toBe(false);
+    expect(imageMotionSchema.safeParse({ mode: 'steps', steps: [step], callouts: Array.from({ length: 11 }, (_, i) => ({ ...callout, id: id(i + 1) })) }).success).toBe(false);
   });
 });

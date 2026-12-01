@@ -1,3 +1,4 @@
+import { imageMotionSchema } from '@lms/shared/longread-visual';
 import type { LongreadImage } from '../../shared/api/longreads.js';
 
 export const fileTypes: Record<string, string> = {
@@ -35,7 +36,7 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function isImageContent(raw: unknown): raw is LongreadImage {
   if (!raw || typeof raw !== 'object') return false;
   const image = raw as LongreadImage;
-  return (image.fileId === null || typeof image.fileId === 'string' && uuid.test(image.fileId)) && (image.decorative === undefined || typeof image.decorative === 'boolean') && typeof image.alt === 'string' && image.alt.length <= 2000 && typeof image.caption === 'string' && image.caption.length <= 24000 && Number.isInteger(image.width) && image.width >= 10 && image.width <= 100 && ['start', 'center', 'end'].includes(image.align);
+  return (image.fileId === null || typeof image.fileId === 'string' && uuid.test(image.fileId)) && (image.decorative === undefined || typeof image.decorative === 'boolean') && typeof image.alt === 'string' && image.alt.length <= 2000 && typeof image.caption === 'string' && image.caption.length <= 24000 && Number.isInteger(image.width) && image.width >= 10 && image.width <= 100 && ['start', 'center', 'end'].includes(image.align) && (image.motion === undefined || imageMotionSchema.safeParse(image.motion).success);
 }
 export function isAttachmentsContent(raw: unknown): raw is { files: { fileId: string; label?: string }[] } {
   if (!raw || typeof raw !== 'object') return false;

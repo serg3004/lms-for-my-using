@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { plainText } from '../../shared/RichText.js';
 import { AiDraftButton } from '../ai-assist/AiDraftButton.js';
 import { RichTextField } from '../../shared/RichTextField.js';
@@ -7,6 +7,8 @@ import { createLongreadFiles, getLongreadFile, longreadPath, type LongreadFile, 
 import { uploadMaterialFileWithProgress } from '../../shared/apiClient.js';
 import { acceptFiles, prepareFiles, isAttachmentsContent, type FileCategory } from './model.js';
 import { LongreadMediaContext, MediaImage } from './Media.js';
+import { hasMotion } from '../longread-image-motion/motion.js';
+
 
 export const emptyImage = (): LongreadImage => ({ fileId: null, alt: '', caption: '', width: 100, align: 'center' });
 export function UploadPicker({ lessonId, image = false, category, label, hint, check, afterUpload = false, onCreated }: { lessonId: string; image?: boolean; category?: FileCategory; label?: string; hint?: string; check?: (file: File) => Promise<string | null>; afterUpload?: boolean; onCreated: (files: LongreadFile[]) => void }) {
@@ -55,15 +57,18 @@ export function FileStatus({ lessonId, fileId }: { lessonId: string; fileId: str
   }, [lessonId, fileId, retry]);
   return <span role="status" style={{ overflowWrap: 'anywhere' }}>{error ? <>{t('longreadFiles.unavailable')} <button type="button" onClick={() => setRetry((n) => n + 1)}>{t('longread.retry')}</button></> : `${file?.fileName ?? ''} · ${t(`longreadFiles.scan.${file?.scanStatus ?? 'pending'}`)}`}</span>;
 }
+const AnimateDialog = lazy(() => import('../longread-image-motion/AnimateDialog.js'));
 export function ImageFields({ lessonId, image, onChange, inBlockSettings = false }: { lessonId: string; image: LongreadImage; inBlockSettings?: boolean; onChange: (patch: Partial<LongreadImage>) => void }) {
-  const { t } = useTranslation(), id = useId();
+  const { t } = useTranslation(), id = useId(), [animating, setAnimating] = useState(false);
   const current = useRef(image);
   current.current = image;
   if (!image || typeof image.alt !== 'string' || typeof image.caption !== 'string' || typeof image.width !== 'number' || typeof image.align !== 'string' || image.fileId !== null && typeof image.fileId !== 'string') return <p>{t('longread.unknownMessage')}</p>;
   return <div style={{ minWidth: 0 }}>
     <UploadPicker lessonId={lessonId} image afterUpload={inBlockSettings} label={inBlockSettings && image.fileId ? t('longreadBlockSettings.replaceImage') : undefined} onCreated={(files) => onChange({ fileId: files[0]!.id })} />
     {image.fileId && <><FileStatus lessonId={lessonId} fileId={image.fileId} />{!inBlockSettings && <LongreadMediaContext.Provider value={{ lessonId, version: null }}><MediaImage image={image} /></LongreadMediaContext.Provider>}
-      <button type="button" className="admin-btn admin-btn--secondary" onClick={() => onChange({ fileId: null })}>{t('longreadFiles.removeImage')}</button></>}
+      <button type="button" className="admin-btn admin-btn--secondary" onClick={() => onChange({ fileId: null })}>{t('longreadFiles.removeImage')}</button>
+      <button type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44 }} aria-haspopup="dialog" onClick={() => setAnimating(true)}>{t(hasMotion(image.motion) ? 'longreadImageMotion.edit' : 'longreadImageMotion.open')}</button>
+      {animating && <Suspense fallback={null}><AnimateDialog lessonId={lessonId} image={image} onClose={() => setAnimating(false)} onSave={(motion) => { onChange({ motion }); setAnimating(false); }} /></Suspense>}</>}
     <label htmlFor={`${id}-alt`} style={{ display: 'block', marginBlockStart: 12 }}>{t('longreadFiles.alt')}</label><input id={`${id}-alt`} value={image.alt} maxLength={2000} disabled={image.decorative} aria-describedby={`${id}-alt-hint`} onChange={(event) => onChange({ alt: event.target.value })} />
     <small id={`${id}-alt-hint`}>{t('longreadBlockSettings.altHint')}</small>
     <label><input type="checkbox" checked={image.decorative ?? false} onChange={(event) => onChange({ decorative: event.target.checked })} /> {t('longreadBlockSettings.decorative')}</label>

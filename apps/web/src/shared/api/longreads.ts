@@ -3,14 +3,14 @@ import type { ExerciseStates, ExerciseResult, PublicExerciseQuestion, WriteLongr
 import type { AssessmentAnswer, QuestionDefinition, QuestionType, QuestionScoringMode } from '@lms/shared/assessment-question-types';
 import { apiDownloadRequest, apiRequest, UPLOAD_TIMEOUT_MS } from '../apiClient.js';
 import type { EmbedSource } from '@lms/shared/longread-media';
-import type { LongreadLinkPreview } from '@lms/shared/longread-visual';
+import type { LongreadImageMotion, LongreadLinkPreview } from '@lms/shared/longread-visual';
 import type { LongreadBlockSettings, LongreadImageWarning, LongreadTheme } from '@lms/shared/longread-theme';
 
 export type LongreadBlock = {
   id: string; type: string; schemaVersion: number; known: boolean;
   title?: string | null; hidden?: boolean; settings?: LongreadBlockSettings; content: Record<string, unknown>;
 };
-export type LongreadImage = { fileId: string | null; alt: string; decorative?: boolean; caption: string; width: number; align: 'start' | 'center' | 'end' };
+export type LongreadImage = { fileId: string | null; alt: string; decorative?: boolean; caption: string; width: number; align: 'start' | 'center' | 'end'; motion?: LongreadImageMotion };
 export type LongreadChapter = { id: string; title: string; hidden: boolean; anchor: string; cover?: LongreadImage | null; background?: string | null; blocks: LongreadBlock[] };
 export type LongreadDraft = {
   /** The course lesson the files and exercises of the document hang on; null for a longread used in no course. */
