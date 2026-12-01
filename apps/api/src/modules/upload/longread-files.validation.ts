@@ -174,7 +174,7 @@ function validateSvg(bytes: Buffer) {
       if (tag[cursor] === '=') fail();
     }
   }
-  for (const value of addressValues(text)) if (!value.startsWith('#') && !(embeddedPicture.test(value) && /^[A-Za-z0-9+/=\s,;:\-a-z]*$/.test(value))) fail();
+  for (const value of addressValues(text)) if (!value.startsWith('#') && !(embeddedPicture.test(value) && /^[A-Za-z0-9+/=\s,;:-]*$/.test(value))) fail();
   for (const value of cssAddresses(text)) if (!value.startsWith('#') && !embeddedPicture.test(value)) fail();
 }
 
