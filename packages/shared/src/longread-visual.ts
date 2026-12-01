@@ -89,22 +89,39 @@ export const dialogueContentSchema = z.object({
   if (new Set(value.lines.map((line) => line.id)).size !== value.lines.length) context.addIssue({ code: 'custom', path: ['lines'], message: 'Line ids must be unique' });
 });
 
+/**
+ * PR 590: an animated illustration. `image` is a GIF, animated WebP, APNG or SVG, `lottie` is a Lottie JSON file, `video` is a short muted loop (MP4/WebM).
+ * The file is validated when it is uploaded; the reader shows a still first frame for print, reduced motion and saved data, and always offers «Pause».
+ */
+export const ANIMATION_KINDS = ['image', 'lottie', 'video'] as const;
+export const ANIMATION_LOOPS = ['once', 'loop'] as const;
+export const MAX_LOOP_VIDEO_SECONDS = 15;
+export const animationContentSchema = z.object({
+  kind: z.enum(ANIMATION_KINDS).default('image'),
+  fileId, alt: z.string().max(2000).default(''), decorative: z.boolean().default(false),
+  caption: richTextSchema(2000).default(''),
+  width: z.number().int().min(10).max(100).default(100),
+  align: z.enum(['start', 'center', 'end']).default('center'),
+  loop: z.enum(ANIMATION_LOOPS).default('loop'),
+}).strict();
+
 export type LongreadMarkedImage = z.infer<typeof markedImageContentSchema>;
 export type LongreadImageText = z.infer<typeof imageTextContentSchema>;
 export type LongreadTimeline = z.infer<typeof timelineContentSchema>;
 export type LongreadFlashcards = z.infer<typeof flashcardsContentSchema>;
 export type LongreadDialogue = z.infer<typeof dialogueContentSchema>;
+export type LongreadAnimation = z.infer<typeof animationContentSchema>;
 
-export const VISUAL_BLOCK_TYPES = ['markedimage', 'imagetext', 'timeline', 'flashcards', 'linkpreview', 'dialogue'] as const;
+export const VISUAL_BLOCK_TYPES = ['markedimage', 'imagetext', 'timeline', 'flashcards', 'linkpreview', 'dialogue', 'animation'] as const;
 export type VisualBlockType = typeof VISUAL_BLOCK_TYPES[number];
 export const visualBlockSchemas = {
   markedimage: markedImageContentSchema, imagetext: imageTextContentSchema, timeline: timelineContentSchema,
-  flashcards: flashcardsContentSchema, linkpreview: linkPreviewContentSchema, dialogue: dialogueContentSchema,
+  flashcards: flashcardsContentSchema, linkpreview: linkPreviewContentSchema, dialogue: dialogueContentSchema, animation: animationContentSchema,
 } as const;
 
 export type VisualBlockContent = {
   markedimage: LongreadMarkedImage; imagetext: LongreadImageText; timeline: LongreadTimeline;
-  flashcards: LongreadFlashcards; linkpreview: LongreadLinkPreview; dialogue: LongreadDialogue;
+  flashcards: LongreadFlashcards; linkpreview: LongreadLinkPreview; dialogue: LongreadDialogue; animation: LongreadAnimation;
 };
 /** The checked and normalised payload of a block, or null when it does not pass the strict rules. */
 export function parseVisualBlock<T extends VisualBlockType>(type: T, content: unknown): VisualBlockContent[T] | null {

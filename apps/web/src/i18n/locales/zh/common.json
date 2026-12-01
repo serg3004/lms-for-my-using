@@ -4392,6 +4392,7 @@
       "flashcards": "闪卡",
       "markedimage": "带标记的图片",
       "imagetext": "图片上的文字",
+      "animation": "动画",
       "linkpreview": "带预览的链接",
       "dialogue": "对话"
     },
@@ -4684,6 +4685,33 @@
         "safety": "安全规则"
       }
     }
+  },
+  "longreadAnimation": {
+    "title": "动画",
+    "kind": "动画类型",
+    "kinds": {
+      "image": "GIF、动态 WebP、APNG 或 SVG",
+      "lottie": "Lottie（JSON）",
+      "video": "无声短视频（循环）"
+    },
+    "upload": "上传或替换动画文件",
+    "formats": {
+      "image": "GIF、WebP、PNG（APNG）或 SVG。SVG 不超过 1 MB，不含脚本和外部链接。其他不超过 50 MB。",
+      "lottie": "Lottie 文件（.json），不超过 1 MB，不含表达式、外部文件和字体，最多 300 层。",
+      "video": "MP4 或 WebM，不超过 50 MB，时长不超过 {{seconds}} 秒。不播放声音。"
+    },
+    "tooLong": "视频超过 {{seconds}} 秒，请选择更短的视频。",
+    "loop": "重复",
+    "loops": {
+      "once": "一次",
+      "loop": "循环"
+    },
+    "imageLoopNote": "GIF 和 WebP 的重复次数由文件本身决定。",
+    "pause": "暂停",
+    "play": "播放",
+    "playing": "动画正在播放",
+    "paused": "动画已暂停",
+    "lottieFailed": "无法显示动画。"
   },
   "longreadVisual": {
     "markers": "图片上的标记",

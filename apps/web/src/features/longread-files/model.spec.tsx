@@ -31,7 +31,7 @@ describe('longread image/file state', () => {
     expect(prepareFiles(files, false)).toHaveLength(20); expect(prepareFiles(files, false)[0]!.type).toBe('application/pdf');
     expect(() => prepareFiles([...files, files[0]!], false)).toThrow('batch');
     expect(() => prepareFiles([new File([], 'empty.pdf')], false)).toThrow('size');
-    expect(() => prepareFiles([new File(['<svg>'], 'bad.svg')], true)).toThrow('type');
+    expect(() => prepareFiles([new File(['<svg>'], 'bad.exe')], true)).toThrow('type');
     expect(() => prepareFiles([files[0]!], true)).toThrow('type');
   });
   it('keeps temporarily invalid geometry editable and renders malformed legacy media safely', () => {

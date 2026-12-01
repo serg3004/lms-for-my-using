@@ -10,7 +10,7 @@ const groups = {
   text: ['paragraph', 'heading', 'divider', 'code'],
   lists: ['list'],
   callouts: ['quote', 'note'],
-  media: ['image', 'imagetext', 'markedimage', 'audio', 'video', 'embed', 'attachments', 'linkpreview'],
+  media: ['image', 'animation', 'imagetext', 'markedimage', 'audio', 'video', 'embed', 'attachments', 'linkpreview'],
   layout: ['section', 'columns', 'table'],
   interactive: ['tabs', 'accordion', 'timeline', 'flashcards', 'dialogue', 'exercise', 'continue'],
 } satisfies Record<string, AddableBlockType[]>;
@@ -26,7 +26,7 @@ function getRecent(): AddableBlockType[] {
 }
 
 const mediaIcons: Partial<Record<string, string>> = {
-  section: '▤', image: '▧', imagetext: '▧', markedimage: '⊕', audio: '♪', video: '▶', embed: '▶', attachments: '↧', linkpreview: '↗', exercise: '?',
+  section: '▤', image: '▧', animation: '◐', imagetext: '▧', markedimage: '⊕', audio: '♪', video: '▶', embed: '▶', attachments: '↧', linkpreview: '↗', exercise: '?',
 };
 
 export function PageBlock({ block, t, preview = false }: { block: EditorBlock; t: TFunction; preview?: boolean }) {

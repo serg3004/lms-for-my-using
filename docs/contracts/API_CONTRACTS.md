@@ -2201,6 +2201,23 @@ blocks only; they cannot be nested in columns, tabs or an accordion. Rich-text f
 - `dialogue`: `{ stepByStep: boolean, characters: [{ id, name, color }] (1–6), lines: [{ id, characterId, text }] (1–60) }`;
   every line must belong to a character of the same dialogue.
 
+## Longread animation block (PR 590)
+
+A seventh visual block type, `animation` (top level only, schema version 1, strict):
+`{ kind: image|lottie|video, fileId: uuid|null, alt, decorative: boolean, caption, width: 10–100, align: start|center|end, loop: once|loop }`.
+`image` references a picture file (GIF, animated WebP, APNG as `.png`, or SVG), `lottie` a Lottie JSON file, `video` an MP4/WebM file
+that the reader plays muted. The file group follows `kind` (picture / Lottie / video), so a file of the wrong type is refused like any
+other wrong reference; a null file is a draft placeholder and blocks publication (`file_unavailable`). A picture or animation without
+`alt` and without `decorative` gives the `missing_image_description` warning at publication, like `image`. In a knowledge-base article
+and in the package the block is `described` / `script` (`ARTICLE_RULES`, `PACKAGE_BLOCK_SUPPORT`).
+
+Uploads (see `STORAGE_UPLOAD_STATUS.md`): `image/svg+xml` (`.svg`, up to 1 MiB) is **refused** when it contains a DOCTYPE or entity, a
+processing instruction, `script`, `foreignObject`, embedded documents, event handlers, or any `href`/`src`/CSS `url()` that does not
+point inside the file (`#id`) or carry an embedded PNG/JPEG/GIF/WebP; `application/json` (`.json`, up to 1 MiB) must be a Lottie
+animation with at most 300 layers (including precompositions), at most 4096×4096 and 120 frames per second, without expressions (a string under
+`x`), without outside picture files or fonts, and not nested deeper than 64 levels. Both checks run on the buffered and the multipart
+path after the scan.
+
 `markedimage` and `imagetext` pictures are owned image references like `image` (same publication checks, snapshots,
 restore and cleanup). A null picture or a `linkpreview` without an address is a draft placeholder and blocks publication
 (`file_unavailable`).
