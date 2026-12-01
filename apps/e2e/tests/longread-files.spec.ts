@@ -56,7 +56,7 @@ test('author preview displays media and attachments without writing learning rec
   const files = longreadFileServer(); await files.editor(page);
   await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click(); const dialog = page.getByRole('dialog', { name: /Предпросмотр/ });
   await expect(dialog.getByAltText('Защитное оборудование')).toHaveCount(3); await expect(dialog.getByRole('button', { name: /^Скачать:/ })).toBeVisible();
-  await dialog.getByLabel('Ширина предпросмотра').selectOption('375px'); expect((await dialog.locator('.longread-reader').boundingBox())!.width).toBeLessThanOrEqual(375);
+  await dialog.getByRole('button', { name: 'Телефон' }).click(); expect((await dialog.locator('.longread-reader').boundingBox())!.width).toBeLessThanOrEqual(375);
   expect(files.learningWrites).toEqual([]);
 });
 test('an unavailable file does not expose a stale URL or break the reader', async ({ page }) => {
