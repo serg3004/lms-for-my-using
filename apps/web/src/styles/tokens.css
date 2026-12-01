@@ -1,4 +1,5 @@
-:root {
+:root,
+[data-preview-theme='light'] {
   --color-background: #f4f5fb;
   --color-surface: #ffffff;
   --color-surface-muted: #f8fafc;
@@ -79,7 +80,8 @@
   --fw-bold: 700;
 }
 
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+[data-preview-theme='dark'] {
   color-scheme: dark;
   --color-background: #0f1218;
   --color-surface: #181c24;
@@ -119,6 +121,13 @@
   --admin-sidebar-background: #0b0e13;
   --admin-sidebar-text: #e8ebf2;
   --admin-sidebar-text-muted: #aab3c5;
+}
+
+/* PR 587: tokens derived from other tokens are computed where they are declared, so a preview frame computes them again from its own colours. */
+[data-preview-theme] {
+  --color-accent-muted: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+  --color-selected: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
+  --focus-ring: color-mix(in srgb, var(--color-primary) 28%, transparent);
 }
 
 /*

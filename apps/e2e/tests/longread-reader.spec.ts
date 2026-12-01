@@ -148,17 +148,47 @@ for (const role of ['admin', 'instructor'] as const) test(`${role} previews chap
   const { dialog, forbiddenWrites, previewReads } = await openLongreadPreview(page, { role, chapter: 1 });
   await expect(dialog.getByRole('heading', { name: 'Практическая часть', exact: true })).toBeVisible();
   const initialReads = previewReads.length; expect(initialReads).toBeGreaterThan(0);
-  await dialog.getByLabel('Ширина предпросмотра', { exact: true }).selectOption('375px');
+  await dialog.getByRole('button', { name: 'Телефон', exact: true }).click();
   expect((await dialog.locator('.longread-reader').boundingBox())!.width).toBeLessThanOrEqual(375);
-  await dialog.getByLabel('Ширина предпросмотра', { exact: true }).selectOption('768px');
+  await dialog.getByRole('button', { name: 'Планшет', exact: true }).click();
   expect((await dialog.locator('.longread-reader').boundingBox())!.width).toBeLessThanOrEqual(768);
-  await expect(dialog.locator('header').getByLabel('Ширина предпросмотра')).toBeVisible();
+  await expect(dialog.locator('header').getByRole('group', { name: 'Устройство предпросмотра' })).toBeVisible();
   await dialog.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: /Введение/ }).click();
   await expect(dialog.getByRole('heading', { name: 'Только в тексте', exact: true })).toBeVisible();
   await dialog.getByRole('button', { name: 'Следующая глава', exact: true }).click();
   await page.keyboard.press('Escape'); await expect(dialog).not.toBeVisible();
   expect(forbiddenWrites).toEqual([]); expect(previewReads).toHaveLength(initialReads);
   await expect(page.getByRole('button', { name: 'Предпросмотр', exact: true })).toBeFocused();
+});
+
+test('preview shows device frames and a preview-only theme, remembers both for the session and fits a 360 px window', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const { dialog, forbiddenWrites } = await openLongreadPreview(page, { role: 'admin', chapter: 1 });
+  const frame = dialog.getByRole('group', { name: /Рамка устройства/ });
+  await expect(frame).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Телефон', exact: true }).click();
+  await expect(frame).toHaveAttribute('aria-label', 'Рамка устройства: Телефон');
+  expect((await frame.boundingBox())!.width).toBeLessThanOrEqual(375);
+  await expect(dialog.getByRole('button', { name: 'Телефон', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  const pageTheme = await page.evaluate(() => document.documentElement.dataset['theme']);
+  const background = () => frame.locator('.lr-device-screen').evaluate((node) => getComputedStyle(node).backgroundColor);
+  const light = await background();
+  await dialog.getByRole('button', { name: 'Тёмная тема', exact: true }).click();
+  await expect(frame).toHaveAttribute('data-preview-theme', 'dark');
+  expect(await background()).not.toBe(light);
+  expect(await page.evaluate(() => document.documentElement.dataset['theme'])).toBe(pageTheme);
+  await page.keyboard.press('Escape'); await expect(dialog).not.toBeVisible();
+  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
+  const reopened = page.getByRole('dialog', { name: /Предпросмотр/ });
+  await expect(reopened.getByRole('button', { name: 'Телефон', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(reopened.getByRole('button', { name: 'Тёмная тема', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await reopened.getByRole('button', { name: 'Копировать адрес предпросмотра', exact: true }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\?preview=[0-9a-f-]{36}$/);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await reopened.getByRole('button', { name: 'Планшет', exact: true }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(forbiddenWrites).toEqual([]);
 });
 
 test('reader settings and heading contents visibility save through the editor', async ({ page }) => {

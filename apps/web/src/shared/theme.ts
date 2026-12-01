@@ -160,8 +160,36 @@ function isDefaultValue(key: CssThemeKey, value: string) {
 let appliedSettings: ThemeSettings = defaultThemeSettings;
 
 /**
+ * What the organisation really customised, per CSS variable, for one theme: a value to write, or `null` = leave it to the
+ * stylesheet (light or dark tokens). In the dark theme the brand colour is lightened so it stays readable; the high-contrast
+ * theme owns every colour, so no organisation colour may weaken its contrast (PR 578).
+ */
+export function themeVariablesFor(settings: ThemeSettings, theme: 'light' | 'dark' | 'contrast'): Array<[string, string | null]> {
+  const dark = theme === 'dark';
+  const contrast = theme === 'contrast';
+
+  return (Object.entries(themeVariables) as Array<[CssThemeKey, string]>).map(([key, variable]): [string, string | null] => {
+    const value = settings[key];
+
+    if (contrast || isDefaultValue(key, value) || (dark && lightOnlyKeys.has(key))) return [variable, null];
+    if (dark && key === 'colorPrimary') return [variable, `color-mix(in srgb, ${value} 60%, white)`];
+    if (dark && key === 'colorPrimaryHover') return [variable, `color-mix(in srgb, ${value} 45%, white)`];
+
+    return [variable, value];
+  });
+}
+
+/**
+ * PR 587: the organisation colours as an inline style for one element, so a preview frame can show the other theme
+ * (light or dark) without changing the theme of the page or the user's setting.
+ */
+export function themeStyleFor(theme: 'light' | 'dark'): Record<string, string> {
+  return Object.fromEntries(themeVariablesFor(appliedSettings, theme).filter((entry): entry is [string, string] => entry[1] !== null));
+}
+
+/**
  * Writes only what the organisation really customised as inline variables. Everything left at its default is removed,
- * so the stylesheet (light or dark tokens) decides. In the dark theme the brand colour is lightened so it stays readable.
+ * so the stylesheet (light or dark tokens) decides.
  */
 export function applyThemeSettings(settings: ThemeSettings) {
   appliedSettings = settings;
@@ -171,22 +199,11 @@ export function applyThemeSettings(settings: ThemeSettings) {
   }
 
   const root = document.documentElement;
-  const dark = root.dataset.theme === 'dark';
-  // PR 578: the high-contrast theme owns every colour; no organisation colour may weaken its contrast.
-  const contrast = root.dataset.theme === 'contrast';
+  const theme = root.dataset.theme === 'dark' ? 'dark' : root.dataset.theme === 'contrast' ? 'contrast' : 'light';
 
-  (Object.entries(themeVariables) as Array<[CssThemeKey, string]>).forEach(([key, variable]) => {
-    const value = settings[key];
-
-    if (contrast || isDefaultValue(key, value) || (dark && lightOnlyKeys.has(key))) {
-      root.style.removeProperty(variable);
-    } else if (dark && key === 'colorPrimary') {
-      root.style.setProperty(variable, `color-mix(in srgb, ${value} 60%, white)`);
-    } else if (dark && key === 'colorPrimaryHover') {
-      root.style.setProperty(variable, `color-mix(in srgb, ${value} 45%, white)`);
-    } else {
-      root.style.setProperty(variable, value);
-    }
+  themeVariablesFor(settings, theme).forEach(([variable, value]) => {
+    if (value === null) root.style.removeProperty(variable);
+    else root.style.setProperty(variable, value);
   });
 }
 

@@ -15,6 +15,7 @@ import {
   saveThemeSettings,
   syncOrganizationTheme,
   themePresets,
+  themeStyleFor,
   uploadOrganizationThemeLogo,
 } from './theme.js';
 
@@ -111,6 +112,20 @@ describe('theme settings', () => {
     resetThemeSettings();
     expect(localStorage.removeItem).toHaveBeenCalledWith('lms.adminThemeSettings');
     expect(removeProperty).toHaveBeenCalled();
+  });
+});
+
+describe('theme style for a preview frame (PR 587)', () => {
+  it('gives the organisation colours of the theme asked for, without touching the page', () => {
+    vi.stubGlobal('document', { documentElement: { dataset: {}, style: { setProperty: vi.fn(), removeProperty: vi.fn() } } });
+    applyThemeSettings({ ...defaultThemeSettings, colorPrimary: '#047857', colorBackground: '#f0fdf4' });
+    const light = themeStyleFor('light'), dark = themeStyleFor('dark');
+    expect(light['--color-primary']).toBe('#047857');
+    expect(light['--color-background']).toBe('#f0fdf4');
+    expect(dark['--color-primary']).toContain('color-mix');
+    expect(dark['--color-background']).toBeUndefined();
+    applyThemeSettings(defaultThemeSettings);
+    expect(themeStyleFor('dark')).toEqual({});
   });
 });
 
