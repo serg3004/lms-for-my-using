@@ -8,6 +8,9 @@ async function answer(page: Page, index: number, good: boolean) {
 }
 test('A and B unlock only their prefixes; refresh retains completion and one chapter finishes once', async ({ page }) => {
   const server = progressReaderServer(); await server.attach(page);
+  const chapters = page.getByRole('navigation', { name: 'Главы', exact: true });
+  await expect(chapters.getByRole('button', { name: 'Вторая глава Закрыта' })).toBeDisabled();
+  await expect(page.getByText('Чтобы продолжить, завершите главу «Первая глава».')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Exercise 2', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Продолжить', exact: true })).toBeDisabled();
   await answer(page, 0, true); await page.getByRole('button', { name: 'Продолжить', exact: true }).click();
@@ -16,9 +19,14 @@ test('A and B unlock only their prefixes; refresh retains completion and one cha
   await expect(page.getByRole('button', { name: 'Продолжено', exact: true })).toBeDisabled();
   await page.getByRole('region', { name: 'Exercise 2', exact: true }).getByRole('button', { name: 'Новая попытка', exact: true }).click(); await answer(page, 1, true);
   await page.getByRole('button', { name: 'Продолжить', exact: true }).click(); await page.getByRole('button', { name: 'Завершить главу', exact: true }).click();
-  await page.reload(); await expect(page.getByRole('region', { name: 'Состояние прохождения' })).toContainText('50%');
+  await page.reload();
+  const progress = page.getByRole('progressbar', { name: /обязательных глав/ });
+  await expect(progress).toHaveAttribute('value', '1');
+  await expect(progress).toHaveAttribute('max', '2');
   await page.getByRole('button', { name: 'Следующая глава', exact: true }).click(); await page.getByRole('button', { name: 'Завершить главу', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Готово', exact: true })).toBeVisible(); expect(server.summary().completed).toBe(true);
+  await expect(progress).toHaveAttribute('value', '2');
+  await expect(chapters.getByRole('button', { name: 'Первая глава Пройдена' })).toBeEnabled();
+  expect(server.summary().completed).toBe(true);
 });
 test('shows exhausted attempts distinctly from an unavailable file', async ({ page }) => {
   const server = progressReaderServer({ fileUnavailable: true }); await server.attach(page);
@@ -27,11 +35,12 @@ test('shows exhausted attempts distinctly from an unavailable file', async ({ pa
   await expect(page.getByRole('region', { name: 'Состояние прохождения' })).toContainText('Файл недоступен');
 });
 test('client clock cannot release a timed button; server refresh releases it', async ({ page }) => {
+  await page.clock.install();
   const server = progressReaderServer({ mode: 'free', seconds: 60 }); await server.attach(page);
   await expect(page.getByRole('button', { name: 'Продолжить', exact: true })).toBeDisabled();
-  await page.clock.install(); await page.clock.fastForward(120_000);
+  await page.clock.fastForward(120_000);
   await expect(page.getByRole('button', { name: 'Продолжить', exact: true })).toBeDisabled();
-  server.setElapsed(60); await page.getByRole('button', { name: 'Обновить проверку', exact: true }).click();
+  server.setElapsed(60); await page.clock.fastForward(3000);
   await expect(page.getByRole('button', { name: 'Продолжить', exact: true })).toBeEnabled();
 });
 for (const [locale, name] of [['ru', 'Продолжить'], ['en', 'Continue'], ['kk', 'Жалғастыру'], ['zh', '继续']] as const) test(`${locale}: Continue is localized and keyboard-accessible at 375px`, async ({ page }) => {
@@ -59,11 +68,11 @@ test('admin report displays the version and the same blocked/file state as the l
 
 
 test('refresh recovers from a network failure and clears the stale error', async ({ page }) => {
-  const server = progressReaderServer({ mode: 'free' }); await server.attach(page);
+  const server = progressReaderServer({ mode: 'free', fileUnavailable: true }); await server.attach(page);
   await page.route('**/api/v1/**/longread/published*', (route) => route.fulfill({ status: 500, json: { message: 'Synthetic failure' } }), { times: 1 });
-  await page.getByRole('button', { name: 'Обновить проверку', exact: true }).click();
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   const alert = page.getByRole('alert'); await expect(alert).toContainText('Не удалось выполнить действие');
-  await alert.getByRole('button', { name: 'Обновить проверку', exact: true }).click(); await expect(alert).toHaveCount(0);
+  await alert.getByRole('button', { name: 'Повторить', exact: true }).click(); await expect(alert).toHaveCount(0);
 });
 
 // PR 555: the text and the colour of the Continue button, and grading the longread by one of its tests.

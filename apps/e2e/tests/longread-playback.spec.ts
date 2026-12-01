@@ -40,7 +40,7 @@ test('volume and mute use real media properties and audio speed is shared across
     await group.getByRole('combobox', { name: 'Скорость (общая для аудио лонгрида)' }).selectOption(value);
     await expect.poll(() => page.locator('audio').evaluateAll((nodes) => nodes.map((node) => (node as HTMLAudioElement).playbackRate))).toEqual([Number(value), Number(value)]);
   }
-  await page.getByRole('combobox', { name: 'Главы', exact: true }).selectOption({ index: 1 });
+  await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: /^Практика/ }).click();
   await expect(page.locator('audio')).toHaveCount(1);
   await expect.poll(() => page.locator('audio').evaluate((node) => (node as HTMLAudioElement).playbackRate)).toBe(2);
 });

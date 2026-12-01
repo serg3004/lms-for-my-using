@@ -25,8 +25,20 @@ export function CompletionRuntime({ data, onUpdate, children }: { data: Longread
     try { const next = await getPublishedLongread(doc.lessonId, doc.navigation.chapter); if (isCurrent(doc, request) && !inFlight.current && next.version === doc.version) { setError(''); onUpdate(next); } }
     catch (cause) { if (isCurrent(doc, request) && !inFlight.current) setError(errorKey(cause)); }
   }, [onUpdate, isCurrent]);
-  const timed = data.completion?.chapters.find((c) => c.anchor === data.navigation.chapter)?.reasons.some((r) => r.code === 'time');
-  useEffect(() => { if (!timed || data.preview) return; const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void refresh(); }, 3000); return () => clearInterval(timer); }, [timed, data.preview, refresh]);
+  const currentReasons = data.completion?.chapters.find((c) => c.anchor === data.navigation.chapter)?.reasons;
+  const timed = currentReasons?.some((reason) => reason.code === 'time');
+  const external = currentReasons?.some((reason) => reason.code === 'pending_review' || reason.code === 'file_unavailable');
+  useEffect(() => {
+    if (!timed || data.preview) return;
+    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void refresh(); }, 3000);
+    return () => clearInterval(timer);
+  }, [timed, data.preview, refresh]);
+  useEffect(() => {
+    if (!external || data.preview) return;
+    const recheck = () => { if (document.visibilityState === 'visible') void refresh(); };
+    document.addEventListener('visibilitychange', recheck);
+    return () => document.removeEventListener('visibilitychange', recheck);
+  }, [external, data.preview, refresh]);
   const action = async (blockId?: string) => {
     if (inFlight.current || data.preview || data.version === null) return;
     inFlight.current = true; const request = ++reads.current; setBusy(true); setError('');
@@ -34,7 +46,7 @@ export function CompletionRuntime({ data, onUpdate, children }: { data: Longread
     catch (cause) { if (isCurrent(data, request)) setError(errorKey(cause)); }
     finally { inFlight.current = false; if (active.current) setBusy(false); }
   };
-  return <Context.Provider value={{ data, busy, action, refresh }}>{children}{error && <div role="alert"><p>{t(error)}</p><button type="button" className="admin-btn admin-btn--secondary" onClick={() => void refresh()}>{t('longreadProgress.refresh')}</button></div>}</Context.Provider>;
+  return <Context.Provider value={{ data, busy, action, refresh }}>{children}{error && <div role="alert"><p>{t(error)}</p><button type="button" className="admin-btn admin-btn--secondary" onClick={() => void refresh()}>{t('longread.retry')}</button></div>}</Context.Provider>;
 }
 export function ContinueBlock({ blockId, content }: { blockId?: string; content?: unknown }) {
   const runtime = useCompletion(), { t } = useTranslation();
@@ -52,13 +64,15 @@ export function CompletionStatus({ completion, currentAnchor, report = false }: 
   const { t } = useTranslation(), runtime = useCompletion();
   const current = completion.chapters.find((c) => c.anchor === currentAnchor), reasons = current ? current.reasons : completion.chapters.filter((c) => c.required && !c.completedAt).flatMap((c) => c.reasons);
   return <section aria-label={t('longreadProgress.status')} style={{ marginBlock: 16, overflowWrap: 'anywhere', whiteSpace: 'normal', maxWidth: '100%' }}>
-    <h3>{t(completion.completed ? 'longreadProgress.done' : 'longreadProgress.incomplete')}</h3>
-    <p>{t('longreadProgress.summary', { completed: completion.completedCount, total: completion.requiredCount, percentage: completion.percentage, version: completion.version })}</p>
-    {report ? <ul>{completion.chapters.map((chapter) => <li key={chapter.anchor}><strong>{chapter.title ?? chapter.anchor}</strong> · {t(chapter.completedAt ? 'longreadProgress.done' : 'longreadProgress.incomplete')}{chapter.required ? ` · ${t('longreadExercises.required')}` : ''}<CompletionReasons reasons={chapter.reasons} /></li>)}</ul> : <CompletionReasons reasons={reasons} />}
+    {report && <>
+      <h3>{t(completion.completed ? 'longreadProgress.done' : 'longreadProgress.incomplete')}</h3>
+      <p>{t('longreadProgress.summary', { completed: completion.completedCount, total: completion.requiredCount, percentage: completion.percentage, version: completion.version })}</p>
+    </>}
+    {report ? <ul>{completion.chapters.map((chapter) => <li key={chapter.anchor}><strong>{chapter.title ?? chapter.anchor}</strong> · {t(chapter.completedAt ? 'longreadProgress.done' : 'longreadProgress.incomplete')}{chapter.required ? ` · ${t('longreadExercises.required')}` : ''}<CompletionReasons reasons={chapter.reasons} /></li>)}</ul> : reasons.length > 0 && <CompletionReasons reasons={reasons} />}
     {!report && runtime && current && <>
-      {current.completedAt && <p role="status">{t('longreadProgress.chapterDone')}</p>}
-      <button type="button" className="admin-btn admin-btn--primary" style={{ minHeight: 44 }} disabled={runtime.busy || !!current.completedAt || !!reasons.length} onClick={() => void runtime.action()}>{t('longreadProgress.completeChapter')}</button>{' '}
-      <button type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44 }} disabled={runtime.busy} onClick={() => void runtime.refresh()}>{t('longreadProgress.refresh')}</button>
+      {current.completedAt
+        ? <p role="status">{t('longreadProgress.chapterDone')}</p>
+        : <button type="button" className="admin-btn admin-btn--primary" style={{ minHeight: 44 }} disabled={runtime.busy || !!reasons.length} onClick={() => void runtime.action()}>{t('longreadProgress.completeChapter')}</button>}
     </>}
   </section>;
 }

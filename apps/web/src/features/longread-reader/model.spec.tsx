@@ -23,11 +23,12 @@ describe('safe longread reader and contents', () => {
     expect(root.querySelector('nav[aria-label="Оглавление"]')?.textContent).not.toContain('Hidden TOC H2');
     expect(root.querySelector('article')?.textContent).toContain('Hidden TOC H2');
   });
-  it('removes the contents column entirely in off mode and preserves RTL/keyboard access', () => {
+  it('keeps chapter navigation with the heading contents off and preserves RTL/keyboard access', () => {
     const html = renderToStaticMarkup(<LongreadReader data={{ ...document, settings: { ...document.settings, tableOfContents: 'off' } }} onNavigate={() => {}} />);
     const root = globalThis.document.createElement('div'); root.innerHTML = html;
-    expect(root.querySelector('aside')).toBeNull(); expect(root.querySelector('[dir="rtl"]')).not.toBeNull();
-    expect(root.querySelector('bdi[dir="ltr"]')?.textContent).toBe('1 / 1');
+    expect(root.querySelector('nav[aria-label="Оглавление"]')).toBeNull();
+    expect(root.querySelector('[dir="rtl"]')).not.toBeNull();
+    expect(root.querySelector('nav[aria-label="Главы"] [aria-current=step]')?.textContent).toContain('Текущая');
     expect(root.querySelector('pre[tabindex="0"]')?.textContent).toContain('<script>');
     expect(root.querySelector('script')).toBeNull(); expect(root.textContent).not.toContain('Копировать код');
     expect(root.querySelector('a[href="https://example.test/123"] bdi')).not.toBeNull();
@@ -72,7 +73,7 @@ describe('safe longread reader and contents', () => {
       { type: 'paragraph', schemaVersion: 1, content: { runs: [{ text: 'Чужой' }], align: 'center; color:red' } },
     ] }] };
     const root = globalThis.document.createElement('div'); root.innerHTML = renderToStaticMarkup(<LongreadReader data={aligned} onNavigate={() => {}} />);
-    const style = (text: string) => [...root.querySelectorAll<HTMLElement>('p,h2,div')].find((element) => element.textContent === text && element.style.textAlign)?.style.textAlign;
+    const style = (text: string) => [...root.querySelectorAll<HTMLElement>('p,h3,div')].find((element) => element.textContent === text && element.style.textAlign)?.style.textAlign;
     expect(style('Центр')).toBe('center'); expect(style('Право')).toBe('right'); expect(style('пункт')).toBe('justify');
     expect([...root.querySelectorAll<HTMLElement>('p')].find((element) => element.textContent === 'Старый')?.style.textAlign).toBe('');
     expect(root.textContent).not.toContain('Чужой');
