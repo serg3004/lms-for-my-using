@@ -6,25 +6,30 @@ import { ThemeFontFaces } from '../longread-theme/FontFaces.js';
 import { readBackground, themeProps } from '../longread-theme/model.js';
 import { lazy, Suspense, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { MotionContext, readMotion } from '../longread-motion/model.js';
+import { SkipLink } from '../../shared/ui.js';
 import { useTranslation } from 'react-i18next';
 import type { LongreadReaderDocument } from '../../shared/api/longreads.js';
 import { chapterContents, chapterHash, headingId, safeImage, type TocEntry } from './model.js';
 import './reader.css';
+import { ReadingPreferences, readingStyles, useReadingPreferences } from './ReadingPreferences.js';
+import { ReadChapter } from './ReadChapter.js';
 import { sectionColorTokens } from './SectionBlock.js';
 import { chapterColumn, LongreadContent } from './LongreadContent.js';
 
 /** PR 588: the moving parts are a separate chunk, fetched only for longreads with animations turned on. */
 const MotionLayer = lazy(() => import('../longread-motion/MotionLayer.js'));
 const control: CSSProperties = { minHeight: 44, maxWidth: '100%' };
-export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onUpdate, scrollToChapter = false }: {
-  data: LongreadReaderDocument; busy?: boolean; scrollToChapter?: boolean;
+export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onUpdate, scrollToChapter = false, readerId }: {
+  data: LongreadReaderDocument; busy?: boolean; scrollToChapter?: boolean; readerId?: string;
   onNavigate: (chapter: string, headingIndex?: number | null) => Promise<void> | void;
   onUpdate?: (value: LongreadReaderDocument) => void;
   onBookmark?: (chapter: string, index: number) => void;
 }) {
   const { t } = useTranslation();
   const [tocOpen, setTocOpen] = useState(data.settings.tableOfContents === 'expanded');
-  const tocId = useId();
+  const reading = useReadingPreferences(data.preview ? undefined : readerId);
+  const { easyFont, contrast } = reading.preferences;
+  const tocId = useId(), titleId = useId();
   const section = useRef<HTMLElement>(null), article = useRef<HTMLElement>(null), focusAfterMove = useRef(false), lastRestore = useRef('');
   const chapter = data.chapters.find((item) => item.anchor === data.navigation.chapter);
   const contents = chapter ? chapterContents(chapter) : [];
@@ -83,14 +88,20 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
       {entry.children.length > 0 && toc(entry.children)}
     </li>)}</ul>;
   }
-  return <MotionContext.Provider value={motion}><CompletionRuntime data={data} onUpdate={onUpdate}><MediaPlaybackProvider key={data.lessonId}><LongreadMediaContext.Provider value={{ lessonId: data.lessonId, version: data.version }}><section ref={section} className={`longread-reader${look ? ` ${look.className}` : ''}`} dir={data.settings.direction} style={{ minWidth: 0, width: '100%', ...look?.style }} aria-label={t('longreadReader.reader')}>
+  return <MotionContext.Provider value={motion}><CompletionRuntime data={data} onUpdate={onUpdate}><MediaPlaybackProvider key={data.lessonId}><LongreadMediaContext.Provider value={{ lessonId: data.lessonId, version: data.version }}><section ref={section} className={`longread-reader${look && !contrast ? ` ${look.className}` : look || easyFont ? ' lr-themed' : ''}`} dir={data.settings.direction} style={{ minWidth: 0, width: '100%', ...look?.style, ...readingStyles(reading.preferences), ...(contrast && { background: 'var(--color-background)', color: 'var(--color-text)' }) }} data-theme={contrast ? 'contrast' : undefined} aria-label={t('longreadReader.reader')}>
+    <div className="lr-no-print"><SkipLink label={t('longreadAccessibility.skip')} targetId={titleId} /></div>
     <ThemeFontFaces theme={data.settings.theme} />
+    <p className="ui-visually-hidden lr-no-print" role="status" aria-atomic="true">
+      {t('longreadAccessibility.chapterStatus', { title: chapter.title, status: t(`longreadReader.chapterStatus.${completed.has(chapter.anchor) ? 'completed' : 'available'}`) })}
+    </p>
     {animated && <Suspense fallback={null}><MotionLayer root={section} motion={motion} chapter={chapter.anchor} /></Suspense>}
     {safeImage(data.settings.cover) && cover(data.settings.cover)}
     {data.preview && <p role="note">{t('longreadReader.previewNotice')}</p>}
     <div className="lr-print-layout lr-reading-layout">
       <div className="lr-reading-sidebar lr-no-print">
-        {completion && completion.requiredCount > 0 && <div className="lr-reading-progress" aria-live="polite">
+        <ReadingPreferences {...reading} />
+        {!data.preview && <ReadChapter key={`${data.lessonId}:${data.version}:${chapter.anchor}`} article={article} />}
+        {completion && completion.requiredCount > 0 && <div aria-live="polite">
           <label htmlFor={`${tocId}-progress`}>{t('longreadReader.progress', { completed: completion.completedCount, total: completion.requiredCount })}</label>
           <progress id={`${tocId}-progress`} value={completion.completedCount} max={completion.requiredCount} />
         </div>}
@@ -102,7 +113,7 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
               const done = completed.has(item.anchor);
               const status = locked ? 'locked' : done ? 'completed' : 'available';
               return <li key={item.anchor}>
-                <button type="button" aria-current={current ? 'step' : undefined} aria-describedby={locked ? lockedDescriptionId : undefined} disabled={locked || busy}
+                <button className="ds-button ds-button--ghost" type="button" aria-current={current ? 'step' : undefined} aria-describedby={locked ? lockedDescriptionId : undefined} disabled={locked || busy}
                   onClick={() => !current && void navigate(item.anchor)}>
                   <bdi>{item.title}</bdi>
                   <small>{current && t('longreadReader.chapterCurrent')}{current && done && ' · '}{(!current || done) && t(`longreadReader.chapterStatus.${status}`)}</small>
@@ -128,7 +139,7 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
         </>}
       </div>
       <article className={`lr-print-article${motion?.enabled && motion.stickyTitle ? ' lr-sticky-title' : ''}`} ref={article} style={{ ...sectionColorTokens, maxInlineSize: wideChapter ? 'none' : undefined }}>
-        <h2 data-chapter-title tabIndex={-1} style={column}>{chapter.title}</h2>
+        <h2 id={titleId} data-chapter-title tabIndex={-1} style={column}>{chapter.title}</h2>
         {safeImage(chapter.cover) && (wideChapter ? <div style={column}>{cover(chapter.cover)}</div> : cover(chapter.cover))}
         <div className={background ? 'lr-chapter-body lr-bg' : 'lr-chapter-body'} style={background ? { '--lr-bg': background } as CSSProperties : undefined}>
         <ExerciseRuntime key={`${data.lessonId}:${data.version}:${data.preview}`} data={data}><LongreadContent inReader wideChapter={wideChapter} chapterPadding={Boolean(background)} blocks={chapter.blocks} chapter={chapter.anchor} allowCopy={data.settings.allowCopy} navigate={(anchor) => void navigate(anchor)} t={t} /></ExerciseRuntime>

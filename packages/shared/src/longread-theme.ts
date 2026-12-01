@@ -143,7 +143,7 @@ export function sectionMediaTextReadable(dim: number, foreground = THEME_PAPER):
 }
 
 export type LongreadPublishWarning = {
-  code: 'missing_image_description' | 'section_contrast';
+  code: 'missing_image_description' | 'section_contrast' | 'missing_video_transcript' | 'heading_order' | 'link_text' | 'text_contrast';
   chapter?: string;
   chapterIndex?: number;
   blockIndex?: number;

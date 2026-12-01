@@ -1,3 +1,4 @@
+import { audioContentSchema, vttCueText } from './longread-media.js';
 import { describe, expect, it } from 'vitest';
 import { canonicalVideoUrl, resolveEmbedUrl, embedUrl, videoContentSchema, embedContentSchema } from './longread-media.js';
 
@@ -22,4 +23,13 @@ describe('longread media source boundaries', () => {
     expect(videoContentSchema.safeParse({ source: 'file', fileId: null, url: 'https://evil.example/a.mp4' }).success).toBe(false);
     expect(videoContentSchema.safeParse({ source: 'url', url: 'https://media.example.com/a.mp4#fragment' })).toMatchObject({ success: true, data: { url: 'https://media.example.com/a.mp4', poster: null, width: 100 } });
   });
+});
+
+it('preserves legacy media and accepts only WebVTT with readable cues', () => {
+  const audio = { fileId: null, caption: '' };
+  expect(audioContentSchema.parse(audio)).toEqual(audio);
+  const text = 'WEBVTT\r\n\r\nNOTE a comment\r\n\r\n1\r\n00:00:01.000 --> 00:00:02.000\r\n<v Speaker>First cue</v>';
+  expect(audioContentSchema.parse({ ...audio, transcript: { kind: 'vtt', text } }).transcript?.text).toBe(text);
+  expect(vttCueText(text)).toBe('First cue');
+  expect(audioContentSchema.safeParse({ ...audio, transcript: { kind: 'vtt', text: 'WEBVTT\n\nNOTE a comment' } }).success).toBe(false);
 });

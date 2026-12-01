@@ -217,11 +217,12 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
     {sharing && exchangeId && <ShareLongreadDialog longreadId={exchangeId} onClose={() => setSharing(false)} />}
     <div role="status">
       {publishMessage && <p>{publishMessage}</p>}
-      {(['missing_image_description', 'section_contrast'] as const).map((code) => {
+      {publishWarnings.length > 0 && <h2>{t('longreadAccessibility.publicationWarnings')}</h2>}
+      {(['missing_image_description', 'section_contrast', 'missing_video_transcript', 'heading_order', 'link_text', 'text_contrast'] as const).map((code) => {
         const warnings = publishWarnings.filter((warning) => warning.code === code);
         if (!warnings.length) return null;
         return <div key={code}>
-          <p>{t(code === 'section_contrast' ? 'longreadSection.contrastWarning' : 'longreadBlockSettings.warning')}</p>
+          <p>{t(code === 'section_contrast' ? 'longreadSection.contrastWarning' : code === 'missing_image_description' ? 'longreadBlockSettings.warning' : `longreadAccessibility.${code}`)}</p>
           <ul>{warnings.map(({ chapter, chapterIndex, blockIndex }) => <li key={`${chapterIndex}-${blockIndex}`}>
           {chapterIndex === undefined ? t('longreadFiles.documentCover')
             : blockIndex === undefined ? t('longreadBlockSettings.chapterCover', { chapter, number: chapterIndex + 1 })

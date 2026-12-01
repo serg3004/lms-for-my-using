@@ -15,15 +15,13 @@
   [dir='rtl'] .lr-motion-bar > div { transform-origin: right }
   .lr-sticky-title > h2[data-chapter-title] { position: sticky; inset-block-start: calc(var(--lr-sticky-top, 0px) + 3px); z-index: 4; margin: 0; padding-block: 8px; background: var(--color-background) }
   .lr-motion-pause { margin: 0 }
-  @media (prefers-reduced-motion: reduce) {
+  @media (prefers-reduced-motion: reduce), print {
     [data-lr-state] { opacity: 1 !important; transform: none !important; transition: none !important }
     [data-lr-parallax] img { transform: none }
   }
   [data-lr-paused] [data-lr-state] { opacity: 1 !important; transform: none !important; transition: none !important }
   [data-lr-paused] [data-lr-parallax] img { transform: none }
   @media print {
-    [data-lr-state] { opacity: 1 !important; transform: none !important; transition: none !important }
-    [data-lr-parallax] img { transform: none }
     .lr-sticky-title > h2[data-chapter-title] { position: static }
   }
 }

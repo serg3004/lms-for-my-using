@@ -1,5 +1,8 @@
+import { appearanceContrast } from '@lms/shared/checklist-appearance';
+import { vttCueText } from '@lms/shared/longread-media';
+import { imageTextContentSchema } from '@lms/shared/longread-visual';
 import { descriptionRuns } from '@lms/shared/checklist-description';
-import { longreadSectionSchema, sectionMediaTextReadable, type LongreadBlockSettings, type LongreadPublishWarning } from '@lms/shared/longread-theme';
+import { longreadSectionSchema, sectionMediaTextReadable, THEME_INK, THEME_MIN_CONTRAST, THEME_PAPER, type LongreadBlockSettings, type LongreadPublishWarning } from '@lms/shared/longread-theme';
 import type { z } from 'zod';
 import type { imageContentSchema } from './longread-blocks.js';
 import { isKnownBlockType, validateBlockContent } from './longread-blocks.js';
@@ -65,6 +68,26 @@ export function checkPublishable(chapters: SnapshotChapter[], settings: { requir
   return refusals;
 }
 
+function record(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' ? value as Record<string, unknown> : {};
+}
+
+function isSnapshotBlock(value: unknown): value is SnapshotBlock {
+  return typeof record(value).type === 'string';
+}
+
+function childGroups(block: SnapshotBlock): SnapshotBlock[][] {
+  const content = record(block.content);
+  if (block.type === 'section') return Array.isArray(content.blocks) ? [content.blocks.filter(isSnapshotBlock)] : [];
+  const groups = block.type === 'columns' ? content.columns : content.items;
+  if (!['columns', 'tabs', 'accordion'].includes(block.type) || !Array.isArray(groups)) return [];
+  return groups.map((group) => record(group).blocks).filter(Array.isArray).map((blocks) => blocks.filter(isSnapshotBlock));
+}
+
+function containsBlock(block: SnapshotBlock, match: (block: SnapshotBlock) => boolean): boolean {
+  return !block.hidden && (match(block) || childGroups(block).some((group) => group.some((child) => containsBlock(child, match))));
+}
+
 /** Locations use the order in the draft, including the positions of skipped hidden blocks. */
 export function imageDescriptionWarnings(chapters: SnapshotChapter[], cover?: SnapshotChapter['cover'] | null): LongreadPublishWarning[] {
   const warnings: LongreadPublishWarning[] = [];
@@ -80,7 +103,7 @@ export function imageDescriptionWarnings(chapters: SnapshotChapter[], cover?: Sn
     const where = { chapter: chapter.title, chapterIndex };
     if (needsDescription(chapter.cover)) warnings.push({ code, ...where });
     chapter.blocks.forEach((block, blockIndex) => {
-      if (!block.hidden && (block.type === 'image' || block.type === 'animation') && needsDescription(block.content)) warnings.push({ code, ...where, blockIndex });
+      if (containsBlock(block, (item) => ['image', 'animation', 'markedimage', 'imagetext'].includes(item.type) && needsDescription(item.content))) warnings.push({ code, ...where, blockIndex });
     });
   });
   return warnings;
@@ -119,6 +142,90 @@ export function sectionContrastWarnings(chapters: SnapshotChapter[]): LongreadPu
     if (chapter.hidden) return;
     chapter.blocks.forEach((block, blockIndex) => {
       if (inspect(block)) warnings.push({ code: 'section_contrast', chapter: chapter.title, chapterIndex, blockIndex });
+    });
+  });
+  return warnings;
+}
+
+const genericLink = /^(?:click here|here|link|read more|more|learn more|нажмите здесь|здесь|тут|ссылка|подробнее|осында|мына жерді басыңыз|сілтеме|толығырақ|点击这里|这里|链接|阅读更多|了解更多)[\s.!?…。，！？]*$/iu;
+
+function unclearLink(label: string, href: string): boolean {
+  const name = label.trim();
+  return !name || name === href || /^(?:https?:\/\/|www\.)\S+$/i.test(name) || genericLink.test(name);
+}
+
+function inspectText(value: unknown, matches: (text: string, color?: string, href?: string) => boolean): boolean {
+  if (Array.isArray(value)) return value.some((child) => inspectText(child, matches));
+  if (!value || typeof value !== 'object') return false;
+  const item = record(value);
+  if (item.hidden === true) return false;
+  if (typeof item.text === 'string' && matches(item.text, typeof item.color === 'string' ? item.color : undefined, typeof item.href === 'string' ? item.href : undefined)) return true;
+  return Object.entries(item).some(([key, child]) =>
+    key === 'blocks' ? false : typeof child === 'string'
+      ? ['caption', 'body', 'text'].includes(key) && descriptionRuns(child).some((run) => matches(run.text, run.color))
+      : inspectText(child, matches));
+}
+
+function overlayContrast(block: SnapshotBlock): boolean {
+  if (block.type !== 'imagetext') return false;
+  const parsed = imageTextContentSchema.safeParse(block.content);
+  if (!parsed.success) return false;
+  const { fileId, title, body, items, shade, textColor } = parsed.data;
+  if (!fileId || !(title || descriptionRuns(body).some((run) => run.text.trim()) || items.length)) return false;
+  if (textColor === 'light') return !sectionMediaTextReadable(shade);
+  const darkest = Math.floor(255 * shade / 100).toString(16).padStart(2, '0');
+  return appearanceContrast('#111827', `#${darkest.repeat(3)}`) < THEME_MIN_CONTRAST;
+}
+
+function missingVideoTranscript({ type, content }: SnapshotBlock): boolean {
+  if (type !== 'video' && type !== 'embed') return false;
+  const item = record(content);
+  if (!(item.fileId || item.url || (type === 'embed' && item.source))) return false;
+  const transcript = record(item.transcript);
+  if (typeof transcript.text !== 'string') return true;
+  return transcript.kind === 'vtt' ? !vttCueText(transcript.text) : !transcript.text.trim();
+}
+
+export function accessibilityWarnings(chapters: SnapshotChapter[], cover?: SnapshotChapter['cover'] | null): LongreadPublishWarning[] {
+  const warnings = [...imageDescriptionWarnings(chapters, cover), ...sectionContrastWarnings(chapters)];
+  chapters.forEach((chapter, chapterIndex) => {
+    if (chapter.hidden) return;
+    let headingLevel = 2;
+    chapter.blocks.forEach((block, blockIndex) => {
+      if (block.hidden) return;
+      const add = (code: LongreadPublishWarning['code']) => warnings.push({ code, chapter: chapter.title, chapterIndex, blockIndex });
+      let skippedHeading = false;
+      function checkHeadings(item: SnapshotBlock, previous: number): number {
+        if (item.hidden) return previous;
+        const level = record(item.content).level;
+        if (item.type === 'heading' && (level === 1 || level === 2 || level === 3)) {
+          const next = Math.max(3, level + 1);
+          if (next > previous + 1) skippedHeading = true;
+          return next;
+        }
+        // A section is always read in sequence. Tabs and other groups have independent content.
+        if (item.type === 'section') return (childGroups(item)[0] ?? []).reduce((level, child) => checkHeadings(child, level), previous);
+        childGroups(item).forEach((group) => group.reduce((level, child) => checkHeadings(child, level), previous));
+        return previous;
+      }
+      headingLevel = checkHeadings(block, headingLevel);
+      if (skippedHeading) add('heading_order');
+      if (containsBlock(block, missingVideoTranscript)) add('missing_video_transcript');
+      if (containsBlock(block, (item) => {
+        const content = record(item.content);
+        return inspectText(content, (text, _color, href) => href !== undefined && unclearLink(text, href))
+          || (item.type === 'linkpreview' && typeof content.url === 'string' && unclearLink(String(content.title ?? ''), content.url));
+      })) add('link_text');
+      const bodyBackground = chapter.background ?? THEME_PAPER;
+      if ((chapter.background && appearanceContrast(THEME_INK, bodyBackground) < THEME_MIN_CONTRAST)
+        || containsBlock(block, (item) => {
+          if (item.type === 'section') return false;
+          if (overlayContrast(item)) return true;
+          const content = record(item.content);
+          return inspectText(content, (text, color) => Boolean(text.trim() && color && /^#[a-f0-9]{6}$/i.test(color)
+            && (item.settings?.background || appearanceContrast(color, bodyBackground) < THEME_MIN_CONTRAST
+                || appearanceContrast(color, '#0f1218') < THEME_MIN_CONTRAST)));
+        })) add('text_contrast');
     });
   });
   return warnings;

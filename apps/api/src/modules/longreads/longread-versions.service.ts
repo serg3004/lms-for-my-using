@@ -10,7 +10,7 @@ import { Prisma, type LongreadRevision } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
 import { longreadBlockSettingsSchema } from '@lms/shared/longread-theme';
-import { checkPublishable, imageDescriptionWarnings, sectionContrastWarnings, type SnapshotChapter } from './longread-publish-check.js';
+import { accessibilityWarnings, checkPublishable, type SnapshotChapter } from './longread-publish-check.js';
 import { longreadSettingsSchema, type LongreadSettings } from './longreads.schemas.js';
 import { LongreadsService } from './longreads.service.js';
 
@@ -70,7 +70,7 @@ export class LongreadVersionsService {
     const snapshot = captured.chapters;
     const settings = readSettings(document.settings);
     const reasons = [...captured.reasons, ...checkPublishable(snapshot, settings), ...await checkLongreadFiles(this.prisma, document.id, { settings: document.settings, chapters: snapshot }, true)];
-    return { ok: reasons.length === 0, reasons, warnings: [...imageDescriptionWarnings(snapshot, settings.cover), ...sectionContrastWarnings(snapshot)] };
+    return { ok: reasons.length === 0, reasons, warnings: accessibilityWarnings(snapshot, settings.cover) };
   }
 
   /** Publish or republish: cuts an immutable version from the draft and makes it the one learners open. */
@@ -135,7 +135,7 @@ export class LongreadVersionsService {
       // Every course that shows this longread now offers the new version.
       const shown = [...new Set([...places.map((place) => place.lessonId), ...(lessonId ? [lessonId] : [])])];
       if (shown.length) await tx.lesson.updateMany({ where: { id: { in: shown }, organizationId }, data: { status: 'published' } });
-      return { version: revision.number, publishedAt: revision.createdAt, republished, warnings: [...imageDescriptionWarnings(snapshot, settings.cover), ...sectionContrastWarnings(snapshot)] };
+      return { version: revision.number, publishedAt: revision.createdAt, republished, warnings: accessibilityWarnings(snapshot, settings.cover) };
     });
 
     await this.auditLog.record({

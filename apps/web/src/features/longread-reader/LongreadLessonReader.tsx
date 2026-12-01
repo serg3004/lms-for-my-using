@@ -1,3 +1,4 @@
+import { useSession } from '../../shared/session.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiClientError } from '../../shared/apiClient.js';
@@ -10,6 +11,7 @@ import './print.css';
 /** `lessonId` is a lesson of a course, or `longread:<id>` for a longread read on its own (PR 552), where `back` is the way out. */
 export default function LongreadLessonReader({ lessonId, title, courseId, courseTitle, back }: { lessonId: string; title: string; courseId?: string; courseTitle?: string; back?: { href: string; label: string } }) {
   const { t } = useTranslation();
+  const { currentUser } = useSession();
   const place = useCallback((doc: LongreadReaderDocument): LongreadReaderDocument => (doc.lessonId as string | null) ? doc : { ...doc, lessonId }, [lessonId]);
   const [data, setData] = useState<LongreadReaderDocument | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), [bookmarkFailed, setBookmarkFailed] = useState(false);
   const [scrollToChapter, setScrollToChapter] = useState(false);
@@ -57,6 +59,6 @@ export default function LongreadLessonReader({ lessonId, title, courseId, course
     {error && <div className="lr-no-print" role="alert"><p>{error}</p><button type="button" onClick={() => void load(retryTarget.current ?? undefined)}>{t('longread.retry')}</button></div>}
     {busy && <p className="lr-no-print" role="status">{t('longreadReader.loading')}</p>}
     {bookmarkFailed && <p className="lr-no-print" role="status">{t('longreadReader.bookmarkFailed')}</p>}
-    <LongreadReader data={data} onUpdate={(doc) => setData(place(doc))} busy={busy} onNavigate={(chapter, index) => load({ chapter, index })} onBookmark={bookmark} scrollToChapter={scrollToChapter} />
+    <LongreadReader readerId={currentUser?.id} data={data} onUpdate={(doc) => setData(place(doc))} busy={busy} onNavigate={(chapter, index) => load({ chapter, index })} onBookmark={bookmark} scrollToChapter={scrollToChapter} />
   </div>;
 }
