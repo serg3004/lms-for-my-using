@@ -96,24 +96,86 @@ function validateLottie(bytes: Buffer) {
  * foreignObject, embedded documents, event handlers, processing instructions, and every address (`href`, `src`, CSS `url()`) must point
  * inside the file (`#id`) or carry an embedded picture. The reader only ever shows it through an <img>, where scripts cannot run either.
  */
+const isSpace = (char: string | undefined) => char === ' ' || char === '\t' || char === '\n' || char === '\r' || char === '\f';
+const embeddedPicture = /^data:image\/(?:png|jpeg|gif|webp);base64,/i;
+/** Every value of the attributes named `href`, `src` (also with a prefix such as `xlink:`), found by scanning once, never by a backtracking pattern. */
+function addressValues(text: string): string[] {
+  const lower = text.toLowerCase(), values: string[] = [];
+  for (const name of ['href', 'src']) {
+    for (let at = lower.indexOf(name); at !== -1; at = lower.indexOf(name, at + name.length)) {
+      let cursor = at + name.length;
+      while (isSpace(lower[cursor])) cursor += 1;
+      if (lower[cursor] !== '=') continue;
+      cursor += 1;
+      while (isSpace(lower[cursor])) cursor += 1;
+      const quote = text[cursor];
+      let start = cursor, end = cursor;
+      if (quote === '"' || quote === "'") { start = cursor + 1; end = text.indexOf(quote, start); if (end < 0) end = text.length; }
+      else while (end < text.length && !isSpace(text[end]) && text[end] !== '>') end += 1;
+      values.push(text.slice(start, end).trim());
+    }
+  }
+  return values;
+}
+/** The text inside every `url(...)`, without quotes. */
+function cssAddresses(text: string): string[] {
+  const lower = text.toLowerCase(), values: string[] = [];
+  for (let at = lower.indexOf('url('); at !== -1; at = lower.indexOf('url(', at + 4)) {
+    const end = lower.indexOf(')', at + 4);
+    values.push(text.slice(at + 4, end < 0 ? text.length : end).trim().replace(/^["']|["']$/g, '').trim());
+  }
+  return values;
+}
+/** The root element must be `<svg`, after an optional BOM, XML declaration and comments (skipped by position, not by pattern). */
+function startsWithSvg(text: string): boolean {
+  let at = 0;
+  const skipSpace = () => { while (at < text.length && (isSpace(text[at]) || text[at] === '\uFEFF')) at += 1; };
+  skipSpace();
+  if (text.startsWith('<?xml', at) && isSpace(text[at + 5])) { const end = text.indexOf('?>', at); if (end < 0) return false; at = end + 2; skipSpace(); }
+  while (text.startsWith('<!--', at)) { const end = text.indexOf('-->', at + 4); if (end < 0) return false; at = end + 3; skipSpace(); }
+  const next = text[at + 4];
+  return text.slice(at, at + 4).toLowerCase() === '<svg' && (isSpace(next) || next === '>' || next === '/');
+}
+
+/**
+ * PR 590: an SVG is refused (never rewritten) when it could run code or load anything from outside: no DOCTYPE or entities, no script,
+ * foreignObject, embedded documents, event handlers, processing instructions, and every address (`href`, `src`, CSS `url()`) must point
+ * inside the file (`#id`) or carry an embedded picture. The reader only ever shows it through an <img>, where scripts cannot run either.
+ * The file is read by scanning, and the few patterns used are anchored on one character, so a hostile file of 1 MiB cannot make it slow.
+ */
 function validateSvg(bytes: Buffer) {
   let text: string;
   try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { return fail(); }
-  const body = text.replace(/^\uFEFF/, '').trimStart();
-  if (!/^(?:<\?xml\s[^>]*\?>\s*)?(?:<!--[\s\S]*?-->\s*)*<svg[\s>]/i.test(body)) fail();
-  if (/<!(?:doctype|entity)/i.test(text) || /<\?(?!xml\s)/i.test(text)) fail();
-  if (/<\s*(?:script|foreignobject|iframe|embed|object|audio|video|canvas|link|meta|base|form|input|button|textarea|select|handler|listener)\b/i.test(text)) fail();
-  if (/[\s"'/]on[a-z]+\s*=/i.test(text) || /javascript\s*:|expression\s*\(|@import|-moz-binding|behaviou?r\s*:/i.test(text)) fail();
-  for (const match of text.matchAll(/(?:^|[\s"'/])((?:[a-z][a-z0-9_.-]*:)?(?:href|src))\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)) {
-    const value = (match[2] ?? match[3] ?? match[4] ?? '').trim();
-    if (!/^#[^\s]*$/.test(value) && !/^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/=\s]*$/i.test(value)) fail();
+  if (!startsWithSvg(text)) fail();
+  const lower = text.toLowerCase();
+  if (lower.includes('<!doctype') || lower.includes('<!entity')) fail();
+  for (let at = lower.indexOf('<?'); at !== -1; at = lower.indexOf('<?', at + 2)) if (!(lower.startsWith('<?xml', at) && isSpace(lower[at + 5]))) fail();
+  if (/javascript\s*:|expression\s*\(|@import|-moz-binding|behaviou?r\s*:/.test(lower)) fail();
+  // Tags are checked one by one: the text is cut at every `<`, so each piece is looked at once.
+  const forbidden = ['script', 'foreignobject', 'iframe', 'embed', 'object', 'audio', 'video', 'canvas', 'link', 'meta', 'base', 'form', 'input', 'button', 'textarea', 'select', 'handler', 'listener'];
+  const animated = ['animate', 'set', 'animatetransform', 'animatemotion'];
+  for (const piece of lower.split('<').slice(1)) {
+    let start = 0;
+    while (isSpace(piece[start])) start += 1;
+    let end = start;
+    while (end < piece.length && /[a-z0-9:_-]/.test(piece[end]!)) end += 1;
+    const name = piece.slice(start, end);
+    if (forbidden.includes(name)) fail();
+    const tag = piece.slice(0, piece.indexOf('>') < 0 ? piece.length : piece.indexOf('>'));
+    if (animated.includes(name) && /attributename\s*=\s*["']?\s*(?:[a-z]+:)?(?:href|src)/.test(tag)) fail();
+    // An event handler is an attribute starting with `on`; it follows a space, a quote or a slash inside the tag.
+    for (let at = tag.indexOf('on'); at !== -1; at = tag.indexOf('on', at + 2)) {
+      const before = tag[at - 1];
+      if (at === 0 || !(isSpace(before) || before === '"' || before === "'" || before === '/')) continue;
+      let cursor = at + 2;
+      while (cursor < tag.length && tag[cursor]! >= 'a' && tag[cursor]! <= 'z') cursor += 1;
+      if (cursor === at + 2) continue;
+      while (isSpace(tag[cursor])) cursor += 1;
+      if (tag[cursor] === '=') fail();
+    }
   }
-  for (const match of text.matchAll(/url\(\s*(['"]?)([^)'"]*)\1\s*\)/gi)) {
-    const value = (match[2] ?? '').trim();
-    if (!value.startsWith('#') && !/^data:image\/(?:png|jpeg|gif|webp);base64,/i.test(value)) fail();
-  }
-  // An animation may change any attribute but never an address.
-  if (/<\s*(?:animate|set|animatetransform|animatemotion)\b[^>]*attributename\s*=\s*["']?\s*(?:[a-z]+:)?(?:href|src)/i.test(text)) fail();
+  for (const value of addressValues(text)) if (!value.startsWith('#') && !(embeddedPicture.test(value) && /^[A-Za-z0-9+/=\s,;:\-a-z]*$/.test(value))) fail();
+  for (const value of cssAddresses(text)) if (!value.startsWith('#') && !embeddedPicture.test(value)) fail();
 }
 
 export function validateBufferedLongreadFile(file: Express.Multer.File) {
