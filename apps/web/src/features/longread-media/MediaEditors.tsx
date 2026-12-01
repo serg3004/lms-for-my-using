@@ -1,13 +1,51 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { RichTextField } from '../../shared/RichTextField.js';
 import { useTranslation } from 'react-i18next';
-import type { LongreadAudio, LongreadVideo, LongreadEmbed } from '@lms/shared/longread-media';
+import { MAX_LONGREAD_TRANSCRIPT_LENGTH, vttCueText, type LongreadAudio, type LongreadVideo, type LongreadEmbed, type LongreadTranscript } from '@lms/shared/longread-media';
 import { resolveLongreadEmbed } from '../../shared/api/longreads.js';
 import { FileStatus, UploadPicker } from '../longread-files/FileEditors.js';
 import { LongreadMediaContext, MediaImage } from '../longread-files/Media.js';
 import { MediaPlayer, EmbeddedVideo } from './MediaPlayback.js';
 
 type Props = { lessonId: string; content: Record<string, unknown>; onChange: (content: Record<string, unknown>) => void };
+function TranscriptEditor({ content, onChange }: Pick<Props, 'content' | 'onChange'>) {
+  const { t } = useTranslation();
+  const [invalid, setInvalid] = useState(false);
+  const latest = useRef({ content, onChange });
+  latest.current = { content, onChange };
+  const pending = useRef(0);
+  useEffect(() => () => { pending.current += 1; }, []);
+  const { transcript } = content as { transcript?: LongreadTranscript };
+  function change(next?: LongreadTranscript) {
+    pending.current += 1;
+    setInvalid(false);
+    latest.current.onChange({ ...latest.current.content, transcript: next });
+  }
+  return <details>
+    <summary>{t('longreadAccessibility.transcript')}</summary>
+    <label>{t('longreadAccessibility.transcriptText')}
+      <textarea maxLength={MAX_LONGREAD_TRANSCRIPT_LENGTH} value={transcript?.kind === 'text' ? transcript.text : ''}
+        onChange={({ target }) => change(target.value.trim() ? { kind: 'text', text: target.value } : undefined)} />
+    </label>
+    <label>{t('longreadAccessibility.uploadCaptions')}
+      <input type="file" accept=".vtt,text/vtt" onChange={async ({ currentTarget }) => {
+        const file = currentTarget.files?.[0];
+        currentTarget.value = '';
+        if (!file) return;
+        const request = ++pending.current;
+        try {
+          if (!/\.vtt$/i.test(file.name) || file.size > MAX_LONGREAD_TRANSCRIPT_LENGTH * 4) throw new Error();
+          const text = (await file.text()).trim();
+          if (text.length > MAX_LONGREAD_TRANSCRIPT_LENGTH || !vttCueText(text)) throw new Error();
+          if (request === pending.current) change({ kind: 'vtt', text });
+        } catch { if (request === pending.current) setInvalid(true); }
+      }} />
+    </label>
+    {transcript?.kind === 'vtt' && <p role="status">{t('longreadAccessibility.captionsAdded')}</p>}
+    {transcript && <button className="admin-btn admin-btn--secondary" type="button" onClick={() => change()}>{t('longreadMedia.remove')}</button>}
+    {invalid && <p role="alert">{t('longreadAccessibility.invalidCaptions')}</p>}
+  </details>;
+}
 export function AudioEditor({ lessonId, content, onChange }: Props) {
   const { t } = useTranslation(), id = useId();
   if (typeof content.caption !== 'string' || content.fileId !== null && typeof content.fileId !== 'string') return <p>{t('longread.unknownMessage')}</p>;
@@ -15,6 +53,7 @@ export function AudioEditor({ lessonId, content, onChange }: Props) {
     <UploadPicker lessonId={lessonId} category="audio" onCreated={(files) => onChange({ ...content, fileId: files[0]!.id })} />
     {typeof content.fileId === 'string' && <><FileStatus lessonId={lessonId} fileId={content.fileId} /><button className="admin-btn admin-btn--secondary" type="button" onClick={() => onChange({ ...content, fileId: null })}>{t('longreadMedia.remove')}</button></>}
     <RichTextField id={`${id}-caption`} label={t('longreadFiles.caption')} value={content.caption} maxLength={2000} onChange={(next) => onChange({ ...content, caption: next })} />
+    <TranscriptEditor content={content} onChange={onChange} />
     <LongreadMediaContext.Provider value={{ lessonId, version: null }}><MediaPlayer type="audio" content={content as LongreadAudio} /></LongreadMediaContext.Provider>
   </div>;
 }
@@ -25,7 +64,7 @@ export function VideoEditor({ lessonId, content, onChange }: Props) {
   const video = content as LongreadVideo;
   return <div>
     <label htmlFor={`${id}-source`}>{t('longreadMedia.source')}</label>
-    <select id={`${id}-source`} value={video.source} style={{ minHeight: 44, maxWidth: '100%' }} onChange={(event) => onChange({ caption: video.caption, width: video.width, poster: video.poster, ...(event.target.value === 'file' ? { source: 'file', fileId: null } : { source: 'url', url: '' }) })}>
+    <select id={`${id}-source`} value={video.source} style={{ minHeight: 44, maxWidth: '100%' }} onChange={(event) => onChange({ caption: video.caption, width: video.width, poster: video.poster, ...(video.transcript && { transcript: video.transcript }), ...(event.target.value === 'file' ? { source: 'file', fileId: null } : { source: 'url', url: '' }) })}>
       <option value="file">{t('longreadMedia.fileSource')}</option><option value="url">{t('longreadMedia.urlSource')}</option>
     </select>
     {video.source === 'file' ? <>
@@ -42,6 +81,7 @@ export function VideoEditor({ lessonId, content, onChange }: Props) {
     </details>
     <RichTextField id={`${id}-caption`} label={t('longreadFiles.caption')} value={video.caption} maxLength={2000} onChange={(next) => onChange({ ...content, caption: next })} />
     <label htmlFor={`${id}-width`}>{t('longreadFiles.width')}</label><input id={`${id}-width`} type="number" min={10} max={100} value={video.width} onChange={(event) => onChange({ ...content, width: Number(event.target.value) })} />
+    <TranscriptEditor content={content} onChange={onChange} />
     <LongreadMediaContext.Provider value={{ lessonId, version: null }}><MediaPlayer type="video" content={video} /></LongreadMediaContext.Provider>
   </div>;
 }
@@ -64,6 +104,7 @@ export function EmbedEditor({ lessonId, content, onChange }: Props) {
     {embed.source && <button type="button" className="admin-btn admin-btn--secondary" onClick={() => onChange({ ...content, source: null })}>{t('longreadMedia.remove')}</button>}
     <RichTextField id={`${id}-caption`} label={t('longreadFiles.caption')} value={embed.caption} maxLength={2000} onChange={(next) => onChange({ ...content, caption: next })} />
     <label htmlFor={`${id}-width`}>{t('longreadFiles.width')}</label><input id={`${id}-width`} type="number" min={10} max={100} value={embed.width} onChange={(event) => onChange({ ...content, width: Number(event.target.value) })} />
+    <TranscriptEditor content={content} onChange={onChange} />
     <EmbeddedVideo content={embed} />
   </div>;
 }

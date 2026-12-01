@@ -1,4 +1,4 @@
-import { checkPublishable, imageDescriptionWarnings, sectionContrastWarnings, type SnapshotChapter } from './longread-publish-check.js';
+import { accessibilityWarnings, checkPublishable, imageDescriptionWarnings, sectionContrastWarnings, type SnapshotChapter } from './longread-publish-check.js';
 
 const paragraph = (text: string, href?: string) => ({ type: 'paragraph', schemaVersion: 1, content: { runs: [{ text, ...(href ? { href } : {}) }] } });
 const chapter = (anchor: string, blocks: SnapshotChapter['blocks'], hidden = false): SnapshotChapter => ({ title: anchor, anchor, hidden, blocks });
@@ -67,4 +67,18 @@ it('warns about section contrast only where visible text may fail on the lightes
   expect(sectionContrastWarnings(chapters)).toEqual([1, 2].map((blockIndex) => ({
     code: 'section_contrast', chapter: 'intro', chapterIndex: 0, blockIndex,
   })));
+});
+
+it('reports accessibility issues without refusing publication', () => {
+  const heading = { type: 'heading', schemaVersion: 1, content: { level: 3, runs: [{ text: 'Subheading' }] } };
+  const video = { type: 'video', schemaVersion: 1, content: { source: 'url', url: 'https://example.org/demo.mp4' } };
+  const color = { ...paragraph('Low contrast'), content: { runs: [{ text: 'Low contrast', color: '#172033' }] } };
+  const chapters = [chapter('intro', [
+    { ...heading, hidden: true }, heading, paragraph('click here', 'https://example.org/guide'), color, video,
+    { ...video, content: { ...video.content, transcript: { kind: 'text', text: 'A demonstration.' } } },
+  ]), chapter('hidden', [video], true)];
+  expect(checkPublishable(chapters, {})).toEqual([]);
+  expect(accessibilityWarnings(chapters).map(({ code, blockIndex }) => [code, blockIndex])).toEqual([
+    ['heading_order', 1], ['link_text', 2], ['text_contrast', 3], ['missing_video_transcript', 4],
+  ]);
 });

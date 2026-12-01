@@ -1,3 +1,4 @@
+import { DomUtils, parseDocument } from 'htmlparser2';
 import { z } from 'zod';
 import { richTextSchema } from './rich-text.js';
 
@@ -41,13 +42,36 @@ export function resolveEmbedUrl(raw: string): EmbedSource | null {
 
 const fileId = z.guid().nullable().default(null);
 const presentation = { caption: richTextSchema(2000).default(''), width: z.number().int().min(10).max(100).default(100) };
-export const audioContentSchema = z.object({ fileId, caption: richTextSchema(2000).default('') }).strict();
-const videoPresentation = { ...presentation, poster: z.object({ fileId }).strict().nullable().default(null) };
+export const MAX_LONGREAD_TRANSCRIPT_LENGTH = 32_000;
+const transcriptSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('text'), text: z.string().trim().min(1).max(MAX_LONGREAD_TRANSCRIPT_LENGTH) }).strict(),
+  z.object({ kind: z.literal('vtt'), text: z.string().trim().max(MAX_LONGREAD_TRANSCRIPT_LENGTH)
+    .refine((text) => vttCueText(text).length > 0, 'WebVTT must contain a caption cue') }).strict(),
+]);
+export type LongreadTranscript = z.infer<typeof transcriptSchema>;
+
+export function vttCueText(text: string): string {
+  const blocks = text.replace(/\r\n?/g, '\n').split(/\n[ \t]*\n/);
+  if (!/^WEBVTT(?:[ \t][^\n]*)?(?:\n|$)/.test(blocks.shift() ?? '')) return '';
+  const timestamp = '(?:[0-9]{2,}:)?[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}';
+  const timing = new RegExp('^' + timestamp + '[ \t]+-->[ \t]+' + timestamp + '(?:[ \t]|$)');
+  return blocks.flatMap((block) => {
+    const lines = block.split('\n');
+    if (/^(?:NOTE|STYLE|REGION)(?:[ \t]|$)/.test(lines[0] ?? '')) return [];
+    const index = timing.test(lines[0] ?? '') ? 0 : timing.test(lines[1] ?? '') ? 1 : -1;
+    if (index < 0) return [];
+    const cue = parseDocument(lines.slice(index + 1).join('\n'));
+    return [DomUtils.textContent(cue).trim()];
+  }).filter(Boolean).join('\n\n');
+}
+
+export const audioContentSchema = z.object({ fileId, caption: richTextSchema(2000).default(''), transcript: transcriptSchema.optional() }).strict();
+const videoPresentation = { ...presentation, transcript: transcriptSchema.optional(), poster: z.object({ fileId }).strict().nullable().default(null) };
 export const videoContentSchema = z.discriminatedUnion('source', [
   z.object({ source: z.literal('file'), fileId, ...videoPresentation }).strict(),
   z.object({ source: z.literal('url'), url: z.string().refine((raw) => canonicalVideoUrl(raw) !== null, 'Use a public HTTPS MP4/WebM URL').transform((raw) => canonicalVideoUrl(raw)!), ...videoPresentation }).strict(),
 ]);
-export const embedContentSchema = z.object({ source: embedSourceSchema.nullable().default(null), ...presentation }).strict();
+export const embedContentSchema = z.object({ source: embedSourceSchema.nullable().default(null), ...presentation, transcript: transcriptSchema.optional() }).strict();
 export type LongreadAudio = z.infer<typeof audioContentSchema>;
 export type LongreadVideo = z.infer<typeof videoContentSchema>;
 export type LongreadEmbed = z.infer<typeof embedContentSchema>;

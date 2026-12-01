@@ -527,3 +527,71 @@ for (const width of [375, 1440]) for (const screen of ['list', 'detail'] as cons
   expect(result.violations.filter(({ impact }) => ['critical', 'serious', 'moderate'].includes(impact ?? ''))).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('longread reading preferences persist and chapter navigation works with a keyboard at 200% text size', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const server = longreadReaderServer();
+  await server.attach(page);
+  const reader = page.locator('.longread-reader');
+  const skip = reader.getByRole('link', { name: 'Пропустить к содержимому главы' });
+  await skip.focus();
+  await page.keyboard.press('Enter');
+  await expect(reader.locator('[data-chapter-title]')).toBeFocused();
+  const preferences = reader.getByText('Настройки чтения', { exact: true });
+  await preferences.focus();
+  await page.keyboard.press('Enter');
+  await reader.getByLabel('Размер текста').focus();
+  await page.keyboard.press('End');
+  await expect(reader.getByLabel('Размер текста')).toHaveValue('200');
+  await reader.getByLabel('Высокий контраст').check();
+  await expect(reader).toHaveAttribute('data-theme', 'contrast');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await auditAccessibility(page, testInfo, 'longread-large-text', '.longread-reader');
+  await reader.getByRole('button', { name: 'Следующая глава' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(reader.locator('[data-chapter-title]')).toBeFocused();
+  await expect(reader.locator('.ui-visually-hidden[role="status"]')).toContainText(server.draft.chapters[1]!.title);
+  await page.reload();
+  await preferences.click();
+  await expect(reader.getByLabel('Размер текста')).toHaveValue('200');
+  await expect(reader.getByLabel('Высокий контраст')).toBeChecked();
+});
+
+test('longread offers local speech controls and a transcript for video captions', async ({ page }) => {
+  await page.addInitScript(() => {
+    const synth = window.speechSynthesis;
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: class {
+      constructor(readonly text: string) {}
+    } });
+    let paused = false;
+    const calls: { text: string; rate: number }[] = [];
+    Object.defineProperty(window, 'testSpeechCalls', { value: calls });
+    Object.defineProperties(synth, {
+      getVoices: { value: () => [{ lang: 'ru-RU', localService: true }] },
+      speak: { value: (utterance: SpeechSynthesisUtterance) => calls.push({ text: utterance.text, rate: utterance.rate }) },
+      pause: { value: () => { paused = true; } },
+      resume: { value: () => { if (!paused) throw new Error('Speech is not paused'); paused = false; } },
+      cancel: { value: () => { paused = false; } },
+    });
+  });
+  const server = longreadReaderServer();
+  server.draft.chapters[0]!.blocks.push({
+    id: '59200000-0000-4000-8000-000000000001', schemaVersion: 1, known: true, title: null, hidden: false, type: 'video',
+    content: { source: 'url', url: 'https://example.org/demo.mp4', transcript: { kind: 'vtt', text: 'WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nТекст субтитров' } },
+  });
+  await page.route('https://example.org/demo.mp4', (route) => route.abort());
+  await server.attach(page);
+  const reader = page.locator('.longread-reader');
+  await reader.getByText('Расшифровка', { exact: true }).click();
+  await expect(reader.getByText('Текст субтитров', { exact: true })).toBeVisible();
+  await expect(reader.locator('video track')).toHaveAttribute('kind', 'captions');
+  await reader.getByText('Прослушать главу', { exact: true }).click();
+  await reader.getByRole('button', { name: 'Начать прослушивание' }).click();
+  await reader.getByRole('button', { name: 'Приостановить чтение' }).click();
+  await reader.getByRole('button', { name: 'Продолжить чтение' }).click();
+  await reader.getByLabel('Скорость чтения', { exact: true }).selectOption('1.5');
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, 'testSpeechCalls'))).toEqual([
+    { text: expect.stringContaining(server.draft.chapters[0]!.title), rate: 1 },
+    { text: expect.stringContaining(server.draft.chapters[0]!.title), rate: 1.5 },
+  ]);
+});

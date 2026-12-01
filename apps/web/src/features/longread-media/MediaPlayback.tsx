@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode, type CSSProperties } from 'react';
 import { RichText, plainText } from '../../shared/RichText.js';
 import { useTranslation } from 'react-i18next';
-import { canonicalVideoUrl, embedUrl, embedWatchUrl, type LongreadAudio, type LongreadVideo, type LongreadEmbed } from '@lms/shared/longread-media';
+import { canonicalVideoUrl, embedUrl, embedWatchUrl, vttCueText, type LongreadTranscript, type LongreadAudio, type LongreadVideo, type LongreadEmbed } from '@lms/shared/longread-media';
 import { getLongreadFile, getLongreadFileUrl } from '../../shared/api/longreads.js';
 import { LongreadMediaContext } from '../longread-files/Media.js';
 
@@ -45,10 +45,32 @@ function useMediaFile(fileId: string | null) {
   return { ...state, reload };
 }
 
+function MediaTranscript({ transcript }: { transcript?: LongreadTranscript }) {
+  const { t } = useTranslation();
+  if (!transcript) return null;
+  return <details>
+    <summary>{t('longreadAccessibility.transcript')}</summary>
+    <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{transcript.kind === 'vtt' ? vttCueText(transcript.text) : transcript.text}</p>
+  </details>;
+}
+
+function useCaptionTrack(text?: string) {
+  const [track, setTrack] = useState<{ url: string; text: string }>();
+  useEffect(() => {
+    if (!text || typeof URL.createObjectURL !== 'function') return;
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/vtt' }));
+    setTrack({ url, text });
+    return () => URL.revokeObjectURL(url);
+  }, [text]);
+  return track?.text === text ? track?.url : undefined;
+}
+
 const timeLabel = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 const buttonStyle: CSSProperties = { minHeight: 44, minWidth: 44, maxWidth: '100%', whiteSpace: 'normal', overflowWrap: 'anywhere' };
 export function MediaPlayer({ type, content }: { type: 'audio' | 'video'; content: LongreadAudio | LongreadVideo }) {
   const { t } = useTranslation(), id = useId();
+  const vtt = content.transcript?.kind === 'vtt' ? content.transcript.text : undefined;
+  const captions = useCaptionTrack(type === 'video' ? vtt : undefined);
   const shared = useContext(PlaybackContext); const [localRate, setLocalRate] = useState(1);
   const rate = shared?.rate ?? localRate, setRate = shared?.setRate ?? setLocalRate;
   const video = type === 'video' ? content as LongreadVideo : null;
@@ -101,7 +123,9 @@ export function MediaPlayer({ type, content }: { type: 'audio' | 'video'; conten
     onPlay: () => setPlaying(true), onPause: () => setPlaying(false), onEnded: () => setPlaying(false), onError: failed,
   };
   return <figure style={{ width: video ? `${video.width}%` : '100%', maxWidth: '100%', minWidth: 0, marginBlock: 16, marginInline: 'auto', overflowWrap: 'anywhere' }}>
-    {type === 'audio' ? <audio {...mediaProps} /> : <video {...mediaProps} controls playsInline poster={poster.url || undefined} style={{ display: 'block', width: '100%', maxWidth: '100%', aspectRatio: '16 / 9', background: '#111' }} />}
+    {type === 'audio' ? <audio {...mediaProps} /> : <video {...mediaProps} controls playsInline poster={poster.url || undefined} style={{ display: 'block', width: '100%', maxWidth: '100%', aspectRatio: '16 / 9', background: '#111' }}>
+      {captions && source && <track kind="captions" label={t('longreadAccessibility.captions')} src={captions} />}
+    </video>}
     {file.loading && !source && <p role="status">{t('longreadFiles.checking')}</p>}
     {!fileId && !source && <p role="status">{t('longreadMedia.noSource')}</p>}
     {type === 'audio' && <div role="group" aria-label={t('longreadMedia.audioControls')} style={{ display: 'grid', gap: 12, padding: 12, border: '1px solid var(--color-border)', borderRadius: 12 }}>
@@ -121,6 +145,7 @@ export function MediaPlayer({ type, content }: { type: 'audio' | 'video'; conten
     {(error || file.error) && <div role="alert"><p>{t('longreadMedia.unavailable')}</p><button type="button" className="admin-btn admin-btn--secondary" style={buttonStyle} onClick={retry}>{t('longread.retry')}</button></div>}
     {video?.source === 'url' && source && <a href={source} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>{t('longreadMedia.openSource')}</a>}
     {plainText(content.caption) && <figcaption><RichText value={content.caption} /></figcaption>}
+    <MediaTranscript transcript={content.transcript} />
   </figure>;
 }
 
@@ -138,5 +163,6 @@ export function EmbeddedVideo({ content }: { content: LongreadEmbed }) {
     {failed && <div role="alert"><p>{t('longreadMedia.embedUnavailable')}</p><button type="button" className="admin-btn admin-btn--secondary" style={buttonStyle} onClick={() => { setLoaded(false); setFailed(false); setAttempt((value) => value + 1); }}>{t('longread.retry')}</button></div>}
     <a href={embedWatchUrl(source)} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', minHeight: 44 }}>{t('longreadMedia.openSource')}</a>
     {plainText(content.caption) && <figcaption><RichText value={content.caption} /></figcaption>}
+    <MediaTranscript transcript={content.transcript} />
   </figure>;
 }

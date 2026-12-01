@@ -16,7 +16,7 @@ import { MAX_CONTAINER_DEPTH, MAX_ITEMS, MAX_SLOT_BLOCKS, tableValid, type Colum
 import { Tabs } from '../../shared/ui.js';
 import { headingId, runsValid, safeBlock, type ListContent } from './model.js';
 
-export const chapterColumn: CSSProperties = { maxInlineSize: '68ch', marginInline: 'auto' };
+export const chapterColumn: CSSProperties = { maxInlineSize: 'var(--lr-reading-width, 68ch)', marginInline: 'auto' };
 const textStyle: CSSProperties = { overflowWrap: 'anywhere', whiteSpace: 'pre-wrap', lineHeight: 'var(--lr-line-height, 1.8)' };
 const alignStyle = (align?: string): CSSProperties => align ? { textAlign: align as CSSProperties['textAlign'] } : {};
 function Runs({ runs, navigate }: { runs: Run[]; navigate: (chapter: string) => void }) {
@@ -51,7 +51,7 @@ function Code({ code, language, allowCopy, t }: { code: string; language: string
   const ref = useRef<HTMLElement>(null); const [copied, setCopied] = useState(false); const id = useId();
   return <section aria-labelledby={id}>
     <div id={id}>{t('longreadReader.code')} · <bdi dir="ltr">{language}</bdi></div>
-    <pre dir="ltr" tabIndex={0} style={{ maxWidth: '100%', overflowX: 'auto', padding: 16, background: 'var(--color-background)', borderRadius: 8 }}><code ref={ref}>{code}</code></pre>
+    <pre dir="ltr" tabIndex={0} style={{ maxWidth: '100%', overflowWrap: 'anywhere', whiteSpace: 'pre-wrap', padding: 16, background: 'var(--color-background)', borderRadius: 8 }}><code ref={ref}>{code}</code></pre>
     {allowCopy && <button className="admin-btn admin-btn--secondary" style={{ minHeight: 44 }} type="button" onClick={() => {
       if (ref.current) { const range = document.createRange(); range.selectNodeContents(ref.current); window.getSelection()?.removeAllRanges(); window.getSelection()?.addRange(range); }
       void navigator.clipboard?.writeText(code).then(() => setCopied(true)).catch(() => setCopied(false));

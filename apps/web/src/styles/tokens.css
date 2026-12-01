@@ -135,6 +135,7 @@
  * no translucent layers and no shadows; every text pair is at least 7:1 (WCAG AAA). Sizes and shapes stay as they are.
  * The values are checked by `tokens.contrast.spec.ts`.
  */
+.longread-reader[data-theme='contrast'],
 :root[data-theme='contrast'] {
   color-scheme: light;
   --color-background: #ffffff;
