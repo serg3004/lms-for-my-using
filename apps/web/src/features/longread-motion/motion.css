@@ -1,0 +1,29 @@
+/* PR 588: loaded only for longreads with animations. Only opacity and transform change; text is visible without this code. */
+@layer features {
+  [data-lr-effect] { --lr-d: 600ms }
+  [data-lr-speed='slow'] { --lr-d: 900ms }
+  [data-lr-speed='fast'] { --lr-d: 300ms }
+  [data-lr-state] { transition: opacity var(--lr-d) ease, transform var(--lr-d) ease; transition-delay: calc(var(--lr-delay, 0) * 100ms) }
+  [data-lr-state='hidden'] { opacity: 0 }
+  [data-lr-state='hidden'][data-lr-effect='up'] { transform: translateY(24px) }
+  [data-lr-state='hidden'][data-lr-effect='left'] { transform: translateX(-24px) }
+  [data-lr-state='hidden'][data-lr-effect='right'] { transform: translateX(24px) }
+  [data-lr-parallax] { overflow: hidden; border-radius: 12px }
+  [data-lr-parallax] img { transform: translateY(var(--lr-shift, 0px)) scale(1.08); will-change: transform }
+  .lr-motion-bar { position: sticky; inset-block-start: var(--lr-sticky-top, 0px); z-index: 5; block-size: 3px; background: color-mix(in srgb, var(--color-primary) 15%, transparent) }
+  .lr-motion-bar > div { block-size: 100%; background: var(--color-primary); transform-origin: left; transform: scaleX(var(--lr-progress, 0)) }
+  [dir='rtl'] .lr-motion-bar > div { transform-origin: right }
+  .lr-sticky-title > h2[data-chapter-title] { position: sticky; inset-block-start: calc(var(--lr-sticky-top, 0px) + 3px); z-index: 4; margin: 0; padding-block: 8px; background: var(--color-background) }
+  .lr-motion-pause { margin: 0 }
+  @media (prefers-reduced-motion: reduce) {
+    [data-lr-state] { opacity: 1 !important; transform: none !important; transition: none !important }
+    [data-lr-parallax] img { transform: none }
+  }
+  [data-lr-paused] [data-lr-state] { opacity: 1 !important; transform: none !important; transition: none !important }
+  [data-lr-paused] [data-lr-parallax] img { transform: none }
+  @media print {
+    [data-lr-state] { opacity: 1 !important; transform: none !important; transition: none !important }
+    [data-lr-parallax] img { transform: none }
+    .lr-sticky-title > h2[data-chapter-title] { position: static }
+  }
+}

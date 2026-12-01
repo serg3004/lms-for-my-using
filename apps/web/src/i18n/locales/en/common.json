@@ -4152,7 +4152,33 @@
     "requiredMark": "*",
     "selectedCount": "Selected: {{count}}"
   },
+  "longreadMotion": {
+    "title": "Animations",
+    "enable": "Turn on appearance animations",
+    "effect": "Appearance",
+    "speed": "Speed",
+    "parallax": "Light parallax on the cover",
+    "progressBar": "Reading progress bar at the top",
+    "stickyTitle": "Keep the chapter title in view",
+    "help": "Everything is off by default. With «reduce motion» set in the system, and when printing, everything is shown at once.",
+    "pause": "Pause animations",
+    "resume": "Resume animations",
+    "effects": {
+      "none": "None",
+      "fade": "Fade",
+      "up": "From below",
+      "left": "From the left",
+      "right": "From the right"
+    },
+    "speeds": {
+      "slow": "Slow",
+      "normal": "Normal",
+      "fast": "Fast"
+    }
+  },
   "longreadBlockSettings": {
+    "effect": "Appearance effect",
+    "delay": "Delay — {{seconds}} s",
     "background": "Block background",
     "backgroundOpacity": "Background opacity — {{percent}}%",
     "paddingTop": "Top padding",

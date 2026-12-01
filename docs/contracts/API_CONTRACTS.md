@@ -1967,7 +1967,7 @@ most 200 chapters and 5000 blocks. A block of an unknown type is stored and retu
 is checked), so an older server never destroys content written by a newer one. Composite types and image/attachment schemas are specified in the PR 384/386 sections below;
 audio/video and question types remain PR 387-389.
 
-**Block appearance (PR 586).** An optional strict block-level `settings` object is accepted and returned by draft endpoints for course and standalone longreads. It follows the block through duplication, preview, publication, restoration and exchange. With the field absent, existing clients retain the stored value on update and existing blocks have their previous appearance. Send `{}` to clear the settings. Allowed fields are `background` (`surface`, `muted`, `accent`), `backgroundOpacity` (integer from 0 to 100), `paddingTop` and `paddingBottom` (`small`, `medium`, `large`), `border`, `rounded`, `shadow` (booleans), `align` (`start`, `center`, `end`) and `width` (`narrow`, `normal`, `full`).
+**Block appearance (PR 586).** An optional strict block-level `settings` object is accepted and returned by draft endpoints for course and standalone longreads. It follows the block through duplication, preview, publication, restoration and exchange. With the field absent, existing clients retain the stored value on update and existing blocks have their previous appearance. Send `{}` to clear the settings. Allowed fields are `background` (`surface`, `muted`, `accent`), `backgroundOpacity` (integer from 0 to 100), `paddingTop` and `paddingBottom` (`small`, `medium`, `large`), `border`, `rounded`, `shadow` (booleans), `align` (`start`, `center`, `end`), `width` (`narrow`, `normal`, `full`) and, from PR 588, the animation fields `effect` (`none`, `fade`, `up`, `left`, `right`), `speed` (`slow`, `normal`, `fast`) and `delay` (integer 0 to 5, tenths of a second).
 
 **Image descriptions (PR 586).** Image blocks and covers accept an optional `decorative` boolean. The reader renders a decorative image with empty alternative text. Both publish endpoints and their pre-checks return a `warnings` array. A visible image with a file, blank `alt` and no decorative flag yields `{ code: "missing_image_description", chapter?, chapterIndex?, blockIndex? }`. Indices are zero-based draft positions. A chapter cover omits `blockIndex`, and the document cover omits both indices. Warnings do not affect `ok` on pre-check or prevent publication.
 
@@ -2254,6 +2254,9 @@ Everything is data (a colour, a preset name, a file id); the reader turns it int
   `{ kind: 'custom', fileId, name (1–80), rightsConfirmed: true }`: the author confirms the right to use the font, and a custom font
   cannot be saved without it. The accent must read on white (WCAG AA, contrast at least 4.5), otherwise 400. On the dark page the
   reader lightens the accent until it reads there too; in the high-contrast mode the mode's own colours win.
+- PR 588: the theme may also carry a strict `motion: { enabled, effect, speed, parallax, progressBar, stickyTitle }` (all optional with
+  defaults `false`, `fade`, `normal`, `false`, `false`, `false`; `effect` and `speed` as for a block). A longread without `motion` has no
+  animations; a block's own `effect` wins over the longread default. The API only stores and returns it; the reader applies it.
 - A chapter may carry `background: '#RRGGBB' | null` (column `longread_chapters.background`, a DB check allows only that form).
   It must keep the dark page text readable (contrast at least 4.5), otherwise 400; on the dark page it is only a faint tint.
   Save leaves an omitted `background` unchanged and clears it with `null`; duplicate, publish (snapshot), restore and the learner
