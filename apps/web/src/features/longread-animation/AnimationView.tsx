@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AnimationItem } from 'lottie-web';
 import type { LongreadAnimation } from '@lms/shared/longread-visual';
 import { RichText, plainText } from '../../shared/RichText.js';
 import { useLongreadImageUrl } from '../longread-files/Media.js';
-import './animation.css';
 
+const mediaStyle: CSSProperties = { display: 'block', inlineSize: '100%', maxInlineSize: '100%', blockSize: 'auto' };
 const reducedQuery = '(prefers-reduced-motion: reduce)';
 /** The system asks for less motion, or the connection saves data: nothing starts by itself, the still first frame is shown. */
 function motionDiscouraged(): boolean {
@@ -70,25 +70,25 @@ export default function AnimationView({ content }: { content: LongreadAnimation 
   if (!content.fileId) return <p role="status">{t('longreadFiles.noImage')}</p>;
   const label = content.decorative ? '' : content.alt, caption = plainText(content.caption) ? <figcaption><RichText value={content.caption} /></figcaption> : null;
   const align = content.align === 'start' ? { marginInlineEnd: 'auto' } : content.align === 'end' ? { marginInlineStart: 'auto' } : { marginInline: 'auto' };
-  return <figure ref={figure} className="la" data-kind={content.kind} style={{ width: `${content.width}%`, ...align }}>
+  return <figure ref={figure} className="la" data-kind={content.kind} style={{ width: `${content.width}%`, marginBlock: 16, minInlineSize: 0, maxInlineSize: '100%', ...align }}>
     {!url ? <p role="status">{t(error ? 'longreadFiles.unavailable' : 'longreadFiles.checking')}{error && <button type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44 }} onClick={retry}>{t('longread.retry')}</button>}</p> : <>
-      <div className="la-frame">
+      <div className="la-frame" style={{ position: 'relative', lineHeight: 0 }}>
         {content.kind === 'image' && <>
-          <canvas ref={still} className="la-still" role={label ? 'img' : undefined} aria-label={label || undefined} aria-hidden={label ? undefined : true} hidden={playing} />
-          {playing && <img ref={image} key={`${url}:${version}`} className="la-live" src={url} alt={label} decoding="async" onError={failed}
+          <canvas ref={still} className="la-still lr-print-media" style={{ ...mediaStyle, display: playing ? 'none' : 'block', marginBlock: 0 }} role={label ? 'img' : undefined} aria-label={label || undefined} aria-hidden={label ? undefined : true} hidden={playing} />
+          {playing && <img ref={image} key={`${url}:${version}`} className="la-live lr-no-print" style={mediaStyle} src={url} alt={label} decoding="async" onError={failed}
             onLoad={(event) => { const picture = event.currentTarget; paintStill(picture, picture.naturalWidth || picture.clientWidth || 300, picture.naturalHeight || picture.clientHeight || 150); }} />}
-          {!playing && <img ref={image} className="la-probe" src={url} alt="" aria-hidden="true" decoding="async" onError={failed}
+          {!playing && <img ref={image} className="la-probe ui-visually-hidden lr-no-print" style={{ opacity: 0, pointerEvents: 'none' }} src={url} alt="" aria-hidden="true" decoding="async" onError={failed}
             onLoad={(event) => { const picture = event.currentTarget; paintStill(picture, picture.naturalWidth || 300, picture.naturalHeight || 150); }} />}
         </>}
-        {content.kind === 'video' && <video ref={video} className="la-live" src={url} muted playsInline loop={looping} preload="auto" aria-label={label || undefined} aria-hidden={label ? undefined : true} onError={failed}
+        {content.kind === 'video' && <video ref={video} className="la-live" style={mediaStyle} src={url} muted playsInline loop={looping} preload="auto" aria-label={label || undefined} aria-hidden={label ? undefined : true} onError={failed}
           onEnded={() => setPlaying(false)} onLoadedData={(event) => { event.currentTarget.currentTime = 0; }} />}
         {content.kind === 'lottie' && (lottieFailed
           ? <p role="status">{t('longreadAnimation.lottieFailed')}</p>
-          : <div ref={stage} className="la-live la-lottie" role={label ? 'img' : undefined} aria-label={label || undefined} aria-hidden={label ? undefined : true} />)}
+          : <div ref={stage} className="la-live la-lottie" style={mediaStyle} role={label ? 'img' : undefined} aria-label={label || undefined} aria-hidden={label ? undefined : true} />)}
       </div>
-      <div className="la-controls lr-no-print">
-        <button type="button" className="admin-btn admin-btn--secondary" aria-describedby={`${id}-state`} onClick={() => { setChosen(!playing); }}>{t(playing ? 'longreadAnimation.pause' : 'longreadAnimation.play')}</button>
-        <span id={`${id}-state`} className="la-sr" role="status">{t(playing ? 'longreadAnimation.playing' : 'longreadAnimation.paused')}</span>
+      <div className="la-controls lr-no-print" style={{ display: 'flex', alignItems: 'center', gap: 8, marginBlockStart: 8, lineHeight: 'normal' }}>
+        <button type="button" className="admin-btn admin-btn--secondary" style={{ minBlockSize: 44 }} aria-describedby={`${id}-state`} onClick={() => { setChosen(!playing); }}>{t(playing ? 'longreadAnimation.pause' : 'longreadAnimation.play')}</button>
+        <span id={`${id}-state`} className="ui-visually-hidden" role="status">{t(playing ? 'longreadAnimation.playing' : 'longreadAnimation.paused')}</span>
       </div>
     </>}
     {caption}

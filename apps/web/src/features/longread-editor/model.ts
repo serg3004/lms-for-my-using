@@ -1,6 +1,6 @@
 import { isImageContent, isAttachmentsContent } from '../longread-files/model.js';
 import { blockAlign, DESCRIPTION_SIZES } from '@lms/shared/checklist-description';
-import { chapterBackgroundSchema, longreadBlockSettingsSchema, longreadThemeSchema, type LongreadBlockSettings } from '@lms/shared/longread-theme';
+import { chapterBackgroundSchema, longreadBlockSettingsSchema, longreadSectionSchema, longreadThemeSchema, type LongreadBlockSettings } from '@lms/shared/longread-theme';
 import { continueContentSchema } from '@lms/shared/longread-progress';
 import { exerciseContentSchema } from '@lms/shared/longread-exercises';
 import { audioContentSchema, videoContentSchema, embedContentSchema } from '@lms/shared/longread-media';
@@ -13,11 +13,11 @@ export type Run = { text: string; bold?: boolean; italic?: boolean; underline?: 
 export const runStyleValid = (run: Run) => (run.color === undefined || typeof run.color === 'string' && /^#[0-9A-Fa-f]{6}$/.test(run.color))
   && (run.size === undefined || (DESCRIPTION_SIZES as readonly number[]).includes(run.size as number)) && (run.uppercase === undefined || typeof run.uppercase === 'boolean');
 export type TextBlockType = 'paragraph' | 'heading' | 'list' | 'quote' | 'note' | 'divider' | 'code';
-export type CompositeBlockType = 'table' | 'columns' | 'tabs' | 'accordion';
+export type CompositeBlockType = 'table' | 'columns' | 'tabs' | 'accordion' | 'section';
 export type AddableBlockType = TextBlockType | CompositeBlockType | VisualBlockType | 'image' | 'attachments' | 'audio' | 'video' | 'embed' | 'exercise' | 'continue';
 export const textBlockTypes: TextBlockType[] = ['paragraph', 'heading', 'list', 'quote', 'note', 'divider', 'code'];
-export const compositeTypes: string[] = ['table', 'columns', 'tabs', 'accordion'];
-export const blockTypes: AddableBlockType[] = [...textBlockTypes, 'image', 'attachments', 'audio', 'video', 'embed', 'exercise', 'continue', 'table', 'columns', 'tabs', 'accordion', ...VISUAL_BLOCK_TYPES];
+export const compositeTypes: string[] = ['table', 'columns', 'tabs', 'accordion', 'section'];
+export const blockTypes: AddableBlockType[] = [...textBlockTypes, 'image', 'attachments', 'audio', 'video', 'embed', 'exercise', 'continue', 'table', 'columns', 'tabs', 'accordion', 'section', ...VISUAL_BLOCK_TYPES];
 export type EditorBlock = { key: string; type: string; schemaVersion: number; title: string | null; hidden: boolean; settings?: LongreadBlockSettings; content: Record<string, unknown> };
 export type EditorChapter = { cover?: LongreadDraft['settings']['cover']; background?: string | null; key: string; title: string; hidden: boolean; blocks: EditorBlock[] };
 export type EditorDocument = { chapters: EditorChapter[]; settings?: LongreadDraft['settings'] };
@@ -59,6 +59,7 @@ export function newBlock(type: AddableBlockType, itemTitle: (number: number) => 
     note: { runs: [], tone: 'info' }, divider: {}, code: { language: 'javascript', code: '' }, list: { ordered: false, items: [{ level: 1, runs: [] }] },
     image: { fileId: null, alt: '', caption: '', width: 100, align: 'center' }, attachments: { files: [] },
     audio: { fileId: null, caption: '' }, video: { source: 'file', fileId: null, poster: null, caption: '', width: 100 }, embed: { source: null, caption: '', width: 100 },
+    section: longreadSectionSchema.parse({}),
     table: emptyTable() as unknown as Record<string, unknown>,
     columns: { count: 2, columns: [{ id: crypto.randomUUID(), blocks: [] }, { id: crypto.randomUUID(), blocks: [] }] },
     tabs: { items: [1, 2].map((n) => ({ id: crypto.randomUUID(), title: itemTitle(n), blocks: [] })) },
@@ -128,7 +129,9 @@ function compositeValid(block: EditorBlock): boolean {
   }
   const content = block.content as { count?: number; columns?: { id: string; blocks: NestedBlock[] }[]; items?: { id: string; title: string; blocks: NestedBlock[] }[] };
   const slots = slotsOf(block as unknown as NestedBlock);
-  if (block.type === 'columns' ? content.columns?.length !== content.count || ![2, 3].includes(content.count ?? 0) : !content.items?.length || content.items.length > MAX_ITEMS
+  if (block.type === 'section') {
+    if (!longreadSectionSchema.safeParse(content).success) return false;
+  } else if (block.type === 'columns' ? content.columns?.length !== content.count || ![2, 3].includes(content.count ?? 0) : !content.items?.length || content.items.length > MAX_ITEMS
     || content.items.some((item) => !item.title.trim() || item.title.length > 100)) return false;
   const ids = new Set<string>();
   const unique = (value: string) => !ids.has(value) && !!ids.add(value);

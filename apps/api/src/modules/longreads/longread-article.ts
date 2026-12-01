@@ -26,7 +26,7 @@ export type ArticleRule = 'kept' | 'flattened' | 'described' | 'dropped';
 export const ARTICLE_RULES: Readonly<Record<string, ArticleRule>> = {
   paragraph: 'kept', heading: 'kept', list: 'kept', quote: 'kept', note: 'kept', divider: 'kept', code: 'kept', table: 'kept',
   image: 'kept', attachments: 'kept', audio: 'kept', video: 'kept',
-  columns: 'flattened', tabs: 'flattened', accordion: 'flattened',
+  section: 'flattened', columns: 'flattened', tabs: 'flattened', accordion: 'flattened',
   flashcards: 'described', timeline: 'described', markedimage: 'described', imagetext: 'described', dialogue: 'described', animation: 'described',
   linkpreview: 'described', embed: 'described', exercise: 'described',
   continue: 'dropped',
@@ -73,6 +73,9 @@ function convert(block: Source, language: ArticleLanguage, report: Article['repo
   report.push({ section, type: block.type, rule });
   switch (block.type) {
     case 'continue': return;
+    case 'section':
+      for (const inner of asArray(content['blocks'])) convert(inner as Source, language, report, section, out);
+      return;
     case 'columns':
       for (const column of asArray(content['columns'])) for (const inner of asArray(column['blocks'])) convert(inner as Source, language, report, section, out);
       return;

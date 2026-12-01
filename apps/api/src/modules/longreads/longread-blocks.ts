@@ -4,7 +4,7 @@ import { BLOCK_ALIGNS, DESCRIPTION_SIZES } from '@lms/shared/checklist-descripti
 import { richTextSchema } from '@lms/shared/rich-text';
 import { exerciseContentSchema } from '@lms/shared/longread-exercises';
 import { audioContentSchema, videoContentSchema, embedContentSchema } from '@lms/shared/longread-media';
-import { longreadBlockSettingsSchema } from '@lms/shared/longread-theme';
+import { longreadBlockSettingsSchema, longreadSectionSchema, MAX_LONGREAD_CONTAINER_DEPTH, MAX_LONGREAD_SLOT_BLOCKS } from '@lms/shared/longread-theme';
 import { imageMotionSchema, visualBlockSchemas } from '@lms/shared/longread-visual';
 
 /**
@@ -67,9 +67,9 @@ const listSchema = z.object({
 
 // ---- PR 384: composite blocks (table, columns, tabs, accordion) ----
 
-export const MAX_CONTAINER_DEPTH = 3;
+export const MAX_CONTAINER_DEPTH = MAX_LONGREAD_CONTAINER_DEPTH;
 export const MAX_NESTED_BLOCKS = 200;
-const MAX_BLOCKS_PER_SLOT = 50;
+const MAX_BLOCKS_PER_SLOT = MAX_LONGREAD_SLOT_BLOCKS;
 export const MAX_TABLE_ROWS = 50;
 export const MAX_TABLE_COLUMNS = 12;
 
@@ -137,7 +137,7 @@ const itemsShape = z.object({
   }).strict()).min(1).max(12),
 }).strict();
 
-export const COMPOSITE_BLOCK_TYPES = ['table', 'columns', 'tabs', 'accordion'] as const;
+export const COMPOSITE_BLOCK_TYPES = ['table', 'columns', 'tabs', 'accordion', 'section'] as const;
 const TEXT_BLOCK_TYPES = ['paragraph', 'heading', 'list', 'quote', 'note', 'divider', 'code'] as const;
 const NESTABLE_TYPES = new Set<string>([...TEXT_BLOCK_TYPES, ...COMPOSITE_BLOCK_TYPES]);
 
@@ -174,6 +174,14 @@ function checkSlot(blocks: unknown[], depth: number, state: TreeState, where: st
 }
 
 function validateKnown(type: string, content: unknown, depth: number, state: TreeState): Checked<Record<string, unknown>> {
+  if (type === 'section') {
+    if (depth + 1 > MAX_CONTAINER_DEPTH) return bad(`Nesting is limited to ${MAX_CONTAINER_DEPTH} levels`);
+    const parsed = longreadSectionSchema.safeParse(content);
+    if (!parsed.success) return bad(describeIssue(type, parsed.error));
+    const blocks = checkSlot(parsed.data.blocks, depth + 1, state, type);
+    if (!blocks.ok) return blocks;
+    return { ok: true, value: { ...parsed.data, blocks: blocks.value } };
+  }
   if (type === 'columns') {
     if (depth + 1 > MAX_CONTAINER_DEPTH) return bad(`Nesting is limited to ${MAX_CONTAINER_DEPTH} levels`);
     const parsed = columnsShape.safeParse(content);

@@ -4,7 +4,7 @@ import type { AssessmentAnswer, QuestionDefinition, QuestionType, QuestionScorin
 import { apiDownloadRequest, apiRequest, UPLOAD_TIMEOUT_MS } from '../apiClient.js';
 import type { EmbedSource } from '@lms/shared/longread-media';
 import type { LongreadImageMotion, LongreadLinkPreview } from '@lms/shared/longread-visual';
-import type { LongreadBlockSettings, LongreadImageWarning, LongreadTheme } from '@lms/shared/longread-theme';
+import type { LongreadBlockSettings, LongreadPublishWarning, LongreadTheme } from '@lms/shared/longread-theme';
 
 export type LongreadBlock = {
   id: string; type: string; schemaVersion: number; known: boolean;
@@ -89,7 +89,7 @@ export const submitLongreadExercise = (id: string, blockId: string, input: { ver
 export const previewLongreadExercise = (id: string, blockId: string, revision: number, answer: AssessmentAnswer) => apiRequest<ExerciseResult>(`${longreadPath(id)}/exercises/${encodeURIComponent(blockId)}/preview`, { method: 'POST', body: JSON.stringify({ revision, answer }) });
 export const finishLongreadTest = (id: string, version: number, assessmentId: string) => apiRequest<{ attemptId: string; state: ExerciseStates }>(`${longreadPath(id)}/exercises/finish`, { method: 'POST', body: JSON.stringify({ version, assessmentId }) });
 
-export const publishLongread = (id: string, revision: number) => apiRequest<{ version: number; warnings?: LongreadImageWarning[] }>(`${longreadPath(id)}/publish`, { method: 'POST', body: JSON.stringify({ revision }) });
+export const publishLongread = (id: string, revision: number) => apiRequest<{ version: number; warnings?: LongreadPublishWarning[] }>(`${longreadPath(id)}/publish`, { method: 'POST', body: JSON.stringify({ revision }) });
 
 export const completeLongreadChapter = (id: string, input: { version: number; chapter: string; blockId?: string }) => apiRequest<LongreadReaderDocument>(`${longreadPath(id)}/completion`, { method: 'POST', body: JSON.stringify(input) });
 

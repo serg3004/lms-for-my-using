@@ -26,7 +26,15 @@ export async function checkLongreadFiles(db: Pick<Prisma.TransactionClient, 'cou
     if (item.type === 'markedimage' || item.type === 'imagetext') { const id = normalizeFileId((content as { fileId?: string | null } | undefined)?.fileId); if (id) images.add(id); else missing = true; }
     if (item.type === 'linkpreview' && !(content as { url?: unknown } | undefined)?.url) missing = true;
     if (item.type === 'attachments') { const files = (item.content as { files?: { fileId: string }[] })?.files; if (!Array.isArray(files) || !files.length) missing = true; if (Array.isArray(files)) files.forEach((file) => { const id = normalizeFileId(file?.fileId); if (id) attachments.add(id); else missing = true; }); }
-    if (typeof item.type === 'string' && !['columns', 'tabs', 'accordion', 'table'].includes(item.type)) return;
+    if (item.type === 'section') {
+      const background = content?.background as { kind?: string; fileId?: unknown; poster?: { fileId?: unknown } } | undefined;
+      if (background?.kind === 'image') reference(background.fileId, images);
+      if (background?.kind === 'video') {
+        reference(background.fileId, video);
+        reference(background.poster?.fileId, images);
+      }
+    }
+    if (typeof item.type === 'string' && !['columns', 'tabs', 'accordion', 'table', 'section'].includes(item.type)) return;
     if (item.cover && typeof item.cover === 'object') { const id = normalizeFileId((item.cover as { fileId?: string }).fileId); if (id) images.add(id); else missing = true; }
     Object.values(item).forEach(walk);
   }

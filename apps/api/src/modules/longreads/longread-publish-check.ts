@@ -1,4 +1,5 @@
-import type { LongreadBlockSettings, LongreadImageWarning } from '@lms/shared/longread-theme';
+import { descriptionRuns } from '@lms/shared/checklist-description';
+import { longreadSectionSchema, sectionMediaTextReadable, type LongreadBlockSettings, type LongreadPublishWarning } from '@lms/shared/longread-theme';
 import type { z } from 'zod';
 import type { imageContentSchema } from './longread-blocks.js';
 import { isKnownBlockType, validateBlockContent } from './longread-blocks.js';
@@ -65,8 +66,8 @@ export function checkPublishable(chapters: SnapshotChapter[], settings: { requir
 }
 
 /** Locations use the order in the draft, including the positions of skipped hidden blocks. */
-export function imageDescriptionWarnings(chapters: SnapshotChapter[], cover?: SnapshotChapter['cover'] | null): LongreadImageWarning[] {
-  const warnings: LongreadImageWarning[] = [];
+export function imageDescriptionWarnings(chapters: SnapshotChapter[], cover?: SnapshotChapter['cover'] | null): LongreadPublishWarning[] {
+  const warnings: LongreadPublishWarning[] = [];
   const needsDescription = (value: unknown) => {
     if (!value || typeof value !== 'object') return false;
     const image = value as Partial<NonNullable<SnapshotChapter['cover']>>;
@@ -80,6 +81,44 @@ export function imageDescriptionWarnings(chapters: SnapshotChapter[], cover?: Sn
     if (needsDescription(chapter.cover)) warnings.push({ code, ...where });
     chapter.blocks.forEach((block, blockIndex) => {
       if (!block.hidden && (block.type === 'image' || block.type === 'animation') && needsDescription(block.content)) warnings.push({ code, ...where, blockIndex });
+    });
+  });
+  return warnings;
+}
+
+/** Check visible sections using a worst-case image pixel, including the video poster and every frame. */
+export function sectionContrastWarnings(chapters: SnapshotChapter[]): LongreadPublishWarning[] {
+  const warnings: LongreadPublishWarning[] = [];
+
+  // Theme colours can change with the reader's theme. A custom foreground cannot be guaranteed against that palette.
+  const uncertain = (dim: number | null, color?: string) => dim === null ? !!color : !sectionMediaTextReadable(dim, color);
+
+  function inspect(value: unknown, dim?: number | null): boolean {
+    if (Array.isArray(value)) return value.some((item) => inspect(item, dim));
+    if (!value || typeof value !== 'object') return false;
+    const item = value as Record<string, unknown>;
+    if (item.hidden === true) return false;
+    if (item.type === 'section') {
+      const parsed = longreadSectionSchema.safeParse(item.content);
+      if (!parsed.success) return false;
+      const { background, blocks } = parsed.data;
+      return inspect(blocks, background.kind === 'image' || background.kind === 'video' ? background.dim : null);
+    }
+    // A run with its own colour does not inherit the section foreground.
+    if (dim !== undefined && typeof item.text === 'string' && item.text.trim()) {
+      return uncertain(dim, typeof item.color === 'string' ? item.color : undefined);
+    }
+    if (dim !== undefined) {
+      if ([item.title, item.code].some((text) => typeof text === 'string' && text.trim()) && uncertain(dim)) return true;
+      if (typeof item.caption === 'string' && descriptionRuns(item.caption).some((run) => run.text.trim() && uncertain(dim, run.color))) return true;
+    }
+    return Object.values(item).some((child) => inspect(child, dim));
+  }
+
+  chapters.forEach((chapter, chapterIndex) => {
+    if (chapter.hidden) return;
+    chapter.blocks.forEach((block, blockIndex) => {
+      if (inspect(block)) warnings.push({ code: 'section_contrast', chapter: chapter.title, chapterIndex, blockIndex });
     });
   });
   return warnings;

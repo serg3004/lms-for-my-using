@@ -178,3 +178,29 @@ describe('picture movement (PR 591)', () => {
     }
   });
 });
+
+describe('longread sections', () => {
+  const nested = (id: number, type: string, content: unknown) => ({
+    id: `58900000-0000-4000-8000-${String(id).padStart(12, '0')}`, type, content,
+  });
+
+  it('shares the container depth limit across sections and columns', () => {
+    const section = { blocks: [nested(1, 'paragraph', { runs: [{ text: 'Text' }] })] };
+    const columns = { count: 2, columns: [
+      { id: nested(2, '', {}).id, blocks: [nested(3, 'section', section)] },
+      { id: nested(4, '', {}).id, blocks: [] },
+    ] };
+    const third = { blocks: [nested(5, 'columns', columns)] };
+    expect(ok('section', third)).toMatchObject({ ok: true, known: true });
+    expect(ok('section', { blocks: [nested(6, 'section', third)] })).toMatchObject({ ok: false, message: expect.stringContaining('Nesting is limited') });
+  });
+
+  it('only accepts document file IDs and exactly the allowed background fields', () => {
+    const image = { kind: 'image', dim: 65, fileId: nested(1, '', {}).id };
+    expect(ok('section', { height: 'screen', background: image }).ok).toBe(true);
+    expect(ok('section', { background: { ...image, url: 'https://example.invalid/image' } }).ok).toBe(false);
+    expect(ok('section', { background: { ...image, dim: 101 } }).ok).toBe(false);
+    expect(ok('section', { background: { kind: 'video', fileId: image.fileId, dim: 65 } }).ok).toBe(false);
+    expect(ok('section', { blocks: [nested(2, 'paragraph', { runs: [], html: '<p>Text</p>' })] }).ok).toBe(false);
+  });
+});
