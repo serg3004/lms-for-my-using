@@ -8,4 +8,4 @@ export {
   validateUploadFile,
   validateUploadMetadata,
 } from './upload.validation.js';
-export { normalizeFileId, collectFileIds, isLongreadImage, isLongreadAudio, isLongreadVideo, isLongreadFont, isLongreadAttachment, isLongreadAnimation, LONGREAD_FILE_TYPES, validateBufferedLongreadFile, validateLongreadFileMetadata, validateLongreadObject } from './longread-files.validation.js';
+export { normalizeFileId, collectFileIds, isLongreadImage, isLongreadAudio, isLongreadVideo, isLongreadFont, isLongreadAttachment, isLongreadAnimation, isLongreadLottie, LONGREAD_FILE_TYPES, validateBufferedLongreadFile, validateLongreadFileMetadata, validateLongreadObject } from './longread-files.validation.js';

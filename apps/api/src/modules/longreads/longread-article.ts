@@ -27,7 +27,7 @@ export const ARTICLE_RULES: Readonly<Record<string, ArticleRule>> = {
   paragraph: 'kept', heading: 'kept', list: 'kept', quote: 'kept', note: 'kept', divider: 'kept', code: 'kept', table: 'kept',
   image: 'kept', attachments: 'kept', audio: 'kept', video: 'kept',
   columns: 'flattened', tabs: 'flattened', accordion: 'flattened',
-  flashcards: 'described', timeline: 'described', markedimage: 'described', imagetext: 'described', dialogue: 'described',
+  flashcards: 'described', timeline: 'described', markedimage: 'described', imagetext: 'described', dialogue: 'described', animation: 'described',
   linkpreview: 'described', embed: 'described', exercise: 'described',
   continue: 'dropped',
 };
@@ -87,6 +87,10 @@ function convert(block: Source, language: ArticleLanguage, report: Article['repo
       return;
     case 'timeline':
       out.push(list(true, asArray(content['events']).map((event) => `${text(event['label'])} — ${join(text(event['title']), text(event['text']))}`)));
+      return;
+    case 'animation':
+      // A knowledge-base article is static: a picture stays a picture, a Lottie or a video is replaced by its description.
+      if (content['kind'] === 'image') out.push(image(content)); else if (text(content['alt'])) out.push(para(text(content['alt'])));
       return;
     case 'markedimage': {
       out.push(image(content));

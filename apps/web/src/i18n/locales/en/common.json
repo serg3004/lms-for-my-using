@@ -4354,6 +4354,7 @@
       "flashcards": "Flash cards",
       "markedimage": "Marked image",
       "imagetext": "Text on image",
+      "animation": "Animation",
       "linkpreview": "Link with preview",
       "dialogue": "Dialogue"
     },
@@ -4646,6 +4647,33 @@
         "safety": "Safety rules"
       }
     }
+  },
+  "longreadAnimation": {
+    "title": "Animation",
+    "kind": "Kind of animation",
+    "kinds": {
+      "image": "GIF, animated WebP, APNG or SVG",
+      "lottie": "Lottie (JSON)",
+      "video": "Short silent video (loop)"
+    },
+    "upload": "Upload or replace the animation file",
+    "formats": {
+      "image": "GIF, WebP, PNG (APNG) or SVG. SVG up to 1 MB, without scripts or outside links. Others up to 50 MB.",
+      "lottie": "A Lottie file (.json) up to 1 MB, without expressions, outside files or fonts, at most 300 layers.",
+      "video": "MP4 or WebM up to 50 MB, no longer than {{seconds}} seconds. The sound is not played."
+    },
+    "tooLong": "The video is longer than {{seconds}} seconds. Choose a shorter one.",
+    "loop": "Repeat",
+    "loops": {
+      "once": "Once",
+      "loop": "Loop"
+    },
+    "imageLoopNote": "For GIF and WebP the number of repeats is set in the file itself.",
+    "pause": "Pause",
+    "play": "Play",
+    "playing": "Animation is playing",
+    "paused": "Animation is paused",
+    "lottieFailed": "The animation could not be shown."
   },
   "longreadVisual": {
     "markers": "Marks on the image",

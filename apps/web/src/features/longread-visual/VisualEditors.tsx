@@ -1,12 +1,12 @@
 import { useId, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MARKER_ICONS, MAX_DIALOGUE_CHARACTERS, MAX_DIALOGUE_LINES, MAX_FLASHCARDS, MAX_MARKERS, MAX_TIMELINE_EVENTS, type LongreadDialogue, type LongreadFlashcards, type LongreadImageText, type LongreadLinkPreview, type LongreadMarkedImage, type LongreadTimeline } from '@lms/shared/longread-visual';
+import { ANIMATION_KINDS, ANIMATION_LOOPS, MARKER_ICONS, MAX_LOOP_VIDEO_SECONDS, type LongreadAnimation, MAX_DIALOGUE_CHARACTERS, MAX_DIALOGUE_LINES, MAX_FLASHCARDS, MAX_MARKERS, MAX_TIMELINE_EVENTS, type LongreadDialogue, type LongreadFlashcards, type LongreadImageText, type LongreadLinkPreview, type LongreadMarkedImage, type LongreadTimeline } from '@lms/shared/longread-visual';
 import { RichTextField } from '../../shared/RichTextField.js';
 import { fetchLongreadLinkPreview } from '../../shared/api/longreads.js';
 import { FileStatus, UploadPicker } from '../longread-files/FileEditors.js';
 import { LongreadMediaContext } from '../longread-files/Media.js';
 import { ICON_GLYPHS, moved, newId, parseVisualBlock, percent, type VisualBlockType } from './model.js';
-import { DialogueView, FlashcardsView, ImageTextView, LinkPreviewView, MarkedImageView, TimelineView } from './VisualBlocks.js';
+import { AnimationPreview, DialogueView, FlashcardsView, ImageTextView, LinkPreviewView, MarkedImageView, TimelineView } from './VisualBlocks.js';
 
 type Content = Record<string, unknown>;
 type Props = { lessonId: string; target: string; type: VisualBlockType; content: Content; onChange: (content: Content) => void };
@@ -175,9 +175,51 @@ function DialogueEditor({ content, onChange }: Props) {
   </div>;
 }
 
+/** The length of a video file in seconds, read by the browser before anything is uploaded; null when the browser cannot tell. */
+function videoSeconds(file: File): Promise<number | null> {
+  return new Promise((resolve) => {
+    const element = document.createElement('video'), address = URL.createObjectURL(file);
+    const done = (value: number | null) => { URL.revokeObjectURL(address); resolve(value); };
+    element.preload = 'metadata'; element.onloadedmetadata = () => done(Number.isFinite(element.duration) ? element.duration : null); element.onerror = () => done(null); element.src = address;
+  });
+}
+const animationCategory = { image: 'animatedImage', lottie: 'lottie', video: 'video' } as const;
+
+function AnimationEditor({ lessonId, content, onChange }: Props) {
+  const { t } = useTranslation(), id = useId();
+  const value = parseVisualBlock('animation', content) ?? (content as unknown as LongreadAnimation);
+  const set = (patch: Partial<LongreadAnimation>) => onChange({ ...content, ...patch });
+  return <div>
+    <label htmlFor={`${id}-kind`}>{t('longreadAnimation.kind')}</label>
+    <select id={`${id}-kind`} value={value.kind} onChange={(event) => set({ kind: event.target.value as LongreadAnimation['kind'], fileId: null })}>
+      {ANIMATION_KINDS.map((kind) => <option key={kind} value={kind}>{t(`longreadAnimation.kinds.${kind}`)}</option>)}
+    </select>
+    <UploadPicker lessonId={lessonId} category={animationCategory[value.kind]} label={t('longreadAnimation.upload')} hint={t(`longreadAnimation.formats.${value.kind}`, { seconds: MAX_LOOP_VIDEO_SECONDS })}
+      check={value.kind === 'video' ? async (file) => { const seconds = await videoSeconds(file); return seconds !== null && seconds > MAX_LOOP_VIDEO_SECONDS ? t('longreadAnimation.tooLong', { seconds: MAX_LOOP_VIDEO_SECONDS }) : null; } : undefined}
+      onCreated={(files) => set({ fileId: files[0]!.id })} />
+    {value.fileId && <><FileStatus lessonId={lessonId} fileId={value.fileId} /><button type="button" className={btn} onClick={() => set({ fileId: null })}>{t('longreadMedia.remove')}</button></>}
+    {text(t('longreadFiles.alt'), `${id}-alt`, value.alt, 2000, (alt) => set({ alt }))}
+    <small>{t('longreadBlockSettings.altHint')}</small>
+    <label><input type="checkbox" checked={value.decorative} onChange={(event) => set({ decorative: event.target.checked })} /> {t('longreadBlockSettings.decorative')}</label>
+    <RichTextField id={`${id}-caption`} label={t('longreadFiles.caption')} value={value.caption} maxLength={2000} onChange={(caption) => set({ caption })} />
+    <label htmlFor={`${id}-width`}>{t('longreadFiles.width')}</label>
+    <input id={`${id}-width`} type="number" min={10} max={100} value={value.width} onChange={(event) => set({ width: Math.min(100, Math.max(10, Math.round(Number(event.target.value) || 100))) })} />
+    <label htmlFor={`${id}-align`}>{t('longreadFiles.align')}</label>
+    <select id={`${id}-align`} value={value.align} onChange={(event) => set({ align: event.target.value as LongreadAnimation['align'] })}>
+      {(['start', 'center', 'end'] as const).map((align) => <option key={align} value={align}>{t(`longreadBlockSettings.${align}`)}</option>)}
+    </select>
+    <label htmlFor={`${id}-loop`}>{t('longreadAnimation.loop')}</label>
+    <select id={`${id}-loop`} value={value.loop} disabled={value.kind === 'image'} onChange={(event) => set({ loop: event.target.value as LongreadAnimation['loop'] })}>
+      {ANIMATION_LOOPS.map((loop) => <option key={loop} value={loop}>{t(`longreadAnimation.loops.${loop}`)}</option>)}
+    </select>
+    {value.kind === 'image' && <small>{t('longreadAnimation.imageLoopNote')}</small>}
+    <AnimationPreview content={value} />
+  </div>;
+}
+
 /** The editor of one of the six new blocks. A block whose content does not pass the strict rules is still shown, so the author can correct it. */
 export function VisualEditor(props: Props) {
-  const editor = { markedimage: MarkedImageEditor, imagetext: ImageTextEditor, timeline: TimelineEditor, flashcards: FlashcardsEditor, linkpreview: LinkPreviewEditor, dialogue: DialogueEditor }[props.type];
+  const editor = { markedimage: MarkedImageEditor, imagetext: ImageTextEditor, timeline: TimelineEditor, flashcards: FlashcardsEditor, linkpreview: LinkPreviewEditor, dialogue: DialogueEditor, animation: AnimationEditor }[props.type];
   const Editor = editor;
   return <LongreadMediaContext.Provider value={{ lessonId: props.lessonId, version: null }}><Editor {...props} /></LongreadMediaContext.Provider>;
 }

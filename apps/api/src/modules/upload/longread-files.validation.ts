@@ -4,11 +4,13 @@ import { MAX_FONT_FILE_BYTES } from '@lms/shared/longread-theme';
 import { inspectLongreadMedia } from './longread-media.validation.js';
 
 const LOTTIE_MIME_TYPE = 'application/json';
+const SVG_MIME_TYPE = 'image/svg+xml';
 const MAX_LOTTIE_BYTES = 1024 * 1024;
-const extraTypes = new Set([...FONT_MIME_TYPES, LOTTIE_MIME_TYPE]);
+const MAX_SVG_BYTES = 1024 * 1024;
+const extraTypes = new Set([...FONT_MIME_TYPES, LOTTIE_MIME_TYPE, SVG_MIME_TYPE]);
 
 export const LONGREAD_FILE_TYPES: Record<string, string[]> = {
-  'image/jpeg': ['jpg', 'jpeg'], 'image/png': ['png'], 'image/gif': ['gif'], 'image/webp': ['webp'],
+  'image/jpeg': ['jpg', 'jpeg'], 'image/png': ['png'], 'image/gif': ['gif'], 'image/webp': ['webp'], [SVG_MIME_TYPE]: ['svg'],
   'audio/mpeg': ['mp3'], 'audio/wav': ['wav'], 'video/mp4': ['mp4'], 'video/webm': ['webm'],
   'font/woff2': ['woff2'], 'font/woff': ['woff'],
   [LOTTIE_MIME_TYPE]: ['json'],
@@ -22,11 +24,13 @@ export const isLongreadAudio = (mimeType: string) => ['audio/mpeg', 'audio/wav']
 export const isLongreadVideo = (mimeType: string) => ['video/mp4', 'video/webm'].includes(mimeType);
 export const isLongreadFont = (mimeType: string) => FONT_MIME_TYPES.has(mimeType);
 export const isLongreadAnimation = (mimeType: string) => mimeType === LOTTIE_MIME_TYPE || mimeType === 'image/gif';
+export const isLongreadLottie = (mimeType: string) => mimeType === LOTTIE_MIME_TYPE;
 export const isLongreadAttachment = (mimeType: string) => Object.hasOwn(LONGREAD_FILE_TYPES, mimeType) && !isLongreadFont(mimeType) && !isLongreadImage(mimeType) && !isLongreadAudio(mimeType) && !isLongreadVideo(mimeType) && !isLongreadAnimation(mimeType);
 export function validateLongreadFileMetadata(fileName: string, mimeType: string, sizeBytes: number) {
   validateUploadMetadata(fileName, mimeType, sizeBytes, extraTypes);
   if (isLongreadFont(mimeType) && sizeBytes > MAX_FONT_FILE_BYTES) throw new BadRequestException('A font file must not exceed 2 MiB');
   if (mimeType === LOTTIE_MIME_TYPE && sizeBytes > MAX_LOTTIE_BYTES) throw new BadRequestException('A Lottie file must not exceed 1 MiB');
+  if (mimeType === SVG_MIME_TYPE && sizeBytes > MAX_SVG_BYTES) throw new BadRequestException('An SVG file must not exceed 1 MiB');
   const extension = fileName.split('.').at(-1)?.toLowerCase();
   if (!extension || !LONGREAD_FILE_TYPES[mimeType]?.includes(extension) || /[\\/]/.test(fileName)) throw new BadRequestException('File extension does not match an allowed longread type');
 }
@@ -43,8 +47,15 @@ export function collectFileIds(value: unknown, found = new Set<string>()): Set<s
 type RangeReader = (start: number, end: number) => Promise<Buffer>;
 const fail = (): never => { throw new BadRequestException('File content does not match its declared type or is unsafe'); };
 
+/** PR 590: limits of a Lottie animation. It is data, never code: expressions, outside files and fonts are refused. */
+export const MAX_LOTTIE_LAYERS = 300;
+const MAX_LOTTIE_DEPTH = 64;
+const MAX_LOTTIE_NODES = 400_000;
+const MAX_LOTTIE_SIDE = 4096;
+const MAX_LOTTIE_FRAME_RATE = 120;
+
 function validateLottie(bytes: Buffer) {
-  let data: { v?: unknown; fr?: unknown; w?: unknown; h?: unknown; ip?: unknown; op?: unknown; layers?: unknown } | null;
+  let data: { v?: unknown; fr?: unknown; w?: unknown; h?: unknown; ip?: unknown; op?: unknown; layers?: unknown; assets?: unknown; fonts?: unknown } | null;
   try {
     data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
   } catch {
@@ -55,11 +66,122 @@ function validateLottie(bytes: Buffer) {
     !dimension(data.fr) || !dimension(data.w) || !dimension(data.h) ||
     typeof data.ip !== 'number' || typeof data.op !== 'number' || !Number.isFinite(data.ip) || !Number.isFinite(data.op) ||
     data.op <= data.ip || !Array.isArray(data.layers)) fail();
+  const animation = data!;
+  if ((animation.fr as number) > MAX_LOTTIE_FRAME_RATE || (animation.w as number) > MAX_LOTTIE_SIDE || (animation.h as number) > MAX_LOTTIE_SIDE) fail();
+  let layers = (animation.layers as unknown[]).length;
+  if (Array.isArray(animation.assets)) for (const asset of animation.assets as Record<string, unknown>[]) {
+    if (Array.isArray(asset?.layers)) layers += asset.layers.length;
+    // A picture asset may only carry its pixels inside the file; a path or an address would make the player load an outside file.
+    if (asset && typeof asset === 'object' && 'p' in asset && !(typeof asset.p === 'string' && /^data:image\/(?:png|jpeg|gif|webp);base64,/i.test(asset.p) && !asset.u)) fail();
+  }
+  if (layers > MAX_LOTTIE_LAYERS) fail();
+  const fontList = (animation.fonts as { list?: unknown } | undefined)?.list;
+  if (Array.isArray(fontList) && fontList.some((font) => font && typeof font === 'object' && ('fPath' in font || 'fOrigin' in font && (font as { fOrigin?: unknown }).fOrigin !== 'n'))) fail();
+  // Expressions are JavaScript stored as text under the key `x` of an animated property; bezier handles use `x` with numbers.
+  const stack: [unknown, number][] = [[animation, 0]];
+  for (let nodes = 0; stack.length; nodes++) {
+    const [value, depth] = stack.pop()!;
+    if (nodes > MAX_LOTTIE_NODES || depth > MAX_LOTTIE_DEPTH) fail();
+    if (Array.isArray(value)) { for (const item of value) if (item && typeof item === 'object') stack.push([item, depth + 1]); continue; }
+    if (!value || typeof value !== 'object') continue;
+    for (const [key, item] of Object.entries(value)) {
+      if (key === 'x' && typeof item === 'string') fail();
+      if (item && typeof item === 'object') stack.push([item, depth + 1]);
+    }
+  }
+}
+
+/**
+ * PR 590: an SVG is refused (never rewritten) when it could run code or load anything from outside: no DOCTYPE or entities, no script,
+ * foreignObject, embedded documents, event handlers, processing instructions, and every address (`href`, `src`, CSS `url()`) must point
+ * inside the file (`#id`) or carry an embedded picture. The reader only ever shows it through an <img>, where scripts cannot run either.
+ */
+const isSpace = (char: string | undefined) => char === ' ' || char === '\t' || char === '\n' || char === '\r' || char === '\f';
+const embeddedPicture = /^data:image\/(?:png|jpeg|gif|webp);base64,/i;
+/** Every value of the attributes named `href`, `src` (also with a prefix such as `xlink:`), found by scanning once, never by a backtracking pattern. */
+function addressValues(text: string): string[] {
+  const lower = text.toLowerCase(), values: string[] = [];
+  for (const name of ['href', 'src']) {
+    for (let at = lower.indexOf(name); at !== -1; at = lower.indexOf(name, at + name.length)) {
+      let cursor = at + name.length;
+      while (isSpace(lower[cursor])) cursor += 1;
+      if (lower[cursor] !== '=') continue;
+      cursor += 1;
+      while (isSpace(lower[cursor])) cursor += 1;
+      const quote = text[cursor];
+      let start = cursor, end = cursor;
+      if (quote === '"' || quote === "'") { start = cursor + 1; end = text.indexOf(quote, start); if (end < 0) end = text.length; }
+      else while (end < text.length && !isSpace(text[end]) && text[end] !== '>') end += 1;
+      values.push(text.slice(start, end).trim());
+    }
+  }
+  return values;
+}
+/** The text inside every `url(...)`, without quotes. */
+function cssAddresses(text: string): string[] {
+  const lower = text.toLowerCase(), values: string[] = [];
+  for (let at = lower.indexOf('url('); at !== -1; at = lower.indexOf('url(', at + 4)) {
+    const end = lower.indexOf(')', at + 4);
+    values.push(text.slice(at + 4, end < 0 ? text.length : end).trim().replace(/^["']|["']$/g, '').trim());
+  }
+  return values;
+}
+/** The root element must be `<svg`, after an optional BOM, XML declaration and comments (skipped by position, not by pattern). */
+function startsWithSvg(text: string): boolean {
+  let at = 0;
+  const skipSpace = () => { while (at < text.length && (isSpace(text[at]) || text[at] === '\uFEFF')) at += 1; };
+  skipSpace();
+  if (text.startsWith('<?xml', at) && isSpace(text[at + 5])) { const end = text.indexOf('?>', at); if (end < 0) return false; at = end + 2; skipSpace(); }
+  while (text.startsWith('<!--', at)) { const end = text.indexOf('-->', at + 4); if (end < 0) return false; at = end + 3; skipSpace(); }
+  const next = text[at + 4];
+  return text.slice(at, at + 4).toLowerCase() === '<svg' && (isSpace(next) || next === '>' || next === '/');
+}
+
+/**
+ * PR 590: an SVG is refused (never rewritten) when it could run code or load anything from outside: no DOCTYPE or entities, no script,
+ * foreignObject, embedded documents, event handlers, processing instructions, and every address (`href`, `src`, CSS `url()`) must point
+ * inside the file (`#id`) or carry an embedded picture. The reader only ever shows it through an <img>, where scripts cannot run either.
+ * The file is read by scanning, and the few patterns used are anchored on one character, so a hostile file of 1 MiB cannot make it slow.
+ */
+function validateSvg(bytes: Buffer) {
+  let text: string;
+  try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { return fail(); }
+  if (!startsWithSvg(text)) fail();
+  const lower = text.toLowerCase();
+  if (lower.includes('<!doctype') || lower.includes('<!entity')) fail();
+  for (let at = lower.indexOf('<?'); at !== -1; at = lower.indexOf('<?', at + 2)) if (!(lower.startsWith('<?xml', at) && isSpace(lower[at + 5]))) fail();
+  if (/javascript\s*:|expression\s*\(|@import|-moz-binding|behaviou?r\s*:/.test(lower)) fail();
+  // Tags are checked one by one: the text is cut at every `<`, so each piece is looked at once.
+  const forbidden = ['script', 'foreignobject', 'iframe', 'embed', 'object', 'audio', 'video', 'canvas', 'link', 'meta', 'base', 'form', 'input', 'button', 'textarea', 'select', 'handler', 'listener'];
+  const animated = ['animate', 'set', 'animatetransform', 'animatemotion'];
+  for (const piece of lower.split('<').slice(1)) {
+    let start = 0;
+    while (isSpace(piece[start])) start += 1;
+    let end = start;
+    while (end < piece.length && /[a-z0-9:_-]/.test(piece[end]!)) end += 1;
+    const name = piece.slice(start, end);
+    if (forbidden.includes(name)) fail();
+    const tag = piece.slice(0, piece.indexOf('>') < 0 ? piece.length : piece.indexOf('>'));
+    if (animated.includes(name) && /attributename\s*=\s*["']?\s*(?:[a-z]+:)?(?:href|src)/.test(tag)) fail();
+    // An event handler is an attribute starting with `on`; it follows a space, a quote or a slash inside the tag.
+    for (let at = tag.indexOf('on'); at !== -1; at = tag.indexOf('on', at + 2)) {
+      const before = tag[at - 1];
+      if (at === 0 || !(isSpace(before) || before === '"' || before === "'" || before === '/')) continue;
+      let cursor = at + 2;
+      while (cursor < tag.length && tag[cursor]! >= 'a' && tag[cursor]! <= 'z') cursor += 1;
+      if (cursor === at + 2) continue;
+      while (isSpace(tag[cursor])) cursor += 1;
+      if (tag[cursor] === '=') fail();
+    }
+  }
+  for (const value of addressValues(text)) if (!value.startsWith('#') && !(embeddedPicture.test(value) && /^[A-Za-z0-9+/=\s,;:-]*$/.test(value))) fail();
+  for (const value of cssAddresses(text)) if (!value.startsWith('#') && !embeddedPicture.test(value)) fail();
 }
 
 export function validateBufferedLongreadFile(file: Express.Multer.File) {
   validateLongreadFileMetadata(file.originalname, file.mimetype, file.size);
   if (file.mimetype === LOTTIE_MIME_TYPE) validateLottie(file.buffer);
+  else if (file.mimetype === SVG_MIME_TYPE) validateSvg(file.buffer);
   else validateUploadFile(file, FONT_MIME_TYPES);
 }
 
@@ -67,6 +189,7 @@ export function validateBufferedLongreadFile(file: Express.Multer.File) {
 export async function validateLongreadObject(file: { fileName: string; mimeType: string; sizeBytes: number }, range: RangeReader) {
   validateLongreadFileMetadata(file.fileName, file.mimeType, file.sizeBytes);
   if (file.mimeType === LOTTIE_MIME_TYPE) return validateLottie(await range(0, file.sizeBytes - 1));
+  if (file.mimeType === SVG_MIME_TYPE) return validateSvg(await range(0, file.sizeBytes - 1));
   const head = await range(0, Math.min(file.sizeBytes, 8192) - 1);
   validateUploadFile({ originalname: file.fileName, mimetype: file.mimeType, size: file.sizeBytes, buffer: head } as Express.Multer.File, FONT_MIME_TYPES);
   if (isLongreadFont(file.mimeType) && (head.length < 44 || head.readUInt32BE(8) !== file.sizeBytes)) fail();

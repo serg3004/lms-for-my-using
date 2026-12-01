@@ -9,7 +9,7 @@ import { acceptFiles, prepareFiles, isAttachmentsContent, type FileCategory } fr
 import { LongreadMediaContext, MediaImage } from './Media.js';
 
 export const emptyImage = (): LongreadImage => ({ fileId: null, alt: '', caption: '', width: 100, align: 'center' });
-export function UploadPicker({ lessonId, image = false, category, label, afterUpload = false, onCreated }: { lessonId: string; image?: boolean; category?: FileCategory; label?: string; afterUpload?: boolean; onCreated: (files: LongreadFile[]) => void }) {
+export function UploadPicker({ lessonId, image = false, category, label, hint, check, afterUpload = false, onCreated }: { lessonId: string; image?: boolean; category?: FileCategory; label?: string; hint?: string; check?: (file: File) => Promise<string | null>; afterUpload?: boolean; onCreated: (files: LongreadFile[]) => void }) {
   const kind = category ?? (image ? 'image' : 'attachments');
   const media = kind === 'audio' || kind === 'video', font = kind === 'font';
   const createdCallback = useRef(onCreated); createdCallback.current = onCreated;
@@ -21,6 +21,8 @@ export function UploadPicker({ lessonId, image = false, category, label, afterUp
       let files: File[]; try { files = prepareFiles(selected, kind); } catch (cause) { setError(t(font ? 'longreadTheme.fontLimits' : media ? 'longreadMedia.formats' : `longreadFiles.errors.${cause instanceof Error ? cause.message : 'type'}`)); return; }
       setBusy(true); setError(''); setStatus(t('longreadFiles.uploading', { percent: 0 }));
       void (async () => {
+        const refusal = check ? await check(files[0]!) : null;
+        if (refusal) { setStatus(''); setError(refusal); return; }
         const created = await createLongreadFiles(lessonId, files.map((file) => ({ fileName: file.name, mimeType: file.type, sizeBytes: file.size })));
         if (!afterUpload) createdCallback.current(created);
         for (let i = 0; i < files.length; i++) {
@@ -32,7 +34,7 @@ export function UploadPicker({ lessonId, image = false, category, label, afterUp
         setStatus(t('longreadFiles.uploaded'));
       })().catch(() => { setStatus(''); setError(t('longreadFiles.errors.upload')); }).finally(() => setBusy(false));
     }} />
-    <small>{t(font ? 'longreadTheme.fontLimits' : media ? 'longreadMedia.formats' : 'longreadFiles.limits')}</small>
+    <small>{hint ?? t(font ? 'longreadTheme.fontLimits' : media ? 'longreadMedia.formats' : 'longreadFiles.limits')}</small>
     {status && <p role="status">{status}</p>}{error && <p role="alert">{error}</p>}
   </div>;
 }
