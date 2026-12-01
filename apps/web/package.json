@@ -10,7 +10,7 @@
     "check:css-bundle": "node scripts/check-css-bundle.mjs",
     "lint": "pnpm lint:code && pnpm lint:css",
     "lint:code": "eslint \"src/**/*.{ts,tsx}\"",
-    "lint:css": "stylelint \"src/styles/**/*.css\" \"src/features/longread-editor/*.css\" \"src/features/longread-visual/*.css\" \"src/features/longread-theme/*.css\" \"src/features/longread-motion/*.css\" && node scripts/check-css-architecture.mjs",
+    "lint:css": "stylelint \"src/styles/**/*.css\" \"src/features/longread-editor/*.css\" \"src/features/longread-visual/*.css\" \"src/features/longread-theme/*.css\" \"src/features/longread-motion/*.css\" \"src/features/longread-animation/*.css\" && node scripts/check-css-architecture.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "test:coverage": "vitest run --coverage"
@@ -28,6 +28,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "exceljs": "^4.4.0",
     "i18next": "^26.7.2",
+    "lottie-web": "5.13.0",
     "qrcode-generator": "2.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

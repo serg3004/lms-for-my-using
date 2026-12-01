@@ -1,10 +1,17 @@
-import { useId, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useId, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { LongreadDialogue, LongreadFlashcards, LongreadImageText, LongreadLinkPreview, LongreadMarkedImage, LongreadTimeline } from '@lms/shared/longread-visual';
+import type { LongreadAnimation, LongreadDialogue, LongreadFlashcards, LongreadImageText, LongreadLinkPreview, LongreadMarkedImage, LongreadTimeline } from '@lms/shared/longread-visual';
 import { RichText, plainText } from '../../shared/RichText.js';
 import { PrintMediaPlaceholder, useLongreadImageUrl } from '../longread-files/Media.js';
 import { ICON_GLYPHS, parseVisualBlock, type VisualBlockType } from './model.js';
 import './visual.css';
+
+/** PR 590: the player and its CSS are a separate chunk; the Lottie library is fetched only for a Lottie animation. */
+const AnimationView = lazy(() => import('../longread-animation/AnimationView.js'));
+export function AnimationPreview({ content }: { content: LongreadAnimation }) {
+  const { t } = useTranslation();
+  return <Suspense fallback={<p role="status">{t('longreadFiles.checking')}</p>}><AnimationView content={content} /></Suspense>;
+}
 
 /** A picture of a longread without its own caption; shows a status line while the file is checked or when it is unavailable. */
 function Picture({ fileId, alt, className }: { fileId: string | null; alt: string; className?: string }) {
@@ -124,5 +131,6 @@ export function VisualBlock({ type, content, showAll }: { type: VisualBlockType;
   if (type === 'timeline') { const value = parseVisualBlock(type, content); return value ? <TimelineView content={value} /> : unsupported; }
   if (type === 'flashcards') { const value = parseVisualBlock(type, content); return value ? <FlashcardsView content={value} /> : unsupported; }
   if (type === 'linkpreview') { const value = parseVisualBlock(type, content); return value ? <LinkPreviewView content={value} /> : unsupported; }
+  if (type === 'animation') { const value = parseVisualBlock(type, content); return value ? <AnimationPreview content={value} /> : unsupported; }
   const value = parseVisualBlock('dialogue', content); return value ? <DialogueView content={value} showAll={showAll} /> : unsupported;
 }

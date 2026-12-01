@@ -79,7 +79,7 @@ export function imageDescriptionWarnings(chapters: SnapshotChapter[], cover?: Sn
     const where = { chapter: chapter.title, chapterIndex };
     if (needsDescription(chapter.cover)) warnings.push({ code, ...where });
     chapter.blocks.forEach((block, blockIndex) => {
-      if (!block.hidden && block.type === 'image' && needsDescription(block.content)) warnings.push({ code, ...where, blockIndex });
+      if (!block.hidden && (block.type === 'image' || block.type === 'animation') && needsDescription(block.content)) warnings.push({ code, ...where, blockIndex });
     });
   });
   return warnings;
