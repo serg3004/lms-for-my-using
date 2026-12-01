@@ -105,6 +105,63 @@ export const animationContentSchema = z.object({
   loop: z.enum(ANIMATION_LOOPS).default('loop'),
 }).strict();
 
+/**
+ * PR 591: the «Animate» window. The result is data only (a preset, shapes, numbers and short plain texts) kept in the picture block;
+ * the reader computes it on the device. The picture file is never changed.
+ */
+export const IMAGE_MOTION_PRESETS = ['zoom', 'panRight', 'panLeft', 'kenBurns', 'sway', 'pulse', 'revealLeft', 'revealBottom', 'revealCircle', 'shimmer'] as const;
+export const IMAGE_PART_MOTIONS = ['sway', 'pulse', 'rotate', 'appear', 'float', 'glow'] as const;
+export const IMAGE_PART_SHAPES = ['rect', 'ellipse', 'free'] as const;
+export const IMAGE_CALLOUT_KINDS = ['arrow', 'frame', 'highlight', 'marker', 'label'] as const;
+export const IMAGE_MOTION_MODES = ['preset', 'parts', 'steps'] as const;
+export const MAX_IMAGE_PARTS = 8;
+export const MAX_IMAGE_STEPS = 5;
+export const MAX_IMAGE_CALLOUTS = 10;
+export const MAX_FREE_POINTS = 24;
+const percent = z.number().min(0).max(100);
+export const imageMotionSchema = z.object({
+  mode: z.enum(IMAGE_MOTION_MODES).default('preset'),
+  preset: z.enum(IMAGE_MOTION_PRESETS).default('zoom'),
+  speed: z.enum(['slow', 'normal', 'fast']).default('normal'),
+  repeat: z.enum(['once', 'loop']).default('loop'),
+  /** The frame shown in print and PDF: the picture as it is, or the state at the end of the animation. */
+  printFrame: z.enum(['start', 'end']).default('start'),
+  parts: z.array(z.object({
+    id: z.guid(),
+    shape: z.enum(IMAGE_PART_SHAPES),
+    /** Percentages of the picture. A rectangle or oval is two opposite corners; a free contour is 3–24 points. */
+    points: z.array(z.object({ x: percent, y: percent }).strict()).min(2).max(MAX_FREE_POINTS),
+    motion: z.enum(IMAGE_PART_MOTIONS).default('sway'),
+    delay: z.number().min(0).max(10).default(0),
+  }).strict()).max(MAX_IMAGE_PARTS).default([]),
+  steps: z.array(z.object({
+    scale: z.number().int().min(50).max(300).default(100),
+    x: z.number().int().min(-50).max(50).default(0), y: z.number().int().min(-50).max(50).default(0),
+    rotate: z.number().int().min(-45).max(45).default(0),
+    opacity: z.number().int().min(10).max(100).default(100),
+  }).strict()).max(MAX_IMAGE_STEPS).default([]),
+  callouts: z.array(z.object({
+    id: z.guid(),
+    kind: z.enum(IMAGE_CALLOUT_KINDS),
+    x: percent, y: percent, w: z.number().min(2).max(100).default(20), h: z.number().min(2).max(100).default(12),
+    /** The note or the number of a marker; plain text. */
+    text: z.string().trim().max(100).default(''),
+    /** The step (1-based) at which it appears. */
+    step: z.number().int().min(1).max(MAX_IMAGE_STEPS).default(1),
+  }).strict()).max(MAX_IMAGE_CALLOUTS).default([]),
+}).strict().superRefine((value, context) => {
+  value.parts.forEach((part, index) => {
+    if (part.shape !== 'free' && part.points.length !== 2) context.addIssue({ code: 'custom', path: ['parts', index, 'points'], message: 'A rectangle or oval needs two corners' });
+    if (part.shape === 'free' && part.points.length < 3) context.addIssue({ code: 'custom', path: ['parts', index, 'points'], message: 'A contour needs at least three points' });
+  });
+  if (new Set(value.parts.map((part) => part.id)).size !== value.parts.length) context.addIssue({ code: 'custom', path: ['parts'], message: 'Part ids must be unique' });
+  if (new Set(value.callouts.map((callout) => callout.id)).size !== value.callouts.length) context.addIssue({ code: 'custom', path: ['callouts'], message: 'Callout ids must be unique' });
+  value.callouts.forEach((callout, index) => { if (callout.step > Math.max(1, value.steps.length)) context.addIssue({ code: 'custom', path: ['callouts', index, 'step'], message: 'A callout step must exist' }); });
+  if (value.mode === 'parts' && !value.parts.length) context.addIssue({ code: 'custom', path: ['parts'], message: 'Mark at least one area' });
+  if (value.mode === 'steps' && !value.steps.length) context.addIssue({ code: 'custom', path: ['steps'], message: 'Add at least one step' });
+});
+export type LongreadImageMotion = z.infer<typeof imageMotionSchema>;
+
 export type LongreadMarkedImage = z.infer<typeof markedImageContentSchema>;
 export type LongreadImageText = z.infer<typeof imageTextContentSchema>;
 export type LongreadTimeline = z.infer<typeof timelineContentSchema>;

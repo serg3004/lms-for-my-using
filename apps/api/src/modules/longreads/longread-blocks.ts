@@ -5,7 +5,7 @@ import { richTextSchema } from '@lms/shared/rich-text';
 import { exerciseContentSchema } from '@lms/shared/longread-exercises';
 import { audioContentSchema, videoContentSchema, embedContentSchema } from '@lms/shared/longread-media';
 import { longreadBlockSettingsSchema, longreadSectionSchema, MAX_LONGREAD_CONTAINER_DEPTH, MAX_LONGREAD_SLOT_BLOCKS } from '@lms/shared/longread-theme';
-import { visualBlockSchemas } from '@lms/shared/longread-visual';
+import { imageMotionSchema, visualBlockSchemas } from '@lms/shared/longread-visual';
 
 /**
  * PR 381: the registry of longread block types. Every known type has a strict payload schema that is
@@ -234,6 +234,8 @@ export const imageContentSchema = z.object({
   decorative: z.boolean().optional(),
   caption: richTextSchema(2000).default(''), width: z.number().int().min(10).max(100).default(100),
   align: z.enum(['start', 'center', 'end']).default('center'),
+  /** PR 591: settings of the «Animate» window; the picture file itself is not changed. */
+  motion: imageMotionSchema.optional(),
 }).strict();
 const attachmentsSchema = z.object({ files: z.array(z.object({ fileId: z.guid(), label: z.string().max(255).optional() }).strict()) }).strict();
 

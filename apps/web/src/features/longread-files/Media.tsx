@@ -1,8 +1,10 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, lazy, Suspense, useContext, useEffect, useState } from 'react';
 import { RichText, plainText } from '../../shared/RichText.js';
 import { useTranslation } from 'react-i18next';
+import { hasMotion } from '../longread-image-motion/motion.js';
 import { getLongreadFile, getLongreadFileUrl, type LongreadImage } from '../../shared/api/longreads.js';
 
+const MotionImage = lazy(() => import('../longread-image-motion/MotionImage.js'));
 export const LongreadMediaContext = createContext<{ lessonId: string; version: number | null } | null>(null);
 /** The address of a longread picture: checked by the server, renewed before it expires, retried while the file is still being scanned. */
 export function useLongreadImageUrl(fileId: string | null) {
@@ -60,7 +62,8 @@ export function MediaImage({ image }: { image: LongreadImage }) {
   const setRetry = retry; const fileId = image.fileId;
   if (!fileId) return <p>{t('longreadFiles.noImage')}</p>;
   return <figure style={{ width: `${image.width}%`, maxWidth: '100%', marginBlock: 16, marginInlineStart: image.align === 'start' ? 0 : 'auto', marginInlineEnd: image.align === 'end' ? 0 : 'auto', overflowWrap: 'anywhere' }}>
-    {url ? <img className={animated ? 'lr-no-print' : undefined} src={url} alt={image.decorative ? '' : image.alt} loading="lazy" decoding="async" style={{ display: 'block', width: '100%', maxWidth: '100%', height: 'auto' }} onError={failed} />
+    {url && hasMotion(image.motion) ? <Suspense fallback={<img src={url} alt={image.decorative ? '' : image.alt} style={{ display: 'block', width: '100%', height: 'auto' }} />}><MotionImage url={url} alt={image.decorative ? '' : image.alt} motion={image.motion} onError={failed} /></Suspense>
+      : url ? <img className={animated ? 'lr-no-print' : undefined} src={url} alt={image.decorative ? '' : image.alt} loading="lazy" decoding="async" style={{ display: 'block', width: '100%', maxWidth: '100%', height: 'auto' }} onError={failed} />
       : <p role="status">{t(error ? 'longreadFiles.unavailable' : 'longreadFiles.checking')}{error && <button type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44 }} onClick={setRetry}>{t('longread.retry')}</button>}</p>}
     {animated && <PrintMediaPlaceholder kind="animation" />}
     {plainText(image.caption) && <figcaption><RichText value={image.caption} /></figcaption>}

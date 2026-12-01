@@ -4686,6 +4686,115 @@
       }
     }
   },
+  "longreadImageMotion": {
+    "open": "添加动画",
+    "edit": "编辑动画",
+    "title": "为图片添加动画",
+    "modes": "动画方式",
+    "mode": {
+      "preset": "选择",
+      "parts": "按区域",
+      "steps": "步骤与标注"
+    },
+    "replay": "重新播放",
+    "save": "保存",
+    "cancel": "取消",
+    "remove": "移除动画",
+    "invalid": "请检查动画设置。",
+    "needPart": "请至少圈出一个区域，或用按钮添加。",
+    "needStep": "请至少添加一个步骤。",
+    "speed": "速度",
+    "speeds": {
+      "slow": "慢",
+      "normal": "正常",
+      "fast": "快"
+    },
+    "repeat": "重复",
+    "repeats": {
+      "once": "一次",
+      "loop": "循环"
+    },
+    "printFrame": "打印和 PDF 使用的画面",
+    "printFrames": {
+      "start": "无动作的原图",
+      "end": "结束状态"
+    },
+    "reduceHint": "读者开启“减少动态效果”或省流量时，将看到无动作的结束状态。读者始终有“暂停”按钮。",
+    "pick": "点击一个方案，它会立即在左侧放大显示。",
+    "presets": "现成方案",
+    "preset": {
+      "zoom": "平滑放大",
+      "panRight": "向右平移",
+      "panLeft": "向左平移",
+      "kenBurns": "边平移边放大",
+      "sway": "轻轻摇摆",
+      "pulse": "脉动",
+      "revealLeft": "从左侧显现",
+      "revealBottom": "从下方显现",
+      "revealCircle": "圆形显现",
+      "shimmer": "柔和闪光"
+    },
+    "finishContour": "闭合轮廓",
+    "drawing": {
+      "rect": "在图片上拖出一个方框。",
+      "ellipse": "在图片上拖出一个椭圆。",
+      "free": "沿轮廓依次点击；完成时点击“闭合轮廓”或第一个点。"
+    },
+    "placingHint": "点击图片上要放置标注的位置。",
+    "partsHint": "圈出一个区域并为它选择动作，图片其余部分保持不动。背景简单的区域效果最好。不用鼠标时，请使用“添加区域”按钮和位置输入框。",
+    "tools": "圈选方式",
+    "shape": {
+      "rect": "矩形",
+      "ellipse": "椭圆",
+      "free": "自由轮廓"
+    },
+    "addArea": "添加区域",
+    "area": "区域 {{n}}",
+    "motion": "动作",
+    "partMotion": {
+      "sway": "摇摆",
+      "pulse": "脉动",
+      "rotate": "旋转",
+      "appear": "显现",
+      "float": "上下漂浮",
+      "glow": "发光"
+    },
+    "delay": "延迟（秒）",
+    "left": "左侧，%",
+    "top": "顶部，%",
+    "right": "右侧，%",
+    "bottom": "底部，%",
+    "earlier": "将区域 {{n}} 提前",
+    "later": "将区域 {{n}} 延后",
+    "deleteArea": "删除区域 {{n}}",
+    "stepsHint": "最多五个步骤：缩放、位置、旋转和不透明度。标注会在所选步骤出现。",
+    "step": "步骤 {{n}}",
+    "scale": "缩放，%",
+    "moveX": "水平偏移，%",
+    "moveY": "垂直偏移，%",
+    "rotate": "旋转，°",
+    "opacity": "不透明度，%",
+    "deleteStep": "删除步骤 {{n}}",
+    "addStep": "添加步骤",
+    "callouts": "标注",
+    "calloutKind": "类型",
+    "kind": {
+      "arrow": "箭头",
+      "frame": "边框",
+      "highlight": "高亮区域",
+      "marker": "编号标记",
+      "label": "文字标签"
+    },
+    "calloutText": "文字",
+    "appearsAt": "出现于",
+    "width": "宽度，%",
+    "height": "高度，%",
+    "place": "在图片上指定",
+    "deleteCallout": "删除标注 {{n}}",
+    "addCallout": "添加标注",
+    "play": "播放动画",
+    "pause": "暂停动画"
+  },
   "longreadAnimation": {
     "title": "动画",
     "kind": "动画类型",

@@ -163,6 +163,22 @@ describe('learning package preparation (PR 561)', () => {
   });
 });
 
+describe('picture movement (PR 591)', () => {
+  const image = { fileId: null, alt: 'Станок', caption: '', width: 100, align: 'center' };
+  const area = { id: '00000000-0000-4000-8000-000000000001', shape: 'rect', points: [{ x: 10, y: 10 }, { x: 40, y: 50 }], motion: 'sway', delay: 0 };
+  it('keeps the movement settings of a picture and fills their defaults', () => {
+    const result = ok('image', { ...image, motion: { mode: 'parts', parts: [area] } });
+    expect(result).toMatchObject({ ok: true, known: true, content: { motion: { speed: 'normal', repeat: 'loop', printFrame: 'start', parts: [{ shape: 'rect' }] } } });
+    expect(ok('image', image)).toMatchObject({ ok: true });
+    expect((ok('image', image) as { content: object }).content).not.toHaveProperty('motion');
+  });
+  it('refuses a movement that carries code, unknown keys or an impossible shape', () => {
+    for (const motion of [{ mode: 'preset', onload: 'x' }, { mode: 'preset', preset: 'explode' }, { mode: 'parts', parts: [] }, { mode: 'parts', parts: [{ ...area, points: [{ x: 1, y: 1 }] }] }, { mode: 'steps', steps: [{ scale: 900 }] }]) {
+      expect(ok('image', { ...image, motion })).toMatchObject({ ok: false });
+    }
+  });
+});
+
 describe('longread sections', () => {
   const nested = (id: number, type: string, content: unknown) => ({
     id: `58900000-0000-4000-8000-${String(id).padStart(12, '0')}`, type, content,

@@ -2218,6 +2218,17 @@ animation with at most 300 layers (including precompositions), at most 4096×409
 `x`), without outside picture files or fonts, and not nested deeper than 64 levels. Both checks run on the buffered and the multipart
 path after the scan.
 
+### Picture movement (PR 591)
+
+The `image` block (and a document or chapter cover) accepts an optional strict `motion` object written by the «Animate» window; it is data
+only (no code, no HTML, no file): `{ mode: preset|parts|steps, preset: zoom|panRight|panLeft|kenBurns|sway|pulse|revealLeft|revealBottom|revealCircle|shimmer,
+speed: slow|normal|fast, repeat: once|loop, printFrame: start|end, parts: [{ id, shape: rect|ellipse|free, points (percent of the picture; two corners for a rectangle or
+oval, 3–24 points for a contour), motion: sway|pulse|rotate|appear|float|glow, delay 0–10 s }] (at most 8), steps: [{ scale 50–300, x/y −50…50, rotate −45…45,
+opacity 10–100 }] (at most 5), callouts: [{ id, kind: arrow|frame|highlight|marker|label, x, y, w, h, text ≤100 plain characters, step 1…steps }] (at most 10) }`.
+A `parts` movement needs at least one area and a `steps` movement at least one step; ids are unique; a callout names an existing step. The file reference and
+all publication checks of the picture are unchanged, and the picture file itself is never modified. In an article and in the package the block stays `image`
+(the movement is dropped there). The reader computes the movement on the device.
+
 `markedimage` and `imagetext` pictures are owned image references like `image` (same publication checks, snapshots,
 restore and cleanup). A null picture or a `linkpreview` without an address is a draft placeholder and blocks publication
 (`file_unavailable`).

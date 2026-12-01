@@ -10,7 +10,7 @@
     "check:css-bundle": "node scripts/check-css-bundle.mjs",
     "lint": "pnpm lint:code && pnpm lint:css",
     "lint:code": "eslint \"src/**/*.{ts,tsx}\"",
-    "lint:css": "stylelint \"src/styles/**/*.css\" \"src/features/longread-editor/*.css\" \"src/features/longread-visual/*.css\" \"src/features/longread-theme/*.css\" \"src/features/longread-motion/*.css\" \"src/features/longread-animation/*.css\" && node scripts/check-css-architecture.mjs",
+    "lint:css": "stylelint \"src/styles/**/*.css\" \"src/features/longread-editor/*.css\" \"src/features/longread-visual/*.css\" \"src/features/longread-theme/*.css\" \"src/features/longread-motion/*.css\" \"src/features/longread-animation/*.css\" \"src/features/longread-image-motion/*.css\" && node scripts/check-css-architecture.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "test:coverage": "vitest run --coverage"
