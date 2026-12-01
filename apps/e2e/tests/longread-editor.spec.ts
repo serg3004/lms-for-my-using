@@ -417,6 +417,7 @@ test.describe('touch reordering', () => {
     await drag('.lr-chapter-row', 1, 0);
     await expect.poll(() => server.snapshot().chapters[1]!.id).toBe(firstId);
     await page.getByRole('button', { name: '1. Список' }).click();
+    await page.locator('#lr-block-settings').getByRole('button', { name: 'Закрыть', exact: true }).click();
     await drag('.lr-block', 1, 0);
     await expect.poll(blockOrder).toEqual(['paragraph', 'list', 'code']);
   });
