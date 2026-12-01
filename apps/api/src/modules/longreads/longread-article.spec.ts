@@ -72,6 +72,26 @@ describe('longread article format (PR 562)', () => {
     for (const chapter of articleToLongread(article).chapters) expect(anchoredChapterSchema.safeParse(chapter).success).toBe(true);
   });
 
+  it('describes a gallery, before and after, counters and steps with a picture as text and pictures (PR 594)', () => {
+    const file = id();
+    const article = longreadToArticle({ title: 'T', chapters: [{ title: 'C', anchor: 'c', blocks: [
+      { type: 'gallery', content: { layout: 'carousel', perRow: 3, items: [{ id: id(), fileId: file, alt: 'Насос', decorative: false, caption: 'Машинный зал' }, { id: id(), fileId: file, alt: 'Скрыто', decorative: true, caption: '' }] } },
+      { type: 'beforeafter', content: { before: { fileId: file, alt: 'Старый узел', label: 'До' }, after: { fileId: file, alt: 'Новый узел', label: 'После' }, caption: '', start: 50 } },
+      { type: 'counters', content: { items: [{ id: id(), kind: 'number', value: 1200, max: 100, decimals: 0, prefix: '', suffix: ' шт.', label: 'Выпуск' }, { id: id(), kind: 'ring', value: 75, max: 100, decimals: 0, prefix: '', suffix: '%', label: 'Качество' }] } },
+      { type: 'stepsimage', content: { side: 'end', steps: [{ id: id(), title: 'Откройте вентиль', text: '', fileId: file, alt: 'Вентиль', decorative: false }, { id: id(), title: 'Проверьте давление', text: '', fileId: null, alt: '', decorative: false }] } },
+    ] }] }, 'ru');
+    const blocks = article.sections[0]!.blocks, all = JSON.stringify(blocks);
+    expect(blocks.filter((block) => block.type === 'image')).toHaveLength(5);
+    expect(all).toContain('Машинный зал');
+    expect(all).toContain('Старый узел');
+    expect(all).toContain('Выпуск — 1,200 шт.');
+    expect(all).toContain('Качество — 75% / 100');
+    expect(all).toContain('Откройте вентиль');
+    expect(all).not.toContain('Скрыто');
+    expect(article.report.map((entry) => entry.rule)).toEqual(['described', 'described', 'described', 'described']);
+    for (const chapter of articleToLongread(article).chapters) expect(anchoredChapterSchema.safeParse(chapter).success).toBe(true);
+  });
+
   it('leaves out hidden chapters and hidden blocks, and reports unknown or broken blocks without their content', () => {
     const article = longreadToArticle({ title: 'T', chapters: [
       { title: 'Скрытая', anchor: 'h', hidden: true, blocks: [{ type: 'paragraph', content: runs('не видно') }] },

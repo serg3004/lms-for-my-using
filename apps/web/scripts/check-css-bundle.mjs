@@ -32,7 +32,8 @@ const assetDirectory = new URL('../dist/assets/', import.meta.url);
 // PR 589 keeps font assets separate, and the animation player reuses the reader’s print styles.
 // Bumped to 124 KiB for PR 591 (the «Animate» window and the movement player): ~3 KB of rules in two chunks loaded only on demand, but every chunk counts here.
 // Bumped 124 KiB -> 128 KiB for PR 593 (reader search, bookmarks, notes and the labelled list filters): ~2 KB of new rules, ~2 KB of room for PR 594+.
-const maximumCssBytes = 128 * 1024;
+// Bumped 128 KiB -> 132 KiB for PR 594 (gallery, before and after, counters, steps with a picture): ~3.9 KB of rules in one chunk loaded only on a page with such a block, but every chunk counts here.
+const maximumCssBytes = 132 * 1024;
 
 const cssAssets = (await readdir(assetDirectory)).filter((file) => file.endsWith('.css'));
 

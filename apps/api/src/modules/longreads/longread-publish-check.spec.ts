@@ -55,6 +55,19 @@ it('reports visible images and covers without descriptions separately from publi
   ]);
 });
 
+it('judges every picture of a gallery, a before and after block and the steps (PR 594)', () => {
+  const file = '59400000-0000-4000-8000-000000000001';
+  const make = (type: string, content: object) => ({ type, schemaVersion: 1, content, hidden: false });
+  const chapters: SnapshotChapter[] = [chapter('c', [
+    make('gallery', { items: [{ fileId: file, alt: 'Насос' }, { fileId: file, alt: '' }] }),
+    make('gallery', { items: [{ fileId: file, alt: 'Насос' }, { fileId: file, alt: '', decorative: true }] }),
+    make('beforeafter', { before: { fileId: file, alt: 'До' }, after: { fileId: file, alt: '' } }),
+    make('stepsimage', { steps: [{ title: 'Шаг', fileId: null }, { title: 'Шаг 2', fileId: file, alt: 'Вентиль' }] }),
+    make('stepsimage', { steps: [{ title: 'Шаг', fileId: file, alt: ' ' }] }),
+  ])];
+  expect(imageDescriptionWarnings(chapters).map((warning) => warning.blockIndex)).toEqual([0, 2, 4]);
+});
+
 it('warns about section contrast only where visible text may fail on the lightest image pixel', () => {
   const fileId = '58900000-0000-4000-8000-000000000001';
   const photo = (dim: number, color?: string) => ({

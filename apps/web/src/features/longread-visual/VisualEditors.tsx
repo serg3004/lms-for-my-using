@@ -1,38 +1,14 @@
-import { useId, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useId, useRef, useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ANIMATION_KINDS, ANIMATION_LOOPS, MARKER_ICONS, MAX_LOOP_VIDEO_SECONDS, type LongreadAnimation, MAX_DIALOGUE_CHARACTERS, MAX_DIALOGUE_LINES, MAX_FLASHCARDS, MAX_MARKERS, MAX_TIMELINE_EVENTS, type LongreadDialogue, type LongreadFlashcards, type LongreadImageText, type LongreadLinkPreview, type LongreadMarkedImage, type LongreadTimeline } from '@lms/shared/longread-visual';
 import { RichTextField } from '../../shared/RichTextField.js';
 import { fetchLongreadLinkPreview } from '../../shared/api/longreads.js';
 import { FileStatus, UploadPicker } from '../longread-files/FileEditors.js';
 import { LongreadMediaContext } from '../longread-files/Media.js';
-import { ICON_GLYPHS, moved, newId, parseVisualBlock, percent, type VisualBlockType } from './model.js';
+import { ICON_GLYPHS, moved, newId, parseVisualBlock, percent } from './model.js';
+import { BeforeAfterEditor, CountersEditor, GalleryEditor, StepsImageEditor } from '../longread-showcase/ShowcaseEditors.js';
+import { btn, Image, Row, text, type Props } from './editorParts.js';
 import { AnimationPreview, DialogueView, FlashcardsView, ImageTextView, LinkPreviewView, MarkedImageView, TimelineView } from './VisualBlocks.js';
-
-type Content = Record<string, unknown>;
-type Props = { lessonId: string; target: string; type: VisualBlockType; content: Content; onChange: (content: Content) => void };
-const btn = 'admin-btn admin-btn--secondary';
-
-function Row({ index, total, onMove, onRemove, removeDisabled, children }: { index: number; total: number; onMove: (delta: number) => void; onRemove: () => void; removeDisabled?: boolean; children: ReactNode }) {
-  const { t } = useTranslation();
-  return <fieldset className="admin-card" style={{ minWidth: 0, marginBlock: 12, padding: 12 }}>
-    <legend>{index + 1}</legend>
-    {children}
-    <div className="admin-table-actions" role="group">
-      <button type="button" className={btn} disabled={index === 0} onClick={() => onMove(-1)}>{t('longread.up')}</button>
-      <button type="button" className={btn} disabled={index === total - 1} onClick={() => onMove(1)}>{t('longread.down')}</button>
-      <button type="button" className={btn} disabled={removeDisabled} onClick={onRemove}>{t('longread.delete')}</button>
-    </div>
-  </fieldset>;
-}
-const text = (label: string, id: string, value: string, max: number, onChange: (value: string) => void) => <><label htmlFor={id}>{label}</label><input id={id} value={value} maxLength={max} style={{ width: '100%' }} onChange={(event) => onChange(event.target.value)} /></>;
-
-function Image({ lessonId, fileId, onPick, onRemove }: { lessonId: string; fileId: string | null; onPick: (fileId: string) => void; onRemove: () => void }) {
-  const { t } = useTranslation();
-  return <>
-    <UploadPicker lessonId={lessonId} image onCreated={(files) => onPick(files[0]!.id)} />
-    {fileId && <><FileStatus lessonId={lessonId} fileId={fileId} /><button type="button" className={btn} onClick={onRemove}>{t('longreadMedia.remove')}</button></>}
-  </>;
-}
 
 function MarkedImageEditor({ lessonId, content, onChange }: Props) {
   const { t } = useTranslation(), id = useId(), stage = useRef<HTMLDivElement>(null);
@@ -219,7 +195,7 @@ function AnimationEditor({ lessonId, content, onChange }: Props) {
 
 /** The editor of one of the six new blocks. A block whose content does not pass the strict rules is still shown, so the author can correct it. */
 export function VisualEditor(props: Props) {
-  const editor = { markedimage: MarkedImageEditor, imagetext: ImageTextEditor, timeline: TimelineEditor, flashcards: FlashcardsEditor, linkpreview: LinkPreviewEditor, dialogue: DialogueEditor, animation: AnimationEditor }[props.type];
+  const editor = { markedimage: MarkedImageEditor, imagetext: ImageTextEditor, timeline: TimelineEditor, flashcards: FlashcardsEditor, linkpreview: LinkPreviewEditor, dialogue: DialogueEditor, animation: AnimationEditor, gallery: GalleryEditor, beforeafter: BeforeAfterEditor, counters: CountersEditor, stepsimage: StepsImageEditor }[props.type];
   const Editor = editor;
   return <LongreadMediaContext.Provider value={{ lessonId: props.lessonId, version: null }}><Editor {...props} /></LongreadMediaContext.Provider>;
 }

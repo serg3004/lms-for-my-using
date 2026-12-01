@@ -162,23 +162,90 @@ export const imageMotionSchema = z.object({
 });
 export type LongreadImageMotion = z.infer<typeof imageMotionSchema>;
 
+/**
+ * PR 594: showing blocks. A gallery or carousel, a «before and after» slider, animated numbers and rings, and steps with a picture that stays in place.
+ * Data only: file ids, numbers and short plain texts. Every picture has an alternative text or the «decorative» mark.
+ */
+export const GALLERY_LAYOUTS = ['grid', 'carousel'] as const;
+export const MAX_GALLERY_ITEMS = 24;
+export const galleryContentSchema = z.object({
+  layout: z.enum(GALLERY_LAYOUTS).default('grid'),
+  perRow: z.number().int().min(2).max(4).default(3),
+  items: z.array(z.object({
+    id: z.guid(), fileId, alt: z.string().max(2000).default(''), decorative: z.boolean().default(false), caption: z.string().trim().max(300).default(''),
+  }).strict()).min(1).max(MAX_GALLERY_ITEMS),
+}).strict().superRefine((value, context) => {
+  if (new Set(value.items.map((item) => item.id)).size !== value.items.length) context.addIssue({ code: 'custom', path: ['items'], message: 'Picture ids must be unique' });
+});
+
+const beforeAfterSide = z.object({ fileId, alt: z.string().max(2000).default(''), label: z.string().trim().max(40).default('') }).strict();
+export const beforeAfterContentSchema = z.object({
+  before: beforeAfterSide.default({ fileId: null, alt: '', label: '' }),
+  after: beforeAfterSide.default({ fileId: null, alt: '', label: '' }),
+  caption: richTextSchema(2000).default(''),
+  /** Where the divider starts, as a percentage of the width. */
+  start: z.number().int().min(0).max(100).default(50),
+}).strict();
+
+export const COUNTER_KINDS = ['number', 'ring'] as const;
+export const MAX_COUNTERS = 8;
+export const countersContentSchema = z.object({
+  items: z.array(z.object({
+    id: z.guid(), kind: z.enum(COUNTER_KINDS).default('number'),
+    value: z.number().min(-1_000_000_000).max(1_000_000_000),
+    /** The whole of a ring: the value is shown as a part of it. */
+    max: z.number().positive().max(1_000_000_000).default(100),
+    decimals: z.number().int().min(0).max(2).default(0),
+    prefix: z.string().trim().max(10).default(''), suffix: z.string().trim().max(10).default(''),
+    label: plain(1, 100),
+  }).strict()).min(1).max(MAX_COUNTERS),
+}).strict().superRefine((value, context) => {
+  if (new Set(value.items.map((item) => item.id)).size !== value.items.length) context.addIssue({ code: 'custom', path: ['items'], message: 'Counter ids must be unique' });
+  value.items.forEach((item, index) => { if (item.kind === 'ring' && (item.value < 0 || item.value > item.max)) context.addIssue({ code: 'custom', path: ['items', index, 'value'], message: 'A ring value must lie between 0 and its whole' }); });
+});
+
+/** A number as the reader sees it: grouped by the locale, the prefix and the suffix around it (a suffix that starts with a letter is set off by a space). */
+export function formatCounterValue(item: { value: number; decimals: number; prefix: string; suffix: string }, value: number = item.value, locale = 'en-US'): string {
+  const number = new Intl.NumberFormat(locale, { minimumFractionDigits: item.decimals, maximumFractionDigits: item.decimals }).format(value);
+  return `${item.prefix}${number}${item.suffix && /^\p{L}/u.test(item.suffix) ? ' ' : ''}${item.suffix}`;
+}
+
+export const MAX_PINNED_STEPS = 12;
+export const stepsImageContentSchema = z.object({
+  /** The side of the picture on a wide screen. */
+  side: z.enum(['start', 'end']).default('end'),
+  steps: z.array(z.object({
+    id: z.guid(), title: plain(1, 150), text: richTextSchema(1000).default(''),
+    /** A step without its own picture keeps the picture of the step before it. */
+    fileId, alt: z.string().max(2000).default(''), decorative: z.boolean().default(false),
+  }).strict()).min(1).max(MAX_PINNED_STEPS),
+}).strict().superRefine((value, context) => {
+  if (new Set(value.steps.map((step) => step.id)).size !== value.steps.length) context.addIssue({ code: 'custom', path: ['steps'], message: 'Step ids must be unique' });
+});
+
 export type LongreadMarkedImage = z.infer<typeof markedImageContentSchema>;
 export type LongreadImageText = z.infer<typeof imageTextContentSchema>;
 export type LongreadTimeline = z.infer<typeof timelineContentSchema>;
 export type LongreadFlashcards = z.infer<typeof flashcardsContentSchema>;
 export type LongreadDialogue = z.infer<typeof dialogueContentSchema>;
 export type LongreadAnimation = z.infer<typeof animationContentSchema>;
+export type LongreadGallery = z.infer<typeof galleryContentSchema>;
+export type LongreadBeforeAfter = z.infer<typeof beforeAfterContentSchema>;
+export type LongreadCounters = z.infer<typeof countersContentSchema>;
+export type LongreadStepsImage = z.infer<typeof stepsImageContentSchema>;
 
-export const VISUAL_BLOCK_TYPES = ['markedimage', 'imagetext', 'timeline', 'flashcards', 'linkpreview', 'dialogue', 'animation'] as const;
+export const VISUAL_BLOCK_TYPES = ['markedimage', 'imagetext', 'timeline', 'flashcards', 'linkpreview', 'dialogue', 'animation', 'gallery', 'beforeafter', 'counters', 'stepsimage'] as const;
 export type VisualBlockType = typeof VISUAL_BLOCK_TYPES[number];
 export const visualBlockSchemas = {
   markedimage: markedImageContentSchema, imagetext: imageTextContentSchema, timeline: timelineContentSchema,
   flashcards: flashcardsContentSchema, linkpreview: linkPreviewContentSchema, dialogue: dialogueContentSchema, animation: animationContentSchema,
+  gallery: galleryContentSchema, beforeafter: beforeAfterContentSchema, counters: countersContentSchema, stepsimage: stepsImageContentSchema,
 } as const;
 
 export type VisualBlockContent = {
   markedimage: LongreadMarkedImage; imagetext: LongreadImageText; timeline: LongreadTimeline;
   flashcards: LongreadFlashcards; linkpreview: LongreadLinkPreview; dialogue: LongreadDialogue; animation: LongreadAnimation;
+  gallery: LongreadGallery; beforeafter: LongreadBeforeAfter; counters: LongreadCounters; stepsimage: LongreadStepsImage;
 };
 /** The checked and normalised payload of a block, or null when it does not pass the strict rules. */
 export function parseVisualBlock<T extends VisualBlockType>(type: T, content: unknown): VisualBlockContent[T] | null {
