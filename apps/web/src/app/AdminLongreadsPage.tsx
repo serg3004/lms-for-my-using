@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
+import { useOptionalSession } from '../shared/session.js';
 import { AdminPageHeader, AdminPageLayout } from '../shared/adminPage.js';
 import { listCourses } from '../shared/api/courses.js';
 import { ApiClientError } from '../shared/apiClient.js';
@@ -28,6 +29,7 @@ type Sort = 'title' | 'updatedAt' | 'createdAt';
 export function AdminLongreadsPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const currentUser = useOptionalSession()?.currentUser;
   const library = useLibraryFolders('longread');
   const libraryActions = useRef<FolderLibraryActions>(null);
   const [list, setList] = useState<LongreadList | null>(null);
@@ -153,7 +155,7 @@ export function AdminLongreadsPage() {
           {(deleting?.courses.length ?? 0) > 0 && <p role="note">{t('admin.longreadList.deleteUsed', { courses: deleting?.courses.map((course) => course.title).join(', ') })}</p>}
           {deleteError && <p role="alert" className="admin-form__error">{deleteError}</p>}
         </>} />
-      <LongreadAssignDialog longread={assigning} onClose={() => setAssigning(null)} />
+      <LongreadAssignDialog longread={assigning} onClose={() => setAssigning(null)} canManageAccess={currentUser?.roles.includes('admin')} />
       <AttachToCourseDialog longread={attaching} usedCourseIds={attaching?.courses.map((course) => course.id) ?? []} onClose={() => setAttaching(null)} onAttached={() => { setAttaching(null); void load(); }} />
     </AdminPageLayout>
   );

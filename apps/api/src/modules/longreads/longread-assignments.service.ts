@@ -118,14 +118,14 @@ export class LongreadAssignmentsService implements OnModuleInit {
     const rows = await this.prisma.longreadAssignment.findMany({
       where: { organizationId, userId, longread: { ...live, document: { is: { publishedRevisionId: { not: null } } } } },
       orderBy: [{ dueAt: 'asc' }, { longreadId: 'asc' }], take: 500,
-      select: { longreadId: true, dueAt: true, longread: { select: { title: true } } },
+      select: { longreadId: true, dueAt: true, source: true, longread: { select: { title: true } } },
     });
     const readings = await this.prisma.longreadReading.findMany({
       where: { organizationId, userId, longreadId: { in: rows.map((row) => row.longreadId) } }, select: { longreadId: true, status: true },
     });
     const status = new Map(readings.map((reading) => [reading.longreadId, reading.status]));
     return rows.map((row) => ({
-      longreadId: row.longreadId, title: row.longread.title, dueAt: row.dueAt,
+      longreadId: row.longreadId, title: row.longread.title, dueAt: row.dueAt, source: row.source,
       status: status.get(row.longreadId) === 'completed' ? 'completed' as const : status.has(row.longreadId) ? 'in_progress' as const : 'not_started' as const,
     }));
   }
@@ -216,6 +216,27 @@ export class LongreadAssignmentsService implements OnModuleInit {
         if (!done) await tx.notification.create({ data: this.notification(row.organizationId, row.userId, row.longreadId, row.longread.title, row.dueAt, 'longread_due_soon') });
       });
     }
+  }
+
+  async addAssignments(
+    tx: Prisma.TransactionClient,
+    longread: { id: string; organizationId: string; title: string },
+    userIds: string[],
+    dueAt: Date,
+    source: 'rule' | 'catalog',
+  ) {
+    if (!userIds.length) return [];
+    const rows = await tx.longreadAssignment.createManyAndReturn({
+      data: userIds.map((userId) => ({ organizationId: longread.organizationId, longreadId: longread.id, userId, dueAt, source })),
+      skipDuplicates: true,
+      select: { userId: true },
+    });
+    if (rows.length) {
+      await tx.notification.createMany({
+        data: rows.map(({ userId }) => this.notification(longread.organizationId, userId, longread.id, longread.title, dueAt, 'longread_assigned')),
+      });
+    }
+    return rows;
   }
 
   private notification(organizationId: string, userId: string, longreadId: string, longreadTitle: string, dueAt: Date, type: string) {

@@ -604,6 +604,8 @@ model User {
   assessmentFeedbackResponses AssessmentFeedbackResponse[]
   assessmentAssignments AssessmentAssignment[]
   longreadAssignments   LongreadAssignment[]
+  longreadRulesCreated  LongreadAssignmentRule[]
+  longreadRuleRuns      LongreadAssignmentRuleRun[]
   longreadLinkAccess    LongreadLinkAccess[]
   longreadReaderMarks   LongreadReaderMark[]
 
@@ -2594,6 +2596,18 @@ model LongreadDocument {
 
 /// PR 546: the longread as an entity of its own (like a checklist or a test). For now every longread still has exactly one
 /// document and one placement (its lesson); later PRs move reading, progress and files onto this table.
+enum LongreadAssignmentSource {
+  manual
+  rule
+  catalog
+}
+
+enum LongreadRuleTarget {
+  department
+  group
+  role
+}
+
 model Longread {
   id             String              @id @default(uuid()) @db.Uuid
   organizationId String              @map("organization_id") @db.Uuid
@@ -2617,6 +2631,11 @@ model Longread {
   exchangeCode   LongreadExchangeCode?
   readings       LongreadReading[]
   assignments    LongreadAssignment[]
+  catalogListed  Boolean             @default(false) @map("catalog_listed")
+  catalogDescription String?         @map("catalog_description")
+  catalogCoverUrl String?            @map("catalog_cover_url")
+  catalogDueDays Int                 @default(30) @map("catalog_due_days")
+  assignmentRules LongreadAssignmentRule[]
   linkAccess     LongreadLinkAccess[]
   resets         LongreadProgressReset[]
   assessments    Assessment[]
@@ -2625,6 +2644,7 @@ model Longread {
   @@unique([organizationId, slug])
   @@index([organizationId, deletedAt])
   @@index([organizationId, folderId])
+  @@index([organizationId, catalogListed, deletedAt])
   @@map("longreads")
 }
 
@@ -2671,6 +2691,7 @@ model LongreadAssignment {
   organizationId String       @map("organization_id") @db.Uuid
   userId         String       @map("user_id") @db.Uuid
   dueAt          DateTime     @map("due_at") @db.Timestamptz
+  source         LongreadAssignmentSource @default(manual)
   remindedAt     DateTime?    @map("reminded_at") @db.Timestamptz
   longread       Longread     @relation(fields: [longreadId], references: [id], onDelete: Cascade)
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -2680,6 +2701,38 @@ model LongreadAssignment {
   @@index([organizationId, userId, dueAt])
   @@index([remindedAt, dueAt])
   @@map("longread_assignments")
+}
+
+model LongreadAssignmentRule {
+  id          String             @id @default(uuid()) @db.Uuid
+  longreadId  String             @map("longread_id") @db.Uuid
+  createdBy   String?            @map("created_by") @db.Uuid
+  target      LongreadRuleTarget
+  targetId    String             @map("target_id")
+  dueDays     Int                @map("due_days")
+  enabled     Boolean            @default(true)
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  longread    Longread           @relation(fields: [longreadId], references: [id], onDelete: Cascade)
+  creator     User?              @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+  runs        LongreadAssignmentRuleRun[]
+
+  @@index([enabled, id])
+  @@index([longreadId, createdAt])
+  @@index([createdBy])
+  @@map("longread_assignment_rules")
+}
+
+model LongreadAssignmentRuleRun {
+  ruleId      String                 @map("rule_id") @db.Uuid
+  userId      String                 @map("user_id") @db.Uuid
+  assignedAt  DateTime               @map("assigned_at") @db.Timestamptz
+  rule        LongreadAssignmentRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  user        User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([ruleId, userId])
+  @@index([ruleId, assignedAt, userId])
+  @@index([userId])
+  @@map("longread_assignment_rule_runs")
 }
 
 /// PR 552: a signed-in person who opened the longread link. Revoking or renewing the link deletes these rows.

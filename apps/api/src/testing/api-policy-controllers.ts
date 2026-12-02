@@ -27,6 +27,7 @@ import { LearnerDashboardController } from '../modules/learner-dashboard/learner
 import { LibraryFoldersController } from '../modules/library-folders/library-folders.controller.js';
 import { LessonsController } from '../modules/lessons/lessons.controller.js';
 import { LongreadFilesController } from '../modules/longreads/longread-files.controller.js';
+import { LongreadAccessController } from '../modules/longreads/longread-access.controller.js';
 import { LongreadAssignmentsController } from '../modules/longreads/longread-assignments.controller.js';
 import { LongreadEntityController } from '../modules/longreads/longread-entity.controller.js';
 import { LongreadEntityFilesController } from '../modules/longreads/longread-entity-files.controller.js';
@@ -85,6 +86,7 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'lessons/lessons.controller.ts', Controller: LessonsController },
   { file: 'longreads/longread-files.controller.ts', Controller: LongreadFilesController },
   { file: 'longreads/longreads.controller.ts', Controller: LongreadsController },
+  { file: 'longreads/longread-access.controller.ts', Controller: LongreadAccessController },
   { file: 'longreads/longread-assignments.controller.ts', Controller: LongreadAssignmentsController },
   { file: 'ai/ai.controller.ts', Controller: AiController },
   { file: 'longreads/longread-entity.controller.ts', Controller: LongreadEntityController },

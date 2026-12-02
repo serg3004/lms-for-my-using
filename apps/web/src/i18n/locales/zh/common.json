@@ -2763,6 +2763,36 @@
     "contentsTitle": "内容",
     "previousLesson": "← 上一课"
   },
+  "longreadAccess": {
+    "title": "管理访问权限",
+    "rules": "自动分配规则",
+    "dueDays": "从分配日起计算的期限（天）",
+    "days": "天数：{{count}}",
+    "addRule": "添加规则",
+    "enable": "启用",
+    "disable": "停用",
+    "history": "分配记录",
+    "historyEmpty": "此规则尚未分配给任何人。",
+    "targetUnavailable": "接收对象不可用",
+    "catalog": "长文目录",
+    "listed": "在目录中显示",
+    "description": "描述",
+    "cover": "封面图片链接（HTTPS）",
+    "save": "保存目录设置",
+    "saved": "目录设置已保存。",
+    "enroll": "报名",
+    "enrolled": "《{{title}}》已添加到“我的资料”。",
+    "deadline": "报名后可用于阅读的天数：{{count}}",
+    "catalogEmpty": "暂时没有可用的长文。",
+    "source": "分配来源",
+    "error": "操作失败，请重试。",
+    "retry": "重试",
+    "sources": {
+      "manual": "手动分配",
+      "rule": "按规则分配",
+      "catalog": "从目录报名"
+    }
+  },
   "materials": {
     "navLink": "资料",
     "eyebrow": "课时资料",

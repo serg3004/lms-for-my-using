@@ -110,7 +110,7 @@ export const resetLongreadProgress = (longreadId: string, input: ResetLongreadPr
 export type LongreadAssignmentTarget = 'user' | 'group' | 'department';
 export type LongreadReadingStatus = 'not_started' | 'in_progress' | 'completed';
 export type LongreadAssigned = { linkEnabled: boolean; items: { userId: string; name: string; dueAt: string; status: LongreadReadingStatus }[] };
-export type MyLongread = { longreadId: string; title: string; dueAt: string; status: LongreadReadingStatus };
+export type MyLongread = { longreadId: string; title: string; dueAt: string; status: LongreadReadingStatus; source: LongreadAssignmentSource };
 const assignPath = (id: string) => `/longreads/${encodeURIComponent(id)}`;
 export const listMyLongreads = (signal?: AbortSignal) => apiRequest<MyLongread[]>('/longreads/standalone/mine', { signal });
 export const listAssignableLongreads = (signal?: AbortSignal) => apiRequest<{ id: string; title: string }[]>('/longreads/standalone/assignable', { signal });
@@ -151,3 +151,37 @@ export const importLongreadFile = (file: File) => {
 };
 export const redeemLongreadExchangeCode = (code: string) =>
   apiRequest<{ id: string; title: string }>('/longreads/exchange/redeem', { method: 'POST', body: JSON.stringify({ code }) }, UPLOAD_TIMEOUT_MS);
+
+export type LongreadAssignmentSource = 'manual' | 'rule' | 'catalog';
+export type LongreadRuleTarget = 'department' | 'group' | 'role';
+export type LongreadRuleInput = { target: LongreadRuleTarget; targetId: string; dueDays: number };
+export type LongreadCatalogSettings = {
+  catalogListed: boolean;
+  catalogDescription: string | null;
+  catalogCoverUrl: string | null;
+  catalogDueDays: number;
+};
+export type LongreadAccessSettings = {
+  rules: (LongreadRuleInput & { id: string; enabled: boolean })[];
+  departments: { id: string; name: string }[];
+  groups: { id: string; name: string }[];
+  catalog: LongreadCatalogSettings | null;
+};
+type LongreadRuleHistory = { items: { userId: string; name: string; assignedAt: string }[]; hasNext: boolean };
+type LongreadCatalogItem = Omit<LongreadCatalogSettings, 'catalogListed'> & { id: string; title: string };
+
+export const getLongreadAccessSettings = (id: string, signal?: AbortSignal) =>
+  apiRequest<LongreadAccessSettings>(`${assignPath(id)}/access-settings`, { signal });
+export const createLongreadRule = (id: string, input: LongreadRuleInput) =>
+  apiRequest<{ id: string }>(`${assignPath(id)}/assignment-rules`, { method: 'POST', body: JSON.stringify(input) });
+const rulePath = (id: string, ruleId: string) => `${assignPath(id)}/assignment-rules/${encodeURIComponent(ruleId)}`;
+export const setLongreadRuleEnabled = (id: string, ruleId: string, enabled: boolean) =>
+  apiRequest<{ enabled: boolean }>(rulePath(id, ruleId), { method: 'PATCH', body: JSON.stringify({ enabled }) });
+export const listLongreadRuleHistory = (id: string, ruleId: string, page: number, signal?: AbortSignal) =>
+  apiRequest<LongreadRuleHistory>(`${rulePath(id, ruleId)}/history?page=${page}`, { signal });
+export const saveLongreadCatalogSettings = (id: string, input: LongreadCatalogSettings) =>
+  apiRequest<LongreadCatalogSettings>(`${assignPath(id)}/catalog`, { method: 'PUT', body: JSON.stringify(input) });
+export const listLongreadCatalog = (signal?: AbortSignal) =>
+  apiRequest<LongreadCatalogItem[]>('/longreads/standalone/catalog', { signal });
+export const enrollLongread = (id: string) =>
+  apiRequest<{ enrolled: true }>(`${assignPath(id)}/catalog/enroll`, { method: 'POST' });

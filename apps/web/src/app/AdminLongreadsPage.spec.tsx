@@ -29,10 +29,14 @@ const confirmButton = () => {
   return Array.from(dialog.querySelectorAll('button')).find((node) => node.textContent === 'Удалить') as HTMLElement;
 };
 
+const mountedRoots: ReturnType<typeof createRoot>[] = [];
+
 async function mount(path = '/admin/longreads') {
   const host = document.createElement('div');
   document.body.append(host);
-  await act(async () => { createRoot(host).render(<MemoryRouter initialEntries={[path]}><AdminLongreadsPage /></MemoryRouter>); });
+  const root = createRoot(host);
+  mountedRoots.push(root);
+  await act(async () => { root.render(<MemoryRouter initialEntries={[path]}><AdminLongreadsPage /></MemoryRouter>); });
   await act(async () => { await Promise.resolve(); });
   return host;
 }
@@ -48,7 +52,7 @@ describe('AdminLongreadsPage (PR 550)', () => {
     api.listCourses.mockResolvedValue({ items: [{ id: 'c1', title: 'Course A' }], total: 1 });
     api.listLibraryFolders.mockResolvedValue({ folders: [folder], rootItemCount: 1, itemCount: 2 });
   });
-  afterEach(() => { document.body.innerHTML = ''; vi.clearAllMocks(); });
+  afterEach(async () => { await act(async () => { mountedRoots.splice(0).forEach((root) => root.unmount()); }); document.body.innerHTML = ''; vi.clearAllMocks(); });
 
   it('shows the root level: the folder row and the longread that lies in no folder, with state and courses', async () => {
     const host = await mount();
