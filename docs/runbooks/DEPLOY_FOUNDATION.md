@@ -192,3 +192,8 @@ All such statements require `LIVE-VERIFY` evidence.
 - `docs/contracts/STORAGE_UPLOAD_STATUS.md`
 - `infra/railway/README.md`
 - `docs/quality/READINESS_AND_SECURITY_GATES.md`
+## Optional AI image animation
+
+Keep `AI_ANIMATION_ENDPOINT` empty to disable the adapter. To connect a service, set `AI_PROVIDER=off` and configure `AI_ANIMATION_ENDPOINT` on the API service. Use an HTTPS adapter that implements the [request and response contract](../architecture/adr/ADR_AI_LAYER_OFF_BY_DEFAULT.md#адаптер-анимации-изображений-pr-599). If the adapter requires a Bearer token, set `AI_ANIMATION_API_KEY` in the deployment secret store.
+
+After deploying, an organization administrator confirms the current consent and enables the image animation feature. Verify it in a test organization with an image approved for external processing. Check the draft before accepting it and confirm that the new file passes scanning. Clear the endpoint and redeploy to disable animation across all organizations.

@@ -1,3 +1,5 @@
+import { characterContentSchema } from '@lms/shared/longread-visual';
+import { Character } from '../longread-character/Character.js';
 import { BlockAppearance } from '../longread-theme/BlockAppearance.js';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -34,6 +36,10 @@ export function PageBlock({ block, t, preview = false }: { block: EditorBlock; t
     return <BlockAppearance settings={block.settings}>
       <span className={`admin-btn admin-btn--${block.content.color === 'danger' || block.content.color === 'secondary' ? block.content.color : 'primary'}`}>{String(block.content.label || t('longreadProgress.continue'))}</span>
     </BlockAppearance>;
+  }
+  if (preview && block.type === 'character') {
+    const character = characterContentSchema.safeParse(block.content);
+    return character.success ? <Character value={character.data} preview still /> : null;
   }
   const icon = mediaIcons[block.type];
   if (icon && (preview || block.type === 'exercise')) {

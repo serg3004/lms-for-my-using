@@ -4,19 +4,20 @@ import { CHARACTER_ACTIONS, CHARACTER_HEROES, characterContentSchema, type Longr
 import { reportReaderInteraction } from '../longread-reader/readerInteractionEvent.js';
 import './character.css';
 
-export function Character({ value, preview = false }: { value: LongreadCharacter; preview?: boolean }) {
+export function Character({ value, preview = false, still = false }: { value: LongreadCharacter; preview?: boolean; still?: boolean }) {
   const { t } = useTranslation();
   const figure = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
   const [choice, setChoice] = useState<boolean | null>(null);
   useEffect(() => {
+    if (still) return;
     if (!figure.current || typeof IntersectionObserver === 'undefined') { setVisible(true); return; }
     const observer = new IntersectionObserver(([entry]) => setVisible(Boolean(entry?.isIntersecting)));
     observer.observe(figure.current);
     return () => observer.disconnect();
-  }, []);
+  }, [still]);
   const [ended, setEnded] = useState(false);
-  const playing = !ended && visible && (choice ?? (preview || value.trigger === 'visible'));
+  const playing = !still && !ended && visible && (choice ?? (preview || value.trigger === 'visible'));
   const faceOnly = value.hero === 'smiley';
   const happy = ['smile', 'celebrate', 'thumbsUp', 'wink'].includes(value.action);
   const duration = value.action === 'run' ? 0.35 : value.action === 'walk' ? 1.15 : 0.8;
