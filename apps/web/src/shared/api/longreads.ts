@@ -49,7 +49,21 @@ export const listLongreads = (query: LongreadListQuery = {}, signal?: AbortSigna
   return apiRequest<LongreadList>(`/longreads${params.size ? `?${params}` : ''}`, { signal });
 };
 /** Creates a longread outside any course; `folderId` puts it into an open folder (administrators only). */
-export const createLongread = (title: string, folderId?: string | null) => apiRequest<{ id: string; title: string }>('/longreads', { method: 'POST', body: JSON.stringify({ title, ...(folderId ? { folderId } : {}) }) });
+export const createLongread = (title: string, folderId?: string | null, template?: { templateId: string; language: TemplateLanguage }) =>
+  apiRequest<{ id: string; title: string }>('/longreads', { method: 'POST', body: JSON.stringify({ title, ...(folderId ? { folderId } : {}), ...(template ?? {}) }) });
+
+/** PR 598: templates a new longread can start from (built-in ones and the organization's own). */
+export type TemplateLanguage = 'ru' | 'en' | 'kk' | 'zh';
+type TemplateOutline = { id: string; name: string; description: string | null; chapterCount: number; chapterTitles: string[]; preview: string };
+export type LongreadTemplates = {
+  builtIn: (TemplateOutline & { accent: string; icon: string })[];
+  organization: (TemplateOutline & { createdAt: string; canDelete: boolean })[];
+};
+export const listLongreadTemplates = (language: TemplateLanguage, signal?: AbortSignal) => apiRequest<LongreadTemplates>(`/longreads/templates?${new URLSearchParams({ language })}`, { signal });
+/** Keeps the structure, settings and look of the longread; files, tests and results are not part of a template. */
+export const saveLongreadTemplate = (longreadId: string, input: { name: string; description?: string; language: TemplateLanguage }) =>
+  apiRequest<{ id: string; name: string }>(`/longreads/${encodeURIComponent(longreadId)}/template`, { method: 'POST', body: JSON.stringify(input) });
+export const deleteLongreadTemplate = (templateId: string) => apiRequest<{ id: string }>(`/longreads/templates/${encodeURIComponent(templateId)}`, { method: 'DELETE' });
 /** Uses the longread in a course: a lesson of that course shows the same document. */
 export const attachLongread = (id: string, input: { courseId: string; required?: boolean }) =>
   apiRequest<LongreadInfo>(`/longreads/${encodeURIComponent(id)}/placements`, { method: 'POST', body: JSON.stringify({ courseId: input.courseId, required: input.required ?? true }) });

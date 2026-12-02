@@ -81,6 +81,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `LongreadReaderMark` |
 | `LongreadReading` |
 | `LongreadRevision` |
+| `LongreadTemplate` |
 | `ManagerGroup` |
 | `MaterialFileDeletionAudit` |
 | `Membership` |

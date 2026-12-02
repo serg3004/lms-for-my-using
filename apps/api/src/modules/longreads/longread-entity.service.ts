@@ -9,6 +9,7 @@ import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
 import { CourseAccessPolicy, type CourseScopedUser } from '../course-access/public.js';
 import { LONGREAD_SCHEMA_VERSION } from './longread-blocks.js';
+import { withFreshIds, type TemplateContent } from './longread-template-content.js';
 import { longreadSettingsSchema } from './longreads.schemas.js';
 import { LongreadsService } from './longreads.service.js';
 
@@ -113,8 +114,11 @@ export class LongreadEntityService {
     return { theme };
   }
 
-  /** A longread that belongs to no course yet: one document with one empty chapter. */
-  async create(user: CourseScopedUser, title: string, folderId: string | null = null) {
+  /**
+   * A longread that belongs to no course yet: one document with one empty chapter, or, with a template (PR 598), the chapters, blocks and
+   * settings of the template. The new longread keeps no link to the template: changing one never changes the other.
+   */
+  async create(user: CourseScopedUser, title: string, folderId: string | null = null, template: TemplateContent | null = null) {
     await this.longreads.ensureEnabled(user.organizationId);
     // Folders are managed by administrators; a longread of an instructor is created at the root level.
     if (folderId && this.policy.isInstructorScoped(user)) throw new ForbiddenException('Not allowed');
@@ -125,10 +129,23 @@ export class LongreadEntityService {
       const longread = await tx.longread.create({
         data: { id, organizationId: user.organizationId, title, slug: `longread-${id.slice(0, 8)}`, createdBy: user.id, folderId }, select: { id: true, title: true },
       });
+      const settings = template ? { ...template.settings, ...(template.settings.theme ? {} : theme ? { theme } : {}) } : theme ? { theme } : {};
       const document = await tx.longreadDocument.create({
-        data: { organizationId: user.organizationId, longreadId: id, schemaVersion: LONGREAD_SCHEMA_VERSION, settings: longreadSettingsSchema.parse(theme ? { theme } : {}) }, select: { id: true },
+        data: { organizationId: user.organizationId, longreadId: id, schemaVersion: LONGREAD_SCHEMA_VERSION, settings: longreadSettingsSchema.parse(settings) }, select: { id: true },
       });
-      await tx.longreadChapter.create({ data: { organizationId: user.organizationId, documentId: document.id, order: 0, title: 'Глава 1', anchor: newAnchor() } });
+      if (!template) {
+        await tx.longreadChapter.create({ data: { organizationId: user.organizationId, documentId: document.id, order: 0, title: 'Глава 1', anchor: newAnchor() } });
+        return longread;
+      }
+      const chapters = withFreshIds(template.chapters, randomUUID).map((chapter) => ({ ...chapter, id: randomUUID(), anchor: newAnchor() }));
+      await tx.longreadChapter.createMany({ data: chapters.map(({ id, title, anchor, hidden, background }, order) => ({
+        id, title, anchor, hidden, background: background ?? null, documentId: document.id, organizationId: user.organizationId, order,
+      })) });
+      const blocks = chapters.flatMap((chapter) => chapter.blocks.map(({ content, settings: blockSettings, title: blockTitle, hidden, type, schemaVersion }, order) => ({
+        type, schemaVersion, hidden, title: blockTitle ?? null, content: content as Prisma.InputJsonObject,
+        ...(blockSettings ? { settings: blockSettings as Prisma.InputJsonObject } : {}), chapterId: chapter.id, organizationId: user.organizationId, order,
+      })));
+      if (blocks.length) await tx.longreadBlock.createMany({ data: blocks });
       return longread;
     });
     await this.auditLog.record({

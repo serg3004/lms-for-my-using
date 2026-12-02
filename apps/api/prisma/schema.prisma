@@ -448,6 +448,7 @@ model Organization {
   auditLogs                  AuditLog[]
   aiSettings                 OrganizationAiSettings?
   aiRequests                 AiRequestLog[]
+  longreadTemplates          LongreadTemplate[]
   notifications              Notification[]
   checklists                 Checklist[]
   assessmentFolders          AssessmentFolder[]
@@ -3092,4 +3093,24 @@ model LongreadChapterFeedback {
   @@index([longreadId, updatedAt, id])
   @@index([updatedAt])
   @@map("longread_chapter_feedback")
+}
+
+/// PR 598: a longread template of the organization: the structure, settings and look of a longread, without files, tests, results or people.
+model LongreadTemplate {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  name           String
+  description    String?
+  /// Who saved it; null if that person is gone. The creator and an administrator may delete it.
+  createdBy      String?      @map("created_by") @db.Uuid
+  chapterCount   Int          @map("chapter_count")
+  /// `{ settings, chapters }` in the shape of the longread draft; checked on save and again on use.
+  content        Json
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt      DateTime?    @map("deleted_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, deletedAt])
+  @@map("longread_templates")
 }

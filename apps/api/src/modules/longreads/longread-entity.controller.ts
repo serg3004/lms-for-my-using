@@ -9,6 +9,7 @@ import type { AuthenticatedRequest } from '../auth/public.js';
 import { resolveLongreadEmbed } from './longread-embed.js';
 import { fetchLinkPreview } from './longread-link-preview.js';
 import { LongreadEntityService } from './longread-entity.service.js';
+import { LongreadTemplatesService, saveTemplateSchema, templateLanguageSchema } from './longread-templates.service.js';
 import { LongreadExercisesService } from './longread-exercises.service.js';
 import { LongreadQuestionBankService } from './longread-question-bank.service.js';
 import { LongreadProgressService, resetProgressSchema } from './longread-progress.service.js';
@@ -20,7 +21,9 @@ import { longreadPositionSchema, longreadPreviewQuerySchema, longreadReaderQuery
 
 const revisionSchema = z.object({ revision: z.number().int().min(1) }).strict();
 const titleSchema = z.object({ title: z.string().trim().min(1).max(200) }).strict();
-const createSchema = titleSchema.extend({ folderId: z.string().uuid().nullable().optional() }).strict();
+/** PR 598: `templateId` starts the longread from a template (a ready-made `builtin:…` one or one of the organization); `language` picks the text of a ready-made template. */
+const createSchema = titleSchema.extend({ folderId: z.string().uuid().nullable().optional(), templateId: z.string().min(1).max(80).optional(), language: templateLanguageSchema.optional() }).strict();
+const templateQuerySchema = z.object({ language: templateLanguageSchema.optional() }).strict();
 /** PR 551: the list of longreads, filtered, sorted and paged on the server. `folderId=root` is the level outside any folder. */
 const listQuerySchema = z.object({
   search: z.string().trim().max(100).optional(), status: z.enum(['published', 'draft']).optional(),
@@ -43,6 +46,7 @@ const courseQuerySchema = longreadReaderQuerySchema.extend({ courseId: z.string(
 export class LongreadEntityController {
   constructor(
     private readonly entities: LongreadEntityService,
+    private readonly templates: LongreadTemplatesService,
     private readonly longreads: LongreadsService,
     private readonly versions: LongreadVersionsService,
     private readonly reader: LongreadReaderService,
@@ -60,9 +64,24 @@ export class LongreadEntityController {
 
   @Post()
   @Roles(...rolePolicies.lessonsCreate)
-  create(@Body() body: unknown, @Req() req: AuthenticatedRequest) {
+  async create(@Body() body: unknown, @Req() req: AuthenticatedRequest) {
     const input = createSchema.parse(body);
-    return this.entities.create(req.currentUser!, input.title, input.folderId ?? null);
+    const user = req.currentUser!;
+    const template = input.templateId ? await this.templates.resolve(user, input.templateId, input.language ?? 'ru') : null;
+    return this.entities.create(user, input.title, input.folderId ?? null, template);
+  }
+
+  /** PR 598: the template catalog. Declared before `:id` so the word is never read as an id. */
+  @Get('templates')
+  @Roles(...rolePolicies.lessonsCreate)
+  listTemplates(@Query() query: unknown, @Req() req: AuthenticatedRequest) {
+    return this.templates.list(req.currentUser!, templateQuerySchema.parse(query).language ?? 'ru');
+  }
+
+  @Delete('templates/:templateId')
+  @Roles(...rolePolicies.lessonsCreate)
+  removeTemplate(@Param('templateId', ParseUUIDPipe) templateId: string, @Req() req: AuthenticatedRequest) {
+    return this.templates.remove(req.currentUser!, templateId);
   }
 
   /** PR 557: the look new longreads start with. Declared before `:id` so the word is never read as an id. */
@@ -88,6 +107,13 @@ export class LongreadEntityController {
   @Roles(...rolePolicies.lessonsCreate)
   rename(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
     return this.entities.rename(id, req.currentUser!, titleSchema.parse(body).title);
+  }
+
+  /** PR 598: saves the draft of the longread as a template of the organization (no files, tests, results or people). */
+  @Post(':id/template')
+  @Roles(...rolePolicies.lessonsCreate)
+  saveAsTemplate(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
+    return this.templates.save(req.currentUser!, id, saveTemplateSchema.parse(body));
   }
 
   /** PR 593: deleting needs the longread to be out of every course first (take it out with «Disconnect from course»). */
