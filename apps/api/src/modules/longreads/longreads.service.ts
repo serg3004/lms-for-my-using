@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util';
+import { activeEditorLeases } from './longread-editor-leases.js';
 import { longreadBlockSettingsSchema } from '@lms/shared/longread-theme';
 import { checkLongreadFiles } from './longread-file-references.js';
 import { documentWhere, placementLessons, refKey, refLessonId, type DocRef } from './longread-document-ref.js';
@@ -107,9 +109,9 @@ export class LongreadsService {
     }
   }
 
-  async getDraft(ref: DocRef, organizationId: string) {
-    await this.ensureEnabled(organizationId);
-    const document = await this.prisma.longreadDocument.findFirst({
+  async getDraft(ref: DocRef, organizationId: string, db: Tx = this.prisma) {
+    await this.ensureEnabled(organizationId, db);
+    const document = await db.longreadDocument.findFirst({
       where: documentWhere(ref, organizationId),
       include: {
         longread: { select: { createdBy: true } },
@@ -118,7 +120,7 @@ export class LongreadsService {
     });
     if (!document) throw new NotFoundException('Longread not found');
     // The lesson the files and exercises of the document hang on: the one asked for, otherwise the first course it is used in.
-    const lessonId = (await placementLessons(this.prisma, organizationId, document.id, refLessonId(ref)))[0]?.lessonId ?? refLessonId(ref);
+    const lessonId = (await placementLessons(db, organizationId, document.id, refLessonId(ref)))[0]?.lessonId ?? refLessonId(ref);
 
     return {
       lessonId,
@@ -175,10 +177,10 @@ export class LongreadsService {
       }
     }
 
-    const revision = await this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       const document = await tx.longreadDocument.findFirst({
         where: documentWhere(ref, organizationId),
-        select: { id: true, draftRevision: true },
+        select: { id: true, draftRevision: true, longreadId: true },
       });
       if (!document) throw new NotFoundException('Longread not found');
 
@@ -193,6 +195,34 @@ export class LongreadsService {
       if (swapped.count === 0) {
         const current = await tx.longreadDocument.findUnique({ where: { id: document.id }, select: { draftRevision: true } });
         throw new ConflictException({ message: 'Longread was changed by someone else', currentRevision: current?.draftRevision ?? null });
+      }
+
+      const locked = await tx.longreadDocument.findUniqueOrThrow({ where: { id: document.id }, select: { editorLeases: true } });
+      for (const lease of activeEditorLeases(locked.editorLeases)) {
+        if (lease.userId === actorId) continue;
+        if (lease.kind === 'chapter') {
+          const current = await tx.longreadChapter.findFirst({ where: { id: lease.id, documentId: document.id } });
+          if (!current) continue;
+          const index = input.chapters.findIndex(({ id }) => id === lease.id);
+          const next = input.chapters[index];
+          if (next && index === current.order && next.title === current.title && next.hidden === current.hidden
+            && (next.cover === undefined || isDeepStrictEqual(next.cover, current.cover))
+            && (next.background === undefined || next.background === current.background)) continue;
+        } else {
+          const current = await tx.longreadBlock.findFirst({ where: { id: lease.id, chapter: { documentId: document.id } } });
+          if (!current) continue;
+          const chapterIndex = input.chapters.findIndex(({ blocks }) => blocks.some(({ id }) => id === lease.id));
+          const chapter = input.chapters[chapterIndex];
+          const index = chapter?.blocks.findIndex(({ id }) => id === lease.id) ?? -1;
+          const next = chapter?.blocks[index];
+          if (next && chapter?.id === current.chapterId && index === current.order
+            && next.type === current.type && next.schemaVersion === current.schemaVersion
+            && (next.title === undefined || next.title === current.title)
+            && (next.hidden === undefined || next.hidden === current.hidden)
+            && (next.settings === undefined || isDeepStrictEqual(next.settings, current.settings))
+            && isDeepStrictEqual(validated[chapterIndex]?.[index], current.content)) continue;
+        }
+        throw new ConflictException('Longread content is being edited');
       }
 
       await checkLongreadFiles(tx, document.id, input);
@@ -253,11 +283,17 @@ export class LongreadsService {
       }
       // Move retained blocks before deleting chapters, whose deletion cascades to their remaining blocks.
       if (dropChapters.length) await tx.longreadChapter.deleteMany({ where: { id: { in: dropChapters }, documentId: document.id } });
-      return input.revision + 1;
+      if (document.longreadId) {
+        await tx.auditLog.create({ data: {
+          organizationId, actorId, action: 'longread.updated', targetType: 'longread', targetId: document.longreadId,
+          summary: 'Updated longread draft', metadata: { revision: input.revision + 1, operation: 'saved', chapters: input.chapters.length, blocks: blockCount },
+        } });
+      }
+      return this.getDraft(ref, organizationId, tx);
     });
 
-    await this.recordUpdated(ref, organizationId, actorId, revision, input.chapters.length, blockCount);
-    return this.getDraft(ref, organizationId);
+    if (!result.longreadId) await this.recordUpdated(ref, organizationId, actorId, result.revision, input.chapters.length, blockCount);
+    return result;
   }
 
   /** Deep copy of a chapter (blocks and nested ids included) placed right after the original. */
@@ -289,6 +325,11 @@ export class LongreadsService {
         throw new ConflictException({ message: 'Longread was changed by someone else', currentRevision: current?.draftRevision ?? null });
       }
 
+      const { editorLeases } = await tx.longreadDocument.findUniqueOrThrow({ where: { id: document.id }, select: { editorLeases: true } });
+      const lockedChapterIds = activeEditorLeases(editorLeases).filter(({ kind, userId }) => kind === 'chapter' && userId !== actorId).map(({ id }) => id);
+      if (lockedChapterIds.length && await tx.longreadChapter.count({ where: { id: { in: lockedChapterIds }, documentId: document.id, order: { gt: source.order } } })) {
+        throw new ConflictException('Longread content is being edited');
+      }
       await tx.longreadChapter.updateMany({ where: { documentId: document.id, order: { gt: source.order } }, data: { order: { increment: 1 } } });
       const copy = await tx.longreadChapter.create({
         data: {

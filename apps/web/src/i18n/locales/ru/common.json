@@ -4297,6 +4297,22 @@
     "chapterCover": "Глава {{number}} «{{chapter}}», обложка",
     "blockLocation": "Глава {{number}} «{{chapter}}», блок {{block}}"
   },
+  "longreadCollaboration": {
+    "title": "Совместная работа",
+    "editing": "Сейчас правит {{name}}",
+    "loading": "Загрузка…",
+    "error": "Не удалось выполнить действие.",
+    "search": "Поиск сотрудника",
+    "find": "Найти",
+    "recipient": "Редактор",
+    "choose": "Выберите сотрудника",
+    "emptyCandidates": "Подходящих сотрудников нет.",
+    "invite": "Пригласить",
+    "history": "Журнал изменений",
+    "unknown": "Автор неизвестен",
+    "emptyHistory": "Изменений пока нет.",
+    "success": "Доступ к редактированию предоставлен."
+  },
   "longreadCanvas": {
     "gallery": "Галерея блоков",
     "search": "Поиск по названию",

@@ -4297,6 +4297,22 @@
     "chapterCover": "{{number}}-тарау «{{chapter}}», мұқаба",
     "blockLocation": "{{number}}-тарау «{{chapter}}», {{block}}-блок"
   },
+  "longreadCollaboration": {
+    "title": "Бірлескен жұмыс",
+    "editing": "{{name}} өңдеп жатыр",
+    "loading": "Жүктелуде…",
+    "error": "Әрекетті орындау мүмкін болмады.",
+    "search": "Қызметкерді іздеу",
+    "find": "Іздеу",
+    "recipient": "Редактор",
+    "choose": "Қызметкерді таңдаңыз",
+    "emptyCandidates": "Сәйкес келетін қызметкерлер табылмады.",
+    "invite": "Шақыру",
+    "history": "Өзгерістер журналы",
+    "unknown": "Авторы белгісіз",
+    "emptyHistory": "Әзірге өзгеріс жоқ.",
+    "success": "Өңдеуге рұқсат берілді."
+  },
   "longreadCanvas": {
     "gallery": "Блоктар галереясы",
     "search": "Атауы бойынша іздеу",

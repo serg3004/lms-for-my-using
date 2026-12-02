@@ -1,3 +1,4 @@
+import { assertNoForeignLeases } from './longread-editor-leases.js';
 import { metricBlockId } from './longread-metric-block.js';
 import { incompleteLongreadLanguages, remapLongreadTranslations } from '@lms/shared/longread-translations';
 import { randomUUID } from 'node:crypto';
@@ -222,6 +223,8 @@ export class LongreadVersionsService {
         throw new ConflictException({ message: 'Longread was changed by someone else', currentRevision: current?.draftRevision ?? null });
       }
 
+      const { editorLeases } = await tx.longreadDocument.findUniqueOrThrow({ where: { id: found.id }, select: { editorLeases: true } });
+      assertNoForeignLeases(editorLeases, actorId);
       await tx.longreadChapter.deleteMany({ where: { documentId: found.id } });
       const settings = readSettings(revision.settings);
       const translatedBlockIds = new Map<string, string>();

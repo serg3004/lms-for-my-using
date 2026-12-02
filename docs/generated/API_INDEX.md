@@ -415,9 +415,12 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/longreads/{id}/chapter-feedback` | `LongreadInteractions` | `bearer` |
 | `PUT` | `/api/v1/longreads/{id}/chapter-feedback` | `LongreadInteractions` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/chapters/{chapterId}/duplicate` | `LongreadEntity` | `bearer` |
+| `GET` | `/api/v1/longreads/{id}/collaborators` | `LongreadEntity` | `bearer` |
+| `POST` | `/api/v1/longreads/{id}/collaborators` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/completion` | `LongreadEntity` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/draft` | `LongreadEntity` | `bearer` |
 | `PUT` | `/api/v1/longreads/{id}/draft` | `LongreadEntity` | `bearer` |
+| `POST` | `/api/v1/longreads/{id}/editor-presence` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/embed/resolve` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/exchange/code` | `LongreadExchange` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/exchange/export` | `LongreadExchange` | `bearer` |
