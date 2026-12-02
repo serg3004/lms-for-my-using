@@ -1,3 +1,4 @@
+import { localizeLongread, longreadLanguageSchema, longreadLanguages, type LongreadLanguage } from '@lms/shared/longread-translations';
 import { learningHistorySchema, type VersionLearning } from '@lms/shared/longread-progress';
 import { Prisma } from '@prisma/client';
 import { completionState, completionView, chapterAccessible } from './longread-completion.js';
@@ -12,7 +13,7 @@ import { readerView, readingState, validHeading, visibleReaderChapters, type Rea
 import type { LongreadPositionInput } from './longreads.schemas.js';
 import type { DocRef } from './longread-document-ref.js';
 
-type ReaderActor = Pick<CurrentUser, 'id' | 'organizationId' | 'roles'>;
+type ReaderActor = Pick<CurrentUser, 'id' | 'organizationId' | 'roles'> & Partial<Pick<CurrentUser, 'locale'>>;
 /** Where a person reads: through a course lesson (a string is a lesson id) or on their own, without a course. */
 export type ReadPlace = string | { lessonId: string } | { longreadId: string };
 const standaloneOf = (place: ReadPlace) => (typeof place === 'object' && 'longreadId' in place ? place.longreadId : null);
@@ -55,25 +56,28 @@ export class LongreadReaderService {
     const { organizationId, id: userId } = actor;
     const where = await this.assertReadable(place, actor);
     const published = where.longreadId
-      ? await this.versions.readPublishedStandalone(where.longreadId, organizationId, userId)
-      : await this.versions.readPublished(where.lessonId, organizationId, userId);
+      ? await this.versions.readPublishedStandalone(where.longreadId, organizationId, userId, true)
+      : await this.versions.readPublished(where.lessonId, organizationId, userId, true);
     return { ...published, chapters: visibleReaderChapters(published.chapters) };
   }
 
-  async read(lessonId: ReadPlace, actor: ReaderActor, chapter?: string) {
-    return this.visit(lessonId, actor, { chapter });
+  async read(lessonId: ReadPlace, actor: ReaderActor, chapter?: string, language?: LongreadLanguage) {
+    return this.visit(lessonId, actor, { chapter, language });
   }
 
   async position(lessonId: ReadPlace, actor: ReaderActor, input: LongreadPositionInput) {
     return this.visit(lessonId, actor, input);
   }
 
-  async complete(lessonId: ReadPlace, actor: ReaderActor, input: { version: number; chapter: string; blockId?: string }) {
+  async complete(lessonId: ReadPlace, actor: ReaderActor, input: { version: number; chapter: string; blockId?: string; language?: LongreadLanguage }) {
     return this.visit(lessonId, actor, { ...input, action: input.blockId ? 'continue' : 'complete' });
   }
 
-  private async visit(place: ReadPlace, actor: ReaderActor, input: { chapter?: string; version?: number; headingIndex?: number | null; mode?: 'navigate' | 'bookmark'; action?: 'continue' | 'complete'; blockId?: string }) {
+  private async visit(place: ReadPlace, actor: ReaderActor, input: { chapter?: string; language?: LongreadLanguage; version?: number; headingIndex?: number | null; mode?: 'navigate' | 'bookmark'; action?: 'continue' | 'complete'; blockId?: string }) {
     const snapshot = await this.snapshot(place, actor);
+    const { translations, ...settings } = snapshot.settings;
+    const requested = input.language ?? longreadLanguageSchema.safeParse(actor.locale).data ?? translations?.primary;
+    const language = translations && requested ? (translations.versions[requested] ? requested : translations.primary) : undefined;
     const longreadId = standaloneOf(place), lessonId = lessonOf(place);
     if (input.version !== undefined && snapshot.version !== input.version) throw new ConflictException('Longread version changed');
     return this.prisma.$transaction(async (tx) => {
@@ -126,18 +130,39 @@ export class LongreadReaderService {
         headingIndex: input.mode ? input.headingIndex ?? null : previous.headingIndex, maxReached: Math.max(previous.maxReached, index) };
       // The completion policy controls access; the old cursor frontier is only a bookmark.
       const unmasked = readerView({ ...snapshot, settings: { ...snapshot.settings, readingOrder: 'free' } }, state, anchor);
-      const view = completionView({ ...unmasked, settings: snapshot.settings }, completion);
+      const view = completionView({ ...unmasked, settings }, completion);
       const shown = view.chapters[index]!;
       if (input.headingIndex !== undefined && !validHeading(shown, input.headingIndex)) throw new BadRequestException('Invalid reading heading');
       const data = {
-        longreadReadingState: { ...state, learning: history } as unknown as Prisma.InputJsonValue,
+        longreadReadingState: { ...state, learning: history, ...(language ? { language } : {}) } as unknown as Prisma.InputJsonValue,
         score: completion.percentage,
         status: completion.completed ? 'completed' as const : 'in_progress' as const,
         completedAt: completion.completed ? new Date(Math.max(...completion.chapters.filter((c) => c.required && c.completedAt).map((c) => new Date(c.completedAt!).getTime()))) : null,
       };
       if (longreadId) await tx.longreadReading.update({ where: { id: row.id }, data });
       else await tx.progress.update({ where: { id: row.id }, data });
-      return view;
+      if (!translations || !requested) return view;
+      // Localize the visible projection after the normal version, completion and access rules have run.
+      const projected = requested === translations.primary ? null : localizeLongread(translations, requested, view.chapters, settings.cover);
+      const chapters = projected?.chapters ?? view.chapters;
+      const titles = new Map(chapters.map((chapter) => [chapter.anchor, chapter.title]));
+      return {
+        ...view,
+        settings: projected && settings.cover ? { ...settings, cover: projected.cover as typeof settings.cover } : settings,
+        chapters: chapters.map((chapter) => ({ ...chapter, blocks: chapter.blocks.map((block) => {
+          const publicBlock = { ...block };
+          delete publicBlock.translationId;
+          return publicBlock;
+        }) })),
+        completion: { ...completion, chapters: completion.chapters.map((chapter) => ({ ...chapter, title: titles.get(chapter.anchor) ?? chapter.title })) },
+        language: {
+          primary: translations.primary,
+          requested,
+          available: longreadLanguages.filter((value) => value === translations.primary || translations.versions[value]),
+          fallbackChapters: projected?.fallbackChapters ?? [],
+          fallbackCover: projected?.fallbackCover ?? false,
+        },
+      };
     });
   }
 
@@ -149,7 +174,10 @@ export class LongreadReaderService {
     if (!selected) throw new NotFoundException('Longread chapter not found');
     const captured = await captureExerciseQuestions(this.prisma, { lessonId: draft.lessonId, longreadId: draft.longreadId ?? null }, organizationId, chapters);
     const projected = captured.chapters.map((chapter) => ({ ...chapter, blocks: chapter.blocks.map(({ question, ...block }) => ({ ...block, ...(question ? { question: publicExerciseQuestion(question, `preview:${block.id}`) } : {}) })) }));
-    const snapshot = { ...draft, version: draft.revision, chapters: visibleReaderChapters(projected as unknown as ReaderSnapshot['chapters']) };
+    const settings = { ...draft.settings };
+    delete settings.translations;
+    delete settings.languageVersions;
+    const snapshot = { ...draft, settings, version: draft.revision, chapters: visibleReaderChapters(projected as unknown as ReaderSnapshot['chapters']) };
     return { ...readerView(snapshot, { version: draft.revision, chapter: selected.anchor, headingIndex: null, maxReached: chapters.length - 1 }, undefined, true), draftRevision: draft.revision };
   }
 }

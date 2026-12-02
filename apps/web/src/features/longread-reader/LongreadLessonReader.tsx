@@ -1,3 +1,4 @@
+import { longreadLanguageSchema, type LongreadLanguage } from '@lms/shared/longread-translations';
 import { useSession } from '../../shared/session.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,22 +19,25 @@ export default function LongreadLessonReader({ lessonId, title, courseId, course
   const isNavigating = useRef(false);
   const current = useRef(data); current.current = data;
   const pending = useRef<AbortController | null>(null), bookmarkRequest = useRef<AbortController | null>(null);
-  const retryTarget = useRef<{ chapter: string; index?: number | null } | null>(null);
-  const load = useCallback(async (target?: { chapter: string; index?: number | null }) => {
+  type Target = { chapter: string; index?: number | null; language?: LongreadLanguage };
+  const retryTarget = useRef<Target | null>(null);
+  const load = useCallback(async (target?: Target) => {
     pending.current?.abort(); bookmarkRequest.current?.abort();
     const controller = new AbortController(); pending.current = controller;
     isNavigating.current = true; setBusy(true); setError(''); retryTarget.current = target ?? null;
     try {
       const hash = readHash(window.location.hash);
-      const original = target && current.current ? current.current : await getPublishedLongread(lessonId, hash.chapter, controller.signal);
+      const active = current.current?.lessonId === lessonId ? current.current : null;
+      const language = target?.language ?? active?.language?.requested;
+      const original = target && active ? active : await getPublishedLongread(lessonId, hash.chapter, controller.signal, language);
       if (original.version === null) throw new Error('Invalid published version');
       const saved = await saveReadingPosition(lessonId, { version: original.version, chapter: target?.chapter ?? original.navigation.chapter,
-        headingIndex: target ? target.index : hash.chapter ? hash.headingIndex ?? null : original.navigation.headingIndex, mode: 'navigate' }, controller.signal);
+        headingIndex: target ? target.index : hash.chapter ? hash.headingIndex ?? null : original.navigation.headingIndex, mode: 'navigate', ...(language ? { language } : {}) }, controller.signal);
       if (controller.signal.aborted) return;
       setScrollToChapter(!target && !!hash.chapter && hash.headingIndex === undefined);
       setData(place(saved)); setBookmarkFailed(false);
       const url = chapterHash(saved.navigation.chapter, saved.navigation.headingIndex);
-      if (target) window.history.pushState(null, '', url); else window.history.replaceState(null, '', url);
+      if (target && !target.language) window.history.pushState(null, '', url); else window.history.replaceState(null, '', url);
     } catch (cause) {
       if (!controller.signal.aborted) setError(cause instanceof ApiClientError && [403, 404].includes(cause.status) ? t('longreadReader.unavailable') : t('longreadReader.loadError'));
     } finally { if (!controller.signal.aborted) { isNavigating.current = false; setBusy(false); } }
@@ -47,18 +51,29 @@ export default function LongreadLessonReader({ lessonId, title, courseId, course
     const doc = current.current;
     if (!doc || doc.version === null || isNavigating.current || chapter !== doc.navigation.chapter) return;
     bookmarkRequest.current?.abort(); const controller = new AbortController(); bookmarkRequest.current = controller;
-    void saveReadingPosition(lessonId, { version: doc.version, chapter, headingIndex: index, mode: 'bookmark' }, controller.signal).then(() => {
+    void saveReadingPosition(lessonId, { version: doc.version, chapter, headingIndex: index, mode: 'bookmark', ...(doc.language ? { language: doc.language.requested } : {}) }, controller.signal).then(() => {
       if (!controller.signal.aborted) { setBookmarkFailed(false); window.history.replaceState(null, '', chapterHash(chapter, index)); }
     }).catch((cause: unknown) => { if (!controller.signal.aborted && !(cause instanceof ApiClientError && cause.status === 409)) setBookmarkFailed(true); });
   }, [lessonId]);
   if (!data) return <PageState variant={error ? 'error' : 'loading'} message={error || t('longreadReader.loading')} action={error && <button type="button" onClick={() => void load()}>{t('longread.retry')}</button>} />;
   const canPrint = data.settings.allowPrint === true;
+  const language = data.language;
+  const languageName = (value: LongreadLanguage) => t(`longreadTranslations.languages.${value}`);
   return <div className={`lr-print-page${canPrint ? '' : ' lr-print-off'}`}>
     <a className="lr-no-print" href={back?.href ?? `/learn/courses/${encodeURIComponent(courseId ?? '')}`}>← {back?.label ?? courseTitle}</a>
     <h1>{title}</h1>
+    {language && <label className="lr-no-print">{t('longreadTranslations.readerLanguage')}{' '}
+      <select value={language.requested} disabled={busy} onChange={(event) => void load({
+        chapter: data.navigation.chapter, index: readHash(window.location.hash).headingIndex ?? data.navigation.headingIndex,
+        language: longreadLanguageSchema.parse(event.target.value),
+      })}>
+        {[...new Set([...language.available, language.requested])].map((value) => <option key={value} value={value}>{languageName(value)}</option>)}
+      </select>
+    </label>}
+    {language && !language.available.includes(language.requested) && <p role="status">{t('longreadTranslations.fallback', { language: languageName(language.primary) })}</p>}
     {error && <div className="lr-no-print" role="alert"><p>{error}</p><button type="button" onClick={() => void load(retryTarget.current ?? undefined)}>{t('longread.retry')}</button></div>}
     {busy && <p className="lr-no-print" role="status">{t('longreadReader.loading')}</p>}
     {bookmarkFailed && <p className="lr-no-print" role="status">{t('longreadReader.bookmarkFailed')}</p>}
-    <LongreadReader readerId={currentUser?.id} data={data} onUpdate={(doc) => setData(place(doc))} busy={busy} onNavigate={(chapter, index) => load({ chapter, index })} onBookmark={bookmark} scrollToChapter={scrollToChapter} />
+    <LongreadReader readerId={currentUser?.id} data={data} onUpdate={(doc) => { if (!isNavigating.current) setData(place(doc)); }} busy={busy} onNavigate={(chapter, index) => load({ chapter, index })} onBookmark={bookmark} scrollToChapter={scrollToChapter} />
   </div>;
 }

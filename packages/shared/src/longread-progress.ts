@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { longreadLanguageSchema } from './longread-translations.js';
 /** PR 555: the author may name the button and pick one of the three button looks of the design system; both are optional. */
 export const CONTINUE_COLORS = ['primary', 'secondary', 'danger'] as const;
 export const continueContentSchema = z.object({
   mode: z.enum(['free', 'answered', 'correct']).default('free'), minViewSeconds: z.number().int().min(0).max(86400).default(0),
   label: z.string().trim().max(60).optional(), color: z.enum(CONTINUE_COLORS).optional(),
 }).strict();
-export const longreadCompletionInputSchema = z.object({ version: z.number().int().min(1), chapter: z.string().regex(/^[A-Za-z0-9_-]{1,120}$/), blockId: z.guid().optional() }).strict();
+export const longreadCompletionInputSchema = z.object({ version: z.number().int().min(1), chapter: z.string().regex(/^[A-Za-z0-9_-]{1,120}$/), blockId: z.guid().optional(), language: longreadLanguageSchema.optional() }).strict();
 export const completionReasonSchema = z.object({ code: z.enum(['unanswered', 'pending_review', 'incorrect', 'exhausted', 'file_unavailable', 'time', 'locked', 'continue_required']), blockId: z.string().optional(), remainingSeconds: z.number().int().min(0).optional() });
 export type CompletionReason = z.infer<typeof completionReasonSchema>;
 export const longreadCompletionSchema = z.object({

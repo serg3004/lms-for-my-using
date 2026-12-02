@@ -422,3 +422,32 @@ test.describe('touch reordering', () => {
     await expect.poll(blockOrder).toEqual(['paragraph', 'list', 'code']);
   });
 });
+
+test('reviews an AI translation in the mobile editor before saving it', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 850 });
+  const server = longreadEditorServer();
+  await server.attach(page, { beforeNavigate: async () => {
+    await page.route('**/api/v1/ai/status', (route) => route.fulfill({ json: { available: true, features: ['translate'] } }));
+    await page.route('**/api/v1/ai/draft', (route) => {
+      expect(route.request().postDataJSON()).toEqual({ feature: 'translate', text: 'Введение', language: 'en' });
+      return route.fulfill({ json: { draft: true, text: 'Introduction draft' } });
+    });
+  } });
+  await page.getByRole('button', { name: 'Настройки читателя', exact: true }).click();
+  await page.getByRole('button', { name: 'Переводы', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Переводы' });
+  await dialog.getByRole('button', { name: 'Добавить язык' }).click();
+  await expect.poll(() => server.snapshot().settings.translations?.versions.en).toEqual({});
+  await expect(dialog.getByLabel('Исходный текст')).toHaveValue('Введение');
+
+  await dialog.getByRole('button', { name: 'Предложить перевод с ИИ' }).click();
+  const translation = dialog.getByRole('textbox', { name: 'Перевод', exact: true });
+  await expect(translation).toHaveValue('Introduction draft');
+  expect(server.snapshot().settings.translations?.versions.en).toEqual({});
+  await translation.fill('Introduction');
+  await dialog.getByRole('button', { name: 'Применить перевод' }).click();
+  await expect.poll(() => server.snapshot().settings.translations?.versions.en).toEqual({
+    'intro/title': { source: 'Введение', text: 'Introduction' },
+  });
+  expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+});

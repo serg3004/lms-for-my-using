@@ -160,4 +160,34 @@ describe('longread analytics by place (PR 553) — database', () => {
     const header = book.getWorksheet('Readers')!.getRow(1).values as unknown[];
     expect(header).toContain('Test score, %');
   });
+
+  it('uses profile language by default and keeps reading progress shared across languages', async () => {
+    const ref = { longreadId: id };
+    const draft = await drafts.getDraft(ref, org);
+    const chapter = draft.chapters[0]!;
+    const saved = await drafts.saveDraft(ref, org, { revision: draft.revision, chapters: [{ id: chapter.id, title: chapter.title, hidden: chapter.hidden,
+      blocks: chapter.blocks.map(({ id, type, schemaVersion, content }) => ({ id, type, schemaVersion, content })) }], settings: {
+      ...draft.settings, translations: { primary: 'ru', versions: { en: { [`${chapter.anchor}/title`]: { source: chapter.title, text: 'Translated title' } } } },
+    } }, admin.id);
+    expect((await versions.publish(ref, org, saved.revision, admin.id)).incompleteLanguages).toEqual([{ language: 'en', missing: 1 }]);
+
+    const english = { ...bob, locale: 'en' };
+    const view = await reader.read(ref, english);
+    expect(view).toMatchObject({ chapters: [{ title: 'Translated title', blocks: [{ content: { runs: [{ text: 'Body' }] } }] }],
+      language: { requested: 'en', fallbackChapters: [chapter.anchor] } });
+    const done = await reader.complete(ref, english, { version: view.version!, chapter: chapter.anchor, language: 'en' });
+    expect(done.completion.completed).toBe(true);
+    const switched = await reader.position(ref, english, { version: view.version!, chapter: chapter.anchor, mode: 'navigate', language: 'kk' });
+    expect(switched).toMatchObject({ chapters: [{ title: chapter.title }], completion: { completed: true },
+      language: { requested: 'kk', available: ['ru', 'en'], fallbackChapters: [chapter.anchor] } });
+    expect(await prisma.longreadReading.count({ where: { longreadId: id, userId: bob.id } })).toBe(1);
+
+    const lesson = await entities.lessonInCourse(id, courseB, org);
+    const inCourse = await reader.read(lesson, { ...outsider, locale: 'en' });
+    expect(inCourse).toMatchObject({ chapters: [{ title: 'Translated title' }], language: { requested: 'en' } });
+    const englishReport = await analytics.analytics(id, admin, { place: 'all', page: 1, perPage: 25, language: 'en' });
+    expect(englishReport.readers.items).toMatchObject([{ userId: outsider.id, place: { courseId: courseB } }]);
+    const russianReport = await analytics.analytics(id, admin, { place: 'standalone', page: 1, perPage: 25, language: 'ru' });
+    expect(russianReport.readers.items).toMatchObject([{ userId: bob.id, status: 'completed' }]);
+  });
 });

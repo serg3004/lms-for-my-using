@@ -1,3 +1,4 @@
+import { TranslationsDialog } from '../features/longread-editor/TranslationsDialog.js';
 import { sectionColorTokens } from '../features/longread-reader/SectionBlock.js';
 import { ResetProgress } from '../features/longread-progress/ResetProgress.js';
 import { ContinueEditor } from '../features/longread-progress/ContinueEditor.js';
@@ -97,6 +98,8 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
   const chapter = chapters.find((item) => item.key === chapterKey) ?? chapters[0]!;
   const [blockKey, setBlockKey] = useState<string | null>(chapter.blocks[0]?.key ?? null);
   const selected = chapter.blocks.find((block) => block.key === blockKey);
+  const [translationsOpen, setTranslationsOpen] = useState(false);
+  const [incompleteLanguages, setIncompleteLanguages] = useState<NonNullable<Awaited<ReturnType<typeof publishLongread>>['incompleteLanguages']>>([]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [blockPanelOpen, setBlockPanelOpen] = useState(false);
   const blockPanelVisible = blockPanelOpen && !!selected && !settingsOpen;
@@ -200,10 +203,11 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
   }}>
     <Link to={back}>← {t('longread.back')}</Link>
     <AdminPageHeader eyebrow={t('longread.editor')} title={title} primary={action(t(publishing ? 'longreadExercises.sending' : 'longreadExercises.publish'), () => {
-        if (publishing) return; setPublishing(true); setPublishMessage(''); setPublishWarnings([]);
+        if (publishing) return; setPublishing(true); setPublishMessage(''); setPublishWarnings([]); setIncompleteLanguages([]);
         void publishLongread(target, editor.revision()).then((result) => {
           setPublishMessage(t('longreadExercises.published', { version: result.version }));
           setPublishWarnings(result.warnings ?? []);
+          setIncompleteLanguages(result.incompleteLanguages ?? []);
         }).catch((cause) => setPublishMessage(t(exerciseError(cause)))).finally(() => setPublishing(false));
       }, publishing || questionBusy || editor.dirty || editor.status !== 'saved', true)} action={<div className="admin-table-actions lr-toolbar">
       {action(t('longreadReader.preview'), () => setPreview(true), editor.dirty || editor.status !== 'saved' || chapter.hidden)}
@@ -214,9 +218,18 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
       <button className="admin-btn admin-btn--secondary" type="button" aria-expanded={settingsOpen} aria-controls="lr-settings" onClick={() => { setBlockPanelOpen(false); setSettingsOpen((open) => !open); }}>{t('longreadReader.settings')}</button>
       {editor.status === 'error' && action(t('longread.retry'), editor.retry)}
     </div>} />
+    {translationsOpen && <TranslationsDialog chapters={chapters.filter((item) => !item.hidden).flatMap((item) => {
+      const anchor = editor.chapterAnchor(item.key);
+      return anchor ? [{ ...item, anchor, blocks: item.blocks.map((block) => ({ ...block, id: editor.serverId(block.key) })) }] : [];
+    })} cover={settings.cover} value={settings.translations} onChange={(translations) => editor.change((doc) => ({
+      ...doc, settings: { ...(doc.settings ?? initial.settings), translations },
+    }))} onClose={() => setTranslationsOpen(false)} />}
     {sharing && exchangeId && <ShareLongreadDialog longreadId={exchangeId} onClose={() => setSharing(false)} />}
     <div role="status">
       {publishMessage && <p>{publishMessage}</p>}
+      {incompleteLanguages.length > 0 && <ul>{incompleteLanguages.map(({ language, missing }) => <li key={language}>
+        {t('longreadTranslations.incomplete', { language: t(`longreadTranslations.languages.${language}`), count: missing })}
+      </li>)}</ul>}
       {publishWarnings.length > 0 && <h2>{t('longreadAccessibility.publicationWarnings')}</h2>}
       {(['missing_image_description', 'section_contrast', 'missing_video_transcript', 'heading_order', 'link_text', 'text_contrast'] as const).map((code) => {
         const warnings = publishWarnings.filter((warning) => warning.code === code);
@@ -375,6 +388,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
       </section>
       <div className="lr-inspector" hidden={!settingsOpen && !blockPanelVisible}>
         <aside id="lr-settings" hidden={!settingsOpen} aria-label={t('longreadReader.settings')}>
+          {action(t('longreadTranslations.title'), () => setTranslationsOpen(true), editor.dirty || editor.status !== 'saved')}
           <ReaderSettings inline target={target} settings={editor.document.settings ?? initial.settings} onChange={(patch) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), ...patch } }))} />
           <CoverEditor lessonId={lessonId} label={t('longreadFiles.documentCover')} value={editor.document.settings?.cover} onChange={(cover) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), cover } }))} />
           <ThemePanel lessonId={lessonId} theme={editor.document.settings?.theme} canSetDefault={isAdmin} onChange={(theme) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), theme } }))} />

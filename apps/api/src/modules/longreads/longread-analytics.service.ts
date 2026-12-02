@@ -1,3 +1,4 @@
+import { longreadLanguageSchema, type LongreadLanguage } from '@lms/shared/longread-translations';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import ExcelJS from 'exceljs';
@@ -12,15 +13,17 @@ import { longreadSettingsSchema } from './longreads.schemas.js';
 
 type Actor = CourseScopedUser & TeamScopeActor;
 type Status = 'not_started' | 'in_progress' | 'completed';
-type Row = { key: string; userId: string; status: Status; percent: number; chapter: string | null; startedAt: Date | null; completedAt: Date | null; updatedAt: Date | null; chapters: Record<string, { enteredAt: string; completedAt?: string }> };
+type Row = { key: string; language?: LongreadLanguage; userId: string; status: Status; percent: number; chapter: string | null; startedAt: Date | null; completedAt: Date | null; updatedAt: Date | null; chapters: Record<string, { enteredAt: string; completedAt?: string }> };
 
 /** `place`: every place, the longread read on its own, or one course (its id). */
 export const analyticsQuerySchema = z.object({
   place: z.union([z.literal('all'), z.literal('standalone'), z.string().uuid()]).default('all'),
+  language: longreadLanguageSchema.optional(),
   page: z.coerce.number().int().min(1).max(10_000).default(1), perPage: z.coerce.number().int().min(1).max(100).default(25),
 }).strict();
 export const analyticsExportSchema = z.object({
   place: z.union([z.literal('all'), z.literal('standalone'), z.string().uuid()]).default('all'),
+  language: longreadLanguageSchema.optional(),
   locale: z.enum(['en', 'ru', 'kk', 'zh']).default('ru'),
 }).strict();
 export type AnalyticsQuery = z.output<typeof analyticsQuerySchema>;
@@ -69,11 +72,11 @@ export class LongreadAnalyticsService {
       this.prisma.longreadAssignment.findMany({ where: { longreadId, organizationId, user: userWhere }, select: { userId: true }, take: limit }),
     ]);
     const toRow = (key: string, item: { userId: string; status: string; score: number | null; createdAt: Date; updatedAt: Date; completedAt: Date | null; longreadReadingState: unknown }): Row => {
-      const state = (item.longreadReadingState ?? {}) as { version?: number; chapter?: string; learning?: unknown };
+      const state = (item.longreadReadingState ?? {}) as { version?: number; chapter?: string; learning?: unknown; language?: unknown };
       const parsed = learningHistorySchema.safeParse(state.learning);
       const chaptersRead = parsed.success ? parsed.data[String(state.version)]?.chapters ?? {} : {};
       const completed = item.status === 'completed';
-      return { key, userId: item.userId, status: completed ? 'completed' : 'in_progress', percent: completed ? 100 : item.score ?? 0, chapter: state.chapter ?? null,
+      return { key, language: longreadLanguageSchema.safeParse(state.language).data, userId: item.userId, status: completed ? 'completed' : 'in_progress', percent: completed ? 100 : item.score ?? 0, chapter: state.chapter ?? null,
         startedAt: item.createdAt, completedAt: item.completedAt, updatedAt: item.updatedAt, chapters: chaptersRead };
     };
     const rows: Row[] = [...standalone.map((item) => toRow('standalone', item)), ...progress.map((item) => toRow(item.courseId, item))];
@@ -96,8 +99,9 @@ export class LongreadAnalyticsService {
         medianSecondsToFinish: median(rows.filter((row) => row.completedAt && row.startedAt).map((row) => Math.max(0, Math.round((row.completedAt!.getTime() - row.startedAt!.getTime()) / 1000)))) };
     };
     const inPlace = (rows: Row[]) => query.place === 'all' ? rows : rows.filter((row) => row.key === query.place);
-    const rows = inPlace(data.rows);
-    const places = keys.map((key) => ({ key, kind: key === 'standalone' ? 'standalone' as const : 'course' as const, title: key === 'standalone' ? null : titles.get(key)!, ...summarize(data.rows.filter((row) => row.key === key)) }));
+    const selected = query.language ? data.rows.filter((row) => row.language === query.language) : data.rows;
+    const rows = inPlace(selected);
+    const places = keys.map((key) => ({ key, kind: key === 'standalone' ? 'standalone' as const : 'course' as const, title: key === 'standalone' ? null : titles.get(key)!, ...summarize(selected.filter((row) => row.key === key)) }));
 
     const funnel = data.chapters.map((chapter) => {
       const entered = rows.filter((row) => row.chapters[chapter.anchor]).length;
@@ -109,10 +113,12 @@ export class LongreadAnalyticsService {
 
     const courseIds = query.place === 'all' ? [...titles.keys()] : query.place === 'standalone' ? [] : [query.place];
     const attemptPlace: Prisma.AssessmentAttemptWhereInput = query.place === 'standalone' ? { courseId: null } : query.place === 'all' ? { OR: [{ courseId: null }, { courseId: { in: courseIds } }] } : { courseId: { in: courseIds } };
-    const attempts = await this.prisma.assessmentAttempt.findMany({
+    const allAttempts = await this.prisma.assessmentAttempt.findMany({
       where: { organizationId, deletedAt: null, countsTowardResults: true, status: 'completed', ...attemptPlace, assessment: { longreadId, deletedAt: null }, user: { deletedAt: null, ...(isManagerTeamScoped(actor) ? this.teamScope.user(actor) : {}) } },
-      select: { assessmentId: true, userId: true, passed: true, percentage: true, assessment: { select: { title: true } } }, take: limit,
+      select: { assessmentId: true, userId: true, courseId: true, passed: true, percentage: true, assessment: { select: { title: true } } }, take: limit,
     });
+    const includedReaders = new Set(rows.map((row) => `${row.userId}:${row.key}`));
+    const attempts = query.language ? allAttempts.filter((attempt) => includedReaders.has(`${attempt.userId}:${attempt.courseId ?? 'standalone'}`)) : allAttempts;
     const exercises = [...new Map(attempts.map((attempt) => [attempt.assessmentId, attempt.assessment.title])).entries()].map(([assessmentId, title]) => {
       const mine = attempts.filter((attempt) => attempt.assessmentId === assessmentId);
       return { assessmentId, title, attempts: mine.length, people: new Set(mine.map((attempt) => attempt.userId)).size, passed: mine.filter((attempt) => attempt.passed).length,
@@ -163,11 +169,11 @@ export class LongreadAnalyticsService {
   }
 
   /** The same numbers as the page, as a workbook: summary, chapters, exercises and the full list of readers. */
-  async exportXlsx(longreadId: string, actor: Actor, place: AnalyticsQuery['place'], locale: keyof typeof labels) {
-    const all = await this.analytics(longreadId, actor, { place, page: 1, perPage: 100 });
+  async exportXlsx(longreadId: string, actor: Actor, place: AnalyticsQuery['place'], locale: keyof typeof labels, language?: LongreadLanguage) {
+    const all = await this.analytics(longreadId, actor, { place, page: 1, perPage: 100, language });
     const items = [...all.readers.items];
     for (let page = 2; items.length < all.readers.total; page += 1) {
-      const next = await this.analytics(longreadId, actor, { place, page, perPage: 100 });
+      const next = await this.analytics(longreadId, actor, { place, page, perPage: 100, language });
       if (!next.readers.items.length) break;
       items.push(...next.readers.items);
     }
