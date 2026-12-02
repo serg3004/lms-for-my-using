@@ -1,3 +1,4 @@
+import { activeEditorLeases } from './longread-editor-leases.js';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { Prisma } from '@prisma/client';
@@ -30,6 +31,14 @@ export class LongreadQuestionBankService {
       if (current.draftRevision !== revision) throw new ConflictException('Longread draft changed');
       const anchor = (await placementLessons(tx, organizationId, document.id, refLessonId(ref)))[0];
       const lesson = anchor ? await tx.lesson.findFirstOrThrow({ where: { id: anchor.lessonId, organizationId }, select: { courseId: true, title: true } }) : null;
+      if (input.questionId) {
+        const locked = activeEditorLeases(current.editorLeases)
+          .filter(({ kind, userId }) => kind === 'block' && userId !== createdBy).map(({ id }) => id);
+        if (locked.length && await tx.longreadBlock.count({
+          where: { id: { in: locked }, chapter: { documentId: document.id }, type: 'exercise',
+            content: { path: ['questionId'], equals: input.questionId } },
+        })) throw new ConflictException('Longread content is being edited');
+      }
       if (input.questionId) await tx.$queryRaw`SELECT id FROM assessment_questions WHERE id = ${input.questionId}::uuid FOR UPDATE`;
       const existing = input.questionId ? await tx.assessmentQuestion.findFirst({ where: { id: input.questionId, organizationId, deletedAt: null, assessment: { longreadId, organizationId, deletedAt: null } } }) : null;
       if (input.questionId && !existing) throw new NotFoundException('Question not found');
@@ -51,6 +60,10 @@ export class LongreadQuestionBankService {
         else await tx.assessmentAnswerOption.create({ data: { ...fields, organizationId, questionId: question.id } });
       }
       await tx.longreadDocument.update({ where: { id: document.id }, data: { draftRevision: { increment: 1 } } });
+      await tx.auditLog.create({ data: {
+        organizationId, actorId: createdBy, action: 'longread.updated', targetType: 'longread', targetId: longreadId,
+        summary: 'Updated longread question', metadata: { revision: revision + 1, operation: 'question_saved' },
+      } });
       return { questionId: question.id, revision: revision + 1 };
     });
   }

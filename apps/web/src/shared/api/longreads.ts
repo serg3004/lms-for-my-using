@@ -227,3 +227,16 @@ export const listLongreadCatalog = (signal?: AbortSignal) =>
   apiRequest<LongreadCatalogItem[]>('/longreads/standalone/catalog', { signal });
 export const enrollLongread = (id: string) =>
   apiRequest<{ enrolled: true }>(`${assignPath(id)}/catalog/enroll`, { method: 'POST' });
+
+export type LongreadEditTarget = { kind: 'chapter' | 'block'; id: string };
+export type LongreadEditLock = LongreadEditTarget & { name: string; expiresAt: number };
+export const updateLongreadPresence = (id: string, sessionId: string, target: LongreadEditTarget | null, keepalive = false) =>
+  apiRequest<{ revision: number; locks: LongreadEditLock[] }>(`/longreads/${id}/editor-presence`, {
+    method: 'POST', body: JSON.stringify({ sessionId, target }), keepalive,
+  });
+export const getLongreadCollaborators = (id: string, search: string) =>
+  apiRequest<{ canInvite: boolean; candidates: { id: string; name: string }[]; history: { id: string; name: string | null; createdAt: string }[] }>(
+    `/longreads/${id}/collaborators?${new URLSearchParams({ search })}`,
+  );
+export const inviteLongreadCollaborator = (id: string, userId: string) =>
+  apiRequest<{ invited: boolean }>(`/longreads/${id}/collaborators`, { method: 'POST', body: JSON.stringify({ userId }) });

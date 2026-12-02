@@ -451,3 +451,34 @@ test('reviews an AI translation in the mobile editor before saving it', async ({
   });
   expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
 });
+
+test('collaboration card fits a phone and permits choosing an editor', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await longreadEditorServer().attach(page, { entity: { placements: 0 } });
+  await page.getByRole('button', { name: 'Совместная работа', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Совместная работа' });
+  await dialog.getByLabel('Редактор', { exact: true }).selectOption('editor');
+  await expect(dialog.getByText('Журнал изменений')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Пригласить', exact: true }).click();
+  await expect(dialog.getByText('Доступ к редактированию предоставлен.')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});
+
+test('collaborators see active blocks and refresh saved changes', async ({ page, context }) => {
+  const server = longreadEditorServer();
+  const other = await context.newPage();
+  await server.attach(page, { entity: { placements: 0 } });
+  const first = page.getByRole('textbox', { name: 'Текст', exact: true });
+  await first.fill('Правка первого автора');
+  await expect.poll(() => server.snapshot().revision).toBe(2);
+  await server.attach(other, { entity: { placements: 0 }, author: { id: 'other', firstName: 'Борис' } });
+  await expect(other.getByText('Сейчас правит Анна')).toBeVisible();
+  await expect(other.getByRole('textbox', { name: 'Текст', exact: true })).toHaveCount(0);
+  await other.locator('.lr-block-label').last().click();
+  await other.getByLabel('Текст кода', { exact: true }).fill('const other = true;');
+  await expect.poll(() => server.snapshot().revision).toBe(3);
+  await page.locator('.lr-block-label').last().click();
+  await expect(page.getByText('Сейчас правит Борис')).toBeVisible();
+  await expect(page.getByText('const other = true;', { exact: true })).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText('Правка первого автора', { exact: true })).toBeVisible();
+});

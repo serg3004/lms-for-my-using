@@ -4297,6 +4297,22 @@
     "chapterCover": "第 {{number}} 章「{{chapter}}」的封面",
     "blockLocation": "第 {{number}} 章「{{chapter}}」的第 {{block}} 个区块"
   },
+  "longreadCollaboration": {
+    "title": "协作",
+    "editing": "{{name}} 正在编辑",
+    "loading": "正在加载…",
+    "error": "无法完成操作。",
+    "search": "查找员工",
+    "find": "搜索",
+    "recipient": "编辑者",
+    "choose": "选择员工",
+    "emptyCandidates": "未找到符合条件的员工。",
+    "invite": "邀请",
+    "history": "修改记录",
+    "unknown": "未知作者",
+    "emptyHistory": "暂无修改。",
+    "success": "已授予编辑权限。"
+  },
   "longreadCanvas": {
     "gallery": "内容块库",
     "search": "按名称搜索",

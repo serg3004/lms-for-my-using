@@ -81,6 +81,50 @@ describe('longread entity routes (PR 547) — database', () => {
     const plain = await entities.create(admin, 'Plain');
     expect((await drafts.getDraft({ longreadId: plain.id }, org)).settings.theme).toBeUndefined();
   });
+  it('enforces editing leases, eligibility and draft revisions across authors', async () => {
+    const { id } = await entities.create(teacherA, 'Collaborative draft');
+    const ref = { longreadId: id };
+    await expect(entities.assertAuthor(id, teacherB)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(entities.inviteCollaborator(id, teacherA, learner.id)).rejects.toBeInstanceOf(NotFoundException);
+    expect((await entities.collaborators(id, teacherA, '')).candidates.map((person) => person.id)).not.toContain(learner.id);
+    await entities.inviteCollaborator(id, teacherA, teacherB.id);
+    await expect(entities.assertAuthor(id, teacherB)).resolves.toMatchObject({ id });
+
+    const initial = await drafts.getDraft(ref, org);
+    const first = await drafts.saveDraft(ref, org, {
+      revision: initial.revision, chapters: [{ id: initial.chapters[0]!.id, title: 'Chapter', hidden: false, blocks: [paragraph('A'), paragraph('B')] }],
+    }, teacherA.id);
+    const chapter = first.chapters[0]!;
+    const target = { kind: 'block' as const, id: chapter.blocks[0]!.id };
+    const sessionId = randomUUID(), otherSession = randomUUID();
+    await entities.editorPresence(id, teacherA, { sessionId, target });
+    expect((await entities.editorPresence(id, teacherB, { sessionId: otherSession, target })).locks).toEqual([
+      expect.objectContaining({ ...target, name: 'Api Le' }),
+    ]);
+
+    const save = (revision: number, a: string, b: string, actor: CurrentUser) => drafts.saveDraft(ref, org, {
+      revision, chapters: [{ id: chapter.id, title: chapter.title, hidden: chapter.hidden,
+        blocks: [a, b].map((value, index) => ({ ...paragraph(value), id: chapter.blocks[index]!.id })),
+      }],
+    }, actor.id);
+    await expect(save(first.revision, 'Forbidden', 'B', teacherB)).rejects.toBeInstanceOf(ConflictException);
+    const second = await save(first.revision, 'A', 'Second author', teacherB);
+    await expect(save(first.revision, 'First author', 'B', teacherA)).rejects.toBeInstanceOf(ConflictException);
+    const third = await save(second.revision, 'First author', 'Second author', teacherA);
+    expect(third.chapters[0]!.blocks.map((block) => block.content)).toMatchObject([
+      { runs: [{ text: 'First author' }] }, { runs: [{ text: 'Second author' }] },
+    ]);
+    expect((await entities.collaborators(id, teacherB, '')).history).toHaveLength(3);
+
+    const document = await prisma.longreadDocument.findUniqueOrThrow({ where: { longreadId: id } });
+    await prisma.longreadDocument.update({ where: { id: document.id }, data: {
+      editorLeases: { [sessionId]: { ...target, sessionId, userId: teacherA.id, name: 'Api Le', expiresAt: Date.now() - 1 } },
+    } });
+    expect((await entities.editorPresence(id, teacherB, { sessionId: otherSession, target })).locks).toEqual([]);
+    await entities.editorPresence(id, teacherB, { sessionId: otherSession, target: null });
+    expect((await entities.editorPresence(id, teacherA, { sessionId, target: null })).locks).toEqual([]);
+  });
+
   it('creates a longread without a course, edits, previews, publishes and unpublishes it', async () => {
     const created = await entities.create(admin, 'Safety basics');
     expect(await entities.get(created.id, admin)).toMatchObject({ title: 'Safety basics', published: false, placements: [], otherCourses: 0, createdBy: admin.id });

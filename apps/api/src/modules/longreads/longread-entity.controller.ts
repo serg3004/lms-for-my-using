@@ -1,3 +1,4 @@
+import { editorPresenceSchema } from './longread-editor-leases.js';
 import { longreadCompletionInputSchema, longreadMarkInputSchema } from '@lms/shared/longread-progress';
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, ParseUUIDPipe, Patch, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
@@ -133,6 +134,25 @@ export class LongreadEntityController {
   @Roles(...rolePolicies.lessonsCreate)
   detach(@Param('id', ParseUUIDPipe) id: string, @Param('placementId', ParseUUIDPipe) placementId: string, @Req() req: AuthenticatedRequest) {
     return this.entities.detach(id, placementId, req.currentUser!);
+  }
+
+  @Post(':id/editor-presence')
+  @Roles(...rolePolicies.lessonsCreate)
+  editorPresence(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
+    return this.entities.editorPresence(id, req.currentUser!, editorPresenceSchema.parse(body));
+  }
+
+  @Get(':id/collaborators')
+  @Roles(...rolePolicies.lessonsCreate)
+  collaborators(@Param('id', ParseUUIDPipe) id: string, @Query('search') search: unknown, @Req() req: AuthenticatedRequest) {
+    return this.entities.collaborators(id, req.currentUser!, z.string().trim().max(100).optional().parse(search) ?? '');
+  }
+
+  @Post(':id/collaborators')
+  @Roles(...rolePolicies.lessonsCreate)
+  inviteCollaborator(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
+    const { userId } = z.object({ userId: z.uuid() }).strict().parse(body);
+    return this.entities.inviteCollaborator(id, req.currentUser!, userId);
   }
 
   @Get(':id/draft')

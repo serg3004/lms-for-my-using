@@ -2575,6 +2575,7 @@ model LongreadDocument {
   /// PR 546: the standalone longread this document belongs to; filled for every document (null only for a row not yet moved).
   longreadId          String?            @unique @map("longread_id") @db.Uuid
   schemaVersion       Int                @default(1) @map("schema_version")
+  editorLeases        Json               @default("{}") @map("editor_leases")
   draftRevision       Int                @default(1) @map("draft_revision")
   /// Reader settings (reading order, required chapters, table of contents, text direction); validated by the API.
   settings            Json               @default("{}")
@@ -2617,6 +2618,7 @@ model Longread {
   /// Unique in the organization; fixed when the longread is created and not changed by renaming the lesson.
   slug           String
   /// The creator can exchange the longread and may edit it without a course. Null if the creator is unknown.
+  coAuthorIds    String[]            @default([]) @map("co_author_ids") @db.Uuid
   createdBy      String?             @map("created_by") @db.Uuid
   /// PR 550: the folder of the longread list (scope `longread` of `LibraryFolder`); null = the root level.
   folderId       String?             @map("folder_id") @db.Uuid

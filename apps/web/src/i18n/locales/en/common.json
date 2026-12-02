@@ -4297,6 +4297,22 @@
     "chapterCover": "Chapter {{number}} “{{chapter}}”, cover",
     "blockLocation": "Chapter {{number}} “{{chapter}}”, block {{block}}"
   },
+  "longreadCollaboration": {
+    "title": "Collaboration",
+    "editing": "{{name}} is editing",
+    "loading": "Loading…",
+    "error": "Unable to complete the action.",
+    "search": "Find an employee",
+    "find": "Search",
+    "recipient": "Editor",
+    "choose": "Select an employee",
+    "emptyCandidates": "No eligible employees found.",
+    "invite": "Invite",
+    "history": "Change history",
+    "unknown": "Unknown author",
+    "emptyHistory": "No changes yet.",
+    "success": "Editing access granted."
+  },
   "longreadCanvas": {
     "gallery": "Block gallery",
     "search": "Search by name",

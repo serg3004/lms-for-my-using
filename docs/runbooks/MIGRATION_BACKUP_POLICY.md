@@ -6,6 +6,12 @@
 >
 > **Проверено по `main`:** `bd602622a4647f825cf5f5bc3bf10f663940c0a5` (2026-08-09).
 
+## Longread collaboration migration (PR 600)
+
+Apply `20261202180000_longread_collaboration` before deploying the API. The migration adds empty editor grants to
+existing longreads and an empty lease map to existing drafts. Keep both columns on application rollback. The previous
+API ignores the columns, and any existing leases expire after two minutes.
+
 ## Longread entity migration (PR 546)
 
 Deploy `20261129140000_longread_entity` before the API. It is additive: the tables `longreads` and

@@ -1,3 +1,6 @@
+import { builtInRolesFor, hasPermission, loadEffectivePermissions } from '../auth/public.js';
+import { activeEditorLeases, type editorPresenceSchema } from './longread-editor-leases.js';
+import type { z } from 'zod';
 import { longreadThemeSchema, themeFontFileIds, type LongreadTheme } from '@lms/shared/longread-theme';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
@@ -40,10 +43,10 @@ export class LongreadEntityService {
   async assertAuthor(longreadId: string, user: CourseScopedUser) {
     await this.longreads.ensureEnabled(user.organizationId);
     const longread = await this.prisma.longread.findFirst({
-      where: { id: longreadId, organizationId: user.organizationId, deletedAt: null }, select: { id: true, title: true, createdBy: true },
+      where: { id: longreadId, organizationId: user.organizationId, deletedAt: null }, select: { id: true, title: true, createdBy: true, coAuthorIds: true },
     });
     if (!longread) throw new NotFoundException('Longread not found');
-    if (!this.policy.isInstructorScoped(user) || longread.createdBy === user.id) return longread;
+    if (!this.policy.isInstructorScoped(user) || longread.createdBy === user.id || longread.coAuthorIds.includes(user.id)) return longread;
     const taught = await this.prisma.longreadPlacement.findFirst({
       where: { longreadId, organizationId: user.organizationId, deletedAt: null, lesson: { deletedAt: null }, course: this.policy.courseWhere(user) }, select: { id: true },
     });
@@ -62,7 +65,7 @@ export class LongreadEntityService {
     const scoped = this.policy.isInstructorScoped(user);
     const used = (courseId?: string) => ({ deletedAt: null, lesson: { deletedAt: null }, course: scoped ? { ...this.policy.courseWhere(user), ...(courseId ? { id: courseId } : {}) } : { deletedAt: null, ...(courseId ? { id: courseId } : {}) } });
     const and: Prisma.LongreadWhereInput[] = [];
-    if (scoped) and.push({ OR: [{ createdBy: user.id }, { placements: { some: used() } }] });
+    if (scoped) and.push({ OR: [{ createdBy: user.id }, { coAuthorIds: { has: user.id } }, { placements: { some: used() } }] });
     const search = query.search?.trim();
     if (search) and.push({ title: { contains: search, mode: 'insensitive' } });
     if (query.courseId) and.push({ placements: { some: used(query.courseId) } });
@@ -153,6 +156,93 @@ export class LongreadEntityService {
       summary: `Created longread ${created.title}`,
     });
     return created;
+  }
+
+  async editorPresence(id: string, user: CourseScopedUser, { sessionId, target }: z.output<typeof editorPresenceSchema>) {
+    await this.assertAuthor(id, user);
+    const scope = { longreadId: id, organizationId: user.organizationId };
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM longread_documents WHERE longread_id = ${id}::uuid AND organization_id = ${user.organizationId}::uuid FOR UPDATE`;
+      const document = await tx.longreadDocument.findFirstOrThrow({ where: scope, select: { id: true, draftRevision: true, editorLeases: true } });
+      const now = Date.now();
+      const previous = activeEditorLeases(document.editorLeases, now);
+      const own = previous.find((lease) => lease.sessionId === sessionId && lease.userId === user.id);
+      const leases = previous.filter((lease) => lease.sessionId !== sessionId || lease.userId !== user.id);
+      if (own && target?.id === own.id && target.kind === own.kind && own.expiresAt - now > 60_000) {
+        leases.push(own);
+      } else if (target && !leases.some((lease) => lease.id === target.id && lease.kind === target.kind && lease.userId !== user.id)) {
+        const exists = target.kind === 'chapter'
+          ? await tx.longreadChapter.count({ where: { id: target.id, documentId: document.id } })
+          : await tx.longreadBlock.count({ where: { id: target.id, chapter: { documentId: document.id } } });
+        if (exists) {
+          const author = await tx.user.findUniqueOrThrow({ where: { id: user.id }, select: { firstName: true, lastName: true } });
+          leases.push({ ...target, userId: user.id, sessionId, name: [author.lastName, author.firstName].filter(Boolean).join(' '), expiresAt: now + 120_000 });
+        }
+      }
+      if (leases.length !== previous.length || leases.some((lease) => !previous.includes(lease))) {
+        // A session can hold one target. Discard expired leases whenever the map is written.
+        await tx.longreadDocument.update({ where: { id: document.id }, data: { editorLeases: Object.fromEntries(leases.map((lease) => [`${lease.userId}:${lease.sessionId}`, lease])) } });
+      }
+      return { revision: document.draftRevision, locks: leases.filter((lease) => lease.userId !== user.id).map(({ kind, id, name, expiresAt }) => ({ kind, id, name, expiresAt })) };
+    });
+  }
+
+  async collaborators(id: string, actor: CourseScopedUser, search: string) {
+    const longread = await this.assertAuthor(id, actor);
+    const canInvite = this.canInvite(longread, actor);
+    const rows = await this.prisma.auditLog.findMany({
+      where: { organizationId: actor.organizationId, targetType: 'longread', targetId: id, action: { in: ['longread.updated', 'longread.version_restored'] } },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 50,
+      select: { id: true, actorId: true, createdAt: true },
+    });
+    const people = await this.prisma.user.findMany({
+      where: { organizationId: actor.organizationId, id: { in: rows.flatMap(({ actorId }) => actorId ? [actorId] : []) } },
+      select: { id: true, firstName: true, lastName: true },
+    });
+    const candidates = canInvite ? await this.prisma.user.findMany({
+      where: {
+        organizationId: actor.organizationId, status: 'active', deletedAt: null,
+        id: { notIn: [...longread.coAuthorIds, actor.id, ...(longread.createdBy ? [longread.createdBy] : [])] },
+        AND: search.split(/\s+/).map((part) => ({ OR: [
+          { firstName: { contains: part, mode: 'insensitive' } }, { lastName: { contains: part, mode: 'insensitive' } },
+        ] })),
+        OR: [
+          { memberships: { some: { organizationId: actor.organizationId, role: { in: [...builtInRolesFor('longread.edit')] } } } },
+          { organization: { customRolesEnabled: true }, customRoleAssignments: { some: {
+            organizationId: actor.organizationId, state: 'active', role: { state: 'active', permissions: { some: { action: 'longread.edit' } } },
+          } } },
+        ],
+      },
+      orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }, { id: 'asc' }], take: 30,
+      select: { id: true, firstName: true, lastName: true },
+    }) : [];
+    const name = ({ firstName, lastName }: { firstName: string; lastName: string }) => [lastName, firstName].filter(Boolean).join(' ');
+    const names = new Map(people.map((person) => [person.id, name(person)]));
+    return {
+      canInvite,
+      candidates: candidates.map((person) => ({ id: person.id, name: name(person) })),
+      history: rows.map(({ id: eventId, actorId, createdAt }) => ({ id: eventId, name: actorId ? names.get(actorId) ?? null : null, createdAt })),
+    };
+  }
+
+  async inviteCollaborator(id: string, actor: CourseScopedUser, userId: string) {
+    const longread = await this.assertAuthor(id, actor);
+    if (!this.canInvite(longread, actor)) throw new ForbiddenException('Only the owner or administrator can invite a collaborator');
+    const person = await this.prisma.user.findFirst({
+      where: { id: userId, organizationId: actor.organizationId, status: 'active', deletedAt: null }, select: { id: true },
+    });
+    if (!person || !hasPermission(await loadEffectivePermissions(this.prisma, actor.organizationId, userId), 'longread.edit')) {
+      throw new NotFoundException('Eligible editor not found');
+    }
+    await this.prisma.longread.updateMany({
+      where: { id, organizationId: actor.organizationId, deletedAt: null, NOT: { coAuthorIds: { has: userId } } },
+      data: { coAuthorIds: { push: userId } },
+    });
+    return { invited: true };
+  }
+
+  private canInvite(longread: { createdBy: string | null }, actor: CourseScopedUser) {
+    return actor.roles.includes('admin') || longread.createdBy === actor.id;
   }
 
   /** What the author sees before editing: the longread and every course it is used in. */
