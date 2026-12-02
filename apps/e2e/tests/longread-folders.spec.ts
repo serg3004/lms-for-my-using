@@ -22,6 +22,7 @@ async function mockApi(page: Page, state: { folders: Folder[]; items: Item[] }, 
       const published = matching.filter((item) => item.published).length;
       return route.fulfill({ json: { items, total: items.length, page: 1, perPage: 50, counts: { all: matching.length, published, draft: matching.length - published } } });
     }
+    if (path === '/longreads/templates' && method === 'GET') return route.fulfill({ json: { builtIn: [], organization: [] } });
     if (path === '/longreads' && method === 'POST') {
       const body = request.postDataJSON() as { title: string; folderId?: string };
       calls.push({ method, path, body });

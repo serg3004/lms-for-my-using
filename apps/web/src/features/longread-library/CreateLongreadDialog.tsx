@@ -25,7 +25,7 @@ export function CreateLongreadDialog({ open, folderId, onClose, onCreated }: {
   useEffect(() => {
     if (!open) return;
     const abort = new AbortController();
-    listLongreadTemplates(language, abort.signal).then(setTemplates).catch(() => setTemplates(null));
+    listLongreadTemplates(language, abort.signal).then((list) => setTemplates(Array.isArray(list?.builtIn) && Array.isArray(list?.organization) ? list : null)).catch(() => setTemplates(null));
     return () => abort.abort();
   }, [open, language]);
 
