@@ -567,6 +567,7 @@ model User {
   messageDeliveries          MessageDelivery[]
   passwordHistory            PasswordHistory[]
   instructedCourses          CourseInstructor[]
+  longreadChapterFeedback LongreadChapterFeedback[]
   groupMemberships           GroupMember[]
   managedGroups              ManagerGroup[]
   assessmentAnalyticsLayouts AssessmentAnalyticsLayout[]
@@ -2638,6 +2639,9 @@ model Longread {
   assignmentRules LongreadAssignmentRule[]
   linkAccess     LongreadLinkAccess[]
   resets         LongreadProgressReset[]
+  interactionTotals LongreadInteractionTotal[]
+  interactionSessions LongreadInteractionSession[]
+  chapterFeedback LongreadChapterFeedback[]
   assessments    Assessment[]
   assessmentPlacements AssessmentPlacement[]
 
@@ -3026,4 +3030,66 @@ model AiRequestLog {
   @@index([organizationId, createdAt])
   @@index([organizationId, userId, createdAt])
   @@map("ai_request_logs")
+}
+
+/// Daily totals without a reader identity. Group sets allow a manager to see each eligible total once.
+model LongreadInteractionTotal {
+  longreadId String   @map("longread_id") @db.Uuid
+  place      String
+  day        DateTime @db.Date
+  groupsKey  String   @map("groups_key")
+  groupIds   String[] @map("group_ids") @db.Uuid
+  language   String
+  chapter    String
+  blockId    String   @map("block_id")
+  event      String
+  total      Int
+  longread   Longread @relation(fields: [longreadId], references: [id], onDelete: Cascade)
+
+  @@id([longreadId, place, day, groupsKey, language, chapter, blockId, event])
+  @@index([day])
+  @@map("longread_interaction_totals")
+}
+
+/// A random per-tab, per-place identifier. It is never associated with a user account.
+model LongreadInteractionSession {
+  longreadId String   @map("longread_id") @db.Uuid
+  place      String
+  token      String   @db.Uuid
+  sequence   Int
+  groupIds   String[] @map("group_ids") @db.Uuid
+  language   String
+  chapter    String
+  blockId    String?  @map("block_id") @db.Uuid
+  completed  Boolean
+  updatedAt  DateTime @map("updated_at") @db.Timestamptz
+  longread   Longread @relation(fields: [longreadId], references: [id], onDelete: Cascade)
+
+  @@id([longreadId, place, token])
+  @@index([longreadId, place, updatedAt])
+  @@index([updatedAt])
+  @@map("longread_interaction_sessions")
+}
+
+model LongreadChapterFeedback {
+  id             String    @id @default(uuid()) @db.Uuid
+  longreadId     String    @map("longread_id") @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  place          String
+  chapter        String
+  language       String
+  rating         String
+  question       String?   @db.VarChar(500)
+  reply          String?   @db.VarChar(500)
+  questionNotice String?   @map("question_notice") @db.Uuid
+  replyNotice    String?   @map("reply_notice") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  longread       Longread  @relation(fields: [longreadId], references: [id], onDelete: Cascade)
+
+  @@unique([longreadId, place, chapter, userId])
+  @@index([longreadId, updatedAt, id])
+  @@index([updatedAt])
+  @@map("longread_chapter_feedback")
 }

@@ -5,6 +5,8 @@ import type { LongreadAnimation } from '@lms/shared/longread-visual';
 import { RichText, plainText } from '../../shared/RichText.js';
 import { useLongreadImageUrl } from '../longread-files/Media.js';
 
+import { reportReaderInteraction } from '../longread-reader/readerInteractionEvent.js';
+
 const mediaStyle: CSSProperties = { display: 'block', inlineSize: '100%', maxInlineSize: '100%', blockSize: 'auto' };
 const reducedQuery = '(prefers-reduced-motion: reduce)';
 /** The system asks for less motion, or the connection saves data: nothing starts by itself, the still first frame is shown. */
@@ -58,7 +60,7 @@ export default function AnimationView({ content }: { content: LongreadAnimation 
   }, [content.kind, url, looping]);
 
   useEffect(() => {
-    if (content.kind === 'lottie') { if (playing) lottie.current?.play(); else lottie.current?.goToAndStop(0, true); }
+    if (content.kind === 'lottie') { if (playing && lottie.current) { lottie.current.play(); reportReaderInteraction(figure.current, 'animation'); } else lottie.current?.goToAndStop(0, true); }
     if (content.kind === 'video') { const element = video.current; if (!element) return; if (playing) void element.play().catch(() => setPlaying(false)); else { element.pause(); element.currentTime = 0; } }
   }, [playing, version, content.kind, url]);
   useEffect(() => {
@@ -76,12 +78,12 @@ export default function AnimationView({ content }: { content: LongreadAnimation 
         {content.kind === 'image' && <>
           <canvas ref={still} className="la-still lr-print-media" style={{ ...mediaStyle, display: playing ? 'none' : 'block', marginBlock: 0 }} role={label ? 'img' : undefined} aria-label={label || undefined} aria-hidden={label ? undefined : true} hidden={playing} />
           {playing && <img ref={image} key={`${url}:${version}`} className="la-live lr-no-print" style={mediaStyle} src={url} alt={label} decoding="async" onError={failed}
-            onLoad={(event) => { const picture = event.currentTarget; paintStill(picture, picture.naturalWidth || picture.clientWidth || 300, picture.naturalHeight || picture.clientHeight || 150); }} />}
+            onLoad={(event) => { const picture = event.currentTarget; paintStill(picture, picture.naturalWidth || picture.clientWidth || 300, picture.naturalHeight || picture.clientHeight || 150); reportReaderInteraction(picture, 'animation'); }} />}
           {!playing && <img ref={image} className="la-probe ui-visually-hidden lr-no-print" style={{ opacity: 0, pointerEvents: 'none' }} src={url} alt="" aria-hidden="true" decoding="async" onError={failed}
             onLoad={(event) => { const picture = event.currentTarget; paintStill(picture, picture.naturalWidth || 300, picture.naturalHeight || 150); }} />}
         </>}
         {content.kind === 'video' && <video ref={video} className="la-live" style={mediaStyle} src={url} muted playsInline loop={looping} preload="auto" aria-label={label || undefined} aria-hidden={label ? undefined : true} onError={failed}
-          onEnded={() => setPlaying(false)} onLoadedData={(event) => { event.currentTarget.currentTime = 0; }} />}
+          onPlaying={(event) => reportReaderInteraction(event.currentTarget, 'animation')} onEnded={() => setPlaying(false)} onLoadedData={(event) => { event.currentTarget.currentTime = 0; }} />}
         {content.kind === 'lottie' && (lottieFailed
           ? <p role="status">{t('longreadAnimation.lottieFailed')}</p>
           : <div ref={stage} className="la-live la-lottie" style={mediaStyle} role={label ? 'img' : undefined} aria-label={label || undefined} aria-hidden={label ? undefined : true} />)}

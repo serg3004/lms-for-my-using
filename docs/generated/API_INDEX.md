@@ -376,6 +376,9 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/lessons/{id}/longread/versions` | `Longreads` | `bearer` |
 | `POST` | `/api/v1/lessons/{id}/longread/versions/{number}/restore` | `Longreads` | `bearer` |
 | `PATCH` | `/api/v1/lessons/{id}/status` | `Lessons` | `bearer` |
+| `GET` | `/api/v1/lessons/{lessonId}/longread/chapter-feedback` | `LongreadInteractions` | `bearer` |
+| `PUT` | `/api/v1/lessons/{lessonId}/longread/chapter-feedback` | `LongreadInteractions` | `bearer` |
+| `POST` | `/api/v1/lessons/{lessonId}/longread/interactions` | `LongreadInteractions` | `bearer` |
 | `GET` | `/api/v1/library-folders` | `LibraryFolders` | `bearer` |
 | `POST` | `/api/v1/library-folders` | `LibraryFolders` | `bearer` |
 | `POST` | `/api/v1/library-folders/bulk` | `LibraryFolders` | `bearer` |
@@ -398,6 +401,8 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/longreads/{id}/access-settings` | `LongreadAccess` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/analytics` | `LongreadAssignments` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/analytics/export` | `LongreadAssignments` | `bearer` |
+| `GET` | `/api/v1/longreads/{id}/analytics/feedback` | `LongreadInteractions` | `bearer` |
+| `PUT` | `/api/v1/longreads/{id}/analytics/feedback/{feedbackId}/reply` | `LongreadInteractions` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/assignment-rules` | `LongreadAccess` | `bearer` |
 | `PATCH` | `/api/v1/longreads/{id}/assignment-rules/{ruleId}` | `LongreadAccess` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/assignment-rules/{ruleId}/history` | `LongreadAccess` | `bearer` |
@@ -405,6 +410,8 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/longreads/{id}/assignments` | `LongreadAssignments` | `bearer` |
 | `PUT` | `/api/v1/longreads/{id}/catalog` | `LongreadAccess` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/catalog/enroll` | `LongreadAccess` | `bearer` |
+| `GET` | `/api/v1/longreads/{id}/chapter-feedback` | `LongreadInteractions` | `bearer` |
+| `PUT` | `/api/v1/longreads/{id}/chapter-feedback` | `LongreadInteractions` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/chapters/{chapterId}/duplicate` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/completion` | `LongreadEntity` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/draft` | `LongreadEntity` | `bearer` |
@@ -424,6 +431,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `DELETE` | `/api/v1/longreads/{id}/files/{fileId}/multipart/{uploadId}` | `LongreadEntityFiles` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/files/{fileId}/multipart/{uploadId}/complete` | `LongreadEntityFiles` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/files/{fileId}/preview` | `LongreadEntityFiles` | `bearer` |
+| `POST` | `/api/v1/longreads/{id}/interactions` | `LongreadInteractions` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/link` | `LongreadAssignments` | `bearer` |
 | `DELETE` | `/api/v1/longreads/{id}/link` | `LongreadAssignments` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/link-preview` | `LongreadEntity` | `bearer` |

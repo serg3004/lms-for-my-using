@@ -42,9 +42,23 @@ test('before and after is moved by finger-sized drag and by the arrow keys (PR 5
   const slider = page.getByRole('slider', { name: 'Граница между «до» и «после»' });
   await slider.focus(); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
   await expect(slider).toHaveValue('52');
-  const stage = page.locator('.sc-ba-stage'); const box = (await stage.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down(); await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2, { steps: 5 }); await page.mouse.up();
-  expect(Number(await slider.inputValue())).toBeGreaterThan(70);
+  const stage = page.locator('.sc-ba-stage');
+  // The stage expands when the lazy images replace their loading placeholders.
+  await stage.scrollIntoViewIfNeeded();
+  await expect(stage.locator('img')).toHaveCount(2);
+  await stage.locator('img').evaluateAll((images) => Promise.all(images.map((image) => (image as HTMLImageElement).decode())));
+  await slider.scrollIntoViewIfNeeded();
+  await expect.poll(() => slider.evaluate((input) => {
+    const rect = input.getBoundingClientRect();
+    return document.elementFromPoint(rect.left + rect.width * 0.52, rect.top + rect.height / 2) === input;
+  })).toBe(true);
+  const box = (await slider.boundingBox())!;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width * 0.52, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.8, y, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(70);
   await expect(stage.getByText('До', { exact: true })).toBeVisible(); await expect(stage.getByText('После', { exact: true })).toBeVisible();
 });
 

@@ -38,7 +38,7 @@ export function longreadReaderServer(settings: Partial<LongreadDraft['settings']
   let cursor = { chapter: 'intro', headingIndex: null as number | null, maxReached: 0 };
   let fail = 0;
   const writes: { path: string; body: Record<string, unknown> }[] = [], reads: string[] = [];
-  async function attach(page: Page, options: { locale?: 'ru' | 'en' | 'kk' | 'zh'; hash?: string; denied?: number; standalone?: boolean; beforeNavigate?: () => Promise<void> } = {}) {
+  async function attach(page: Page, options: { locale?: 'ru' | 'en' | 'kk' | 'zh'; hash?: string; denied?: number; standalone?: boolean; feedbackEnabled?: boolean; beforeNavigate?: () => Promise<void> } = {}) {
     const readPath = options.standalone ? `/longreads/${longreadEntityId}` : `/lessons/${longreadLessonId}/longread`;
     await page.route('**/api/v1/**', async (route) => {
       const url = new URL(route.request().url()), path = url.pathname.replace('/api/v1', ''), method = route.request().method();
@@ -56,7 +56,7 @@ export function longreadReaderServer(settings: Partial<LongreadDraft['settings']
         const chapter = url.searchParams.get('chapter') ?? cursor.chapter;
         const index = draft.chapters.filter((item) => !item.hidden).findIndex((item) => item.anchor === chapter);
         if (index < 0 || draft.settings.readingOrder === 'sequential' && index > cursor.maxReached) return route.fulfill({ status: 404, json: { message: 'Unavailable chapter' } });
-        return route.fulfill({ json: document(draft, chapter, chapter === cursor.chapter ? cursor.headingIndex : null, false, cursor.maxReached) });
+        return route.fulfill({ json: { ...document(draft, chapter, chapter === cursor.chapter ? cursor.headingIndex : null, false, cursor.maxReached), feedbackEnabled: options.feedbackEnabled } });
       }
       if (method !== 'GET') {
         const body = route.request().postDataJSON() as Record<string, unknown>; writes.push({ path, body });
@@ -66,7 +66,7 @@ export function longreadReaderServer(settings: Partial<LongreadDraft['settings']
           if (index < 0 || draft.settings.readingOrder === 'sequential' && index > cursor.maxReached + 1) return route.fulfill({ status: 404, json: { message: 'Unavailable chapter' } });
           if (body.mode === 'bookmark' && body.chapter !== cursor.chapter) return route.fulfill({ status: 409, json: { message: 'Chapter changed' } });
           cursor = { chapter: String(body.chapter), headingIndex: typeof body.headingIndex === 'number' ? body.headingIndex : null, maxReached: Math.max(index, cursor.maxReached) };
-          return route.fulfill({ json: document(draft, cursor.chapter, cursor.headingIndex, false, cursor.maxReached) });
+          return route.fulfill({ json: { ...document(draft, cursor.chapter, cursor.headingIndex, false, cursor.maxReached), feedbackEnabled: options.feedbackEnabled } });
         }
       }
       return route.fulfill({ status: 404, json: { message: 'Unknown synthetic reader route' } });

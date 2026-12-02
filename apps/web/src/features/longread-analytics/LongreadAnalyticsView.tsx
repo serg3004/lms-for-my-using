@@ -5,12 +5,14 @@ import { useTranslation } from 'react-i18next';
 
 import { downloadLongreadAnalytics, getLongreadAnalytics, type LongreadAnalytics } from '../../shared/api/longreads.js';
 import { Badge, Button, DataTable, PageState, Pagination, StatCard, type Column } from '../../shared/ui.js';
+import { LongreadEngagement } from './LongreadEngagement.js';
+import { LongreadFeedbackInbox } from './LongreadFeedbackInbox.js';
 import { useAsyncData } from '../../shared/useAsyncData.js';
 
 type Reader = LongreadAnalytics['readers']['items'][number];
 
 /** PR 553: how a longread is read, by place (all, on its own, each course), with the list of who reads it and an XLSX export. */
-export function LongreadAnalyticsView({ longreadId, backHref }: { longreadId: string; backHref: string }) {
+export function LongreadAnalyticsView({ longreadId, backHref, showFeedback = false }: { longreadId: string; backHref: string; showFeedback?: boolean }) {
   const { t, i18n } = useTranslation();
   const [place, setPlace] = useState('all');
   const [page, setPage] = useState(1);
@@ -96,6 +98,8 @@ export function LongreadAnalyticsView({ longreadId, backHref }: { longreadId: st
     <DataTable columns={chapterColumns} density="dense" rows={data.chapters} keyExtractor={(row) => row.anchor} label={t('longreadAnalytics.chapters')} emptyMessage={t('longreadAnalytics.noChapters')} responsiveDetails={details(t('longreadAnalytics.chapters'))} />
     <h2>{t('longreadAnalytics.exercises')}</h2>
     <DataTable columns={exerciseColumns} density="dense" rows={data.exercises} keyExtractor={(row) => row.assessmentId} label={t('longreadAnalytics.exercises')} emptyMessage={t('longreadAnalytics.noExercises')} responsiveDetails={details(t('longreadAnalytics.exercises'))} />
+    {data.engagement && <LongreadEngagement engagement={data.engagement} />}
+    {showFeedback && <LongreadFeedbackInbox key={`${place}:${language ?? ''}`} id={longreadId} place={place} language={language} data={data} />}
     <h2>{t('longreadAnalytics.readersTitle')}</h2>
     <DataTable columns={readerColumns} density="dense" rows={data.readers.items} keyExtractor={(row) => `${row.userId}:${row.place?.courseId ?? ''}`} label={t('longreadAnalytics.readersTitle')} emptyMessage={t('longreadAnalytics.noReaders')} responsiveDetails={details(t('longreadAnalytics.readersTitle'))} />
     <Pagination page={page} pageSize={data.readers.perPage} total={data.readers.total} onPage={setPage} label={t('longreadAnalytics.pagination')} prevLabel={t('admin.assessmentBuilder.list.previous')} nextLabel={t('admin.assessmentBuilder.list.next')} />

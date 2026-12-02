@@ -11,6 +11,8 @@ import { useTranslation } from 'react-i18next';
 import type { LongreadReaderDocument } from '../../shared/api/longreads.js';
 import { chapterContents, chapterHash, headingId, safeImage, type TocEntry } from './model.js';
 import './reader.css';
+import { ChapterFeedback } from './ChapterFeedback.js';
+import { useReaderInteractions } from './useReaderInteractions.js';
 import { ReadingPreferences, readingStyles, useReadingPreferences } from './ReadingPreferences.js';
 import { ReadChapter } from './ReadChapter.js';
 import { sectionColorTokens } from './SectionBlock.js';
@@ -35,6 +37,7 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
   const [jump, setJump] = useState<{ id: string; n: number } | null>(null);
   const tocId = useId(), titleId = useId();
   const section = useRef<HTMLElement>(null), article = useRef<HTMLElement>(null), focusAfterMove = useRef(false), lastRestore = useRef('');
+  useReaderInteractions(article, data);
   const chapter = data.chapters.find((item) => item.anchor === data.navigation.chapter);
   const contents = chapter ? chapterContents(chapter) : [];
   const hasToc = data.settings.tableOfContents !== 'off' && contents.length > 0;
@@ -165,10 +168,13 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
           <p role="status" style={column}>{t('longreadTranslations.fallback', { language: t(`longreadTranslations.languages.${data.language.primary}`) })}</p>}
         {safeImage(chapter.cover) && (wideChapter ? <div style={column}>{cover(chapter.cover)}</div> : cover(chapter.cover))}
         <div className={background ? 'lr-chapter-body lr-bg' : 'lr-chapter-body'} style={background ? { '--lr-bg': background } as CSSProperties : undefined}>
-        <ExerciseRuntime key={`${data.lessonId}:${data.version}:${data.preview}`} data={data}><ReaderMarksContext.Provider value={data.preview ? null : marks}><LongreadContent inReader wideChapter={wideChapter} chapterPadding={Boolean(background)} blocks={chapter.blocks} chapter={chapter.anchor} allowCopy={data.settings.allowCopy} navigate={(anchor) => void navigate(anchor)} t={t} /></ReaderMarksContext.Provider></ExerciseRuntime>
+        <ExerciseRuntime key={`${data.lessonId}:${data.version}:${data.preview}`} data={data}><ReaderMarksContext.Provider value={data.preview ? null : marks}><LongreadContent inReader measure={data.feedbackEnabled} wideChapter={wideChapter} chapterPadding={Boolean(background)} blocks={chapter.blocks} chapter={chapter.anchor} allowCopy={data.settings.allowCopy} navigate={(anchor) => void navigate(anchor)} t={t} /></ReaderMarksContext.Provider></ExerciseRuntime>
         {!chapter.blocks.length && <p>{t('longreadReader.emptyChapter')}</p>}
         </div>
         {completion && <div className="lr-no-print" style={column}><CompletionStatus completion={completion} currentAnchor={chapter.anchor} /></div>}
+        {data.feedbackEnabled && data.version !== null && <div style={column}><ChapterFeedback
+          key={`${data.lessonId}:${data.version}:${chapter.anchor}:${data.language?.requested ?? ''}`}
+          lessonId={data.lessonId} target={{ version: data.version, chapter: chapter.anchor, language: data.language?.requested }} /></div>}
         <nav className="lr-reading-navigation lr-no-print" style={column} aria-label={t('longreadReader.navigation')}>
           <button className="admin-btn admin-btn--secondary" style={control} type="button" disabled={busy || !data.navigation.previousAnchor} onClick={() => data.navigation.previousAnchor && void navigate(data.navigation.previousAnchor)}>{t('longreadReader.previous')}</button>
           <button className="admin-btn admin-btn--primary" style={control} type="button" disabled={busy || !data.navigation.nextAnchor} onClick={() => data.navigation.nextAnchor && void navigate(data.navigation.nextAnchor)}>{t('longreadReader.next')}</button>

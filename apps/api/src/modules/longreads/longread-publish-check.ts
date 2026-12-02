@@ -7,7 +7,7 @@ import type { z } from 'zod';
 import type { imageContentSchema } from './longread-blocks.js';
 import { isKnownBlockType, validateBlockContent } from './longread-blocks.js';
 
-export type SnapshotBlock = { id?: string; translationId?: string; question?: import('./longread-exercise-snapshot.js').FrozenQuestion; type: string; schemaVersion: number; content: unknown; settings?: LongreadBlockSettings; title?: string | null; hidden?: boolean };
+export type SnapshotBlock = { id?: string; metricId?: string; translationId?: string; question?: import('./longread-exercise-snapshot.js').FrozenQuestion; type: string; schemaVersion: number; content: unknown; settings?: LongreadBlockSettings; title?: string | null; hidden?: boolean };
 export type SnapshotChapter = { title: string; anchor: string; hidden: boolean; cover?: z.infer<typeof imageContentSchema>; background?: string; blocks: SnapshotBlock[] };
 export type PublishRefusalCode = 'empty_document' | 'unknown_block' | 'invalid_block' | 'broken_link' | 'required_chapters_exceed_visible' | 'file_unavailable' | 'question_unavailable' | 'grading_test_missing';
 export type PublishRefusal = { code: PublishRefusalCode; message: string; chapter?: string; blockIndex?: number };
@@ -76,7 +76,7 @@ function isSnapshotBlock(value: unknown): value is SnapshotBlock {
   return typeof record(value).type === 'string';
 }
 
-function childGroups(block: SnapshotBlock): SnapshotBlock[][] {
+export function childGroups(block: Pick<SnapshotBlock, 'type' | 'content'>): SnapshotBlock[][] {
   const content = record(block.content);
   if (block.type === 'section') return Array.isArray(content.blocks) ? [content.blocks.filter(isSnapshotBlock)] : [];
   const groups = block.type === 'columns' ? content.columns : content.items;

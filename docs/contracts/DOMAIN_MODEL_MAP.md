@@ -87,12 +87,14 @@
 
 ## 10. Лонгриды
 
-Модели: `Longread`, `LongreadDocument`, `LongreadChapter`, `LongreadBlock`, `LongreadRevision`, `LongreadPlacement`, `LongreadAssignment`, `LongreadAssignmentRule`, `LongreadAssignmentRuleRun`, `LongreadLinkAccess`, `LongreadReading`, `LongreadProgressReset`, `LongreadReaderMark`, `LongreadExchangeCode`.
+Модели: `Longread`, `LongreadDocument`, `LongreadChapter`, `LongreadBlock`, `LongreadRevision`, `LongreadPlacement`, `LongreadAssignment`, `LongreadAssignmentRule`, `LongreadAssignmentRuleRun`, `LongreadLinkAccess`, `LongreadReading`, `LongreadProgressReset`, `LongreadReaderMark`, `LongreadExchangeCode`, `LongreadInteractionTotal`, `LongreadInteractionSession`, `LongreadChapterFeedback`.
 
 - Лонгрид отдельная сущность ([`ADR_LONGREAD_SEPARATE_ENTITY.md`](../architecture/adr/ADR_LONGREAD_SEPARATE_ENTITY.md)); документ с главами, блоками и версиями хранит содержимое, размещение подключает лонгрид к уроку курса, назначение и ссылка дают самостоятельный доступ.
 - Правила автоназначения и журнал их срабатываний: журнал срабатываний уникален по (правило, человек), поэтому повторный запуск правила никого не назначает дважды.
 - Чтение и сброс чтения привязаны к месту (курс или самостоятельно); сброс чтения не затрагивает закладки.
 - Закладки, цвета и заметки читателя **личные**: видны только владельцу, не входят в аналитику и отчёты руководителя, переживают сброс чтения ([`ADR_LONGREAD_READER_MARKS.md`](../architecture/adr/ADR_LONGREAD_READER_MARKS.md)).
+- Дневные счётчики взаимодействий хранятся по лонгриду, месту, главе и блоку 365 дней. Последний блок хранится по случайному идентификатору вкладки до 30 дней. В телеметрии нет связи с аккаунтом или текста. Группы фиксируются при чтении для отчёта руководителя.
+- Отзыв связан с читателем, главой и местом. Автор видит вопрос и отвечает в аналитике. Отзыв и связанные уведомления очищаются через 365 дней после последнего изменения.
 - Удаление мягкое, но запрещено, пока лонгрид подключён в курс (ответ `longread_in_use`); удаление пишется в аудит ([`ADR_LONGREAD_DELETE_AND_REUSE.md`](../architecture/adr/ADR_LONGREAD_DELETE_AND_REUSE.md)).
 - Код обмена один на лонгрид, хранится хэшем и действует 24 часа; ссылка и QR самостоятельного чтения тоже хранятся хэшем, новая ссылка отзывает прежний доступ.
 - Риски миграций: перенос из старой связи «урок и лонгрид» повторяемый; перед включением каждой миграции лонгридов проверка на копии боевой базы.
