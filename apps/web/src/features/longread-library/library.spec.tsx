@@ -4,18 +4,19 @@ import '../../i18n/index.js';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiClientError } from '../../shared/apiClient.js';
 import { AttachFromLibrary } from './AttachFromLibrary.js';
 import { CreateLongreadDialog } from './CreateLongreadDialog.js';
+import { SaveTemplateDialog } from './SaveTemplateDialog.js';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 Object.defineProperty(window, 'requestAnimationFrame', { writable: true, value: (callback: () => void) => { callback(); return 0; } });
 HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) { this.setAttribute('open', ''); };
 HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) { this.removeAttribute('open'); };
 
-const api = vi.hoisted(() => ({ createLongread: vi.fn(), attachLongread: vi.fn(), listLongreads: vi.fn() }));
+const api = vi.hoisted(() => ({ createLongread: vi.fn(), attachLongread: vi.fn(), listLongreads: vi.fn(), listLongreadTemplates: vi.fn(), deleteLongreadTemplate: vi.fn(), saveLongreadTemplate: vi.fn() }));
 vi.mock('../../shared/api/longreads.js', () => api);
 
 function setValue(element: HTMLInputElement | HTMLSelectElement, value: string) {
@@ -35,6 +36,7 @@ async function mount(node: React.ReactNode) {
 
 describe('longread library dialogs (PR 551)', () => {
   afterEach(() => { document.body.innerHTML = ''; vi.clearAllMocks(); });
+  beforeEach(() => { api.listLongreadTemplates.mockResolvedValue({ builtIn: [], organization: [] }); });
 
   it('creates a longread in the open folder from its title and refuses an empty title', async () => {
     api.createLongread.mockResolvedValue({ id: 'new', title: 'Safety' });
@@ -71,5 +73,49 @@ describe('longread library dialogs (PR 551)', () => {
     await act(async () => { setValue(document.querySelector<HTMLSelectElement>('dialog select')!, 'l1'); });
     await click(button('Подключить в курс'));
     expect(document.body.textContent).toContain('Курс уже использует этот лонгрид.');
+  });
+
+  it('creates a longread from a chosen template and lets its author delete an organization template (PR 598)', async () => {
+    api.listLongreadTemplates.mockResolvedValue({
+      builtIn: [{ id: 'builtin:instruction', name: 'Инструкция', description: 'Шаги', accent: '#0B5CAD', icon: '🦺', chapterCount: 4, chapterTitles: [], preview: '' }],
+      organization: [{ id: 't1', name: 'Мой шаблон', description: null, chapterCount: 2, chapterTitles: [], preview: 'Начало', createdAt: '2026-12-02', canDelete: true }],
+    });
+    api.createLongread.mockResolvedValue({ id: 'new', title: 'Safety' });
+    await mount(<CreateLongreadDialog open folderId={null} onClose={vi.fn()} onCreated={vi.fn()} />);
+    expect(document.body.textContent).toContain('Инструкция');
+    expect(document.body.textContent).toContain('Мой шаблон');
+    await act(async () => { setValue(document.querySelector<HTMLInputElement>('dialog input[type="text"], dialog input:not([type])')!, 'Safety'); });
+    await click(document.querySelectorAll<HTMLInputElement>('dialog input[type="radio"]')[1]);
+    await click(button('Создать'));
+    expect(api.createLongread).toHaveBeenCalledWith('Safety', null, { templateId: 'builtin:instruction', language: 'ru' });
+    api.deleteLongreadTemplate.mockResolvedValue({ id: 't1' });
+    await click(button('Удалить шаблон'));
+    expect(api.deleteLongreadTemplate).toHaveBeenCalledWith('t1');
+    expect(document.body.textContent).not.toContain('Мой шаблон');
+  });
+
+  it('still creates a blank longread when templates cannot be loaded (PR 598)', async () => {
+    api.listLongreadTemplates.mockRejectedValue(new Error('offline'));
+    api.createLongread.mockResolvedValue({ id: 'n', title: 'A' });
+    await mount(<CreateLongreadDialog open folderId={null} onClose={vi.fn()} onCreated={vi.fn()} />);
+    await act(async () => { setValue(document.querySelector<HTMLInputElement>('dialog input')!, 'A'); });
+    await click(button('Создать'));
+    expect(api.createLongread).toHaveBeenCalledWith('A', null);
+  });
+
+  it('saves the longread as a template and says what it does not hold (PR 598)', async () => {
+    api.saveLongreadTemplate.mockResolvedValue({ id: 't', name: 'N' });
+    await mount(<SaveTemplateDialog longreadId="l1" defaultName="Охрана труда" onClose={vi.fn()} />);
+    expect(document.body.textContent).toContain('Файлы, тесты, результаты');
+    await click(button('Сохранить шаблон'));
+    expect(api.saveLongreadTemplate).toHaveBeenCalledWith('l1', { name: 'Охрана труда', language: 'ru' });
+    expect(document.body.textContent).toContain('Шаблон сохранён');
+  });
+
+  it('says so when the organization has too many templates (PR 598)', async () => {
+    api.saveLongreadTemplate.mockRejectedValue(new ApiClientError('limit', 409));
+    await mount(<SaveTemplateDialog longreadId="l1" defaultName="A" onClose={vi.fn()} />);
+    await click(button('Сохранить шаблон'));
+    expect(document.body.textContent).toContain('слишком много шаблонов');
   });
 });

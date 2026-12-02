@@ -250,6 +250,14 @@
       "createTitle": "New longread",
       "titleLabel": "Title",
       "titleRequired": "Enter a title.",
+      "templateLegend": "Start from",
+      "templateBlank": "Blank longread",
+      "templateBlankHint": "One empty chapter.",
+      "templateChapters": "Chapters: {{count}}",
+      "templateOwn": "Templates of your organization",
+      "templateDelete": "Delete template",
+      "templateDeleteError": "Unable to delete the template.",
+      "templateNote": "A template gives structure and look only. The new longread is not linked to it.",
       "createHint": "It is created without a course; you can use it in courses later.",
       "create": "Create",
       "createError": "Unable to create the longread.",
@@ -4760,6 +4768,18 @@
     "draftWorking": "Preparing a draft…",
     "draftNote": "This is a draft: check it before use.",
     "draftError": "AI is unavailable right now. Try again later."
+  },
+  "longreadTemplates": {
+    "saveTitle": "Save as template",
+    "nameRequired": "Enter a template name.",
+    "limit": "The organization has too many templates. Delete one first.",
+    "error": "Unable to save the template.",
+    "saved": "The template is saved. Choose it when creating a new longread.",
+    "name": "Template name",
+    "description": "Description (optional)",
+    "includes": "The template keeps chapters, block order, settings and look.",
+    "excludes": "Files, tests, results and other language versions are not included: such blocks become a note to fill in. Organization files are not copied.",
+    "save": "Save template"
   },
   "longreadExchange": {
     "share": "Share longread",

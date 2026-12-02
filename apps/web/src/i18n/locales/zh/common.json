@@ -250,6 +250,14 @@
       "createTitle": "新建长文",
       "titleLabel": "名称",
       "titleRequired": "请输入名称。",
+      "templateLegend": "从以下开始",
+      "templateBlank": "空白长文",
+      "templateBlankHint": "一个空白章节。",
+      "templateChapters": "章节数：{{count}}",
+      "templateOwn": "贵组织的模板",
+      "templateDelete": "删除模板",
+      "templateDeleteError": "无法删除模板。",
+      "templateNote": "模板只提供结构和外观。新长文与模板没有关联。",
       "createHint": "它不属于任何课程，之后可以接入课程。",
       "create": "创建",
       "createError": "无法创建长文。",
@@ -4760,6 +4768,18 @@
     "draftWorking": "正在准备草稿…",
     "draftNote": "这是草稿：使用前请检查。",
     "draftError": "AI 暂时不可用，请稍后再试。"
+  },
+  "longreadTemplates": {
+    "saveTitle": "另存为模板",
+    "nameRequired": "请输入模板名称。",
+    "limit": "组织的模板过多，请先删除一个。",
+    "error": "无法保存模板。",
+    "saved": "模板已保存。创建新长文时可以选择它。",
+    "name": "模板名称",
+    "description": "说明（可选）",
+    "includes": "模板保留章节、内容块顺序、设置和外观。",
+    "excludes": "文件、测试、结果和其他语言版本不会包含：这些内容块会变成待填写的提示。组织的文件不会被复制。",
+    "save": "保存模板"
   },
   "longreadExchange": {
     "share": "共享长文",

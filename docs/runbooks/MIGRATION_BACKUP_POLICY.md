@@ -1147,3 +1147,10 @@ the same retention and backup policy as direct assignments.
 Deploy `20261202120000_longread_interactions` before the API. It adds the interaction totals, interaction sessions
 and chapter feedback tables with indexes and foreign keys. The tables start empty. To roll back the application,
 leave them in place so a subsequent rollout can recover the collected analytics and feedback.
+
+## Longread templates (PR 598)
+
+Deploy `20261202150000_longread_templates` before the API. It only creates `longread_templates` with an index on
+`(organization_id, deleted_at)` and a foreign key to the organization with cascade delete. The table starts empty and
+existing tables are untouched. To roll back the application, leave the table in place: saved templates are then
+available again on the next rollout.

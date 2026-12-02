@@ -22,6 +22,7 @@ import { LongreadEntityController } from './longread-entity.controller.js';
 import { LongreadExchangeController } from './longread-exchange.controller.js';
 import { LongreadExchangeService } from './longread-exchange.service.js';
 import { LongreadEntityService } from './longread-entity.service.js';
+import { LongreadTemplatesService } from './longread-templates.service.js';
 import { LongreadsController } from './longreads.controller.js';
 import { LongreadsService } from './longreads.service.js';
 
@@ -31,7 +32,7 @@ import { LongreadInteractionsService } from './longread-interactions.service.js'
 @Module({
   imports: [AuthModule, BackgroundJobsModule, CourseMaterialsModule, UploadModule],
   controllers: [LongreadInteractionsController, LongreadsController, LongreadAssignmentsController, LongreadAccessController, LongreadEntityController, LongreadExchangeController, LongreadEntityFilesController, LongreadFilesController],
-  providers: [LongreadInteractionsService, LongreadAccessService, LongreadAnalyticsService, LongreadAssignmentsService, LongreadEntityService, LongreadExchangeService, LongreadExercisesService, LongreadQuestionBankService, LongreadFilesService, LongreadsService, LongreadVersionsService, LongreadReaderService, LongreadMarksService, LongreadProgressService],
+  providers: [LongreadInteractionsService, LongreadAccessService, LongreadAnalyticsService, LongreadAssignmentsService, LongreadEntityService, LongreadTemplatesService, LongreadExchangeService, LongreadExercisesService, LongreadQuestionBankService, LongreadFilesService, LongreadsService, LongreadVersionsService, LongreadReaderService, LongreadMarksService, LongreadProgressService],
   exports: [LongreadsService],
 })
 export class LongreadsModule {}

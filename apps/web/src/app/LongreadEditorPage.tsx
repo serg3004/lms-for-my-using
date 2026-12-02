@@ -24,6 +24,7 @@ import { ConfirmDialog, Dialog, MoreMenu, PageState, StatusBadge } from '../shar
 import { getLesson } from '../shared/api/lessons.js';
 import { AttachToCourseDialog } from '../features/longread-library/AttachToCourseDialog.js';
 import { ShareLongreadDialog } from '../features/longread-library/LongreadExchangeDialogs.js';
+import { SaveTemplateDialog } from '../features/longread-library/SaveTemplateDialog.js';
 import { LongreadAssignDialog } from '../features/longread-library/LongreadAssignDialog.js';
 import { detachLongread, getLongread, getLongreadDraft, longreadTarget, type LongreadDraft, type LongreadInfo } from '../shared/api/longreads.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
@@ -81,6 +82,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
   const [attaching, setAttaching] = useState(false);
   const [assigning, setAssigning] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [savingTemplate, setSavingTemplate] = useState(false);
   const [detaching, setDetaching] = useState<LongreadInfo['placements'][number] | null>(null);
   const [placeError, setPlaceError] = useState(false);
   const [questionBusy, setQuestionBusy] = useState(false);
@@ -212,6 +214,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
       }, publishing || questionBusy || editor.dirty || editor.status !== 'saved', true)} action={<div className="admin-table-actions lr-toolbar">
       {action(t('longreadReader.preview'), () => setPreview(true), editor.dirty || editor.status !== 'saved' || chapter.hidden)}
       {exchangeId && action(t('longreadExchange.share'), () => setSharing(true), editor.dirty || editor.status !== 'saved')}
+      {initial.longreadId && action(t('longreadTemplates.saveTitle'), () => setSavingTemplate(true), editor.dirty || editor.status !== 'saved')}
       <button className="ds-button ds-button--text ds-button--icon" type="button" aria-label={t('longread.undo')} title={t('longread.undo')} disabled={!editor.canUndo} onClick={editor.undo}>↶</button>
       <button className="ds-button ds-button--text ds-button--icon" type="button" aria-label={t('longread.redo')} title={t('longread.redo')} disabled={!editor.canRedo} onClick={editor.redo}>↷</button>
       <span className="lr-save-status" role="status" aria-live="polite"><StatusBadge tone={editor.status === 'saved' ? 'success' : editor.status === 'error' || editor.status === 'conflict' || editor.status === 'invalid' ? 'danger' : 'neutral'}>{t(`longread.states.${editor.status}`)}</StatusBadge></span>
@@ -224,6 +227,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
     })} cover={settings.cover} value={settings.translations} onChange={(translations) => editor.change((doc) => ({
       ...doc, settings: { ...(doc.settings ?? initial.settings), translations },
     }))} onClose={() => setTranslationsOpen(false)} />}
+    {savingTemplate && initial.longreadId && <SaveTemplateDialog longreadId={initial.longreadId} defaultName={title} onClose={() => setSavingTemplate(false)} />}
     {sharing && exchangeId && <ShareLongreadDialog longreadId={exchangeId} onClose={() => setSharing(false)} />}
     <div role="status">
       {publishMessage && <p>{publishMessage}</p>}
