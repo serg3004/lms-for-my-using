@@ -17,6 +17,7 @@
         "docs/generated/ENTITIES.md"
       ],
       "manualTargets": [
+        "docs/contracts/DOMAIN_MODEL_MAP.md",
         "docs/runbooks/MIGRATION_BACKUP_POLICY.md"
       ],
       "scope": "Database entities, enums and migration-visible data model semantics.",
