@@ -18,7 +18,7 @@ test('AGENTS.md keeps the documentation duty for every AI agent', () => {
 test('AGENTS.md keeps accuracy and branch rules against typical AI mistakes', () => {
   const agents = read('AGENTS.md');
   assert.match(agents, /## Точность и порядок работы: правила против типовых ошибок ИИ/);
-  for (const needle of ['Факт в документе только из кода', 'Новая ветка на каждый PR', 'git ls-remote', 'Самопроверка до PR', 'force-push']) {
+  for (const needle of ['Факт в документе только из кода', 'Новая ветка на каждый PR', 'git ls-remote', 'Самопроверка до PR', 'force-push', 'пометки «не проверено»']) {
     assert.ok(agents.includes(needle), `AGENTS.md accuracy rules must mention ${needle}`);
   }
 });
