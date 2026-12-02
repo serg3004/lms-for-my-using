@@ -1,3 +1,4 @@
+import { longreadLanguageSchema, longreadLanguages, type LongreadLanguage } from '@lms/shared/longread-translations';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -14,8 +15,9 @@ export function LongreadAnalyticsView({ longreadId, backHref }: { longreadId: st
   const [place, setPlace] = useState('all');
   const [page, setPage] = useState(1);
   const [exportFailed, setExportFailed] = useState(false);
+  const [language, setLanguage] = useState<LongreadLanguage>();
   const error = t('longreadAnalytics.loadError');
-  const { state } = useAsyncData<LongreadAnalytics>((signal) => getLongreadAnalytics(longreadId, { place, page }, signal), [longreadId, place, page, t], { unauthenticated: error, error });
+  const { state } = useAsyncData<LongreadAnalytics>((signal) => getLongreadAnalytics(longreadId, { place, page, ...(language ? { language } : {}) }, signal), [longreadId, place, page, language, t], { unauthenticated: error, error });
   // Declared after useAsyncData: the page smoke specs mock useState by call order.
 
   const minutes = (seconds: number | null) => seconds === null ? '—' : t('longreadAnalytics.minutes', { count: Math.max(1, Math.round(seconds / 60)) });
@@ -23,7 +25,7 @@ export function LongreadAnalyticsView({ longreadId, backHref }: { longreadId: st
   const choose = (value: string) => { setPlace(value); setPage(1); };
   const exportFile = () => {
     setExportFailed(false);
-    void downloadLongreadAnalytics(longreadId, place, i18n.language.slice(0, 2)).then(({ blob, filename }) => {
+    void downloadLongreadAnalytics(longreadId, place, i18n.language.slice(0, 2), language).then(({ blob, filename }) => {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url; link.download = filename ?? 'longread-analytics.xlsx';
@@ -70,6 +72,12 @@ export function LongreadAnalyticsView({ longreadId, backHref }: { longreadId: st
       <select aria-label={t('longreadAnalytics.placeLabel')} value={place} onChange={(event) => choose(event.target.value)}>
         <option value="all">{t('longreadAnalytics.placeAll')}</option>
         {data.places.map((item) => <option key={item.key} value={item.key}>{`${placeTitle(item.key, item.title)} (${item.readers})`}</option>)}
+      </select>
+      <select aria-label={t('longreadTranslations.analyticsLanguage')} value={language ?? ''} onChange={(event) => {
+        setLanguage(longreadLanguageSchema.safeParse(event.target.value).data); setPage(1);
+      }}>
+        <option value="">{t('longreadTranslations.allLanguages')}</option>
+        {longreadLanguages.map((value) => <option key={value} value={value}>{t(`longreadTranslations.languages.${value}`)}</option>)}
       </select>
       <Button variant="secondary" type="button" onClick={exportFile}>{t('longreadAnalytics.export')}</Button>
     </div>

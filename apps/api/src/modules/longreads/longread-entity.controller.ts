@@ -31,7 +31,7 @@ const listQuerySchema = z.object({
 }).strict();
 const attachSchema = z.object({ courseId: z.string().uuid(), required: z.boolean().default(true), readAgain: z.boolean().default(false) }).strict();
 /** No `courseId` = the standalone place: the longread is read on its own, with its own progress. */
-const courseQuerySchema = z.object({ courseId: z.string().uuid().optional(), chapter: z.string().min(1).max(100).optional() }).strict();
+const courseQuerySchema = longreadReaderQuerySchema.extend({ courseId: z.string().uuid().optional() });
 
 /**
  * PR 547: the longread as an entity of its own. Authors reach the draft, publishing, versions and preview here by the
@@ -201,9 +201,8 @@ export class LongreadEntityController {
   @Get(':id/published')
   @Roles(...rolePolicies.lessonsRead)
   async readPublished(@Param('id', ParseUUIDPipe) id: string, @Query() query: unknown, @Req() req: AuthenticatedRequest) {
-    const { courseId, chapter } = courseQuerySchema.parse(query);
-    longreadReaderQuerySchema.parse(chapter ? { chapter } : {});
-    return this.reader.read(await this.place(id, courseId, req), req.currentUser!, chapter);
+    const { courseId, chapter, language } = courseQuerySchema.parse(query);
+    return this.reader.read(await this.place(id, courseId, req), req.currentUser!, chapter, language);
   }
 
   @Put(':id/position')

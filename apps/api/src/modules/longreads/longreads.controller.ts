@@ -175,7 +175,8 @@ export class LongreadsController {
   @Roles(...rolePolicies.lessonsRead)
   @CourseScope('param', 'id', 'lesson')
   readPublished(@Param('id', ParseUUIDPipe) lessonId: string, @Query() query: unknown, @Req() request: AuthenticatedRequest) {
-    return this.reader.read(lessonId, request.currentUser!, longreadReaderQuerySchema.parse(query).chapter);
+    const { chapter, language } = longreadReaderQuerySchema.parse(query);
+    return this.reader.read(lessonId, request.currentUser!, chapter, language);
   }
   @Put('lessons/:id/longread/position')
   @Roles(...rolePolicies.lessonsRead)

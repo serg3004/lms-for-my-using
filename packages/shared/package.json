@@ -7,6 +7,11 @@
   "main": "dist/index.js",
   "types": "src/index.ts",
   "exports": {
+    "./longread-translations": {
+      "types": "./src/longread-translations.ts",
+      "development": "./src/longread-translations.ts",
+      "import": "./dist/longread-translations.js"
+    },
     "./longread-visual": {
       "types": "./src/longread-visual.ts",
       "development": "./src/longread-visual.ts",

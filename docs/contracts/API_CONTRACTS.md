@@ -2427,6 +2427,29 @@ no generic complete-lesson action. Required chapters are configured/displayed he
 server chapter-completion rules belong to PR 390. Preview uses local navigation and never calls the position API.
 
 
+## Longread language versions (PR 596)
+
+Draft settings accept optional `translations: { primary, versions }`. The primary language and
+the keys of `versions` use `ru`, `en`, `kk` or `zh`. Each additional language maps field
+keys to `{ source, text }`. An empty map adds a language with the same structure and no
+translated fields. An entry applies only while its source text matches the field. Draft saves
+use the existing revision check. Publish and publish-check responses include
+`incompleteLanguages: [{ language, missing }]` when translation settings are present.
+
+Both longread reader routes accept an optional `language` query parameter on `GET .../published`
+and an optional `language` field in the JSON bodies for `PUT .../position` and
+`POST .../completion`. With no explicit selection, the reader uses the profile language.
+Missing fields display the primary text. The reader response for a configured document
+includes `language: { primary, requested, available, fallbackChapters, fallbackCover }`.
+Its publication revision, chapter anchors, block IDs used for completion, progress and
+grades are shared across the language versions.
+
+`GET /longreads/:id/analytics` and `GET /longreads/:id/analytics/export` accept an optional
+`language` filter for the most recent reading language in each place. If the requested
+version is unavailable, reading is counted under the primary language. Omitting the filter
+includes existing records without a recorded reading language. The export's `locale`
+parameter controls the workbook labels.
+
 ## Longread images, covers and attachments (PR 386)
 
 Files reuse `CourseMaterial`, the existing quarantine/scanner and `MaterialMultipartUploadService`. A nullable

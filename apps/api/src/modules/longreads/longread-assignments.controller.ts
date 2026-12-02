@@ -76,8 +76,8 @@ export class LongreadAssignmentsController {
   @Header('Cache-Control', 'private, no-store')
   @Roles(...rolePolicies.lessonsCreate, ...rolePolicies.usersUpdate)
   async exportAnalytics(@Param('id', ParseUUIDPipe) id: string, @Query() query: unknown, @Req() req: AuthenticatedRequest) {
-    const { place, locale } = analyticsExportSchema.parse(query);
-    const { file } = await this.analytics.exportXlsx(id, req.currentUser!, place, locale);
+    const { place, locale, language } = analyticsExportSchema.parse(query);
+    const { file } = await this.analytics.exportXlsx(id, req.currentUser!, place, locale, language);
     return new StreamableFile(file, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', disposition: 'attachment; filename="longread-analytics.xlsx"' });
   }
 }

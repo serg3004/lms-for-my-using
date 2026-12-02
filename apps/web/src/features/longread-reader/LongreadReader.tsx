@@ -161,6 +161,8 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
       </div>
       <article className={`lr-print-article${motion?.enabled && motion.stickyTitle ? ' lr-sticky-title' : ''}`} ref={article} style={{ ...sectionColorTokens, maxInlineSize: wideChapter ? 'none' : undefined }}>
         <h2 id={titleId} data-chapter-title tabIndex={-1} style={column}>{chapter.title}</h2>
+        {data.language?.available.includes(data.language.requested) && (data.language.fallbackCover || data.language.fallbackChapters.includes(chapter.anchor)) &&
+          <p role="status" style={column}>{t('longreadTranslations.fallback', { language: t(`longreadTranslations.languages.${data.language.primary}`) })}</p>}
         {safeImage(chapter.cover) && (wideChapter ? <div style={column}>{cover(chapter.cover)}</div> : cover(chapter.cover))}
         <div className={background ? 'lr-chapter-body lr-bg' : 'lr-chapter-body'} style={background ? { '--lr-bg': background } as CSSProperties : undefined}>
         <ExerciseRuntime key={`${data.lessonId}:${data.version}:${data.preview}`} data={data}><ReaderMarksContext.Provider value={data.preview ? null : marks}><LongreadContent inReader wideChapter={wideChapter} chapterPadding={Boolean(background)} blocks={chapter.blocks} chapter={chapter.anchor} allowCopy={data.settings.allowCopy} navigate={(anchor) => void navigate(anchor)} t={t} /></ReaderMarksContext.Provider></ExerciseRuntime>

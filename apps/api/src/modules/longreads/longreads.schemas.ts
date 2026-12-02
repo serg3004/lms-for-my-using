@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { longreadLanguageSchema, longreadTranslationsSchema } from '@lms/shared/longread-translations';
 
 import { chapterBackgroundSchema, longreadThemeSchema } from '@lms/shared/longread-theme';
 import { longreadPackageSettingsSchema } from '@lms/shared/longread-package';
@@ -12,11 +13,12 @@ export const MAX_BLOCKS_PER_DOCUMENT = 5000;
 
 const uuid = z.guid();
 
-export const longreadReaderQuerySchema = z.object({ chapter: z.string().regex(/^[A-Za-z0-9_-]{1,120}$/).optional() }).strict();
+export const longreadReaderQuerySchema = z.object({ chapter: z.string().regex(/^[A-Za-z0-9_-]{1,120}$/).optional(), language: longreadLanguageSchema.optional() }).strict();
 export const longreadPreviewQuerySchema = z.object({ chapterId: uuid.optional() }).strict();
 export const longreadPositionSchema = z.object({
   version: z.number().int().min(1), chapter: z.string().regex(/^[A-Za-z0-9_-]{1,120}$/),
   headingIndex: z.number().int().min(0).max(MAX_BLOCKS_PER_CHAPTER - 1).nullable().optional(),
+  language: longreadLanguageSchema.optional(),
   mode: z.enum(['navigate', 'bookmark']).default('navigate'),
 }).strict();
 export type LongreadPositionInput = z.infer<typeof longreadPositionSchema>;
@@ -65,6 +67,7 @@ export const longreadSettingsSchema = z.object({
   requiredChapters: z.number().int().min(0).max(MAX_CHAPTERS).default(0),
   tableOfContents: z.enum(['expanded', 'collapsed', 'off']).default('expanded'),
   direction: z.enum(['ltr', 'rtl']).default('ltr'),
+  translations: longreadTranslationsSchema.optional(),
   languageVersions: z.partialRecord(z.enum(['ru', 'en', 'kk', 'zh']), languageVersionSchema).optional(),
   allowCopy: z.boolean().default(true),
   allowPrint: z.boolean().default(false),
