@@ -42,9 +42,12 @@ test('before and after is moved by finger-sized drag and by the arrow keys (PR 5
   const slider = page.getByRole('slider', { name: 'Граница между «до» и «после»' });
   await slider.focus(); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
   await expect(slider).toHaveValue('52');
-  const stage = page.locator('.sc-ba-stage'); const box = (await stage.boundingBox())!;
+  const stage = page.locator('.sc-ba-stage');
+  // The stage grows when its pictures load, so measure it only after both are drawn: a box taken earlier puts the drag outside the stage.
+  for (const alt of ['Старый узел', 'Новый узел']) await expect.poll(() => stage.getByRole('img', { name: alt }).evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  const box = (await stage.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down(); await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2, { steps: 5 }); await page.mouse.up();
-  expect(Number(await slider.inputValue())).toBeGreaterThan(70);
+  await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(70);
   await expect(stage.getByText('До', { exact: true })).toBeVisible(); await expect(stage.getByText('После', { exact: true })).toBeVisible();
 });
 
