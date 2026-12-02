@@ -2155,7 +2155,7 @@ Files, images, audio, video and exercises hang on the longread itself, not on a 
 The standalone place (a longread read on its own, without a course) is no longer closed to learners. Same model as the
 standalone test: `longread_assignments(longread_id, user_id, due_at, reminded_at)` and a link token on the longread.
 
-- `GET /longreads/standalone/mine` (any reader): `[{ longreadId, title, dueAt, status: 'not_started'|'in_progress'|'completed' }]`
+- `GET /longreads/standalone/mine` (any reader): `[{ longreadId, title, dueAt, source, status: 'not_started'|'in_progress'|'completed' }]`
   for published longreads given to the person, nearest due date first.
 - `GET /longreads/standalone/assignable` (administrator, manager): `[{ id, title }]`, the published longreads that can be given out.
 - `POST /longreads/:id/assignments { target: 'user'|'group'|'department', targetId, dueAt }` → `{ assigned, changed }`. Allowed to the
@@ -2173,6 +2173,23 @@ standalone test: `longread_assignments(longread_id, user_id, due_at, reminded_at
   `courseId`) needs, for a learner, an assignment or an opened link; 404 otherwise. Staff roles read as before.
 - A background job sends one `longread_due_soon` notification a day before the due date to people who have not finished.
   Resetting reading (PR 548) now links its notification to `/learn/longreads/:id` for the standalone place.
+
+## Longread assignment rules and catalog (PR 595)
+
+- `GET /longreads/:id/access-settings` returns rules, selectable departments and groups, and catalog settings for administrators.
+- `POST /longreads/:id/assignment-rules` accepts `{ target, targetId, dueDays }` and returns `{ id }`. The target is a department
+  or group UUID, or a built-in role. A deadline of 1–3650 days is calculated from the time the rule assigns the longread.
+- `PATCH /longreads/:id/assignment-rules/:ruleId` accepts `{ enabled }`. The background worker checks current memberships for
+  enabled rules every minute. It creates one assignment and one `longread_assigned` notification for each matching recipient
+  without an assignment or completed standalone reading.
+- `GET /longreads/:id/assignment-rules/:ruleId/history?page=1` returns `{ items: [{ userId, name, assignedAt }], hasNext }`.
+  Pages contain up to 50 assignments created by the rule.
+- `PUT /longreads/:id/catalog` accepts `{ catalogListed, catalogDescription, catalogCoverUrl, catalogDueDays }`. The description
+  and HTTPS cover URL can be null. Showing a longread in the catalog requires a published revision.
+- `GET /longreads/standalone/catalog` returns published, listed longreads available to the signed-in reader, with their description,
+  cover and deadline in days. The list omits existing assignments. `POST /longreads/:id/catalog/enroll` rechecks folder access
+  and returns `{ enrolled: true }` on success. Repeating enrollment leaves the existing assignment and its deadline intact.
+- `GET /longreads/standalone/mine` reports the origin of each assignment in `source` with `manual`, `rule` or `catalog`.
 
 ## Longread analytics (PR 553)
 
