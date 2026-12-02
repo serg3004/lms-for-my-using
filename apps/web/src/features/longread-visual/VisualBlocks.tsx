@@ -23,10 +23,10 @@ export function MarkedImageView({ content }: { content: LongreadMarkedImage }) {
     <div className="lv-stage">
       <Picture fileId={content.fileId} alt={content.alt} className="lv-img" />
       {content.markers.map((marker, index) => <button key={marker.id} type="button" className="lv-dot" style={{ left: `${marker.x}%`, top: `${marker.y}%`, background: marker.color }} aria-expanded={openId === marker.id} aria-controls={`${id}-panel`}
-        aria-label={`${index + 1}. ${marker.label}`} onClick={() => toggle(marker.id)}><span aria-hidden="true">{ICON_GLYPHS[marker.icon]}</span></button>)}
+        aria-label={`${index + 1}. ${marker.label}`} data-lr-event="marker" onClick={() => toggle(marker.id)}><span aria-hidden="true">{ICON_GLYPHS[marker.icon]}</span></button>)}
     </div>
     {content.markers.length > 0 && <ul className="lv-list" aria-label={t('longreadVisual.markers')}>{content.markers.map((marker, index) => <li key={marker.id}>
-      <button type="button" className="admin-btn admin-btn--secondary" aria-pressed={openId === marker.id} onClick={() => toggle(marker.id)}>
+      <button type="button" className="admin-btn admin-btn--secondary" aria-pressed={openId === marker.id} data-lr-event="marker" onClick={() => toggle(marker.id)}>
         <span className="lv-chip" aria-hidden="true" style={{ background: marker.color }}>{ICON_GLYPHS[marker.icon]}</span> {index + 1}. {marker.label}
       </button></li>)}</ul>}
     <div id={`${id}-panel`} role="region" aria-live="polite" className="lv-panel" hidden={!open}>
@@ -70,7 +70,7 @@ export function FlashcardsView({ content }: { content: LongreadFlashcards }) {
   const { t } = useTranslation(); const [flipped, setFlipped] = useState<Set<string>>(new Set());
   const toggle = (cardId: string) => setFlipped((current) => { const next = new Set(current); if (!next.delete(cardId)) next.add(cardId); return next; });
   return <div className="lv-cards" style={{ '--lv-cols': content.perRow } as CSSProperties}>
-    {content.cards.map((card) => { const back = flipped.has(card.id); return <button key={card.id} type="button" className="lv-card" aria-pressed={back} onClick={() => toggle(card.id)}>
+    {content.cards.map((card) => { const back = flipped.has(card.id); return <button key={card.id} type="button" className="lv-card" aria-pressed={back} data-lr-event="flipped" onClick={() => toggle(card.id)}>
       <small>{t(back ? 'longreadVisual.back' : 'longreadVisual.front')}</small>
       <span>{back ? card.back : card.front}</span>
       <small aria-hidden="true">{t('longreadVisual.flipHint')}</small>
@@ -108,8 +108,8 @@ export function DialogueView({ content, showAll }: { content: LongreadDialogue; 
     })}</ol>
     {content.stepByStep && !showAll && <div className="lv-acts">
       {shown < content.lines.length ? <>
-        <button type="button" className="admin-btn admin-btn--secondary" onClick={() => setShown((count) => count + 1)}>{t('longreadVisual.next', { shown, total: content.lines.length })}</button>
-        <button type="button" className="admin-btn admin-btn--secondary" onClick={() => setShown(content.lines.length)}>{t('longreadVisual.showAll')}</button>
+        <button type="button" className="admin-btn admin-btn--secondary" data-lr-event="step" onClick={() => setShown((count) => count + 1)}>{t('longreadVisual.next', { shown, total: content.lines.length })}</button>
+        <button type="button" className="admin-btn admin-btn--secondary" data-lr-event="step" onClick={() => setShown(content.lines.length)}>{t('longreadVisual.showAll')}</button>
       </> : <button type="button" className="admin-btn admin-btn--secondary" onClick={() => setShown(1)}>{t('longreadVisual.again')}</button>}
     </div>}
   </div>;

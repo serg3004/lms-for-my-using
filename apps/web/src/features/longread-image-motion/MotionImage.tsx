@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { LongreadImageMotion } from '@lms/shared/longread-visual';
 import { clipPathOf, originOf, PART_KINDS, PART_STAGGER_MS, PRESET_KINDS, STEP_MS, stepTransform, timingOf } from './motion.js';
+import { reportReaderInteraction } from '../longread-reader/readerInteractionEvent.js';
 import './motion-image.css';
 
 const reducedQuery = '(prefers-reduced-motion: reduce)';
@@ -63,15 +64,22 @@ export default function MotionImage({ url, alt, motion, compact = false, onError
   useEffect(() => {
     if (still || printing) return;
     for (const animation of animations.current) { if (playing) animation.play(); else animation.pause(); }
-  }, [playing, key, url, still, printing]);
+    if (playing && !compact && animations.current.length) reportReaderInteraction(root.current, 'animation');
+  }, [playing, key, url, still, printing, compact]);
 
   // Steps: a timer moves from one step to the next; the picture settles by a CSS transition.
   const interval = STEP_MS[motion.speed];
   useEffect(() => {
     if (!inSteps || !playing || still || printing || !steps) return;
+    if (!compact) reportReaderInteraction(root.current, 'animation');
     const timer = setInterval(() => setStep((current) => (current >= steps ? (motion.repeat === 'loop' ? 0 : current) : current + 1)), interval);
     return () => clearInterval(timer);
-  }, [inSteps, playing, still, printing, steps, interval, motion.repeat]);
+  }, [inSteps, playing, still, printing, steps, interval, motion.repeat, compact]);
+  const previousStep = useRef(step);
+  useEffect(() => {
+    if (step !== previousStep.current && step > 0 && !compact && playing) reportReaderInteraction(root.current, 'step');
+    previousStep.current = step;
+  }, [compact, playing, step]);
   const shown = printing ? (motion.printFrame === 'end' ? steps : 0) : still ? steps : Math.min(step, steps);
   const transform = inSteps ? stepTransform(shown ? motion.steps[shown - 1] : undefined) : null;
 

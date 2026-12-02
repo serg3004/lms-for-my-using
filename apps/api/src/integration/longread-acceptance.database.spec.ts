@@ -8,6 +8,7 @@ import type { CurrentUser } from '../modules/auth/public.js';
 import type { BackgroundJobsService } from '../modules/background-jobs/public.js';
 import { CourseAccessPolicy } from '../modules/course-access/public.js';
 import { LibraryFoldersService, type LibraryActor } from '../modules/library-folders/library-folders.service.js';
+import { LongreadInteractionsService } from '../modules/longreads/longread-interactions.service.js';
 import { LongreadAnalyticsService } from '../modules/longreads/longread-analytics.service.js';
 import { LongreadAssignmentsService } from '../modules/longreads/longread-assignments.service.js';
 import { LongreadEntityService } from '../modules/longreads/longread-entity.service.js';
@@ -51,8 +52,9 @@ describe('standalone longread acceptance — database (PR 554)', () => {
     drafts = new LongreadsService(prisma); versions = new LongreadVersionsService(prisma, drafts); reader = new LongreadReaderService(prisma, versions, drafts);
     const policy = new CourseAccessPolicy(prisma);
     entities = new LongreadEntityService(prisma, drafts, policy); folders = new LibraryFoldersService(prisma);
-    assignments = new LongreadAssignmentsService(prisma, { registerHandler: () => undefined, registerRecurring: () => undefined } as unknown as BackgroundJobsService, entities, drafts);
-    analytics = new LongreadAnalyticsService(prisma, assignments, policy);
+    const jobs = { registerHandler: () => undefined, registerRecurring: () => undefined } as unknown as BackgroundJobsService;
+    assignments = new LongreadAssignmentsService(prisma, jobs, entities, drafts);
+    analytics = new LongreadAnalyticsService(prisma, assignments, policy, new LongreadInteractionsService(prisma, reader, entities, policy, jobs));
   });
   afterAll(async () => { await prisma.$disconnect(); });
   beforeEach(async () => {

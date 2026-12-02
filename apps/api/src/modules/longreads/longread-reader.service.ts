@@ -52,7 +52,7 @@ export class LongreadReaderService {
     return { place: lessonId, longreadId: null, lessonId };
   }
 
-  private async snapshot(place: ReadPlace, actor: ReaderActor): Promise<ReaderSnapshot> {
+  async snapshot(place: ReadPlace, actor: ReaderActor): Promise<ReaderSnapshot> {
     const { organizationId, id: userId } = actor;
     const where = await this.assertReadable(place, actor);
     const published = where.longreadId
@@ -81,7 +81,7 @@ export class LongreadReaderService {
     const longreadId = standaloneOf(place), lessonId = lessonOf(place);
     if (input.version !== undefined && snapshot.version !== input.version) throw new ConflictException('Longread version changed');
     return this.prisma.$transaction(async (tx) => {
-      const include = { longreadRevision: { select: { id: true, number: true, documentId: true } } };
+      const include = { longreadRevision: { select: { id: true, number: true, documentId: true, document: { select: { longreadId: true } } } } };
       // The two places keep the same row shape; only the table differs, so nothing below knows which one it is.
       const found = longreadId
         ? await tx.longreadReading.findFirst({ where: { longreadId, organizationId: actor.organizationId, userId: actor.id }, select: { id: true } })
@@ -141,13 +141,15 @@ export class LongreadReaderService {
       };
       if (longreadId) await tx.longreadReading.update({ where: { id: row.id }, data });
       else await tx.progress.update({ where: { id: row.id }, data });
-      if (!translations || !requested) return view;
+      const feedbackEnabled = Boolean(longreadId ?? row.longreadRevision.document.longreadId);
+      if (!translations || !requested) return { ...view, feedbackEnabled };
       // Localize the visible projection after the normal version, completion and access rules have run.
       const projected = requested === translations.primary ? null : localizeLongread(translations, requested, view.chapters, settings.cover);
       const chapters = projected?.chapters ?? view.chapters;
       const titles = new Map(chapters.map((chapter) => [chapter.anchor, chapter.title]));
       return {
         ...view,
+        feedbackEnabled,
         settings: projected && settings.cover ? { ...settings, cover: projected.cover as typeof settings.cover } : settings,
         chapters: chapters.map((chapter) => ({ ...chapter, blocks: chapter.blocks.map((block) => {
           const publicBlock = { ...block };

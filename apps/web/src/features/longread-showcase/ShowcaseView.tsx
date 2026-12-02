@@ -1,3 +1,4 @@
+import { reportReaderInteraction } from '../longread-reader/readerInteractionEvent.js';
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatCounterValue, type LongreadBeforeAfter, type LongreadCounters, type LongreadGallery, type LongreadStepsImage } from '@lms/shared/longread-visual';
@@ -131,8 +132,11 @@ function useNarrow() {
 export function StepsImageView({ content }: { content: LongreadStepsImage }) {
   const { t } = useTranslation(); const narrow = useNarrow(); const [active, setActive] = useState(0); const nodes = useRef<(HTMLLIElement | null)[]>([]); const id = useId();
   useEffect(() => {
-    if (narrow || typeof IntersectionObserver === 'undefined') return;
-    const watcher = new IntersectionObserver((entries) => { for (const entry of entries) if (entry.isIntersecting) setActive(Number((entry.target as HTMLElement).dataset.index)); }, { rootMargin: '-35% 0px -55% 0px' });
+    if (typeof IntersectionObserver === 'undefined') return;
+    const watcher = new IntersectionObserver((entries) => { for (const entry of entries) if (entry.isIntersecting) {
+      if (!narrow) setActive(Number((entry.target as HTMLElement).dataset.index));
+      reportReaderInteraction(entry.target, 'step');
+    } }, { rootMargin: '-35% 0px -55% 0px' });
     nodes.current.forEach((node) => node && watcher.observe(node));
     return () => watcher.disconnect();
   }, [narrow, content.steps.length]);

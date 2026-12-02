@@ -3609,6 +3609,37 @@
       "longreadUnavailable": "您无法访问此长文：它未分配给您、链接已撤销或尚未发布。",
       "back": "我的材料"
     },
+  "longreadEngagement": {
+    "readerFeedback": "章节反馈",
+    "rating": "这一章讲得清楚吗？",
+    "useful": "有帮助",
+    "unclear": "不清楚",
+    "optionalQuestion": "给作者的问题（选填，最多 500 字）",
+    "question": "读者的问题",
+    "reply": "作者的回复",
+    "send": "提交反馈",
+    "sendReply": "发送回复",
+    "saved": "反馈已保存。",
+    "loadError": "无法加载反馈。",
+    "saveError": "保存失败，请重试。",
+    "inbox": "读者反馈",
+    "noFeedback": "暂无反馈。",
+    "time": "读者在哪里停留",
+    "minutes": "活跃时长（分钟）",
+    "opens": "读者打开的内容",
+    "exits": "读者在哪里离开",
+    "lastBlock": "最后一个内容块",
+    "leaveWindow": "统计过去 30 天内超过 30 分钟无活动且未完成的阅读会话。",
+    "block": "内容块",
+    "blockNumber": "内容块 {{number}}",
+    "opened": "打开次数",
+    "clicked": "点击次数",
+    "flipped": "翻卡次数",
+    "marker": "标记点击",
+    "step": "步骤次数",
+    "animation": "动画播放",
+    "noData": "暂无数据。"
+  },
   "longreadAnalytics": {
     "colGrade": "成绩",
     "gradeAverage": "平均成绩：{{title}}",
@@ -3665,6 +3696,14 @@
     "markAllRead": "全部标记为已读",
     "loadError": "无法加载通知。",
     "types": {
+        "longread_feedback_question": {
+          "title": "关于长文的问题",
+          "message": "关于《{{longreadTitle}}》的问题 — {{question}}"
+        },
+        "longread_feedback_reply": {
+          "title": "长文作者的回复",
+          "message": "你对《{{longreadTitle}}》提出的问题有了回复 — {{reply}}"
+        },
         "longread_assigned": {
           "title": "已分配长文",
           "message": "您已被分配长文“{{longreadTitle}}”。"

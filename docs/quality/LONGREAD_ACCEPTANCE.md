@@ -36,3 +36,10 @@ Automated acceptance does not close the owner-verification item in the product p
 4. Confirm the result explicitly. Until that confirmation, the owner item remains unchecked.
 
 The menu label «Задание» is unchanged. Deployment and owner acceptance are separate from merging this test change.
+
+## Interactions and feedback (PR 597)
+
+The focused PostgreSQL cases in `apps/api/src/integration/longread-analytics.database.spec.ts` cover private event
+payloads, duplicate batches, team and place filters, notifications in both directions, retention, and a paginated
+report for 5,000 readers. Use the real-device checks in `docs/product/future/OWNER_CHECKS.md` for the reader-to-author
+workflow on a phone and desktop.

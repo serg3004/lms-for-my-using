@@ -3609,6 +3609,37 @@
       "longreadUnavailable": "This longread is not available to you: it is not assigned, the link was revoked or it is not published.",
       "back": "My materials"
     },
+  "longreadEngagement": {
+    "readerFeedback": "Chapter feedback",
+    "rating": "How clear was this chapter?",
+    "useful": "Useful",
+    "unclear": "Unclear",
+    "optionalQuestion": "Question for the author (optional, up to 500 characters)",
+    "question": "Reader question",
+    "reply": "Author’s reply",
+    "send": "Send feedback",
+    "sendReply": "Send reply",
+    "saved": "Feedback saved.",
+    "loadError": "Could not load feedback.",
+    "saveError": "Could not save your changes. Try again.",
+    "inbox": "Reader feedback",
+    "noFeedback": "No feedback yet.",
+    "time": "Where readers spend time",
+    "minutes": "Active time (min)",
+    "opens": "What readers open",
+    "exits": "Where readers stop",
+    "lastBlock": "Last block",
+    "leaveWindow": "Includes unfinished sessions from the past 30 days after 30 minutes of inactivity.",
+    "block": "Block",
+    "blockNumber": "Block {{number}}",
+    "opened": "Opens",
+    "clicked": "Clicks",
+    "flipped": "Card flips",
+    "marker": "Marker clicks",
+    "step": "Steps",
+    "animation": "Animation plays",
+    "noData": "No data yet."
+  },
   "longreadAnalytics": {
     "colGrade": "Grade",
     "gradeAverage": "Average grade: {{title}}",
@@ -3665,6 +3696,14 @@
     "markAllRead": "Mark all as read",
     "loadError": "Unable to load notifications.",
     "types": {
+        "longread_feedback_question": {
+          "title": "Question about a longread",
+          "message": "A question about “{{longreadTitle}}” — {{question}}"
+        },
+        "longread_feedback_reply": {
+          "title": "Reply from the longread author",
+          "message": "A reply to your question about “{{longreadTitle}}” — {{reply}}"
+        },
         "longread_assigned": {
           "title": "Longread assigned",
           "message": "You have been given the longread “{{longreadTitle}}”."

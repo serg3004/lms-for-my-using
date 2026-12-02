@@ -60,7 +60,7 @@ function Code({ code, language, allowCopy, t }: { code: string; language: string
     {copied && <p className="lr-no-print" role="status">{t('longread.copied')}</p>}
   </section>;
 }
-type ContentProps = { blocks: ReaderBlock[]; chapter: string; allowCopy: boolean; navigate: (chapter: string) => void; t: TFunction; depth?: number; inReader?: boolean; wideChapter?: boolean; chapterPadding?: boolean };
+type ContentProps = { blocks: ReaderBlock[]; chapter: string; allowCopy: boolean; navigate: (chapter: string) => void; t: TFunction; depth?: number; inReader?: boolean; wideChapter?: boolean; chapterPadding?: boolean; measure?: boolean };
 type CompositeProps = Omit<ContentProps, 'blocks'> & { block: ReaderBlock; depth: number };
 
 function Composite({ block, depth, ...props }: CompositeProps) {
@@ -112,22 +112,26 @@ function Composite({ block, depth, ...props }: CompositeProps) {
   </>;
 }
 
-export function LongreadContent({ blocks, chapter, allowCopy, navigate, t, depth = 0, inReader = false, wideChapter = false, chapterPadding = false }: ContentProps) {
+export function LongreadContent({ blocks, chapter, allowCopy, navigate, t, depth = 0, inReader = false, wideChapter = false, chapterPadding = false, measure = false }: ContentProps) {
   return <>{blocks.map((block, index) => {
     if (block.hidden) return null;
     const key = block.id ?? index;
+    const metricId = block.metricId ?? block.id;
+    const attrs = measure && metricId ? { 'data-lr-metric-block': metricId, 'data-lr-metric-type': block.type } : {};
     if (block.type === 'section' && block.schemaVersion === 1) {
       const { effect, speed, delay } = block.settings ?? {};
-      return <div key={key} style={chapterPadding ? { marginInline: -16 } : undefined}>
+      return <div key={key} {...attrs} style={chapterPadding ? { marginInline: -16 } : undefined}>
         <BlockAppearance settings={{ effect, speed, delay }}>{renderBlock(block, index)}</BlockAppearance>
       </div>;
     }
     const content = <BlockAppearance key={key} settings={block.settings}>{inReader && typeof block.id === 'string' && isMarkable(block.type) ? <MarkableBlock blockId={block.id}>{renderBlock(block, index)}</MarkableBlock> : renderBlock(block, index)}</BlockAppearance>;
-    return wideChapter ? <div key={key} style={chapterColumn}>{content}</div> : content;
+    return wideChapter || (measure && metricId)
+      ? <div key={key} {...attrs} style={wideChapter ? chapterColumn : undefined}>{content}</div>
+      : content;
   })}</>;
 
   function renderBlock(block: ReaderBlock, index: number) {
-    if (block.schemaVersion === 1 && compositeTypes.includes(block.type)) return <Composite key={block.id ?? index} {...{ block, chapter, allowCopy, navigate, t, depth, inReader }} />;
+    if (block.schemaVersion === 1 && compositeTypes.includes(block.type)) return <Composite key={block.id ?? index} {...{ block, chapter, allowCopy, navigate, t, depth, inReader, measure }} />;
     if (block.type === 'continue' && block.schemaVersion === 1) return <div className="lr-no-print" key={block.id ?? index}><ContinueBlock blockId={block.id} content={block.content} /></div>;
     if (block.type === 'exercise' && block.schemaVersion === 1) return <div className="lr-no-print" key={block.id ?? index}><ExerciseBlock block={block} /></div>;
     if (block.schemaVersion === 1 && isVisualType(block.type)) return <VisualBlock key={block.id ?? index} type={block.type} content={block.content} />;

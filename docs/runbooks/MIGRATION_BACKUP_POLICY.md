@@ -1141,3 +1141,9 @@ before rollout. Compare assignment counts and deadlines, and verify that existin
 On application rollback, retain the additive columns and tables. The older API continues to read the assignments and
 treats them uniformly. Running the new API again resumes enabled rules. Rule logs contain user identifiers and follow
 the same retention and backup policy as direct assignments.
+
+## Longread interaction analytics and chapter feedback (PR 597)
+
+Deploy `20261202120000_longread_interactions` before the API. It adds the interaction totals, interaction sessions
+and chapter feedback tables with indexes and foreign keys. The tables start empty. To roll back the application,
+leave them in place so a subsequent rollout can recover the collected analytics and feedback.

@@ -9,6 +9,9 @@ import { PrismaService } from '../../database/prisma.service.js';
 import { CourseAccessPolicy, type CourseScopedUser } from '../course-access/public.js';
 import { ManagerTeamScope, isManagerTeamScoped, type TeamScopeActor } from '../manager-team-scope/public.js';
 import { LongreadAssignmentsService } from './longread-assignments.service.js';
+import { isMetricInteractive, LongreadInteractionsService } from './longread-interactions.service.js';
+import { visibleMetricBlocks } from './longread-metric-block.js';
+import type { SnapshotChapter } from './longread-publish-check.js';
 import { longreadSettingsSchema } from './longreads.schemas.js';
 
 type Actor = CourseScopedUser & TeamScopeActor;
@@ -45,7 +48,7 @@ const limit = 5000;
 export class LongreadAnalyticsService {
   private readonly teamScope = new ManagerTeamScope();
 
-  constructor(private readonly prisma: PrismaService, private readonly assignments: LongreadAssignmentsService, private readonly policy: CourseAccessPolicy) {}
+  constructor(private readonly prisma: PrismaService, private readonly assignments: LongreadAssignmentsService, private readonly policy: CourseAccessPolicy, private readonly interactions: LongreadInteractionsService) {}
 
   private async load(longreadId: string, actor: Actor) {
     const longread = await this.assignments.assertCanManage(longreadId, actor);
@@ -54,8 +57,8 @@ export class LongreadAnalyticsService {
     const courseFilter: Prisma.CourseWhereInput = this.policy.isInstructorScoped(actor) ? this.policy.courseWhere(actor) : { deletedAt: null };
     const document = await this.prisma.longreadDocument.findFirst({ where: { longreadId, organizationId }, select: { publishedRevision: { select: { number: true, snapshot: true, settings: true } } } });
     const grading = longreadSettingsSchema.shape.grading.safeParse((document?.publishedRevision?.settings as { grading?: unknown } | null)?.grading);
-    const snapshot = (document?.publishedRevision?.snapshot ?? []) as { anchor: string; title: string; hidden?: boolean }[];
-    const chapters = snapshot.filter((chapter) => !chapter.hidden).map(({ anchor, title }) => ({ anchor, title }));
+    const snapshot = (document?.publishedRevision?.snapshot ?? []) as SnapshotChapter[];
+    const chapters = snapshot.filter((chapter) => !chapter.hidden).map(({ anchor, title, blocks }) => ({ anchor, title, blocks: visibleMetricBlocks({ anchor, blocks: blocks ?? [] }) }));
     const placements = await this.prisma.longreadPlacement.findMany({
       where: { longreadId, organizationId, deletedAt: null, lesson: { deletedAt: null }, course: courseFilter },
       select: { courseId: true, lessonId: true, course: { select: { title: true } } }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
@@ -85,7 +88,7 @@ export class LongreadAnalyticsService {
     return { longread, chapters, placements, rows: [...rows, ...waiting], gradedBy: grading.success && grading.data?.mode === 'test' ? grading.data.assessmentId : null, userWhere };
   }
 
-  async analytics(longreadId: string, actor: Actor, query: AnalyticsQuery) {
+  async analytics(longreadId: string, actor: Actor, query: AnalyticsQuery, exportAll = false) {
     const data = await this.load(longreadId, actor);
     const organizationId = actor.organizationId;
     const titles = new Map(data.placements.map((place) => [place.courseId, place.course.title]));
@@ -113,10 +116,38 @@ export class LongreadAnalyticsService {
 
     const courseIds = query.place === 'all' ? [...titles.keys()] : query.place === 'standalone' ? [] : [query.place];
     const attemptPlace: Prisma.AssessmentAttemptWhereInput = query.place === 'standalone' ? { courseId: null } : query.place === 'all' ? { OR: [{ courseId: null }, { courseId: { in: courseIds } }] } : { courseId: { in: courseIds } };
-    const allAttempts = await this.prisma.assessmentAttempt.findMany({
+    const [allAttempts, interactions] = await Promise.all([this.prisma.assessmentAttempt.findMany({
       where: { organizationId, deletedAt: null, countsTowardResults: true, status: 'completed', ...attemptPlace, assessment: { longreadId, deletedAt: null }, user: { deletedAt: null, ...(isManagerTeamScoped(actor) ? this.teamScope.user(actor) : {}) } },
       select: { assessmentId: true, userId: true, courseId: true, passed: true, percentage: true, assessment: { select: { title: true } } }, take: limit,
-    });
+    }), this.interactions.metrics(longreadId, actor, query.place === 'all' ? keys : [query.place], query.language)]);
+    const activeSeconds = new Map<string, number>();
+    const eventsByBlock = new Map<string, Record<string, number>>();
+    for (const row of interactions.totals) {
+      const count = row._sum.total ?? 0;
+      if (row.event === 'seconds') {
+        activeSeconds.set(row.chapter, count);
+      } else {
+        const key = `${row.chapter}:${row.blockId}`;
+        const events = eventsByBlock.get(key) ?? {};
+        events[row.event] = count;
+        eventsByBlock.set(key, events);
+      }
+    }
+    const exits = new Map(interactions.exits.map((row) => [`${row.chapter}:${row.blockId}`, row._count._all]));
+    const engagement = {
+      time: data.chapters.map(({ anchor, title }) => ({ anchor, title, seconds: activeSeconds.get(anchor) ?? 0 })).sort((a, b) => b.seconds - a.seconds),
+      blocks: data.chapters.flatMap(({ anchor, title, blocks }) => blocks.flatMap((block, index) => {
+        const id = block.metricId ?? block.id;
+        const key = `${anchor}:${id}`;
+        const events = eventsByBlock.get(key) ?? {};
+        const left = exits.get(key) ?? 0;
+        return id && (Object.keys(events).length || left) ? [{
+          id, chapter: title, block: block.title ?? null, number: index + 1, interactive: isMetricInteractive(block),
+          opened: events.opened ?? 0, clicked: events.clicked ?? 0, flipped: events.flipped ?? 0,
+          marker: events.marker ?? 0, step: events.step ?? 0, animation: events.animation ?? 0, left,
+        }] : [];
+      })),
+    };
     const includedReaders = new Set(rows.map((row) => `${row.userId}:${row.key}`));
     const attempts = query.language ? allAttempts.filter((attempt) => includedReaders.has(`${attempt.userId}:${attempt.courseId ?? 'standalone'}`)) : allAttempts;
     const exercises = [...new Map(attempts.map((attempt) => [attempt.assessmentId, attempt.assessment.title])).entries()].map(([assessmentId, title]) => {
@@ -144,11 +175,11 @@ export class LongreadAnalyticsService {
     const gradingSummary = gradingTest ? { ...gradingTest, graded: graded.length, passed: graded.filter((grade) => grade.passed).length, averagePercent: graded.length ? Math.round(graded.reduce((sum, grade) => sum + grade.percent, 0) / graded.length) : 0 } : null;
 
     const sorted = [...rows].sort((a, b) => (b.updatedAt?.getTime() ?? 0) - (a.updatedAt?.getTime() ?? 0) || a.userId.localeCompare(b.userId));
-    const slice = sorted.slice((query.page - 1) * query.perPage, query.page * query.perPage);
+    const slice = exportAll ? sorted : sorted.slice((query.page - 1) * query.perPage, query.page * query.perPage);
     const people = await this.people(organizationId, slice.map((row) => row.userId));
     const chapterTitle = new Map(data.chapters.map((chapter) => [chapter.anchor, chapter.title]));
     return {
-      longread: { id: data.longread.id, title: data.longread.title }, place: query.place, places, summary: summarize(rows), grading: gradingSummary, chapters: funnel, exercises,
+      longread: { id: data.longread.id, title: data.longread.title }, place: query.place, places, summary: summarize(rows), grading: gradingSummary, chapters: funnel, exercises, engagement,
       readers: {
         total: rows.length, page: query.page, perPage: query.perPage,
         items: slice.map((row) => ({
@@ -170,13 +201,9 @@ export class LongreadAnalyticsService {
 
   /** The same numbers as the page, as a workbook: summary, chapters, exercises and the full list of readers. */
   async exportXlsx(longreadId: string, actor: Actor, place: AnalyticsQuery['place'], locale: keyof typeof labels, language?: LongreadLanguage) {
-    const all = await this.analytics(longreadId, actor, { place, page: 1, perPage: 100, language });
-    const items = [...all.readers.items];
-    for (let page = 2; items.length < all.readers.total; page += 1) {
-      const next = await this.analytics(longreadId, actor, { place, page, perPage: 100, language });
-      if (!next.readers.items.length) break;
-      items.push(...next.readers.items);
-    }
+    const all = await this.analytics(longreadId, actor, { place, page: 1, perPage: 100, language }, true);
+    const items = all.readers.items;
+    const engagementText = engagementLabels[locale];
     const text = labels[locale];
     const placeName = (value: string, title: string | null) => value === 'standalone' ? text.standalone : title ?? '';
     const workbook = new ExcelJS.Workbook();
@@ -193,6 +220,14 @@ export class LongreadAnalyticsService {
     sheet(text.sheetExercises, [text.exercise, text.attempts, text.people, text.passed, text.averageScore], all.exercises.map((row) => [row.title, row.attempts, row.people, row.passed, row.averagePercent]));
     sheet(text.sheetReaders, [text.employee, text.department, text.place, text.status, text.progress, text.lastChapter, ...(all.grading ? [text.grade] : []), text.startedAt, text.finishedAt],
       items.map((row) => [row.name, row.department, row.place ? row.place.title : text.standalone, text.statuses[row.status], row.percent, row.chapter, ...(all.grading ? [row.grade ? row.grade.percent : null] : []), row.startedAt ? row.startedAt.toISOString() : null, row.completedAt ? row.completedAt.toISOString() : null]));
+    sheet(engagementText.time, [text.chapter, engagementText.minutes],
+      all.engagement.time.map((row) => [row.title, Math.round(row.seconds / 6) / 10]));
+    const blockName = (row: { block: string | null; number: number }) => row.block || `${engagementText.block} ${row.number}`;
+    sheet(engagementText.opens, [text.chapter, engagementText.block, engagementText.opened, engagementText.clicked, engagementText.flipped, engagementText.marker, engagementText.step, engagementText.animation],
+      all.engagement.blocks.filter((row) => row.interactive && (row.opened || row.clicked || row.flipped || row.marker || row.step || row.animation))
+        .map((row) => [row.chapter, blockName(row), row.opened, row.clicked, row.flipped, row.marker, row.step, row.animation]));
+    sheet(engagementText.exits, [text.chapter, engagementText.block, engagementText.exits],
+      all.engagement.blocks.filter((row) => row.left).sort((a, b) => b.left - a.left).map((row) => [row.chapter, blockName(row), row.left]));
     return { file: Buffer.from(await workbook.xlsx.writeBuffer()), title: all.longread.title };
   }
 }
@@ -202,4 +237,11 @@ const labels = {
   ru: { grade: 'Оценка по тесту, %', sheetSummary: 'Сводка', sheetChapters: 'Главы', sheetExercises: 'Упражнения', sheetReaders: 'Кто читает', place: 'Место', standalone: 'Самостоятельно', total: 'Итого', readers: 'Читателей', completed: 'Прочитали', inProgress: 'Читают', notStarted: 'Не начали', completion: 'Завершили (%)', averageProgress: 'Средний прогресс (%)', chapter: 'Глава', entered: 'Открыли', finished: 'Прошли', medianMinutes: 'Медианное время до завершения (мин)', exercise: 'Упражнение', attempts: 'Попытки', people: 'Человек', passed: 'Сдали', averageScore: 'Средний балл (%)', employee: 'Сотрудник', department: 'Подразделение', status: 'Статус', progress: 'Прогресс (%)', lastChapter: 'Сейчас в главе', startedAt: 'Начал (UTC)', finishedAt: 'Закончил (UTC)', statuses: { not_started: 'Не начал', in_progress: 'Читает', completed: 'Прочитал' } },
   kk: { grade: 'Тест бағасы, %', sheetSummary: 'Жиынтық', sheetChapters: 'Тараулар', sheetExercises: 'Жаттығулар', sheetReaders: 'Кім оқиды', place: 'Орны', standalone: 'Өз бетінше', total: 'Барлығы', readers: 'Оқырмандар', completed: 'Оқып бітірді', inProgress: 'Оқып жатыр', notStarted: 'Бастаған жоқ', completion: 'Аяқтау (%)', averageProgress: 'Орташа прогресс (%)', chapter: 'Тарау', entered: 'Ашты', finished: 'Өтті', medianMinutes: 'Аяқтауға кеткен медиан уақыт (мин)', exercise: 'Жаттығу', attempts: 'Талпыныстар', people: 'Адам', passed: 'Тапсырды', averageScore: 'Орташа ұпай (%)', employee: 'Қызметкер', department: 'Бөлімше', status: 'Мәртебе', progress: 'Прогресс (%)', lastChapter: 'Қазіргі тарау', startedAt: 'Бастады (UTC)', finishedAt: 'Аяқтады (UTC)', statuses: { not_started: 'Бастаған жоқ', in_progress: 'Оқып жатыр', completed: 'Оқып бітірді' } },
   zh: { grade: '测试成绩，%', sheetSummary: '汇总', sheetChapters: '章节', sheetExercises: '练习', sheetReaders: '阅读者', place: '位置', standalone: '独立阅读', total: '合计', readers: '阅读人数', completed: '已读完', inProgress: '阅读中', notStarted: '未开始', completion: '完成率 (%)', averageProgress: '平均进度 (%)', chapter: '章节', entered: '打开', finished: '读完', medianMinutes: '完成用时中位数（分钟）', exercise: '练习', attempts: '作答次数', people: '人数', passed: '通过', averageScore: '平均得分 (%)', employee: '员工', department: '部门', status: '状态', progress: '进度 (%)', lastChapter: '当前章节', startedAt: '开始 (UTC)', finishedAt: '完成 (UTC)', statuses: { not_started: '未开始', in_progress: '阅读中', completed: '已读完' } },
+} as const;
+
+const engagementLabels = {
+  en: { time: 'Where readers spend time', minutes: 'Active time (min)', opens: 'What readers open', exits: 'Where readers stop', block: 'Block', opened: 'Opened', clicked: 'Clicks', flipped: 'Card flips', marker: 'Marker clicks', step: 'Steps', animation: 'Animation plays' },
+  ru: { time: 'Где задерживаются', minutes: 'Активное время (мин)', opens: 'Что открывают', exits: 'Где бросают', block: 'Блок', opened: 'Открытия', clicked: 'Клики', flipped: 'Перевороты карточек', marker: 'Нажатия меток', step: 'Шаги', animation: 'Просмотры анимации' },
+  kk: { time: 'Қай жерде кідіреді', minutes: 'Белсенді уақыт (мин)', opens: 'Нені ашады', exits: 'Қай жерде тоқтайды', block: 'Блок', opened: 'Ашулар', clicked: 'Басулар', flipped: 'Карточканы аудару', marker: 'Белгіні басу', step: 'Қадамдар', animation: 'Анимацияны көру' },
+  zh: { time: '读者在哪里停留', minutes: '活跃时长（分钟）', opens: '读者打开的内容', exits: '读者在哪里离开', block: '内容块', opened: '打开次数', clicked: '点击次数', flipped: '翻卡次数', marker: '标记点击', step: '步骤次数', animation: '动画播放' },
 } as const;

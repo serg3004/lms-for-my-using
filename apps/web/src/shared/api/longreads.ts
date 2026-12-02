@@ -64,10 +64,11 @@ export type LongreadInfo = {
 export const getLongread = (longreadId: string, signal?: AbortSignal) => apiRequest<LongreadInfo>(`/longreads/${encodeURIComponent(longreadId)}`, { signal });
 
 
-export type ReaderBlock = { id?: string; question?: PublicExerciseQuestion; type: string; schemaVersion: number; title?: string | null; hidden?: boolean; settings?: LongreadBlockSettings; content: unknown };
+export type ReaderBlock = { id?: string; metricId?: string; question?: PublicExerciseQuestion; type: string; schemaVersion: number; title?: string | null; hidden?: boolean; settings?: LongreadBlockSettings; content: unknown };
 export type ReaderChapter = { title: string; anchor: string; cover?: LongreadImage | null; background?: string; blocks: ReaderBlock[] };
 export type LongreadReaderDocument = {
   completion?: LongreadCompletion;
+  feedbackEnabled?: boolean;
   language?: { primary: LongreadLanguage; requested: LongreadLanguage; available: LongreadLanguage[]; fallbackChapters: string[]; fallbackCover: boolean };
   lessonId: string; version: number | null; schemaVersion: number; preview: boolean; draftRevision?: number;
   settings: LongreadDraft['settings']; chapters: ReaderChapter[];
@@ -126,12 +127,34 @@ export const setLongreadLink = (id: string, enable: boolean) => apiRequest<{ tok
 export const openLongreadLink = (id: string, token: string) => apiRequest<{ allowed: true; title: string }>(`${assignPath(id)}/link/open`, { method: 'POST', body: JSON.stringify({ token }) });
 export const getLongreadAccess = (id: string, signal?: AbortSignal) => apiRequest<{ allowed: true; title: string }>(`${assignPath(id)}/standalone/access`, { signal });
 
+export type ReaderChapterTarget = { version: number; chapter: string; language?: LongreadLanguage };
+export type LongreadInteractionEvent = 'opened' | 'clicked' | 'flipped' | 'marker' | 'step' | 'animation';
+export type LongreadInteraction = { blockId: string; event: LongreadInteractionEvent; count: number };
+export type LongreadFeedback = { id: string; rating: 'useful' | 'unclear'; question: string | null; reply: string | null };
+export type LongreadFeedbackItem = LongreadFeedback & { chapter: string; place: string; user: { firstName: string | null; lastName: string | null } };
+export type LongreadFeedbackPage = { items: LongreadFeedbackItem[]; total: number; perPage: number; page: number };
+
+export const recordLongreadInteractions = (id: string, input: ReaderChapterTarget & { token: string; sequence: number; seconds: number; lastBlock: string | null; events: LongreadInteraction[] }) =>
+  apiRequest<void>(`${longreadPath(id)}/interactions`, { method: 'POST', body: JSON.stringify(input), keepalive: true });
+export const getMyLongreadFeedback = (id: string, input: ReaderChapterTarget, signal?: AbortSignal) =>
+  apiRequest<LongreadFeedback | null>(`${longreadPath(id)}/chapter-feedback?${new URLSearchParams({ ...input, version: String(input.version) })}`, { signal });
+export const saveMyLongreadFeedback = (id: string, input: ReaderChapterTarget & { rating: LongreadFeedback['rating']; question?: string }) =>
+  apiRequest<LongreadFeedback>(`${longreadPath(id)}/chapter-feedback`, { method: 'PUT', body: JSON.stringify(input) });
+export const getLongreadFeedback = (id: string, place: string, page: number, language?: LongreadLanguage, signal?: AbortSignal) =>
+  apiRequest<LongreadFeedbackPage>(`${assignPath(id)}/analytics/feedback?${new URLSearchParams({ place, page: String(page), ...(language ? { language } : {}) })}`, { signal });
+export const replyToLongreadFeedback = (id: string, feedbackId: string, reply: string) =>
+  apiRequest<void>(`${assignPath(id)}/analytics/feedback/${encodeURIComponent(feedbackId)}/reply`, { method: 'PUT', body: JSON.stringify({ reply }) });
+
 /** PR 553: analytics of one longread by the place it is read in. */
 export type LongreadAnalyticsSummary = { readers: number; completed: number; inProgress: number; notStarted: number; completionPercent: number; averageProgress: number; medianSecondsToFinish: number | null };
 export type LongreadAnalytics = {
   longread: { id: string; title: string }; place: string;
   places: (LongreadAnalyticsSummary & { key: string; kind: 'standalone' | 'course'; title: string | null })[];
   summary: LongreadAnalyticsSummary;
+  engagement: {
+    time: { anchor: string; title: string; seconds: number }[];
+    blocks: { id: string; chapter: string; block: string | null; number: number; interactive: boolean; opened: number; clicked: number; flipped: number; marker: number; step: number; animation: number; left: number }[];
+  };
   /** PR 555: set when the longread is graded by a test; null otherwise. */
   grading: { assessmentId: string; title: string; graded: number; passed: number; averagePercent: number } | null;
   chapters: { anchor: string; title: string; entered: number; completed: number; medianSeconds: number | null }[];

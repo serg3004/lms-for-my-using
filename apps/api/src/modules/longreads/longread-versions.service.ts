@@ -1,3 +1,4 @@
+import { metricBlockId } from './longread-metric-block.js';
 import { incompleteLongreadLanguages, remapLongreadTranslations } from '@lms/shared/longread-translations';
 import { randomUUID } from 'node:crypto';
 import { frozenAssessmentQuestionSchema } from '../../common/assessment-frozen.js';
@@ -57,6 +58,7 @@ export class LongreadVersionsService {
       blocks: chapter.blocks.map((block) => ({
         ...(translations ? { translationId: block.id } : {}),
         ...(['exercise', 'continue'].includes(block.type) ? { id: block.id } : {}),
+        metricId: block.id,
         type: block.type, schemaVersion: block.schemaVersion, content: block.content, title: block.title, hidden: block.hidden,
         ...(block.settings ? { settings: longreadBlockSettingsSchema.parse(block.settings) } : {}),
       })),
@@ -382,7 +384,7 @@ export class LongreadVersionsService {
           anchor: chapter.anchor,
           ...(chapter.cover ? { cover: chapter.cover } : {}),
           ...(chapter.background ? { background: chapter.background } : {}),
-          blocks: chapter.blocks.map((block) => ({ ...(translationSource && block.translationId ? { translationId: block.translationId } : {}), ...(block.id ? { id: block.id } : {}), type: block.type, schemaVersion: block.schemaVersion, content: block.content, title: block.title, hidden: block.hidden, ...(block.settings ? { settings: block.settings } : {}), ...(block.type === 'exercise' && block.question ? { question: publicExerciseQuestion(block.question, `${revision.id}:${userId}:${block.id}`) } : {}) })),
+          blocks: chapter.blocks.map((block, index) => ({ ...(translationSource ? { metricId: metricBlockId(chapter.anchor, index, block) } : {}), ...(translationSource && block.translationId ? { translationId: block.translationId } : {}), ...(block.id ? { id: block.id } : {}), type: block.type, schemaVersion: block.schemaVersion, content: block.content, title: block.title, hidden: block.hidden, ...(block.settings ? { settings: block.settings } : {}), ...(block.type === 'exercise' && block.question ? { question: publicExerciseQuestion(block.question, `${revision.id}:${userId}:${block.id}`) } : {}) })),
         })),
     };
   }

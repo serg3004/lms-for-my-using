@@ -1,7 +1,7 @@
 /// <reference types="jest" />
 
 import { randomUUID } from 'node:crypto';
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import ExcelJS from 'exceljs';
 
 import { PrismaService } from '../database/prisma.service.js';
@@ -11,6 +11,8 @@ import { CourseAccessPolicy } from '../modules/course-access/public.js';
 import { LongreadAnalyticsService } from '../modules/longreads/longread-analytics.service.js';
 import { LongreadAssignmentsService } from '../modules/longreads/longread-assignments.service.js';
 import { LongreadEntityService } from '../modules/longreads/longread-entity.service.js';
+import { interactionBatch } from '../modules/longreads/longread-interactions.schemas.js';
+import { LongreadInteractionsService } from '../modules/longreads/longread-interactions.service.js';
 import { LongreadReaderService } from '../modules/longreads/longread-reader.service.js';
 import { LongreadVersionsService } from '../modules/longreads/longread-versions.service.js';
 import { LongreadsService } from '../modules/longreads/longreads.service.js';
@@ -21,7 +23,7 @@ import { assertSafeTestDatabase } from './database-test-safety.js';
 // - a manager sees only their team, an instructor only a longread they may edit;
 // - the exercise results are counted in the place they were answered in; the workbook carries the same numbers.
 describe('longread analytics by place (PR 553) — database', () => {
-  let prisma: PrismaService, drafts: LongreadsService, versions: LongreadVersionsService, reader: LongreadReaderService, entities: LongreadEntityService, assignments: LongreadAssignmentsService, analytics: LongreadAnalyticsService;
+  let prisma: PrismaService, drafts: LongreadsService, versions: LongreadVersionsService, reader: LongreadReaderService, entities: LongreadEntityService, assignments: LongreadAssignmentsService, analytics: LongreadAnalyticsService, interactions: LongreadInteractionsService;
   let org: string, courseA: string, courseB: string, id: string;
   let admin: CurrentUser, staff: CurrentUser, manager: CurrentUser, ann: CurrentUser, bob: CurrentUser, outsider: CurrentUser;
   const due = new Date('2030-01-02T10:00:00.000Z');
@@ -43,8 +45,10 @@ describe('longread analytics by place (PR 553) — database', () => {
     drafts = new LongreadsService(prisma); versions = new LongreadVersionsService(prisma, drafts); reader = new LongreadReaderService(prisma, versions, drafts);
     const policy = new CourseAccessPolicy(prisma);
     entities = new LongreadEntityService(prisma, drafts, policy);
-    assignments = new LongreadAssignmentsService(prisma, { registerHandler: () => undefined, registerRecurring: () => undefined } as unknown as BackgroundJobsService, entities, drafts);
-    analytics = new LongreadAnalyticsService(prisma, assignments, policy);
+    const jobs = { registerHandler: () => undefined, registerRecurring: () => undefined } as unknown as BackgroundJobsService;
+    assignments = new LongreadAssignmentsService(prisma, jobs, entities, drafts);
+    interactions = new LongreadInteractionsService(prisma, reader, entities, policy, jobs);
+    analytics = new LongreadAnalyticsService(prisma, assignments, policy, interactions);
   });
   afterAll(async () => { await prisma.$disconnect(); });
   beforeEach(async () => {
@@ -127,13 +131,97 @@ describe('longread analytics by place (PR 553) — database', () => {
     await expect(analytics.analytics(id, admin, { place: randomUUID(), page: 1, perPage: 25 })).rejects.toThrow(NotFoundException);
   });
 
+  it('aggregates bounded events without personal data and keeps team and place filters', async () => {
+    const lesson = await entities.lessonInCourse(id, courseA, org);
+    const view = await reader.read(lesson, bob);
+    const chapter = view.chapters[0]!, blockId = chapter.blocks[0]!.metricId!;
+    const token = randomUUID();
+    const input = { version: view.version!, chapter: chapter.anchor, lastBlock: blockId, token, sequence: 1, seconds: 20, language: 'en' as const,
+      events: [{ blockId, event: 'opened' as const, count: 1 }, { blockId, event: 'flipped' as const, count: 1 }] };
+    expect(interactionBatch.safeParse({ ...input, userId: bob.id }).success).toBe(false);
+    expect(interactionBatch.safeParse({ ...input, events: [{ ...input.events[0], answer: 'private' }] }).success).toBe(false);
+    await interactions.record(lesson, bob, input);
+    await interactions.record(lesson, bob, input);
+    await interactions.record(lesson, outsider, { ...input, token: randomUUID(), seconds: 40 });
+    await prisma.longreadInteractionSession.updateMany({ where: { longreadId: id }, data: { updatedAt: new Date(Date.now() - 31 * 60_000) } });
+    const query = { page: 1, perPage: 25, place: courseA, language: 'en' as const };
+    const [team, all, alone] = await Promise.all([
+      analytics.analytics(id, manager, query), analytics.analytics(id, admin, query), analytics.analytics(id, admin, { ...query, place: 'standalone' }),
+    ]);
+    expect(team.engagement.time[0]?.seconds).toBe(20);
+    expect(team.engagement.blocks).toEqual([expect.objectContaining({ id: blockId, opened: 1, flipped: 0, left: 1 })]);
+    expect(all.engagement.time[0]?.seconds).toBe(60);
+    expect(all.engagement.blocks[0]?.left).toBe(2);
+    expect(alone.engagement.blocks).toEqual([]);
+    const rows = await prisma.longreadInteractionTotal.findMany({ where: { longreadId: id } });
+    expect(rows).toHaveLength(4);
+    expect(JSON.stringify(rows)).not.toContain(bob.id);
+    expect(JSON.stringify(rows)).not.toContain(outsider.id);
+  });
+
+  it('delivers a question and reply once, protects the inbox and removes expired messages', async () => {
+    const target = { longreadId: id };
+    const view = await reader.read(target, ann);
+    const chapter = { version: view.version!, chapter: view.navigation.chapter };
+    const input = { ...chapter, rating: 'unclear' as const, question: 'Which rule applies here?' };
+    const feedback = await interactions.saveFeedback(target, ann, input);
+    await interactions.saveFeedback(target, ann, input);
+    await reader.read(target, bob);
+    expect(await interactions.mine(target, bob, chapter)).toBeNull();
+    expect(await interactions.feedback(id, admin, { place: 'standalone', page: 1 })).toMatchObject({ total: 1, items: [{ id: feedback.id }] });
+    await expect(interactions.reply(id, feedback.id, outsider, 'Use the second rule')).rejects.toBeDefined();
+    await interactions.reply(id, feedback.id, admin, 'Use the second rule');
+    await interactions.reply(id, feedback.id, admin, 'Use the second rule');
+    await expect(interactions.reply(id, feedback.id, admin, 'Another reply')).rejects.toBeInstanceOf(ConflictException);
+    expect(await interactions.mine(target, ann, chapter)).toMatchObject({ reply: 'Use the second rule' });
+    const notices = await prisma.notification.findMany({ where: { organizationId: org, type: { in: ['longread_feedback_question', 'longread_feedback_reply'] } } });
+    expect(notices).toHaveLength(2);
+    expect(notices).toEqual(expect.arrayContaining([
+      expect.objectContaining({ userId: admin.id, data: { longreadTitle: 'Safety', question: input.question } }),
+      expect.objectContaining({ userId: ann.id, data: { longreadTitle: 'Safety', reply: 'Use the second rule' } }),
+    ]));
+    await prisma.longreadChapterFeedback.update({ where: { id: feedback.id }, data: { updatedAt: new Date('2020-01-01') } });
+    await interactions.cleanup();
+    expect(await interactions.mine(target, ann, chapter)).toBeNull();
+    expect(await prisma.notification.count({ where: { id: { in: notices.map((notice) => notice.id) } } })).toBe(0);
+  });
+
+  it('returns a page and aggregate exit counts with 5000 readers', async () => {
+    const target = { longreadId: id };
+    const view = await reader.read(target, ann);
+    const chapter = view.chapters[0]!, blockId = chapter.blocks[0]!.metricId!;
+    await prisma.$executeRaw`
+      INSERT INTO users (id, organization_id, email, password_hash, first_name, last_name, created_at, updated_at)
+      SELECT gen_random_uuid(), ${org}::uuid, 'pr597-reader-' || n || '@example.invalid', 'unused', 'Reader', n::text, now(), now()
+      FROM generate_series(1, 4999) n
+    `;
+    const original = await prisma.longreadReading.findFirstOrThrow({ where: { longreadId: id, userId: ann.id } });
+    await prisma.$executeRaw`
+      INSERT INTO longread_readings (id, organization_id, longread_id, user_id, status, created_at, updated_at)
+      SELECT gen_random_uuid(), ${org}::uuid, ${id}::uuid, id, 'in_progress', now(), ${original.updatedAt}
+      FROM users WHERE organization_id = ${org}::uuid AND email LIKE 'pr597-reader-%'
+    `;
+    await prisma.$executeRaw`
+      INSERT INTO longread_interaction_sessions
+        (longread_id, place, token, sequence, group_ids, language, chapter, block_id, completed, updated_at)
+      SELECT ${id}::uuid, 'standalone', gen_random_uuid(), 1, '{}', '', ${chapter.anchor}, ${blockId}::uuid, false, now() - interval '1 hour'
+      FROM generate_series(1, 5000)
+    `;
+    const started = performance.now();
+    const report = await analytics.analytics(id, admin, { place: 'standalone', page: 1, perPage: 25 });
+    expect(report.summary).toMatchObject({ readers: 5002, completed: 1, inProgress: 4999, notStarted: 2 });
+    expect(report.readers.items).toHaveLength(25);
+    expect(report.engagement.blocks[0]?.left).toBe(5000);
+    expect(performance.now() - started).toBeLessThan(3000);
+  });
+
   it('pages the list of readers and exports the same numbers as a workbook', async () => {
     const page = await analytics.analytics(id, admin, { place: 'all', page: 2, perPage: 4 });
     expect(page.readers).toMatchObject({ total: 6, page: 2, perPage: 4 });
     expect(page.readers.items).toHaveLength(2);
     const { file } = await analytics.exportXlsx(id, admin, 'all', 'ru');
     const book = new ExcelJS.Workbook(); await book.xlsx.load(file as never);
-    expect(book.worksheets.map((sheet) => sheet.name)).toEqual(['Сводка', 'Главы', 'Упражнения', 'Кто читает']);
+    expect(book.worksheets.map((sheet) => sheet.name)).toEqual(['Сводка', 'Главы', 'Упражнения', 'Кто читает', 'Где задерживаются', 'Что открывают', 'Где бросают']);
     expect(book.getWorksheet('Кто читает')!.rowCount).toBe(7);
     const total = book.getWorksheet('Сводка')!.lastRow!.values as unknown[];
     expect(total.slice(1, 5)).toEqual(['Итого', 6, 2, 2]);
