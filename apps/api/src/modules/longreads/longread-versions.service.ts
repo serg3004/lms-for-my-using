@@ -1,3 +1,4 @@
+import { incompleteLongreadLanguages, remapLongreadTranslations } from '@lms/shared/longread-translations';
 import { randomUUID } from 'node:crypto';
 import { frozenAssessmentQuestionSchema } from '../../common/assessment-frozen.js';
 import { captureExerciseQuestions, publicExerciseQuestion, visibleExercises } from './longread-exercise-snapshot.js';
@@ -41,7 +42,7 @@ export class LongreadVersionsService {
     await tx.$queryRaw`SELECT id FROM longread_documents WHERE id = ${documentId}::uuid FOR UPDATE`;
   }
 
-  private async draftSnapshot(db: Tx | PrismaService, documentId: string): Promise<SnapshotChapter[]> {
+  private async draftSnapshot(db: Tx | PrismaService, documentId: string, translations?: LongreadSettings['translations']): Promise<SnapshotChapter[]> {
     const chapters = await db.longreadChapter.findMany({
       where: { documentId },
       orderBy: { order: 'asc' },
@@ -54,6 +55,7 @@ export class LongreadVersionsService {
       ...(chapter.cover ? { cover: chapter.cover as unknown as NonNullable<SnapshotChapter['cover']> } : {}),
       ...(chapter.background ? { background: chapter.background } : {}),
       blocks: chapter.blocks.map((block) => ({
+        ...(translations ? { translationId: block.id } : {}),
         ...(['exercise', 'continue'].includes(block.type) ? { id: block.id } : {}),
         type: block.type, schemaVersion: block.schemaVersion, content: block.content, title: block.title, hidden: block.hidden,
         ...(block.settings ? { settings: longreadBlockSettingsSchema.parse(block.settings) } : {}),
@@ -66,11 +68,12 @@ export class LongreadVersionsService {
     const document = await this.prisma.longreadDocument.findFirst({ where: documentScope(ref, organizationId), select: { id: true, settings: true, longreadId: true } });
     if (!document) throw new NotFoundException('Longread not found');
     const lessonId = (await placementLessons(this.prisma, organizationId, document.id, refLessonId(ref)))[0]?.lessonId ?? refLessonId(ref);
-    const captured = await captureExerciseQuestions(this.prisma, { lessonId, longreadId: document.longreadId }, organizationId, await this.draftSnapshot(this.prisma, document.id));
-    const snapshot = captured.chapters;
     const settings = readSettings(document.settings);
+    const captured = await captureExerciseQuestions(this.prisma, { lessonId, longreadId: document.longreadId }, organizationId, await this.draftSnapshot(this.prisma, document.id, settings.translations));
+    const snapshot = captured.chapters;
     const reasons = [...captured.reasons, ...checkPublishable(snapshot, settings), ...await checkLongreadFiles(this.prisma, document.id, { settings: document.settings, chapters: snapshot }, true)];
-    return { ok: reasons.length === 0, reasons, warnings: accessibilityWarnings(snapshot, settings.cover) };
+    return { ok: reasons.length === 0, reasons, warnings: accessibilityWarnings(snapshot, settings.cover),
+      ...(settings.translations ? { incompleteLanguages: incompleteLongreadLanguages(settings.translations, snapshot, settings.cover) } : {}) };
   }
 
   /** Publish or republish: cuts an immutable version from the draft and makes it the one learners open. */
@@ -90,9 +93,9 @@ export class LongreadVersionsService {
       }
       const latest = await tx.longreadRevision.findFirst({ where: { documentId: document.id }, orderBy: { number: 'desc' } });
 
-      const captured = await captureExerciseQuestions(tx, { lessonId, longreadId: document.longreadId }, organizationId, await this.draftSnapshot(tx, document.id));
-      const snapshot = captured.chapters;
       const settings = readSettings(document.settings);
+      const captured = await captureExerciseQuestions(tx, { lessonId, longreadId: document.longreadId }, organizationId, await this.draftSnapshot(tx, document.id, settings.translations));
+      const snapshot = captured.chapters;
       const reasons = [...captured.reasons, ...checkPublishable(snapshot, settings), ...await checkLongreadFiles(tx, document.id, { settings, chapters: snapshot }, true)];
       if (reasons.length) throw new UnprocessableEntityException({ message: 'The longread cannot be published', reasons });
       const exercises = visibleExercises(snapshot);
@@ -135,7 +138,8 @@ export class LongreadVersionsService {
       // Every course that shows this longread now offers the new version.
       const shown = [...new Set([...places.map((place) => place.lessonId), ...(lessonId ? [lessonId] : [])])];
       if (shown.length) await tx.lesson.updateMany({ where: { id: { in: shown }, organizationId }, data: { status: 'published' } });
-      return { version: revision.number, publishedAt: revision.createdAt, republished, warnings: accessibilityWarnings(snapshot, settings.cover) };
+      return { version: revision.number, publishedAt: revision.createdAt, republished, warnings: accessibilityWarnings(snapshot, settings.cover),
+      ...(settings.translations ? { incompleteLanguages: incompleteLongreadLanguages(settings.translations, snapshot, settings.cover) } : {}) };
     });
 
     await this.auditLog.record({
@@ -146,7 +150,7 @@ export class LongreadVersionsService {
       summary: `Published longread version ${result.version}`,
       metadata: { version: result.version, republished: result.republished },
     });
-    return { version: result.version, publishedAt: result.publishedAt, warnings: result.warnings };
+    return { version: result.version, publishedAt: result.publishedAt, warnings: result.warnings, ...(result.incompleteLanguages ? { incompleteLanguages: result.incompleteLanguages } : {}) };
   }
 
   /** New openings stop at once; versions, learners' pinned versions and their results stay. */
@@ -217,6 +221,8 @@ export class LongreadVersionsService {
       }
 
       await tx.longreadChapter.deleteMany({ where: { documentId: found.id } });
+      const settings = readSettings(revision.settings);
+      const translatedBlockIds = new Map<string, string>();
       const restoredQuestions = new Map<string, string>(), restoredAssessments = new Map<string, string>();
       const lesson = lessonId ? await tx.lesson.findUniqueOrThrow({ where: { id: lessonId, organizationId }, select: { courseId: true } }) : null;
       const document = await tx.longreadDocument.findUniqueOrThrow({ where: { id: found.id }, select: { longreadId: true } });
@@ -246,7 +252,7 @@ export class LongreadVersionsService {
             }
             content = { ...content, questionId };
           }
-          await tx.longreadBlock.create({
+          const restored = await tx.longreadBlock.create({
             data: {
               organizationId,
               chapterId: created.id,
@@ -258,9 +264,14 @@ export class LongreadVersionsService {
               title: block.title ?? null,
               hidden: block.hidden ?? false,
             },
+            select: { id: true },
           });
+          if (block.translationId) translatedBlockIds.set(block.translationId, restored.id);
         }
       }
+      if (settings.translations) await tx.longreadDocument.update({ where: { id: found.id }, data: {
+        settings: { ...settings, translations: remapLongreadTranslations(settings.translations, translatedBlockIds) },
+      } });
     });
     await this.auditLog.record({
       organizationId,
@@ -277,7 +288,7 @@ export class LongreadVersionsService {
    * What a learner opens: the version the learner already started, otherwise the latest published one (which then becomes
    * the learner's pinned version). The draft is never returned here. Every refusal is the same 404.
    */
-  async readPublished(lessonId: string, organizationId: string, userId: string) {
+  async readPublished(lessonId: string, organizationId: string, userId: string, translationSource = false) {
     if (!(await this.longreads.isEnabled(organizationId))) throw new NotFoundException('Not found');
     const lesson = await this.prisma.lesson.findFirst({
       where: { id: lessonId, organizationId, deletedAt: null, status: 'published', type: 'longread' },
@@ -319,11 +330,11 @@ export class LongreadVersionsService {
     });
     if (pinned?.longreadRevision) revision = pinned.longreadRevision;
 
-    return this.publishedView(revision, userId, lessonId);
+    return this.publishedView(revision, userId, lessonId, translationSource);
   }
 
   /** The standalone place (no course): its own reading row pins the version the person started on. */
-  async readPublishedStandalone(longreadId: string, organizationId: string, userId: string) {
+  async readPublishedStandalone(longreadId: string, organizationId: string, userId: string, translationSource = false) {
     if (!(await this.longreads.isEnabled(organizationId))) throw new NotFoundException('Not found');
     const document = await this.prisma.longreadDocument.findFirst({
       where: { longreadId, organizationId, longread: { deletedAt: null } }, include: { publishedRevision: true },
@@ -341,7 +352,7 @@ export class LongreadVersionsService {
     } else await this.prisma.longreadReading.updateMany({ where: { id: existing.id, longreadRevisionId: null }, data: { longreadRevisionId: revision.id } });
     const pinned = await this.prisma.longreadReading.findUnique({ where: { longreadId_userId: { longreadId, userId } }, select: { longreadRevision: true } });
     if (pinned?.longreadRevision) revision = pinned.longreadRevision;
-    return this.publishedView(revision, userId, null);
+    return this.publishedView(revision, userId, null, translationSource);
   }
 
   /** The reading a person did on their own, offered to the course that now uses the same longread. */
@@ -354,9 +365,10 @@ export class LongreadVersionsService {
     return reading && reading.createdAt < placement.createdAt ? reading : null;
   }
 
-  private publishedView(revision: LongreadRevision, userId: string, lessonId: string | null) {
+  private publishedView(revision: LongreadRevision, userId: string, lessonId: string | null, translationSource: boolean) {
     const settings = readSettings(revision.settings);
     delete settings.languageVersions;
+    if (!translationSource) delete settings.translations;
     return {
       lessonId,
       version: revision.number,
@@ -370,7 +382,7 @@ export class LongreadVersionsService {
           anchor: chapter.anchor,
           ...(chapter.cover ? { cover: chapter.cover } : {}),
           ...(chapter.background ? { background: chapter.background } : {}),
-          blocks: chapter.blocks.map((block) => ({ ...(block.id ? { id: block.id } : {}), type: block.type, schemaVersion: block.schemaVersion, content: block.content, title: block.title, hidden: block.hidden, ...(block.settings ? { settings: block.settings } : {}), ...(block.type === 'exercise' && block.question ? { question: publicExerciseQuestion(block.question, `${revision.id}:${userId}:${block.id}`) } : {}) })),
+          blocks: chapter.blocks.map((block) => ({ ...(translationSource && block.translationId ? { translationId: block.translationId } : {}), ...(block.id ? { id: block.id } : {}), type: block.type, schemaVersion: block.schemaVersion, content: block.content, title: block.title, hidden: block.hidden, ...(block.settings ? { settings: block.settings } : {}), ...(block.type === 'exercise' && block.question ? { question: publicExerciseQuestion(block.question, `${revision.id}:${userId}:${block.id}`) } : {}) })),
         })),
     };
   }

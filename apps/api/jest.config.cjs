@@ -7,6 +7,7 @@ module.exports = {
     '^@lms/shared/checklist-description$': '<rootDir>/../../packages/shared/src/checklist-description.ts',
     '^@lms/shared/checklist-feedback$': '<rootDir>/../../packages/shared/src/checklist-feedback.ts',
     '^@lms/shared/longread-progress$': '<rootDir>/../../packages/shared/src/longread-progress.ts',
+    '^@lms/shared/longread-translations$': '<rootDir>/../../packages/shared/src/longread-translations.ts',
     '^@lms/shared/longread-exercises$': '<rootDir>/../../packages/shared/src/longread-exercises.ts',
     '^@lms/shared/assessment-policy$': '<rootDir>/../../packages/shared/src/assessment-policy.ts',
     '^@lms/shared/feedback-form$': '<rootDir>/../../packages/shared/src/feedback-form.ts',

@@ -1,3 +1,4 @@
+import { remapLongreadTranslations } from '@lms/shared/longread-translations';
 import { randomUUID } from 'node:crypto';
 import { exerciseContentSchema } from '@lms/shared/longread-exercises';
 import { assessmentMaterialSchema, readAssessmentMaterial } from '@lms/shared/longread-media';
@@ -125,5 +126,9 @@ export function copyDocumentContent(content: ExchangeContent, files: ReadonlyMap
       return [key, copy(item)];
     }));
   }
-  return { ...content, settings: copy(content.settings) as ExchangeContent['settings'], chapters: copy(content.chapters) as ExchangeContent['chapters'] };
+  const chapters = copy(content.chapters) as ExchangeContent['chapters'];
+  const { translations, ...otherSettings } = content.settings;
+  const settings = copy(otherSettings) as ExchangeContent['settings'];
+  if (translations) settings.translations = remapLongreadTranslations(translations, new Map([...files, ...ids]));
+  return { ...content, settings, chapters };
 }

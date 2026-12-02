@@ -16,13 +16,13 @@ export function CompletionRuntime({ data, onUpdate, children }: { data: Longread
   const [busy, setBusy] = useState(false), [error, setError] = useState(''); const inFlight = useRef(false), active = useRef(true), latest = useRef(data), reads = useRef(0); latest.current = data;
   const { t } = useTranslation();
   useEffect(() => { active.current = true; return () => { active.current = false; }; }, []);
-  useEffect(() => { reads.current++; setError(''); }, [data.lessonId, data.version, data.navigation.chapter, data.preview]);
-  const isCurrent = useCallback((doc: LongreadReaderDocument, request: number) => active.current && request === reads.current && latest.current.lessonId === doc.lessonId && latest.current.version === doc.version && latest.current.navigation.chapter === doc.navigation.chapter && latest.current.preview === doc.preview, []);
+  useEffect(() => { reads.current++; setError(''); }, [data.lessonId, data.version, data.navigation.chapter, data.preview, data.language?.requested]);
+  const isCurrent = useCallback((doc: LongreadReaderDocument, request: number) => active.current && request === reads.current && latest.current.lessonId === doc.lessonId && latest.current.version === doc.version && latest.current.navigation.chapter === doc.navigation.chapter && latest.current.preview === doc.preview && latest.current.language?.requested === doc.language?.requested, []);
   const refresh = useCallback(async () => {
     const doc = latest.current;
     if (doc.preview || !doc.completion || !onUpdate || inFlight.current) return;
     const request = ++reads.current;
-    try { const next = await getPublishedLongread(doc.lessonId, doc.navigation.chapter); if (isCurrent(doc, request) && !inFlight.current && next.version === doc.version) { setError(''); onUpdate(next); } }
+    try { const next = await getPublishedLongread(doc.lessonId, doc.navigation.chapter, undefined, doc.language?.requested); if (isCurrent(doc, request) && !inFlight.current && next.version === doc.version) { setError(''); onUpdate(next); } }
     catch (cause) { if (isCurrent(doc, request) && !inFlight.current) setError(errorKey(cause)); }
   }, [onUpdate, isCurrent]);
   const currentReasons = data.completion?.chapters.find((c) => c.anchor === data.navigation.chapter)?.reasons;
@@ -42,7 +42,7 @@ export function CompletionRuntime({ data, onUpdate, children }: { data: Longread
   const action = async (blockId?: string) => {
     if (inFlight.current || data.preview || data.version === null) return;
     inFlight.current = true; const request = ++reads.current; setBusy(true); setError('');
-    try { const next = await completeLongreadChapter(data.lessonId, { version: data.version, chapter: data.navigation.chapter, ...(blockId ? { blockId } : {}) }); if (isCurrent(data, request)) onUpdate?.(next); }
+    try { const next = await completeLongreadChapter(data.lessonId, { version: data.version, chapter: data.navigation.chapter, ...(blockId ? { blockId } : {}), ...(data.language ? { language: data.language.requested } : {}) }); if (isCurrent(data, request)) onUpdate?.(next); }
     catch (cause) { if (isCurrent(data, request)) setError(errorKey(cause)); }
     finally { inFlight.current = false; if (active.current) setBusy(false); }
   };
