@@ -63,6 +63,12 @@ export function sanitizeSettings(source: unknown): TemplateContent['settings'] {
   return longreadSettingsSchema.parse({ ...rest, ...(theme ? { theme } : {}) });
 }
 
+/** Only the four known languages pick a text; anything else falls back to Russian instead of calling an unexpected property. */
+function placeholderFor(language: string, label: string) {
+  const make = (TEMPLATE_LANGUAGES as readonly string[]).includes(language) ? placeholderText[language as TemplateLanguage] : placeholderText.ru;
+  return make(label);
+}
+
 /** Turns the chapters of a draft into template chapters. Everything is checked again with the block rules, so a template is always valid. */
 export function sanitizeChapters(source: SourceChapter[], language: TemplateLanguage): TemplateChapter[] {
   let count = 0;
@@ -73,7 +79,7 @@ export function sanitizeChapters(source: SourceChapter[], language: TemplateLang
     blocks: chapter.blocks.map((block) => {
       count += 1;
       if (block.type === 'exercise' || needsOutsideData(block.content)) {
-        const content = { runs: [{ text: placeholderText[language](plainLabel(block)) }], tone: 'info' };
+        const content = { runs: [{ text: placeholderFor(language, plainLabel(block)) }], tone: 'info' };
         return { type: 'note', schemaVersion: LONGREAD_SCHEMA_VERSION, title: null, hidden: block.hidden, content };
       }
       const content = block.type === 'continue' && (block.content as { mode?: string } | null)?.mode !== 'free'
