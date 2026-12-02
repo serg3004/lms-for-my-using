@@ -25,10 +25,10 @@ const open = async (value: LongreadImage, onSave = vi.fn(), onClose = vi.fn()) =
 const byText = (text: string) => Array.from(container.querySelectorAll<HTMLButtonElement>('button')).find((node) => node.textContent?.trim() === text)!;
 
 describe('PR 591 «Animate» window', () => {
-  it('shows ten ready variants and saves the picked one', async () => {
+  it('shows ready variants and saves the picked one', async () => {
     const { onSave } = await open(image());
-    expect(container.querySelectorAll('.am-preset')).toHaveLength(10);
-    expect(container.querySelectorAll('.am-thumb img.mi-base')).toHaveLength(10);
+    expect(container.querySelectorAll('.am-preset')).toHaveLength(12);
+    expect(container.querySelectorAll('.am-thumb img.mi-base')).toHaveLength(12);
     await act(async () => byText('Пульсация').click());
     expect(byText('Пульсация').closest('.am-preset')?.getAttribute('aria-pressed')).toBe('true');
     await act(async () => byText('Сохранить').click());

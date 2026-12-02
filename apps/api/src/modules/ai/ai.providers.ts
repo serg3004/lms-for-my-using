@@ -1,3 +1,4 @@
+import { createAnimationAdapter } from './ai-animation-provider.js';
 import { AiUnavailableError, type AiProvider, type AiProviderRequest, type AiProviderResult } from './ai.provider.js';
 
 /** The default: nothing is connected, nothing leaves the server. */
@@ -28,6 +29,14 @@ export function createAiProvider(env: NodeJS.ProcessEnv = process.env): AiProvid
     if (env['NODE_ENV'] === 'production') throw new Error('AI_PROVIDER=test is not allowed in production');
     return new TestAiProvider();
   }
-  if (name === 'off' || name === '') return new OffAiProvider();
+  if (name === 'off' || name === '') {
+    const endpoint = env['AI_ANIMATION_ENDPOINT']?.trim();
+    if (!endpoint) return new OffAiProvider();
+    return {
+      id: 'animation-adapter', configured: false,
+      run: () => Promise.reject(new AiUnavailableError()),
+      animate: createAnimationAdapter(endpoint, env['AI_ANIMATION_API_KEY']),
+    };
+  }
   throw new Error(`Unknown AI_PROVIDER "${name.slice(0, 40)}"`);
 }

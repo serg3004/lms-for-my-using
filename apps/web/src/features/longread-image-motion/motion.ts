@@ -16,6 +16,8 @@ export const PRESET_KINDS: Record<Preset, MotionKind> = {
   panLeft: { frames: [{ transform: 'scale(1.15) translateX(5%)' }, { transform: 'scale(1.15) translateX(-5%)' }], ms: 7000, progressive: true },
   kenBurns: { frames: [{ transform: 'scale(1) translate(0, 0)' }, { transform: 'scale(1.2) translate(-3%, -2%)' }], ms: 9000, progressive: true },
   sway: { frames: [{ transform: 'rotate(-1.5deg) scale(1.03)' }, { transform: 'rotate(1.5deg) scale(1.03)' }], ms: 3500, progressive: false },
+  jump: { frames: [{ transform: 'translateY(0)' }, { transform: 'translateY(-6%)' }], ms: 450, progressive: false },
+  tilt: { frames: [{ transform: 'rotate(0deg)' }, { transform: 'rotate(5deg)' }], ms: 700, progressive: false },
   pulse: { frames: [{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }], ms: 1200, progressive: false },
   revealLeft: { frames: [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], ms: 1400, progressive: true },
   revealBottom: { frames: [{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], ms: 1400, progressive: true },

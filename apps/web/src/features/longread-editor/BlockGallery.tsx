@@ -10,7 +10,7 @@ const groups = {
   text: ['paragraph', 'heading', 'divider', 'code'],
   lists: ['list'],
   callouts: ['quote', 'note'],
-  media: ['image', 'animation', 'gallery', 'beforeafter', 'imagetext', 'markedimage', 'audio', 'video', 'embed', 'attachments', 'linkpreview'],
+  media: ['image', 'character', 'animation', 'gallery', 'beforeafter', 'imagetext', 'markedimage', 'audio', 'video', 'embed', 'attachments', 'linkpreview'],
   layout: ['section', 'columns', 'table'],
   interactive: ['tabs', 'accordion', 'timeline', 'flashcards', 'counters', 'stepsimage', 'dialogue', 'exercise', 'continue'],
 } satisfies Record<string, AddableBlockType[]>;

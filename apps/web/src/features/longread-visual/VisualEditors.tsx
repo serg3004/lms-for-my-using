@@ -1,3 +1,4 @@
+import { CharacterEditor } from '../longread-character/Character.js';
 import { useId, useRef, useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ANIMATION_KINDS, ANIMATION_LOOPS, MARKER_ICONS, MAX_LOOP_VIDEO_SECONDS, type LongreadAnimation, MAX_DIALOGUE_CHARACTERS, MAX_DIALOGUE_LINES, MAX_FLASHCARDS, MAX_MARKERS, MAX_TIMELINE_EVENTS, type LongreadDialogue, type LongreadFlashcards, type LongreadImageText, type LongreadLinkPreview, type LongreadMarkedImage, type LongreadTimeline } from '@lms/shared/longread-visual';
@@ -195,7 +196,7 @@ function AnimationEditor({ lessonId, content, onChange }: Props) {
 
 /** The editor of one of the six new blocks. A block whose content does not pass the strict rules is still shown, so the author can correct it. */
 export function VisualEditor(props: Props) {
-  const editor = { markedimage: MarkedImageEditor, imagetext: ImageTextEditor, timeline: TimelineEditor, flashcards: FlashcardsEditor, linkpreview: LinkPreviewEditor, dialogue: DialogueEditor, animation: AnimationEditor, gallery: GalleryEditor, beforeafter: BeforeAfterEditor, counters: CountersEditor, stepsimage: StepsImageEditor }[props.type];
+  const editor = { markedimage: MarkedImageEditor, imagetext: ImageTextEditor, timeline: TimelineEditor, flashcards: FlashcardsEditor, linkpreview: LinkPreviewEditor, dialogue: DialogueEditor, animation: AnimationEditor, character: CharacterEditor, gallery: GalleryEditor, beforeafter: BeforeAfterEditor, counters: CountersEditor, stepsimage: StepsImageEditor }[props.type];
   const Editor = editor;
   return <LongreadMediaContext.Provider value={{ lessonId: props.lessonId, version: null }}><Editor {...props} /></LongreadMediaContext.Provider>;
 }

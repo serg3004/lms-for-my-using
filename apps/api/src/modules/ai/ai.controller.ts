@@ -1,4 +1,4 @@
-import { aiDraftInputSchema } from '@lms/shared/ai';
+import { aiAnimationInputSchema, aiDraftInputSchema } from '@lms/shared/ai';
 import { Body, Controller, Get, HttpCode, Post, Put, Req, UseGuards } from '@nestjs/common';
 
 import { AuthGuard, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
@@ -39,6 +39,9 @@ export class AiController {
   @HttpCode(200)
   @Roles(...rolePolicies.lessonsCreate)
   draft(@Body() body: unknown, @Req() req: AuthenticatedRequest) {
+    if (body && typeof body === 'object' && 'feature' in body && body.feature === 'image_animation') {
+      return this.ai.animate(req.currentUser!, aiAnimationInputSchema.parse(body));
+    }
     return this.ai.draft(req.currentUser!, aiDraftInputSchema.parse(body));
   }
 }

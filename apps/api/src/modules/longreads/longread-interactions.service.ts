@@ -27,7 +27,7 @@ const eventTypes: Record<string, string[]> = {
   flipped: ['flashcards'],
   marker: ['markedimage'],
   step: ['stepsimage', 'continue', 'dialogue', 'image'],
-  animation: ['animation', 'image'],
+  animation: ['animation', 'image', 'character'],
 };
 const interactiveTypes = new Set(Object.values(eventTypes).flat());
 

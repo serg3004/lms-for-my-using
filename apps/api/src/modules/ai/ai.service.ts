@@ -1,6 +1,6 @@
 import { BadGatewayException, ForbiddenException, HttpException, HttpStatus, Inject, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import {
-  AI_CONSENT_VERSION, AI_FEATURES, aiSettingsInputSchema, type AiDraft, type AiDraftInput, type AiFeature, type AiSettings, type AiStatus, type AiUsage,
+  AI_CONSENT_VERSION, AI_FEATURES, aiSettingsInputSchema, type AiAnimationDraft, type AiAnimationInput, type AiDraft, type AiDraftInput, type AiFeature, type AiSettings, type AiStatus, type AiUsage,
 } from '@lms/shared/ai';
 
 import { PrismaService } from '../../database/prisma.service.js';
@@ -41,8 +41,8 @@ export class AiService {
   /** What the editor may show: nothing at all unless a provider exists, the organization agreed and switched it on. */
   async status(organizationId: string): Promise<AiStatus> {
     const row = await this.row(organizationId);
-    if (!this.provider.configured || !row?.enabled || !this.consentCurrent(row)) return { available: false, features: [] };
-    const allowed = features(row.features);
+    if (!row?.enabled || !this.consentCurrent(row)) return { available: false, features: [] };
+    const allowed = features(row.features).filter((feature) => feature === 'image_animation' ? Boolean(this.provider.animate) : this.provider.configured);
     return { available: allowed.length > 0, features: allowed };
   }
 
@@ -58,7 +58,7 @@ export class AiService {
         accepted: Boolean(row?.consentAt), current: this.consentCurrent(row), version: row?.consentVersion ?? null,
         at: row?.consentAt?.toISOString() ?? null, by: by ? { id: by.id, name: `${by.firstName} ${by.lastName}`.trim() } : null,
       },
-      providerConfigured: this.provider.configured,
+      providerConfigured: this.provider.configured || Boolean(this.provider.animate),
       consentVersion: AI_CONSENT_VERSION,
     };
   }
@@ -67,7 +67,7 @@ export class AiService {
   async saveSettings(actor: Actor, body: unknown): Promise<AiSettings> {
     const input = aiSettingsInputSchema.parse(body);
     const existing = await this.row(actor.organizationId);
-    if (input.enabled && !input.consent) throw new ForbiddenException('The organization must agree to send text to an outside service before AI is switched on');
+    if (input.enabled && !input.consent) throw new ForbiddenException('The organization must agree to send selected text or images to an outside service before AI is switched on');
     // The agreement is recorded once per text version; unticking it withdraws it.
     const consent = !input.consent
       ? { consentVersion: null, consentAt: null, consentBy: null }
@@ -104,12 +104,12 @@ export class AiService {
   }
 
   /** The reservation and the limits are decided under one lock per organization, so parallel requests cannot overspend. */
-  private async reserve(actor: Actor, input: AiDraftInput, now: Date): Promise<string> {
+  private async reserve(actor: Actor, feature: AiFeature, inputSize: number, now: Date): Promise<string> {
     const outcome = await this.prisma.$transaction(async (tx): Promise<{ id: string } | { refusal: string; status: HttpStatus }> => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`ai:${actor.organizationId}`}))`;
       const row = await tx.organizationAiSettings.findUnique({ where: { organizationId: actor.organizationId } });
       if (!row?.enabled || !this.consentCurrent(row)) return { refusal: 'AI is switched off for this organization', status: HttpStatus.FORBIDDEN };
-      if (!features(row.features).includes(input.feature)) return { refusal: 'This AI function is not allowed for this organization', status: HttpStatus.FORBIDDEN };
+      if (!features(row.features).includes(feature)) return { refusal: 'This AI function is not allowed for this organization', status: HttpStatus.FORBIDDEN };
       const spent = { outcome: { not: 'refused' } };
       const [month, today] = await Promise.all([
         tx.aiRequestLog.count({ where: { organizationId: actor.organizationId, createdAt: { gte: startOfMonth(now) }, ...spent } }),
@@ -118,17 +118,32 @@ export class AiService {
       if (month >= row.monthlyLimit) return { refusal: 'The monthly AI limit of the organization is used up', status: HttpStatus.TOO_MANY_REQUESTS };
       if (today >= row.dailyUserLimit) return { refusal: 'The daily AI limit of this user is used up', status: HttpStatus.TOO_MANY_REQUESTS };
       // Counted as spent from now on; becomes "ok" when the provider answers.
-      return tx.aiRequestLog.create({ data: { organizationId: actor.organizationId, userId: actor.id, feature: input.feature, provider: this.provider.id, outcome: 'error', inputChars: input.text.length }, select: { id: true } });
+      return tx.aiRequestLog.create({ data: { organizationId: actor.organizationId, userId: actor.id, feature, provider: this.provider.id, outcome: 'error', inputChars: inputSize }, select: { id: true } });
     });
     if ('id' in outcome) return outcome.id;
-    await this.prisma.aiRequestLog.create({ data: { organizationId: actor.organizationId, userId: actor.id, feature: input.feature, provider: this.provider.id, outcome: 'refused', inputChars: input.text.length } });
+    await this.prisma.aiRequestLog.create({ data: { organizationId: actor.organizationId, userId: actor.id, feature, provider: this.provider.id, outcome: 'refused', inputChars: inputSize } });
     throw new HttpException(outcome.refusal, outcome.status);
+  }
+
+  async animate(actor: Actor, input: AiAnimationInput, now = new Date()): Promise<AiAnimationDraft> {
+    if (!this.provider.animate) throw new ServiceUnavailableException('AI animation is not connected');
+    const logId = await this.reserve(actor, input.feature, input.image.length, now);
+    const started = Date.now();
+    try {
+      const webp = await this.provider.animate(input);
+      await this.prisma.aiRequestLog.update({ where: { id: logId }, data: { outcome: 'ok', outputChars: webp.length, durationMs: Date.now() - started } });
+      return { draft: true, webp };
+    } catch {
+      await this.prisma.aiRequestLog.update({ where: { id: logId }, data: { durationMs: Date.now() - started } }).catch(() => undefined);
+      this.logger.warn('AI image animation failed');
+      throw new BadGatewayException('The AI service did not answer');
+    }
   }
 
   /** Returns a draft for a person to check. Nothing about the text or the answer is kept. */
   async draft(actor: Actor, input: AiDraftInput, now = new Date()): Promise<AiDraft> {
     if (!this.provider.configured) throw new ServiceUnavailableException('AI is not connected');
-    const logId = await this.reserve(actor, input, now);
+    const logId = await this.reserve(actor, input.feature, input.text.length, now);
     const started = Date.now();
     try {
       const result = await Promise.race([
