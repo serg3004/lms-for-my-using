@@ -2095,6 +2095,21 @@ The lesson routes `/lessons/:id/longread…` stay as the transitional layer and 
 - Audit: `longread.created`, `longread.attached`, `longread.detached` (target type `longread`); draft, publish and restore
   calls by id are recorded with target type `longread`.
 
+## Longread collaboration (PR 600)
+
+The author routes below require `longread.edit` and access to the longread in the current organization.
+
+| Method and path | Request and response |
+| --- | --- |
+| `POST /api/v1/longreads/{id}/editor-presence` | Send `{ sessionId, target }` with a tab UUID and a chapter or block target `{ kind, id }`. Use `target: null` to release the tab's lease. Returns the current draft revision and other authors' active leases with an expiry in Unix milliseconds. |
+| `GET /api/v1/longreads/{id}/collaborators` | Optional `search` filters eligible invitation candidates by name. Returns `canInvite`, up to 30 candidates, and the 50 most recent recorded draft changes with author and time. |
+| `POST /api/v1/longreads/{id}/collaborators` | The creator or an administrator submits `{ userId }` for an active employee with `longread.edit` in the same organization. Repeating an invitation leaves a single grant. |
+
+A lease lasts two minutes, can be renewed by its tab, and applies to a chapter's fields and order or to the entire
+targeted block. Draft saves keep the atomic revision check. A stale revision or a write affecting another author's
+active lease returns HTTP 409. The editor polls every five seconds and merges independent block edits after reading
+the latest draft.
+
 ## Longread progress by place (PR 548)
 
 Progress is kept per place: a course (the course lesson's `progress` row, as before) or the longread read on its own
