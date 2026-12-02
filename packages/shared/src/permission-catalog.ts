@@ -81,6 +81,8 @@ export const PERMISSION_ACTIONS = [
   // Longreads
   action('longread.read', 'longreads', OWN_ORG, l('Видеть лонгриды', 'See longreads', 'Лонгридтерді көру', '查看长文')),
   action('longread.edit', 'longreads', OWN_ORG, l('Создавать и редактировать лонгриды', 'Create and edit longreads', 'Лонгридтерді жасау және өңдеу', '创建和编辑长文'), ['longread.read']),
+  action('longread.rules.manage', 'longreads', TEAM_UP, l('Управлять автоназначением лонгридов', 'Manage longread assignment rules', 'Лонгридтерді автоматты тағайындауды басқару', '管理长文自动分配规则'), ['longread.read'], false),
+  action('longread.catalog.manage', 'longreads', ORG, l('Управлять каталогом лонгридов', 'Manage the longread catalog', 'Лонгридтер каталогын басқару', '管理长文目录'), ['longread.read'], false),
   // Tests
   action('assessment.read', 'tests', OWN_ORG, l('Видеть тесты', 'See tests', 'Тесттерді көру', '查看测试')),
   action('assessment.author', 'tests', OWN_ORG, l('Создавать и редактировать тесты', 'Create and edit tests', 'Тесттерді жасау және өңдеу', '创建和编辑测试'), ['assessment.read']),

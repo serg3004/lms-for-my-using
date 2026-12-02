@@ -137,6 +137,8 @@ describe('rolePolicies', () => {
     orgExternalReferencesWrite: ['admin'],
     coursesRead: ['admin', 'manager', 'instructor', 'learner'],
     coursesCreate: ['admin', 'instructor'],
+    longreadRulesManage: ['admin', 'manager'],
+    longreadCatalogManage: ['admin'],
     lessonsRead: ['admin', 'manager', 'instructor', 'learner'],
     lessonsReadAll: ['admin'],
     lessonsCreate: ['admin', 'instructor'],

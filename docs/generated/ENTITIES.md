@@ -66,6 +66,8 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `LoginEvent` |
 | `Longread` |
 | `LongreadAssignment` |
+| `LongreadAssignmentRule` |
+| `LongreadAssignmentRuleRun` |
 | `LongreadBlock` |
 | `LongreadChapter` |
 | `LongreadDocument` |
@@ -152,6 +154,8 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `DepartmentStatus` | `active`, `archived` |
 | `GroupStatus` | `active`, `archived` |
 | `LessonStatus` | `draft`, `published`, `archived` |
+| `LongreadAssignmentSource` | `manual`, `rule`, `catalog` |
+| `LongreadRuleTarget` | `department`, `group`, `role` |
 | `MalwareScanStatus` | `pending`, `scanning`, `available`, `rejected` |
 | `MultipartUploadStatus` | `pending`, `completed`, `aborted` |
 | `OrgExternalReferenceEntityType` | `DEPARTMENT`, `DEPARTMENT_TYPE`, `POSITION` |

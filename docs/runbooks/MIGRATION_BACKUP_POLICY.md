@@ -1131,3 +1131,13 @@ Apply migration `20261201150000_longread_reader_marks` before deploying the API.
 the production database. On application rollback, leave the table in place; the older version ignores it and readers simply stop
 seeing their bookmarks and notes until the new version returns. The rows hold personal notes: they follow the ordinary backup
 policy and are never exported with analytics.
+
+### Longread assignment rules and catalog (PR 595)
+
+Apply `20261202100000_longread_access` before deploying the API. It adds the assignment source with default `manual`,
+catalog settings with listing disabled by default, and tables for rules and their assignment history. The API background worker runs the assignment check every minute
+using the existing job queue. Existing assignment deadlines and reading progress stay intact. Back up the database and apply the migration to a restored production copy
+before rollout. Compare assignment counts and deadlines, and verify that existing assignments have source `manual`.
+On application rollback, retain the additive columns and tables. The older API continues to read the assignments and
+treats them uniformly. Running the new API again resumes enabled rules. Rule logs contain user identifiers and follow
+the same retention and backup policy as direct assignments.

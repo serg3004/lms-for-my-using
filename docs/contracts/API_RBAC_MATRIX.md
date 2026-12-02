@@ -394,6 +394,17 @@ read permissions and team/course filters apply to the server-written version/cha
 
 `apps/e2e/tests/longread-acceptance.spec.ts` exercises the real HTTP guards and PostgreSQL: learners cannot read the draft, a foreign organization receives 404, and a disabled `longreadEnabled` hides the document. Publication rejects an unready attachment; invalid content and stale draft revisions do not modify the saved draft. The versioned learner result is checked after a second publication. The automated/owner acceptance boundary is documented in [LONGREAD_ACCEPTANCE.md](../quality/LONGREAD_ACCEPTANCE.md). No permissions are added by this test-only change.
 
+### Longread assignment rules and catalog (PR 595)
+
+The `longreadRulesManage` policy gives administrators and managers access to assignment rules and their history.
+Administrators can manage rules across their organization. Managers manage the rules they created, target groups they manage
+and departments where they are effective direct managers, and see history for their current team. Role-based rules created
+by a manager apply to matching members of that team. The worker checks the creator's current team scope on each run.
+
+The `longreadCatalogManage` policy gives administrators control of catalog settings for their organization. Catalog browsing
+and enrollment use `lessonsRead` and require access to the publishing folder and each parent folder when a folder is set.
+These management permissions are reserved for the built-in roles. All lookups are scoped to the signed-in organization.
+
 ## Course and user analytics (PR 473)
 
 `GET /reports/course-analytics`, `GET /reports/course-analytics/courses/:courseId` and `GET /reports/course-analytics/users/:userId` are allowed for `admin`, `manager` and `instructor`. The object scope is narrower than the role: admin, the whole organization; manager, only users of their team (`OrganizationAccessScopeService`); instructor, only courses they teach (`CourseInstructor`). A course or user outside the scope answers 404 and discloses neither a title nor numbers.

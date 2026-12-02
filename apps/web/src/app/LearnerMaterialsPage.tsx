@@ -1,12 +1,14 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { listMyAssessments } from '../shared/api/assessments.js';
-import { listMyLongreads } from '../shared/api/longreads.js';
+import { LongreadCatalog } from '../features/longread-library/LongreadCatalog.js';
+import { listMyLongreads, type LongreadAssignmentSource } from '../shared/api/longreads.js';
 import { Badge, DataTable, PageState, type Column } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 
 type Status = 'notStarted' | 'inProgress' | 'completed' | 'pendingReview';
-type Row = { key: string; kind: 'longread' | 'assessment'; title: string; href: string; dueAt: string | null; status: Status };
+type Row = { key: string; kind: 'longread' | 'assessment'; title: string; href: string; dueAt: string | null; status: Status; source?: LongreadAssignmentSource };
 
 /**
  * PR 552: "My materials" — the longreads and the standalone tests given to the person directly, with the due date and where
@@ -14,11 +16,12 @@ type Row = { key: string; kind: 'longread' | 'assessment'; title: string; href: 
  */
 export function LearnerMaterialsPage() {
   const { t, i18n } = useTranslation();
-  const { state } = useAsyncData<Row[]>(async () => {
+  const [catalogOpen, setCatalogOpen] = useState(false);
+  const { state, refresh } = useAsyncData<Row[]>(async () => {
     const [longreads, assessments] = await Promise.all([listMyLongreads(), listMyAssessments()]);
     const rows: Row[] = [
       ...longreads.map((item): Row => ({
-        key: `longread:${item.longreadId}`, kind: 'longread', title: item.title, href: `/learn/longreads/${encodeURIComponent(item.longreadId)}`, dueAt: item.dueAt,
+        key: `longread:${item.longreadId}`, kind: 'longread', title: item.title, href: `/learn/longreads/${encodeURIComponent(item.longreadId)}`, dueAt: item.dueAt, source: item.source ?? 'manual',
         status: item.status === 'completed' ? 'completed' : item.status === 'in_progress' ? 'inProgress' : 'notStarted',
       })),
       ...assessments.filter((item) => item.assessment.courseId === null && item.dueAt).map((item): Row => ({
@@ -37,6 +40,7 @@ export function LearnerMaterialsPage() {
   const columns: Column<Row>[] = [
     { key: 'title', label: t('materials.colTitle'), priority: 'primary', render: (row) => <a href={row.href}>{row.title}</a> },
     { key: 'kind', label: t('materials.colKind'), priority: 'secondary', render: (row) => t(`materials.kind.${row.kind}`) },
+    { key: 'source', label: t('longreadAccess.source'), priority: 'secondary', render: (row) => row.source ? t(`longreadAccess.sources.${row.source}`) : '—' },
     { key: 'due', label: t('materials.colDue'), priority: 'primary', render: (row) => row.dueAt ? date(row.dueAt) : '—' },
     { key: 'status', label: t('materials.colStatus'), priority: 'primary', render: (row) => {
       const overdue = row.status !== 'completed' && row.dueAt !== null && Date.parse(row.dueAt) < now;
@@ -50,5 +54,9 @@ export function LearnerMaterialsPage() {
     </div>
     <DataTable columns={columns} density="dense" emptyMessage={t('materials.empty')} keyExtractor={(row) => row.key} label={t('materials.title')} rows={state.data}
       responsiveDetails={{ label: t('courses.details'), expandLabel: (row) => `${t('courses.details')}: ${row.title}`, collapseLabel: (row) => `${t('courses.details')}: ${row.title}` }} />
+    <details open={catalogOpen} onToggle={(event) => setCatalogOpen(event.currentTarget.open)}>
+      <summary>{t('longreadAccess.catalog')}</summary>
+      {catalogOpen && <LongreadCatalog onEnrolled={refresh} />}
+    </details>
   </>;
 }

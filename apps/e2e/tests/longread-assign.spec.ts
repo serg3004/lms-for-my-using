@@ -104,3 +104,71 @@ test('PR 552: opening the link signs the person in to that longread; without acc
   await expect(denied.getByText('Этот лонгрид вам недоступен', { exact: false })).toBeVisible();
   await expect(denied.getByText('Текст самостоятельного лонгрида')).toHaveCount(0);
 });
+
+test('PR 595: an administrator creates a rule, checks its history and disables it at 360 px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  const server = longreadEditorServer({ ...structuredClone(longreadFixture), longreadId: longreadEntityId });
+  await server.attach(page, {
+    entity: { placements: 1 },
+    beforeNavigate: async () => {
+      const api = `**/api/v1/longreads/${longreadEntityId}`;
+      await page.route(`${api}/assignments`, (route) => route.fulfill({ json: { items: [], linkEnabled: false } }));
+      await page.route('**/api/v1/users?*', (route) => route.fulfill({ json: { items: [], total: 0 } }));
+      await page.route(`${api}/access-settings`, (route) => route.fulfill({ json: {
+        rules: [], departments: [{ id: 'dept-1', name: 'Безопасность' }], groups: [],
+        catalog: { catalogListed: false, catalogDescription: null, catalogCoverUrl: null, catalogDueDays: 30 },
+      } }));
+      await page.route(`${api}/assignment-rules`, (route) => {
+        expect(route.request().postDataJSON()).toEqual({ target: 'department', targetId: 'dept-1', dueDays: 7 });
+        return route.fulfill({ json: { id: 'rule-1' } });
+      });
+      await page.route(`${api}/assignment-rules/rule-1/history?page=1`, (route) => route.fulfill({ json: {
+        items: [{ userId: 'user-1', name: 'Алексей Сотрудников', assignedAt: '2030-01-01T10:00:00Z' }], hasNext: false,
+      } }));
+      await page.route(`${api}/assignment-rules/rule-1`, (route) => {
+        expect(route.request().method()).toBe('PATCH');
+        expect(route.request().postDataJSON()).toEqual({ enabled: false });
+        return route.fulfill({ json: { enabled: false } });
+      });
+    },
+  });
+  await page.getByRole('button', { name: 'Назначить и ссылка', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByText('Управление доступом', { exact: true }).click();
+  const form = dialog.locator('form').filter({ has: page.getByRole('button', { name: 'Добавить правило' }) });
+  await form.getByLabel('Получатель').selectOption('dept-1');
+  await form.getByLabel('Срок в днях с даты назначения').fill('7');
+  await form.getByRole('button', { name: 'Добавить правило' }).click();
+  await dialog.getByRole('button', { name: 'Журнал назначений' }).click();
+  await expect(dialog.getByText('Алексей Сотрудников', { exact: false })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Выключить' }).click();
+  await expect(dialog.getByRole('button', { name: 'Включить' })).toBeVisible();
+  expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+});
+
+test('PR 595: catalog enrollment refreshes My materials and shows the assignment source', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await learnerApi(page, { hasAccess: true });
+  let enrolled = false;
+  await page.route('**/api/v1/longreads/standalone/catalog', (route) => route.fulfill({ json: [{
+    id: longreadEntityId, title: 'Справочник сотрудника', catalogDescription: 'Инструкции первого дня',
+    catalogCoverUrl: null, catalogDueDays: 7,
+  }] }));
+  await page.route(`**/api/v1/longreads/${longreadEntityId}/catalog/enroll`, (route) => {
+    expect(route.request().method()).toBe('POST');
+    enrolled = true;
+    return route.fulfill({ json: { enrolled: true } });
+  });
+  await page.route('**/api/v1/longreads/standalone/mine', (route) => route.fulfill({ json: enrolled ? [{
+    longreadId: longreadEntityId, title: 'Справочник сотрудника', source: 'catalog', dueAt: '2030-01-02T10:00:00.000Z', status: 'not_started',
+  }] : [] }));
+  await page.goto('/learn/materials');
+  await page.getByText('Каталог лонгридов', { exact: true }).click();
+  await expect(page.getByText('Инструкции первого дня')).toBeVisible();
+  await page.getByRole('button', { name: 'Записаться', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Справочник сотрудника', exact: true })).toBeVisible();
+  await expect(page.getByText('«Справочник сотрудника» добавлен в «Мои материалы».')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(page.getByText('Из каталога', { exact: true })).toBeVisible();
+});

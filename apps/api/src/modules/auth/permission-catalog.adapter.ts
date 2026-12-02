@@ -43,6 +43,8 @@ export const actionPolicies: Readonly<Record<PermissionActionKey, PolicyName>> =
   'material.read': 'courseMaterialsRead',
   'material.edit': 'courseMaterialsCreate',
   'longread.read': 'lessonsRead',
+  'longread.rules.manage': 'longreadRulesManage',
+  'longread.catalog.manage': 'longreadCatalogManage',
   'longread.edit': 'lessonsCreate',
   'assessment.read': 'assessmentsRead',
   'assessment.author': 'assessmentsCreate',

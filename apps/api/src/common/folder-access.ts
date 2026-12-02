@@ -27,9 +27,9 @@ export function canManageFolder(folder: Pick<FolderNode, 'createdBy'>, actor: Fo
  * Folders the actor may see. The administrator sees all. Everyone else sees a folder they created, one opened
  * to all employees, to one of their roles or to them by name, but only when the whole chain of parents is visible too. A learner never sees a folder.
  */
-export function visibleFolderIds(folders: readonly FolderNode[], actor: FolderActor): Set<string> {
+export function visibleFolderIds(folders: readonly FolderNode[], actor: FolderActor, { allowLearners = false } = {}): Set<string> {
   if (isAdmin(actor)) return new Set(folders.map((folder) => folder.id));
-  if (actor.roles.every((role) => role === 'learner')) return new Set();
+  if (!allowLearners && actor.roles.every((role) => role === 'learner')) return new Set();
   const byId = indexFolders(folders);
   const memo = new Map<string, boolean>();
   const visible = (folder: FolderNode, trail: ReadonlySet<string>): boolean => {

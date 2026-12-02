@@ -2763,6 +2763,36 @@
     "contentsTitle": "Contents",
     "previousLesson": "← Previous"
   },
+  "longreadAccess": {
+    "title": "Manage access",
+    "rules": "Automatic assignment rules",
+    "dueDays": "Days from assignment to due date",
+    "days": "Days: {{count}}",
+    "addRule": "Add rule",
+    "enable": "Enable",
+    "disable": "Disable",
+    "history": "Assignment history",
+    "historyEmpty": "This rule has yet to assign anyone.",
+    "targetUnavailable": "Recipient unavailable",
+    "catalog": "Longread catalog",
+    "listed": "Show in the catalog",
+    "description": "Description",
+    "cover": "Cover image URL (HTTPS)",
+    "save": "Save catalog settings",
+    "saved": "Catalog settings saved.",
+    "enroll": "Enroll",
+    "enrolled": "“{{title}}” was added to My materials.",
+    "deadline": "Days to read after enrolling: {{count}}",
+    "catalogEmpty": "There are no longreads available yet.",
+    "source": "Assignment source",
+    "error": "The action failed. Try again.",
+    "retry": "Retry",
+    "sources": {
+      "manual": "Manual",
+      "rule": "By rule",
+      "catalog": "From catalog"
+    }
+  },
   "materials": {
     "navLink": "Materials",
     "eyebrow": "Lesson materials",

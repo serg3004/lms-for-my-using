@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { LongreadAccessSettings } from './LongreadAccessSettings.js';
 import { downloadQrSvg, qrSvg } from '../admin-checklists/publicQr.js';
 import { assignLongread, listLongreadAssigned, setLongreadLink, type LongreadAssigned, type LongreadAssignmentTarget } from '../../shared/api/longreads.js';
 import { listDepartments } from '../../shared/api/departments.js';
@@ -21,7 +22,7 @@ async function loadOptions(target: LongreadAssignmentTarget): Promise<Option[]> 
  * PR 552: give a longread to a person, a group or a department with a due date, see who has it and how far they are, and
  * share a link or QR code. `manager` is the manager workspace: a person or a group of the team, no link (the API checks the team).
  */
-export function LongreadAssignDialog({ longread, onClose, manager = false }: { longread: { id: string; title: string } | null; onClose: () => void; manager?: boolean }) {
+export function LongreadAssignDialog({ longread, onClose, manager = false, canManageAccess = false }: { longread: { id: string; title: string } | null; onClose: () => void; manager?: boolean; canManageAccess?: boolean }) {
   const { t } = useTranslation();
   const id = useId();
   const targets = manager ? (['user', 'group'] as const) : (['user', 'group', 'department'] as const);
@@ -33,6 +34,7 @@ export function LongreadAssignDialog({ longread, onClose, manager = false }: { l
   const [assigned, setAssigned] = useState<LongreadAssigned | null>(null);
   const [feedback, setFeedback] = useState<{ text: string; error: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [accessOpen, setAccessOpen] = useState(false);
   const longreadId = longread?.id;
 
   const reload = useCallback(async () => {
@@ -40,7 +42,7 @@ export function LongreadAssignDialog({ longread, onClose, manager = false }: { l
     try { setAssigned(await listLongreadAssigned(longreadId)); } catch { setFeedback({ text: t('admin.longreadAssign.error'), error: true }); }
   }, [longreadId, t]);
   useEffect(() => {
-    setTarget('user'); setTargetId(''); setDueAt(''); setLink(''); setAssigned(null); setFeedback(null);
+    setTarget('user'); setTargetId(''); setDueAt(''); setLink(''); setAssigned(null); setFeedback(null); setAccessOpen(false);
     void reload();
   }, [longreadId, reload]);
   useEffect(() => {
@@ -102,7 +104,7 @@ export function LongreadAssignDialog({ longread, onClose, manager = false }: { l
       {!manager && <section aria-labelledby={`${id}-link`}>
         <h3 id={`${id}-link`}>{t('admin.longreadAssign.linkTitle')}</h3>
         <p className="admin-form__hint">{t('admin.longreadAssign.linkHint')}{assigned?.linkEnabled && !link ? ` ${t('admin.longreadAssign.linkActive')}` : ''}</p>
-        <div className="td-actions">
+        <div className="td-actions" style={{ flexWrap: 'wrap' }}>
           <button type="button" className="admin-btn" disabled={busy} onClick={() => void updateLink(true)}>{t('admin.longreadAssign.rotate')}</button>
           <button type="button" className="admin-btn" disabled={busy || !assigned?.linkEnabled} onClick={() => void updateLink(false)}>{t('admin.longreadAssign.revoke')}</button>
         </div>
@@ -113,6 +115,10 @@ export function LongreadAssignDialog({ longread, onClose, manager = false }: { l
           <button type="button" className="admin-btn" onClick={() => downloadQrSvg(link, longread?.title ?? 'longread')}>{t('admin.longreadAssign.qr')}</button>
         </>}
       </section>}
+      {longreadId && (manager || canManageAccess) && <details open={accessOpen} onToggle={(event) => setAccessOpen(event.currentTarget.open)}>
+        <summary>{t('longreadAccess.title')}</summary>
+        {accessOpen && <LongreadAccessSettings key={longreadId} longreadId={longreadId} />}
+      </details>}
       {feedback && <p role={feedback.error ? 'alert' : 'status'} className={feedback.error ? 'admin-form__error' : undefined}>{feedback.text}</p>}
     </Dialog>
   );
