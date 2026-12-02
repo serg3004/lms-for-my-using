@@ -16,6 +16,7 @@ export function newVisualContent(type: VisualBlockType, text: (key: string, numb
     case 'imagetext': return { fileId: null, alt: '', title: '', body: '', items: [], position: 'center', textColor: 'light', shade: 40, height: 'medium' };
     case 'timeline': return { orientation: 'vertical', events: [1, 2].map((n) => ({ id: newId(), label: text('eventLabel', n), title: text('eventTitle', n), text: '' })) };
     case 'flashcards': return { perRow: 3, cards: [1, 2].map((n) => ({ id: newId(), front: text('front', n), back: text('back', n) })) };
+    case 'character': return { alt: text('hero', 1) };
     case 'animation': return { kind: 'image', fileId: null, alt: '', decorative: false, caption: '', width: 100, align: 'center', loop: 'loop' };
     case 'gallery': return { layout: 'grid', perRow: 3, items: [{ id: newId(), fileId: null, alt: '', decorative: false, caption: '' }] };
     case 'beforeafter': return { before: { fileId: null, alt: '', label: '' }, after: { fileId: null, alt: '', label: '' }, caption: '', start: 50 };

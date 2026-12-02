@@ -13,7 +13,7 @@ async function openAnimate(page: Page) {
 
 test('PR 591: three presses turn a picture into an animation, which can be removed again', async ({ page }) => {
   const { server, dialog } = await openAnimate(page);
-  await expect(dialog.locator('.am-preset')).toHaveCount(10);
+  await expect(dialog.locator('.am-preset')).toHaveCount(12);
   await dialog.getByRole('button', { name: 'Появление кругом', exact: true }).click();
   await dialog.getByRole('button', { name: 'Сохранить', exact: true }).click();
   await expect(dialog).toBeHidden();

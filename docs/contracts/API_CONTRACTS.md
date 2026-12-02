@@ -2277,14 +2277,14 @@ lookup), redirects are followed by hand at most 3 times and each target is check
 one HTTPS picture address are returned; no HTML is stored. A refused address answers 400, an unreachable or unreadable
 page 502.
 
-## AI layer (PR 560)
+## AI layer (PR 560, PR 599)
 
-The foundation only: one server door for AI requests with a provider behind an interface, the organization's agreement, limits and a
-journal. No real provider is built in; nothing leaves the server. Shared words: `@lms/shared/ai`.
+AI requests use the organization's consent, limits and journal. The server invokes the configured provider. Request schemas live in `@lms/shared/ai`.
 
-- Provider is chosen by the environment variable `AI_PROVIDER`: `off` (default; every request answers 503 `AI is not connected`)
+- Provider is chosen by the environment variable `AI_PROVIDER`: `off` (default for text)
   or `test` (a predictable answer without a network; refused when `NODE_ENV=production`). Any other value stops the API at start.
-  `AI_API_KEY` is reserved for the future provider and is read only inside it; it is never logged or returned.
+  With `AI_PROVIDER=off`, an optional HTTPS adapter configured by `AI_ANIMATION_ENDPOINT` handles image animation.
+  `AI_ANIMATION_API_KEY` is an optional Bearer token used only on the server.
 - `GET /ai/status` (`lessonsCreate`) answers `{ available, features[] }`. It is `available: false` unless a provider exists, the
   organization switched AI on, agreed to the **current** consent text and allowed at least one function. Editors show an AI
   button only when their function is listed; any error means "show nothing".
@@ -2294,16 +2294,16 @@ journal. No real provider is built in; nothing leaves the server. Shared words: 
   withdraws it. Defaults: off, no functions, 200 per month, 20 per day per person. Audited as `ai.settings_changed`
   (target `organization`, metadata holds the choices, never text).
 - `GET /ai/usage` (administrator only): this month's used count, limit and count per function, and the last 20 journal rows.
-- `POST /ai/draft` (`lessonsCreate`) body `{ feature, text (1–20000), language? (ru|en|kk|zh) }` answers `{ draft: true, text }`.
+- `POST /ai/draft` (`lessonsCreate`) supports text and image animation. A text body `{ feature, text (1–20000), language? (ru|en|kk|zh) }` returns `{ draft: true, text }`.
+  For `feature: "image_animation"`, send `{ feature, action, image }` with a supported action and a Base64 JPEG (up to 96,000 characters).
+  The image request requires consent version 2. It returns `{ draft: true, webp }` with an animated WebP in Base64 and a duration of at most five seconds.
   Order: no provider 503; AI off, no valid consent or function not allowed 403 (journal row `refused`); monthly (organization) or
   daily (person) limit used up 429 (`refused`, not counted); otherwise the request is counted under a per-organization lock (so
-  parallel requests cannot overspend), the provider is called (30 s), the row becomes `ok`. A provider failure answers 502
+  parallel requests cannot overspend), the provider is called (30 s for text, 60 s for animation), the row becomes `ok`. A provider failure answers 502
   `The AI service did not answer` and stays counted as spent (`error`). Limits use UTC month and day.
 - The journal `ai_request_logs` holds feature, provider name, outcome, input and output sizes in characters, duration, user and time;
   never the text, the answer, a picture or a key. The text is not stored anywhere, and a provider failure is logged as its kind only.
-- The result is always a draft; the author checks and publishes. Functions are connected later (PR 586 picture description, PR 596
-  translation, PR 590–591 bringing a picture to life); the editor-side component `AiDraftButton` shows nothing unless its function is
-  allowed.
+- The author reviews the image animation draft before accepting it. Acceptance uploads the WebP through the longread file API. The original block changes after that file passes scanning.
 
 ## Look of a longread (PR 557)
 

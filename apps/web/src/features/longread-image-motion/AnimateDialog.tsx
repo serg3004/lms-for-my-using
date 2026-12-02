@@ -4,6 +4,7 @@ import { IMAGE_CALLOUT_KINDS, IMAGE_MOTION_MODES, IMAGE_MOTION_PRESETS, IMAGE_PA
 import { Dialog } from '../../shared/ui.js';
 import type { LongreadImage } from '../../shared/api/longreads.js';
 import { LongreadMediaContext, useLongreadImageUrl } from '../longread-files/Media.js';
+import { ImageCharacterActions, type ImageReplacement } from '../longread-character/ImageCharacterActions.js';
 import MotionImage from './MotionImage.js';
 import { emptyMotion, newId } from './motion.js';
 import './animate-dialog.css';
@@ -15,12 +16,12 @@ type Point = { x: number; y: number };
 const clamp = (value: number, min = 0, max = 100) => Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
 const round = (value: number) => Math.round(value * 10) / 10;
 
-/** The window of the «Animate» button: ten ready movements, movement by parts, and steps with callouts. Nothing is sent anywhere; the result is the block's settings. */
-export default function AnimateDialog({ lessonId, image, onClose, onSave }: { lessonId: string; image: LongreadImage; onClose: () => void; onSave: (motion: Motion | undefined) => void }) {
-  return <LongreadMediaContext.Provider value={{ lessonId, version: null }}><Body image={image} onClose={onClose} onSave={onSave} /></LongreadMediaContext.Provider>;
+/** The window of the «Animate» button: ready movements, movement by parts, and steps with callouts. Local movements are stored as block settings. */
+export default function AnimateDialog({ lessonId, image, onClose, onSave, onReplace }: { lessonId: string; image: LongreadImage; onClose: () => void; onSave: (motion: Motion | undefined) => void; onReplace?: ImageReplacement }) {
+  return <LongreadMediaContext.Provider value={{ lessonId, version: null }}><Body lessonId={lessonId} image={image} onReplace={onReplace} onClose={onClose} onSave={onSave} /></LongreadMediaContext.Provider>;
 }
 
-function Body({ image, onClose, onSave }: { image: LongreadImage; onClose: () => void; onSave: (motion: Motion | undefined) => void }) {
+function Body({ lessonId, image, onClose, onSave, onReplace }: { lessonId: string; image: LongreadImage; onClose: () => void; onSave: (motion: Motion | undefined) => void; onReplace?: ImageReplacement }) {
   const { t } = useTranslation(), id = useId(), titleId = `${id}-title`;
   const { url, error } = useLongreadImageUrl(image.fileId);
   const [draft, setDraft] = useState<Motion>(() => image.motion ?? emptyMotion());
@@ -53,6 +54,7 @@ function Body({ image, onClose, onSave }: { image: LongreadImage; onClose: () =>
         </div>
       </div>
       {!check.success && <p role="alert" className="am-error">{t(tab === 'parts' ? 'longreadImageMotion.needPart' : tab === 'steps' ? 'longreadImageMotion.needStep' : 'longreadImageMotion.invalid')}</p>}
+      {onReplace && <ImageCharacterActions key={image.fileId} lessonId={lessonId} image={image} url={url} onReplace={onReplace} />}
       <div className="am-actions">
         <button type="button" className="admin-btn admin-btn--primary" style={{ minHeight: 44 }} disabled={!check.success || !url} onClick={() => check.success && onSave(check.data)}>{t('longreadImageMotion.save')}</button>
         <button type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44 }} onClick={onClose}>{t('longreadImageMotion.cancel')}</button>

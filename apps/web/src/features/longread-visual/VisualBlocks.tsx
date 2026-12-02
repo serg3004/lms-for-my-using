@@ -1,3 +1,4 @@
+import { Character } from '../longread-character/Character.js';
 import { lazy, Suspense, useId, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LongreadAnimation, LongreadDialogue, LongreadFlashcards, LongreadImageText, LongreadLinkPreview, LongreadMarkedImage, LongreadTimeline } from '@lms/shared/longread-visual';
@@ -125,6 +126,7 @@ export function VisualBlock({ type, content, showAll }: { type: VisualBlockType;
   if (type === 'flashcards') { const value = parseVisualBlock(type, content); return value ? <FlashcardsView content={value} /> : unsupported; }
   if (type === 'linkpreview') { const value = parseVisualBlock(type, content); return value ? <LinkPreviewView content={value} /> : unsupported; }
   if (type === 'gallery' || type === 'beforeafter' || type === 'counters' || type === 'stepsimage') return <Suspense fallback={<p role="status">{t('longreadFiles.checking')}</p>}><ShowcaseView type={type} content={content} /></Suspense>;
+  if (type === 'character') { const value = parseVisualBlock(type, content); return value ? <Character value={value} /> : unsupported; }
   if (type === 'animation') { const value = parseVisualBlock(type, content); return value ? <AnimationPreview content={value} /> : unsupported; }
   const value = parseVisualBlock('dialogue', content); return value ? <DialogueView content={value} showAll={showAll} /> : unsupported;
 }

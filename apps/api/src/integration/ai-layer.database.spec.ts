@@ -59,6 +59,24 @@ describe('AI layer (PR 560) — database', () => {
     expect(await ai.status(otherOrg)).toEqual({ available: false, features: [] });
   });
 
+  it('sends an image only with current consent and available quota', async () => {
+    const animate = jest.fn(async () => 'ANIMATED');
+    const ai = service({ id: 'adapter', configured: false, run: () => Promise.reject(), animate });
+    const input = { feature: 'image_animation', image: 'U0VDUkVU', action: 'run' } as const;
+    await expect(ai.animate(actor(), input)).rejects.toMatchObject({ status: 403 });
+    expect(animate).not.toHaveBeenCalled();
+    await ai.saveSettings({ id: adminId, organizationId: org }, { ...settings, features: ['image_animation'], dailyUserLimit: 1 });
+    expect(await ai.status(org)).toEqual({ available: true, features: ['image_animation'] });
+    expect(await ai.animate(actor(), input)).toEqual({ draft: true, webp: 'ANIMATED' });
+    await expect(ai.animate(actor(), input)).rejects.toMatchObject({ status: 429 });
+    await prisma.organizationAiSettings.update({ where: { organizationId: org }, data: { consentVersion: AI_CONSENT_VERSION - 1 } });
+    await expect(ai.animate(actor(), input)).rejects.toMatchObject({ status: 403 });
+    expect(animate).toHaveBeenCalledTimes(1);
+    const logs = await prisma.aiRequestLog.findMany({ where: { organizationId: org } });
+    expect(logs).toContainEqual(expect.objectContaining({ outcome: 'ok', inputChars: 8, outputChars: 8 }));
+    expect(JSON.stringify(logs)).not.toMatch(/U0VDUkVU|ANIMATED/);
+  });
+
   it('records who agreed and when, asks again for a new text version, and withdraws the agreement', async () => {
     const ai = service();
     const saved = await ai.saveSettings({ id: adminId, organizationId: org }, settings);

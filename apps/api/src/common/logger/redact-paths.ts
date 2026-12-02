@@ -10,6 +10,7 @@ export const PINO_REDACT_PATHS = [
   'req.body.cookie',
   'req.body.authorization',
   'req.body.apiKey',
+  'req.body.image',
   'req.body.clientSecret',
   'req.body.password',
   'req.body.currentPassword',

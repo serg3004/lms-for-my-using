@@ -1,0 +1,14 @@
+@keyframes lrc-stride{from{transform:rotate(-32deg)}to{transform:rotate(32deg)}}
+@keyframes lrc-jump{50%{transform:translateY(-10px)}}
+@keyframes lrc-sway{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+@keyframes lrc-tears{to{transform:translateY(11px);opacity:0}}
+@keyframes lrc-wink{45%,55%{transform:scaleY(.12)}}
+@keyframes lrc-spin{to{transform:rotate(360deg)}}
+@keyframes lrc-turn{50%{transform:scaleX(-1)}}
+@keyframes lrc-surprise{50%{transform:scale(1.12)}}
+@media print,(prefers-reduced-motion:reduce){.lr-character svg [style]{animation:none!important}.lr-character button{display:none}}
+@media (prefers-reduced-motion:reduce){.lrc-ai-live,.lrc-ai-play{display:none!important}}
+@media (prefers-reduced-motion:no-preference){.lrc-ai-still:has(+.lrc-ai-live){display:none!important}}
+.lrc-choices{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.lrc-choices button{min-height:44px;white-space:normal}
+.lrc-choices [aria-pressed=true]{outline:2px solid var(--color-primary);outline-offset:-2px}

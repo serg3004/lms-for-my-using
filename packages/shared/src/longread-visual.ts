@@ -95,6 +95,18 @@ export const dialogueContentSchema = z.object({
  */
 export const ANIMATION_KINDS = ['image', 'lottie', 'video'] as const;
 export const ANIMATION_LOOPS = ['once', 'loop'] as const;
+export const CHARACTER_HEROES = ['person', 'worker', 'smiley', 'robot'] as const;
+export const CHARACTER_ACTIONS = ['run', 'walk', 'wave', 'smile', 'cry', 'surprise', 'think', 'celebrate', 'thumbsUp', 'turn', 'jump', 'sway', 'wink', 'spin'] as const;
+export const characterContentSchema = z.object({
+  hero: z.enum(CHARACTER_HEROES).default('person'),
+  action: z.enum(CHARACTER_ACTIONS).default('run'),
+  direction: z.enum(['left', 'right']).default('right'),
+  width: z.number().int().min(10).max(100).default(40),
+  loop: z.enum(ANIMATION_LOOPS).default('loop'),
+  trigger: z.enum(['visible', 'click']).default('visible'),
+  alt: plain(1, 2000),
+}).strict();
+export type LongreadCharacter = z.infer<typeof characterContentSchema>;
 export const MAX_LOOP_VIDEO_SECONDS = 15;
 export const animationContentSchema = z.object({
   kind: z.enum(ANIMATION_KINDS).default('image'),
@@ -109,7 +121,7 @@ export const animationContentSchema = z.object({
  * PR 591: the «Animate» window. The result is data only (a preset, shapes, numbers and short plain texts) kept in the picture block;
  * the reader computes it on the device. The picture file is never changed.
  */
-export const IMAGE_MOTION_PRESETS = ['zoom', 'panRight', 'panLeft', 'kenBurns', 'sway', 'pulse', 'revealLeft', 'revealBottom', 'revealCircle', 'shimmer'] as const;
+export const IMAGE_MOTION_PRESETS = ['zoom', 'panRight', 'panLeft', 'kenBurns', 'sway', 'pulse', 'revealLeft', 'revealBottom', 'revealCircle', 'shimmer', 'jump', 'tilt'] as const;
 export const IMAGE_PART_MOTIONS = ['sway', 'pulse', 'rotate', 'appear', 'float', 'glow'] as const;
 export const IMAGE_PART_SHAPES = ['rect', 'ellipse', 'free'] as const;
 export const IMAGE_CALLOUT_KINDS = ['arrow', 'frame', 'highlight', 'marker', 'label'] as const;
@@ -234,17 +246,17 @@ export type LongreadBeforeAfter = z.infer<typeof beforeAfterContentSchema>;
 export type LongreadCounters = z.infer<typeof countersContentSchema>;
 export type LongreadStepsImage = z.infer<typeof stepsImageContentSchema>;
 
-export const VISUAL_BLOCK_TYPES = ['markedimage', 'imagetext', 'timeline', 'flashcards', 'linkpreview', 'dialogue', 'animation', 'gallery', 'beforeafter', 'counters', 'stepsimage'] as const;
+export const VISUAL_BLOCK_TYPES = ['markedimage', 'imagetext', 'timeline', 'flashcards', 'linkpreview', 'dialogue', 'animation', 'character', 'gallery', 'beforeafter', 'counters', 'stepsimage'] as const;
 export type VisualBlockType = typeof VISUAL_BLOCK_TYPES[number];
 export const visualBlockSchemas = {
   markedimage: markedImageContentSchema, imagetext: imageTextContentSchema, timeline: timelineContentSchema,
-  flashcards: flashcardsContentSchema, linkpreview: linkPreviewContentSchema, dialogue: dialogueContentSchema, animation: animationContentSchema,
+  flashcards: flashcardsContentSchema, linkpreview: linkPreviewContentSchema, dialogue: dialogueContentSchema, animation: animationContentSchema, character: characterContentSchema,
   gallery: galleryContentSchema, beforeafter: beforeAfterContentSchema, counters: countersContentSchema, stepsimage: stepsImageContentSchema,
 } as const;
 
 export type VisualBlockContent = {
   markedimage: LongreadMarkedImage; imagetext: LongreadImageText; timeline: LongreadTimeline;
-  flashcards: LongreadFlashcards; linkpreview: LongreadLinkPreview; dialogue: LongreadDialogue; animation: LongreadAnimation;
+  flashcards: LongreadFlashcards; linkpreview: LongreadLinkPreview; dialogue: LongreadDialogue; animation: LongreadAnimation; character: LongreadCharacter;
   gallery: LongreadGallery; beforeafter: LongreadBeforeAfter; counters: LongreadCounters; stepsimage: LongreadStepsImage;
 };
 /** The checked and normalised payload of a block, or null when it does not pass the strict rules. */

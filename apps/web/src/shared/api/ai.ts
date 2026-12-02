@@ -7,3 +7,6 @@ export const getAiSettings = () => apiRequest<AiSettings>('/ai/settings');
 export const saveAiSettings = (input: AiSettingsInput) => apiRequest<AiSettings>('/ai/settings', { method: 'PUT', body: JSON.stringify(input) });
 export const getAiUsage = () => apiRequest<AiUsage>('/ai/usage');
 export const requestAiDraft = (input: AiDraftInput) => apiRequest<AiDraft>('/ai/draft', { method: 'POST', body: JSON.stringify(input) });
+
+export const requestAnimationDraft = (input: import('@lms/shared/ai').AiAnimationInput) =>
+  apiRequest<import('@lms/shared/ai').AiAnimationDraft>('/ai/draft', { method: 'POST', body: JSON.stringify(input) });

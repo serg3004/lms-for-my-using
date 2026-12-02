@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CHARACTER_ACTIONS } from './longread-visual.js';
 
 /**
  * PR 560: the shared words of the AI layer. The layer itself (provider, consent, limits, journal) lives on the server; these
@@ -10,7 +11,7 @@ export const AI_FEATURES = ['translate', 'exercise', 'image', 'image_description
 export type AiFeature = (typeof AI_FEATURES)[number];
 
 /** Grows when the consent text changes: an organization that agreed to an older text has to agree again. */
-export const AI_CONSENT_VERSION = 1;
+export const AI_CONSENT_VERSION = 2;
 /** The longest text sent in one request; only the selected text goes out, never a whole material. */
 export const AI_MAX_INPUT_CHARS = 20_000;
 export const AI_MAX_MONTHLY_LIMIT = 100_000;
@@ -39,6 +40,13 @@ export const aiDraftInputSchema = z.object({
   text: z.string().trim().min(1).max(AI_MAX_INPUT_CHARS),
   language: z.enum(['ru', 'en', 'kk', 'zh']).optional(),
 }).strict();
+export const aiAnimationInputSchema = z.object({
+  feature: z.literal('image_animation'),
+  action: z.enum(CHARACTER_ACTIONS),
+  image: z.string().min(4).max(96_000).regex(/^[A-Za-z0-9+/]+={0,2}$/).refine((value) => value.length % 4 === 0),
+}).strict();
+export type AiAnimationInput = z.infer<typeof aiAnimationInputSchema>;
+export type AiAnimationDraft = { draft: true; webp: string };
 export type AiDraftInput = z.infer<typeof aiDraftInputSchema>;
 
 /** What the editor learns: whether anything is available and which functions. No settings, no limits, no provider name. */

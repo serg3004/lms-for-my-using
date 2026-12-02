@@ -1,3 +1,5 @@
+import { characterContentSchema } from '@lms/shared/longread-visual';
+import { Character } from '../longread-character/Character.js';
 import { BlockAppearance } from '../longread-theme/BlockAppearance.js';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +12,7 @@ const groups = {
   text: ['paragraph', 'heading', 'divider', 'code'],
   lists: ['list'],
   callouts: ['quote', 'note'],
-  media: ['image', 'animation', 'gallery', 'beforeafter', 'imagetext', 'markedimage', 'audio', 'video', 'embed', 'attachments', 'linkpreview'],
+  media: ['image', 'character', 'animation', 'gallery', 'beforeafter', 'imagetext', 'markedimage', 'audio', 'video', 'embed', 'attachments', 'linkpreview'],
   layout: ['section', 'columns', 'table'],
   interactive: ['tabs', 'accordion', 'timeline', 'flashcards', 'counters', 'stepsimage', 'dialogue', 'exercise', 'continue'],
 } satisfies Record<string, AddableBlockType[]>;
@@ -34,6 +36,10 @@ export function PageBlock({ block, t, preview = false }: { block: EditorBlock; t
     return <BlockAppearance settings={block.settings}>
       <span className={`admin-btn admin-btn--${block.content.color === 'danger' || block.content.color === 'secondary' ? block.content.color : 'primary'}`}>{String(block.content.label || t('longreadProgress.continue'))}</span>
     </BlockAppearance>;
+  }
+  if (preview && block.type === 'character') {
+    const character = characterContentSchema.safeParse(block.content);
+    return character.success ? <Character value={character.data} preview still /> : null;
   }
   const icon = mediaIcons[block.type];
   if (icon && (preview || block.type === 'exercise')) {

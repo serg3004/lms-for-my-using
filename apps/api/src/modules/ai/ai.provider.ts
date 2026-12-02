@@ -1,4 +1,4 @@
-import type { AiFeature } from '@lms/shared/ai';
+import type { AiAnimationInput, AiFeature } from '@lms/shared/ai';
 
 /**
  * PR 560: what the rest of the server knows about an AI provider. A provider gets a function and the selected text and
@@ -12,6 +12,7 @@ export interface AiProvider {
   readonly id: string;
   /** False for the "off" stub: nothing is configured, so the layer refuses before any limit is spent. */
   readonly configured: boolean;
+  animate?(request: AiAnimationInput): Promise<string>;
   run(request: AiProviderRequest): Promise<AiProviderResult>;
 }
 
