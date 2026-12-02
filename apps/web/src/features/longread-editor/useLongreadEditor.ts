@@ -15,7 +15,7 @@ export function useLongreadEditor(initial: LongreadDraft, paused = false, target
   const [retry, setRetry] = useState(0);
   const present = useRef(history.present); present.current = history.present;
   const metadata = useRef({ revision: initial.revision, ids: initialIds(initial), chapters: initial.chapters, saved: JSON.stringify(history.present) });
-  const baseline = useRef(fromDraft(initial));
+  const baseline = useRef(history.present);
   const fetching = useRef(false);
   const blocked = useRef(paused);
   blocked.current = paused;

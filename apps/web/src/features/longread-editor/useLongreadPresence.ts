@@ -22,7 +22,10 @@ export function useLongreadPresence(id: string | null | undefined, refresh: (rev
       try {
         const result = await updateLongreadPresence(id, sessionId, target.current);
         if (active && !suspended) {
-          setLocks(result.locks);
+          setLocks((previous) => previous.length === result.locks.length && previous.every(({ kind, id, name, expiresAt }, index) => {
+            const next = result.locks[index];
+            return next?.kind === kind && next.id === id && next.name === name && next.expiresAt === expiresAt;
+          }) ? previous : result.locks);
           refreshDraft.current(result.revision);
         } else {
           leave();
