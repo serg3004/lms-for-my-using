@@ -6,7 +6,7 @@ import { Prisma } from '@prisma/client';
 import type { z } from 'zod';
 
 import { PrismaService } from '../../database/prisma.service.js';
-import type { CurrentUser } from '../auth/public.js';
+import { isOrgWideGrant, type CurrentUser } from '../auth/public.js';
 import { BackgroundJobsService } from '../background-jobs/public.js';
 import { CourseAccessPolicy } from '../course-access/public.js';
 import { isManagerTeamScoped, ManagerTeamScope } from '../manager-team-scope/public.js';
@@ -209,7 +209,7 @@ export class LongreadInteractionsService implements OnModuleInit {
   }
 
   private async authorWhere(longreadId: string, actor: CurrentUser, place: string, language?: string): Promise<Prisma.LongreadChapterFeedbackWhereInput> {
-    if (!actor.roles.includes('admin') && !actor.roles.includes('instructor')) throw new ForbiddenException();
+    if (!actor.roles.includes('admin') && !actor.roles.includes('instructor') && !isOrgWideGrant(actor)) throw new ForbiddenException();
     await this.entities.assertAuthor(longreadId, actor);
     const course = this.courses.courseWhere(actor);
     const placements = place === 'standalone' ? [] : await this.prisma.longreadPlacement.findMany({
