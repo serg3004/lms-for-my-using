@@ -10,6 +10,7 @@ Manual snapshot этого документа был retired, потому чт�
 
 - persisted DB entities/enums → `apps/api/prisma/schema.prisma`;
 - generated entity inventory → `docs/generated/ENTITIES.md`;
+- human map of areas, relations and lifecycle (no field lists) → `docs/contracts/DOMAIN_MODEL_MAP.md`;
 - RBAC/permissions → `apps/api/src/modules/auth/roles.ts` + guards/access policies;
 - generated RBAC inventory → `docs/generated/RBAC.md`;
 - human API/RBAC semantics → `docs/contracts/API_RBAC_MATRIX.md`;
