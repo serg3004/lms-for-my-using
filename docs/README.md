@@ -72,6 +72,7 @@ Root `docs/` is not a writable backlog. Old trackers and the frozen development 
 - RBAC semantics: [`contracts/API_RBAC_MATRIX.md`](./contracts/API_RBAC_MATRIX.md)
 - checklist module rights, owner's reference table (22 actions × 5 roles; pinned to the code by a test): [`product/future/CHECKLIST_ROLE_PERMISSIONS_TABLE.md`](./product/future/CHECKLIST_ROLE_PERMISSIONS_TABLE.md)
 - longread automated acceptance and owner verification: [`quality/LONGREAD_ACCEPTANCE.md`](./quality/LONGREAD_ACCEPTANCE.md)
+- documentation acceptance (what was checked and when): [`quality/DOCS_ACCEPTANCE.md`](./quality/DOCS_ACCEPTANCE.md)
 - plans of work: see [Plans](#plans) below
 - test description and result events prepared for a future SCORM/xAPI export (nothing is exported yet): [`contracts/ASSESSMENT_EXPORT_MAPPING.md`](./contracts/ASSESSMENT_EXPORT_MAPPING.md)
 - map of data-model areas, relations and lifecycle (no field lists; every Prisma model must be named there, checked by CI): [`contracts/DOMAIN_MODEL_MAP.md`](./contracts/DOMAIN_MODEL_MAP.md); architecture decisions about longreads, placements and AI: [`architecture/adr/`](./architecture/adr/)
