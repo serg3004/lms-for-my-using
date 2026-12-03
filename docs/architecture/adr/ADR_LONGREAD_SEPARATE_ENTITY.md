@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-11-23 (решение владельца), записано 2026-12-02
-**Context:** план `docs/product/future/LONGREAD_STANDALONE_PLAN.md`, PR 546–554
+**Context:** план `docs/archive/completed-plans/LONGREAD_STANDALONE_PLAN.md`, PR 546–554
 
 ## Context
 
