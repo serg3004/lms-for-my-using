@@ -20,6 +20,36 @@
 - Без `REDIS_URL` задача не ставится: постановка отвечает 503, а outbox оставляет событие ожидающим. Задача по умолчанию делает до 5 попыток с паузой 1 секунда (параметры задаются при постановке); обработчик имени регистрируется один раз, повторная регистрация отвергается. Исчерпанные попытки считает метрика `lms_background_job_retry_exhausted_total`.
 - В метках метрик и в журналах нет идентификаторов людей, адресов и текстов.
 
+## Типы уведомлений
+
+Реестр типов — набор ключей `notifications.types` в переводах веб-приложения (в коде типа-перечисления нет: тип это строка в `Notification.type`). Тест `apps/api/src/common/type-registries.docs.spec.ts` требует, чтобы каждый тип, который создаёт код API, был в переводах и в этой таблице, а каждая строка таблицы была в переводах.
+
+| Тип | Заголовок в интерфейсе |
+| --- | --- |
+| `assessment_assigned` | Назначен тест |
+| `assessment_due_soon` | Приближается срок теста |
+| `assessment_failed` | Тест не сдан |
+| `assessment_passed` | Тест сдан |
+| `assessment_review_due` | Срок проверки истёк |
+| `badge_lost` | Бейдж потерян |
+| `badge_scan_series` | Серия сканирований бейджа |
+| `checklist_instance_transferred` | Вам передана проверка |
+| `checklist_session_completed` | Сессия наблюдения завершена |
+| `checklist_session_deleted` | Сессия наблюдения удалена |
+| `checklist_session_incomplete_after_start_reminder` | Сессия ещё не завершена |
+| `checklist_session_message` | Сообщение по сессии |
+| `checklist_session_observer_deactivated` | Наблюдатель заблокирован |
+| `checklist_session_observer_unavailable` | Наблюдатель недоступен |
+| `checklist_session_pre_start_reminder` | Сессия скоро начнётся |
+| `checklist_session_rescheduled` | Сессия наблюдения изменена |
+| `checklist_session_scheduled` | Назначена сессия наблюдения |
+| `longread_assigned` | Назначен лонгрид |
+| `longread_due_soon` | Приближается срок лонгрида |
+| `longread_feedback_question` | Вопрос о лонгриде |
+| `longread_feedback_reply` | Ответ автора лонгрида |
+| `longread_reset` | Прочитайте лонгрид заново |
+| `manager_overdue_reminder` | Напоминание о просроченном обучении |
+
 ## Ошибки
 
 | Код | Когда |

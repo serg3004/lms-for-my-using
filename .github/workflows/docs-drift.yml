@@ -1,0 +1,68 @@
+name: Docs drift
+
+# PR 607: once a month the documents are compared with the code; the differences go to one open issue (label docs-drift).
+# When nothing differs, the open issue is closed. Run it by hand from the Actions tab with "Run workflow".
+on:
+  schedule:
+    - cron: '17 6 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: docs-drift
+  cancel-in-progress: false
+
+jobs:
+  report:
+    name: Compare documents with code
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout (full history for the staleness check)
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Build the report
+        id: report
+        run: node scripts/docs-drift-report.mjs --out docs-drift-report.md
+
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRIFT: ${{ steps.report.outputs.drift }}
+        run: |
+          set -euo pipefail
+          label="docs-drift"
+          existing=$(gh api "repos/${GITHUB_REPOSITORY}/issues?state=open&labels=${label}&per_page=1" --jq '.[0].number // empty')
+          if [ "${DRIFT}" = "true" ]; then
+            gh api "repos/${GITHUB_REPOSITORY}/labels" -f name="${label}" -f color="d4c5f9" -f description="Документация разошлась с кодом" >/dev/null 2>&1 || true
+            if [ -n "${existing}" ]; then
+              gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/${existing}" -F body=@docs-drift-report.md >/dev/null
+              echo "Updated issue #${existing}"
+            else
+              gh api "repos/${GITHUB_REPOSITORY}/issues" -f title="Документация разошлась с кодом ($(date -u +%Y-%m))" -F body=@docs-drift-report.md -f "labels[]=${label}" --jq '.html_url'
+            fi
+          elif [ -n "${existing}" ]; then
+            gh api "repos/${GITHUB_REPOSITORY}/issues/${existing}/comments" -f body="Расхождений больше нет, закрываю." >/dev/null
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/${existing}" -f state=closed >/dev/null
+            echo "Closed issue #${existing}"
+          else
+            echo "No drift and no open issue."
+          fi
+
+      - name: Keep the report with the run
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: docs-drift-report
+          path: docs-drift-report.md
+          if-no-files-found: ignore

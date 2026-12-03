@@ -27,6 +27,8 @@
       "id": "auth-rbac",
       "sourceGlobs": [
         "apps/api/src/modules/auth/roles.ts",
+        "apps/api/src/modules/auth/permission-catalog.adapter.ts",
+        "apps/api/src/modules/auth/permission-route-map.ts",
         "apps/api/src/modules/**/*.guard.ts",
         "packages/shared/src/constants/roles.ts"
       ],

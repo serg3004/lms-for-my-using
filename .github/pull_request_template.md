@@ -50,6 +50,12 @@ Docs-Impact: reviewed-no-change — <конкретная причина>
 -->
 Docs-Impact:
 
+<!--
+Если менялись страницы веба или контроллеры API, нужна запись в `CHANGELOG.md`.
+Если пользователь ничего не заметит, строка: Changelog: not-needed — <конкретная причина>
+-->
+Changelog:
+
 ### Документация (обязательно для любого агента: Claude, Codex, GPT)
 
 - [ ] Карта моделей `docs/contracts/DOMAIN_MODEL_MAP.md` обновлена или модели не менялись

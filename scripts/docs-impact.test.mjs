@@ -6,9 +6,11 @@ import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import {
   changedFilesBetween,
+  evaluateChangelog,
   evaluateImpact,
   isDependencyUpdate,
   matchesGlob,
+  parseChangelogNotNeeded,
   parseReviewedNoChange,
   readImpactContext,
   validateOwnership,
@@ -188,4 +190,22 @@ test('Dependabot dependency updates satisfy docs-impact only for manifest, lock 
   } finally {
     rmSync(repoRoot, { recursive: true, force: true });
   }
+});
+
+test('PR 607: a user-visible change needs a CHANGELOG.md entry or an explicit «not needed» with a reason', () => {
+  const page = 'apps/web/src/features/courses/CourseList.tsx';
+  const controller = 'apps/api/src/modules/courses/courses.controller.ts';
+
+  assert.equal(evaluateChangelog(['docs/README.md', 'apps/api/src/modules/courses/courses.service.ts'], '').required, false);
+  assert.equal(evaluateChangelog(['apps/web/src/features/courses/CourseList.spec.tsx', 'apps/api/src/modules/courses/courses.controller.spec.ts'], '').required, false);
+
+  assert.deepEqual(evaluateChangelog([page], '').satisfiedBy, null);
+  assert.equal(evaluateChangelog([controller], '').satisfiedBy, null);
+  assert.equal(evaluateChangelog(['apps/web/src/i18n/locales/ru/common.json'], '').required, true);
+
+  assert.equal(evaluateChangelog([page, 'CHANGELOG.md'], '').satisfiedBy, 'changelog');
+  assert.equal(evaluateChangelog([page], 'Changelog: not-needed — внутренняя правка стилей, вид не меняется').satisfiedBy, 'not-needed');
+  assert.equal(evaluateChangelog([page], 'Changelog: not-needed — TBD').satisfiedBy, null);
+  assert.equal(parseChangelogNotNeeded('Changelog: not-needed - N/A'), null);
+  assert.equal(parseChangelogNotNeeded('Changelog: not-needed — тесты'), 'тесты');
 });
