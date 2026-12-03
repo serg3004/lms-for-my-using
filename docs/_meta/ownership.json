@@ -50,7 +50,21 @@
       ],
       "generatedTargets": [],
       "manualTargets": [
-        "docs/contracts/API_CONTRACTS.md",
+        "docs/contracts/api/core.md",
+        "docs/contracts/api/organization.md",
+        "docs/contracts/api/checklist-sessions.md"
+,
+        "docs/contracts/api/checklist-sheets.md"
+,
+        "docs/contracts/api/checklist-observers.md"
+,
+        "docs/contracts/api/checklist-analytics.md"
+,
+        "docs/contracts/api/checklist-reliability.md",
+        "docs/contracts/api/longreads.md",
+        "docs/contracts/api/assessments.md",
+        "docs/contracts/api/reports.md",
+        "docs/contracts/api/admin.md",
         "docs/contracts/AUTH_SESSION_STORE_DESIGN.md",
         "docs/contracts/AUTH_TOKEN_REVOCATION.md"
       ],
@@ -67,7 +81,21 @@
         "docs/generated/API_INDEX.md"
       ],
       "manualTargets": [
-        "docs/contracts/API_CONTRACTS.md",
+        "docs/contracts/api/core.md",
+        "docs/contracts/api/organization.md",
+        "docs/contracts/api/checklist-sessions.md"
+,
+        "docs/contracts/api/checklist-sheets.md"
+,
+        "docs/contracts/api/checklist-observers.md"
+,
+        "docs/contracts/api/checklist-analytics.md"
+,
+        "docs/contracts/api/checklist-reliability.md",
+        "docs/contracts/api/longreads.md",
+        "docs/contracts/api/assessments.md",
+        "docs/contracts/api/reports.md",
+        "docs/contracts/api/admin.md",
         "docs/contracts/API_RBAC_MATRIX.md"
       ],
       "scope": "HTTP method/path/auth metadata and manually documented API semantics.",

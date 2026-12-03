@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 605 · Changed · API contracts split by area
+
+- RU · Описание API разделено по областям: настройки, сессии, листы наблюдения, наблюдатели, аналитика и надёжность чек-листов, лонгриды, тесты, отчёты, оргструктура и общие правила. Все старые ссылки продолжают работать через оглавление. Администратору: документация находится быстрее, поведение API не менялось.
+- EN · The API description is now split by area: checklist settings, sessions, observation sheets, observers, analytics and reliability, longreads, tests, reports, organization structure and common rules. Every old link still works through the table of contents. For administrators: the documentation is faster to navigate, API behavior did not change.
+- KK · API сипаттамасы салалар бойынша бөлінді: чек-парақ баптаулары, сессиялар, бақылау парақтары, бақылаушылар, аналитика және сенімділік, лонгридтер, тесттер, есептер, ұйым құрылымы және жалпы ережелер. Барлық ескі сілтемелер мазмұн арқылы жұмыс істей береді. Әкімшіге: құжаттаманы табу жылдамдады, API мінез-құлқы өзгерген жоқ.
+- ZH · API 说明现已按领域拆分：检查表设置、会话、观察表、观察员、分析与可靠性、长文、测试、报告、组织结构和通用规则。所有旧链接仍可通过目录打开。管理员注意：文档查找更快，API 行为没有变化。
+
 ## PR 604 · Added · Monitoring and release checks for every area
 
 - RU · Для очереди событий, отправки писем и Telegram, лонгридов, тестов и отчётов появились метрики и оповещения. Для выпуска добавлены обязательные проверки: открытие главы лонгрида, отправка сообщения и очередь событий. Администратору: таблица метрик и сценарии сбоев в разделе наблюдаемости документации.

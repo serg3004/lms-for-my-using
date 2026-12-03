@@ -129,3 +129,52 @@ test('final DOC-12 evidence report exists', () => {
     'DOC-12 final evidence report is missing',
   );
 });
+const headingSlug = (heading) => heading.toLowerCase().replace(/[^\p{L}\p{N}_\- ]/gu, '').replaceAll(' ', '-');
+
+function anchorsOf(path) {
+  const text = read(path).replace(/^```[\s\S]*?^```/gmu, '');
+  const seen = new Map();
+  return new Set([...text.matchAll(/^#{1,6} +(.+?) *#*$/gmu)].map((match) => {
+    const base = headingSlug(match[1].replace(/[`*_]|\[([^\]]*)\]\([^)]*\)/gu, '$1'));
+    const count = seen.get(base) ?? 0;
+    seen.set(base, count + 1);
+    return count === 0 ? base : `${base}-${count}`;
+  }));
+}
+
+test('internal links of current documentation open an existing file and, for Markdown, an existing heading', () => {
+  const broken = [];
+  for (const file of currentMarkdown) {
+    const text = read(file).replace(/^```[\s\S]*?^```/gmu, '').replace(/`[^`\n]*`/gu, (code) => (code.includes('](') ? '' : code));
+    for (const [, target, anchor] of text.matchAll(/\]\(([^)#\s]+)(?:#([^)\s]*))?\)/gu)) {
+      if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/iu.test(target)) continue;
+      const resolved = resolve(repoRoot, file, '..', target);
+      if (!existsSync(resolved)) {
+        broken.push(`${file}: ${target}`);
+        continue;
+      }
+      if (anchor && resolved.endsWith('.md') && !anchorsOf(resolved.slice(repoRoot.length)).has(anchor.toLowerCase())) {
+        broken.push(`${file}: ${target}#${anchor}`);
+      }
+    }
+  }
+  assert.deepEqual(broken, []);
+});
+
+test('every document named as a manual target of the owner manifest exists and is current documentation', () => {
+  const ownership = JSON.parse(read('docs/_meta/ownership.json'));
+  for (const mapping of ownership.mappings) {
+    for (const target of mapping.manualTargets) {
+      assert.ok(existsSync(resolve(repoRoot, target)), `${mapping.id}: ${target} does not exist`);
+      assert.ok(currentTextWithDocPaths.includes(target) || target.startsWith('docs/contracts/api/'), `${mapping.id}: ${target} is not in the current documentation set`);
+    }
+  }
+});
+
+test('docs/README.md lists plans as separate short lines and stays readable on one screen', () => {
+  const readme = read('docs/README.md');
+  assert.match(readme, /^## Plans$/mu);
+  const tooLong = readme.split('\n').map((line, index) => ({ index: index + 1, length: line.length, text: line })).filter(({ length, text }) => length > 320 && text.startsWith('- '));
+  assert.deepEqual(tooLong, [], 'a list item of docs/README.md is longer than 320 characters: split it into list items');
+  assert.ok(readme.split('\n').length <= 150, 'docs/README.md is longer than 150 lines');
+});

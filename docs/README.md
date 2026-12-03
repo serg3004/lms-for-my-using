@@ -70,9 +70,7 @@ Root `docs/` is not a writable backlog. Old trackers and the frozen development 
 - RBAC semantics: [`contracts/API_RBAC_MATRIX.md`](./contracts/API_RBAC_MATRIX.md)
 - checklist module rights, owner's reference table (22 actions × 5 roles; pinned to the code by a test): [`product/future/CHECKLIST_ROLE_PERMISSIONS_TABLE.md`](./product/future/CHECKLIST_ROLE_PERMISSIONS_TABLE.md)
 - longread automated acceptance and owner verification: [`quality/LONGREAD_ACCEPTANCE.md`](./quality/LONGREAD_ACCEPTANCE.md)
-- longread lesson type plan (PR 381–392): [`archive/completed-plans/LONGREAD_LESSON_TYPE_PLAN.md`](./archive/completed-plans/LONGREAD_LESSON_TYPE_PLAN.md)
-- active plans of work: user accounts plan (stage 13, PR 487–507 and acceptance 498, done, archived; PR 503.1 WhatsApp and 503.2 SMS are deferred until the owner gives keys): [`archive/completed-plans/USER_ONBOARDING_AND_ACCOUNTS_PLAN.md`](./archive/completed-plans/USER_ONBOARDING_AND_ACCOUNTS_PLAN.md) and assessments module plan (stage 15, PR 522–544, 571 and acceptance 536, done, archived): [`archive/completed-plans/ASSESSMENTS_MODULE_PLAN.md`](./archive/completed-plans/ASSESSMENTS_MODULE_PLAN.md) with the acceptance matrix [`archive/completed-plans/ASSESSMENTS_ACCEPTANCE.md`](./archive/completed-plans/ASSESSMENTS_ACCEPTANCE.md); visual refresh plan (stage 17, PR 565–570, done, archived): [`archive/completed-plans/VISUAL_REFRESH_PLAN.md`](./archive/completed-plans/VISUAL_REFRESH_PLAN.md); the rules it chose (PR 565): [`product/future/VISUAL_RULES.md`](./product/future/VISUAL_RULES.md) folders, theme and scale editor plan (stage 18, PR 575–579, done, archived): [`archive/completed-plans/UI_FOLDERS_THEME_SCALES_PLAN.md`](./archive/completed-plans/UI_FOLDERS_THEME_SCALES_PLAN.md); assessments completion plan (stage 20, PR 583–584, done, archived): [`archive/completed-plans/ASSESSMENTS_COMPLETION_PLAN.md`](./archive/completed-plans/ASSESSMENTS_COMPLETION_PLAN.md) and [`archive/completed-plans/LONGREAD_STANDALONE_PLAN.md`](./archive/completed-plans/LONGREAD_STANDALONE_PLAN.md) (stage 16, PR 546–602, standalone longread, done, archived; acceptance matrix of PR 546–553: [`archive/completed-plans/LONGREAD_STANDALONE_ACCEPTANCE.md`](./archive/completed-plans/LONGREAD_STANDALONE_ACCEPTANCE.md)); documentation plan for all modules (stage 21, PR 603–608): [`product/future/DOCUMENTATION_PLAN.md`](./product/future/DOCUMENTATION_PLAN.md); quality and security checks plan (stage 22, PR 609–616): [`product/future/APP_QUALITY_PLAN.md`](./product/future/APP_QUALITY_PLAN.md); owner's open verification list: [`product/future/OWNER_CHECKS.md`](./product/future/OWNER_CHECKS.md); app improvements plan (stage 14, PR 508–521 and later items, done, archived): [`archive/completed-plans/APP_IMPROVEMENTS_PLAN.md`](./archive/completed-plans/APP_IMPROVEMENTS_PLAN.md); implemented plans (history, not authority): [`archive/completed-plans/`](./archive/completed-plans/README.md)
-- release readiness checklist and code-quality plan (note for future work, nothing implemented): [`product/future/RELEASE_READINESS_CHECKLIST.md`](./product/future/RELEASE_READINESS_CHECKLIST.md)
+- plans of work: see [Plans](#plans) below
 - test description and result events prepared for a future SCORM/xAPI export (nothing is exported yet): [`contracts/ASSESSMENT_EXPORT_MAPPING.md`](./contracts/ASSESSMENT_EXPORT_MAPPING.md)
 - map of data-model areas, relations and lifecycle (no field lists; every Prisma model must be named there, checked by CI): [`contracts/DOMAIN_MODEL_MAP.md`](./contracts/DOMAIN_MODEL_MAP.md); architecture decisions about longreads, placements and AI: [`architecture/adr/`](./architecture/adr/)
 - longread description prepared for a future SCORM/xAPI package (nothing is exported yet): [`contracts/LONGREAD_PACKAGE_MODEL.md`](./contracts/LONGREAD_PACKAGE_MODEL.md)
@@ -90,6 +88,26 @@ Root `docs/` is not a writable backlog. Old trackers and the frozen development 
 - historical/archive map: [`archive/README.md`](./archive/README.md)
 
 The completed documentation-remediation plan and transitional source-of-truth index remain only as superseded redirect stubs/history; they are not current entry points.
+
+## Plans
+
+Open plans (nothing here is a writable backlog; work items live in GitHub Issues/Project):
+
+- documentation plan for all modules (stage 21, PR 603–608): [`product/future/DOCUMENTATION_PLAN.md`](./product/future/DOCUMENTATION_PLAN.md)
+- quality and security checks plan (stage 22, PR 609–616): [`product/future/APP_QUALITY_PLAN.md`](./product/future/APP_QUALITY_PLAN.md)
+- owner's open verification list: [`product/future/OWNER_CHECKS.md`](./product/future/OWNER_CHECKS.md)
+- release readiness checklist and code-quality note (nothing implemented): [`product/future/RELEASE_READINESS_CHECKLIST.md`](./product/future/RELEASE_READINESS_CHECKLIST.md)
+
+Done plans (history, not authority; all in [`archive/completed-plans/`](./archive/completed-plans/README.md)):
+
+- user accounts, stage 13, PR 487–507 and acceptance 498 (PR 503.1 WhatsApp and 503.2 SMS wait for the owner's keys): [`USER_ONBOARDING_AND_ACCOUNTS_PLAN.md`](./archive/completed-plans/USER_ONBOARDING_AND_ACCOUNTS_PLAN.md)
+- app improvements, stage 14, PR 508–521 and later items: [`APP_IMPROVEMENTS_PLAN.md`](./archive/completed-plans/APP_IMPROVEMENTS_PLAN.md)
+- assessments module, stage 15, PR 522–544 and 571, acceptance 536: [`ASSESSMENTS_MODULE_PLAN.md`](./archive/completed-plans/ASSESSMENTS_MODULE_PLAN.md), [`ASSESSMENTS_ACCEPTANCE.md`](./archive/completed-plans/ASSESSMENTS_ACCEPTANCE.md)
+- standalone longread, stage 16, PR 546–602: [`LONGREAD_STANDALONE_PLAN.md`](./archive/completed-plans/LONGREAD_STANDALONE_PLAN.md), acceptance of PR 546–553: [`LONGREAD_STANDALONE_ACCEPTANCE.md`](./archive/completed-plans/LONGREAD_STANDALONE_ACCEPTANCE.md)
+- visual refresh, stage 17, PR 565–570: [`VISUAL_REFRESH_PLAN.md`](./archive/completed-plans/VISUAL_REFRESH_PLAN.md); the rules it chose: [`product/future/VISUAL_RULES.md`](./product/future/VISUAL_RULES.md)
+- folders, theme and scale editor, stage 18, PR 575–579: [`UI_FOLDERS_THEME_SCALES_PLAN.md`](./archive/completed-plans/UI_FOLDERS_THEME_SCALES_PLAN.md)
+- assessments completion, stage 20, PR 583–584: [`ASSESSMENTS_COMPLETION_PLAN.md`](./archive/completed-plans/ASSESSMENTS_COMPLETION_PLAN.md)
+- longread lesson type, PR 381–392: [`LONGREAD_LESSON_TYPE_PLAN.md`](./archive/completed-plans/LONGREAD_LESSON_TYPE_PLAN.md)
 
 ## Active work and decisions
 

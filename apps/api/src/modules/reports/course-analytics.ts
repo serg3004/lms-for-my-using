@@ -2,7 +2,7 @@
  * PR 473: the one place where course analytics are counted (like checklist-sheet-analytics.ts for checklists).
  * Pure functions over already loaded rows, so the rules are tested without a database.
  *
- * Rules (also written in docs/contracts/API_CONTRACTS.md):
+ * Rules (also written in docs/contracts/api/reports.md):
  * - the population of a course is every user it is assigned to (directly, through a group or a department);
  *   a user with progress but no assignment is not counted;
  * - "completed" means every published lesson is completed, or the assignment itself is marked completed;

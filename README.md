@@ -42,7 +42,7 @@ The current HTTP API surface is defined by runtime OpenAPI plus controllers:
 - Swagger UI: `/api/v1/docs`;
 - legacy `/api/v1/openapi` is deprecated.
 
-Do not use a hand-maintained route list in this README as the API inventory. Human API semantics are documented in `docs/contracts/API_CONTRACTS.md`.
+Do not use a hand-maintained route list in this README as the API inventory. Human API semantics are documented in `docs/contracts/API_CONTRACTS.md` (an index) and one file per area in `docs/contracts/api/`.
 
 ## Storage/upload status
 
