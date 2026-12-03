@@ -22,7 +22,7 @@ import { LoginLockout } from './login-lockout.js';
 import { Badges } from './badge.js';
 import { kioskRestrictedBody } from './kiosk-routes.js';
 import { QrLogin } from './qr-login.js';
-import { EMPLOYEE_NUMBER_KEY, findUserIdByEmployeeNumber, namesMatch } from './employee-identity.js';
+import { EMPLOYEE_NUMBER_KEY, findUserIdByEmployeeNumber, fullNameMatches, namesMatch } from './employee-identity.js';
 import { createPasswordResetToken, hashPasswordResetToken, PasswordResetDelivery, passwordResetLifetimeMs } from './password-reset.js';
 
 type ActivationQr = NonNullable<IdentityActivationInput['qr']>;
@@ -185,7 +185,7 @@ export class AuthService {
 
     // The password is always checked, so a wrong last name takes as long as a wrong password.
     const passwordValid = await verifyPassword(password, user.passwordHash);
-    const isPasswordValid = passwordValid && (lastName === undefined || namesMatch(user, { lastName }, false));
+    const isPasswordValid = passwordValid && (lastName === undefined || fullNameMatches(user, lastName));
 
     if (!isPasswordValid) {
       const locked = await this.lockout.registerFailure(user);

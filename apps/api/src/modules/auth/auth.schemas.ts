@@ -24,7 +24,8 @@ export const loginSchema = z.object({
 export const employeeLoginSchema = z.object({
   organizationId: organizationLoginSchema,
   employeeNumber: z.string().trim().min(1).max(80),
-  lastName: z.string().trim().min(1).max(80),
+  /** Full name as on the ID document (last, first, middle name); the last name alone is still accepted. */
+  lastName: z.string().trim().min(1).max(240),
   password: z.string().min(1).max(255),
 }).strict();
 

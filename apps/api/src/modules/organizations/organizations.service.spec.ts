@@ -327,6 +327,95 @@ describe('OrganizationsService theme settings', () => {
   });
 });
 
+describe('OrganizationsService start-page backgrounds', () => {
+  type Row = { settings: Record<string, unknown>; logoObjectKey: string | null; logoMimeType: string | null };
+  function setup(initial: Row | null) {
+    let row = initial;
+    const prisma = {
+      organization: {
+        findFirst: async () => ({ theme: row }),
+      },
+      organizationTheme: {
+        upsert: async (args: { create: Row & { organizationId: string }; update: Partial<Row> }) => {
+          row = row ? { ...row, ...args.update } as Row : { settings: args.create.settings, logoObjectKey: null, logoMimeType: null };
+          return row;
+        },
+      },
+    } as unknown as PrismaService;
+    const uploadOrganizationBackground = jest.fn().mockResolvedValue('organizations/org/start-backgrounds/new');
+    const deleteObject = jest.fn().mockResolvedValue(undefined);
+    const getInlinePresignedUrl = jest.fn(async (key: unknown) => `https://files.example.com/${String(key).split('/').pop()}`);
+    const service = new OrganizationsService(prisma, { uploadOrganizationBackground, deleteObject, getInlinePresignedUrl } as unknown as UploadService);
+    return { service, uploadOrganizationBackground, deleteObject, current: () => row };
+  }
+  const file = { mimetype: 'image/jpeg' } as Express.Multer.File;
+
+  it('stores a picture for one page, replaces the old object and keeps the colors', async () => {
+    const { service, deleteObject, current } = setup({
+      settings: { ...createThemeSettingsInput(), startBackgrounds: { login: { objectKey: 'organizations/org/start-backgrounds/old', mimeType: 'image/png' } } },
+      logoObjectKey: null,
+      logoMimeType: null,
+    });
+
+    const result = await service.uploadStartBackground(organizationId, 'login', file);
+
+    const stored = current()!.settings as { startBackgrounds: { login: { objectKey: string } }; colorPrimary: string };
+    expect(stored.startBackgrounds.login.objectKey).toBe('organizations/org/start-backgrounds/new');
+    expect(stored.colorPrimary).toBe(createThemeSettingsInput().colorPrimary);
+    expect(deleteObject).toHaveBeenCalledWith('organizations/org/start-backgrounds/old');
+    expect(JSON.stringify(result)).not.toContain('objectKey');
+    expect(result.themeSettings).toMatchObject({ startBackgrounds: { login: 'https://files.example.com/new' } });
+  });
+
+  it('saving the colors does not drop the pictures', async () => {
+    const { service, current } = setup({
+      settings: { ...createThemeSettingsInput(), startBackgrounds: { all: { objectKey: 'organizations/org/start-backgrounds/a', mimeType: 'image/png' }, dim: 30 } },
+      logoObjectKey: null,
+      logoMimeType: null,
+    });
+
+    await service.updateThemeSettings(organizationId, { ...createThemeSettingsInput(), colorPrimary: '#123456' });
+
+    expect(current()!.settings).toMatchObject({ colorPrimary: '#123456', startBackgrounds: { all: { objectKey: 'organizations/org/start-backgrounds/a' }, dim: 30 } });
+  });
+
+  it('removes a picture and deletes its object', async () => {
+    const { service, deleteObject, current } = setup({
+      settings: { ...createThemeSettingsInput(), startBackgrounds: { badge: { objectKey: 'organizations/org/start-backgrounds/b', mimeType: 'image/png' } } },
+      logoObjectKey: null,
+      logoMimeType: null,
+    });
+
+    await service.removeStartBackground(organizationId, 'badge');
+
+    expect(deleteObject).toHaveBeenCalledWith('organizations/org/start-backgrounds/b');
+    expect(JSON.stringify(current()!.settings)).not.toContain('start-backgrounds/b');
+  });
+
+  it('the public read gives only addresses: a page without its own picture falls back to the shared one', async () => {
+    const { service } = setup({
+      settings: { ...createThemeSettingsInput(), startBackgrounds: { all: { objectKey: 'organizations/org/start-backgrounds/all', mimeType: 'image/png' }, badge: { objectKey: 'organizations/org/start-backgrounds/own', mimeType: 'image/png' }, dim: 20 } },
+      logoObjectKey: 'organizations/org/branding/logo',
+      logoMimeType: 'image/png',
+    });
+
+    const result = await service.getPublicStartPages('Acme');
+
+    expect(result).toEqual({
+      login: 'https://files.example.com/all',
+      activate: 'https://files.example.com/all',
+      badge: 'https://files.example.com/own',
+      all: 'https://files.example.com/all',
+      dim: 20,
+    });
+  });
+
+  it('an unknown organization or one without pictures gives empty addresses and the default dimming', async () => {
+    const { service } = setup(null);
+    expect(await service.getPublicStartPages(organizationId)).toEqual({ login: null, activate: null, badge: null, all: null, dim: 45 });
+  });
+});
+
 describe('Organization voice policy (PR 511)', () => {
   function voiceSetup(updated = 1) {
     const row = { dictationEnabled: true, voiceNotesEnabled: false, voiceNoteMaxSeconds: 120, voiceNotesPerComment: 3, voiceSettingsVersion: 4 };

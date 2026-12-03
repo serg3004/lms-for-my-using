@@ -232,6 +232,27 @@ export class UploadService {
     return key;
   }
 
+  /** Background picture of the start pages (sign-in, activation, badge); tenant-scoped key, read back through a short-lived address. */
+  async uploadOrganizationBackground(file: Express.Multer.File, organizationId: string): Promise<string> {
+    if (!this.s3 || !this.bucket) {
+      throw new ServiceUnavailableException('File storage is not configured');
+    }
+
+    const key = `organizations/${organizationId}/start-backgrounds/${randomUUID()}`;
+
+    await this.s3.send(
+      new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+        Body: file.buffer,
+        ContentType: file.mimetype,
+        ContentLength: file.size,
+      }),
+    );
+
+    return key;
+  }
+
   /** PR 496: one processed variant of a person's photo, stored under a tenant/user-scoped key; keys never leave the server, pictures are read through `GET /users/:id/photo`. */
   async uploadUserPhoto(bytes: Buffer, mimeType: string, organizationId: string, userId: string, variant: 'full' | 'thumb'): Promise<string> {
     if (!this.s3 || !this.bucket) {

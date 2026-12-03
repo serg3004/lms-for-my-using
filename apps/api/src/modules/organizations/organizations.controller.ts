@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Req, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 
@@ -24,6 +24,8 @@ import {
   ThemeSettingsInput,
   createOrganizationSchema,
   registerOrganizationSchema,
+  startBackgroundDimSchema,
+  startBackgroundPageSchema,
   themeSettingsSchema,
 } from './organizations.schemas.js';
 import { OrganizationsService } from './organizations.service.js';
@@ -37,6 +39,14 @@ export class OrganizationsController {
   @Roles(...rolePolicies.organizationsRead)
   listOrganizations(@Req() request: AuthenticatedRequest) {
     return this.organizationsService.listOrganizations(request.currentUser!.organizationId);
+  }
+
+  /** Before `:id`: no sign-in, so the sign-in page can show the organization's own background. Gives only picture addresses and dimming. */
+  @Get('start-pages')
+  @PublicAccess()
+  getPublicStartPages(@Query('organization') organization: string | undefined) {
+    if (!organization || organization.length > 100) throw new BadRequestException('organization is required');
+    return this.organizationsService.getPublicStartPages(organization);
   }
 
   @Get(':id')
@@ -190,6 +200,38 @@ export class OrganizationsController {
   @OrganizationScope('param', 'id')
   updateVoicePolicy(@Param('id') organizationId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     return this.organizationsService.updateVoicePolicy(organizationId, voicePolicySchema.parse(body), request.currentUser?.id ?? null);
+  }
+
+  @Post(':id/start-backgrounds/:page')
+  @UseGuards(AuthGuard, RolesGuard, OrganizationScopeGuard)
+  @Roles(...rolePolicies.themeSettingsWrite)
+  @OrganizationScope('param', 'id')
+  @UseInterceptors(FileInterceptor('file', { storage: memoryStorage(), limits: { fileSize: MAX_BUFFERED_UPLOAD_SIZE_BYTES } }))
+  async uploadStartBackground(@Param('id') organizationId: string, @Param('page') page: string, @UploadedFile() file: Express.Multer.File | undefined) {
+    const target = startBackgroundPageSchema.parse(page);
+    if (!file) throw new BadRequestException('No file provided');
+    if (!LOGO_MIME_TYPES.has(file.mimetype)) {
+      throw new BadRequestException(`File type "${file.mimetype}" is not allowed for a background`);
+    }
+    validateUploadFile(file);
+
+    return this.organizationsService.uploadStartBackground(organizationId, target, file);
+  }
+
+  @Delete(':id/start-backgrounds/:page')
+  @UseGuards(AuthGuard, RolesGuard, OrganizationScopeGuard)
+  @Roles(...rolePolicies.themeSettingsWrite)
+  @OrganizationScope('param', 'id')
+  removeStartBackground(@Param('id') organizationId: string, @Param('page') page: string) {
+    return this.organizationsService.removeStartBackground(organizationId, startBackgroundPageSchema.parse(page));
+  }
+
+  @Patch(':id/start-backgrounds')
+  @UseGuards(AuthGuard, RolesGuard, OrganizationScopeGuard)
+  @Roles(...rolePolicies.themeSettingsWrite)
+  @OrganizationScope('param', 'id')
+  updateStartBackgroundDim(@Param('id') organizationId: string, @Body() body: unknown) {
+    return this.organizationsService.updateStartBackgroundDim(organizationId, startBackgroundDimSchema.parse(body).dim);
   }
 
   @Post(':id/logo')
