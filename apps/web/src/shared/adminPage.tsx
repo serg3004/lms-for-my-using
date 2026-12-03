@@ -74,6 +74,7 @@ function getAdminNav(t: TFunction): readonly AdminSidebarSection[] {
         { label: t('ai.navTitle'), href: '/admin/ai' },
         { label: t('learner.profileTitle'), href: '/profile' },
         { label: t('admin.nav.auditLog', 'Audit log'), href: '/admin/audit-log' },
+        { label: t('admin.nav.whatsNew', "What's new"), href: '/admin/whats-new' },
       ],
     },
   ];

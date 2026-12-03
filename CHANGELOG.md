@@ -1,36 +1,250 @@
 # Changelog
 
-## Offline longread chapters
+Entries go newest first. Every entry is one heading and four lines, one per language.
+
+    ## PR <number or range> · <Added | Changed | Fixed | Security> · <title>
+
+    - RU · ...
+    - EN · ...
+    - KK · ...
+    - ZH · ...
+
+The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
+
+## PR 603 · Added · What's new for administrators
+
+- RU · В журнале изменений теперь у каждой записи есть номер PR, раздел и текст на четырёх языках. Администратор читает его на странице «Что нового» в меню настроек.
+- EN · Every changelog entry now has a PR number, a section and a text in four languages. Administrators read it on the "What's new" page in the settings menu.
+- KK · Енді өзгерістер журналының әр жазбасында PR нөмірі, бөлім және төрт тілдегі мәтін бар. Әкімші оны баптаулар мәзіріндегі «Жаңалықтар» бетінде оқиды.
+- ZH · 现在每条更新记录都有 PR 编号、分类和四种语言的文字。管理员可在设置菜单的“新功能”页面中查看。
+
+## PR 602 · Added · Offline longread chapters
 
 - RU · Скачивайте главы лонгридов заранее и открывайте их без сети. Позиция чтения и завершение глав синхронизируются при подключении.
 - EN · Download longread chapters in advance and open them offline. Your reading position and completed chapters sync when you reconnect.
 - KK · Лонгрид тарауларын алдын ала жүктеп алып, желісіз ашыңыз. Желіге қосылғанда оқу орны мен аяқталған тараулар синхрондалады.
 - ZH · 提前下载长文章节，离线也能阅读。重新联网后会同步阅读位置和已完成的章节。
 
-## Longread collaboration
+## PR 601 · Added · Slide mode and chapter reward
+
+- RU · Главу лонгрида можно читать как слайды с выбранным переходом между ними. За пройденную главу читатель получает короткое поощрение; автор настраивает его в главе.
+- EN · A longread chapter can be read as slides with a chosen transition between them. A reader gets a short reward for finishing a chapter; the author sets it up in the chapter.
+- KK · Лонгрид тарауын слайд ретінде, слайдтар арасындағы таңдалған ауысумен оқуға болады. Оқырман тарауды аяқтағаны үшін қысқа көтермелеу алады; оны автор тарауда баптайды.
+- ZH · 长文章节可以按幻灯片阅读，并可选择切换效果。读者读完一章会得到简短的奖励，作者在章节中设置。
+
+## PR 600 · Added · Longread collaboration
 
 - RU · В карточке лонгрида можно пригласить редактора и открыть журнал правок. Авторы могут редактировать разные блоки одновременно и видеть сохранённые правки коллег без перезагрузки.
 - EN · Invite an editor and view the change history from the longread card. Authors can edit separate blocks at the same time and see each other's saved changes without reloading.
 - KK · Лонгрид карточкасынан редакторды шақыруға және өзгерістер журналын ашуға болады. Авторлар әртүрлі блоктарды қатар өңдеп, әріптестерінің сақталған түзетулерін бетті жаңартпай көре алады.
 - ZH · 可从长文卡片邀请编辑者并查看修改记录。作者可以同时编辑不同的内容块，无需刷新页面即可看到同事已保存的修改。
 
-## Longread characters
+## PR 599 · Added · Longread characters
 
 - RU · В лонгрид можно добавить анимированного персонажа или смайлик. Организация может подключить адаптер ИИ для оживления рисунков с проверкой результата автором.
 - EN · Longreads support animated characters and smileys. Organizations can connect an AI adapter to animate drawings for author review.
 - KK · Лонгридке анимацияланған кейіпкерді немесе смайликті қосуға болады. Ұйым суреттерді жандандыру үшін ЖИ адаптерін қоса алады, нәтижені автор тексереді.
 - ZH · 长文可添加动画角色或笑脸。组织可以连接 AI 适配器，让绘图动起来并由作者审核结果。
 
-## Longread templates
+## PR 598 · Added · Longread templates
 
 - RU · Новый лонгрид можно начать с готового шаблона (инструкция, регламент, онбординг, разбор случая) или с шаблона своей организации. Любой лонгрид можно сохранить как шаблон: файлы, тесты и результаты в него не попадают.
 - EN · A new longread can start from a ready-made template (instruction, regulation, onboarding, case study) or from a template of your organization. Any longread can be saved as a template; files, tests and results are not included.
 - KK · Жаңа лонгридті дайын үлгіден (нұсқаулық, регламент, онбординг, жағдайды талдау) немесе ұйымыңыздың үлгісінен бастауға болады. Кез келген лонгридті үлгі ретінде сақтауға болады: файлдар, тесттер және нәтижелер кірмейді.
 - ZH · 新长文可以从现成模板（说明、制度、入职、案例分析）或贵组织的模板开始。任何长文都可以另存为模板，文件、测试和结果不会包含在内。
 
-## Longread interactions and chapter feedback
+## PR 597 · Added · Longread interactions and chapter feedback
 
 - RU · В аналитике лонгрида видны время в главах, взаимодействия с блоками и места выхода. Читатели могут оценивать главу и задавать вопросы, а авторы отвечают через аналитику.
 - EN · Longread analytics shows chapter time, block interactions and exits. Readers can rate chapters and ask questions. Authors can reply from analytics.
 - KK · Лонгрид аналитикасы тарауларға кеткен уақытты, блоктармен әрекеттерді және оқу тоқтаған жерлерді көрсетеді. Оқырмандар тарауды бағалап, сұрақ қоя алады. Авторлар аналитикадан жауап бере алады.
 - ZH · 长文分析显示章节阅读时长、内容块互动和离开位置。读者可以评价章节并提问，作者可以在分析页面回复。
+
+## PR 546–564, 586–596 · Added · Longread as a standalone material
+
+- RU · Лонгрид стал самостоятельным материалом: его создают вне курса, раскладывают по папкам, назначают сотрудникам по ссылке и QR-коду, подключают в курсы. Добавлены новые блоки, оформление, предпросмотр как читатель, поиск, закладки и заметки, языковые версии, печать и PDF, аналитика по месту прохождения.
+- EN · A longread became a standalone material: it is created outside a course, kept in folders, assigned to employees by link and QR code and attached to courses. New blocks, theming, preview as a reader, search, bookmarks and notes, language versions, print and PDF, and analytics by place of study were added.
+- KK · Лонгрид дербес материалға айналды: оны курстан тыс жасайды, қалталарға салады, қызметкерлерге сілтеме және QR-код арқылы тағайындайды, курстарға қосады. Жаңа блоктар, безендіру, оқырман ретінде алдын ала қарау, іздеу, бетбелгілер мен жазбалар, тіл нұсқалары, басып шығару және PDF, оқу орны бойынша аналитика қосылды.
+- ZH · 长文成为独立的学习材料：可在课程之外创建、放入文件夹、通过链接和二维码分配给员工，也可接入课程。新增了内容块、外观设置、读者视角预览、搜索、书签和笔记、语言版本、打印和 PDF，以及按学习位置统计的分析。
+
+## PR 583–584 · Changed · Tests list and editor brought to the approved design
+
+- RU · Список тестов и карточка вопроса приведены к утверждённому макету. Баллы вопроса из банка принадлежат тесту. Самостоятельный тест назначают администратор, автор и руководитель (своей команде), а также названные автором роли и сотрудники.
+- EN · The test list and the question card follow the approved design. Points of a bank question belong to the test. A standalone test is assigned by an administrator, the author and a manager (to their own team), and by roles and employees the author names.
+- KK · Тестер тізімі мен сұрақ карточкасы бекітілген макетке келтірілді. Банктегі сұрақтың балдары тестке тиесілі. Дербес тестті әкімші, автор және басшы (өз тобына), сондай-ақ автор атаған рөлдер мен қызметкерлер тағайындайды.
+- ZH · 测验列表和题目卡片已按确认的设计调整。题库题目的分值归属于测验。独立测验由管理员、作者和经理（仅限本团队）分配，也可分配给作者指定的角色和员工。
+
+## PR 508–521, 545, 572, 574, 580–582 · Added · Voice comments, folders and analytics dashboard
+
+- RU · Комментарий в чек-листах можно надиктовать голосом или записать звуком. Появились папки курсов, заданий и материалов, сводный настраиваемый дашборд аналитики чек-листов и карта проверок. Добавлены подпись об авторстве и ссылка на установку приложения.
+- EN · A checklist comment can be dictated by voice or recorded as audio. Folders for courses, assignments and materials, a configurable checklist analytics dashboard and a map of checks were added. An authorship note and a link to install the app were also added.
+- KK · Чек-парақтағы пікірді дауыспен айтып жазуға немесе дыбыс ретінде жазып алуға болады. Курстар, тапсырмалар мен материалдар қалталары, чек-парақ аналитикасының бапталатын дашборды және тексерулер картасы қосылды. Сондай-ақ авторлық туралы белгі және қолданбаны орнату сілтемесі қосылды.
+- ZH · 清单中的评论可以语音输入或录音。新增了课程、任务和资料文件夹，可配置的清单分析看板和检查地图。此外还新增了作者署名和应用安装链接。
+
+## PR 575–579 · Changed · Folder access, themes and scale editor
+
+- RU · Папка создаётся и настраивается одним окном во всех разделах: цвет и доступ для всех или для выбранных ролей и сотрудников. Тему можно выбрать из подписанного меню, есть контрастная тема для слабовидящих. Редактор оценочной шкалы стал нагляднее.
+- EN · A folder is created and set up in one window in every section: color and access for everyone or for chosen roles and employees. The theme is chosen from a labelled menu and there is a high-contrast theme for low vision. The rating scale editor is clearer.
+- KK · Қалта барлық бөлімде бір терезеде жасалады және бапталады: түсі және барлығына немесе таңдалған рөлдер мен қызметкерлерге қолжетімділік. Тақырыпты қол қойылған мәзірден таңдауға болады, көру қабілеті нашарларға арналған контрасты тақырып бар. Бағалау шкаласының редакторы айқындала түсті.
+- ZH · 所有板块使用同一个窗口创建和设置文件夹：颜色，以及对所有人或指定角色、员工的访问权限。主题通过带文字的菜单选择，并提供面向低视力用户的高对比度主题。评分量表编辑器更清晰。
+
+## PR 565–570, 573 · Changed · Unified modern look
+
+- RU · У приложения один спокойный современный вид: единые цвета, шрифты, кнопки, таблицы и формы, меню и шапка страницы. Добавлена тёмная тема.
+- EN · The app has one calm, modern look: shared colors, fonts, buttons, tables and forms, menu and page header. A dark theme was added.
+- KK · Қолданба бір сабырлы заманауи түрге ие болды: ортақ түстер, қаріптер, батырмалар, кестелер мен формалар, мәзір және бет тақырыбы. Қараңғы тақырып қосылды.
+- ZH · 应用拥有统一、沉稳的现代外观：统一的颜色、字体、按钮、表格和表单、菜单和页面标题。新增深色主题。
+
+## PR 522–544, 571 · Added · Tests module
+
+- RU · Тест стал самостоятельным модулем: папки, поиск и фильтры, редактор одной страницей со всеми типами вопросов, банк вопросов, ручная проверка ответов, прохождение без потери ответов, настраиваемая аналитика, выгрузки и отчёт по попытке сотрудника.
+- EN · A test became a standalone module: folders, search and filters, a one-page editor with every question type, a question bank, manual answer review, taking a test without losing answers, configurable analytics, exports and a report on an employee's attempt.
+- KK · Тест дербес модуль болды: қалталар, іздеу және сүзгілер, барлық сұрақ түрлері бар бір беттік редактор, сұрақтар банкі, жауаптарды қолмен тексеру, жауаптарды жоғалтпай тапсыру, бапталатын аналитика, экспорт және қызметкердің әрекеті бойынша есеп.
+- ZH · 测验成为独立模块：文件夹、搜索和筛选、支持全部题型的单页编辑器、题库、人工批阅、作答不丢失、可配置的分析、导出，以及员工作答报告。
+
+## PR 487–507 · Added · User accounts and sign-in
+
+- RU · Пользователя приглашают по письму и он сам задаёт пароль; есть политика паролей, защита входа от подбора, журнал входов и устройств, архив, профиль, импорт из файла, массовые действия, настраиваемые поля, вход и активация по QR-коду и карточка сотрудника по сканированию бейджа.
+- EN · Users are invited by email and set their own password. Added a password policy, brute-force protection for sign-in, a sign-in and device log, archive, profile, file import, bulk actions, custom fields, sign-in and activation by QR code, and an employee card opened by scanning a badge.
+- KK · Пайдаланушыны хатпен шақырады, ол құпиясөзін өзі қояды. Құпиясөз саясаты, кіруді іріктеуден қорғау, кіру және құрылғылар журналы, мұрағат, профиль, файлдан импорт, жаппай әрекеттер, баптанатын өрістер, QR-код арқылы кіру және іске қосу, бейдж сканерлегенде қызметкер карточкасы қосылды.
+- ZH · 通过邮件邀请用户，由用户自行设置密码。新增密码策略、登录防暴力破解、登录和设备记录、归档、个人资料、文件导入、批量操作、自定义字段、二维码登录与激活，以及扫描工牌打开员工卡片。
+
+## PR 479–486 · Added · Custom roles and permission sets
+
+- RU · Администратор создаёт собственные роли («Старший смены», «Аудитор участка», «Методист»), выбирает права из каталога с областью действия и назначает их сотрудникам. Права действуют для чек-листов, курсов, лонгридов, тестов и отчётов; пять встроенных ролей работают как раньше.
+- EN · An administrator creates custom roles ("Shift lead", "Site auditor", "Methodologist"), picks rights from a catalog with a scope and assigns them to employees. The rights apply to checklists, courses, longreads, tests and reports; the five built-in roles work as before.
+- KK · Әкімші жеке рөлдерді («Ауысым жетекшісі», «Учаске аудиторы», «Әдіскер») жасайды, құқықтарды қолдану аймағы бар каталогтан таңдайды және қызметкерлерге тағайындайды. Құқықтар чек-парақтарға, курстарға, лонгридтерге, тесттерге және есептерге қолданылады; бес кірістірілген рөл бұрынғыдай жұмыс істейді.
+- ZH · 管理员可以创建自定义角色（如“班组长”“现场审核员”“教研人员”），从带适用范围的权限目录中选择权限并分配给员工。权限适用于清单、课程、长文、测验和报表；五个内置角色保持原样。
+
+## PR 469–478 · Added · Course and user analytics, handing over a check, PWA for observers
+
+- RU · Добавлена аналитика по курсам и по пользователям с выгрузкой в Excel. Проверку можно передать коллеге, а заполненный лист в предпросмотре открывается как отчёт. Наблюдатель может установить приложение как PWA.
+- EN · Added analytics by course and by user with an Excel export. A check can be handed over to a colleague, and a filled-in sheet opens in preview as a report. An observer can install the app as a PWA.
+- KK · Курстар мен пайдаланушылар бойынша Excel-ге экспортталатын аналитика қосылды. Тексеруді әріптеске тапсыруға болады, толтырылған парақ алдын ала қарауда есеп ретінде ашылады. Бақылаушы қолданбаны PWA ретінде орната алады.
+- ZH · 新增按课程和按用户的分析，并可导出到 Excel。检查可以转交给同事，填写完成的清单在预览中以报告形式打开。观察员可以将应用安装为 PWA。
+
+## PR 459–468 · Added · Checklist analytics tab and entry by link and QR code
+
+- RU · На странице «Чек-листы» появилась вкладка «Аналитика»: по всем листам или по выбранным, с процентом выполнения, средним баллом и распределением ответов по уровням шкалы. В лист можно войти по ссылке и по QR-коду.
+- EN · The "Checklists" page got an "Analytics" tab: for all sheets or selected ones, with completion rate, average score and answer distribution by scale level. A sheet can be opened by link and by QR code.
+- KK · «Чек-парақтар» бетінде «Аналитика» қойындысы пайда болды: барлық парақтар немесе таңдалғандар бойынша, орындалу пайызымен, орташа баллмен және шкала деңгейлері бойынша жауаптар таралуымен. Параққа сілтеме және QR-код арқылы кіруге болады.
+- ZH · “清单”页面新增“分析”标签：可查看全部或所选清单的完成率、平均分和按量表等级的答案分布。可通过链接和二维码进入清单。
+
+## PR 418–458 · Changed · Checklist editor improvements
+
+- RU · Редактор листа стал единообразным: блоки переставляются одинаково везде, текст выравнивается, изображения стоят на своём месте и скрываются галочкой, окно настроек блока соответствует макету. Ошибка сохранения называет поле и ведёт к нему; все выпадающие списки показывают подписи вариантов во всех браузерах.
+- EN · The sheet editor became consistent: blocks are reordered the same way everywhere, text can be aligned, images sit in place and can be hidden with a checkbox, and the block settings window matches the approved design. A save error names the field and leads to it; all drop-down lists show option labels in every browser.
+- KK · Парақ редакторы біркелкі болды: блоктар барлық жерде бірдей ауыстырылады, мәтінді туралауға болады, суреттер өз орнында тұрады және құсбелгімен жасырылады, блок баптауларының терезесі макетке сәйкес. Сақтау қатесі өрісті атап, соған апарады; барлық ашылмалы тізімдер әр браузерде нұсқа атауларын көрсетеді.
+- ZH · 清单编辑器更加一致：各处模块的排序方式相同，文字可对齐，图片位置固定且可用复选框隐藏，模块设置窗口与确认的设计一致。保存出错时会指出具体字段并带您跳转；所有下拉列表在各浏览器中都显示选项名称。
+
+## PR 393–417 · Changed · Checklist list, folders and library
+
+- RU · Список чек-листов стал библиотекой папок и листов: путь сверху, кнопка «Создать» (папка, лист, из шаблона), выбор строк и массовые действия, вложенные папки до 5 уровней, кто и когда создал лист. Пороги, цвета, геолокацию и видимость обратной связи можно задать отдельно для каждого листа.
+- EN · The checklist list became a library of folders and sheets: path on top, a "Create" button (folder, sheet, from template), row selection and bulk actions, nested folders up to 5 levels, who created a sheet and when. Thresholds, colors, geolocation and feedback visibility can be set per sheet.
+- KK · Чек-парақтар тізімі қалталар мен парақтар кітапханасына айналды: жоғарыда жол, «Жасау» батырмасы (қалта, парақ, үлгіден), жолдарды таңдау және жаппай әрекеттер, 5 деңгейге дейін кірістірілген қалталар, парақты кім және қашан жасағаны. Шектерді, түстерді, геолокацияны және кері байланыс көрінуін әр параққа бөлек беруге болады.
+- ZH · 清单列表变成了文件夹和清单的资料库：顶部显示路径，有“创建”按钮（文件夹、清单、从模板），可选择行并批量操作，文件夹最多嵌套 5 层，显示清单的创建人和时间。阈值、颜色、地理位置和反馈可见性可按清单单独设置。
+
+## PR 381–392 · Added · Longread as a lesson type
+
+- RU · В курсе можно создать урок типа «лонгрид»: главы, форматированный текст, таблицы, вкладки и аккордеон, изображения, аудио и видео, семь типов заданий и кнопки «Продолжить». Урок публикуется неизменяемой версией, а прогресс и результат ученика сохраняются на сервере и попадают в отчёты.
+- EN · A course can have a "longread" lesson: chapters, formatted text, tables, tabs and accordion, images, audio and video, seven task types and "Continue" buttons. The lesson is published as an unchangeable version, and a learner's progress and result are stored on the server and appear in reports.
+- KK · Курста «лонгрид» түріндегі сабақ жасауға болады: тараулар, пішімделген мәтін, кестелер, қойындылар мен аккордеон, суреттер, аудио және бейне, тапсырманың жеті түрі және «Жалғастыру» батырмалары. Сабақ өзгермейтін нұсқа ретінде жарияланады, оқушының прогресі мен нәтижесі серверде сақталып, есептерге түседі.
+- ZH · 课程中可以创建“长文”类型的课时：章节、格式化文本、表格、标签页和折叠面板、图片、音频和视频、七种题型以及“继续”按钮。课时以不可更改的版本发布，学员的进度和结果保存在服务器并进入报表。
+
+## PR 368–380 · Added · Checklist reports and settings in line with the reference
+
+- RU · Подробный отчёт по сессии стал полным: экран, PDF и сводный XLSX, сводка нескольких наблюдений одного листа, предпросмотр листа как страница наблюдателя. Настройки листа собраны в один блок, используемую оценочную шкалу можно редактировать, цвета подсветки настраиваются, в аналитике видны самостоятельные прохождения.
+- EN · The detailed session report is now complete: a screen, a PDF and a summary XLSX, a summary of several observations of one sheet, and a sheet preview as the observer page. Sheet settings are in one block, a scale in use can be edited, highlight colors are configurable, and analytics shows self-guided runs.
+- KK · Сессия бойынша толық есеп толық болды: экран, PDF және жиынтық XLSX, бір парақтың бірнеше бақылауының жиынтығы, парақты бақылаушы беті ретінде алдын ала қарау. Парақ баптаулары бір блокқа жиналды, қолданыстағы бағалау шкаласын өңдеуге болады, ерекшелеу түстері бапталады, аналитикада өз бетінше өтулер көрінеді.
+- ZH · 详细的场次报告已完整：包含页面、PDF 和汇总 XLSX，同一清单多次观察的汇总，以及按观察员页面预览清单。清单设置合并为一个区块，使用中的评分量表可以编辑，高亮颜色可配置，分析中可看到自主完成的记录。
+
+## PR 359–367 · Changed · Checklist rights by role
+
+- RU · Права ролей в чек-листах приведены к таблице владельца, и код сверяется с ней автоматически. Наставник и инструктор получили сессии, руководитель и наставник проводят сессию и видят геопозицию, аналитика и выгрузки зависят от роли. Добавлены импорт списка сотрудников, настройки доступа, права при свободном прохождении, удаление результатов и шаблонов.
+- EN · Roles' rights in checklists follow the owner's table, and the code is checked against it automatically. Mentors and instructors got sessions, a manager and a mentor conduct a session and see geolocation, and analytics and exports depend on the role. Added employee list import, access settings, rights for free-access runs, and deletion of results and templates.
+- KK · Чек-парақтардағы рөл құқықтары иесінің кестесіне келтірілді, код онымен автоматты түрде салыстырылады. Тәлімгер мен нұсқаушы сессияларға қол жеткізді, басшы мен тәлімгер сессия өткізіп, геопозицияны көреді, аналитика мен экспорт рөлге байланысты. Қызметкерлер тізімін импорттау, қолжетімділік баптаулары, еркін өту құқықтары, нәтижелер мен үлгілерді жою қосылды.
+- ZH · 清单中各角色的权限已按所有者的权限表调整，代码会自动与该表核对。导师和培训师可使用场次，经理和导师可开展场次并查看地理位置，分析和导出取决于角色。新增员工名单导入、访问设置、自由完成的权限，以及结果和模板的删除。
+
+## PR 343–358 · Added · Observation sessions: scale editor, notices and modes
+
+- RU · Редактор уровней оценочной шкалы и шкала по умолчанию, уведомления об изменениях сессии, блокировка и удаление наблюдателя, обзор листа и «Скрыть отвеченное» при проведении, лимиты фото-подтверждения, порог «низкого» результата. Наблюдателем может быть любой пользователь, лист работает по назначению или в свободном режиме, добавлен отчёт по руководителям и баллы по шкале критерия.
+- EN · A scale level editor and a default scale, notices about session changes, blocking and removing an observer, sheet overview and "Hide answered" during a session, photo size limits, and a "low" result threshold. Any user can be an observer, a sheet works by assignment or in free mode, and a report by managers and scale-based criterion scores were added.
+- KK · Бағалау шкаласы деңгейлерінің редакторы және әдепкі шкала, сессия өзгерістері туралы хабарлар, бақылаушыны бұғаттау және жою, өткізу кезінде парақ шолуы және «Жауап берілгенді жасыру», фото-растау шектеулері, «төмен» нәтиже шегі. Бақылаушы кез келген пайдаланушы бола алады, парақ тағайындау бойынша немесе еркін режимде жұмыс істейді, басшылар бойынша есеп және критерий шкаласы бойынша балдар қосылды.
+- ZH · 新增评分量表等级编辑器和默认量表、场次变更通知、观察员的封禁与移除、进行中的清单总览和“隐藏已答”、照片大小限制，以及“偏低”结果阈值。任何用户都可担任观察员，清单可按指派或自由模式使用，并新增按经理的报告和按量表的评分。
+
+## PR 324–342 · Changed · Observation sessions: simpler scenarios and templates
+
+- RU · Исправлен невидимый текст в сессиях на телефоне. Список сессий получил фильтры и действия, мастер «Новая сессия» выбирает участников, у сессий есть индивидуальное расписание, редактирование и удаление. Дашборд руководителя показывает подразделения, есть выбор формулы пересчёта, экспорт отчётов, шаблоны листов, подсказки и пустые состояния. Добавлена поддержка Redis и отправки почты.
+- EN · Fixed invisible text in sessions on a phone. The session list got filters and actions, the "New session" wizard picks participants, sessions have an individual schedule, editing and deletion. The manager dashboard shows departments, and there is a choice of recalculation formula, report export, sheet templates, hints and empty states. Support for Redis and email sending was added.
+- KK · Телефондағы сессиялардағы көрінбейтін мәтін түзетілді. Сессиялар тізімі сүзгілер мен әрекеттерге ие болды, «Жаңа сессия» шебері қатысушыларды таңдайды, сессияларда жеке кесте, өңдеу және жою бар. Басшы дашборды бөлімшелерді көрсетеді, қайта есептеу формуласын таңдау, есептерді экспорттау, парақ үлгілері, кеңестер және бос күйлер бар. Redis пен пошта жіберуге қолдау қосылды.
+- ZH · 修复了手机上场次内文字不可见的问题。场次列表增加筛选和操作，“新建场次”向导可选择参与者，场次支持个人日程、编辑和删除。经理看板显示各部门，并提供重新计算公式选择、报告导出、清单模板、提示和空状态。新增对 Redis 和邮件发送的支持。
+
+## PR 309–323 · Changed · New look of the application and organization structure
+
+- RU · Приложение получило новый каркас: боковое меню и верхняя панель, таблицы на телефоне на всех экранах. Страницы оргструктуры (должности, требования, группы, дерево подразделений, импорт и история) и чек-листов (конструктор, сессии, «Мои сессии», дашборд руководителя, отчёт по сессии) обновлены; разделы оргструктуры показывают счётчики.
+- EN · The app got a new frame: a side menu and top bar, and tables that work on a phone on every screen. The organization structure pages (positions, requirements, groups, department tree, import and history) and the checklist pages (builder, sessions, "My sessions", manager dashboard, session report) were redone; organization sections show counters.
+- KK · Қолданба жаңа каркас алды: бүйір мәзірі мен жоғарғы панель, барлық экрандарда телефонда жұмыс істейтін кестелер. Ұйымдық құрылым беттері (лауазымдар, талаптар, топтар, бөлімшелер ағашы, импорт және тарих) мен чек-парақ беттері (конструктор, сессиялар, «Менің сессияларым», басшы дашборды, сессия есебі) жаңартылды; ұйымдық құрылым бөлімдері есептегіштерді көрсетеді.
+- ZH · 应用有了新的框架：侧边菜单和顶部栏，所有页面的表格都能在手机上使用。组织结构页面（职位、要求、小组、部门树、导入和历史）和清单页面（构建器、场次、“我的场次”、经理看板、场次报告）已更新；组织结构各部分显示计数。
+
+## PR 285–308 · Added · Workplace training sessions in checklists
+
+- RU · В чек-листах появился режим «сессия наблюдения на рабочем месте»: наблюдатель проводит сессию по листу с критериями, пропуском, баллами, фото и геопозицией, сотрудник видит «Мои обучающие сессии», руководитель — аналитику, администратор — отчёт с аудируемым пересчётом. Есть оценочные шкалы, напоминания и уведомления, переназначение наблюдателя, защита от одновременных правок, часовые пояса, хранение и аудит данных.
+- EN · Checklists got a "workplace observation session" mode: an observer runs a session on a sheet with criteria, skipping, scores, photos and geolocation, an employee sees "My training sessions", a manager sees analytics and an administrator gets a report with an auditable recalculation. There are rating scales, reminders and notices, observer reassignment, protection against simultaneous edits, time zones, and data retention and audit.
+- KK · Чек-парақтарда «жұмыс орнындағы бақылау сессиясы» режимі пайда болды: бақылаушы критерийлері, өткізіп жіберу, балдары, фотосы және геопозициясы бар парақ бойынша сессия өткізеді, қызметкер «Менің оқу сессияларымды» көреді, басшы аналитиканы, әкімші аудитті қайта есептеуі бар есепті көреді. Бағалау шкалалары, еске салулар мен хабарлар, бақылаушыны ауыстыру, бір мезгілде өңдеуден қорғау, уақыт белдеулері, деректерді сақтау және аудит бар.
+- ZH · 清单新增“工作现场观察场次”模式：观察员按含评分项、跳过、分数、照片和地理位置的清单开展场次，员工可查看“我的培训场次”，经理查看分析，管理员获得可审计重算的报告。包含评分量表、提醒和通知、更换观察员、防止同时编辑、时区，以及数据保留和审计。
+
+## PR 266–284 · Added · Organization structure
+
+- RU · Появилась организационная структура: дерево подразделений с безопасным переносом, история переводов сотрудников, руководители подразделений с наследованием, должности и требования по должностям, линии подчинения, численность и отчёты по подразделениям. Есть импорт, история изменений и идентификаторы для будущей связи с кадровыми системами. Закрыта возможность повысить права через группу руководителей.
+- EN · The organization structure appeared: a department tree with safe moves, a history of employee transfers, department managers with inheritance, positions and requirements by position, reporting lines, headcount and reports by department. There are import, change history and identifiers for a future link with HR systems. A way to raise rights through a manager group was closed.
+- KK · Ұйымдық құрылым пайда болды: қауіпсіз көшірілетін бөлімшелер ағашы, қызметкерлерді ауыстыру тарихы, мұрагерлікпен бөлімше басшылары, лауазымдар және лауазымдар бойынша талаптар, бағынысты желілер, штат саны және бөлімшелер бойынша есептер. Импорт, өзгерістер тарихы және кадр жүйелерімен болашақ байланысқа арналған идентификаторлар бар. Басшылар тобы арқылы құқықты арттыру мүмкіндігі жабылды.
+- ZH · 新增组织结构：可安全调整的部门树、员工调动历史、可继承的部门负责人、职位及按职位的要求、汇报关系、人数和按部门的报表。支持导入、变更历史，以及为将来对接人事系统准备的标识。堵住了通过负责人组提升权限的漏洞。
+
+## PR 239–265 · Added · Learner and manager workspaces, notifications, audit log
+
+- RU · У обучающегося появились приоритет «следующего действия» на дашборде, мобильная навигация, экран сброса пароля, центр уведомлений и профиль с настройками. У руководителя есть отчёты и напоминания о просроченных назначениях, у администратора корректные показатели дашборда и журнал аудита. Проверены производительность, доступность и добавлены снимки экрана для сравнения.
+- EN · A learner got a "next action" priority on the dashboard, mobile navigation, a password reset screen, a notification center and a profile with settings. A manager got reports and reminders about overdue assignments, and an administrator got correct dashboard figures and an audit log. Performance and accessibility were verified and screenshot baselines were added for comparison.
+- KK · Оқушыда дашбордта «келесі әрекет» басымдығы, мобильді навигация, құпиясөзді қалпына келтіру экраны, хабарлар орталығы және баптаулары бар профиль пайда болды. Басшыда есептер мен мерзімі өткен тағайындаулар туралы еске салулар, әкімшіде дашбордтың дұрыс көрсеткіштері мен аудит журналы бар. Өнімділік пен қолжетімділік тексерілді, салыстыруға арналған экран суреттері қосылды.
+- ZH · 学员的看板新增“下一步操作”优先提示、移动端导航、重置密码页面、通知中心以及带设置的个人资料。经理获得报表和逾期指派提醒，管理员获得准确的看板指标和审计日志。已验证性能和无障碍，并新增用于对比的截图基线。
+
+## PR 217–238 · Fixed · Checklist correctness, security and quality gates
+
+- RU · Исправлены расчёт завершения чек-листа, версии назначений, просмотр фото, сроки, массовое назначение и аналитика проверки; устранена гонка в прогрессе курса. Усилены ограничение запросов и работа без Redis, проверки зависимостей, очистка загрузок и миграции перед выкладкой. Ошибки API получили коды и переводятся, названия на четырёх языках сверяются, а ветка `main` защищена обязательными проверками.
+- EN · Fixed checklist completion calculation, assignment versions, photo review, deadlines, bulk assignment and review analytics; a race in course progress was removed. Request limiting and behavior without Redis, dependency checks, upload cleanup and pre-deploy migration checks were strengthened. API errors got codes and are translated, texts in four languages are cross-checked, and the `main` branch is protected by required checks.
+- KK · Чек-парақты аяқтауды есептеу, тағайындау нұсқалары, фото қарау, мерзімдер, жаппай тағайындау және тексеру аналитикасы түзетілді; курс прогресіндегі жарыс жойылды. Сұрауларды шектеу және Redis-сіз жұмыс, тәуелділік тексерулері, жүктемелерді тазалау және шығарар алдындағы миграциялар күшейтілді. API қателері коды бар және аударылады, төрт тілдегі мәтіндер салыстырылады, `main` тармағы міндетті тексерулермен қорғалған.
+- ZH · 修复了清单完成度计算、指派版本、照片审核、截止时间、批量指派和审核分析；消除了课程进度中的竞态。加强了请求限流和无 Redis 时的行为、依赖检查、上传清理以及发布前的迁移检查。API 错误带有错误码并可翻译，四种语言的文案会相互校验，`main` 分支由必需检查保护。
+
+## PR 166–216 · Added · Admin screens, security, background jobs and operations
+
+- RU · Готовы экраны администратора для пользователей, курсов, уроков и материалов, рабочие места руководителя и преподавателя. Усилена безопасность: единая матрица прав, проверка доступа между организациями, защита входа от подбора, CSP и HSTS, хранилище файлов по организациям с карантином и проверкой на вирусы, загрузка больших файлов частями. Добавлены фоновые задачи, надёжная отправка событий, метрики и трассировка, цели и оповещения, резервное копирование и порядок действий при сбоях, браузерные тесты и проверка на разных экранах.
+- EN · Admin screens for users, courses, lessons and materials are ready, as are workspaces for managers and instructors. Security was strengthened: one rights matrix, cross-organization access checks, brute-force protection, CSP and HSTS, per-organization file storage with quarantine and malware scanning, and chunked upload of large files. Background jobs, reliable event delivery, metrics and tracing, objectives and alerts, backup and incident procedures, browser tests and a multi-screen check were added.
+- KK · Пайдаланушылар, курстар, сабақтар және материалдар үшін әкімші экрандары, басшы мен оқытушының жұмыс орындары дайын. Қауіпсіздік күшейтілді: бірыңғай құқықтар матрицасы, ұйымдар арасындағы қолжетімділікті тексеру, кіруді іріктеуден қорғау, CSP және HSTS, ұйымдар бойынша карантині мен вирус тексерісі бар файл қоймасы, үлкен файлдарды бөліктеп жүктеу. Фондық тапсырмалар, оқиғаларды сенімді жіберу, метрикалар мен трассировка, мақсаттар мен ескертулер, сақтық көшірме және апат кезіндегі тәртіп, браузерлік тесттер және әртүрлі экрандарда тексеру қосылды.
+- ZH · 用户、课程、课时和资料的管理员页面，以及经理和培训师的工作区已就绪。安全性得到加强：统一的权限矩阵、跨组织访问检查、防暴力破解、CSP 和 HSTS、按组织隔离并带隔离区和病毒扫描的文件存储，以及大文件分片上传。新增后台任务、可靠的事件投递、指标与链路追踪、目标与告警、备份与故障处理流程、浏览器测试和多屏幕检查。
+
+## PR 118–165 · Added · Production readiness, interface in four languages and design system
+
+- RU · Подготовка к боевой работе: сессии и обновление входа, отзыв токенов, ограничение запросов через Redis, проверка загрузок на вирусы, наблюдаемость, резервное копирование с проверкой восстановления, сброс пароля. Интерфейс на русском, английском, казахском и китайском, рабочие места руководителя и преподавателя, тема организации, PDF сертификата, отчёты и аналитика, мобильное меню администратора, доступность, SEO и единая дизайн-система с новым видом экранов администратора и обучающегося.
+- EN · Preparing for production: sessions and sign-in refresh, token revocation, Redis request limiting, malware scanning of uploads, observability, backups with restore verification, password reset. An interface in Russian, English, Kazakh and Chinese, manager and instructor workspaces, an organization theme, certificate PDF, reports and analytics, an admin mobile menu, accessibility, SEO and a single design system with a new look for admin and learner screens.
+- KK · Өндірістік жұмысқа дайындық: сессиялар мен кіруді жаңарту, токендерді қайтарып алу, Redis арқылы сұрауларды шектеу, жүктемелерді вирусқа тексеру, бақылау, қалпына келтіруді тексеретін сақтық көшірме, құпиясөзді қалпына келтіру. Орыс, ағылшын, қазақ және қытай тіліндегі интерфейс, басшы мен оқытушының жұмыс орындары, ұйым тақырыбы, сертификат PDF, есептер мен аналитика, әкімшінің мобильді мәзірі, қолжетімділік, SEO және әкімші мен оқушы экрандарының жаңа түрі бар бірыңғай дизайн-жүйе.
+- ZH · 为正式上线做准备：会话与登录刷新、令牌撤销、基于 Redis 的请求限流、上传文件病毒扫描、可观测性、带恢复验证的备份、重置密码。提供俄语、英语、哈萨克语和中文界面，经理和培训师工作区，组织主题，证书 PDF，报表与分析，管理员移动端菜单，无障碍，SEO，以及统一的设计系统和管理员与学员页面的新外观。
+
+## PR 84–117 · Added · Deployment, admin management, file storage and staging
+
+- RU · Приложение собирается в образы и выкладывается на Railway. Администратор управляет пользователями, курсами, уроками, материалами, назначениями и конструктором тестов. Файлы хранятся в S3-совместимом хранилище, есть сквозной сценарий обучающегося, проверки зависимостей, секретов и кода в CI, усиленная защита загрузок, тестовая среда с проверкой миграций и данных.
+- EN · The app is built into images and deployed on Railway. An administrator manages users, courses, lessons, materials, assignments and the test builder. Files are kept in S3-compatible storage; there is an end-to-end learner flow, dependency, secret and code checks in CI, stronger upload protection, and a staging environment with migration and data verification.
+- KK · Қолданба образдарға жиналып, Railway-ге шығарылады. Әкімші пайдаланушыларды, курстарды, сабақтарды, материалдарды, тағайындауларды және тест конструкторын басқарады. Файлдар S3-үйлесімді қоймада сақталады, оқушының толық сценарийі, CI-да тәуелділіктерді, құпияларды және кодты тексеру, жүктемелерді күшейтілген қорғау, миграциялар мен деректер тексерілетін сынақ ортасы бар.
+- ZH · 应用被构建为镜像并部署到 Railway。管理员可管理用户、课程、课时、资料、指派和测验构建器。文件保存在兼容 S3 的存储中，具备学员完整流程，CI 中有依赖、密钥和代码检查，上传保护得到加强，并有验证迁移和数据的预发布环境。
+
+## PR 49–83 · Changed · First working version: sign-in, interface and API polish
+
+- RU · Первая рабочая версия приведена в порядок: вход через cookie, маршруты и меню по ролям, понятные названия вместо технических идентификаторов, единый формат ответов и ошибок API, разбор запросов клиента по областям, сквозные тесты основного сценария, описание API (OpenAPI), усиленные проверки в CI, правила миграций, резервных копий и обновлений, набор для страниц администратора.
+- EN · The first working version was tidied up: cookie sign-in, routes and menus by role, clear names instead of technical identifiers, one format of API responses and errors, client requests split by area, end-to-end tests of the main flow, API description (OpenAPI), stronger CI checks, rules for migrations, backups and updates, and a toolkit for admin pages.
+- KK · Алғашқы жұмыс нұсқасы ретке келтірілді: cookie арқылы кіру, рөлдер бойынша маршруттар мен мәзір, техникалық идентификаторлардың орнына түсінікті атаулар, API жауаптары мен қателерінің бірыңғай пішімі, клиент сұрауларын салалар бойынша бөлу, негізгі сценарийдің толық тесттері, API сипаттамасы (OpenAPI), CI-дағы күшейтілген тексерулер, миграциялар, сақтық көшірмелер мен жаңартулар ережелері, әкімші беттеріне арналған құралдар жинағы.
+- ZH · 首个可用版本得到整理：基于 cookie 的登录、按角色的路由和菜单、用易懂名称取代技术标识、统一的 API 响应与错误格式、按领域拆分客户端请求、主流程端到端测试、API 描述（OpenAPI）、更严格的 CI 检查、迁移、备份和更新规则，以及管理员页面工具集。
+
+## PR 1–48 · Added · Application foundation
+
+- RU · Заложена основа приложения: монорепозиторий с проверками в CI, API на NestJS и веб-приложение на React с переводами интерфейса, база данных. Работают организации, пользователи и роли с проверкой прав, вход, группы, курсы, уроки и материалы, назначения, прогресс и тесты, сертификаты, массовое создание и импорт пользователей из CSV, регистрация организации с первым администратором, демо-данные.
+- EN · The application foundation was laid: a monorepo with CI checks, an API on NestJS and a React web app with interface translations, and a database. Organizations, users and roles with rights checks, sign-in, groups, courses, lessons and materials, assignments, progress and tests, certificates, bulk creation and CSV import of users, organization registration with a first administrator, and demo data work.
+- KK · Қолданбаның негізі қаланды: CI тексерулері бар монорепозиторий, NestJS-тегі API және интерфейс аудармалары бар React веб-қолданбасы, дерекқор. Құқықтары тексерілетін ұйымдар, пайдаланушылар мен рөлдер, кіру, топтар, курстар, сабақтар мен материалдар, тағайындаулар, прогресс пен тесттер, сертификаттар, пайдаланушыларды жаппай жасау және CSV-ден импорттау, алғашқы әкімші бар ұйымды тіркеу, демо-деректер жұмыс істейді.
+- ZH · 搭建了应用的基础：带 CI 检查的单体仓库、基于 NestJS 的 API、支持界面翻译的 React 网页应用以及数据库。已实现组织、用户和带权限检查的角色，登录，小组，课程、课时和资料，指派、进度和测验，证书，批量创建及 CSV 导入用户，带首位管理员的组织注册，以及演示数据。

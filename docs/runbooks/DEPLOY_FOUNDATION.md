@@ -39,6 +39,8 @@ Historical direct-public API topology is no longer current guidance.
 
 **Rule:** `MUST NOT` treat API Public Networking as required for normal production traffic.
 
+The API image also carries `CHANGELOG.md` next to `dist` (`COPY CHANGELOG.md` in `apps/api/Dockerfile`, build context is the repository root); the "What's new" page reads it. When it is missing the page shows an empty list and nothing else is affected; `CHANGELOG_FILE` overrides the path.
+
 ---
 
 ## 3. Startup and migrations

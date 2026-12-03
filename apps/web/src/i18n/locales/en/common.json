@@ -348,7 +348,8 @@
       "customRoles": "Roles and permissions",
       "themeSettings": "Theme settings",
       "checklists": "Checklists",
-      "auditLog": "Audit log"
+      "auditLog": "Audit log",
+      "whatsNew": "What's new"
     },
     "orgStructure": {
       "eyebrow": "Settings",
@@ -1054,6 +1055,23 @@
         "mentor": "Reviews checklist submissions.",
         "manager": "Team and results.",
         "learner": "Learning and certificates."
+      }
+    },
+    "whatsNew": {
+      "eyebrow": "Product",
+      "title": "What's new",
+      "subtitle": "What changed in the app and what to tell your staff.",
+      "loading": "Loading changes...",
+      "sessionExpired": "Your session expired. Sign in again.",
+      "loadError": "Unable to load the list of changes.",
+      "retry": "Try again",
+      "empty": "No changes yet.",
+      "pr": "PR {{number}}",
+      "sections": {
+        "Added": "Added",
+        "Changed": "Changed",
+        "Fixed": "Fixed",
+        "Security": "Security"
       }
     },
     "auditLog": {

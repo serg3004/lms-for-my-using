@@ -15,6 +15,7 @@ Canonical owner: `apps/api/src/app.module.ts`.
 | `AuthModule` |
 | `BackgroundJobsModule` |
 | `CertificatesModule` |
+| `ChangelogModule` |
 | `ChecklistsModule` |
 | `CourseAccessModule` |
 | `CourseMaterialsModule` |

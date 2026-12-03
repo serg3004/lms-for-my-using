@@ -36,6 +36,7 @@ Permissions owner: `apps/api/src/modules/auth/roles.ts` (`rolePolicies`). Role e
 | `badgesManage` | `admin`, `manager` |
 | `certificatesCreate` | `admin`, `manager`, `instructor` |
 | `certificatesRead` | `admin`, `manager`, `instructor`, `learner` |
+| `changelogRead` | `admin` |
 | `checklistAccessSettingsWrite` | `admin` |
 | `checklistFreeAccessCreate` | `admin` |
 | `checklistInstancesCreate` | `admin`, `manager`, `instructor` |

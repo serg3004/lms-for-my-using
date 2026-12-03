@@ -26,6 +26,7 @@ const outsideCatalog: Record<string, string> = {
   'ai/': 'AI settings and usage stay with the administrator; asking for a draft is for authors (same roles as creating lessons) and not delegated in this version',
   'assignments/': 'assignments are a separate area; not part of the first version',
   'audit-log/': 'security: the audit journal stays with the administrator',
+  'changelog/': 'what is new in the product is read by the administrator',
   'certificates/': 'certificates are a separate area; not part of the first version',
   'custom-roles/': 'managing roles and granting them is never delegated (role.manage)',
   'department-managers/': 'organization structure stays with the administrator',
