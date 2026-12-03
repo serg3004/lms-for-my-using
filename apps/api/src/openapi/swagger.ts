@@ -54,6 +54,7 @@ const publicOperations = new Set([
   'POST /api/v1/auth/password-reset/confirm',
   'POST /api/v1/auth/reset-password',
   'POST /api/v1/organizations/register',
+  'GET /api/v1/organizations/start-pages',
   'GET /api/v1/openapi',
   'POST /api/v1/internal/material-scans',
 ]);

@@ -499,6 +499,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/organizations` | `Organizations` | `bearer` |
 | `POST` | `/api/v1/organizations` | `Organizations` | `bearer` |
 | `POST` | `/api/v1/organizations/register` | `Organizations` | `public` |
+| `GET` | `/api/v1/organizations/start-pages` | `Organizations` | `public` |
 | `GET` | `/api/v1/organizations/{id}` | `Organizations` | `bearer` |
 | `GET` | `/api/v1/organizations/{id}/badge` | `Organizations` | `bearer` |
 | `PATCH` | `/api/v1/organizations/{id}/badge` | `Organizations` | `bearer` |
@@ -511,6 +512,9 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `PATCH` | `/api/v1/organizations/{id}/password-policy` | `Organizations` | `bearer` |
 | `GET` | `/api/v1/organizations/{id}/qr-login` | `Organizations` | `bearer` |
 | `PATCH` | `/api/v1/organizations/{id}/qr-login` | `Organizations` | `bearer` |
+| `PATCH` | `/api/v1/organizations/{id}/start-backgrounds` | `Organizations` | `bearer` |
+| `POST` | `/api/v1/organizations/{id}/start-backgrounds/{page}` | `Organizations` | `bearer` |
+| `DELETE` | `/api/v1/organizations/{id}/start-backgrounds/{page}` | `Organizations` | `bearer` |
 | `GET` | `/api/v1/organizations/{id}/theme` | `Organizations` | `bearer` |
 | `PATCH` | `/api/v1/organizations/{id}/theme` | `Organizations` | `bearer` |
 | `DELETE` | `/api/v1/organizations/{id}/theme` | `Organizations` | `bearer` |
