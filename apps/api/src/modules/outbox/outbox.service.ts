@@ -1,6 +1,7 @@
 import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 
+import { outboxPublishErrors, setOutboxMetricsReader } from '../../common/observability/metrics.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { BackgroundJobsService } from '../background-jobs/public.js';
 import type { OutboxEventInput, OutboxMetrics } from './outbox.types.js';
@@ -84,7 +85,21 @@ export class OutboxService implements OnApplicationBootstrap, OnModuleDestroy {
     return result.count;
   }
 
+  /** Every process that serves `/metrics` reports the table's state at scrape time, not only the one that runs the worker. */
+  private exposeMetrics(): void {
+    setOutboxMetricsReader(async () => {
+      try {
+        const metrics = await this.getMetrics();
+        return { pending: metrics.unpublishedCount, oldestAgeSeconds: metrics.lagMilliseconds / 1_000 };
+      } catch (error) {
+        this.logger.warn('Outbox metrics could not be read', error);
+        return null;
+      }
+    });
+  }
+
   async onApplicationBootstrap(): Promise<void> {
+    this.exposeMetrics();
     if (process.env['BACKGROUND_JOBS_RUN_WORKER'] !== 'true') return;
     const interval = Number(process.env['OUTBOX_POLL_INTERVAL_MS'] ?? DEFAULT_POLL_INTERVAL_MS);
     await this.poll();
@@ -96,6 +111,7 @@ export class OutboxService implements OnApplicationBootstrap, OnModuleDestroy {
   }
 
   async onModuleDestroy(): Promise<void> {
+    setOutboxMetricsReader(null);
     if (this.pollTimer) clearInterval(this.pollTimer);
     if (this.cleanupTimer) clearInterval(this.cleanupTimer);
     while (this.publishing) await new Promise((resolve) => setTimeout(resolve, 10));
@@ -133,6 +149,7 @@ export class OutboxService implements OnApplicationBootstrap, OnModuleDestroy {
         this.logger.log({ published, ...metrics }, 'Transactional outbox poll completed');
       }
     } catch (error) {
+      outboxPublishErrors.inc();
       this.logger.error('Transactional outbox poll failed; events remain pending for retry', error);
     }
   }

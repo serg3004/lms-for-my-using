@@ -12,6 +12,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { gradeAssessmentAnswers } from '../../common/assessment-grading.js';
 import { createAssessmentAttemptSchema } from './assessment-attempts.schemas.js';
 
+import { assessmentAttempts, countOutcome } from '../../common/observability/metrics.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { LEGACY_LIST_LIMIT } from '../../common/query-limits.js';
 import { attemptScope } from './attempt-scope.js';
@@ -206,6 +207,10 @@ export class AssessmentAttemptsService {
    * passed: false regardless of score — the attempt is spent, not silently rejected.
    */
   async createAttempt(assessmentId: string, userId: string, organizationId: string, input: CreateAssessmentAttemptInput) {
+    return countOutcome(assessmentAttempts, 'completed', () => this.createAttemptObserved(assessmentId, userId, organizationId, input));
+  }
+
+  private async createAttemptObserved(assessmentId: string, userId: string, organizationId: string, input: CreateAssessmentAttemptInput) {
     input = createAssessmentAttemptSchema.parse(input);
     const assessment = await this.loadAssessmentForAttempt(assessmentId, organizationId);
 
@@ -451,6 +456,10 @@ export class AssessmentAttemptsService {
    * (the default) don't use this at all; submit directly via createAttempt.
    */
   async startAttempt(assessmentId: string, userId: string, organizationId: string, placementId?: string | null, draft = false, resumeId?: string) {
+    return countOutcome(assessmentAttempts, 'started', () => this.startAttemptObserved(assessmentId, userId, organizationId, placementId, draft, resumeId));
+  }
+
+  private async startAttemptObserved(assessmentId: string, userId: string, organizationId: string, placementId?: string | null, draft = false, resumeId?: string) {
     const assessment = await this.loadAssessmentForAttempt(assessmentId, organizationId);
 
     if (!draft && !assessment.bankSampleSize && !assessment.timeLimitMinutes && !requiresLockedAnswers(readAssessmentPolicy(assessment.policy))) {

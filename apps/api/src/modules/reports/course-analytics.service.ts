@@ -2,6 +2,7 @@ import { analyticsFieldFilter, analyticsFieldPresentation } from '../user-fields
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 
+import { observeReport } from '../../common/observability/metrics.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
 import { isOrgWideGrant } from '../auth/public.js';
@@ -41,6 +42,10 @@ export class CourseAnalyticsService {
   ) {}
 
   async getCourses(actor: ReportActor, query: CourseAnalyticsQuery) {
+    return observeReport('course_analytics', () => this.getCoursesObserved(actor, query));
+  }
+
+  private async getCoursesObserved(actor: ReportActor, query: CourseAnalyticsQuery) {
     const data = await this.load(actor, query, {});
     const summaries = summarizeCourses(data.rows);
     const grouped = new Map<string | null, { label: string; rows: CourseUserRow[] }>();
@@ -78,6 +83,10 @@ export class CourseAnalyticsService {
    * limit is refused instead of exported half-empty.
    */
   async export(actor: TeamScopeActor & { locale?: string | null; timezone?: string | null }, query: CourseAnalyticsExportQuery) {
+    return observeReport('course_analytics_export', () => this.exportObserved(actor, query));
+  }
+
+  private async exportObserved(actor: TeamScopeActor & { locale?: string | null; timezone?: string | null }, query: CourseAnalyticsExportQuery) {
     const locale = exportLocale(actor.locale);
     const filters = { ...query };
     let table: Array<Array<string | number>>;
@@ -141,6 +150,10 @@ export class CourseAnalyticsService {
   }
 
   async getCourseReport(actor: ReportActor, courseId: string, query: CourseAnalyticsQuery) {
+    return observeReport('course_report', () => this.getCourseReportObserved(actor, courseId, query));
+  }
+
+  private async getCourseReportObserved(actor: ReportActor, courseId: string, query: CourseAnalyticsQuery) {
     const data = await this.load(actor, query, { courseId });
     const course = data.courses.find((candidate) => candidate.id === courseId);
     if (!course) throw new NotFoundException('Course not found');
@@ -157,6 +170,10 @@ export class CourseAnalyticsService {
   }
 
   async getUserReport(actor: ReportActor, userId: string, query: CourseAnalyticsQuery) {
+    return observeReport('user_report', () => this.getUserReportObserved(actor, userId, query));
+  }
+
+  private async getUserReportObserved(actor: ReportActor, userId: string, query: CourseAnalyticsQuery) {
     const isManager = !actor.roles.includes('admin') && !isOrgWideGrant(actor) && actor.roles.includes('manager');
     const user = await this.prisma.user.findFirst({
       where: { AND: [{ id: userId, organizationId: actor.organizationId, deletedAt: null }, ...(isManager ? [await this.orgAccessScope.user(actor)] : [])] },

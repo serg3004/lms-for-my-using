@@ -19,6 +19,24 @@ a critical alert is not acknowledged in 15 minutes, or if more than 25% of a
 monthly budget is spent. Escalate confirmed data loss or security impact to the
 Incident Commander immediately.
 
+## Area thresholds (PR 604)
+
+The three journeys above are measured from HTTP routes. The areas below have their own metrics (table in
+[`OBSERVABILITY.md`](./OBSERVABILITY.md)) and alerts in the group `lms-area-alerts`. The thresholds were chosen by the
+agent without production data (it has no access to the production metrics), from the code's own timings and the
+existing journey objectives. They are provisional: after the first month of real values, the Platform team reviews each
+one against the actual 95th percentile and changes it in the same file as the rule.
+
+| Alert | Fires when | Severity | Why this value |
+| --- | --- | --- | --- |
+| `LmsOutboxBacklog` | oldest pending outbox event older than 120 s, or more than 500 pending, for 5 min | warning | The outbox polls every second and sends up to 50 events per poll, so a healthy queue is empty. 120 s is two orders of magnitude above normal and still earlier than a person notices a late message. 500 is ten full batches. |
+| `LmsMessageDeliveryFailing` | more than 20% of e-mail or Telegram attempts failed over 15 min, at least 5 failures, for 10 min | warning | A single bad address must not alert; the minimum of 5 failures and the 20% share remove that noise. `skipped` (no mailbox) is not a failure. |
+| `LmsLongreadErrors` | more than 5% of chapter opens or completions ended with a server error over 10 min, at least 3 errors, for 10 min | warning | Opening a chapter is a learner read, whose journey objective is 99.9%. 5% is a clear break rather than a budget burn; the fast-burn alert on HTTP routes covers the slow case. |
+| `LmsAssessmentCompletionErrors` | more than 2% of completed test attempts ended with a server error over 10 min, at least 2 errors, for 5 min | critical | A failed completion can lose a learner's answers. The submit journey allows 0.5% failures; 2% over a short window is four times that and pages sooner than the 30-day budget would. |
+| `LmsReportSlow` | p95 build time of one report above 30 s for 15 min | warning | The histogram's top finite bucket is 60 s. Reports and PDFs are heavier than the 2 s submit objective; 30 s is the point where the browser or proxy request starts to time out. |
+
+`rejected` outcomes (a 4xx answer) never count as failures in these alerts: they are the caller's mistake.
+
 ## Triage
 
 1. Acknowledge the alert and open the SLO dashboard. Confirm that traffic is

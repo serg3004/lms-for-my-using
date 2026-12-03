@@ -2,6 +2,7 @@ import { MAX_MARK_NOTE_LENGTH, MAX_READER_MARKS, type LongreadMark, type Longrea
 import { ConflictException, Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
+import { countOutcome, longreadEvents } from '../../common/observability/metrics.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import type { CurrentUser } from '../auth/public.js';
 import { LongreadReaderService, type ReadPlace } from './longread-reader.service.js';
@@ -31,6 +32,10 @@ export class LongreadMarksService {
 
   /** Changes what is given and leaves the rest; a mark with nothing left on it is removed. Returns the mark, or null when it is gone. */
   async save(place: ReadPlace, actor: MarkActor, blockId: string, input: LongreadMarkInput): Promise<LongreadMark | null> {
+    return countOutcome(longreadEvents, 'mark_saved', () => this.saveObserved(place, actor, blockId, input));
+  }
+
+  private async saveObserved(place: ReadPlace, actor: MarkActor, blockId: string, input: LongreadMarkInput): Promise<LongreadMark | null> {
     const where = await this.reader.assertReadable(place, actor);
     const key = { userId_place_blockId: { userId: actor.id, place: where.place, blockId } };
     const run = () => this.prisma.$transaction(async (tx) => {

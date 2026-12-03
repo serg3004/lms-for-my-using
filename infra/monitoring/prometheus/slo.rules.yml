@@ -69,3 +69,70 @@ groups:
           summary: "LMS SLO metrics are missing"
           description: "Prometheus has no LMS HTTP request series; verify API health and scraping."
           runbook_url: "https://github.com/serg3004/lms-for-my-using/blob/main/docs/runbooks/SLO_ALERTS.md"
+
+  - name: lms-area-alerts
+    rules:
+      # PR 604. Thresholds and their reasons: docs/runbooks/SLO_ALERTS.md, section "Area thresholds".
+      - alert: LmsOutboxBacklog
+        expr: lms_outbox_oldest_pending_age_seconds > 120 or lms_outbox_pending_events > 500
+        for: 5m
+        labels:
+          severity: warning
+          owner: platform
+        annotations:
+          summary: "Outbox events are not reaching the queue"
+          description: "The oldest outbox event waits more than 2 minutes or more than 500 events are pending."
+          runbook_url: "https://github.com/serg3004/lms-for-my-using/blob/main/docs/runbooks/SLO_ALERTS.md"
+      - alert: LmsMessageDeliveryFailing
+        expr: |
+          sum by (channel) (increase(lms_notification_deliveries_total{outcome="failed"}[15m])) >= 5
+          and
+          sum by (channel) (increase(lms_notification_deliveries_total{outcome="failed"}[15m]))
+            / sum by (channel) (increase(lms_notification_deliveries_total{outcome=~"sent|failed"}[15m])) > 0.2
+        for: 10m
+        labels:
+          severity: warning
+          owner: platform
+        annotations:
+          summary: "{{ $labels.channel }} messages fail to send"
+          description: "More than 20% of attempts failed over 15 minutes (at least 5 failures)."
+          runbook_url: "https://github.com/serg3004/lms-for-my-using/blob/main/docs/runbooks/SLO_ALERTS.md"
+      - alert: LmsLongreadErrors
+        expr: |
+          sum(increase(lms_longread_events_total{event=~"chapter_opened|chapter_completed",outcome="error"}[10m])) >= 3
+          and
+          sum(increase(lms_longread_events_total{event=~"chapter_opened|chapter_completed",outcome="error"}[10m]))
+            / sum(increase(lms_longread_events_total{event=~"chapter_opened|chapter_completed"}[10m])) > 0.05
+        for: 10m
+        labels:
+          severity: warning
+          owner: platform
+        annotations:
+          summary: "Longread chapters fail to open or finish"
+          description: "More than 5% of chapter opens or completions ended with a server error over 10 minutes."
+          runbook_url: "https://github.com/serg3004/lms-for-my-using/blob/main/docs/runbooks/SLO_ALERTS.md"
+      - alert: LmsAssessmentCompletionErrors
+        expr: |
+          sum(increase(lms_assessment_attempts_total{event="completed",outcome="error"}[10m])) >= 2
+          and
+          sum(increase(lms_assessment_attempts_total{event="completed",outcome="error"}[10m]))
+            / sum(increase(lms_assessment_attempts_total{event="completed"}[10m])) > 0.02
+        for: 5m
+        labels:
+          severity: critical
+          owner: platform
+        annotations:
+          summary: "Test answers cannot be checked or recorded"
+          description: "More than 2% of completed test attempts ended with a server error over 10 minutes."
+          runbook_url: "https://github.com/serg3004/lms-for-my-using/blob/main/docs/runbooks/SLO_ALERTS.md"
+      - alert: LmsReportSlow
+        expr: |
+          histogram_quantile(0.95, sum by (le, report) (rate(lms_report_build_duration_seconds_bucket[15m]))) > 30
+        for: 15m
+        labels:
+          severity: warning
+          owner: platform
+        annotations:
+          summary: "{{ $labels.report }} takes too long to build"
+          description: "The p95 build time of this report has been above 30 seconds for 15 minutes."
+          runbook_url: "https://github.com/serg3004/lms-for-my-using/blob/main/docs/runbooks/SLO_ALERTS.md"
