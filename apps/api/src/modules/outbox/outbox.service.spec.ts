@@ -3,6 +3,7 @@ import { jest } from '@jest/globals';
 
 import type { PrismaService } from '../../database/prisma.service.js';
 import type { BackgroundJobsService } from '../background-jobs/public.js';
+import { metricsRegistry, outboxPublishErrors } from '../../common/observability/metrics.js';
 import { OutboxService } from './outbox.service.js';
 
 type StoredEvent = { id: string; topic: string; payload: Prisma.JsonObject; created_at: Date; publishedAt: Date | null };
@@ -108,5 +109,33 @@ describe('OutboxService', () => {
     expect(metrics.unpublishedCount).toBe(1);
     expect(metrics.oldestUnpublishedAt).toBeInstanceOf(Date);
     expect(metrics.lagMilliseconds).toBeGreaterThanOrEqual(2_000);
+  });
+
+  describe('metrics (PR 604)', () => {
+    const scrape = async (name: string) => (await metricsRegistry.getSingleMetric(name)!.get()).values[0]?.value;
+
+    it('reports the pending count and the age of the oldest pending event at scrape time, and drops them with the service', async () => {
+      const { service, events } = createHarness();
+      await service.onApplicationBootstrap();
+      await service.runInTransaction(async (_transaction, emit) => { await emit({ topic: 'a', payload: {} }); });
+      await service.runInTransaction(async (_transaction, emit) => { await emit({ topic: 'b', payload: {} }); });
+      events[0]!.created_at = new Date(Date.now() - 90_000);
+
+      expect(await scrape('lms_outbox_pending_events')).toBe(2);
+      expect(await scrape('lms_outbox_oldest_pending_age_seconds')).toBeGreaterThanOrEqual(90);
+
+      await service.publishBatch();
+      expect(await scrape('lms_outbox_pending_events')).toBe(0);
+      expect(await scrape('lms_outbox_oldest_pending_age_seconds')).toBe(0);
+      await service.onModuleDestroy();
+    });
+
+    it('counts a failed poll and leaves the events pending', async () => {
+      const { service } = createHarness();
+      const before = (await outboxPublishErrors.get()).values[0]?.value ?? 0;
+      jest.spyOn(service, 'publishBatch').mockRejectedValueOnce(new Error('database down'));
+      await (service as unknown as { poll(): Promise<void> }).poll();
+      expect((await outboxPublishErrors.get()).values[0]?.value).toBe(before + 1);
+    });
   });
 });

@@ -7,6 +7,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { isLearnerOnly, isOrgWideGrant, type CurrentUser } from '../auth/public.js';
 import { LearningTargetResolverService } from '../learning-targets/public.js';
 import { PrismaService } from '../../database/prisma.service.js';
+import { countOutcome, longreadEvents } from '../../common/observability/metrics.js';
 import { LongreadsService } from './longreads.service.js';
 import { LongreadVersionsService } from './longread-versions.service.js';
 import { mergeReadingPosition, readerView, readingState, validHeading, visibleReaderChapters, type ReaderSnapshot } from './longread-reader.js';
@@ -62,7 +63,7 @@ export class LongreadReaderService {
   }
 
   async read(lessonId: ReadPlace, actor: ReaderActor, chapter?: string, language?: LongreadLanguage) {
-    return this.visit(lessonId, actor, { chapter, language });
+    return countOutcome(longreadEvents, 'chapter_opened', () => this.visit(lessonId, actor, { chapter, language }));
   }
 
   async position(lessonId: ReadPlace, actor: ReaderActor, input: LongreadPositionInput) {
@@ -71,7 +72,7 @@ export class LongreadReaderService {
   }
 
   async complete(lessonId: ReadPlace, actor: ReaderActor, input: { version: number; chapter: string; blockId?: string; language?: LongreadLanguage }) {
-    return this.visit(lessonId, actor, { ...input, action: input.blockId ? 'continue' : 'complete' });
+    return countOutcome(longreadEvents, 'chapter_completed', () => this.visit(lessonId, actor, { ...input, action: input.blockId ? 'continue' : 'complete' }));
   }
 
   private async visit(place: ReadPlace, actor: ReaderActor, input: { chapter?: string; language?: LongreadLanguage; version?: number; headingIndex?: number | null; scrollFraction?: number; mode?: 'navigate' | 'bookmark'; action?: 'continue' | 'complete'; blockId?: string; offline?: LongreadPositionInput['offline'] }) {

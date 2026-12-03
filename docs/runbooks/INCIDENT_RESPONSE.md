@@ -144,6 +144,51 @@ hashes are unusable, and inspect refresh-reuse and login events. Escalate to the
 JWT procedure if ownership/scope is unknown or access tokens/signing material may
 also be exposed.
 
+## Operational scenarios (PR 604)
+
+These are not security incidents. Use them when an alert from [`SLO_ALERTS.md`](./SLO_ALERTS.md) fires or a user reports
+the symptom. Metric names are in [`OBSERVABILITY.md`](./OBSERVABILITY.md). Never paste tokens, e-mail addresses or message
+texts into the incident channel.
+
+### Longread does not open
+
+1. Look at `lms_longread_events_total{event="chapter_opened"}` by `outcome`. Mostly `rejected` means access or an
+   unpublished version (check the lesson and the published version); `error` means the server fails.
+2. For `error`, check the latest deploy and the logs for the route `GET /api/v1/lessons/:id/longread/published`, then PostgreSQL pool
+   and S3 latency (the longread may load media).
+3. Roll back the latest deploy if the start of the errors matches it. Otherwise check that the lesson has a published
+   longread version and that the language requested exists.
+4. Done when `error` stays at zero for 15 minutes and a chapter opens and its completion is saved by hand.
+
+### Messages are not sent
+
+1. Look at `lms_notification_deliveries_total` by `channel` and `outcome`. Only `failed` for one channel points at that
+   provider (Brevo/Resend/SMTP or Telegram); both channels failing points at the API or the network.
+2. Check the provider variables and status without printing them (`BREVO_API_KEY`, `MAIL_FROM`, the Telegram bot token).
+   A new required variable that was not added to the environment is the usual cause after a deploy.
+3. Messages are not lost while the outbox keeps them: check `lms_outbox_pending_events` and
+   `lms_outbox_oldest_pending_age_seconds`. After the fix the queue drains by itself.
+4. Done when `sent` grows again and one test message arrives.
+
+### Queue keeps growing
+
+1. Compare `lms_outbox_pending_events` and `lms_outbox_oldest_pending_age_seconds` (events not handed to the queue)
+   with `lms_queue_depth` (jobs waiting in the background queue).
+2. Rising `lms_outbox_publish_errors_total` means the poll fails: check PostgreSQL and Redis (`lms_redis_errors_total`).
+   Rising `lms_queue_depth` with a flat outbox means the worker is stuck or too slow: check
+   `lms_background_jobs_total` by `outcome` and `lms_background_job_retry_exhausted_total`.
+3. Restart the worker process if jobs do not move; do not delete outbox rows by hand.
+4. Done when the oldest pending age is under 10 seconds and the depth falls for 15 minutes.
+
+### Report is not built
+
+1. Look at `lms_report_build_duration_seconds` by `report` and `outcome`. One report slow means its query; all reports
+   slow means the database.
+2. Check the PostgreSQL pool (`prisma_pool_connections_busy`) and whether a large import or export runs at the same
+   time. Narrow the period or the group in the report before retrying.
+3. For a PDF (`assessment_attempt_pdf`) check the memory of the API process: a large attempt renders in memory.
+4. Done when the p95 of the report is under 30 seconds again and one report is built by hand.
+
 ## Validation and recovery gate
 
 The IC may declare containment only after all applicable old credentials fail,

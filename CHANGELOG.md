@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 604 · Added · Monitoring and release checks for every area
+
+- RU · Для очереди событий, отправки писем и Telegram, лонгридов, тестов и отчётов появились метрики и оповещения. Для выпуска добавлены обязательные проверки: открытие главы лонгрида, отправка сообщения и очередь событий. Администратору: таблица метрик и сценарии сбоев в разделе наблюдаемости документации.
+- EN · Metrics and alerts now cover the event queue, e-mail and Telegram delivery, longreads, tests and reports. The release gate requires three new checks: opening a longread chapter, sending a message and the event queue. For administrators: the metric table and failure scenarios are in the observability documentation.
+- KK · Оқиғалар кезегі, пошта мен Telegram жіберу, лонгридтер, тесттер және есептер үшін метрикалар мен ескертулер қосылды. Шығарылым үшін үш міндетті тексеру қосылды: лонгрид тарауын ашу, хабарлама жіберу және оқиғалар кезегі. Әкімшіге: метрикалар кестесі мен ақау сценарийлері бақылау құжаттамасында.
+- ZH · 事件队列、邮件和 Telegram 发送、长文、测试与报告现在都有指标和告警。发布检查新增三项必选项：打开长文章节、发送消息和事件队列。管理员可在可观测性文档中查看指标表和故障处理流程。
+
 ## PR 603 · Added · What's new for administrators
 
 - RU · В журнале изменений теперь у каждой записи есть номер PR, раздел и текст на четырёх языках. Администратор читает его на странице «Что нового» в меню настроек.

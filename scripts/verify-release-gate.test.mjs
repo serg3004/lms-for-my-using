@@ -51,6 +51,9 @@ test('fails closed when org-structure integration evidence is missing', () => {
     'orgStructureLifecycle',
     'performance',
     'observability',
+    'longreadChapterRead',
+    'messageDelivery',
+    'outboxQueue',
     'externalMappings',
   ]) {
     delete evidence.checks[check];
@@ -65,6 +68,9 @@ test('fails closed when org-structure integration evidence is missing', () => {
     'checks.orgStructureLifecycle is required',
     'checks.performance is required',
     'checks.observability is required',
+    'checks.longreadChapterRead is required',
+    'checks.messageDelivery is required',
+    'checks.outboxQueue is required',
     'checks.externalMappings is required',
   ]);
 });

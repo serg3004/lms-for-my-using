@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
+import { HttpException } from '@nestjs/common';
 import { Counter, Gauge, Histogram, Registry, collectDefaultMetrics } from 'prom-client';
 
 type NextFunction = () => void;
@@ -156,6 +157,103 @@ export const orgReparentConflicts = new Counter({
   labelNames: ['reason'] as const,
   registers: [metricsRegistry],
 });
+
+/**
+ * PR 604: transactional outbox. The two gauges are read from the table when Prometheus scrapes (`collect`), so they show the
+ * real state in every process that serves `/metrics`. `OutboxService` registers the reader; before that they stay empty.
+ */
+export type OutboxMetricsReader = () => Promise<{ pending: number; oldestAgeSeconds: number } | null>;
+let readOutboxMetrics: OutboxMetricsReader | null = null;
+export function setOutboxMetricsReader(reader: OutboxMetricsReader | null): void {
+  readOutboxMetrics = reader;
+}
+
+export const outboxPendingEvents = new Gauge({
+  name: 'lms_outbox_pending_events',
+  help: 'Outbox events written but not yet handed to the background queue.',
+  registers: [metricsRegistry],
+  async collect() {
+    const state = await readOutboxMetrics?.();
+    if (state) this.set(state.pending);
+  },
+});
+
+export const outboxOldestPendingAge = new Gauge({
+  name: 'lms_outbox_oldest_pending_age_seconds',
+  help: 'Age of the oldest outbox event that is still pending; 0 when nothing waits.',
+  registers: [metricsRegistry],
+  async collect() {
+    const state = await readOutboxMetrics?.();
+    if (state) this.set(state.oldestAgeSeconds);
+  },
+});
+
+export const outboxPublishErrors = new Counter({
+  name: 'lms_outbox_publish_errors_total',
+  help: 'Outbox polls that failed; the events stay pending and are retried.',
+  registers: [metricsRegistry],
+});
+
+/** PR 604: sending a message to a person. Channels and outcomes are fixed words; addresses, chats and texts are never labels. */
+export const notificationDeliveries = new Counter({
+  name: 'lms_notification_deliveries_total',
+  help: 'Messages sent to people by bounded channel (email, telegram) and outcome (sent, failed, skipped).',
+  labelNames: ['channel', 'outcome'] as const,
+  registers: [metricsRegistry],
+});
+
+/** PR 604: what happens to a longread: publish, open a chapter, finish a chapter, save a reader mark. */
+export const longreadEvents = new Counter({
+  name: 'lms_longread_events_total',
+  help: 'Longread operations by bounded event and outcome (ok, rejected for a 4xx answer, error for the rest).',
+  labelNames: ['event', 'outcome'] as const,
+  registers: [metricsRegistry],
+});
+
+/** PR 604: test attempts. `completed` with `error` means the answers could not be checked and recorded. */
+export const assessmentAttempts = new Counter({
+  name: 'lms_assessment_attempts_total',
+  help: 'Test attempts by bounded event (started, completed) and outcome (ok, rejected for a 4xx answer, error for the rest).',
+  labelNames: ['event', 'outcome'] as const,
+  registers: [metricsRegistry],
+});
+
+export const reportBuildDuration = new Histogram({
+  name: 'lms_report_build_duration_seconds',
+  help: 'Time to build a report, PDF or export by bounded report name and outcome.',
+  labelNames: ['report', 'outcome'] as const,
+  buckets: [0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60],
+  registers: [metricsRegistry],
+});
+
+/** `rejected`: the caller was refused or sent something wrong (a 4xx answer). `error`: anything else. */
+export function outcomeOf(error: unknown): 'rejected' | 'error' {
+  return error instanceof HttpException && error.getStatus() < 500 ? 'rejected' : 'error';
+}
+
+/** Counts one operation with its outcome. Callers pass fixed words only: never ids, names or texts. */
+export async function countOutcome<T>(counter: Counter<'event' | 'outcome'>, event: string, action: () => Promise<T>): Promise<T> {
+  try {
+    const result = await action();
+    counter.inc({ event, outcome: 'ok' });
+    return result;
+  } catch (error) {
+    counter.inc({ event, outcome: outcomeOf(error) });
+    throw error;
+  }
+}
+
+export async function observeReport<T>(report: string, action: () => Promise<T>): Promise<T> {
+  const end = reportBuildDuration.startTimer({ report });
+  try {
+    const result = await action();
+    end({ outcome: 'success' });
+    return result;
+  } catch (error) {
+    end({ outcome: 'error' });
+    throw error;
+  }
+}
 
 export function normalizeHttpRoute(url: string): string {
   const path = url.split('?')[0] || '/';

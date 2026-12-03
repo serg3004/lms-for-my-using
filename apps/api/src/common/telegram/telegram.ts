@@ -1,5 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 
+import { notificationDeliveries } from '../observability/metrics.js';
+
 /**
  * PR 503: the Telegram bot channel. The token, the bot name and the webhook secret live only in the environment.
  * A send never puts the token, the chat or the text into an error: callers get a short machine code.
@@ -59,7 +61,15 @@ async function call(method: string, payload: Record<string, unknown>): Promise<v
 
 /** Replaced in tests; the real implementation talks to the Bot API. */
 export const telegramGateway = {
-  send: (chatId: string, text: string): Promise<void> => call('sendMessage', { chat_id: chatId, text, disable_web_page_preview: true }),
+  send: async (chatId: string, text: string): Promise<void> => {
+    try {
+      await call('sendMessage', { chat_id: chatId, text, disable_web_page_preview: true });
+    } catch (error) {
+      notificationDeliveries.inc({ channel: 'telegram', outcome: 'failed' });
+      throw error;
+    }
+    notificationDeliveries.inc({ channel: 'telegram', outcome: 'sent' });
+  },
   setWebhook: (url: string): Promise<void> => call('setWebhook', {
     url,
     secret_token: (process.env['TELEGRAM_WEBHOOK_SECRET'] ?? '').trim(),

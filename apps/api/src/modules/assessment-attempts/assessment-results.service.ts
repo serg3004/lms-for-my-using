@@ -6,6 +6,7 @@ import { publicQuestionDefinition } from '../../common/assessment-question-defin
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 
+import { observeReport } from '../../common/observability/metrics.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import type { UserRole } from '../auth/public.js';
 import { isOrgWideGrant } from '../auth/public.js';
@@ -279,6 +280,10 @@ export class AssessmentResultsService {
   }
 
   async getAssessmentAnalytics(assessmentId: string, actor: TeamScopeActor, query: AssessmentAnalyticsQuery, exportView?: 'results' | 'questions' | 'folder') {
+    return observeReport('assessment_analytics', () => this.getAssessmentAnalyticsObserved(assessmentId, actor, query, exportView));
+  }
+
+  private async getAssessmentAnalyticsObserved(assessmentId: string, actor: TeamScopeActor, query: AssessmentAnalyticsQuery, exportView?: 'results' | 'questions' | 'folder') {
     const { organizationId } = actor;
     const assessment = await this.ensureAssessmentExists(assessmentId, organizationId);
     const [attempts, legacyQuestions] = await Promise.all([
@@ -321,6 +326,10 @@ export class AssessmentResultsService {
   }
 
   async getAssessmentReport(assessmentId: string, actorInput: TeamScopeActor | string) {
+    return observeReport('assessment_report', () => this.getAssessmentReportObserved(assessmentId, actorInput));
+  }
+
+  private async getAssessmentReportObserved(assessmentId: string, actorInput: TeamScopeActor | string) {
     const actor = normalizeActor(actorInput);
     const organizationId = actor.organizationId;
     const assessment = await this.ensureAssessmentExists(assessmentId, organizationId);

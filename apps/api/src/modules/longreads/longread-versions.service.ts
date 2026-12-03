@@ -10,6 +10,7 @@ import { documentWhere, placementLessons, refLessonId, type DocRef } from './lon
 import { ConflictException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { Prisma, type LongreadRevision } from '@prisma/client';
 
+import { countOutcome, longreadEvents } from '../../common/observability/metrics.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
 import { longreadBlockSettingsSchema } from '@lms/shared/longread-theme';
@@ -81,6 +82,10 @@ export class LongreadVersionsService {
 
   /** Publish or republish: cuts an immutable version from the draft and makes it the one learners open. */
   async publish(ref: DocRef, organizationId: string, draftRevision: number, actorId: string | null) {
+    return countOutcome(longreadEvents, 'published', () => this.publishObserved(ref, organizationId, draftRevision, actorId));
+  }
+
+  private async publishObserved(ref: DocRef, organizationId: string, draftRevision: number, actorId: string | null) {
     await this.longreads.ensureEnabled(organizationId);
 
     const result = await this.prisma.$transaction(async (tx) => {

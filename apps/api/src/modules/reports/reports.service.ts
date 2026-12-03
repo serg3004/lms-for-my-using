@@ -5,6 +5,7 @@ import type { Prisma } from '@prisma/client';
 
 import { orgReportQueryDuration } from '../../common/observability/metrics.js';
 import { observeOrgDuration } from '../../common/observability/org-observability.js';
+import { observeReport } from '../../common/observability/metrics.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { getSubtreeDepartmentIds } from '../departments/public.js';
 import { ManagerTeamScope } from '../manager-team-scope/public.js';
@@ -153,6 +154,10 @@ export class ReportsService {
   }
 
   async getAdminDashboard(actor: TeamScopeActor) {
+    return observeReport('admin_dashboard', () => this.getAdminDashboardObserved(actor));
+  }
+
+  private async getAdminDashboardObserved(actor: TeamScopeActor) {
     const where = { organizationId: actor.organizationId, deletedAt: null } as const;
     const [
       usersTotal,

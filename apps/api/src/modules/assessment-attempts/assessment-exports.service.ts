@@ -3,6 +3,7 @@ import { Injectable, NotFoundException, type OnModuleInit } from '@nestjs/common
 import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
+import { observeReport } from '../../common/observability/metrics.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { isOrgWideGrant, isOwnOnlyGrant, markRequestScope } from '../auth/public.js';
 import { BackgroundJobsService } from '../background-jobs/public.js';
@@ -143,6 +144,10 @@ export class AssessmentExportsService implements OnModuleInit {
   }
 
   private async generate(target: { title: string; ids: string[] }, actor: TeamScopeActor, input: ExportInput) {
+    return observeReport('assessment_export', () => this.generateObserved(target, actor, input));
+  }
+
+  private async generateObserved(target: { title: string; ids: string[] }, actor: TeamScopeActor, input: ExportInput) {
     const labels = exportLabels[input.locale];
     const table: ExportTable = { label: labels[input.view], title: target.title, headers: [], rows: [], widths: [] };
     const attemptIds: string[] = [];

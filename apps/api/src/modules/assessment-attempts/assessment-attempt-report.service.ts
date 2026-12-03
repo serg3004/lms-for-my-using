@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { readAssessmentPolicy } from '../../common/assessment-policy.js';
+import { observeReport } from '../../common/observability/metrics.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import type { TeamScopeActor } from '../manager-team-scope/public.js';
 import { buildReportQuestions, type ReportQuestion } from './assessment-attempt-report.js';
@@ -113,6 +114,6 @@ export class AssessmentAttemptReportService {
   }
 
   async pdf(attemptId: string, actor: TeamScopeActor, locale: AttemptReportLocale) {
-    return renderAttemptReportPdf(await this.report(attemptId, actor), locale);
+    return observeReport('assessment_attempt_pdf', async () => renderAttemptReportPdf(await this.report(attemptId, actor), locale));
   }
 }
