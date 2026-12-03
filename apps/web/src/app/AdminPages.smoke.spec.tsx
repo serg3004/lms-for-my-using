@@ -302,9 +302,9 @@ describe('admin page smoke rendering', () => {
   it('renders every theme settings group', () => {
     useLoadingState();
     const html = renderToStaticMarkup(<AdminThemeSettingsPage />);
-    expect(html).toContain('Основной цвет');
     expect(html).toContain('Отступы страницы');
-    expect(html).toContain('Фон сайдбара');
+    expect(html).toContain('Готовые схемы');
+    expect(html).toContain('Стартовые страницы');
     expect(html).toContain('href="/admin/appearance"');
     expect(html).not.toContain('/admin/theme-settings');
   });

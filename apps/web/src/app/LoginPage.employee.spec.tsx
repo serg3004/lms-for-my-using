@@ -38,12 +38,12 @@ describe('sign-in by employee number (PR 501)', () => {
   it('starts with the email form and links to the activation page', () => {
     expect(input('email')).not.toBeNull();
     expect(host?.querySelector('#employeeNumber')).toBeNull();
-    expect(tab('По почте').getAttribute('aria-pressed')).toBe('true');
+    expect(tab('Почта').getAttribute('aria-pressed')).toBe('true');
     expect(host?.querySelector('a[href="/activate"]')).not.toBeNull();
   });
 
   it('switches to number and last name and sends them with the password, never the email', async () => {
-    act(() => { tab('По табельному номеру').click(); });
+    act(() => { tab('Табельный номер').click(); });
     expect(host?.querySelector('#email')).toBeNull();
     type('organizationId', ' demo ');
     type('employeeNumber', ' 10245 ');
@@ -55,7 +55,7 @@ describe('sign-in by employee number (PR 501)', () => {
   });
 
   it('requires the number and the last name in this mode', async () => {
-    act(() => { tab('По табельному номеру').click(); });
+    act(() => { tab('Табельный номер').click(); });
     type('organizationId', 'demo');
     type('password', 'Own-Pass7!');
     await submit();

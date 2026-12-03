@@ -1,4 +1,6 @@
 import { ActivationQrSheet } from '../features/admin-users/ActivationQrSheet.js';
+import { FileButton } from '../features/appearance/FileButton.js';
+import { StartPagesSettings } from '../features/appearance/StartPagesSettings.js';
 import { useEffect, useState, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -17,6 +19,9 @@ import {
 import { ColorField } from '../shared/ColorField.js';
 import { AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
 
+type ThemeTab = 'main' | 'colors' | 'presets' | 'start' | 'json';
+const themeTabs: ThemeTab[] = ['main', 'colors', 'presets', 'start', 'json'];
+
 type ThemeField = {
   key: keyof ThemeSettings;
   label: string;
@@ -25,6 +30,7 @@ type ThemeField = {
 };
 
 type ThemeFieldGroup = {
+  tab: ThemeTab;
   title: string;
   fields: ThemeField[];
 };
@@ -32,6 +38,7 @@ type ThemeFieldGroup = {
 function getThemeFieldGroups(t: TFunction): ThemeFieldGroup[] {
   return [
     {
+      tab: 'colors',
       title: t('admin.themeSettings.groups.colors', 'Colors'),
       fields: [
         { key: 'colorPrimary', label: t('admin.themeSettings.fields.colorPrimary', 'Primary color'), type: 'color' },
@@ -45,6 +52,7 @@ function getThemeFieldGroups(t: TFunction): ThemeFieldGroup[] {
       ],
     },
     {
+      tab: 'main',
       title: t('admin.themeSettings.groups.layout', 'Layout'),
       fields: [
         { key: 'radiusSm', label: t('admin.themeSettings.fields.radiusSm', 'Small radius'), type: 'text' },
@@ -55,6 +63,7 @@ function getThemeFieldGroups(t: TFunction): ThemeFieldGroup[] {
       ],
     },
     {
+      tab: 'colors',
       title: t('admin.themeSettings.groups.sidebar', 'Admin sidebar'),
       fields: [
         { key: 'adminSidebarBackground', label: t('admin.themeSettings.fields.adminSidebarBackground', 'Sidebar background'), type: 'color' },
@@ -86,6 +95,7 @@ export function AdminThemeSettingsPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [tab, setTab] = useState<ThemeTab>('main');
 
   const navItems: AdminNavItem[] = [
     { label: t('admin.themeSettings.title', 'Theme settings'), href: '/admin/appearance', isCurrent: true },
@@ -182,10 +192,7 @@ export function AdminThemeSettingsPage() {
     }
   }
 
-  async function handleLogoChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
+  async function handleLogoChange(file: File) {
 
     setIsUploadingLogo(true);
     try {
@@ -208,7 +215,6 @@ export function AdminThemeSettingsPage() {
       sidebarLabel={t('admin.sidebarLabel', 'Admin navigation')}
       navItems={navItems}
     >
-      {currentUser?.roles.includes('admin') ? <ActivationQrSheet shared /> : null}
       <AdminPageHeader
         eyebrow={t('admin.themeSettings.eyebrow', 'Platform branding')}
         title={t('admin.themeSettings.title', 'Theme settings')}
@@ -218,6 +224,7 @@ export function AdminThemeSettingsPage() {
         )}
         action={
           <div className="admin-header-actions">
+            {currentUser?.roles.includes('admin') ? <ActivationQrSheet shared /> : null}
             <button
               className="admin-btn admin-btn--secondary"
               disabled={isLoading || isSaving}
@@ -244,28 +251,47 @@ export function AdminThemeSettingsPage() {
         </p>
       ) : null}
 
-      <section className="admin-theme-settings">
-        <section className="admin-card">
-          <h2>{t('admin.themeSettings.presetsTitle', 'Presets')}</h2>
-          <p className="admin-theme-settings__hint">
-            {t('admin.themeSettings.presetsHint', 'Quickly apply a ready-made color scheme on top of your current settings.')}
-          </p>
-          <label>
-            {t('admin.themeSettings.presetLabel', 'Theme preset')}
-            <select value={selectedPresetId} onChange={(event) => applyPreset(event.target.value)}>
-              {themePresets.map((preset) => (
-                <option value={preset.id} key={preset.id}>
-                  {preset.label}
-                </option>
-              ))}
-              <option value="custom">{t('admin.themeSettings.customPreset', 'Custom')}</option>
-            </select>
-          </label>
-        </section>
+      <div aria-label={t('admin.themeSettings.title', 'Theme settings')} className="admin-theme-tabs" role="tablist">
+        {themeTabs.map((id) => (
+          <button
+            aria-controls="admin-theme-panel"
+            aria-selected={tab === id}
+            className={tab === id ? 'admin-theme-tabs__tab admin-theme-tabs__tab--active' : 'admin-theme-tabs__tab'}
+            id={`admin-theme-tab-${id}`}
+            key={id}
+            onClick={() => setTab(id)}
+            role="tab"
+            type="button"
+          >
+            {t(`startPages.appearance.tabs.${id}`)}
+          </button>
+        ))}
+      </div>
 
-        <section className="admin-theme-settings__grid">
-          <form className="admin-card admin-theme-settings__form" onSubmit={(event) => event.preventDefault()}>
-            <fieldset className="admin-theme-settings__fieldset">
+      <section aria-labelledby={`admin-theme-tab-${tab}`} className="admin-theme-settings" id="admin-theme-panel" role="tabpanel">
+        {tab === 'presets' ? (
+          <section className="admin-card">
+            <h2>{t('admin.themeSettings.presetsTitle', 'Presets')}</h2>
+            <p className="admin-theme-settings__hint">
+              {t('admin.themeSettings.presetsHint', 'Quickly apply a ready-made color scheme on top of your current settings.')}
+            </p>
+            <label>
+              {t('admin.themeSettings.presetLabel', 'Theme preset')}
+              <select value={selectedPresetId} onChange={(event) => applyPreset(event.target.value)}>
+                {themePresets.map((preset) => (
+                  <option value={preset.id} key={preset.id}>
+                    {t(`startPages.appearance.presets.${preset.id}`, preset.label)}
+                  </option>
+                ))}
+                <option value="custom">{t('startPages.appearance.presets.custom')}</option>
+              </select>
+            </label>
+          </section>
+        ) : null}
+
+        {tab === 'main' || tab === 'colors' || tab === 'presets' ? <section className="admin-theme-settings__grid">
+          {tab !== 'presets' ? <form className="admin-card admin-theme-settings__form" onSubmit={(event) => event.preventDefault()}>
+            {tab === 'main' ? <fieldset className="admin-theme-settings__fieldset">
               <legend>{t('admin.themeSettings.brandingTitle', 'Branding')}</legend>
               <p className="admin-theme-settings__hint">
                 {t('admin.themeSettings.brandingHint', 'Platform name and logo shown in the header and sidebar.')}
@@ -288,11 +314,11 @@ export function AdminThemeSettingsPage() {
                       logoInitial
                     )}
                   </span>
-                  <input
+                  <FileButton
                     accept="image/png,image/jpeg,image/webp,image/gif"
                     disabled={isLoading || isUploadingLogo}
-                    onChange={(event) => void handleLogoChange(event)}
-                    type="file"
+                    label={t('startPages.appearance.chooseFile')}
+                    onFile={(file) => void handleLogoChange(file)}
                   />
                 </span>
                 {isUploadingLogo ? (
@@ -301,9 +327,9 @@ export function AdminThemeSettingsPage() {
                   </span>
                 ) : null}
               </label>
-            </fieldset>
+            </fieldset> : null}
 
-            {getThemeFieldGroups(t).map((group) => (
+            {getThemeFieldGroups(t).filter((group) => group.tab === tab).map((group) => (
               <fieldset className="admin-theme-settings__fieldset" key={group.title}>
                 <legend>{group.title}</legend>
                 <div className="admin-theme-settings__field-grid">
@@ -334,7 +360,7 @@ export function AdminThemeSettingsPage() {
                 </div>
               </fieldset>
             ))}
-          </form>
+          </form> : null}
 
           <aside className="admin-card admin-theme-preview" aria-label={t('admin.themeSettings.previewTitle', 'Preview')}>
             <h2>{t('admin.themeSettings.previewTitle', 'Preview')}</h2>
@@ -415,9 +441,11 @@ export function AdminThemeSettingsPage() {
               </aside>
             </div>
           </aside>
-        </section>
+        </section> : null}
 
-        <section className="admin-card admin-theme-settings__json">
+        {tab === 'start' ? <StartPagesSettings organizationId={currentUser!.organizationId} /> : null}
+
+        {tab === 'json' ? <section className="admin-card admin-theme-settings__json">
           <h2>{t('admin.themeSettings.jsonTitle', 'Import / export')}</h2>
           <label>
             {t('admin.themeSettings.jsonLabel', 'Theme JSON')}
@@ -426,7 +454,7 @@ export function AdminThemeSettingsPage() {
           <button className="admin-btn admin-btn--secondary" type="button" disabled={isLoading || isSaving} onClick={() => void importSettings()}>
             {t('admin.themeSettings.import', 'Import JSON')}
           </button>
-        </section>
+        </section> : null}
       </section>
     </AdminPageLayout>
   );

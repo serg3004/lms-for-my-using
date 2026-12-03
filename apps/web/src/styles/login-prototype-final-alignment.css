@@ -137,7 +137,8 @@
   gap: 0;
 }
 
-.login-form > label:not(.login-form__remember) {
+.login-form > label:not(.login-form__remember),
+.login-form__cell > label {
   margin-bottom: 16px;
   display: grid;
   gap: 8px;
@@ -146,7 +147,8 @@
   font-weight: 600;
 }
 
-.login-form input {
+.login-form input,
+.login-qr__organization input {
   width: 100%;
   min-height: 46px;
   padding: 13px;
@@ -157,7 +159,8 @@
   outline: none;
 }
 
-.login-form input:focus {
+.login-form input:focus,
+.login-qr__organization input:focus {
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px rgb(79 70 229 / 10%);
 }
@@ -251,9 +254,93 @@
 .password-reset-secondary {
   margin-top: 18px;
   display: block;
+  border: 1.5px solid var(--color-primary);
   color: var(--color-primary);
+  background: transparent;
   font-weight: 700;
   text-align: center;
+}
+
+.password-reset-secondary:hover:not(:disabled) {
+  background: var(--color-accent-soft);
+}
+
+.password-reset-secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.login-methods {
+  margin-bottom: 20px;
+  padding: 4px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  border-radius: 12px;
+  background: var(--color-surface-muted);
+}
+
+.login-methods button {
+  min-height: 40px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--color-text-subtle);
+  background: transparent;
+  font-weight: 700;
+}
+
+.login-methods button[aria-pressed='true'] {
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: 0 1px 3px rgb(23 32 51 / 18%);
+}
+
+.login-form__cell {
+  min-width: 0;
+}
+
+.login-form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+}
+
+.login-card--compact {
+  padding: 24px;
+}
+
+.login-card--compact .login-header p {
+  margin-bottom: 16px;
+}
+
+.login-card--compact .login-form > label:not(.login-form__remember),
+.login-card--compact .login-form__cell > label {
+  margin-bottom: 12px;
+}
+
+.login-qr {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  text-align: center;
+}
+
+.login-qr img {
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.login-qr p {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: 14px;
 }
 
 .password-reset-link {
@@ -343,5 +430,11 @@
     align-items: flex-start;
     flex-direction: column;
     gap: 10px;
+  }
+}
+
+@media (max-width: 520px) {
+  .login-form__row {
+    grid-template-columns: 1fr;
   }
 }

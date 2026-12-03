@@ -85,4 +85,11 @@ describe('activation without email (PR 501)', () => {
     await submit();
     expect(host?.textContent).toContain('Не удалось активировать учётную запись.');
   });
+
+  it('PR 617: the form is a compact card with fields in pairs, so it fits a laptop screen without cutting', () => {
+    expect(host?.querySelector('.login-card--compact')).not.toBeNull();
+    const rows = [...host!.querySelectorAll('.login-form__row')];
+    expect(rows).toHaveLength(3);
+    expect(rows.every((row) => row.querySelectorAll('.login-form__cell').length === 2)).toBe(true);
+  });
 });
