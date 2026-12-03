@@ -139,7 +139,7 @@ export class LongreadReaderService {
       const view = completionView({ ...unmasked, settings }, completion);
       const shown = view.chapters[index]!;
       if (input.headingIndex !== undefined && !validHeading(shown, input.headingIndex)) throw new BadRequestException('Invalid reading heading');
-      const savedLanguage = state.positionAt !== previous.positionAt ? language : raw?.language;
+      const savedLanguage = !input.offline || state.positionAt !== previous.positionAt ? language : raw?.language;
       const data = {
         longreadReadingState: { ...state, learning: history, ...(raw?.resetAt ? { resetAt: raw.resetAt } : {}), ...(savedLanguage ? { language: savedLanguage } : {}) } as unknown as Prisma.InputJsonValue,
         score: completion.percentage,
