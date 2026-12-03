@@ -1,6 +1,7 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, StreamableFile } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import { longreadLanguageSchema } from '@lms/shared/longread-translations';
 import { PrismaService } from '../../database/prisma.service.js';
 import { CourseMaterialsService, MaterialMalwareScanService, MaterialMultipartUploadService } from '../course-materials/public.js';
 import { UploadService, collectFileIds, isLongreadImage, isLongreadAudio, isLongreadVideo, isLongreadFont, validateBufferedLongreadFile, validateLongreadFileMetadata } from '../upload/public.js';
@@ -11,6 +12,11 @@ import { LongreadReaderService, type ReadPlace } from './longread-reader.service
 import { isAnimatedLongreadImage } from './longread-image-animation.js';
 
 export const createLongreadFilesSchema = z.object({ files: z.array(z.object({ fileName: z.string().min(1).max(255), mimeType: z.string().min(1), sizeBytes: z.number().int().positive() }).strict()).min(1).max(20) }).strict();
+export const offlineFileQuerySchema = z.object({
+  version: z.coerce.number().int().positive(),
+  chapter: z.string().regex(/^[A-Za-z0-9_-]{1,120}$/),
+  language: longreadLanguageSchema.optional(),
+}).strict();
 const descriptor = { id: true, fileName: true, mimeType: true, sizeBytes: true, scanStatus: true, scanReason: true } as const;
 
 @Injectable()
@@ -93,6 +99,20 @@ export class LongreadFilesService {
       allowPrint && isLongreadImage(file.mimeType ?? '') ? this.animatedImage(file.objectKey, file.mimeType, file.sizeBytes ?? 0) : undefined,
     ]);
     return { url, expiresIn, fileName: file.fileName, mimeType: file.mimeType, sizeBytes: file.sizeBytes, ...(animated === undefined ? {} : { animated }) };
+  }
+
+  async offlineContent(ref: DocRef, fileId: string, actor: CurrentUser, query: z.infer<typeof offlineFileQuerySchema>, place: ReadPlace = ref) {
+    const file = await this.owned(ref, fileId, actor.organizationId);
+    const { mimeType, sizeBytes, objectKey } = file;
+    if (file.status !== 'active' || file.scanStatus !== 'available' || !objectKey || !sizeBytes || !mimeType
+      || !(isLongreadImage(mimeType) || isLongreadAudio(mimeType) || isLongreadVideo(mimeType) || isLongreadFont(mimeType) || mimeType === 'application/json')) {
+      throw new NotFoundException('Longread file not found');
+    }
+    const view = await this.reader.read(place, actor, query.chapter, query.language);
+    const chapter = view.chapters.find((item) => item.anchor === query.chapter);
+    if (view.version !== query.version || !collectFileIds([chapter, view.settings]).has(file.id)) throw new NotFoundException('Longread file not found');
+    const stream = await this.storage.getObjectStream(objectKey, sizeBytes);
+    return new StreamableFile(stream, { type: mimeType, length: sizeBytes, disposition: 'attachment' });
   }
 
   private animatedImage(key: string, mime: string | null, size: number) {

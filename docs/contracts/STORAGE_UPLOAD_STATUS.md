@@ -56,6 +56,7 @@ Current storage architecture — S3-compatible и provider-neutral.
 | `uploadOrganizationLogo` | `implemented` | Загружает validated logo в tenant-scoped branding key через `PutObject`. |
 | `uploadUserPhoto` | `implemented` | PR 496: загружает validated фото профиля (JPEG, PNG или WebP до 1 МБ) (уже перекодированное sharp: полное WebP до 1024 px и миниатюра 128×128) в tenant/user-scoped key `organizations/<org>/users/<user>/photo/<full|thumb>-<uuid>` через `PutObject`; ключ наружу не отдаётся, чтение через `GET /users/:id/photo[?size=thumb]` (проверка прав и ETag), старое фото удаляется через `deleteObject`. |
 | `getInlinePresignedUrl` | `implemented` | Выдаёт presigned `GetObject` для inline display с TTL не более 300 секунд. |
+| `getObjectStream` | `implemented` | Передаёт объект потоком через сервисный S3-клиент после проверки ожидаемого размера. |
 | `createQuarantineObjectKey` | `implemented` | Создаёт opaque tenant/material-scoped quarantine key. |
 | `createMultipartUpload` | `implemented` | Создаёт S3 multipart upload и требует `UploadId` в ответе. |
 | `getMultipartPartUrl` | `implemented` | Выдаёт presigned `UploadPart` URL с TTL не более 900 секунд. |
@@ -258,6 +259,8 @@ PR 590: анимации лонгрида. Новые типы файлов: `im
 видео-петля (MP4/WebM, до 15 секунд) проверяется в редакторе до загрузки; сервер проверяет только контейнер. Lottie плеер читает
 файл через `fetch`, поэтому, как и шрифты, ему нужен CORS на чтение для origin сайта (`LIVE-VERIFY`); без него читатель увидит
 «Не удалось показать анимацию». GIF, WebP, APNG и SVG загружаются через `<img>` и CORS не требуют.
+
+PR 602 использует presigned GET для скачивания медиа главы. Если браузер не может прочитать ответ, LMS запрашивает поток через свой API для файлов, которые уже проверены сканером и входят в доступную часть главы закреплённой версии. Вариант через API проверяет права читателя и возвращается с `private, no-store`.
 
 PR 557: шрифты WOFF2/WOFF лонгрида (до 2 МБ) браузер читает через `@font-face` по краткоживущему адресу файла. Шрифт — единственный
 тип, которому нужен CORS на чтение: bucket должен разрешать `GET` для origin сайта (`Access-Control-Allow-Origin`). Без этого

@@ -3,13 +3,13 @@ import { learningHistorySchema, type VersionLearning } from '@lms/shared/longrea
 import { Prisma } from '@prisma/client';
 import { completionState, completionView, chapterAccessible } from './longread-completion.js';
 import { captureExerciseQuestions, publicExerciseQuestion } from './longread-exercise-snapshot.js';
-import { BadRequestException, ConflictException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { isLearnerOnly, isOrgWideGrant, type CurrentUser } from '../auth/public.js';
 import { LearningTargetResolverService } from '../learning-targets/public.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { LongreadsService } from './longreads.service.js';
 import { LongreadVersionsService } from './longread-versions.service.js';
-import { readerView, readingState, validHeading, visibleReaderChapters, type ReaderSnapshot, type ReadingState } from './longread-reader.js';
+import { mergeReadingPosition, readerView, readingState, validHeading, visibleReaderChapters, type ReaderSnapshot } from './longread-reader.js';
 import type { LongreadPositionInput } from './longreads.schemas.js';
 import type { DocRef } from './longread-document-ref.js';
 
@@ -66,14 +66,15 @@ export class LongreadReaderService {
   }
 
   async position(lessonId: ReadPlace, actor: ReaderActor, input: LongreadPositionInput) {
-    return this.visit(lessonId, actor, input);
+    if (input.offline && input.offline.userId !== actor.id) throw new ForbiddenException();
+    return this.visit(lessonId, actor, { ...input, ...(input.offline?.complete && { action: 'complete' }) });
   }
 
   async complete(lessonId: ReadPlace, actor: ReaderActor, input: { version: number; chapter: string; blockId?: string; language?: LongreadLanguage }) {
     return this.visit(lessonId, actor, { ...input, action: input.blockId ? 'continue' : 'complete' });
   }
 
-  private async visit(place: ReadPlace, actor: ReaderActor, input: { chapter?: string; language?: LongreadLanguage; version?: number; headingIndex?: number | null; mode?: 'navigate' | 'bookmark'; action?: 'continue' | 'complete'; blockId?: string }) {
+  private async visit(place: ReadPlace, actor: ReaderActor, input: { chapter?: string; language?: LongreadLanguage; version?: number; headingIndex?: number | null; scrollFraction?: number; mode?: 'navigate' | 'bookmark'; action?: 'continue' | 'complete'; blockId?: string; offline?: LongreadPositionInput['offline'] }) {
     const snapshot = await this.snapshot(place, actor);
     const { translations, ...settings } = snapshot.settings;
     const requested = input.language ?? longreadLanguageSchema.safeParse(actor.locale).data ?? translations?.primary;
@@ -95,7 +96,11 @@ export class LongreadReaderService {
       if (!row.longreadRevision || row.longreadRevision.number !== snapshot.version) throw new ConflictException('Longread version changed');
       const [clock] = await tx.$queryRaw<{ now: Date }[]>`SELECT clock_timestamp() AS now`;
       const now = clock!.now;
-      const raw = row.longreadReadingState as { learning?: unknown } | null, parsed = learningHistorySchema.safeParse(raw?.learning);
+      const occurredAt = input.offline?.occurredAt;
+      if (occurredAt !== undefined && occurredAt > now.getTime() + 60_000) throw new BadRequestException('Invalid offline reading time');
+      const raw = row.longreadReadingState as { learning?: unknown; language?: LongreadLanguage; resetAt?: number } | null;
+      if (occurredAt !== undefined && raw?.resetAt && occurredAt <= raw.resetAt) throw new ConflictException('Longread progress was reset');
+      const parsed = learningHistorySchema.safeParse(raw?.learning);
       const history = parsed.success ? parsed.data : {};
       const learning: VersionLearning = history[String(snapshot.version)] ?? { chapters: {} };
       // Preserve completed pre-390 reading records; immutable old versions had no Continue blocks.
@@ -105,7 +110,7 @@ export class LongreadReaderService {
       const previous = readingState(snapshot, row.longreadReadingState), anchor = input.chapter ?? previous.chapter;
       const index = snapshot.chapters.findIndex((c) => c.anchor === anchor);
       if (index < 0 || !chapterAccessible(snapshot, learning, index)) throw new NotFoundException('Longread chapter not found');
-      if (input.mode === 'bookmark' && previous.chapter !== anchor) throw new ConflictException('Reading chapter changed');
+      if (input.mode === 'bookmark' && !input.offline && previous.chapter !== anchor) throw new ConflictException('Reading chapter changed');
       // The record is keyed by the anchor stored in the version, never by the text of the request.
       const key = snapshot.chapters[index]!.anchor;
       if (!learning.chapters[key]) learning.chapters[key] = { enteredAt: now.toISOString(), passed: [] };
@@ -122,19 +127,21 @@ export class LongreadReaderService {
       }
       if (input.action === 'complete' && !saved.completedAt) {
         if (current.reasons.length) throw new UnprocessableEntityException({ message: 'Chapter is not complete', reasons: current.reasons });
-        saved.completedAt = now.toISOString();
+        saved.completedAt = new Date(Math.max(Date.parse(saved.enteredAt), Math.min(occurredAt ?? now.getTime(), now.getTime()))).toISOString();
       }
       if (input.action) completion = await completionState(tx, row.longreadRevision.documentId, snapshot, learning, attempts, now);
       learning.summary = completion; history[String(snapshot.version)] = learning;
-      const state: ReadingState = { version: snapshot.version, chapter: input.mode ? anchor : previous.chapter,
-        headingIndex: input.mode ? input.headingIndex ?? null : previous.headingIndex, maxReached: Math.max(previous.maxReached, index) };
+      const state = mergeReadingPosition(previous, index, input.mode && !input.offline?.complete
+        ? { chapter: anchor, headingIndex: input.headingIndex, scrollFraction: input.scrollFraction, occurredAt }
+        : undefined, now.getTime());
       // The completion policy controls access; the old cursor frontier is only a bookmark.
       const unmasked = readerView({ ...snapshot, settings: { ...snapshot.settings, readingOrder: 'free' } }, state, anchor);
       const view = completionView({ ...unmasked, settings }, completion);
       const shown = view.chapters[index]!;
       if (input.headingIndex !== undefined && !validHeading(shown, input.headingIndex)) throw new BadRequestException('Invalid reading heading');
+      const savedLanguage = !input.offline || state.positionAt !== previous.positionAt ? language : raw?.language;
       const data = {
-        longreadReadingState: { ...state, learning: history, ...(language ? { language } : {}) } as unknown as Prisma.InputJsonValue,
+        longreadReadingState: { ...state, learning: history, ...(raw?.resetAt ? { resetAt: raw.resetAt } : {}), ...(savedLanguage ? { language: savedLanguage } : {}) } as unknown as Prisma.InputJsonValue,
         score: completion.percentage,
         status: completion.completed ? 'completed' as const : 'in_progress' as const,
         completedAt: completion.completed ? new Date(Math.max(...completion.chapters.filter((c) => c.required && c.completedAt).map((c) => new Date(c.completedAt!).getTime()))) : null,

@@ -1,3 +1,4 @@
+import { clearOfflineReading } from '../../features/longread-offline/store.js';
 import type { ActivationQr } from './types.js';
 import { apiRequest } from '../apiClient.js';
 
@@ -87,8 +88,10 @@ export function revokeOwnSession(sessionId: string) {
   return apiRequest<{ revoked: boolean }>(`/auth/me/sessions/${encodeURIComponent(sessionId)}`, { method: 'DELETE' });
 }
 
-export function logoutEverywhere() {
-  return apiRequest<{ accepted: boolean }>('/auth/logout-all', { method: 'POST', body: JSON.stringify({}) });
+export async function logoutEverywhere() {
+  const result = await apiRequest<{ accepted: boolean }>('/auth/logout-all', { method: 'POST', body: JSON.stringify({}) });
+  if (result.accepted) await clearOfflineReading().catch(() => undefined);
+  return result;
 }
 
 export function getUserLoginHistory(userId: string) {
