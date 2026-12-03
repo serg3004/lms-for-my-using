@@ -6,7 +6,7 @@ distinct mode from the older assignment/review workflow documented in
 [`CHECKLIST_COMPLETION_CONTRACT.md`](./CHECKLIST_COMPLETION_CONTRACT.md): a scheduled, observed,
 in-person evaluation (someone watches someone else perform a task and scores it live), not a
 self-paced form an employee fills in alone. This is a per-role navigation aid across the detailed
-per-PR contracts in [`api/checklists.md`](./api/checklists.md); it does not restate mechanics already
+per-PR contracts in [`api/checklist-sessions.md`](./api/checklist-sessions.md); it does not restate mechanics already
 covered there or in the RBAC matrix -- see [`API_RBAC_MATRIX.md`](./API_RBAC_MATRIX.md) for the
 authoritative policy/scope for every endpoint named below.
 
@@ -35,7 +35,7 @@ equal weight). A selected scale level counts as a mark; rejected answers earn no
 is required. After saving, the dialog shows the actual before/after; close it to return to the
 report. Summary and History show each immutable revision's formula. Retrying an unchanged failed
 request reuses its idempotency key; changing the formula/reason starts a new operation. The
-original revision is returned on replay and never rewritten. See `api/checklists.md` for skip,
+original revision is returned on replay and never rewritten. See `api/checklist-sessions.md` for skip,
 not-scored, scale and snapshot semantics.
 
 The schedule step supports **Same for everyone** and **Set each separately** (PR 329). A shared
@@ -50,7 +50,7 @@ The displayed timezone is the browser's IANA timezone, as in PR 303. Local datet
 converted to absolute UTC instants; invalid dates and nonexistent local times at a spring DST
 transition block progression instead of silently moving the appointment. An ambiguous autumn
 hour retains the browser's existing earlier-offset behavior. Session reads and reminders retain
-each session's declared timezone/instant; see the PR 329 bulk contract in `api/checklists.md`.
+each session's declared timezone/instant; see the PR 329 bulk contract in `api/checklist-sessions.md`.
 
 ## Manager (`/manager/checklists`, and the admin session screens scoped to their team)
 
@@ -155,7 +155,7 @@ ones) and offers a jump to the first. With `allowFinishIncomplete`, it explains 
 criteria will be recorded as skipped. The existing required-progress calculation and
 `canCompleteSession` gate remain authoritative for the button; these navigation states introduce
 no scoring, RBAC or server-validation changes. The existing assignment API carries the frozen
-group metadata described in `api/checklists.md`.
+group metadata described in the checklist contracts listed in `API_CONTRACTS.md`.
 
 ### Photo attachment limits (PR 348)
 
@@ -192,7 +192,7 @@ never a blank or misleading `0%`.
 - **Concurrency/idempotency**: every lifecycle mutation is version/status-conditional inside a
   Serializable transaction; `create`/every transition/`recalculate` additionally accept a
   client-supplied `idempotencyKey` so a network retry replays the original response instead of
-  erroring or double-mutating -- see api/checklists.md's PR 301 section for the full mechanism.
+  erroring or double-mutating -- see api/checklist-reliability.md's PR 301 section for the full mechanism.
 - **Privacy/audit**: administrator exact-coordinate reads and privileged photo-evidence access
   outside a normal review assignment are audited (`checklist_location.accessed`/
   `checklist_evidence.accessed`); routine access by the learner or their assigned reviewer is not,
@@ -215,7 +215,7 @@ Notice and mail text is generic: it contains no feedback, scores, location or ot
 email addresses. Mail is optional and uses the existing configured delivery capability; portal
 notices are persisted with the change regardless of mail availability. Queued mail about an old
 change is suppressed after deletion; the deletion notice itself remains deliverable. The
-transaction/replay and delivery contract is specified in `api/checklists.md`.
+transaction/replay and delivery contract is specified in `api/checklist-observers.md`.
 
 
 ## Criterion evaluation scales (PR 358)

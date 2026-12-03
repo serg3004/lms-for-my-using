@@ -52,7 +52,15 @@
       "manualTargets": [
         "docs/contracts/api/core.md",
         "docs/contracts/api/organization.md",
-        "docs/contracts/api/checklists.md",
+        "docs/contracts/api/checklist-sessions.md"
+,
+        "docs/contracts/api/checklist-sheets.md"
+,
+        "docs/contracts/api/checklist-observers.md"
+,
+        "docs/contracts/api/checklist-analytics.md"
+,
+        "docs/contracts/api/checklist-reliability.md",
         "docs/contracts/api/longreads.md",
         "docs/contracts/api/assessments.md",
         "docs/contracts/api/reports.md",
@@ -75,7 +83,15 @@
       "manualTargets": [
         "docs/contracts/api/core.md",
         "docs/contracts/api/organization.md",
-        "docs/contracts/api/checklists.md",
+        "docs/contracts/api/checklist-sessions.md"
+,
+        "docs/contracts/api/checklist-sheets.md"
+,
+        "docs/contracts/api/checklist-observers.md"
+,
+        "docs/contracts/api/checklist-analytics.md"
+,
+        "docs/contracts/api/checklist-reliability.md",
         "docs/contracts/api/longreads.md",
         "docs/contracts/api/assessments.md",
         "docs/contracts/api/reports.md",

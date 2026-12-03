@@ -24,7 +24,7 @@ test('every section of an area file has a stub heading in API_CONTRACTS.md, so t
 });
 
 test('every stub links to the area file and anchor where the section really is', () => {
-  const stubs = [...index.matchAll(/^#### (.+)\n\n\[`api\/([a-z]+)\.md`\]\(\.\/api\/\2\.md#([^)]+)\)$/gmu)];
+  const stubs = [...index.matchAll(/^#### (.+)\n\n\[`api\/([a-z-]+)\.md`\]\(\.\/api\/\2\.md#([^)]+)\)$/gmu)];
   assert.equal(stubs.length, [...index.matchAll(/^#### /gmu)].length, 'a stub has no link line');
   for (const [, heading, area, anchor] of stubs) {
     assert.equal(anchor, slug(heading), `anchor of "${heading}" is not its heading anchor`);

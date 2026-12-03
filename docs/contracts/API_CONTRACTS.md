@@ -22,7 +22,15 @@ The contracts live in one file per area in [`api/`](./api/). Every section title
 
 **[Organization structure](./api/organization.md)** — Organization import and history, external references (HRIS/SCIM).
 
-**[Checklists and workplace training](./api/checklists.md)** — Settings, sessions, criteria and scoring, reminders, admin API, scales, builder, observer, analytics, privacy and audit.
+**[Checklists: settings and sessions](./api/checklist-sessions.md)** — Workplace-training settings, session lifecycle, criteria and scoring, reminders, session admin API, employee-list import, summary export.
+
+**[Checklists: observation sheets](./api/checklist-sheets.md)** — Evaluation scales, feedback section and answer sets, description and author text, the observation-sheet builder and its preview.
+
+**[Checklists: observers and employee view](./api/checklist-observers.md)** — Observer conduct screen, employee view and feedback visibility, observer reassignment, change notifications, deactivation notices, observer selection.
+
+**[Checklists: analytics and reports](./api/checklist-analytics.md)** — Manager analytics, admin session report and auditable score recalculation.
+
+**[Checklists: reliability, privacy and audits](./api/checklist-reliability.md)** — Concurrency and idempotency, timezone, privacy and retention, routing and anomaly audits, end-to-end checks.
 
 **[Longreads](./api/longreads.md)** — Lesson type and entity, publishing and versions, blocks, reader, collaboration, progress, files, exchange, AI layer, templates, offline chapters.
 
@@ -62,119 +70,133 @@ The contracts live in one file per area in [`api/`](./api/). Every section title
 
 [`api/organization.md`](./api/organization.md#organization-external-references-hrisscim-readiness)
 
-### Checklists and workplace training
+### Checklists: settings and sessions
 
 #### Checklist workplace-training settings
 
-[`api/checklists.md`](./api/checklists.md#checklist-workplace-training-settings)
+[`api/checklist-sessions.md`](./api/checklist-sessions.md#checklist-workplace-training-settings)
 
 #### Checklist sessions (workplace-training lifecycle)
 
-[`api/checklists.md`](./api/checklists.md#checklist-sessions-workplace-training-lifecycle)
+[`api/checklist-sessions.md`](./api/checklist-sessions.md#checklist-sessions-workplace-training-lifecycle)
 
 #### Checklist criteria, skip, scoring v1, and geolocation capture (PR 290)
 
-[`api/checklists.md`](./api/checklists.md#checklist-criteria-skip-scoring-v1-and-geolocation-capture-pr-290)
+[`api/checklist-sessions.md`](./api/checklist-sessions.md#checklist-criteria-skip-scoring-v1-and-geolocation-capture-pr-290)
 
 #### Checklist session reminders (PR 291)
 
-[`api/checklists.md`](./api/checklists.md#checklist-session-reminders-pr-291)
+[`api/checklist-sessions.md`](./api/checklist-sessions.md#checklist-session-reminders-pr-291)
 
 #### Checklist session admin API (PR 292)
 
-[`api/checklists.md`](./api/checklists.md#checklist-session-admin-api-pr-292)
+[`api/checklist-sessions.md`](./api/checklist-sessions.md#checklist-session-admin-api-pr-292)
 
 #### Employee-list session import (PR 364)
 
-[`api/checklists.md`](./api/checklists.md#employee-list-session-import-pr-364)
+[`api/checklist-sessions.md`](./api/checklist-sessions.md#employee-list-session-import-pr-364)
 
 #### Session summary export (PR 373)
 
-[`api/checklists.md`](./api/checklists.md#session-summary-export-pr-373)
+[`api/checklist-sessions.md`](./api/checklist-sessions.md#session-summary-export-pr-373)
+
+### Checklists: observation sheets
 
 #### Checklist evaluation scales (PR 293)
 
-[`api/checklists.md`](./api/checklists.md#checklist-evaluation-scales-pr-293)
+[`api/checklist-sheets.md`](./api/checklist-sheets.md#checklist-evaluation-scales-pr-293)
 
 #### Checklist feedback section and answer sets (PR 405)
 
-[`api/checklists.md`](./api/checklists.md#checklist-feedback-section-and-answer-sets-pr-405)
+[`api/checklist-sheets.md`](./api/checklist-sheets.md#checklist-feedback-section-and-answer-sets-pr-405)
 
 #### Checklist description formatting (PR 420)
 
-[`api/checklists.md`](./api/checklists.md#checklist-description-formatting-pr-420)
+[`api/checklist-sheets.md`](./api/checklist-sheets.md#checklist-description-formatting-pr-420)
 
 #### Checklist author text fields (PR 427)
 
-[`api/checklists.md`](./api/checklists.md#checklist-author-text-fields-pr-427)
+[`api/checklist-sheets.md`](./api/checklist-sheets.md#checklist-author-text-fields-pr-427)
 
 #### Checklist observation-sheet builder (PR 296)
 
-[`api/checklists.md`](./api/checklists.md#checklist-observation-sheet-builder-pr-296)
+[`api/checklist-sheets.md`](./api/checklist-sheets.md#checklist-observation-sheet-builder-pr-296)
 
 #### Local observation-sheet preview (PR 374)
 
-[`api/checklists.md`](./api/checklists.md#local-observation-sheet-preview-pr-374)
+[`api/checklist-sheets.md`](./api/checklist-sheets.md#local-observation-sheet-preview-pr-374)
+
+### Checklists: observers and employee view
 
 #### Observer conduct screen and structured feedback (PR 297)
 
-[`api/checklists.md`](./api/checklists.md#observer-conduct-screen-and-structured-feedback-pr-297)
+[`api/checklist-observers.md`](./api/checklist-observers.md#observer-conduct-screen-and-structured-feedback-pr-297)
 
 #### Employee training-session view and feedbackVisibility enforcement (PR 298)
 
-[`api/checklists.md`](./api/checklists.md#employee-training-session-view-and-feedbackvisibility-enforcement-pr-298)
+[`api/checklist-observers.md`](./api/checklist-observers.md#employee-training-session-view-and-feedbackvisibility-enforcement-pr-298)
+
+### Checklists: analytics and reports
 
 #### Manager checklist analytics (PR 299)
 
-[`api/checklists.md`](./api/checklists.md#manager-checklist-analytics-pr-299)
+[`api/checklist-analytics.md`](./api/checklist-analytics.md#manager-checklist-analytics-pr-299)
 
 #### Admin session report and auditable score recalculation (PR 300)
 
-[`api/checklists.md`](./api/checklists.md#admin-session-report-and-auditable-score-recalculation-pr-300)
+[`api/checklist-analytics.md`](./api/checklist-analytics.md#admin-session-report-and-auditable-score-recalculation-pr-300)
+
+### Checklists: reliability, privacy and audits
 
 #### Checklist session concurrency and idempotency (PR 301)
 
-[`api/checklists.md`](./api/checklists.md#checklist-session-concurrency-and-idempotency-pr-301)
+[`api/checklist-reliability.md`](./api/checklist-reliability.md#checklist-session-concurrency-and-idempotency-pr-301)
+
+### Checklists: observers and employee view
 
 #### Observer unavailable / reassignment (PR 302)
 
-[`api/checklists.md`](./api/checklists.md#observer-unavailable--reassignment-pr-302)
+[`api/checklist-observers.md`](./api/checklist-observers.md#observer-unavailable--reassignment-pr-302)
+
+### Checklists: reliability, privacy and audits
 
 #### Timezone contract (PR 303)
 
-[`api/checklists.md`](./api/checklists.md#timezone-contract-pr-303)
+[`api/checklist-reliability.md`](./api/checklist-reliability.md#timezone-contract-pr-303)
 
 #### Privacy, retention, audit (PR 304)
 
-[`api/checklists.md`](./api/checklists.md#privacy-retention-audit-pr-304)
+[`api/checklist-reliability.md`](./api/checklist-reliability.md#privacy-retention-audit-pr-304)
 
 #### Progressive disclosure and routing contract audit (PR 305)
 
-[`api/checklists.md`](./api/checklists.md#progressive-disclosure-and-routing-contract-audit-pr-305)
+[`api/checklist-reliability.md`](./api/checklist-reliability.md#progressive-disclosure-and-routing-contract-audit-pr-305)
 
 #### Anomaly matrix audit (PR 306)
 
-[`api/checklists.md`](./api/checklists.md#anomaly-matrix-audit-pr-306)
+[`api/checklist-reliability.md`](./api/checklist-reliability.md#anomaly-matrix-audit-pr-306)
 
 #### Anomaly matrix follow-up (PR 306-followup)
 
-[`api/checklists.md`](./api/checklists.md#anomaly-matrix-follow-up-pr-306-followup)
+[`api/checklist-reliability.md`](./api/checklist-reliability.md#anomaly-matrix-follow-up-pr-306-followup)
 
 #### E2E, security, accessibility, visual regression (PR 307)
 
-[`api/checklists.md`](./api/checklists.md#e2e-security-accessibility-visual-regression-pr-307)
+[`api/checklist-reliability.md`](./api/checklist-reliability.md#e2e-security-accessibility-visual-regression-pr-307)
+
+### Checklists: observers and employee view
 
 #### Checklist session change notifications (PR 345)
 
-[`api/checklists.md`](./api/checklists.md#checklist-session-change-notifications-pr-345)
+[`api/checklist-observers.md`](./api/checklist-observers.md#checklist-session-change-notifications-pr-345)
 
 #### Observer deactivation notices (PR 346)
 
-[`api/checklists.md`](./api/checklists.md#observer-deactivation-notices-pr-346)
+[`api/checklist-observers.md`](./api/checklist-observers.md#observer-deactivation-notices-pr-346)
 
 #### Configurable observer selection (PR 351)
 
-[`api/checklists.md`](./api/checklists.md#configurable-observer-selection-pr-351)
+[`api/checklist-observers.md`](./api/checklist-observers.md#configurable-observer-selection-pr-351)
 
 ### Longreads
 
