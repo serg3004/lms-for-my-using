@@ -60,40 +60,26 @@ The text says what is new for the user and, when needed, what an administrator s
 - KK · Лонгрид аналитикасы тарауларға кеткен уақытты, блоктармен әрекеттерді және оқу тоқтаған жерлерді көрсетеді. Оқырмандар тарауды бағалап, сұрақ қоя алады. Авторлар аналитикадан жауап бере алады.
 - ZH · 长文分析显示章节阅读时长、内容块互动和离开位置。读者可以评价章节并提问，作者可以在分析页面回复。
 
-## PR 546–596 · Added · Longread as a standalone material
+## PR 546–564, 586–596 · Added · Longread as a standalone material
 
 - RU · Лонгрид стал самостоятельным материалом: его создают вне курса, раскладывают по папкам, назначают сотрудникам по ссылке и QR-коду, подключают в курсы. Добавлены новые блоки, оформление, предпросмотр как читатель, поиск, закладки и заметки, языковые версии, печать и PDF, аналитика по месту прохождения.
 - EN · A longread became a standalone material: it is created outside a course, kept in folders, assigned to employees by link and QR code and attached to courses. New blocks, theming, preview as a reader, search, bookmarks and notes, language versions, print and PDF, and analytics by place of study were added.
 - KK · Лонгрид дербес материалға айналды: оны курстан тыс жасайды, қалталарға салады, қызметкерлерге сілтеме және QR-код арқылы тағайындайды, курстарға қосады. Жаңа блоктар, безендіру, оқырман ретінде алдын ала қарау, іздеу, бетбелгілер мен жазбалар, тіл нұсқалары, басып шығару және PDF, оқу орны бойынша аналитика қосылды.
 - ZH · 长文成为独立的学习材料：可在课程之外创建、放入文件夹、通过链接和二维码分配给员工，也可接入课程。新增了内容块、外观设置、读者视角预览、搜索、书签和笔记、语言版本、打印和 PDF，以及按学习位置统计的分析。
 
-## PR 522–544, 571 · Added · Tests module
+## PR 583–584 · Changed · Tests list and editor brought to the approved design
 
-- RU · Тест стал самостоятельным модулем: папки, поиск и фильтры, редактор одной страницей со всеми типами вопросов, банк вопросов, ручная проверка ответов, прохождение без потери ответов, настраиваемая аналитика, выгрузки и отчёт по попытке сотрудника.
-- EN · A test became a standalone module: folders, search and filters, a one-page editor with every question type, a question bank, manual answer review, taking a test without losing answers, configurable analytics, exports and a report on an employee's attempt.
-- KK · Тест дербес модуль болды: қалталар, іздеу және сүзгілер, барлық сұрақ түрлері бар бір беттік редактор, сұрақтар банкі, жауаптарды қолмен тексеру, жауаптарды жоғалтпай тапсыру, бапталатын аналитика, экспорт және қызметкердің әрекеті бойынша есеп.
-- ZH · 测验成为独立模块：文件夹、搜索和筛选、支持全部题型的单页编辑器、题库、人工批阅、作答不丢失、可配置的分析、导出，以及员工作答报告。
+- RU · Список тестов и карточка вопроса приведены к утверждённому макету. Баллы вопроса из банка принадлежат тесту. Самостоятельный тест назначают администратор, автор и руководитель (своей команде), а также названные автором роли и сотрудники.
+- EN · The test list and the question card follow the approved design. Points of a bank question belong to the test. A standalone test is assigned by an administrator, the author and a manager (to their own team), and by roles and employees the author names.
+- KK · Тестер тізімі мен сұрақ карточкасы бекітілген макетке келтірілді. Банктегі сұрақтың балдары тестке тиесілі. Дербес тестті әкімші, автор және басшы (өз тобына), сондай-ақ автор атаған рөлдер мен қызметкерлер тағайындайды.
+- ZH · 测验列表和题目卡片已按确认的设计调整。题库题目的分值归属于测验。独立测验由管理员、作者和经理（仅限本团队）分配，也可分配给作者指定的角色和员工。
 
-## PR 508–521 · Added · Voice comments, folders and analytics dashboard
+## PR 508–521, 545, 572, 574, 580–582 · Added · Voice comments, folders and analytics dashboard
 
-- RU · Комментарий в чек-листах можно надиктовать голосом или записать звуком. Появились папки курсов, заданий и материалов, сводный настраиваемый дашборд аналитики чек-листов и карта проверок.
-- EN · A checklist comment can be dictated by voice or recorded as audio. Folders for courses, assignments and materials, a configurable checklist analytics dashboard and a map of checks were added.
-- KK · Чек-парақтағы пікірді дауыспен айтып жазуға немесе дыбыс ретінде жазып алуға болады. Курстар, тапсырмалар мен материалдар қалталары, чек-парақ аналитикасының бапталатын дашборды және тексерулер картасы қосылды.
-- ZH · 清单中的评论可以语音输入或录音。新增了课程、任务和资料文件夹，可配置的清单分析看板和检查地图。
-
-## PR 487–507 · Added · User accounts and sign-in
-
-- RU · Пользователя приглашают по письму и он сам задаёт пароль; есть политика паролей, защита входа от подбора, журнал входов и устройств, архив, профиль, импорт из файла, массовые действия, настраиваемые поля, вход и активация по QR-коду и карточка сотрудника по сканированию бейджа.
-- EN · Users are invited by email and set their own password. Added a password policy, brute-force protection for sign-in, a sign-in and device log, archive, profile, file import, bulk actions, custom fields, sign-in and activation by QR code, and an employee card opened by scanning a badge.
-- KK · Пайдаланушыны хатпен шақырады, ол құпиясөзін өзі қояды. Құпиясөз саясаты, кіруді іріктеуден қорғау, кіру және құрылғылар журналы, мұрағат, профиль, файлдан импорт, жаппай әрекеттер, баптанатын өрістер, QR-код арқылы кіру және іске қосу, бейдж сканерлегенде қызметкер карточкасы қосылды.
-- ZH · 通过邮件邀请用户，由用户自行设置密码。新增密码策略、登录防暴力破解、登录和设备记录、归档、个人资料、文件导入、批量操作、自定义字段、二维码登录与激活，以及扫描工牌打开员工卡片。
-
-## PR 565–573 · Changed · Unified modern look
-
-- RU · У приложения один спокойный современный вид: единые цвета, шрифты, кнопки, таблицы и формы, меню и шапка страницы. Добавлена тёмная тема.
-- EN · The app has one calm, modern look: shared colors, fonts, buttons, tables and forms, menu and page header. A dark theme was added.
-- KK · Қолданба бір сабырлы заманауи түрге ие болды: ортақ түстер, қаріптер, батырмалар, кестелер мен формалар, мәзір және бет тақырыбы. Қараңғы тақырып қосылды.
-- ZH · 应用拥有统一、沉稳的现代外观：统一的颜色、字体、按钮、表格和表单、菜单和页面标题。新增深色主题。
+- RU · Комментарий в чек-листах можно надиктовать голосом или записать звуком. Появились папки курсов, заданий и материалов, сводный настраиваемый дашборд аналитики чек-листов и карта проверок. Добавлены подпись об авторстве и ссылка на установку приложения.
+- EN · A checklist comment can be dictated by voice or recorded as audio. Folders for courses, assignments and materials, a configurable checklist analytics dashboard and a map of checks were added. An authorship note and a link to install the app were also added.
+- KK · Чек-парақтағы пікірді дауыспен айтып жазуға немесе дыбыс ретінде жазып алуға болады. Курстар, тапсырмалар мен материалдар қалталары, чек-парақ аналитикасының бапталатын дашборды және тексерулер картасы қосылды. Сондай-ақ авторлық туралы белгі және қолданбаны орнату сілтемесі қосылды.
+- ZH · 清单中的评论可以语音输入或录音。新增了课程、任务和资料文件夹，可配置的清单分析看板和检查地图。此外还新增了作者署名和应用安装链接。
 
 ## PR 575–579 · Changed · Folder access, themes and scale editor
 
@@ -102,12 +88,26 @@ The text says what is new for the user and, when needed, what an administrator s
 - KK · Қалта барлық бөлімде бір терезеде жасалады және бапталады: түсі және барлығына немесе таңдалған рөлдер мен қызметкерлерге қолжетімділік. Тақырыпты қол қойылған мәзірден таңдауға болады, көру қабілеті нашарларға арналған контрасты тақырып бар. Бағалау шкаласының редакторы айқындала түсті.
 - ZH · 所有板块使用同一个窗口创建和设置文件夹：颜色，以及对所有人或指定角色、员工的访问权限。主题通过带文字的菜单选择，并提供面向低视力用户的高对比度主题。评分量表编辑器更清晰。
 
-## PR 583–584 · Changed · Tests list and editor brought to the approved design
+## PR 565–570, 573 · Changed · Unified modern look
 
-- RU · Список тестов и карточка вопроса приведены к утверждённому макету. Баллы вопроса из банка принадлежат тесту. Самостоятельный тест назначают администратор, автор и руководитель (своей команде), а также названные автором роли и сотрудники.
-- EN · The test list and the question card follow the approved design. Points of a bank question belong to the test. A standalone test is assigned by an administrator, the author and a manager (to their own team), and by roles and employees the author names.
-- KK · Тестер тізімі мен сұрақ карточкасы бекітілген макетке келтірілді. Банктегі сұрақтың балдары тестке тиесілі. Дербес тестті әкімші, автор және басшы (өз тобына), сондай-ақ автор атаған рөлдер мен қызметкерлер тағайындайды.
-- ZH · 测验列表和题目卡片已按确认的设计调整。题库题目的分值归属于测验。独立测验由管理员、作者和经理（仅限本团队）分配，也可分配给作者指定的角色和员工。
+- RU · У приложения один спокойный современный вид: единые цвета, шрифты, кнопки, таблицы и формы, меню и шапка страницы. Добавлена тёмная тема.
+- EN · The app has one calm, modern look: shared colors, fonts, buttons, tables and forms, menu and page header. A dark theme was added.
+- KK · Қолданба бір сабырлы заманауи түрге ие болды: ортақ түстер, қаріптер, батырмалар, кестелер мен формалар, мәзір және бет тақырыбы. Қараңғы тақырып қосылды.
+- ZH · 应用拥有统一、沉稳的现代外观：统一的颜色、字体、按钮、表格和表单、菜单和页面标题。新增深色主题。
+
+## PR 522–544, 571 · Added · Tests module
+
+- RU · Тест стал самостоятельным модулем: папки, поиск и фильтры, редактор одной страницей со всеми типами вопросов, банк вопросов, ручная проверка ответов, прохождение без потери ответов, настраиваемая аналитика, выгрузки и отчёт по попытке сотрудника.
+- EN · A test became a standalone module: folders, search and filters, a one-page editor with every question type, a question bank, manual answer review, taking a test without losing answers, configurable analytics, exports and a report on an employee's attempt.
+- KK · Тест дербес модуль болды: қалталар, іздеу және сүзгілер, барлық сұрақ түрлері бар бір беттік редактор, сұрақтар банкі, жауаптарды қолмен тексеру, жауаптарды жоғалтпай тапсыру, бапталатын аналитика, экспорт және қызметкердің әрекеті бойынша есеп.
+- ZH · 测验成为独立模块：文件夹、搜索和筛选、支持全部题型的单页编辑器、题库、人工批阅、作答不丢失、可配置的分析、导出，以及员工作答报告。
+
+## PR 487–507 · Added · User accounts and sign-in
+
+- RU · Пользователя приглашают по письму и он сам задаёт пароль; есть политика паролей, защита входа от подбора, журнал входов и устройств, архив, профиль, импорт из файла, массовые действия, настраиваемые поля, вход и активация по QR-коду и карточка сотрудника по сканированию бейджа.
+- EN · Users are invited by email and set their own password. Added a password policy, brute-force protection for sign-in, a sign-in and device log, archive, profile, file import, bulk actions, custom fields, sign-in and activation by QR code, and an employee card opened by scanning a badge.
+- KK · Пайдаланушыны хатпен шақырады, ол құпиясөзін өзі қояды. Құпиясөз саясаты, кіруді іріктеуден қорғау, кіру және құрылғылар журналы, мұрағат, профиль, файлдан импорт, жаппай әрекеттер, баптанатын өрістер, QR-код арқылы кіру және іске қосу, бейдж сканерлегенде қызметкер карточкасы қосылды.
+- ZH · 通过邮件邀请用户，由用户自行设置密码。新增密码策略、登录防暴力破解、登录和设备记录、归档、个人资料、文件导入、批量操作、自定义字段、二维码登录与激活，以及扫描工牌打开员工卡片。
 
 ## PR 479–486 · Added · Custom roles and permission sets
 
@@ -174,10 +174,10 @@ The text says what is new for the user and, when needed, what an administrator s
 
 ## PR 324–342 · Changed · Observation sessions: simpler scenarios and templates
 
-- RU · Исправлен невидимый текст в сессиях на телефоне. Список сессий получил фильтры и действия, мастер «Новая сессия» выбирает участников, у сессий есть индивидуальное расписание, редактирование и удаление. Дашборд руководителя показывает подразделения, есть выбор формулы пересчёта, экспорт отчётов, шаблоны листов, подсказки и пустые состояния. Включены Redis и отправка почты.
-- EN · Fixed invisible text in sessions on a phone. The session list got filters and actions, the "New session" wizard picks participants, sessions have an individual schedule, editing and deletion. The manager dashboard shows departments, and there is a choice of recalculation formula, report export, sheet templates, hints and empty states. Redis and email sending were enabled.
-- KK · Телефондағы сессиялардағы көрінбейтін мәтін түзетілді. Сессиялар тізімі сүзгілер мен әрекеттерге ие болды, «Жаңа сессия» шебері қатысушыларды таңдайды, сессияларда жеке кесте, өңдеу және жою бар. Басшы дашборды бөлімшелерді көрсетеді, қайта есептеу формуласын таңдау, есептерді экспорттау, парақ үлгілері, кеңестер және бос күйлер бар. Redis және пошта жіберу қосылды.
-- ZH · 修复了手机上场次内文字不可见的问题。场次列表增加筛选和操作，“新建场次”向导可选择参与者，场次支持个人日程、编辑和删除。经理看板显示各部门，并提供重新计算公式选择、报告导出、清单模板、提示和空状态。已启用 Redis 和邮件发送。
+- RU · Исправлен невидимый текст в сессиях на телефоне. Список сессий получил фильтры и действия, мастер «Новая сессия» выбирает участников, у сессий есть индивидуальное расписание, редактирование и удаление. Дашборд руководителя показывает подразделения, есть выбор формулы пересчёта, экспорт отчётов, шаблоны листов, подсказки и пустые состояния. Добавлена поддержка Redis и отправки почты.
+- EN · Fixed invisible text in sessions on a phone. The session list got filters and actions, the "New session" wizard picks participants, sessions have an individual schedule, editing and deletion. The manager dashboard shows departments, and there is a choice of recalculation formula, report export, sheet templates, hints and empty states. Support for Redis and email sending was added.
+- KK · Телефондағы сессиялардағы көрінбейтін мәтін түзетілді. Сессиялар тізімі сүзгілер мен әрекеттерге ие болды, «Жаңа сессия» шебері қатысушыларды таңдайды, сессияларда жеке кесте, өңдеу және жою бар. Басшы дашборды бөлімшелерді көрсетеді, қайта есептеу формуласын таңдау, есептерді экспорттау, парақ үлгілері, кеңестер және бос күйлер бар. Redis пен пошта жіберуге қолдау қосылды.
+- ZH · 修复了手机上场次内文字不可见的问题。场次列表增加筛选和操作，“新建场次”向导可选择参与者，场次支持个人日程、编辑和删除。经理看板显示各部门，并提供重新计算公式选择、报告导出、清单模板、提示和空状态。新增对 Redis 和邮件发送的支持。
 
 ## PR 309–323 · Changed · New look of the application and organization structure
 
@@ -244,7 +244,7 @@ The text says what is new for the user and, when needed, what an administrator s
 
 ## PR 1–48 · Added · Application foundation
 
-- RU · Заложена основа приложения: монорепозиторий с проверками в CI, API на NestJS и веб-приложение на React с четырьмя языками, база данных. Работают организации, пользователи и роли с проверкой прав, вход, группы, курсы, уроки и материалы, назначения, прогресс и тесты, сертификаты, массовое создание и импорт пользователей из CSV, регистрация организации с первым администратором, демо-данные.
-- EN · The application foundation was laid: a monorepo with CI checks, an API on NestJS and a React web app with four languages, and a database. Organizations, users and roles with rights checks, sign-in, groups, courses, lessons and materials, assignments, progress and tests, certificates, bulk creation and CSV import of users, organization registration with a first administrator, and demo data work.
-- KK · Қолданбаның негізі қаланды: CI тексерулері бар монорепозиторий, NestJS-тегі API және төрт тілді React веб-қолданбасы, дерекқор. Құқықтары тексерілетін ұйымдар, пайдаланушылар мен рөлдер, кіру, топтар, курстар, сабақтар мен материалдар, тағайындаулар, прогресс пен тесттер, сертификаттар, пайдаланушыларды жаппай жасау және CSV-ден импорттау, алғашқы әкімші бар ұйымды тіркеу, демо-деректер жұмыс істейді.
-- ZH · 搭建了应用的基础：带 CI 检查的单体仓库、基于 NestJS 的 API、支持四种语言的 React 网页应用以及数据库。已实现组织、用户和带权限检查的角色，登录，小组，课程、课时和资料，指派、进度和测验，证书，批量创建及 CSV 导入用户，带首位管理员的组织注册，以及演示数据。
+- RU · Заложена основа приложения: монорепозиторий с проверками в CI, API на NestJS и веб-приложение на React с переводами интерфейса, база данных. Работают организации, пользователи и роли с проверкой прав, вход, группы, курсы, уроки и материалы, назначения, прогресс и тесты, сертификаты, массовое создание и импорт пользователей из CSV, регистрация организации с первым администратором, демо-данные.
+- EN · The application foundation was laid: a monorepo with CI checks, an API on NestJS and a React web app with interface translations, and a database. Organizations, users and roles with rights checks, sign-in, groups, courses, lessons and materials, assignments, progress and tests, certificates, bulk creation and CSV import of users, organization registration with a first administrator, and demo data work.
+- KK · Қолданбаның негізі қаланды: CI тексерулері бар монорепозиторий, NestJS-тегі API және интерфейс аудармалары бар React веб-қолданбасы, дерекқор. Құқықтары тексерілетін ұйымдар, пайдаланушылар мен рөлдер, кіру, топтар, курстар, сабақтар мен материалдар, тағайындаулар, прогресс пен тесттер, сертификаттар, пайдаланушыларды жаппай жасау және CSV-ден импорттау, алғашқы әкімші бар ұйымды тіркеу, демо-деректер жұмыс істейді.
+- ZH · 搭建了应用的基础：带 CI 检查的单体仓库、基于 NestJS 的 API、支持界面翻译的 React 网页应用以及数据库。已实现组织、用户和带权限检查的角色，登录，小组，课程、课时和资料，指派、进度和测验，证书，批量创建及 CSV 导入用户，带首位管理员的组织注册，以及演示数据。
