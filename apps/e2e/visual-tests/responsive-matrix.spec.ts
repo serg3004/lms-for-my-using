@@ -203,7 +203,7 @@ for (const width of [390, 1280]) {
 for (const width of [390, 1280]) test(`sign-in by employee number is responsive at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height }); await installIdentityMocks(page);
   await page.goto('/login');
-  await page.getByRole('button', { name: 'По табельному номеру' }).click();
+  await page.getByRole('button', { name: 'Табельный номер', exact: true }).click();
   await expect(page.getByLabel('Табельный номер')).toBeVisible();
   await expectNoPageOverflow(page);
   await expectVisualMatch(page, `login-by-number-${width}`, false, { maxDiffPixels: 3000 });

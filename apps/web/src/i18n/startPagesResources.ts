@@ -19,7 +19,7 @@ export const startPagesResources: Record<'ru' | 'en' | 'kk' | 'zh', Texts> = {
   ru: {
     methodEmail: 'Почта', methodNumber: 'Табельный номер', methodQr: 'QR',
     fullName: 'Ф.И.О.', fullNamePlaceholder: 'Полностью, как в удостоверении личности', fullNameHint: 'Номер и Ф.И.О. только находят вашу запись. Войти можно только с паролем.',
-    remember: 'Запомнить организацию, номер и Ф.И.О. на этом устройстве',
+    remember: 'Запомнить организацию на этом устройстве',
     orgQr: {
       hint: 'Введите ID организации и наведите камеру телефона на QR. На телефоне откроется вход, останется ввести номер, Ф.И.О. и пароль.',
       needOrganization: 'Введите ID организации, чтобы получить QR.', imageLabel: 'QR для входа с телефона', openLink: 'Открыть вход на этом устройстве',
@@ -40,7 +40,7 @@ export const startPagesResources: Record<'ru' | 'en' | 'kk' | 'zh', Texts> = {
   en: {
     methodEmail: 'Email', methodNumber: 'Employee number', methodQr: 'QR',
     fullName: 'Full name', fullNamePlaceholder: 'In full, as on your ID document', fullNameHint: 'The number and the full name only find your record. You can sign in only with the password.',
-    remember: 'Remember the organization, number and full name on this device',
+    remember: 'Remember the organization on this device',
     orgQr: {
       hint: 'Enter the organization ID and point your phone camera at the QR. The sign-in opens on the phone; enter the number, full name and password.',
       needOrganization: 'Enter the organization ID to get the QR.', imageLabel: 'QR code to sign in from a phone', openLink: 'Open sign-in on this device',
@@ -61,7 +61,7 @@ export const startPagesResources: Record<'ru' | 'en' | 'kk' | 'zh', Texts> = {
   kk: {
     methodEmail: 'Пошта', methodNumber: 'Табель нөмірі', methodQr: 'QR',
     fullName: 'Т.А.Ә.', fullNamePlaceholder: 'Жеке куәлікте жазылғандай толық', fullNameHint: 'Нөмір мен Т.А.Ә. тек жазбаңызды табады. Тек құпиясөзбен кіруге болады.',
-    remember: 'Ұйымды, нөмірді және Т.А.Ә. осы құрылғыда есте сақтау',
+    remember: 'Ұйымды осы құрылғыда есте сақтау',
     orgQr: {
       hint: 'Ұйым ID енгізіп, телефон камерасын QR-ға бағыттаңыз. Телефонда кіру беті ашылады, нөмірді, Т.А.Ә. және құпиясөзді енгізу жеткілікті.',
       needOrganization: 'QR алу үшін ұйым ID енгізіңіз.', imageLabel: 'Телефоннан кіруге арналған QR', openLink: 'Кіруді осы құрылғыда ашу',
@@ -82,7 +82,7 @@ export const startPagesResources: Record<'ru' | 'en' | 'kk' | 'zh', Texts> = {
   zh: {
     methodEmail: '邮箱', methodNumber: '工号', methodQr: '二维码',
     fullName: '姓名', fullNamePlaceholder: '与身份证件一致的全名', fullNameHint: '工号和姓名只用于查找您的记录，只有输入密码才能登录。',
-    remember: '在此设备上记住组织、工号和姓名',
+    remember: '在此设备上记住组织',
     orgQr: {
       hint: '输入组织 ID，用手机摄像头扫描二维码。手机上会打开登录页，输入工号、姓名和密码即可。',
       needOrganization: '输入组织 ID 以获取二维码。', imageLabel: '用于手机登录的二维码', openLink: '在此设备上打开登录',

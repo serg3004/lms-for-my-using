@@ -44,8 +44,8 @@ export class OrganizationsController {
   /** Before `:id`: no sign-in, so the sign-in page can show the organization's own background. Gives only picture addresses and dimming. */
   @Get('start-pages')
   @PublicAccess()
-  getPublicStartPages(@Query('organization') organization: string | undefined) {
-    if (!organization || organization.length > 100) throw new BadRequestException('organization is required');
+  getPublicStartPages(@Query('organization') organization: unknown) {
+    if (typeof organization !== 'string' || organization.length === 0 || organization.length > 100) throw new BadRequestException('organization is required');
     return this.organizationsService.getPublicStartPages(organization);
   }
 

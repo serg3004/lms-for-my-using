@@ -68,19 +68,23 @@ describe('sign-in page rework (PR 617)', () => {
     expect(input('email')).toBeNull();
   });
 
-  it('remembers organization, number and full name (never the password) and fills them next time', async () => {
+  it('remembers only the organization: number and full name are personal data and stay off a shared device', async () => {
     await show('/login?org=demo&method=number');
     type('employeeNumber', '10245');
     type('lastName', 'Каримова Айгуль');
     type('password', 'Own-Pass7!');
     await act(async () => { host!.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); await new Promise((resolve) => setTimeout(resolve, 10)); });
     const stored = localStorage.getItem('lms-remembered-employee') ?? '';
-    expect(JSON.parse(stored)).toEqual({ organizationId: 'demo', employeeNumber: '10245', lastName: 'Каримова Айгуль' });
+    expect(JSON.parse(stored)).toEqual({ organizationId: 'demo' });
+    expect(stored).not.toContain('10245');
+    expect(stored).not.toContain('Каримова');
     expect(stored).not.toContain('Own-Pass7!');
     act(() => root?.unmount()); host?.remove();
     await show('/login');
-    expect(input('employeeNumber').value).toBe('10245');
-    expect(input('lastName').value).toBe('Каримова Айгуль');
+    expect(input('organizationId').value).toBe('demo');
+    await act(async () => { method('Табельный номер').click(); });
+    expect(input('employeeNumber').value).toBe('');
+    expect(input('lastName').value).toBe('');
   });
 
   it('puts the picture of the organization behind the page', async () => {

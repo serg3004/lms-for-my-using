@@ -15,6 +15,31 @@ import { BadgePolicyInput, CreateOrganizationInput, LoginProtectionInput, Organi
 
 type StoredBackground = { objectKey: string; mimeType: string };
 type StoredStartBackgrounds = Partial<Record<StartBackgroundPage, StoredBackground>> & { dim?: number };
+/** Reads and replaces one page by fixed property names only, never by a name that arrives with the request. */
+function pickBackground(current: StoredStartBackgrounds, page: StartBackgroundPage): StoredBackground | undefined {
+  switch (page) {
+    case 'all': return current.all;
+    case 'login': return current.login;
+    case 'activate': return current.activate;
+    case 'badge': return current.badge;
+  }
+}
+
+function replaceBackground(current: StoredStartBackgrounds, page: StartBackgroundPage, value: StoredBackground | undefined): StoredStartBackgrounds {
+  const keep = (key: StartBackgroundPage) => (page === key ? value : current[key]);
+  const next: StoredStartBackgrounds = {};
+  const all = keep('all');
+  const login = keep('login');
+  const activate = keep('activate');
+  const badge = keep('badge');
+  if (all) next.all = all;
+  if (login) next.login = login;
+  if (activate) next.activate = activate;
+  if (badge) next.badge = badge;
+  if (current.dim !== undefined) next.dim = current.dim;
+  return next;
+}
+
 type StoredThemeSettings = Partial<ThemeSettingsInput> & { logoObjectKey?: string; logoMimeType?: string; startBackgrounds?: StoredStartBackgrounds };
 
 const DEFAULT_BACKGROUND_DIM = 45;
@@ -410,12 +435,11 @@ export class OrganizationsService {
 
   async uploadStartBackground(organizationId: string, page: StartBackgroundPage, file: Express.Multer.File) {
     const existing = (await this.findRawThemeSettings(organizationId)) as StoredThemeSettings | null;
-    const backgrounds: StoredStartBackgrounds = { ...(existing?.startBackgrounds ?? {}) };
-    const previous = backgrounds[page];
+    const current: StoredStartBackgrounds = existing?.startBackgrounds ?? {};
+    const previous = pickBackground(current, page);
 
     const objectKey = await this.uploadService.uploadOrganizationBackground(file, organizationId);
-    backgrounds[page] = { objectKey, mimeType: file.mimetype };
-    const updated = await this.saveStartBackgrounds(organizationId, existing, backgrounds);
+    const updated = await this.saveStartBackgrounds(organizationId, existing, replaceBackground(current, page, { objectKey, mimeType: file.mimetype }));
 
     if (previous) await this.uploadService.deleteObject(previous.objectKey).catch(() => undefined);
     return { themeSettings: await this.withResolvedLogoUrl(this.toStoredThemeSettings(updated)) };
@@ -423,12 +447,11 @@ export class OrganizationsService {
 
   async removeStartBackground(organizationId: string, page: StartBackgroundPage) {
     const existing = (await this.findRawThemeSettings(organizationId)) as StoredThemeSettings | null;
-    const backgrounds: StoredStartBackgrounds = { ...(existing?.startBackgrounds ?? {}) };
-    const previous = backgrounds[page];
+    const current: StoredStartBackgrounds = existing?.startBackgrounds ?? {};
+    const previous = pickBackground(current, page);
     if (!previous) return { themeSettings: await this.withResolvedLogoUrl(existing as unknown as Prisma.JsonValue) };
 
-    delete backgrounds[page];
-    const updated = await this.saveStartBackgrounds(organizationId, existing, backgrounds);
+    const updated = await this.saveStartBackgrounds(organizationId, existing, replaceBackground(current, page, undefined));
     await this.uploadService.deleteObject(previous.objectKey).catch(() => undefined);
     return { themeSettings: await this.withResolvedLogoUrl(this.toStoredThemeSettings(updated)) };
   }

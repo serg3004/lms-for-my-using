@@ -31,20 +31,22 @@ type LoginLocationState = {
 };
 
 const REMEMBERED_LOGIN_KEY = 'lms-remembered-login';
-/** PR 617: organization, employee number and full name are not secrets (the password decides), so they may be kept on this device. */
+/** PR 617: only the organization is kept on this device. The number and the full name are personal data and a shared tablet must not show them to the next person; the browser's own autofill offers them to their owner. */
 const REMEMBERED_EMPLOYEE_KEY = 'lms-remembered-employee';
 
-type RememberedEmployee = Pick<LoginFormState, 'organizationId' | 'employeeNumber' | 'lastName'>;
+type RememberedEmployee = Pick<LoginFormState, 'organizationId'>;
 
 function getRememberedEmployee(): RememberedEmployee | null {
   try {
     const parsed = JSON.parse(localStorage.getItem(REMEMBERED_EMPLOYEE_KEY) ?? 'null') as Partial<RememberedEmployee> | null;
-    if (!parsed || typeof parsed.organizationId !== 'string' || typeof parsed.employeeNumber !== 'string' || typeof parsed.lastName !== 'string') return null;
-    return { organizationId: parsed.organizationId, employeeNumber: parsed.employeeNumber, lastName: parsed.lastName };
+    if (!parsed || typeof parsed.organizationId !== 'string') return null;
+    return { organizationId: parsed.organizationId };
   } catch {
     return null;
   }
 }
+
+const ORGANIZATION_KEY = /^[\p{L}\p{N}._-]{1,100}$/u;
 
 /** The link of the organization QR: `/login?org=<id or short name>&method=number`. */
 export function loginLinkFor(origin: string, organization: string) {
@@ -53,7 +55,8 @@ export function loginLinkFor(origin: string, organization: string) {
 
 function OrganizationQr({ organization, t }: { organization: string; t: (key: string) => string }) {
   const trimmed = organization.trim();
-  const link = trimmed ? loginLinkFor(window.location.origin, trimmed) : '';
+  // An organization id or short name is letters, digits, dots, dashes and underscores: anything else makes no link.
+  const link = ORGANIZATION_KEY.test(trimmed) ? loginLinkFor(window.location.origin, trimmed) : '';
   const image = useMemo(() => (link ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrSvg(link))}` : null), [link]);
   return (
     <div className="login-qr">
@@ -97,8 +100,8 @@ function getInitialLoginFormState(search: string): LoginFormState {
     organizationId: linked || rememberedLogin?.organizationId || rememberedEmployee?.organizationId || '',
     email: rememberedLogin?.email ?? '',
     password: '',
-    employeeNumber: linked ? '' : rememberedEmployee?.employeeNumber ?? '',
-    lastName: linked ? '' : rememberedEmployee?.lastName ?? '',
+    employeeNumber: '',
+    lastName: '',
   };
 }
 
@@ -217,7 +220,7 @@ export function LoginPage() {
       if (byNumber) {
         localStorage.removeItem(REMEMBERED_LOGIN_KEY);
         if (rememberMe) {
-          localStorage.setItem(REMEMBERED_EMPLOYEE_KEY, JSON.stringify({ organizationId: formState.organizationId.trim(), employeeNumber: formState.employeeNumber.trim(), lastName: formState.lastName.trim() }));
+          localStorage.setItem(REMEMBERED_EMPLOYEE_KEY, JSON.stringify({ organizationId: formState.organizationId.trim() }));
         } else {
           localStorage.removeItem(REMEMBERED_EMPLOYEE_KEY);
         }
@@ -322,7 +325,7 @@ export function LoginPage() {
                   <input
                     aria-describedby={validationErrors.employeeNumber ? 'employeeNumber-error' : 'login-number-hint'}
                     aria-invalid={Boolean(validationErrors.employeeNumber)}
-                    autoComplete="off"
+                    autoComplete="username"
                     id="employeeNumber"
                     name="employeeNumber"
                     onChange={updateField('employeeNumber')}
