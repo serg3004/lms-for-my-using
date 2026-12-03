@@ -6,7 +6,8 @@ import { ApiClientError } from '../../shared/apiClient.js';
 import { reportReaderInteraction } from '../longread-reader/readerInteractionEvent.js';
 
 const errorKey = (cause: unknown) => cause instanceof ApiClientError && cause.status === 409 ? 'longreadProgress.changed' : 'longreadProgress.failed';
-type Runtime = { data: LongreadReaderDocument; busy: boolean; action: (blockId?: string, onSuccess?: () => void) => Promise<void>; refresh: () => Promise<void> };
+type Reward = 'chapter' | 'longread';
+type Runtime = { reward: Reward | null; data: LongreadReaderDocument; busy: boolean; action: (blockId?: string, onSuccess?: () => void) => Promise<void>; refresh: () => Promise<void> };
 const Context = createContext<Runtime | null>(null);
 export const useCompletion = () => useContext(Context);
 export function CompletionReasons({ reasons }: { reasons: CompletionReason[] }) {
@@ -17,8 +18,9 @@ export function CompletionReasons({ reasons }: { reasons: CompletionReason[] }) 
 export function CompletionRuntime({ data, onUpdate, children }: { data: LongreadReaderDocument; onUpdate?: (value: LongreadReaderDocument) => void; children: ReactNode }) {
   const [busy, setBusy] = useState(false), [error, setError] = useState(''); const inFlight = useRef(false), active = useRef(true), latest = useRef(data), reads = useRef(0); latest.current = data;
   const { t } = useTranslation();
+  const [reward, setReward] = useState<Reward | null>(null);
   useEffect(() => { active.current = true; return () => { active.current = false; }; }, []);
-  useEffect(() => { reads.current++; setError(''); }, [data.lessonId, data.version, data.navigation.chapter, data.preview, data.language?.requested]);
+  useEffect(() => { reads.current++; setError(''); setReward(null); }, [data.lessonId, data.version, data.navigation.chapter, data.preview, data.language?.requested]);
   const isCurrent = useCallback((doc: LongreadReaderDocument, request: number) => active.current && request === reads.current && latest.current.lessonId === doc.lessonId && latest.current.version === doc.version && latest.current.navigation.chapter === doc.navigation.chapter && latest.current.preview === doc.preview && latest.current.language?.requested === doc.language?.requested, []);
   const refresh = useCallback(async () => {
     const doc = latest.current;
@@ -44,11 +46,21 @@ export function CompletionRuntime({ data, onUpdate, children }: { data: Longread
   const action = async (blockId?: string, onSuccess?: () => void) => {
     if (inFlight.current || data.preview || data.version === null) return;
     inFlight.current = true; const request = ++reads.current; setBusy(true); setError('');
-    try { const next = await completeLongreadChapter(data.lessonId, { version: data.version, chapter: data.navigation.chapter, ...(blockId ? { blockId } : {}), ...(data.language ? { language: data.language.requested } : {}) }); if (isCurrent(data, request)) { onSuccess?.(); onUpdate?.(next); } }
+    try {
+      const anchor = data.navigation.chapter;
+      const next = await completeLongreadChapter(data.lessonId, { version: data.version, chapter: anchor, ...(blockId ? { blockId } : {}), ...(data.language ? { language: data.language.requested } : {}) });
+      if (isCurrent(data, request)) {
+        const wasDone = data.completion?.chapters.find((chapter) => chapter.anchor === anchor)?.completedAt;
+        const isDone = next.completion?.chapters.find((chapter) => chapter.anchor === anchor)?.completedAt;
+        if (!wasDone && isDone) setReward(next.completion?.completed && !data.completion?.completed ? 'longread' : 'chapter');
+        onSuccess?.();
+        onUpdate?.(next);
+      }
+    }
     catch (cause) { if (isCurrent(data, request)) setError(errorKey(cause)); }
     finally { inFlight.current = false; if (active.current) setBusy(false); }
   };
-  return <Context.Provider value={{ data, busy, action, refresh }}>{children}{error && <div role="alert"><p>{t(error)}</p><button type="button" className="admin-btn admin-btn--secondary" onClick={() => void refresh()}>{t('longread.retry')}</button></div>}</Context.Provider>;
+  return <Context.Provider value={{ data, busy, action, refresh, reward }}>{children}{error && <div role="alert"><p>{t(error)}</p><button type="button" className="admin-btn admin-btn--secondary" onClick={() => void refresh()}>{t('longread.retry')}</button></div>}</Context.Provider>;
 }
 export function ContinueBlock({ blockId, content }: { blockId?: string; content?: unknown }) {
   const runtime = useCompletion(), { t } = useTranslation();
@@ -62,9 +74,10 @@ export function ContinueBlock({ blockId, content }: { blockId?: string; content?
     {data.preview && <p>{t('longreadProgress.preview')}</p>}
   </section>;
 }
-export function CompletionStatus({ completion, currentAnchor, report = false }: { completion: LongreadCompletion; currentAnchor?: string; report?: boolean }) {
+export function CompletionStatus({ completion, currentAnchor, report = false, reward = false }: { completion: LongreadCompletion; currentAnchor?: string; report?: boolean; reward?: boolean }) {
   const { t } = useTranslation(), runtime = useCompletion();
   const current = completion.chapters.find((c) => c.anchor === currentAnchor), reasons = current ? current.reasons : completion.chapters.filter((c) => c.required && !c.completedAt).flatMap((c) => c.reasons);
+  const celebration = reward ? runtime?.reward : null;
   return <section aria-label={t('longreadProgress.status')} style={{ marginBlock: 16, overflowWrap: 'anywhere', whiteSpace: 'normal', maxWidth: '100%' }}>
     {report && <>
       <h3>{t(completion.completed ? 'longreadProgress.done' : 'longreadProgress.incomplete')}</h3>
@@ -73,7 +86,9 @@ export function CompletionStatus({ completion, currentAnchor, report = false }: 
     {report ? <ul>{completion.chapters.map((chapter) => <li key={chapter.anchor}><strong>{chapter.title ?? chapter.anchor}</strong> · {t(chapter.completedAt ? 'longreadProgress.done' : 'longreadProgress.incomplete')}{chapter.required ? ` · ${t('longreadExercises.required')}` : ''}<CompletionReasons reasons={chapter.reasons} /></li>)}</ul> : reasons.length > 0 && <CompletionReasons reasons={reasons} />}
     {!report && runtime && current && <>
       {current.completedAt
-        ? <p role="status">{t('longreadProgress.chapterDone')}</p>
+        ? <p role="status" className={celebration ? 'lr-chapter-reward' : undefined}>
+          {celebration ? t(`longreadPresentation.celebrate.${celebration}`) : t('longreadProgress.chapterDone')}
+        </p>
         : <button type="button" className="admin-btn admin-btn--primary" style={{ minHeight: 44 }} disabled={runtime.busy || !!reasons.length} onClick={() => void runtime.action()}>{t('longreadProgress.completeChapter')}</button>}
     </>}
   </section>;

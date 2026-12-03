@@ -4619,6 +4619,20 @@
       "siteName": "Название сайта"
     }
   },
+  "longreadPresentation": {
+    "slides": "Режим «Слайды»",
+    "transition": "Переход между главами",
+    "transitionAuto": "Автоматически (в слайдах)",
+    "transitionFade": "Плавное появление",
+    "transitionNone": "Без анимации",
+    "reward": "Поощрение за завершение",
+    "tools": "Главы и инструменты чтения",
+    "slideNumber": "Слайд {{current}} из {{total}}",
+    "celebrate": {
+      "chapter": "Отлично, глава завершена!",
+      "longread": "Поздравляем, лонгрид завершён!"
+    }
+  },
   "longreadReader": {
     "progress": "Пройдено {{completed}} из {{total}} обязательных глав",
     "chapterCurrent": "Текущая",

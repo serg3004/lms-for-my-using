@@ -71,6 +71,9 @@ export const longreadSettingsSchema = z.object({
   languageVersions: z.partialRecord(z.enum(['ru', 'en', 'kk', 'zh']), languageVersionSchema).optional(),
   allowCopy: z.boolean().default(true),
   allowPrint: z.boolean().default(false),
+  slides: z.boolean().optional(),
+  chapterTransition: z.enum(['none', 'fade']).optional(),
+  chapterReward: z.boolean().optional(),
   /** PR 561: for a later SCORM/xAPI package (view term, no printing); stored and carried with the longread, applied by no one yet. */
   package: longreadPackageSettingsSchema.optional(),
   cover: imageContentSchema.nullable().optional(),

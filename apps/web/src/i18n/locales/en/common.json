@@ -4619,6 +4619,20 @@
       "siteName": "Site name"
     }
   },
+  "longreadPresentation": {
+    "slides": "Slide mode",
+    "transition": "Chapter transition",
+    "transitionAuto": "Automatic (in slide mode)",
+    "transitionFade": "Fade in",
+    "transitionNone": "No animation",
+    "reward": "Completion reward",
+    "tools": "Chapters and reading tools",
+    "slideNumber": "Slide {{current}} of {{total}}",
+    "celebrate": {
+      "chapter": "Well done, chapter complete!",
+      "longread": "Congratulations, longread complete!"
+    }
+  },
   "longreadReader": {
     "progress": "{{completed}} of {{total}} required chapters completed",
     "chapterCurrent": "Current",

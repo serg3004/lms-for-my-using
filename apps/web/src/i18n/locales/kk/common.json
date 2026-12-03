@@ -4619,6 +4619,20 @@
       "siteName": "Сайт атауы"
     }
   },
+  "longreadPresentation": {
+    "slides": "«Слайдтар» режимі",
+    "transition": "Тараулар арасындағы ауысу",
+    "transitionAuto": "Автоматты (слайдтар режимінде)",
+    "transitionFade": "Біртіндеп пайда болу",
+    "transitionNone": "Анимациясыз",
+    "reward": "Аяқтағаны үшін марапат",
+    "tools": "Тараулар және оқу құралдары",
+    "slideNumber": "{{total}} слайдтың {{current}}-сі",
+    "celebrate": {
+      "chapter": "Жарайсыз, тарау аяқталды!",
+      "longread": "Құттықтаймыз, лонгрид аяқталды!"
+    }
+  },
   "longreadReader": {
     "progress": "{{total}} міндетті тараудың {{completed}}-і аяқталды",
     "chapterCurrent": "Ағымдағы",

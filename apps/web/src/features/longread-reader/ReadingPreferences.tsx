@@ -5,7 +5,7 @@ const sizes = [100, 125, 150, 175, 200];
 const spacings = [1.65, 1.8, 2];
 const widths = [48, 68, 88];
 const defaults = { size: 100, spacing: 1.65, width: 68, easyFont: false, contrast: false };
-type Preferences = typeof defaults;
+type Preferences = typeof defaults & { slides?: boolean; chapterReward?: boolean };
 
 function load(key?: string): Preferences {
   if (!key) return defaults;
@@ -18,6 +18,8 @@ function load(key?: string): Preferences {
       width: widths.includes(saved.width) ? saved.width : defaults.width,
       easyFont: saved.easyFont === true,
       contrast: saved.contrast === true,
+      slides: typeof saved.slides === 'boolean' ? saved.slides : undefined,
+      chapterReward: typeof saved.chapterReward === 'boolean' ? saved.chapterReward : undefined,
     };
   } catch { return defaults; }
 }
@@ -49,7 +51,7 @@ export function readingStyles(preferences: Preferences) {
   } as CSSProperties;
 }
 
-export function ReadingPreferences({ preferences, update }: ReturnType<typeof useReadingPreferences>) {
+export function ReadingPreferences({ preferences, update, slides, chapterReward }: ReturnType<typeof useReadingPreferences> & { slides: boolean; chapterReward: boolean }) {
   const { t } = useTranslation();
   return <details className="lr-reading-preferences">
     <summary className="lr-reader-summary">{t('longreadAccessibility.preferences')}</summary>
@@ -72,5 +74,9 @@ export function ReadingPreferences({ preferences, update }: ReturnType<typeof us
       onChange={(event) => update({ easyFont: event.target.checked })} /> {t('longreadAccessibility.easyFont')}</label>
     <label><input type="checkbox" checked={preferences.contrast}
       onChange={(event) => update({ contrast: event.target.checked })} /> {t('longreadAccessibility.highContrast')}</label>
+    <label><input type="checkbox" checked={slides}
+      onChange={(event) => update({ slides: event.target.checked })} /> {t('longreadPresentation.slides')}</label>
+    <label><input type="checkbox" checked={chapterReward}
+      onChange={(event) => update({ chapterReward: event.target.checked })} /> {t('longreadPresentation.reward')}</label>
   </details>;
 }

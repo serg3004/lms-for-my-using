@@ -31,6 +31,18 @@ export function ReaderSettings({ settings, onChange, target, inline = false }: {
         <option value="">{t('longreadReader.gradingTestNone')}</option>
         {tests.map((test) => <option key={test.id} value={test.id}>{test.title}</option>)}
       </select></div>}
+      <label><input style={{ width: 'auto' }} type="checkbox" checked={settings.slides === true} onChange={(event) => onChange({ slides: event.target.checked })} /> {t('longreadPresentation.slides')}</label>
+      <div><label htmlFor="lr-transition">{t('longreadPresentation.transition')}</label>
+        <select id="lr-transition" value={settings.chapterTransition ?? ''} onChange={(event) => {
+          const value = event.target.value;
+          onChange({ chapterTransition: value === 'fade' || value === 'none' ? value : undefined });
+        }}>
+          <option value="">{t('longreadPresentation.transitionAuto')}</option>
+          <option value="fade">{t('longreadPresentation.transitionFade')}</option>
+          <option value="none">{t('longreadPresentation.transitionNone')}</option>
+        </select>
+      </div>
+      <label><input style={{ width: 'auto' }} type="checkbox" checked={settings.chapterReward === true} onChange={(event) => onChange({ chapterReward: event.target.checked })} /> {t('longreadPresentation.reward')}</label>
       <label><input style={{ width: 'auto' }} type="checkbox" checked={settings.allowCopy} onChange={(event) => onChange({ allowCopy: event.target.checked })} /> {t('longreadReader.allowCopy')}</label>
       <label><input style={{ width: 'auto' }} type="checkbox" checked={settings.allowPrint === true} onChange={(event) => onChange({ allowPrint: event.target.checked })} /> {t('longreadReader.allowPrint')}</label>
     </div>;

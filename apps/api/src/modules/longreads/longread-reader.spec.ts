@@ -13,6 +13,12 @@ describe('longread reader projection and input boundary', () => {
     expect(longreadSettingsSchema.parse({ allowPrint: true, allowCopy: false }).allowPrint).toBe(true);
     expect(longreadSettingsSchema.safeParse({ allowPrint: 'true' }).success).toBe(false);
   });
+  it('accepts optional presentation settings and rejects unknown transitions', () => {
+    const presentation = { slides: true, chapterTransition: 'fade', chapterReward: true };
+    expect(longreadSettingsSchema.parse(presentation)).toMatchObject(presentation);
+    expect(longreadSettingsSchema.parse({})).not.toHaveProperty('slides');
+    expect(longreadSettingsSchema.safeParse({ chapterTransition: 'spin' }).success).toBe(false);
+  });
   it('fails closed on malformed/version-mismatched reading state and bounds the frontier', () => {
     for (const raw of [null, [], { version: 3, maxReached: 2, chapter: 'three' }, { version: 4, maxReached: -1, chapter: 'three' }]) expect(readingState(snapshot, raw)).toMatchObject({ chapter: 'one', maxReached: 0, headingIndex: null });
     expect(readingState(snapshot, { version: 4, maxReached: 200, chapter: 'three', headingIndex: 999 })).toMatchObject({ maxReached: 2, headingIndex: null });

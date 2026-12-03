@@ -4,7 +4,7 @@ import { LongreadMediaContext, MediaImage } from '../longread-files/Media.js';
 import { MediaPlaybackProvider } from '../longread-media/MediaPlayback.js';
 import { ThemeFontFaces } from '../longread-theme/FontFaces.js';
 import { readBackground, themeProps } from '../longread-theme/model.js';
-import { lazy, Suspense, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type TouchEvent } from 'react';
 import { MotionContext, readMotion } from '../longread-motion/model.js';
 import { SkipLink } from '../../shared/ui.js';
 import { useTranslation } from 'react-i18next';
@@ -33,11 +33,36 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
   const [tocOpen, setTocOpen] = useState(data.settings.tableOfContents === 'expanded');
   const reading = useReadingPreferences(data.preview ? undefined : readerId);
   const { easyFont, contrast } = reading.preferences;
+  const slides = reading.preferences.slides ?? data.settings.slides ?? false;
+  const chapterReward = reading.preferences.chapterReward ?? data.settings.chapterReward ?? false;
+  const fade = (data.settings.chapterTransition ?? (slides ? 'fade' : 'none')) === 'fade';
+  const chapterKey = JSON.stringify([data.lessonId, data.version, data.navigation.chapter]);
+  const layoutOffset = useRef<number | null>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const previousChapter = useRef(chapterKey);
   const marks = useReaderMarks(data.lessonId, !data.preview && data.version !== null);
   const [jump, setJump] = useState<{ id: string; n: number } | null>(null);
   const tocId = useId(), titleId = useId();
+  const chapterTitle = useRef<HTMLHeadingElement>(null);
   const section = useRef<HTMLElement>(null), article = useRef<HTMLElement>(null), focusAfterMove = useRef(false), lastRestore = useRef('');
   useReaderInteractions(article, data);
+  useLayoutEffect(() => {
+    if (layoutOffset.current === null) return;
+    const top = chapterTitle.current?.getBoundingClientRect().top;
+    if (top !== undefined && top !== layoutOffset.current) window.scrollBy(0, top - layoutOffset.current);
+    layoutOffset.current = null;
+  }, [slides]);
+  useEffect(() => {
+    const moved = previousChapter.current !== chapterKey;
+    previousChapter.current = chapterKey;
+    if (!moved || !fade || !article.current?.animate) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reduced.matches) return;
+    const animation = article.current.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+    const cancel = () => animation.cancel();
+    reduced.addEventListener('change', cancel);
+    return () => { cancel(); reduced.removeEventListener('change', cancel); };
+  }, [chapterKey, fade]);
   const chapter = data.chapters.find((item) => item.anchor === data.navigation.chapter);
   const contents = chapter ? chapterContents(chapter) : [];
   const hasToc = data.settings.tableOfContents !== 'off' && contents.length > 0;
@@ -49,7 +74,7 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
     if (!focusAfterMove.current && lastRestore.current === key) return;
     lastRestore.current = key;
     const frame = requestAnimationFrame(() => {
-      const target = index !== null ? document.getElementById(headingId(chapter.anchor, index)) : article.current?.querySelector<HTMLElement>('[data-chapter-title]');
+      const target = index !== null ? document.getElementById(headingId(chapter.anchor, index)) : chapterTitle.current;
       target?.scrollIntoView({ block: 'start' });
       if (focusAfterMove.current) target?.focus({ preventScroll: true });
       focusAfterMove.current = false;
@@ -99,8 +124,39 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
   const canPrint = !data.preview && data.settings.allowPrint === true;
   const lockedDescriptionId = `${tocId}-locked`;
   async function navigate(anchor: string, index?: number | null) {
-    if (busy) return;
+    if (busy || !allowed.has(anchor)) return;
     focusAfterMove.current = true; await onNavigate(anchor, index);
+  }
+  const previous = data.navigation.previousAnchor;
+  const next = data.navigation.nextAnchor;
+  function turnSlide(forward: boolean) {
+    const anchor = forward ? next : previous;
+    if (anchor) void navigate(anchor);
+  }
+  function handleSlideKey(event: KeyboardEvent<HTMLElement>) {
+    if (!slides || event.target !== chapterTitle.current
+      || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+      || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+    event.preventDefault();
+    turnSlide((event.key === 'ArrowRight') !== (data.settings.direction === 'rtl'));
+  }
+  function startSwipe(event: TouchEvent<HTMLElement>) {
+    touchStart.current = null;
+    if (!slides || event.touches.length !== 1 || !(event.target instanceof Element)) return;
+    const control = event.target.closest('button, a, input, select, textarea, iframe, video, audio, details, pre, table, [role], [tabindex]:not([data-chapter-title]), [contenteditable]');
+    if (control && event.currentTarget.contains(control)) return;
+    const touch = event.touches[0]!;
+    touchStart.current = { x: touch.clientX, y: touch.clientY };
+  }
+  function finishSwipe(event: TouchEvent<HTMLElement>) {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || event.touches.length || event.changedTouches.length !== 1 || window.getSelection()?.toString()) return;
+    const touch = event.changedTouches[0]!;
+    const x = touch.clientX - start.x;
+    if (Math.abs(x) >= 64 && Math.abs(x) > Math.abs(touch.clientY - start.y) * 2) {
+      turnSlide((x < 0) !== (data.settings.direction === 'rtl'));
+    }
   }
   async function goTo(anchor: string, blockId: string) {
     setJump({ id: blockId, n: Date.now() });
@@ -112,6 +168,45 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
       {entry.children.length > 0 && toc(entry.children)}
     </li>)}</ul>;
   }
+  const sidebar = <>
+    {!data.preview && <ReadChapter key={`${data.lessonId}:${data.version}:${chapter.anchor}`} article={article} />}
+    {completion && completion.requiredCount > 0 && <div aria-live="polite">
+      <label htmlFor={`${tocId}-progress`}>{t('longreadReader.progress', { completed: completion.completedCount, total: completion.requiredCount })}</label>
+      <progress id={`${tocId}-progress`} value={completion.completedCount} max={completion.requiredCount} />
+    </div>}
+    <nav className="lr-reading-chapters" aria-label={t('longread.chapters')}>
+      <ol role="list">
+        {data.chapters.map((item) => {
+          const current = item === chapter;
+          const locked = !allowed.has(item.anchor);
+          const done = completed.has(item.anchor);
+          const status = locked ? 'locked' : done ? 'completed' : 'available';
+          return <li key={item.anchor}>
+            <button className="ds-button ds-button--ghost" type="button" aria-current={current ? 'step' : undefined} aria-describedby={locked ? lockedDescriptionId : undefined} disabled={locked || busy}
+              onClick={() => !current && void navigate(item.anchor)}>
+              <bdi>{item.title}</bdi>
+              <small>{current && t('longreadReader.chapterCurrent')}{current && done && ' · '}{(!current || done) && t(`longreadReader.chapterStatus.${status}`)}</small>
+            </button>
+          </li>;
+        })}
+      </ol>
+    </nav>
+    {data.chapters.some((item) => !allowed.has(item.anchor)) && <p className="lr-locked-explanation" id={lockedDescriptionId}>
+      {prerequisite
+        ? t(completion ? 'longreadReader.unlockAfterCompletion' : 'longreadReader.unlockAfterReading', { chapter: prerequisite.title })
+        : t('longreadReader.unlockPrevious')}
+    </p>}
+    {/* PR 593 mounts the search control and the reader's saved places here. */}
+    {!data.preview && <div className="lr-reading-tools">
+      <div data-reader-search=""><ReaderSearch chapters={data.chapters} onGo={(anchor, blockId) => void goTo(anchor, blockId)} /></div>
+      <div data-reader-bookmarks=""><ReaderMarksPanel chapters={data.chapters} title={chapter.title} state={marks} onGo={(anchor, blockId) => void goTo(anchor, blockId)} /></div>
+      {canPrint && <button className="admin-btn admin-btn--secondary" style={control} type="button" disabled={busy} onClick={() => window.print()}>{t('longreadReader.printChapter')}</button>}
+    </div>}
+    {hasToc && <>
+      <button className="admin-btn admin-btn--secondary" style={control} type="button" aria-controls={tocId} aria-expanded={tocOpen} onClick={() => setTocOpen(!tocOpen)}>{t(tocOpen ? 'longreadReader.hideContents' : 'longreadReader.showContents')}</button>
+      <nav className="lr-reading-contents" id={tocId} hidden={!tocOpen} aria-label={t('longreadReader.contents')}>{toc(contents)}</nav>
+    </>}
+  </>;
   return <MotionContext.Provider value={motion}><CompletionRuntime data={data} onUpdate={onUpdate}><MediaPlaybackProvider key={data.lessonId}><LongreadMediaContext.Provider value={{ lessonId: data.lessonId, version: data.version }}><section ref={section} className={`longread-reader${look && !contrast ? ` ${look.className}` : look || easyFont ? ' lr-themed' : ''}`} dir={data.settings.direction} style={{ minWidth: 0, width: '100%', ...look?.style, ...readingStyles(reading.preferences), ...(contrast && { background: 'var(--color-background)', color: 'var(--color-text)' }) }} data-theme={contrast ? 'contrast' : undefined} aria-label={t('longreadReader.reader')}>
     <div className="lr-no-print"><SkipLink label={t('longreadAccessibility.skip')} targetId={titleId} /></div>
     <ThemeFontFaces theme={data.settings.theme} />
@@ -121,49 +216,23 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
     {animated && <Suspense fallback={null}><MotionLayer root={section} motion={motion} chapter={chapter.anchor} /></Suspense>}
     {safeImage(data.settings.cover) && cover(data.settings.cover)}
     {data.preview && <p role="note">{t('longreadReader.previewNotice')}</p>}
-    <div className="lr-print-layout lr-reading-layout">
+    <div className={`lr-print-layout lr-reading-layout${slides ? ' lr-slides' : ''}`}>
       <div className="lr-reading-sidebar lr-no-print">
-        <ReadingPreferences {...reading} />
-        {!data.preview && <ReadChapter key={`${data.lessonId}:${data.version}:${chapter.anchor}`} article={article} />}
-        {completion && completion.requiredCount > 0 && <div aria-live="polite">
-          <label htmlFor={`${tocId}-progress`}>{t('longreadReader.progress', { completed: completion.completedCount, total: completion.requiredCount })}</label>
-          <progress id={`${tocId}-progress`} value={completion.completedCount} max={completion.requiredCount} />
-        </div>}
-        <nav className="lr-reading-chapters" aria-label={t('longread.chapters')}>
-          <ol role="list">
-            {data.chapters.map((item) => {
-              const current = item === chapter;
-              const locked = !allowed.has(item.anchor);
-              const done = completed.has(item.anchor);
-              const status = locked ? 'locked' : done ? 'completed' : 'available';
-              return <li key={item.anchor}>
-                <button className="ds-button ds-button--ghost" type="button" aria-current={current ? 'step' : undefined} aria-describedby={locked ? lockedDescriptionId : undefined} disabled={locked || busy}
-                  onClick={() => !current && void navigate(item.anchor)}>
-                  <bdi>{item.title}</bdi>
-                  <small>{current && t('longreadReader.chapterCurrent')}{current && done && ' · '}{(!current || done) && t(`longreadReader.chapterStatus.${status}`)}</small>
-                </button>
-              </li>;
-            })}
-          </ol>
-        </nav>
-        {data.chapters.some((item) => !allowed.has(item.anchor)) && <p className="lr-locked-explanation" id={lockedDescriptionId}>
-          {prerequisite
-            ? t(completion ? 'longreadReader.unlockAfterCompletion' : 'longreadReader.unlockAfterReading', { chapter: prerequisite.title })
-            : t('longreadReader.unlockPrevious')}
-        </p>}
-        {/* PR 593 mounts the search control and the reader's saved places here. */}
-        {!data.preview && <div className="lr-reading-tools">
-          <div data-reader-search=""><ReaderSearch chapters={data.chapters} onGo={(anchor, blockId) => void goTo(anchor, blockId)} /></div>
-          <div data-reader-bookmarks=""><ReaderMarksPanel chapters={data.chapters} title={chapter.title} state={marks} onGo={(anchor, blockId) => void goTo(anchor, blockId)} /></div>
-          {canPrint && <button className="admin-btn admin-btn--secondary" style={control} type="button" disabled={busy} onClick={() => window.print()}>{t('longreadReader.printChapter')}</button>}
-        </div>}
-        {hasToc && <>
-          <button className="admin-btn admin-btn--secondary" style={control} type="button" aria-controls={tocId} aria-expanded={tocOpen} onClick={() => setTocOpen(!tocOpen)}>{t(tocOpen ? 'longreadReader.hideContents' : 'longreadReader.showContents')}</button>
-          <nav className="lr-reading-contents" id={tocId} hidden={!tocOpen} aria-label={t('longreadReader.contents')}>{toc(contents)}</nav>
-        </>}
+        <ReadingPreferences {...reading} slides={slides} chapterReward={chapterReward} update={(patch) => {
+          if (patch.slides !== undefined && patch.slides !== slides) layoutOffset.current = chapterTitle.current?.getBoundingClientRect().top ?? null;
+          reading.update(patch);
+        }} />
+        {slides ? <details className="lr-slide-tools">
+          <summary className="lr-reader-summary">{t('longreadPresentation.tools')}</summary>
+          {sidebar}
+        </details> : sidebar}
       </div>
-      <article className={`lr-print-article${motion?.enabled && motion.stickyTitle ? ' lr-sticky-title' : ''}`} ref={article} style={{ ...sectionColorTokens, maxInlineSize: wideChapter ? 'none' : undefined }}>
-        <h2 id={titleId} data-chapter-title tabIndex={-1} style={column}>{chapter.title}</h2>
+      <article className={`lr-print-article${motion?.enabled && motion.stickyTitle ? ' lr-sticky-title' : ''}`} ref={article} onKeyDown={handleSlideKey} onTouchStart={startSwipe} onTouchEnd={finishSwipe}
+        onTouchCancel={() => { touchStart.current = null; }} style={{ ...sectionColorTokens, maxInlineSize: wideChapter ? 'none' : undefined }}>
+        {slides && <p className="lr-no-print" style={column}>
+          {t('longreadPresentation.slideNumber', { current: data.chapters.indexOf(chapter) + 1, total: data.chapters.length })}
+        </p>}
+        <h2 ref={chapterTitle} id={titleId} data-chapter-title tabIndex={-1} aria-keyshortcuts={slides ? 'ArrowLeft ArrowRight' : undefined} style={column}>{chapter.title}</h2>
         {data.language?.available.includes(data.language.requested) && (data.language.fallbackCover || data.language.fallbackChapters.includes(chapter.anchor)) &&
           <p role="status" style={column}>{t('longreadTranslations.fallback', { language: t(`longreadTranslations.languages.${data.language.primary}`) })}</p>}
         {safeImage(chapter.cover) && (wideChapter ? <div style={column}>{cover(chapter.cover)}</div> : cover(chapter.cover))}
@@ -171,13 +240,13 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
         <ExerciseRuntime key={`${data.lessonId}:${data.version}:${data.preview}`} data={data}><ReaderMarksContext.Provider value={data.preview ? null : marks}><LongreadContent inReader measure={data.feedbackEnabled} wideChapter={wideChapter} chapterPadding={Boolean(background)} blocks={chapter.blocks} chapter={chapter.anchor} allowCopy={data.settings.allowCopy} navigate={(anchor) => void navigate(anchor)} t={t} /></ReaderMarksContext.Provider></ExerciseRuntime>
         {!chapter.blocks.length && <p>{t('longreadReader.emptyChapter')}</p>}
         </div>
-        {completion && <div className="lr-no-print" style={column}><CompletionStatus completion={completion} currentAnchor={chapter.anchor} /></div>}
+        {completion && <div className="lr-no-print" style={column}><CompletionStatus completion={completion} currentAnchor={chapter.anchor} reward={chapterReward} /></div>}
         {data.feedbackEnabled && data.version !== null && <div style={column}><ChapterFeedback
           key={`${data.lessonId}:${data.version}:${chapter.anchor}:${data.language?.requested ?? ''}`}
           lessonId={data.lessonId} target={{ version: data.version, chapter: chapter.anchor, language: data.language?.requested }} /></div>}
         <nav className="lr-reading-navigation lr-no-print" style={column} aria-label={t('longreadReader.navigation')}>
-          <button className="admin-btn admin-btn--secondary" style={control} type="button" disabled={busy || !data.navigation.previousAnchor} onClick={() => data.navigation.previousAnchor && void navigate(data.navigation.previousAnchor)}>{t('longreadReader.previous')}</button>
-          <button className="admin-btn admin-btn--primary" style={control} type="button" disabled={busy || !data.navigation.nextAnchor} onClick={() => data.navigation.nextAnchor && void navigate(data.navigation.nextAnchor)}>{t('longreadReader.next')}</button>
+          <button className="admin-btn admin-btn--secondary" style={control} type="button" disabled={busy || !previous || !allowed.has(previous)} onClick={() => turnSlide(false)}>{t('longreadReader.previous')}</button>
+          <button className="admin-btn admin-btn--primary" style={control} type="button" disabled={busy || !next || !allowed.has(next)} onClick={() => turnSlide(true)}>{t('longreadReader.next')}</button>
         </nav>
       </article>
     </div>

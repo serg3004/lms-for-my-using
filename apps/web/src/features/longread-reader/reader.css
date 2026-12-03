@@ -123,3 +123,24 @@
 .lr-search-hit mark{background:#fde047;color:#111827}
 @media print{.lr-mark{border-inline-start-color:transparent}}
 [data-theme=contrast] .lr-mark[data-mark-color]{background:transparent}
+
+@layer features {
+  @media screen {
+    .lr-reading-layout.lr-slides { grid-template-columns: minmax(0, 1fr); }
+    .lr-slides .lr-print-article { min-block-size: 75svh; max-inline-size: min(100%, 88ch); }
+  }
+
+  .lr-chapter-reward {
+    border-inline-start: .25rem solid var(--color-primary);
+    padding-inline-start: .75rem;
+    font-weight: 700;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lr-chapter-reward { animation: lr-reward-in .24s ease-out; }
+  }
+
+  @keyframes lr-reward-in {
+    from { opacity: .4; }
+  }
+}

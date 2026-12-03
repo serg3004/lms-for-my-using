@@ -4619,6 +4619,20 @@
       "siteName": "网站名称"
     }
   },
+  "longreadPresentation": {
+    "slides": "幻灯片模式",
+    "transition": "章节切换效果",
+    "transitionAuto": "自动（幻灯片模式下）",
+    "transitionFade": "淡入",
+    "transitionNone": "无动画",
+    "reward": "完成奖励",
+    "tools": "章节和阅读工具",
+    "slideNumber": "第 {{current}} 张，共 {{total}} 张",
+    "celebrate": {
+      "chapter": "做得好，本章已完成！",
+      "longread": "恭喜，长文已读完！"
+    }
+  },
   "longreadReader": {
     "progress": "已完成 {{completed}} / {{total}} 个必读章节",
     "chapterCurrent": "当前章节",
