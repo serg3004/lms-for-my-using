@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 606 · Added · Short contracts for every area
+
+- RU · Для каждой области приложения есть короткий контракт: состояния, правила, ошибки и права по ролям. Администратору: по ним можно быстро понять, что может каждая роль и какие ответы даёт система. Поведение приложения не менялось.
+- EN · Every area of the application now has a short contract: states, rules, errors and rights by role. For administrators: they show quickly what each role may do and which answers the system gives. Application behavior did not change.
+- KK · Қолданбаның әр саласы үшін қысқа келісімшарт бар: күйлер, ережелер, қателер және рөлдер бойынша құқықтар. Әкімшіге: олар әр рөл не істей алатынын және жүйе қандай жауап беретінін тез түсінуге көмектеседі. Қолданба мінез-құлқы өзгерген жоқ.
+- ZH · 应用的每个领域现在都有简短的约定：状态、规则、错误和按角色划分的权限。管理员可据此快速了解每个角色能做什么、系统会返回什么。应用行为没有变化。
+
 ## PR 605 · Changed · API contracts split by area
 
 - RU · Описание API разделено по областям: настройки, сессии, листы наблюдения, наблюдатели, аналитика и надёжность чек-листов, лонгриды, тесты, отчёты, оргструктура и общие правила. Все старые ссылки продолжают работать через оглавление. Администратору: документация находится быстрее, поведение API не менялось.

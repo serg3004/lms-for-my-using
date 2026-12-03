@@ -51,6 +51,9 @@ test('the owner manifest knows every area file, so a controller change points at
   const targets = new Set(ownership.mappings.flatMap((mapping) => mapping.manualTargets));
   for (const file of areaFiles) assert.ok(targets.has(`docs/contracts/api/${file}`), `ownership.json does not list ${file}`);
   assert.ok(!targets.has('docs/contracts/API_CONTRACTS.md'), 'the index is not a place to describe behaviour');
+  for (const file of readdirSync(join(root, 'docs/contracts/areas')).filter((name) => name.endsWith('.md') && name !== 'README.md')) {
+    assert.ok(targets.has(`docs/contracts/areas/${file}`), `ownership.json does not list areas/${file}`);
+  }
 });
 
 test('links inside the split files point at files that exist', () => {

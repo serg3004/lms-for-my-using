@@ -388,3 +388,4 @@ Production provider/deployment/protection state is live evidence, not API contra
 - [`../product/MVP_SCOPE_LOCK.md`](../product/MVP_SCOPE_LOCK.md)
 - [`../runbooks/RELEASE_GATE.md`](../runbooks/RELEASE_GATE.md)
 - [`api/`](./api/) — contracts by area
+- [`areas/README.md`](./areas/README.md) — short contract of every API area: states, rules, errors, rights
