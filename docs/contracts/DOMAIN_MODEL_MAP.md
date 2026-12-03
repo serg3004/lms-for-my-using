@@ -19,6 +19,8 @@
 
 Модели: `Organization`, `OrganizationTheme`, `User`, `Membership`, `UserInvitation`, `UserFieldDefinition`, `UserFieldValue`, `UserBadge`, `ExternalInspector`, `BadgeScanLog`.
 
+Контракт области: [`areas/users-accounts.md`](./areas/users-accounts.md).
+
 - Организация это граница арендатора; тема оформления одна на организацию. Пользователь принадлежит организации через членство.
 - Приглашение хранится хэшем, имеет срок, отметки «использовано» и «отозвано» и счётчик отправок. Пользовательские поля задаются организацией (определение) и хранятся значением на человека.
 - Бейдж и внешний проверяющий нужны проверке по QR; журнал сканирований только дополняется.
@@ -28,6 +30,8 @@
 
 Модели: `PasswordResetToken`, `PasswordHistory`, `Session`, `QrLoginRequest`, `LoginAttempt`, `LoginEvent`, `UserTelegramLink`, `TelegramLinkCode`.
 
+Контракт области: [`AUTH_SESSION_STORE_DESIGN.md`](./AUTH_SESSION_STORE_DESIGN.md), [`AUTH_TOKEN_REVOCATION.md`](./AUTH_TOKEN_REVOCATION.md), [`areas/users-accounts.md`](./areas/users-accounts.md) (Telegram и приглашения).
+
 - Токены и коды хранятся хэшем и живут недолго; сессии можно отозвать все сразу ([`AUTH_TOKEN_REVOCATION.md`](./AUTH_TOKEN_REVOCATION.md)).
 - Попытки и события входа только дополняются и нужны для блокировок и расследований.
 - Связь с Telegram создаётся одноразовым кодом; отвязка удаляет связь, история доставки остаётся.
@@ -35,6 +39,8 @@
 ## 3. Оргструктура
 
 Модели: `Group`, `GroupMember`, `ManagerGroup`, `DepartmentType`, `Department`, `DepartmentMembership`, `DepartmentManager`, `Position`, `PositionCourse`, `ReportingLine`, `OrgStructureEvent`, `OrgStructureImportPreview`, `OrgExternalReference`.
+
+Контракт области: [`areas/org-structure.md`](./areas/org-structure.md).
 
 - Подразделение это дерево; сотрудник состоит в подразделениях, у руководителя есть зона ответственности (подразделения и группы).
 - Должность связана с курсами через `PositionCourse`: это матрица требований (требование, срок в днях, архив); одна запись на (организация, должность, курс).
@@ -45,11 +51,15 @@
 
 Модели: `CustomRole`, `CustomRolePermission`, `UserCustomRoleAssignment`.
 
+Контракт области: [`areas/access-audit.md`](./areas/access-audit.md).
+
 - Базовые роли заданы кодом, собственные роли организации добавляются поверх; права роли это набор разрешений, а не отдельные флаги пользователя. Порядок выкладки: [`CUSTOM_ROLES_ROLLOUT.md`](../runbooks/CUSTOM_ROLES_ROLLOUT.md).
 
 ## 5. Курсы и уроки
 
 Модели: `Course`, `CourseInstructor`, `Lesson`.
+
+Контракт области: [`areas/courses-lessons.md`](./areas/courses-lessons.md).
 
 - Курс принадлежит организации, у него есть инструкторы ([`INSTRUCTOR_COURSE_OWNERSHIP.md`](./INSTRUCTOR_COURSE_OWNERSHIP.md)); урок принадлежит курсу, порядок и адрес уникальны внутри курса.
 - Удаление курса и урока мягкое. Урок остаётся «якорем» подключённых материалов (лонгрид, тест); удалять урок, пока на нём держится чужой прогресс, нужно осознанно.
@@ -57,6 +67,8 @@
 ## 6. Назначения, прогресс и сертификаты
 
 Модели: `Assignment`, `Progress`, `Certificate`.
+
+Контракт области: [`areas/assignments-targets.md`](./areas/assignments-targets.md), [`areas/learning-progress.md`](./areas/learning-progress.md).
 
 - Назначение связывает человека (группу, подразделение) с курсом; прогресс один на (курс, урок, человек) и хранит позицию чтения лонгрида.
 - Сертификат выдаётся за курс, а не за отдельный материал; на (организация, курс, человек) он один (уникальный ключ), состояние `issued` или `revoked`.
@@ -66,6 +78,8 @@
 
 Модели: `CourseMaterial`, `CourseMaterialLink`, `MultipartUpload`, `MaterialFileDeletionAudit`, `LibraryFolder`.
 
+Контракт области: [`areas/courses-lessons.md`](./areas/courses-lessons.md), [`areas/library-folders.md`](./areas/library-folders.md), [`STORAGE_UPLOAD_STATUS.md`](./STORAGE_UPLOAD_STATUS.md).
+
 - Файл это запись материала плюс объект в хранилище ([`STORAGE_UPLOAD_STATUS.md`](./STORAGE_UPLOAD_STATUS.md)); составная загрузка живёт до завершения или истечения.
 - Папки библиотеки общие для разных видов материалов (тип папки различает назначение).
 - Удаление файла оставляет запись аудита: кто, когда, почему.
@@ -73,6 +87,8 @@
 ## 8. Тесты
 
 Модели: `Assessment`, `AssessmentFolder`, `AssessmentAssignment`, `AssessmentPlacement`, `AssessmentQuestion`, `AssessmentAnswerOption`, `QuestionBankFolder`, `QuestionBankEntry`, `AssessmentAttempt`, `AssessmentAttemptAnswer`, `AssessmentAnalyticsLayout`, `AssessmentEditorPresence`, `AssessmentFeedbackTemplate`, `AssessmentFeedbackResponse`.
+
+Контракт области: [`areas/assessments.md`](./areas/assessments.md).
 
 - Тест самостоятелен (папки, назначение) и подключается в курс или лонгрид через размещение ([`ADR_PLACEMENTS_AND_ASSIGNMENT.md`](../architecture/adr/ADR_PLACEMENTS_AND_ASSIGNMENT.md)).
 - Попытка хранит снимок ответов; правка вопросов не переписывает прошлые попытки. Банк вопросов отдельный, вопрос копируется в тест.
@@ -82,12 +98,16 @@
 
 Модели: `Checklist`, `ChecklistFolder`, `ChecklistItemGroup`, `ChecklistItem`, `ChecklistTemplate`, `ChecklistScale`, `ChecklistScaleLevel`, `ChecklistAnswerSet`, `ChecklistInstance`, `ChecklistInstanceEvent`, `ChecklistItemResult`, `ChecklistPhoto`, `ChecklistVoiceNote`, `ChecklistLocationCapture`, `ChecklistWorkplaceSettings`, `ChecklistSession`, `ChecklistSessionEvent`, `ChecklistScoreRevision`, `ChecklistSessionReminder`, `ChecklistIdempotencyKey`, `ChecklistAnalyticsFilterSet`, `ChecklistAnalyticsDashboardLayout`.
 
+Контракт области: [`api/checklist-sessions.md`](./api/checklist-sessions.md) и соседние файлы `api/checklist-*.md`.
+
 - Экземпляр и сессия работают по снимку шаблона на момент запуска ([`CHECKLIST_INSTANCE_SNAPSHOTS.md`](./CHECKLIST_INSTANCE_SNAPSHOTS.md), [`CHECKLIST_SESSION_WORKFLOW.md`](./CHECKLIST_SESSION_WORKFLOW.md)); события и пересчёты оценки только дополняются.
 - Ключ идемпотентности защищает повторную отправку с телефона. Фото, голос и место это приложения к результату и подчиняются правилам проверки ([`CHECKLIST_PHOTO_REVIEW_CONTRACT.md`](./CHECKLIST_PHOTO_REVIEW_CONTRACT.md)).
 
 ## 10. Лонгриды
 
 Модели: `Longread`, `LongreadDocument`, `LongreadChapter`, `LongreadBlock`, `LongreadRevision`, `LongreadPlacement`, `LongreadAssignment`, `LongreadAssignmentRule`, `LongreadAssignmentRuleRun`, `LongreadLinkAccess`, `LongreadReading`, `LongreadProgressReset`, `LongreadReaderMark`, `LongreadExchangeCode`, `LongreadInteractionTotal`, `LongreadInteractionSession`, `LongreadChapterFeedback`, `LongreadTemplate`.
+
+Контракт области: [`api/longreads.md`](./api/longreads.md).
 
 - Лонгрид отдельная сущность ([`ADR_LONGREAD_SEPARATE_ENTITY.md`](../architecture/adr/ADR_LONGREAD_SEPARATE_ENTITY.md)); документ с главами, блоками и версиями хранит содержимое, размещение подключает лонгрид к уроку курса, назначение и ссылка дают самостоятельный доступ.
 - Правила автоназначения и журнал их срабатываний: журнал срабатываний уникален по (правило, человек), поэтому повторный запуск правила никого не назначает дважды.
@@ -105,6 +125,8 @@
 
 Модели: `Notification`, `OutboxEvent`, `MessageDelivery`.
 
+Контракт области: [`areas/notifications-delivery.md`](./areas/notifications-delivery.md).
+
 - Событие сначала записывается в `OutboxEvent` в той же транзакции, что и изменение, потом фоновая задача публикует его и ставит отметку, а старые опубликованные записи удаляются по сроку; поэтому уведомление не теряется и не уходит при откате.
 - `MessageDelivery` журнал доставки: канал, вид сообщения, состояние и код ошибки; текстов писем и секретов в нём нет.
 - Уведомление в приложении принадлежит получателю и помечается прочитанным.
@@ -112,6 +134,8 @@
 ## 12. Аудит и AI
 
 Модели: `AuditLog`, `OrganizationAiSettings`, `AiRequestLog`.
+
+Контракт области: [`areas/access-audit.md`](./areas/access-audit.md), [`areas/ai-layer.md`](./areas/ai-layer.md).
 
 - Аудит только дополняется: кто, что, когда, над чем; ключи и пароли в записи не попадают.
 - AI выключен по умолчанию и включается организацией с согласием, лимитами и перечнем функций; журнал запросов хранит только объёмы и исход, не тексты ([`ADR_AI_LAYER_OFF_BY_DEFAULT.md`](../architecture/adr/ADR_AI_LAYER_OFF_BY_DEFAULT.md)).

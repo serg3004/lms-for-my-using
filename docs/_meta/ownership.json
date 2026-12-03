@@ -52,14 +52,10 @@
       "manualTargets": [
         "docs/contracts/api/core.md",
         "docs/contracts/api/organization.md",
-        "docs/contracts/api/checklist-sessions.md"
-,
-        "docs/contracts/api/checklist-sheets.md"
-,
-        "docs/contracts/api/checklist-observers.md"
-,
-        "docs/contracts/api/checklist-analytics.md"
-,
+        "docs/contracts/api/checklist-sessions.md",
+        "docs/contracts/api/checklist-sheets.md",
+        "docs/contracts/api/checklist-observers.md",
+        "docs/contracts/api/checklist-analytics.md",
         "docs/contracts/api/checklist-reliability.md",
         "docs/contracts/api/longreads.md",
         "docs/contracts/api/assessments.md",
@@ -83,19 +79,26 @@
       "manualTargets": [
         "docs/contracts/api/core.md",
         "docs/contracts/api/organization.md",
-        "docs/contracts/api/checklist-sessions.md"
-,
-        "docs/contracts/api/checklist-sheets.md"
-,
-        "docs/contracts/api/checklist-observers.md"
-,
-        "docs/contracts/api/checklist-analytics.md"
-,
+        "docs/contracts/api/checklist-sessions.md",
+        "docs/contracts/api/checklist-sheets.md",
+        "docs/contracts/api/checklist-observers.md",
+        "docs/contracts/api/checklist-analytics.md",
         "docs/contracts/api/checklist-reliability.md",
         "docs/contracts/api/longreads.md",
         "docs/contracts/api/assessments.md",
         "docs/contracts/api/reports.md",
         "docs/contracts/api/admin.md",
+        "docs/contracts/areas/access-audit.md",
+        "docs/contracts/areas/ai-layer.md",
+        "docs/contracts/areas/assessments.md",
+        "docs/contracts/areas/assignments-targets.md",
+        "docs/contracts/areas/courses-lessons.md",
+        "docs/contracts/areas/learning-progress.md",
+        "docs/contracts/areas/library-folders.md",
+        "docs/contracts/areas/notifications-delivery.md",
+        "docs/contracts/areas/org-structure.md",
+        "docs/contracts/areas/reports-analytics.md",
+        "docs/contracts/areas/users-accounts.md",
         "docs/contracts/API_RBAC_MATRIX.md"
       ],
       "scope": "HTTP method/path/auth metadata and manually documented API semantics.",

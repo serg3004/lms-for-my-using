@@ -66,7 +66,8 @@ Root `docs/` is not a writable backlog. Old trackers and the frozen development 
 ## Current entry points
 
 - MVP/product scope: [`product/MVP_SCOPE_LOCK.md`](./product/MVP_SCOPE_LOCK.md)
-- API semantics: [`contracts/API_CONTRACTS.md`](./contracts/API_CONTRACTS.md)
+- API semantics: [`contracts/API_CONTRACTS.md`](./contracts/API_CONTRACTS.md) (index of the sections by area, in [`contracts/api/`](./contracts/api/))
+- short contract of every API area (states, rules, errors, rights): [`contracts/areas/README.md`](./contracts/areas/README.md)
 - RBAC semantics: [`contracts/API_RBAC_MATRIX.md`](./contracts/API_RBAC_MATRIX.md)
 - checklist module rights, owner's reference table (22 actions × 5 roles; pinned to the code by a test): [`product/future/CHECKLIST_ROLE_PERMISSIONS_TABLE.md`](./product/future/CHECKLIST_ROLE_PERMISSIONS_TABLE.md)
 - longread automated acceptance and owner verification: [`quality/LONGREAD_ACCEPTANCE.md`](./quality/LONGREAD_ACCEPTANCE.md)
