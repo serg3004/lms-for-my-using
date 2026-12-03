@@ -7,7 +7,7 @@ test('PR 617: the sign-in page shows the QR of the organization, and its link op
   await page.goto('/login');
   await page.getByRole('button', { name: 'QR', exact: true }).click();
   await expect(page.getByText('Введите ID организации, чтобы получить QR.')).toBeVisible();
-  await page.getByLabel('ID организации').fill('demo');
+  await page.locator('#qrOrganizationId').fill('demo');
   await expect(page.getByRole('img', { name: 'QR для входа с телефона' })).toBeVisible();
   const link = await page.getByRole('link', { name: 'Открыть вход на этом устройстве' }).getAttribute('href');
   expect(link).toMatch(/\/login\?org=demo&method=number$/);
