@@ -254,6 +254,8 @@
 .password-reset-secondary {
   margin-top: 18px;
   display: block;
+  min-height: 46px;
+  border-radius: 12px;
   border: 1.5px solid var(--color-primary);
   color: var(--color-primary);
   background: transparent;
