@@ -8,6 +8,7 @@ import { StandaloneAssessmentsController } from '../modules/assessments/standalo
 import { AssessmentsController } from '../modules/assessments/assessments.controller.js';
 import { AssignmentsController } from '../modules/assignments/assignments.controller.js';
 import { AuditLogController } from '../modules/audit-log/audit-log.controller.js';
+import { ChangelogController } from '../modules/changelog/changelog.controller.js';
 import { AuthController } from '../modules/auth/auth.controller.js';
 import { CertificatesController } from '../modules/certificates/certificates.controller.js';
 import { ChecklistFoldersController } from '../modules/checklists/checklist-folders.controller.js';
@@ -67,6 +68,7 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'assessments/standalone-assessments.controller.ts', Controller: StandaloneAssessmentsController },
   { file: 'assignments/assignments.controller.ts', Controller: AssignmentsController },
   { file: 'audit-log/audit-log.controller.ts', Controller: AuditLogController },
+  { file: 'changelog/changelog.controller.ts', Controller: ChangelogController },
   { file: 'auth/auth.controller.ts', Controller: AuthController },
   { file: 'certificates/certificates.controller.ts', Controller: CertificatesController },
   { file: 'checklists/checklist-folders.controller.ts', Controller: ChecklistFoldersController },

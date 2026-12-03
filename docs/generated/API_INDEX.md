@@ -125,6 +125,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/certificates` | `Certificates` | `bearer` |
 | `GET` | `/api/v1/certificates/{id}` | `Certificates` | `bearer` |
 | `GET` | `/api/v1/certificates/{id}/pdf` | `Certificates` | `bearer` |
+| `GET` | `/api/v1/changelog` | `Changelog` | `bearer` |
 | `GET` | `/api/v1/checklist-answer-sets` | `Checklists` | `bearer` |
 | `POST` | `/api/v1/checklist-answer-sets` | `Checklists` | `bearer` |
 | `GET` | `/api/v1/checklist-answer-sets/{id}` | `Checklists` | `bearer` |

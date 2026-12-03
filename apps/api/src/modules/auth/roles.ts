@@ -87,6 +87,8 @@ export const rolePolicies = {
   courseAnalyticsRead: ['admin', 'manager', 'instructor'],
   learnerDashboardRead: ['admin', 'manager', 'instructor', 'learner'],
   auditLogRead: ['admin'],
+  // PR 603: "What's new" is for administrators, who decide what to tell their staff.
+  changelogRead: ['admin'],
   notificationsRead: ['admin', 'manager', 'instructor', 'learner'],
   notificationsWrite: ['admin', 'manager', 'instructor', 'learner'],
   // PR 349: fixed role grants; custom permission sets are planned under DEC-CHKS-004.

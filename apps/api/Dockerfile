@@ -50,6 +50,8 @@ COPY --from=deployer /standalone/node_modules ./node_modules
 COPY --from=deployer /standalone/package.json ./package.json
 COPY --from=builder  /app/apps/api/dist ./dist
 COPY --from=builder  /app/apps/api/prisma ./prisma
+# "What's new" for administrators reads this file (PR 603); the build context is the repository root.
+COPY CHANGELOG.md ./CHANGELOG.md
 
 # npm is only build tooling; keeping it in the runtime image adds its
 # dependency tree and an unnecessary package-installation surface.

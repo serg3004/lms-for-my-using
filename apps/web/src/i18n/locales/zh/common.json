@@ -348,7 +348,8 @@
       "customRoles": "角色与权限",
       "themeSettings": "外观设置",
       "checklists": "检查清单",
-      "auditLog": "审计日志"
+      "auditLog": "审计日志",
+      "whatsNew": "新功能"
     },
     "orgStructure": {
       "eyebrow": "设置",
@@ -1054,6 +1055,23 @@
         "mentor": "审核检查清单。",
         "manager": "团队与结果。",
         "learner": "学习与证书。"
+      }
+    },
+    "whatsNew": {
+      "eyebrow": "产品",
+      "title": "新功能",
+      "subtitle": "应用有哪些变化，以及需要告诉员工什么。",
+      "loading": "正在加载更新……",
+      "sessionExpired": "会话已过期，请重新登录。",
+      "loadError": "无法加载更新列表。",
+      "retry": "重试",
+      "empty": "暂无更新。",
+      "pr": "PR {{number}}",
+      "sections": {
+        "Added": "新增",
+        "Changed": "变更",
+        "Fixed": "修复",
+        "Security": "安全"
       }
     },
     "auditLog": {

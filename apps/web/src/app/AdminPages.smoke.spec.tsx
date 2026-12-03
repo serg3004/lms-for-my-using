@@ -34,6 +34,7 @@ vi.mock('react', async () => {
 import { AdminAssessmentBuilderPage } from './AdminAssessmentBuilderPage';
 import { AdminAssignmentCompletionPage } from './AdminAssignmentCompletionPage';
 import { AdminAuditLogPage } from './AdminAuditLogPage';
+import { AdminWhatsNewPage } from './AdminWhatsNewPage';
 import {
   AdminChecklistsPage,
   applyItemPatch,
@@ -652,6 +653,29 @@ describe('admin page smoke rendering', () => {
     const html = renderToStaticMarkup(<AdminResultsCertificatesPage />);
 
     expect(html).toContain('Learner User');
+  });
+
+  it('renders the what\'s new page: loading, empty and the entries in the interface language (Russian in tests)', () => {
+    useLoadingState();
+    expect(renderToStaticMarkup(<AdminWhatsNewPage />)).toContain('role="status"');
+
+    // useState call order in AdminWhatsNewPage: useAsyncData's internal state is call 1.
+    useStateAtCalls({ 1: { status: 'loaded', data: [] } });
+    expect(renderToStaticMarkup(<AdminWhatsNewPage />)).toContain('Изменений пока нет.');
+
+    useStateAtCalls({
+      1: {
+        status: 'loaded',
+        data: [{ pr: '602', section: 'Added', title: 'Offline', texts: { ru: 'Русский текст', en: 'English text', kk: 'Қазақша', zh: '中文' } }],
+      },
+    });
+    const html = renderToStaticMarkup(<AdminWhatsNewPage />);
+    expect(html).toContain('PR 602');
+    expect(html).toContain('Русский текст');
+    expect(html).not.toContain('English text');
+
+    useStateAtCalls({ 1: { status: 'error', message: 'Unable to load the list of changes.' } });
+    expect(renderToStaticMarkup(<AdminWhatsNewPage />)).toContain('role="alert"');
   });
 
   it('renders audit log loading state without crashing', () => {
