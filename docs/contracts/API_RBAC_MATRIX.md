@@ -480,3 +480,5 @@ answers across the organization. Managers can read pending answers only for
 their team. To grade a team member's answer, a manager must also be the test
 author or hold the review grant. The same scope applies to list, detail and
 write requests.
+
+**What's new (PR 603).** `rolePolicies.changelogRead` is `['admin']`: `GET /changelog` is open to the administrator only. It is outside the catalog of the seven areas (listed in `permission-catalog.audit.spec.ts` with the reason) and cannot be delegated through a custom role.

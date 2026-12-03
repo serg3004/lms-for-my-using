@@ -34,6 +34,8 @@ These are architecture decisions. Current versions, wiring and implementation de
 
 Folders of courses and assignments (PR 581) live in one `library-folders` module keyed by a `scope`; other sections with folders (checklists, tests) keep their own modules and share only the folder rules in `apps/api/src/common/`.
 
+The `changelog` module (PR 603) only reads `CHANGELOG.md` and serves it to administrators; it owns no table and calls no other domain module.
+
 The generated module inventory is deterministic and CI-checked; it is not a new authority over `AppModule`.
 
 ## API boundaries
