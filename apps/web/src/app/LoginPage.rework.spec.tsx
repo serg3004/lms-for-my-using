@@ -74,8 +74,8 @@ describe('sign-in page rework (PR 617)', () => {
     type('lastName', 'Каримова Айгуль');
     type('password', 'Own-Pass7!');
     await act(async () => { host!.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); await new Promise((resolve) => setTimeout(resolve, 10)); });
-    const stored = localStorage.getItem('lms-remembered-employee') ?? '';
-    expect(JSON.parse(stored)).toEqual({ organizationId: 'demo' });
+    const stored = localStorage.getItem('lms-remembered-login') ?? '';
+    expect(JSON.parse(stored)).toEqual({ organizationId: 'demo', email: '' });
     expect(stored).not.toContain('10245');
     expect(stored).not.toContain('Каримова');
     expect(stored).not.toContain('Own-Pass7!');

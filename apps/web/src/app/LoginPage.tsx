@@ -31,21 +31,6 @@ type LoginLocationState = {
 };
 
 const REMEMBERED_LOGIN_KEY = 'lms-remembered-login';
-/** PR 617: only the organization is kept on this device. The number and the full name are personal data and a shared tablet must not show them to the next person; the browser's own autofill offers them to their owner. */
-const REMEMBERED_EMPLOYEE_KEY = 'lms-remembered-employee';
-
-type RememberedEmployee = Pick<LoginFormState, 'organizationId'>;
-
-function getRememberedEmployee(): RememberedEmployee | null {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(REMEMBERED_EMPLOYEE_KEY) ?? 'null') as Partial<RememberedEmployee> | null;
-    if (!parsed || typeof parsed.organizationId !== 'string') return null;
-    return { organizationId: parsed.organizationId };
-  } catch {
-    return null;
-  }
-}
-
 const ORGANIZATION_KEY = /^[\p{L}\p{N}._-]{1,100}$/u;
 
 /** The link of the organization QR: `/login?org=<id or short name>&method=number`. */
@@ -93,11 +78,10 @@ function getRememberedLogin(): Pick<LoginFormState, 'organizationId' | 'email'> 
 
 function getInitialLoginFormState(search: string): LoginFormState {
   const rememberedLogin = getRememberedLogin();
-  const rememberedEmployee = getRememberedEmployee();
   const linked = new URLSearchParams(search).get('org')?.trim().slice(0, 100) ?? '';
 
   return {
-    organizationId: linked || rememberedLogin?.organizationId || rememberedEmployee?.organizationId || '',
+    organizationId: linked || rememberedLogin?.organizationId || '',
     email: rememberedLogin?.email ?? '',
     password: '',
     employeeNumber: '',
@@ -157,8 +141,8 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const params = new URLSearchParams(location.search);
   const fromOrganizationQr = params.get('org') !== null && params.get('method') === 'number';
-  const [rememberMe, setRememberMe] = useState(() => fromOrganizationQr || getRememberedLogin() !== null || getRememberedEmployee() !== null);
-  const [byNumber, setByNumber] = useState(() => fromOrganizationQr || (getRememberedLogin() === null && getRememberedEmployee() !== null));
+  const [rememberMe, setRememberMe] = useState(() => fromOrganizationQr || getRememberedLogin() !== null);
+  const [byNumber, setByNumber] = useState(() => fromOrganizationQr);
   /** PR 617: the third way shows the QR of the organization's sign-in for a phone. */
   const [byQr, setByQr] = useState(false);
   const background = useStartPageBackground('login', formState.organizationId);
@@ -217,19 +201,14 @@ export function LoginPage() {
             password: formState.password,
           });
 
-      if (byNumber) {
-        localStorage.removeItem(REMEMBERED_LOGIN_KEY);
-        if (rememberMe) {
-          localStorage.setItem(REMEMBERED_EMPLOYEE_KEY, JSON.stringify({ organizationId: formState.organizationId.trim() }));
-        } else {
-          localStorage.removeItem(REMEMBERED_EMPLOYEE_KEY);
-        }
-      } else if (rememberMe) {
+      // Only the organization (and the email, when that method is used) is kept on the device: the employee number and the full name are
+      // personal data and a shared device must not show them to the next person; the browser's own autofill offers them to their owner.
+      if (rememberMe) {
         localStorage.setItem(
           REMEMBERED_LOGIN_KEY,
           JSON.stringify({
             organizationId: formState.organizationId.trim(),
-            email: formState.email.trim(),
+            email: byNumber ? '' : formState.email.trim(),
           }),
         );
       } else {
