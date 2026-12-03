@@ -7,23 +7,26 @@ import offlinePage from '../../public/offline.html?raw';
 import manifestText from '../../public/manifest.webmanifest?raw';
 import source from '../../public/sw.js?raw';
 
-// PR 357: the service worker may cache only a notice page and an icon; no API answer, photo, script or application page
-// can ever reach its cache. The file in `public/` is run here against a fake worker scope.
 const publicFiles = Object.keys(import.meta.glob('../../public/*', { eager: false })).map((path) => path.replace('../../public/', ''));
 
 type Handler = (event: Record<string, unknown>) => void;
 function load(fetchImpl: (request: unknown) => Promise<unknown> = () => Promise.reject(new Error('offline'))) {
   const handlers = new Map<string, Handler>();
   const stored = new Map<string, string[]>();
-  const cache = { addAll: vi.fn(async (paths: string[]) => { stored.set('lms-shell-v1', paths); }) };
   const caches = {
-    open: vi.fn(async (name: string) => { stored.set(name, stored.get(name) ?? []); return cache; }),
-    keys: vi.fn(async () => ['lms-shell-v0', 'lms-shell-v1', 'other-app']),
+    open: vi.fn(async (name: string) => ({
+      addAll: async (paths: string[]) => { stored.set(name, paths); },
+      match: async (request: string | { url: string }) => {
+        const path = new URL(typeof request === 'string' ? request : request.url, 'https://lms.example.test').pathname;
+        return stored.get(name)?.includes(path) ? { cached: path } : undefined;
+      },
+    })),
+    keys: vi.fn(async () => ['lms-shell-v1', 'lms-shell-v2', 'lms-offline-reader-shell', 'other-app']),
     delete: vi.fn(async () => true),
-    match: vi.fn(async (path: string) => (stored.get('lms-shell-v1')?.includes(path) ? { cached: path } : undefined)),
+    match: vi.fn(async (path: string) => stored.get('lms-shell-v2')?.includes(path) ? { cached: path } : undefined),
   };
   const self = { location: { origin: 'https://lms.example.test' }, addEventListener: (type: string, handler: Handler) => handlers.set(type, handler) };
-  new Function('self', 'caches', 'fetch', 'Response', source)(self, caches, fetchImpl, { error: () => ({ error: true }) });
+  new Function('self', 'caches', 'fetch', 'Response', source)(self, caches, fetchImpl, { error: () => ({ error: true }), redirect: (url: URL) => ({ location: url.href }) });
   return { handlers, caches, stored };
 }
 const request = (url: string, mode = 'navigate', method = 'GET') => ({ url, mode, method });
@@ -39,7 +42,7 @@ describe('service worker', () => {
     let done: Promise<unknown> | undefined;
     handlers.get('install')?.({ waitUntil: (value: Promise<unknown>) => { done = value; } });
     await done;
-    expect(stored.get('lms-shell-v1')).toEqual(['/offline.html', '/icon-192.png']);
+    expect(stored.get('lms-shell-v2')).toEqual(['/offline.html', '/icon-192.png']);
   });
 
   it('removes only its own older caches when it takes over', async () => {
@@ -48,14 +51,15 @@ describe('service worker', () => {
     handlers.get('activate')?.({ waitUntil: (value: Promise<unknown>) => { done = value; } });
     await done;
     expect(caches.delete).toHaveBeenCalledTimes(1);
-    expect(caches.delete).toHaveBeenCalledWith('lms-shell-v0');
+    expect(caches.delete).toHaveBeenCalledWith('lms-shell-v1');
   });
 
-  it('never answers an API call, an asset, another site, or a request that is not a page load', async () => {
+  it('leaves API requests, non-reader assets, other sites and writes to the network', async () => {
     const { handlers } = load();
     for (const req of [
       request('https://lms.example.test/api/v1/auth/me', 'cors'),
-      request('https://lms.example.test/assets/index.js', 'no-cors'),
+      request('https://lms.example.test/private-picture.svg', 'no-cors'),
+      request('https://lms.example.test/api/v1/auth/me'),
       request('https://lms.example.test/api/v1/users', 'navigate', 'POST'),
       request('https://elsewhere.example.test/', 'navigate'),
     ]) expect(await respond(handlers, req)).toBeUndefined();
@@ -72,6 +76,17 @@ describe('service worker', () => {
 
     const live = load(async () => ({ live: true }));
     expect(await respond(live.handlers, request('https://lms.example.test/mentor'))).toEqual({ live: true });
+  });
+
+  it('serves the downloaded reader and its cached assets but never a stored API payload', async () => {
+    const { handlers, stored } = load();
+    stored.set('lms-offline-reader-shell', ['/offline-reader.html', '/assets/reader.js', '/api/v1/auth/me']);
+    expect(await respond(handlers, request('https://lms.example.test/learn/longreads/one?token=private'))).toEqual({
+      location: 'https://lms.example.test/offline-reader.html?path=%2Flearn%2Flongreads%2Fone',
+    });
+    expect(await respond(handlers, request('https://lms.example.test/offline-reader.html?chapter=first'))).toEqual({ cached: '/offline-reader.html' });
+    expect(await respond(handlers, request('https://lms.example.test/assets/reader.js', 'cors'))).toEqual({ cached: '/assets/reader.js' });
+    expect(await respond(handlers, request('https://lms.example.test/api/v1/auth/me', 'cors'))).toBeUndefined();
   });
 
   it('does not take over open pages by itself, so a session being filled in is not reloaded', () => {

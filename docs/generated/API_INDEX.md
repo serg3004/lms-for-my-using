@@ -360,6 +360,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/lessons/{id}/longread/files/{fileId}/multipart` | `LongreadFiles` | `bearer` |
 | `DELETE` | `/api/v1/lessons/{id}/longread/files/{fileId}/multipart/{uploadId}` | `LongreadFiles` | `bearer` |
 | `POST` | `/api/v1/lessons/{id}/longread/files/{fileId}/multipart/{uploadId}/complete` | `LongreadFiles` | `bearer` |
+| `GET` | `/api/v1/lessons/{id}/longread/files/{fileId}/offline-content` | `LongreadFiles` | `bearer` |
 | `GET` | `/api/v1/lessons/{id}/longread/files/{fileId}/preview` | `LongreadFiles` | `bearer` |
 | `POST` | `/api/v1/lessons/{id}/longread/link-preview` | `Longreads` | `bearer` |
 | `GET` | `/api/v1/lessons/{id}/longread/marks` | `Longreads` | `bearer` |
@@ -435,6 +436,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/longreads/{id}/files/{fileId}/multipart` | `LongreadEntityFiles` | `bearer` |
 | `DELETE` | `/api/v1/longreads/{id}/files/{fileId}/multipart/{uploadId}` | `LongreadEntityFiles` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/files/{fileId}/multipart/{uploadId}/complete` | `LongreadEntityFiles` | `bearer` |
+| `GET` | `/api/v1/longreads/{id}/files/{fileId}/offline-content` | `LongreadEntityFiles` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/files/{fileId}/preview` | `LongreadEntityFiles` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/interactions` | `LongreadInteractions` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/link` | `LongreadAssignments` | `bearer` |

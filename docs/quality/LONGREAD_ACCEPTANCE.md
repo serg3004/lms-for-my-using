@@ -43,3 +43,12 @@ The focused PostgreSQL cases in `apps/api/src/integration/longread-analytics.dat
 payloads, duplicate batches, team and place filters, notifications in both directions, retention, and a paginated
 report for 5,000 readers. Use the real-device checks in `docs/product/future/OWNER_CHECKS.md` for the reader-to-author
 workflow on a phone and desktop.
+
+
+## Offline chapter reading (PR 602)
+
+Open a published chapter as an assigned learner and choose **Download for offline reading**. The installed app opens **Downloaded chapters** when launched offline. The 100 MiB limit covers chapter content and media on that browser. The download reports media that could not be saved, including external videos whose hosts deny read access. Exercises and locked sections require a connection.
+
+The reader stores position and eligible chapter completion locally. On reconnect the API rechecks account, pinned version and chapter access. Positions use the newest event time, and completion requests can be retried without multiplying progress. Deleting downloaded chapters keeps progress waiting to sync. Signing out clears the downloaded content and queued changes for that account.
+
+The real-device cases are in [OWNER_CHECKS.md](../product/future/OWNER_CHECKS.md#офлайн-чтение-главы-pr-602).

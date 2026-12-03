@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { listMyAssessments } from '../shared/api/assessments.js';
+import { offlineOwner, offlineReaderPath } from '../features/longread-offline/store.js';
 import { LongreadCatalog } from '../features/longread-library/LongreadCatalog.js';
 import { listMyLongreads, type LongreadAssignmentSource } from '../shared/api/longreads.js';
 import { Badge, DataTable, PageState, type Column } from '../shared/ui.js';
@@ -52,6 +53,7 @@ export function LearnerMaterialsPage() {
       <h1 style={{ margin: 0, fontSize: 'clamp(28px,4vw,36px)', fontWeight: 800 }}>{t('materials.title')}</h1>
       <p style={{ margin: '8px 0 0', color: 'var(--color-text-muted)' }}>{t('materials.subtitle')}</p>
     </div>
+    {offlineOwner() && <p><a href={offlineReaderPath}>{t('longreadOffline.library')}</a></p>}
     <DataTable columns={columns} density="dense" emptyMessage={t('materials.empty')} keyExtractor={(row) => row.key} label={t('materials.title')} rows={state.data}
       responsiveDetails={{ label: t('courses.details'), expandLabel: (row) => `${t('courses.details')}: ${row.title}`, collapseLabel: (row) => `${t('courses.details')}: ${row.title}` }} />
     <details open={catalogOpen} onToggle={(event) => setCatalogOpen(event.currentTarget.open)}>

@@ -1,11 +1,11 @@
-import { BadRequestException, Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Query, Req, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Header, Param, ParseUUIDPipe, Post, Query, Req, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { z } from 'zod';
 import { AuthGuard, Roles, RolesGuard, rolePolicies, type AuthenticatedRequest } from '../auth/public.js';
 import { CourseAccessGuard, CourseScope } from '../course-access/public.js';
 import { MAX_BUFFERED_UPLOAD_SIZE_BYTES } from '../upload/public.js';
-import { createLongreadFilesSchema, LongreadFilesService } from './longread-files.service.js';
+import { createLongreadFilesSchema, LongreadFilesService, offlineFileQuerySchema } from './longread-files.service.js';
 const completeSchema = z.object({ parts: z.array(z.object({ partNumber: z.number().int().min(1).max(7), etag: z.string().min(1).max(256) }).strict()).min(1).max(7) }).strict();
 const versionSchema = z.object({ version: z.coerce.number().int().positive().optional() }).strict();
 @Controller('lessons/:id/longread/files')
@@ -31,4 +31,8 @@ export class LongreadFilesController {
   preview(@Param('id', ParseUUIDPipe) id: string, @Param('fileId', ParseUUIDPipe) fileId: string, @Req() req: AuthenticatedRequest) { return this.files.url(id, fileId, req.currentUser!, true); }
   @Get(':fileId/download') @Roles(...rolePolicies.lessonsRead) @CourseScope('param', 'id', 'lesson')
   download(@Param('id', ParseUUIDPipe) id: string, @Param('fileId', ParseUUIDPipe) fileId: string, @Query() query: unknown, @Req() req: AuthenticatedRequest) { return this.files.url(id, fileId, req.currentUser!, false, versionSchema.parse(query).version); }
+  @Get(':fileId/offline-content') @Header('Cache-Control', 'private, no-store') @Roles(...rolePolicies.lessonsRead) @CourseScope('param', 'id', 'lesson')
+  offlineContent(@Param('id', ParseUUIDPipe) id: string, @Param('fileId', ParseUUIDPipe) fileId: string, @Query() query: unknown, @Req() req: AuthenticatedRequest) {
+    return this.files.offlineContent(id, fileId, req.currentUser!, offlineFileQuerySchema.parse(query));
+  }
 }

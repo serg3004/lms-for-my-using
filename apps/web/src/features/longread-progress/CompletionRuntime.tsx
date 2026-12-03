@@ -7,7 +7,7 @@ import { reportReaderInteraction } from '../longread-reader/readerInteractionEve
 
 const errorKey = (cause: unknown) => cause instanceof ApiClientError && cause.status === 409 ? 'longreadProgress.changed' : 'longreadProgress.failed';
 type Reward = 'chapter' | 'longread';
-type Runtime = { reward: Reward | null; data: LongreadReaderDocument; busy: boolean; action: (blockId?: string, onSuccess?: () => void) => Promise<void>; refresh: () => Promise<void> };
+type Runtime = { offline: boolean; reward: Reward | null; data: LongreadReaderDocument; busy: boolean; action: (blockId?: string, onSuccess?: () => void) => Promise<void>; refresh: () => Promise<void> };
 const Context = createContext<Runtime | null>(null);
 export const useCompletion = () => useContext(Context);
 export function CompletionReasons({ reasons }: { reasons: CompletionReason[] }) {
@@ -15,7 +15,7 @@ export function CompletionReasons({ reasons }: { reasons: CompletionReason[] }) 
   const unique = [...new Map(reasons.map((r) => [r.code, r])).values()];
   return <ul>{unique.map((reason) => <li key={reason.code}>{t(reason.code === 'pending_review' ? 'assessmentReview.pending' : `longreadProgress.reasons.${reason.code}`, { count: reason.remainingSeconds ?? 0 })}</li>)}</ul>;
 }
-export function CompletionRuntime({ data, onUpdate, children }: { data: LongreadReaderDocument; onUpdate?: (value: LongreadReaderDocument) => void; children: ReactNode }) {
+export function CompletionRuntime({ data, onUpdate, onCompleteOffline, children }: { data: LongreadReaderDocument; onUpdate?: (value: LongreadReaderDocument) => void; onCompleteOffline?: () => Promise<void>; children: ReactNode }) {
   const [busy, setBusy] = useState(false), [error, setError] = useState(''); const inFlight = useRef(false), active = useRef(true), latest = useRef(data), reads = useRef(0); latest.current = data;
   const { t } = useTranslation();
   const [reward, setReward] = useState<Reward | null>(null);
@@ -33,20 +33,24 @@ export function CompletionRuntime({ data, onUpdate, children }: { data: Longread
   const timed = currentReasons?.some((reason) => reason.code === 'time');
   const external = currentReasons?.some((reason) => reason.code === 'pending_review' || reason.code === 'file_unavailable');
   useEffect(() => {
-    if (!timed || data.preview) return;
+    if (!timed || data.preview || onCompleteOffline) return;
     const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void refresh(); }, 3000);
     return () => clearInterval(timer);
-  }, [timed, data.preview, refresh]);
+  }, [timed, data.preview, refresh, onCompleteOffline]);
   useEffect(() => {
-    if (!external || data.preview) return;
+    if (!external || data.preview || onCompleteOffline) return;
     const recheck = () => { if (document.visibilityState === 'visible') void refresh(); };
     document.addEventListener('visibilitychange', recheck);
     return () => document.removeEventListener('visibilitychange', recheck);
-  }, [external, data.preview, refresh]);
+  }, [external, data.preview, refresh, onCompleteOffline]);
   const action = async (blockId?: string, onSuccess?: () => void) => {
     if (inFlight.current || data.preview || data.version === null) return;
     inFlight.current = true; const request = ++reads.current; setBusy(true); setError('');
     try {
+      if (onCompleteOffline) {
+        if (!blockId) await onCompleteOffline();
+        return;
+      }
       const anchor = data.navigation.chapter;
       const next = await completeLongreadChapter(data.lessonId, { version: data.version, chapter: anchor, ...(blockId ? { blockId } : {}), ...(data.language ? { language: data.language.requested } : {}) });
       if (isCurrent(data, request)) {
@@ -57,10 +61,10 @@ export function CompletionRuntime({ data, onUpdate, children }: { data: Longread
         onUpdate?.(next);
       }
     }
-    catch (cause) { if (isCurrent(data, request)) setError(errorKey(cause)); }
+    catch (cause) { if (isCurrent(data, request)) setError(onCompleteOffline ? 'longreadOffline.localFailed' : errorKey(cause)); }
     finally { inFlight.current = false; if (active.current) setBusy(false); }
   };
-  return <Context.Provider value={{ data, busy, action, refresh, reward }}>{children}{error && <div role="alert"><p>{t(error)}</p><button type="button" className="admin-btn admin-btn--secondary" onClick={() => void refresh()}>{t('longread.retry')}</button></div>}</Context.Provider>;
+  return <Context.Provider value={{ data, busy, action, refresh, reward, offline: !!onCompleteOffline }}>{children}{error && <div role="alert"><p>{t(error)}</p>{!onCompleteOffline && <button type="button" className="admin-btn admin-btn--secondary" onClick={() => void refresh()}>{t('longread.retry')}</button>}</div>}</Context.Provider>;
 }
 export function ContinueBlock({ blockId, content }: { blockId?: string; content?: unknown }) {
   const runtime = useCompletion(), { t } = useTranslation();
@@ -70,8 +74,9 @@ export function ContinueBlock({ blockId, content }: { blockId?: string; content?
   const { data, busy, action } = runtime, gate = data.completion?.chapters.find((c) => c.anchor === data.navigation.chapter)?.gates.find((g) => g.blockId === blockId);
   return <section aria-label={t('longreadProgress.continue')} style={{ marginBlock: 24 }}>
     {!data.preview && gate && <CompletionReasons reasons={gate.reasons} />}
-    <button type="button" className={`admin-btn admin-btn--${look.color ?? 'primary'}`} style={{ minHeight: 44 }} disabled={busy || !data.preview && (!gate || gate.passed || !!gate.reasons.length)} onClick={(event) => { const button = event.currentTarget; void action(blockId, () => reportReaderInteraction(button, 'step')); }}>{gate?.passed ? t('longreadProgress.continued') : look.label || t('longreadProgress.continue')}</button>
+    <button type="button" className={`admin-btn admin-btn--${look.color ?? 'primary'}`} style={{ minHeight: 44 }} disabled={runtime.offline || busy || !data.preview && (!gate || gate.passed || !!gate.reasons.length)} onClick={(event) => { const button = event.currentTarget; void action(blockId, () => reportReaderInteraction(button, 'step')); }}>{gate?.passed ? t('longreadProgress.continued') : look.label || t('longreadProgress.continue')}</button>
     {data.preview && <p>{t('longreadProgress.preview')}</p>}
+    {runtime.offline && !gate?.passed && <p role="note">{t('longreadOffline.gate')}</p>}
   </section>;
 }
 export function CompletionStatus({ completion, currentAnchor, report = false, reward = false }: { completion: LongreadCompletion; currentAnchor?: string; report?: boolean; reward?: boolean }) {

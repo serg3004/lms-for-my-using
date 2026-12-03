@@ -19,7 +19,9 @@ export const longreadPositionSchema = z.object({
   version: z.number().int().min(1), chapter: z.string().regex(/^[A-Za-z0-9_-]{1,120}$/),
   headingIndex: z.number().int().min(0).max(MAX_BLOCKS_PER_CHAPTER - 1).nullable().optional(),
   language: longreadLanguageSchema.optional(),
+  scrollFraction: z.number().min(0).max(1).optional(),
   mode: z.enum(['navigate', 'bookmark']).default('navigate'),
+  offline: z.object({ userId: uuid, occurredAt: z.number().int().positive().max(8640000000000000), complete: z.literal(true).optional() }).strict().optional(),
 }).strict();
 export type LongreadPositionInput = z.infer<typeof longreadPositionSchema>;
 

@@ -351,8 +351,7 @@ Longread reader/preview (PR 385): `PUT /lessons/:id/longread/position` uses `les
 as published reads; the actor and organization are session-derived. Both calls additionally require fresh learner
 entitlement and a published/non-deleted course for learner-only actors, before pinning or returning any body.
 Assignment revocation, a foreign tenant, hidden/unknown chapter, deleted course or disabled feature yield 404.
-Sequential mode withholds locked chapter bodies and validates one-step navigation on the server; submitted frontier
-or user fields are rejected. `GET /lessons/:id/longread/preview` uses `lessonsCreate` plus the existing editing scope:
+Sequential mode withholds locked chapter bodies and validates navigation on the server. The reader position takes identity from the authenticated session. An offline replay carries an account identifier that must match that session. `GET /lessons/:id/longread/preview` uses `lessonsCreate` plus the existing editing scope:
 admin or assigned instructor only, never learner/manager. Draft preview does not create progress, attempts or
 certificates and does not pin published versions. Existing roles and policies are unchanged.
 
@@ -364,6 +363,8 @@ never grants access; hidden/locked chapter references are excluded. The organiza
 course/lesson are checked for all file calls. Ordinary material APIs reject version-owned files, preventing broader
 material roles/scopes from bypassing this path or mutating immutable published assets. Preview does not write
 learning records. No new role or permission policy is introduced.
+
+Offline media (PR 602): `offline-content` under the lesson and standalone file routes uses `lessonsRead` and the `longread.read` catalog action. The lesson route uses the same course scope as the online download. The standalone route checks access to the published longread. Both require file membership in the reader's visible chapter or settings and the pinned version.
 
 Longread media (PR 387): `POST /lessons/:id/longread/embed/resolve` uses `lessonsCreate` (admin/assigned instructor),
 method-level `CourseScope('param', 'id', 'lesson')`, the document and organization feature checks. It normalizes

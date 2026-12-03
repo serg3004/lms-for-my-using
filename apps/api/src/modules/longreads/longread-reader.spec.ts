@@ -1,6 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { jest } from '@jest/globals';
-import { readerView, readingState, visibleReaderChapters, type ReaderSnapshot } from './longread-reader.js';
+import { mergeReadingPosition, readerView, readingState, visibleReaderChapters, type ReaderSnapshot } from './longread-reader.js';
 import { longreadPositionSchema, longreadReaderQuerySchema, longreadSettingsSchema } from './longreads.schemas.js';
 import { validateBlockContent } from './longread-blocks.js';
 import { isAnimatedLongreadImage } from './longread-image-animation.js';
@@ -22,6 +22,17 @@ describe('longread reader projection and input boundary', () => {
   it('fails closed on malformed/version-mismatched reading state and bounds the frontier', () => {
     for (const raw of [null, [], { version: 3, maxReached: 2, chapter: 'three' }, { version: 4, maxReached: -1, chapter: 'three' }]) expect(readingState(snapshot, raw)).toMatchObject({ chapter: 'one', maxReached: 0, headingIndex: null });
     expect(readingState(snapshot, { version: 4, maxReached: 200, chapter: 'three', headingIndex: 999 })).toMatchObject({ maxReached: 2, headingIndex: null });
+  });
+  it('merges offline positions by event time and leaves retries or older device positions unchanged', () => {
+    const initial = readingState(snapshot, {});
+    const online = mergeReadingPosition(initial, 0, { chapter: 'one', headingIndex: 0 }, 200);
+    const stale = mergeReadingPosition(online, 0, { chapter: 'one', scrollFraction: 0.7, occurredAt: 190 }, 900);
+    expect(stale).toEqual(online);
+    const input = { chapter: 'one', scrollFraction: 0.6, occurredAt: 300 };
+    const offline = mergeReadingPosition(online, 0, input, 900);
+    expect(readerView(snapshot, offline).navigation).toMatchObject({ headingIndex: null, scrollFraction: 0.6 });
+    expect(mergeReadingPosition(offline, 0, input, 950)).toEqual(offline);
+    expect(mergeReadingPosition(offline, 0, { chapter: 'one', headingIndex: 0 }, 1000)).not.toHaveProperty('scrollFraction');
   });
   it('omits locked content, allows one next navigation target, and rejects direct jumps', () => {
     const state = readingState(snapshot, {}), view = readerView(snapshot, state);

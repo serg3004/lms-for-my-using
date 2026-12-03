@@ -5,13 +5,14 @@ import { hasMotion } from '../longread-image-motion/motion.js';
 import { getLongreadFile, getLongreadFileUrl, type LongreadImage } from '../../shared/api/longreads.js';
 
 const MotionImage = lazy(() => import('../longread-image-motion/MotionImage.js'));
-export const LongreadMediaContext = createContext<{ lessonId: string; version: number | null } | null>(null);
+export type OfflineMedia = Record<string, { url: string; animated: boolean }>;
+export const LongreadMediaContext = createContext<{ lessonId: string; version: number | null; offlineMedia?: OfflineMedia } | null>(null);
 /** The address of a longread picture: checked by the server, renewed before it expires, retried while the file is still being scanned. */
 export function useLongreadImageUrl(fileId: string | null) {
   const source = useContext(LongreadMediaContext);
   const [url, setUrl] = useState(''), [error, setError] = useState(false), [retry, setRetry] = useState(0);
   const [animated, setAnimated] = useState(false);
-  const lessonId = source?.lessonId, version = source?.version;
+  const lessonId = source?.lessonId, version = source?.version, offline = source?.offlineMedia;
   useEffect(() => {
     const changed = (event: Event) => { if ((event as CustomEvent<{ lessonId: string }>).detail?.lessonId === lessonId) setRetry((n) => n + 1); };
     window.addEventListener('longread-files-updated', changed);
@@ -19,7 +20,7 @@ export function useLongreadImageUrl(fileId: string | null) {
   }, [lessonId]);
   useEffect(() => {
     setUrl(''); setError(false); setAnimated(false);
-    if (!fileId || !lessonId || version === undefined) return;
+    if (offline || !fileId || !lessonId || version === undefined) return;
     const controller = new AbortController(); let timer: ReturnType<typeof setTimeout> | undefined, tries = 0;
     async function load() {
       try {
@@ -41,7 +42,11 @@ export function useLongreadImageUrl(fileId: string | null) {
       }
     }
     void load(); return () => { controller.abort(); clearTimeout(timer); };
-  }, [fileId, lessonId, version, retry]);
+  }, [fileId, lessonId, version, retry, offline]);
+  if (offline) {
+    const file = fileId ? offline[fileId.toLowerCase()] : undefined;
+    return { url: file?.url ?? '', animated: file?.animated ?? false, error: !file, failed: () => undefined, retry: () => undefined };
+  }
   return { url, animated, error, failed: () => { setUrl(''); setError(true); }, retry: () => setRetry((n) => n + 1) };
 }
 
@@ -71,6 +76,7 @@ export function MediaImage({ image }: { image: LongreadImage }) {
 }
 export function MediaAttachment({ fileId, label }: { fileId: string; label?: string }) {
   const source = useContext(LongreadMediaContext), { t } = useTranslation(); const [busy, setBusy] = useState(false), [error, setError] = useState(false);
+  if (source?.offlineMedia) return <p role="note">{t('longreadOffline.onlineMedia')}</p>;
   return <div style={{ overflowWrap: 'anywhere', marginBlock: 8 }}>
     <button type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44, maxWidth: '100%', whiteSpace: 'normal', overflowWrap: 'anywhere', textAlign: 'start' }} disabled={busy || !source} onClick={() => {
       if (!source) return; setBusy(true); setError(false);

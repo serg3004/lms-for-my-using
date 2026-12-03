@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { ApiClientError } from '../../shared/apiClient.js';
 import { getPublishedLongread, saveReadingPosition, type LongreadReaderDocument } from '../../shared/api/longreads.js';
 import { PageState } from '../../shared/ui.js';
+import { DownloadChapter } from '../longread-offline/DownloadChapter.js';
+import { syncOfflineProgress } from '../longread-offline/sync.js';
 import { LongreadReader } from './LongreadReader.js';
 import { chapterHash, readHash } from './model.js';
 import './print.css';
@@ -13,6 +15,7 @@ import './print.css';
 export default function LongreadLessonReader({ lessonId, title, courseId, courseTitle, back }: { lessonId: string; title: string; courseId?: string; courseTitle?: string; back?: { href: string; label: string } }) {
   const { t } = useTranslation();
   const { currentUser } = useSession();
+  const userId = currentUser?.id;
   const place = useCallback((doc: LongreadReaderDocument): LongreadReaderDocument => (doc.lessonId as string | null) ? doc : { ...doc, lessonId }, [lessonId]);
   const [data, setData] = useState<LongreadReaderDocument | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), [bookmarkFailed, setBookmarkFailed] = useState(false);
   const [scrollToChapter, setScrollToChapter] = useState(false);
@@ -26,13 +29,16 @@ export default function LongreadLessonReader({ lessonId, title, courseId, course
     const controller = new AbortController(); pending.current = controller;
     isNavigating.current = true; setBusy(true); setError(''); retryTarget.current = target ?? null;
     try {
+      if (!target && userId) await syncOfflineProgress(userId);
+      if (controller.signal.aborted) return;
       const hash = readHash(window.location.hash);
       const active = current.current?.lessonId === lessonId ? current.current : null;
       const language = target?.language ?? active?.language?.requested;
       const original = target && active ? active : await getPublishedLongread(lessonId, hash.chapter, controller.signal, language);
       if (original.version === null) throw new Error('Invalid published version');
       const saved = await saveReadingPosition(lessonId, { version: original.version, chapter: target?.chapter ?? original.navigation.chapter,
-        headingIndex: target ? target.index : hash.chapter ? hash.headingIndex ?? null : original.navigation.headingIndex, mode: 'navigate', ...(language ? { language } : {}) }, controller.signal);
+        headingIndex: target ? target.index : hash.chapter ? hash.headingIndex ?? null : original.navigation.headingIndex,
+        scrollFraction: !target && !hash.chapter ? original.navigation.scrollFraction : undefined, mode: 'navigate', ...(language ? { language } : {}) }, controller.signal);
       if (controller.signal.aborted) return;
       setScrollToChapter(!target && !!hash.chapter && hash.headingIndex === undefined);
       setData(place(saved)); setBookmarkFailed(false);
@@ -41,7 +47,7 @@ export default function LongreadLessonReader({ lessonId, title, courseId, course
     } catch (cause) {
       if (!controller.signal.aborted) setError(cause instanceof ApiClientError && [403, 404].includes(cause.status) ? t('longreadReader.unavailable') : t('longreadReader.loadError'));
     } finally { if (!controller.signal.aborted) { isNavigating.current = false; setBusy(false); } }
-  }, [lessonId, place, t]);
+  }, [lessonId, place, t, userId]);
   useEffect(() => {
     void load(); const restore = () => void load();
     window.addEventListener('popstate', restore); window.addEventListener('hashchange', restore);
@@ -62,6 +68,8 @@ export default function LongreadLessonReader({ lessonId, title, courseId, course
   return <div className={`lr-print-page${canPrint ? '' : ' lr-print-off'}`}>
     <a className="lr-no-print" href={back?.href ?? `/learn/courses/${encodeURIComponent(courseId ?? '')}`}>← {back?.label ?? courseTitle}</a>
     <h1>{title}</h1>
+    {userId && !currentUser?.kiosk && import.meta.env.PROD && 'serviceWorker' in navigator && 'caches' in window && 'indexedDB' in window &&
+      <DownloadChapter data={data} title={title} userId={userId} locked={busy} />}
     {language && <label className="lr-no-print">{t('longreadTranslations.readerLanguage')}{' '}
       <select value={language.requested} disabled={busy} onChange={(event) => void load({
         chapter: data.navigation.chapter, index: readHash(window.location.hash).headingIndex ?? data.navigation.headingIndex,

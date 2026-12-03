@@ -268,6 +268,10 @@ describe('longread analytics by place (PR 553) — database', () => {
     const switched = await reader.position(ref, english, { version: view.version!, chapter: chapter.anchor, mode: 'navigate', language: 'kk' });
     expect(switched).toMatchObject({ chapters: [{ title: chapter.title }], completion: { completed: true },
       language: { requested: 'kk', available: ['ru', 'en'], fallbackChapters: [chapter.anchor] } });
+    await reader.position(ref, english, {
+      version: view.version!, chapter: chapter.anchor, mode: 'navigate', language: 'en',
+      offline: { userId: bob.id, occurredAt: 1 },
+    });
     expect(await prisma.longreadReading.count({ where: { longreadId: id, userId: bob.id } })).toBe(1);
 
     const lesson = await entities.lessonInCourse(id, courseB, org);
