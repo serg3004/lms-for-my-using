@@ -318,3 +318,37 @@ Every list that is edited by hand in the checklist editor can be reordered with 
 | Sections and fields of the structured feedback, answer sets, levels of a reusable scale | position in the list | as before (PR 405, PR 296) |
 
 The observer screen and the report show "General information" in the saved order. A session that has already started keeps the list it was started with (`contextFieldsSnapshot`), so a later move does not change it.
+
+## Реестры типов сессии
+
+Эти списки совпадают с перечислениями в `apps/api/prisma/schema.prisma`; новое значение без строки здесь ломает `apps/api/src/common/type-registries.docs.spec.ts`.
+
+### Типы событий сессии (`ChecklistSessionEventType`)
+
+Событие только дописывается в журнал сессии; переходом статуса является не каждое из них.
+
+| Код | Когда пишется |
+| --- | --- |
+| `created` | сессия создана |
+| `rescheduled` | изменено время |
+| `started` | наблюдатель начал проверку |
+| `paused` | пауза |
+| `resumed` | возобновлено после паузы |
+| `completed` | сессия завершена |
+| `cancelled` | сессия отменена |
+| `observer_reassigned` | сменился наблюдатель |
+| `reminder_sent` | отправлено напоминание |
+| `location_override` | администратор отправил отметку места вместо наблюдателя |
+| `feedback_updated` | наблюдатель сохранил обратную связь |
+| `score_recalculated` | администратор пересчитал оценку; всегда вместе со строкой ревизии оценки |
+| `observer_marked_unavailable` | наблюдатель сообщил, что не сможет провести сессию; администраторы получают уведомление |
+| `deleted` | сессия удалена |
+| `message_sent` | участникам отправлено сообщение по сессии |
+
+### Типы полей контекста листа наблюдения (`ChecklistContextFieldType`)
+
+| Код | Что вводит наблюдатель |
+| --- | --- |
+| `text` | одну строку |
+| `textarea` | несколько строк |
+| `date` | дату |

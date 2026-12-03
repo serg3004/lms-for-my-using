@@ -188,6 +188,40 @@ export function evaluateImpact(validatedOwnership, changedFiles, prBody = '', { 
   return { triggered, failures, reviewedNoChange };
 }
 
+/**
+ * PR 607: a change a person can see needs a CHANGELOG.md entry or an explicit «not needed» with a reason.
+ * User-visible sources: the web app (not its tests) and API controllers (not their tests). The administrator reads the entry on the «Что нового» page.
+ */
+const USER_VISIBLE_SOURCES = [/^apps\/web\/src\/.+\.(?:ts|tsx|css|json)$/, /^apps\/api\/src\/modules\/.+\.controller\.ts$/];
+const TEST_FILE = /(?:\.spec\.|\.test\.|\.stories\.|\/__tests__\/|\.d\.ts$)/;
+
+export function parseChangelogNotNeeded(body) {
+  const match = String(body ?? '').match(/^Changelog:\s*not-needed\s*(?:—|-)\s*(.+)$/im);
+  if (!match) return null;
+  const reason = match[1].trim();
+  if (!reason || /^(?:n\/?a|none|not applicable|todo|tbd|-+)$/i.test(reason)) return null;
+  return reason;
+}
+
+export function evaluateChangelog(changedFiles, prBody = '', { author } = {}) {
+  const changed = new Set(changedFiles);
+  const visibleSources = changedFiles.filter((path) => USER_VISIBLE_SOURCES.some((pattern) => pattern.test(path)) && !TEST_FILE.test(path));
+  if (visibleSources.length === 0) return { required: false, satisfiedBy: null, visibleSources };
+  if (changed.has('CHANGELOG.md')) return { required: true, satisfiedBy: 'changelog', visibleSources };
+  const reason = parseChangelogNotNeeded(prBody) ?? (isDependencyUpdate(author, changedFiles) ? 'dependency update by Dependabot' : null);
+  return { required: true, satisfiedBy: reason ? 'not-needed' : null, reason, visibleSources };
+}
+
+export function formatChangelogFailure({ visibleSources }) {
+  return [
+    'user-visible sources changed without a CHANGELOG.md entry:',
+    ...visibleSources.slice(0, 10).map((path) => `  - ${path}`),
+    ...(visibleSources.length > 10 ? [`  - … and ${visibleSources.length - 10} more`] : []),
+    'expected a CHANGELOG.md entry (PR, section, RU, EN, KK, ZH)',
+    'or PR body line: Changelog: not-needed — <specific reason>',
+  ].join('\n');
+}
+
 export function changedFilesBetween(baseSha, headSha, { repoRoot = defaultRepoRoot } = {}) {
   if (!baseSha || !headSha) throw new Error('pull request base/head SHA are required');
   runGit(['cat-file', '-e', `${baseSha}^{commit}`], { repoRoot });
@@ -235,6 +269,10 @@ export function main({ repoRoot = defaultRepoRoot, ownershipPath = resolve(repoR
   if (result.failures.length > 0) {
     throw new Error(`documentation impact review is required\n${formatFailures(result.failures)}`);
   }
+
+  const changelog = evaluateChangelog(changedFiles, context.body, { author: context.author });
+  if (changelog.required && !changelog.satisfiedBy) throw new Error(`changelog entry is required\n${formatChangelogFailure(changelog)}`);
+  if (changelog.required) console.log(`docs impact: changelog satisfied (${changelog.satisfiedBy === 'changelog' ? 'CHANGELOG.md changed' : `not-needed: ${changelog.reason}`})`);
 
   if (result.triggered.length === 0) {
     console.log('docs impact: no mapped public source changes');

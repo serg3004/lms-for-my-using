@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 607 · Added · Protection against documentation drifting from the code
+
+- RU · Документация теперь не может молча отстать от кода: у каждого модуля приложения есть паспорт (область, контракт, термин, наблюдаемость), типы блоков, вопросов, событий проверок и уведомлений описаны в документах, а изменение страниц или контроллеров без записи в журнале изменений блокирует слияние. Раз в месяц автоматически создаётся задача со списком расхождений. Для администратора: изменений в работе приложения нет.
+- EN · Documentation can no longer fall behind the code unnoticed: every application module has a passport (area, contract, term, monitoring), the types of blocks, questions, check events and notifications are described in the documents, and a change to pages or controllers without a changelog entry blocks the merge. Once a month an issue with the list of differences is created automatically. For administrators: nothing changes in how the application works.
+- KK · Құжаттама енді кодтан байқалмай артта қала алмайды: қолданбаның әр модулінің паспорты бар (сала, келісімшарт, термин, бақылау), блоктар, сұрақтар, тексеру оқиғалары мен хабарламалардың түрлері құжаттарда сипатталған, ал беттер мен контроллерлерді өзгерістер журналындағы жазбасыз өзгерту біріктіруді бөгейді. Айына бір рет айырмашылықтар тізімі бар тапсырма автоматты түрде жасалады. Әкімші үшін: қолданбаның жұмысы өзгермейді.
+- ZH · 文档现在不会再悄悄落后于代码：应用的每个模块都有档案（领域、约定、术语、监控），区块、题目、检查事件和通知的类型都已在文档中说明；修改页面或控制器却没有更新日志条目时，将无法合并。每月会自动创建一个列出差异的任务。对管理员而言：应用的使用方式没有变化。
+
 ## PR 606 · Added · Short contracts for every area
 
 - RU · Для каждой области приложения есть короткий контракт: состояния, правила, ошибки и права по ролям. Администратору: по ним можно быстро понять, что может каждая роль и какие ответы даёт система. Поведение приложения не менялось.
