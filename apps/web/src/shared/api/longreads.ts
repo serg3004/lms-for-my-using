@@ -17,7 +17,7 @@ export type LongreadChapter = { id: string; title: string; hidden: boolean; anch
 export type LongreadDraft = {
   /** The course lesson the files and exercises of the document hang on; null for a longread used in no course. */
   lessonId: string | null; longreadId?: string | null; createdBy?: string | null; revision: number; schemaVersion: number;
-  settings: { translations?: LongreadTranslations; readingOrder: 'free' | 'sequential'; requiredChapters: number; tableOfContents: 'expanded' | 'collapsed' | 'off'; direction: 'ltr' | 'rtl'; allowCopy: boolean; allowPrint?: boolean; cover?: LongreadImage | null; theme?: LongreadTheme; grading?: { mode: 'none' | 'test'; assessmentId: string | null }; package?: { viewDays: number | null; blockPrint: boolean } };
+  settings: { translations?: LongreadTranslations; readingOrder: 'free' | 'sequential'; requiredChapters: number; tableOfContents: 'expanded' | 'collapsed' | 'off'; direction: 'ltr' | 'rtl'; allowCopy: boolean; allowPrint?: boolean; slides?: boolean; chapterTransition?: 'none' | 'fade'; chapterReward?: boolean; cover?: LongreadImage | null; theme?: LongreadTheme; grading?: { mode: 'none' | 'test'; assessmentId: string | null }; package?: { viewDays: number | null; blockPrint: boolean } };
   chapters: LongreadChapter[];
 };
 export type SaveLongread = {
