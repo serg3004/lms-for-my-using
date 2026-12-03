@@ -35,7 +35,7 @@ function fixture() {
   for (const path of [
     'docs/generated/README.md',
     'docs/generated/API_INDEX.md',
-    'docs/contracts/API_CONTRACTS.md',
+    'docs/contracts/api/core.md',
     'apps/api/src/modules/courses/courses.controller.ts',
     'src/internal.ts',
   ]) write(repoRoot, path);
@@ -49,7 +49,7 @@ function fixture() {
       id: 'api',
       sourceGlobs: ['apps/api/src/modules/**/*.controller.ts'],
       generatedTargets: ['docs/generated/API_INDEX.md'],
-      manualTargets: ['docs/contracts/API_CONTRACTS.md'],
+      manualTargets: ['docs/contracts/api/core.md'],
       reason: 'API surface',
     }],
   };
@@ -80,7 +80,7 @@ test('ownership validation fails closed for zero-match, unregistered generated t
       id: 'api-overlap',
       sourceGlobs: ['apps/api/src/modules/courses/*.controller.ts'],
       generatedTargets: [],
-      manualTargets: ['docs/contracts/API_CONTRACTS.md'],
+      manualTargets: ['docs/contracts/api/core.md'],
     });
     assert.throws(() => validateOwnership(overlap, { repoRoot }), /mapping conflict/);
   } finally {
@@ -97,7 +97,7 @@ test('mapped source changes require a manual target or explicit reviewed-no-chan
     const missing = evaluateImpact(validated, [source], 'Docs-Impact:');
     assert.equal(missing.failures.length, 1);
 
-    const manual = evaluateImpact(validated, [source, 'docs/contracts/API_CONTRACTS.md'], '');
+    const manual = evaluateImpact(validated, [source, 'docs/contracts/api/core.md'], '');
     assert.equal(manual.failures.length, 0);
     assert.equal(manual.triggered[0].satisfiedBy, 'manual-target');
 
@@ -167,7 +167,7 @@ test('Dependabot dependency updates satisfy docs-impact only for manifest, lock 
     write(repoRoot, '.github/workflows/ci.yml');
     runGit(repoRoot, ['add', '.']);
     runGit(repoRoot, ['commit', '-m', 'workflow']);
-    config.mappings.push({ id: 'wf', sourceGlobs: ['.github/workflows/*.yml'], generatedTargets: [], manualTargets: ['docs/contracts/API_CONTRACTS.md'], reason: 'workflows' });
+    config.mappings.push({ id: 'wf', sourceGlobs: ['.github/workflows/*.yml'], generatedTargets: [], manualTargets: ['docs/contracts/api/core.md'], reason: 'workflows' });
     const validated = validateOwnership(config, { repoRoot });
     assert.equal(evaluateImpact(validated, ['.github/workflows/ci.yml'], '').failures.length, 1);
     const bot = { author: 'dependabot[bot]' };

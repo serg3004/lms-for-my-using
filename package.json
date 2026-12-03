@@ -36,7 +36,7 @@
     "docs:integrity:test": "node --test scripts/docs-final-integrity.test.mjs",
     "docs:impact:test": "node --test scripts/docs-impact.test.mjs && pnpm docs:generate:check && node scripts/docs-impact.mjs",
     "changelog:test": "node --test scripts/changelog.test.mjs",
-    "docs:consistency:test": "pnpm changelog:test && node --test scripts/observability-docs.test.mjs && node --test scripts/docs-consistency.test.mjs scripts/domain-model-map.test.mjs scripts/docs-agent-rules.test.mjs && pnpm docs:integrity:test && pnpm docs:prototype:test && pnpm docs:impact:test"
+    "docs:consistency:test": "pnpm changelog:test && node --test scripts/observability-docs.test.mjs scripts/api-contracts-split.test.mjs && node --test scripts/docs-consistency.test.mjs scripts/domain-model-map.test.mjs scripts/docs-agent-rules.test.mjs && pnpm docs:integrity:test && pnpm docs:prototype:test && pnpm docs:impact:test"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
