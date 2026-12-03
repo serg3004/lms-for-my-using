@@ -108,3 +108,101 @@ The text says what is new for the user and, when needed, what an administrator s
 - EN · The test list and the question card follow the approved design. Points of a bank question belong to the test. A standalone test is assigned by an administrator, the author and a manager (to their own team), and by roles and employees the author names.
 - KK · Тестер тізімі мен сұрақ карточкасы бекітілген макетке келтірілді. Банктегі сұрақтың балдары тестке тиесілі. Дербес тестті әкімші, автор және басшы (өз тобына), сондай-ақ автор атаған рөлдер мен қызметкерлер тағайындайды.
 - ZH · 测验列表和题目卡片已按确认的设计调整。题库题目的分值归属于测验。独立测验由管理员、作者和经理（仅限本团队）分配，也可分配给作者指定的角色和员工。
+
+## PR 479–486 · Added · Custom roles and permission sets
+
+- RU · Администратор создаёт собственные роли («Старший смены», «Аудитор участка», «Методист»), выбирает права из каталога с областью действия и назначает их сотрудникам. Права действуют для чек-листов, курсов, лонгридов, тестов и отчётов; пять встроенных ролей работают как раньше.
+- EN · An administrator creates custom roles ("Shift lead", "Site auditor", "Methodologist"), picks rights from a catalog with a scope and assigns them to employees. The rights apply to checklists, courses, longreads, tests and reports; the five built-in roles work as before.
+- KK · Әкімші жеке рөлдерді («Ауысым жетекшісі», «Учаске аудиторы», «Әдіскер») жасайды, құқықтарды қолдану аймағы бар каталогтан таңдайды және қызметкерлерге тағайындайды. Құқықтар чек-парақтарға, курстарға, лонгридтерге, тесттерге және есептерге қолданылады; бес кірістірілген рөл бұрынғыдай жұмыс істейді.
+- ZH · 管理员可以创建自定义角色（如“班组长”“现场审核员”“教研人员”），从带适用范围的权限目录中选择权限并分配给员工。权限适用于清单、课程、长文、测验和报表；五个内置角色保持原样。
+
+## PR 469–478 · Added · Course and user analytics, handing over a check, PWA for observers
+
+- RU · Добавлена аналитика по курсам и по пользователям с выгрузкой в Excel. Проверку можно передать коллеге, а заполненный лист в предпросмотре открывается как отчёт. Наблюдатель может установить приложение как PWA.
+- EN · Added analytics by course and by user with an Excel export. A check can be handed over to a colleague, and a filled-in sheet opens in preview as a report. An observer can install the app as a PWA.
+- KK · Курстар мен пайдаланушылар бойынша Excel-ге экспортталатын аналитика қосылды. Тексеруді әріптеске тапсыруға болады, толтырылған парақ алдын ала қарауда есеп ретінде ашылады. Бақылаушы қолданбаны PWA ретінде орната алады.
+- ZH · 新增按课程和按用户的分析，并可导出到 Excel。检查可以转交给同事，填写完成的清单在预览中以报告形式打开。观察员可以将应用安装为 PWA。
+
+## PR 459–468 · Added · Checklist analytics tab and entry by link and QR code
+
+- RU · На странице «Чек-листы» появилась вкладка «Аналитика»: по всем листам или по выбранным, с процентом выполнения, средним баллом и распределением ответов по уровням шкалы. В лист можно войти по ссылке и по QR-коду.
+- EN · The "Checklists" page got an "Analytics" tab: for all sheets or selected ones, with completion rate, average score and answer distribution by scale level. A sheet can be opened by link and by QR code.
+- KK · «Чек-парақтар» бетінде «Аналитика» қойындысы пайда болды: барлық парақтар немесе таңдалғандар бойынша, орындалу пайызымен, орташа баллмен және шкала деңгейлері бойынша жауаптар таралуымен. Параққа сілтеме және QR-код арқылы кіруге болады.
+- ZH · “清单”页面新增“分析”标签：可查看全部或所选清单的完成率、平均分和按量表等级的答案分布。可通过链接和二维码进入清单。
+
+## PR 418–458 · Changed · Checklist editor improvements
+
+- RU · Редактор листа стал единообразным: блоки переставляются одинаково везде, текст выравнивается, изображения стоят на своём месте и скрываются галочкой, окно настроек блока соответствует макету. Ошибка сохранения называет поле и ведёт к нему; все выпадающие списки показывают подписи вариантов во всех браузерах.
+- EN · The sheet editor became consistent: blocks are reordered the same way everywhere, text can be aligned, images sit in place and can be hidden with a checkbox, and the block settings window matches the approved design. A save error names the field and leads to it; all drop-down lists show option labels in every browser.
+- KK · Парақ редакторы біркелкі болды: блоктар барлық жерде бірдей ауыстырылады, мәтінді туралауға болады, суреттер өз орнында тұрады және құсбелгімен жасырылады, блок баптауларының терезесі макетке сәйкес. Сақтау қатесі өрісті атап, соған апарады; барлық ашылмалы тізімдер әр браузерде нұсқа атауларын көрсетеді.
+- ZH · 清单编辑器更加一致：各处模块的排序方式相同，文字可对齐，图片位置固定且可用复选框隐藏，模块设置窗口与确认的设计一致。保存出错时会指出具体字段并带您跳转；所有下拉列表在各浏览器中都显示选项名称。
+
+## PR 393–417 · Changed · Checklist list, folders and library
+
+- RU · Список чек-листов стал библиотекой папок и листов: путь сверху, кнопка «Создать» (папка, лист, из шаблона), выбор строк и массовые действия, вложенные папки до 5 уровней, кто и когда создал лист. Пороги, цвета, геолокацию и видимость обратной связи можно задать отдельно для каждого листа.
+- EN · The checklist list became a library of folders and sheets: path on top, a "Create" button (folder, sheet, from template), row selection and bulk actions, nested folders up to 5 levels, who created a sheet and when. Thresholds, colors, geolocation and feedback visibility can be set per sheet.
+- KK · Чек-парақтар тізімі қалталар мен парақтар кітапханасына айналды: жоғарыда жол, «Жасау» батырмасы (қалта, парақ, үлгіден), жолдарды таңдау және жаппай әрекеттер, 5 деңгейге дейін кірістірілген қалталар, парақты кім және қашан жасағаны. Шектерді, түстерді, геолокацияны және кері байланыс көрінуін әр параққа бөлек беруге болады.
+- ZH · 清单列表变成了文件夹和清单的资料库：顶部显示路径，有“创建”按钮（文件夹、清单、从模板），可选择行并批量操作，文件夹最多嵌套 5 层，显示清单的创建人和时间。阈值、颜色、地理位置和反馈可见性可按清单单独设置。
+
+## PR 381–392 · Added · Longread as a lesson type
+
+- RU · В курсе можно создать урок типа «лонгрид»: главы, форматированный текст, таблицы, вкладки и аккордеон, изображения, аудио и видео, семь типов заданий и кнопки «Продолжить». Урок публикуется неизменяемой версией, а прогресс и результат ученика сохраняются на сервере и попадают в отчёты.
+- EN · A course can have a "longread" lesson: chapters, formatted text, tables, tabs and accordion, images, audio and video, seven task types and "Continue" buttons. The lesson is published as an unchangeable version, and a learner's progress and result are stored on the server and appear in reports.
+- KK · Курста «лонгрид» түріндегі сабақ жасауға болады: тараулар, пішімделген мәтін, кестелер, қойындылар мен аккордеон, суреттер, аудио және бейне, тапсырманың жеті түрі және «Жалғастыру» батырмалары. Сабақ өзгермейтін нұсқа ретінде жарияланады, оқушының прогресі мен нәтижесі серверде сақталып, есептерге түседі.
+- ZH · 课程中可以创建“长文”类型的课时：章节、格式化文本、表格、标签页和折叠面板、图片、音频和视频、七种题型以及“继续”按钮。课时以不可更改的版本发布，学员的进度和结果保存在服务器并进入报表。
+
+## PR 368–380 · Added · Checklist reports and settings in line with the reference
+
+- RU · Подробный отчёт по сессии стал полным: экран, PDF и сводный XLSX, сводка нескольких наблюдений одного листа, предпросмотр листа как страница наблюдателя. Настройки листа собраны в один блок, используемую оценочную шкалу можно редактировать, цвета подсветки настраиваются, в аналитике видны самостоятельные прохождения.
+- EN · The detailed session report is now complete: a screen, a PDF and a summary XLSX, a summary of several observations of one sheet, and a sheet preview as the observer page. Sheet settings are in one block, a scale in use can be edited, highlight colors are configurable, and analytics shows self-guided runs.
+- KK · Сессия бойынша толық есеп толық болды: экран, PDF және жиынтық XLSX, бір парақтың бірнеше бақылауының жиынтығы, парақты бақылаушы беті ретінде алдын ала қарау. Парақ баптаулары бір блокқа жиналды, қолданыстағы бағалау шкаласын өңдеуге болады, ерекшелеу түстері бапталады, аналитикада өз бетінше өтулер көрінеді.
+- ZH · 详细的场次报告已完整：包含页面、PDF 和汇总 XLSX，同一清单多次观察的汇总，以及按观察员页面预览清单。清单设置合并为一个区块，使用中的评分量表可以编辑，高亮颜色可配置，分析中可看到自主完成的记录。
+
+## PR 359–367 · Changed · Checklist rights by role
+
+- RU · Права ролей в чек-листах приведены к таблице владельца, и код сверяется с ней автоматически. Наставник и инструктор получили сессии, руководитель и наставник проводят сессию и видят геопозицию, аналитика и выгрузки зависят от роли. Добавлены импорт списка сотрудников, настройки доступа, права при свободном прохождении, удаление результатов и шаблонов.
+- EN · Roles' rights in checklists follow the owner's table, and the code is checked against it automatically. Mentors and instructors got sessions, a manager and a mentor conduct a session and see geolocation, and analytics and exports depend on the role. Added employee list import, access settings, rights for free-access runs, and deletion of results and templates.
+- KK · Чек-парақтардағы рөл құқықтары иесінің кестесіне келтірілді, код онымен автоматты түрде салыстырылады. Тәлімгер мен нұсқаушы сессияларға қол жеткізді, басшы мен тәлімгер сессия өткізіп, геопозицияны көреді, аналитика мен экспорт рөлге байланысты. Қызметкерлер тізімін импорттау, қолжетімділік баптаулары, еркін өту құқықтары, нәтижелер мен үлгілерді жою қосылды.
+- ZH · 清单中各角色的权限已按所有者的权限表调整，代码会自动与该表核对。导师和培训师可使用场次，经理和导师可开展场次并查看地理位置，分析和导出取决于角色。新增员工名单导入、访问设置、自由完成的权限，以及结果和模板的删除。
+
+## PR 343–358 · Added · Observation sessions: scale editor, notices and modes
+
+- RU · Редактор уровней оценочной шкалы и шкала по умолчанию, уведомления об изменениях сессии, блокировка и удаление наблюдателя, обзор листа и «Скрыть отвеченное» при проведении, лимиты фото-подтверждения, порог «низкого» результата. Наблюдателем может быть любой пользователь, лист работает по назначению или в свободном режиме, добавлен отчёт по руководителям и баллы по шкале критерия.
+- EN · A scale level editor and a default scale, notices about session changes, blocking and removing an observer, sheet overview and "Hide answered" during a session, photo size limits, and a "low" result threshold. Any user can be an observer, a sheet works by assignment or in free mode, and a report by managers and scale-based criterion scores were added.
+- KK · Бағалау шкаласы деңгейлерінің редакторы және әдепкі шкала, сессия өзгерістері туралы хабарлар, бақылаушыны бұғаттау және жою, өткізу кезінде парақ шолуы және «Жауап берілгенді жасыру», фото-растау шектеулері, «төмен» нәтиже шегі. Бақылаушы кез келген пайдаланушы бола алады, парақ тағайындау бойынша немесе еркін режимде жұмыс істейді, басшылар бойынша есеп және критерий шкаласы бойынша балдар қосылды.
+- ZH · 新增评分量表等级编辑器和默认量表、场次变更通知、观察员的封禁与移除、进行中的清单总览和“隐藏已答”、照片大小限制，以及“偏低”结果阈值。任何用户都可担任观察员，清单可按指派或自由模式使用，并新增按经理的报告和按量表的评分。
+
+## PR 324–342 · Changed · Observation sessions: simpler scenarios and templates
+
+- RU · Исправлен невидимый текст в сессиях на телефоне. Список сессий получил фильтры и действия, мастер «Новая сессия» выбирает участников, у сессий есть индивидуальное расписание, редактирование и удаление. Дашборд руководителя показывает подразделения, есть выбор формулы пересчёта, экспорт отчётов, шаблоны листов, подсказки и пустые состояния. Включены Redis и отправка почты.
+- EN · Fixed invisible text in sessions on a phone. The session list got filters and actions, the "New session" wizard picks participants, sessions have an individual schedule, editing and deletion. The manager dashboard shows departments, and there is a choice of recalculation formula, report export, sheet templates, hints and empty states. Redis and email sending were enabled.
+- KK · Телефондағы сессиялардағы көрінбейтін мәтін түзетілді. Сессиялар тізімі сүзгілер мен әрекеттерге ие болды, «Жаңа сессия» шебері қатысушыларды таңдайды, сессияларда жеке кесте, өңдеу және жою бар. Басшы дашборды бөлімшелерді көрсетеді, қайта есептеу формуласын таңдау, есептерді экспорттау, парақ үлгілері, кеңестер және бос күйлер бар. Redis және пошта жіберу қосылды.
+- ZH · 修复了手机上场次内文字不可见的问题。场次列表增加筛选和操作，“新建场次”向导可选择参与者，场次支持个人日程、编辑和删除。经理看板显示各部门，并提供重新计算公式选择、报告导出、清单模板、提示和空状态。已启用 Redis 和邮件发送。
+
+## PR 309–323 · Changed · New look of the application and organization structure
+
+- RU · Приложение получило новый каркас: боковое меню и верхняя панель, таблицы на телефоне на всех экранах. Страницы оргструктуры (должности, требования, группы, дерево подразделений, импорт и история) и чек-листов (конструктор, сессии, «Мои сессии», дашборд руководителя, отчёт по сессии) обновлены; разделы оргструктуры показывают счётчики.
+- EN · The app got a new frame: a side menu and top bar, and tables that work on a phone on every screen. The organization structure pages (positions, requirements, groups, department tree, import and history) and the checklist pages (builder, sessions, "My sessions", manager dashboard, session report) were redone; organization sections show counters.
+- KK · Қолданба жаңа каркас алды: бүйір мәзірі мен жоғарғы панель, барлық экрандарда телефонда жұмыс істейтін кестелер. Ұйымдық құрылым беттері (лауазымдар, талаптар, топтар, бөлімшелер ағашы, импорт және тарих) мен чек-парақ беттері (конструктор, сессиялар, «Менің сессияларым», басшы дашборды, сессия есебі) жаңартылды; ұйымдық құрылым бөлімдері есептегіштерді көрсетеді.
+- ZH · 应用有了新的框架：侧边菜单和顶部栏，所有页面的表格都能在手机上使用。组织结构页面（职位、要求、小组、部门树、导入和历史）和清单页面（构建器、场次、“我的场次”、经理看板、场次报告）已更新；组织结构各部分显示计数。
+
+## PR 285–308 · Added · Workplace training sessions in checklists
+
+- RU · В чек-листах появился режим «сессия наблюдения на рабочем месте»: наблюдатель проводит сессию по листу с критериями, пропуском, баллами, фото и геопозицией, сотрудник видит «Мои обучающие сессии», руководитель — аналитику, администратор — отчёт с аудируемым пересчётом. Есть оценочные шкалы, напоминания и уведомления, переназначение наблюдателя, защита от одновременных правок, часовые пояса, хранение и аудит данных.
+- EN · Checklists got a "workplace observation session" mode: an observer runs a session on a sheet with criteria, skipping, scores, photos and geolocation, an employee sees "My training sessions", a manager sees analytics and an administrator gets a report with an auditable recalculation. There are rating scales, reminders and notices, observer reassignment, protection against simultaneous edits, time zones, and data retention and audit.
+- KK · Чек-парақтарда «жұмыс орнындағы бақылау сессиясы» режимі пайда болды: бақылаушы критерийлері, өткізіп жіберу, балдары, фотосы және геопозициясы бар парақ бойынша сессия өткізеді, қызметкер «Менің оқу сессияларымды» көреді, басшы аналитиканы, әкімші аудитті қайта есептеуі бар есепті көреді. Бағалау шкалалары, еске салулар мен хабарлар, бақылаушыны ауыстыру, бір мезгілде өңдеуден қорғау, уақыт белдеулері, деректерді сақтау және аудит бар.
+- ZH · 清单新增“工作现场观察场次”模式：观察员按含评分项、跳过、分数、照片和地理位置的清单开展场次，员工可查看“我的培训场次”，经理查看分析，管理员获得可审计重算的报告。包含评分量表、提醒和通知、更换观察员、防止同时编辑、时区，以及数据保留和审计。
+
+## PR 266–284 · Added · Organization structure
+
+- RU · Появилась организационная структура: дерево подразделений с безопасным переносом, история переводов сотрудников, руководители подразделений с наследованием, должности и требования по должностям, линии подчинения, численность и отчёты по подразделениям. Есть импорт, история изменений и идентификаторы для будущей связи с кадровыми системами. Закрыта возможность повысить права через группу руководителей.
+- EN · The organization structure appeared: a department tree with safe moves, a history of employee transfers, department managers with inheritance, positions and requirements by position, reporting lines, headcount and reports by department. There are import, change history and identifiers for a future link with HR systems. A way to raise rights through a manager group was closed.
+- KK · Ұйымдық құрылым пайда болды: қауіпсіз көшірілетін бөлімшелер ағашы, қызметкерлерді ауыстыру тарихы, мұрагерлікпен бөлімше басшылары, лауазымдар және лауазымдар бойынша талаптар, бағынысты желілер, штат саны және бөлімшелер бойынша есептер. Импорт, өзгерістер тарихы және кадр жүйелерімен болашақ байланысқа арналған идентификаторлар бар. Басшылар тобы арқылы құқықты арттыру мүмкіндігі жабылды.
+- ZH · 新增组织结构：可安全调整的部门树、员工调动历史、可继承的部门负责人、职位及按职位的要求、汇报关系、人数和按部门的报表。支持导入、变更历史，以及为将来对接人事系统准备的标识。堵住了通过负责人组提升权限的漏洞。
+
+## PR 1–265 · Added · Learning platform foundation
+
+- RU · Основа обучения: организации и роли, вход и сессии, курсы и уроки, материалы и файлы, назначения курсов, прохождение с прогрессом, тесты, сертификаты, личный кабинет обучающегося, панель руководителя, отчёты, уведомления и журнал аудита.
+- EN · The learning foundation: organizations and roles, sign-in and sessions, courses and lessons, materials and files, course assignments, taking courses with progress, tests, certificates, a learner's dashboard, a manager panel, reports, notifications and an audit log.
+- KK · Оқытудың негізі: ұйымдар және рөлдер, кіру және сессиялар, курстар мен сабақтар, материалдар мен файлдар, курстарды тағайындау, прогресі бар оқу, тесттер, сертификаттар, оқушының жеке кабинеті, басшы панелі, есептер, хабарлар және аудит журналы.
+- ZH · 学习平台的基础：组织和角色、登录和会话、课程和课时、资料和文件、课程指派、带进度的学习、测验、证书、学员个人中心、经理面板、报表、通知和审计日志。
