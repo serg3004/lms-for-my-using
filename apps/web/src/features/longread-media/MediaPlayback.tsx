@@ -12,7 +12,7 @@ export function MediaPlaybackProvider({ children }: { children: ReactNode }) {
 }
 
 function useMediaFile(fileId: string | null) {
-  const context = useContext(LongreadMediaContext), lessonId = context?.lessonId, version = context?.version;
+  const context = useContext(LongreadMediaContext), lessonId = context?.lessonId, version = context?.version, offline = context?.offlineMedia;
   const [retry, setRetry] = useState(0);
   const [state, setState] = useState({ url: '', expiresAt: 0, loading: false, error: false });
   const reload = useCallback(() => { setState((value) => ({ ...value, url: '', loading: true, error: false })); setRetry((value) => value + 1); }, []);
@@ -23,7 +23,7 @@ function useMediaFile(fileId: string | null) {
   }, [lessonId, reload]);
   useEffect(() => {
     setState({ url: '', expiresAt: 0, loading: !!fileId, error: false });
-    if (!fileId || !lessonId || version === undefined) return;
+    if (offline || !fileId || !lessonId || version === undefined) return;
     const controller = new AbortController(); let timer: ReturnType<typeof setTimeout> | undefined, attempts = 0;
     async function load() {
       try {
@@ -41,7 +41,11 @@ function useMediaFile(fileId: string | null) {
       }
     }
     void load(); return () => { controller.abort(); clearTimeout(timer); };
-  }, [fileId, lessonId, version, retry]);
+  }, [fileId, lessonId, version, retry, offline]);
+  if (offline) {
+    const file = fileId ? offline[fileId.toLowerCase()] : undefined;
+    return { url: file?.url ?? '', expiresAt: Infinity, loading: false, error: Boolean(fileId && !file), reload: () => undefined };
+  }
   return { ...state, reload };
 }
 
@@ -76,7 +80,9 @@ export function MediaPlayer({ type, content }: { type: 'audio' | 'video'; conten
   const video = type === 'video' ? content as LongreadVideo : null;
   const fileId = video?.source === 'url' ? null : (content as LongreadAudio).fileId;
   const file = useMediaFile(fileId), poster = useMediaFile(video?.poster?.fileId ?? null);
-  const source = video?.source === 'url' ? canonicalVideoUrl(video.url) ?? '' : file.url;
+  const external = video?.source === 'url' ? canonicalVideoUrl(video.url) ?? '' : '';
+  const offline = useContext(LongreadMediaContext)?.offlineMedia;
+  const source = external ? offline ? offline[external]?.url ?? '' : external : file.url;
   const element = useRef<HTMLMediaElement | null>(null);
   const bind = useCallback((node: HTMLMediaElement | null) => { element.current = node; }, []);
   const [playing, setPlaying] = useState(false), [error, setError] = useState(false);
@@ -122,6 +128,10 @@ export function MediaPlayer({ type, content }: { type: 'audio' | 'video'; conten
     onTimeUpdate: () => setPosition(element.current?.currentTime ?? 0),
     onPlay: () => setPlaying(true), onPause: () => setPlaying(false), onEnded: () => setPlaying(false), onError: failed,
   };
+  if (offline && !source) return <figure><p role="note">{t('longreadOffline.onlineMedia')}</p>
+    {plainText(content.caption) && <RichText value={content.caption} />}
+    <MediaTranscript transcript={content.transcript} />
+  </figure>;
   return <figure style={{ width: video ? `${video.width}%` : '100%', maxWidth: '100%', minWidth: 0, marginBlock: 16, marginInline: 'auto', overflowWrap: 'anywhere' }}>
     {type === 'audio' ? <audio {...mediaProps} /> : <video {...mediaProps} controls playsInline poster={poster.url || undefined} style={{ display: 'block', width: '100%', maxWidth: '100%', aspectRatio: '16 / 9', background: '#111' }}>
       {captions && source && <track kind="captions" label={t('longreadAccessibility.captions')} src={captions} />}

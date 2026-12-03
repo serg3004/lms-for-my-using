@@ -1,5 +1,5 @@
 /**
- * PR 357: installing the site on a phone's home screen. The service worker (`public/sw.js`) caches only a notice page;
+ * PR 357: installing the site on a phone's home screen. The service worker (`public/sw.js`) provides the offline notice and reader shell;
  * this file registers it (production over HTTPS only) and keeps the browser's "install" offer until the hint can show it.
  */
 export type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> };
@@ -10,7 +10,7 @@ const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
 
 export function registerServiceWorker(env: { prod: boolean } = { prod: import.meta.env.PROD }) {
-  if (!env.prod || typeof navigator === 'undefined' || !('serviceWorker' in navigator) || window.location.protocol !== 'https:') return;
+  if (!env.prod || typeof navigator === 'undefined' || !('serviceWorker' in navigator) || !window.isSecureContext) return;
   window.addEventListener('load', () => { void navigator.serviceWorker.register('/sw.js').catch(() => undefined); });
 }
 

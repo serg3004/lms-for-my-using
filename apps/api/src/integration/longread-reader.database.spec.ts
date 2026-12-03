@@ -101,6 +101,22 @@ describe('longread reader and side-effect-free preview (PR 385) — database', (
     const row = await prisma.progress.findFirstOrThrow({ where: { organizationId: org, userId: learner.id } });
     expect(row).toMatchObject({ status: 'completed', score: 100, completedAt: expect.any(Date), longreadReadingState: { maxReached: 2 } });
   });
+  it('replays offline completion once and keeps the most recent reading position', async () => {
+    const first = anchors[0]!, second = anchors[1]!;
+    await reader.position(lessonId, learner, position(first, 0));
+    const occurredAt = Date.now() + 200;
+    const completion = { ...position(first), offline: { userId: learner.id, occurredAt, complete: true as const } };
+    const initial = await reader.position(lessonId, learner, completion);
+    const completedAt = initial.completion!.chapters[0]!.completedAt;
+    expect(completedAt).toEqual(expect.any(String));
+    expect(initial.completion!.completedCount).toBe(1);
+    const replay = await reader.position(lessonId, learner, completion);
+    expect(replay.completion).toEqual(initial.completion);
+    await reader.position(lessonId, learner, { ...position(second), scrollFraction: 0.6, offline: { userId: learner.id, occurredAt: occurredAt + 1 } });
+    await reader.position(lessonId, learner, { ...position(first, 1), offline: { userId: learner.id, occurredAt } });
+    expect((await reader.read(lessonId, learner)).navigation).toMatchObject({ chapter: second, scrollFraction: 0.6 });
+    await expect(reader.position(lessonId, secondLearner, completion)).rejects.toBeInstanceOf(ForbiddenException);
+  });
   it('restores the chapter/heading and rejects a late bookmark from the previous chapter', async () => {
     await reader.read(lessonId, learner);
     await reader.position(lessonId, learner, { ...position(anchors[0]!, 1), mode: 'bookmark' });

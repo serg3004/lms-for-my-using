@@ -60,7 +60,7 @@ function Code({ code, language, allowCopy, t }: { code: string; language: string
     {copied && <p className="lr-no-print" role="status">{t('longread.copied')}</p>}
   </section>;
 }
-type ContentProps = { blocks: ReaderBlock[]; chapter: string; allowCopy: boolean; navigate: (chapter: string) => void; t: TFunction; depth?: number; inReader?: boolean; wideChapter?: boolean; chapterPadding?: boolean; measure?: boolean };
+type ContentProps = { blocks: ReaderBlock[]; chapter: string; allowCopy: boolean; navigate: (chapter: string) => void; t: TFunction; depth?: number; inReader?: boolean; wideChapter?: boolean; chapterPadding?: boolean; measure?: boolean; offline?: boolean };
 type CompositeProps = Omit<ContentProps, 'blocks'> & { block: ReaderBlock; depth: number };
 
 function Composite({ block, depth, ...props }: CompositeProps) {
@@ -112,7 +112,7 @@ function Composite({ block, depth, ...props }: CompositeProps) {
   </>;
 }
 
-export function LongreadContent({ blocks, chapter, allowCopy, navigate, t, depth = 0, inReader = false, wideChapter = false, chapterPadding = false, measure = false }: ContentProps) {
+export function LongreadContent({ blocks, chapter, allowCopy, navigate, t, depth = 0, inReader = false, wideChapter = false, chapterPadding = false, measure = false, offline = false }: ContentProps) {
   return <>{blocks.map((block, index) => {
     if (block.hidden) return null;
     const key = block.id ?? index;
@@ -131,15 +131,15 @@ export function LongreadContent({ blocks, chapter, allowCopy, navigate, t, depth
   })}</>;
 
   function renderBlock(block: ReaderBlock, index: number) {
-    if (block.schemaVersion === 1 && compositeTypes.includes(block.type)) return <Composite key={block.id ?? index} {...{ block, chapter, allowCopy, navigate, t, depth, inReader, measure }} />;
+    if (block.schemaVersion === 1 && compositeTypes.includes(block.type)) return <Composite key={block.id ?? index} {...{ block, chapter, allowCopy, navigate, t, depth, inReader, measure, offline }} />;
     if (block.type === 'continue' && block.schemaVersion === 1) return <div className="lr-no-print" key={block.id ?? index}><ContinueBlock blockId={block.id} content={block.content} /></div>;
-    if (block.type === 'exercise' && block.schemaVersion === 1) return <div className="lr-no-print" key={block.id ?? index}><ExerciseBlock block={block} /></div>;
+    if (block.type === 'exercise' && block.schemaVersion === 1) return <div className="lr-no-print" key={block.id ?? index}>{offline ? <p role="note">{t('longreadOffline.exercise')}</p> : <ExerciseBlock block={block} />}</div>;
     if (block.schemaVersion === 1 && isVisualType(block.type)) return <VisualBlock key={block.id ?? index} type={block.type} content={block.content} />;
     const value = safeBlock(block);
     if (block.type === 'animation' || block.type === 'lottie') return <div key={index}><p className="lr-no-print" role="note">{t('longreadReader.unsupported')}</p><PrintMediaPlaceholder kind="animation" /></div>;
     if (!value) return <p key={index} role="note">{t('longreadReader.unsupported')}</p>;
     if (value.type === 'video' || value.type === 'embed') return <div key={index}>
-      <div className="lr-no-print">{value.type === 'video' ? <MediaPlayer type="video" content={value.content} /> : <EmbeddedVideo content={value.content} />}</div>
+      <div className="lr-no-print">{value.type === 'video' ? <MediaPlayer type="video" content={value.content} /> : offline ? <p role="note">{t('longreadOffline.onlineMedia')}</p> : <EmbeddedVideo content={value.content} />}</div>
       <PrintMediaPlaceholder kind="video" caption={value.content.caption} />
     </div>;
     if (value.type === 'audio') return <div key={index} className="lr-no-print"><MediaPlayer type="audio" content={value.content} /></div>;

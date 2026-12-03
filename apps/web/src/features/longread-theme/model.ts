@@ -23,4 +23,4 @@ export function themeProps(raw: unknown): { className: string; style: Vars } | n
   return { className: `lr-themed${theme.accent ? ' lr-accent' : ''}`, style };
 }
 /** The address is only ever put into CSS when it is a plain HTTPS address without quotes, brackets or spaces. */
-export const safeFontUrl = (url: string) => /^https:\/\/[^\s"'()<>\\]+$/.test(url) ? url : null;
+export const safeFontUrl = (url: string) => /^(?:blob:)?https:\/\/[^\s"'()<>\\]+$/.test(url) ? url : null;

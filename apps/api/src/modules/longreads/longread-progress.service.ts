@@ -66,7 +66,7 @@ export class LongreadProgressService {
           organizationId, longreadId, courseId, userId, resetBy: actor.id,
           previous: { status: row.status, score: row.score, completedAt: row.completedAt?.toISOString() ?? null, version: row.longreadRevision?.number ?? null } as Prisma.InputJsonValue,
         } });
-        const fresh = { status: 'in_progress' as const, score: null, completedAt: null, longreadReadingState: {}, longreadRevisionId: null };
+        const fresh = { status: 'in_progress' as const, score: null, completedAt: null, longreadReadingState: { resetAt: Date.now() }, longreadRevisionId: null };
         if (lessonId) await tx.progress.update({ where: { id: row.id }, data: fresh });
         else await tx.longreadReading.update({ where: { id: row.id }, data: fresh });
         await tx.notification.create({ data: {

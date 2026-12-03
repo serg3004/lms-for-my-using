@@ -1,5 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
+import { clearOfflineReading, offlineOwner, ownerUser } from '../features/longread-offline/store.js';
+import { syncOfflineProgress } from '../features/longread-offline/sync.js';
+import { ApiClientError } from './apiClient.js';
 import { getCurrentUser } from './api/auth.js';
 import type { CurrentUser } from './api/types.js';
 import i18next from 'i18next';
@@ -29,7 +32,9 @@ export function SessionProvider({ authenticated, children }: { authenticated: bo
     setStatus('loading');
     setError(null);
     const request = getCurrentUser()
-      .then((user) => {
+      .then(async (user) => {
+        const savedOwner = ownerUser(offlineOwner());
+        if (savedOwner && savedOwner !== user.id) await clearOfflineReading().catch(() => undefined);
         const locale = supportedLocales.includes(user.locale as (typeof supportedLocales)[number]) ? user.locale : DEFAULT_LOCALE;
         void i18next.changeLanguage(locale);
         setCurrentUser(user);
@@ -37,6 +42,7 @@ export function SessionProvider({ authenticated, children }: { authenticated: bo
         return user;
       })
       .catch((cause: unknown) => {
+        if (cause instanceof ApiClientError && cause.status === 401) void clearOfflineReading().catch(() => undefined);
         setCurrentUser(null);
         setError(cause);
         setStatus('error');
@@ -58,6 +64,20 @@ export function SessionProvider({ authenticated, children }: { authenticated: bo
   useEffect(() => {
     if (authenticated && status === 'idle') void refreshUser();
   }, [authenticated, refreshUser, status]);
+
+  useEffect(() => {
+    if (!authenticated || !currentUser) return;
+    const sync = () => {
+      if (document.visibilityState === 'visible') void syncOfflineProgress(currentUser.id);
+    };
+    window.addEventListener('online', sync);
+    document.addEventListener('visibilitychange', sync);
+    sync();
+    return () => {
+      window.removeEventListener('online', sync);
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [authenticated, currentUser]);
 
   const value = useMemo(
     () => ({ currentUser, error, status, refreshUser, clearSession }),

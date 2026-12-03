@@ -1,6 +1,6 @@
 import { CompletionRuntime, CompletionStatus } from '../longread-progress/CompletionRuntime.js';
 import { ExerciseRuntime } from '../longread-exercises/ExerciseRuntime.js';
-import { LongreadMediaContext, MediaImage } from '../longread-files/Media.js';
+import { LongreadMediaContext, MediaImage, type OfflineMedia } from '../longread-files/Media.js';
 import { MediaPlaybackProvider } from '../longread-media/MediaPlayback.js';
 import { ThemeFontFaces } from '../longread-theme/FontFaces.js';
 import { readBackground, themeProps } from '../longread-theme/model.js';
@@ -23,13 +23,17 @@ import { ReaderMarksContext, ReaderMarksPanel, ReaderSearch } from './ReaderTool
 /** PR 588: the moving parts are a separate chunk, fetched only for longreads with animations turned on. */
 const MotionLayer = lazy(() => import('../longread-motion/MotionLayer.js'));
 const control: CSSProperties = { minHeight: 44, maxWidth: '100%' };
-export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onUpdate, scrollToChapter = false, readerId }: {
+export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onUpdate, scrollToChapter = false, readerId, offlineMedia, onCompleteOffline, onScrollPosition }: {
   data: LongreadReaderDocument; busy?: boolean; scrollToChapter?: boolean; readerId?: string;
   onNavigate: (chapter: string, headingIndex?: number | null) => Promise<void> | void;
   onUpdate?: (value: LongreadReaderDocument) => void;
+  offlineMedia?: OfflineMedia;
+  onScrollPosition?: (fraction: number) => void;
+  onCompleteOffline?: () => Promise<void>;
   onBookmark?: (chapter: string, index: number) => void;
 }) {
   const { t } = useTranslation();
+  const offline = offlineMedia !== undefined;
   const [tocOpen, setTocOpen] = useState(data.settings.tableOfContents === 'expanded');
   const reading = useReadingPreferences(data.preview ? undefined : readerId);
   const { easyFont, contrast } = reading.preferences;
@@ -40,7 +44,7 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
   const layoutOffset = useRef<number | null>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const previousChapter = useRef(chapterKey);
-  const marks = useReaderMarks(data.lessonId, !data.preview && data.version !== null);
+  const marks = useReaderMarks(data.lessonId, !offline && !data.preview && data.version !== null);
   const [jump, setJump] = useState<{ id: string; n: number } | null>(null);
   const tocId = useId(), titleId = useId();
   const chapterTitle = useRef<HTMLHeadingElement>(null);
@@ -69,20 +73,24 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
   useEffect(() => {
     if (!chapter) return;
     const index = data.navigation.headingIndex;
-    if (index === null && !scrollToChapter && !focusAfterMove.current) return;
-    const key = `${chapter.anchor}:${index}`;
+    const fraction = data.navigation.scrollFraction;
+    if (index === null && fraction === undefined && !scrollToChapter && !focusAfterMove.current) return;
+    const key = `${chapter.anchor}:${index}:${fraction}`;
     if (!focusAfterMove.current && lastRestore.current === key) return;
     lastRestore.current = key;
     const frame = requestAnimationFrame(() => {
       const target = index !== null ? document.getElementById(headingId(chapter.anchor, index)) : chapterTitle.current;
-      target?.scrollIntoView({ block: 'start' });
+      if (fraction !== undefined && article.current && !focusAfterMove.current) {
+        const rect = article.current.getBoundingClientRect();
+        window.scrollTo(0, window.scrollY + rect.top + fraction * rect.height - 80);
+      } else target?.scrollIntoView({ block: 'start' });
       if (focusAfterMove.current) target?.focus({ preventScroll: true });
       focusAfterMove.current = false;
     });
     return () => cancelAnimationFrame(frame);
-  }, [chapter, data.navigation.headingIndex, scrollToChapter]);
+  }, [chapter, data.navigation.headingIndex, data.navigation.scrollFraction, scrollToChapter]);
   useEffect(() => {
-    if (!chapter || !onBookmark || !article.current || typeof IntersectionObserver === 'undefined') return;
+    if (data.navigation.scrollFraction !== undefined || !chapter || !onBookmark || !article.current || typeof IntersectionObserver === 'undefined') return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let ready = false;
     const frame = requestAnimationFrame(() => { ready = true; });
@@ -95,7 +103,35 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
     }, { rootMargin: '-80px 0px -45% 0px' });
     article.current.querySelectorAll('[data-reader-heading]').forEach((element) => observer.observe(element));
     return () => { observer.disconnect(); cancelAnimationFrame(frame); clearTimeout(timer); };
-  }, [chapter, data.navigation.headingIndex, onBookmark]);
+  }, [chapter, data.navigation.headingIndex, data.navigation.scrollFraction, onBookmark]);
+  useEffect(() => {
+    if (!onScrollPosition || !article.current) return;
+    const node = article.current;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // Ignore the initial restoration, then persist the last viewport location on page hide as well.
+    let ready = false, moved = false;
+    let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => { ready = true; }); });
+    const save = () => {
+      if (!moved) return;
+      moved = false;
+      const rect = node.getBoundingClientRect();
+      if (rect.height > 0) onScrollPosition(Math.round(Math.max(0, Math.min(1, (80 - rect.top) / rect.height)) * 10_000) / 10_000);
+    };
+    const scroll = () => {
+      if (!ready) return;
+      moved = true;
+      clearTimeout(timer);
+      timer = setTimeout(save, 250);
+    };
+    window.addEventListener('scroll', scroll, { passive: true });
+    window.addEventListener('pagehide', save);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      window.removeEventListener('scroll', scroll);
+      window.removeEventListener('pagehide', save);
+    };
+  }, [chapterKey, onScrollPosition]);
   /** PR 593: scrolls to a block found by search or by «My marks» once its chapter is shown, and marks it for a moment. */
   useEffect(() => {
     if (!jump || !chapter) return;
@@ -168,6 +204,9 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
       {entry.children.length > 0 && toc(entry.children)}
     </li>)}</ul>;
   }
+  const chapterBody = <ReaderMarksContext.Provider value={offline || data.preview ? null : marks}>
+    <LongreadContent inReader offline={offline} measure={data.feedbackEnabled} wideChapter={wideChapter} chapterPadding={Boolean(background)} blocks={chapter.blocks} chapter={chapter.anchor} allowCopy={data.settings.allowCopy} navigate={(anchor) => void navigate(anchor)} t={t} />
+  </ReaderMarksContext.Provider>;
   const sidebar = <>
     {!data.preview && <ReadChapter key={`${data.lessonId}:${data.version}:${chapter.anchor}`} article={article} />}
     {completion && completion.requiredCount > 0 && <div aria-live="polite">
@@ -199,7 +238,7 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
     {/* PR 593 mounts the search control and the reader's saved places here. */}
     {!data.preview && <div className="lr-reading-tools">
       <div data-reader-search=""><ReaderSearch chapters={data.chapters} onGo={(anchor, blockId) => void goTo(anchor, blockId)} /></div>
-      <div data-reader-bookmarks=""><ReaderMarksPanel chapters={data.chapters} title={chapter.title} state={marks} onGo={(anchor, blockId) => void goTo(anchor, blockId)} /></div>
+      {!offline && <div data-reader-bookmarks=""><ReaderMarksPanel chapters={data.chapters} title={chapter.title} state={marks} onGo={(anchor, blockId) => void goTo(anchor, blockId)} /></div>}
       {canPrint && <button className="admin-btn admin-btn--secondary" style={control} type="button" disabled={busy} onClick={() => window.print()}>{t('longreadReader.printChapter')}</button>}
     </div>}
     {hasToc && <>
@@ -207,7 +246,7 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
       <nav className="lr-reading-contents" id={tocId} hidden={!tocOpen} aria-label={t('longreadReader.contents')}>{toc(contents)}</nav>
     </>}
   </>;
-  return <MotionContext.Provider value={motion}><CompletionRuntime data={data} onUpdate={onUpdate}><MediaPlaybackProvider key={data.lessonId}><LongreadMediaContext.Provider value={{ lessonId: data.lessonId, version: data.version }}><section ref={section} className={`longread-reader${look && !contrast ? ` ${look.className}` : look || easyFont ? ' lr-themed' : ''}`} dir={data.settings.direction} style={{ minWidth: 0, width: '100%', ...look?.style, ...readingStyles(reading.preferences), ...(contrast && { background: 'var(--color-background)', color: 'var(--color-text)' }) }} data-theme={contrast ? 'contrast' : undefined} aria-label={t('longreadReader.reader')}>
+  return <MotionContext.Provider value={motion}><CompletionRuntime data={data} onUpdate={onUpdate} onCompleteOffline={onCompleteOffline}><MediaPlaybackProvider key={data.lessonId}><LongreadMediaContext.Provider value={{ lessonId: data.lessonId, version: data.version, offlineMedia }}><section ref={section} className={`longread-reader${look && !contrast ? ` ${look.className}` : look || easyFont ? ' lr-themed' : ''}`} dir={data.settings.direction} style={{ minWidth: 0, width: '100%', ...look?.style, ...readingStyles(reading.preferences), ...(contrast && { background: 'var(--color-background)', color: 'var(--color-text)' }) }} data-theme={contrast ? 'contrast' : undefined} aria-label={t('longreadReader.reader')}>
     <div className="lr-no-print"><SkipLink label={t('longreadAccessibility.skip')} targetId={titleId} /></div>
     <ThemeFontFaces theme={data.settings.theme} />
     <p className="ui-visually-hidden lr-no-print" role="status" aria-atomic="true">
@@ -237,7 +276,7 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
           <p role="status" style={column}>{t('longreadTranslations.fallback', { language: t(`longreadTranslations.languages.${data.language.primary}`) })}</p>}
         {safeImage(chapter.cover) && (wideChapter ? <div style={column}>{cover(chapter.cover)}</div> : cover(chapter.cover))}
         <div className={background ? 'lr-chapter-body lr-bg' : 'lr-chapter-body'} style={background ? { '--lr-bg': background } as CSSProperties : undefined}>
-        <ExerciseRuntime key={`${data.lessonId}:${data.version}:${data.preview}`} data={data}><ReaderMarksContext.Provider value={data.preview ? null : marks}><LongreadContent inReader measure={data.feedbackEnabled} wideChapter={wideChapter} chapterPadding={Boolean(background)} blocks={chapter.blocks} chapter={chapter.anchor} allowCopy={data.settings.allowCopy} navigate={(anchor) => void navigate(anchor)} t={t} /></ReaderMarksContext.Provider></ExerciseRuntime>
+        {offline ? chapterBody : <ExerciseRuntime key={`${data.lessonId}:${data.version}:${data.preview}`} data={data}>{chapterBody}</ExerciseRuntime>}
         {!chapter.blocks.length && <p>{t('longreadReader.emptyChapter')}</p>}
         </div>
         {completion && <div className="lr-no-print" style={column}><CompletionStatus completion={completion} currentAnchor={chapter.anchor} reward={chapterReward} /></div>}

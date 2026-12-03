@@ -1,11 +1,11 @@
-import { BadRequestException, Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Query, Req, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Header, Param, ParseUUIDPipe, Post, Query, Req, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { z } from 'zod';
 import { AuthGuard, Roles, RolesGuard, rolePolicies, type AuthenticatedRequest } from '../auth/public.js';
 import { MAX_BUFFERED_UPLOAD_SIZE_BYTES } from '../upload/public.js';
 import { LongreadEntityService } from './longread-entity.service.js';
-import { createLongreadFilesSchema, LongreadFilesService } from './longread-files.service.js';
+import { createLongreadFilesSchema, LongreadFilesService, offlineFileQuerySchema } from './longread-files.service.js';
 
 const completeSchema = z.object({ parts: z.array(z.object({ partNumber: z.number().int().min(1).max(7), etag: z.string().min(1).max(256) }).strict()).min(1).max(7) }).strict();
 const downloadSchema = z.object({ version: z.coerce.number().int().positive().optional(), courseId: z.string().uuid().optional() }).strict();
@@ -62,5 +62,9 @@ export class LongreadEntityFilesController {
     const { version, courseId } = downloadSchema.parse(query);
     const place = courseId ? await this.entities.lessonInCourse(id, courseId, req.currentUser!.organizationId) : { longreadId: id };
     return this.files.url({ longreadId: id }, fileId, req.currentUser!, false, version, place);
+  }
+  @Get(':fileId/offline-content') @Header('Cache-Control', 'private, no-store') @Roles(...rolePolicies.lessonsRead)
+  offlineContent(@Param('id', ParseUUIDPipe) id: string, @Param('fileId', ParseUUIDPipe) fileId: string, @Query() query: unknown, @Req() req: AuthenticatedRequest) {
+    return this.files.offlineContent({ longreadId: id }, fileId, req.currentUser!, offlineFileQuerySchema.parse(query));
   }
 }

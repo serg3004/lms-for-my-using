@@ -86,14 +86,14 @@ export type LongreadReaderDocument = {
   language?: { primary: LongreadLanguage; requested: LongreadLanguage; available: LongreadLanguage[]; fallbackChapters: string[]; fallbackCover: boolean };
   lessonId: string; version: number | null; schemaVersion: number; preview: boolean; draftRevision?: number;
   settings: LongreadDraft['settings']; chapters: ReaderChapter[];
-  navigation: { chapter: string; headingIndex: number | null; allowedAnchors: string[]; previousAnchor: string | null; nextAnchor: string | null };
+  navigation: { chapter: string; headingIndex: number | null; scrollFraction?: number; allowedAnchors: string[]; previousAnchor: string | null; nextAnchor: string | null };
 };
 export const getPublishedLongread = (id: string, chapter?: string, signal?: AbortSignal, language?: LongreadLanguage) => {
   const query = new URLSearchParams({ ...(chapter ? { chapter } : {}), ...(language ? { language } : {}) });
   return apiRequest<LongreadReaderDocument>(`${longreadPath(id)}/published${query.size ? `?${query}` : ''}`, { signal });
 };
 export const getLongreadPreview = (id: string, chapterId?: string, signal?: AbortSignal) => apiRequest<LongreadReaderDocument>(`${longreadPath(id)}/preview${chapterId ? `?${new URLSearchParams({ chapterId })}` : ''}`, { signal });
-export const saveReadingPosition = (id: string, input: { version: number; chapter: string; language?: LongreadLanguage; headingIndex?: number | null; mode: 'navigate' | 'bookmark' }, signal?: AbortSignal) => apiRequest<LongreadReaderDocument>(`${longreadPath(id)}/position`, { method: 'PUT', body: JSON.stringify(input), signal });
+export const saveReadingPosition = (id: string, input: { version: number; chapter: string; language?: LongreadLanguage; headingIndex?: number | null; scrollFraction?: number; mode: 'navigate' | 'bookmark'; offline?: { userId: string; occurredAt: number; complete?: true } }, signal?: AbortSignal) => apiRequest<LongreadReaderDocument>(`${longreadPath(id)}/position`, { method: 'PUT', body: JSON.stringify(input), signal });
 
 /** PR 593: the reader's own bookmarks, notes and highlights in this place (a course lesson, or the longread read on its own). */
 export const listLongreadMarks = (id: string, signal?: AbortSignal) => apiRequest<LongreadMark[]>(`${longreadPath(id)}/marks`, { signal });
@@ -106,6 +106,10 @@ export type LongreadFile = { id: string; fileName: string; mimeType: string; siz
 export const createLongreadFiles = (id: string, files: { fileName: string; mimeType: string; sizeBytes: number }[]) => apiRequest<LongreadFile[]>(`${longreadPath(id)}/files`, { method: 'POST', body: JSON.stringify({ files }) });
 export const getLongreadFile = (id: string, fileId: string, signal?: AbortSignal) => apiRequest<LongreadFile>(`${longreadPath(id)}/files/${encodeURIComponent(fileId)}`, { signal });
 export const getLongreadFileUrl = (id: string, fileId: string, version: number | null, signal?: AbortSignal) => apiRequest<{ url: string; expiresIn: number; fileName: string; mimeType: string; sizeBytes: number; animated?: boolean }>(`${longreadPath(id)}/files/${encodeURIComponent(fileId)}/${version === null ? 'preview' : `download?version=${version}`}`, { signal });
+export const getOfflineLongreadFile = (id: string, fileId: string, input: ReaderChapterTarget, signal: AbortSignal) => {
+  const query = new URLSearchParams({ version: String(input.version), chapter: input.chapter, ...(input.language ? { language: input.language } : {}) });
+  return apiDownloadRequest(`${longreadPath(id)}/files/${encodeURIComponent(fileId)}/offline-content?${query}`, 60_000, { cache: 'no-store', signal });
+};
 
 export type LongreadBankQuestion = { id: string; assessmentId: string; type: QuestionType; title: string; text: string | null; definition: QuestionDefinition | null;
   scoringMode: QuestionScoringMode; material?: string | null; updatedAt: string; options: { id: string; text: string | null; imageUrl: string | null; material?: string | null; isCorrect: boolean; order: number }[] };

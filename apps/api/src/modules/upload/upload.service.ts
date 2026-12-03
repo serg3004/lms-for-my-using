@@ -2,6 +2,7 @@ import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { AbortMultipartUploadCommand, CompleteMultipartUploadCommand, CopyObjectCommand, CreateMultipartUploadCommand, DeleteObjectCommand, GetObjectCommand, HeadBucketCommand, HeadObjectCommand, ListMultipartUploadsCommand, ListObjectsV2Command, PutObjectCommand, S3Client, UploadPartCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { randomUUID } from 'node:crypto';
+import { Readable } from 'node:stream';
 import { s3Duration, s3Errors } from '../../common/observability/metrics.js';
 
 export type UploadResult = {
@@ -274,6 +275,17 @@ export class UploadService {
     if (!object.Body || (object.ContentLength ?? 0) > maxBytes) return null;
     const bytes = await object.Body.transformToByteArray();
     return bytes.length > maxBytes ? null : Buffer.from(bytes);
+  }
+
+  /** Streams a verified object without buffering it in the API process. */
+  async getObjectStream(key: string, size: number): Promise<Readable> {
+    const { s3, bucket } = this.requireStorage();
+    const { Body, ContentLength } = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
+    if (Body instanceof Readable) {
+      if (ContentLength === size) return Body;
+      Body.destroy();
+    }
+    throw new ServiceUnavailableException('Storage returned an invalid object');
   }
 
   async getObjectSize(key: string): Promise<number | undefined> {
