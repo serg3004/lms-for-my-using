@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 625 · Added · Automatic check of the Tests module
+
+- RU · Добавлен тестовый тест: скрипт сам создаёт в системе тест на 10 вопросов всех основных типов, проходит его от имени сотрудника и проверяет баллы, ручную проверку, отчёты, PDF, копирование, папки и опрос; с флагом для картинок проверяет и загрузку изображений. Администратору: запускается одной командой на любом стенде, лучше с тестовыми учётными записями, данные тестов не менялись.
+- EN · A test test was added: a script creates a ten-question test of every main type in the system, takes it as a learner and checks the scores, manual review, reports, PDF, copying, folders and a survey; with the pictures flag it also checks image upload. For administrators: it runs with one command on any environment, best with test accounts, and existing test data did not change.
+- KK · Сынақ тест қосылды: скрипт жүйеде барлық негізгі түрдегі 10 сұрақтан тұратын тест жасайды, оны қызметкер атынан өтеді және ұпайларды, қолмен тексеруді, есептерді, PDF, көшіруді, қапшықтарды және сауалнаманы тексереді; суреттер белгісімен кескін жүктеуді де тексереді. Әкімшіге: кез келген ортада бір пернемен іске қосылады, тест тіркелгілерімен қолданған жөн, тест деректері өзгерген жоқ.
+- ZH · 新增测试用例：脚本会在系统中创建包含 10 道主要题型的测试，以学员身份完成，并检查得分、人工评阅、报表、PDF、复制、文件夹和问卷；使用图片参数时还会检查图片上传。对管理员：一条命令即可在任何环境运行，建议使用测试账号，现有测试数据未改变。
+
 ## PR 624 · Changed · Test list actions and grouped settings
 
 - RU · В строке списка тестов появились кнопки «Открыть», «Назначить» и «Ссылка и QR», редкие действия собраны в меню «⋮», таблица помещается в экран без обрезки. Настройки теста разбиты на группы «Основные», «Прохождение» и «Дополнительные», а соавторы и создатель вынесены отдельным блоком в конце. Администратору: данные тестов не менялись.

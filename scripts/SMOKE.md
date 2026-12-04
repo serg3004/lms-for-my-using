@@ -17,6 +17,24 @@ Run `admin:demo-seed` first when the target does not already contain the
 Use `scripts/smoke-staging.sh` to verify the deployed API, Web application,
 security headers, cookie authentication, role workspaces, RBAC, and object scope.
 
+## Assessment module check
+
+`scripts/assessment-smoke.mjs` creates a test with ten questions of every main type in the target system, takes it as a
+learner, and checks the scores, the manual review, the reports, the PDF, copying, folders and a survey. Unlike the staging
+smoke below it creates business data, so use dedicated test accounts and add `--delete` to remove what it created.
+
+```bash
+LMS_API="https://api.example.com/api/v1" LMS_ORG="<organization id>" \
+LMS_ADMIN_EMAIL="..." LMS_ADMIN_PASSWORD="..." \
+LMS_LEARNER_EMAIL="..." LMS_LEARNER_PASSWORD="..." \
+node scripts/assessment-smoke.mjs --images --delete
+```
+
+`--images` also uploads a picture, opens the link the API returns for it, and adds the two questions with pictures
+(picture with zones, cards by groups). It needs file storage; when the link does not open, check `S3_FILE_ORIGIN`.
+The script prints one line per check and exits with code 1 when any check fails. With the local demo seed the defaults
+(`http://localhost:3000/api/v1`, the demo organization and `admin@demo.com`/`learner@demo.com`) work without variables.
+
 ## Dedicated staging fixtures
 
 Create four active smoke users in one staging organization: one each with only
