@@ -31,7 +31,7 @@ test('the row has Open, Assign and a menu in one line, all reachable from the ke
 test('rare actions moved into the menu: archive, copy, delete', async ({ page }) => {
   await openList(page);
   await page.getByRole('row', { name: /Проверка знаний/ }).getByRole('button', { name: /Действия/ }).click();
-  for (const name of ['В архив', 'Копировать', 'Удалить', 'Предпросмотр', 'Ссылка и QR']) await expect(page.getByRole('menuitem', { name })).toBeVisible();
+  for (const name of ['В архив', 'Копировать', 'Удалить', 'Предпросмотр', 'Назначения и ссылка']) await expect(page.getByRole('menuitem', { name })).toBeVisible();
 });
 
 test('settings are three groups and a block of co-authors, the save bar does not hide the last field', async ({ page }) => {
