@@ -43,3 +43,10 @@ from multiple source systems at once. Archiving the mapped entity never deletes 
 resolving a mapping never reactivates an archived entity; `resolve` reports the target's current
 status for the caller to act on. This PR ships the domain model and resolution service only --
 no SCIM endpoint, HRIS polling, webhook sync, or background reconciliation exists.
+
+## Start-page backgrounds (PR 617)
+
+The sign-in, activation and badge sign-in pages may carry a picture of the organization. The pictures live in `OrganizationTheme.settings.startBackgrounds` (`all`, `login`, `activate`, `badge`, each `{ objectKey, mimeType }`, plus `dim`, an integer 0..80, default 45) and are server-managed: `PATCH /organizations/:id/theme` never changes them (a theme saved from the page keeps them), and `DELETE /organizations/:id/theme` removes the stored objects together with the settings.
+
+- `POST /organizations/:id/start-backgrounds/:page` (multipart `file`, `page` is `all`, `login`, `activate` or `badge`; PNG, JPEG or WebP, checked by content) stores the picture under `organizations/<org>/start-backgrounds/<uuid>` and deletes the previous one of that page. `DELETE` on the same path removes it. `PATCH /organizations/:id/start-backgrounds` with `{ dim }` (strict) saves the dimming. Rights are those of the theme (`themeSettingsWrite`, own organization only). The answer is `{ themeSettings }` with `startBackgrounds` resolved for the administrator: only the pages that have their own picture are filled (`all` is shown separately).
+- `GET /organizations/start-pages?organization=<id or slug>` is public (no session; the sign-in page asks it while the person types the organization) and answers `{ all, login, activate, badge, dim }` with short-lived presigned addresses, where a page without its own picture takes `all`. An unknown or removed organization gets the same answer with empty pictures, so the route does not show which organizations exist. It carries no passwords, names or counts. The page ignores a failed request and keeps its plain look.

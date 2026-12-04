@@ -70,6 +70,10 @@ The contracts live in one file per area in [`api/`](./api/). Every section title
 
 [`api/organization.md`](./api/organization.md#organization-external-references-hrisscim-readiness)
 
+#### Start-page backgrounds (PR 617)
+
+[`api/organization.md`](./api/organization.md#start-page-backgrounds-pr-617)
+
 ### Checklists: settings and sessions
 
 #### Checklist workplace-training settings

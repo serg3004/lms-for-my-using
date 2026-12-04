@@ -33,7 +33,9 @@ const assetDirectory = new URL('../dist/assets/', import.meta.url);
 // Bumped to 124 KiB for PR 591 (the «Animate» window and the movement player): ~3 KB of rules in two chunks loaded only on demand, but every chunk counts here.
 // Bumped 124 KiB -> 128 KiB for PR 593 (reader search, bookmarks, notes and the labelled list filters): ~2 KB of new rules, ~2 KB of room for PR 594+.
 // Bumped 128 KiB -> 132 KiB for PR 594 (gallery, before and after, counters, steps with a picture): ~3.9 KB of rules in one chunk loaded only on a page with such a block, but every chunk counts here.
-const maximumCssBytes = 132 * 1024;
+// Bumped 132 KiB -> 136 KiB for PR 617 (sign-in pages rework): the method switch, the two-column compact form, the organization QR, the appearance tabs, the file button and
+// the start-page background slots are ~3.5 KB of rules; the old QR-panel component was deleted with its markup and no dead rule was left behind.
+const maximumCssBytes = 136 * 1024;
 
 const cssAssets = (await readdir(assetDirectory)).filter((file) => file.endsWith('.css'));
 

@@ -2,19 +2,26 @@ import { expect, test } from '@playwright/test';
 
 import { qrCode, installQrMocks, newQrState } from '../fixtures/qr-login.js';
 
-test('PR 505: a device shows a QR, the phone confirms, and the device is let in once', async ({ browser }) => {
-  const state = newQrState();
-  const device = await (await browser.newContext()).newPage();
-  const phone = await (await browser.newContext()).newPage();
-  await installQrMocks(device, state);
-  await installQrMocks(phone, state);
+test('PR 617: the sign-in page shows the QR of the organization, and its link opens the number sign-in with the organization filled in', async ({ page }) => {
+  await installQrMocks(page, newQrState());
+  await page.goto('/login');
+  await page.getByRole('button', { name: 'QR', exact: true }).click();
+  await expect(page.getByText('Введите ID организации, чтобы получить QR.')).toBeVisible();
+  await page.locator('#qrOrganizationId').fill('demo');
+  await expect(page.getByRole('img', { name: 'QR для входа с телефона' })).toBeVisible();
+  const link = await page.getByRole('link', { name: 'Открыть вход на этом устройстве' }).getAttribute('href');
+  expect(link).toMatch(/\/login\?org=demo&method=number$/);
 
-  await device.goto('/login');
-  await device.getByRole('button', { name: 'По QR', exact: true }).click();
-  await expect(device.getByRole('img', { name: 'QR-код для входа' })).toBeVisible();
-  await expect(device.getByText('Ждём подтверждения на телефоне…')).toBeVisible();
-  // The code is in the picture only: nothing on the screen prints it.
-  await expect(device.getByText(qrCode)).toHaveCount(0);
+  await page.goto(link!);
+  await expect(page.getByLabel('ID организации')).toHaveValue('demo');
+  await expect(page.getByLabel('Табельный номер')).toBeVisible();
+  await expect(page.getByLabel('Ф.И.О.')).toBeVisible();
+});
+
+test('PR 505: the phone confirms a sign-in request once', async ({ browser }) => {
+  const state = newQrState();
+  const phone = await (await browser.newContext()).newPage();
+  await installQrMocks(phone, state);
 
   await phone.goto(`/qr-login#${qrCode}`);
   await expect(phone.getByText('Chrome · Windows')).toBeVisible();
@@ -22,35 +29,20 @@ test('PR 505: a device shows a QR, the phone confirms, and the device is let in 
   expect(state.approved).toHaveLength(0);
   await phone.getByRole('button', { name: 'Подтвердить вход' }).click();
   await expect(phone.getByText('Вход подтверждён.')).toBeVisible();
-
-  await expect.poll(() => state.delivered, { timeout: 10_000 }).toBe(true);
   expect(state.approved).toEqual([qrCode]);
-  await device.context().close();
   await phone.context().close();
 });
 
-test('PR 505: declining on the phone is shown on the device, which asks for a new code', async ({ browser }) => {
+test('PR 505: declining on the phone is recorded and nothing is delivered', async ({ browser }) => {
   const state = newQrState();
-  const device = await (await browser.newContext()).newPage();
   const phone = await (await browser.newContext()).newPage();
-  await installQrMocks(device, state);
   await installQrMocks(phone, state);
-
-  await device.goto('/login');
-  await device.getByRole('button', { name: 'По QR', exact: true }).click();
-  await expect(device.getByRole('img', { name: 'QR-код для входа' })).toBeVisible();
 
   await phone.goto(`/qr-login#${qrCode}`);
   await phone.getByRole('button', { name: 'Это не я' }).click();
   await expect(phone.getByText('Вход отклонён.')).toBeVisible();
-  await expect(device.getByText('Вход отклонён на телефоне.')).toBeVisible();
   expect(state.delivered).toBe(false);
-
-  state.decision = 'pending';
-  const before = state.starts;
-  await device.getByRole('button', { name: 'Новый код' }).click();
-  await expect.poll(() => state.starts).toBe(before + 1);
-  await device.context().close();
+  expect(state.approved).toHaveLength(0);
   await phone.context().close();
 });
 

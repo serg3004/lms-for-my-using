@@ -1,3 +1,5 @@
+import { jest } from '@jest/globals';
+
 const GUARDS_METADATA = '__guards__';
 
 import { AuthGuard } from '../auth/auth.guard';
@@ -107,5 +109,27 @@ describe('OrganizationsController', () => {
 
     expect(calls).toEqual([{ organizationId: 'organization-id', themeSettings }]);
     expect(result).toEqual({ themeSettings });
+  });
+
+  describe('public start pages (PR 617)', () => {
+    const getPublicStartPages = jest.fn<(organization: string) => Promise<unknown>>().mockResolvedValue({ all: null, login: null, activate: null, badge: null, dim: 45 });
+    const service = { getPublicStartPages };
+    const controller = new OrganizationsController(service as unknown as OrganizationsService);
+
+    it('needs no sign-in and no guards', () => {
+      expect(Reflect.getMetadata(GUARDS_METADATA, OrganizationsController.prototype.getPublicStartPages)).toBeUndefined();
+    });
+
+    it('takes only one text value: a missing, repeated (array) or very long organization is a 400', () => {
+      for (const bad of [undefined, '', ['a', 'b'], { a: 1 }, 'x'.repeat(101)]) {
+        expect(() => controller.getPublicStartPages(bad)).toThrow('organization is required');
+      }
+      expect(service.getPublicStartPages).not.toHaveBeenCalled();
+    });
+
+    it('passes a text organization to the service', async () => {
+      await controller.getPublicStartPages('demo');
+      expect(service.getPublicStartPages).toHaveBeenCalledWith('demo');
+    });
   });
 });

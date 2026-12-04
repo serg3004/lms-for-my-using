@@ -1,5 +1,5 @@
 import { useOptionalSession } from '../shared/session.js';
-import { ChangeEvent, FormEvent, useState } from 'react';
+import { ChangeEvent, FormEvent, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -9,7 +9,8 @@ import { hasValidationErrors, validateRequiredFields, type FormValidationErrors 
 import { LoginLanguageMenu } from '../shared/LoginLanguageMenu.js';
 import { SkipLink } from '../shared/ui.js';
 import { AuthorshipNote } from '../shared/AuthorshipNote.js';
-import { QrLoginPanel } from '../features/qr-login/QrLoginPanel.js';
+import { qrSvg } from '../features/admin-checklists/publicQr.js';
+import { startPageStyle, useStartPageBackground } from '../shared/startPages.js';
 
 type LoginFormState = {
   organizationId: string;
@@ -30,6 +31,33 @@ type LoginLocationState = {
 };
 
 const REMEMBERED_LOGIN_KEY = 'lms-remembered-login';
+const ORGANIZATION_KEY = /^[\p{L}\p{N}._-]{1,100}$/u;
+
+/** The link of the organization QR: `/login?org=<id or short name>&method=number`. */
+export function loginLinkFor(origin: string, organization: string) {
+  return `${origin}/login?org=${encodeURIComponent(organization.trim())}&method=number`;
+}
+
+function OrganizationQr({ organization, t }: { organization: string; t: (key: string) => string }) {
+  const trimmed = organization.trim();
+  // An organization id or short name is letters, digits, dots, dashes and underscores: anything else makes no link.
+  const link = ORGANIZATION_KEY.test(trimmed) ? loginLinkFor(window.location.origin, trimmed) : '';
+  const image = useMemo(() => (link ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrSvg(link))}` : null), [link]);
+  return (
+    <div className="login-qr">
+      <p>{t('startPages.orgQr.hint')}</p>
+      {image ? (
+        <>
+          <img alt={t('startPages.orgQr.imageLabel')} src={image} />
+          <a className="login-form__forgot" href={link}>{t('startPages.orgQr.openLink')}</a>
+          <p>{t('startPages.orgQr.note')}</p>
+        </>
+      ) : (
+        <p role="status">{t('startPages.orgQr.needOrganization')}</p>
+      )}
+    </div>
+  );
+}
 
 function getRememberedLogin(): Pick<LoginFormState, 'organizationId' | 'email'> | null {
   try {
@@ -48,11 +76,12 @@ function getRememberedLogin(): Pick<LoginFormState, 'organizationId' | 'email'> 
   }
 }
 
-function getInitialLoginFormState(): LoginFormState {
+function getInitialLoginFormState(search: string): LoginFormState {
   const rememberedLogin = getRememberedLogin();
+  const linked = new URLSearchParams(search).get('org')?.trim().slice(0, 100) ?? '';
 
   return {
-    organizationId: rememberedLogin?.organizationId ?? '',
+    organizationId: linked || rememberedLogin?.organizationId || '',
     email: rememberedLogin?.email ?? '',
     password: '',
     employeeNumber: '',
@@ -103,17 +132,20 @@ export function LoginPage() {
     session?.clearSession();
     navigate(getLoginRedirectPath(location.state, user), { replace: true });
   }
-  const [formState, setFormState] = useState(getInitialLoginFormState);
+  const [formState, setFormState] = useState(() => getInitialLoginFormState(location.search));
   const [validationErrors, setValidationErrors] = useState<FormValidationErrors<LoginFormField>>({});
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(() => getRememberedLogin() !== null);
-  const [byNumber, setByNumber] = useState(false);
-  /** PR 505: the third way, a QR confirmed on a phone. */
+  const params = new URLSearchParams(location.search);
+  const fromOrganizationQr = params.get('org') !== null && params.get('method') === 'number';
+  const [rememberMe, setRememberMe] = useState(() => fromOrganizationQr || getRememberedLogin() !== null);
+  const [byNumber, setByNumber] = useState(() => fromOrganizationQr);
+  /** PR 617: the third way shows the QR of the organization's sign-in for a phone. */
   const [byQr, setByQr] = useState(false);
+  const background = useStartPageBackground('login', formState.organizationId);
 
   const updateField =
     (field: LoginFormField) =>
@@ -169,15 +201,14 @@ export function LoginPage() {
             password: formState.password,
           });
 
-      if (byNumber) {
-        // Nothing but the organization is remembered for this way: the number and the name identify a person.
-        localStorage.removeItem(REMEMBERED_LOGIN_KEY);
-      } else if (rememberMe) {
+      // Only the organization (and the email, when that method is used) is kept on the device: the employee number and the full name are
+      // personal data and a shared device must not show them to the next person; the browser's own autofill offers them to their owner.
+      if (rememberMe) {
         localStorage.setItem(
           REMEMBERED_LOGIN_KEY,
           JSON.stringify({
             organizationId: formState.organizationId.trim(),
-            email: formState.email.trim(),
+            email: byNumber ? '' : formState.email.trim(),
           }),
         );
       } else {
@@ -200,7 +231,7 @@ export function LoginPage() {
   return (
     <>
       <SkipLink label={t('a11y.skipToContent')} />
-      <main className="login-page" id="main-content" tabIndex={-1}>
+      <main className="login-page" id="main-content" style={startPageStyle(background.image, background.dim)} tabIndex={-1}>
       <section className="login-hero" aria-labelledby="login-hero-title">
         <div className="login-hero__brand">LearnSpace</div>
 
@@ -209,7 +240,7 @@ export function LoginPage() {
           <p>{t('login.heroText')}</p>
         </div>
 
-        <div className="login-hero__footer">{t('login.footer')}</div>
+        <div aria-hidden="true" />
       </section>
 
       <section className="login-side">
@@ -221,22 +252,28 @@ export function LoginPage() {
             <p>{t('login.subtitle')}</p>
           </header>
 
-          <div aria-label={t('identity.loginTabs')} role="group" style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.75rem' }}>
+          <div aria-label={t('identity.loginTabs')} className="login-methods" role="group">
             {(['email', 'number', 'qr'] as const).map((method) => (
               <button
                 aria-pressed={active(method)}
-                className="password-reset-secondary"
                 key={method}
                 onClick={() => { setByQr(method === 'qr'); setByNumber(method === 'number'); setValidationErrors({}); setErrorMessage(null); }}
-                style={{ flex: 1, minHeight: '2.5rem', cursor: 'pointer', fontWeight: active(method) ? 700 : 400, border: `${active(method) ? 2 : 1}px solid currentColor`, borderRadius: '0.5rem', background: 'transparent', color: 'inherit' }}
                 type="button"
               >
-                {method === 'qr' ? t('qrLogin.tab') : method === 'number' ? t('identity.tabNumber') : t('identity.tabEmail')}
+                {method === 'qr' ? t('startPages.methodQr') : method === 'number' ? t('startPages.methodNumber') : t('startPages.methodEmail')}
               </button>
             ))}
           </div>
 
-          {byQr ? <QrLoginPanel onSignedIn={finishSignIn} /> : null}
+          {byQr ? (
+            <>
+              <label className="login-qr__organization" htmlFor="qrOrganizationId" style={{ display: 'grid', gap: '8px', marginBottom: '16px', fontWeight: 600, fontSize: '14px' }}>
+                {t('login.organizationId')}
+                <input id="qrOrganizationId" onChange={updateField('organizationId')} placeholder={t('login.organizationIdPlaceholder')} type="text" value={formState.organizationId} />
+              </label>
+              <OrganizationQr organization={formState.organizationId} t={t as (key: string) => string} />
+            </>
+          ) : null}
 
           <form className="login-form" style={byQr ? { display: "none" } : undefined} onSubmit={handleSubmit}>
             <label htmlFor="organizationId">
@@ -267,7 +304,7 @@ export function LoginPage() {
                   <input
                     aria-describedby={validationErrors.employeeNumber ? 'employeeNumber-error' : 'login-number-hint'}
                     aria-invalid={Boolean(validationErrors.employeeNumber)}
-                    autoComplete="off"
+                    autoComplete="username"
                     id="employeeNumber"
                     name="employeeNumber"
                     onChange={updateField('employeeNumber')}
@@ -284,15 +321,15 @@ export function LoginPage() {
                 ) : null}
 
                 <label htmlFor="lastName">
-                  {t('identity.lastName')}
+                  {t('startPages.fullName')}
                   <input
                     aria-describedby={validationErrors.lastName ? 'lastName-error' : 'login-number-hint'}
                     aria-invalid={Boolean(validationErrors.lastName)}
-                    autoComplete="family-name"
+                    autoComplete="name"
                     id="lastName"
                     name="lastName"
                     onChange={updateField('lastName')}
-                    placeholder={t('identity.lastNamePlaceholder')}
+                    placeholder={t('startPages.fullNamePlaceholder')}
                     required
                     type="text"
                     value={formState.lastName}
@@ -303,7 +340,7 @@ export function LoginPage() {
                     {validationErrors.lastName}
                   </p>
                 ) : null}
-                <p id="login-number-hint" style={{ margin: 0, fontSize: '0.85rem' }}>{t('identity.numberHint')}</p>
+                <p id="login-number-hint" style={{ margin: 0, fontSize: '0.85rem' }}>{t('startPages.fullNameHint')}</p>
               </>
             ) : (
               <>
@@ -377,7 +414,7 @@ export function LoginPage() {
                   onChange={(event) => setRememberMe(event.target.checked)}
                   type="checkbox"
                 />
-                <span>{t('login.rememberMe')}</span>
+                <span>{byNumber ? t('startPages.remember') : t('login.rememberMe')}</span>
               </label>
               <Link
                 className="login-form__forgot"

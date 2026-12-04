@@ -95,6 +95,7 @@ export function BadgeSignIn({ onSignedIn, initialToken = null, scanMs = 300 }: {
     <div style={{ display: 'grid', gap: '1rem' }}>
       {step === 'checking' && <p role="status">{t('badge.scan.checking')}</p>}
       {step === 'scan' && <>
+        <h2 style={{ margin: 0, fontSize: '1.25rem' }}>{t('badge.scan.title')}</h2>
         <p style={{ margin: 0 }}>{t('badge.scan.hint')}</p>
         {cameraOn && <video ref={video} aria-label={t('badge.scan.cameraLabel')} muted playsInline style={{ width: '100%', maxHeight: '40vh', background: '#000', objectFit: 'cover' }} />}
         <button className="login-form__submit" type="button" style={target} onClick={() => { setProblem(null); setCameraOn(!cameraOn); }}>{t(cameraOn ? 'badge.scan.cameraStop' : 'badge.scan.cameraStart')}</button>

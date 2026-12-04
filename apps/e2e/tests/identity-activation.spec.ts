@@ -28,10 +28,10 @@ test('PR 501: a person without email activates by number and name, and a wrong n
 test('PR 501: sign-in by employee number sends the number, the last name and the password, not an email', async ({ page }) => {
   const calls = await installIdentityMocks(page);
   await page.goto('/login');
-  await page.getByRole('button', { name: 'По табельному номеру' }).click();
+  await page.getByRole('button', { name: 'Табельный номер', exact: true }).click();
   await page.getByLabel(/ID организации|Организация/).first().fill('demo');
   await page.getByLabel('Табельный номер').fill(knownNumber);
-  await page.getByLabel('Фамилия').fill('Каримова');
+  await page.getByLabel('Ф.И.О.').fill('Каримова');
   await page.locator('#password').fill('Own-Pass7!');
   await page.getByRole('button', { name: 'Войти', exact: true }).click();
   await expect.poll(() => calls.logins.length).toBe(1);

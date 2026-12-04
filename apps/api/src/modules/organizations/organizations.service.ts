@@ -10,9 +10,40 @@ import { loadQrLoginPolicy, type QrLoginPolicy } from '../../common/qr-login.js'
 import { assertPasswordPolicy, defaultPasswordPolicy } from '../../common/password-policy.js';
 import { hashPassword } from '../auth/public.js';
 import { UploadService } from '../upload/public.js';
+import type { StartBackgroundPage } from './organizations.schemas.js';
 import { BadgePolicyInput, CreateOrganizationInput, LoginProtectionInput, OrganizationFeaturesInput, PasswordPolicyInput, QrLoginPolicyInput, RegisterOrganizationInput, ThemeSettingsInput, VoicePolicyInput } from './organizations.schemas.js';
 
-type StoredThemeSettings = Partial<ThemeSettingsInput> & { logoObjectKey?: string; logoMimeType?: string };
+type StoredBackground = { objectKey: string; mimeType: string };
+type StoredStartBackgrounds = Partial<Record<StartBackgroundPage, StoredBackground>> & { dim?: number };
+/** Reads and replaces one page by fixed property names only, never by a name that arrives with the request. */
+function pickBackground(current: StoredStartBackgrounds, page: StartBackgroundPage): StoredBackground | undefined {
+  switch (page) {
+    case 'all': return current.all;
+    case 'login': return current.login;
+    case 'activate': return current.activate;
+    case 'badge': return current.badge;
+  }
+}
+
+function replaceBackground(current: StoredStartBackgrounds, page: StartBackgroundPage, value: StoredBackground | undefined): StoredStartBackgrounds {
+  const keep = (key: StartBackgroundPage) => (page === key ? value : current[key]);
+  const next: StoredStartBackgrounds = {};
+  const all = keep('all');
+  const login = keep('login');
+  const activate = keep('activate');
+  const badge = keep('badge');
+  if (all) next.all = all;
+  if (login) next.login = login;
+  if (activate) next.activate = activate;
+  if (badge) next.badge = badge;
+  if (current.dim !== undefined) next.dim = current.dim;
+  return next;
+}
+
+type StoredThemeSettings = Partial<ThemeSettingsInput> & { logoObjectKey?: string; logoMimeType?: string; startBackgrounds?: StoredStartBackgrounds };
+
+const DEFAULT_BACKGROUND_DIM = 45;
+const START_PAGES = ['login', 'activate', 'badge'] as const;
 
 const organizationSelect = {
   id: true,
@@ -350,11 +381,11 @@ export class OrganizationsService {
       where: { organizationId },
       create: {
         organizationId,
-        settings: themeSettings,
+        settings: this.withStartBackgrounds(themeSettings, existing?.startBackgrounds),
         logoObjectKey: existing?.logoObjectKey,
         logoMimeType: existing?.logoMimeType,
       },
-      update: { settings: themeSettings },
+      update: { settings: this.withStartBackgrounds(themeSettings, existing?.startBackgrounds) },
     });
 
     await this.auditLog.record({
@@ -393,8 +424,76 @@ export class OrganizationsService {
     return { themeSettings: await this.withResolvedLogoUrl(this.toStoredThemeSettings(updated)) };
   }
 
+  /** Public, no sign-in: only the addresses of the start-page pictures of one organization (by id or short name) and the dimming. Nothing else of the theme. */
+  async getPublicStartPages(organizationIdOrSlug: string) {
+    const key = organizationIdOrSlug.trim().toLowerCase();
+    const where = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u.test(key) ? { id: key } : { slug: key };
+    const organization = await this.prisma.organization.findFirst({ where: { ...where, deletedAt: null }, select: { theme: true } });
+    const stored = ((organization?.theme?.settings ?? {}) as StoredThemeSettings).startBackgrounds;
+    return this.resolveStartBackgrounds(stored);
+  }
+
+  async uploadStartBackground(organizationId: string, page: StartBackgroundPage, file: Express.Multer.File) {
+    const existing = (await this.findRawThemeSettings(organizationId)) as StoredThemeSettings | null;
+    const current: StoredStartBackgrounds = existing?.startBackgrounds ?? {};
+    const previous = pickBackground(current, page);
+
+    const objectKey = await this.uploadService.uploadOrganizationBackground(file, organizationId);
+    const updated = await this.saveStartBackgrounds(organizationId, existing, replaceBackground(current, page, { objectKey, mimeType: file.mimetype }));
+
+    if (previous) await this.uploadService.deleteObject(previous.objectKey).catch(() => undefined);
+    return { themeSettings: await this.withResolvedLogoUrl(this.toStoredThemeSettings(updated)) };
+  }
+
+  async removeStartBackground(organizationId: string, page: StartBackgroundPage) {
+    const existing = (await this.findRawThemeSettings(organizationId)) as StoredThemeSettings | null;
+    const current: StoredStartBackgrounds = existing?.startBackgrounds ?? {};
+    const previous = pickBackground(current, page);
+    if (!previous) return { themeSettings: await this.withResolvedLogoUrl(existing as unknown as Prisma.JsonValue) };
+
+    const updated = await this.saveStartBackgrounds(organizationId, existing, replaceBackground(current, page, undefined));
+    await this.uploadService.deleteObject(previous.objectKey).catch(() => undefined);
+    return { themeSettings: await this.withResolvedLogoUrl(this.toStoredThemeSettings(updated)) };
+  }
+
+  async updateStartBackgroundDim(organizationId: string, dim: number) {
+    const existing = (await this.findRawThemeSettings(organizationId)) as StoredThemeSettings | null;
+    const updated = await this.saveStartBackgrounds(organizationId, existing, { ...(existing?.startBackgrounds ?? {}), dim });
+    return { themeSettings: await this.withResolvedLogoUrl(this.toStoredThemeSettings(updated)) };
+  }
+
+  private saveStartBackgrounds(organizationId: string, existing: StoredThemeSettings | null, backgrounds: StoredStartBackgrounds) {
+    const settings = this.withStartBackgrounds(this.settingsDocument(existing) as Partial<ThemeSettingsInput>, backgrounds);
+    return this.prisma.organizationTheme.upsert({
+      where: { organizationId },
+      create: { organizationId, settings, logoObjectKey: existing?.logoObjectKey, logoMimeType: existing?.logoMimeType },
+      update: { settings },
+    });
+  }
+
+  private withStartBackgrounds(settings: Partial<ThemeSettingsInput>, backgrounds: StoredStartBackgrounds | undefined): Prisma.InputJsonValue {
+    const clean = { ...settings } as Record<string, unknown>;
+    delete clean['startBackgrounds'];
+    const hasPicture = backgrounds && (['all', ...START_PAGES] as const).some((page) => backgrounds[page]);
+    return (hasPicture || backgrounds?.dim !== undefined ? { ...clean, startBackgrounds: backgrounds } : clean) as Prisma.InputJsonValue;
+  }
+
+  private async resolveStartBackgrounds(stored: StoredStartBackgrounds | undefined, fallbackToAll = true) {
+    const url = async (page: StartBackgroundPage) => {
+      const picture = stored?.[page];
+      return picture ? this.uploadService.getInlinePresignedUrl(picture.objectKey, picture.mimeType) : null;
+    };
+    const all = await url('all');
+    const [login, activate, badge] = await Promise.all(START_PAGES.map(async (page) => (await url(page)) ?? (fallbackToAll ? all : null)));
+    return { login, activate, badge, all, dim: stored?.dim ?? DEFAULT_BACKGROUND_DIM };
+  }
+
   async resetThemeSettings(organizationId: string, actorId: string | null = null) {
     const existing = (await this.findRawThemeSettings(organizationId)) as StoredThemeSettings | null;
+
+    for (const picture of Object.values(existing?.startBackgrounds ?? {})) {
+      if (typeof picture === 'object' && picture) await this.uploadService.deleteObject(picture.objectKey).catch(() => undefined);
+    }
 
     if (existing?.logoObjectKey) {
       await this.uploadService.deleteObject(existing.logoObjectKey).catch(() => undefined);
@@ -447,14 +546,18 @@ export class OrganizationsService {
 
   private async withResolvedLogoUrl(themeSettings: Prisma.JsonValue | null): Promise<Prisma.JsonValue | null> {
     const settings = themeSettings as StoredThemeSettings | null;
+    if (!settings) return themeSettings;
 
-    if (!settings?.logoObjectKey) {
-      return themeSettings;
+    const withLogo: Record<string, unknown> = { ...settings };
+    if (settings.logoObjectKey) {
+      withLogo['logoUrl'] = await this.uploadService.getInlinePresignedUrl(settings.logoObjectKey, settings.logoMimeType ?? 'image/png');
+    }
+    // The administrator's page gets the addresses and the dimming; object keys never leave the server.
+    if (settings.startBackgrounds) {
+      withLogo['startBackgrounds'] = await this.resolveStartBackgrounds(settings.startBackgrounds, false);
     }
 
-    const logoUrl = await this.uploadService.getInlinePresignedUrl(settings.logoObjectKey, settings.logoMimeType ?? 'image/png');
-
-    return { ...settings, logoUrl } as unknown as Prisma.JsonValue;
+    return (settings.logoObjectKey || settings.startBackgrounds ? withLogo : themeSettings) as unknown as Prisma.JsonValue;
   }
 
   private async ensureOrganizationSlugIsAvailable(slug: string) {

@@ -482,3 +482,5 @@ author or hold the review grant. The same scope applies to list, detail and
 write requests.
 
 **What's new (PR 603).** `rolePolicies.changelogRead` is `['admin']`: `GET /changelog` is open to the administrator only. It is outside the catalog of the seven areas (listed in `permission-catalog.audit.spec.ts` with the reason) and cannot be delegated through a custom role.
+
+Start-page backgrounds (PR 617): `POST` and `DELETE /organizations/:id/start-backgrounds/:page` and `PATCH /organizations/:id/start-backgrounds` use `themeSettingsWrite` with `OrganizationScope('param', 'id')`, the same rights as the theme settings (administrator of that organization only). `GET /organizations/start-pages?organization=` is the one public read: it takes no session, gives only picture addresses and the dimming, and answers the same empty shape for an unknown organization.

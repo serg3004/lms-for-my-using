@@ -63,6 +63,15 @@ export const themeSettingsSchema = z.object({
 
 export type ThemeSettingsInput = z.infer<typeof themeSettingsSchema>;
 
+/** Start pages that can carry a background picture; `all` is the picture for every page without its own. */
+export const startBackgroundPages = ['all', 'login', 'activate', 'badge'] as const;
+export const startBackgroundPageSchema = z.enum(startBackgroundPages);
+export type StartBackgroundPage = z.infer<typeof startBackgroundPageSchema>;
+
+/** Darkening laid over the picture so the text stays readable on any image: 0 to 80 percent. */
+export const startBackgroundDimSchema = z.object({ dim: z.number().int().min(0).max(80) }).strict();
+export type StartBackgroundDimInput = z.infer<typeof startBackgroundDimSchema>;
+
 /** PR 488: the organization's password policy; an administrator sets it, the rules themselves live in common/password-policy.ts. */
 export const passwordPolicySchema = z.object({
   minLength: z.number().int().min(passwordMinLengthRange.min).max(passwordMinLengthRange.max),

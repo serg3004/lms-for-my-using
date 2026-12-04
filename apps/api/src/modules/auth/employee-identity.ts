@@ -19,6 +19,21 @@ export function namesMatch(card: IdentityName & { firstName: string }, given: Id
 }
 
 /**
+ * The text of the sign-in "full name" field against the card. Accepted: the last name alone (how it worked before),
+ * last name and first name, or last name, first name and middle name, in that order. Anything else, such as a wrong
+ * order or a wrong first name, does not match. An empty middle name in the card is simply absent from the full form.
+ */
+export function fullNameMatches(card: IdentityName & { firstName: string }, given: string): boolean {
+  const text = normalizeIdentityText(given);
+  if (!text) return false;
+  const parts = [card.lastName, card.firstName, card.middleName].map(normalizeIdentityText).filter(Boolean);
+  for (let count = 1; count <= parts.length; count += 1) {
+    if (text === parts.slice(0, count).join(' ')) return true;
+  }
+  return false;
+}
+
+/**
  * Finds the one non-deleted user of the organization whose active "Employee number" field holds this number.
  * If the field is gone, archived, or the number is shared by several people, nobody is found.
  */

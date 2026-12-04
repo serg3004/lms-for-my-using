@@ -6,7 +6,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     // PR 578: the contrast-theme test reads the token file as text.
-    css: { include: [/tokens\.css/] },
+    css: { include: [/tokens\.css/, /login-prototype-final-alignment\.css/] },
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
