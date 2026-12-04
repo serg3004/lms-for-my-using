@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 625 · Fixed · Test list actions stay in one line
+
+- RU · В списке тестов кнопки строки больше не переносятся: «Открыть» (или «Опубликовать»), «Назначить» и меню «⋮» стоят в одну линию, «Ссылка и QR» перенесена в меню.
+- EN · The test list row buttons no longer wrap: "Open" (or "Publish"), "Assign" and the "⋮" menu stay in one line, and "Link and QR" moved into the menu.
+- KK · Тест тізімінде жол түймелері енді жаңа жолға түспейді: «Ашу» (немесе «Жариялау»), «Тағайындау» және «⋮» мәзірі бір сызықта, «Сілтеме және QR» мәзірге көшірілді.
+- ZH · 测试列表中每行的按钮不再换行：“打开”（或“发布”）、“分配”和“⋮”菜单排成一行，“链接和二维码”移入菜单。
+
 ## PR 625 · Added · Ready sample test and automatic check of the Tests module
 
 - RU · В системе появился готовый тест «Безопасность на рабочем месте» на 10 вопросов всех видов, с картинками: он создаётся сам при запуске, опубликован и назначен администраторам, его можно пройти и посмотреть как образец. Также добавлен скрипт, который проверяет весь модуль тестов на любом стенде. Администратору: удалённый образец не возвращается; чтобы не создавать образец, задайте SEED_SAMPLE_ASSESSMENT=false.

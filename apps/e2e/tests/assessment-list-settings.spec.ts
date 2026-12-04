@@ -13,12 +13,14 @@ async function openList(page: Parameters<typeof openTypedAssessment>[0], locale:
   await expect(page.getByRole('row', { name: /Проверка знаний/ })).toBeVisible();
 }
 
-test('the row has Open, Assign, Link and QR and a menu, all reachable from the keyboard', async ({ page }) => {
+test('the row has Open, Assign and a menu in one line, all reachable from the keyboard', async ({ page }) => {
   await openList(page);
   const row = page.getByRole('row', { name: /Проверка знаний/ });
   await expect(row.getByRole('button', { name: 'Открыть', exact: true })).toBeVisible();
   await expect(row.getByRole('button', { name: 'Назначить', exact: true })).toBeVisible();
-  await expect(row.getByRole('button', { name: 'Ссылка и QR', exact: true })).toBeVisible();
+  const open = await row.getByRole('button', { name: 'Открыть', exact: true }).boundingBox();
+  const menu = await row.getByRole('button', { name: /Действия/ }).boundingBox();
+  expect(Math.abs((open?.y ?? 0) - (menu?.y ?? 99))).toBeLessThan(4);
   await row.getByRole('button', { name: 'Открыть', exact: true }).focus();
   await page.keyboard.press('Tab');
   await expect(row.getByRole('button', { name: 'Назначить', exact: true })).toBeFocused();
@@ -29,7 +31,7 @@ test('the row has Open, Assign, Link and QR and a menu, all reachable from the k
 test('rare actions moved into the menu: archive, copy, delete', async ({ page }) => {
   await openList(page);
   await page.getByRole('row', { name: /Проверка знаний/ }).getByRole('button', { name: /Действия/ }).click();
-  for (const name of ['В архив', 'Копировать', 'Удалить', 'Предпросмотр']) await expect(page.getByRole('menuitem', { name })).toBeVisible();
+  for (const name of ['В архив', 'Копировать', 'Удалить', 'Предпросмотр', 'Ссылка и QR']) await expect(page.getByRole('menuitem', { name })).toBeVisible();
 });
 
 test('settings are three groups and a block of co-authors, the save bar does not hide the last field', async ({ page }) => {

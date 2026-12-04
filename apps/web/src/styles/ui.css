@@ -1927,17 +1927,18 @@
   letter-spacing: 0.02em;
 }
 
-/* PR 624: the row of the test list keeps its daily actions in one line that wraps on a narrow screen. */
+/* PR 624: the row of the test list keeps two daily actions and the menu in one line, always. */
 .assessment-row-actions {
-  display: grid;
-  grid-template-columns: repeat(2, max-content);
-  justify-content: end;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  align-items: center;
   gap: 6px;
 }
 
 .assessment-row-actions > .ds-button,
 .assessment-row-actions > .ui-menu {
-  inline-size: 100%;
+  flex: none;
   white-space: nowrap;
 }
 

@@ -100,10 +100,7 @@ export function AdminAssessmentBuilderPage() {
         disabled={!assessment.questionsCount}
         title={!assessment.questionsCount ? t('admin.assessmentBuilder.publishNoQuestions') : undefined}
         onClick={() => openEditor(assessment)}>{t('admin.assessmentBuilder.publish')}</Button>}
-      {standalone && <>
-        <Button size="sm" variant="secondary" type="button" onClick={manage}>{t('admin.assessmentBuilder.list.assign')}</Button>
-        <Button size="sm" variant="secondary" type="button" onClick={manage}>{t('admin.assessmentBuilder.list.shareLink')}</Button>
-      </>}
+      {standalone && <Button size="sm" variant="secondary" type="button" onClick={manage}>{t('admin.assessmentBuilder.list.assign')}</Button>}
       <Menu align="end" buttonClassName="ds-button ds-button--secondary ds-button--sm"
         label={<><span aria-hidden="true">⋮</span><span className="ui-visually-hidden">{t('admin.checklists.contextMenu.rowLabel', { name: assessment.title })}</span></>}>
         <button type="button" role="menuitem" onClick={() => openEditor(assessment)}>{t('admin.assessmentBuilder.edit')}</button>
@@ -114,7 +111,7 @@ export function AdminAssessmentBuilderPage() {
           : <button type="button" role="menuitem" onClick={() => setResultsAssessment(assessment)}>{t('admin.results.assessmentResultsTitle')}</button>}
         <button type="button" role="menuitem" onClick={() => void copyAssessment(assessment)}>{t('admin.checklists.copy')}</button>
         {move && <button type="button" role="menuitem" onClick={move}>{t('admin.checklists.folders.moveOpen')}</button>}
-        {standalone && <button type="button" role="menuitem" onClick={manage}>{t('assessments.standalone.manage')}</button>}
+        {standalone && <button type="button" role="menuitem" onClick={manage}>{t('admin.assessmentBuilder.list.shareLink')}</button>}
         {assessment.status !== 'archived' && <button type="button" role="menuitem" onClick={() => void updateStatus(assessment.id, 'archived')}>{t('admin.checklists.action.archive')}</button>}
         <button type="button" role="menuitem" onClick={() => setDeleteTarget(assessment)}>{t('admin.assessmentBuilder.delete')}</button>
       </Menu>
