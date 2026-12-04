@@ -100,10 +100,7 @@ export function AdminAssessmentBuilderPage() {
         disabled={!assessment.questionsCount}
         title={!assessment.questionsCount ? t('admin.assessmentBuilder.publishNoQuestions') : undefined}
         onClick={() => openEditor(assessment)}>{t('admin.assessmentBuilder.publish')}</Button>}
-      {standalone && <>
-        <Button size="sm" variant="secondary" type="button" onClick={manage}>{t('admin.assessmentBuilder.list.assign')}</Button>
-        <Button size="sm" variant="secondary" type="button" onClick={manage}>{t('admin.assessmentBuilder.list.shareLink')}</Button>
-      </>}
+      {standalone && <Button size="sm" variant="secondary" type="button" onClick={manage}>{t('admin.assessmentBuilder.list.assign')}</Button>}
       <Menu align="end" buttonClassName="ds-button ds-button--secondary ds-button--sm"
         label={<><span aria-hidden="true">⋮</span><span className="ui-visually-hidden">{t('admin.checklists.contextMenu.rowLabel', { name: assessment.title })}</span></>}>
         <button type="button" role="menuitem" onClick={() => openEditor(assessment)}>{t('admin.assessmentBuilder.edit')}</button>
