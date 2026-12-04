@@ -233,3 +233,87 @@
   margin-block: 0;
   font-size: 1rem;
 }
+
+/* PR 620: options are rows on the page; the "+ New question" list shows every type with a hint. */
+.assessment-editor-option {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.assessment-editor-option__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.assessment-editor-option__text {
+  flex: 1 1 6rem;
+  min-inline-size: 0;
+}
+
+.assessment-editor-option__more {
+  min-inline-size: 0;
+  margin-inline-start: 2rem;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.assessment-editor-option__more input,
+.assessment-editor-option__more .admin-btn {
+  max-inline-size: 100%;
+  white-space: normal;
+}
+
+@media (max-width: 520px) {
+  .assessment-editor-option__more {
+    margin-inline-start: 0;
+  }
+}
+
+.assessment-editor-hint {
+  margin: 0;
+  color: var(--color-warning-text, #8a5a00);
+  font-size: 0.85rem;
+}
+
+.assessment-editor-outline__dot {
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-warning, #d98a00);
+}
+
+.assessment-editor-add summary {
+  display: flex;
+  justify-content: center;
+  cursor: pointer;
+  list-style: none;
+}
+
+.assessment-editor-add__list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.assessment-editor-add__list button {
+  display: grid;
+  inline-size: 100%;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.assessment-editor-add__list button:hover {
+  background: var(--color-surface-muted, rgb(0 0 0 / 6%));
+}

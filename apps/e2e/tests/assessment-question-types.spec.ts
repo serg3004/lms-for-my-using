@@ -75,13 +75,14 @@ test('resumes saved answers, grades all seven question types and finalizes timed
       const editor = page.getByTestId('assessment-editor-questions');
       const questions = editor.locator(':scope > ol > li');
       for (const [index, type] of types.entries()) {
-        await editor.getByRole('button', { name: `+ ${type}`, exact: true }).click();
+        await page.getByText('+ Новый вопрос', { exact: true }).click();
+        await page.getByRole('menuitem', { name: new RegExp(`^${type}`) }).click();
         const question = questions.nth(index);
-        await question.getByLabel(/^Название вопроса/).fill(`Вопрос ${index + 1}`);
+        await question.getByRole('textbox', { name: 'Текст вопроса' }).fill(`Вопрос ${index + 1}`);
         if (index < 2) {
-          await question.getByRole('button', { name: 'Добавить вариант' }).click();
-          await question.getByLabel('Текст варианта', { exact: true }).fill(`Ответ ${index + 1}`);
-          await question.getByLabel('Верный', { exact: true }).check();
+          await question.getByLabel('Текст варианта', { exact: true }).first().fill(`Ответ ${index + 1}`);
+          await question.getByLabel('Текст варианта', { exact: true }).nth(1).fill('Другой ответ');
+          await question.getByLabel('Верный', { exact: true }).first().check();
           if (index === 0) {
             await question.getByLabel('Ссылка на изображение вопроса').fill(imageUrl);
             await question.getByLabel('Ссылка на изображение варианта').fill(imageUrl);
@@ -142,9 +143,10 @@ test('resumes saved answers, grades all seven question types and finalizes timed
           headers: author.headers, data: { organizationId, title: 'Ручная проверка', slug: 'manual-review', passingScore: 50 },
         }));
         await page.goto(`/admin/assessments/${manual.id}/edit`);
-        await editor.getByRole('button', { name: '+ Короткий ответ', exact: true }).click();
+        await page.getByText('+ Новый вопрос', { exact: true }).click();
+        await page.getByRole('menuitem', { name: /^Короткий ответ/ }).click();
         const manualQuestion = questions.first();
-        await manualQuestion.getByLabel(/^Название вопроса/).fill('Объясните решение');
+        await manualQuestion.getByRole('textbox', { name: 'Текст вопроса' }).fill('Объясните решение');
         await manualQuestion.getByLabel('Баллы', { exact: true }).fill('4');
         await manualQuestion.getByRole('checkbox', { name: 'Проверяет человек' }).check();
         await page.getByRole('button', { name: 'Опубликовать', exact: true }).click();

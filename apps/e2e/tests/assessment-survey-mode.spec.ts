@@ -61,12 +61,13 @@ test('an employee answers a survey and sees thanks instead of a score or a verdi
 test('the author builds a survey from choice and text questions and the agreement scale', async ({ page }) => {
   await mock(page, 'admin');
   await page.goto(`/admin/assessments/${assessmentId}/edit?tab=questions`);
-  const add = page.getByRole('button', { name: /^\+ / });
-  await expect(page.getByRole('button', { name: '+ Шкала согласия (1–5)' })).toBeVisible();
-  await expect(page.getByRole('button', { name: '+ Свободный ответ' })).toBeVisible();
-  await expect(page.getByRole('button', { name: '+ Соответствие' })).toHaveCount(0);
+  await page.getByText('+ Новый вопрос', { exact: true }).click();
+  const add = page.getByRole('menuitem');
+  await expect(add.filter({ hasText: 'Шкала согласия (1–5)' })).toBeVisible();
+  await expect(add.filter({ hasText: 'Свободный ответ' })).toBeVisible();
+  await expect(add.filter({ hasText: 'Соответствие' })).toHaveCount(0);
   await expect(add.filter({ hasText: 'Порядок' })).toHaveCount(0);
-  await page.getByRole('button', { name: '+ Шкала согласия (1–5)' }).click();
+  await add.filter({ hasText: 'Шкала согласия (1–5)' }).click();
   await expect(page.getByRole('textbox', { name: 'Текст варианта' })).toHaveCount(5);
   await expect(page.getByRole('textbox', { name: 'Текст варианта' }).first()).toHaveValue('Совсем не согласен');
   await expect(page.getByRole('textbox', { name: 'Текст варианта' }).last()).toHaveValue('Полностью согласен');

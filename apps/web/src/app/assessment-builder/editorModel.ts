@@ -66,3 +66,24 @@ export function copyEditorQuestion(question: EditorQuestion): EditorQuestion {
     options: question.options.map((option) => ({ ...option, id: crypto.randomUUID() })),
   };
 }
+
+const titleLength = 80;
+
+/** The question text is rich text; the title shown in lists and reports is its first words without markup. */
+export function questionTitleFromText(text: string | null | undefined): string {
+  if (!text) return '';
+  const plain = (typeof DOMParser === 'undefined' ? text.replace(/<[^>]*>/g, ' ') : new DOMParser().parseFromString(text, 'text/html').body.textContent ?? '')
+    .replace(/\s+/g, ' ').trim();
+  return plain.length > titleLength ? `${plain.slice(0, titleLength - 1).trimEnd()}…` : plain;
+}
+
+/** PR 620: the author no longer types a title. A title the author set earlier stays; an empty one or one made from the old text follows the text. */
+export function retitleQuestion(question: EditorQuestion, text: string | null): string {
+  const current = question.title.trim();
+  return !current || current === questionTitleFromText(question.text) ? questionTitleFromText(text) : question.title;
+}
+
+/** The title that is saved, previewed and shown: the stored one, else the first words of the text, else a numbered fallback. */
+export function displayQuestionTitle(question: EditorQuestion, fallback: string): string {
+  return question.title.trim() || questionTitleFromText(question.text) || fallback;
+}

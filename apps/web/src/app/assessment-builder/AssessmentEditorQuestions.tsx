@@ -1,13 +1,13 @@
 import { AssessmentMaterialField } from '../../features/assessment-materials/AssessmentMaterial.js';
 import { questionTypeSchema, scoringModeSchema, surveyQuestionTypes, type QuestionType } from '@lms/shared/assessment-question-types';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormField } from '../../shared/adminPage.js';
-import { Badge, Button } from '../../shared/ui.js';
+import { Button } from '../../shared/ui.js';
 import { QuestionDefinitionFields } from '../../features/longread-exercises/QuestionAuthorFields.js';
 import { emptyQuestionDefinition, surveyQuestionDefinition } from '../../features/longread-exercises/question-author-model.js';
 import { RichTextField } from '../../shared/RichTextField.js';
-import { copyEditorQuestion, moveEditorItem, newEditorQuestion, type EditorQuestion } from './editorModel.js';
+import { copyEditorQuestion, displayQuestionTitle, moveEditorItem, newEditorQuestion, retitleQuestion, type EditorQuestion } from './editorModel.js';
 
 const dragType = 'application/x-lms-assessment-item';
 const optionLabels = { single_choice: 'singleChoice', multiple_choice: 'multipleChoice', true_false: 'trueFalse' } as const;
@@ -71,16 +71,23 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
 }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState<string | null>(null);
+  const addRef = useRef<HTMLDetailsElement>(null);
+  const closeAdd = () => { if (addRef.current) addRef.current.open = false; };
   function changeQuestion(id: string, patch: Partial<EditorQuestion>) {
-    onChange(questions.map((question) => question.id === id ? { ...question, ...patch } : question));
+    // PR 620: the title follows the question text unless the author set one earlier.
+    onChange(questions.map((question) => question.id === id
+      ? { ...question, ...patch, ...('text' in patch ? { title: retitleQuestion(question, patch.text ?? null) } : {}) } : question));
   }
   const materialQuestion = questions.find((question) => question.id === expanded && !question.bankEntryId);
   const types = survey ? surveyQuestionTypes : questionTypeSchema.options;
   const makeDefinition = survey ? surveyQuestionDefinition : emptyQuestionDefinition;
   function addQuestion(type: QuestionType) {
-    const question = { ...newEditorQuestion(), type, definition: makeDefinition(type) };
+    const definition = makeDefinition(type);
+    // A choice question starts with two empty options, ready to type into.
+    const options = definition ? [] : [0, 1].map(() => ({ id: crypto.randomUUID(), text: null, imageUrl: null, isCorrect: false }));
+    const question = { ...newEditorQuestion(), type, definition, options };
     onChange([...questions, question]);
-    setExpanded(question.id);
+    openQuestion(question.id);
   }
   // The five-step agreement scale, ready to use: one answer, options from "strongly disagree" to "strongly agree".
   function addLikert() {
@@ -94,7 +101,8 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
     setExpanded(id);
     window.requestAnimationFrame(() => document.getElementById(anchor(id))?.scrollIntoView({ block: 'start' }));
   }
-  const outlineTitle = (question: EditorQuestion) => question.title.trim() || t('admin.assessmentBuilder.editor.untitled');
+  const outlineTitle = (question: EditorQuestion) => displayQuestionTitle(question, t('admin.assessmentBuilder.editor.questionNumber', { number: questions.indexOf(question) + 1 }));
+  const emptyText = (question: EditorQuestion) => !question.text?.trim() && !question.imageUrl && !question.material;
   // PR 619: the contents of the test: title screen, questions in order, final screen.
   const outline = single ? null : <nav className="assessment-editor-outline" aria-label={t('admin.assessmentBuilder.editor.outline')}>
       <h2>{t('admin.assessmentBuilder.editor.outline')}</h2>
@@ -134,6 +142,7 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
             <span className="assessment-editor-outline__num" aria-hidden="true">{index + 1}</span>
             <span><strong>{outlineTitle(question)}</strong>
               <small>{t(survey && question.type === 'short_answer' ? 'admin.assessmentBuilder.survey.text' : `longreadExercises.types.${question.type}`)}</small></span>
+            {emptyText(question) && <span className="assessment-editor-outline__dot" role="img" aria-label={t('admin.assessmentBuilder.editor.emptyTextShort')} />}
           </button>
           <span className="assessment-editor-outline__move">
             <button type="button" aria-label={t('admin.assessmentBuilder.editor.outlineUp', { number: index + 1 })} disabled={index === 0}
@@ -156,7 +165,7 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
             {reorder}
             <div>
               <small>{index + 1} · {t(survey && question.type === 'short_answer' ? 'admin.assessmentBuilder.survey.text' : `longreadExercises.types.${question.type}`)}{!survey && <> · {t('admin.assessmentBuilder.points')} {question.points}</>}</small>
-              <div>{question.bankEntryId && <span>↗ {t('questionBank.linked')} </span>}<strong>{question.title || t('admin.assessmentBuilder.questionTitle')}</strong></div>
+              <div>{question.bankEntryId && <span>↗ {t('questionBank.linked')} </span>}<strong>{outlineTitle(question)}</strong></div>
               {(!survey && manualReview(question) || question.material || question.imageUrl) && <small>
                 {!survey && manualReview(question) && <span>{t('admin.assessmentBuilder.editor.marker.manual')} </span>}
                 {(question.material || question.imageUrl) && <span>{t('admin.assessmentBuilder.editor.marker.material')}</span>}
@@ -182,10 +191,6 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
           </div>
         </div>
         {(single || expanded === question.id) && !question.bankEntryId && <>
-        <FormField id={question.id} label={t('longreadExercises.title')} required>
-          <input id={question.id} maxLength={200} value={question.title}
-            onChange={(event) => changeQuestion(question.id, { title: event.target.value })} />
-        </FormField>
         <FormField id={`${question.id}-type`} label={t('admin.assessmentBuilder.questionType')}>
           <select id={`${question.id}-type`} value={question.type} onChange={(event) => {
             const type = questionTypeSchema.parse(event.target.value);
@@ -200,6 +205,51 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
         </FormField>
         <RichTextField id={`${question.id}-text`} label={t('longreadExercises.text')} value={question.text ?? ''}
           maxLength={4000} onChange={(text) => changeQuestion(question.id, { text: text || null })} />
+        {emptyText(question) && <p className="assessment-editor-hint" role="note">{t('admin.assessmentBuilder.editor.emptyText', { number: index + 1 })}</p>}
+        {/* PR 620: the options come right under the text; the image, points and feedback follow. */}
+        {question.definition ? (survey ? null : <QuestionDefinitionFields definition={question.definition}
+          onChange={(definition) => changeQuestion(question.id, { definition })} />) : <>
+          <ReorderList items={question.options} onChange={(options) => changeQuestion(question.id, { options })}>
+            {(option, optionIndex, reorderOption) => <div className="assessment-editor-option">
+              <div className="assessment-editor-option__row">
+                {reorderOption}
+                {!survey && <input className="assessment-editor-option__mark" type={question.type === 'multiple_choice' ? 'checkbox' : 'radio'} name={`correct-${question.id}`}
+                  aria-label={t('admin.assessmentBuilder.correct')} checked={option.isCorrect} onChange={(event) => changeQuestion(question.id, {
+                    options: question.options.map((item) => item.id === option.id
+                      ? { ...item, isCorrect: event.target.checked }
+                      : question.type === 'multiple_choice' ? item : { ...item, isCorrect: false }),
+                  })} />}
+                <input id={option.id} className="assessment-editor-option__text" maxLength={2000} value={option.text ?? ''}
+                  aria-label={t('admin.assessmentBuilder.optionText')} placeholder={t('admin.assessmentBuilder.editor.optionPlaceholder', { number: optionIndex + 1 })}
+                  onChange={(event) => changeQuestion(question.id, { options: question.options.map((item) =>
+                    item.id === option.id ? { ...item, text: event.target.value || null } : item) })}
+                  onKeyDown={(event) => {
+                    // Enter adds the next option below this one and moves the cursor into it.
+                    if (event.key !== 'Enter') return;
+                    event.preventDefault();
+                    const created = { id: crypto.randomUUID(), text: null, imageUrl: null, isCorrect: false };
+                    changeQuestion(question.id, { options: [...question.options.slice(0, optionIndex + 1), created, ...question.options.slice(optionIndex + 1)] });
+                    window.requestAnimationFrame(() => document.getElementById(created.id)?.focus());
+                  }} />
+                <Button type="button" size="sm" variant="secondary" aria-label={t('admin.assessmentBuilder.editor.deleteOption')}
+                  onClick={() => changeQuestion(question.id, { options: question.options.filter((item) => item.id !== option.id) })}>✕</Button>
+              </div>
+              <details className="assessment-editor-option__more">
+                <summary>{t('admin.assessmentBuilder.editor.optionExtras')}</summary>
+                <FormField id={`${option.id}-image`} label={t('admin.assessmentBuilder.editor.optionImage')}>
+                  <input id={`${option.id}-image`} maxLength={2000} value={option.imageUrl ?? ''} onChange={(event) =>
+                    changeQuestion(question.id, { options: question.options.map((item) =>
+                      item.id === option.id ? { ...item, imageUrl: event.target.value || null } : item) })} />
+                </FormField>
+                <AssessmentMaterialField value={option.material} onChange={(material) => changeQuestion(question.id, { options: question.options.map((item) => item.id === option.id ? { ...item, material } : item) })} />
+              </details>
+              {option.imageUrl && <img className="admin-preview__option-image" src={option.imageUrl} alt={option.text ?? ''} />}
+            </div>}
+          </ReorderList>
+          <Button type="button" variant="secondary" size="sm" aria-label={t('admin.assessmentBuilder.addOption')} onClick={() => changeQuestion(question.id, {
+            options: [...question.options, { id: crypto.randomUUID(), text: null, imageUrl: null, isCorrect: false }],
+          })}>+ {t('admin.assessmentBuilder.editor.optionShort')}</Button>
+        </>}
         <FormField id={`${question.id}-image`} label={t('admin.assessmentBuilder.editor.questionImage')}>
           <input id={`${question.id}-image`} maxLength={2000} value={question.imageUrl ?? ''}
             onChange={(event) => changeQuestion(question.id, { imageUrl: event.target.value || null })} />
@@ -218,54 +268,26 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
         {!survey && (['correctFeedback', 'incorrectFeedback'] as const).map((field) => <RichTextField key={field}
           id={`${question.id}-${field}`} label={t(`assessments.policy.${field}`)}
           value={question[field] ?? ''} maxLength={2000} onChange={(value) => changeQuestion(question.id, { [field]: value || null })} />)}
-        {question.definition ? (survey ? null : <QuestionDefinitionFields definition={question.definition}
-          onChange={(definition) => changeQuestion(question.id, { definition })} />) : <>
-          <ReorderList items={question.options} onChange={(options) => changeQuestion(question.id, { options })}>
-            {(option, optionIndex, reorderOption) => <div className="admin-form">
-              <div className="admin-header-actions">{reorderOption}<Badge variant="neutral">{optionIndex + 1}</Badge></div>
-              <FormField id={option.id} label={t('admin.assessmentBuilder.optionText')}>
-                <input id={option.id} maxLength={2000} value={option.text ?? ''} onChange={(event) =>
-                  changeQuestion(question.id, { options: question.options.map((item) =>
-                    item.id === option.id ? { ...item, text: event.target.value || null } : item) })} />
-              </FormField>
-              <FormField id={`${option.id}-image`} label={t('admin.assessmentBuilder.editor.optionImage')}>
-                <input id={`${option.id}-image`} maxLength={2000} value={option.imageUrl ?? ''} onChange={(event) =>
-                  changeQuestion(question.id, { options: question.options.map((item) =>
-                    item.id === option.id ? { ...item, imageUrl: event.target.value || null } : item) })} />
-              </FormField>
-              <AssessmentMaterialField value={option.material} onChange={(material) => changeQuestion(question.id, { options: question.options.map((item) => item.id === option.id ? { ...item, material } : item) })} />
-              {option.imageUrl && <img className="admin-preview__option-image" src={option.imageUrl} alt={option.text ?? ''} />}
-              {!survey && <label className="admin-checkbox-field">
-                <input type={question.type === 'multiple_choice' ? 'checkbox' : 'radio'} name={`correct-${question.id}`}
-                  checked={option.isCorrect} onChange={(event) => changeQuestion(question.id, {
-                    options: question.options.map((item) => item.id === option.id
-                      ? { ...item, isCorrect: event.target.checked }
-                      : question.type === 'multiple_choice' ? item : { ...item, isCorrect: false }),
-                  })} />
-                {t('admin.assessmentBuilder.correct')}
-              </label>}
-              <Button type="button" size="sm" onClick={() => changeQuestion(question.id, {
-                options: question.options.filter((item) => item.id !== option.id),
-              })}>{t('admin.assessmentBuilder.editor.deleteOption')}</Button>
-            </div>}
-          </ReorderList>
-          <Button type="button" onClick={() => changeQuestion(question.id, {
-            options: [...question.options, { id: crypto.randomUUID(), text: null, imageUrl: null, isCorrect: false }],
-          })}>{t('admin.assessmentBuilder.addOption')}</Button>
-        </>}
         </>}
       </div>}
     </ReorderList>
     {!single && <div className="assessment-editor-side">
-      <section className="admin-card admin-form">
-        <h2>{t('admin.assessmentBuilder.addQuestionBtn')}</h2>
-        {types.map((type) =>
-          <Button key={type} type="button" variant="secondary" onClick={() => addQuestion(type)}>
-            + {t(survey && type === 'short_answer' ? 'admin.assessmentBuilder.survey.text' : type in optionLabels ? `admin.assessmentBuilder.${optionLabels[type as keyof typeof optionLabels]}` : `longreadExercises.types.${type}`)}
-          </Button>)}
-        {survey && <Button type="button" variant="secondary" onClick={addLikert}>+ {t('admin.assessmentBuilder.survey.likertTemplate')}</Button>}
-        {onOpenBank && <Button type="button" variant="secondary" onClick={onOpenBank}>+ {t('questionBank.fromBank')}</Button>}
-      </section>
+      {/* PR 620: one "+ New question" button opens the list of types, each with a short hint. */}
+      <details className="admin-card assessment-editor-add" ref={addRef}>
+        <summary className="ds-button ds-button--primary ds-button--md">+ {t('admin.assessmentBuilder.editor.newQuestion')}</summary>
+        <ul role="menu" aria-label={t('admin.assessmentBuilder.editor.newQuestion')} className="assessment-editor-add__list">
+          {types.map((type) => <li key={type} role="none"><button type="button" role="menuitem" onClick={() => { closeAdd(); addQuestion(type); }}>
+            <strong>{t(survey && type === 'short_answer' ? 'admin.assessmentBuilder.survey.text' : type in optionLabels ? `admin.assessmentBuilder.${optionLabels[type as keyof typeof optionLabels]}` : `longreadExercises.types.${type}`)}</strong>
+            <small>{t(`admin.assessmentBuilder.editor.typeHint.${survey && type === 'short_answer' ? 'survey_text' : type}`)}</small>
+          </button></li>)}
+          {survey && <li role="none"><button type="button" role="menuitem" onClick={() => { closeAdd(); addLikert(); }}>
+            <strong>{t('admin.assessmentBuilder.survey.likertTemplate')}</strong><small>{t('admin.assessmentBuilder.editor.typeHint.likert')}</small>
+          </button></li>}
+          {onOpenBank && <li role="none"><button type="button" role="menuitem" onClick={() => { closeAdd(); onOpenBank(); }}>
+            <strong>{t('questionBank.fromBank')}</strong><small>{t('admin.assessmentBuilder.editor.typeHint.bank')}</small>
+          </button></li>}
+        </ul>
+      </details>
       {/* PR 584: the video or file of the question opened for editing, next to the list, as in the mockup. */}
       {materialQuestion && <section className="admin-card admin-form">
         <h2>{t('admin.assessmentBuilder.editor.questionMaterial')}</h2>

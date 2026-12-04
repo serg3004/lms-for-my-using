@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 620 · Changed · Test questions without a title, options on the page
+
+- RU · В редакторе теста у вопроса больше нет поля «Название вопроса»: в «Содержании», списках и отчётах вопрос называется по первым словам текста (название, заданное раньше, сохраняется). «+ Новый вопрос» раскрывает список типов с подсказками, а варианты ответов идут сразу под текстом: Enter добавляет следующий вариант. Вопрос без текста подсвечивается, предпросмотр работает и с ним, но опубликовать тест без текста вопроса нельзя. Администратору: данные тестов не менялись.
+- EN · The test editor no longer has a "Question title" field: the contents, lists and reports name a question by the first words of its text (a title set earlier is kept). "+ New question" opens a list of types with hints, and the answer options sit right under the text: Enter adds the next option. A question without text is highlighted and the preview works with it, but a test with a question without text cannot be published. For administrators: test data did not change.
+- KK · Тест редакторында сұрақта «Сұрақ атауы» өрісі жоқ: мазмұнда, тізімдерде және есептерде сұрақ мәтіннің алғашқы сөздерімен аталады (бұрын берілген атау сақталады). «+ Жаңа сұрақ» түрлердің тізімін ұсыныстармен ашады, ал жауап нұсқалары мәтіннің дәл астында тұр: Enter келесі нұсқаны қосады. Мәтінсіз сұрақ бөлектеледі, алдын ала қарау онымен де жұмыс істейді, бірақ мәтіні жоқ сұрағы бар тестті жариялау мүмкін емес. Әкімшіге: тест деректері өзгерген жоқ.
+- ZH · 测试编辑器里的问题不再有“问题名称”字段：目录、列表和报告按问题文字的前几个词命名（此前设置的名称会保留）。“+ 新问题”展开带提示的题型列表，答案选项直接位于文字下方：按 Enter 添加下一个选项。没有文字的问题会被标出，预览仍可使用，但含有无文字问题的测试无法发布。对管理员：测试数据未改变。
+
 ## PR 619 · Changed · Test editor: contents panel and tab order
 
 - RU · В редакторе теста вкладки идут по порядку работы: «Основное», «Экраны и вид», «Вопросы», «Настройки», «Анкета», «Предпросмотр», «Где используется». На вкладке «Вопросы» слева появилась панель «Содержание» (экран начала, вопросы по номерам с типом, экран конца, стрелки порядка), под ней кнопки добавления вопроса; на узком экране панель превращается в список «Перейти к…». Копирование, возврат в черновики и архив собраны в меню «Ещё». Панель «Сохранить изменения» закреплена внизу и показывает время последнего сохранения. Администратору: данные тестов не менялись.

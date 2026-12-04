@@ -38,7 +38,8 @@ test('tabs follow the working order and the contents jump to questions and scree
   await expect(outline.getByRole('button', { name: /Экран начала/ })).toBeVisible();
   await expect(outline.getByRole('button', { name: /Экран конца/ })).toBeVisible();
   await outline.getByRole('button', { name: /Порядок действий/ }).click();
-  await expect(page.getByLabel(/^Название вопроса/)).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Текст вопроса' })).toBeVisible();
+  await expect(page.getByLabel(/^Название вопроса/)).toHaveCount(0);
   await outline.getByRole('button', { name: /Экран начала/ }).click();
   await expect(page.getByRole('button', { name: 'Экраны и вид', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
@@ -51,7 +52,7 @@ test('rare actions are in one menu and the save bar does not cover the content',
   await expect(page.getByRole('menuitem', { name: 'В архив' })).toBeVisible();
   await page.keyboard.press('Escape');
   await page.getByTestId('assessment-editor-questions').getByRole('button', { name: 'Редактировать' }).click();
-  await page.getByLabel(/^Название вопроса/).fill('Новое название');
+  await page.getByLabel('Баллы', { exact: true }).fill('3');
   const bar = page.getByRole('status').filter({ hasText: 'Несохранённые изменения' }).locator('..');
   await expect(bar).toBeVisible();
   const box = await bar.boundingBox();

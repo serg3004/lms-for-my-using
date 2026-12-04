@@ -20,9 +20,9 @@ test('the author edits a typed question and previews its response controls', asy
   await expect(page).toHaveURL(/\/edit\?tab=questions/);
   const questions = page.getByTestId('assessment-editor-questions');
   await questions.getByRole('button', { name: 'Редактировать' }).click();
-  await questions.getByLabel(/^Название вопроса/).fill('Порядок действий при проверке');
+  await questions.getByRole('textbox', { name: 'Текст вопроса' }).fill('Порядок действий при проверке');
   await questions.getByRole('button', { name: 'С этого вопроса' }).click();
-  await expect(page.getByRole('heading', { name: 'Порядок действий при проверке' })).toBeVisible();
+  await expect(page.getByText('Порядок действий при проверке')).toBeVisible();
   await expect(page.locator('.learner-quiz__question select')).toHaveCount(2);
   expect(fixture.writes).toEqual([]);
 });
