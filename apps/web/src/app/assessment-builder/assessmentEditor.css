@@ -513,6 +513,23 @@
 }
 
 .assessment-screens__empty {
+
+/* PR 621: rows of the typed-question editors: pairs, order, blanks. */
+.assessment-editor-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.assessment-editor-line__text {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.assessment-editor-line__arrow,
+.assessment-editor-line__number {
+  flex: none;
   color: var(--color-text-muted, #667085);
   font-size: 0.85rem;
 }
@@ -553,4 +570,51 @@
 .assessment-screens__block details textarea {
   inline-size: 100%;
   max-inline-size: 100%;
+
+.assessment-editor-line__number {
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 50%;
+  background: var(--color-surface-muted, rgb(0 0 0 / 6%));
+  font-weight: 600;
+}
+
+.assessment-editor-blank {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+
+.assessment-editor-blank textarea,
+.assessment-editor-field textarea,
+.assessment-editor-field select {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.assessment-editor-field {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.assessment-editor-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.assessment-editor-help {
+  margin: 0;
+  color: var(--color-text-muted, #667085);
+  font-size: 0.85rem;
+}
+
+.assessment-editor-subtitle {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
 }
