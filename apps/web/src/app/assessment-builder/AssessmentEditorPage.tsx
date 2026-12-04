@@ -321,30 +321,44 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
         </FormField>
         <RichTextField id="assessment-editor-description" label={t('admin.assessmentBuilder.description')}
           value={form.description} maxLength={2000} onChange={(value) => change('description', value)} />
-        {initial && <EditorCoAuthors assessmentId={initial.assessment.id} />}
-        {initial && <EditorCreator assessmentId={initial.assessment.id} />}
       </>}
       {/* PR 584: the title screen, the final screen and the look of the test have their own tab, as in the mockup. */}
       {tab === 'screens' && <AssessmentPresentationFields title={form.title} description={form.description} material={material} onMaterialChange={setMaterial} value={presentation ?? {}} onChange={(value) => {
         if (value.titleScreen === false) change('timeLimitMinutes', '');
         setPresentation(value);
       }} />}
-      {tab === 'settings' && <>
-        {!survey && <AssessmentPolicyFields policy={policy} onChange={setPolicy} legacyReveal={form.showCorrectAnswers} />}
-        {([
-          ['passingScore', t('admin.assessmentBuilder.passingScore'), 0, 100],
-          ['maxAttempts', t('admin.assessmentBuilder.maxAttempts'), 1, Math.max(10, previousLimits?.maxAttempts ?? 0)],
-        ] as const).filter(([field]) => !survey || field !== 'passingScore').map(([field, title, min, max]) => <FormField key={field} id={field} label={title}>
-          <input id={field} type="number" min={min} max={max} value={form[field]} onChange={(event) => change(field, event.target.value)} />
-        </FormField>)}
-        {(survey ? ['randomizeOrder'] as const : ['availableAfterCourseCompletion', 'randomizeOrder'] as const).map((field) =>
-          <label key={field} className="admin-checkbox-field">
-            <input type="checkbox" checked={form[field]} onChange={(event) => change(field, event.target.checked)} />
-            {t(`admin.assessmentBuilder.${field === 'availableAfterCourseCompletion' ? 'availableAfterCompletion' : field}`)}
-          </label>)}
-        {!survey && (presentation?.finalScreen ?? 'results') === 'results' && (['passMessage', 'failMessage'] as const).map((field) => <RichTextField key={field} id={field}
-          label={t(`admin.assessmentBuilder.${field}`)} value={form[field]} maxLength={2000} onChange={(value) => change(field, value)} />)}
-      </>}
+      {/* PR 624: the settings are three groups; the co-authors and the creator are a block of their own at the end. */}
+      {tab === 'settings' && <div className="assessment-settings">
+        <section className="assessment-settings__group">
+          <h3>{label('settingsMain')}</h3>
+          {([
+            ['passingScore', t('admin.assessmentBuilder.passingScore'), 0, 100],
+            ['maxAttempts', t('admin.assessmentBuilder.maxAttempts'), 1, Math.max(10, previousLimits?.maxAttempts ?? 0)],
+          ] as const).filter(([field]) => !survey || field !== 'passingScore').map(([field, title, min, max]) => <FormField key={field} id={field} label={title}>
+            <input id={field} type="number" min={min} max={max} value={form[field]} onChange={(event) => change(field, event.target.value)} />
+          </FormField>)}
+          {!survey && (presentation?.finalScreen ?? 'results') === 'results' && (['passMessage', 'failMessage'] as const).map((field) => <RichTextField key={field} id={field}
+            label={t(`admin.assessmentBuilder.${field}`)} value={form[field]} maxLength={2000} onChange={(value) => change(field, value)} />)}
+        </section>
+        <section className="assessment-settings__group">
+          <h3>{label('settingsRun')}</h3>
+          {!survey && <AssessmentPolicyFields group="run" policy={policy} onChange={setPolicy} legacyReveal={form.showCorrectAnswers} />}
+          {(survey ? ['randomizeOrder'] as const : ['availableAfterCourseCompletion', 'randomizeOrder'] as const).map((field) =>
+            <label key={field} className="admin-checkbox-field">
+              <input type="checkbox" checked={form[field]} onChange={(event) => change(field, event.target.checked)} />
+              {t(`admin.assessmentBuilder.${field === 'availableAfterCourseCompletion' ? 'availableAfterCompletion' : field}`)}
+            </label>)}
+        </section>
+        {!survey && <section className="assessment-settings__group">
+          <h3>{label('settingsExtra')}</h3>
+          <AssessmentPolicyFields group="extra" policy={policy} onChange={setPolicy} legacyReveal={form.showCorrectAnswers} />
+        </section>}
+        {initial && <section className="assessment-settings__group">
+          <h3>{label('settingsPeople')}</h3>
+          <EditorCoAuthors assessmentId={initial.assessment.id} />
+          <EditorCreator assessmentId={initial.assessment.id} />
+        </section>}
+      </div>}
       {tab === 'questions' && <>
         <AssessmentEditorQuestions openRequest={openQuestion} survey={survey} onOpenScreens={() => setTab('screens')} questions={questions} onChange={setQuestions} onPreview={startPreview} onEditBank={setBankEntryId}
           onOpenBank={initial ? () => setBankOpen((value) => !value) : undefined}

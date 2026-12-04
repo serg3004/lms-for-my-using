@@ -730,3 +730,29 @@
   position: static !important;
   max-block-size: none !important;
 }
+
+/* PR 624: the settings are groups on cards, aligned on one grid. */
+.assessment-settings {
+  display: grid;
+  gap: 1rem;
+  max-inline-size: 48rem;
+}
+
+.assessment-settings__group {
+  display: grid;
+  gap: 0.75rem;
+  min-inline-size: 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface, #fff);
+}
+
+.assessment-settings__group h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.assessment-settings__group :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+  max-inline-size: 100%;
+}

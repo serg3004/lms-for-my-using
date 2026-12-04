@@ -214,7 +214,7 @@ export function AssessmentLibrary({ actionsRef, list, columns, library, renderAc
     },
   }));
 
-  return <div className="checklist-library">
+  return <div className="checklist-library assessment-library">
     {library.status === 'loading' && <PageState variant="loading" message={t('admin.assessmentBuilder.folders.loading')} />}
     {library.status === 'forbidden' && <PageState variant="error" message={t('admin.assessmentBuilder.folders.forbidden')} />}
     {library.status === 'error' && <>
@@ -235,7 +235,7 @@ export function AssessmentLibrary({ actionsRef, list, columns, library, renderAc
       <PageState variant="error" message={t('admin.assessmentBuilder.loadError')} />
       <Button type="button" variant="secondary" onClick={list.reload}>{t('admin.assessmentBuilder.folders.retry')}</Button>
     </>}
-    <DataTable label={t('admin.assessmentBuilder.title')} columns={tableColumns} rows={rows} keyExtractor={rowKey}
+    <DataTable density="dense" label={t('admin.assessmentBuilder.title')} columns={tableColumns} rows={rows} keyExtractor={rowKey}
       sort={list.tableSort}
       onSortChange={({ key, direction }) => list.set({ sort: key, direction: direction === 'ascending' ? 'asc' : 'desc' })}
       emptyMessage={list.loading || list.error ? '' : list.filtering ? t('admin.checklists.folders.notFound') : t('admin.assessmentBuilder.folders.empty')}

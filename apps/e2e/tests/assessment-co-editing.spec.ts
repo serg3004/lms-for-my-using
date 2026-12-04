@@ -73,7 +73,7 @@ test('a save rejected because a colleague saved first keeps the author’s work 
 
 test('the author names a co-author, and a non-owner does not see the section', async ({ page }) => {
   const calls = await mock(page);
-  await page.goto(`/admin/assessments/${assessmentId}/edit?tab=main`);
+  await page.goto(`/admin/assessments/${assessmentId}/edit?tab=settings`);
   const section = page.getByRole('group', { name: 'Соавторы теста' });
   await section.getByLabel('Найти преподавателя по имени').fill('Пет');
   await section.getByRole('button', { name: '+ Петрова Ирина' }).click();
@@ -87,6 +87,9 @@ test('a co-author who is not the owner sees no co-author section and the page fi
   await mock(page, { owner: false });
   await page.goto(`/admin/assessments/${assessmentId}/edit?tab=main`);
   await expect(page.locator('#assessment-editor-title')).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Соавторы теста' })).toHaveCount(0);
+  await page.goto(`/admin/assessments/${assessmentId}/edit?tab=settings`);
+  await expect(page.getByRole('heading', { name: 'Основные' })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Соавторы теста' })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

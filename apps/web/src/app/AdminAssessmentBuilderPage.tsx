@@ -91,29 +91,31 @@ export function AdminAssessmentBuilderPage() {
   }
 
   function renderActions(assessment: AssessmentListRow, move?: () => void) {
-    return <div className="td-actions">
+    const standalone = assessment.courseId === null && assessment.status === 'published';
+    const manage = () => { setManagedAssessment(assessment); standaloneDialogRef.current?.showModal(); };
+    // PR 624: the actions of a row are the ones used every day; the rare ones live in the menu.
+    return <div className="td-actions assessment-row-actions">
+      <Button size="sm" variant="secondary" type="button" onClick={() => openEditor(assessment)}>{t('admin.assessmentBuilder.list.open')}</Button>
       {assessment.status !== 'published' && <Button size="sm" variant="primary" type="button"
         disabled={!assessment.questionsCount}
         title={!assessment.questionsCount ? t('admin.assessmentBuilder.publishNoQuestions') : undefined}
         onClick={() => openEditor(assessment)}>{t('admin.assessmentBuilder.publish')}</Button>}
-      {assessment.courseId === null && assessment.status === 'published' && <Button size="sm" variant="secondary" type="button"
-        onClick={() => { setManagedAssessment(assessment); standaloneDialogRef.current?.showModal(); }}>{t('admin.assessmentBuilder.list.shareLink')}</Button>}
-      {assessment.status !== 'archived' && <Button size="sm" variant="secondary" type="button"
-        onClick={() => void updateStatus(assessment.id, 'archived')}>{t('admin.checklists.action.archive')}</Button>}
+      {standalone && <>
+        <Button size="sm" variant="secondary" type="button" onClick={manage}>{t('admin.assessmentBuilder.list.assign')}</Button>
+        <Button size="sm" variant="secondary" type="button" onClick={manage}>{t('admin.assessmentBuilder.list.shareLink')}</Button>
+      </>}
       <Menu align="end" buttonClassName="ds-button ds-button--secondary ds-button--sm"
         label={<><span aria-hidden="true">⋮</span><span className="ui-visually-hidden">{t('admin.checklists.contextMenu.rowLabel', { name: assessment.title })}</span></>}>
         <button type="button" role="menuitem" onClick={() => openEditor(assessment)}>{t('admin.assessmentBuilder.edit')}</button>
         <button type="button" role="menuitem" onClick={() => openEditor(assessment, 'questions')}>{t('admin.assessmentBuilder.questions')}</button>
-        <button type="button" role="menuitem" onClick={() => void copyAssessment(assessment)}>{t('admin.checklists.copy')}</button>
-        {move && <button type="button" role="menuitem" onClick={move}>{t('admin.checklists.folders.moveOpen')}</button>}
         <button type="button" role="menuitem" onClick={() => openEditor(assessment, 'preview')}>{t('admin.assessmentBuilder.preview')}</button>
         {assessment.mode === 'survey'
           ? <button type="button" role="menuitem" onClick={() => window.location.assign(`/admin/assessments/analytics/${encodeURIComponent(assessment.id)}`)}>{t('surveyReport.open')}</button>
           : <button type="button" role="menuitem" onClick={() => setResultsAssessment(assessment)}>{t('admin.results.assessmentResultsTitle')}</button>}
-        {assessment.courseId === null && assessment.status === 'published' && <button type="button" role="menuitem" onClick={() => {
-          setManagedAssessment(assessment);
-          standaloneDialogRef.current?.showModal();
-        }}>{t('assessments.standalone.manage')}</button>}
+        <button type="button" role="menuitem" onClick={() => void copyAssessment(assessment)}>{t('admin.checklists.copy')}</button>
+        {move && <button type="button" role="menuitem" onClick={move}>{t('admin.checklists.folders.moveOpen')}</button>}
+        {standalone && <button type="button" role="menuitem" onClick={manage}>{t('assessments.standalone.manage')}</button>}
+        {assessment.status !== 'archived' && <button type="button" role="menuitem" onClick={() => void updateStatus(assessment.id, 'archived')}>{t('admin.checklists.action.archive')}</button>}
         <button type="button" role="menuitem" onClick={() => setDeleteTarget(assessment)}>{t('admin.assessmentBuilder.delete')}</button>
       </Menu>
     </div>;
