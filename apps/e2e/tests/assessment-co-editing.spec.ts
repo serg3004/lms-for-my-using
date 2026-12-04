@@ -54,7 +54,7 @@ test('the author is warned that a colleague has the test open, and the heartbeat
 test('there is no warning when nobody else has the test open', async ({ page }) => {
   await mock(page);
   await page.goto(`/admin/assessments/${assessmentId}/edit?tab=questions`);
-  await expect(page.getByText('Что делать при пожаре?')).toBeVisible();
+  await expect(page.getByTestId('assessment-editor-questions').getByText('Что делать при пожаре?')).toBeVisible();
   await expect(page.getByTestId('editor-presence')).toHaveCount(0);
 });
 

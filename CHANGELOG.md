@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 619 · Changed · Test editor: contents panel and tab order
+
+- RU · В редакторе теста вкладки идут по порядку работы: «Основное», «Экраны и вид», «Вопросы», «Настройки», «Анкета», «Предпросмотр», «Где используется». На вкладке «Вопросы» слева появилась панель «Содержание» (экран начала, вопросы по номерам с типом, экран конца, стрелки порядка), под ней кнопки добавления вопроса; на узком экране панель превращается в список «Перейти к…». Копирование, возврат в черновики и архив собраны в меню «Ещё». Панель «Сохранить изменения» закреплена внизу и показывает время последнего сохранения. Администратору: данные тестов не менялись.
+- EN · In the test editor the tabs follow the order of work: "Basics", "Screens and look", "Questions", "Settings", "Feedback form", "Preview", "Where it is used". The "Questions" tab has a "Contents" panel on the left (title screen, numbered questions with their type, final screen, order arrows) with the add-question buttons below it; on a narrow screen the panel becomes a "Go to…" list. Copy, return to drafts and archive are in the "More" menu. The "Save changes" bar sticks to the bottom and shows the time of the last save. For administrators: test data did not change.
+- KK · Тест редакторында беттер жұмыс ретімен тұр: «Негізгі», «Экрандар және көрінісі», «Сұрақтар», «Баптаулар», «Сауалнама», «Алдын ала қарау», «Қайда қолданылады». «Сұрақтар» бетінің сол жағында «Мазмұны» тақтасы бар (бастапқы экран, нөмірленген сұрақтар мен олардың түрі, соңғы экран, ретті өзгерту көрсеткілері), астында сұрақ қосу түймелері; тар экранда тақта «Өту…» тізіміне айналады. Көшіру, жобаға қайтару және мұрағат «Тағы» мәзіріне жиналды. «Өзгерістерді сақтау» тақтасы төменге бекітілген және соңғы сақтау уақытын көрсетеді. Әкімшіге: тест деректері өзгерген жоқ.
+- ZH · 测试编辑器的标签页按工作顺序排列：“基本信息”、“界面与外观”、“题目”、“设置”、“反馈问卷”、“预览”、“使用位置”。“题目”页左侧新增“目录”面板（开始页面、带题型的编号问题、结束页面、排序箭头），下方是添加问题按钮；窄屏上面板变为“跳转到…”列表。复制、退回草稿和归档集中到“更多”菜单。“保存更改”栏固定在底部并显示上次保存时间。对管理员：测试数据未改变。
+
 ## PR 618 · Fixed · Sign-in form fits its card
 
 - RU · На широких экранах поля формы входа больше не выходят за карточку, подсказка и ссылки не слипаются с соседними элементами, подпись «Табельный номер» в переключателе не переносится. Администратору: ничего проверять не нужно.

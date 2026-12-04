@@ -9,6 +9,7 @@ import { emptyQuestionDefinition, surveyQuestionDefinition } from '../../feature
 import { RichTextField } from '../../shared/RichTextField.js';
 import { copyEditorQuestion, moveEditorItem, newEditorQuestion, type EditorQuestion } from './editorModel.js';
 
+const dragType = 'application/x-lms-assessment-item';
 const optionLabels = { single_choice: 'singleChoice', multiple_choice: 'multipleChoice', true_false: 'trueFalse' } as const;
 const scoringLabels = {
   all_or_nothing: 'allOrNothing',
@@ -23,7 +24,6 @@ function ReorderList<T extends { id: string }>({ items, onChange, children }: {
   children: (item: T, index: number, reorder: ReactNode) => ReactNode;
 }) {
   const { t } = useTranslation();
-  const dragType = 'application/x-lms-assessment-item';
   return <ol className="assessment-editor-list">
     {items.map((item, index) => <li key={item.id}
       onDragOver={(event) => {
@@ -55,7 +55,7 @@ function manualReview(question: EditorQuestion) {
   return question.type === 'short_answer' && Boolean((question.definition as { manualReview?: boolean } | null | undefined)?.manualReview);
 }
 
-export function AssessmentEditorQuestions({ questions, onChange, onPreview, single, survey = false, onEditBank, onDetachBank, onOpenBank }: {
+export function AssessmentEditorQuestions({ questions, onChange, onPreview, single, survey = false, onEditBank, onDetachBank, onOpenBank, onOpenScreens }: {
   questions: EditorQuestion[];
   onChange: (questions: EditorQuestion[]) => void;
   onPreview: (index: number) => void;
@@ -66,6 +66,8 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
   onDetachBank?: (id: string) => void;
   /** PR 584: shows "+ From the question bank" last in the add list. */
   onOpenBank?: () => void;
+  /** PR 619: the title and final screens of the test are edited on the "Screens" tab; the outline links there. */
+  onOpenScreens?: () => void;
 }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -87,9 +89,68 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
     onChange([...questions, question]);
     setExpanded(question.id);
   }
-  return <div className="edit-layout" data-testid="assessment-editor-questions">
+  const anchor = (id: string) => `assessment-question-${id}`;
+  function openQuestion(id: string) {
+    setExpanded(id);
+    window.requestAnimationFrame(() => document.getElementById(anchor(id))?.scrollIntoView({ block: 'start' }));
+  }
+  const outlineTitle = (question: EditorQuestion) => question.title.trim() || t('admin.assessmentBuilder.editor.untitled');
+  // PR 619: the contents of the test: title screen, questions in order, final screen.
+  const outline = single ? null : <nav className="assessment-editor-outline" aria-label={t('admin.assessmentBuilder.editor.outline')}>
+      <h2>{t('admin.assessmentBuilder.editor.outline')}</h2>
+      <div className="assessment-editor-outline__select">
+        <select aria-label={t('admin.assessmentBuilder.editor.outline')} value="" onChange={(event) => {
+          if (event.target.value === 'start' || event.target.value === 'end') onOpenScreens?.();
+          else if (event.target.value) openQuestion(event.target.value);
+        }}>
+          <option value="">{t('admin.assessmentBuilder.editor.outlineJump')}</option>
+          <option value="start">{t('admin.assessmentBuilder.editor.titleScreen')}</option>
+          {questions.map((question, index) => <option key={question.id} value={question.id}>{index + 1}. {outlineTitle(question)}</option>)}
+          <option value="end">{t('admin.assessmentBuilder.editor.finalScreen')}</option>
+        </select>
+      </div>
+      <ol className="assessment-editor-outline__list">
+        <li><button type="button" className="assessment-editor-outline__item" onClick={onOpenScreens}>
+          <span className="assessment-editor-outline__num" aria-hidden="true">▶</span>
+          <span><strong>{t('admin.assessmentBuilder.editor.titleScreen')}</strong></span>
+        </button></li>
+        {questions.map((question, index) => <li key={question.id} className="assessment-editor-outline__row"
+          draggable
+          onDragStart={(event) => {
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData(dragType, question.id);
+          }}
+          onDragOver={(event) => {
+            if (event.dataTransfer.types.includes(dragType)) event.preventDefault();
+          }}
+          onDrop={(event) => {
+            const id = event.dataTransfer.getData(dragType);
+            if (!questions.some((candidate) => candidate.id === id)) return;
+            event.preventDefault();
+            onChange(moveEditorItem(questions, id, index));
+          }}>
+          <button type="button" className="assessment-editor-outline__item" aria-current={expanded === question.id ? 'true' : undefined}
+            onClick={() => openQuestion(question.id)}>
+            <span className="assessment-editor-outline__num" aria-hidden="true">{index + 1}</span>
+            <span><strong>{outlineTitle(question)}</strong>
+              <small>{t(survey && question.type === 'short_answer' ? 'admin.assessmentBuilder.survey.text' : `longreadExercises.types.${question.type}`)}</small></span>
+          </button>
+          <span className="assessment-editor-outline__move">
+            <button type="button" aria-label={t('admin.assessmentBuilder.editor.outlineUp', { number: index + 1 })} disabled={index === 0}
+              onClick={() => onChange(moveEditorItem(questions, question.id, index - 1))}>↑</button>
+            <button type="button" aria-label={t('admin.assessmentBuilder.editor.outlineDown', { number: index + 1 })} disabled={index === questions.length - 1}
+              onClick={() => onChange(moveEditorItem(questions, question.id, index + 1))}>↓</button>
+          </span>
+        </li>)}
+        <li><button type="button" className="assessment-editor-outline__item" onClick={onOpenScreens}>
+          <span className="assessment-editor-outline__num" aria-hidden="true">■</span>
+          <span><strong>{t('admin.assessmentBuilder.editor.finalScreen')}</strong></span>
+        </button></li>
+      </ol>
+    </nav>;
+  const editor = <div className="edit-layout" data-testid="assessment-editor-questions">
     <ReorderList items={questions} onChange={onChange}>
-      {(question, index, reorder) => <div className="admin-form">
+      {(question, index, reorder) => <div className="admin-form" id={anchor(question.id)}>
         <div className="assessment-editor-row">
           <div className="admin-header-actions">
             {reorder}
@@ -212,4 +273,5 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
       </section>}
     </div>}
   </div>;
+  return single ? editor : <div className="assessment-editor-frame">{outline}{editor}</div>;
 }

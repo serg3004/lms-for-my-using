@@ -9,7 +9,7 @@ import { useEffect, useReducer, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AdminPageHeader, AdminPageLayout, FormField } from '../../shared/adminPage.js';
-import { Badge, Button, ConfirmDialog, PageState } from '../../shared/ui.js';
+import { Badge, Button, ConfirmDialog, Menu, PageState } from '../../shared/ui.js';
 import { RichTextField } from '../../shared/RichTextField.js';
 import { EditorCoAuthors } from './EditorCoAuthors.js';
 import { EditorCreator } from './EditorCreator.js';
@@ -25,7 +25,8 @@ import { AssessmentEditorPreview } from './AssessmentEditorPreview.js';
 import type { EditorContent, EditorDocument } from './editorModel.js';
 import './assessmentEditor.css';
 
-const tabs = ['questions', 'main', 'settings', 'screens', 'feedback', 'preview', 'usage'] as const;
+// PR 619: the order follows the work: what the test is, how it looks, its questions, then the rules.
+const tabs = ['main', 'screens', 'questions', 'settings', 'feedback', 'preview', 'usage'] as const;
 type Tab = typeof tabs[number];
 type Action = 'save' | 'publish' | 'archive' | 'draft';
 const listPath = '/admin/assessments';
@@ -81,6 +82,7 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
   );
   const [baseline, setBaseline] = useState(() => JSON.stringify({ form, questions, policy, material, presentation }));
   const [revision, setRevision] = useState(initial?.assessment.updatedAt);
+  const [savedAt, setSavedAt] = useState<string | null>(null);
   const [status, setStatus] = useState(initial?.assessment.status ?? 'draft');
   const [unpublished, setUnpublished] = useState(Boolean(initial?.draft));
   const [tab, setTab] = useState<Tab>(initialTab);
@@ -166,6 +168,7 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
         method: 'PATCH', body: JSON.stringify({ revision, action, content: payload, confirmPublished }),
       });
       setRevision(result.updatedAt);
+      setSavedAt(result.updatedAt);
       setStatus(result.status);
       setUnpublished(status === 'published' && (action === 'save' || action === 'archive'));
       setBaseline(snapshot);
@@ -240,26 +243,25 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
 
   return <>
     <a href={listLink}>{t('admin.assessmentBuilder.backToDashboard')}</a>
-    {dirty && <div className="assessment-editor-footer ui-state ui-state--warning admin-inline-banner">
-      <span role="status">{label('unsaved')}</span>
-      {initial && <Button type="button" disabled={busy || copying} onClick={() => void requestSave('save')}>{t('admin.assessmentBuilder.update')}</Button>}
-    </div>}
     <AdminPageHeader title={form.title.trim() || t(initial ? 'admin.assessmentBuilder.editTitle' : 'admin.assessmentBuilder.createTitle')}
       subtitle={<>
         <Badge variant={status === 'published' ? 'published' : status === 'draft' ? 'draft' : 'neutral'}>{t(`admin.assessmentBuilder.status.${status}`)}</Badge>
         {unpublished && <> <Badge variant="draft">{label('unpublished')}</Badge></>}
       </>}
       action={<div className="admin-header-actions">
-        {initial && <Button variant="secondary" type="button" disabled={dirty || busy || copying} onClick={() => void copy()}>{t('admin.checklists.copy')}</Button>}
         {initial && <Button variant="secondary" type="button" onClick={() => startPreview(0)}>{label('previewFromStart')}</Button>}
         {!initial && <Button variant="primary" type="submit" form="assessment-editor-create">{t('admin.assessmentBuilder.create')}</Button>}
         {initial && <>
           <Button variant="primary" type="button" disabled={busy || copying || (status === 'published' && !dirty && !unpublished)}
             onClick={() => void requestSave('publish')}>{t('admin.assessmentBuilder.publish')}</Button>
-          {status !== 'draft' && <Button variant="secondary" type="button" disabled={busy || copying}
-            onClick={() => void requestSave('draft')}>{label('returnToDraft')}</Button>}
-          {status !== 'archived' && <Button variant="secondary" type="button" disabled={busy || copying}
-            onClick={() => void requestSave('archive')}>{t('admin.checklists.action.archive')}</Button>}
+          {/* PR 619: rare actions live in one menu. */}
+          <Menu label={label('more')} align="end">
+            <button type="button" role="menuitem" disabled={dirty || busy || copying} onClick={() => void copy()}>{t('admin.checklists.copy')}</button>
+            {status !== 'draft' && <button type="button" role="menuitem" disabled={busy || copying}
+              onClick={() => void requestSave('draft')}>{label('returnToDraft')}</button>}
+            {status !== 'archived' && <button type="button" role="menuitem" disabled={busy || copying}
+              onClick={() => void requestSave('archive')}>{t('admin.checklists.action.archive')}</button>}
+          </Menu>
         </>}
       </div>} />
     {initial && <EditorPresence assessmentId={initial.assessment.id} />}
@@ -268,7 +270,7 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
         <Button key={item} type="button" aria-pressed={tab === item} variant={tab === item ? 'primary' : 'secondary'}
           onClick={() => setTab(item)}>{label(item)}</Button>)}
     </nav>
-    <fieldset disabled={busy || copying || pending !== null} className={`admin-theme-settings__fieldset admin-form ${tab === 'questions' ? '' : 'assessment-editor-panel'}`}>
+    <fieldset disabled={busy || copying || pending !== null} className={`admin-theme-settings__fieldset admin-form ${tab === 'questions' ? 'assessment-editor-wide' : 'assessment-editor-panel'}`}>
       {!initial && <div hidden={tab !== 'main'}><CreationPlacement onChange={() => setPlacementDirty(true)} form={form} policy={policy} presentation={presentation} material={material} onCreated={(id) => {
           const params = new URLSearchParams({ tab: 'questions' });
           if (listLink.includes('?')) params.set('list', listLink.split('?')[1]);
@@ -318,7 +320,7 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
           label={t(`admin.assessmentBuilder.${field}`)} value={form[field]} maxLength={2000} onChange={(value) => change(field, value)} />)}
       </>}
       {tab === 'questions' && <>
-        <AssessmentEditorQuestions survey={survey} questions={questions} onChange={setQuestions} onPreview={startPreview} onEditBank={setBankEntryId}
+        <AssessmentEditorQuestions survey={survey} onOpenScreens={() => setTab('screens')} questions={questions} onChange={setQuestions} onPreview={startPreview} onEditBank={setBankEntryId}
           onOpenBank={initial ? () => setBankOpen((value) => !value) : undefined}
           onDetachBank={dirty || busy ? undefined : (id) => {
             setBankError(false);
@@ -343,6 +345,10 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
     {conflict && <p>
       <Button type="button" variant="secondary" style={{ minHeight: 44 }} onClick={() => { bypassGuard.current = true; window.location.reload(); }}>{label('loadChanges')}</Button>
     </p>}
+    {dirty && <div className="assessment-editor-footer ui-state ui-state--warning admin-inline-banner">
+      <span role="status">{label('unsaved')}{savedAt && <small> · {t('admin.assessmentBuilder.editor.savedAt', { time: new Date(savedAt).toLocaleTimeString() })}</small>}</span>
+      {initial && <Button type="button" disabled={busy || copying} onClick={() => void requestSave('save')}>{t('admin.assessmentBuilder.update')}</Button>}
+    </div>}
     <ConfirmDialog open={pending !== null} title={label('confirmTitle')}
       message={pending && <div><p>{label(pending.document.hasAttempts ? 'confirmWithAttempts' : 'confirmText')}</p><Usage document={pending.document} /></div>}
       confirmLabel={label('confirm')} cancelLabel={t('admin.assessmentBuilder.cancel')}
