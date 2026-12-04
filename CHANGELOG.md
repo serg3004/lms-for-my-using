@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 622 · Changed · Test screens and look with a sample
+
+- RU · Вкладка теста «Экраны и вид» разделена на «Экран начала», «Экран конца» и «Оформление»; картинка начального экрана загружается прямо здесь, а справа виден образец «Так увидит сотрудник» с переключателем начала и конца. Администратору: картинка прежняя (материал теста), её поле перенесено из «Основного», данные не менялись.
+- EN · The test tab "Screens and look" is split into "Start screen", "End screen" and "Look"; the start-screen picture is uploaded right here, and a "What the employee sees" sample with a start/end switch is shown beside it. For administrators: the picture is the same as before (the test material), its field moved from "Main", data did not change.
+- KK · Тесттің «Экрандар мен көрініс» бетінде «Бастау экраны», «Аяқтау экраны» және «Рәсімдеу» бөлімдері бар; бастау экранының суреті осы жерде жүктеледі, оң жақта басы мен соңын ауыстыратын «Қызметкер былай көреді» үлгісі көрінеді. Әкімшіге: сурет бұрынғыдай (тест материалы), оның өрісі «Негізгіден» көшті, деректер өзгерген жоқ.
+- ZH · 测试的“屏幕与外观”标签页分为“开始页”“结束页”和“外观”；开始页图片直接在此上传，右侧显示可切换开始/结束的“员工看到的样子”示例。对管理员：图片仍是原来的测试资料，其字段已从“基本”移到这里，数据未改变。
+
 ## PR 621 · Changed · Test question fields: folded extras and a sample
 
 - RU · В вопросе теста баллы, способ начисления и обратная связь собраны в блок «Дополнительно» с подсказкой у каждого поля; картинка и материал вопроса и вариантов загружаются файлом, ссылка на картинку лежит отдельно под «Вставить по ссылке». Рядом с ответами каждого типа показан образец «Так увидит сотрудник», он меняется при вводе. Администратору: данные тестов не менялись.
