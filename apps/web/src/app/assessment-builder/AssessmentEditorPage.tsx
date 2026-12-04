@@ -20,7 +20,8 @@ import { formatDate } from '../../shared/formatDate.js';
 import { assessmentFormReducer, assessmentToForm, emptyAssessmentForm, mapAssessmentForm } from './model.js';
 import { useAssessmentBuilder } from './useAssessmentBuilder.js';
 import { AssessmentEditorQuestions } from './AssessmentEditorQuestions.js';
-import { AssessmentEditorPreview } from './AssessmentEditorPreview.js';
+import { AssessmentEditorPreview, type PreviewDevice } from './AssessmentEditorPreview.js';
+import { previewProblems, type PreviewProblem } from './previewModel.js';
 import { displayQuestionTitle, type EditorContent, type EditorDocument } from './editorModel.js';
 import './assessmentEditor.css';
 
@@ -86,6 +87,8 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
   const [unpublished, setUnpublished] = useState(Boolean(initial?.draft));
   const [tab, setTab] = useState<Tab>(initialTab);
   const [preview, setPreview] = useState({ index: 0, run: 0 });
+  const [device, setDevice] = useState<PreviewDevice>('desktop');
+  const [openQuestion, setOpenQuestion] = useState<{ id: string; run: number } | null>(null);
   const [bankEntryId, setBankEntryId] = useState<string>();
   const [bankError, setBankError] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -113,6 +116,26 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
       // PR 620: there is no title field; every question gets one from its text, so the saved test and the preview are always valid.
       questions: questions.map((question, index) => ({ ...question, title: displayQuestionTitle(question, t('admin.assessmentBuilder.editor.questionNumber', { number: index + 1 })) })),
     };
+  }
+
+  // PR 623: the preview is built from the current state even when the test is not filled in; what is missing is listed with a link to the field.
+  const presentationValid = assessmentPresentationSchema.optional().safeParse(presentation).success;
+  const questionsForContent = questions.map((question, index) => ({ ...question, title: displayQuestionTitle(question, t('admin.assessmentBuilder.editor.questionNumber', { number: index + 1 })) }));
+  const passingScore = Number(form.passingScore);
+  const previewContent: EditorContent = content ?? {
+    settings: {
+      mode: form.mode, title: form.title.trim() || label('previewView.untitled'), description: form.description.trim() || null, material,
+      ...(presentationValid && presentation ? { presentation } : {}),
+      passingScore: Number.isInteger(passingScore) && passingScore >= 0 && passingScore <= 100 ? passingScore : 70,
+      maxAttempts: null, timeLimitMinutes: null, availableAfterCourseCompletion: false, passMessage: null, failMessage: null,
+      showCorrectAnswers: form.showCorrectAnswers, randomizeOrder: false,
+    },
+    questions: questionsForContent,
+  };
+  const previewIssues = previewProblems({ title: form.title, settingsValid: Boolean(content), questions, survey: form.mode === 'survey', bankSample: Boolean(initial?.assessment.bankSampleSize) });
+  function goToProblem(problem: PreviewProblem) {
+    setTab(problem.tab);
+    if (problem.questionId) setOpenQuestion({ id: problem.questionId, run: Date.now() });
   }
 
   const leaveMessage = label('leave');
@@ -323,7 +346,7 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
           label={t(`admin.assessmentBuilder.${field}`)} value={form[field]} maxLength={2000} onChange={(value) => change(field, value)} />)}
       </>}
       {tab === 'questions' && <>
-        <AssessmentEditorQuestions survey={survey} onOpenScreens={() => setTab('screens')} questions={questions} onChange={setQuestions} onPreview={startPreview} onEditBank={setBankEntryId}
+        <AssessmentEditorQuestions openRequest={openQuestion} survey={survey} onOpenScreens={() => setTab('screens')} questions={questions} onChange={setQuestions} onPreview={startPreview} onEditBank={setBankEntryId}
           onOpenBank={initial ? () => setBankOpen((value) => !value) : undefined}
           onDetachBank={dirty || busy ? undefined : (id) => {
             setBankError(false);
@@ -338,7 +361,8 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
           selectedId={bankEntryId} changed={() => window.location.reload()} />}
       </>}
       {tab === 'preview' && initial && <>
-        <AssessmentEditorPreview key={preview.run} assessment={initial.assessment} content={content} startIndex={preview.index} />
+        <AssessmentEditorPreview key={preview.run} assessment={initial.assessment} content={previewContent} startIndex={preview.index}
+          problems={previewIssues} device={device} onDevice={setDevice} onStart={startPreview} onGo={goToProblem} />
       </>}
       {/* PR 544: the feedback form of the test has its own tab and its own save. */}
       {tab === 'feedback' && initial && !survey && <FeedbackFormEditor assessmentId={initial.assessment.id} />}

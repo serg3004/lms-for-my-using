@@ -1,6 +1,6 @@
 import { AssessmentMaterialField } from '../../features/assessment-materials/AssessmentMaterial.js';
 import { questionTypeSchema, scoringModeSchema, surveyQuestionTypes, type QuestionType } from '@lms/shared/assessment-question-types';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormField } from '../../shared/adminPage.js';
 import { Button } from '../../shared/ui.js';
@@ -56,7 +56,7 @@ function manualReview(question: EditorQuestion) {
   return question.type === 'short_answer' && Boolean((question.definition as { manualReview?: boolean } | null | undefined)?.manualReview);
 }
 
-export function AssessmentEditorQuestions({ questions, onChange, onPreview, single, survey = false, onEditBank, onDetachBank, onOpenBank, onOpenScreens }: {
+export function AssessmentEditorQuestions({ questions, onChange, onPreview, single, survey = false, onEditBank, onDetachBank, onOpenBank, onOpenScreens, openRequest }: {
   questions: EditorQuestion[];
   onChange: (questions: EditorQuestion[]) => void;
   onPreview: (index: number) => void;
@@ -69,6 +69,8 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
   onOpenBank?: () => void;
   /** PR 619: the title and final screens of the test are edited on the "Screens" tab; the outline links there. */
   onOpenScreens?: () => void;
+  /** PR 623: a link from the preview opens this question's card. */
+  openRequest?: { id: string; run: number } | null;
 }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -101,6 +103,7 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
     setExpanded(id);
     window.requestAnimationFrame(() => document.getElementById(anchor(id))?.scrollIntoView({ block: 'start' }));
   }
+  useEffect(() => { if (openRequest) openQuestion(openRequest.id); }, [openRequest]); // eslint-disable-line react-hooks/exhaustive-deps
   const outlineTitle = (question: EditorQuestion) => displayQuestionTitle(question, t('admin.assessmentBuilder.editor.questionNumber', { number: questions.indexOf(question) + 1 }));
   const emptyText = (question: EditorQuestion) => !question.text?.trim() && !question.imageUrl && !question.material;
   // PR 619: the contents of the test: title screen, questions in order, final screen.
