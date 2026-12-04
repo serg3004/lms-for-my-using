@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 623 · Changed · Test preview that always opens
+
+- RU · Предпросмотр теста открывается всегда, даже если тест не заполнен: пустой текст и пустые варианты помечены прямо в нём, а над ним показан список того, что не заполнено, с кнопкой «Исправить», которая ведёт к нужному вопросу или вкладке. Появились переключатель «Компьютер, Планшет, Телефон», «С начала» и выбор вопроса, с которого начать. Администратору: данные тестов не менялись.
+- EN · The test preview now always opens, even when the test is not filled in: empty text and empty options are marked inside it, and above it a list shows what is missing with a "Fix" button that leads to the question or tab. A Computer, Tablet and Phone switch, "From the start" and a choice of the question to start from were added. For administrators: test data did not change.
+- KK · Тестті алдын ала қарау тест толтырылмаса да әрдайым ашылады: бос мәтін мен бос нұсқалар соның ішінде белгіленеді, үстінде не толтырылмағаны көрсетілген тізім және қажетті сұраққа немесе бетке апаратын «Түзету» түймесі бар. «Компьютер, Планшет, Телефон» ауыстырғышы, «Басынан» және бастайтын сұрақты таңдау қосылды. Әкімшіге: тест деректері өзгерген жоқ.
+- ZH · 即使测试尚未填写完整，预览也总能打开：空文字和空选项会直接在预览中标出，上方列出未填写的内容，并提供“去修改”按钮跳转到相应问题或标签页。新增“电脑、平板、手机”切换、“从头开始”以及选择起始问题。对管理员：测试数据未改变。
+
 ## PR 622 · Changed · Test screens and look with a sample
 
 - RU · Вкладка теста «Экраны и вид» разделена на «Экран начала», «Экран конца» и «Оформление»; картинка начального экрана загружается прямо здесь, а справа виден образец «Так увидит сотрудник» с переключателем начала и конца. Администратору: картинка прежняя (материал теста), её поле перенесено из «Основного», данные не менялись. В «Оформлении» появился выбор формы кнопок: скруглённые, прямоугольные, овальные.

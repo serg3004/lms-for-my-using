@@ -622,3 +622,111 @@
   inline-size: 100%;
   max-inline-size: 100%;
 }
+
+/* PR 623: the preview tab: a bar with the device switch, what is not filled in, and the screen in a device frame. */
+.assessment-preview {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.assessment-preview__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.assessment-preview__devices {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 0.75rem;
+  background: var(--color-surface-muted, rgb(0 0 0 / 6%));
+}
+
+.assessment-preview__devices button {
+  min-block-size: 2.25rem;
+  padding-inline: 0.75rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.assessment-preview__devices button[aria-pressed='true'] {
+  background: var(--color-surface, #fff);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
+}
+
+.assessment-preview__from {
+  display: flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.assessment-preview__from select {
+  min-inline-size: 0;
+  max-inline-size: 16rem;
+}
+
+.assessment-preview__problems {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-warning, #d98a00);
+  border-radius: 0.75rem;
+  background: var(--color-warning-surface, rgb(217 138 0 / 8%));
+}
+
+.assessment-preview__problems ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.assessment-preview__problems li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.assessment-preview__frame {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  margin-inline: auto;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface, #fff);
+  overflow-wrap: anywhere;
+}
+
+.assessment-preview__frame[data-device='tablet'] {
+  inline-size: 48rem;
+}
+
+.assessment-preview__frame[data-device='phone'] {
+  inline-size: 24rem;
+  border-radius: 1.5rem;
+}
+
+/* The test page chooses its layout by the width of the browser; in a narrow device frame it must stack the way it does on that device. */
+.assessment-preview__frame:is([data-device='tablet'], [data-device='phone']) .edit-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.assessment-preview__frame:is([data-device='tablet'], [data-device='phone']) aside {
+  position: static !important;
+  max-block-size: none !important;
+}
