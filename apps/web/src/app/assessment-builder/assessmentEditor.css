@@ -145,7 +145,7 @@
   cursor: pointer;
 }
 
-.assessment-editor-outline__item > span:last-child {
+.assessment-editor-outline__item > span:nth-child(2) {
   min-inline-size: 0;
 }
 
@@ -316,4 +316,112 @@
 
 .assessment-editor-add__list button:hover {
   background: var(--color-surface-muted, rgb(0 0 0 / 6%));
+}
+
+/* PR 621: the editor of an answer and its sample sit side by side and stack when the card is narrow. */
+.assessment-editor-typed {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.assessment-editor-typed__editor {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.assessment-editor-sample {
+  min-inline-size: 0;
+  padding: 0.75rem;
+  border: 1px dashed var(--color-border);
+  border-radius: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.assessment-editor-sample h4 {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.assessment-editor-sample__list {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.assessment-editor-sample__row {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+
+.assessment-editor-sample__field {
+  display: block;
+  min-inline-size: 2.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  color: var(--color-text-muted, inherit);
+}
+
+.assessment-editor-sample__blanks,
+.assessment-editor-sample__chips,
+.assessment-editor-sample__groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.assessment-editor-sample__chips li {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 99px;
+}
+
+.assessment-editor-sample__pairs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.assessment-editor-material {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.assessment-editor-material h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.assessment-editor-link summary,
+.assessment-editor-more summary {
+  cursor: pointer;
+}
+
+.assessment-editor-more {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+}
+
+.assessment-editor-more__body {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 0.75rem;
+}
+
+.assessment-editor-sample__row > span:first-child {
+  flex: none;
 }

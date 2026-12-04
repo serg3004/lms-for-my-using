@@ -68,7 +68,7 @@ test('creates, reorders, previews and publishes a test without exposing saved dr
         await question.getByRole('radio', { name: 'Верный' }).first().check();
         if (index === 0) {
           // PR 584: the material of the opened question is edited in the block next to the list.
-          const side = page.locator('.assessment-editor-side');
+          const side = question.locator('.assessment-editor-material');
           await expect(side.getByRole('heading', { name: 'Материал к вопросу' })).toBeVisible();
           await side.locator('summary').filter({ hasText: 'Материал' }).first().click();
           const material = side.locator('details[open]');
