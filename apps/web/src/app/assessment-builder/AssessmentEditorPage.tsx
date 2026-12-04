@@ -22,7 +22,7 @@ import { assessmentFormReducer, assessmentToForm, emptyAssessmentForm, mapAssess
 import { useAssessmentBuilder } from './useAssessmentBuilder.js';
 import { AssessmentEditorQuestions } from './AssessmentEditorQuestions.js';
 import { AssessmentEditorPreview } from './AssessmentEditorPreview.js';
-import type { EditorContent, EditorDocument } from './editorModel.js';
+import { displayQuestionTitle, type EditorContent, type EditorDocument } from './editorModel.js';
 import './assessmentEditor.css';
 
 // PR 619: the order follows the work: what the test is, how it looks, its questions, then the rules.
@@ -111,7 +111,8 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
       settings: { mode, title, description, material, presentation, passingScore, maxAttempts, timeLimitMinutes: timeLimitMinutes ?? null,
         availableAfterCourseCompletion, passMessage, failMessage, showCorrectAnswers, randomizeOrder,
         ...(Object.keys(parsedPolicy.data).length ? { policy: parsedPolicy.data } : {}) },
-      questions,
+      // PR 620: there is no title field; every question gets one from its text, so the saved test and the preview are always valid.
+      questions: questions.map((question, index) => ({ ...question, title: displayQuestionTitle(question, t('admin.assessmentBuilder.editor.questionNumber', { number: index + 1 })) })),
     };
   }
 
@@ -185,21 +186,25 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
   async function requestSave(action: Action) {
     const errors: string[] = [];
     if (!content) errors.push(t('assessments.policy.invalidSettings'));
-    if (questions.some((question) => !question.title.trim() || !Number.isInteger(question.points) || question.points < 1
+    if (questions.some((question) => !Number.isInteger(question.points) || question.points < 1
       || question.options.some((option) => !option.imageUrl && !option.material && !option.text?.trim()))) errors.push(label('invalidQuestions'));
-    for (const question of questions) {
+    const named = (question: (typeof questions)[number], index: number) => displayQuestionTitle(question, t('admin.assessmentBuilder.editor.questionNumber', { number: index + 1 }));
+    questions.forEach((question, index) => {
       if (question.definition && !questionDefinitionSchema.safeParse(question.definition).success) {
-        errors.push(t('admin.assessmentBuilder.editor.invalidDefinition', { title: question.title }));
+        errors.push(t('admin.assessmentBuilder.editor.invalidDefinition', { title: named(question, index) }));
       }
-    }
+    });
     if (action === 'publish') {
       if (!questions.length && !initial?.assessment.bankSampleSize) errors.push(t('admin.assessmentBuilder.publishNoQuestions'));
-      for (const question of questions) {
+      questions.forEach((question, index) => {
+        if (!question.text?.trim() && !question.imageUrl && !question.material) errors.push(t('admin.assessmentBuilder.editor.emptyText', { number: index + 1 }));
+      });
+      questions.forEach((question, index) => {
         const count = question.options.filter((option) => option.isCorrect).length;
         if (!question.definition && (!count || (question.type !== 'multiple_choice' && count !== 1))) {
-          errors.push(t('admin.assessmentBuilder.editor.missingAnswer', { title: question.title }));
+          errors.push(t('admin.assessmentBuilder.editor.missingAnswer', { title: named(question, index) }));
         }
-      }
+      });
     }
     setFeedback(errors);
     if (errors.length || !content || !endpoint) return;

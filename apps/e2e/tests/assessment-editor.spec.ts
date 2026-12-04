@@ -50,7 +50,7 @@ test('creates, reorders, previews and publishes a test without exposing saved dr
       await page.getByRole('button', { name: 'Основное', exact: true }).click();
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.locator('button[form="assessment-editor-create"]').click();
-      await expect(page.getByRole('button', { name: '+ Один вариант', exact: true })).toBeVisible();
+      await expect(page.getByText('+ Новый вопрос', { exact: true })).toBeVisible();
       const id = new URL(page.url()).pathname.split('/')[3];
       const endpoint = `/api/v1/assessments/${id}`;
       await page.getByRole('button', { name: 'Опубликовать', exact: true }).click();
@@ -59,12 +59,13 @@ test('creates, reorders, previews and publishes a test without exposing saved dr
       const questions = page.getByTestId('assessment-editor-questions').locator(':scope > ol > li');
       await page.route('https://www.youtube-nocookie.com/**', (route) => route.fulfill({ body: 'Video fixture' }));
       for (const [index, title] of ['Первый вопрос', 'Второй вопрос'].entries()) {
-        await page.getByRole('button', { name: '+ Один вариант', exact: true }).click();
+        await page.getByText('+ Новый вопрос', { exact: true }).click();
+        await page.getByRole('menuitem', { name: /^Один вариант/ }).click();
         const question = questions.nth(index);
         await question.getByRole('textbox').first().fill(title);
-        await question.getByRole('button', { name: 'Добавить вариант', exact: true }).click();
-        await question.getByLabel('Текст варианта', { exact: true }).fill(`Ответ ${index + 1}`);
-        await question.getByRole('radio', { name: 'Верный' }).check();
+        await question.getByLabel('Текст варианта', { exact: true }).first().fill(`Ответ ${index + 1}`);
+        await question.getByLabel('Текст варианта', { exact: true }).nth(1).fill('Другой ответ');
+        await question.getByRole('radio', { name: 'Верный' }).first().check();
         if (index === 0) {
           // PR 584: the material of the opened question is edited in the block next to the list.
           const side = page.locator('.assessment-editor-side');
@@ -76,8 +77,8 @@ test('creates, reorders, previews and publishes a test without exposing saved dr
           await material.getByRole('button', { name: 'Применить источник', exact: true }).click();
         }
       }
-      await questions.nth(1).getByRole('button', { name: 'Переместить элемент 2 вверх' }).click();
-      await expect(questions.first().getByRole('textbox').first()).toHaveValue('Второй вопрос');
+      await questions.nth(1).getByRole('button', { name: 'Переместить элемент 2 вверх' }).first().click();
+      await expect(questions.first().getByRole('textbox').first()).toHaveText('Второй вопрос');
       await questions.nth(1).getByRole('button', { name: 'С этого вопроса' }).click();
       await expect(page.getByRole('heading', { name: 'Первый вопрос' })).toBeVisible();
       await page.setViewportSize({ width: 360, height: 900 });
