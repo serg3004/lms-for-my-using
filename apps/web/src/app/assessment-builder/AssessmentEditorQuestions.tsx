@@ -4,7 +4,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormField } from '../../shared/adminPage.js';
 import { Button } from '../../shared/ui.js';
-import { QuestionDefinitionFields } from '../../features/longread-exercises/QuestionAuthorFields.js';
+import { AssessmentDefinitionFields } from './AssessmentTypeEditors.js';
 import { emptyQuestionDefinition, surveyQuestionDefinition } from '../../features/longread-exercises/question-author-model.js';
 import { RichTextField } from '../../shared/RichTextField.js';
 import { QuestionSample } from './QuestionSample.js';
@@ -209,7 +209,7 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
         {/* PR 620: the options come right under the text; the image, points and feedback follow. */}
         <div className="assessment-editor-typed">
           <div className="assessment-editor-typed__editor">
-          {question.definition ? (survey ? null : <QuestionDefinitionFields definition={question.definition}
+          {question.definition ? (survey ? null : <AssessmentDefinitionFields definition={question.definition}
           onChange={(definition) => changeQuestion(question.id, { definition })} />) : <>
           <ReorderList items={question.options} onChange={(options) => changeQuestion(question.id, { options })}>
             {(option, optionIndex, reorderOption) => <div className="assessment-editor-option">
