@@ -134,7 +134,22 @@
 
 .login-form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
+}
+
+.login-form__hint {
+  margin: -4px 0 16px;
+  color: var(--color-text-subtle);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.login-form__links {
+  margin: 4px 0 20px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
 }
 
 .login-form > label:not(.login-form__remember),
@@ -207,6 +222,7 @@
 .login-form__options {
   margin: 8px 0 20px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
@@ -218,7 +234,7 @@
   align-items: center;
   flex-direction: row;
   gap: 8px;
-  white-space: nowrap;
+  max-width: 100%;
   font-size: 14px;
   font-weight: 400;
 }
@@ -277,13 +293,14 @@
   padding: 4px;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  grid-auto-columns: minmax(max-content, 1fr);
   gap: 4px;
   border-radius: 12px;
   background: var(--color-surface-muted);
 }
 
 .login-methods button {
+  white-space: nowrap;
   min-height: 40px;
   padding: 6px 8px;
   border: 0;

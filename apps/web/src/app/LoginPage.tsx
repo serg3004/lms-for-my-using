@@ -340,7 +340,7 @@ export function LoginPage() {
                     {validationErrors.lastName}
                   </p>
                 ) : null}
-                <p id="login-number-hint" style={{ margin: 0, fontSize: '0.85rem' }}>{t('startPages.fullNameHint')}</p>
+                <p className="login-form__hint" id="login-number-hint">{t('startPages.fullNameHint')}</p>
               </>
             ) : (
               <>
@@ -423,8 +423,10 @@ export function LoginPage() {
                 {t('login.forgotPassword')}
               </Link>
             </div>
-            <Link className="login-form__forgot" to="/activate">{t('identity.activateLink')}</Link>
-            <Link className="login-form__forgot" to="/badge">{t('badge.link')}</Link>
+            <div className="login-form__links">
+              <Link className="login-form__forgot" to="/activate">{t('identity.activateLink')}</Link>
+              <Link className="login-form__forgot" to="/badge">{t('badge.link')}</Link>
+            </div>
 
             {infoMessage ? (
               <p className="login-form__info" role="status">
