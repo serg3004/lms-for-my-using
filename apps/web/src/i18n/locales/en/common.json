@@ -755,6 +755,7 @@
         "marker": { "manual": "manual grading", "material": "material" },
         "questionMaterial": "Question material",
         "previewFromStart": "Preview from the beginning",
+        "deleteRow": "Delete row",
         "byLink": "Insert by link",
         "extras": "More: points and feedback",
         "hints": {"points": "How many points the employee gets for a fully correct answer.", "scoring": "\"All or nothing\": points only for a fully correct answer. \"Proportional\": part of the points for each correct choice.", "correctFeedback": "Shown after a correct answer when feedback is on in the test settings.", "incorrectFeedback": "Shown after a wrong answer, for example with a hint where to find the right one."},
