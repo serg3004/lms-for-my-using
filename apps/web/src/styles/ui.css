@@ -1917,6 +1917,30 @@
   align-items: center;
 }
 
+/* PR 624: the list of tests has nine columns; tighter cells let the actions fit next to them at 1280 px. */
+.assessment-library .ds-data-table th,
+.assessment-library .ds-data-table td {
+  padding-inline: 5px;
+}
+
+.assessment-library .ds-data-table th {
+  letter-spacing: 0.02em;
+}
+
+/* PR 624: the row of the test list keeps its daily actions in one line that wraps on a narrow screen. */
+.assessment-row-actions {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  justify-content: end;
+  gap: 6px;
+}
+
+.assessment-row-actions > .ds-button,
+.assessment-row-actions > .ui-menu {
+  inline-size: 100%;
+  white-space: nowrap;
+}
+
 /* ── Course edit layout ──────────────────────────────────────────────────── */
 
 .edit-layout {

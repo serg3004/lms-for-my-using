@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 624 · Changed · Test list actions and grouped settings
+
+- RU · В строке списка тестов появились кнопки «Открыть», «Назначить» и «Ссылка и QR», редкие действия собраны в меню «⋮», таблица помещается в экран без обрезки. Настройки теста разбиты на группы «Основные», «Прохождение» и «Дополнительные», а соавторы и создатель вынесены отдельным блоком в конце. Администратору: данные тестов не менялись.
+- EN · The test list row now has "Open", "Assign" and "Link and QR" buttons, rare actions are in the "⋮" menu, and the table fits the screen without clipping. Test settings are split into "Main", "Taking the test" and "Additional" groups, and co-authors and the creator are a separate block at the end. For administrators: test data did not change.
+- KK · Тест тізімінің жолында «Ашу», «Тағайындау» және «Сілтеме және QR» түймелері пайда болды, сирек әрекеттер «⋮» мәзіріне жиналды, кесте экранға кесілместен сыяды. Тест баптаулары «Негізгі», «Өту» және «Қосымша» топтарына бөлінді, ал бірлескен авторлар мен жасаушы соңында бөлек блокта тұр. Әкімшіге: тест деректері өзгерген жоқ.
+- ZH · 测试列表的每一行新增“打开”“分配”和“链接和二维码”按钮，不常用的操作收进“⋮”菜单，表格完整显示不再被裁切。测试设置分为“基本”“答题”和“其他”三组，共同作者和创建者作为单独区块放在最后。对管理员：测试数据未改变。
+
 ## PR 623 · Changed · Test preview that always opens
 
 - RU · Предпросмотр теста открывается всегда, даже если тест не заполнен: пустой текст и пустые варианты помечены прямо в нём, а над ним показан список того, что не заполнено, с кнопкой «Исправить», которая ведёт к нужному вопросу или вкладке. Появились переключатель «Компьютер, Планшет, Телефон», «С начала» и выбор вопроса, с которого начать. Администратору: данные тестов не менялись.

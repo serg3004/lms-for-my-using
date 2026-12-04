@@ -8,14 +8,24 @@ function localDateTime(value?: string | null) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
 
-export function AssessmentPolicyFields({ policy, onChange, legacyReveal }: {
+/** PR 624: `run` is how the test is taken (window, pause, attempts, order of questions); `extra` is what is shown after the answers. */
+export function AssessmentPolicyFields({ policy, onChange, legacyReveal, group }: {
   policy: AssessmentPolicy;
   onChange: (policy: AssessmentPolicy) => void;
   legacyReveal: boolean;
+  group: 'run' | 'extra';
 }) {
   const { t } = useTranslation();
   const label = (key: string) => t(`assessments.policy.${key}`);
-  return <>
+  const checkbox = (field: 'showFeedback' | 'oneQuestion' | 'preventBacktracking') =>
+    <label key={field} className="admin-checkbox-field">
+      <input type="checkbox" checked={policy[field] ?? (field === 'oneQuestion')}
+        disabled={field === 'oneQuestion' && (policy.preventBacktracking || policy.incorrectAnswer === 'immediate')}
+        onChange={(event) => onChange({ ...policy, [field]: event.target.checked,
+          ...((field === 'preventBacktracking' && event.target.checked) ? { oneQuestion: true } : {}) })} />
+      {label(field)}
+    </label>;
+  return group === 'run' ? <>
     {(['opensAt', 'closesAt'] as const).map((field) => <FormField key={field} id={field} label={label(field)}>
       <input id={field} type="datetime-local" value={localDateTime(policy[field])} onChange={(event) => {
         const date = new Date(event.target.value);
@@ -32,17 +42,20 @@ export function AssessmentPolicyFields({ policy, onChange, legacyReveal }: {
         {['', 'best', 'latest', 'average'].map((value) => <option key={value} value={value}>{label(value || 'legacy')}</option>)}
       </select>
     </FormField>
-    <FormField id="answerVisibility" label={label('answerVisibility')} hint={label('lastHint')}>
-      <select id="answerVisibility" value={policy.answerVisibility ?? (legacyReveal ? 'submitted' : 'never')}
-        onChange={(event) => onChange({ ...policy, answerVisibility: event.target.value as AssessmentPolicy['answerVisibility'] })}>
-        {['never', 'submitted', 'last'].map((value) => <option key={value} value={value}>{label(value)}</option>)}
-      </select>
-    </FormField>
     <FormField id="incorrectAnswer" label={label('incorrectAnswer')} hint={label('immediateHint')}>
       <select id="incorrectAnswer" value={policy.incorrectAnswer ?? 'never'}
         onChange={(event) => onChange({ ...policy, incorrectAnswer: event.target.value as AssessmentPolicy['incorrectAnswer'],
           ...(event.target.value === 'immediate' ? { oneQuestion: true } : {}) })}>
         {['never', 'immediate', 'review'].map((value) => <option key={value} value={value}>{label(value)}</option>)}
+      </select>
+    </FormField>
+    {checkbox('oneQuestion')}
+    {checkbox('preventBacktracking')}
+  </> : <>
+    <FormField id="answerVisibility" label={label('answerVisibility')} hint={label('lastHint')}>
+      <select id="answerVisibility" value={policy.answerVisibility ?? (legacyReveal ? 'submitted' : 'never')}
+        onChange={(event) => onChange({ ...policy, answerVisibility: event.target.value as AssessmentPolicy['answerVisibility'] })}>
+        {['never', 'submitted', 'last'].map((value) => <option key={value} value={value}>{label(value)}</option>)}
       </select>
     </FormField>
     <FormField id="multipleAnswerScoring" label={label('multipleAnswerScoring')} hint={label('multipleAnswerScoringHint')}>
@@ -52,13 +65,6 @@ export function AssessmentPolicyFields({ policy, onChange, legacyReveal }: {
         <option value="partial">{label('scoringPartial')}</option>
       </select>
     </FormField>
-    {(['showFeedback', 'oneQuestion', 'preventBacktracking'] as const).map((field) =>
-      <label key={field} className="admin-checkbox-field">
-        <input type="checkbox" checked={policy[field] ?? (field === 'oneQuestion')}
-          disabled={field === 'oneQuestion' && (policy.preventBacktracking || policy.incorrectAnswer === 'immediate')}
-          onChange={(event) => onChange({ ...policy, [field]: event.target.checked,
-            ...((field === 'preventBacktracking' && event.target.checked) ? { oneQuestion: true } : {}) })} />
-        {label(field)}
-      </label>)}
+    {checkbox('showFeedback')}
   </>;
 }
