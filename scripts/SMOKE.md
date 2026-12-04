@@ -19,6 +19,10 @@ security headers, cookie authentication, role workspaces, RBAC, and object scope
 
 ## Assessment module check
 
+The API creates the sample test "Безопасность на рабочем месте" (ten questions of every kind, with pictures when the file
+storage works) by itself on start in every organization that has none, publishes it and assigns it to the
+administrators. A deleted sample does not come back; `SEED_SAMPLE_ASSESSMENT=false` turns the creation off.
+
 `scripts/assessment-smoke.mjs` creates a test with ten questions of every main type in the target system, takes it as a
 learner, and checks the scores, the manual review, the reports, the PDF, copying, folders and a survey. Unlike the staging
 smoke below it creates business data, so use dedicated test accounts and add `--delete` to remove what it created.

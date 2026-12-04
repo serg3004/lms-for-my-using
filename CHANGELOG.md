@@ -11,12 +11,12 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
-## PR 625 · Added · Automatic check of the Tests module
+## PR 625 · Added · Ready sample test and automatic check of the Tests module
 
-- RU · Добавлен тестовый тест: скрипт сам создаёт в системе тест на 10 вопросов всех основных типов, проходит его от имени сотрудника и проверяет баллы, ручную проверку, отчёты, PDF, копирование, папки и опрос; с флагом для картинок проверяет и загрузку изображений. Администратору: запускается одной командой на любом стенде, лучше с тестовыми учётными записями, данные тестов не менялись.
-- EN · A test test was added: a script creates a ten-question test of every main type in the system, takes it as a learner and checks the scores, manual review, reports, PDF, copying, folders and a survey; with the pictures flag it also checks image upload. For administrators: it runs with one command on any environment, best with test accounts, and existing test data did not change.
-- KK · Сынақ тест қосылды: скрипт жүйеде барлық негізгі түрдегі 10 сұрақтан тұратын тест жасайды, оны қызметкер атынан өтеді және ұпайларды, қолмен тексеруді, есептерді, PDF, көшіруді, қапшықтарды және сауалнаманы тексереді; суреттер белгісімен кескін жүктеуді де тексереді. Әкімшіге: кез келген ортада бір пернемен іске қосылады, тест тіркелгілерімен қолданған жөн, тест деректері өзгерген жоқ.
-- ZH · 新增测试用例：脚本会在系统中创建包含 10 道主要题型的测试，以学员身份完成，并检查得分、人工评阅、报表、PDF、复制、文件夹和问卷；使用图片参数时还会检查图片上传。对管理员：一条命令即可在任何环境运行，建议使用测试账号，现有测试数据未改变。
+- RU · В системе появился готовый тест «Безопасность на рабочем месте» на 10 вопросов всех видов, с картинками: он создаётся сам при запуске, опубликован и назначен администраторам, его можно пройти и посмотреть как образец. Также добавлен скрипт, который проверяет весь модуль тестов на любом стенде. Администратору: удалённый образец не возвращается; чтобы не создавать образец, задайте SEED_SAMPLE_ASSESSMENT=false.
+- EN · A ready test "Workplace safety" with 10 questions of every kind and pictures now appears in the system: it is created on start, published and assigned to administrators, so it can be taken and viewed as a sample. A script that checks the whole Tests module on any environment was also added. For administrators: a deleted sample does not come back; to skip creating it, set SEED_SAMPLE_ASSESSMENT=false.
+- KK · Жүйеде барлық түрдегі 10 сұрақтан және суреттерден тұратын дайын «Жұмыс орнындағы қауіпсіздік» тесті пайда болды: ол іске қосылғанда өзі жасалады, жарияланады және әкімшілерге тағайындалады, оны үлгі ретінде өтіп, көруге болады. Сондай-ақ кез келген ортада тесттер модулін тексеретін скрипт қосылды. Әкімшіге: жойылған үлгі қайтып келмейді; үлгіні жасамау үшін SEED_SAMPLE_ASSESSMENT=false беріңіз.
+- ZH · 系统中新增现成的“工作场所安全”测试：包含 10 道各类题型并带图片，启动时自动创建、发布并分配给管理员，可作为示例完成和查看。同时新增可在任何环境检查整个测试模块的脚本。对管理员：已删除的示例不会再出现；如不想创建示例，请设置 SEED_SAMPLE_ASSESSMENT=false。
 
 ## PR 624 · Changed · Test list actions and grouped settings
 
