@@ -24,11 +24,14 @@
   padding: 0.25rem;
 }
 
+/* PR 619: the save bar sticks to the bottom edge and keeps clear of the content above it. */
 .assessment-editor-footer {
   position: sticky;
-  inset-block-start: 0;
-  z-index: 1;
+  inset-block-end: 0;
+  z-index: 5;
   flex-wrap: wrap;
+  justify-content: space-between;
+  margin-block-start: 1rem;
 }
 
 .assessment-editor-row {
@@ -49,4 +52,184 @@
   display: grid;
   align-content: start;
   gap: 1rem;
+}
+
+/* PR 619: the questions tab is a frame of two columns. The left one holds the contents and the add panel,
+   the right one the questions. Every column shrinks (minmax(0, ...)) so a long title never pushes a field out of its card. */
+.assessment-editor-wide {
+  max-inline-size: none;
+}
+
+.assessment-editor-frame {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 52rem);
+  grid-template-rows: auto auto 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+/* The wrapper of the list and the add panel dissolves into the frame. */
+.assessment-editor-frame > .edit-layout {
+  display: contents;
+}
+
+.assessment-editor-frame .assessment-editor-outline {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.assessment-editor-frame .assessment-editor-list {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  min-inline-size: 0;
+}
+
+.assessment-editor-frame .assessment-editor-side {
+  grid-column: 1;
+  grid-row: 2;
+  min-inline-size: 0;
+}
+
+.assessment-editor-frame .assessment-editor-side .ds-button {
+  white-space: normal;
+}
+
+.assessment-editor-frame .assessment-editor-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.assessment-editor-outline {
+  position: sticky;
+  inset-block-start: 0.5rem;
+  min-inline-size: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+}
+
+.assessment-editor-outline h2 {
+  margin: 0.25rem 0.5rem 0.5rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.assessment-editor-outline__list {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.assessment-editor-outline__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.assessment-editor-outline .assessment-editor-outline__item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.assessment-editor-outline__item > span:last-child {
+  min-inline-size: 0;
+}
+
+.assessment-editor-outline__item strong,
+.assessment-editor-outline__item small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.assessment-editor-outline__item small {
+  color: var(--color-text-muted, inherit);
+  font-size: 0.75rem;
+}
+
+.assessment-editor-outline .assessment-editor-outline__item:hover,
+.assessment-editor-outline .assessment-editor-outline__item[aria-current='true'] {
+  background: var(--color-surface-muted, rgb(0 0 0 / 6%));
+}
+
+.assessment-editor-outline__num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+}
+
+.assessment-editor-outline__move {
+  display: flex;
+}
+
+.assessment-editor-outline .assessment-editor-outline__move button {
+  min-inline-size: 1.75rem;
+  min-block-size: 1.75rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.assessment-editor-outline__move button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.assessment-editor-outline__select {
+  display: none;
+}
+
+.assessment-editor-outline__select select {
+  inline-size: 100%;
+}
+
+@media (max-width: 860px) {
+  .assessment-editor-frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .assessment-editor-frame .assessment-editor-outline,
+  .assessment-editor-frame .assessment-editor-list,
+  .assessment-editor-frame .assessment-editor-side {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .assessment-editor-outline {
+    position: static;
+  }
+
+  .assessment-editor-outline__list {
+    display: none;
+  }
+
+  .assessment-editor-outline__select {
+    display: block;
+  }
+}
+
+.assessment-editor-side h2 {
+  margin-block: 0;
+  font-size: 1rem;
 }
