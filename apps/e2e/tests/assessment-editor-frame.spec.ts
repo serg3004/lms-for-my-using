@@ -52,6 +52,7 @@ test('rare actions are in one menu and the save bar does not cover the content',
   await expect(page.getByRole('menuitem', { name: 'В архив' })).toBeVisible();
   await page.keyboard.press('Escape');
   await page.getByTestId('assessment-editor-questions').getByRole('button', { name: 'Редактировать' }).click();
+  await page.getByText(/^Дополнительно/).click();
   await page.getByLabel('Баллы', { exact: true }).fill('3');
   const bar = page.getByRole('status').filter({ hasText: 'Несохранённые изменения' }).locator('..');
   await expect(bar).toBeVisible();

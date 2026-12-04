@@ -36,7 +36,8 @@ const assetDirectory = new URL('../dist/assets/', import.meta.url);
 // Bumped 132 KiB -> 136 KiB for PR 617 (sign-in pages rework): the method switch, the two-column compact form, the organization QR, the appearance tabs, the file button and
 // the start-page background slots are ~3.5 KB of rules; the old QR-panel component was deleted with its markup and no dead rule was left behind.
 // Bumped 136 KiB -> 140 KiB for PR 619 (test editor frame): the contents column, the add panel and the grid that keeps every field inside its card are ~3 KB of rules.
-const maximumCssBytes = 140 * 1024;
+// Bumped 140 KiB -> 144 KiB for PR 621 (question fields): the folded extras, the sample next to the answer editor and the option rows are ~1.7 KB of rules.
+const maximumCssBytes = 144 * 1024;
 
 const cssAssets = (await readdir(assetDirectory)).filter((file) => file.endsWith('.css'));
 

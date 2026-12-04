@@ -84,10 +84,13 @@ test('resumes saved answers, grades all seven question types and finalizes timed
           await question.getByLabel('Текст варианта', { exact: true }).nth(1).fill('Другой ответ');
           await question.getByLabel('Верный', { exact: true }).first().check();
           if (index === 0) {
+            await question.locator('.assessment-editor-material .assessment-editor-link summary').click();
             await question.getByLabel('Ссылка на изображение вопроса').fill(imageUrl);
             await question.getByText('Картинка и материал', { exact: true }).first().click();
+            await question.locator('.assessment-editor-option__more .assessment-editor-link summary').first().click();
             await question.getByLabel('Ссылка на изображение варианта').first().fill(imageUrl);
           } else {
+            await question.getByText(/^Дополнительно/).click();
             await question.getByLabel('Начисление баллов').selectOption('per_option');
           }
         } else if (index === 2) {
@@ -148,6 +151,7 @@ test('resumes saved answers, grades all seven question types and finalizes timed
         await page.getByRole('menuitem', { name: /^Короткий ответ/ }).click();
         const manualQuestion = questions.first();
         await manualQuestion.getByRole('textbox', { name: 'Текст вопроса' }).fill('Объясните решение');
+        await manualQuestion.getByText(/^Дополнительно/).click();
         await manualQuestion.getByLabel('Баллы', { exact: true }).fill('4');
         await manualQuestion.getByRole('checkbox', { name: 'Проверяет человек' }).check();
         await page.getByRole('button', { name: 'Опубликовать', exact: true }).click();

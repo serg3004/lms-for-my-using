@@ -7,6 +7,7 @@ import { Button } from '../../shared/ui.js';
 import { QuestionDefinitionFields } from '../../features/longread-exercises/QuestionAuthorFields.js';
 import { emptyQuestionDefinition, surveyQuestionDefinition } from '../../features/longread-exercises/question-author-model.js';
 import { RichTextField } from '../../shared/RichTextField.js';
+import { QuestionSample } from './QuestionSample.js';
 import { copyEditorQuestion, displayQuestionTitle, moveEditorItem, newEditorQuestion, retitleQuestion, type EditorQuestion } from './editorModel.js';
 
 const dragType = 'application/x-lms-assessment-item';
@@ -78,7 +79,6 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
     onChange(questions.map((question) => question.id === id
       ? { ...question, ...patch, ...('text' in patch ? { title: retitleQuestion(question, patch.text ?? null) } : {}) } : question));
   }
-  const materialQuestion = questions.find((question) => question.id === expanded && !question.bankEntryId);
   const types = survey ? surveyQuestionTypes : questionTypeSchema.options;
   const makeDefinition = survey ? surveyQuestionDefinition : emptyQuestionDefinition;
   function addQuestion(type: QuestionType) {
@@ -207,7 +207,9 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
           maxLength={4000} onChange={(text) => changeQuestion(question.id, { text: text || null })} />
         {emptyText(question) && <p className="assessment-editor-hint" role="note">{t('admin.assessmentBuilder.editor.emptyText', { number: index + 1 })}</p>}
         {/* PR 620: the options come right under the text; the image, points and feedback follow. */}
-        {question.definition ? (survey ? null : <QuestionDefinitionFields definition={question.definition}
+        <div className="assessment-editor-typed">
+          <div className="assessment-editor-typed__editor">
+          {question.definition ? (survey ? null : <QuestionDefinitionFields definition={question.definition}
           onChange={(definition) => changeQuestion(question.id, { definition })} />) : <>
           <ReorderList items={question.options} onChange={(options) => changeQuestion(question.id, { options })}>
             {(option, optionIndex, reorderOption) => <div className="assessment-editor-option">
@@ -236,12 +238,15 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
               </div>
               <details className="assessment-editor-option__more">
                 <summary>{t('admin.assessmentBuilder.editor.optionExtras')}</summary>
-                <FormField id={`${option.id}-image`} label={t('admin.assessmentBuilder.editor.optionImage')}>
-                  <input id={`${option.id}-image`} maxLength={2000} value={option.imageUrl ?? ''} onChange={(event) =>
-                    changeQuestion(question.id, { options: question.options.map((item) =>
-                      item.id === option.id ? { ...item, imageUrl: event.target.value || null } : item) })} />
-                </FormField>
                 <AssessmentMaterialField value={option.material} onChange={(material) => changeQuestion(question.id, { options: question.options.map((item) => item.id === option.id ? { ...item, material } : item) })} />
+                <details className="assessment-editor-link">
+                  <summary>{t('admin.assessmentBuilder.editor.byLink')}</summary>
+                  <FormField id={`${option.id}-image`} label={t('admin.assessmentBuilder.editor.optionImage')}>
+                    <input id={`${option.id}-image`} maxLength={2000} value={option.imageUrl ?? ''} onChange={(event) =>
+                      changeQuestion(question.id, { options: question.options.map((item) =>
+                        item.id === option.id ? { ...item, imageUrl: event.target.value || null } : item) })} />
+                  </FormField>
+                </details>
               </details>
               {option.imageUrl && <img className="admin-preview__option-image" src={option.imageUrl} alt={option.text ?? ''} />}
             </div>}
@@ -250,24 +255,42 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
             options: [...question.options, { id: crypto.randomUUID(), text: null, imageUrl: null, isCorrect: false }],
           })}>+ {t('admin.assessmentBuilder.editor.optionShort')}</Button>
         </>}
-        <FormField id={`${question.id}-image`} label={t('admin.assessmentBuilder.editor.questionImage')}>
-          <input id={`${question.id}-image`} maxLength={2000} value={question.imageUrl ?? ''}
-            onChange={(event) => changeQuestion(question.id, { imageUrl: event.target.value || null })} />
-          {single && <AssessmentMaterialField value={question.material} onChange={(material) => changeQuestion(question.id, { material })} />}
-        </FormField>
-        {!survey && <FormField id={`${question.id}-scoring`} label={t('longreadExercises.scoringMode')}>
-          <select id={`${question.id}-scoring`} value={question.scoringMode} onChange={(event) =>
-            changeQuestion(question.id, { scoringMode: scoringModeSchema.parse(event.target.value) })}>
-            {scoringModeSchema.options.map((mode) => <option key={mode} value={mode}>{t(`longreadExercises.${scoringLabels[mode]}`)}</option>)}
-          </select>
-        </FormField>}
-        {!survey && <FormField id={`${question.id}-points`} label={t('admin.assessmentBuilder.points')}>
-          <input id={`${question.id}-points`} type="number" min={1} value={question.points || ''}
-            onChange={(event) => changeQuestion(question.id, { points: Number(event.target.value) })} />
-        </FormField>}
-        {!survey && (['correctFeedback', 'incorrectFeedback'] as const).map((field) => <RichTextField key={field}
-          id={`${question.id}-${field}`} label={t(`assessments.policy.${field}`)}
-          value={question[field] ?? ''} maxLength={2000} onChange={(value) => changeQuestion(question.id, { [field]: value || null })} />)}
+          </div>
+          <QuestionSample question={question} />
+        </div>
+        {/* PR 621: the picture or video of the question is uploaded as a file; the link stays as a way for a picture that is already online. */}
+        {!question.bankEntryId && <section className="assessment-editor-material">
+          <h3>{t('admin.assessmentBuilder.editor.questionMaterial')}</h3>
+          <AssessmentMaterialField value={question.material} onChange={(material) => changeQuestion(question.id, { material })} />
+          <details className="assessment-editor-link">
+            <summary>{t('admin.assessmentBuilder.editor.byLink')}</summary>
+            <FormField id={`${question.id}-image`} label={t('admin.assessmentBuilder.editor.questionImage')}>
+              <input id={`${question.id}-image`} maxLength={2000} value={question.imageUrl ?? ''}
+                onChange={(event) => changeQuestion(question.id, { imageUrl: event.target.value || null })} />
+            </FormField>
+          </details>
+        </section>}
+        {/* PR 621: rare fields are folded; every one says what it does. */}
+        {!survey && <details className="assessment-editor-more">
+          <summary>{t('admin.assessmentBuilder.editor.extras')}</summary>
+          <div className="assessment-editor-more__body">
+            <FormField id={`${question.id}-points`} label={t('admin.assessmentBuilder.points')} hint={t('admin.assessmentBuilder.editor.hints.points')}>
+              <input id={`${question.id}-points`} type="number" min={1} value={question.points || ''}
+                onChange={(event) => changeQuestion(question.id, { points: Number(event.target.value) })} />
+            </FormField>
+            <FormField id={`${question.id}-scoring`} label={t('longreadExercises.scoringMode')} hint={t('admin.assessmentBuilder.editor.hints.scoring')}>
+              <select id={`${question.id}-scoring`} value={question.scoringMode} onChange={(event) =>
+                changeQuestion(question.id, { scoringMode: scoringModeSchema.parse(event.target.value) })}>
+                {scoringModeSchema.options.map((mode) => <option key={mode} value={mode}>{t(`longreadExercises.${scoringLabels[mode]}`)}</option>)}
+              </select>
+            </FormField>
+            {(['correctFeedback', 'incorrectFeedback'] as const).map((field) => <div key={field}>
+              <RichTextField id={`${question.id}-${field}`} label={t(`assessments.policy.${field}`)}
+                value={question[field] ?? ''} maxLength={2000} onChange={(value) => changeQuestion(question.id, { [field]: value || null })} />
+              <p className="admin-form__hint">{t(`admin.assessmentBuilder.editor.hints.${field}`)}</p>
+            </div>)}
+          </div>
+        </details>}
         </>}
       </div>}
     </ReorderList>
@@ -288,11 +311,6 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
           </button></li>}
         </ul>
       </details>
-      {/* PR 584: the video or file of the question opened for editing, next to the list, as in the mockup. */}
-      {materialQuestion && <section className="admin-card admin-form">
-        <h2>{t('admin.assessmentBuilder.editor.questionMaterial')}</h2>
-        <AssessmentMaterialField value={materialQuestion.material} onChange={(material) => changeQuestion(materialQuestion.id, { material })} />
-      </section>}
     </div>}
   </div>;
   return single ? editor : <div className="assessment-editor-frame">{outline}{editor}</div>;
