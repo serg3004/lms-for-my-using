@@ -10,10 +10,15 @@ export const assessmentFonts = {
 
 export const assessmentFontSchema = z.enum(['system', 'arial', 'georgia', 'verdana']);
 
+// PR 622: the shape of the buttons of a test; the radius is what the learner page and the editor sample draw.
+export const assessmentButtonShapes = { rounded: '0.5rem', square: '0', pill: '999px' } as const;
+export const assessmentButtonShapeSchema = z.enum(['rounded', 'square', 'pill']);
+
 export const assessmentThemeSchema = z.object({
   accent: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
   headingFont: assessmentFontSchema.optional(),
   bodyFont: assessmentFontSchema.optional(),
+  buttonShape: assessmentButtonShapeSchema.optional(),
 }).strict();
 
 export const assessmentPresentationSchema = z.object({

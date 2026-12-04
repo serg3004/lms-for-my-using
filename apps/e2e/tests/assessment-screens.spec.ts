@@ -42,6 +42,16 @@ test('the sample follows the end screen choice and the switch', async ({ page })
   await expect(sample).toContainText('Экран начала выключен');
 });
 
+test('the button shape changes the button of the sample', async ({ page }) => {
+  await open(page);
+  const button = page.getByRole('complementary', { name: 'Так увидит сотрудник' }).getByText('Начать тест');
+  await expect(button).toHaveCSS('border-radius', '8px');
+  await page.getByLabel('Форма кнопок').selectOption('pill');
+  await expect(button).toHaveCSS('border-radius', '999px');
+  await page.getByLabel('Форма кнопок').selectOption('square');
+  await expect(button).toHaveCSS('border-radius', '0px');
+});
+
 for (const locale of ['ru', 'en', 'kk', 'zh'] as const) {
   test(`the tab has no horizontal overflow, ${locale}`, async ({ page }) => {
     for (const width of [360, 768, 1280, 2000]) {

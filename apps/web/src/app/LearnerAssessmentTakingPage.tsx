@@ -1,4 +1,4 @@
-import { assessmentAccentContrast, assessmentFonts } from '@lms/shared/assessment-presentation';
+import { assessmentAccentContrast, assessmentButtonShapes, assessmentFonts } from '@lms/shared/assessment-presentation';
 import { Navigate } from 'react-router-dom';
 import { AssessmentMaterial } from '../features/assessment-materials/AssessmentMaterial.js';
 import { useAssessmentDraft } from './assessment-taking/draft.js';
@@ -326,6 +326,7 @@ export function LearnerAssessmentTakingPage({ assessmentId, token, preview }: { 
   const themeStyle = theme ? {
     '--assessment-accent': theme.accent,
     '--assessment-on-accent': theme.accent ? assessmentAccentContrast(theme.accent).foreground : undefined,
+    '--assessment-button-radius': theme.buttonShape ? assessmentButtonShapes[theme.buttonShape] : undefined,
     '--assessment-heading-font': theme.headingFont ? assessmentFonts[theme.headingFont] : undefined,
     fontFamily: theme.bodyFont ? assessmentFonts[theme.bodyFont] : undefined,
   } as CSSProperties : undefined;

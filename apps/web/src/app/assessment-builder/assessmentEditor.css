@@ -519,7 +519,7 @@
 
 .assessment-screens__button {
   padding: 0.5rem 1.25rem;
-  border-radius: 0.5rem;
+  border-radius: var(--assessment-button-radius, 0.5rem);
   background: var(--assessment-accent);
   color: var(--assessment-on-accent);
   font-weight: 600;

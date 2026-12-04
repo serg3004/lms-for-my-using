@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { assessmentAccentContrast, assessmentFonts, assessmentThemeSchema, type AssessmentPresentation } from '@lms/shared/assessment-presentation';
+import { assessmentAccentContrast, assessmentButtonShapes, assessmentFonts, assessmentThemeSchema, type AssessmentPresentation } from '@lms/shared/assessment-presentation';
 import { apiRequest, getCurrentUser } from '../../shared/apiClient.js';
 import { ColorField } from '../../shared/ColorField.js';
 import { Button } from '../../shared/ui.js';
@@ -44,6 +44,7 @@ export function AssessmentPresentationFields({ value, onChange, title = '', desc
   const sampleStyle = {
     '--assessment-accent': theme.accent ?? '#2563EB',
     '--assessment-on-accent': accent ? assessmentAccentContrast(accent).foreground : '#fff',
+    '--assessment-button-radius': assessmentButtonShapes[theme.buttonShape ?? 'rounded'],
     fontFamily: theme.bodyFont ? assessmentFonts[theme.bodyFont] : undefined,
   } as React.CSSProperties;
   const headingStyle = theme.headingFont ? { fontFamily: assessmentFonts[theme.headingFont] } : undefined;
@@ -86,6 +87,12 @@ export function AssessmentPresentationFields({ value, onChange, title = '', desc
             {Object.keys(assessmentFonts).map((font) => <option key={font} value={font}>{label(font)}</option>)}
           </select>
         </FormField>)}
+        <FormField id="buttonShape" label={label('buttonShape')}>
+          <select id="buttonShape" value={theme.buttonShape ?? 'rounded'} onChange={(event) =>
+            changeTheme({ buttonShape: event.target.value as keyof typeof assessmentButtonShapes })}>
+            {(Object.keys(assessmentButtonShapes) as Array<keyof typeof assessmentButtonShapes>).map((shape) => <option key={shape} value={shape}>{label(`shape_${shape}`)}</option>)}
+          </select>
+        </FormField>
         {admin && <Button type="button" variant="secondary" disabled={!parsedTheme.success || saveStatus === 'saving'}
           onClick={async () => {
             if (!parsedTheme.success) return;
