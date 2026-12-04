@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 625 · Added · Ready sample test and automatic check of the Tests module
+
+- RU · В системе появился готовый тест «Безопасность на рабочем месте» на 10 вопросов всех видов, с картинками: он создаётся сам при запуске, опубликован и назначен администраторам, его можно пройти и посмотреть как образец. Также добавлен скрипт, который проверяет весь модуль тестов на любом стенде. Администратору: удалённый образец не возвращается; чтобы не создавать образец, задайте SEED_SAMPLE_ASSESSMENT=false.
+- EN · A ready test "Workplace safety" with 10 questions of every kind and pictures now appears in the system: it is created on start, published and assigned to administrators, so it can be taken and viewed as a sample. A script that checks the whole Tests module on any environment was also added. For administrators: a deleted sample does not come back; to skip creating it, set SEED_SAMPLE_ASSESSMENT=false.
+- KK · Жүйеде барлық түрдегі 10 сұрақтан және суреттерден тұратын дайын «Жұмыс орнындағы қауіпсіздік» тесті пайда болды: ол іске қосылғанда өзі жасалады, жарияланады және әкімшілерге тағайындалады, оны үлгі ретінде өтіп, көруге болады. Сондай-ақ кез келген ортада тесттер модулін тексеретін скрипт қосылды. Әкімшіге: жойылған үлгі қайтып келмейді; үлгіні жасамау үшін SEED_SAMPLE_ASSESSMENT=false беріңіз.
+- ZH · 系统中新增现成的“工作场所安全”测试：包含 10 道各类题型并带图片，启动时自动创建、发布并分配给管理员，可作为示例完成和查看。同时新增可在任何环境检查整个测试模块的脚本。对管理员：已删除的示例不会再出现；如不想创建示例，请设置 SEED_SAMPLE_ASSESSMENT=false。
+
 ## PR 624 · Changed · Test list actions and grouped settings
 
 - RU · В строке списка тестов появились кнопки «Открыть», «Назначить» и «Ссылка и QR», редкие действия собраны в меню «⋮», таблица помещается в экран без обрезки. Настройки теста разбиты на группы «Основные», «Прохождение» и «Дополнительные», а соавторы и создатель вынесены отдельным блоком в конце. Администратору: данные тестов не менялись.
