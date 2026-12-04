@@ -96,9 +96,9 @@ The completed documentation-remediation plan and transitional source-of-truth in
 
 Open plans (nothing here is a writable backlog; work items live in GitHub Issues/Project):
 
-- documentation plan for all modules (stage 21, PR 603–608): [`product/future/DOCUMENTATION_PLAN.md`](./product/future/DOCUMENTATION_PLAN.md)
+- documentation plan for all modules (stage 21, PR 603–608): [`DOCUMENTATION_PLAN.md`](./archive/completed-plans/DOCUMENTATION_PLAN.md) (archived)
 - quality and security checks plan (stage 22, PR 609–616): [`product/future/APP_QUALITY_PLAN.md`](./product/future/APP_QUALITY_PLAN.md)
-- sign-in pages and appearance rework plan (PR 617): [`product/future/LOGIN_PAGES_PLAN.md`](./product/future/LOGIN_PAGES_PLAN.md)
+- sign-in pages and appearance rework plan (PR 617): [`LOGIN_PAGES_PLAN.md`](./archive/completed-plans/LOGIN_PAGES_PLAN.md) (archived)
 - owner's open verification list: [`product/future/OWNER_CHECKS.md`](./product/future/OWNER_CHECKS.md)
 - release readiness checklist and code-quality note (nothing implemented): [`product/future/RELEASE_READINESS_CHECKLIST.md`](./product/future/RELEASE_READINESS_CHECKLIST.md)
 

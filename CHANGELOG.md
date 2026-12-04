@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 618 · Fixed · Sign-in form fits its card
+
+- RU · На широких экранах поля формы входа больше не выходят за карточку, подсказка и ссылки не слипаются с соседними элементами, подпись «Табельный номер» в переключателе не переносится. Администратору: ничего проверять не нужно.
+- EN · On wide screens the sign-in form fields no longer stick out of the card, the hint and links no longer run into their neighbours, and the "Employee number" label of the switch no longer wraps. For administrators: nothing to check.
+- KK · Кең экрандарда кіру формасының өрістері енді картадан шықпайды, нұсқау мен сілтемелер көршілес элементтермен жабыспайды, ауыстырғыштағы «Табель нөмірі» жазуы көшірілмейді. Әкімшіге: тексеретін ештеңе жоқ.
+- ZH · 在宽屏上，登录表单的输入框不再超出卡片，提示和链接不再与相邻元素挤在一起，切换开关中的“工号”标签不再换行。对管理员：无需检查。
+
 ## PR 617 · Changed · Sign-in pages and appearance settings reworked
 
 - RU · Страницы входа стали понятнее: выбор «Почта / Табельный номер / QR» оформлен как переключатель, вместо «Как в вашей карточке» спрашивается «Ф.И.О.» (достаточно фамилии или полного Ф.И.О. как в удостоверении), вход по QR показывает QR организации для телефона, форма активации помещается на экран, страница входа по бейджу оформлена как остальные, кнопки видны. На устройстве запоминается только организация (номер и Ф.И.О. предлагает автозаполнение браузера, пароль не хранится нигде). Администратору: в «Оформлении» появились вкладки (основное, цвета, готовые схемы, стартовые страницы, импорт и экспорт), перевод на все языки и фоновые картинки для входа, активации и бейджа с настраиваемым затемнением.

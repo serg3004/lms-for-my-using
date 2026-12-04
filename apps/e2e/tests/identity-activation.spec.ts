@@ -58,3 +58,24 @@ test('PR 504: scanning a personal code pre-fills the organization and requires t
   await expect(page.getByRole('heading', { name: 'Учётная запись активирована' })).toBeVisible();
   expect(calls.activations[0]).toMatchObject({ organizationId: 'demo', employeeNumber: knownNumber, firstName: 'Айгуль', lastName: 'Каримова', qr: sampleActivationQr });
 });
+
+for (const width of [390, 1366, 2000]) {
+  test(`PR 618: nothing on the sign-in card sticks out of it at ${width}px, in every method and language`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await installIdentityMocks(page);
+    for (const language of ['ru', 'en', 'kk', 'zh']) {
+      await page.addInitScript((value) => localStorage.setItem('i18nextLng', value), language);
+      for (const method of [0, 1, 2]) {
+        await page.goto('/login');
+        await page.locator('.login-methods button').nth(method).click();
+        const outside = await page.evaluate(() => {
+          const rect = document.querySelector('.login-card')!.getBoundingClientRect();
+          return [...document.querySelectorAll('.login-card *')]
+            .filter((element) => { const box = element.getBoundingClientRect(); return box.width > 0 && (box.right > rect.right + 1 || box.left < rect.left - 1); })
+            .map((element) => `${element.tagName}.${element.className}`);
+        });
+        expect(outside, `${language}, method ${method}`).toEqual([]);
+      }
+    }
+  });
+}
