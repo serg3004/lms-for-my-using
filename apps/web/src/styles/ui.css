@@ -1942,6 +1942,28 @@
   white-space: nowrap;
 }
 
+/* PR 626: the drop zone of a picture; the file input stays hidden but focusable and its focus shows on the zone. */
+.image-drop {
+  display: block;
+  padding: 18px 16px;
+  border: 2px dashed var(--border-strong, #8c97ad);
+  border-radius: 10px;
+  text-align: center;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.image-drop:hover,
+.image-drop[data-dragging] {
+  border-color: var(--color-primary, #4f46e5);
+  background: var(--surface-subtle, #f3f4f8);
+}
+
+input:focus-visible + .image-drop {
+  outline: 3px solid var(--color-primary, #4f46e5);
+  outline-offset: 2px;
+}
+
 /* ── Course edit layout ──────────────────────────────────────────────────── */
 
 .edit-layout {

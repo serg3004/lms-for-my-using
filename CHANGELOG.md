@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 626 · Changed · Picture drop zone and readable picture errors in tests
+
+- RU · Картинку в тесте можно перетащить в зону «Перетащите картинку сюда или выберите файл»; вместо одной длинной ошибки показывается причина: файл не подходит, слишком большой, загрузка не прошла или картинка не открылась из хранилища.
+- EN · A picture in a test can be dropped into the "Drop a picture here or choose a file" zone; instead of one long error the reason is shown: the file does not fit, is too large, the upload failed or the picture did not open from the storage.
+- KK · Тестегі суретті «Суретті осында сүйреңіз немесе файлды таңдаңыз» аймағына сүйреуге болады; бір ұзын қатенің орнына себебі көрсетіледі: файл сәйкес емес, тым үлкен, жүктеу сәтсіз немесе сурет қоймадан ашылмады.
+- ZH · 测试中的图片可以拖入“将图片拖到此处或选择文件”区域；不再显示一条冗长的错误，而是给出原因：文件不合适、过大、上传失败或图片无法从存储打开。
+
 ## PR 625 · Fixed · Test list actions stay in one line
 
 - RU · В списке тестов кнопки строки больше не переносятся: «Открыть» (или «Опубликовать»), «Назначить» и меню «⋮» стоят в одну линию, ссылка и QR доступны в меню «Назначения и ссылка».

@@ -6289,7 +6289,14 @@
     "open": "在新标签页中打开",
     "choose": "选择已上传的图片",
     "moreImages": "显示更多图片",
-    "imageError": "无法打开或上传图片。支持最大 8 MB 的 JPEG、PNG、GIF 和 WebP。"
+    "imageError": "无法打开或上传图片。支持最大 8 MB 的 JPEG、PNG、GIF 和 WebP。",
+    "imageErrorServer": "无法获取图片链接（服务器返回 {{status}}）。请刷新页面。",
+    "imageErrorOpen": "图片无法从存储（{{host}}）打开。请刷新页面；仍无效请告知管理员。",
+    "imageErrorType": "文件不合适：需要 JPEG、PNG、GIF 或 WebP。",
+    "imageErrorSize": "文件太大：最大 8 MB。",
+    "imageErrorUpload": "上传失败（服务器返回 {{status}}）。请重试。",
+    "dropZone": "将图片拖到此处或选择文件",
+    "dropZoneActive": "松开即可上传"
   },
   "libraryFolders": {
     "longread": {

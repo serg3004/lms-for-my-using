@@ -2,23 +2,34 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { assessmentImageTypes, assessmentMaterialSchema, readAssessmentMaterial } from '@lms/shared/longread-media';
 
-import { apiRequest, MAX_BUFFERED_UPLOAD_SIZE_BYTES } from '../../shared/apiClient.js';
+import { ApiClientError, apiRequest, MAX_BUFFERED_UPLOAD_SIZE_BYTES } from '../../shared/apiClient.js';
 import { ImageEditor } from './ImageEditor.js';
+
+type ImageProblem = { kind: 'server'; status: number } | { kind: 'open'; host: string };
 
 export function AssessmentImage({ id, alt, style }: { id: string; alt: string; style?: CSSProperties }) {
   const { t } = useTranslation();
-  const [loaded, setLoaded] = useState<{ id: string; url?: string }>();
+  const [loaded, setLoaded] = useState<{ id: string; url?: string; problem?: ImageProblem }>();
   useEffect(() => {
     let active = true;
     void apiRequest<{ url: string }>(`/assessment-images/${id}`).then(
       ({ url }) => { if (active) setLoaded({ id, url }); },
-      () => { if (active) setLoaded({ id }); },
+      (error: unknown) => { if (active) setLoaded({ id, problem: { kind: 'server', status: error instanceof ApiClientError ? error.status : 0 } }); },
     );
     return () => { active = false; };
   }, [id]);
   if (loaded?.id !== id) return null;
-  return loaded.url ? <img src={loaded.url} alt={alt} onError={() => setLoaded({ id })} style={style ?? { maxWidth: '100%', maxHeight: 360 }} />
-    : <p role="status">{t('assessmentMaterials.imageError')}</p>;
+  if (loaded.url) {
+    const url = loaded.url;
+    return <img src={url} alt={alt} onError={() => setLoaded({ id, problem: { kind: 'open', host: safeHost(url) } })} style={style ?? { maxWidth: '100%', maxHeight: 360 }} />;
+  }
+  return <p role="status">{loaded.problem?.kind === 'open'
+    ? t('assessmentMaterials.imageErrorOpen', { host: loaded.problem.host })
+    : t('assessmentMaterials.imageErrorServer', { status: loaded.problem?.status ?? 0 })}</p>;
+}
+
+function safeHost(url: string): string {
+  try { return new URL(url).host; } catch { return '?'; }
 }
 
 /** PR 539: the uploaded image of a material (nothing else), sized by its container; used by image and card questions. */
@@ -61,7 +72,8 @@ export function AssessmentMaterialField({ value, onChange, label, open, disabled
   const [invalid, setInvalid] = useState(false);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
-  const [imageError, setImageError] = useState(false);
+  const [imageError, setImageError] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [images, setImages] = useState<ImagePage>();
   const [loadingImages, setLoadingImages] = useState(false);
@@ -90,13 +102,13 @@ export function AssessmentMaterialField({ value, onChange, label, open, disabled
 
   async function listImages(cursor?: string) {
     setLoadingImages(true);
-    setImageError(false);
+    setImageError(null);
     try {
       const params = cursor ? '?' + new URLSearchParams({ cursor }) : '';
       const page = await apiRequest<ImagePage>(`/assessment-images${params}`);
       setImages((previous) => cursor && previous ? { ...page, ids: [...previous.ids, ...page.ids] } : page);
-    } catch {
-      setImageError(true);
+    } catch (error) {
+      setImageError(t('assessmentMaterials.imageErrorServer', { status: error instanceof ApiClientError ? error.status : 0 }));
     } finally {
       setLoadingImages(false);
     }
@@ -105,18 +117,22 @@ export function AssessmentMaterialField({ value, onChange, label, open, disabled
   async function upload(file: File) {
     const body = new FormData();
     body.append('file', file);
-    if (file.size > MAX_BUFFERED_UPLOAD_SIZE_BYTES || !Object.values(assessmentImageTypes).some((type) => type === file.type)) {
-      setImageError(true);
+    if (!Object.values(assessmentImageTypes).some((type) => type === file.type)) {
+      setImageError(t('assessmentMaterials.imageErrorType'));
+      return;
+    }
+    if (file.size > MAX_BUFFERED_UPLOAD_SIZE_BYTES) {
+      setImageError(t('assessmentMaterials.imageErrorSize'));
       return;
     }
     setBusy(true);
-    setImageError(false);
+    setImageError(null);
     try {
       const { id } = await apiRequest<{ id: string }>('/assessment-images', { method: 'POST', body });
       chooseImage(id);
       setImages(undefined);
-    } catch {
-      setImageError(true);
+    } catch (error) {
+      setImageError(t('assessmentMaterials.imageErrorUpload', { status: error instanceof ApiClientError ? error.status : 0 }));
     } finally {
       setBusy(false);
     }
@@ -124,13 +140,23 @@ export function AssessmentMaterialField({ value, onChange, label, open, disabled
 
   return <details style={{ maxWidth: '100%', minWidth: 0 }} {...(open ? { open: true } : {})} inert={disabled || undefined}>
     <summary>{label ?? t('assessmentMaterials.material')}</summary>
-    <label htmlFor={`${id}-upload`}>{t('longreadFiles.uploadImage')}</label>
-    <input id={`${id}-upload`} type="file" style={{ maxWidth: '100%' }} disabled={busy || loadingImages}
+    <input id={`${id}-upload`} type="file" className="ui-visually-hidden" disabled={busy || loadingImages}
       accept={Object.values(assessmentImageTypes).join(',')} onChange={(event) => {
         const file = event.target.files?.[0];
         event.target.value = '';
         if (file) void upload(file);
       }} />
+    <label htmlFor={`${id}-upload`} className="image-drop" data-dragging={dragging || undefined}
+      onDragOver={(event) => { event.preventDefault(); setDragging(true); }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={(event) => {
+        event.preventDefault();
+        setDragging(false);
+        const file = event.dataTransfer.files?.[0];
+        if (file) void upload(file);
+      }}>
+      {dragging ? t('assessmentMaterials.dropZoneActive') : t('assessmentMaterials.dropZone')}
+    </label>
     <button type="button" className="admin-btn admin-btn--secondary" disabled={busy || loadingImages}
       onClick={() => images ? setImages(undefined) : void listImages()}>{t(images ? 'longread.close' : 'assessmentMaterials.choose')}</button>
     {images && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -141,7 +167,7 @@ export function AssessmentMaterialField({ value, onChange, label, open, disabled
       {images.nextCursor && <button type="button" className="admin-btn admin-btn--secondary" disabled={busy || loadingImages}
         onClick={() => void listImages(images.nextCursor!)}>{t('assessmentMaterials.moreImages')}</button>}
     </div>}
-    {imageError && <p role="alert">{t('assessmentMaterials.imageError')}</p>}
+    {imageError && <p role="alert">{imageError}</p>}
     <label htmlFor={id}>{t('assessmentMaterials.link')}</label>
     <textarea id={id} maxLength={8192} value={url} disabled={busy} style={{ width: '100%', boxSizing: 'border-box' }}
       onChange={(event) => setUrl(event.target.value)} />

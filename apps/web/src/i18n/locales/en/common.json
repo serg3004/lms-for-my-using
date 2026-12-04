@@ -6289,7 +6289,14 @@
     "open": "Open in a new tab",
     "choose": "Choose uploaded image",
     "moreImages": "Show more images",
-    "imageError": "Unable to load or upload an image. JPEG, PNG, GIF and WebP up to 8 MB are accepted."
+    "imageError": "Unable to load or upload an image. JPEG, PNG, GIF and WebP up to 8 MB are accepted.",
+    "imageErrorServer": "Could not get the picture link (server answered {{status}}). Reload the page.",
+    "imageErrorOpen": "The picture did not open from the storage ({{host}}). Reload the page; if that does not help, tell the administrator.",
+    "imageErrorType": "This file does not fit: JPEG, PNG, GIF or WebP is needed.",
+    "imageErrorSize": "The file is too large: up to 8 MB.",
+    "imageErrorUpload": "Upload failed (server answered {{status}}). Try again.",
+    "dropZone": "Drop a picture here or choose a file",
+    "dropZoneActive": "Release to upload"
   },
   "libraryFolders": {
     "longread": {
