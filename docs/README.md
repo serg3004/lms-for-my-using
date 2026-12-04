@@ -100,6 +100,7 @@ Open plans (nothing here is a writable backlog; work items live in GitHub Issues
 - quality and security checks plan (stage 22, PR 609–616): [`product/future/APP_QUALITY_PLAN.md`](./product/future/APP_QUALITY_PLAN.md)
 - test editor rework plan (stage 23, PR 619–624): [`ASSESSMENTS_EDITOR_REWORK_PLAN.md`](./archive/completed-plans/ASSESSMENTS_EDITOR_REWORK_PLAN.md) (archived)
 - sign-in pages and appearance rework plan (PR 617): [`LOGIN_PAGES_PLAN.md`](./archive/completed-plans/LOGIN_PAGES_PLAN.md) (archived)
+- closing the tests module (stage 24, PR 626–632): [`product/future/ASSESSMENTS_CLOSEOUT_PLAN.md`](./product/future/ASSESSMENTS_CLOSEOUT_PLAN.md)
 - owner's open verification list: [`product/future/OWNER_CHECKS.md`](./product/future/OWNER_CHECKS.md)
 - release readiness checklist and code-quality note (nothing implemented): [`product/future/RELEASE_READINESS_CHECKLIST.md`](./product/future/RELEASE_READINESS_CHECKLIST.md)
 
