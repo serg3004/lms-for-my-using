@@ -1,4 +1,4 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { AbortMultipartUploadCommand, CompleteMultipartUploadCommand, CopyObjectCommand, CreateMultipartUploadCommand, DeleteObjectCommand, GetObjectCommand, HeadBucketCommand, HeadObjectCommand, ListMultipartUploadsCommand, ListObjectsV2Command, PutObjectCommand, S3Client, UploadPartCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { randomUUID } from 'node:crypto';
@@ -29,6 +29,9 @@ export class UploadService {
     const forcePathStyle = process.env['S3_FORCE_PATH_STYLE'] === 'true';
 
     if (endpoint && bucket && accessKeyId && secretAccessKey) {
+      if (!process.env['S3_FILE_ORIGIN'] && /\.internal(:\d+)?(\/|$)/.test(endpoint)) {
+        new Logger(UploadService.name).warn('S3_ENDPOINT is an internal address and S3_FILE_ORIGIN is not set: signed picture links will not open in the browser');
+      }
       const clientOptions = {
         region,
         credentials: { accessKeyId, secretAccessKey },

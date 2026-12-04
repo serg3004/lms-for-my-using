@@ -185,7 +185,7 @@ S3-compatible configuration использует endpoint/bucket/access key/secr
 
 ### `S3_FILE_ORIGIN`
 
-`S3_FILE_ORIGIN` — optional dedicated signed-download origin, а не обязательный provider parameter.
+`S3_FILE_ORIGIN` — optional dedicated signed-download origin, а не обязательный provider parameter. Исключение: если `S3_ENDPOINT` внутренний (`*.internal`) и браузер его не видит, подписанные ссылки на картинки ведут на внутренний адрес и не открываются; тогда `S3_FILE_ORIGIN` нужно задать публичным https-адресом хранилища, иначе API пишет предупреждение при старте.
 
 ### Provider
 

@@ -148,7 +148,7 @@ Storage configuration — S3-compatible и provider-neutral.
 
 Не считать обязательным конкретный provider. Current production example допускает/рекомендует S3-compatible providers such as Cloudflare R2 or AWS S3; self-hosted MinIO остаётся compatible option.
 
-`S3_FILE_ORIGIN` optional.
+`S3_FILE_ORIGIN` is required when the browser cannot reach `S3_ENDPOINT` (an internal Railway address such as `minio.railway.internal`): set it to the public https address of the storage (for the MinIO service the public domain whose target port is 9000). Without it signed picture links point to the internal address, pictures do not open for people, and the API writes a warning on start.
 
 ---
 
