@@ -85,7 +85,7 @@ test('resumes saved answers, grades all seven question types and finalizes timed
           await question.getByLabel('Верный', { exact: true }).first().check();
           if (index === 0) {
             await question.getByLabel('Ссылка на изображение вопроса').fill(imageUrl);
-            await question.getByLabel('Ссылка на изображение варианта').fill(imageUrl);
+            await question.getByLabel('Ссылка на изображение варианта').first().fill(imageUrl);
           } else {
             await question.getByLabel('Начисление баллов').selectOption('per_option');
           }

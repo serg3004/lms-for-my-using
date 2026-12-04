@@ -77,7 +77,7 @@ test('creates, reorders, previews and publishes a test without exposing saved dr
           await material.getByRole('button', { name: 'Применить источник', exact: true }).click();
         }
       }
-      await questions.nth(1).getByRole('button', { name: 'Переместить элемент 2 вверх' }).click();
+      await questions.nth(1).getByRole('button', { name: 'Переместить элемент 2 вверх' }).first().click();
       await expect(questions.first().getByRole('textbox').first()).toHaveText('Второй вопрос');
       await questions.nth(1).getByRole('button', { name: 'С этого вопроса' }).click();
       await expect(page.getByRole('heading', { name: 'Первый вопрос' })).toBeVisible();
