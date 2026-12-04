@@ -493,3 +493,132 @@
   margin: 0.5rem 0 0;
   font-size: 0.9rem;
 }
+
+/* PR 622: the "Screens and look" tab: fields on the left, a sample of the screen on the right. */
+.assessment-screens {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1.5rem;
+  align-items: start;
+  max-inline-size: 60rem;
+}
+
+.assessment-screens__fields {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.assessment-screens__block {
+  display: grid;
+  gap: 0.75rem;
+  min-inline-size: 0;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+}
+
+.assessment-screens__block h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.assessment-screens__sample {
+  position: sticky;
+  inset-block-start: 1rem;
+  display: grid;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.assessment-screens__switch {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 0.75rem;
+  background: var(--color-surface-muted, rgb(0 0 0 / 6%));
+}
+
+.assessment-screens__switch button {
+  flex: 1;
+  min-block-size: 2.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.assessment-screens__switch button[aria-pressed='true'] {
+  background: var(--color-surface, #fff);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
+}
+
+.assessment-screens__screen {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  min-block-size: 14rem;
+  padding: 1.25rem;
+  border: 1px dashed var(--color-border);
+  border-radius: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.assessment-screens__screen h4 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.assessment-screens__screen p {
+  margin: 0;
+}
+
+.assessment-screens__screen img {
+  border-radius: 0.5rem;
+}
+
+.assessment-screens__empty {
+  color: var(--color-text-muted, #667085);
+  font-size: 0.85rem;
+}
+
+.assessment-screens__button {
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--assessment-button-radius, 0.5rem);
+  background: var(--assessment-accent);
+  color: var(--assessment-on-accent);
+  font-weight: 600;
+}
+
+.assessment-screens__screen {
+  align-content: start;
+}
+
+/* The shared material field is a plain list of labels and inputs: give it the rhythm of the other blocks. */
+.assessment-screens__block details {
+  min-inline-size: 0;
+}
+
+.assessment-screens__block details::details-content {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.assessment-screens__block details label {
+  font-weight: 600;
+}
+
+.assessment-screens__block details > summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.assessment-screens__block details input:not([type='checkbox']),
+.assessment-screens__block details textarea {
+  inline-size: 100%;
+  max-inline-size: 100%;
+}

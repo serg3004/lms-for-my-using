@@ -722,6 +722,22 @@
         "likert4": "比较同意",
         "likert5": "非常同意"
       },
+      "screens": {
+        "startTitle": "开始页",
+        "startHint": "标题和说明来自“基本”标签页。",
+        "picture": "开始页图片",
+        "pictureOff": "图片只在开始页显示：请先开启开始页。",
+        "endTitle": "结束页",
+        "lookTitle": "外观",
+        "sampleTitle": "员工看到的样子",
+        "sampleStart": "开始",
+        "sampleEnd": "结束",
+        "noPicture": "尚未添加图片。",
+        "sampleNoStart": "开始页已关闭：测试直接从问题开始。",
+        "sampleNoEnd": "不显示结束页：员工直接返回。",
+        "noMessage": "尚未输入消息。",
+        "sampleResult": "你的成绩；如果设置允许，还有正确答案。"
+      },
       "editor": {
         "main": "基本信息",
         "questions": "题目",
@@ -3076,6 +3092,10 @@
       "contrast": "白色文字在此颜色上的对比度较低。按钮将使用黑色文字。",
       "headingFont": "标题字体",
       "bodyFont": "正文字体",
+      "buttonShape": "按钮形状",
+      "shape_rounded": "圆角",
+      "shape_square": "方角",
+      "shape_pill": "胶囊形",
       "defaultFont": "默认",
       "system": "系统字体",
       "arial": "Arial",

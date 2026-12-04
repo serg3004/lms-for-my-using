@@ -1,6 +1,5 @@
 import { assessmentPresentationSchema, type AssessmentPresentation } from '@lms/shared/assessment-presentation';
 import { AssessmentPresentationFields } from './AssessmentPresentationFields.js';
-import { AssessmentMaterialField } from '../../features/assessment-materials/AssessmentMaterial.js';
 import { AssessmentQuestionBank } from './AssessmentQuestionBank.js';
 import { assessmentPolicySchema, type AssessmentPolicy } from '@lms/shared/assessment-policy';
 import { AssessmentPolicyFields } from './AssessmentPolicyFields.js';
@@ -299,12 +298,11 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
         </FormField>
         <RichTextField id="assessment-editor-description" label={t('admin.assessmentBuilder.description')}
           value={form.description} maxLength={2000} onChange={(value) => change('description', value)} />
-        <AssessmentMaterialField value={material} onChange={setMaterial} />
         {initial && <EditorCoAuthors assessmentId={initial.assessment.id} />}
         {initial && <EditorCreator assessmentId={initial.assessment.id} />}
       </>}
       {/* PR 584: the title screen, the final screen and the look of the test have their own tab, as in the mockup. */}
-      {tab === 'screens' && <AssessmentPresentationFields value={presentation ?? {}} onChange={(value) => {
+      {tab === 'screens' && <AssessmentPresentationFields title={form.title} description={form.description} material={material} onMaterialChange={setMaterial} value={presentation ?? {}} onChange={(value) => {
         if (value.titleScreen === false) change('timeLimitMinutes', '');
         setPresentation(value);
       }} />}

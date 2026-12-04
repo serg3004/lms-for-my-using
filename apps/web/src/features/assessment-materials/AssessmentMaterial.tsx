@@ -44,9 +44,13 @@ export function AssessmentMaterial({ value }: { value?: string | null }) {
 
 type ImagePage = { ids: string[]; nextCursor: string | null };
 
-export function AssessmentMaterialField({ value, onChange }: {
+export function AssessmentMaterialField({ value, onChange, label, open, disabled }: {
   value?: string | null;
   onChange: (value: string | null) => void;
+  /** PR 622: the start-screen picture names the field after its place and is shown opened. */
+  label?: string;
+  open?: boolean;
+  disabled?: boolean;
 }) {
   const { t } = useTranslation();
   const id = useId();
@@ -118,8 +122,8 @@ export function AssessmentMaterialField({ value, onChange }: {
     }
   }
 
-  return <details style={{ maxWidth: '100%', minWidth: 0 }}>
-    <summary>{t('assessmentMaterials.material')}</summary>
+  return <details style={{ maxWidth: '100%', minWidth: 0 }} {...(open ? { open: true } : {})} inert={disabled || undefined}>
+    <summary>{label ?? t('assessmentMaterials.material')}</summary>
     <label htmlFor={`${id}-upload`}>{t('longreadFiles.uploadImage')}</label>
     <input id={`${id}-upload`} type="file" style={{ maxWidth: '100%' }} disabled={busy || loadingImages}
       accept={Object.values(assessmentImageTypes).join(',')} onChange={(event) => {

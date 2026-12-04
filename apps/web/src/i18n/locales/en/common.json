@@ -722,6 +722,22 @@
         "likert4": "Somewhat agree",
         "likert5": "Strongly agree"
       },
+      "screens": {
+        "startTitle": "Start screen",
+        "startHint": "The title and the description come from the \"Main\" tab.",
+        "picture": "Start picture",
+        "pictureOff": "The picture is shown only on the start screen: turn it on.",
+        "endTitle": "End screen",
+        "lookTitle": "Look",
+        "sampleTitle": "What the employee sees",
+        "sampleStart": "Start",
+        "sampleEnd": "End",
+        "noPicture": "No picture added.",
+        "sampleNoStart": "The start screen is off: the test opens straight at the questions.",
+        "sampleNoEnd": "The end screen is not shown: the employee goes straight back.",
+        "noMessage": "No message entered yet.",
+        "sampleResult": "Your result and the correct answers, if the settings allow them."
+      },
       "editor": {
         "main": "Basics",
         "questions": "Questions",
@@ -3076,6 +3092,10 @@
       "contrast": "White text has low contrast on this color. Buttons will use black text.",
       "headingFont": "Heading font",
       "bodyFont": "Body font",
+      "buttonShape": "Button shape",
+      "shape_rounded": "Rounded",
+      "shape_square": "Square",
+      "shape_pill": "Pill",
       "defaultFont": "Default",
       "system": "System",
       "arial": "Arial",

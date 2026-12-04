@@ -320,6 +320,10 @@
 
 .learner-quiz :is(h1, h2, h3) { font-family: var(--assessment-heading-font, inherit); overflow-wrap: anywhere; }
 
+.learner-quiz[style*='--assessment-button-radius'] .learner-btn {
+  border-radius: var(--assessment-button-radius);
+}
+
 .learner-quiz .learner-btn--primary {
   background: var(--assessment-accent, var(--color-primary));
   color: var(--assessment-on-accent, var(--color-on-primary));
