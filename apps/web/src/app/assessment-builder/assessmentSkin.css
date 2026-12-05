@@ -176,9 +176,23 @@
 
 /* Text rules: one size, readable labels and hints. */
 .assessment-skin label,
-.assessment-skin .admin-field {
+.assessment-skin .admin-field,
+.assessment-skin .rich-text-field__label {
+  font-size: 15px;
   font-weight: 500;
 }
+
+.assessment-skin .assessment-empty-state {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 20px;
+  border: 1px dashed var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface-muted, var(--color-surface));
+}
+
+.assessment-skin .assessment-empty-state p { margin: 0; }
 
 .assessment-skin small,
 .assessment-skin .admin-form__hint,
@@ -383,6 +397,28 @@
   border-top: 1px solid var(--color-border);
   border-radius: 0;
   background: var(--color-surface);
+  box-shadow: 0 -6px 16px rgb(15 23 42 / 10%);
+}
+
+.assessment-skin .assessment-editor-footer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Room under the last field so the bar never covers it. */
+.assessment-skin:has(.assessment-editor-footer) {
+  padding-block-end: 24px;
+}
+
+@media (max-width: 640px) {
+  .assessment-skin .assessment-editor-footer,
+  .assessment-skin .assessment-editor-footer__actions {
+    inline-size: 100%;
+  }
+  .assessment-skin .assessment-editor-footer__actions > * {
+    flex: 1 1 auto;
+  }
 }
 
 /* Readable sizes: the fields, the small buttons and the empty-state lines are not below 14 px. */

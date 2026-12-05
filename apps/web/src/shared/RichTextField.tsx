@@ -98,7 +98,7 @@ const RichTextFieldInner = memo(function RichTextFieldInner({ value, onChange, l
   }, [editor, disabled, maxLength, insertTextRef]);
   formatting.editorRef.current = editor;
   return <div onFocus={(event) => { everFocused.current = true; setFocused(true); onFocus?.(event); }} onKeyDown={onKeyDown} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) { setFocused(false); onBlur?.(event); } }} style={{ minWidth: 0, maxWidth: '100%', width: '100%', display: 'grid', gap: 6 }}>
-    <div id={labelId} className={hideLabel ? 'ui-visually-hidden' : undefined}>{descriptionText(label)}</div>
+    <div id={labelId} className={hideLabel ? 'ui-visually-hidden' : 'rich-text-field__label'}>{descriptionText(label)}</div>
     <p id={hintId} className={compact || hideHint ? 'ui-visually-hidden' : 'admin-form__hint'} style={{ marginBlock: 4, whiteSpace: 'normal', overflowWrap: 'anywhere' }}>{t('richDescription.hint')}</p>
     <div {...formatting.touchProps}>
       {editor ? <EditorContent editor={editor} /> : <textarea id={id ?? uid} className={className} aria-labelledby={labelId} value={descriptionText(value)} disabled={disabled} maxLength={maxLength} onChange={(event) => onChange(event.target.value)} />}

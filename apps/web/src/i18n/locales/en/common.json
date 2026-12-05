@@ -830,6 +830,10 @@
         "confirm": "Confirm changes",
         "conflict": "The assessment changed or a learner still has an active attempt. Check the current state and try again.",
         "loadChanges": "Load changes",
+        "discardChanges": "Discard changes",
+        "usageEmptyTitle": "The test is not used anywhere yet",
+        "usageEmptyHint": "It appears here once it is added to a course or lesson, or assigned to employees. Open a course and add the test to a lesson.",
+        "usageEmptyAction": "Go to courses",
         "saveError": "Unable to save the assessment."
       },
       "list": {
@@ -5755,7 +5759,7 @@
       "formTitle": "Form title",
       "thanks": "Thanks after sending",
       "questions": "Form questions",
-      "empty": "Add at least one question.",
+      "empty": "The survey is empty: employees answer it after the test. Add the first question — a star rating, a choice or a free comment.",
       "add": "Add a question",
       "type": {
         "stars": "Star rating",
