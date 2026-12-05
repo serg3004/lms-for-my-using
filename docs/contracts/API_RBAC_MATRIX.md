@@ -20,6 +20,8 @@ Every HTTP handler must have an explicit access classification:
 
 `RolesGuard` is fail-closed for role-protected handlers when required policy metadata is missing. Authentication-only endpoints enforce authenticated access without inventing a role permission.
 
+`@AuthenticatedAccess()` is honoured only on controllers that use `AuthGuard` alone: on a controller with `RolesGuard` a handler without `@Roles(...)` answers 403 "Missing role policy" to everyone. `GET /assessment-images/:id` (the signed link of a test picture) was such a handler until PR 632; it now uses `assessmentsRead` and the catalog action `assessment.read`.
+
 ## Permission catalog for custom roles (PR 479)
 
 Custom roles (stage 12, `docs/archive/completed-plans/CUSTOM_ROLES_IMPLEMENTATION_PLAN.md`) are built from a fixed catalog of actions, not from free strings. The catalog lives in `packages/shared/src/permission-catalog.ts` and is shared by the API and the web: each action has a key, a group (checklists, courses, longreads, tests, reviews, reports, users), the scopes it allows (`own`, `assigned`, `team`, `department`, `organization`), a `delegable` flag, the actions it requires, and labels in RU, EN, KK and ZH. Rights are only added (union); there are no denials.

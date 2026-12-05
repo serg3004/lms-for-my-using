@@ -14,7 +14,7 @@ type Grade = { questionId: string; selectedOptionId?: string; selectedOptionIds?
 export type PreviewDevice = 'desktop' | 'tablet' | 'phone';
 const devices: PreviewDevice[] = ['desktop', 'tablet', 'phone'];
 
-export function AssessmentEditorPreview({ assessment, content: source, startIndex, problems, device, onDevice, onStart, onGo }: {
+export function AssessmentEditorPreview({ assessment, content: source, startIndex, problems, device, onDevice, onStart, onGo, onOpenQuestions }: {
   assessment: EditorDocument['assessment'];
   content: EditorContent;
   startIndex: number;
@@ -23,6 +23,7 @@ export function AssessmentEditorPreview({ assessment, content: source, startInde
   onDevice: (device: PreviewDevice) => void;
   onStart: (index: number) => void;
   onGo: (problem: PreviewProblem) => void;
+  onOpenQuestions: () => void;
 }) {
   const { t } = useTranslation();
   const text = (key: string, values?: Record<string, unknown>) => t(`admin.assessmentBuilder.editor.previewView.${key}`, values);
@@ -116,6 +117,11 @@ export function AssessmentEditorPreview({ assessment, content: source, startInde
           <Button type="button" variant="secondary" size="sm" onClick={() => onGo(problem)}>{text('fix')}</Button>
         </li>)}
       </ul>
+    </div>}
+    {source.questions.length === 0 && <div className="assessment-preview__empty" role="status">
+      <strong>{text('emptyTitle')}</strong>
+      <p>{text('emptyBody')}</p>
+      <Button type="button" variant="primary" size="sm" onClick={onOpenQuestions}>{text('emptyAction')}</Button>
     </div>}
     <div className="assessment-preview__frame" data-device={device}>
       <LearnerAssessmentTakingPage assessmentId={assessment.id} preview={preview} />

@@ -280,7 +280,26 @@ jobs:
     runs-on: ubuntu-latest
     needs: [changes]
     if: needs.changes.outputs.docs_only != 'true'
-    timeout-minutes: 10
+    timeout-minutes: 20
+
+    # PR 632: the acceptance of the tests module runs here too, against a real database and the real MinIO.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: lms_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d lms_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/lms_test?schema=public
 
     steps:
       - name: Checkout
@@ -329,6 +348,39 @@ jobs:
       # as the browser does on Railway (S3_ENDPOINT internal, S3_FILE_ORIGIN public).
       - name: Picture goes through the real storage
         run: pnpm --filter @lms/api check:storage
+
+      # PR 632: the sample test with ten question types and two pictures is created and taken through the API, as an administrator and an
+      # employee, with the pictures saved in MinIO and opened by their signed links (the bucket was created by the step above).
+      - name: Apply database migrations and demo data
+        run: |
+          pnpm --filter @lms/api prisma:migrate:deploy
+          pnpm --filter @lms/api build
+          cd apps/api
+          node dist/scripts/admin-demo-seed.js --apply --allow-demo-environment --confirm-environment=development --confirm-database=lms_test
+
+      - name: Start the API
+        env:
+          NODE_ENV: development
+          JWT_SECRET: acceptance-secret-acceptance-secret-123456
+          ALLOW_IN_MEMORY_RATE_LIMIT: 'true'
+          S3_ENDPOINT: http://127.0.0.1:9000
+          S3_FILE_ORIGIN: http://localhost:9000
+          S3_BUCKET: lms-check
+          S3_ACCESS_KEY_ID: minioadmin
+          S3_SECRET_ACCESS_KEY: minioadmin
+          S3_REGION: auto
+          S3_FORCE_PATH_STYLE: 'true'
+        run: |
+          (cd apps/api && node dist/main.js > "$RUNNER_TEMP/api.log" 2>&1 &)
+          for attempt in $(seq 1 30); do
+            if curl -fs http://127.0.0.1:3000/api/v1/health/live; then exit 0; fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/api.log"
+          exit 1
+
+      - name: Acceptance of the tests module with pictures
+        run: node scripts/assessment-smoke.mjs --images --delete
 
   build:
     name: Build

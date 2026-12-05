@@ -356,6 +356,9 @@ export type AssessmentAttemptResult = {
   assessment: { id: string; title: string; slug: string; mode?: 'graded' | 'survey'; passingScore: number; passMessage: string | null; failMessage: string | null; presentation?: AssessmentPresentation | null };
   user: { id: string; email: string; firstName: string; lastName: string };
   answers: AttemptAnswerResult[];
+  /** PR 632: which attempt of the employee this is (1-based) and how many there are; absent for a longread attempt. */
+  attemptNumber?: number;
+  attemptsTotal?: number;
 };
 
 export type MembershipSummary = {

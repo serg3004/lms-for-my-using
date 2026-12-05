@@ -337,8 +337,19 @@
   }
 }
 
+/* PR 632: a fieldset keeps its content's minimum width by default, so a picture or a list pushed the question out of a phone screen. */
+.learner-quiz fieldset {
+  min-width: 0;
+}
+
+.learner-quiz fieldset img {
+  max-width: 100%;
+  height: auto;
+}
+
 /* One short line of one size for every hint inside a question. */
-.learner-quiz fieldset > p {
+.learner-quiz fieldset > p,
+.learner-quiz .learner-quiz__hint {
   margin: 0;
   color: var(--color-text-muted);
   font-size: 0.875rem;
@@ -433,6 +444,7 @@
 
 .learner-quiz__questions {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   margin: 0;
   padding: 0;
@@ -440,6 +452,7 @@
 }
 
 .learner-quiz__question {
+  min-width: 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: 20px;
