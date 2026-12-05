@@ -40,7 +40,8 @@ const assetDirectory = new URL('../dist/assets/', import.meta.url);
 // Bumped 144 KiB -> 152 KiB for PR 621-622 (type editors, screens and look tab with its sample); PR 623-624 still need room.
 // Bumped 152 KiB -> 156 KiB for PR 627 (the test editor follows the mockup: one skin file with the tokens, the header, the tabs, the card grid and the
 // three screens that had no own rules, ~8 KB, plus the font faces of the mockup, 1.4 KB). It is loaded only with the editor page, not with the first screen.
-const maximumCssBytes = 156 * 1024;
+// Bumped 156 KiB -> 163 KiB later in PR 627: the question card (heading with the type, options, folded extras) follows the mockup too.
+const maximumCssBytes = 163 * 1024;
 
 const cssAssets = (await readdir(assetDirectory)).filter((file) => file.endsWith('.css'));
 

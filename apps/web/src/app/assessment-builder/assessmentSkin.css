@@ -90,9 +90,7 @@
   box-shadow: none;
 }
 
-.assessment-skin h1,
-.assessment-skin h2,
-.assessment-skin h3 {
+.assessment-skin :is(h1, h2, h3):not(.assessment-preview__frame *) {
   font-family: var(--skin-head);
 }
 
@@ -417,3 +415,178 @@
   }
 }
 .assessment-skin .admin-form.assessment-cards { padding: 0; }
+
+/* The opened question as in the mockup: heading with the type, quiet options, a drop zone for the picture, folded extras. */
+.assessment-skin .assessment-editor-frame .assessment-editor-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-block-end: 4px;
+}
+
+.assessment-skin .assessment-editor-row__title .assessment-editor-grip,
+.assessment-skin .assessment-editor-row__title > button {
+  display: none;
+}
+
+.assessment-skin .assessment-editor-row__heading {
+  margin: 0;
+  font: 600 20px/1.3 var(--skin-head);
+}
+
+.assessment-skin .assessment-editor-row__meta {
+  display: none;
+}
+
+.assessment-skin .assessment-editor-row__actions {
+  margin-inline-start: auto;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  align-items: center;
+}
+
+.assessment-skin .assessment-editor-row__type {
+  appearance: none;
+  flex: none;
+  inline-size: max-content;
+  min-inline-size: 0;
+  max-inline-size: min(100%, 14rem);
+  text-overflow: ellipsis;
+  min-block-size: 0;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: #1f46c4;
+  font: 600 14px/1.4 var(--skin-font);
+}
+
+.assessment-skin .assessment-editor-row__menu {
+  position: relative;
+}
+
+.assessment-skin .assessment-editor-row__menu summary {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.assessment-skin .assessment-editor-row__menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.assessment-skin .assessment-editor-row__menu[open] > div {
+  position: absolute;
+  inset-inline-end: 0;
+  z-index: 5;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  white-space: nowrap;
+}
+
+/* The contents: the arrows appear on hover or focus, as the mockup shows only the numbers. */
+.assessment-skin .assessment-editor-outline__move {
+  opacity: 0;
+}
+
+.assessment-skin .assessment-editor-outline__row:hover .assessment-editor-outline__move,
+.assessment-skin .assessment-editor-outline__row:focus-within .assessment-editor-outline__move {
+  opacity: 1;
+}
+
+/* Options: a round tick, a wide field, a quiet cross. */
+.assessment-skin .assessment-editor-option__row {
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+
+.assessment-skin .assessment-editor-option__row .assessment-editor-grip,
+.assessment-skin .assessment-editor-option__row > button:not([aria-label$='✕']):not(:last-child) {
+  display: none;
+}
+
+.assessment-skin .assessment-editor-option__mark {
+  appearance: none;
+  flex: none;
+  inline-size: 26px;
+  block-size: 26px;
+  margin: 0;
+  border: 1.5px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.assessment-skin .assessment-editor-option__mark:checked {
+  border-color: #1f8f5f;
+  background: #1f8f5f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.7 2.7L12 5.5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+
+.assessment-skin .assessment-editor-option__row > button:last-child {
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+}
+
+.assessment-skin .assessment-editor-typed__editor > button {
+  justify-self: start;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+/* The picture of the question. */
+.assessment-skin .assessment-editor-material {
+  border: 0;
+  padding: 0;
+}
+
+.assessment-skin .assessment-editor-material h3 {
+  margin: 0 0 6px;
+  font: 500 15px/1.4 var(--skin-font);
+}
+
+.assessment-skin .assessment-editor-more {
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.assessment-skin .assessment-editor-more summary {
+  padding: 12px 14px;
+  font-weight: 600;
+}
+
+.assessment-skin .assessment-editor-row__menu:not([open]) > div {
+  display: none;
+}
+
+.assessment-skin .assessment-editor-list > li > .admin-form { padding: 0; border: 0; box-shadow: none; background: none; }
+
+@media (max-width: 900px) {
+  .assessment-skin .assessment-editor-frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.assessment-skin .assessment-editor-frame > *,
+.assessment-skin .assessment-editor-frame .edit-layout,
+.assessment-skin .assessment-editor-frame .assessment-editor-list > li {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.assessment-skin .assessment-editor-list > li > .admin-form {
+  grid-template-columns: minmax(0, 1fr);
+}

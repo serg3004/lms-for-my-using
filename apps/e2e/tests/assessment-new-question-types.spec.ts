@@ -16,6 +16,7 @@ async function preview(page: Page, type: string, custom: Record<string, unknown>
   return questions;
 }
 async function startPreview(page: Page, questions: ReturnType<Page['getByTestId']>) {
+  await questions.getByLabel('Другие действия').click();
   await questions.getByRole('button', { name: 'С этого вопроса' }).click();
   await expect(page.locator('.learner-quiz__question')).toBeVisible();
 }
