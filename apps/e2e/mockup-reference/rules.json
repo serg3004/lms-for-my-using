@@ -1,0 +1,10 @@
+{
+  "currentPr": 626,
+  "rules": [
+    { "name": "the page does not scroll sideways", "fromPr": 626 },
+    { "name": "all text is at least 14 px", "fromPr": 629 },
+    { "name": "the content uses the width of the page", "fromPr": 629 },
+    { "name": "the cards stand side by side", "fromPr": 629 },
+    { "name": "the text contrast is at least AA", "fromPr": 629 }
+  ]
+}

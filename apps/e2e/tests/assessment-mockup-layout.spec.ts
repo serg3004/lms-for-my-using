@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { openTypedAssessment, typedAssessmentId } from '../fixtures/assessment-typed-compat.js';
@@ -7,14 +7,17 @@ import { openTypedAssessment, typedAssessmentId } from '../fixtures/assessment-t
 // (reference screenshots in apps/e2e/mockup-reference/assessment-editor/). A rule listed with a
 // later PR is skipped now and switched on by that PR: when its tab is finished the rule starts
 // failing CI until the screen matches the mockup. Raise `currentPr` together with the screen work.
-const currentPr = 626;
+const rulesFile = fileURLToPath(new URL('../mockup-reference/rules.json', import.meta.url));
+type RuleList = { currentPr: number; rules: { name: string; fromPr: number }[] };
+const config = JSON.parse(readFileSync(rulesFile, 'utf8')) as RuleList;
+const currentPr = config.currentPr;
 const tabs = ['main', 'screens', 'questions', 'settings', 'feedback', 'preview', 'usage'] as const;
 const widths = [1366, 1920] as const;
 const referenceDir = fileURLToPath(new URL('../mockup-reference/assessment-editor/', import.meta.url));
 
 type Rule = { name: string; fromPr: number; check: (page: Page, width: number) => Promise<void> };
 
-const rules: Rule[] = [
+const implementations: Rule[] = [
   {
     name: 'the page does not scroll sideways',
     fromPr: 626,
@@ -53,10 +56,63 @@ const rules: Rule[] = [
       expect(filled, `width ${width}`).toBeGreaterThan(0.9);
     },
   },
+  {
+    name: 'the cards stand side by side',
+    fromPr: 629,
+    check: async (page, width) => {
+      const perRow = await page.evaluate(() => {
+        const tops = [...document.querySelectorAll('main section')].map((element) => Math.round(element.getBoundingClientRect().top));
+        const counts = new Map<number, number>();
+        for (const top of tops) counts.set(top, (counts.get(top) ?? 0) + 1);
+        return Math.max(0, ...counts.values());
+      });
+      expect(perRow, `width ${width}`).toBeGreaterThanOrEqual(width >= 1920 ? 3 : 2);
+    },
+  },
+  {
+    name: 'the text contrast is at least AA',
+    fromPr: 629,
+    check: async (page) => {
+      const weak = await page.evaluate(() => {
+        const channels = (value: string) => (value.match(/[\d.]+/g) ?? []).map(Number);
+        const luminance = ([r, g, b]: number[]) => [r, g, b].map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }).reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+        const background = (element: Element | null): number[] => {
+          for (let node = element; node; node = node.parentElement) {
+            const [r, g, b, a = 1] = channels(getComputedStyle(node).backgroundColor);
+            if (a > 0.9) return [r, g, b];
+          }
+          return [255, 255, 255];
+        };
+        const found: string[] = [];
+        const walker = document.createTreeWalker(document.querySelector('main')!, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const text = (node.textContent ?? '').trim();
+          const element = node.parentElement!;
+          if (!text || !element.getClientRects().length) continue;
+          const [r, g, b] = channels(getComputedStyle(element).color);
+          const a = luminance([r, g, b]);
+          const c = luminance(background(element));
+          const ratio = (Math.max(a, c) + 0.05) / (Math.min(a, c) + 0.05);
+          const size = parseFloat(getComputedStyle(element).fontSize);
+          const bold = Number(getComputedStyle(element).fontWeight) >= 700;
+          if (ratio < (size >= 24 || (size >= 18.66 && bold) ? 3 : 4.5)) found.push(`${text.slice(0, 30)} ${ratio.toFixed(1)}`);
+        }
+        return found;
+      });
+      expect(weak).toEqual([]);
+    },
+  },
 ];
+
+const rules: Rule[] = config.rules.map((entry) => ({ ...implementations.find((rule) => rule.name === entry.name)!, ...entry }));
 
 test('the reference screenshots of the mockup are in the repository', () => {
   for (const tab of tabs) for (const width of widths) expect(existsSync(`${referenceDir}${tab}-${width}.png`), `${tab}-${width}.png`).toBe(true);
+});
+
+test('the rules were not weakened', () => {
+  expect(config.rules.map((rule) => rule.name).sort(), 'rules.json and the checks must list the same rules').toEqual(implementations.map((rule) => rule.name).sort());
+  // Comparison with main (rule removed or postponed, currentPr lowered): scripts/check-mockup-rules.mjs in CI.
 });
 
 for (const width of widths) {
@@ -68,6 +124,8 @@ for (const width of widths) {
         await openTypedAssessment(page, { role: 'admin' });
         await page.goto(`/admin/assessments/${typedAssessmentId}/edit?tab=${tab}`);
         await expect(page.getByRole('main')).toBeVisible();
+        await page.waitForFunction(() => document.querySelector('main') !== null);
+        await page.waitForLoadState('networkidle');
         await page.evaluate(() => document.fonts.ready);
         await rule.check(page, width);
       });

@@ -104,6 +104,11 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      # The rules of the test editor mockup check may only get stricter (apps/e2e/mockup-reference/rules.json).
+      - name: Mockup rules are not weakened
+        if: github.event_name == 'pull_request'
+        run: node scripts/check-mockup-rules.mjs origin/${{ github.base_ref }}
+
       - name: Enforce dependency and static-security gates
         if: always()
         run: |

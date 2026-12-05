@@ -43,6 +43,10 @@ Documentation consistency is invoked through `pnpm docs:consistency:test`; gener
 
 Docs-impact has one narrow exception: a pull request authored by `dependabot[bot]` whose changed files are only `package.json`, `pnpm-lock.yaml` or `.github/workflows/*.yml` is treated as `reviewed-no-change` (dependency update by Dependabot) without a `Docs-Impact:` line. Any other changed file, or any other author, still requires a manual documentation target or the explicit line. Security, audit, Trivy and test gates are not affected.
 
+### Mockup rules of the test editor (PR 626 follow-up)
+
+The browser check `apps/e2e/tests/assessment-mockup-layout.spec.ts` reads its rules from `apps/e2e/mockup-reference/rules.json` (a rule with `fromPr` greater than `currentPr` is skipped until its PR). The step `Mockup rules are not weakened` in `Quality & security` runs `scripts/check-mockup-rules.mjs origin/<base>` on pull requests and fails when a rule is removed, postponed to a later PR, or `currentPr` is lowered, so a change cannot get a green CI by switching a rule off. Rules may only be added or moved earlier. Rollback: remove the step from `ci.yml`.
+
 ### Dependency audit semantics
 
 The blocking decision for npm advisories is made by `scripts/check-dependency-audit.mjs`, not by the exit code of `pnpm audit` (which is non-zero for any finding). HIGH/CRITICAL advisories fail the gate unless covered by an unexpired entry in `audit-exceptions.json`; an expired entry lapses and the advisory blocks again. Fixable advisories are handled with `pnpm.overrides` in the root `package.json`; advisories without a fix need a time-boxed exception. `audit-exceptions.json` applies only to `pnpm audit`, not to Trivy or other scanners.
