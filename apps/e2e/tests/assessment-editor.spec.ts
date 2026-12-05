@@ -70,7 +70,7 @@ test('creates, reorders, previews and publishes a test without exposing saved dr
           // PR 584: the material of the opened question is edited in the block next to the list.
           const side = question.locator('.assessment-editor-material');
           await expect(side.getByRole('heading', { name: 'Материал к вопросу' })).toBeVisible();
-          await side.locator('summary').filter({ hasText: 'Материал' }).first().click();
+          // PR 626: the zone for the picture is shown opened, as in the mockup.
           const material = side.locator('details[open]');
           await material.getByLabel('Ссылка HTTPS или код встраивания').fill('https://youtu.be/dQw4w9WgXcQ');
           await material.getByLabel('Название для экранного диктора').fill('Видео к первому вопросу');
