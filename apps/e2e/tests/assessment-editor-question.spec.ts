@@ -69,7 +69,7 @@ for (const locale of ['ru', 'en', 'kk', 'zh'] as const) test(`question rows and 
 });
 
 // PR 621: rare fields are folded. PR 627: the sample moved to the preview tab, as in the mockup.
-test('points and feedback are folded', async ({ page }) => {
+test('points are folded and the feedback fields are gone from the question card (PR 632)', async ({ page }) => {
   await open(page);
   await page.getByText('+ Новый вопрос', { exact: true }).click();
   await page.getByRole('menuitem', { name: /^Несколько вариантов/ }).click();
@@ -78,6 +78,7 @@ test('points and feedback are folded', async ({ page }) => {
   await question.getByText(/^Дополнительно/).click();
   await expect(question.getByLabel('Баллы', { exact: true })).toBeVisible();
   await expect(question.getByText('Сколько баллов сотрудник получает')).toBeVisible();
+  await expect(question.getByText(/Обратная связь при (верном|неверном) ответе/)).toHaveCount(0);
 });
 
 test('the typed question shows its fields without a sample and fits a phone', async ({ page }) => {

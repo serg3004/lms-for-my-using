@@ -83,7 +83,7 @@ describe('AssessmentResultsService', () => {
       },
     };
     const service = new AssessmentResultsService({
-      assessmentAttempt: { findFirst: async () => ({ ...attempt, answers: [{ ...answer, frozenQuestion }] }) },
+      assessmentAttempt: { findMany: async () => [{ id: attemptId }], findFirst: async () => ({ ...attempt, answers: [{ ...answer, frozenQuestion }] }) },
     } as unknown as PrismaService);
 
     const result = await service.getAttemptResult(attemptId, { id: userId, organizationId, roles: ['learner'] });
@@ -157,6 +157,7 @@ describe('AssessmentResultsService', () => {
     const prisma = {
       assessmentAttempt: {
         findFirst: async () => createAttempt(),
+        findMany: async () => [{ id: attemptId }, { id: 'later-attempt' }],
       },
       membership: {
         findFirst: async () => null,
@@ -166,6 +167,8 @@ describe('AssessmentResultsService', () => {
 
     await expect(service.getAttemptResult(attemptId, userId, organizationId)).resolves.toMatchObject({
       id: attemptId,
+      attemptNumber: 1,
+      attemptsTotal: 2,
       userId,
       percentage: 80,
       passed: true,
@@ -182,6 +185,7 @@ describe('AssessmentResultsService', () => {
   it('hides the correct option unless the assessment opted in to showCorrectAnswers', async () => {
     const prisma = {
       assessmentAttempt: {
+        findMany: async () => [],
         findFirst: async () => createAttempt(userId, false),
       },
       membership: {
@@ -198,6 +202,7 @@ describe('AssessmentResultsService', () => {
   it('exposes the correct option when the assessment has showCorrectAnswers enabled', async () => {
     const prisma = {
       assessmentAttempt: {
+        findMany: async () => [],
         findFirst: async () => createAttempt(userId, true),
       },
       membership: {
@@ -230,7 +235,7 @@ describe('AssessmentResultsService', () => {
       },
     };
     const prisma = {
-      assessmentAttempt: { findFirst: async () => ({ ...attempt, answers: [{ ...answer, frozenQuestion }] }) },
+      assessmentAttempt: { findMany: async () => [{ id: attemptId }], findFirst: async () => ({ ...attempt, answers: [{ ...answer, frozenQuestion }] }) },
     } as unknown as PrismaService;
     const service = new AssessmentResultsService(prisma);
 
@@ -249,7 +254,7 @@ describe('AssessmentResultsService', () => {
       ...base, status: 'in_progress',
       answers: base.answers.map((answer) => ({ ...answer, response: { type: 'short_answer', text: 'learner text' }, question: { ...answer.question, type: 'short_answer', definition: { type: 'short_answer', acceptedAnswers: ['secret key'], caseSensitive: true, whitespace: 'exact' } } })),
     };
-    const prisma = { assessmentAttempt: { findFirst: async () => attempt } } as unknown as PrismaService;
+    const prisma = { assessmentAttempt: { findMany: async () => [], findFirst: async () => attempt } } as unknown as PrismaService;
     const service = new AssessmentResultsService(prisma);
     const pending = await service.getAttemptResult(attemptId, userId, organizationId);
     expect(pending.answers[0]?.correctOptions).toBeUndefined();

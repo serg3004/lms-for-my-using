@@ -69,3 +69,14 @@ for (const [locale, pending, points] of [['en', 'Pending review', '5 points'], [
     expect(await noSideScroll(page)).toBeLessThanOrEqual(0);
   });
 }
+
+// PR 632: a test without questions shows what to do instead of an empty frame.
+test('the preview of a test without questions explains it and leads to the questions', async ({ page }) => {
+  await openTypedAssessment(page, { role: 'admin' });
+  await page.route(`**/api/v1/assessments/${typedAssessmentId}/editor`, (route) => route.fulfill({ json: { assessment, questions: [], draft: null, hasAttempts: false, placements: [], assignments: [] } }));
+  await page.goto(`/admin/assessments/${typedAssessmentId}/edit?tab=preview`);
+  const empty = page.locator('.assessment-preview__empty');
+  await expect(empty.getByText('В тесте пока нет вопросов')).toBeVisible();
+  await empty.getByRole('button', { name: 'Добавить вопрос' }).click();
+  await expect(page.getByTestId('assessment-editor-questions')).toBeVisible();
+});

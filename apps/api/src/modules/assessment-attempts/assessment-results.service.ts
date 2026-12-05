@@ -258,7 +258,17 @@ export class AssessmentResultsService {
         orderBy: assessmentAttemptOrder, select: { id: true, percentage: true, passed: true },
       }) : [];
     const effective = policy.attemptPolicy ? effectiveAssessmentResult(policy.attemptPolicy, history, assessment.passingScore) : undefined;
-    return this.toAttemptResult(attempt, effective, history.length);
+    // PR 632: the result card says which attempt of the employee this is, counted as in the attempt report.
+    const sequence = attempt.longreadRevisionId ? [] : await this.prisma.assessmentAttempt.findMany({
+      where: { organizationId, assessmentId: attempt.assessmentId, userId: attempt.userId, placementId: attempt.placementId,
+        status: { in: ['completed', 'pending_review'] }, countsTowardResults: true, deletedAt: null },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true },
+    });
+    const position = sequence.findIndex(({ id }) => id === attempt.id);
+    return {
+      ...this.toAttemptResult(attempt, effective, history.length),
+      ...(position >= 0 ? { attemptNumber: position + 1, attemptsTotal: sequence.length } : {}),
+    };
   }
 
   async getAnalyticsLayout({ id, organizationId }: TeamScopeActor) {

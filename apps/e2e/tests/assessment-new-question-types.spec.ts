@@ -61,3 +61,22 @@ for (const [type, definition] of [['image_drop', imageDrop], ['card_sort', cardS
   await expect(page.locator('.learner-quiz__question select').first()).toBeVisible();
   expect(await noHorizontalScroll(page)).toBe(true);
 });
+
+// PR 632: the learner screens of the picture and the sorting questions: the navigation never covers the question, the hint has the one small size and
+// nothing leaves the screen at 1280, 768 and 360 px.
+for (const [type, definition] of [['image_drop', imageDrop], ['card_sort', cardSort]] as const) test(`${type}: navigation clear of the question, one hint size, inside the screen (PR 632)`, async ({ page }) => {
+  for (const width of [1280, 768, 360]) {
+    await page.setViewportSize({ width, height: 900 });
+    const questions = await preview(page, type, definition);
+    await startPreview(page, questions);
+    const form = (await page.locator('.learner-quiz__form').boundingBox())!;
+    const nav = (await page.locator('#assessment-question-navigator').boundingBox())!;
+    const overlap = nav.x < form.x + form.width - 1 && nav.x + nav.width > form.x + 1 && nav.y < form.y + form.height - 1 && nav.y + nav.height > form.y + 1;
+    expect(overlap, `navigation overlaps the question at ${width}`).toBe(false);
+    const hint = page.locator('.learner-quiz__hint').first();
+    expect(await hint.evaluate((node) => getComputedStyle(node).fontSize)).toBe('14px');
+    expect((await hint.boundingBox())!.height, `hint is one or two short lines at ${width}`).toBeLessThan(45);
+    const right = await page.locator('.learner-quiz__question').evaluate((node) => Math.max(...[...node.querySelectorAll('*:not(.ui-visually-hidden)')].map((child) => child.getBoundingClientRect().right)));
+    expect(right, `content inside the screen at ${width}`).toBeLessThanOrEqual(width + 1);
+  }
+});

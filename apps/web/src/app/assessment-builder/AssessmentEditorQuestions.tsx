@@ -286,11 +286,7 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
                 {scoringModeSchema.options.map((mode) => <option key={mode} value={mode}>{t(`longreadExercises.${scoringLabels[mode]}`)}</option>)}
               </select>
             </FormField>
-            {(['correctFeedback', 'incorrectFeedback'] as const).map((field) => <div key={field}>
-              <RichTextField id={`${question.id}-${field}`} label={t(`assessments.policy.${field}`)}
-                value={question[field] ?? ''} maxLength={2000} onChange={(value) => changeQuestion(question.id, { [field]: value || null })} />
-              <p className="admin-form__hint">{t(`admin.assessmentBuilder.editor.hints.${field}`)}</p>
-            </div>)}
+            {/* PR 632: the feedback of a question is not edited here any more; the saved texts stay in the data. */}
           </div>
         </details>}
         </>}

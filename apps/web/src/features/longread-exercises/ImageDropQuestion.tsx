@@ -128,8 +128,8 @@ export function ImageDropResponse({ definition, response, onChange, id }: {
   const objectAt = (zoneId: string): DropObject | undefined => definition.objects.find((object) => object.id === placements.find((placement) => placement.zoneId === zoneId)?.objectId);
   const place = (zoneId: string, objectId: string) =>
     onChange({ type: 'image_drop', placements: [...placements.filter((placement) => placement.zoneId !== zoneId), ...(objectId ? [{ zoneId, objectId }] : [])] });
-  return <div style={{ display: 'grid', gap: 12 }}>
-    <p>{t('longreadExercises.dropPlay')}</p>
+  return <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
+    <p className="learner-quiz__hint">{t('longreadExercises.dropPlay')}</p>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
       {definition.objects.map((object, index) => <button key={object.id} type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44, maxWidth: '100%', overflowWrap: 'anywhere' }}
         draggable aria-pressed={picked === object.id} aria-label={objectLabel(object, index, t)} onDragStart={(event) => { event.dataTransfer.setData('text/plain', object.id); setPicked(object.id); }}

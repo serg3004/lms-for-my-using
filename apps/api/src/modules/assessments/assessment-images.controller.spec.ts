@@ -2,6 +2,7 @@ import { jest } from '@jest/globals';
 import { AssessmentImagesController } from './assessment-images.controller.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import type { UploadService } from '../upload/public.js';
+import { rolesMetadataKey } from '../auth/roles.js';
 
 const id = '073d86d6-60cb-4a58-9a7a-e0a73f38a843.png';
 const user = (organizationId: string) => ({ currentUser: { organizationId } }) as AuthenticatedRequest;
@@ -16,6 +17,14 @@ describe('assessment images', () => {
   } as unknown as UploadService);
 
   beforeEach(() => jest.clearAllMocks());
+
+  // PR 632: the class has RolesGuard, so a route without @Roles answers 403 "Missing role policy" to everyone (the picture link of a test did).
+  it('every route has a role policy and an employee may read the picture link', () => {
+    for (const name of ['upload', 'list', 'content', 'read'] as const) {
+      expect(Reflect.getMetadata(rolesMetadataKey, AssessmentImagesController.prototype[name])).toEqual(expect.arrayContaining(['admin']));
+    }
+    expect(Reflect.getMetadata(rolesMetadataKey, AssessmentImagesController.prototype.read)).toContain('learner');
+  });
 
   it('uploads only validated images', async () => {
     const buffer = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l3sAAAAASUVORK5CYII=', 'base64');

@@ -4,7 +4,7 @@ import { memoryStorage } from 'multer';
 import { z } from 'zod';
 import { assessmentImageIdSchema, assessmentImageTypes } from '@lms/shared/longread-media';
 
-import { AuthenticatedAccess, AuthGuard, Roles, RolesGuard, rolePolicies, type AuthenticatedRequest } from '../auth/public.js';
+import { AuthGuard, Roles, RolesGuard, rolePolicies, type AuthenticatedRequest } from '../auth/public.js';
 import { MAX_BUFFERED_UPLOAD_SIZE_BYTES, UploadService, validateUploadFile } from '../upload/public.js';
 
 @Controller('assessment-images')
@@ -45,8 +45,10 @@ export class AssessmentImagesController {
     return new StreamableFile(bytes, { type: assessmentImageTypes[extension] });
   }
 
+  // PR 632: the class has RolesGuard, which does not know @AuthenticatedAccess(), so this endpoint answered 403 "Missing role policy" to everyone and no
+  // picture of a test opened for an employee. Every role that can read a test reads its pictures.
   @Get(':id')
-  @AuthenticatedAccess()
+  @Roles(...rolePolicies.assessmentsRead)
   async read(@Param('id') rawId: string, @Req() request: AuthenticatedRequest) {
     const id = assessmentImageIdSchema.parse(rawId);
     const extension = id.split('.')[1] as keyof typeof assessmentImageTypes;

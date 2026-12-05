@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 632 · Fixed · Pictures of tests open for employees; the module is accepted
+
+- RU · Картинки в вопросах теста снова открываются у сотрудника: ссылка на картинку отвечала всем отказом доступа. Администратору достаточно обновить страницу (Ctrl+Shift+R). Вопросы «картинка с зонами» и «сортировка по карточкам» больше не выходят за край экрана телефона. В результате теста показан номер попытки («Попытка 2 из 3»). В русском интерфейсе над списком тестов сотрудника вместо «Assessments» теперь «Тесты», остальные английские строки раздела переведены. «Обратная связь» убрана из карточки вопроса (сохранённые тексты остаются). Предпросмотр теста без вопросов объясняет, что делать.
+- EN · Pictures in test questions open for employees again: the picture link answered everyone with an access refusal. An administrator only needs to refresh the page (Ctrl+Shift+R). The picture-zone and card-sorting questions no longer run past the edge of a phone screen. The test result shows the attempt number ("Attempt 2 of 3"). The question card no longer has the feedback fields (saved texts stay). The preview of a test without questions says what to do.
+- KK · Тест сұрақтарындағы суреттер қызметкерде қайта ашылады: сурет сілтемесі барлығына рұқсат бермейтін. Әкімшіге бетті жаңарту жеткілікті (Ctrl+Shift+R). «Аймақтары бар сурет» және «Карточкаларды сұрыптау» сұрақтары телефон экранының шетінен шықпайды. Тест нәтижесінде әрекет нөмірі көрсетіледі («2 әрекет, барлығы 3»). Сұрақ карточкасында «Кері байланыс» өрістері жоқ (сақталған мәтіндер қалады). Сұрағы жоқ тесттің алдын ала қарауы не істеу керегін түсіндіреді.
+- ZH · 员工现在可以再次打开测试题中的图片：图片链接之前对所有人返回拒绝访问。管理员只需刷新页面（Ctrl+Shift+R）。“图片区域”和“卡片分类”题目不再超出手机屏幕边缘。测试结果显示尝试序号（“第2次，共3次”）。题目卡片中不再有反馈字段（已保存的文本保留）。没有题目的测试预览会说明下一步该做什么。
+
 ## PR 631 · Changed · Filters of the test analytics and the review queue
 
 - RU · В подробностях по попыткам все фильтры подписаны одним шрифтом, «Самостоятельно» не рвётся посреди слова, кнопка «Применить» не прижата к полю. В проверке ответов подписи полей отделены от самих полей.

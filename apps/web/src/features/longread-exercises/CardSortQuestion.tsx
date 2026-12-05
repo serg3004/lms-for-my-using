@@ -82,8 +82,8 @@ export function CardSortResponse({ definition, response, onChange, id }: {
       {definition.cards.map((card, index) => categoryOf(card.id) === categoryId ? renderCard(card, index) : null)}
     </ul>
   </section>;
-  return <div style={{ display: 'grid', gap: 12 }}>
-    <p>{t('longreadExercises.sortPlay')}</p>
+  return <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
+    <p className="learner-quiz__hint">{t('longreadExercises.sortPlay')}</p>
     <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))' }}>
       {column('pool', t('longreadExercises.unsorted'), '')}
       {definition.categories.map((category) => column(category.id, category.text, category.id))}

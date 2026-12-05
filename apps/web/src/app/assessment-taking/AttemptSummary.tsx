@@ -8,7 +8,7 @@ import './attemptSummary.css';
 
 type Verdict = 'pending' | 'passed' | 'failed';
 /** The preview of the editor has no dates; a finished attempt has them. */
-type SummaryResult = Partial<Pick<AssessmentAttemptResult, 'status' | 'startedAt' | 'completedAt'>>
+type SummaryResult = Partial<Pick<AssessmentAttemptResult, 'status' | 'startedAt' | 'completedAt' | 'attemptNumber' | 'attemptsTotal'>>
   & Pick<AssessmentAttemptResult, 'passed' | 'score' | 'maxScore' | 'percentage' | 'assessment' | 'answers'>;
 
 /** PR 630: the card with the result of an attempt; while a person still grades answers it says so and shows what is already counted. */
@@ -33,6 +33,7 @@ export function AttemptSummary({ result, children }: { result: SummaryResult; ch
       <div><dt>{t('assessments.statAuto')}</dt><dd>{t('assessments.scoreOutOf', { score: result.score, maxScore: result.maxScore })}</dd></div>
       <div><dt>{t('assessments.statWaiting')}</dt><dd>{t('assessments.questionsCount', { count: waiting })}</dd></div>
       {minutes !== null && <div><dt>{t('assessments.statTime')}</dt><dd>{t('assessments.minutesShort', { count: minutes })}</dd></div>}
+      {result.attemptNumber && <div><dt>{t('assessments.statAttempt')}</dt><dd>{t('assessments.attemptOf', { number: result.attemptNumber, total: result.attemptsTotal ?? result.attemptNumber })}</dd></div>}
       <div><dt>{t('assessments.statPassing')}</dt><dd>{result.assessment.passingScore}%</dd></div>
     </dl>
     {children && <div className="attempt-summary__actions">{children}</div>}

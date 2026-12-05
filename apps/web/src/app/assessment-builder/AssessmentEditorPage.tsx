@@ -390,7 +390,7 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
       </>}
       {tab === 'preview' && initial && <>
         <AssessmentEditorPreview key={preview.run} assessment={initial.assessment} content={previewContent} startIndex={preview.index}
-          problems={previewIssues} device={device} onDevice={setDevice} onStart={startPreview} onGo={goToProblem} />
+          problems={previewIssues} device={device} onDevice={setDevice} onStart={startPreview} onGo={goToProblem} onOpenQuestions={() => setTab('questions')} />
       </>}
       {/* PR 544: the feedback form of the test has its own tab and its own save. */}
       {tab === 'feedback' && initial && !survey && <FeedbackFormEditor assessmentId={initial.assessment.id} />}
