@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
@@ -113,17 +112,7 @@ test('the reference screenshots of the mockup are in the repository', () => {
 
 test('the rules were not weakened', () => {
   expect(config.rules.map((rule) => rule.name).sort(), 'rules.json and the checks must list the same rules').toEqual(implementations.map((rule) => rule.name).sort());
-  let base: RuleList | null = null;
-  try {
-    base = JSON.parse(execFileSync('git', ['show', 'origin/main:apps/e2e/mockup-reference/rules.json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })) as RuleList;
-  } catch { /* no main branch to compare with (local run) */ }
-  if (!base) return;
-  expect(config.currentPr, 'currentPr went down').toBeGreaterThanOrEqual(base.currentPr);
-  for (const before of base.rules) {
-    const now = config.rules.find((rule) => rule.name === before.name);
-    expect(now, `rule removed: ${before.name}`).toBeDefined();
-    expect(now!.fromPr, `rule postponed: ${before.name}`).toBeLessThanOrEqual(before.fromPr);
-  }
+  // Comparison with main (rule removed or postponed, currentPr lowered): scripts/check-mockup-rules.mjs in CI.
 });
 
 for (const width of widths) {
