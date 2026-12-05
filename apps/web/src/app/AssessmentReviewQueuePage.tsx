@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import './assessment-builder/assessmentScreens.css';
 import { apiRequest } from '../shared/apiClient.js';
 import { DictationButton } from '../shared/DictationButton.js';
 import { appendDictation } from '../shared/dictation.js';
@@ -79,10 +80,10 @@ export function AssessmentReviewQueuePage() {
     <h1>{t('assessmentReview.title')}</h1>
     {error && <p role="alert">{t('assessmentReview.error')}</p>}
     {saved && !answerId && <p role="status">{t('assessmentReview.saved')}</p>}
-    {answerId ? <Link to={`?${filters}`}>{t('assessmentReview.back')}</Link> : <form key={query} onSubmit={filter} style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'end' }}>
-      <label>{t('assessmentReview.assessment')} <input name="assessment" maxLength={200} defaultValue={params.get('assessment') ?? ''} /></label>
-      <label>{t('assessmentReview.department')} <input name="department" maxLength={200} defaultValue={params.get('department') ?? ''} /></label>
-      <label>{t('assessmentReview.dueBefore')} <input name="dueBefore" type="date" defaultValue={params.get('dueBefore')?.slice(0, 10)} /></label>
+    {answerId ? <Link to={`?${filters}`}>{t('assessmentReview.back')}</Link> : <form key={query} onSubmit={filter} className="assessment-review__filters">
+      <label className="assessment-review__field"><span>{t('assessmentReview.assessment')}</span> <input name="assessment" maxLength={200} defaultValue={params.get('assessment') ?? ''} /></label>
+      <label className="assessment-review__field"><span>{t('assessmentReview.department')}</span> <input name="department" maxLength={200} defaultValue={params.get('department') ?? ''} /></label>
+      <label className="assessment-review__field"><span>{t('assessmentReview.dueBefore')}</span> <input name="dueBefore" type="date" defaultValue={params.get('dueBefore')?.slice(0, 10)} /></label>
       <button className="learner-btn learner-btn--secondary" type="submit">{t('assessmentReview.filter')}</button>
     </form>}
     {queue && !queue.answers.length && <p>{t('assessmentReview.empty')}</p>}
@@ -106,9 +107,9 @@ export function AssessmentReviewQueuePage() {
         <h2>{answer.question}</h2>
         <p>{answer.employee.firstName} {answer.employee.lastName} · {answer.assessment}</p>
         <p style={{ whiteSpace: 'pre-wrap' }}>{answer.response}</p>
-        {answer.canReview && <form onSubmit={(event) => void review(event, answer)}>
-          <p><label>{t('assessmentReview.score', { max: answer.maxScore })} <input name="score" type="number" min={0} max={answer.maxScore} step={1} required /></label></p>
-          <p><label>{t('assessmentReview.comment')} <textarea name="comment" maxLength={4000} ref={commentRef} rows={4} style={{ maxWidth: '100%' }} /></label></p>
+        {answer.canReview && <form className="assessment-review__form" onSubmit={(event) => void review(event, answer)}>
+          <p><label className="assessment-review__field"><span>{t('assessmentReview.score', { max: answer.maxScore })}</span> <input name="score" type="number" min={0} max={answer.maxScore} step={1} required /></label></p>
+          <p><label className="assessment-review__field"><span>{t('assessmentReview.comment')}</span> <textarea name="comment" maxLength={4000} ref={commentRef} rows={4} style={{ maxWidth: '100%' }} /></label></p>
           {dictation && <p><DictationButton id="assessment-review-comment" onText={(text) => { if (commentRef.current) commentRef.current.value = appendDictation(commentRef.current.value, text, 4000); }} /></p>}
           <button className="learner-btn learner-btn--primary" type="submit" disabled={saving}>{t('assessmentReview.save')}</button>
         </form>}

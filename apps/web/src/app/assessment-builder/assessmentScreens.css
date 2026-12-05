@@ -1,0 +1,39 @@
+/* PR 631: filters of the analytics and the review queue: one label look, a gap between a label and its field, no word split inside a cell. */
+.assessment-analytics__field,
+.assessment-review__field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.assessment-analytics__field > span,
+.assessment-review__field > span {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.assessment-analytics__attempt {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.assessment-analytics__place {
+  hyphens: none;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.assessment-review__filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.assessment-review__form {
+  display: grid;
+  gap: 16px;
+  max-width: 48rem;
+}
