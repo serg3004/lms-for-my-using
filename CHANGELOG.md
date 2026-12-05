@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 633 · Changed · Longread screens are checked against the mockup in CI
+
+- RU · Экраны лонгридов (библиотека, редактор, чтение, аналитика) теперь автоматически сверяются с макетом: нет горизонтальной прокрутки, эталонные снимки и геометрия макета лежат в репозитории. Для пользователей ничего не меняется; список расхождений записан в план.
+- EN · Longread screens (library, editor, reader, analytics) are now checked against the mockup automatically: no sideways scroll, and the reference snapshots and the mockup geometry are in the repository. Nothing changes for users; the list of differences is recorded in the plan.
+- KK · Лонгрид экрандары (кітапхана, редактор, оқу, аналитика) енді макетпен автоматты түрде салыстырылады: көлденең айналдыру жоқ, эталон суреттер мен макет геометриясы репозиторийде. Пайдаланушылар үшін ештеңе өзгермейді; айырмашылықтар тізімі жоспарға жазылған.
+- ZH · 长文（资料库、编辑器、阅读、分析）页面现在会自动与设计稿比对：没有横向滚动，参考截图和设计稿几何数据已存入仓库。对用户没有变化；差异清单已写入计划。
+
 ## PR 632 · Fixed · Pictures of tests open for employees; the module is accepted
 
 - RU · Картинки в вопросах теста снова открываются у сотрудника: ссылка на картинку отвечала всем отказом доступа. Администратору достаточно обновить страницу (Ctrl+Shift+R). Вопросы «картинка с зонами» и «сортировка по карточкам» больше не выходят за край экрана телефона. В результате теста показан номер попытки («Попытка 2 из 3»). В русском интерфейсе над списком тестов сотрудника вместо «Assessments» теперь «Тесты», остальные английские строки раздела переведены. «Обратная связь» убрана из карточки вопроса (сохранённые тексты остаются). Предпросмотр теста без вопросов объясняет, что делать.
