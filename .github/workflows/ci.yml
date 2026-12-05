@@ -104,6 +104,9 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Web proxy sends API requests with a file extension to the API
+        run: pnpm nginx:test
+
       # The rules of the test editor mockup check may only get stricter (apps/e2e/mockup-reference/rules.json).
       - name: Mockup rules are not weakened
         if: github.event_name == 'pull_request'
