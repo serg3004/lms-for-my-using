@@ -19,6 +19,19 @@ const widths = [1366, 1920] as const;
 
 type Rule = { name: string; check: (page: Page, key: string) => Promise<void> };
 
+async function cardRow(page: Page) {
+  return page.evaluate(() => {
+    const selector = '.assessment-card, .assessment-editor-outline, .assessment-screens__block, .assessment-screens__sample, .assessment-editor-list > li:has([data-open]), .assessment-preview__frame';
+    const area = document.querySelector('.assessment-skin')!.getBoundingClientRect();
+    const boxes = [...document.querySelectorAll(selector)]
+      .filter((element) => element.getClientRects().length && !element.parentElement!.closest(selector))
+      .map((element) => { const r = element.getBoundingClientRect(); return { x: (r.left - area.left) / area.width, w: r.width / area.width, top: Math.round(r.top) }; });
+    const firstTop = Math.min(...boxes.map((box) => box.top));
+    const row = boxes.filter((box) => Math.abs(box.top - firstTop) < 4);
+    return { columns: row.length, fill: Math.max(...boxes.map((box) => box.x + box.w)), row };
+  });
+}
+
 const implementations: Rule[] = [
   {
     name: 'the page does not scroll sideways',
@@ -28,7 +41,7 @@ const implementations: Rule[] = [
   },
   {
     // 14 px for text; badges, captions in capitals and the contents list of the questions may be 12 px, as in the mockup.
-    name: 'the text is readable',
+    name: 'all text is at least 14 px',
     check: async (page) => {
       const small = await page.evaluate(() => {
         const found: string[] = [];
@@ -80,25 +93,25 @@ const implementations: Rule[] = [
     },
   },
   {
-    // The cards of the tab: how many stand in the first row, where they stand and how wide they are, against the mockup at the same width.
+    name: 'the cards stand side by side',
+    check: async (page, key) => {
+      expect((await cardRow(page)).columns, 'cards in the first row').toBe(reference[key]!.columns);
+    },
+  },
+  {
+    name: 'the content uses the width of the page',
+    check: async (page, key) => {
+      expect((await cardRow(page)).fill, 'right edge of the content').toBeGreaterThan(reference[key]!.fill - 0.1);
+    },
+  },
+  {
+    // Where the cards of the first row stand and how wide they are, against the mockup at the same width.
     name: 'the layout follows the mockup',
     check: async (page, key) => {
-      const expected = reference[key]!;
-      const actual = await page.evaluate(() => {
-        const selector = '.assessment-card, .assessment-editor-outline, .assessment-screens__block, .assessment-screens__sample, .assessment-editor-list > li:has([data-open]), .assessment-preview__frame';
-        const area = document.querySelector('.assessment-skin')!.getBoundingClientRect();
-        const boxes = [...document.querySelectorAll(selector)]
-          .filter((element) => element.getClientRects().length && !element.parentElement!.closest(selector))
-          .map((element) => { const r = element.getBoundingClientRect(); return { x: (r.left - area.left) / area.width, w: r.width / area.width, top: Math.round(r.top) }; });
-        const firstTop = Math.min(...boxes.map((box) => box.top));
-        const row = boxes.filter((box) => Math.abs(box.top - firstTop) < 4);
-        return { columns: row.length, fill: Math.max(...boxes.map((box) => box.x + box.w)), row };
-      });
-      expect(actual.columns, 'cards in the first row').toBe(expected.columns);
-      expect(actual.fill, 'right edge of the content').toBeGreaterThan(expected.fill - 0.1);
-      expected.firstRow.forEach((card, index) => {
-        expect(Math.abs(actual.row[index]!.x - card.x), `card ${index + 1} position`).toBeLessThanOrEqual(0.1);
-        expect(Math.abs(actual.row[index]!.w - card.w), `card ${index + 1} width`).toBeLessThanOrEqual(0.1);
+      const { row } = await cardRow(page);
+      reference[key]!.firstRow.forEach((card, index) => {
+        expect(Math.abs(row[index]!.x - card.x), `card ${index + 1} position`).toBeLessThanOrEqual(0.1);
+        expect(Math.abs(row[index]!.w - card.w), `card ${index + 1} width`).toBeLessThanOrEqual(0.1);
       });
     },
   },

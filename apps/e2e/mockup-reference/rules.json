@@ -6,7 +6,15 @@
       "fromPr": 626
     },
     {
-      "name": "the text is readable",
+      "name": "all text is at least 14 px",
+      "fromPr": 627
+    },
+    {
+      "name": "the content uses the width of the page",
+      "fromPr": 627
+    },
+    {
+      "name": "the cards stand side by side",
       "fromPr": 627
     },
     {
