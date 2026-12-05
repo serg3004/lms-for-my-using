@@ -266,9 +266,26 @@
   display: none;
 }
 
-.assessment-skin .assessment-editor-list > li {
+.assessment-skin .edit-layout > .assessment-editor-list > li {
   padding: 20px;
   border-radius: 12px;
+}
+
+/* The sample block is gone from the card: options take the full width. */
+.assessment-skin .assessment-editor-typed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.assessment-skin .assessment-editor-typed .assessment-editor-list {
+  grid-column: 1;
+}
+
+.assessment-skin .assessment-editor-typed .assessment-editor-list > li {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
 }
 
 .assessment-skin .assessment-editor-outline {
