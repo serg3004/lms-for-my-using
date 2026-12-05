@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 626 · Fixed · Pictures of tests open in the editor and for employees
+
+- RU · Картинки теста снова открываются: адреса вида «…/<номер>.png» и «…/<номер>.jpg» веб-прокси принимал за файлы сайта, а не за запросы к API, поэтому ссылка на картинку не приходила («ответ сервера 0»). Администратору ничего менять не нужно, достаточно обновить страницу (Ctrl+Shift+R).
+- EN · Pictures of tests open again: addresses ending in ".png" or ".jpg" were taken by the web proxy for site files instead of API requests, so the link to the picture never arrived ("server answer 0"). Administrators need to change nothing; reload the page (Ctrl+Shift+R).
+- KK · Тест суреттері қайта ашылады: «.png» және «.jpg» аяқталатын мекенжайларды веб-прокси API сұрауы емес, сайт файлдары деп қабылдап, сурет сілтемесі келмей жатты («сервер жауабы 0»). Әкімшіге ештеңе өзгертудің қажеті жоқ, бетті жаңарту жеткілікті (Ctrl+Shift+R).
+- ZH · 测试图片可以再次打开：以“.png”或“.jpg”结尾的地址曾被网页代理当作站点文件而不是 API 请求，因此图片链接一直没有返回（“服务器响应 0”）。管理员无需任何设置，刷新页面即可（Ctrl+Shift+R）。
+
 ## PR 627 · Changed · The test editor looks like the mockup
 
 - RU · Редактор теста оформлен по макету: цвета, шрифты Inter и Space Grotesk, вкладки с подчёркиванием, карточки в две колонки на ноутбуке и в три на широком экране, открытый вопрос на всю ширину с «Содержанием» слева. Остальные разделы не менялись. Отдельное действие «Редактировать» у вопросов убрано: первый вопрос открыт сразу, остальные открываются из «Содержания».
