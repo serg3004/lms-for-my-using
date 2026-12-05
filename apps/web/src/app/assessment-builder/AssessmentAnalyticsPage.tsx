@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import './assessmentScreens.css';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 
@@ -138,7 +139,7 @@ function AssessmentAnalyticsContent({ base, reportBase }: { base: string; report
   };
   const select = (field: string, choices: Choice[]) => {
     const selected = search.get(field) ?? '';
-    return <label style={{ display: 'grid', gap: 4 }}>{t(`assessmentAnalytics.${field}`)}
+    return <label className="assessment-analytics__field"><span>{t(`assessmentAnalytics.${field}`)}</span>
       <select className="ds-input" value={selected} onChange={(event) => update(field, event.target.value)}>
         <option value="">{t('assessmentAnalytics.all')}</option>
         {selected && !choices.some(({ id }) => id === selected) && <option value={selected}>{selected}</option>}
@@ -151,7 +152,7 @@ function AssessmentAnalyticsContent({ base, reportBase }: { base: string; report
     { key: 'name', label: t('assessmentAnalytics.userId'), priority: 'primary', render: ({ name }) => name },
     { key: 'department', priority: 'secondary', label: t('assessmentAnalytics.departmentId'), render: ({ department }) => department ?? '—' },
     { key: 'date', priority: 'secondary', label: t('assessmentAnalytics.date'), render: ({ date }) => date },
-    { key: 'place', priority: 'secondary', label: t('assessmentAnalytics.place'), render: ({ place }) => t(`assessmentAnalytics.${place}`) },
+    { key: 'place', priority: 'secondary', label: t('assessmentAnalytics.place'), render: ({ place }) => <span className="assessment-analytics__place">{t(`assessmentAnalytics.${place}`)}</span> },
     { key: 'score', label: t('assessmentAnalytics.score'), priority: 'primary', render: ({ score, maxScore, percentage }) => `${score}/${maxScore} · ${percentage}%` },
     { key: 'status', priority: 'secondary', label: t('assessmentAnalytics.status'), render: ({ passed }) => t(passed ? 'assessmentAnalytics.passed' : 'assessmentAnalytics.failed') },
     { key: 'attempt', priority: 'secondary', label: t('assessmentAnalytics.attemptId'), render: ({ id }) =>
@@ -183,7 +184,7 @@ function AssessmentAnalyticsContent({ base, reportBase }: { base: string; report
     {details && <Link to={`${base}?${new URLSearchParams({ ...Object.fromEntries(filters), assessment: id })}`}>{t('assessmentAnalytics.title')}</Link>}
     {views}
     {(!details || id) && <Card><div style={grid}>
-    {!details && <label style={{ display: 'grid', gap: 4 }}>{t('assessmentAnalytics.assessment')}
+    {!details && <label className="assessment-analytics__field"><span>{t('assessmentAnalytics.assessment')}</span>
       <select className="ds-input" value={id} onChange={(event) => update('assessment', event.target.value)}>
         <option value="">{t('assessmentAnalytics.choose')}</option>
         {catalog.state.status === 'loaded' && catalog.state.data.map((test) => <option key={test.id} value={test.id}>{test.title}</option>)}
@@ -192,18 +193,18 @@ function AssessmentAnalyticsContent({ base, reportBase }: { base: string; report
     {catalog.state.status === 'error' && !details && <PageState variant="error" message={error} action={<button type="button" onClick={() => void catalog.reload()}>{t('assessmentAnalytics.retry')}</button>} />}
     {id && <>
       <FilterDropdown label={t('assessmentAnalytics.period')} value={[search.get('from'), search.get('to')].filter(Boolean).join(' – ') || t('assessmentAnalytics.all')}>
-        {(['from', 'to'] as const).map((field) => <label key={field} style={{ display: 'grid', gap: 4 }}>{t(`assessmentAnalytics.${field}`)}
+        {(['from', 'to'] as const).map((field) => <label key={field} className="assessment-analytics__field"><span>{t(`assessmentAnalytics.${field}`)}</span>
           <input type="date" className="ds-input" value={search.get(field) ?? ''} onChange={(event) => update(field, event.target.value)} />
         </label>)}
       </FilterDropdown>
       {select('departmentId', data?.filters.departments ?? [])}
       {select('userId', data?.filters.employees ?? [])}
       {select('groupId', data?.filters.groups ?? [])}
-      <form key={search.get('attemptId') ?? ''} style={{ display: 'grid', gap: 6, justifyItems: 'start' }} onSubmit={(event) => {
+      <form key={search.get('attemptId') ?? ''} className="assessment-analytics__attempt" onSubmit={(event) => {
         event.preventDefault();
         update('attemptId', String(new FormData(event.currentTarget).get('attemptId') ?? '').trim());
       }}>
-        <label style={{ display: 'grid', gap: 4, width: '100%' }}>{t('assessmentAnalytics.attemptId')}
+        <label className="assessment-analytics__field" style={{ width: '100%' }}><span>{t('assessmentAnalytics.attemptId')}</span>
           <input className="ds-input" name="attemptId" pattern="[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}" defaultValue={search.get('attemptId') ?? ''} />
         </label>
         <button className="ds-button ds-button--secondary" type="submit">{t('assessmentAnalytics.apply')}</button>

@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 631 · Changed · Filters of the test analytics and the review queue
+
+- RU · В подробностях по попыткам все фильтры подписаны одним шрифтом, «Самостоятельно» не рвётся посреди слова, кнопка «Применить» не прижата к полю. В проверке ответов подписи полей отделены от самих полей.
+- EN · In the attempt details every filter label has one look, "Standalone" no longer breaks in the middle of a word, and the "Apply" button is no longer pressed against the field. In the answer review the labels are separated from their fields.
+- KK · Талпыныс бойынша егжей-тегжейде барлық сүзгі жазбасы бірдей көрінеді, «Өздігінен» сөзі ортасынан бөлінбейді, «Қолдану» түймесі өріске жабыспайды. Жауаптарды тексеруде жазбалар өрістерден бөлек тұр.
+- ZH · 尝试详情中所有筛选标签样式一致，“独立”不再从词中间断开，“应用”按钮不再紧贴输入框。答案审核中，标签与输入框之间留有间距。
+
 ## PR 630 · Changed · Employee screens: start card, points in words, result while a person checks
 
 - RU · У сотрудника: экран начала с числом вопросов, временем, проходным баллом и попытками и кнопкой «Начать тест»; «балл» вместо «pt»; «Отметить, чтобы вернуться» не налезает на ответы; у вопроса с пропусками не показывается служебный номер. Пока ручные ответы не проверены, результат показывает «Ожидает проверки», набранное автоматически, число ждущих вопросов и время, а «Разбор ответов» — список ответов с отметками «проверено автоматически» и «ждёт проверки». Вопрос и навигация используют ширину экрана.
