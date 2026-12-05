@@ -306,7 +306,7 @@ jobs:
       - name: Start MinIO
         run: |
           docker run -d --name minio -p 9000:9000 -e MINIO_ROOT_USER=minioadmin -e MINIO_ROOT_PASSWORD=minioadmin \
-            minio/minio:RELEASE.2025-04-22T22-12-26Z server /data
+            minio/minio:RELEASE.2024-12-18-13-15-44 server /data
           for attempt in $(seq 1 30); do
             if curl -fs http://127.0.0.1:9000/minio/health/ready; then exit 0; fi
             sleep 2
