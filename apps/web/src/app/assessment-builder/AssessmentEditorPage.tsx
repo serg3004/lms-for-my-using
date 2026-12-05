@@ -2,7 +2,7 @@ import { assessmentPresentationSchema, type AssessmentPresentation } from '@lms/
 import { AssessmentPresentationFields } from './AssessmentPresentationFields.js';
 import { AssessmentQuestionBank } from './AssessmentQuestionBank.js';
 import { assessmentPolicySchema, type AssessmentPolicy } from '@lms/shared/assessment-policy';
-import { AssessmentPolicyFields } from './AssessmentPolicyFields.js';
+import { AssessmentPolicyFields, CheckField } from './AssessmentPolicyFields.js';
 import { questionDefinitionSchema } from '@lms/shared/assessment-question-types';
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -57,15 +57,21 @@ export function AssessmentEditorPage() {
 function Usage({ document }: { document: EditorDocument }) {
   const { t } = useTranslation();
   if (!document.placements.length && !document.assignments.length) return <p>{t('admin.assessmentBuilder.editor.noUsage')}</p>;
-  return <ul className="assessment-usage">
-    {document.placements.map((placement) => <li key={placement.id}>
-      {t(`admin.assessmentBuilder.editor.${placement.longreadBlockId ? 'longread' : placement.lesson ? 'lesson' : 'course'}`)}
-      {' · '}{[placement.course?.title, placement.lesson?.title].filter(Boolean).join(' / ')}
-    </li>)}
-    {document.assignments.map(({ userId, user, dueAt }) => <li key={userId}>
-      {t('admin.assessmentBuilder.editor.assignment')} · {user.firstName} {user.lastName} · {formatDate(dueAt)}
-    </li>)}
-  </ul>;
+  return <div className="assessment-usage-wrap"><table className="assessment-usage">
+    <thead><tr><th scope="col">{t('admin.assessmentBuilder.editor.usageWhere')}</th><th scope="col">{t('admin.assessmentBuilder.editor.usageType')}</th><th scope="col">{t('admin.assessmentBuilder.editor.usageDue')}</th></tr></thead>
+    <tbody>
+      {document.placements.map((placement) => <tr key={placement.id}>
+        <td>{[placement.course?.title, placement.lesson?.title].filter(Boolean).join(' / ')}</td>
+        <td>{t(`admin.assessmentBuilder.editor.${placement.longreadBlockId ? 'longread' : placement.lesson ? 'lesson' : 'course'}`)}</td>
+        <td>—</td>
+      </tr>)}
+      {document.assignments.map(({ userId, user, dueAt }) => <tr key={userId}>
+        <td>{user.firstName} {user.lastName}</td>
+        <td>{t('admin.assessmentBuilder.editor.assignment')}</td>
+        <td>{formatDate(dueAt)}</td>
+      </tr>)}
+    </tbody>
+  </table></div>;
 }
 
 function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | null; initialTab: Tab; listLink: string }) {
@@ -352,10 +358,10 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
           <h3>{label('settingsRun')}</h3>
           {!survey && <AssessmentPolicyFields group="run" policy={policy} onChange={setPolicy} legacyReveal={form.showCorrectAnswers} />}
           {(survey ? ['randomizeOrder'] as const : ['availableAfterCourseCompletion', 'randomizeOrder'] as const).map((field) =>
-            <label key={field} className="admin-checkbox-field">
+            <CheckField key={field} hint={label(`${field === 'availableAfterCourseCompletion' ? 'availableAfterCompletion' : field}Hint`)}
+              label={t(`admin.assessmentBuilder.${field === 'availableAfterCourseCompletion' ? 'availableAfterCompletion' : field}`)}>
               <input type="checkbox" checked={form[field]} onChange={(event) => change(field, event.target.checked)} />
-              {t(`admin.assessmentBuilder.${field === 'availableAfterCourseCompletion' ? 'availableAfterCompletion' : field}`)}
-            </label>)}
+            </CheckField>)}
         </section>
         {!survey && <section className="assessment-card assessment-settings__group">
           <h3>{label('settingsExtra')}</h3>
