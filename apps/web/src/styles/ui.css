@@ -362,10 +362,6 @@
   color: var(--color-warning, #8a4b05);
 }
 
-.learner-quiz__question-header {
-  flex-wrap: wrap;
-}
-
 /* The start screen: a card with the facts of the test, the button on a line of its own. */
 .learner-start {
   display: grid;
@@ -457,6 +453,7 @@
 
 .learner-quiz__question-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 12px;
   margin-bottom: 12px;
