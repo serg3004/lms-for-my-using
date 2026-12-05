@@ -755,6 +755,8 @@
         "marker": { "manual": "人工评分", "material": "素材" },
         "questionMaterial": "题目素材",
         "settingsMain": "基本",
+        "cardGeneral": "常规",
+        "cardParams": "参数",
         "settingsRun": "作答方式",
         "settingsExtra": "附加",
         "settingsPeople": "共同作者与创建者",

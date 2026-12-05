@@ -114,7 +114,6 @@ test('creates, reorders, previews and publishes a test without exposing saved dr
       expect(await json(request.get(endpoint, { headers }))).toMatchObject({ status: 'published', timeLimitMinutes: 12, policy: { attemptPolicy: 'best', showFeedback: true } });
 
       await page.getByRole('button', { name: 'Вопросы', exact: true }).click();
-      await questions.first().getByRole('button', { name: 'Редактировать' }).click();
       await questions.first().getByRole('textbox').first().fill('Изменённый вопрос');
       await page.getByRole('button', { name: 'Сохранить изменения', exact: true }).click();
       const confirmation = page.getByRole('dialog');

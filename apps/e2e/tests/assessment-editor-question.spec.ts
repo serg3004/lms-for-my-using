@@ -87,7 +87,6 @@ test('points and feedback are folded and the sample follows the options', async 
 test('the typed question shows a sample next to its fields and stacks it on a phone', async ({ page }) => {
   await open(page);
   const question = page.getByTestId('assessment-editor-questions').locator(':scope > ol > li').first();
-  await question.getByRole('button', { name: 'Редактировать' }).click();
   const sample = question.locator('.assessment-editor-sample');
   await expect(sample).toContainText('Проверить оборудование');
   await page.setViewportSize({ width: 2000, height: 900 });

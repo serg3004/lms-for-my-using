@@ -755,6 +755,8 @@
         "marker": { "manual": "адам тексереді", "material": "материал" },
         "questionMaterial": "Сұрақ материалы",
         "settingsMain": "Негізгі",
+        "cardGeneral": "Жалпы",
+        "cardParams": "Параметрлер",
         "settingsRun": "Тапсыру",
         "settingsExtra": "Қосымша",
         "settingsPeople": "Тең авторлар және құрастырушы",

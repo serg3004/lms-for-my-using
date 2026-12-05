@@ -19,7 +19,6 @@ test('the author edits a typed question and previews its response controls', asy
   await page.getByRole('menuitem', { name: 'Вопросы', exact: true }).click();
   await expect(page).toHaveURL(/\/edit\?tab=questions/);
   const questions = page.getByTestId('assessment-editor-questions');
-  await questions.getByRole('button', { name: 'Редактировать' }).click();
   await questions.getByRole('textbox', { name: 'Текст вопроса' }).fill('Порядок действий при проверке');
   await questions.getByRole('button', { name: 'С этого вопроса' }).click();
   await expect(page.getByText('Порядок действий при проверке')).toBeVisible();

@@ -93,11 +93,11 @@ export function FeedbackFormEditor({ assessmentId }: { assessmentId: string }) {
     return checked ? formOf(checked) : null;
   };
 
-  return <div className="admin-form" style={{ display: 'grid', gap: 16, minWidth: 0 }}>
-    <section style={{ display: 'grid', gap: 12 }}>
-      <h2 style={{ margin: 0 }}>{label('editor.title')}</h2>
-      <p className="admin-form__hint" style={{ margin: 0 }}>{label('editor.hint')}</p>
-      <fieldset disabled={busy} style={{ border: 0, padding: 0, margin: 0, display: 'grid', gap: 12, minWidth: 0 }}>
+  return <div className="admin-form assessment-cards assessment-cards--two" style={{ minWidth: 0 }}>
+    <fieldset disabled={busy} style={{ border: 0, padding: 0, margin: 0, display: 'contents' }}>
+      <section className="assessment-card">
+        <h3 style={{ margin: 0 }}>{label('editor.title')}</h3>
+        <p className="admin-form__hint" style={{ margin: 0 }}>{label('editor.hint')}</p>
         <label className="admin-checkbox-field">
           <input type="checkbox" checked={state.enabled} onChange={(event) => change({ enabled: event.target.checked })} />
           {label('editor.enable')}
@@ -112,7 +112,8 @@ export function FeedbackFormEditor({ assessmentId }: { assessmentId: string }) {
         <label className="admin-field">{label('editor.thanks')}
           <textarea value={state.thanks} maxLength={1000} rows={2} style={{ width: '100%', boxSizing: 'border-box' }} onChange={(event) => change({ thanks: event.target.value })} />
         </label>
-
+      </section>
+      <section className="assessment-card">
         <h3 style={{ margin: 0 }}>{label('editor.questions')}</h3>
         {state.questions.length === 0 && <p role="status">{label('editor.empty')}</p>}
         {state.questions.map((question, index) => {
@@ -163,11 +164,11 @@ export function FeedbackFormEditor({ assessmentId }: { assessmentId: string }) {
           <Button type="button" style={touch} onClick={() => void save()}>{label('editor.save')}</Button>
           {message && <span role={message.error ? 'alert' : 'status'}>{message.text}</span>}
         </div>
-      </fieldset>
-    </section>
+      </section>
+    </fieldset>
 
-    <section style={{ display: 'grid', gap: 12 }} aria-labelledby={`${assessmentId}-templates`}>
-      <h2 id={`${assessmentId}-templates`} style={{ margin: 0 }}>{label('templates.title')}</h2>
+    <section className="assessment-card" aria-labelledby={`${assessmentId}-templates`}>
+      <h3 id={`${assessmentId}-templates`} style={{ margin: 0 }}>{label('templates.title')}</h3>
       <p className="admin-form__hint" style={{ margin: 0 }}>{label('templates.hint')}</p>
       <fieldset disabled={busy} style={{ border: 0, padding: 0, margin: 0, display: 'grid', gap: 12, minWidth: 0 }}>
         <div>

@@ -1,0 +1,419 @@
+/* PR 627: the look of the test editor follows the mockup "Редактор тестов ЛМС" (apps/e2e/mockup-reference/assessment-editor/).
+   The values are the tokens of the mockup; they apply only inside the wrapper, the other sections of the app keep their theme. */
+.assessment-skin {
+  --color-background: #f3f5f9;
+  --color-surface: #fff;
+  --color-surface-muted: #f7f8fb;
+  --color-surface-secondary: #f7f8fb;
+  --color-border: #dde2ec;
+  --color-text: #1b2333;
+  --color-text-muted: #5d6980;
+  --color-text-subtle: #5d6980;
+  --color-primary: #2f5bea;
+  --color-primary-hover: #2549c8;
+  --color-accent-soft: #e8eeff;
+  --color-success: #1a8f5a;
+  --color-success-bg: #e3f5ec;
+  --color-warning: #b4690e;
+  --color-warning-bg: #fdf1de;
+  --color-danger: #c23a3a;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --skin-font: 'Inter Variable', Inter, system-ui, sans-serif;
+  --skin-head: 'Space Grotesk Variable', 'Inter Variable', Inter, system-ui, sans-serif;
+  max-inline-size: 1680px;
+  margin-inline: auto;
+  font-family: var(--skin-font);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .assessment-skin {
+  --color-background: #0f141f;
+  --color-surface: #171e2c;
+  --color-surface-muted: #1c2535;
+  --color-surface-secondary: #1c2535;
+  --color-border: #2b3649;
+  --color-text: #e8ecf5;
+  --color-text-muted: #9aa6bd;
+  --color-text-subtle: #9aa6bd;
+  --color-primary: #7b9bff;
+  --color-primary-hover: #9bb3ff;
+  --color-accent-soft: #1f2c52;
+  --color-success: #4cc58a;
+  --color-success-bg: #14302a;
+  --color-warning: #e8a64a;
+  --color-warning-bg: #3a2c14;
+  --color-danger: #ef7676;
+}
+
+.admin-shell:has(.assessment-skin) {
+  background: #f3f5f9;
+}
+
+:root[data-theme='dark'] .admin-shell:has(.assessment-skin) {
+  background: #0f141f;
+}
+
+/* The header: the title, the state and the actions in one row. */
+.assessment-skin .admin-topbar {
+  align-items: center;
+  flex-wrap: wrap;
+  margin-block: 4px 12px;
+}
+
+.assessment-skin .admin-topbar > div:first-child {
+  display: flex;
+  flex: 1 1 260px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-inline-size: 0;
+}
+
+.assessment-skin .admin-topbar h1 {
+  margin: 0;
+  font: 600 22px/1.3 var(--skin-head);
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.assessment-skin .admin-topbar p {
+  margin: 0;
+}
+
+.assessment-skin fieldset.admin-form {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.assessment-skin h1,
+.assessment-skin h2,
+.assessment-skin h3 {
+  font-family: var(--skin-head);
+}
+
+.assessment-skin input,
+.assessment-skin select,
+.assessment-skin textarea,
+.assessment-skin button {
+  font-family: inherit;
+}
+
+/* The tabs of the editor: plain text with an underline, as in the mockup. */
+.assessment-skin .admin-builder-tabbar__actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 2px;
+  overflow-x: auto;
+  padding: 0;
+  margin: 0 0 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.assessment-skin .admin-builder-tabbar__actions > button {
+  min-block-size: 0;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--color-text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.assessment-skin .admin-builder-tabbar__actions > button[aria-pressed='true'] {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}
+
+/* A tab is a grid of cards side by side: two columns on a laptop, three on a wide screen. */
+.assessment-skin .assessment-editor-panel {
+  max-inline-size: none;
+}
+
+.assessment-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+.assessment-card,
+.assessment-skin .assessment-settings__group {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-inline-size: 0;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: none;
+}
+
+.assessment-card > h3,
+.assessment-skin .assessment-settings__group > h3 {
+  margin: 0;
+  font: 600 16px/1.3 var(--skin-head);
+}
+
+.assessment-skin .assessment-settings {
+  display: grid;
+  max-inline-size: none;
+}
+
+.assessment-skin input:not([type='checkbox'], [type='radio']),
+.assessment-skin select,
+.assessment-skin textarea {
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+/* Text rules: one size, readable labels and hints. */
+.assessment-skin label,
+.assessment-skin .admin-field {
+  font-weight: 500;
+}
+
+.assessment-skin small,
+.assessment-skin .admin-form__hint,
+.assessment-skin .assessment-editor-help {
+  color: var(--color-text-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.assessment-skin .admin-checkbox-field {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+/* Screens and look: the cards on the left, the sample on the right. */
+.assessment-skin .assessment-screens {
+  max-inline-size: none;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 16px;
+}
+
+.assessment-skin .assessment-screens__fields {
+  gap: 16px;
+}
+
+.assessment-skin .assessment-screens__block {
+  gap: 16px;
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.assessment-skin .assessment-screens__block h3 {
+  font: 600 16px/1.3 var(--skin-head);
+}
+
+.assessment-skin .assessment-screens__sample {
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface-muted);
+}
+
+.assessment-skin .assessment-screens__screen {
+  justify-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.assessment-skin .assessment-screens__screen h4 {
+  font: 600 20px/1.3 var(--skin-head);
+}
+
+.assessment-skin .assessment-screens__button {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+/* The picture drop zone: a quiet dashed field, the text is not a heading. */
+.assessment-skin .image-drop {
+  padding: 16px;
+  border: 2px dashed var(--color-border);
+  border-radius: 10px;
+  color: var(--color-text-muted);
+  font-size: 15px;
+  font-weight: 400;
+  text-align: center;
+}
+
+.assessment-skin .image-drop:hover,
+.assessment-skin .image-drop[data-dragging='true'] {
+  border-color: var(--color-primary);
+}
+
+/* Questions: the contents on the left, the opened question takes the rest of the width. */
+.assessment-skin .assessment-editor-frame {
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 16px;
+}
+
+.assessment-skin .assessment-editor-frame .edit-layout > .assessment-editor-list > li:not(:has([data-open])) {
+  display: none;
+}
+
+.assessment-skin .assessment-editor-list > li {
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.assessment-skin .assessment-editor-outline {
+  padding: 10px;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.assessment-skin .assessment-editor-outline h2 {
+  margin: 2px 6px 8px;
+  color: var(--color-text-muted);
+  font: 600 12px/1.3 var(--skin-font);
+  letter-spacing: 0.06em;
+}
+
+.assessment-skin .assessment-editor-outline__item strong {
+  font-weight: 500;
+}
+
+.assessment-skin .assessment-editor-outline__item[aria-current='true'] {
+  background: var(--color-accent-soft);
+}
+
+.assessment-skin .assessment-editor-outline__item[aria-current='true'] .assessment-editor-outline__num {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.assessment-skin .assessment-editor-add {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Preview: the device switch on one line, the stage is a quiet field with the screen inside. */
+.assessment-skin .assessment-preview__devices {
+  padding: 0;
+  background: none;
+}
+
+.assessment-skin .assessment-preview__devices button {
+  min-block-size: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-size: 14px;
+}
+
+.assessment-skin .assessment-preview__devices button[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-accent-soft);
+  color: var(--color-primary);
+  box-shadow: none;
+}
+
+.assessment-skin .assessment-preview__frame {
+  border-radius: 12px;
+  background: var(--color-surface-muted);
+}
+
+/* Where it is used: one card with rows. */
+.assessment-usage {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.assessment-usage > li {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.assessment-usage > li:last-child {
+  border-bottom: 0;
+}
+
+/* The feedback form: the form first, every question in a card of its own. */
+.assessment-skin .assessment-cards > .assessment-card--wide {
+  grid-column: 1 / -1;
+}
+
+.assessment-card--wide fieldset[data-testid='feedback-question'] {
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+/* The save bar keeps clear of the content and spans the page like the one of the mockup. */
+.assessment-skin .assessment-editor-footer {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0;
+  background: var(--color-surface);
+}
+
+/* Readable sizes: the fields, the small buttons and the empty-state lines are not below 14 px. */
+.assessment-skin .admin-checkbox-field,
+.assessment-skin .assessment-screens__empty,
+.assessment-skin .ds-button--sm {
+  font-size: 14px;
+}
+
+.assessment-skin .assessment-screens__block details label,
+.assessment-skin .assessment-screens__block details > summary {
+  font-weight: 500;
+}
+
+/* The state badges keep an AA contrast on their tinted background. */
+.assessment-skin .ds-badge--published,
+.assessment-skin .ds-badge--done,
+.assessment-skin .ds-badge--success {
+  color: #11633e;
+}
+
+.assessment-skin .ds-badge--draft {
+  color: #8a4b05;
+}
+
+.assessment-skin button {
+  font-size: 14px;
+}
+
+.assessment-skin .admin-builder-tabbar__actions > button {
+  font-size: 15px;
+}
+
+.assessment-skin .assessment-editor-hint {
+  font-size: 14px;
+}
+.assessment-skin .assessment-editor-line__number { font-size: 14px; }
+
+/* A tab with a form and its questions keeps two columns on every wide screen. */
+.assessment-cards--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  .assessment-cards--two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.assessment-skin .admin-form.assessment-cards { padding: 0; }

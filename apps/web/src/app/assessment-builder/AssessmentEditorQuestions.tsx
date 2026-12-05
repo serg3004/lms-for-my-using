@@ -73,7 +73,9 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
   openRequest?: { id: string; run: number } | null;
 }) {
   const { t } = useTranslation();
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [selected, setExpanded] = useState<string | null>(null);
+  // PR 627: as in the mockup the opened question is always one of the list (the first by default); the others wait in the contents.
+  const expanded = selected !== null && questions.some((item) => item.id === selected) ? selected : questions[0]?.id ?? null;
   const addRef = useRef<HTMLDetailsElement>(null);
   const closeAdd = () => { if (addRef.current) addRef.current.open = false; };
   function changeQuestion(id: string, patch: Partial<EditorQuestion>) {
@@ -162,7 +164,7 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
     </nav>;
   const editor = <div className="edit-layout" data-testid="assessment-editor-questions">
     <ReorderList items={questions} onChange={onChange}>
-      {(question, index, reorder) => <div className="admin-form" id={anchor(question.id)}>
+      {(question, index, reorder) => <div className="admin-form" id={anchor(question.id)} data-open={single || expanded === question.id ? 'true' : undefined}>
         <div className="assessment-editor-row">
           <div className="admin-header-actions">
             {reorder}
@@ -176,10 +178,10 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
             </div>
           </div>
           <div className="admin-header-actions">
-            <Button type="button" variant="secondary" size="sm"
-              aria-expanded={expanded === question.id} onClick={() => question.bankEntryId ? onEditBank?.(question.bankEntryId) : setExpanded(expanded === question.id ? null : question.id)}>
+            {question.bankEntryId && <Button type="button" variant="secondary" size="sm"
+              aria-expanded={expanded === question.id} onClick={() => onEditBank?.(question.bankEntryId!)}>
               {t('admin.assessmentBuilder.edit')}
-            </Button>
+            </Button>}
             {question.bankEntryId && <Button type="button" variant="secondary" size="sm"
               disabled={!onDetachBank} onClick={() => onDetachBank?.(question.id)}>{t('questionBank.detach')}</Button>}
             {!single && <><Button type="button" variant="secondary" size="sm" aria-label={t('admin.assessmentBuilder.editor.copyQuestion')}

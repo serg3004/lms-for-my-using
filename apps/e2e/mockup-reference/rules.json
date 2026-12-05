@@ -1,10 +1,25 @@
 {
-  "currentPr": 626,
+  "currentPr": 627,
   "rules": [
-    { "name": "the page does not scroll sideways", "fromPr": 626 },
-    { "name": "all text is at least 14 px", "fromPr": 629 },
-    { "name": "the content uses the width of the page", "fromPr": 629 },
-    { "name": "the cards stand side by side", "fromPr": 629 },
-    { "name": "the text contrast is at least AA", "fromPr": 629 }
+    {
+      "name": "the page does not scroll sideways",
+      "fromPr": 626
+    },
+    {
+      "name": "the text is readable",
+      "fromPr": 627
+    },
+    {
+      "name": "the text contrast is at least AA",
+      "fromPr": 627
+    },
+    {
+      "name": "the layout follows the mockup",
+      "fromPr": 627
+    },
+    {
+      "name": "the look follows the mockup",
+      "fromPr": 627
+    }
   ]
 }

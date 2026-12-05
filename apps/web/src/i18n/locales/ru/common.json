@@ -755,6 +755,8 @@
         "marker": { "manual": "проверяет человек", "material": "материал" },
         "questionMaterial": "Материал к вопросу",
         "settingsMain": "Основные",
+        "cardGeneral": "Общее",
+        "cardParams": "Параметры",
         "settingsRun": "Прохождение",
         "settingsExtra": "Дополнительные",
         "settingsPeople": "Соавторы и создатель",

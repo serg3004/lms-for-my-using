@@ -21,8 +21,6 @@ async function expectNothingOverflows(page: Page, width: number) {
 
 for (const locale of ['ru', 'en', 'kk', 'zh'] as const) test(`editor frame fits every width in ${locale}`, async ({ page }) => {
   await openEditor(page, locale);
-  // The first question is expanded to check that its fields stay inside the card.
-  await page.getByTestId('assessment-editor-questions').locator('button[aria-expanded="false"]').first().click();
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
     await expectNothingOverflows(page, width);
@@ -51,7 +49,6 @@ test('rare actions are in one menu and the save bar does not cover the content',
   await expect(page.getByRole('menuitem', { name: 'Копировать' })).toBeVisible();
   await expect(page.getByRole('menuitem', { name: 'В архив' })).toBeVisible();
   await page.keyboard.press('Escape');
-  await page.getByTestId('assessment-editor-questions').getByRole('button', { name: 'Редактировать' }).click();
   await page.getByText(/^Дополнительно/).click();
   await page.getByLabel('Баллы', { exact: true }).fill('3');
   const bar = page.getByRole('status').filter({ hasText: 'Несохранённые изменения' }).locator('..');

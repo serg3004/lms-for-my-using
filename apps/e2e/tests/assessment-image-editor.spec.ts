@@ -55,7 +55,6 @@ async function mock(page: Page) {
 
 async function openEditor(page: Page) {
   await page.goto(`/admin/assessments/${assessmentId}/edit?tab=questions`);
-  await page.getByRole('button', { name: 'Редактировать', exact: true }).first().click();
   await page.getByRole('heading', { name: 'Материал к вопросу' }).locator('xpath=following::summary[1]').click();
   await page.getByRole('button', { name: 'Редактировать изображение' }).click();
   const dialog = page.getByRole('dialog', { name: 'Редактор изображения' });
