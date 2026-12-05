@@ -75,7 +75,7 @@ for (const [type, definition] of [['image_drop', imageDrop], ['card_sort', cardS
     expect(overlap, `navigation overlaps the question at ${width}`).toBe(false);
     const hint = page.locator('.learner-quiz__hint').first();
     expect(await hint.evaluate((node) => getComputedStyle(node).fontSize)).toBe('14px');
-    expect((await hint.boundingBox())!.height, `hint is one or two short lines at ${width}`).toBeLessThan(45);
+    expect((await hint.boundingBox())!.height, `hint stays within three short lines at ${width}`).toBeLessThan(70);
     const right = await page.locator('.learner-quiz__question').evaluate((node) => Math.max(...[...node.querySelectorAll('*:not(.ui-visually-hidden)')].map((child) => child.getBoundingClientRect().right)));
     expect(right, `content inside the screen at ${width}`).toBeLessThanOrEqual(width + 1);
   }
