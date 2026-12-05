@@ -272,6 +272,61 @@ jobs:
       - name: Run API database integration tests
         run: pnpm --filter @lms/api test:integration:db
 
+  storage:
+    name: Storage with MinIO
+    runs-on: ubuntu-latest
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        run: pnpm --filter @lms/api prisma:generate
+
+      - name: Build API
+        run: pnpm --filter @lms/api build
+
+      # MinIO no longer publishes public container images, so the server is built from its source.
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Build and start MinIO
+        run: |
+          go install github.com/minio/minio@latest
+          mkdir -p "$RUNNER_TEMP/minio-data"
+          MINIO_ROOT_USER=minioadmin MINIO_ROOT_PASSWORD=minioadmin "$(go env GOPATH)/bin/minio" server "$RUNNER_TEMP/minio-data" --address :9000 > "$RUNNER_TEMP/minio.log" 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fs http://127.0.0.1:9000/minio/health/ready; then exit 0; fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/minio.log"
+          exit 1
+
+      # A picture is saved through the "internal" address and its signed link is opened on a different host name of the same MinIO,
+      # as the browser does on Railway (S3_ENDPOINT internal, S3_FILE_ORIGIN public).
+      - name: Picture goes through the real storage
+        run: pnpm --filter @lms/api check:storage
+
   build:
     name: Build
     runs-on: ubuntu-latest
@@ -583,6 +638,7 @@ jobs:
       - quality
       - tests
       - database
+      - storage
       - build
       - e2e
       - accessibility
@@ -597,6 +653,7 @@ jobs:
           QUALITY_RESULT: ${{ needs.quality.result }}
           TESTS_RESULT: ${{ needs.tests.result }}
           DATABASE_RESULT: ${{ needs.database.result }}
+          STORAGE_RESULT: ${{ needs.storage.result }}
           BUILD_RESULT: ${{ needs.build.result }}
           E2E_RESULT: ${{ needs.e2e.result }}
           ACCESSIBILITY_RESULT: ${{ needs.accessibility.result }}
@@ -622,6 +679,7 @@ jobs:
           for entry in \
             "tests=$TESTS_RESULT" \
             "database=$DATABASE_RESULT" \
+            "storage=$STORAGE_RESULT" \
             "build=$BUILD_RESULT" \
             "e2e=$E2E_RESULT" \
             "accessibility=$ACCESSIBILITY_RESULT" \

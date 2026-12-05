@@ -263,7 +263,7 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
         {/* PR 621: the picture or video of the question is uploaded as a file; the link stays as a way for a picture that is already online. */}
         {!question.bankEntryId && <section className="assessment-editor-material">
           <h3>{t('admin.assessmentBuilder.editor.questionMaterial')}</h3>
-          <AssessmentMaterialField value={question.material} onChange={(material) => changeQuestion(question.id, { material })} />
+          <AssessmentMaterialField value={question.material} open onChange={(material) => changeQuestion(question.id, { material })} />
           <details className="assessment-editor-link">
             <summary>{t('admin.assessmentBuilder.editor.byLink')}</summary>
             <FormField id={`${question.id}-image`} label={t('admin.assessmentBuilder.editor.questionImage')}>

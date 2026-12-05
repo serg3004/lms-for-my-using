@@ -55,7 +55,7 @@ async function mock(page: Page) {
 
 async function openEditor(page: Page) {
   await page.goto(`/admin/assessments/${assessmentId}/edit?tab=questions`);
-  await page.getByRole('heading', { name: 'Материал к вопросу' }).locator('xpath=following::summary[1]').click();
+  await expect(page.getByRole('heading', { name: 'Материал к вопросу' })).toBeVisible(); // PR 626: the zone of the picture is shown opened
   await page.getByRole('button', { name: 'Редактировать изображение' }).click();
   const dialog = page.getByRole('dialog', { name: 'Редактор изображения' });
   await expect(dialog).toBeVisible();
