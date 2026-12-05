@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 627 · Changed · The test editor looks like the mockup
+
+- RU · Редактор теста оформлен по макету: цвета, шрифты Inter и Space Grotesk, вкладки с подчёркиванием, карточки в две колонки на ноутбуке и в три на широком экране, открытый вопрос на всю ширину с «Содержанием» слева. Остальные разделы не менялись. Отдельное действие «Редактировать» у вопросов убрано: первый вопрос открыт сразу, остальные открываются из «Содержания».
+- EN · The test editor follows the mockup: colours, the Inter and Space Grotesk fonts, tabs with an underline, cards in two columns on a laptop and three on a wide screen, the opened question across the full width with the contents on the left. Other sections are unchanged. The "Edit" button of a question is gone: the first question is open at once, the others open from the contents.
+- KK · Тест редакторы макет бойынша жасалды: түстер, Inter және Space Grotesk қаріптері, асты сызылған қойындылар, ноутбукте екі бағанды, кең экранда үш бағанды карточкалар, ашық сұрақ толық енде, сол жақта «Мазмұн». Қалған бөлімдер өзгерген жоқ. Сұрақтағы «Өңдеу» түймесі алынды: бірінші сұрақ бірден ашық, қалғандары мазмұннан ашылады.
+- ZH · 测试编辑器按原型样式调整：颜色、Inter 与 Space Grotesk 字体、带下划线的标签页、笔记本上两列和宽屏上三列的卡片、左侧目录加整宽的当前题目。其他部分不变。题目上的“编辑”按钮已取消：第一题默认展开，其余题目从目录打开。
+
 ## PR 626 · Changed · Picture drop zone and readable picture errors in tests
 
 - RU · Картинку в тесте можно перетащить в зону «Перетащите картинку сюда или выберите файл»; вместо одной длинной ошибки показывается причина: файл не подходит, слишком большой, загрузка не прошла или картинка не открылась из хранилища.

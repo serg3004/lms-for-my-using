@@ -68,8 +68,8 @@ for (const locale of ['ru', 'en', 'kk', 'zh'] as const) test(`question rows and 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
-// PR 621: rare fields are folded, every type shows a sample that follows the input.
-test('points and feedback are folded and the sample follows the options', async ({ page }) => {
+// PR 621: rare fields are folded. PR 627: the sample moved to the preview tab, as in the mockup.
+test('points and feedback are folded', async ({ page }) => {
   await open(page);
   await page.getByText('+ Новый вопрос', { exact: true }).click();
   await page.getByRole('menuitem', { name: /^Несколько вариантов/ }).click();
@@ -78,24 +78,13 @@ test('points and feedback are folded and the sample follows the options', async 
   await question.getByText(/^Дополнительно/).click();
   await expect(question.getByLabel('Баллы', { exact: true })).toBeVisible();
   await expect(question.getByText('Сколько баллов сотрудник получает')).toBeVisible();
-  const sample = question.locator('.assessment-editor-sample');
-  await expect(sample).toContainText('Так увидит сотрудник');
-  await question.getByLabel('Текст варианта', { exact: true }).first().fill('Каска');
-  await expect(sample).toContainText('Каска');
 });
 
-test('the typed question shows a sample next to its fields and stacks it on a phone', async ({ page }) => {
+test('the typed question shows its fields without a sample and fits a phone', async ({ page }) => {
   await open(page);
   const question = page.getByTestId('assessment-editor-questions').locator(':scope > ol > li').first();
-  await question.getByRole('button', { name: 'Редактировать' }).click();
-  const sample = question.locator('.assessment-editor-sample');
-  await expect(sample).toContainText('Проверить оборудование');
-  await page.setViewportSize({ width: 2000, height: 900 });
-  const wide = await sample.boundingBox();
-  const editor = await question.locator('.assessment-editor-typed__editor').boundingBox();
-  expect(wide!.x).toBeGreaterThan(editor!.x + editor!.width - 1);
+  await expect(question.locator('.assessment-editor-sample')).toHaveCount(0);
+  await expect(question.locator('.assessment-editor-typed__editor')).toBeVisible();
   await page.setViewportSize({ width: 360, height: 900 });
-  const narrow = await sample.boundingBox();
-  const editorNarrow = await question.locator('.assessment-editor-typed__editor').boundingBox();
-  expect(narrow!.y).toBeGreaterThanOrEqual(editorNarrow!.y + editorNarrow!.height - 1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });

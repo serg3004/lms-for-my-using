@@ -13,10 +13,10 @@ async function preview(page: Page, type: string, custom: Record<string, unknown>
   await openTypedAssessment(page, { role: 'admin', type, custom });
   await page.goto(`/admin/assessments/${typedAssessmentId}/edit?tab=questions`);
   const questions = page.getByTestId('assessment-editor-questions');
-  await questions.getByRole('button', { name: 'Редактировать' }).click();
   return questions;
 }
 async function startPreview(page: Page, questions: ReturnType<Page['getByTestId']>) {
+  await questions.getByLabel('Другие действия').click();
   await questions.getByRole('button', { name: 'С этого вопроса' }).click();
   await expect(page.locator('.learner-quiz__question')).toBeVisible();
 }

@@ -7,7 +7,6 @@ import { Button } from '../../shared/ui.js';
 import { AssessmentDefinitionFields } from './AssessmentTypeEditors.js';
 import { emptyQuestionDefinition, surveyQuestionDefinition } from '../../features/longread-exercises/question-author-model.js';
 import { RichTextField } from '../../shared/RichTextField.js';
-import { QuestionSample } from './QuestionSample.js';
 import { copyEditorQuestion, displayQuestionTitle, moveEditorItem, newEditorQuestion, retitleQuestion, type EditorQuestion } from './editorModel.js';
 
 const dragType = 'application/x-lms-assessment-item';
@@ -73,7 +72,9 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
   openRequest?: { id: string; run: number } | null;
 }) {
   const { t } = useTranslation();
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [selected, setExpanded] = useState<string | null>(null);
+  // PR 627: as in the mockup the opened question is always one of the list (the first by default); the others wait in the contents.
+  const expanded = selected !== null && questions.some((item) => item.id === selected) ? selected : questions[0]?.id ?? null;
   const addRef = useRef<HTMLDetailsElement>(null);
   const closeAdd = () => { if (addRef.current) addRef.current.open = false; };
   function changeQuestion(id: string, patch: Partial<EditorQuestion>) {
@@ -162,50 +163,49 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
     </nav>;
   const editor = <div className="edit-layout" data-testid="assessment-editor-questions">
     <ReorderList items={questions} onChange={onChange}>
-      {(question, index, reorder) => <div className="admin-form" id={anchor(question.id)}>
+      {(question, index, reorder) => <div className="admin-form" id={anchor(question.id)} data-open={single || expanded === question.id ? 'true' : undefined}>
         <div className="assessment-editor-row">
-          <div className="admin-header-actions">
+          <div className="admin-header-actions assessment-editor-row__title">
             {reorder}
             <div>
-              <small>{index + 1} · {t(survey && question.type === 'short_answer' ? 'admin.assessmentBuilder.survey.text' : `longreadExercises.types.${question.type}`)}{!survey && <> · {t('admin.assessmentBuilder.points')} {question.points}</>}</small>
-              <div>{question.bankEntryId && <span>↗ {t('questionBank.linked')} </span>}<strong>{outlineTitle(question)}</strong></div>
-              {(!survey && manualReview(question) || question.material || question.imageUrl) && <small>
-                {!survey && manualReview(question) && <span>{t('admin.assessmentBuilder.editor.marker.manual')} </span>}
-                {(question.material || question.imageUrl) && <span>{t('admin.assessmentBuilder.editor.marker.material')}</span>}
-              </small>}
+              <h2 className="assessment-editor-row__heading">{question.bankEntryId && <span>↗ {t('questionBank.linked')} </span>}{t('admin.assessmentBuilder.editor.questionNumber', { number: index + 1 })}</h2>
+              <small className="assessment-editor-row__meta">{outlineTitle(question)}{!survey && <> · {t('admin.assessmentBuilder.points')} {question.points}</>}
+                {!survey && manualReview(question) && <> · {t('admin.assessmentBuilder.editor.marker.manual')}</>}
+                {(question.material || question.imageUrl) && <> · {t('admin.assessmentBuilder.editor.marker.material')}</>}</small>
             </div>
           </div>
-          <div className="admin-header-actions">
-            <Button type="button" variant="secondary" size="sm"
-              aria-expanded={expanded === question.id} onClick={() => question.bankEntryId ? onEditBank?.(question.bankEntryId) : setExpanded(expanded === question.id ? null : question.id)}>
+          <div className="admin-header-actions assessment-editor-row__actions">
+            {!question.bankEntryId && <select className="assessment-editor-row__type" id={`${question.id}-type`} aria-label={t('admin.assessmentBuilder.questionType')} value={question.type} onChange={(event) => {
+              const type = questionTypeSchema.parse(event.target.value);
+              const definition = makeDefinition(type);
+              // PR 539: "one answer" and "several answers" switch without rebuilding the question; one answer keeps the first correct option.
+              const options = definition ? [] : type === 'single_choice' ? question.options.map((option, index) => ({ ...option, isCorrect: option.isCorrect && index === question.options.findIndex((item) => item.isCorrect) })) : question.options;
+              changeQuestion(question.id, { type, definition, options });
+            }}>
+              {types.map((type) =>
+                <option key={type} value={type}>{t(survey && type === 'short_answer' ? 'admin.assessmentBuilder.survey.text' : `longreadExercises.types.${type}`)}</option>)}
+            </select>}
+            {question.bankEntryId && <Button type="button" variant="secondary" size="sm"
+              aria-expanded={expanded === question.id} onClick={() => onEditBank?.(question.bankEntryId!)}>
               {t('admin.assessmentBuilder.edit')}
-            </Button>
+            </Button>}
             {question.bankEntryId && <Button type="button" variant="secondary" size="sm"
               disabled={!onDetachBank} onClick={() => onDetachBank?.(question.id)}>{t('questionBank.detach')}</Button>}
             {!single && <><Button type="button" variant="secondary" size="sm" aria-label={t('admin.assessmentBuilder.editor.copyQuestion')}
               onClick={() => onChange([...questions.slice(0, index + 1), copyEditorQuestion(question), ...questions.slice(index + 1)])}>
-              {t('admin.checklists.copy')}
+              {t('admin.assessmentBuilder.editor.duplicate')}
             </Button>
-            <Button type="button" variant="secondary" size="sm" onClick={() => onPreview(index)}>{t('admin.assessmentBuilder.editor.fromQuestion')}</Button>
             <Button type="button" variant="danger" size="sm" aria-label={t('admin.assessmentBuilder.editor.deleteQuestion')}
               onClick={() => onChange(questions.filter((item) => item.id !== question.id))}>
               {t('admin.assessmentBuilder.delete')}
-            </Button></>}
+            </Button>
+            <details className="assessment-editor-row__menu">
+              <summary aria-label={t('admin.assessmentBuilder.editor.moreActions')}>⋮</summary>
+              <div role="menu"><Button type="button" variant="secondary" size="sm" onClick={() => onPreview(index)}>{t('admin.assessmentBuilder.editor.fromQuestion')}</Button></div>
+            </details></>}
           </div>
         </div>
         {(single || expanded === question.id) && !question.bankEntryId && <>
-        <FormField id={`${question.id}-type`} label={t('admin.assessmentBuilder.questionType')}>
-          <select id={`${question.id}-type`} value={question.type} onChange={(event) => {
-            const type = questionTypeSchema.parse(event.target.value);
-            const definition = makeDefinition(type);
-            // PR 539: "one answer" and "several answers" switch without rebuilding the question; one answer keeps the first correct option.
-            const options = definition ? [] : type === 'single_choice' ? question.options.map((option, index) => ({ ...option, isCorrect: option.isCorrect && index === question.options.findIndex((item) => item.isCorrect) })) : question.options;
-            changeQuestion(question.id, { type, definition, options });
-          }}>
-            {types.map((type) =>
-              <option key={type} value={type}>{t(survey && type === 'short_answer' ? 'admin.assessmentBuilder.survey.text' : `longreadExercises.types.${type}`)}</option>)}
-          </select>
-        </FormField>
         <RichTextField id={`${question.id}-text`} label={t('longreadExercises.text')} value={question.text ?? ''}
           maxLength={4000} onChange={(text) => changeQuestion(question.id, { text: text || null })} />
         {emptyText(question) && <p className="assessment-editor-hint" role="note">{t('admin.assessmentBuilder.editor.emptyText', { number: index + 1 })}</p>}
@@ -259,7 +259,6 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
           })}>+ {t('admin.assessmentBuilder.editor.optionShort')}</Button>
         </>}
           </div>
-          <QuestionSample question={question} />
         </div>
         {/* PR 621: the picture or video of the question is uploaded as a file; the link stays as a way for a picture that is already online. */}
         {!question.bankEntryId && <section className="assessment-editor-material">

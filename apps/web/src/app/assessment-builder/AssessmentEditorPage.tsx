@@ -23,7 +23,9 @@ import { AssessmentEditorQuestions } from './AssessmentEditorQuestions.js';
 import { AssessmentEditorPreview, type PreviewDevice } from './AssessmentEditorPreview.js';
 import { previewProblems, type PreviewProblem } from './previewModel.js';
 import { displayQuestionTitle, type EditorContent, type EditorDocument } from './editorModel.js';
+import './assessmentFonts.css';
 import './assessmentEditor.css';
+import './assessmentSkin.css';
 
 // PR 619: the order follows the work: what the test is, how it looks, its questions, then the rules.
 const tabs = ['main', 'screens', 'questions', 'settings', 'feedback', 'preview', 'usage'] as const;
@@ -55,7 +57,7 @@ export function AssessmentEditorPage() {
 function Usage({ document }: { document: EditorDocument }) {
   const { t } = useTranslation();
   if (!document.placements.length && !document.assignments.length) return <p>{t('admin.assessmentBuilder.editor.noUsage')}</p>;
-  return <ul>
+  return <ul className="assessment-usage">
     {document.placements.map((placement) => <li key={placement.id}>
       {t(`admin.assessmentBuilder.editor.${placement.longreadBlockId ? 'longread' : placement.lesson ? 'lesson' : 'course'}`)}
       {' · '}{[placement.course?.title, placement.lesson?.title].filter(Boolean).join(' / ')}
@@ -268,7 +270,7 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
     setTab('preview');
   }
 
-  return <>
+  return <div className="assessment-skin">
     <a href={listLink}>{t('admin.assessmentBuilder.backToDashboard')}</a>
     <AdminPageHeader title={form.title.trim() || t(initial ? 'admin.assessmentBuilder.editTitle' : 'admin.assessmentBuilder.createTitle')}
       subtitle={<>
@@ -303,7 +305,9 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
           if (listLink.includes('?')) params.set('list', listLink.split('?')[1]);
           navigate(`${listPath}/${id}/edit?${params}`, { replace: true });
         }} onError={setFeedback} /></div>}
-      {tab === 'main' && <>
+      {tab === 'main' && <div className="assessment-cards">
+        <section className="assessment-card">
+          <h3>{label('cardGeneral')}</h3>
         {/* PR 540: a test is graded; a survey only collects answers (no points, no verdict, no certificate). */}
         <FormField id="assessment-editor-mode" label={t('admin.assessmentBuilder.survey.mode')} hint={t(`admin.assessmentBuilder.survey.${form.mode}Hint`)}>
           <select id="assessment-editor-mode" value={form.mode} disabled={modeLocked} onChange={(event) => changeMode(event.target.value === 'survey' ? 'survey' : 'graded')}>
@@ -315,21 +319,25 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
         <FormField id="assessment-editor-title" label={t('admin.assessmentBuilder.assessmentTitle')} required>
           <input id="assessment-editor-title" value={form.title} maxLength={200} onChange={(event) => change('title', event.target.value)} />
         </FormField>
+        <RichTextField id="assessment-editor-description" label={t('admin.assessmentBuilder.description')}
+          value={form.description} maxLength={2000} onChange={(value) => change('description', value)} />
+        </section>
+        <section className="assessment-card">
+          <h3>{label('cardParams')}</h3>
         <FormField id="timeLimitMinutes" label={label('timeLimit')} hint={label('timeHint')}>
           <input id="timeLimitMinutes" type="number" min={1} max={Math.max(600, previousLimits?.timeLimitMinutes ?? 0)} value={form.timeLimitMinutes} disabled={presentation?.titleScreen === false}
             onChange={(event) => change('timeLimitMinutes', event.target.value)} />
         </FormField>
-        <RichTextField id="assessment-editor-description" label={t('admin.assessmentBuilder.description')}
-          value={form.description} maxLength={2000} onChange={(value) => change('description', value)} />
-      </>}
+        </section>
+      </div>}
       {/* PR 584: the title screen, the final screen and the look of the test have their own tab, as in the mockup. */}
       {tab === 'screens' && <AssessmentPresentationFields title={form.title} description={form.description} material={material} onMaterialChange={setMaterial} value={presentation ?? {}} onChange={(value) => {
         if (value.titleScreen === false) change('timeLimitMinutes', '');
         setPresentation(value);
       }} />}
       {/* PR 624: the settings are three groups; the co-authors and the creator are a block of their own at the end. */}
-      {tab === 'settings' && <div className="assessment-settings">
-        <section className="assessment-settings__group">
+      {tab === 'settings' && <div className="assessment-settings assessment-cards">
+        <section className="assessment-card assessment-settings__group">
           <h3>{label('settingsMain')}</h3>
           {([
             ['passingScore', t('admin.assessmentBuilder.passingScore'), 0, 100],
@@ -340,7 +348,7 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
           {!survey && (presentation?.finalScreen ?? 'results') === 'results' && (['passMessage', 'failMessage'] as const).map((field) => <RichTextField key={field} id={field}
             label={t(`admin.assessmentBuilder.${field}`)} value={form[field]} maxLength={2000} onChange={(value) => change(field, value)} />)}
         </section>
-        <section className="assessment-settings__group">
+        <section className="assessment-card assessment-settings__group">
           <h3>{label('settingsRun')}</h3>
           {!survey && <AssessmentPolicyFields group="run" policy={policy} onChange={setPolicy} legacyReveal={form.showCorrectAnswers} />}
           {(survey ? ['randomizeOrder'] as const : ['availableAfterCourseCompletion', 'randomizeOrder'] as const).map((field) =>
@@ -349,11 +357,11 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
               {t(`admin.assessmentBuilder.${field === 'availableAfterCourseCompletion' ? 'availableAfterCompletion' : field}`)}
             </label>)}
         </section>
-        {!survey && <section className="assessment-settings__group">
+        {!survey && <section className="assessment-card assessment-settings__group">
           <h3>{label('settingsExtra')}</h3>
           <AssessmentPolicyFields group="extra" policy={policy} onChange={setPolicy} legacyReveal={form.showCorrectAnswers} />
         </section>}
-        {initial && <section className="assessment-settings__group">
+        {initial && <section className="assessment-card assessment-settings__group">
           <h3>{label('settingsPeople')}</h3>
           <EditorCoAuthors assessmentId={initial.assessment.id} />
           <EditorCreator assessmentId={initial.assessment.id} />
@@ -380,7 +388,7 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
       </>}
       {/* PR 544: the feedback form of the test has its own tab and its own save. */}
       {tab === 'feedback' && initial && !survey && <FeedbackFormEditor assessmentId={initial.assessment.id} />}
-      {tab === 'usage' && initial && <Usage document={initial} />}
+      {tab === 'usage' && initial && <div className="assessment-card"><Usage document={initial} /></div>}
     </fieldset>
     {feedback.length > 0 && <ul role="alert" className="admin-form__error">{feedback.map((message, index) => <li key={index}>{message}</li>)}</ul>}
     {conflict && <p>
@@ -398,7 +406,7 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
         setPending(null);
         void save(pending.action, pending.content, true);
       }} />
-  </>;
+  </div>;
 }
 
 function CreationPlacement({ onChange, form, policy, presentation, material, onCreated, onError }: {
