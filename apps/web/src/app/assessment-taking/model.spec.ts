@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import { ApiClientError } from '../../shared/apiClient.js';
 import {
+  attemptMinutes,
   buildAssessmentAnswers,
   computeSecondsLeft,
   countAnsweredQuestions,
   getAnswerOutcome,
   getAssessmentOptionLabel,
   getAssessmentSubmitErrorKey,
+  isManualAnswer,
   selectedIds,
   supportsOptionQuestion,
   supportsTakingQuestion,
@@ -138,5 +140,21 @@ describe('getAnswerOutcome', () => {
 
   it('reports a zero-score non-exact match as incorrect', () => {
     expect(getAnswerOutcome({ isCorrect: false, score: 0 })).toBe('incorrect');
+  });
+});
+
+describe('PR 630: pending review helpers', () => {
+  it('knows an answer that a person grades', () => {
+    expect(isManualAnswer({ question: { definition: { type: 'short_answer', manualReview: true } } })).toBe(true);
+    expect(isManualAnswer({ question: { definition: { type: 'short_answer' } } })).toBe(false);
+    expect(isManualAnswer({ question: { definition: { type: 'ordering' } } })).toBe(false);
+    expect(isManualAnswer({ question: {} })).toBe(false);
+  });
+
+  it('counts whole minutes of an attempt, at least one, and nothing without dates', () => {
+    expect(attemptMinutes('2026-12-05T10:00:00Z', '2026-12-05T10:04:20Z')).toBe(4);
+    expect(attemptMinutes('2026-12-05T10:00:00Z', '2026-12-05T10:00:05Z')).toBe(1);
+    expect(attemptMinutes(null, '2026-12-05T10:00:05Z')).toBeNull();
+    expect(attemptMinutes('2026-12-05T10:00:00Z', null)).toBeNull();
   });
 });

@@ -2,6 +2,7 @@ import { assessmentAccentContrast, assessmentButtonShapes, assessmentFonts } fro
 import { Navigate } from 'react-router-dom';
 import { AssessmentMaterial } from '../features/assessment-materials/AssessmentMaterial.js';
 import { useAssessmentDraft } from './assessment-taking/draft.js';
+import { AnswerStatusList, AttemptSummary } from './assessment-taking/AttemptSummary.js';
 import { requiresLockedAnswers } from '@lms/shared/assessment-policy';
 import { recordAssessmentAnswer } from '../shared/api/assessments.js';
 import type { RecordedAssessmentAnswer } from '../shared/api/types.js';
@@ -334,13 +335,21 @@ export function LearnerAssessmentTakingPage({ assessmentId, token, preview }: { 
   const finalMode = finalPresentation?.finalScreen ?? 'results';
   const showTitle = presentation?.titleScreen && !titleAccepted && !preview?.startIndex;
 
-  if (showTitle) return <div className="learner-quiz" style={themeStyle}>
+  if (showTitle) return <div className="learner-quiz learner-start" style={themeStyle}>
+    <AssessmentMaterial value={assessment.material} />
     <h1>{assessment.title}</h1>
     {assessment.description && <RichText value={assessment.description} />}
-    <AssessmentMaterial value={assessment.material} />
-    <button type="button" className="learner-btn learner-btn--primary" style={touchTarget} onClick={() => setTitleAccepted(true)}>
-      {t('assessments.startBtn')}
-    </button>
+    {assessment.mode !== 'survey' && <ul className="learner-start__facts">
+      <li><strong>{questions.length}</strong><span>{t('assessments.factQuestions')}</span></li>
+      <li><strong>{assessment.timeLimitMinutes ? t('assessments.minutesShort', { count: assessment.timeLimitMinutes }) : t('assessments.unlimited')}</strong><span>{t('assessments.factTime')}</span></li>
+      <li><strong>{assessment.passingScore}%</strong><span>{t('assessments.factPassing')}</span></li>
+      <li><strong>{assessment.maxAttempts ?? t('assessments.unlimited')}</strong><span>{t('assessments.factAttempts')}</span></li>
+    </ul>}
+    <div className="learner-start__action">
+      <button type="button" className="learner-btn learner-btn--primary" style={touchTarget} onClick={() => setTitleAccepted(true)}>
+        {t('assessments.startBtn')}
+      </button>
+    </div>
   </div>;
 
   if ((expired || submitState.status === 'done') && finalMode === 'none') {
@@ -388,9 +397,14 @@ export function LearnerAssessmentTakingPage({ assessmentId, token, preview }: { 
       </div>
     </div>;
     if (result.status === 'pending_review') return <div className="learner-quiz" style={themeStyle}>
-      <p role="status">{t('assessmentReview.pending')}</p>
+      <AttemptSummary result={result}>
+        {result.id && !preview && <a className="learner-btn learner-btn--primary" href={`/learn/attempts/${result.id}`}>{t('assessments.attemptsHistoryReview')}</a>}
+        {!preview && <a className="learner-btn learner-btn--secondary" href="/learn/assessments">{t('assessments.toTestList')}</a>}
+        {preview && <button className="learner-btn learner-btn--secondary" type="button"
+          onClick={() => { setSelected({}); setRecorded({}); setCurrentIndex(preview.startIndex); setSubmitState({ status: 'idle' }); }}>{t('assessments.retryBtn')}</button>}
+      </AttemptSummary>
+      <AnswerStatusList result={result} />
       {!preview && result.id && <AttemptFeedback attemptId={result.id} />}
-      {result.id && <a href={`/learn/attempts/${result.id}`}>{t('assessments.attemptsHistoryReview')}</a>}
     </div>;
     return (
       <div className="learner-quiz" style={themeStyle}>
@@ -544,12 +558,12 @@ export function LearnerAssessmentTakingPage({ assessmentId, token, preview }: { 
                     <div className="learner-quiz__question-header">
                       <span className="learner-quiz__question-num">{index + 1}</span>
                       <h3 className="learner-quiz__question-title">{question.title}</h3>
-                      <span className="learner-quiz__question-points">{question.points} pt</span>
+                      <span className="learner-quiz__question-points">{t('assessments.pointsCount', { count: question.points })}</span>
+                      {!noBack && <button className="learner-quiz__flag" style={touchTarget} type="button"
+                        aria-pressed={marked.includes(question.id)} onClick={() => toggleMarked(question.id)}>{t('assessments.markForReturn')}</button>}
                     </div>
                     {question.text ? <p className="learner-quiz__question-text"><RichText value={question.text} /></p> : null}
 
-                    {!noBack && <button className="learner-btn learner-btn--secondary" style={touchTarget} type="button"
-                      aria-pressed={marked.includes(question.id)} onClick={() => toggleMarked(question.id)}>{t('assessments.markForReturn')}</button>}
                     <AssessmentMaterial value={question.material} />
                     {question.imageUrl && <img src={question.imageUrl} alt={question.title} style={{ maxWidth: '100%', maxHeight: 360 }} />}
                     <fieldset disabled={checking || !!checkedAnswer || !sessionReady || secondsLeft === 0} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>

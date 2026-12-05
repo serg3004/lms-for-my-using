@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 630 · Changed · Employee screens: start card, points in words, result while a person checks
+
+- RU · У сотрудника: экран начала с числом вопросов, временем, проходным баллом и попытками и кнопкой «Начать тест»; «балл» вместо «pt»; «Отметить, чтобы вернуться» не налезает на ответы; у вопроса с пропусками не показывается служебный номер. Пока ручные ответы не проверены, результат показывает «Ожидает проверки», набранное автоматически, число ждущих вопросов и время, а «Разбор ответов» — список ответов с отметками «проверено автоматически» и «ждёт проверки». Вопрос и навигация используют ширину экрана.
+- EN · For employees: a start screen with the number of questions, time, passing score and attempts and a "Start test" button; "points" instead of "pt"; "Flag to come back" no longer overlaps the answers; the fill-in-the-blank question no longer shows an internal id. While manual answers wait for a person, the result shows "Pending review", the automatic score, the number of waiting questions and the time, and "Answer review" lists the answers marked "checked automatically" or "waiting for review". The question and the navigation use the screen width.
+- KK · Қызметкер үшін: сұрақ саны, уақыт, өту балы және әрекеттері бар бастау экраны және «Тестті бастау» түймесі; «pt» орнына «балл»; «Қайту үшін белгілеу» жауаптарға төселмейді; бос орынды толтыру сұрағында қызметтік нөмір көрсетілмейді. Қолмен тексерілетін жауаптар күтіп тұрғанда нәтиже «Тексеруді күтуде», автоматты балл, күтіп тұрған сұрақ саны мен уақытты көрсетеді, ал «Жауаптарды талдау» жауаптар тізімін «автоматты тексерілді» және «тексеруді күтуде» белгілерімен береді. Сұрақ пен навигация экран енін пайдаланады.
+- ZH · 员工端：开始页显示题目数、时间、及格分和尝试次数，并有“开始测试”按钮；用“分”代替“pt”；“标记以便返回”不再遮挡答案；填空题不再显示内部编号。人工答案待审核时，结果显示“等待审核”、自动得分、待审核题数和用时，“答案回顾”列出答案并标注“已自动检查”或“等待审核”。题目和导航使用整个屏幕宽度。
+
 ## PR 629 · Changed · Test settings use the page, "Where it is used" is a table
 
 - RU · Настройки теста: карточки в две колонки на широком экране, короткие поля по два в ряд, у каждого флажка строка пояснения. «Где используется» теперь таблица: где, тип, срок.
