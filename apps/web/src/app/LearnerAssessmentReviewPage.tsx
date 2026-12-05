@@ -1,3 +1,4 @@
+import { AnswerStatusList, AttemptSummary } from './assessment-taking/AttemptSummary.js';
 import { AssessmentMaterial } from '../features/assessment-materials/AssessmentMaterial.js';
 import { useTranslation } from 'react-i18next';
 import { RichText, plainText } from '../shared/RichText.js';
@@ -68,7 +69,13 @@ export function LearnerAssessmentReviewPage({ attemptId }: { attemptId: string }
               </li>)}
           </ol>
         </section>
-      </> : result.status === 'pending_review' ? <p role="status">{t('assessmentReview.pending')}</p> : <>
+      </> : result.status === 'pending_review' ? <>
+        <AttemptSummary result={result}>
+          <a className="learner-btn learner-btn--secondary" href={assessmentHref}>{t('assessments.backToAssessment')}</a>
+          <a className="learner-btn learner-btn--secondary" href="/learn/assessments">{t('assessments.toTestList')}</a>
+        </AttemptSummary>
+        <AnswerStatusList result={result} />
+      </> : <>
       <div className={`learner-quiz__result-banner ${result.passed ? 'learner-quiz__result-banner--passed' : 'learner-quiz__result-banner--failed'}`}>
         <span className="learner-quiz__result-label">
           {result.passed

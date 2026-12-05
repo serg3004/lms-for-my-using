@@ -1,0 +1,134 @@
+/* PR 630: the result card and the list of answers of an attempt. */
+.attempt-summary {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.attempt-summary__tag {
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--color-warning-bg, #fdf1de);
+  color: var(--color-warning, #8a4b05);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.attempt-summary--passed .attempt-summary__tag,
+.attempt-summary__tag--ok {
+  background: var(--color-success-bg, #e3f5ec);
+  color: #11633e;
+}
+
+.attempt-summary--failed .attempt-summary__tag,
+.attempt-summary__tag--bad {
+  background: #fbe7e7;
+  color: #9b2c2c;
+}
+
+.attempt-summary__score {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.attempt-summary__lead,
+.attempt-summary__message {
+  margin: 0;
+  max-inline-size: 60ch;
+  color: var(--color-text-muted);
+}
+
+.attempt-summary__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 10px;
+  inline-size: 100%;
+  margin: 4px 0;
+}
+
+.attempt-summary__stats > div {
+  display: grid;
+  gap: 2px;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface-muted);
+}
+
+.attempt-summary__stats dt {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.attempt-summary__stats dd {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.attempt-summary__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  inline-size: 100%;
+}
+
+.attempt-answers {
+  display: grid;
+  gap: 10px;
+  margin-block-start: 16px;
+}
+
+.attempt-answers h2 {
+  margin: 0;
+}
+
+.attempt-answers__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.attempt-answers__list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attempt-answers__item {
+  display: grid;
+  gap: 4px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-inline-start-width: 4px;
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.attempt-answers__item--ok { border-inline-start-color: var(--color-success, #1a8f5a); }
+.attempt-answers__item--bad { border-inline-start-color: #c23a3a; }
+.attempt-answers__item--wait { border-inline-start-color: var(--color-warning, #b4690e); }
+
+.attempt-answers__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.attempt-answers__own {
+  margin: 0;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}

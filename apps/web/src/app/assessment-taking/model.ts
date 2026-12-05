@@ -105,3 +105,16 @@ export function computeSecondsLeft(startedAtIso: string, timeLimitMinutes: numbe
   const elapsedSeconds = Math.floor((now - new Date(startedAtIso).getTime()) / 1000);
   return Math.max(0, timeLimitMinutes * 60 - elapsedSeconds);
 }
+
+/** PR 630: an answer of a "short answer" question that a person grades, so it has no score until the review is done. */
+export function isManualAnswer(answer: { question: { definition?: { type: string; manualReview?: boolean } | null } }): boolean {
+  const definition = answer.question.definition;
+  return definition?.type === 'short_answer' && definition.manualReview === true;
+}
+
+/** PR 630: whole minutes between the start and the end of an attempt, at least one. */
+export function attemptMinutes(startedAt: string | null, completedAt: string | null): number | null {
+  if (!startedAt || !completedAt) return null;
+  const spent = Date.parse(completedAt) - Date.parse(startedAt);
+  return Number.isFinite(spent) && spent >= 0 ? Math.max(1, Math.round(spent / 60_000)) : null;
+}

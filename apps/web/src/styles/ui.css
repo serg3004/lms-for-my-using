@@ -315,7 +315,96 @@
 /* ── Quiz / Assessment taking ────────────────────────────────────────────── */
 
 .learner-quiz {
-  max-width: 760px;
+  max-width: 1600px;
+}
+
+/* PR 630: the question and the navigation use the page; the navigation stands under the question on a narrow screen. */
+.learner-quiz .edit-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18rem;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .learner-quiz .edit-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .learner-quiz .edit-layout > aside {
+    position: static !important;
+    max-height: none !important;
+  }
+}
+
+/* One short line of one size for every hint inside a question. */
+.learner-quiz fieldset > p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.learner-quiz__flag {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.learner-quiz__flag[aria-pressed='true'] {
+  border-color: var(--color-warning, #b4690e);
+  background: var(--color-warning-bg, #fdf1de);
+  color: var(--color-warning, #8a4b05);
+}
+
+/* The start screen: a card with the facts of the test, the button on a line of its own. */
+.learner-start {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.learner-start__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 10px;
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.learner-start__facts li {
+  display: grid;
+  gap: 2px;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface-muted);
+}
+
+.learner-start__facts strong {
+  font-size: 1.125rem;
+}
+
+.learner-start__facts span {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.learner-start__action {
+  inline-size: 100%;
+  margin-block-start: 6px;
 }
 
 .learner-quiz :is(h1, h2, h3) { font-family: var(--assessment-heading-font, inherit); overflow-wrap: anywhere; }
@@ -364,6 +453,7 @@
 
 .learner-quiz__question-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 12px;
   margin-bottom: 12px;

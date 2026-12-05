@@ -26,7 +26,7 @@ export function QuestionResponseFields({ question, answer, onChange, disabled = 
   const response = answer?.response, definition = question.definition;
   const set = (value: QuestionResponse) => onChange({ questionId: question.id, response: value });
   return <fieldset disabled={disabled} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
-    <legend>{t('longreadExercises.yourAnswer')}</legend>
+    <legend className="ui-visually-hidden">{t('longreadExercises.yourAnswer')}</legend>
     {!definition && <div style={{ display: 'grid', gap: 8 }}>{question.options.map((option, index) => <Fragment key={option.id}><label style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 44, overflowWrap: 'anywhere' }}>
       <input type={question.type === 'multiple_choice' ? 'checkbox' : 'radio'} name={`${id}-choice`} style={{ width: 'auto' }}
         checked={question.type === 'multiple_choice' ? answer?.selectedOptionIds?.includes(option.id) ?? false : answer?.selectedOptionId === option.id}
@@ -51,7 +51,7 @@ export function QuestionResponseFields({ question, answer, onChange, disabled = 
     {definition?.type === 'image_drop' && <ImageDropResponse definition={definition} response={response} onChange={set} id={id} />}
     {definition?.type === 'card_sort' && <CardSortResponse definition={definition} response={response} onChange={set} id={id} />}
     {definition?.type === 'fill_blank' && <div style={{ display: 'grid', gap: 12 }}>{definition.blanks.map((blank, index) => <div key={blank.id}>
-      <label htmlFor={`${id}-blank-${index}`}>{t('longreadExercises.blank', { id: index + 1 })} · <bdi>{blank.id}</bdi></label>
+      <label htmlFor={`${id}-blank-${index}`}>{t('longreadExercises.blank', { id: index + 1 })}</label>
       <input id={`${id}-blank-${index}`} style={control} maxLength={4000} value={response?.type === 'fill_blank' ? response.blanks.find((value) => value.blankId === blank.id)?.value ?? '' : ''} onChange={(event) => set({ type: 'fill_blank', blanks: definition.blanks.map((item) => ({ blankId: item.id, value: item.id === blank.id ? event.target.value : response?.type === 'fill_blank' ? response.blanks.find((value) => value.blankId === item.id)?.value ?? '' : '' })) })} />
     </div>)}</div>}
     {definition?.type === 'short_answer' && <><label htmlFor={`${id}-text`}>{t('longreadExercises.shortAnswer')}</label><textarea id={`${id}-text`} style={{ ...control, minHeight: 100 }} maxLength={4000} value={response?.type === 'short_answer' ? response.text : ''} onChange={(event) => set({ type: 'short_answer', text: event.target.value })} /></>}
