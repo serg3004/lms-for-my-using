@@ -16,10 +16,12 @@ test('on a wide screen the settings cards fill the row as in the mockup and the 
   const [a, b] = await Promise.all([cards.nth(0).boundingBox(), cards.nth(1).boundingBox()]);
   expect(Math.abs(a!.y - b!.y)).toBeLessThan(2);
   expect(b!.x).toBeGreaterThan(a!.x + a!.width - 1);
-  const score = await page.getByLabel('Проходной балл').boundingBox();
-  const attempts = await page.getByLabel('Макс. попыток').boundingBox();
-  expect(Math.abs(score!.y - attempts!.y)).toBeLessThan(2);
-  expect(attempts!.x).toBeGreaterThan(score!.x + score!.width - 1);
+  // The fields themselves: a long label may wrap to two lines in one environment and not in another, so the boxes of the fields are compared.
+  const box = (label: string) => page.getByLabel(label).evaluate((input) => { const { x, y, width } = (input.closest('.admin-field, label, div') ?? input).getBoundingClientRect(); return { x, y, width }; });
+  const score = await box('Проходной балл');
+  const attempts = await box('Макс. попыток');
+  expect(Math.abs(score.y - attempts.y)).toBeLessThan(2);
+  expect(attempts.x).toBeGreaterThan(score.x + score.width - 1);
 });
 
 test('on a phone and a tablet the settings are one column without sideways scroll', async ({ page }) => {
