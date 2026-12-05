@@ -1,4 +1,5 @@
 import type { AssessmentPolicy } from '@lms/shared/assessment-policy';
+import { cloneElement, useId, type ReactElement, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormField } from '../../shared/adminPage.js';
 
@@ -6,6 +7,15 @@ function localDateTime(value?: string | null) {
   if (!value) return '';
   const date = new Date(value);
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+/** PR 629: a checkbox with a one-line explanation under it; the hint is read together with the box, the label name stays as it was. */
+export function CheckField({ label, hint, children }: { label: string; hint: string; children: ReactNode }) {
+  const hintId = useId();
+  return <div className="assessment-check">
+    <label className="admin-checkbox-field">{cloneElement(children as ReactElement<{ 'aria-describedby'?: string }>, { 'aria-describedby': hintId })}{label}</label>
+    <small id={hintId} className="assessment-check__hint">{hint}</small>
+  </div>;
 }
 
 /** PR 624: `run` is how the test is taken (window, pause, attempts, order of questions); `extra` is what is shown after the answers. */
@@ -18,13 +28,12 @@ export function AssessmentPolicyFields({ policy, onChange, legacyReveal, group }
   const { t } = useTranslation();
   const label = (key: string) => t(`assessments.policy.${key}`);
   const checkbox = (field: 'showFeedback' | 'oneQuestion' | 'preventBacktracking') =>
-    <label key={field} className="admin-checkbox-field">
+    <CheckField key={field} label={label(field)} hint={label(`${field}Hint`)}>
       <input type="checkbox" checked={policy[field] ?? (field === 'oneQuestion')}
         disabled={field === 'oneQuestion' && (policy.preventBacktracking || policy.incorrectAnswer === 'immediate')}
         onChange={(event) => onChange({ ...policy, [field]: event.target.checked,
           ...((field === 'preventBacktracking' && event.target.checked) ? { oneQuestion: true } : {}) })} />
-      {label(field)}
-    </label>;
+    </CheckField>;
   return group === 'run' ? <>
     {(['opensAt', 'closesAt'] as const).map((field) => <FormField key={field} id={field} label={label(field)}>
       <input id={field} type="datetime-local" value={localDateTime(policy[field])} onChange={(event) => {

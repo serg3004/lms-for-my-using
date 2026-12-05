@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 629 · Changed · Test settings use the page, "Where it is used" is a table
+
+- RU · Настройки теста: карточки в две колонки на широком экране, короткие поля по два в ряд, у каждого флажка строка пояснения. «Где используется» теперь таблица: где, тип, срок.
+- EN · Test settings: cards in two columns on a wide screen, short fields two in a row, every checkbox has a line of explanation. "Where it is used" is now a table: where, type, due date.
+- KK · Тест баптаулары: кең экранда карточкалар екі бағанда, қысқа өрістер екіден қатарда, әр жалаушаның түсіндірме жолы бар. «Қайда қолданылады» енді кесте: қайда, түрі, мерзімі.
+- ZH · 测试设置：宽屏上卡片分两列，短字段两个一行，每个复选框都有一行说明。“使用位置”现为表格：位置、类型、截止日期。
+
 ## PR 628 · Changed · Save bar of the test editor and empty states
 
 - RU · Панель несохранённых изменений в редакторе теста стала плотной плашкой с тенью и кнопкой «Отменить изменения», на телефоне занимает всю ширину. Подписи полей одного размера на всех вкладках. Пустые вкладки «Где используется» и «Анкета» объясняют, что делать дальше.
