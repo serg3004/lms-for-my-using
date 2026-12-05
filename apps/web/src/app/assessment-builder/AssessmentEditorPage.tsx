@@ -5,7 +5,7 @@ import { assessmentPolicySchema, type AssessmentPolicy } from '@lms/shared/asses
 import { AssessmentPolicyFields } from './AssessmentPolicyFields.js';
 import { questionDefinitionSchema } from '@lms/shared/assessment-question-types';
 import { useEffect, useReducer, useRef, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AdminPageHeader, AdminPageLayout, FormField } from '../../shared/adminPage.js';
 import { Badge, Button, ConfirmDialog, Menu, PageState } from '../../shared/ui.js';
@@ -388,7 +388,13 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
       </>}
       {/* PR 544: the feedback form of the test has its own tab and its own save. */}
       {tab === 'feedback' && initial && !survey && <FeedbackFormEditor assessmentId={initial.assessment.id} />}
-      {tab === 'usage' && initial && <div className="assessment-card"><Usage document={initial} /></div>}
+      {tab === 'usage' && initial && <div className="assessment-card">
+        {initial.placements.length || initial.assignments.length ? <Usage document={initial} /> : <div className="assessment-empty-state" role="status">
+          <strong>{label('usageEmptyTitle')}</strong>
+          <p className="admin-form__hint">{label('usageEmptyHint')}</p>
+          <Link className="ds-button ds-button--secondary" to="/admin/courses">{label('usageEmptyAction')}</Link>
+        </div>}
+      </div>}
     </fieldset>
     {feedback.length > 0 && <ul role="alert" className="admin-form__error">{feedback.map((message, index) => <li key={index}>{message}</li>)}</ul>}
     {conflict && <p>
@@ -396,7 +402,11 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
     </p>}
     {dirty && <div className="assessment-editor-footer ui-state ui-state--warning admin-inline-banner">
       <span role="status">{label('unsaved')}{savedAt && <small> · {t('admin.assessmentBuilder.editor.savedAt', { time: new Date(savedAt).toLocaleTimeString() })}</small>}</span>
-      {initial && <Button type="button" disabled={busy || copying} onClick={() => void requestSave('save')}>{t('admin.assessmentBuilder.update')}</Button>}
+      <span className="assessment-editor-footer__actions">
+        {initial && <Button type="button" variant="secondary" disabled={busy || copying}
+          onClick={() => { bypassGuard.current = true; window.location.reload(); }}>{label('discardChanges')}</Button>}
+        {initial && <Button type="button" disabled={busy || copying} onClick={() => void requestSave('save')}>{t('admin.assessmentBuilder.update')}</Button>}
+      </span>
     </div>}
     <ConfirmDialog open={pending !== null} title={label('confirmTitle')}
       message={pending && <div><p>{label(pending.document.hasAttempts ? 'confirmWithAttempts' : 'confirmText')}</p><Usage document={pending.document} /></div>}

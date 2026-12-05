@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 628 · Changed · Save bar of the test editor and empty states
+
+- RU · Панель несохранённых изменений в редакторе теста стала плотной плашкой с тенью и кнопкой «Отменить изменения», на телефоне занимает всю ширину. Подписи полей одного размера на всех вкладках. Пустые вкладки «Где используется» и «Анкета» объясняют, что делать дальше.
+- EN · The unsaved-changes bar of the test editor is now a solid plate with a shadow and a "Discard changes" button, full width on a phone. Field labels have one size on all tabs. The empty "Where it is used" and survey tabs explain what to do next.
+- KK · Тест редакторындағы сақталмаған өзгерістер тақтасы көлеңкесі бар тығыз тақта болды, «Өзгерістерді болдырмау» түймесі бар, телефонда толық енде. Өріс жазбалары барлық қойындыда бірдей өлшемде. «Қайда қолданылады» және сауалнама бос қойындылары келесі қадамды түсіндіреді.
+- ZH · 测试编辑器中的未保存更改栏现为带阴影的实色面板，带有“撤销更改”按钮，在手机上占满宽度。各标签页的字段标签字号一致。空的“使用位置”和问卷标签页会说明下一步该做什么。
+
 ## PR 626 · Fixed · Pictures of tests open in the editor and for employees
 
 - RU · Картинки теста снова открываются: адреса вида «…/<номер>.png» и «…/<номер>.jpg» веб-прокси принимал за файлы сайта, а не за запросы к API, поэтому ссылка на картинку не приходила («ответ сервера 0»). Администратору ничего менять не нужно, достаточно обновить страницу (Ctrl+Shift+R).

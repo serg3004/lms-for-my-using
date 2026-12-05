@@ -830,6 +830,10 @@
         "confirm": "确认更改",
         "conflict": "测试已更改，或仍有员工在答题。请检查当前状态后重试。",
         "loadChanges": "加载更改",
+        "discardChanges": "撤销更改",
+        "usageEmptyTitle": "该测试尚未被使用",
+        "usageEmptyHint": "添加到课程或课时，或分配给员工后，它会显示在这里。请打开课程并将测试添加到课时。",
+        "usageEmptyAction": "前往课程",
         "saveError": "无法保存测试。"
       },
       "list": {
@@ -5755,7 +5759,7 @@
       "formTitle": "问卷标题",
       "thanks": "提交后的感谢语",
       "questions": "问卷问题",
-      "empty": "请至少添加一个问题。",
+      "empty": "问卷目前为空：员工在测试后回答。请添加第一个问题：星级评分、选择题或自由评论。",
       "add": "添加问题",
       "type": {
         "stars": "星级评分",

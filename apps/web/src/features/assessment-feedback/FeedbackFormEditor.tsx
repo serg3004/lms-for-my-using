@@ -115,7 +115,10 @@ export function FeedbackFormEditor({ assessmentId }: { assessmentId: string }) {
       </section>
       <section className="assessment-card">
         <h3 style={{ margin: 0 }}>{label('editor.questions')}</h3>
-        {state.questions.length === 0 && <p role="status">{label('editor.empty')}</p>}
+        {state.questions.length === 0 && <div className="assessment-empty-state" role="status">
+          <p style={{ margin: 0 }}>{label('editor.empty')}</p>
+          <Button type="button" variant="secondary" onClick={() => change({ questions: [...state.questions, newQuestion('stars')] })}>{label('editor.add')}</Button>
+        </div>}
         {state.questions.map((question, index) => {
           const number = index + 1;
           return <fieldset key={question.id} style={{ display: 'grid', gap: 8, minWidth: 0 }} data-testid="feedback-question">
