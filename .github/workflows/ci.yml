@@ -303,15 +303,23 @@ jobs:
       - name: Build API
         run: pnpm --filter @lms/api build
 
-      - name: Start MinIO
+      # MinIO no longer publishes public container images, so the server is built from its source.
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Build and start MinIO
         run: |
-          docker run -d --name minio -p 9000:9000 -e MINIO_ROOT_USER=minioadmin -e MINIO_ROOT_PASSWORD=minioadmin \
-            quay.io/minio/minio:latest server /data
+          go install github.com/minio/minio@latest
+          mkdir -p "$RUNNER_TEMP/minio-data"
+          MINIO_ROOT_USER=minioadmin MINIO_ROOT_PASSWORD=minioadmin "$(go env GOPATH)/bin/minio" server "$RUNNER_TEMP/minio-data" --address :9000 > "$RUNNER_TEMP/minio.log" 2>&1 &
           for attempt in $(seq 1 30); do
             if curl -fs http://127.0.0.1:9000/minio/health/ready; then exit 0; fi
             sleep 2
           done
-          docker logs minio
+          cat "$RUNNER_TEMP/minio.log"
           exit 1
 
       # A picture is saved through the "internal" address and its signed link is opened on a different host name of the same MinIO,
