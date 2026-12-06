@@ -36,9 +36,10 @@
   .lr-title { flex: 1 1 12rem; min-width: 0; margin: 0; font-size: 1.25rem; }
   .lr-title input { width: 100%; border-color: transparent; background: transparent; font: inherit; font-weight: 700; }
   .lr-device { display: inline-flex; flex-wrap: wrap; gap: 4px; }
-  .lr-header :is(button, a), .lr-chapter-tools button { min-height: 36px; padding-block: 4px; font-size: 0.875rem; }
-  .lr-chapter-tools :is(button) { padding-inline: 10px; }
-  @media (width >= 1700px) { .lr-header { flex-wrap: nowrap; } .lr-header > * { flex-shrink: 0; } .lr-header > .lr-title { flex-shrink: 1; min-width: 10rem; } }
+  @media (width >= 760px) and (pointer: fine) {
+    .lr-editor .lr-header :is(button, a), .lr-editor .lr-chapter-tools button { min-height: 36px; padding-block: 4px; font-size: 0.875rem; }
+    .lr-chapter-tools button { padding-inline: 10px; }
+  }
   .lr-device button[aria-pressed='true'] { background: var(--color-primary); color: var(--color-on-primary, #fff); }
   .lr-canvas[data-device='tablet'] { max-inline-size: 48rem; margin-inline: auto; }
   .lr-canvas[data-device='phone'] { max-inline-size: 23.5rem; margin-inline: auto; }
