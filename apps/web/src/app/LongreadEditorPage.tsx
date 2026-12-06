@@ -339,7 +339,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
           <PreviewToolbar device={previewPrefs.device} theme={previewPrefs.theme} onDevice={previewPrefs.setDevice} onTheme={previewPrefs.setTheme}
             address={editor.serverId(chapter.key) ? `${window.location.origin}${editorPath}?preview=${encodeURIComponent(editor.serverId(chapter.key)!)}` : null} />
           <button className="admin-btn admin-btn--secondary" type="button" ref={previewClose}
-            aria-label={t('longread.close')} onClick={() => setPreview(false)}>×</button>
+            onClick={() => setPreview(false)}>{t('longreadReader.backToEditor')}</button>
         </header>
         <Suspense fallback={<PageState variant="loading" message={t('longreadReader.loading')} />}>
           <LongreadPreview device={previewPrefs.device} theme={previewPrefs.theme} target={target} chapterId={editor.serverId(chapter.key)} />

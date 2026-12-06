@@ -4847,6 +4847,8 @@
     "unsupported": "This block is not supported by the reader yet.",
     "preview": "Preview",
     "previewNotice": "Preview. Learning results are not saved.",
+    "progressTitle": "Progress",
+    "backToEditor": "← Back to editor",
     "desktop": "Desktop",
     "tablet": "Tablet",
     "phone": "Phone",

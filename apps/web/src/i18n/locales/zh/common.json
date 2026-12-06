@@ -4847,6 +4847,8 @@
     "unsupported": "阅读器暂不支持此内容块。",
     "preview": "预览",
     "previewNotice": "预览模式。不会保存学习结果。",
+    "progressTitle": "进度",
+    "backToEditor": "← 返回编辑器",
     "desktop": "电脑",
     "tablet": "平板",
     "phone": "手机",

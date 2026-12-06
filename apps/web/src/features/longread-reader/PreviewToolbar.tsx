@@ -1,18 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { PREVIEW_DEVICES, PREVIEW_THEMES, type PreviewDevice, type PreviewTheme } from './previewPrefs.js';
-
-const icon = (children: ReactNode) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{children}</svg>;
-const DEVICE_ICONS: Record<PreviewDevice, ReactNode> = {
-  desktop: icon(<><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></>),
-  tablet: icon(<><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M11 18h2" /></>),
-  phone: icon(<><rect x="7" y="2.5" width="10" height="19" rx="2" /><path d="M11 18.5h2" /></>),
-};
-const THEME_ICONS: Record<PreviewTheme, ReactNode> = {
-  light: icon(<><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>),
-  dark: icon(<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" />),
-};
 
 type Props = {
   device: PreviewDevice; theme: PreviewTheme; onDevice: (device: PreviewDevice) => void; onTheme: (theme: PreviewTheme) => void;
@@ -20,7 +9,7 @@ type Props = {
   address: string | null;
 };
 
-/** PR 587: icon switches for the device and the preview theme, and "copy the preview address". */
+/** PR 587/640: switches for the device and the preview theme (with words, as in the mockup), and "copy the preview address". */
 export function PreviewToolbar({ device, theme, onDevice, onTheme, address }: Props) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState<'idle' | 'done' | 'failed'>('idle');
@@ -34,12 +23,12 @@ export function PreviewToolbar({ device, theme, onDevice, onTheme, address }: Pr
     <>
       <div className="lr-preview-switch" role="group" aria-label={t('longreadReader.previewDevices')}>
         {PREVIEW_DEVICES.map((item) => (
-          <button key={item} type="button" className="lr-preview-icon" aria-pressed={device === item} aria-label={t(`longreadReader.${item}`)} title={t(`longreadReader.${item}`)} onClick={() => onDevice(item)}>{DEVICE_ICONS[item]}</button>
+          <button key={item} type="button" className="lr-preview-icon" aria-pressed={device === item} onClick={() => onDevice(item)}>{t(`longreadReader.${item}`)}</button>
         ))}
       </div>
       <div className="lr-preview-switch" role="group" aria-label={t('longreadReader.previewTheme')}>
         {PREVIEW_THEMES.map((item) => (
-          <button key={item} type="button" className="lr-preview-icon" aria-pressed={theme === item} aria-label={t(`longreadReader.theme_${item}`)} title={t(`longreadReader.theme_${item}`)} onClick={() => onTheme(item)}>{THEME_ICONS[item]}</button>
+          <button key={item} type="button" className="lr-preview-icon" aria-pressed={theme === item} onClick={() => onTheme(item)}>{t(`longreadReader.theme_${item}`)}</button>
         ))}
       </div>
       {address ? <button type="button" className="admin-btn admin-btn--secondary lr-preview-copy" onClick={() => void copy()}>{t('longreadReader.copyAddress')}</button> : null}

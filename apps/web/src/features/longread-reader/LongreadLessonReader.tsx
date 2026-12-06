@@ -67,7 +67,7 @@ export default function LongreadLessonReader({ lessonId, title, courseId, course
   const languageName = (value: LongreadLanguage) => t(`longreadTranslations.languages.${value}`);
   return <div className={`lr-print-page${canPrint ? '' : ' lr-print-off'}`}>
     <a className="lr-no-print" href={back?.href ?? `/learn/courses/${encodeURIComponent(courseId ?? '')}`}>← {back?.label ?? courseTitle}</a>
-    <h1>{title}</h1>
+    <div className="lr-reader-title"><h1>{title}</h1>{data.version !== null && <span className="lr-reader-version lr-no-print">{t('longreadReader.version', { number: data.version })}</span>}</div>
     {userId && !currentUser?.kiosk && import.meta.env.PROD && 'serviceWorker' in navigator && 'caches' in window && 'indexedDB' in window &&
       <DownloadChapter data={data} title={title} userId={userId} locked={busy} />}
     {language && <label className="lr-no-print">{t('longreadTranslations.readerLanguage')}{' '}

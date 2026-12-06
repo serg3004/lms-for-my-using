@@ -1,5 +1,5 @@
 {
-  "currentPr": 638,
+  "currentPr": 640,
   "rules": [
     { "name": "the page does not scroll sideways", "fromPr": 633 },
     { "name": "the panels stand where they stand in the mockup", "fromPr": 637 },
