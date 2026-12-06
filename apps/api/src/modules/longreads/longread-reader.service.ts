@@ -11,7 +11,9 @@ import { countOutcome, longreadEvents } from '../../common/observability/metrics
 import { LongreadsService } from './longreads.service.js';
 import { LongreadVersionsService } from './longread-versions.service.js';
 import { mergeReadingPosition, readerView, readingState, validHeading, visibleReaderChapters, type ReaderSnapshot } from './longread-reader.js';
-import type { LongreadPositionInput } from './longreads.schemas.js';
+import type { LongreadPositionInput, LongreadPreviewState } from './longreads.schemas.js';
+/** `check`: the preview acts as a reader, from the state the preview window keeps. */
+export type PreviewCheck = { state: LongreadPreviewState; action?: 'continue' | 'complete'; blockId?: string; chapter?: string };
 import { documentWhere, type DocRef } from './longread-document-ref.js';
 
 type ReaderActor = Pick<CurrentUser, 'id' | 'organizationId' | 'roles'> & Partial<Pick<CurrentUser, 'locale'>>;
@@ -177,10 +179,10 @@ export class LongreadReaderService {
   }
 
   /** Author-only draft read: deliberately never calls the published reader/pinning path. */
-  async preview(ref: DocRef, organizationId: string, chapterId?: string, checkConditions = false) {
+  async preview(ref: DocRef, organizationId: string, chapterId?: string, check?: PreviewCheck) {
     const draft = await this.drafts.getDraft(ref, organizationId);
     const chapters = draft.chapters.filter((chapter) => !chapter.hidden);
-    const selected = chapterId ? chapters.find((chapter) => chapter.id === chapterId) : chapters[0];
+    const selected = chapterId ? chapters.find((chapter) => chapter.id === chapterId) : check?.chapter ? chapters.find((chapter) => chapter.anchor === check.chapter) : chapters[0];
     if (!selected) throw new NotFoundException('Longread chapter not found');
     const captured = await captureExerciseQuestions(this.prisma, { lessonId: draft.lessonId, longreadId: draft.longreadId ?? null }, organizationId, chapters);
     const projected = captured.chapters.map((chapter) => ({ ...chapter, blocks: chapter.blocks.map(({ question, ...block }) => ({ ...block, ...(question ? { question: publicExerciseQuestion(question, `preview:${block.id}`) } : {}) })) }));
@@ -189,15 +191,38 @@ export class LongreadReaderService {
     delete settings.languageVersions;
     const snapshot = { ...draft, settings, version: draft.revision, chapters: visibleReaderChapters(projected as unknown as ReaderSnapshot['chapters']) };
     const view = { ...readerView(snapshot, { version: draft.revision, chapter: selected.anchor, headingIndex: null, maxReached: chapters.length - 1 }, undefined, true), draftRevision: draft.revision };
-    if (!checkConditions) return view;
-    // «Check the conditions»: what a reader who has just started sees (closed chapters, the part of a chapter before a closed «Continue», the reasons). Nothing is stored.
+    if (!check) return view;
+    // «Check the conditions»: the preview behaves as a reader would, from the state the preview window keeps (answers, passed «Continue», finished chapters).
+    // The window sends the state with every request and gets the new one back; nothing is stored here.
     const document = await this.prisma.longreadDocument.findFirst({ where: documentWhere(ref, organizationId), select: { id: true } });
     if (!document) throw new NotFoundException('Longread not found');
-    const completion = await completionState(this.prisma, document.id, snapshot, { chapters: {} }, [], new Date());
+    const now = Date.now(), state: LongreadPreviewState = { entered: { ...check.state.entered }, passed: [...check.state.passed], completed: [...check.state.completed], answers: { ...check.state.answers } };
+    const attempts = () => Object.entries(state.answers).map(([blockId, isCorrect]) => ({ status: 'graded', longreadBlockId: blockId, assessmentId: blockId, countsTowardResults: false, answers: [{ isCorrect }] }));
+    const learningOf = (): VersionLearning => ({ chapters: Object.fromEntries(snapshot.chapters.map((chapter) => [chapter.anchor, {
+      enteredAt: new Date(state.entered[chapter.anchor] ?? now).toISOString(),
+      ...(state.completed.includes(chapter.anchor) ? { completedAt: new Date(now).toISOString() } : {}),
+      passed: chapter.blocks.flatMap((block) => block.id && state.passed.includes(block.id) ? [block.id] : []),
+    }])) });
+    let completion = await completionState(this.prisma, document.id, snapshot, learningOf(), attempts(), new Date(now));
+    if (check.action) {
+      // Same rule as for a reader: the step is accepted only when nothing is left in the way.
+      if (check.action === 'continue' && check.blockId) {
+        const owner = completion.chapters.find((item, index) => item.accessible && snapshot.chapters[index]!.blocks.some((block) => block.id === check.blockId));
+        const gate = owner?.gates.find((item) => item.blockId === check.blockId);
+        if (gate && !gate.passed && !gate.reasons.length && !state.passed.includes(check.blockId)) state.passed.push(check.blockId);
+      }
+      if (check.action === 'complete' && check.chapter) {
+        const target = completion.chapters.find((item) => item.anchor === check.chapter);
+        if (target?.accessible && !target.completedAt && !target.reasons.length) state.completed.push(check.chapter);
+      }
+      completion = await completionState(this.prisma, document.id, snapshot, learningOf(), attempts(), new Date(now));
+    }
     const gated = completionView(view, completion);
     const open = gated.navigation.allowedAnchors;
-    if (open.includes(view.navigation.chapter)) return gated;
-    const first = open[0] ?? snapshot.chapters[0]!.anchor, position = snapshot.chapters.findIndex((item) => item.anchor === first);
-    return { ...gated, navigation: { ...gated.navigation, chapter: first, headingIndex: null, previousAnchor: snapshot.chapters[position - 1]?.anchor ?? null, nextAnchor: open.includes(snapshot.chapters[position + 1]?.anchor ?? '') ? snapshot.chapters[position + 1]!.anchor : null } };
+    const chapter = open.includes(view.navigation.chapter) ? view.navigation.chapter : open[0] ?? snapshot.chapters[0]!.anchor;
+    state.entered[chapter] ??= now;
+    const position = snapshot.chapters.findIndex((item) => item.anchor === chapter);
+    const next = snapshot.chapters[position + 1]?.anchor;
+    return { ...gated, previewState: state, navigation: { ...gated.navigation, chapter, headingIndex: null, previousAnchor: snapshot.chapters[position - 1]?.anchor ?? null, nextAnchor: next && open.includes(next) ? next : null } };
   }
 }

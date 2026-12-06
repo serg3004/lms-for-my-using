@@ -23,7 +23,7 @@ import { ReaderMarksContext, ReaderMarksPanel, ReaderSearch } from './ReaderTool
 /** PR 588: the moving parts are a separate chunk, fetched only for longreads with animations turned on. */
 const MotionLayer = lazy(() => import('../longread-motion/MotionLayer.js'));
 const control: CSSProperties = { minHeight: 44, maxWidth: '100%' };
-export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onUpdate, scrollToChapter = false, readerId, offlineMedia, onCompleteOffline, onScrollPosition }: {
+export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onUpdate, onPreviewAction, onPreviewAnswer, scrollToChapter = false, readerId, offlineMedia, onCompleteOffline, onScrollPosition }: {
   data: LongreadReaderDocument; busy?: boolean; scrollToChapter?: boolean; readerId?: string;
   onNavigate: (chapter: string, headingIndex?: number | null) => Promise<void> | void;
   onUpdate?: (value: LongreadReaderDocument) => void;
@@ -31,6 +31,9 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
   onScrollPosition?: (fraction: number) => void;
   onCompleteOffline?: () => Promise<void>;
   onBookmark?: (chapter: string, index: number) => void;
+  /** The preview with the conditions checked: a «Continue» or «Finish chapter» step, and an answered exercise. */
+  onPreviewAction?: (step: { blockId?: string }) => Promise<void> | void;
+  onPreviewAnswer?: (blockId: string, correct: boolean) => void;
 }) {
   const { t } = useTranslation();
   const offline = offlineMedia !== undefined;
@@ -248,7 +251,7 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
       {canPrint && <button className="admin-btn admin-btn--secondary" style={control} type="button" disabled={busy} onClick={() => window.print()}>{t('longreadReader.printChapter')}</button>}
     </div>}
   </>;
-  return <MotionContext.Provider value={motion}><CompletionRuntime data={data} onUpdate={onUpdate} onCompleteOffline={onCompleteOffline}><MediaPlaybackProvider key={data.lessonId}><LongreadMediaContext.Provider value={{ lessonId: data.lessonId, version: data.version, offlineMedia }}><section ref={section} className={`longread-reader${look && !contrast ? ` ${look.className}` : look || easyFont ? ' lr-themed' : ''}`} dir={data.settings.direction} style={{ minWidth: 0, width: '100%', ...look?.style, ...readingStyles(reading.preferences), ...(contrast && { background: 'var(--color-background)', color: 'var(--color-text)' }) }} data-theme={contrast ? 'contrast' : undefined} aria-label={t('longreadReader.reader')}>
+  return <MotionContext.Provider value={motion}><CompletionRuntime data={data} onUpdate={onUpdate} onPreviewAction={onPreviewAction} onCompleteOffline={onCompleteOffline}><MediaPlaybackProvider key={data.lessonId}><LongreadMediaContext.Provider value={{ lessonId: data.lessonId, version: data.version, offlineMedia }}><section ref={section} className={`longread-reader${look && !contrast ? ` ${look.className}` : look || easyFont ? ' lr-themed' : ''}`} dir={data.settings.direction} style={{ minWidth: 0, width: '100%', ...look?.style, ...readingStyles(reading.preferences), ...(contrast && { background: 'var(--color-background)', color: 'var(--color-text)' }) }} data-theme={contrast ? 'contrast' : undefined} aria-label={t('longreadReader.reader')}>
     <div className="lr-no-print"><SkipLink label={t('longreadAccessibility.skip')} targetId={titleId} /></div>
     <ThemeFontFaces theme={data.settings.theme} />
     <p className="ui-visually-hidden lr-no-print" role="status" aria-atomic="true">
@@ -288,7 +291,7 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
           <p role="status" style={column}>{t('longreadTranslations.fallback', { language: t(`longreadTranslations.languages.${data.language.primary}`) })}</p>}
         {safeImage(chapter.cover) && (wideChapter ? <div style={column}>{cover(chapter.cover)}</div> : cover(chapter.cover))}
         <div className={background ? 'lr-chapter-body lr-bg' : 'lr-chapter-body'} style={background ? { '--lr-bg': background } as CSSProperties : undefined}>
-        {offline ? chapterBody : <ExerciseRuntime key={`${data.lessonId}:${data.version}:${data.preview}`} data={data}>{chapterBody}</ExerciseRuntime>}
+        {offline ? chapterBody : <ExerciseRuntime key={`${data.lessonId}:${data.version}:${data.preview}`} data={data} onPreviewAnswer={onPreviewAnswer}>{chapterBody}</ExerciseRuntime>}
         {!chapter.blocks.length && <p>{t('longreadReader.emptyChapter')}</p>}
         </div>
         {completion && <div className="lr-no-print" style={column}><CompletionStatus completion={completion} currentAnchor={chapter.anchor} reward={chapterReward} /></div>}

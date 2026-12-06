@@ -93,9 +93,22 @@ export async function mockLongreadPreview(page: Page, snapshot: () => LongreadDr
     previewReads.push(route.request().url());
     const view = document(current, selected.anchor, null, true, current.chapters.length - 1);
     if (new URL(route.request().url()).searchParams.get('check') !== 'true') return route.fulfill({ json: view });
-    // «Check the conditions»: what the server returns for a reader who has just started: only the first chapter is open.
-    const chapters = current.chapters.filter((chapter) => !chapter.hidden).map((chapter, index) => ({ anchor: chapter.anchor, title: chapter.title, required: true, completedAt: null, accessible: index === 0, reasons: index === 0 ? [] : [{ code: 'locked' }], gates: [] }));
-    return route.fulfill({ json: { ...view, completion: { version: 1, percentage: 0, requiredCount: chapters.length, completedCount: 0, completed: false, chapters }, navigation: { ...view.navigation, chapter: chapters[0]!.anchor, allowedAnchors: [chapters[0]!.anchor] } } });
+    // «Check the conditions»: the same rules as the server, in short: a chapter is open when all chapters before it are finished.
+    const url = new URL(route.request().url()), raw = url.searchParams.get('state');
+    const state = raw ? JSON.parse(Buffer.from(raw, 'base64url').toString('utf8')) as { entered: Record<string, number>; passed: string[]; completed: string[]; answers: Record<string, boolean> } : { entered: {}, passed: [], completed: [], answers: {} };
+    const visible = current.chapters.filter((chapter) => !chapter.hidden);
+    const action = url.searchParams.get('action'), asked = url.searchParams.get('chapter');
+    const accessible = (index: number) => visible.slice(0, index).every((chapter) => state.completed.includes(chapter.anchor));
+    if (action === 'complete' && asked && accessible(visible.findIndex((chapter) => chapter.anchor === asked)) && !state.completed.includes(asked)) state.completed.push(asked);
+    const chapters = visible.map((chapter, index) => ({ anchor: chapter.anchor, title: chapter.title, required: true, completedAt: state.completed.includes(chapter.anchor) ? '2026-01-01T00:00:00.000Z' : null, accessible: accessible(index), reasons: accessible(index) ? [] : [{ code: 'locked' }], gates: [] }));
+    const open = chapters.filter((chapter) => chapter.accessible).map((chapter) => chapter.anchor);
+    const shown = asked && open.includes(asked) ? asked : id ? selected.anchor : open[0]!;
+    const shownAnchor = open.includes(shown) ? shown : open[0]!, position = visible.findIndex((chapter) => chapter.anchor === shownAnchor);
+    const full = document(current, shownAnchor, null, true, current.chapters.length - 1);
+    return route.fulfill({ json: { ...full, chapters: full.chapters.map((chapter, index) => open.includes(chapter.anchor) ? chapter : { ...chapter, blocks: [], cover: null }),
+      previewState: { ...state, entered: { ...state.entered, [shownAnchor]: 1 } },
+      completion: { version: 1, percentage: 0, requiredCount: chapters.length, completedCount: state.completed.length, completed: false, chapters },
+      navigation: { ...full.navigation, chapter: shownAnchor, allowedAnchors: open, previousAnchor: visible[position - 1]?.anchor ?? null, nextAnchor: open.includes(visible[position + 1]?.anchor ?? '') ? visible[position + 1]!.anchor : null } } });
   });
 }
 

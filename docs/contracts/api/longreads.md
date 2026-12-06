@@ -106,7 +106,7 @@ use the same allowlist as the server. Only typed text runs are serialized, never
 are inert text. Unsupported block types/versions are retained as opaque data and are not rendered as HTML or edited.
 Reader and preview semantics follow the PR 385 contract below; publication/version semantics follow PR 382.
 
-**Preview with the conditions checked (PR 640).** `GET …/preview` accepts `check=true`: the response then also carries `completion` and the navigation of a reader who has just started, computed from the draft with an empty learning state (sequential reading opens only the first chapter, the part of a chapter after a closed «Continue» is cut, reasons are listed). Nothing is stored; without `check` the response is unchanged.
+**Preview with the conditions checked (PR 640).** `GET …/preview` accepts `check=true`: the preview then acts as a reader and also returns `completion`, a reader's `navigation` and `previewState`. The state the preview window keeps (`entered`, `passed` «Continue» ids, `completed` chapter anchors, `answers` by exercise block) is sent back as `state` (base64url JSON, up to 20 000 characters) with every request; one step may be added with `action=continue&blockId=…` or `action=complete&chapter=…` and is accepted only when the same rules as for a reader allow it. `chapter` (an anchor) picks the chapter to show. The server computes everything from the draft and that state and stores nothing; without `check` the response is unchanged.
 
 Autosave is debounced by 900 ms and serial: a request uses its sent revision and identifiers, while typing in flight is
 kept for the next request. A 409 stops saving without replacing local content; the author can explicitly reload or copy

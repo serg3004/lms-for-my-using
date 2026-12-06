@@ -201,6 +201,23 @@ test('the preview asks the server to check the conditions when the box is ticked
   await expect(dialog.getByRole('note')).toContainText('Условия прохождения проверяются так же, как у читателя');
 });
 
+test('with the conditions checked the author finishes chapters one by one and closing the preview forgets it', async ({ page }) => {
+  const { dialog, forbiddenWrites } = await openLongreadPreview(page, { role: 'admin', chapter: 0 });
+  await dialog.getByRole('checkbox', { name: 'Проверять условия', exact: true }).check();
+  const chapters = dialog.getByRole('navigation', { name: 'Главы', exact: true });
+  await expect(chapters.getByRole('button', { name: /Практика/ })).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Завершить главу', exact: true }).click();
+  await expect(chapters.getByRole('button', { name: /Практика/ })).toBeEnabled();
+  await chapters.getByRole('button', { name: /Практика/ }).click();
+  await expect(dialog.getByRole('heading', { name: 'Практическая часть', exact: true })).toBeVisible();
+  await page.keyboard.press('Escape'); await expect(dialog).not.toBeVisible();
+  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
+  const reopened = page.getByRole('dialog', { name: /Предпросмотр/ });
+  await reopened.getByRole('checkbox', { name: 'Проверять условия', exact: true }).check();
+  await expect(reopened.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: /Практика/ })).toBeDisabled();
+  expect(forbiddenWrites).toEqual([]);
+});
+
 test('reader settings and heading contents visibility save through the editor', async ({ page }) => {
   const { dialog, editor } = await openLongreadPreview(page);
   await dialog.getByRole('button', { name: '← В редактор', exact: true }).click();
