@@ -4843,6 +4843,10 @@
     "excludeFromToc": "在目录中隐藏此标题"
   },
   "longreadFiles": {
+    "dropHint_video": "将视频拖到此处或选择文件",
+    "dropHint_audio": "将音频拖到此处或选择文件",
+    "cancel": "取消上传",
+    "cancelled": "上传已取消。",
     "dropHint": "将图片拖到此处或选择文件",
     "dropHintMany": "将图片拖到此处或选择文件",
     "imageLimits": "JPEG、PNG、GIF、WebP 或 SVG，每张最大 8 MB。",
@@ -5394,6 +5398,11 @@
     }
   },
   "longreadMedia": {
+    "printStub": "{{type}}：请在线上版本中观看或收听。",
+    "posterAuto": "没有封面时显示深色占位，视频上传后显示第一帧。",
+    "posterFrameFailed": "无法截取画面：浏览器无法访问该视频。请上传自己的封面。",
+    "posterFraming": "正在截取…",
+    "posterFrame": "从视频截取一帧",
     "upload": {
       "audio": "上传或替换音频",
       "video": "上传或替换视频"
@@ -5423,10 +5432,10 @@
     "poster": "视频封面",
     "removePoster": "删除视频封面",
     "remove": "删除来源",
-    "embedInput": "YouTube/Vimeo链接或iframe代码",
-    "embedHelp": "仅支持YouTube和Vimeo。只保存经过验证的来源，不保存嵌入HTML。",
+    "embedInput": "YouTube、Vimeo、RuTube 链接或 iframe 代码",
+    "embedHelp": "支持 YouTube、Vimeo 和 RuTube。保存的是已检查的来源，不保存嵌入代码。",
     "applyEmbed": "应用来源",
-    "embedInvalid": "来源被拒绝。请使用YouTube/Vimeo HTTPS链接或来自这些提供商的安全iframe。"
+    "embedInvalid": "来源未被接受。请使用 YouTube、Vimeo 或 RuTube 的 HTTPS 链接，或这些服务的安全 iframe。"
   },
   "longreadExercises": {
     "editor": "长文练习",

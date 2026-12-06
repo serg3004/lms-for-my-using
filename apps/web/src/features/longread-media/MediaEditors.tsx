@@ -6,6 +6,7 @@ import { resolveLongreadEmbed } from '../../shared/api/longreads.js';
 import { FileStatus, UploadPicker } from '../longread-files/FileEditors.js';
 import { LongreadMediaContext, MediaImage } from '../longread-files/Media.js';
 import { MediaPlayer, EmbeddedVideo } from './MediaPlayback.js';
+import { uploadPosterFrame } from './posterFrame.js';
 
 type Props = { lessonId: string; content: Record<string, unknown>; onChange: (content: Record<string, unknown>) => void };
 function TranscriptEditor({ content, onChange }: Pick<Props, 'content' | 'onChange'>) {
@@ -50,7 +51,7 @@ export function AudioEditor({ lessonId, content, onChange }: Props) {
   const { t } = useTranslation(), id = useId();
   if (typeof content.caption !== 'string' || content.fileId !== null && typeof content.fileId !== 'string') return <p>{t('longread.unknownMessage')}</p>;
   return <div>
-    <UploadPicker lessonId={lessonId} category="audio" onCreated={(files) => onChange({ ...content, fileId: files[0]!.id })} />
+    <UploadPicker lessonId={lessonId} category="audio" afterUpload onCreated={(files) => onChange({ ...content, fileId: files[0]!.id })} />
     {typeof content.fileId === 'string' && <><FileStatus lessonId={lessonId} fileId={content.fileId} /><button className="admin-btn admin-btn--secondary" type="button" onClick={() => onChange({ ...content, fileId: null })}>{t('longreadMedia.remove')}</button></>}
     <RichTextField id={`${id}-caption`} label={t('longreadFiles.caption')} value={content.caption} maxLength={2000} onChange={(next) => onChange({ ...content, caption: next })} />
     <TranscriptEditor content={content} onChange={onChange} />
@@ -60,6 +61,8 @@ export function AudioEditor({ lessonId, content, onChange }: Props) {
 
 export function VideoEditor({ lessonId, content, onChange }: Props) {
   const { t } = useTranslation(), id = useId();
+  const [framing, setFraming] = useState(false), [frameFailed, setFrameFailed] = useState(false);
+  const latest = useRef({ content, onChange }); latest.current = { content, onChange };
   if (!['file', 'url'].includes(String(content.source)) || typeof content.caption !== 'string' || typeof content.width !== 'number') return <p>{t('longread.unknownMessage')}</p>;
   const video = content as LongreadVideo;
   return <div>
@@ -68,11 +71,17 @@ export function VideoEditor({ lessonId, content, onChange }: Props) {
       <option value="file">{t('longreadMedia.fileSource')}</option><option value="url">{t('longreadMedia.urlSource')}</option>
     </select>
     {video.source === 'file' ? <>
-      <UploadPicker lessonId={lessonId} category="video" onCreated={(files) => onChange({ ...content, fileId: files[0]!.id })} />
+      <UploadPicker lessonId={lessonId} category="video" afterUpload onCreated={(files) => onChange({ ...content, fileId: files[0]!.id })} />
       {video.fileId && <><FileStatus lessonId={lessonId} fileId={video.fileId} /><button type="button" className="admin-btn admin-btn--secondary" onClick={() => onChange({ ...content, fileId: null })}>{t('longreadMedia.remove')}</button></>}
     </> : <><label htmlFor={`${id}-url`}>{t('longreadMedia.videoUrl')}</label><input id={`${id}-url`} type="url" value={video.url} maxLength={2048} style={{ width: '100%' }} onChange={(event) => onChange({ ...content, url: event.target.value })} /><p>{t('longreadMedia.urlHelp')}</p></>}
     <details className="admin-card" style={{ marginBlock: 12 }}><summary style={{ minHeight: 44 }}>{t('longreadMedia.poster')}</summary>
       <UploadPicker lessonId={lessonId} image onCreated={(files) => onChange({ ...content, poster: { fileId: files[0]!.id } })} />
+      {video.source === 'file' && video.fileId && <button type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44 }} disabled={framing} onClick={() => {
+        setFraming(true); setFrameFailed(false);
+        void uploadPosterFrame(lessonId, video.fileId!).then((fileId) => latest.current.onChange({ ...latest.current.content, poster: { fileId } })).catch(() => setFrameFailed(true)).finally(() => setFraming(false));
+      }}>{t(framing ? 'longreadMedia.posterFraming' : 'longreadMedia.posterFrame')}</button>}
+      {frameFailed && <p role="alert">{t('longreadMedia.posterFrameFailed')}</p>}
+      {!video.poster?.fileId && <p>{t('longreadMedia.posterAuto')}</p>}
       {video.poster?.fileId && <>
         <FileStatus lessonId={lessonId} fileId={video.poster.fileId} />
         <LongreadMediaContext.Provider value={{ lessonId, version: null }}><MediaImage image={{ fileId: video.poster.fileId, alt: t('longreadMedia.poster'), caption: '', width: 100, align: 'center' }} /></LongreadMediaContext.Provider>

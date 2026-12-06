@@ -5,6 +5,6 @@ import { extractEmbedAddress, resolveEmbedUrl, type EmbedSource } from '@lms/sha
 export function resolveLongreadEmbed(input: string): EmbedSource {
   const address = extractEmbedAddress(input);
   const source = address && resolveEmbedUrl(address);
-  if (!source) throw new BadRequestException('Only HTTPS YouTube and Vimeo video URLs are supported');
+  if (!source) throw new BadRequestException('Only HTTPS YouTube, Vimeo and RuTube video URLs are supported');
   return source;
 }

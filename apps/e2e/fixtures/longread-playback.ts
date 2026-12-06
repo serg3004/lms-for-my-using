@@ -47,6 +47,7 @@ export function longreadPlaybackServer() {
     });
     await page.route('https://media.example.com/clip.mp4', (route) => externalFailure ? route.abort('failed') : serve(route, playbackFiles.mp4.name, playbackFiles.mp4.mime));
     await page.route('https://www.youtube-nocookie.com/embed/*', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><html lang="en"><title>Synthetic provider</title><body><p>Synthetic provider player</p></body></html>' }));
+    await page.route('https://rutube.ru/play/embed/*', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><html lang="en"><title>Synthetic provider</title><body><p>Synthetic provider player</p></body></html>' }));
     await page.route('https://player.vimeo.com/video/*', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><html lang="en"><title>Synthetic provider</title><body><p>Synthetic provider player</p></body></html>' }));
     await page.route(`**/api/v1/lessons/${longreadLessonId}/longread/files/**`, (route) => {
       const url = new URL(route.request().url()), [id, operation] = url.pathname.split('/files/')[1]!.split('/');
@@ -58,6 +59,7 @@ export function longreadPlaybackServer() {
     });
     await page.route(`**/api/v1/lessons/${longreadLessonId}/longread/embed/resolve`, (route) => {
       const input = route.request().postDataJSON().input as string; resolved.push(input);
+      if (input === 'https://rutube.ru/video/0123456789abcdef0123456789abcdef/') return route.fulfill({ json: { provider: 'rutube', videoId: '0123456789abcdef0123456789abcdef' } });
       if (input === 'https://vimeo.com/123456789') return route.fulfill({ json: { provider: 'vimeo', videoId: '123456789' } });
       if (input === 'https://youtu.be/abcdefghijk' || input === '<iframe src="https://www.youtube.com/embed/abcdefghijk" allowfullscreen></iframe>') return route.fulfill({ json: { provider: 'youtube', videoId: 'abcdefghijk' } });
       return route.fulfill({ status: 400, json: { message: 'Synthetic invalid source' } });

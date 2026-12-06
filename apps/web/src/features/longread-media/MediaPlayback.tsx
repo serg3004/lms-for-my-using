@@ -138,7 +138,8 @@ export function MediaPlayer({ type, content }: { type: 'audio' | 'video'; conten
     </video>}
     {file.loading && !source && <p role="status">{t('longreadFiles.checking')}</p>}
     {!fileId && !source && <p role="status">{t('longreadMedia.noSource')}</p>}
-    {type === 'audio' && <div role="group" aria-label={t('longreadMedia.audioControls')} style={{ display: 'grid', gap: 12, padding: 12, border: '1px solid var(--color-border)', borderRadius: 12 }}>
+    <p hidden className="lr-print-media">{t('longreadMedia.printStub', { type: t(`longread.types.${type}`) })}</p>
+    {type === 'audio' && <div className="lr-no-print" role="group" aria-label={t('longreadMedia.audioControls')} style={{ display: 'grid', gap: 12, padding: 12, border: '1px solid var(--color-border)', borderRadius: 12 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         <button type="button" className="admin-btn admin-btn--secondary" style={buttonStyle} disabled={!source || file.loading} onClick={() => playing ? element.current?.pause() : play()}>{t(playing ? 'longreadMedia.pause' : 'longreadMedia.play')}</button>
         <button type="button" className="admin-btn admin-btn--secondary" style={buttonStyle} disabled={!duration} onClick={() => seek(position - 15)}>{t('longreadMedia.back15')}</button>
@@ -169,8 +170,9 @@ export function EmbeddedVideo({ content }: { content: LongreadEmbed }) {
   }, [open, loaded, attempt]);
   if (!source) return <p>{t('longreadMedia.noSource')}</p>;
   return <figure style={{ width: `${content.width}%`, maxWidth: '100%', minWidth: 0, marginBlock: 16, marginInline: 'auto', overflowWrap: 'anywhere' }}>
-    {!open ? <button type="button" className="admin-btn admin-btn--secondary" style={buttonStyle} onClick={() => setOpen(true)}>{t('longreadMedia.loadEmbed', { provider: source.provider === 'youtube' ? 'YouTube' : 'Vimeo' })}</button> : <iframe key={attempt} src={embedUrl(source)} title={content.caption || t('longreadMedia.embeddedVideo')} sandbox="allow-scripts allow-same-origin allow-presentation" allow="fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" onLoad={() => { setLoaded(true); setFailed(false); }} onError={() => setFailed(true)} style={{ display: 'block', width: '100%', maxWidth: '100%', border: 0, aspectRatio: '16 / 9' }} />}
+    {!open ? <button type="button" className="admin-btn admin-btn--secondary" style={buttonStyle} onClick={() => setOpen(true)}>{t('longreadMedia.loadEmbed', { provider: ({ youtube: 'YouTube', vimeo: 'Vimeo', rutube: 'RuTube' })[source.provider] })}</button> : <iframe key={attempt} src={embedUrl(source)} title={content.caption || t('longreadMedia.embeddedVideo')} sandbox="allow-scripts allow-same-origin allow-presentation" allow="fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" onLoad={() => { setLoaded(true); setFailed(false); }} onError={() => setFailed(true)} style={{ display: 'block', width: '100%', maxWidth: '100%', border: 0, aspectRatio: '16 / 9' }} />}
     {failed && <div role="alert"><p>{t('longreadMedia.embedUnavailable')}</p><button type="button" className="admin-btn admin-btn--secondary" style={buttonStyle} onClick={() => { setLoaded(false); setFailed(false); setAttempt((value) => value + 1); }}>{t('longread.retry')}</button></div>}
+    <p hidden className="lr-print-media">{t('longreadMedia.printStub', { type: t('longread.types.video') })} {embedWatchUrl(source)}</p>
     <a href={embedWatchUrl(source)} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', minHeight: 44 }}>{t('longreadMedia.openSource')}</a>
     {plainText(content.caption) && <figcaption><RichText value={content.caption} /></figcaption>}
     <MediaTranscript transcript={content.transcript} />

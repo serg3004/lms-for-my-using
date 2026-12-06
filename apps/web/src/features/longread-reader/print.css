@@ -1,7 +1,7 @@
 @media print {
   body:has(.lr-print-page) :not(:has(.lr-print-page), .lr-print-page, .lr-print-page *),
   .lr-print-off,
-  .lr-print-page :is(.lr-no-print, button, input, select, textarea, nav) {
+  .lr-print-page :is(.lr-no-print, button, input, select, textarea, nav, video, audio, iframe) {
     display: none !important;
   }
 

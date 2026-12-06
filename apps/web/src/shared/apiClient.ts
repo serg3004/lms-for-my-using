@@ -108,12 +108,17 @@ function uploadBufferedMaterialFile(
   file: File,
   onProgress: (percent: number) => void,
   path = `/materials/${encodeURIComponent(materialId)}/file`,
+  signal?: AbortSignal,
 ): Promise<unknown> {
   return new Promise((resolve, reject) => {
     const formData = new FormData();
     formData.append('file', file);
 
     const xhr = new XMLHttpRequest();
+    if (signal) {
+      if (signal.aborted) return reject(new DOMException('Upload cancelled', 'AbortError'));
+      signal.addEventListener('abort', () => { xhr.abort(); reject(new DOMException('Upload cancelled', 'AbortError')); }, { once: true });
+    }
 
     xhr.upload.addEventListener('progress', (event) => {
       if (event.lengthComputable) {
@@ -223,10 +228,11 @@ export function uploadMaterialFileWithProgress(
   file: File,
   onProgress: (percent: number) => void,
   paths?: { buffered: string; multipart: string },
+  signal?: AbortSignal,
 ): Promise<unknown> {
   return file.size <= MAX_BUFFERED_UPLOAD_SIZE_BYTES
-    ? uploadBufferedMaterialFile(materialId, file, onProgress, paths?.buffered)
-    : uploadMaterialFileMultipart(materialId, file, onProgress, paths?.multipart);
+    ? uploadBufferedMaterialFile(materialId, file, onProgress, paths?.buffered, signal)
+    : uploadMaterialFileMultipart(materialId, file, onProgress, paths?.multipart, signal);
 }
 
 type MultipartSession = {
@@ -235,9 +241,13 @@ type MultipartSession = {
   parts: Array<{ partNumber: number; url: string }>;
 };
 
-function uploadPresignedPart(url: string, body: Blob, onProgress: (loaded: number) => void): Promise<string> {
+function uploadPresignedPart(url: string, body: Blob, onProgress: (loaded: number) => void, signal?: AbortSignal): Promise<string> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
+    if (signal) {
+      if (signal.aborted) return reject(new DOMException('Upload cancelled', 'AbortError'));
+      signal.addEventListener('abort', () => { xhr.abort(); reject(new DOMException('Upload cancelled', 'AbortError')); }, { once: true });
+    }
     xhr.upload.addEventListener('progress', (event) => onProgress(event.loaded));
     xhr.addEventListener('load', () => {
       if (xhr.status < 200 || xhr.status >= 300) return reject(new ApiClientError('Upload part failed', xhr.status));
@@ -257,6 +267,7 @@ export async function uploadMaterialFileMultipart(
   file: File,
   onProgress: (percent: number) => void,
   path = `/materials/${materialId}/file/multipart`,
+  signal?: AbortSignal,
 ): Promise<unknown> {
   const session = await apiRequest<MultipartSession>(path, {
     method: 'POST',
@@ -272,7 +283,7 @@ export async function uploadMaterialFileMultipart(
         loadedByPart.set(partNumber, loaded);
         const totalLoaded = [...loadedByPart.values()].reduce((total, value) => total + value, 0);
         onProgress(Math.min(99, Math.round((totalLoaded / file.size) * 100)));
-      });
+      }, signal);
       return { partNumber, etag };
     }));
     const material = await apiRequest(`${path}/${encodeURIComponent(session.uploadId)}/complete`, {

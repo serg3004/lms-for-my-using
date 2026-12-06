@@ -632,18 +632,18 @@ Known schema-version-1 blocks:
   local/internal/test hostnames are rejected. Fragments are removed. This is a browser media URL, never an iframe.
   The server does not fetch the URL or resolve its DNS; this validation does not promise network reachability,
   redirect destinations, codec support or availability of a third-party resource.
-- `embed`: `{ source: { provider: "youtube"|"vimeo", videoId }|null, caption, width }`. Width is an integer 10–100,
+- `embed`: `{ source: { provider: "youtube"|"vimeo"|"rutube", videoId }|null, caption, width }`. Width is an integer 10–100,
   caption at most 2000 characters. Null references/sources are draft placeholders and block publication.
 
 `POST /lessons/:id/longread/embed/resolve` accepts strict `{ input: string }` (1–8192 characters), with
 `lessonsCreate` and method-level lesson course scope, the existing document and organization flag. It accepts an
-HTTPS YouTube/Vimeo link or one iframe with quoted attributes. The tokenizer rejects event handlers, `srcdoc`,
+HTTPS YouTube/Vimeo/RuTube link or one iframe with quoted attributes. The tokenizer rejects event handlers, `srcdoc`,
 style/unknown/duplicate attributes, nested/multiple tags and executable/non-approved URLs. Requested iframe
 permissions and URL parameters are discarded. The response is only `{ provider, videoId }`; neither raw HTML nor
-an arbitrary iframe URL is saved. YouTube IDs are 11 URL-safe characters, Vimeo IDs 1–12 decimal digits. Source
+an arbitrary iframe URL is saved. YouTube IDs are 11 URL-safe characters, Vimeo IDs 1–12 decimal digits, RuTube IDs 32 hex characters (PR 636). Source
 hosts are matched exactly; lookalike suffixes, credentials and non-default ports are rejected.
 
-The reader derives only `https://www.youtube-nocookie.com/embed/:id` or `https://player.vimeo.com/video/:id`.
+The reader derives only `https://www.youtube-nocookie.com/embed/:id` or `https://player.vimeo.com/video/:id` or `https://rutube.ru/play/embed/:id`.
 External frames load after an explicit click, with `sandbox="allow-scripts allow-same-origin allow-presentation"`,
 an explicit fullscreen/PiP/encrypted-media allowlist and a cross-origin referrer limited to the site origin. No
 top navigation, forms, camera or microphone permissions are requested. A provider watch link remains available,

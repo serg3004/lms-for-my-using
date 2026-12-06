@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 636 · Added · Video and audio in a longread: drop zone, cancel, poster frame, RuTube
+
+- RU · Видео и аудио в лонгриде грузятся перетаскиванием и выбором, загрузку можно отменить. Постер можно взять кадром из загруженного видео. Встроенное видео теперь принимает и ссылки RuTube. В печатной версии вместо плеера показывается пометка, что материал доступен онлайн.
+- EN · Video and audio in a longread upload by drag and drop or by choosing a file, and an upload can be cancelled. A poster can be taken as a frame from the uploaded video. Embedded video now also accepts RuTube links. In the printed version a note that the material is available online replaces the player.
+- KK · Лонгридтегі бейне мен аудио сүйреп апару немесе файл таңдау арқылы жүктеледі, жүктеуді тоқтатуға болады. Постерді жүктелген бейнеден кадр ретінде алуға болады. Ендірілген бейне енді RuTube сілтемелерін де қабылдайды. Басып шығарылған нұсқада плеердің орнына материалдың онлайн қолжетімді екені туралы белгі көрсетіледі.
+- ZH · 长文中的视频和音频支持拖放或选择文件上传，上传可以取消。封面可以从已上传的视频截取一帧。嵌入视频现在也接受 RuTube 链接。打印版本中以“可在线查看”的提示代替播放器。
+
 ## PR 635 · Added · Pictures in a longread: drag and drop, preview, choose from uploaded
 
 - RU · В редакторе лонгрида картинку можно перетащить в зону загрузки или выбрать файлом: видно ход загрузки, а после неё картинка сразу показана на странице. Кнопка «Выбрать из загруженных» берёт уже загруженную картинку, галерея принимает несколько файлов за раз. Работает во всех блоках с картинкой, обложках и фоне раздела.

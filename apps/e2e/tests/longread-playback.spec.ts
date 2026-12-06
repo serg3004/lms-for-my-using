@@ -121,11 +121,11 @@ test('the editor replaces iframe HTML with the server identity and preserves it 
   const server = longreadPlaybackServer(), editor = await server.editor(page);
   const embed = page.locator('.lr-block').nth(2).locator('.lr-block-label');
   await embed.click();
-  await page.getByLabel('Ссылка YouTube/Vimeo или код iframe', { exact: true }).fill('<iframe src="https://www.youtube.com/embed/abcdefghijk" allowfullscreen></iframe>');
+  await page.getByLabel('Ссылка YouTube, Vimeo, RuTube или код iframe', { exact: true }).fill('<iframe src="https://www.youtube.com/embed/abcdefghijk" allowfullscreen></iframe>');
   await page.getByRole('button', { name: 'Применить источник', exact: true }).click();
   await expect.poll(() => server.resolved.length).toBeGreaterThan(0);
   expect(JSON.stringify(editor.snapshot())).not.toContain('<iframe');
-  await page.getByLabel('Ссылка YouTube/Vimeo или код iframe', { exact: true }).fill('https://vimeo.com/123456789');
+  await page.getByLabel('Ссылка YouTube, Vimeo, RuTube или код iframe', { exact: true }).fill('https://vimeo.com/123456789');
   await page.getByRole('button', { name: 'Применить источник', exact: true }).click();
   await expect.poll(() => JSON.stringify(editor.snapshot())).toContain('123456789');
   await page.reload(); await embed.click(); await expect(page.getByRole('button', { name: 'Загрузить видео Vimeo', exact: true })).toBeVisible();
@@ -135,7 +135,7 @@ test('dangerous iframe input stays text and rejection never overwrites the saved
   const server = longreadPlaybackServer(), editor = await server.editor(page); const before = editor.snapshot();
   await page.locator('.lr-block').nth(2).locator('button[aria-pressed]').click();
   for (const input of ['javascript:window.mediaAttack=1', '<iframe srcdoc="<script>window.mediaAttack=1</script>"></iframe>', '<iframe src="https://evil.example"></iframe>']) {
-    await page.getByLabel('Ссылка YouTube/Vimeo или код iframe', { exact: true }).fill(input);
+    await page.getByLabel('Ссылка YouTube, Vimeo, RuTube или код iframe', { exact: true }).fill(input);
     await page.getByRole('button', { name: 'Применить источник', exact: true }).click();
     await expect(page.getByRole('alert')).toContainText('Источник не принят');
   }
@@ -192,4 +192,40 @@ for (const width of [375, 768]) test(`media fits at ${width}px including RTL`, a
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const clipped = await page.locator('.longread-reader figure, .longread-reader button, .longread-reader input').evaluateAll((nodes) => nodes.filter((node) => { const box = node.getBoundingClientRect(); return box.width > 0 && (box.left < 0 || box.right > innerWidth); }).map((node) => node.tagName));
   expect(clipped).toEqual([]);
+});
+
+test('PR 636: a RuTube link is resolved and opens only after a click with the canonical address', async ({ page }) => {
+  const server = longreadPlaybackServer(), editor = await server.editor(page);
+  await page.locator('.lr-block').nth(2).locator('.lr-block-label').click();
+  await page.getByLabel('Ссылка YouTube, Vimeo, RuTube или код iframe', { exact: true }).fill('https://rutube.ru/video/0123456789abcdef0123456789abcdef/');
+  await page.getByRole('button', { name: 'Применить источник', exact: true }).click();
+  await expect.poll(() => JSON.stringify(editor.snapshot())).toContain('0123456789abcdef0123456789abcdef');
+  await page.getByRole('button', { name: 'Загрузить видео RuTube', exact: true }).first().click();
+  await expect(page.locator('iframe').first()).toHaveAttribute('src', 'https://rutube.ru/play/embed/0123456789abcdef0123456789abcdef');
+});
+
+test('PR 636: a video has a drop zone, a cancel button while uploading and a frame for the poster', async ({ page }) => {
+  const server = longreadPlaybackServer(), editor = await server.editor(page, { empty: true });
+  await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: '2. Практика', exact: true }).click();
+  await addLongreadBlock(page, 'video');
+  await expect(page.locator('.lr-dropzone').first()).toContainText('Перетащите видео сюда');
+  await page.getByLabel('Загрузить или заменить видео', { exact: true }).setInputFiles(asset('longread-video.mp4'));
+  await expect.poll(() => server.files.uploaded.length).toBe(1);
+  await expect.poll(() => editor.snapshot().chapters[1]!.blocks[0]?.content.fileId).toEqual(expect.any(String));
+  await page.locator('summary').filter({ hasText: /^Постер видео$/ }).click();
+  await expect(page.getByText('Пока постера нет')).toBeVisible();
+  await page.getByRole('button', { name: 'Взять кадр из видео', exact: true }).click();
+  await expect.poll(() => editor.snapshot().chapters[1]!.blocks[0]?.content.poster).toMatchObject({ fileId: expect.any(String) });
+});
+
+test('PR 636: cancelling a running upload keeps the block as it was', async ({ page }) => {
+  const server = longreadPlaybackServer(), editor = await server.editor(page, { empty: true });
+  await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: '2. Практика', exact: true }).click();
+  await addLongreadBlock(page, 'video');
+  await page.route('**/files/*/content', () => undefined);
+  await page.getByLabel('Загрузить или заменить видео', { exact: true }).setInputFiles(asset('longread-video.mp4'));
+  await page.getByRole('button', { name: 'Отменить загрузку', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Загрузка отменена' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Отменить загрузку', exact: true })).toHaveCount(0);
+  expect(editor.snapshot().chapters[1]!.blocks[0]?.content.fileId ?? null).toBeNull();
 });

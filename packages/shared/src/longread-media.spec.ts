@@ -9,6 +9,8 @@ describe('longread media source boundaries', () => {
     ['https://www.youtube-nocookie.com/embed/abcdefghijk?autoplay=1', 'youtube', 'abcdefghijk'],
     ['https://vimeo.com/123456789', 'vimeo', '123456789'],
     ['https://player.vimeo.com/video/123456789?autoplay=1', 'vimeo', '123456789'],
+    ['https://rutube.ru/video/0123456789abcdef0123456789abcdef/?r=wd', 'rutube', '0123456789abcdef0123456789abcdef'],
+    ['https://rutube.ru/play/embed/0123456789abcdef0123456789abcdef', 'rutube', '0123456789abcdef0123456789abcdef'],
   ])('reduces %s to a provider/video identity', (input, provider, videoId) => {
     expect(resolveEmbedUrl(input)).toEqual({ provider, videoId });
     expect(embedUrl(resolveEmbedUrl(input)!)).not.toContain('?');
