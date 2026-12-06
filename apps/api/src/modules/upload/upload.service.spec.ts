@@ -196,6 +196,17 @@ describe('UploadService', () => {
     expect(signed.searchParams.get('uploadId')).toBe('upload-id');
     expect(signed.searchParams.get('X-Amz-Expires')).toBe('900');
   });
+  it('signs a multipart part URL for the browser address S3_FILE_ORIGIN, not for the internal S3_ENDPOINT (PR 634)', async () => {
+    process.env['S3_ENDPOINT'] = 'http://minio.railway.internal:9000';
+    process.env['S3_FILE_ORIGIN'] = 'https://files.example.test';
+    process.env['S3_BUCKET'] = 'lms-bucket';
+    process.env['S3_ACCESS_KEY_ID'] = 'test-access-key';
+    process.env['S3_SECRET_ACCESS_KEY'] = 'test-secret-key';
+    try {
+      const signed = new URL(await new UploadService().getMultipartPartUrl('quarantine/key', 'upload-id', 1));
+      expect(signed.origin).toBe('https://files.example.test');
+    } finally { delete process.env['S3_FILE_ORIGIN']; }
+  });
   it('requests an exact bounded S3 range and refuses oversized, truncated or missing responses', async () => {
     const bytes = Buffer.from('0123'), send = jest.fn(async () => ({ ContentLength: 4, Body: { transformToByteArray: async () => bytes } }));
     const ranged = Object.create(UploadService.prototype) as UploadService;

@@ -370,6 +370,9 @@ jobs:
           S3_SECRET_ACCESS_KEY: minioadmin
           S3_REGION: auto
           S3_FORCE_PATH_STYLE: 'true'
+          # PR 634: the scanner is a stub started by scripts/longread-files-smoke.mjs; it answers like services/malware-scanner.
+          MALWARE_SCANNER_URL: http://127.0.0.1:8099/scan
+          MALWARE_SCANNER_CALLBACK_SECRET: longread-files-check-secret
         run: |
           (cd apps/api && node dist/main.js > "$RUNNER_TEMP/api.log" 2>&1 &)
           for attempt in $(seq 1 30); do
@@ -381,6 +384,14 @@ jobs:
 
       - name: Acceptance of the tests module with pictures
         run: node scripts/assessment-smoke.mjs --images --delete
+
+      # PR 634: pictures of every format, audio, video (a large one in parts straight to MinIO, opened by a range request), an attachment,
+      # the refusals and a reader's access, through the real database, storage and the scanner path "waiting -> scanning -> available / rejected".
+      - name: Acceptance of longread files
+        env:
+          LMS_FILE_ORIGIN: http://localhost:9000
+          LMS_SCANNER_SECRET: longread-files-check-secret
+        run: node scripts/longread-files-smoke.mjs --stub-scanner --delete
 
   build:
     name: Build

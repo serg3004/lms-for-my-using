@@ -22,11 +22,12 @@ Repository уже содержит рабочий provider-neutral S3-compatible
 | `S3_ACCESS_KEY_ID` | required secret | Least-privilege application credential. |
 | `S3_SECRET_ACCESS_KEY` | required secret | Secret для application credential. |
 | `S3_FORCE_PATH_STYLE` | optional, default `false` | Включается только для provider, которому нужен path-style addressing (часто self-hosted S3). |
-| `S3_FILE_ORIGIN` | optional | Отдельный browser-reachable origin только для signed downloads. |
+| `S3_FILE_ORIGIN` | optional (required, когда `S3_ENDPOINT` внутренний) | Отдельный browser-reachable origin для signed downloads и ссылок на части multipart-загрузки (PR 634): браузер сам делает `PUT` частей. На нём у хранилища должен быть CORS: `PUT`, `GET`, `HEAD`, заголовки запроса и `ETag` в ответе. |
 | `S3_PRESIGNED_TTL_SECONDS` | optional, default/max `300` | TTL material download URL; код ограничивает значение пятью минутами. |
 | `S3_ORPHAN_RETENTION_DAYS` | optional, default `30` | Минимальный возраст orphan object до cleanup. |
 | `MALWARE_SCANNER_URL` | required for binary uploads | Internal scanner dispatch endpoint. |
 | `MALWARE_SCANNER_CALLBACK_SECRET` | required secret for binary uploads | Bearer secret для dispatch и authenticated verdict callback. |
+| `MALWARE_SCANNER_MODE` | optional, только `builtin` | PR 634, решение владельца 2026-12-05: для стенда и тестовой среды без внешнего сканера. Действует, только когда `MALWARE_SCANNER_URL` или секрет не заданы, и только для файлов лонгридов: тип по содержимому, размер, расширение, структура Office-файлов и запрет программ и скриптов под безобидным именем; файл получает `scanReason=builtin`, на экране «Проверен встроенной проверкой», при старте в журнале предупреждение. Это не антивирус. Боевой режим: внешний сканер (`services/malware-scanner`, ClamAV), без него загрузка отклоняется. |
 
 Все четыре required `S3_*` credential/endpoint fields должны присутствовать одновременно; иначе storage считается disabled. Scanner fields также включаются парой, иначе binary upload завершается fail-closed.
 

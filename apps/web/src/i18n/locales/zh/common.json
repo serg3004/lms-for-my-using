@@ -4870,7 +4870,19 @@
       "pending": "等待扫描",
       "scanning": "扫描中",
       "available": "可供使用",
-      "rejected": "已拒绝"
+      "rejected": "已拒绝",
+      "builtin": "已通过内置检查"
+    },
+    "problem": {
+      "scannerMissing": "上传被拒绝：服务器未配置文件检查。请告知管理员（MALWARE_SCANNER_URL 或 MALWARE_SCANNER_MODE）。",
+      "scannerDown": "文件检查暂时不可用。请一分钟后重试。",
+      "infected": "文件被拒绝：检查发现其中含有恶意内容。",
+      "scanTimeout": "文件检查未能及时完成。请重新上传文件。",
+      "badContent": "文件被拒绝：内容与类型不符或已损坏。",
+      "executable": "文件被拒绝：其中包含程序或脚本。",
+      "storage": "文件存储不可用，或其地址无法在浏览器中打开。请检查网络后重试；仍无效请告知管理员（S3_FILE_ORIGIN）。",
+      "uploadFailed": "文件上传失败。请重试。",
+      "rejected": "文件被拒绝。请上传其他文件。"
     },
     "errors": {
       "batch": "请选择 1–20 个附件或一张图片。",
