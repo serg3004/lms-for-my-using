@@ -37,17 +37,25 @@ export const getLongreadDraft = (id: string) => apiRequest<LongreadDraft>(draftP
 export const saveLongreadDraft = (id: string, input: SaveLongread) => apiRequest<LongreadDraft>(draftPath(id), { method: 'PUT', body: JSON.stringify(input) });
 
 /** PR 550: a row of the longread list (the folder it lies in, whether it is published, the courses it is used in). */
-export type LongreadListItem = { id: string; title: string; folderId: string | null; createdBy: string | null; createdAt: string; updatedAt: string; published: boolean; courses: { id: string; title: string }[] };
+export type LongreadListItem = { id: string; title: string; folderId: string | null; createdBy: string | null; createdAt: string; updatedAt: string; published: boolean; courses: { id: string; title: string }[];
+  /** PR 637: in the archive; the number of the last published version (0 = never published); people with a reading record and those who finished. */
+  archived: boolean; version: number; readers: number; completed: number };
 /** PR 551: the list is filtered, sorted and paged on the server; `folderId: 'root'` is the level outside any folder. */
 export type LongreadListQuery = {
   search?: string; status?: 'published' | 'draft'; courseId?: string; excludeCourseId?: string; folderId?: string;
   sort?: 'title' | 'updatedAt' | 'createdAt'; order?: 'asc' | 'desc'; page?: number; perPage?: number;
+  /** PR 637: tabs of the library; the archive is shown only for `archive`. */
+  scope?: 'all' | 'mine' | 'others' | 'archive';
 };
 export type LongreadList = { items: LongreadListItem[]; total: number; page: number; perPage: number; counts: { all: number; published: number; draft: number } };
 export const listLongreads = (query: LongreadListQuery = {}, signal?: AbortSignal) => {
   const params = new URLSearchParams(Object.entries(query).filter((entry): entry is [string, string | number] => entry[1] !== undefined && entry[1] !== '').map(([key, value]) => [key, String(value)]));
   return apiRequest<LongreadList>(`/longreads${params.size ? `?${params}` : ''}`, { signal });
 };
+/** PR 637: moves a longread to the archive and back; nothing is deleted. */
+export const archiveLongread = (id: string, archived: boolean) => apiRequest<{ id: string; archived: boolean }>(`/longreads/${encodeURIComponent(id)}/${archived ? 'archive' : 'restore'}`, { method: 'POST', body: '{}' });
+/** PR 637: a copy with its own files and tests; the title is written by the page in the language of the person. */
+export const copyLongread = (id: string, title: string) => apiRequest<{ id: string; title: string }>(`/longreads/${encodeURIComponent(id)}/copy`, { method: 'POST', body: JSON.stringify({ title }) });
 /** Creates a longread outside any course; `folderId` puts it into an open folder (administrators only). */
 export const createLongread = (title: string, folderId?: string | null, template?: { templateId: string; language: TemplateLanguage }) =>
   apiRequest<{ id: string; title: string }>('/longreads', { method: 'POST', body: JSON.stringify({ title, ...(folderId ? { folderId } : {}), ...(template ?? {}) }) });

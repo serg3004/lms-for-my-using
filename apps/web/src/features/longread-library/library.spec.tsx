@@ -42,11 +42,11 @@ describe('longread library dialogs (PR 551)', () => {
     api.createLongread.mockResolvedValue({ id: 'new', title: 'Safety' });
     const created = vi.fn();
     await mount(<CreateLongreadDialog open folderId="f1" onClose={vi.fn()} onCreated={created} />);
-    await click(button('Создать'));
+    await click(button('Создать и открыть'));
     expect(document.body.textContent).toContain('Введите название.');
     expect(api.createLongread).not.toHaveBeenCalled();
     await act(async () => { setValue(document.querySelector<HTMLInputElement>('dialog input')!, ' Safety '); });
-    await click(button('Создать'));
+    await click(button('Создать и открыть'));
     expect(api.createLongread).toHaveBeenCalledWith('Safety', 'f1');
     expect(created).toHaveBeenCalledWith({ id: 'new', title: 'Safety' });
   });
@@ -86,7 +86,7 @@ describe('longread library dialogs (PR 551)', () => {
     expect(document.body.textContent).toContain('Мой шаблон');
     await act(async () => { setValue(document.querySelector<HTMLInputElement>('dialog input[type="text"], dialog input:not([type])')!, 'Safety'); });
     await click(document.querySelectorAll<HTMLInputElement>('dialog input[type="radio"]')[1]);
-    await click(button('Создать'));
+    await click(button('Создать и открыть'));
     expect(api.createLongread).toHaveBeenCalledWith('Safety', null, { templateId: 'builtin:instruction', language: 'ru' });
     api.deleteLongreadTemplate.mockResolvedValue({ id: 't1' });
     await click(button('Удалить шаблон'));
@@ -99,7 +99,7 @@ describe('longread library dialogs (PR 551)', () => {
     api.createLongread.mockResolvedValue({ id: 'n', title: 'A' });
     await mount(<CreateLongreadDialog open folderId={null} onClose={vi.fn()} onCreated={vi.fn()} />);
     await act(async () => { setValue(document.querySelector<HTMLInputElement>('dialog input')!, 'A'); });
-    await click(button('Создать'));
+    await click(button('Создать и открыть'));
     expect(api.createLongread).toHaveBeenCalledWith('A', null);
   });
 

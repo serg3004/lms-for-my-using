@@ -375,6 +375,8 @@ use the same upload/status/preview/download guards as PR 386, with strict media-
 published/pinned projection for signing. Public direct HTTPS video references and approved external provider
 frames are outside private-storage authorization; private files are never represented by stored public URLs.
 
+Longread library (PR 637): `POST /longreads/:id/archive`, `POST /longreads/:id/restore` and `POST /longreads/:id/copy` use `lessonsCreate` and the catalog action `longread.edit`, and then require the author or an administrator (`assertAuthor`). Archiving hides the longread from the library tabs only; it changes no access of readers. The copy is made by the caller and belongs to them. `GET /longreads?scope=` keeps the existing visibility rules.
+
 ### Longread exercise scope (PR 389)
 
 Question-bank read/write and exercise preview use `lessonsCreate` (admin or instructor), plus the existing instructor

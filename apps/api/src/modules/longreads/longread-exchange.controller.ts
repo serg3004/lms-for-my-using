@@ -11,6 +11,7 @@ import { z } from 'zod';
 
 import { AuthGuard, Roles, RolesGuard, rolePolicies, type AuthenticatedRequest } from '../auth/public.js';
 import { MAX_EXCHANGE_BYTES, exchangeError } from './longread-exchange-format.js';
+import { LongreadEntityService } from './longread-entity.service.js';
 import { LongreadExchangeService } from './longread-exchange.service.js';
 
 const codeSchema = z.object({ code: z.string().trim().length(32) }).strict();
@@ -57,7 +58,7 @@ const exchangeUpload: StorageEngine = {
 @Controller('longreads')
 @UseGuards(AuthGuard, RolesGuard)
 export class LongreadExchangeController {
-  constructor(private readonly exchange: LongreadExchangeService) {}
+  constructor(private readonly exchange: LongreadExchangeService, private readonly entities: LongreadEntityService) {}
 
   @Get(':id/exchange/export')
   @Roles(...rolePolicies.lessonsCreate)
@@ -84,6 +85,16 @@ export class LongreadExchangeController {
   @Header('Cache-Control', 'private, no-store')
   issueCode(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
     return this.exchange.issueCode(id, req.currentUser!);
+  }
+
+  /** PR 637: «Copy» in the library. The title of the copy comes from the page (it is written in the language of the person). */
+  @Post(':id/copy')
+  @Roles(...rolePolicies.lessonsCreate)
+  @Header('Cache-Control', 'private, no-store')
+  async copy(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
+    const input = z.object({ title: z.string().trim().min(1).max(200) }).strict().parse(body);
+    await this.entities.assertAuthor(id, req.currentUser!);
+    return this.exchange.copyOf(id, req.currentUser!, input.title);
   }
 
   @Post('exchange/import')
