@@ -111,7 +111,7 @@ test.describe('WCAG AA browser baseline', () => {
   for (const role of ['admin', 'instructor'] as const) for (const width of [375, 1440]) {
     test(`${role} longread image editor is accessible at ${width}px`, async ({ page }, testInfo) => {
       await page.setViewportSize({ width, height: 900 }); await longreadFileServer().editor(page, { role });
-      await page.getByRole('button', { name: 'Настройки читателя', exact: true }).click();
+      await page.getByRole('tab', { name: 'Чтение', exact: true }).click();
       await page.locator('summary').filter({ hasText: /^Обложка документа$/ }).click();
       await auditAccessibility(page, testInfo, 'longread-media-editor');
     });
@@ -504,6 +504,7 @@ for (const width of [375, 1440]) test(`longread exercise reader accessibility at
 });
 for (const role of ['admin', 'instructor'] as const) for (const width of [375, 1440]) test(`${role} longread exercise authoring accessibility at ${width}px`, async ({ page }, testInfo) => {
   await page.setViewportSize({ width, height: 900 }); await exerciseEditorServer(3).attach(page, { role });
+  await page.locator('.lr-block-label').first().click();
   await page.getByRole('button', { name: 'Изменить вопрос', exact: true }).click();
   await auditAccessibility(page, testInfo, 'longread-exercise-editor');
 });

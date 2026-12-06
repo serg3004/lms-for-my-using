@@ -104,7 +104,7 @@ test('PR 555: the author grades the longread by one of its tests and the choice 
   await server.attach(page, { entity: { placements: 1 }, beforeNavigate: async () => {
     await page.route(`**/api/v1/longreads/${longreadEntityId}/questions`, (route) => route.fulfill({ json: [{ id: '55500000-0000-4000-8000-0000000000a1', title: 'Итоговый тест', passingScore: 70, maxAttempts: 3, questions: [] }] }));
   } });
-  await page.getByText('Настройки читателя').click();
+  await page.getByRole('tab', { name: 'Чтение', exact: true }).click();
   await expect(page.getByLabel('Оценивание лонгрида')).toHaveValue('none');
   await page.getByLabel('Оценивание лонгрида').selectOption('test');
   await page.getByLabel('Тест для оценки').selectOption('55500000-0000-4000-8000-0000000000a1');

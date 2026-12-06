@@ -68,7 +68,7 @@ const openers: Record<string, (page: Page) => Promise<void>> = {
 // Panels of the app that stand for the panels of the mockup.
 const panelSelectors: Record<string, Record<string, string>> = {
   library: { table: '.admin-table-wrap, table' },
-  'editor-chapter1': { chapters: '.lr-chapter-nav', canvas: '.lr-canvas', props: '.lr-panel' },
+  'editor-chapter1': { chapters: '.lr-chapter-nav', canvas: '.lr-canvas', props: '.lr-inspector' },
   'reader-chapter1': { toc: '.lr-reading-sidebar', page: '.lr-print-article' },
   analytics: { kpis: '[data-testid=longread-kpis], .lr-kpis', chart1: '[data-testid=longread-chart-1]', chart2: '[data-testid=longread-chart-2]' },
 };

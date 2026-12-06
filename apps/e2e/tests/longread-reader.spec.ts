@@ -194,7 +194,7 @@ test('preview shows device frames and a preview-only theme, remembers both for t
 test('reader settings and heading contents visibility save through the editor', async ({ page }) => {
   const { dialog, editor } = await openLongreadPreview(page);
   await dialog.getByRole('button', { name: 'Закрыть', exact: true }).click();
-  await page.getByText('Настройки читателя', { exact: true }).click();
+  await page.getByRole('tab', { name: 'Чтение', exact: true }).click();
   await page.getByLabel('Направление текста', { exact: true }).selectOption('rtl');
   await page.getByLabel('Оглавление', { exact: true }).selectOption('off');
   await page.getByLabel('Разрешить печать', { exact: true }).check();
