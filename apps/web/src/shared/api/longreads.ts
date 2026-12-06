@@ -100,7 +100,11 @@ export const getPublishedLongread = (id: string, chapter?: string, signal?: Abor
   const query = new URLSearchParams({ ...(chapter ? { chapter } : {}), ...(language ? { language } : {}) });
   return apiRequest<LongreadReaderDocument>(`${longreadPath(id)}/published${query.size ? `?${query}` : ''}`, { signal });
 };
-export const getLongreadPreview = (id: string, chapterId?: string, signal?: AbortSignal) => apiRequest<LongreadReaderDocument>(`${longreadPath(id)}/preview${chapterId ? `?${new URLSearchParams({ chapterId })}` : ''}`, { signal });
+/** `check`: show what a reader who has just started sees (closed chapters, closed «Continue»), nothing is saved. */
+export const getLongreadPreview = (id: string, chapterId?: string, signal?: AbortSignal, check = false) => {
+  const query = new URLSearchParams({ ...(chapterId ? { chapterId } : {}), ...(check ? { check: 'true' } : {}) }).toString();
+  return apiRequest<LongreadReaderDocument>(`${longreadPath(id)}/preview${query ? `?${query}` : ''}`, { signal });
+};
 export const saveReadingPosition = (id: string, input: { version: number; chapter: string; language?: LongreadLanguage; headingIndex?: number | null; scrollFraction?: number; mode: 'navigate' | 'bookmark'; offline?: { userId: string; occurredAt: number; complete?: true } }, signal?: AbortSignal) => apiRequest<LongreadReaderDocument>(`${longreadPath(id)}/position`, { method: 'PUT', body: JSON.stringify(input), signal });
 
 /** PR 593: the reader's own bookmarks, notes and highlights in this place (a course lesson, or the longread read on its own). */

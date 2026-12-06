@@ -191,9 +191,19 @@ test('preview shows device frames and a preview-only theme, remembers both for t
   expect(forbiddenWrites).toEqual([]);
 });
 
+test('the preview asks the server to check the conditions when the box is ticked and says so', async ({ page }) => {
+  const { dialog } = await openLongreadPreview(page, { role: 'admin', chapter: 1 });
+  const box = dialog.getByRole('checkbox', { name: 'Проверять условия', exact: true });
+  await expect(box).not.toBeChecked();
+  const asked = page.waitForRequest((request) => /\/preview\?/.test(request.url()) && request.url().includes('check=true'));
+  await box.check();
+  await asked;
+  await expect(dialog.getByRole('note')).toContainText('Условия прохождения проверяются так же, как у читателя');
+});
+
 test('reader settings and heading contents visibility save through the editor', async ({ page }) => {
   const { dialog, editor } = await openLongreadPreview(page);
-  await dialog.getByRole('button', { name: 'Закрыть', exact: true }).click();
+  await dialog.getByRole('button', { name: '← В редактор', exact: true }).click();
   await page.getByRole('tab', { name: 'Чтение', exact: true }).click();
   await page.getByLabel('Направление текста', { exact: true }).selectOption('rtl');
   await page.getByLabel('Оглавление', { exact: true }).selectOption('off');

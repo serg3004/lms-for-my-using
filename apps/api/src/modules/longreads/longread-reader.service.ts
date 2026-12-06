@@ -12,7 +12,7 @@ import { LongreadsService } from './longreads.service.js';
 import { LongreadVersionsService } from './longread-versions.service.js';
 import { mergeReadingPosition, readerView, readingState, validHeading, visibleReaderChapters, type ReaderSnapshot } from './longread-reader.js';
 import type { LongreadPositionInput } from './longreads.schemas.js';
-import type { DocRef } from './longread-document-ref.js';
+import { documentWhere, type DocRef } from './longread-document-ref.js';
 
 type ReaderActor = Pick<CurrentUser, 'id' | 'organizationId' | 'roles'> & Partial<Pick<CurrentUser, 'locale'>>;
 /** Where a person reads: through a course lesson (a string is a lesson id) or on their own, without a course. */
@@ -177,7 +177,7 @@ export class LongreadReaderService {
   }
 
   /** Author-only draft read: deliberately never calls the published reader/pinning path. */
-  async preview(ref: DocRef, organizationId: string, chapterId?: string) {
+  async preview(ref: DocRef, organizationId: string, chapterId?: string, checkConditions = false) {
     const draft = await this.drafts.getDraft(ref, organizationId);
     const chapters = draft.chapters.filter((chapter) => !chapter.hidden);
     const selected = chapterId ? chapters.find((chapter) => chapter.id === chapterId) : chapters[0];
@@ -188,6 +188,16 @@ export class LongreadReaderService {
     delete settings.translations;
     delete settings.languageVersions;
     const snapshot = { ...draft, settings, version: draft.revision, chapters: visibleReaderChapters(projected as unknown as ReaderSnapshot['chapters']) };
-    return { ...readerView(snapshot, { version: draft.revision, chapter: selected.anchor, headingIndex: null, maxReached: chapters.length - 1 }, undefined, true), draftRevision: draft.revision };
+    const view = { ...readerView(snapshot, { version: draft.revision, chapter: selected.anchor, headingIndex: null, maxReached: chapters.length - 1 }, undefined, true), draftRevision: draft.revision };
+    if (!checkConditions) return view;
+    // «Check the conditions»: what a reader who has just started sees (closed chapters, the part of a chapter before a closed «Continue», the reasons). Nothing is stored.
+    const document = await this.prisma.longreadDocument.findFirst({ where: documentWhere(ref, organizationId), select: { id: true } });
+    if (!document) throw new NotFoundException('Longread not found');
+    const completion = await completionState(this.prisma, document.id, snapshot, { chapters: {} }, [], new Date());
+    const gated = completionView(view, completion);
+    const open = gated.navigation.allowedAnchors;
+    if (open.includes(view.navigation.chapter)) return gated;
+    const first = open[0] ?? snapshot.chapters[0]!.anchor, position = snapshot.chapters.findIndex((item) => item.anchor === first);
+    return { ...gated, navigation: { ...gated.navigation, chapter: first, headingIndex: null, previousAnchor: snapshot.chapters[position - 1]?.anchor ?? null, nextAnchor: open.includes(snapshot.chapters[position + 1]?.anchor ?? '') ? snapshot.chapters[position + 1]!.anchor : null } };
   }
 }

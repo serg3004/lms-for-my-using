@@ -14,7 +14,7 @@ export const MAX_BLOCKS_PER_DOCUMENT = 5000;
 const uuid = z.guid();
 
 export const longreadReaderQuerySchema = z.object({ chapter: z.string().regex(/^[A-Za-z0-9_-]{1,120}$/).optional(), language: longreadLanguageSchema.optional() }).strict();
-export const longreadPreviewQuerySchema = z.object({ chapterId: uuid.optional() }).strict();
+export const longreadPreviewQuerySchema = z.object({ chapterId: uuid.optional(), check: z.enum(['true']).optional() }).strict();
 export const longreadPositionSchema = z.object({
   version: z.number().int().min(1), chapter: z.string().regex(/^[A-Za-z0-9_-]{1,120}$/),
   headingIndex: z.number().int().min(0).max(MAX_BLOCKS_PER_CHAPTER - 1).nullable().optional(),
