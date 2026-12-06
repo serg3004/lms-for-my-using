@@ -11,7 +11,7 @@ export const LongreadMediaContext = createContext<{ lessonId: string; version: n
 export function useLongreadImageUrl(fileId: string | null) {
   const source = useContext(LongreadMediaContext);
   const [url, setUrl] = useState(''), [error, setError] = useState(false), [retry, setRetry] = useState(0);
-  const [animated, setAnimated] = useState(false);
+  const [animated, setAnimated] = useState(false), [broken, setBroken] = useState(false);
   const lessonId = source?.lessonId, version = source?.version, offline = source?.offlineMedia;
   useEffect(() => {
     const changed = (event: Event) => { if ((event as CustomEvent<{ lessonId: string }>).detail?.lessonId === lessonId) setRetry((n) => n + 1); };
@@ -19,7 +19,7 @@ export function useLongreadImageUrl(fileId: string | null) {
     return () => window.removeEventListener('longread-files-updated', changed);
   }, [lessonId]);
   useEffect(() => {
-    setUrl(''); setError(false); setAnimated(false);
+    setUrl(''); setError(false); setAnimated(false); setBroken(false);
     if (offline || !fileId || !lessonId || version === undefined) return;
     const controller = new AbortController(); let timer: ReturnType<typeof setTimeout> | undefined, tries = 0;
     async function load() {
@@ -47,7 +47,8 @@ export function useLongreadImageUrl(fileId: string | null) {
     const file = fileId ? offline[fileId.toLowerCase()] : undefined;
     return { url: file?.url ?? '', animated: file?.animated ?? false, error: !file, failed: () => undefined, retry: () => undefined };
   }
-  return { url, animated, error, failed: () => { setUrl(''); setError(true); }, retry: () => setRetry((n) => n + 1) };
+  // `broken`: the API gave an address but the browser could not open it (PR 634: a storage address that is not reachable from the browser).
+  return { url, animated, error, broken, failed: () => { setUrl(''); setError(true); setBroken(true); }, retry: () => setRetry((n) => n + 1) };
 }
 
 export function PrintMediaPlaceholder({ kind, caption }: { kind: 'video' | 'animation'; caption?: string }) {
@@ -63,13 +64,13 @@ export function PrintMediaPlaceholder({ kind, caption }: { kind: 'video' | 'anim
 }
 export function MediaImage({ image }: { image: LongreadImage }) {
   const { t } = useTranslation();
-  const { url, animated, error, failed, retry } = useLongreadImageUrl(image.fileId);
+  const { url, animated, error, broken, failed, retry } = useLongreadImageUrl(image.fileId);
   const setRetry = retry; const fileId = image.fileId;
   if (!fileId) return <p>{t('longreadFiles.noImage')}</p>;
   return <figure style={{ width: `${image.width}%`, maxWidth: '100%', marginBlock: 16, marginInlineStart: image.align === 'start' ? 0 : 'auto', marginInlineEnd: image.align === 'end' ? 0 : 'auto', overflowWrap: 'anywhere' }}>
     {url && hasMotion(image.motion) ? <Suspense fallback={<img src={url} alt={image.decorative ? '' : image.alt} style={{ display: 'block', width: '100%', height: 'auto' }} />}><MotionImage url={url} alt={image.decorative ? '' : image.alt} motion={image.motion} onError={failed} /></Suspense>
       : url ? <img className={animated ? 'lr-no-print' : undefined} src={url} alt={image.decorative ? '' : image.alt} loading="lazy" decoding="async" style={{ display: 'block', width: '100%', maxWidth: '100%', height: 'auto' }} onError={failed} />
-      : <p role="status">{t(error ? 'longreadFiles.unavailable' : 'longreadFiles.checking')}{error && <button type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44 }} onClick={setRetry}>{t('longread.retry')}</button>}</p>}
+      : <p role="status">{t(error ? (broken ? 'longreadFiles.problem.storage' : 'longreadFiles.unavailable') : 'longreadFiles.checking')}{error && <button type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44 }} onClick={setRetry}>{t('longread.retry')}</button>}</p>}
     {animated && <PrintMediaPlaceholder kind="animation" />}
     {plainText(image.caption) && <figcaption><RichText value={image.caption} /></figcaption>}
   </figure>;

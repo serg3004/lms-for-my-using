@@ -349,9 +349,11 @@ export class UploadService {
   }
 
   async getMultipartPartUrl(key: string, uploadId: string, partNumber: number, expiresIn = 900): Promise<string> {
-    const { s3, bucket } = this.requireStorage();
+    // PR 634: the browser PUTs the part itself, so the link must be signed for the address the browser can open (S3_FILE_ORIGIN when set),
+    // exactly like a download link. Signed for the internal S3_ENDPOINT it never opened from a browser on Railway: files over 8 MiB (video) failed.
+    const { bucket } = this.requireStorage();
     const command = new UploadPartCommand({ Bucket: bucket, Key: key, UploadId: uploadId, PartNumber: partNumber });
-    return getSignedUrl(s3, command, { expiresIn: Math.min(Math.max(expiresIn, 1), 900) });
+    return getSignedUrl(this.downloadS3!, command, { expiresIn: Math.min(Math.max(expiresIn, 1), 900) });
   }
 
   async completeMultipartUpload(key: string, uploadId: string, parts: CompletedPart[]): Promise<number> {

@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 634 · Fixed · Video and files of a longread upload and open; each failure says why
+
+- RU · Видео и другие большие файлы в лонгриде снова загружаются: раньше браузер не мог отправить части файла в хранилище. Если файл не загрузился или не открылся, под полем теперь написана причина (проверка файлов не настроена, проверка недоступна, файл заражён, хранилище не открывается) и есть кнопка «Повторить». После выкладки обновите страницу (Ctrl+Shift+R).
+- EN · Video and other large files in a longread upload again: the browser used to be unable to send the parts of a file to the storage. When a file does not upload or open, the reason is now written under the field (file checking not set up, checking unavailable, file infected, storage not reachable) with a "Retry" button. After the release refresh the page (Ctrl+Shift+R).
+- KK · Лонгридтегі бейне мен басқа үлкен файлдар қайтадан жүктеледі: бұрын браузер файл бөліктерін қоймаға жібере алмайтын. Файл жүктелмесе немесе ашылмаса, өрістің астында себебі жазылады (файлды тексеру бапталмаған, тексеру қолжетімсіз, файл зақымдалған, қойма ашылмайды) және «Қайталау» түймесі бар. Шыққаннан кейін бетті жаңартыңыз (Ctrl+Shift+R).
+- ZH · 长文中的视频和其他大文件现在可以再次上传：此前浏览器无法把文件分块发送到存储。文件上传或打开失败时，输入框下方会写明原因（未配置文件检查、检查不可用、文件已感染、存储无法访问），并提供“重试”按钮。发布后请刷新页面（Ctrl+Shift+R）。
+
 ## PR 633 · Changed · Longread screens are checked against the mockup in CI
 
 - RU · Экраны лонгридов (библиотека, редактор, чтение, аналитика) теперь автоматически сверяются с макетом: нет горизонтальной прокрутки, эталонные снимки и геометрия макета лежат в репозитории. Для пользователей ничего не меняется; список расхождений записан в план.

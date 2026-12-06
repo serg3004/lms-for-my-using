@@ -4870,7 +4870,19 @@
       "pending": "Awaiting scan",
       "scanning": "Scanning",
       "available": "Ready to use",
-      "rejected": "Rejected"
+      "rejected": "Rejected",
+      "builtin": "Checked by the built-in check"
+    },
+    "problem": {
+      "scannerMissing": "Upload refused: file checking is not set up on the server. Tell an administrator (MALWARE_SCANNER_URL or MALWARE_SCANNER_MODE).",
+      "scannerDown": "File checking is unavailable right now. Try again in a minute.",
+      "infected": "File refused: the check found malicious content in it.",
+      "scanTimeout": "The file check did not finish in time. Upload the file again.",
+      "badContent": "File refused: its content does not match its type or is damaged.",
+      "executable": "File refused: it contains a program or a script.",
+      "storage": "File storage is unavailable or its address does not open from the browser. Check the network and retry; if that does not help, tell an administrator (S3_FILE_ORIGIN).",
+      "uploadFailed": "The file could not be uploaded. Try again.",
+      "rejected": "File refused. Upload another file."
     },
     "errors": {
       "batch": "Choose 1–20 attachments or one image.",

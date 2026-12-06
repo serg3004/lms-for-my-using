@@ -60,7 +60,7 @@ Current storage architecture — S3-compatible и provider-neutral.
 | `getObjectStream` | `implemented` | Передаёт объект потоком через сервисный S3-клиент после проверки ожидаемого размера. |
 | `createQuarantineObjectKey` | `implemented` | Создаёт opaque tenant/material-scoped quarantine key. |
 | `createMultipartUpload` | `implemented` | Создаёт S3 multipart upload и требует `UploadId` в ответе. |
-| `getMultipartPartUrl` | `implemented` | Выдаёт presigned `UploadPart` URL с TTL не более 900 секунд. |
+| `getMultipartPartUrl` | `implemented` | Выдаёт presigned `UploadPart` URL с TTL не более 900 секунд. PR 634: ссылка подписывается клиентом для browser-reachable адреса (`S3_FILE_ORIGIN`, если задан), как ссылка на скачивание: браузер сам делает `PUT` части, на внутренний `S3_ENDPOINT` он не доходил. |
 | `completeMultipartUpload` | `implemented` | Завершает multipart upload, поддерживает безопасный retry через `HeadObject` и возвращает фактический размер. |
 | `abortMultipartUpload` | `implemented` | Отменяет multipart upload через S3. |
 | `listMultipartUploads` | `implemented` | Постранично перечисляет незавершённые uploads под ограниченным prefix. |
