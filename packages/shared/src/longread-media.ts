@@ -17,12 +17,15 @@ export function canonicalVideoUrl(raw: string): string | null {
 export const embedSourceSchema = z.discriminatedUnion('provider', [
   z.object({ provider: z.literal('youtube'), videoId: z.string().regex(/^[a-zA-Z0-9_-]{11}$/) }).strict(),
   z.object({ provider: z.literal('vimeo'), videoId: z.string().regex(/^[1-9][0-9]{0,11}$/) }).strict(),
+  z.object({ provider: z.literal('rutube'), videoId: z.string().regex(/^[0-9a-f]{32}$/) }).strict(),
 ]);
 export type EmbedSource = z.infer<typeof embedSourceSchema>;
 export function embedUrl(source: EmbedSource): string {
+  if (source.provider === 'rutube') return `https://rutube.ru/play/embed/${source.videoId}`;
   return source.provider === 'youtube' ? `https://www.youtube-nocookie.com/embed/${source.videoId}` : `https://player.vimeo.com/video/${source.videoId}`;
 }
 export function embedWatchUrl(source: EmbedSource): string {
+  if (source.provider === 'rutube') return `https://rutube.ru/video/${source.videoId}/`;
   return source.provider === 'youtube' ? `https://www.youtube.com/watch?v=${source.videoId}` : `https://vimeo.com/${source.videoId}`;
 }
 export function resolveEmbedUrl(raw: string): EmbedSource | null {
@@ -36,6 +39,7 @@ export function resolveEmbedUrl(raw: string): EmbedSource | null {
       source = { provider: 'youtube', videoId: path?.[1] ?? (url.pathname === '/watch' ? url.searchParams.get('v') : null) };
     } else if (url.hostname === 'youtu.be') source = { provider: 'youtube', videoId: url.pathname.slice(1) };
     else if (['vimeo.com', 'www.vimeo.com', 'player.vimeo.com'].includes(url.hostname)) source = { provider: 'vimeo', videoId: url.pathname.match(/^\/(?:video\/)?([1-9][0-9]{0,11})\/?$/)?.[1] };
+    else if (['rutube.ru', 'www.rutube.ru'].includes(url.hostname)) source = { provider: 'rutube', videoId: url.pathname.match(/^\/(?:video|play\/embed)\/([0-9a-f]{32})\/?$/)?.[1] };
     const parsed = embedSourceSchema.safeParse(source); return parsed.success ? parsed.data : null;
   } catch { return null; }
 }

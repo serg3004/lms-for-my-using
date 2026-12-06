@@ -6,6 +6,7 @@ describe('server embed resolution', () => {
     const value = resolveLongreadEmbed('<iframe width="560" height="315" src="https://www.youtube.com/embed/abcdefghijk?autoplay=1&amp;origin=https://evil.example" title="Example" frameborder="0" allow="camera; microphone; autoplay" referrerpolicy="no-referrer" allowfullscreen></iframe>');
     expect(value).toEqual({ provider: 'youtube', videoId: 'abcdefghijk' });
     expect(resolveLongreadEmbed(" <iframe src='https://player.vimeo.com/video/123456789'></iframe> ")).toEqual({ provider: 'vimeo', videoId: '123456789' });
+    expect(resolveLongreadEmbed('https://rutube.ru/video/0123456789abcdef0123456789abcdef/')).toEqual({ provider: 'rutube', videoId: '0123456789abcdef0123456789abcdef' });
   });
   it.each([
     '<iframe src="https://evil.example/video"></iframe>', '<iframe srcdoc="<script>1</script>" src="https://www.youtube.com/embed/abcdefghijk"></iframe>',

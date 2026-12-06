@@ -4843,6 +4843,10 @@
     "excludeFromToc": "Exclude heading from contents"
   },
   "longreadFiles": {
+    "dropHint_video": "Drop a video here or choose a file",
+    "dropHint_audio": "Drop an audio file here or choose a file",
+    "cancel": "Cancel upload",
+    "cancelled": "Upload cancelled.",
     "dropHint": "Drop a picture here or choose a file",
     "dropHintMany": "Drop pictures here or choose files",
     "imageLimits": "JPEG, PNG, GIF, WebP or SVG, up to 8 MB each.",
@@ -5394,6 +5398,10 @@
     }
   },
   "longreadMedia": {
+    "posterAuto": "Until there is a poster, a dark placeholder is shown, then the first frame once the video is uploaded.",
+    "posterFrameFailed": "Could not take a frame: the browser has no access to the video. Upload your own poster.",
+    "posterFraming": "Taking a frame…",
+    "posterFrame": "Take a frame from the video",
     "upload": {
       "audio": "Upload or replace audio",
       "video": "Upload or replace video"
@@ -5423,10 +5431,10 @@
     "poster": "Video poster",
     "removePoster": "Remove poster",
     "remove": "Remove source",
-    "embedInput": "YouTube/Vimeo URL or iframe code",
-    "embedHelp": "Only YouTube and Vimeo are supported. The validated source is saved; iframe HTML is discarded.",
+    "embedInput": "YouTube, Vimeo or RuTube link, or iframe code",
+    "embedHelp": "YouTube, Vimeo and RuTube are supported. The checked source is saved; the embed code is not stored.",
     "applyEmbed": "Apply source",
-    "embedInvalid": "Source rejected. Use an HTTPS YouTube/Vimeo URL or a safe iframe from these providers."
+    "embedInvalid": "The source was not accepted. Use an HTTPS link of YouTube, Vimeo or RuTube, or a safe iframe of these providers."
   },
   "longreadExercises": {
     "editor": "Longread exercise",

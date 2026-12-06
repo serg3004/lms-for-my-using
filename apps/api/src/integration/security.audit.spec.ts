@@ -189,7 +189,7 @@ describe('Security audit', () => {
       const config = readFileSync(new URL('../../../../infra/nginx/security-headers.conf', import.meta.url), 'utf8');
       const frameSources = config.match(/\bframe-src ([^;]+);/)?.[1]?.split(/\s+/);
       expect(frameSources).toEqual([
-        'https://www.youtube-nocookie.com', 'https://player.vimeo.com', 'https://drive.google.com',
+        'https://www.youtube-nocookie.com', 'https://player.vimeo.com', 'https://rutube.ru', 'https://drive.google.com',
         'https://onedrive.live.com', 'https://*.sharepoint.com',
       ]);
     });

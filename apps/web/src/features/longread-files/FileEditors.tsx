@@ -19,9 +19,11 @@ export function UploadPicker({ lessonId, image = false, multiple = false, catego
   const media = kind === 'audio' || kind === 'video', font = kind === 'font';
   const createdCallback = useRef(onCreated); createdCallback.current = onCreated;
   const { t } = useTranslation(); const id = useId(); const [busy, setBusy] = useState(false), [status, setStatus] = useState(''), [error, setError] = useState('');
+  const abort = useRef<AbortController | null>(null);
   const [again, setAgain] = useState<File[] | null>(null), [dragging, setDragging] = useState(false), [percent, setPercent] = useState(0);
   // The upload is a function of its own, so "Retry" repeats exactly the same files after a failure.
   function start(files: File[]) {
+    const controller = new AbortController(); abort.current = controller;
     setBusy(true); setError(''); setAgain(null); setPercent(0); setStatus(t('longreadFiles.uploading', { percent: 0 }));
     return (async () => {
       const refusal = check ? await check(files[0]!) : null;
@@ -30,12 +32,13 @@ export function UploadPicker({ lessonId, image = false, multiple = false, catego
       if (!afterUpload) createdCallback.current(created);
       for (let i = 0; i < files.length; i++) {
         const fileId = created[i]!.id, path = `${longreadPath(lessonId)}/files/${encodeURIComponent(fileId)}`;
-        await uploadMaterialFileWithProgress(fileId, files[i]!, (done) => { const all = Math.round((i * 100 + done) / files.length); setPercent(all); setStatus(t('longreadFiles.uploading', { percent: all })); }, { buffered: `${path}/content`, multipart: `${path}/multipart` });
+        await uploadMaterialFileWithProgress(fileId, files[i]!, (done) => { const all = Math.round((i * 100 + done) / files.length); setPercent(all); setStatus(t('longreadFiles.uploading', { percent: all })); }, { buffered: `${path}/content`, multipart: `${path}/multipart` }, controller.signal);
       }
       if (afterUpload) createdCallback.current(created);
       window.dispatchEvent(new CustomEvent('longread-files-updated', { detail: { lessonId } }));
       setPercent(100); setStatus(t('longreadFiles.uploaded'));
     })().catch((cause) => {
+      if (cause instanceof DOMException && cause.name === 'AbortError') { setStatus(t('longreadFiles.cancelled')); setPercent(0); return; }
       const problem = uploadProblem(cause);
       setStatus(''); setError(t(problem === 'uploadFailed' ? 'longreadFiles.errors.upload' : `longreadFiles.problem.${problem}`));
       if (retryable(problem)) setAgain(files);
@@ -47,7 +50,7 @@ export function UploadPicker({ lessonId, image = false, multiple = false, catego
     let files: File[]; try { files = prepareFiles(selected, kind, multiple && kind === 'image' ? 24 : undefined); } catch (cause) { setError(t(font ? 'longreadTheme.fontLimits' : media ? 'longreadMedia.formats' : `longreadFiles.errors.${cause instanceof Error ? cause.message : 'type'}`)); return; }
     void start(files);
   }
-  const zone = image || kind === 'image';
+  const zone = image || kind === 'image' || media;
   return <div style={{ marginBlock: 12, minWidth: 0 }}>
     <label htmlFor={id} style={{ display: 'block' }}>{label ?? t(font ? 'longreadTheme.uploadFont' : media ? `longreadMedia.upload.${kind}` : kind === 'image' ? 'longreadFiles.uploadImage' : 'longreadFiles.uploadFiles')}</label>
     <div className={zone ? 'lr-dropzone' : undefined} data-dragging={dragging || undefined}
@@ -56,10 +59,11 @@ export function UploadPicker({ lessonId, image = false, multiple = false, catego
       <input id={id} type="file" accept={acceptFiles(kind)} multiple={kind === 'attachments' || (multiple && kind === 'image')} disabled={busy} style={{ width: '100%', maxWidth: '100%', minHeight: 44 }} onChange={(event) => {
         const selected = [...event.currentTarget.files ?? []]; event.currentTarget.value = ''; choose(selected);
       }} />
-      {zone && <p className="lr-dropzone__hint">{t(multiple ? 'longreadFiles.dropHintMany' : 'longreadFiles.dropHint')}</p>}
+      {zone && <p className="lr-dropzone__hint">{t(media ? `longreadFiles.dropHint_${kind}` : multiple ? 'longreadFiles.dropHintMany' : 'longreadFiles.dropHint')}</p>}
     </div>
     <small>{hint ?? t(font ? 'longreadTheme.fontLimits' : media ? 'longreadMedia.formats' : kind === 'image' ? 'longreadFiles.imageLimits' : 'longreadFiles.limits')}</small>
     {busy && <div className="lr-progress" role="progressbar" aria-label={t('longreadFiles.progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><i style={{ inlineSize: `${percent}%` }} /></div>}
+    {busy && <button type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44 }} onClick={() => abort.current?.abort()}>{t('longreadFiles.cancel')}</button>}
     {status && <p role="status">{status}</p>}{error && <p role="alert">{error}{again && <>{' '}<button type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44 }} disabled={busy} onClick={() => void start(again)}>{t('longread.retry')}</button></>}</p>}
   </div>;
 }
