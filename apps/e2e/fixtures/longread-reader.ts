@@ -105,7 +105,7 @@ export async function mockLongreadPreview(page: Page, snapshot: () => LongreadDr
     const shown = asked && open.includes(asked) ? asked : id ? selected.anchor : open[0]!;
     const shownAnchor = open.includes(shown) ? shown : open[0]!, position = visible.findIndex((chapter) => chapter.anchor === shownAnchor);
     const full = document(current, shownAnchor, null, true, current.chapters.length - 1);
-    return route.fulfill({ json: { ...full, chapters: full.chapters.map((chapter, index) => open.includes(chapter.anchor) ? chapter : { ...chapter, blocks: [], cover: null }),
+    return route.fulfill({ json: { ...full, chapters: full.chapters.map((chapter) => open.includes(chapter.anchor) ? chapter : { ...chapter, blocks: [], cover: null }),
       previewState: { ...state, entered: { ...state.entered, [shownAnchor]: 1 } },
       completion: { version: 1, percentage: 0, requiredCount: chapters.length, completedCount: state.completed.length, completed: false, chapters },
       navigation: { ...full.navigation, chapter: shownAnchor, allowedAnchors: open, previousAnchor: visible[position - 1]?.anchor ?? null, nextAnchor: open.includes(visible[position + 1]?.anchor ?? '') ? visible[position + 1]!.anchor : null } } });
