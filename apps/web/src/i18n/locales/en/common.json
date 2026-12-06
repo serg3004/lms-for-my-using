@@ -4843,6 +4843,14 @@
     "excludeFromToc": "Exclude heading from contents"
   },
   "longreadFiles": {
+    "dropHint": "Drop a picture here or choose a file",
+    "dropHintMany": "Drop pictures here or choose files",
+    "imageLimits": "JPEG, PNG, GIF, WebP or SVG, up to 8 MB each.",
+    "progress": "Picture upload",
+    "pickUploaded": "Choose from uploaded",
+    "uploadedFailed": "Uploaded pictures did not open. Try again.",
+    "uploadedEmpty": "No pictures uploaded to this longread yet.",
+    "useUploaded": "Use {{name}}",
     "uploadImage": "Upload or replace image",
     "uploadFiles": "Add attachments",
     "limits": "Up to 50 MB per file. Up to 20 attachments per upload.",
@@ -5273,6 +5281,7 @@
       "carousel": "Carousel"
     },
     "perRow": "Pictures per row",
+    "addPictures": "Add pictures (several at once)",
     "addPicture": "Add a picture",
     "beforePicture": "Picture «before»",
     "afterPicture": "Picture «after»",

@@ -354,6 +354,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/lessons/{id}/longread/exercises/finish` | `Longreads` | `bearer` |
 | `POST` | `/api/v1/lessons/{id}/longread/exercises/{blockId}/attempts` | `Longreads` | `bearer` |
 | `POST` | `/api/v1/lessons/{id}/longread/exercises/{blockId}/preview` | `Longreads` | `bearer` |
+| `GET` | `/api/v1/lessons/{id}/longread/files` | `LongreadFiles` | `bearer` |
 | `POST` | `/api/v1/lessons/{id}/longread/files` | `LongreadFiles` | `bearer` |
 | `GET` | `/api/v1/lessons/{id}/longread/files/{fileId}` | `LongreadFiles` | `bearer` |
 | `POST` | `/api/v1/lessons/{id}/longread/files/{fileId}/content` | `LongreadFiles` | `bearer` |
@@ -430,6 +431,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/longreads/{id}/exercises/finish` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/exercises/{blockId}/attempts` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/exercises/{blockId}/preview` | `LongreadEntity` | `bearer` |
+| `GET` | `/api/v1/longreads/{id}/files` | `LongreadEntityFiles` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/files` | `LongreadEntityFiles` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/files/{fileId}` | `LongreadEntityFiles` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/files/{fileId}/content` | `LongreadEntityFiles` | `bearer` |

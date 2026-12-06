@@ -140,6 +140,13 @@ async function main() {
     if (fixture.type.startsWith('image/')) check(`${fixture.name}: served as ${fixture.type}`, shown.headers?.get('content-type') === fixture.type, shown.headers?.get('content-type'));
   }
 
+  // PR 635: "choose from uploaded" lists the checked pictures of this longread, never other kinds of files.
+  const listed = await admin('GET', `${files}?kind=image`);
+  check('the author lists uploaded pictures', ok(listed) && Array.isArray(listed.json) && listed.json.length >= 1, `${listed.status} ${short(listed.json)}`);
+  if (ok(listed) && Array.isArray(listed.json)) check('the list holds only available pictures', listed.json.every((file) => file.mimeType.startsWith('image/') && file.scanStatus === 'available'), short(listed.json.map((file) => file.mimeType)));
+  const listedAsLearner = await learner('GET', `${files}?kind=image`);
+  check('a learner cannot list the pictures (403)', listedAsLearner.status === 403, `${listedAsLearner.status}`);
+
   // A large video goes in parts straight to the storage (the browser does the same); the part links must open from the browser address.
   const size = 50 * MiB - 4096, video = mp4(size);
   const bigDeclared = await admin('POST', files, { files: [{ fileName: 'large.mp4', mimeType: 'video/mp4', sizeBytes: size }] });

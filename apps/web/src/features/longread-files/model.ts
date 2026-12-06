@@ -21,9 +21,10 @@ const categoryOf = (kind: boolean | FileCategory): FileCategory => typeof kind =
 const matchesCategory = (mime: string, kind: FileCategory) => kind === 'attachments' ? mime.startsWith('application/') && mime !== 'application/json'
   : kind === 'animatedImage' ? animatedImageTypes.has(mime) : kind === 'lottie' ? mime === 'application/json' : mime.startsWith(`${kind}/`);
 export const acceptFiles = (kind: boolean | FileCategory) => Object.keys(fileTypes).filter((ext) => matchesCategory(fileTypes[ext]!, categoryOf(kind))).map((ext) => `.${ext}`).join(',');
-export function prepareFiles(raw: File[], kind: boolean | FileCategory): File[] {
+/** `max`: how many files one choice may hold; a gallery takes several pictures at once (PR 635). */
+export function prepareFiles(raw: File[], kind: boolean | FileCategory, max?: number): File[] {
   const category = categoryOf(kind);
-  if (!raw.length || raw.length > (category === 'attachments' ? 20 : 1)) throw new Error('batch');
+  if (!raw.length || raw.length > (max ?? (category === 'attachments' ? 20 : 1))) throw new Error('batch');
   return raw.map((file) => {
     const type = fileTypes[file.name.split('.').at(-1)?.toLowerCase() ?? ''];
     if (!type || !matchesCategory(type, category)) throw new Error('type');

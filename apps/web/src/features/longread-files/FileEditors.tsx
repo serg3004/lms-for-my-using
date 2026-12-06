@@ -8,20 +8,21 @@ import { uploadMaterialFileWithProgress } from '../../shared/apiClient.js';
 import { acceptFiles, prepareFiles, isAttachmentsContent, type FileCategory } from './model.js';
 import { rejectionProblem, retryable, uploadProblem } from './problem.js';
 import { LongreadMediaContext, MediaImage } from './Media.js';
+import { UploadedPicker } from './ImagePick.js';
 import type { ImageReplacement } from '../longread-character/ImageCharacterActions.js';
 import { hasMotion } from '../longread-image-motion/motion.js';
 
 
 export const emptyImage = (): LongreadImage => ({ fileId: null, alt: '', caption: '', width: 100, align: 'center' });
-export function UploadPicker({ lessonId, image = false, category, label, hint, check, afterUpload = false, onCreated }: { lessonId: string; image?: boolean; category?: FileCategory; label?: string; hint?: string; check?: (file: File) => Promise<string | null>; afterUpload?: boolean; onCreated: (files: LongreadFile[]) => void }) {
+export function UploadPicker({ lessonId, image = false, multiple = false, category, label, hint, check, afterUpload = false, onCreated }: { lessonId: string; image?: boolean; multiple?: boolean; category?: FileCategory; label?: string; hint?: string; check?: (file: File) => Promise<string | null>; afterUpload?: boolean; onCreated: (files: LongreadFile[]) => void }) {
   const kind = category ?? (image ? 'image' : 'attachments');
   const media = kind === 'audio' || kind === 'video', font = kind === 'font';
   const createdCallback = useRef(onCreated); createdCallback.current = onCreated;
   const { t } = useTranslation(); const id = useId(); const [busy, setBusy] = useState(false), [status, setStatus] = useState(''), [error, setError] = useState('');
-  const [again, setAgain] = useState<File[] | null>(null);
+  const [again, setAgain] = useState<File[] | null>(null), [dragging, setDragging] = useState(false), [percent, setPercent] = useState(0);
   // The upload is a function of its own, so "Retry" repeats exactly the same files after a failure.
   function start(files: File[]) {
-    setBusy(true); setError(''); setAgain(null); setStatus(t('longreadFiles.uploading', { percent: 0 }));
+    setBusy(true); setError(''); setAgain(null); setPercent(0); setStatus(t('longreadFiles.uploading', { percent: 0 }));
     return (async () => {
       const refusal = check ? await check(files[0]!) : null;
       if (refusal) { setStatus(''); setError(refusal); return; }
@@ -29,25 +30,36 @@ export function UploadPicker({ lessonId, image = false, category, label, hint, c
       if (!afterUpload) createdCallback.current(created);
       for (let i = 0; i < files.length; i++) {
         const fileId = created[i]!.id, path = `${longreadPath(lessonId)}/files/${encodeURIComponent(fileId)}`;
-        await uploadMaterialFileWithProgress(fileId, files[i]!, (percent) => setStatus(t('longreadFiles.uploading', { percent: Math.round((i * 100 + percent) / files.length) })), { buffered: `${path}/content`, multipart: `${path}/multipart` });
+        await uploadMaterialFileWithProgress(fileId, files[i]!, (done) => { const all = Math.round((i * 100 + done) / files.length); setPercent(all); setStatus(t('longreadFiles.uploading', { percent: all })); }, { buffered: `${path}/content`, multipart: `${path}/multipart` });
       }
       if (afterUpload) createdCallback.current(created);
       window.dispatchEvent(new CustomEvent('longread-files-updated', { detail: { lessonId } }));
-      setStatus(t('longreadFiles.uploaded'));
+      setPercent(100); setStatus(t('longreadFiles.uploaded'));
     })().catch((cause) => {
       const problem = uploadProblem(cause);
       setStatus(''); setError(t(problem === 'uploadFailed' ? 'longreadFiles.errors.upload' : `longreadFiles.problem.${problem}`));
       if (retryable(problem)) setAgain(files);
     }).finally(() => setBusy(false));
   }
+  // The chosen or dropped files go through the same checks; a gallery takes several pictures at once (PR 635).
+  function choose(selected: File[]) {
+    if (!selected.length || busy) return;
+    let files: File[]; try { files = prepareFiles(selected, kind, multiple && kind === 'image' ? 24 : undefined); } catch (cause) { setError(t(font ? 'longreadTheme.fontLimits' : media ? 'longreadMedia.formats' : `longreadFiles.errors.${cause instanceof Error ? cause.message : 'type'}`)); return; }
+    void start(files);
+  }
+  const zone = image || kind === 'image';
   return <div style={{ marginBlock: 12, minWidth: 0 }}>
     <label htmlFor={id} style={{ display: 'block' }}>{label ?? t(font ? 'longreadTheme.uploadFont' : media ? `longreadMedia.upload.${kind}` : kind === 'image' ? 'longreadFiles.uploadImage' : 'longreadFiles.uploadFiles')}</label>
-    <input id={id} type="file" accept={acceptFiles(kind)} multiple={kind === 'attachments'} disabled={busy} style={{ width: '100%', maxWidth: '100%', minHeight: 44 }} onChange={(event) => {
-      const selected = [...event.currentTarget.files ?? []]; event.currentTarget.value = ''; if (!selected.length) return;
-      let files: File[]; try { files = prepareFiles(selected, kind); } catch (cause) { setError(t(font ? 'longreadTheme.fontLimits' : media ? 'longreadMedia.formats' : `longreadFiles.errors.${cause instanceof Error ? cause.message : 'type'}`)); return; }
-      void start(files);
-    }} />
-    <small>{hint ?? t(font ? 'longreadTheme.fontLimits' : media ? 'longreadMedia.formats' : 'longreadFiles.limits')}</small>
+    <div className={zone ? 'lr-dropzone' : undefined} data-dragging={dragging || undefined}
+      onDragOver={(event) => { if (busy) return; event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)}
+      onDrop={(event) => { event.preventDefault(); setDragging(false); choose([...event.dataTransfer.files]); }}>
+      <input id={id} type="file" accept={acceptFiles(kind)} multiple={kind === 'attachments' || (multiple && kind === 'image')} disabled={busy} style={{ width: '100%', maxWidth: '100%', minHeight: 44 }} onChange={(event) => {
+        const selected = [...event.currentTarget.files ?? []]; event.currentTarget.value = ''; choose(selected);
+      }} />
+      {zone && <p className="lr-dropzone__hint">{t(multiple ? 'longreadFiles.dropHintMany' : 'longreadFiles.dropHint')}</p>}
+    </div>
+    <small>{hint ?? t(font ? 'longreadTheme.fontLimits' : media ? 'longreadMedia.formats' : kind === 'image' ? 'longreadFiles.imageLimits' : 'longreadFiles.limits')}</small>
+    {busy && <div className="lr-progress" role="progressbar" aria-label={t('longreadFiles.progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><i style={{ inlineSize: `${percent}%` }} /></div>}
     {status && <p role="status">{status}</p>}{error && <p role="alert">{error}{again && <>{' '}<button type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44 }} disabled={busy} onClick={() => void start(again)}>{t('longread.retry')}</button></>}</p>}
   </div>;
 }
@@ -76,6 +88,7 @@ export function ImageFields({ lessonId, image, onChange, onReplace, inBlockSetti
   if (!image || typeof image.alt !== 'string' || typeof image.caption !== 'string' || typeof image.width !== 'number' || typeof image.align !== 'string' || image.fileId !== null && typeof image.fileId !== 'string') return <p>{t('longread.unknownMessage')}</p>;
   return <div style={{ minWidth: 0 }}>
     <UploadPicker lessonId={lessonId} image afterUpload={inBlockSettings} label={inBlockSettings && image.fileId ? t('longreadBlockSettings.replaceImage') : undefined} onCreated={(files) => onChange({ fileId: files[0]!.id })} />
+    <UploadedPicker lessonId={lessonId} onPick={(fileId) => onChange({ fileId })} />
     {image.fileId && <><FileStatus lessonId={lessonId} fileId={image.fileId} />{!inBlockSettings && <LongreadMediaContext.Provider value={{ lessonId, version: null }}><MediaImage image={image} /></LongreadMediaContext.Provider>}
       <button type="button" className="admin-btn admin-btn--secondary" onClick={() => onChange({ fileId: null })}>{t('longreadFiles.removeImage')}</button>
       <button type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44 }} aria-haspopup="dialog" onClick={() => setAnimating(true)}>{t(hasMotion(image.motion) ? 'longreadImageMotion.edit' : 'longreadImageMotion.open')}</button>

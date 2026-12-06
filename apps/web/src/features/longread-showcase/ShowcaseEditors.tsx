@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { COUNTER_KINDS, GALLERY_LAYOUTS, MAX_COUNTERS, MAX_GALLERY_ITEMS, MAX_PINNED_STEPS, type LongreadBeforeAfter, type LongreadCounters, type LongreadGallery, type LongreadStepsImage } from '@lms/shared/longread-visual';
+import { UploadPicker } from '../longread-files/FileEditors.js';
 import { RichTextField } from '../../shared/RichTextField.js';
 import { btn, Image, Row, text, type Props } from '../longread-visual/editorParts.js';
 import { moved, newId, parseVisualBlock } from '../longread-visual/model.js';
@@ -33,6 +34,7 @@ export function GalleryEditor({ lessonId, content, onChange }: Props) {
       <AltFields id={`${id}-${item.id}`} alt={item.alt} decorative={item.decorative} onAlt={(alt) => update(item.id, { alt })} onDecorative={(decorative) => update(item.id, { decorative })} />
       {text(t('longreadFiles.caption'), `${id}-c${item.id}`, item.caption, 300, (caption) => update(item.id, { caption }))}
     </Row>)}
+    {value.items.length < MAX_GALLERY_ITEMS && <UploadPicker lessonId={lessonId} image multiple label={t('longreadShowcase.addPictures')} onCreated={(files) => set({ items: [...value.items, ...files.slice(0, MAX_GALLERY_ITEMS - value.items.length).map((file) => ({ id: newId(), fileId: file.id, alt: '', decorative: false, caption: '' }))] })} />}
     <button type="button" className={btn} disabled={value.items.length >= MAX_GALLERY_ITEMS} onClick={() => set({ items: [...value.items, { id: newId(), fileId: null, alt: '', decorative: false, caption: '' }] })}>{t('longreadShowcase.addPicture')}</button>
     <VisualBlock type="gallery" content={content} />
   </div>;

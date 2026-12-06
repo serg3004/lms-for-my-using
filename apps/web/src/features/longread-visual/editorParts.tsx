@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FileStatus, UploadPicker } from '../longread-files/FileEditors.js';
+import { ImageThumb, UploadedPicker } from '../longread-files/ImagePick.js';
+import { LongreadMediaContext } from '../longread-files/Media.js';
 import type { VisualBlockType } from './model.js';
 
 export type Content = Record<string, unknown>;
@@ -21,10 +23,13 @@ export function Row({ index, total, onMove, onRemove, removeDisabled, children }
 }
 export const text = (label: string, id: string, value: string, max: number, onChange: (value: string) => void) => <><label htmlFor={id}>{label}</label><input id={id} value={value} maxLength={max} style={{ width: '100%' }} onChange={(event) => onChange(event.target.value)} /></>;
 
+/** The picture of a block (PR 635): seen at once, replaced by choosing or dropping a file, chosen from the uploaded ones, removed. */
 export function Image({ lessonId, fileId, onPick, onRemove }: { lessonId: string; fileId: string | null; onPick: (fileId: string) => void; onRemove: () => void }) {
   const { t } = useTranslation();
-  return <>
+  return <LongreadMediaContext.Provider value={{ lessonId, version: null }}>
+    {fileId && <ImageThumb fileId={fileId} />}
     <UploadPicker lessonId={lessonId} image onCreated={(files) => onPick(files[0]!.id)} />
-    {fileId && <><FileStatus lessonId={lessonId} fileId={fileId} /><button type="button" className={btn} onClick={onRemove}>{t('longreadMedia.remove')}</button></>}
-  </>;
+    <UploadedPicker lessonId={lessonId} onPick={onPick} />
+    {fileId && <><FileStatus lessonId={lessonId} fileId={fileId} /><button type="button" className={btn} style={{ minHeight: 44 }} onClick={onRemove}>{t('longreadMedia.remove')}</button></>}
+  </LongreadMediaContext.Provider>;
 }

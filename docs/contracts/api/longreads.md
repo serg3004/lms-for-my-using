@@ -574,6 +574,7 @@ Files reuse `CourseMaterial`, the existing quarantine/scanner and `MaterialMulti
 route rejects them (404), including download, replacement and deletion. New file APIs use the lesson's editing
 scope (`lessonsCreate`, admin/assigned instructor) and the organization flag.
 
+- `GET /lessons/:id/longread/files?kind=image` and `GET /longreads/:id/files?kind=image` (PR 635) list up to 60 checked pictures of the longread (`scanStatus` `available`, newest first) for «choose from uploaded»; same author roles as upload, the only accepted query is `kind=image`.
 - `POST /lessons/:id/longread/files` accepts strict `{ files: [{ fileName, mimeType, sizeBytes }] }`, 1–20 files,
   atomically creates metadata and returns descriptors (`id`, name/type/size, scan status/reason). There is no file
   count limit across the document; existing structured-document size limits still apply. Each file is at most
