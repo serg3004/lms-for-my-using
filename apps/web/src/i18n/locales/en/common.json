@@ -5398,7 +5398,6 @@
     }
   },
   "longreadMedia": {
-    "printStub": "{{type}}: available in the online version.",
     "posterAuto": "Until there is a poster, a dark placeholder is shown, then the first frame once the video is uploaded.",
     "posterFrameFailed": "Could not take a frame: the browser has no access to the video. Upload your own poster.",
     "posterFraming": "Taking a frame…",

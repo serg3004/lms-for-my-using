@@ -5398,7 +5398,6 @@
     }
   },
   "longreadMedia": {
-    "printStub": "{{type}}：请在线上版本中观看或收听。",
     "posterAuto": "没有封面时显示深色占位，视频上传后显示第一帧。",
     "posterFrameFailed": "无法截取画面：浏览器无法访问该视频。请上传自己的封面。",
     "posterFraming": "正在截取…",
