@@ -47,7 +47,7 @@
   .lr-device button[aria-pressed='true'] { background: var(--color-primary); color: var(--color-on-primary, #fff); }
   .lr-rich-wrap { position: relative; }
   .lr-fmt { display: flex; align-items: center; gap: 2px; margin: 0; padding: 3px; border-radius: var(--radius-sm); background: var(--admin-sidebar-background); color: var(--admin-sidebar-text); box-shadow: var(--shadow-card); }
-  .lr-fmt:not([data-open], :focus-within) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .lr-fmt:not([data-open], :focus-within) { position: absolute; inset-block-start: 0; opacity: 0; pointer-events: none; }
   .lr-fmt:is([data-open], :focus-within) { position: absolute; z-index: 5; inset-block-start: var(--lr-fmt-top, -2.75rem); inset-inline-start: var(--lr-fmt-left, 0); transform: translateY(calc(-100% - 8px)); }
   .lr-editor .lr-fmt-button { min-width: 28px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 5px; background: none; color: inherit; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
   .lr-fmt-button:is(:hover, [aria-pressed='true']) { background: rgb(255 255 255 / 18%); }
