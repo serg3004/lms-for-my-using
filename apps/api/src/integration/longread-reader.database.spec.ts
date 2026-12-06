@@ -78,6 +78,16 @@ describe('longread reader and side-effect-free preview (PR 385) — database', (
     }
     expect(await activity()).toEqual(before); expect(await drafts.getDraft(lessonId, org)).toEqual(draft);
   });
+  it('checking the conditions in the preview shows what a reader who has just started sees and stores nothing', async () => {
+    const before = await activity();
+    const value = await controller.preview(lessonId, { chapterId: chapterIds[1], check: 'true' }, await request(admin, controller.preview)) as { preview: boolean; navigation: { chapter: string; allowedAnchors: string[] }; chapters: { blocks: unknown[] }[]; completion: { chapters: { accessible: boolean }[] } };
+    // Sequential reading: only the first chapter is open, so the asked-for chapter two falls back to chapter one and chapter two has no content.
+    expect(value.preview).toBe(true); expect(value.navigation.allowedAnchors).toEqual([anchors[0]]); expect(value.navigation.chapter).toBe(anchors[0]);
+    expect(value.completion.chapters.map((chapter) => chapter.accessible)).toEqual([true, false, false]);
+    expect(value.chapters[1]!.blocks).toHaveLength(0); expect(value.chapters[0]!.blocks.length).toBeGreaterThan(0);
+    expect(await activity()).toEqual(before);
+  });
+
   it('applies the real role and instructor course guards; preview never exposes a foreign/hidden chapter', async () => {
     await expect(request(learner, controller.preview)).rejects.toBeInstanceOf(ForbiddenException);
     await expect(request(unassignedInstructor, controller.preview)).rejects.toBeInstanceOf(NotFoundException);

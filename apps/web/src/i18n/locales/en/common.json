@@ -4848,6 +4848,8 @@
     "preview": "Preview",
     "previewNotice": "Preview. Learning results are not saved.",
     "progressTitle": "Progress",
+    "checkConditions": "Check the conditions",
+    "previewChecking": "Conditions are checked as for a reader: closed chapters and Continue stay closed.",
     "backToEditor": "← Back to editor",
     "desktop": "Desktop",
     "tablet": "Tablet",

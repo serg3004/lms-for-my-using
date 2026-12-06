@@ -91,7 +91,11 @@ export async function mockLongreadPreview(page: Page, snapshot: () => LongreadDr
     const current = snapshot(), id = new URL(route.request().url()).searchParams.get('chapterId');
     const selected = current.chapters.find((chapter) => chapter.id === id && !chapter.hidden) ?? current.chapters[0]!;
     previewReads.push(route.request().url());
-    return route.fulfill({ json: document(current, selected.anchor, null, true, current.chapters.length - 1) });
+    const view = document(current, selected.anchor, null, true, current.chapters.length - 1);
+    if (new URL(route.request().url()).searchParams.get('check') !== 'true') return route.fulfill({ json: view });
+    // «Check the conditions»: what the server returns for a reader who has just started: only the first chapter is open.
+    const chapters = current.chapters.filter((chapter) => !chapter.hidden).map((chapter, index) => ({ anchor: chapter.anchor, title: chapter.title, required: true, completedAt: null, accessible: index === 0, reasons: index === 0 ? [] : [{ code: 'locked' }], gates: [] }));
+    return route.fulfill({ json: { ...view, completion: { version: 1, percentage: 0, requiredCount: chapters.length, completedCount: 0, completed: false, chapters }, navigation: { ...view.navigation, chapter: chapters[0]!.anchor, allowedAnchors: [chapters[0]!.anchor] } } });
   });
 }
 

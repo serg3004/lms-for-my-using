@@ -218,7 +218,8 @@ export class LongreadsController {
   @Roles(...rolePolicies.lessonsCreate)
   @CourseScope('param', 'id', 'lesson')
   preview(@Param('id', ParseUUIDPipe) lessonId: string, @Query() query: unknown, @Req() request: AuthenticatedRequest) {
-    return this.reader.preview(lessonId, request.currentUser!.organizationId, longreadPreviewQuerySchema.parse(query).chapterId);
+    const { chapterId, check } = longreadPreviewQuerySchema.parse(query);
+    return this.reader.preview(lessonId, request.currentUser!.organizationId, chapterId, check === 'true');
   }
 
 }

@@ -248,7 +248,8 @@ export class LongreadEntityController {
   @Roles(...rolePolicies.lessonsCreate)
   async preview(@Param('id', ParseUUIDPipe) id: string, @Query() query: unknown, @Req() req: AuthenticatedRequest) {
     await this.entities.assertAuthor(id, req.currentUser!);
-    return this.reader.preview({ longreadId: id }, req.currentUser!.organizationId, longreadPreviewQuerySchema.parse(query).chapterId);
+    const { chapterId, check } = longreadPreviewQuerySchema.parse(query);
+    return this.reader.preview({ longreadId: id }, req.currentUser!.organizationId, chapterId, check === 'true');
   }
 
   /** The place a person reads in: the course named by `courseId`, or the longread on its own. */

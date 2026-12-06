@@ -8,10 +8,10 @@ import { LongreadReader } from './LongreadReader.js';
 import { PREVIEW_DEVICE_WIDTH, type PreviewDevice, type PreviewTheme } from './previewPrefs.js';
 
 /** `target` is a lesson id or `longreadTarget(id)`. */
-export default function LongreadPreview({ target, chapterId, device = 'desktop', theme = 'light' }: { target: string; chapterId?: string; device?: PreviewDevice; theme?: PreviewTheme }) {
+export default function LongreadPreview({ target, chapterId, device = 'desktop', theme = 'light', check = false }: { target: string; chapterId?: string; device?: PreviewDevice; theme?: PreviewTheme; check?: boolean }) {
   const { t } = useTranslation();
   const [local, setLocal] = useState<LongreadReaderDocument | null>(null);
-  const { state, reload } = useAsyncData((signal) => getLongreadPreview(target, chapterId, signal), [target, chapterId], { error: t('longreadReader.previewError'), notFound: t('longreadReader.unavailable'), unauthenticated: t('longread.forbidden') });
+  const { state, reload } = useAsyncData((signal) => getLongreadPreview(target, chapterId, signal, check), [target, chapterId, check], { error: t('longreadReader.previewError'), notFound: t('longreadReader.unavailable'), unauthenticated: t('longread.forbidden') });
   if (state.status !== 'loaded') return <PageState variant={state.status === 'loading' ? 'loading' : 'error'} message={state.status === 'loading' ? t('longreadReader.loading') : state.message} action={state.status !== 'loading' && <button type="button" onClick={() => void reload()}>{t('longread.retry')}</button>} />;
   const data = local ?? state.data;
   const framed = device !== 'desktop';

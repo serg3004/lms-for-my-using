@@ -140,6 +140,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
   const [recovery, setRecovery] = useState<string | null>(null);
   const [preview, setPreview] = useState(() => Boolean(wantedChapter));
   const previewPrefs = usePreviewPrefs();
+  const [checkConditions, setCheckConditions] = useState(false);
   const previewClose = useRef<HTMLButtonElement>(null);
   const [copied, setCopied] = useState(false);
   const [linkFeedback, setLinkFeedback] = useState<{ chapterKey: string; copied: boolean }>();
@@ -336,13 +337,13 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
       {preview && <div style={{ maxWidth: 1400, marginInline: 'auto' }}>
         <header className="lr-preview-toolbar">
           <h2 id="longread-preview-title"><span className="ui-visually-hidden">{t('longreadReader.preview')} · </span>{title}</h2>
-          <PreviewToolbar device={previewPrefs.device} theme={previewPrefs.theme} onDevice={previewPrefs.setDevice} onTheme={previewPrefs.setTheme}
+          <PreviewToolbar device={previewPrefs.device} theme={previewPrefs.theme} onDevice={previewPrefs.setDevice} onTheme={previewPrefs.setTheme} check={checkConditions} onCheck={setCheckConditions}
             address={editor.serverId(chapter.key) ? `${window.location.origin}${editorPath}?preview=${encodeURIComponent(editor.serverId(chapter.key)!)}` : null} />
           <button className="admin-btn admin-btn--secondary" type="button" ref={previewClose}
             onClick={() => setPreview(false)}>{t('longreadReader.backToEditor')}</button>
         </header>
         <Suspense fallback={<PageState variant="loading" message={t('longreadReader.loading')} />}>
-          <LongreadPreview device={previewPrefs.device} theme={previewPrefs.theme} target={target} chapterId={editor.serverId(chapter.key)} />
+          <LongreadPreview check={checkConditions} device={previewPrefs.device} theme={previewPrefs.theme} target={target} chapterId={editor.serverId(chapter.key)} />
         </Suspense>
       </div>}
     </Dialog>

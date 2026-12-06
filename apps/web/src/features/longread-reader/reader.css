@@ -118,6 +118,7 @@
   .lr-reader-bar > details[open] { flex: 1 0 100%; padding: 14px; border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-card); }
   .lr-reader-bar summary { display: inline-flex; align-items: center; padding: .3rem .7rem; border-radius: var(--radius-sm); background: var(--color-surface); box-shadow: var(--shadow-button); font-size: .8125rem; font-weight: 600; list-style: none; }
   .lr-reader-bar summary::-webkit-details-marker { display: none; }
+  .lr-reader-bar .lr-marks-panel > h3 { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   .lr-reader-note { margin: 0; padding: 12px 16px; border-radius: var(--radius-sm); background: var(--color-info-bg); color: var(--color-info-text); font-size: .875rem; }
   .lr-reading-tools > [data-reader-search] { order: -1; }
   .lr-reading-card { display: grid; gap: .5rem; padding: 14px; border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-card); }

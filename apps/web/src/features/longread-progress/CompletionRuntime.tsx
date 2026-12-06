@@ -73,8 +73,8 @@ export function ContinueBlock({ blockId, content }: { blockId?: string; content?
   const parsed = continueContentSchema.safeParse(content ?? {}), look = parsed.success ? parsed.data : {} as { label?: string; color?: 'primary' | 'secondary' | 'danger' };
   const { data, busy, action } = runtime, gate = data.completion?.chapters.find((c) => c.anchor === data.navigation.chapter)?.gates.find((g) => g.blockId === blockId);
   return <section aria-label={t('longreadProgress.continue')} style={{ marginBlock: 24 }}>
-    {!data.preview && gate && <CompletionReasons reasons={gate.reasons} />}
-    <button type="button" className={`admin-btn admin-btn--${look.color ?? 'primary'}`} style={{ minHeight: 44 }} disabled={runtime.offline || busy || !data.preview && (!gate || gate.passed || !!gate.reasons.length)} onClick={(event) => { const button = event.currentTarget; void action(blockId, () => reportReaderInteraction(button, 'step')); }}>{gate?.passed ? t('longreadProgress.continued') : look.label || t('longreadProgress.continue')}</button>
+    {gate && <CompletionReasons reasons={gate.reasons} />}
+    <button type="button" className={`admin-btn admin-btn--${look.color ?? 'primary'}`} style={{ minHeight: 44 }} disabled={runtime.offline || busy || (data.preview ? !!gate : !gate || gate.passed || !!gate.reasons.length)} onClick={(event) => { const button = event.currentTarget; void action(blockId, () => reportReaderInteraction(button, 'step')); }}>{gate?.passed ? t('longreadProgress.continued') : look.label || t('longreadProgress.continue')}</button>
     {data.preview && <p>{t('longreadProgress.preview')}</p>}
     {runtime.offline && !gate?.passed && <p role="note">{t('longreadOffline.gate')}</p>}
   </section>;
@@ -94,7 +94,7 @@ export function CompletionStatus({ completion, currentAnchor, report = false, re
         ? <p role="status" className={celebration ? 'lr-chapter-reward' : undefined}>
           {celebration ? t(`longreadPresentation.celebrate.${celebration}`) : t('longreadProgress.chapterDone')}
         </p>
-        : <button type="button" className="admin-btn admin-btn--primary" style={{ minHeight: 44 }} disabled={runtime.busy || !!reasons.length} onClick={() => void runtime.action()}>{t('longreadProgress.completeChapter')}</button>}
+        : <button type="button" className="admin-btn admin-btn--primary" style={{ minHeight: 44 }} disabled={runtime.busy || runtime.data.preview || !!reasons.length} onClick={() => void runtime.action()}>{t('longreadProgress.completeChapter')}</button>}
     </>}
   </section>;
 }

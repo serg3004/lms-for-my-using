@@ -151,7 +151,7 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
   const column = wideChapter ? chapterColumn : undefined;
   const animated = Boolean(motion?.enabled) || chapter.blocks.some((block) => block.settings?.effect && block.settings.effect !== 'none');
   const cover = (image: Parameters<typeof MediaImage>[0]['image']): ReactNode => motion?.enabled && motion.parallax ? <div data-lr-parallax=""><MediaImage image={image} /></div> : <MediaImage image={image} />;
-  const completion = data.preview ? undefined : data.completion;
+  const completion = data.completion;
   const allowed = new Set(data.navigation.allowedAnchors);
   const completed = new Set(completion?.chapters.filter((item) => item.completedAt).map((item) => item.anchor));
   const prerequisite = completion
@@ -208,7 +208,6 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
     <LongreadContent inReader offline={offline} measure={data.feedbackEnabled} wideChapter={wideChapter} chapterPadding={Boolean(background)} blocks={chapter.blocks} chapter={chapter.anchor} allowCopy={data.settings.allowCopy} navigate={(anchor) => void navigate(anchor)} t={t} />
   </ReaderMarksContext.Provider>;
   const sidebar = <>
-    {!data.preview && <ReadChapter key={`${data.lessonId}:${data.version}:${chapter.anchor}`} article={article} />}
     <div className="lr-reading-card">
       {completion && completion.requiredCount > 0 && <div aria-live="polite" className="lr-reading-progress">
         <b className="lr-reading-card__title" aria-hidden="true">{t('longreadReader.progressTitle')}</b>
@@ -246,7 +245,6 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
     {/* PR 593 mounts the search control and the reader's saved places here. */}
     {!data.preview && <div className="lr-reading-tools">
       <div data-reader-search=""><ReaderSearch chapters={data.chapters} onGo={(anchor, blockId) => void goTo(anchor, blockId)} /></div>
-      {!offline && <div data-reader-bookmarks=""><ReaderMarksPanel chapters={data.chapters} title={chapter.title} state={marks} onGo={(anchor, blockId) => void goTo(anchor, blockId)} /></div>}
       {canPrint && <button className="admin-btn admin-btn--secondary" style={control} type="button" disabled={busy} onClick={() => window.print()}>{t('longreadReader.printChapter')}</button>}
     </div>}
   </>;
@@ -258,12 +256,17 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
     </p>
     {animated && <Suspense fallback={null}><MotionLayer root={section} motion={motion} chapter={chapter.anchor} /></Suspense>}
     {safeImage(data.settings.cover) && cover(data.settings.cover)}
-    {data.preview && <p role="note" className="lr-reader-note lr-no-print">{t('longreadReader.previewNotice')}</p>}
+    {data.preview && <p role="note" className="lr-reader-note lr-no-print">{t('longreadReader.previewNotice')}{completion && ` ${t('longreadReader.previewChecking')}`}</p>}
     <div className="lr-reader-bar lr-no-print">
       <ReadingPreferences {...reading} slides={slides} chapterReward={chapterReward} update={(patch) => {
         if (patch.slides !== undefined && patch.slides !== slides) layoutOffset.current = chapterTitle.current?.getBoundingClientRect().top ?? null;
         reading.update(patch);
       }} />
+      {!data.preview && !offline && <details className="lr-reading-preferences" data-reader-bookmarks="">
+        <summary className="lr-reader-summary">{t('longreadMarks.panelTitle')}</summary>
+        <ReaderMarksPanel chapters={data.chapters} title={chapter.title} state={marks} onGo={(anchor, blockId) => void goTo(anchor, blockId)} />
+      </details>}
+      {!data.preview && <ReadChapter key={`${data.lessonId}:${data.version}:${chapter.anchor}`} article={article} />}
     </div>
     <div className={`lr-print-layout lr-reading-layout${slides ? ' lr-slides' : ''}`}>
       <div className="lr-reading-sidebar lr-no-print">
