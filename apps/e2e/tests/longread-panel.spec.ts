@@ -88,3 +88,21 @@ test('PR 639: the settings of a video, a task and a gallery are in the panel, th
     await expect(page.locator('.lr-canvas').getByLabel(label, { exact: true })).toHaveCount(0);
   }
 });
+
+test('PR 638: the formatting bar floats over the selected text and is reachable by keyboard', async ({ page }) => {
+  const server = longreadEditorServer(); await server.attach(page);
+  const text = page.getByRole('textbox', { name: 'Текст', exact: true });
+  const bar = page.getByRole('group', { name: 'Форматирование текста', exact: true });
+  await text.fill('Безопасный текст');
+  await expect(bar).not.toHaveAttribute('data-open', '');
+  await text.press('ControlOrMeta+a');
+  await expect(bar).toHaveAttribute('data-open', '');
+  const box = (await bar.boundingBox())!, field = (await text.boundingBox())!;
+  expect(box.y + box.height).toBeLessThanOrEqual(field.y + 1);
+  await bar.getByRole('button', { name: 'Курсив', exact: true }).click();
+  await expect(text.locator('em')).toHaveText('Безопасный текст');
+  await text.press('End');
+  await page.keyboard.press('Shift+Tab');
+  await expect(bar.locator(':focus')).toHaveCount(1);
+  await expect(bar).toBeVisible();
+});
