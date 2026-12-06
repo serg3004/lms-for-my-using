@@ -46,6 +46,7 @@ Docs-impact has one narrow exception: a pull request authored by `dependabot[bot
 ### Mockup rules of the test editor (PR 626 follow-up)
 
 The browser check `apps/e2e/tests/assessment-mockup-layout.spec.ts` reads its rules from `apps/e2e/mockup-reference/rules.json` (a rule with `fromPr` greater than `currentPr` is skipped until its PR). The step `Mockup rules are not weakened` in `Quality & security` runs `scripts/check-mockup-rules.mjs origin/<base>` on pull requests and fails when a rule is removed, postponed to a later PR, or `currentPr` is lowered, so a change cannot get a green CI by switching a rule off. Rules may only be added or moved earlier. Rollback: remove the step from `ci.yml`.
+The same step also guards `apps/e2e/mockup-reference/longread-rules.json` of the longread module (`apps/e2e/tests/longread-mockup-layout.spec.ts`): there both the rules and the checked screens carry `fromPr`, and neither may be removed or postponed; the geometry of the mockup in `longread-layout.json` is taken by `scripts/longread-mockup-layout.mjs` only on the owner's word.
 
 ### Dependency audit semantics
 
