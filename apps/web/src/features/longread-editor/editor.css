@@ -20,6 +20,7 @@
   .lr-chapter-nav h2, .lr-inspector h2, .lr-gallery h3 { font-size: 1rem; margin-block: 0 8px; }
   .lr-inspector:has(.lr-block-settings:not([hidden])) { position: sticky; inset-block-start: 12px; max-height: calc(100dvh - 24px); overflow: auto; }
   .lr-inspector > .admin-org-tabs { margin-block-end: 12px; overflow-x: auto; }
+  .lr-inspector .admin-org-tabs__tab { padding-inline: 8px; }
   .lr-block-settings-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--color-surface); }
   .lr-block-settings-heading h2 { margin: 0; }
   .lr-block-settings-heading button { min-width: 44px; font-size: 1.25rem; }
@@ -108,6 +109,7 @@
     .lr-chapter-row:not(:hover, :focus-within, [data-dragging]) .lr-drag { opacity: 0; }
   }
   @media (width < 1250px) {
+    .lr-inspector[data-idle] { display: none; }
     .lr-layout { grid-template-columns: minmax(0, 10rem) minmax(0, 1fr); }
     .lr-inspector { grid-column: 2; }
     .lr-inspector:has(.lr-block-settings:not([hidden])) {

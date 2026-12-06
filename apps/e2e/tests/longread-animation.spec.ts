@@ -67,7 +67,7 @@ test('PR 590: an author adds an animation block, picks the kind and uploads only
   await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: '2. Практика', exact: true }).click();
   await addLongreadBlock(page, 'animation');
   await expect.poll(() => server.snapshot().chapters[1]!.blocks.map((block) => block.type)).toEqual(['animation']);
-  const block = page.getByRole('article').filter({ has: page.getByLabel('Вид анимации') });
+  const block = page.locator('#lr-block-settings');
   await block.getByLabel('Загрузить или заменить файл анимации').setInputFiles({ name: 'scheme.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="5" height="5"/></svg>') });
   await expect.poll(() => files.uploaded.length).toBe(1);
   expect(files.batches[0]).toEqual([expect.objectContaining({ fileName: 'scheme.svg', mimeType: 'image/svg+xml' })]);

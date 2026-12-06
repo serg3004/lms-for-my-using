@@ -35,8 +35,8 @@ for (const [locale, check] of [['ru', 'Проверить ответ'], ['en', '
 test('author edits all seven question formats and keeps the linked question settings', async ({ page }) => {
   const server = exerciseEditorServer(); await server.attach(page);
   for (let i = 0; i < 7; i++) {
-    const block = page.getByRole('article', { name: `${i + 1}. Задание`, exact: true });
-    await block.locator('button[aria-pressed]').first().click();
+    await page.getByRole('article', { name: `${i + 1}. Задание`, exact: true }).locator('button[aria-pressed]').first().click();
+    const block = page.locator('#lr-block-settings');
     await block.getByRole('button', { name: 'Изменить вопрос', exact: true }).click(); const form = block.getByRole('region', { name: 'Редактор вопроса', exact: true });
     await form.getByLabel('Название вопроса', { exact: true }).fill(`Updated ${i}`);
     await form.getByRole('button', { name: 'Сохранить и связать вопрос', exact: true }).click(); await expect(form).toHaveCount(0);
@@ -55,7 +55,8 @@ test('preview checks a typed answer without loading or writing real attempts', a
 
 test('creates a short-answer question and autosaves its new reference without a revision conflict', async ({ page }) => {
   const server = exerciseEditorServer(6); await server.attach(page);
-  await page.getByRole('button', { name: 'Создать вопрос', exact: true }).click();
+  await page.locator('.lr-block-label').first().click();
+    await page.getByRole('button', { name: 'Создать вопрос', exact: true }).click();
   const form = page.getByRole('region', { name: 'Редактор вопроса', exact: true });
   await form.getByLabel('Тип вопроса', { exact: true }).selectOption('short_answer');
   await form.getByLabel('Название вопроса', { exact: true }).fill('Новый вопрос');
@@ -68,7 +69,8 @@ test('creates a short-answer question and autosaves its new reference without a 
 });
 test('editing a blank identifier retains keyboard focus and writes the explicit text policy', async ({ page }) => {
   const server = exerciseEditorServer(5); await server.attach(page);
-  await page.getByRole('button', { name: 'Изменить вопрос', exact: true }).click(); const form = page.getByRole('region', { name: 'Редактор вопроса', exact: true });
+  await page.locator('.lr-block-label').first().click();
+    await page.getByRole('button', { name: 'Изменить вопрос', exact: true }).click(); const form = page.getByRole('region', { name: 'Редактор вопроса', exact: true });
   const field = form.getByLabel('Идентификатор пропуска', { exact: true }); await field.focus(); await field.press('End'); await field.pressSequentially('Name');
   await expect(field).toHaveValue('cityName'); await expect(field).toBeFocused();
   await form.getByLabel('Учитывать регистр', { exact: true }).check(); await form.getByRole('combobox', { name: /^Пробелы/ }).selectOption('exact');

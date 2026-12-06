@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { longreadEditorServer, longreadLessonId } from '../fixtures/longread-editor.js';
+import { addLongreadBlock, longreadEditorServer, longreadLessonId } from '../fixtures/longread-editor.js';
 import { openMore } from '../fixtures/longread-panel.js';
 
 test('PR 639: the panel has three tabs and keeps the block, reading and appearance settings apart', async ({ page }) => {
@@ -60,4 +60,31 @@ test('PR 639: the publish window shows what blocks publishing and the accessibil
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('status').filter({ hasText: 'Опубликована версия 3.' })).toBeVisible();
   expect(published).toBe(1);
+});
+
+test('PR 639: the panel is always there: «Блок не выбран» with a way to add a block, and «Эта глава» in the reading tab', async ({ page }) => {
+  const server = longreadEditorServer(); await server.attach(page);
+  const panel = page.getByRole('region', { name: 'Блок не выбран' });
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText('Нажмите на название блока');
+  await panel.getByRole('button', { name: '+ Добавить блок' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('tab', { name: 'Чтение' }).click();
+  await page.getByLabel('Название этой главы', { exact: true }).fill('Новое название');
+  await expect.poll(() => server.snapshot().chapters[0]!.title).toBe('Новое название');
+  await page.getByLabel('Скрыть главу от читателей').check();
+  await expect.poll(() => server.snapshot().chapters[0]!.hidden).toBe(true);
+});
+
+test('PR 639: the settings of a video, a task and a gallery are in the panel, the page shows what the reader sees', async ({ page }) => {
+  const server = longreadEditorServer(); await server.attach(page);
+  await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: '2. Практика', exact: true }).click();
+  for (const [type, label] of [['video', 'Источник видео'], ['gallery', 'Вид'], ['continue', 'Условие продолжения']] as const) {
+    await addLongreadBlock(page, type);
+    const panel = page.locator('#lr-block-settings');
+    await expect(panel.getByLabel(label, { exact: true }).first()).toBeVisible();
+    await expect(page.locator('.lr-canvas').getByLabel(label, { exact: true })).toHaveCount(0);
+  }
 });

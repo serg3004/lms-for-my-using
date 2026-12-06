@@ -20,6 +20,7 @@ export function PublishDialog({ open, target, busy, onCancel, onConfirm }: { ope
     {open && <>
       <h2 id={titleId}>{t('longreadPanel.publishTitle')}</h2>
       <p>{t('longreadPanel.publishIntro')}</p>
+      <p>{t('longreadPanel.exercisesNote')}</p>
       <div role="status">
         {state.status === 'loading' && <p>{t('longreadPanel.checking')}</p>}
         {state.status === 'error' && <p role="alert">{t('longreadPanel.checkFailed')}</p>}

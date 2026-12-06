@@ -10,7 +10,7 @@ test('a character and an action can be chosen directly in the editor', async ({ 
   await addLongreadBlock(page, 'character');
   await page.getByRole('button', { name: 'Сотрудник в каске', exact: true }).click();
   await page.getByRole('button', { name: 'Плачет', exact: true }).click();
-  await expect(page.locator('.lr-character[data-action=cry] svg')).toHaveAccessibleName('Сотрудник в каске');
+  await expect(page.locator('.lr-canvas .lr-character[data-action=cry] svg')).toHaveAccessibleName('Сотрудник в каске');
   await expect.poll(() => server.snapshot().chapters[0]!.blocks[0]?.content).toMatchObject({ hero: 'worker', action: 'cry', alt: 'Сотрудник в каске' });
 });
 

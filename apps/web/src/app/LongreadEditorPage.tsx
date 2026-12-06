@@ -164,7 +164,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
     presence.edit('block', editor.serverId(key));
     setBlockKey(key);
     setSettingsOpen(false);
-    setBlockPanelOpen(openPanel);
+    setBlockPanelOpen(openPanel || inPanel(chapter.blocks.find((block) => block.key === key)?.type ?? ''));
   }
   function closeBlockPanel() {
     setBlockPanelOpen(false);
@@ -183,9 +183,23 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
       if (index === -1) return item;
       return { ...item, blocks: [...item.blocks.slice(0, index), block, ...item.blocks.slice(index)] };
     });
-    selectBlock(block.key, ['image', 'heading', 'quote', 'note', 'code'].includes(block.type));
+    selectBlock(block.key, ['image', 'heading', 'quote', 'note', 'code'].includes(block.type) || inPanel(block.type));
     setGallery(null);
     if (block.type !== 'image') requestAnimationFrame(() => requestAnimationFrame(() => focusBlock(block.key)));
+  }
+  /** PR 639: blocks whose editor is a form (tasks, media, lists of items) are edited in the panel; the page shows what the reader will see. */
+  const inPanel = (type: string) => ['continue', 'exercise', 'audio', 'video', 'embed', 'attachments'].includes(type) || isVisualType(type);
+  function panelEditor(block: EditorBlock) {
+    const change = (content: Record<string, unknown>) => updateBlock(block.key, (item) => ({ ...item, content }));
+    if (!editableBlock(block)) return null;
+    if (block.type === 'continue') return <ContinueEditor content={block.content} onChange={change} />;
+    if (block.type === 'exercise') return <ExerciseEditor key={block.key} lessonId={lessonId} content={block.content} onChange={change} ready={!editor.dirty && editor.status === 'saved' && !questionBusy && !publishing} revision={editor.revision} adoptRevision={editor.adoptRevision} onBusy={setQuestionBusy} />;
+    if (block.type === 'audio') return <AudioEditor lessonId={lessonId} content={block.content} onChange={change} />;
+    if (block.type === 'video') return <VideoEditor lessonId={lessonId} content={block.content} onChange={change} />;
+    if (block.type === 'embed') return <EmbedEditor lessonId={target} content={block.content} onChange={change} />;
+    if (block.type === 'attachments') return <AttachmentEditor lessonId={lessonId} files={block.content.files as { fileId: string; label?: string }[]} onChange={(update) => updateBlock(block.key, (item) => ({ ...item, content: { files: update(item.content.files as { fileId: string; label?: string }[]) } }))} />;
+    if (isVisualType(block.type)) return <VisualEditor lessonId={lessonId} target={target} type={block.type} content={block.content} onChange={change} />;
+    return null;
   }
   const action = (label: string, click: () => void, disabled = false, primary = false) => <button className={`admin-btn admin-btn--${primary ? 'primary' : 'secondary'}`} type="button" disabled={disabled} onClick={click}>{label}</button>;
   const menuAction = (label: string, click: () => void, disabled = false) => <button className="ds-menu__item" role="menuitem" type="button" disabled={disabled} onClick={click}>{label}</button>;
@@ -379,21 +393,15 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
             </div>
             <BlockAppearance settings={block.key === blockKey || !editableBlock(block) ? block.settings : undefined}>
             {!editableBlock(block) ? <p>{t('longread.unknownMessage')}</p>
-            : block.key !== blockKey || blockLock(block.key) ? <div className="lr-block-reading">
+            : block.key !== blockKey || blockLock(block.key) || inPanel(block.type) ? <div className="lr-block-reading">
               <div inert={!['paragraph', 'heading', 'list', 'quote', 'note', 'divider', 'table'].includes(block.type)}><PageBlock block={block} t={t} /></div>
               {!blockLock(block.key) && <button className="lr-edit-hit" type="button" tabIndex={-1} aria-hidden="true" onClick={() => {
                 selectBlock(block.key);
-                requestAnimationFrame(() => focusBlock(block.key));
+                if (!inPanel(block.type)) requestAnimationFrame(() => focusBlock(block.key));
               }} />}
+              {block.key === blockKey && inPanel(block.type) && <small className="lr-block-hint">{t('longreadPanel.settingsAside')}</small>}
             </div>
-            : block.type === 'continue' ? <ContinueEditor content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} />
-            : block.type === 'exercise' ? <ExerciseEditor key={block.key} lessonId={lessonId} content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} ready={!editor.dirty && editor.status === 'saved' && !questionBusy && !publishing} revision={editor.revision} adoptRevision={editor.adoptRevision} onBusy={setQuestionBusy} />
-            : block.type === 'audio' ? <AudioEditor lessonId={lessonId} content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} />
-            : block.type === 'video' ? <VideoEditor lessonId={lessonId} content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} />
-            : block.type === 'embed' ? <EmbedEditor lessonId={target} content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} />
             : block.type === 'image' ? <MediaImage image={{ ...block.content as unknown as LongreadImage, align: block.settings?.align ?? (block.content.align as LongreadImage['align']) }} />
-            : block.type === 'attachments' ? <AttachmentEditor lessonId={lessonId} files={block.content.files as { fileId: string; label?: string }[]} onChange={(update) => updateBlock(block.key, (item) => ({ ...item, content: { files: update(item.content.files as { fileId: string; label?: string }[]) } }))} />
-            : isVisualType(block.type) ? <VisualEditor lessonId={lessonId} target={target} type={block.type} content={block.content} onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))} />
             : block.type === 'divider' ? <hr />
             : block.type === 'code' ? <>
               <label htmlFor={`code-${block.key}`}>{t('longread.codeText')}</label>
@@ -413,13 +421,19 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
         </div>
         <TemplatePicker blockCount={1000 - available} onInsert={(blocks) => { updateChapter((item) => ({ ...item, blocks: [...item.blocks, ...blocks] })); setBlockKey(blocks[0]?.key ?? null); }} />
       </section>
-      <div className="lr-inspector" id="lr-inspector-panel" hidden={!settingsOpen && !blockPanelVisible}>
+      <div className="lr-inspector" id="lr-inspector-panel" data-idle={!settingsOpen && !blockPanelVisible ? '' : undefined}>
         <Tabs label={t('longreadPanel.tabsLabel')} idPrefix="lr-inspector" value={settingsOpen ? settingsTab : 'block'} onChange={(key) => {
           if (key === 'block') { if (selected && !blockLock(selected.key)) { setSettingsOpen(false); setBlockPanelOpen(true); } return; }
           setBlockPanelOpen(false); setSettingsTab(key as 'reading' | 'look'); setSettingsOpen(true);
         }} tabs={[{ key: 'block', label: t('longreadPanel.block'), disabled: !selected || !!blockLock(selected.key) }, { key: 'reading', label: t('longreadPanel.reading') }, { key: 'look', label: t('longreadPanel.look') }]} />
         <aside id="lr-settings" hidden={!settingsOpen} aria-label={t('longreadReader.settings')}>
           <div hidden={settingsTab !== 'reading'}>
+          <div inert={!!chapterLock} onFocusCapture={() => presence.edit('chapter', editor.serverId(chapter.key))}>
+            <h3>{t('longreadPanel.thisChapter')}</h3>
+            <label htmlFor="lr-chapter-name">{t('longreadPanel.chapterName')}</label>
+            <input id="lr-chapter-name" maxLength={200} value={chapter.title} aria-invalid={!chapter.title.trim()} onChange={(event) => updateChapter((item) => ({ ...item, title: event.target.value }))} />
+            <label><input type="checkbox" checked={chapter.hidden} onChange={(event) => updateChapter((item) => ({ ...item, hidden: event.target.checked }))} /> {t('longreadPanel.hideChapter')}</label>
+          </div>
           <ReaderSettings inline target={target} settings={editor.document.settings ?? initial.settings} onChange={(patch) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), ...patch } }))} />
           <CoverEditor lessonId={lessonId} label={t('longreadFiles.documentCover')} value={editor.document.settings?.cover} onChange={(cover) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), cover } }))} />
           </div>
@@ -431,13 +445,18 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
           </div>
           </div>
         </aside>
+        <section className="lr-empty-panel" hidden={settingsOpen || blockPanelVisible} aria-labelledby="lr-empty-title">
+          <h2 id="lr-empty-title">{t('longreadPanel.noBlock')}</h2>
+          <p>{t('longreadPanel.noBlockHint')}</p>
+          <button type="button" className="admin-btn admin-btn--secondary" disabled={available < 1} onClick={() => openGallery(chapter.blocks.length)}>{t('longreadPanel.addBlock')}</button>
+        </section>
         <aside className="lr-block-settings" id="lr-block-settings" hidden={!blockPanelVisible} aria-labelledby="lr-block-settings-title">
           <div className="lr-block-settings-heading">
             <h2 id="lr-block-settings-title">{t('longread.properties')}</h2>
             <button ref={blockPanelClose} type="button" className="ds-button ds-button--text ds-button--icon" aria-label={t('longread.close')} onClick={closeBlockPanel}>×</button>
           </div>
         {blockPanelVisible && selected && <>
-          <p>{t('longreadPanel.blockHint')}</p>
+          {inPanel(selected.type) ? <section aria-label={t(`longread.types.${selected.type}`)}>{panelEditor(selected)}</section> : <p>{t('longreadPanel.blockHint')}</p>}
           <label htmlFor="lr-block-name">{t('longread.blockName')}</label>
           <input id="lr-block-name" maxLength={200} value={selected.title ?? ''} onChange={(event) => updateBlock(selected.key, (item) => ({ ...item, title: event.target.value || null }))} />
           <label htmlFor="lr-move-chapter">{t('longread.moveToChapter')}</label>

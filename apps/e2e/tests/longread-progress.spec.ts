@@ -50,7 +50,8 @@ for (const [locale, name] of [['ru', 'Продолжить'], ['en', 'Continue']
 });
 for (const role of ['admin', 'instructor'] as const) test(`${role} authors a Continue rule and minimum server time`, async ({ page }) => {
   const server = continueEditorServer(); await server.attach(page, { role });
-  await page.getByLabel('Условие продолжения', { exact: true }).selectOption('answered'); await page.getByLabel('Минимум секунд с открытия главы (0 — без ожидания)', { exact: true }).fill('45');
+  await page.locator('.lr-block-label').first().click();
+    await page.getByLabel('Условие продолжения', { exact: true }).selectOption('answered'); await page.getByLabel('Минимум секунд с открытия главы (0 — без ожидания)', { exact: true }).fill('45');
   await expect.poll(() => server.writes.at(-1)?.chapters[0]?.blocks[0]?.content).toEqual({ mode: 'answered', minViewSeconds: 45 });
 });
 test('author preview never writes a Continue action or learning progress', async ({ page }) => {
@@ -80,6 +81,7 @@ test('PR 555: the author names and colours the Continue button, the saved block 
   const { continueEditorServer } = await import('../fixtures/longread-progress.js');
   const server = continueEditorServer();
   await server.attach(page);
+  await page.locator('.lr-block-label').first().click();
   const mode = page.getByLabel('Условие продолжения');
   await expect(mode).toBeVisible();
   await expect(page.getByLabel('Цвет кнопки')).toHaveValue('primary');

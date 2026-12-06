@@ -42,7 +42,7 @@ test('document and chapter covers can be removed and remain removed after reload
 test('rejects 21 selected attachments before sending a request and accepts 20 without a document-wide cap', async ({ page }) => {
   const files = longreadFileServer(), server = await files.editor(page);
   await page.getByRole('button', { name: '2. Вложения', exact: true }).click();
-  const input = page.getByRole('article', { name: '2. Вложения', exact: true }).getByLabel('Добавить вложения');
+  const input = page.locator('#lr-block-settings').getByLabel('Добавить вложения');
   await input.setInputFiles(Array.from({ length: 21 }, (_, i) => pdfFile(i))); await expect(page.getByRole('alert')).toContainText('от 1 до 20'); expect(files.batches).toHaveLength(0);
   await input.setInputFiles(Array.from({ length: 20 }, (_, i) => pdfFile(i)));
   await expect.poll(() => files.uploaded.length).toBe(20); expect(files.batches[0]).toHaveLength(20);
@@ -52,7 +52,7 @@ test('uses direct multipart upload above 8 MB with bounded parts and the longrea
   const files = longreadFileServer(); await files.editor(page);
   await page.getByRole('button', { name: '2. Вложения', exact: true }).click();
   const bytes = Buffer.alloc(9 * 1024 * 1024); bytes.write('%PDF-1.7\n');
-  await page.getByRole('article', { name: '2. Вложения', exact: true }).getByLabel('Добавить вложения').setInputFiles({ name: 'large.pdf', mimeType: 'application/pdf', buffer: bytes });
+  await page.locator('#lr-block-settings').getByLabel('Добавить вложения').setInputFiles({ name: 'large.pdf', mimeType: 'application/pdf', buffer: bytes });
   await expect.poll(() => files.uploaded.length).toBe(1); expect(files.multipartParts.sort((a, b) => a - b)).toEqual([1024 * 1024, 8 * 1024 * 1024]);
 });
 test('author preview displays media and attachments without writing learning records', async ({ page }) => {
