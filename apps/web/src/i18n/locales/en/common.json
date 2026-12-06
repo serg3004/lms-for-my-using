@@ -4490,6 +4490,9 @@
     "success": "Editing access granted."
   },
   "longreadCanvas": {
+    "galleryTabs": "Gallery sections",
+    "tabBlocks": "Blocks",
+    "tabTemplates": "Templates",
     "gallery": "Block gallery",
     "search": "Search by name",
     "recent": "Recently used",
@@ -6481,6 +6484,20 @@
     "noBlockHint": "Click a block name on the page to change its properties. Text is edited in place.",
     "addBlock": "+ Add a block",
     "exercisesNote": "Exercises without a filled-in question block publishing.",
+    "library": "Library",
+    "titleLabel": "Longread title",
+    "draft": "Draft",
+    "draftVersion": "Draft · version {{version}}",
+    "deviceLabel": "Device",
+    "device": {
+      "desktop": "Desktop",
+      "tablet": "Tablet",
+      "phone": "Phone"
+    },
+    "resetProgress": "Make people read again",
+    "chapterCopy": "Copy",
+    "orderHint": "Order: drag a chapter or a block with the mouse, or use the buttons and Alt + ↑ / ↓. Undo: Ctrl/⌘ + Z.",
+    "chapterOf": "Chapter {{number}} of {{total}}",
     "noWarnings": "No accessibility remarks.",
     "confirm": "Publish",
     "reasons": {

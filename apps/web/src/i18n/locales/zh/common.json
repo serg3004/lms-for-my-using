@@ -4490,6 +4490,9 @@
     "success": "已授予编辑权限。"
   },
   "longreadCanvas": {
+    "galleryTabs": "图库分区",
+    "tabBlocks": "区块",
+    "tabTemplates": "模板",
     "gallery": "内容块库",
     "search": "按名称搜索",
     "recent": "最近使用",
@@ -6481,6 +6484,20 @@
     "noBlockHint": "点击页面上的区块名称即可更改其属性。文字可直接编辑。",
     "addBlock": "+ 添加区块",
     "exercisesNote": "未填写问题的练习会阻止发布。",
+    "library": "资料库",
+    "titleLabel": "长文标题",
+    "draft": "草稿",
+    "draftVersion": "草稿 · 版本 {{version}}",
+    "deviceLabel": "设备",
+    "device": {
+      "desktop": "电脑",
+      "tablet": "平板",
+      "phone": "手机"
+    },
+    "resetProgress": "让读者重新阅读",
+    "chapterCopy": "复制",
+    "orderHint": "顺序：用鼠标拖动章节或区块，或使用按钮和 Alt + ↑ / ↓。撤销：Ctrl/⌘ + Z。",
+    "chapterOf": "第 {{number}} 章，共 {{total}} 章",
     "noWarnings": "没有无障碍方面的提示。",
     "confirm": "发布",
     "reasons": {
