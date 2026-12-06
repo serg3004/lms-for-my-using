@@ -408,6 +408,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/longreads/{id}/analytics/export` | `LongreadAssignments` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/analytics/feedback` | `LongreadInteractions` | `bearer` |
 | `PUT` | `/api/v1/longreads/{id}/analytics/feedback/{feedbackId}/reply` | `LongreadInteractions` | `bearer` |
+| `POST` | `/api/v1/longreads/{id}/archive` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/assignment-rules` | `LongreadAccess` | `bearer` |
 | `PATCH` | `/api/v1/longreads/{id}/assignment-rules/{ruleId}` | `LongreadAccess` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/assignment-rules/{ruleId}/history` | `LongreadAccess` | `bearer` |
@@ -421,6 +422,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/longreads/{id}/collaborators` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/collaborators` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/completion` | `LongreadEntity` | `bearer` |
+| `POST` | `/api/v1/longreads/{id}/copy` | `LongreadExchange` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/draft` | `LongreadEntity` | `bearer` |
 | `PUT` | `/api/v1/longreads/{id}/draft` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/editor-presence` | `LongreadEntity` | `bearer` |
@@ -459,6 +461,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/longreads/{id}/published` | `LongreadEntity` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/questions` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/questions` | `LongreadEntity` | `bearer` |
+| `POST` | `/api/v1/longreads/{id}/restore` | `LongreadEntity` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/standalone/access` | `LongreadAssignments` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/template` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/unpublish` | `LongreadEntity` | `bearer` |

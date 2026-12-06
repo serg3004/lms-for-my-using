@@ -145,14 +145,15 @@ test.describe('Longread folders (PR 550)', () => {
     await expect(page.getByRole('row', { name: /Скрипты звонков/ })).toBeVisible();
 
     // Use a longread in a course from its row: courses that already use it are not offered.
-    await page.getByRole('row', { name: /Скрипты звонков/ }).getByRole('button', { name: 'Подключить в курс' }).click();
+    await page.getByRole('row', { name: /Скрипты звонков/ }).getByRole('button', { name: /^Действия с лонгридом/ }).click();
+    await page.getByRole('menuitem', { name: 'Подключить в курс' }).click();
     const attach = page.getByRole('dialog');
     await expect(attach.getByRole('heading', { name: 'Подключить «Скрипты звонков» в курс' })).toBeVisible();
     await expect(attach.getByLabel('Курс').locator('option')).toHaveText(['Выберите курс', 'Новичок', 'Допуск']);
     await attach.getByLabel('Курс').selectOption('c1');
     await attach.getByRole('button', { name: 'Подключить в курс' }).click();
     expect(calls.find((call) => call.path.endsWith('/placements'))?.body).toEqual({ courseId: 'c1', required: true });
-    await expect(page.getByRole('row', { name: /Скрипты звонков/ })).toContainText('В курсах: 1');
+    await expect(page.getByRole('row', { name: /Скрипты звонков/ })).toContainText('Новичок');
 
     // Create a longread inside the open folder: the editor opens.
     await page.getByRole('button', { name: 'Открыть папку: Обучение' }).click();
@@ -160,7 +161,7 @@ test.describe('Longread folders (PR 550)', () => {
     await page.getByRole('menuitem', { name: 'Лонгрид' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Название').fill('Новый материал');
-    await dialog.getByRole('button', { name: 'Создать', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Создать и открыть', exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/longreads\/created$/);
     expect(calls.find((call) => call.method === 'POST' && call.path === '/longreads')?.body).toEqual({ title: 'Новый материал', folderId: 'training' });
   });
@@ -180,13 +181,15 @@ test.describe('Longread folders (PR 550)', () => {
     await expect(page.getByRole('row', { name: /Охрана труда/ })).toBeVisible();
 
     // A longread used in a course is refused with the reason; a free one is deleted.
-    await page.getByRole('button', { name: 'Удалить лонгрид «Охрана труда»' }).click();
+    await page.getByRole('row', { name: /Охрана труда/ }).getByRole('button', { name: /^Действия с лонгридом/ }).click();
+    await page.getByRole('menuitem', { name: 'Удалить лонгрид «Охрана труда»' }).click();
     let confirm = page.getByRole('dialog', { name: 'Удалить лонгрид?' });
     await expect(confirm).toContainText('Допуск');
     await confirm.getByRole('button', { name: 'Удалить', exact: true }).click();
     await expect(confirm.getByRole('alert')).toContainText('подключён к курсу');
     await confirm.getByRole('button', { name: 'Отмена' }).click();
-    await page.getByRole('button', { name: 'Удалить лонгрид «Скрипты звонков»' }).click();
+    await page.getByRole('row', { name: /Скрипты звонков/ }).getByRole('button', { name: /^Действия с лонгридом/ }).click();
+    await page.getByRole('menuitem', { name: 'Удалить лонгрид «Скрипты звонков»' }).click();
     confirm = page.getByRole('dialog', { name: 'Удалить лонгрид?' });
     await confirm.getByRole('button', { name: 'Удалить', exact: true }).click();
     await expect(page.getByRole('row', { name: /Скрипты звонков/ })).toHaveCount(0);

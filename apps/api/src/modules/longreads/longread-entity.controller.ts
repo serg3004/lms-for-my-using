@@ -30,7 +30,7 @@ const listQuerySchema = z.object({
   search: z.string().trim().max(100).optional(), status: z.enum(['published', 'draft']).optional(),
   courseId: z.string().uuid().optional(), excludeCourseId: z.string().uuid().optional(),
   folderId: z.union([z.literal('root'), z.string().uuid()]).transform((value) => value === 'root' ? null : value).optional(),
-  sort: z.enum(['title', 'updatedAt', 'createdAt']).optional(), order: z.enum(['asc', 'desc']).optional(),
+  sort: z.enum(['title', 'updatedAt', 'createdAt']).optional(), order: z.enum(['asc', 'desc']).optional(), scope: z.enum(['all', 'mine', 'others', 'archive']).optional(),
   page: z.coerce.number().int().min(1).max(10_000).optional(), perPage: z.coerce.number().int().min(1).max(100).optional(),
 }).strict();
 const attachSchema = z.object({ courseId: z.string().uuid(), required: z.boolean().default(true), readAgain: z.boolean().default(false) }).strict();
@@ -122,6 +122,19 @@ export class LongreadEntityController {
   @Roles(...rolePolicies.lessonsCreate)
   remove(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
     return this.entities.remove(id, req.currentUser!);
+  }
+
+  /** PR 637: the archive of the library. Nothing is deleted: the longread, its files and what people did stay. */
+  @Post(':id/archive')
+  @Roles(...rolePolicies.lessonsCreate)
+  archive(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
+    return this.entities.setArchived(req.currentUser!, id, true);
+  }
+
+  @Post(':id/restore')
+  @Roles(...rolePolicies.lessonsCreate)
+  restore(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
+    return this.entities.setArchived(req.currentUser!, id, false);
   }
 
   @Post(':id/placements')

@@ -8,3 +8,4 @@ Taken from the artifact "Редактор лонгридов ЛМС" (https://cl
 
 Re-take the files only on the owner's word.
 - `longread-editor/app/<screen>-<width>.png`: the app itself, taken next to the reference by the PR that brought the screen closer (PR 635: `editor-photos` with the drop zone of the block panel, `preview-photos`). They are evidence for the pull request description, not a test baseline.
+  PR 637 adds `library`, `library-menu`, `library-create` and `library-import` at 1366 and 1920 px.

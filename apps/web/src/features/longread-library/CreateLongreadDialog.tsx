@@ -9,8 +9,8 @@ import { templateLanguage } from './templateLanguage.js';
  * PR 551: "Create a longread" outside any course. Asks only for the title and puts the new longread into the open
  * folder; the editor opens right after (the caller decides where to go).
  */
-export function CreateLongreadDialog({ open, folderId, onClose, onCreated }: {
-  open: boolean; folderId: string | null; onClose: () => void; onCreated: (longread: { id: string; title: string }) => void;
+export function CreateLongreadDialog({ open, folderId, initialTemplateId = '', onClose, onCreated }: {
+  open: boolean; folderId: string | null; initialTemplateId?: string; onClose: () => void; onCreated: (longread: { id: string; title: string }) => void;
 }) {
   const { t, i18n } = useTranslation();
   const language = templateLanguage(i18n.language);
@@ -20,7 +20,7 @@ export function CreateLongreadDialog({ open, folderId, onClose, onCreated }: {
   const [state, setState] = useState<{ status: 'idle' | 'saving' | 'error'; message?: string }>({ status: 'idle' });
   const [templates, setTemplates] = useState<LongreadTemplates | null>(null);
   const [templateId, setTemplateId] = useState('');
-  useEffect(() => { if (open) { setTitle(''); setTemplateId(''); setState({ status: 'idle' }); } }, [open]);
+  useEffect(() => { if (open) { setTitle(''); setTemplateId(initialTemplateId); setState({ status: 'idle' }); } }, [open, initialTemplateId]);
   /** PR 598: templates are optional; when the list cannot be loaded the dialog still creates a blank longread. */
   useEffect(() => {
     if (!open) return;
@@ -84,7 +84,7 @@ export function CreateLongreadDialog({ open, folderId, onClose, onCreated }: {
         {state.status === 'error' && <p className="admin-form__error" role="alert">{state.message}</p>}
         <div className="admin-form__actions">
           <button className="admin-btn admin-btn--secondary" type="button" onClick={onClose}>{t('common.cancel', 'Cancel')}</button>
-          <button className="admin-btn admin-btn--primary" type="submit" disabled={state.status === 'saving'}>{state.status === 'saving' ? t('common.saving', 'Saving...') : t('admin.longreadList.create', 'Create')}</button>
+          <button className="admin-btn admin-btn--primary" type="submit" disabled={state.status === 'saving'}>{state.status === 'saving' ? t('common.saving', 'Saving...') : t('admin.longreadList.createAndOpen')}</button>
         </div>
       </form>
     </Dialog>

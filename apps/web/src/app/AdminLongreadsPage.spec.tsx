@@ -41,6 +41,11 @@ async function mount(path = '/admin/longreads') {
   return host;
 }
 
+/** PR 637: the row actions live in the «⋯» menu. */
+async function openMenu(host: HTMLElement, id: string) {
+  await act(async () => { host.querySelector<HTMLElement>(`tr[data-row-key="item:${id}"] [aria-haspopup="menu"]`)!.click(); });
+}
+
 describe('AdminLongreadsPage (PR 550)', () => {
   beforeEach(() => {
     const all = [longread('l1', 'Safety', 'f1', true, ['Course A', 'Course B']), longread('l2', 'Onboarding', null, false)];
@@ -88,7 +93,7 @@ describe('AdminLongreadsPage (PR 550)', () => {
 
   it('asks the server for the open folder at the root, and filters by state with the counts it returns', async () => {
     const host = await mount();
-    expect(api.listLongreads.mock.calls.at(-1)![0]).toMatchObject({ folderId: 'root', sort: 'title', page: 1, perPage: 50 });
+    expect(api.listLongreads.mock.calls.at(-1)![0]).toMatchObject({ folderId: 'root', sort: 'updatedAt', page: 1, perPage: 50 });
     const select = Array.from(host.querySelectorAll('label')).find((label) => label.textContent?.startsWith('Состояние'))!.querySelector('select')!;
     expect(Array.from(select.options).map((option) => option.textContent)).toEqual(['Все (2)', 'Опубликованные (1)', 'Черновики (1)']);
     await act(async () => {
@@ -98,9 +103,10 @@ describe('AdminLongreadsPage (PR 550)', () => {
     expect(api.listLongreads.mock.calls.at(-1)![0]).toMatchObject({ status: 'draft', folderId: 'root' });
   });
 
-  it('offers to use a longread in a course from its row', async () => {
+  it('offers to use a longread in a course from its row menu', async () => {
     const host = await mount();
-    const button = Array.from(host.querySelectorAll('tr[data-row-key="item:l2"] button')).find((node) => node.textContent === 'Подключить в курс')!;
+    await openMenu(host, 'l2');
+    const button = Array.from(host.querySelectorAll('tr[data-row-key="item:l2"] [role="menuitem"]')).find((node) => node.textContent === 'Подключить в курс')!;
     await act(async () => { (button as HTMLElement).click(); });
     expect(document.body.textContent).toContain('Подключить «Onboarding» в курс');
   });
@@ -122,6 +128,7 @@ describe('AdminLongreadsPage (PR 550)', () => {
     api.deleteLongread.mockResolvedValue({ id: 'l2' });
     const host = await mount();
     const row = 'tr[data-row-key="item:l2"]';
+    await openMenu(host, 'l2');
     await act(async () => { (host.querySelector(`${row} [aria-label="Удалить лонгрид «Onboarding»"]`) as HTMLElement).click(); });
     expect(document.body.textContent).toContain('Удалить лонгрид?');
     const calls = api.listLongreads.mock.calls.length;
@@ -134,6 +141,7 @@ describe('AdminLongreadsPage (PR 550)', () => {
     const { ApiClientError } = await import('../shared/apiClient.js');
     api.deleteLongread.mockRejectedValue(new ApiClientError('Conflict', 409));
     const host = await mount('/admin/longreads?folder=f1');
+    await openMenu(host, 'l1');
     await act(async () => { (host.querySelector('tr[data-row-key="item:l1"] [aria-label="Удалить лонгрид «Safety»"]') as HTMLElement).click(); });
     expect(document.body.textContent).toContain('Course A, Course B');
     await act(async () => { confirmButton().click(); });

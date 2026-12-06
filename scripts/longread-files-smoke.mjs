@@ -147,6 +147,29 @@ async function main() {
   const listedAsLearner = await learner('GET', `${files}?kind=image`);
   check('a learner cannot list the pictures (403)', listedAsLearner.status === 403, `${listedAsLearner.status}`);
 
+  // PR 637: the library: readers and finishers, the tabs, the archive and a copy that owns its own files.
+  const library = await admin('GET', '/longreads?scope=mine&perPage=100');
+  const mine = library.json?.items?.find((item) => item.id === id);
+  check('the library lists the longread under «Mine» with readers, finishers, version and archive flag', ok(library) && mine && typeof mine.readers === 'number' && typeof mine.completed === 'number' && typeof mine.version === 'number' && mine.archived === false, short(mine ?? library.json));
+  const othersTab = await admin('GET', '/longreads?scope=others&perPage=100');
+  check('«Organization» does not list the own longread', ok(othersTab) && !othersTab.json.items.some((item) => item.id === id), `${othersTab.status}`);
+  const archived = await admin('POST', `/longreads/${id}/archive`, {});
+  check('a longread is moved to the archive', ok(archived) && archived.json?.archived === true, short(archived.json));
+  const inArchive = await admin('GET', '/longreads?scope=archive&perPage=100');
+  const library2 = await admin('GET', '/longreads?perPage=100');
+  check('it shows in the archive and not in the library', inArchive.json?.items?.some((item) => item.id === id) && !library2.json?.items?.some((item) => item.id === id), `${inArchive.status} ${library2.status}`);
+  const learnerArchive = await learner('POST', `/longreads/${id}/archive`, {});
+  check('a learner cannot archive (403)', learnerArchive.status === 403, `${learnerArchive.status}`);
+  const restored = await admin('POST', `/longreads/${id}/restore`, {});
+  check('the longread is restored from the archive', ok(restored) && restored.json?.archived === false, short(restored.json));
+  const copy = await admin('POST', `/longreads/${id}/copy`, { title: 'Copy: files check' });
+  check('a copy is created with the given title', ok(copy) && copy.json?.title === 'Copy: files check' && copy.json?.id !== id, `${copy.status} ${short(copy.json)}`);
+  if (ok(copy)) {
+    const inLibrary = await admin('GET', '/longreads?scope=mine&perPage=100');
+    check('the copy is in the library as a draft of its own', inLibrary.json?.items?.some((item) => item.id === copy.json.id && item.published === false), `${inLibrary.status}`);
+    if (cleanup) await admin('DELETE', `/longreads/${copy.json.id}`);
+  }
+
   // A large video goes in parts straight to the storage (the browser does the same); the part links must open from the browser address.
   const size = 50 * MiB - 4096, video = mp4(size);
   const bigDeclared = await admin('POST', files, { files: [{ fileName: 'large.mp4', mimeType: 'video/mp4', sizeBytes: size }] });

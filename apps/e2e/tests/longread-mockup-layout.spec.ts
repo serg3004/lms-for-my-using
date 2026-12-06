@@ -83,7 +83,7 @@ async function measure(page: Page, screen: string): Promise<Geometry> {
     const share = (el: Element) => { const r = el.getBoundingClientRect(); return { x: +((r.left - area.left) / area.width).toFixed(3), w: +(r.width / area.width).toFixed(3) }; };
     const panels: Record<string, { x: number; w: number }> = {};
     for (const [name, selector] of Object.entries(selectors)) { const el = document.querySelector(selector); if (visible(el)) panels[name] = share(el); }
-    const columns = [...wrap.querySelectorAll('th')].map((th) => th.textContent?.trim() ?? '').filter(Boolean);
+    const columns = [...wrap.querySelectorAll('th')].map((th) => { const copy = th.cloneNode(true) as HTMLElement; copy.querySelectorAll('.ui-visually-hidden').forEach((hidden) => hidden.remove()); return copy.textContent?.trim() ?? ''; }).filter(Boolean);
     let minFont = 99;
     const walker = document.createTreeWalker(wrap, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {

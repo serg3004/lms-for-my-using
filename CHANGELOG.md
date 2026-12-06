@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 637 · Changed · Longread library: tabs, archive, copy, readers and finishers
+
+- RU · Список лонгридов стал как в макете: вкладки «Все / Мои / Организация / Шаблоны / Архив», столбцы «Где используется», «Читают» и «Дочитали», меню «⋯» с аналитикой, назначением, подключением к курсу, копией, сохранением как шаблон, архивом и удалением. Лонгрид можно скопировать и убрать в архив (читатели и версии не теряются). Окно импорта разделено на «Из файла» и «По коду». После выкладки применится миграция базы (новый столбец архива).
+- EN · The longread list now follows the mockup: tabs All / Mine / Organization / Templates / Archive, columns Where used, Readers and Finished, and a ⋯ menu with analytics, assign, attach to a course, copy, save as template, archive and delete. A longread can be copied or archived (readers and versions are kept). The import dialog is split into From a file and By code. A database migration (a new archive column) runs on deploy.
+- KK · Лонгридтер тізімі макеттегідей болды: «Барлығы / Менің / Ұйым / Үлгілер / Мұрағат» қойындылары, «Қолданылатын жері», «Оқып жатыр» және «Аяқтады» бағандары, талдау, тағайындау, курсқа қосу, көшірме, үлгі ретінде сақтау, мұрағат және жою қосылған «⋯» мәзірі. Лонгридті көшіруге және мұрағатқа жіберуге болады (оқырмандар мен нұсқалар сақталады). Импорт терезесі «Файлдан» және «Код бойынша» болып бөлінді. Орналастырғанда дерекқор миграциясы (мұрағат бағаны) орындалады.
+- ZH · 长文列表现在与原型一致：“全部 / 我的 / 组织 / 模板 / 归档”标签页，“使用位置”“阅读中”“已完成”列，以及包含分析、分配、关联课程、复制、另存为模板、归档和删除的“⋯”菜单。长文可以复制或归档（读者和版本保留）。导入窗口分为“从文件”和“按代码”。部署时会执行一次数据库迁移（新增归档列）。
+
 ## PR 636 · Added · Video and audio in a longread: drop zone, cancel, poster frame, RuTube
 
 - RU · Видео и аудио в лонгриде грузятся перетаскиванием и выбором, загрузку можно отменить. Постер можно взять кадром из загруженного видео. Встроенное видео теперь принимает и ссылки RuTube.

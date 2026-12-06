@@ -73,6 +73,18 @@ export class LongreadExchangeService {
     return readExchangeFile(file, (manifest, readFile) => this.createCopy(manifest, readFile, actor));
   }
 
+  /**
+   * PR 637: «Copy» in the library: the same path as export and import (structure, settings, files and tests), so a copy never shares a
+   * file or a test with the original. The caller has already checked that the actor may edit the longread.
+   */
+  async copyOf(longreadId: string, actor: Actor, title: string) {
+    await this.drafts.ensureEnabled(actor.organizationId);
+    const row = await this.prisma.longread.findFirst({ where: { id: longreadId, organizationId: actor.organizationId, deletedAt: null }, select: { createdBy: true } });
+    if (!row?.createdBy) throw new NotFoundException('Longread not found');
+    const { manifest, readFile } = await this.source({ longreadId, organizationId: actor.organizationId, ownerId: row.createdBy });
+    return this.createCopy({ ...manifest, content: { ...manifest.content, title } }, readFile, actor);
+  }
+
   async redeemCode(code: string, actor: Actor) {
     await this.drafts.ensureEnabled(actor.organizationId);
     if (!/^[A-Za-z0-9_-]{32}$/.test(code)) throw exchangeError('invalidCode');

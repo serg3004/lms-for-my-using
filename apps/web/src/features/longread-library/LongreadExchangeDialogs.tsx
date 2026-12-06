@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { downloadLongreadExchange, importLongreadFile, issueLongreadExchangeCode, redeemLongreadExchangeCode } from '../../shared/api/longreads.js';
 import { ApiClientError } from '../../shared/apiClient.js';
-import { Button, Dialog } from '../../shared/ui.js';
+import { Button, Dialog, Tabs } from '../../shared/ui.js';
 
 const exchangeErrors = new Set(['invalidFile', 'foreignFile', 'fileUnavailable', 'invalidContent', 'invalidCode', 'tooLarge']);
 const codeStyle = { fontFamily: 'var(--font-mono, monospace)', fontSize: '0.8125rem' };
@@ -117,15 +117,8 @@ export function ImportLongreadDialog({ onClose, onImported }: { onClose: () => v
       <button className="admin-dialog__close" disabled={busy} type="button" aria-label={t('longread.close')} onClick={onClose}>✕</button>
     </div>
     <form className="admin-form" onSubmit={(event) => void submit(event)}>
-      <label htmlFor={`${id}-method`}>{t('longreadExchange.method')}</label>
-      <select id={`${id}-method`} value={method} disabled={busy} onChange={(event) => {
-        setMethod(event.target.value === 'code' ? 'code' : 'file');
-        setFile(null);
-        setError('');
-      }}>
-        <option value="file">{t('longreadExchange.fromFile')}</option>
-        <option value="code">{t('longreadExchange.fromCode')}</option>
-      </select>
+      <Tabs label={t('longreadExchange.method')} idPrefix={`${id}-method`} value={method} tabs={[{ key: 'file', label: t('longreadExchange.fromFile'), disabled: busy }, { key: 'code', label: t('longreadExchange.fromCode'), disabled: busy }]}
+        onChange={(key) => { setMethod(key === 'code' ? 'code' : 'file'); setFile(null); setError(''); }} />
       {method === 'file' ? <>
         <label htmlFor={`${id}-file`}>{t('longreadExchange.file')}</label>
         <input id={`${id}-file`} type="file" accept=".longread,application/octet-stream" disabled={busy}

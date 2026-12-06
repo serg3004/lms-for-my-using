@@ -324,6 +324,10 @@ The contracts live in one file per area in [`api/`](./api/). Every section title
 
 [`api/longreads.md`](./api/longreads.md#offline-longread-chapters-pr-602)
 
+#### Library tabs, archive and copy (PR 637)
+
+[`api/longreads.md`](./api/longreads.md#library-tabs-archive-and-copy-pr-637)
+
 ### Assessments (tests)
 
 #### Assessment placements (PR 522)

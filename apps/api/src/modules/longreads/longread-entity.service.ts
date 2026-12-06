@@ -20,6 +20,8 @@ type Tx = Prisma.TransactionClient;
 export type LongreadListQuery = {
   search?: string; status?: 'published' | 'draft'; courseId?: string; excludeCourseId?: string; folderId?: string | null;
   sort?: 'title' | 'updatedAt' | 'createdAt'; order?: 'asc' | 'desc'; page?: number; perPage?: number;
+  /** PR 637: the tabs of the library. `archive` shows only the archived longreads, every other value hides them; `mine` and `others` split by the creator. */
+  scope?: 'all' | 'mine' | 'others' | 'archive';
 };
 const newAnchor = () => randomUUID().replace(/-/g, '').slice(0, 12);
 
@@ -60,6 +62,14 @@ export class LongreadEntityService {
    * teach. One answer carries the page, the total and the counts by state (for the filters that are not the state itself),
    * so the page never asks twice.
    */
+  /** PR 637: moves a longread to the archive and back. The longread, its files and what people did stay; only the list changes. */
+  async setArchived(user: CourseScopedUser, longreadId: string, archived: boolean) {
+    const longread = await this.assertAuthor(longreadId, user);
+    await this.prisma.longread.update({ where: { id: longreadId }, data: { archivedAt: archived ? new Date() : null } });
+    await this.auditLog.record({ organizationId: user.organizationId, actorId: user.id, action: archived ? 'longread.archived' : 'longread.restored', targetType: 'longread', targetId: longreadId, summary: `${archived ? 'Archived' : 'Restored'} longread ${longread.title}` });
+    return { id: longreadId, archived };
+  }
+
   async list(user: CourseScopedUser, query: LongreadListQuery = {}) {
     await this.longreads.ensureEnabled(user.organizationId);
     const scoped = this.policy.isInstructorScoped(user);
@@ -71,6 +81,9 @@ export class LongreadEntityService {
     if (query.courseId) and.push({ placements: { some: used(query.courseId) } });
     if (query.excludeCourseId) and.push({ placements: { none: { courseId: query.excludeCourseId, deletedAt: null, lesson: { deletedAt: null } } } });
     if (query.folderId !== undefined) and.push({ folderId: query.folderId });
+    and.push(query.scope === 'archive' ? { archivedAt: { not: null } } : { archivedAt: null });
+    if (query.scope === 'mine') and.push({ createdBy: user.id });
+    if (query.scope === 'others') and.push({ OR: [{ createdBy: null }, { createdBy: { not: user.id } }] });
     const base: Prisma.LongreadWhereInput = { organizationId: user.organizationId, deletedAt: null, AND: and };
     const publishedWhere: Prisma.LongreadWhereInput = { document: { is: { publishedRevisionId: { not: null } } } };
     const draftWhere: Prisma.LongreadWhereInput = { NOT: publishedWhere };
@@ -83,19 +96,33 @@ export class LongreadEntityService {
       this.prisma.longread.findMany({
         where, orderBy, skip: (page - 1) * perPage, take: perPage,
         select: {
-          id: true, title: true, folderId: true, createdBy: true, createdAt: true, updatedAt: true,
-          document: { select: { publishedRevisionId: true } },
-          placements: { where: used(), orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { course: { select: { id: true, title: true } } } },
+          id: true, title: true, folderId: true, createdBy: true, createdAt: true, updatedAt: true, archivedAt: true,
+          document: { select: { publishedRevisionId: true, lastRevisionNumber: true } },
+          placements: { where: used(), orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { lessonId: true, course: { select: { id: true, title: true } } } },
         },
       }),
       this.prisma.longread.count({ where }),
       this.prisma.longread.count({ where: { ...base, AND: [...and, publishedWhere] } }),
       this.prisma.longread.count({ where: base }),
     ]);
+    // PR 637: readers and finishers per longread: its own reading plus the progress in the courses where it is used (one grouped query each).
+    const ids = rows.map((row) => row.id), lessonIds = rows.flatMap((row) => row.placements.map((place) => place.lessonId));
+    const [standalone, inCourses] = await Promise.all([
+      ids.length ? this.prisma.longreadReading.groupBy({ by: ['longreadId', 'status'], where: { organizationId: user.organizationId, longreadId: { in: ids }, user: { deletedAt: null } }, _count: { _all: true } }) : [],
+      lessonIds.length ? this.prisma.progress.groupBy({ by: ['lessonId', 'status'], where: { organizationId: user.organizationId, deletedAt: null, lessonId: { in: lessonIds }, user: { deletedAt: null } }, _count: { _all: true } }) : [],
+    ]);
+    const stats = (row: (typeof rows)[number]) => {
+      let readers = 0, completed = 0;
+      for (const item of standalone) if (item.longreadId === row.id) { readers += item._count._all; if (item.status === 'completed') completed += item._count._all; }
+      const lessons = new Set(row.placements.map((place) => place.lessonId));
+      for (const item of inCourses) if (item.lessonId && lessons.has(item.lessonId)) { readers += item._count._all; if (item.status === 'completed') completed += item._count._all; }
+      return { readers, completed };
+    };
     return {
       items: rows.map((row) => ({
         id: row.id, title: row.title, folderId: row.folderId, createdBy: row.createdBy, createdAt: row.createdAt, updatedAt: row.updatedAt,
         published: row.document?.publishedRevisionId != null, courses: row.placements.map((place) => ({ id: place.course.id, title: place.course.title })),
+        archived: row.archivedAt != null, version: row.document?.lastRevisionNumber ?? 0, ...stats(row),
       })),
       total, page, perPage, counts: { all, published, draft: all - published },
     };

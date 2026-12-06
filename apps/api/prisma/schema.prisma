@@ -2625,6 +2625,8 @@ model Longread {
   createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt      DateTime?           @map("deleted_at") @db.Timestamptz
+  /// PR 637: set when the longread is moved to the archive; null = in the library.
+  archivedAt     DateTime?           @map("archived_at") @db.Timestamptz
   organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   creator        User?               @relation("LongreadCreator", fields: [createdBy], references: [id], onDelete: SetNull)
   /// PR 552: SHA-256 of the link that opens the longread on its own; null = no link.
