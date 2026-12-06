@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { publishVersion } from '../fixtures/longread-panel.js';
 import { longreadEditorServer, longreadLessonId } from '../fixtures/longread-editor.js';
 import { longreadFileServer, mediaId } from '../fixtures/longread-files.js';
 
@@ -48,7 +49,7 @@ test('the author sees missing-image locations after publication and can mark the
     warnings: [{ code: 'missing_image_description', chapter: 'Введение', chapterIndex: 0, blockIndex: 0 }],
   } }));
   await panel.getByRole('button', { name: 'Закрыть', exact: true }).click();
-  await page.getByRole('button', { name: 'Опубликовать версию', exact: true }).click();
+  await publishVersion(page);
   await expect(page.getByText('Глава 1 «Введение», блок 1', { exact: true })).toBeVisible();
 
   await trigger.click();

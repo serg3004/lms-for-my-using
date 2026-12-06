@@ -3,7 +3,9 @@ import { Character } from '../longread-character/Character.js';
 import { BlockAppearance } from '../longread-theme/BlockAppearance.js';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Dialog } from '../../shared/ui.js';
+import { Dialog, Tabs } from '../../shared/ui.js';
+import { TEMPLATE_IDS } from '../longread-theme/templates.js';
+import { templateBlocks } from '../longread-theme/templateBlocks.js';
 import { LongreadContent } from '../longread-reader/LongreadContent.js';
 import { type AddableBlockType, type EditorBlock, newBlock } from './model.js';
 import type { TFunction } from 'i18next';
@@ -71,10 +73,10 @@ function GalleryCard({ type, onPick, t }: { type: AddableBlockType; onPick: (typ
   </li>;
 }
 
-export function BlockGallery({ open, onClose, onInsert }: { open: boolean; onClose: () => void; onInsert: (block: EditorBlock) => void }) {
+export function BlockGallery({ open, onClose, onInsert, onInsertTemplate, templateRoom }: { open: boolean; onClose: () => void; onInsert: (block: EditorBlock) => void; onInsertTemplate: (blocks: EditorBlock[]) => void; templateRoom: number }) {
   const { t, i18n } = useTranslation();
   const input = useRef<HTMLInputElement>(null), titleId = useId();
-  const [query, setQuery] = useState(''), [recent, setRecent] = useState(getRecent);
+  const [query, setQuery] = useState(''), [recent, setRecent] = useState(getRecent), [tab, setTab] = useState<'blocks' | 'templates'>('blocks');
   const matches = (type: AddableBlockType) => t(`longread.types.${type}`).toLocaleLowerCase(i18n.resolvedLanguage).includes(query.trim().toLocaleLowerCase(i18n.resolvedLanguage));
   const visible = Object.entries(groups).map(([group, entries]) => ({ group, entries: entries.filter(matches) })).filter(({ entries }) => entries.length);
   function pick(type: AddableBlockType) {
@@ -88,16 +90,22 @@ export function BlockGallery({ open, onClose, onInsert }: { open: boolean; onClo
     {open && <>
       <header className="lr-gallery-header">
         <div className="lr-gallery-title"><h2 id={titleId}>{t('longreadCanvas.gallery')}</h2><button className="ds-button ds-button--text ds-button--icon" type="button" aria-label={t('longread.close')} onClick={() => { setQuery(''); onClose(); }}>×</button></div>
-        <input ref={input} type="search" value={query} aria-label={t('longreadCanvas.search')} placeholder={t('longreadCanvas.search')} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => {
+        <Tabs label={t('longreadCanvas.galleryTabs')} idPrefix="lr-gallery" value={tab} onChange={(key) => setTab(key as 'blocks' | 'templates')} tabs={[{ key: 'blocks', label: t('longreadCanvas.tabBlocks') }, { key: 'templates', label: t('longreadCanvas.tabTemplates') }]} />
+        <input ref={input} hidden={tab !== 'blocks'} type="search" value={query} aria-label={t('longreadCanvas.search')} placeholder={t('longreadCanvas.search')} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => {
           if (event.key === 'Enter' && visible.length === 1 && visible[0]!.entries.length === 1) {
             event.preventDefault();
             pick(visible[0]!.entries[0]!);
           }
         }} />
       </header>
-      {!query.trim() && recent.length > 0 && <><h3>{t('longreadCanvas.recent')}</h3><GalleryCards entries={recent} onPick={pick} t={t} /></>}
-      {visible.map(({ group, entries }) => <section key={group}><h3>{t(`longreadCanvas.groups.${group}`)}</h3><GalleryCards entries={entries} onPick={pick} t={t} /></section>)}
-      {!visible.length && <p role="status">{t('longreadCanvas.noMatches')}</p>}
+      <div role="tabpanel" id="lr-gallery-panel" aria-labelledby={`lr-gallery-tab-${tab}`}>
+      {tab === 'templates' && <><p>{t('longreadTheme.templates.help')}</p><ul className="lr-gallery-grid">{TEMPLATE_IDS.map((id) => <li key={id}>
+        <button type="button" disabled={templateRoom < 5} onClick={() => onInsertTemplate(templateBlocks(id, t))}>{t(`longreadTheme.templates.names.${id}`)}</button>
+      </li>)}</ul></>}
+      {tab === 'blocks' && !query.trim() && recent.length > 0 && <><h3>{t('longreadCanvas.recent')}</h3><GalleryCards entries={recent} onPick={pick} t={t} /></>}
+      {tab === 'blocks' && visible.map(({ group, entries }) => <section key={group}><h3>{t(`longreadCanvas.groups.${group}`)}</h3><GalleryCards entries={entries} onPick={pick} t={t} /></section>)}
+      {tab === 'blocks' && !visible.length && <p role="status">{t('longreadCanvas.noMatches')}</p>}
+      </div>
     </>}
   </Dialog>;
 }

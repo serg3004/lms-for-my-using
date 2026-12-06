@@ -1566,6 +1566,7 @@ for (const width of [375, 1440]) test(`longread exercise reader is responsive at
 });
 for (const role of ['admin', 'instructor'] as const) for (const width of [375, 1440]) test(`${role} longread exercise authoring is responsive at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height }); await exerciseEditorServer(3).attach(page, { role });
+  await page.locator('.lr-block-label').first().click();
   await page.getByRole('button', { name: 'Изменить вопрос', exact: true }).click();
   await page.getByRole('region', { name: 'Редактор вопроса', exact: true }).scrollIntoViewIfNeeded();
   await expectNoPageOverflow(page);
@@ -1578,6 +1579,7 @@ for (const width of [375, 1440]) test(`longread Continue and server progress at 
 });
 for (const role of ['admin', 'instructor'] as const) for (const width of [375, 1440]) test(`${role} longread Continue editor at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height }); await continueEditorServer().attach(page, { role });
+  await page.locator('.lr-block-label').first().click();
   await page.getByLabel('Условие продолжения', { exact: true }).scrollIntoViewIfNeeded();
   await expectNoPageOverflow(page); await expectVisualMatch(page, `${role}-longread-continue-editor-${width}`, false, { fullPage: false, maxDiffPixels: 3000 });
 });

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { publishVersion } from '../fixtures/longread-panel.js';
 import { expect, test, type Page } from '@playwright/test';
 import type { LongreadQuestionBank, LongreadReaderDocument } from '../../web/src/shared/api/longreads.js';
 import { acceptanceFixture, json, writable } from '../fixtures/longread-acceptance.js';
@@ -66,7 +67,7 @@ test('real longread: author → v1 → learner → v2 → second learner; negati
     });
     const authorPage = await author.context.newPage();
     await authorPage.goto(`/admin/lessons/${f.lesson.id}/longread`);
-    await authorPage.getByRole('button', { name: 'Опубликовать версию', exact: true }).click();
+    await publishVersion(authorPage, null);
     await expect(authorPage.getByRole('status').filter({ hasText: 'Опубликована версия 1.' })).toBeVisible();
     const bank = await json<LongreadQuestionBank>(author.api.get(`${root}/questions`));
     async function complete(actor: typeof first, version: number) {
@@ -100,7 +101,7 @@ test('real longread: author → v1 → learner → v2 → second learner; negati
     const before = await f.db.progress.findFirstOrThrow({ where });
     const result = await f.db.assessmentAttempt.findFirstOrThrow({ where: { ...where, countsTowardResults: true } });
     draft = await f.draft(); const updated = writable(draft); updated.chapters[0]!.blocks[0]!.content = { runs: [{ text: 'Acceptance content v2' }] }; await f.save(updated);
-    await authorPage.reload(); await authorPage.getByRole('button', { name: 'Опубликовать версию', exact: true }).click();
+    await authorPage.reload(); await publishVersion(authorPage, null);
     await expect(authorPage.getByRole('status').filter({ hasText: 'Опубликована версия 2.' })).toBeVisible();
     await complete(second, 2);
     await test.step('v1 result, completion date and certificate remain unchanged after v2', async () => {

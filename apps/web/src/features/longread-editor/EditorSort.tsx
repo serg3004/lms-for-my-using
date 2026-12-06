@@ -35,7 +35,7 @@ export function SortableRow({ as: Tag, itemKey, label, dragLabel, className, onM
   as: 'li' | 'article'; itemKey: string; label: string; dragLabel?: string; className: string;
   onMove: (key: string, delta: number) => void; children: (handle: ReactNode) => ReactNode;
 }) {
-  const { attributes, listeners, setActivatorNodeRef, setNodeRef, transform, transition, isDragging } = useSortable({ id: itemKey });
+  const { attributes, listeners, setActivatorNodeRef, setNodeRef, transform, transition, isDragging, isOver, activeIndex, index } = useSortable({ id: itemKey });
   function moveWithKeyboard(event: KeyboardEvent) {
     if (event.defaultPrevented || !event.altKey || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
     if (event.target instanceof Element && event.target.closest('[role="menu"],dialog[open]')) return;
@@ -43,7 +43,7 @@ export function SortableRow({ as: Tag, itemKey, label, dragLabel, className, onM
     onMove(itemKey, event.key === 'ArrowUp' ? -1 : 1);
   }
   return <Tag ref={setNodeRef} className={className} aria-label={Tag === 'article' ? label : undefined}
-    data-dragging={isDragging || undefined} style={{ transform: CSS.Translate.toString(transform), transition }} onKeyDown={moveWithKeyboard}>
+    data-dragging={isDragging || undefined} data-drop={isOver && !isDragging ? (activeIndex < index ? 'below' : 'above') : undefined} style={{ transform: CSS.Translate.toString(transform), transition }} onKeyDown={moveWithKeyboard}>
     {children(<button type="button" className="ds-button ds-button--text ds-button--icon lr-drag" ref={setActivatorNodeRef}
       {...attributes} {...listeners} aria-roledescription={undefined} aria-label={dragLabel ?? label} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown">⠿</button>)}
   </Tag>;

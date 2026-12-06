@@ -128,7 +128,7 @@ test('the editor replaces iframe HTML with the server identity and preserves it 
   await page.getByLabel('Ссылка YouTube, Vimeo, RuTube или код iframe', { exact: true }).fill('https://vimeo.com/123456789');
   await page.getByRole('button', { name: 'Применить источник', exact: true }).click();
   await expect.poll(() => JSON.stringify(editor.snapshot())).toContain('123456789');
-  await page.reload(); await embed.click(); await expect(page.getByRole('button', { name: 'Загрузить видео Vimeo', exact: true })).toBeVisible();
+  await page.reload(); await embed.click(); await expect(page.locator('.lr-canvas').getByRole('button', { name: 'Загрузить видео Vimeo', exact: true })).toBeVisible();
 });
 
 test('dangerous iframe input stays text and rejection never overwrites the saved source', async ({ page }) => {
@@ -149,7 +149,7 @@ test('audio upload uses the existing pipeline and creates a playable draft block
   await addLongreadBlock(page, 'audio');
   await page.getByLabel('Загрузить или заменить аудио', { exact: true }).setInputFiles(asset('longread-audio.mp3'));
   await expect.poll(() => server.files.uploaded.length).toBe(1);
-  await expect.poll(() => page.locator('audio').evaluate((node) => (node as HTMLAudioElement).duration)).toBeGreaterThan(40);
+  await expect.poll(() => page.locator('.lr-canvas audio').evaluate((node) => (node as HTMLAudioElement).duration)).toBeGreaterThan(40);
   await expect.poll(() => editor.snapshot().chapters[1]!.blocks[0]?.content.fileId).toEqual(expect.any(String));
   expect(server.files.batches[0]).toEqual([expect.objectContaining({ mimeType: 'audio/mpeg' })]);
 });
@@ -200,8 +200,8 @@ test('PR 636: a RuTube link is resolved and opens only after a click with the ca
   await page.getByLabel('Ссылка YouTube, Vimeo, RuTube или код iframe', { exact: true }).fill('https://rutube.ru/video/0123456789abcdef0123456789abcdef/');
   await page.getByRole('button', { name: 'Применить источник', exact: true }).click();
   await expect.poll(() => JSON.stringify(editor.snapshot())).toContain('0123456789abcdef0123456789abcdef');
-  await page.getByRole('button', { name: 'Загрузить видео RuTube', exact: true }).first().click();
-  await expect(page.locator('iframe').first()).toHaveAttribute('src', 'https://rutube.ru/play/embed/0123456789abcdef0123456789abcdef');
+  await page.locator('#lr-block-settings').getByRole('button', { name: 'Загрузить видео RuTube', exact: true }).click();
+  await expect(page.locator('#lr-block-settings iframe').first()).toHaveAttribute('src', 'https://rutube.ru/play/embed/0123456789abcdef0123456789abcdef');
 });
 
 test('PR 636: a video has a drop zone, a cancel button while uploading and a frame for the poster', async ({ page }) => {

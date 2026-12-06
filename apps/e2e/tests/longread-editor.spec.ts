@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openMore } from '../fixtures/longread-panel.js';
 import { mockLongreadPreview } from '../fixtures/longread-reader.js';
 import { fillRich } from '../fixtures/rich-fill.js';
 import { addLongreadBlock, longreadGallery, longreadCompositeFixture, longreadCourseId, longreadEntityId, longreadEditorServer, longreadFixture, longreadLessonId } from '../fixtures/longread-editor.js';
@@ -305,11 +306,13 @@ test('a longread without a course opens by its own address, shows where it is us
   const draft = { ...structuredClone(longreadFixture), lessonId: null, longreadId: longreadEntityId };
   const server = longreadEditorServer(draft); await server.attach(page, { entity: { placements: 0 } });
   await expect(page).toHaveURL(new RegExp(`/admin/longreads/${longreadEntityId}$`));
-  const used = page.getByRole('region', { name: 'Где используется', exact: true });
+  await openMore(page, 'Где используется');
+  const used = page.getByRole('dialog', { name: 'Где используется', exact: true });
   await expect(used.getByText('Лонгрид пока не подключён ни к одному курсу.')).toBeVisible();
   await expect(used.getByText('Правка видна во всех курсах, где подключён лонгрид.')).toBeVisible();
   await expect(used.getByText('Ещё курсов, к которым у вас нет доступа: 1')).toBeVisible();
   await expect(used.getByText(/доступны после подключения/)).toHaveCount(0);
+  await used.getByRole('button', { name: 'Закрыть', exact: true }).click();
   await page.getByRole('button', { name: /^Вставить блок на позицию / }).last().click();
   const types = await longreadGallery(page).locator('[data-block-type]').evaluateAll((options) => options.map((option) => option.getAttribute('data-block-type')));
   await longreadGallery(page).press('Escape');
@@ -322,11 +325,13 @@ test('a longread without a course opens by its own address, shows where it is us
 test('a longread used in a course lists the course and keeps the file blocks', async ({ page }) => {
   const draft = { ...structuredClone(longreadFixture), longreadId: longreadEntityId };
   const server = longreadEditorServer(draft); await server.attach(page, { entity: { placements: 1 } });
-  const used = page.getByRole('region', { name: 'Где используется', exact: true });
+  await openMore(page, 'Где используется');
+  const used = page.getByRole('dialog', { name: 'Где используется', exact: true });
   await expect(used.getByRole('link', { name: 'Безопасность' })).toHaveAttribute('href', `/admin/courses/${longreadCourseId}`);
+  await used.getByRole('button', { name: 'Закрыть', exact: true }).click();
   await page.getByRole('button', { name: /^Вставить блок на позицию / }).last().click();
   await expect(longreadGallery(page).locator('[data-block-type="image"]')).toHaveCount(1);
-  await expect(page.getByRole('region', { name: 'Где используется', exact: true }).getByText(/доступны после подключения/)).toHaveCount(0);
+  await expect(page.getByText(/доступны после подключения/)).toHaveCount(0);
   void server;
 });
 
@@ -338,10 +343,11 @@ test('PR 551: a longread is taken out of a course from its "where it is used" pa
     calls.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);
     await route.fulfill({ json: { id: longreadEntityId, title: 'Безопасность', createdBy: null, draftRevision: 1, published: false, otherCourses: 0, placements: [] } });
   });
-  const used = page.getByRole('region', { name: 'Где используется', exact: true });
+  await openMore(page, 'Где используется');
+  const used = page.getByRole('dialog', { name: 'Где используется', exact: true });
   await expect(used.getByRole('link', { name: 'Безопасность' })).toBeVisible();
   await used.getByRole('button', { name: 'Отключить от курса' }).click();
-  const confirm = page.getByRole('dialog');
+  const confirm = page.getByRole('dialog').last();
   await expect(confirm).toContainText('Урок будет скрыт в курсе «Безопасность»');
   await confirm.getByRole('button', { name: 'Отключить от курса' }).click();
   await expect(used.getByText('Лонгрид пока не подключён ни к одному курсу.')).toBeVisible();
@@ -433,8 +439,7 @@ test('reviews an AI translation in the mobile editor before saving it', async ({
       return route.fulfill({ json: { draft: true, text: 'Introduction draft' } });
     });
   } });
-  await page.getByRole('button', { name: 'Настройки читателя', exact: true }).click();
-  await page.getByRole('button', { name: 'Переводы', exact: true }).click();
+  await openMore(page, 'Переводы');
   const dialog = page.getByRole('dialog', { name: 'Переводы' });
   await dialog.getByRole('button', { name: 'Добавить язык' }).click();
   await expect.poll(() => server.snapshot().settings.translations?.versions.en).toEqual({});
@@ -455,7 +460,7 @@ test('reviews an AI translation in the mobile editor before saving it', async ({
 test('collaboration card fits a phone and permits choosing an editor', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await longreadEditorServer().attach(page, { entity: { placements: 0 } });
-  await page.getByRole('button', { name: 'Совместная работа', exact: true }).click();
+  await openMore(page, 'Совместная работа');
   const dialog = page.getByRole('dialog', { name: 'Совместная работа' });
   await dialog.getByLabel('Редактор', { exact: true }).selectOption('editor');
   await expect(dialog.getByText('Журнал изменений')).toBeVisible();

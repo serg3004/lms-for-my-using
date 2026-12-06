@@ -43,7 +43,8 @@ const assetDirectory = new URL('../dist/assets/', import.meta.url);
 // Bumped 156 KiB -> 163 KiB later in PR 627: the question card (heading with the type, options, folded extras) follows the mockup too.
 // Bumped 163 KiB -> 166 KiB in PR 630: learner start, result summary and answer list screens follow the mockup.
 // Bumped 166 KiB -> 168 KiB in PR 635: drop zone, progress bar, picture preview and the list of uploaded pictures of the longread editor.
-const maximumCssBytes = 168 * 1024;
+// Bumped 168 KiB -> 172 KiB in PR 638: editor header, segmented device switch, chapter tools, chapter banner and the floating formatting bar.
+const maximumCssBytes = 172 * 1024;
 
 const cssAssets = (await readdir(assetDirectory)).filter((file) => file.endsWith('.css'));
 

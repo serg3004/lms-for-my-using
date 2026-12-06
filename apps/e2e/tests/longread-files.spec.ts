@@ -29,19 +29,20 @@ test('image replacement keeps its caption/alt/geometry after saving and reloadin
 });
 test('document and chapter covers can be removed and remain removed after reload', async ({ page }) => {
   const files = longreadFileServer(), server = await files.editor(page);
-  await page.getByRole('button', { name: 'Настройки читателя', exact: true }).click();
+  await page.getByRole('tab', { name: 'Чтение', exact: true }).click();
   for (const name of ['Обложка документа', 'Обложка главы']) {
+    await page.getByRole('tab', { name: name === 'Обложка главы' ? 'Оформление' : 'Чтение', exact: true }).click();
     const details = page.locator('details').filter({ has: page.locator('summary').filter({ hasText: new RegExp(`^${name}$`) }) });
     await details.locator('summary').click(); await details.getByRole('button', { name: 'Удалить обложку', exact: true }).click();
   }
   await expect.poll(() => server.snapshot().settings.cover).toBeNull(); await expect.poll(() => server.snapshot().chapters[0]!.cover).toBeNull();
-  await page.reload(); await page.getByRole('button', { name: 'Настройки читателя', exact: true }).click(); await page.locator('summary').filter({ hasText: /^Обложка главы$/ }).click();
+  await page.reload(); await page.getByRole('tab', { name: 'Чтение', exact: true }).click(); await page.getByRole('tab', { name: 'Оформление', exact: true }).click(); await page.locator('summary').filter({ hasText: /^Обложка главы$/ }).click();
   await expect(page.getByRole('button', { name: 'Добавить обложку', exact: true })).toBeVisible();
 });
 test('rejects 21 selected attachments before sending a request and accepts 20 without a document-wide cap', async ({ page }) => {
   const files = longreadFileServer(), server = await files.editor(page);
   await page.getByRole('button', { name: '2. Вложения', exact: true }).click();
-  const input = page.getByRole('article', { name: '2. Вложения', exact: true }).getByLabel('Добавить вложения');
+  const input = page.locator('#lr-block-settings').getByLabel('Добавить вложения');
   await input.setInputFiles(Array.from({ length: 21 }, (_, i) => pdfFile(i))); await expect(page.getByRole('alert')).toContainText('от 1 до 20'); expect(files.batches).toHaveLength(0);
   await input.setInputFiles(Array.from({ length: 20 }, (_, i) => pdfFile(i)));
   await expect.poll(() => files.uploaded.length).toBe(20); expect(files.batches[0]).toHaveLength(20);
@@ -51,7 +52,7 @@ test('uses direct multipart upload above 8 MB with bounded parts and the longrea
   const files = longreadFileServer(); await files.editor(page);
   await page.getByRole('button', { name: '2. Вложения', exact: true }).click();
   const bytes = Buffer.alloc(9 * 1024 * 1024); bytes.write('%PDF-1.7\n');
-  await page.getByRole('article', { name: '2. Вложения', exact: true }).getByLabel('Добавить вложения').setInputFiles({ name: 'large.pdf', mimeType: 'application/pdf', buffer: bytes });
+  await page.locator('#lr-block-settings').getByLabel('Добавить вложения').setInputFiles({ name: 'large.pdf', mimeType: 'application/pdf', buffer: bytes });
   await expect.poll(() => files.uploaded.length).toBe(1); expect(files.multipartParts.sort((a, b) => a - b)).toEqual([1024 * 1024, 8 * 1024 * 1024]);
 });
 test('author preview displays media and attachments without writing learning records', async ({ page }) => {

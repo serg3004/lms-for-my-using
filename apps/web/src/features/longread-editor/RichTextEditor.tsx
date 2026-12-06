@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Extension } from '@tiptap/core';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
@@ -18,6 +18,8 @@ export function RichTextEditor({ block, onChange, t, bare = false, label, onSlas
   const formatting = useFormattingWindow(false);
   const [linkOpen, setLinkOpen] = useState(false), [href, setHref] = useState(''), [linkError, setLinkError] = useState(false);
   const linkId = useId();
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [focused, setFocused] = useState(false), [position, setPosition] = useState<{ top: number; left: number } | null>(null);
   const editor = useEditor({
     extensions: [StarterKit.configure({ heading: false, blockquote: false, codeBlock: false, horizontalRule: false, strike: false, undoRedo: false,
       bulletList: block.type === 'list' && !block.content.ordered ? {} : false, orderedList: block.type === 'list' && block.content.ordered ? {} : false,
@@ -46,6 +48,16 @@ export function RichTextEditor({ block, onChange, t, bare = false, label, onSlas
     if (editor && JSON.stringify(fromRichDocument(editor.getJSON(), block)) !== JSON.stringify(block.content)) editor.commands.setContent(toRichDocument(block), { emitUpdate: false });
   }, [editor, block]);
   formatting.editorRef.current = editor;
+  const selection = editor?.state.selection;
+  // The formatting bar floats over the selected text (as in the mockup); it is only visually hidden otherwise, so the keyboard still reaches it.
+  const open = Boolean(editor) && !bare && focused && Boolean(selection && (!selection.empty || block.type === 'list'));
+  useLayoutEffect(() => {
+    if (!editor || !open || !wrapRef.current) return;
+    try {
+      const caret = editor.view.coordsAtPos(editor.state.selection.from), box = wrapRef.current.getBoundingClientRect();
+      setPosition({ top: caret.top - box.top, left: Math.max(0, caret.left - box.left) });
+    } catch { setPosition(null); }
+  }, [editor, open, selection?.from, selection?.to]);
   if (!editor) return null;
   let selectedDepth = 0;
   for (let depth = 0; depth <= editor.state.selection.$from.depth; depth++) {
@@ -57,14 +69,17 @@ export function RichTextEditor({ block, onChange, t, bare = false, label, onSlas
     if (kind === 'bold') chain.toggleBold().run(); else if (kind === 'italic') chain.toggleItalic().run(); else chain.toggleUnderline().run();
   };
   return <>
-    {!bare && <div className="admin-table-actions lr-toolbar" role="group" aria-label={t('longread.formatting')}>
-      {(['bold', 'italic', 'underline'] as const).map((kind) => <button className="admin-btn admin-btn--secondary" type="button" key={kind} aria-pressed={editor.isActive(kind)} onClick={() => format(kind)}>{t(`longread.${kind}`)}</button>)}
-      <button className="admin-btn admin-btn--secondary" type="button" aria-pressed={editor.isActive('link')} onClick={() => { setHref(String(editor.getAttributes('link').href ?? '')); setLinkError(false); setLinkOpen(!linkOpen); }}>{t('longread.link')}</button>
+    <div className="lr-rich-wrap" ref={wrapRef} onFocus={() => setFocused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false); }}>
+    {!bare && <div className="lr-toolbar lr-fmt" role="group" aria-label={t('longread.formatting')} data-open={open ? '' : undefined} style={open && position ? ({ '--lr-fmt-top': `${position.top}px`, '--lr-fmt-left': `${position.left}px` } as React.CSSProperties) : undefined}>
+      {(['bold', 'italic', 'underline'] as const).map((kind) => <button className="lr-fmt-button" type="button" key={kind} aria-pressed={editor.isActive(kind)} onClick={() => format(kind)}>{t(`longread.${kind}`)}</button>)}
+      <button className="lr-fmt-button" type="button" aria-pressed={editor.isActive('link')} onClick={() => { setHref(String(editor.getAttributes('link').href ?? '')); setLinkError(false); setLinkOpen(!linkOpen); }}>{t('longread.link')}</button>
       {block.type === 'list' && <>
-        <button className="admin-btn admin-btn--secondary" type="button" disabled={!editor.can().sinkListItem('listItem') || selectedDepth >= 3} onClick={() => editor.chain().focus().sinkListItem('listItem').run()}>{t('longread.indent')}</button>
-        <button className="admin-btn admin-btn--secondary" type="button" disabled={!editor.can().liftListItem('listItem')} onClick={() => editor.chain().focus().liftListItem('listItem').run()}>{t('longread.outdent')}</button>
+        <button className="lr-fmt-button" type="button" disabled={!editor.can().sinkListItem('listItem') || selectedDepth >= 3} onClick={() => editor.chain().focus().sinkListItem('listItem').run()}>{t('longread.indent')}</button>
+        <button className="lr-fmt-button" type="button" disabled={!editor.can().liftListItem('listItem')} onClick={() => editor.chain().focus().liftListItem('listItem').run()}>{t('longread.outdent')}</button>
       </>}
     </div>}
+    <div {...formatting.touchProps}><EditorContent className="lr-rich" style={{ fontSize: block.type === 'heading' ? `${1.75 - Number(block.content.level) * 0.2}rem` : undefined, fontWeight: block.type === 'heading' ? 700 : undefined, borderInlineStart: block.type === 'quote' ? '3px solid var(--color-primary)' : undefined, background: block.type === 'note' ? 'var(--color-accent-muted)' : undefined }} editor={editor} /></div>
+    </div>
     {linkOpen && <div className="lr-link">
       <label htmlFor={linkId}>{t('longread.linkAddress')}</label>
       <input id={linkId} value={href} maxLength={2048} aria-invalid={linkError} aria-describedby={linkError ? `${linkId}-error` : undefined} onChange={(event) => setHref(event.target.value)} />
@@ -77,7 +92,6 @@ export function RichTextEditor({ block, onChange, t, bare = false, label, onSlas
       <button className="admin-btn admin-btn--secondary" type="button" onClick={() => setLinkOpen(false)}>{t('longread.cancel')}</button>
       {linkError && <p id={`${linkId}-error`} role="alert">{t('longread.unsafeLink')}</p>}
     </div>}
-    <div {...formatting.touchProps}><EditorContent className="lr-rich" style={{ fontSize: block.type === 'heading' ? `${1.75 - Number(block.content.level) * 0.2}rem` : undefined, fontWeight: block.type === 'heading' ? 700 : undefined, borderInlineStart: block.type === 'quote' ? '3px solid var(--color-primary)' : undefined, background: block.type === 'note' ? 'var(--color-accent-muted)' : undefined }} editor={editor} /></div>
     {formatting.windowNode}
   </>;
 }

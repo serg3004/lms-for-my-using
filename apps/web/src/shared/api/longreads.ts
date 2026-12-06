@@ -133,6 +133,15 @@ export const finishLongreadTest = (id: string, version: number, assessmentId: st
 
 export const publishLongread = (id: string, revision: number) => apiRequest<{ version: number; warnings?: LongreadPublishWarning[]; incompleteLanguages?: { language: LongreadLanguage; missing: number }[] }>(`${longreadPath(id)}/publish`, { method: 'POST', body: JSON.stringify({ revision }) });
 
+/** PR 638: the published versions of a document, newest first; the editor shows the number in its header. */
+export const listLongreadVersions = (id: string) => apiRequest<{ draftRevision: number; versions: { number: number; published: boolean }[] }>(`${longreadPath(id)}/versions`);
+/** PR 638: renames a longread that lives on its own (the title in the editor header). */
+export const renameLongread = (longreadId: string, title: string) => apiRequest<{ id: string; title: string }>(`/longreads/${encodeURIComponent(longreadId)}`, { method: 'PATCH', body: JSON.stringify({ title }) });
+
+/** PR 639: what publishing would do now: blocking reasons, accessibility remarks and languages that are not complete. */
+export type LongreadPublishCheck = { ok: boolean; reasons: { code: string; message?: string }[]; warnings: LongreadPublishWarning[]; incompleteLanguages?: { language: LongreadLanguage; missing: number }[] };
+export const checkLongreadPublish = (id: string) => apiRequest<LongreadPublishCheck>(`${longreadPath(id)}/publish-check`);
+
 export const completeLongreadChapter = (id: string, input: { version: number; chapter: string; blockId?: string; language?: LongreadLanguage }) => apiRequest<LongreadReaderDocument>(`${longreadPath(id)}/completion`, { method: 'POST', body: JSON.stringify(input) });
 
 /** PR 548: people (or a department) read the longread again, in one place: a course, or on their own when `courseId` is null. */

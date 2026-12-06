@@ -50,7 +50,8 @@ for (const [locale, name] of [['ru', 'Продолжить'], ['en', 'Continue']
 });
 for (const role of ['admin', 'instructor'] as const) test(`${role} authors a Continue rule and minimum server time`, async ({ page }) => {
   const server = continueEditorServer(); await server.attach(page, { role });
-  await page.getByLabel('Условие продолжения', { exact: true }).selectOption('answered'); await page.getByLabel('Минимум секунд с открытия главы (0 — без ожидания)', { exact: true }).fill('45');
+  await page.locator('.lr-block-label').first().click();
+    await page.getByLabel('Условие продолжения', { exact: true }).selectOption('answered'); await page.getByLabel('Минимум секунд с открытия главы (0 — без ожидания)', { exact: true }).fill('45');
   await expect.poll(() => server.writes.at(-1)?.chapters[0]?.blocks[0]?.content).toEqual({ mode: 'answered', minViewSeconds: 45 });
 });
 test('author preview never writes a Continue action or learning progress', async ({ page }) => {
@@ -80,6 +81,7 @@ test('PR 555: the author names and colours the Continue button, the saved block 
   const { continueEditorServer } = await import('../fixtures/longread-progress.js');
   const server = continueEditorServer();
   await server.attach(page);
+  await page.locator('.lr-block-label').first().click();
   const mode = page.getByLabel('Условие продолжения');
   await expect(mode).toBeVisible();
   await expect(page.getByLabel('Цвет кнопки')).toHaveValue('primary');
@@ -102,7 +104,7 @@ test('PR 555: the author grades the longread by one of its tests and the choice 
   await server.attach(page, { entity: { placements: 1 }, beforeNavigate: async () => {
     await page.route(`**/api/v1/longreads/${longreadEntityId}/questions`, (route) => route.fulfill({ json: [{ id: '55500000-0000-4000-8000-0000000000a1', title: 'Итоговый тест', passingScore: 70, maxAttempts: 3, questions: [] }] }));
   } });
-  await page.getByText('Настройки читателя').click();
+  await page.getByRole('tab', { name: 'Чтение', exact: true }).click();
   await expect(page.getByLabel('Оценивание лонгрида')).toHaveValue('none');
   await page.getByLabel('Оценивание лонгрида').selectOption('test');
   await page.getByLabel('Тест для оценки').selectOption('55500000-0000-4000-8000-0000000000a1');
