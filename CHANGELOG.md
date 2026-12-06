@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 635 · Added · Pictures in a longread: drag and drop, preview, choose from uploaded
+
+- RU · В редакторе лонгрида картинку можно перетащить в зону загрузки или выбрать файлом: видно ход загрузки, а после неё картинка сразу показана на странице. Кнопка «Выбрать из загруженных» берёт уже загруженную картинку, галерея принимает несколько файлов за раз. Работает во всех блоках с картинкой, обложках и фоне раздела.
+- EN · In the longread editor a picture can be dragged into the upload zone or chosen as a file: the upload progress is shown and the picture appears on the page right after it. "Choose from uploaded" takes a picture that is already uploaded, and a gallery takes several files at once. It works in every block with a picture, in covers and in the section background.
+- KK · Лонгрид редакторында суретті жүктеу аймағына сүйреп апаруға немесе файл ретінде таңдауға болады: жүктеу барысы көрінеді, одан кейін сурет бірден бетте көрсетіледі. «Жүктелгендерден таңдау» түймесі бұрын жүктелген суретті алады, галерея бірнеше файлды бірден қабылдайды. Сурет бар барлық блокта, мұқабада және бөлім фонында жұмыс істейді.
+- ZH · 在长文编辑器中，图片可以拖入上传区或通过选择文件上传：会显示上传进度，上传后图片立即出现在页面上。“从已上传中选择”可使用已上传的图片，图库可一次接收多个文件。适用于所有带图片的区块、封面和章节背景。
+
 ## PR 634 · Fixed · Video and files of a longread upload and open; each failure says why
 
 - RU · Видео и другие большие файлы в лонгриде снова загружаются: раньше браузер не мог отправить части файла в хранилище. Если файл не загрузился или не открылся, под полем теперь написана причина (проверка файлов не настроена, проверка недоступна, файл заражён, хранилище не открывается) и есть кнопка «Повторить». После выкладки обновите страницу (Ctrl+Shift+R).

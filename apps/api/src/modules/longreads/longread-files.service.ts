@@ -42,6 +42,14 @@ export class LongreadFilesService {
     const doc = await this.document(ref, organizationId);
     return this.prisma.$transaction(input.files.map((file) => this.prisma.courseMaterial.create({ data: { ...file, organizationId, courseId: doc.lesson?.courseId ?? null, lessonId: doc.lesson?.id ?? null, longreadDocumentId: doc.id, title: file.fileName, slug: `longread-${randomUUID()}`, kind: 'file', status: 'active' }, select: descriptor })));
   }
+  /** PR 635: "choose from uploaded": the pictures of this longread that passed the check, newest first (no files of other longreads). */
+  async listImages(ref: DocRef, organizationId: string) {
+    const doc = await this.document(ref, organizationId);
+    return this.prisma.courseMaterial.findMany({
+      where: { organizationId, longreadDocumentId: doc.id, deletedAt: null, status: 'active', scanStatus: 'available', mimeType: { startsWith: 'image/' } },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 60, select: descriptor,
+    });
+  }
   async get(ref: DocRef, fileId: string, organizationId: string) {
     const file = await this.owned(ref, fileId, organizationId);
     return { id: file.id, fileName: file.fileName, mimeType: file.mimeType, sizeBytes: file.sizeBytes, scanStatus: file.scanStatus, scanReason: file.scanReason };

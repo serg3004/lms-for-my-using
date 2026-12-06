@@ -1,4 +1,13 @@
 @layer features {
+  .lr-dropzone { display: grid; gap: 4px; padding: 10px; border: 2px dashed var(--color-border); border-radius: 12px; min-width: 0; }
+  .lr-dropzone[data-dragging] { border-color: var(--color-primary); background: var(--color-surface); }
+  .lr-dropzone__hint { margin: 0; font-size: 0.9rem; overflow-wrap: anywhere; }
+  .lr-progress { block-size: 8px; border-radius: 4px; background: var(--color-border); overflow: hidden; margin-block: 6px; }
+  .lr-progress > i { display: block; block-size: 100%; background: var(--color-primary); }
+  .lr-thumb { min-width: 0; }
+  .lr-thumb img { display: block; max-inline-size: 100%; inline-size: auto; block-size: auto; object-fit: contain; border-radius: 8px; }
+  .lr-uploaded { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); gap: 8px; list-style: none; margin: 8px 0 0; padding: 0; }
+  .lr-uploaded button { display: grid; gap: 4px; inline-size: 100%; text-align: start; overflow-wrap: anywhere; }
   .lr-layout { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) minmax(0, 15rem); align-items: start; gap: 16px; }
   .lr-layout > * { min-width: 0; }
   .lr-panel, .lr-toolbar { margin-block: 12px; }

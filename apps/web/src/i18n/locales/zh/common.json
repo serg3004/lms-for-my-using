@@ -4843,6 +4843,14 @@
     "excludeFromToc": "在目录中隐藏此标题"
   },
   "longreadFiles": {
+    "dropHint": "将图片拖到此处或选择文件",
+    "dropHintMany": "将图片拖到此处或选择文件",
+    "imageLimits": "JPEG、PNG、GIF、WebP 或 SVG，每张最大 8 MB。",
+    "progress": "图片上传",
+    "pickUploaded": "从已上传中选择",
+    "uploadedFailed": "已上传的图片无法打开，请重试。",
+    "uploadedEmpty": "此长文尚未上传图片。",
+    "useUploaded": "使用 {{name}}",
     "uploadImage": "上传或替换图片",
     "uploadFiles": "添加附件",
     "limits": "每个文件最大 50 MB。每次最多上传 20 个附件。",
@@ -5273,6 +5281,7 @@
       "carousel": "轮播"
     },
     "perRow": "每行图片数",
+    "addPictures": "添加图片（可一次多张）",
     "addPicture": "添加图片",
     "beforePicture": "“之前”图片",
     "afterPicture": "“之后”图片",

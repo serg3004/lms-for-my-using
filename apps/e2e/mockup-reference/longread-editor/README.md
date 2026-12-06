@@ -7,3 +7,4 @@ Taken from the artifact "Редактор лонгридов ЛМС" (https://cl
 - The mockup imitates upload, download and video playback: the real behaviour is in the plan `docs/product/future/LONGREAD_MOCKUP_PLAN.md` (PR 634–636).
 
 Re-take the files only on the owner's word.
+- `longread-editor/app/<screen>-<width>.png`: the app itself, taken next to the reference by the PR that brought the screen closer (PR 635: `editor-photos` with the drop zone of the block panel, `preview-photos`). They are evidence for the pull request description, not a test baseline.

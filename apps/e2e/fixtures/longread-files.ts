@@ -28,6 +28,7 @@ export function longreadFileServer() {
     await page.route('**/mock-longread-parts/*', (route) => { multipartParts.push(route.request().postDataBuffer()?.length ?? 0); return route.fulfill({ status: 200, headers: { ETag: '"synthetic-part-etag"' } }); });
     await page.route(`**/api/v1/lessons/${longreadLessonId}/longread/files**`, async (route) => {
       const url = new URL(route.request().url()), path = url.pathname.split('/files')[1]!, method = route.request().method();
+      if (!path && method === 'GET') return route.fulfill({ json: [...records.values()].filter((file) => file.mimeType.startsWith('image/') && file.scanStatus === 'available') });
       if (!path && method === 'POST') {
         const body = route.request().postDataJSON() as { files: { fileName: string; mimeType: string; sizeBytes: number }[] }; batches.push(body.files);
         if (body.files.length > 20) return route.fulfill({ status: 400, json: { message: 'Too many files' } });

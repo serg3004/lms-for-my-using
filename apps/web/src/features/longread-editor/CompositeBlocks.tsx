@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { TFunction } from 'i18next';
 import { BLOCK_ALIGNMENT, BLOCK_BACKGROUNDS, BLOCK_SPACING, BLOCK_WIDTHS, longreadSectionSchema, SECTION_BACKGROUNDS, SECTION_HEIGHTS, type LongreadSection } from '@lms/shared/longread-theme';
 import { FileStatus, UploadPicker } from '../longread-files/FileEditors.js';
+import { ImageThumb, UploadedPicker } from '../longread-files/ImagePick.js';
+import { LongreadMediaContext } from '../longread-files/Media.js';
 import { TextPreview, ListPreview } from './BlockPreview.js';
 import { RichTextEditor } from './RichTextEditor.js';
 import {
@@ -196,13 +198,15 @@ function SectionFile({ t, lessonId, category, fileId, label, change }: {
     mounted.current = true;
     return () => { mounted.current = false; };
   }, []);
-  return <div>
+  return <LongreadMediaContext.Provider value={{ lessonId, version: null }}><div>
+    {fileId && category === 'image' && <ImageThumb fileId={fileId} />}
     <UploadPicker lessonId={lessonId} category={category} label={label} afterUpload onCreated={([file]) => {
       if (file && mounted.current) change(file.id);
     }} />
+    {category === 'image' && <UploadedPicker lessonId={lessonId} onPick={change} />}
     {fileId && <><FileStatus lessonId={lessonId} fileId={fileId} />{' '}
       <button type="button" className={button} onClick={() => change(null)}>{t('longreadMedia.remove')}</button></>}
-  </div>;
+  </div></LongreadMediaContext.Provider>;
 }
 
 /** A list of nested blocks inside a tab, section or column. Only the block being edited runs a rich text editor. */

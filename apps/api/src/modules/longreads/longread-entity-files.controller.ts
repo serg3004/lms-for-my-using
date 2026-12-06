@@ -8,6 +8,7 @@ import { LongreadEntityService } from './longread-entity.service.js';
 import { createLongreadFilesSchema, LongreadFilesService, offlineFileQuerySchema } from './longread-files.service.js';
 
 const completeSchema = z.object({ parts: z.array(z.object({ partNumber: z.number().int().min(1).max(7), etag: z.string().min(1).max(256) }).strict()).min(1).max(7) }).strict();
+const listSchema = z.object({ kind: z.literal('image') }).strict();
 const downloadSchema = z.object({ version: z.coerce.number().int().positive().optional(), courseId: z.string().uuid().optional() }).strict();
 
 /**
@@ -23,6 +24,13 @@ export class LongreadEntityFilesController {
   async create(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
     await this.entities.assertAuthor(id, req.currentUser!);
     return this.files.create({ longreadId: id }, req.currentUser!.organizationId, createLongreadFilesSchema.parse(body));
+  }
+  /** PR 635: "choose from uploaded": the checked pictures of this longread. */
+  @Get() @Roles(...rolePolicies.lessonsCreate)
+  async list(@Param('id', ParseUUIDPipe) id: string, @Query() query: unknown, @Req() req: AuthenticatedRequest) {
+    listSchema.parse(query);
+    await this.entities.assertAuthor(id, req.currentUser!);
+    return this.files.listImages({ longreadId: id }, req.currentUser!.organizationId);
   }
   @Get(':fileId') @Roles(...rolePolicies.lessonsCreate)
   async get(@Param('id', ParseUUIDPipe) id: string, @Param('fileId', ParseUUIDPipe) fileId: string, @Req() req: AuthenticatedRequest) {
