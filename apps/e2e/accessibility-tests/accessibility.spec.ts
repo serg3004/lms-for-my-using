@@ -504,6 +504,7 @@ for (const width of [375, 1440]) test(`longread exercise reader accessibility at
 });
 for (const role of ['admin', 'instructor'] as const) for (const width of [375, 1440]) test(`${role} longread exercise authoring accessibility at ${width}px`, async ({ page }, testInfo) => {
   await page.setViewportSize({ width, height: 900 }); await exerciseEditorServer(3).attach(page, { role });
+  await page.locator('.lr-block-label').first().click();
   await page.getByRole('button', { name: 'Изменить вопрос', exact: true }).click();
   await auditAccessibility(page, testInfo, 'longread-exercise-editor');
 });
