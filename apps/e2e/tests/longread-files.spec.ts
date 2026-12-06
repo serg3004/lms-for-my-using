@@ -31,11 +31,12 @@ test('document and chapter covers can be removed and remain removed after reload
   const files = longreadFileServer(), server = await files.editor(page);
   await page.getByRole('button', { name: 'Настройки читателя', exact: true }).click();
   for (const name of ['Обложка документа', 'Обложка главы']) {
+    await page.getByRole('tab', { name: name === 'Обложка главы' ? 'Оформление' : 'Чтение', exact: true }).click();
     const details = page.locator('details').filter({ has: page.locator('summary').filter({ hasText: new RegExp(`^${name}$`) }) });
     await details.locator('summary').click(); await details.getByRole('button', { name: 'Удалить обложку', exact: true }).click();
   }
   await expect.poll(() => server.snapshot().settings.cover).toBeNull(); await expect.poll(() => server.snapshot().chapters[0]!.cover).toBeNull();
-  await page.reload(); await page.getByRole('button', { name: 'Настройки читателя', exact: true }).click(); await page.locator('summary').filter({ hasText: /^Обложка главы$/ }).click();
+  await page.reload(); await page.getByRole('button', { name: 'Настройки читателя', exact: true }).click(); await page.getByRole('tab', { name: 'Оформление', exact: true }).click(); await page.locator('summary').filter({ hasText: /^Обложка главы$/ }).click();
   await expect(page.getByRole('button', { name: 'Добавить обложку', exact: true })).toBeVisible();
 });
 test('rejects 21 selected attachments before sending a request and accepts 20 without a document-wide cap', async ({ page }) => {

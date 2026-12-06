@@ -6456,5 +6456,32 @@
       "selectAll": "Select all assignments and folders",
       "selectItem": "Select assignment \"{{title}}\""
     }
+  },
+  "longreadPanel": {
+    "tabsLabel": "Properties panel",
+    "block": "Block",
+    "reading": "Reading",
+    "look": "Appearance",
+    "blockHint": "The text and content of this block are edited in the block itself; general properties are here.",
+    "more": "More",
+    "moreLabel": "More: translations, access, collaboration, exchange",
+    "usedIn": "Where it is used",
+    "close": "Close",
+    "publishTitle": "Publish the longread",
+    "publishIntro": "Readers will see this version. The progress of readers on earlier versions stays in the history.",
+    "checking": "Checking the longread…",
+    "checkFailed": "The longread could not be checked. Close the window and try again.",
+    "blocking": "Publishing is blocked by:",
+    "missingImage": "The following images have no alternative text.",
+    "noWarnings": "No accessibility remarks.",
+    "confirm": "Publish",
+    "reasons": {
+      "empty_document": "The longread has no visible chapter with content.",
+      "required_chapters_exceed_visible": "There are more required chapters than visible ones.",
+      "grading_test_missing": "The test used for grading is not in any visible exercise.",
+      "invalid_block": "The total weight of graded exercises is too large.",
+      "question_unavailable": "One of the exercises has no suitable question.",
+      "other": "The longread cannot be published yet: {{message}}"
+    }
   }
 }

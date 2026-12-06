@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openMore } from '../fixtures/longread-panel.js';
 import { longreadEditorServer, longreadEntityId, longreadFixture } from '../fixtures/longread-editor.js';
 
 const token = 'k'.repeat(43);
@@ -32,7 +33,7 @@ test('PR 552: the author gives a longread to a person with a due date and opens 
       await page.route('**/api/v1/users?*', (route) => route.fulfill({ json: { items: [{ id: 'user-1', firstName: 'Алексей', lastName: 'Сотрудников', email: 'a@example.invalid' }], total: 1, page: 1, pageSize: 100 } }));
     },
   });
-  await page.getByRole('button', { name: 'Назначить и ссылка', exact: true }).click();
+  await openMore(page, 'Назначить и ссылка');
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('Пока никому не назначено.');
   await dialog.getByLabel('Получатель').selectOption('user-1');
@@ -132,7 +133,7 @@ test('PR 595: an administrator creates a rule, checks its history and disables i
       });
     },
   });
-  await page.getByRole('button', { name: 'Назначить и ссылка', exact: true }).click();
+  await openMore(page, 'Назначить и ссылка');
   const dialog = page.getByRole('dialog');
   await dialog.getByText('Управление доступом', { exact: true }).click();
   const form = dialog.locator('form').filter({ has: page.getByRole('button', { name: 'Добавить правило' }) });

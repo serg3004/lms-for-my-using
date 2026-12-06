@@ -19,6 +19,7 @@
   .lr-chapter-nav, .lr-inspector { padding: 12px; border: 1px solid var(--color-border); border-radius: 12px; }
   .lr-chapter-nav h2, .lr-inspector h2, .lr-gallery h3 { font-size: 1rem; margin-block: 0 8px; }
   .lr-inspector:has(.lr-block-settings:not([hidden])) { position: sticky; inset-block-start: 12px; max-height: calc(100dvh - 24px); overflow: auto; }
+  .lr-inspector > .admin-org-tabs { margin-block-end: 12px; overflow-x: auto; }
   .lr-block-settings-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--color-surface); }
   .lr-block-settings-heading h2 { margin: 0; }
   .lr-block-settings-heading button { min-width: 44px; font-size: 1.25rem; }

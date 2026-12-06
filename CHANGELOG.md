@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 639 · Changed · Longread editor: properties tabs, «More» menu, publish window
+
+- RU · В редакторе лонгрида панель справа разделена на вкладки «Блок», «Чтение» и «Оформление». В шапке появилось меню «Ещё»: переводы, назначение и ссылка, совместная работа, обмен, сохранение шаблона, «Где используется» (теперь окно) и аналитика. Кнопка «Опубликовать версию» открывает окно: оно показывает, что мешает публикации, замечания по доступности и непереведённые языки, а публикует только после подтверждения.
+- EN · In the longread editor the right panel is split into the tabs Block, Reading and Appearance. The header has a More menu: translations, assign and link, collaboration, exchange, save as template, Where used (now a window) and analytics. The Publish version button opens a window that shows what blocks publishing, accessibility remarks and untranslated languages, and publishes only after confirmation.
+- KK · Лонгрид редакторында оң жақ панель «Блок», «Оқу» және «Көрінісі» қойындыларына бөлінді. Тақырыпта «Тағы» мәзірі пайда болды: аудармалар, тағайындау және сілтеме, бірлесіп жұмыс, алмасу, үлгі ретінде сақтау, «Қайда қолданылады» (енді терезе) және талдау. «Нұсқаны жариялау» түймесі терезе ашады: онда жариялауға не кедергі келтіретіні, қолжетімділік ескертулері және аударылмаған тілдер көрсетіледі, жариялау тек растаудан кейін жүреді.
+- ZH · 长文编辑器的右侧面板分为“区块”“阅读”“外观”三个标签页。页眉新增“更多”菜单：翻译、分配与链接、协作、交换、另存为模板、“使用位置”（现为窗口）和分析。“发布版本”按钮会打开一个窗口，显示阻止发布的问题、无障碍提示和未翻译的语言，确认后才会发布。
+
 ## PR 637 · Changed · Longread library: tabs, archive, copy, readers and finishers
 
 - RU · Список лонгридов стал как в макете: вкладки «Все / Мои / Организация / Шаблоны / Архив», столбцы «Где используется», «Читают» и «Дочитали», меню «⋯» с аналитикой, назначением, подключением к курсу, копией, сохранением как шаблон, архивом и удалением. Лонгрид можно скопировать и убрать в архив (читатели и версии не теряются). Окно импорта разделено на «Из файла» и «По коду». После выкладки применится миграция базы (новый столбец архива).

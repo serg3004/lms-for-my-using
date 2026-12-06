@@ -6456,5 +6456,32 @@
       "selectAll": "选择所有任务和文件夹",
       "selectItem": "选择任务“{{title}}”"
     }
+  },
+  "longreadPanel": {
+    "tabsLabel": "属性面板",
+    "block": "区块",
+    "reading": "阅读",
+    "look": "外观",
+    "blockHint": "此区块的文字和内容直接在区块中编辑，通用属性在这里。",
+    "more": "更多",
+    "moreLabel": "更多：翻译、访问、协作、交换",
+    "usedIn": "使用位置",
+    "close": "关闭",
+    "publishTitle": "发布长文",
+    "publishIntro": "读者将看到此版本。读者在旧版本上的进度会保留在历史中。",
+    "checking": "正在检查长文…",
+    "checkFailed": "无法检查长文。请关闭窗口后重试。",
+    "blocking": "以下问题阻止发布：",
+    "missingImage": "以下图片没有替代文字。",
+    "noWarnings": "没有无障碍方面的提示。",
+    "confirm": "发布",
+    "reasons": {
+      "empty_document": "长文没有包含内容的可见章节。",
+      "required_chapters_exceed_visible": "必读章节多于可见章节。",
+      "grading_test_missing": "用于评分的测试没有出现在任何可见练习中。",
+      "invalid_block": "计分练习的总权重过大。",
+      "question_unavailable": "其中一个练习没有合适的问题。",
+      "other": "长文暂时无法发布：{{message}}"
+    }
   }
 }

@@ -1,6 +1,8 @@
 import { LongreadCollaborators } from '../features/longread-library/LongreadCollaborators.js';
 import { useLongreadPresence } from '../features/longread-editor/useLongreadPresence.js';
 import { TranslationsDialog } from '../features/longread-editor/TranslationsDialog.js';
+import { PublishDialog } from '../features/longread-editor/PublishDialog.js';
+import { PublishWarnings } from '../features/longread-editor/PublishWarnings.js';
 import { sectionColorTokens } from '../features/longread-reader/SectionBlock.js';
 import { ResetProgress } from '../features/longread-progress/ResetProgress.js';
 import { ContinueEditor } from '../features/longread-progress/ContinueEditor.js';
@@ -18,11 +20,11 @@ import { chapterHash } from '../features/longread-reader/model.js';
 import { PreviewToolbar } from '../features/longread-reader/PreviewToolbar.js';
 import { usePreviewPrefs } from '../features/longread-reader/previewPrefs.js';
 import { Fragment, lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AdminPageLayout, AdminPageHeader } from '../shared/adminPage.js';
 import { InstructorPageLayout } from '../shared/instructorLayout.js';
-import { ConfirmDialog, Dialog, MoreMenu, PageState, StatusBadge } from '../shared/ui.js';
+import { ConfirmDialog, Dialog, Menu, MoreMenu, PageState, StatusBadge, Tabs } from '../shared/ui.js';
 import { getLesson } from '../shared/api/lessons.js';
 import { AttachToCourseDialog } from '../features/longread-library/AttachToCourseDialog.js';
 import { ShareLongreadDialog } from '../features/longread-library/LongreadExchangeDialogs.js';
@@ -108,7 +110,9 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
   const selected = chapter.blocks.find((block) => block.key === blockKey);
   const [translationsOpen, setTranslationsOpen] = useState(false);
   const [incompleteLanguages, setIncompleteLanguages] = useState<NonNullable<Awaited<ReturnType<typeof publishLongread>>['incompleteLanguages']>>([]);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false), [settingsTab, setSettingsTab] = useState<'reading' | 'look'>('reading');
+  const [publishOpen, setPublishOpen] = useState(false), [usedOpen, setUsedOpen] = useState(false);
+  const navigate = useNavigate();
   const [blockPanelOpen, setBlockPanelOpen] = useState(false);
   const blockPanelVisible = blockPanelOpen && !!selected && !blockLock(selected.key) && !settingsOpen;
   const blockPanelClose = useRef<HTMLButtonElement>(null);
@@ -203,6 +207,16 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
       setLinkFeedback({ chapterKey: chapter.key, copied: false });
     }
   }
+  function publishNow() {
+    if (publishing) return;
+    setPublishing(true); setPublishMessage(''); setPublishWarnings([]); setIncompleteLanguages([]);
+    void publishLongread(target, editor.revision()).then((result) => {
+      setPublishMessage(t('longreadExercises.published', { version: result.version }));
+      setPublishWarnings(result.warnings ?? []);
+      setIncompleteLanguages(result.incompleteLanguages ?? []);
+    }).catch((cause) => setPublishMessage(t(exerciseError(cause)))).finally(() => { setPublishing(false); setPublishOpen(false); });
+  }
+  const saved = !editor.dirty && editor.status === 'saved';
   return <MediaPlaybackProvider><LongreadMediaContext.Provider value={{ lessonId, version: null }}><div className="lr-editor" style={sectionColorTokens} onKeyDownCapture={(event) => {
     if (event.target instanceof Element && event.target.closest('dialog[open]')) return;
     if (event.key === 'Escape' && blockPanelVisible && !event.defaultPrevented) {
@@ -214,17 +228,17 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
     }
   }}>
     <Link to={back}>← {t('longread.back')}</Link>
-    <AdminPageHeader eyebrow={t('longread.editor')} title={title} primary={action(t(publishing ? 'longreadExercises.sending' : 'longreadExercises.publish'), () => {
-        if (publishing) return; setPublishing(true); setPublishMessage(''); setPublishWarnings([]); setIncompleteLanguages([]);
-        void publishLongread(target, editor.revision()).then((result) => {
-          setPublishMessage(t('longreadExercises.published', { version: result.version }));
-          setPublishWarnings(result.warnings ?? []);
-          setIncompleteLanguages(result.incompleteLanguages ?? []);
-        }).catch((cause) => setPublishMessage(t(exerciseError(cause)))).finally(() => setPublishing(false));
-      }, publishing || questionBusy || editor.dirty || editor.status !== 'saved', true)} action={<div className="admin-table-actions lr-toolbar">
+    <AdminPageHeader eyebrow={t('longread.editor')} title={title} primary={action(t(publishing ? 'longreadExercises.sending' : 'longreadExercises.publish'), () => { if (!publishing) setPublishOpen(true); }, publishing || questionBusy || editor.dirty || editor.status !== 'saved', true)} action={<div className="admin-table-actions lr-toolbar">
       {action(t('longreadReader.preview'), () => setPreview(true), editor.dirty || editor.status !== 'saved' || chapter.hidden)}
-      {exchangeId && action(t('longreadExchange.share'), () => setSharing(true), editor.dirty || editor.status !== 'saved')}
-      {initial.longreadId && action(t('longreadTemplates.saveTitle'), () => setSavingTemplate(true), editor.dirty || editor.status !== 'saved')}
+      <Menu label={<>{t('longreadPanel.more')} ▾</>} ariaLabel={t('longreadPanel.moreLabel')} align="end" buttonClassName="admin-btn admin-btn--secondary">
+        {menuAction(t('longreadTranslations.title'), () => setTranslationsOpen(true), !saved)}
+        {info && menuAction(t('admin.longreadAssign.open'), () => setAssigning(true))}
+        {info && menuAction(t('longreadCollaboration.title'), () => setCollaborating(true))}
+        {exchangeId && menuAction(t('longreadExchange.share'), () => setSharing(true), !saved)}
+        {initial.longreadId && menuAction(t('longreadTemplates.saveTitle'), () => setSavingTemplate(true), !saved)}
+        {info && menuAction(t('longreadPanel.usedIn'), () => setUsedOpen(true))}
+        {info && menuAction(t('longreadAnalytics.open'), () => navigate(`${base}/longreads/${info.id}/analytics`))}
+      </Menu>
       <button className="ds-button ds-button--text ds-button--icon" type="button" aria-label={t('longread.undo')} title={t('longread.undo')} disabled={!editor.canUndo} onClick={editor.undo}>↶</button>
       <button className="ds-button ds-button--text ds-button--icon" type="button" aria-label={t('longread.redo')} title={t('longread.redo')} disabled={!editor.canRedo} onClick={editor.redo}>↷</button>
       <span className="lr-save-status" role="status" aria-live="polite"><StatusBadge tone={editor.status === 'saved' ? 'success' : editor.status === 'error' || editor.status === 'conflict' || editor.status === 'invalid' ? 'danger' : 'neutral'}>{t(`longread.states.${editor.status}`)}</StatusBadge></span>
@@ -237,6 +251,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
     })} cover={settings.cover} value={settings.translations} onChange={(translations) => editor.change((doc) => ({
       ...doc, settings: { ...(doc.settings ?? initial.settings), translations },
     }))} onClose={() => setTranslationsOpen(false)} />}
+    <PublishDialog open={publishOpen} target={target} busy={publishing} onCancel={() => setPublishOpen(false)} onConfirm={publishNow} />
     {savingTemplate && initial.longreadId && <SaveTemplateDialog longreadId={initial.longreadId} defaultName={title} onClose={() => setSavingTemplate(false)} />}
     {sharing && exchangeId && <ShareLongreadDialog longreadId={exchangeId} onClose={() => setSharing(false)} />}
     <div role="status">
@@ -245,32 +260,23 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
         {t('longreadTranslations.incomplete', { language: t(`longreadTranslations.languages.${language}`), count: missing })}
       </li>)}</ul>}
       {publishWarnings.length > 0 && <h2>{t('longreadAccessibility.publicationWarnings')}</h2>}
-      {(['missing_image_description', 'section_contrast', 'missing_video_transcript', 'heading_order', 'link_text', 'text_contrast'] as const).map((code) => {
-        const warnings = publishWarnings.filter((warning) => warning.code === code);
-        if (!warnings.length) return null;
-        return <div key={code}>
-          <p>{t(code === 'section_contrast' ? 'longreadSection.contrastWarning' : code === 'missing_image_description' ? 'longreadBlockSettings.warning' : `longreadAccessibility.${code}`)}</p>
-          <ul>{warnings.map(({ chapter, chapterIndex, blockIndex }) => <li key={`${chapterIndex}-${blockIndex}`}>
-          {chapterIndex === undefined ? t('longreadFiles.documentCover')
-            : blockIndex === undefined ? t('longreadBlockSettings.chapterCover', { chapter, number: chapterIndex + 1 })
-              : t('longreadBlockSettings.blockLocation', { chapter, number: chapterIndex + 1, block: blockIndex + 1 })}
-          </li>)}</ul>
-        </div>;
-      })}
+      <PublishWarnings warnings={publishWarnings} />
     </div>
-    {info ? <section className="admin-card lr-panel" aria-labelledby="lr-used-title">
-      <h2 id="lr-used-title">{t('longread.usedIn')}</h2>
-      {info.placements.length
-        ? <ul>{info.placements.map((place) => <li key={place.id}><Link to={`${base}/courses/${place.courseId}${base === '/instructor' ? '/edit' : ''}`}>{place.courseTitle}</Link>{place.status === 'draft' ? ` · ${t('longread.usedInDraftBadge')}` : ''} <button className="admin-btn admin-btn--secondary" type="button" onClick={() => { setPlaceError(false); setDetaching(place); }}>{t('admin.longreadList.detach', 'Take out of the course')}</button></li>)}</ul>
-        : <p>{t('longread.usedInNone')}</p>}
-      {info.otherCourses > 0 && <p>{t('longread.usedInOthers', { count: info.otherCourses })}</p>}
-      <p>{t('longread.usedInWarning')}</p>
-      {action(t('admin.longreadList.attach', 'Use in course'), () => setAttaching(true))}
-      {action(t('longreadCollaboration.title'), () => setCollaborating(true))}
-      {action(t('admin.longreadAssign.open'), () => setAssigning(true))}
-      <Link className="admin-btn admin-btn--secondary" to={`${base}/longreads/${info.id}/analytics`}>{t('longreadAnalytics.open')}</Link>
-      {placeError && <p className="admin-form__error" role="alert">{t('admin.longreadList.detachError', 'Unable to take the longread out of the course.')}</p>}
-    </section> : initial.longreadId ? <p><Link to={`${base}/longreads/${initial.longreadId}`}>{t('longread.openLongread')}</Link></p> : null}
+    {info ? <Dialog open={usedOpen} onClose={() => setUsedOpen(false)} labelledBy="lr-used-title" style={{ width: 'min(640px, calc(100vw - 32px))' }}>
+      {usedOpen && <>
+        <h2 id="lr-used-title">{t('longreadPanel.usedIn')}</h2>
+        {info.placements.length
+          ? <ul>{info.placements.map((place) => <li key={place.id}><Link to={`${base}/courses/${place.courseId}${base === '/instructor' ? '/edit' : ''}`}>{place.courseTitle}</Link>{place.status === 'draft' ? ` · ${t('longread.usedInDraftBadge')}` : ''} <button className="admin-btn admin-btn--secondary" type="button" onClick={() => { setPlaceError(false); setDetaching(place); }}>{t('admin.longreadList.detach', 'Take out of the course')}</button></li>)}</ul>
+          : <p>{t('longread.usedInNone')}</p>}
+        {info.otherCourses > 0 && <p>{t('longread.usedInOthers', { count: info.otherCourses })}</p>}
+        <p>{t('longread.usedInWarning')}</p>
+        {placeError && <p className="admin-form__error" role="alert">{t('admin.longreadList.detachError', 'Unable to take the longread out of the course.')}</p>}
+        <div className="ds-dialog__actions">
+          {action(t('admin.longreadList.attach', 'Use in course'), () => setAttaching(true))}
+          {action(t('longreadPanel.close'), () => setUsedOpen(false))}
+        </div>
+      </>}
+    </Dialog> : initial.longreadId ? <p><Link to={`${base}/longreads/${initial.longreadId}`}>{t('longread.openLongread')}</Link></p> : null}
     {info && base === '/admin' && <ResetProgress info={info} />}
     {info && collaborating && <LongreadCollaborators id={info.id} onClose={() => setCollaborating(false)} />}
     {info && <LongreadAssignDialog longread={assigning ? { id: info.id, title: info.title } : null} onClose={() => setAssigning(false)} canManageAccess={isAdmin} />}
@@ -407,15 +413,22 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
         </div>
         <TemplatePicker blockCount={1000 - available} onInsert={(blocks) => { updateChapter((item) => ({ ...item, blocks: [...item.blocks, ...blocks] })); setBlockKey(blocks[0]?.key ?? null); }} />
       </section>
-      <div className="lr-inspector" hidden={!settingsOpen && !blockPanelVisible}>
+      <div className="lr-inspector" id="lr-inspector-panel" hidden={!settingsOpen && !blockPanelVisible}>
+        <Tabs label={t('longreadPanel.tabsLabel')} idPrefix="lr-inspector" value={settingsOpen ? settingsTab : 'block'} onChange={(key) => {
+          if (key === 'block') { if (selected && !blockLock(selected.key)) { setSettingsOpen(false); setBlockPanelOpen(true); } return; }
+          setBlockPanelOpen(false); setSettingsTab(key as 'reading' | 'look'); setSettingsOpen(true);
+        }} tabs={[{ key: 'block', label: t('longreadPanel.block'), disabled: !selected || !!blockLock(selected.key) }, { key: 'reading', label: t('longreadPanel.reading') }, { key: 'look', label: t('longreadPanel.look') }]} />
         <aside id="lr-settings" hidden={!settingsOpen} aria-label={t('longreadReader.settings')}>
-          {action(t('longreadTranslations.title'), () => setTranslationsOpen(true), editor.dirty || editor.status !== 'saved')}
+          <div hidden={settingsTab !== 'reading'}>
           <ReaderSettings inline target={target} settings={editor.document.settings ?? initial.settings} onChange={(patch) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), ...patch } }))} />
           <CoverEditor lessonId={lessonId} label={t('longreadFiles.documentCover')} value={editor.document.settings?.cover} onChange={(cover) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), cover } }))} />
+          </div>
+          <div hidden={settingsTab !== 'look'}>
           <ThemePanel lessonId={lessonId} theme={editor.document.settings?.theme} canSetDefault={isAdmin} onChange={(theme) => editor.change((doc) => ({ ...doc, settings: { ...(doc.settings ?? initial.settings), theme } }))} />
           <div inert={!!chapterLock} onFocusCapture={() => presence.edit('chapter', editor.serverId(chapter.key))}>
           <CoverEditor lessonId={lessonId} label={t('longreadFiles.chapterCover')} value={chapter.cover} onChange={(cover) => updateChapter((item) => ({ ...item, cover }))} />
           <ChapterBackground value={chapter.background} onChange={(background) => updateChapter((item) => ({ ...item, background }))} />
+          </div>
           </div>
         </aside>
         <aside className="lr-block-settings" id="lr-block-settings" hidden={!blockPanelVisible} aria-labelledby="lr-block-settings-title">
@@ -424,6 +437,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
             <button ref={blockPanelClose} type="button" className="ds-button ds-button--text ds-button--icon" aria-label={t('longread.close')} onClick={closeBlockPanel}>×</button>
           </div>
         {blockPanelVisible && selected && <>
+          <p>{t('longreadPanel.blockHint')}</p>
           <label htmlFor="lr-block-name">{t('longread.blockName')}</label>
           <input id="lr-block-name" maxLength={200} value={selected.title ?? ''} onChange={(event) => updateBlock(selected.key, (item) => ({ ...item, title: event.target.value || null }))} />
           <label htmlFor="lr-move-chapter">{t('longread.moveToChapter')}</label>

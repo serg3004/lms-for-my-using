@@ -4,7 +4,7 @@ import { longreadEditorServer } from '../fixtures/longread-editor.js';
 test('PR 557: an author sets the look, a chapter background and a template, and a pale colour is refused', async ({ page }) => {
   const server = longreadEditorServer(); await server.attach(page);
   await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: '2. Практика', exact: true }).click();
-  await page.getByRole('button', { name: 'Настройки читателя', exact: true }).click();
+  await page.getByRole('button', { name: 'Настройки читателя', exact: true }).click(); await page.getByRole('tab', { name: 'Оформление', exact: true }).click();
   await page.locator('details.lr-theme > summary').click();
   const accent = page.locator('details.lr-theme .color-field__hex');
   await accent.fill('#FFEB3B');
@@ -31,7 +31,7 @@ test('PR 557: an administrator makes the theme the default, with ready fonts onl
   const server = longreadEditorServer(); await server.attach(page);
   let sent: unknown = null;
   await page.route('**/api/v1/longreads/default-theme', (route) => { sent = route.request().postDataJSON(); return route.fulfill({ json: { theme: sent } }); });
-  await page.getByRole('button', { name: 'Настройки читателя', exact: true }).click();
+  await page.getByRole('button', { name: 'Настройки читателя', exact: true }).click(); await page.getByRole('tab', { name: 'Оформление', exact: true }).click();
   await page.locator('details.lr-theme > summary').click();
   await page.locator('details.lr-theme .color-field__hex').fill('#2E7D32');
   await page.getByRole('button', { name: 'Сделать темой по умолчанию', exact: true }).click();
@@ -41,7 +41,7 @@ test('PR 557: an administrator makes the theme the default, with ready fonts onl
 
 test('PR 557: an instructor does not see «make default», and a custom font needs the confirmation first', async ({ page }) => {
   const server = longreadEditorServer(); await server.attach(page, { role: 'instructor' });
-  await page.getByRole('button', { name: 'Настройки читателя', exact: true }).click();
+  await page.getByRole('button', { name: 'Настройки читателя', exact: true }).click(); await page.getByRole('tab', { name: 'Оформление', exact: true }).click();
   await page.locator('details.lr-theme > summary').click();
   await expect(page.getByRole('button', { name: 'Сделать темой по умолчанию' })).toHaveCount(0);
   await page.getByLabel('Шрифт заголовков', { exact: true }).selectOption('custom');
@@ -52,7 +52,7 @@ test('PR 557: an instructor does not see «make default», and a custom font nee
 
 test('PR 588: an author turns animations on for the whole longread; they stay off until then', async ({ page }) => {
   const server = longreadEditorServer(); await server.attach(page);
-  await page.getByRole('button', { name: 'Настройки читателя', exact: true }).click();
+  await page.getByRole('button', { name: 'Настройки читателя', exact: true }).click(); await page.getByRole('tab', { name: 'Оформление', exact: true }).click();
   await page.locator('details.lr-theme > summary').click();
   expect(server.snapshot().settings.theme?.motion).toBeUndefined();
   await expect(page.getByLabel('Появление', { exact: true })).toHaveCount(0);

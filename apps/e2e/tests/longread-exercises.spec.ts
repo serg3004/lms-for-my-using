@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { publishVersion } from '../fixtures/longread-panel.js';
 import { exerciseReaderServer, exerciseEditorServer } from '../fixtures/longread-exercises.js';
 async function answer(page: Page, index: number, correct: boolean, check = 'Проверить ответ') {
   const block = page.getByRole('region', { name: `Exercise ${index + 1}`, exact: true });
@@ -41,7 +42,7 @@ test('author edits all seven question formats and keeps the linked question sett
     await form.getByRole('button', { name: 'Сохранить и связать вопрос', exact: true }).click(); await expect(form).toHaveCount(0);
   }
   expect(server.writes.map((q) => q.type)).toEqual(['single_choice', 'multiple_choice', 'true_false', 'matching', 'ordering', 'fill_blank', 'short_answer']);
-  await page.getByRole('button', { name: 'Опубликовать версию', exact: true }).click(); await expect(page.getByRole('status').filter({ hasText: 'Опубликована версия 2.' })).toBeVisible();
+  await publishVersion(page); await expect(page.getByRole('status').filter({ hasText: 'Опубликована версия 2.' })).toBeVisible();
 });
 
 test('preview checks a typed answer without loading or writing real attempts', async ({ page }) => {
