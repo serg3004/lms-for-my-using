@@ -98,12 +98,13 @@ function GalleryCards({ entries, onPick, t }: { entries: AddableBlockType[]; onP
 function GalleryCard({ type, onPick, t }: { type: AddableBlockType; onPick: (type: AddableBlockType) => void; t: TFunction }) {
   const name = t(`longread.types.${type}`);
   return <li>
-    <button type="button" aria-label={name} data-block-type={type} onClick={() => onPick(type)}>{name}</button>
-    <div className="lr-gallery-sample" inert aria-hidden="true">
-      {type === 'divider' && <hr />}
-      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[type]} /></svg>
-    </div>
-    <span className="lr-gallery-name" aria-hidden="true">{name}</span>
+    <button type="button" aria-label={name} data-block-type={type} onClick={() => onPick(type)}>
+      <span className="lr-gallery-sample" aria-hidden="true">
+        {type === 'divider' && <hr />}
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[type]} /></svg>
+      </span>
+      <span className="lr-gallery-name" aria-hidden="true">{name}</span>
+    </button>
   </li>;
 }
 
@@ -134,9 +135,10 @@ export function BlockGallery({ open, onClose, onInsert, onInsertTemplate, templa
       </header>
       <div role="tabpanel" id="lr-gallery-panel" aria-labelledby={`lr-gallery-tab-${tab}`}>
       {tab === 'templates' && <><p>{t('longreadTheme.templates.help')}</p><ul className="lr-gallery-grid">{TEMPLATE_IDS.map((id) => <li key={id}>
-        <button type="button" disabled={templateRoom < 5} aria-label={t(`longreadTheme.templates.names.${id}`)} onClick={() => onInsertTemplate(templateBlocks(id, t))}>{t(`longreadTheme.templates.names.${id}`)}</button>
-        <div className="lr-gallery-sample" inert aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16v6H4zM4 14h7v6H4zM14 14h6v6h-6z" /></svg></div>
-        <span className="lr-gallery-name" aria-hidden="true">{t(`longreadTheme.templates.names.${id}`)}</span>
+        <button type="button" disabled={templateRoom < 5} aria-label={t(`longreadTheme.templates.names.${id}`)} onClick={() => onInsertTemplate(templateBlocks(id, t))}>
+          <span className="lr-gallery-sample" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16v6H4zM4 14h7v6H4zM14 14h6v6h-6z" /></svg></span>
+          <span className="lr-gallery-name" aria-hidden="true">{t(`longreadTheme.templates.names.${id}`)}</span>
+        </button>
       </li>)}</ul></>}
       {tab === 'blocks' && !query.trim() && recent.length > 0 && <><h3>{t('longreadCanvas.recent')}</h3><GalleryCards entries={recent} onPick={pick} t={t} /></>}
       {tab === 'blocks' && visible.map(({ group, entries }) => <section key={group}><h3>{t(`longreadCanvas.groups.${group}`)}</h3><GalleryCards entries={entries} onPick={pick} t={t} /></section>)}
