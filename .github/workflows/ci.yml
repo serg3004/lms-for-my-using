@@ -327,7 +327,7 @@ jobs:
 
       # MinIO no longer publishes public container images, so the server is built from its source.
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version: stable
           cache: false
