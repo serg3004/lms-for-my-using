@@ -5040,6 +5040,7 @@
   },
   "longreadExchange": {
     "share": "共享长文",
+    "intro": "通过文件或一次性代码把长文交给其他组织。",
     "download": "下载文件",
     "issueCode": "生成一次性代码",
     "replaceCode": "更换代码",

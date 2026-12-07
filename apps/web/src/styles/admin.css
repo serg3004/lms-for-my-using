@@ -1062,6 +1062,50 @@
   background: var(--color-border);
 }
 
+/* PR 642: the same frame in every dialog of the longread: body with side padding, footer with «Закрыть» (as in the mockup). */
+.admin-dialog__body,
+.admin-dialog > section,
+.admin-dialog > details,
+.admin-dialog > p {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1.25rem 1.5rem 0;
+}
+
+.admin-dialog__body {
+  padding-bottom: 1.25rem;
+}
+
+.admin-dialog__body :is(h3, ul, p),
+.admin-dialog > section :is(h3, ul, p) {
+  margin: 0;
+}
+
+.admin-dialog__body .admin-btn,
+.admin-dialog > section .admin-btn {
+  justify-self: start;
+}
+
+.admin-dialog__row {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.admin-dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding: 0.875rem 1.5rem;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-muted, var(--color-surface));
+}
+
+.admin-form__actions.admin-form__actions--start {
+  justify-content: flex-start;
+}
+
 /* ── Form ────────────────────────────────────────────────────────────────── */
 
 .admin-form {

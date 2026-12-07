@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1270 · Added · Longread acceptance on a real stack and dialogs in the mockup frame
+
+- RU · Лонгрид проверяется от создания до аналитики на настоящих базе и хранилище: фото, видео больше 8 МБ, упражнение, условие «Продолжить», назначение, прохождение сотрудником. Окна «Совместная работа» и «Обмен лонгридом» получили рамку макета: заголовок, отступы, пояснение и кнопку «Закрыть». Администратору: после выкладки загрузить фото и видео в лонгрид и убедиться, что оба показываются.
+- EN · A longread is now checked from creation to analytics on a real database and storage: a photo, a video over 8 MB, an exercise, the «Continue» condition, assigning and an employee reading it. The «Collaboration» and «Share longread» windows have the frame of the mockup: title, padding, a hint and a «Close» button. For an administrator: after the deploy, upload a photo and a video into a longread and make sure both show.
+- KK · Лонгрид құру мен талдаудан бастап нақты дерекқор мен сақтауышта тексеріледі: фото, 8 МБ-тан үлкен бейне, жаттығу, «Жалғастыру» шарты, тағайындау және қызметкердің оқуы. «Бірлесіп жұмыс» және «Лонгридпен бөлісу» терезелері макет жақтауына келтірілді: тақырып, шегіністер, түсініктеме және «Жабу» түймесі. Әкімшіге: жаңартудан кейін лонгридке фото мен бейне жүктеп, екеуі де көрінетінін тексеріңіз.
+- ZH · 长文现在会在真实的数据库和存储上从创建一直检查到分析：照片、超过 8 MB 的视频、练习、“继续”条件、分配以及员工阅读。“协作”和“共享长文”窗口采用了原型的框架：标题、边距、说明和“关闭”按钮。管理员请注意：部署后向长文上传照片和视频，确认两者都能显示。
+
 ## PR 1269 · Fixed · Longread photos, characters, block gallery and own colours
 
 - RU · Фото в лонгриде загружаются и с неверным расширением (WebP под именем .jpg, AVIF, BMP): имя и тип берутся по содержимому. Загруженный файл можно удалить, в том числе зависший. Персонажи перерисованы (волосы, одежда, руки, обувь), галерея блоков стала окном с плитками и иконками, как в макете. У лонгрида появились свои цвета: фон страницы, текст и заголовки (в светлой теме, с проверкой контраста).
