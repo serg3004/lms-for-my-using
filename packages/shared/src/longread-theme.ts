@@ -51,11 +51,19 @@ export const DEFAULT_LONGREAD_MOTION: LongreadMotion = { enabled: false, effect:
 
 export const longreadThemeSchema = z.object({
   accent: hexColor.nullable().default(null),
+  /** The author's own colours of the page, text and headings (light theme only; the dark and contrast modes keep theirs). */
+  pageBackground: hexColor.nullable().optional(),
+  textColor: hexColor.nullable().optional(),
+  headingColor: hexColor.nullable().optional(),
   motion: longreadMotionSchema.optional(),
   headingFont: fontChoiceSchema.default(systemFont),
   bodyFont: fontChoiceSchema.default(systemFont),
 }).strict().superRefine((theme, context) => {
   if (theme.accent && !accentReadable(theme.accent)) context.addIssue({ code: 'custom', path: ['accent'], message: 'Accent colour is too light: contrast with white must be at least 4.5' });
+  const paper = theme.pageBackground ?? THEME_PAPER;
+  for (const [field, colour] of [['textColor', theme.textColor ?? (theme.pageBackground ? THEME_INK : null)], ['headingColor', theme.headingColor]] as const) {
+    if (colour && appearanceContrast(colour, paper) < THEME_MIN_CONTRAST) context.addIssue({ code: 'custom', path: [field === 'textColor' && !theme.textColor ? 'pageBackground' : field], message: 'Colour does not read on the page background: contrast must be at least 4.5' });
+  }
 });
 export type LongreadTheme = z.infer<typeof longreadThemeSchema>;
 /** A longread without its own accent still has its own colour: it never takes the accent of the LMS appearance. */

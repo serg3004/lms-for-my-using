@@ -52,7 +52,7 @@ export function AudioEditor({ lessonId, content, onChange }: Props) {
   if (typeof content.caption !== 'string' || content.fileId !== null && typeof content.fileId !== 'string') return <p>{t('longread.unknownMessage')}</p>;
   return <div>
     <UploadPicker lessonId={lessonId} category="audio" afterUpload onCreated={(files) => onChange({ ...content, fileId: files[0]!.id })} />
-    {typeof content.fileId === 'string' && <><FileStatus lessonId={lessonId} fileId={content.fileId} /><button className="admin-btn admin-btn--secondary" type="button" onClick={() => onChange({ ...content, fileId: null })}>{t('longreadMedia.remove')}</button></>}
+    {typeof content.fileId === 'string' && <><FileStatus lessonId={lessonId} fileId={content.fileId} onDelete={() => onChange({ ...content, fileId: null })} /><button className="admin-btn admin-btn--secondary" type="button" onClick={() => onChange({ ...content, fileId: null })}>{t('longreadMedia.remove')}</button></>}
     <RichTextField id={`${id}-caption`} label={t('longreadFiles.caption')} value={content.caption} maxLength={2000} onChange={(next) => onChange({ ...content, caption: next })} />
     <TranscriptEditor content={content} onChange={onChange} />
     <LongreadMediaContext.Provider value={{ lessonId, version: null }}><MediaPlayer type="audio" content={content as LongreadAudio} /></LongreadMediaContext.Provider>
@@ -72,7 +72,7 @@ export function VideoEditor({ lessonId, content, onChange }: Props) {
     </select>
     {video.source === 'file' ? <>
       <UploadPicker lessonId={lessonId} category="video" afterUpload onCreated={(files) => onChange({ ...content, fileId: files[0]!.id })} />
-      {video.fileId && <><FileStatus lessonId={lessonId} fileId={video.fileId} /><button type="button" className="admin-btn admin-btn--secondary" onClick={() => onChange({ ...content, fileId: null })}>{t('longreadMedia.remove')}</button></>}
+      {video.fileId && <><FileStatus lessonId={lessonId} fileId={video.fileId} onDelete={() => onChange({ ...content, fileId: null })} /><button type="button" className="admin-btn admin-btn--secondary" onClick={() => onChange({ ...content, fileId: null })}>{t('longreadMedia.remove')}</button></>}
     </> : <><label htmlFor={`${id}-url`}>{t('longreadMedia.videoUrl')}</label><input id={`${id}-url`} type="url" value={video.url} maxLength={2048} style={{ width: '100%' }} onChange={(event) => onChange({ ...content, url: event.target.value })} /><p>{t('longreadMedia.urlHelp')}</p></>}
     <details className="admin-card" style={{ marginBlock: 12 }}><summary style={{ minHeight: 44 }}>{t('longreadMedia.poster')}</summary>
       <UploadPicker lessonId={lessonId} image onCreated={(files) => onChange({ ...content, poster: { fileId: files[0]!.id } })} />

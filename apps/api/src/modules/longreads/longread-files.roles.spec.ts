@@ -13,7 +13,7 @@ describe.each([['longreads/:id/files', LongreadEntityFilesController], ['lessons
     expect(routes.filter((name) => !roles(name)?.length)).toEqual([]);
   });
   it('only authors upload, start multipart uploads and preview', () => {
-    for (const name of ['create', 'upload', 'initiate', 'complete', 'abort', 'preview']) {
+    for (const name of ['create', 'upload', 'initiate', 'complete', 'abort', 'preview', 'remove']) {
       expect(roles(name)).toEqual(expect.arrayContaining(['admin']));
       expect(roles(name)).not.toContain('learner');
     }

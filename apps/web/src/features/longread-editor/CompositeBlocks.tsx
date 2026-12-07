@@ -204,7 +204,7 @@ function SectionFile({ t, lessonId, category, fileId, label, change }: {
       if (file && mounted.current) change(file.id);
     }} />
     {category === 'image' && <UploadedPicker lessonId={lessonId} onPick={change} />}
-    {fileId && <><FileStatus lessonId={lessonId} fileId={fileId} />{' '}
+    {fileId && <><FileStatus lessonId={lessonId} fileId={fileId} onDelete={() => change(null)} />{' '}
       <button type="button" className={button} onClick={() => change(null)}>{t('longreadMedia.remove')}</button></>}
   </div></LongreadMediaContext.Provider>;
 }

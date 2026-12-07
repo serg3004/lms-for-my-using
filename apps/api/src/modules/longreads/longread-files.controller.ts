@@ -20,6 +20,9 @@ export class LongreadFilesController {
   list(@Param('id', ParseUUIDPipe) id: string, @Query() query: unknown, @Req() req: AuthenticatedRequest) { listSchema.parse(query); return this.files.listImages(id, req.currentUser!.organizationId); }
   @Get(':fileId') @Roles(...rolePolicies.lessonsCreate) @CourseScope('param', 'id', 'lesson')
   get(@Param('id', ParseUUIDPipe) id: string, @Param('fileId', ParseUUIDPipe) fileId: string, @Req() req: AuthenticatedRequest) { return this.files.get(id, fileId, req.currentUser!.organizationId); }
+  /** An unused uploaded file (also one stuck in the check) can be removed by an author. */
+  @Delete(':fileId') @Roles(...rolePolicies.lessonsCreate) @CourseScope('param', 'id', 'lesson')
+  remove(@Param('id', ParseUUIDPipe) id: string, @Param('fileId', ParseUUIDPipe) fileId: string, @Req() req: AuthenticatedRequest) { return this.files.remove(id, fileId, req.currentUser!.organizationId); }
   @Post(':fileId/content') @Roles(...rolePolicies.lessonsCreate) @CourseScope('param', 'id', 'lesson')
   @UseInterceptors(FileInterceptor('file', { storage: memoryStorage(), limits: { fileSize: MAX_BUFFERED_UPLOAD_SIZE_BYTES } }))
   upload(@Param('id', ParseUUIDPipe) id: string, @Param('fileId', ParseUUIDPipe) fileId: string, @UploadedFile() file: Express.Multer.File | undefined, @Req() req: AuthenticatedRequest) {

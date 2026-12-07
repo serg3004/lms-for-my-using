@@ -241,6 +241,7 @@ Progress is kept per place: a course (the course lesson's `progress` row, as bef
 
 Files, images, audio, video and exercises hang on the longread itself, not on a course lesson.
 
+- `DELETE /longreads/:id/files/:fileId` and `DELETE /lessons/:id/longread/files/:fileId` remove an uploaded file of the longread (authors only; 409 when a saved version uses it).
 - `POST /longreads/:id/files`, `GET …/files/:fileId`, `PUT …/files/:fileId/content`, `POST …/files/:fileId/multipart/{initiate,complete,abort}`,
   `GET …/files/:fileId/{preview,download}?version&courseId` mirror `lessons/:id/longread/files…` (same author roles as the longread editor,
   same virus scan and cleanup). A file of a longread with no anchor lesson is stored with `courseId` and `lessonId` null.

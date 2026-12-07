@@ -37,6 +37,12 @@ export class LongreadEntityFilesController {
     await this.entities.assertAuthor(id, req.currentUser!);
     return this.files.get({ longreadId: id }, fileId, req.currentUser!.organizationId);
   }
+  /** An unused uploaded file (also one stuck in the check) can be removed by an author. */
+  @Delete(':fileId') @Roles(...rolePolicies.lessonsCreate)
+  async remove(@Param('id', ParseUUIDPipe) id: string, @Param('fileId', ParseUUIDPipe) fileId: string, @Req() req: AuthenticatedRequest) {
+    await this.entities.assertAuthor(id, req.currentUser!);
+    return this.files.remove({ longreadId: id }, fileId, req.currentUser!.organizationId);
+  }
   @Post(':fileId/content') @Roles(...rolePolicies.lessonsCreate)
   @UseInterceptors(FileInterceptor('file', { storage: memoryStorage(), limits: { fileSize: MAX_BUFFERED_UPLOAD_SIZE_BYTES } }))
   async upload(@Param('id', ParseUUIDPipe) id: string, @Param('fileId', ParseUUIDPipe) fileId: string, @UploadedFile() file: Express.Multer.File | undefined, @Req() req: AuthenticatedRequest) {

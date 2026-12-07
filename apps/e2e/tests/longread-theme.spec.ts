@@ -6,7 +6,7 @@ test('PR 557: an author sets the look, a chapter background and a template, and 
   await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: '2. Практика', exact: true }).click();
   await page.getByRole('tab', { name: 'Чтение', exact: true }).click(); await page.getByRole('tab', { name: 'Оформление', exact: true }).click();
   await page.locator('details.lr-theme > summary').click();
-  const accent = page.locator('details.lr-theme .color-field__hex');
+  const accent = page.getByLabel('Акцентный цвет: код #RRGGBB');
   await accent.fill('#FFEB3B');
   await expect(page.getByRole('alert').filter({ hasText: 'слишком светлый' })).toBeVisible();
   await accent.fill('#1565C0');
@@ -34,7 +34,7 @@ test('PR 557: an administrator makes the theme the default, with ready fonts onl
   await page.route('**/api/v1/longreads/default-theme', (route) => { sent = route.request().postDataJSON(); return route.fulfill({ json: { theme: sent } }); });
   await page.getByRole('tab', { name: 'Чтение', exact: true }).click(); await page.getByRole('tab', { name: 'Оформление', exact: true }).click();
   await page.locator('details.lr-theme > summary').click();
-  await page.locator('details.lr-theme .color-field__hex').fill('#2E7D32');
+  await page.getByLabel('Акцентный цвет: код #RRGGBB').fill('#2E7D32');
   await page.getByRole('button', { name: 'Сделать темой по умолчанию', exact: true }).click();
   await expect(page.getByText('Тема сохранена: новые лонгриды начнут с неё.')).toBeVisible();
   expect(sent).toEqual({ accent: '#2E7D32', headingFont: { kind: 'preset', preset: 'system' }, bodyFont: { kind: 'preset', preset: 'system' } });

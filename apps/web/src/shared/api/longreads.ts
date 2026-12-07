@@ -126,6 +126,7 @@ export const createLongreadFiles = (id: string, files: { fileName: string; mimeT
 /** PR 635: "choose from uploaded": the checked pictures of this longread, newest first. */
 export const listLongreadImages = (id: string, signal?: AbortSignal) => apiRequest<LongreadFile[]>(`${longreadPath(id)}/files?kind=image`, { signal });
 export const getLongreadFile = (id: string, fileId: string, signal?: AbortSignal) => apiRequest<LongreadFile>(`${longreadPath(id)}/files/${encodeURIComponent(fileId)}`, { signal });
+export const deleteLongreadFile = (id: string, fileId: string) => apiRequest<{ id: string }>(`${longreadPath(id)}/files/${encodeURIComponent(fileId)}`, { method: 'DELETE' });
 export const getLongreadFileUrl = (id: string, fileId: string, version: number | null, signal?: AbortSignal) => apiRequest<{ url: string; expiresIn: number; fileName: string; mimeType: string; sizeBytes: number; animated?: boolean }>(`${longreadPath(id)}/files/${encodeURIComponent(fileId)}/${version === null ? 'preview' : `download?version=${version}`}`, { signal });
 export const getOfflineLongreadFile = (id: string, fileId: string, input: ReaderChapterTarget, signal: AbortSignal) => {
   const query = new URLSearchParams({ version: String(input.version), chapter: input.chapter, ...(input.language ? { language: input.language } : {}) });

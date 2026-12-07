@@ -28,30 +28,62 @@ export function Character({ value, preview = false, still = false }: { value: Lo
   } : undefined;
   const stride = value.action === 'run' || value.action === 'walk';
   const bodyAction = stride || value.action === 'celebrate' ? 'jump' : value.action === 'think' || value.action === 'smile' ? 'sway' : value.action;
-  const wave = ['wave', 'thumbsUp', 'celebrate'].includes(value.action);
+  const wave = ['wave', 'thumbsUp', 'celebrate'].includes(value.action), think = value.action === 'think', sad = value.action === 'cry';
+  const robot = value.hero === 'robot', skin = '#f2ba95', hand = robot ? '#cbd5e1' : skin;
+  const shirt = robot ? '#94a3b8' : value.hero === 'worker' ? '#f97316' : 'var(--color-primary)', sleeve = robot ? '#64748b' : shirt;
+  const pants = robot ? '#64748b' : '#334155', shoes = robot ? '#334155' : '#1f2937';
   return <figure ref={figure} className="lr-character" style={{ width: `${value.width}%`, marginInline: 'auto' }}
     data-playing={playing} data-action={value.action} onAnimationEnd={() => { if (!preview && value.loop === 'once') setEnded(true); }}>
     <svg viewBox="0 0 120 120" role="img" aria-label={value.alt} style={{ display: 'block', width: '100%' }}>
       <g transform={value.direction === 'left' ? 'translate(120 0) scale(-1 1)' : undefined}>
+        <ellipse cx="60" cy="108" rx={faceOnly ? 0 : 26} ry="4" fill="#0f172a" opacity=".1" />
         <g className="lrc-body" style={motion(bodyAction)}>
-          {!faceOnly && <g fill="none" stroke="var(--color-primary)" strokeWidth="8" strokeLinecap="round">
-            <path style={stride ? motion('stride', 'alternate', 'center top') : undefined} d="M54 78l-6 15-12 7" />
-            <path style={stride ? motion('stride', 'alternate-reverse', 'center top') : undefined} d="M64 78l6 15 12 7" />
-            <path style={value.action === 'run' ? motion('stride', 'alternate', 'center top') : undefined} d={value.action === 'think' ? 'M50 57l-10 12 13-23' : 'M50 57l-16 13'} />
-            <path style={wave || value.action === 'run' ? motion('stride', 'alternate-reverse', wave ? 'left center' : 'center top') : undefined} d={wave ? 'M70 57l15 3 6-16' : 'M70 57l16 13'} />
-            {value.action === 'thumbsUp' && <path d="M91 44l-2-8" strokeWidth="5" />}
-            <rect x="48" y="49" width="24" height="31" rx="7" fill="var(--color-primary)" stroke="none" />
-          </g>}
-          <g transform={faceOnly ? 'translate(-48 -4) scale(1.8)' : undefined}>
-            {value.hero === 'robot' ? <rect x="41" y="18" width="38" height="35" rx="8" fill="#a4b7c9" /> :
-              <circle cx="60" cy="35" r="18" fill={faceOnly ? '#ffd467' : '#f2ba95'} />}
-            {value.hero === 'worker' && <path d="M40 33h41v-4h-4a17 17 0 0 0-34 0h-3z" fill="var(--color-primary)" />}
-            <g fill="#273040">
-              <circle cx="54" cy="36" r="2" />
-              <circle style={value.action === 'wink' ? motion('wink') : undefined} cx="66" cy="36" r="2" />
-              {value.action === 'surprise' ? <circle cx="60" cy="44" r="4" /> :
-                <path d={happy ? 'M54 42q6 10 12 0' : value.action === 'cry' ? 'M55 46q5-7 10 0' : 'M56 44h8'} stroke="#273040" strokeWidth="2" fill="none" strokeLinecap="round" />}
+          {!faceOnly && <>
+            <g style={stride ? motion('stride', 'alternate', 'center top') : undefined}>
+              <path d="M54 78l-6 15-12 7" fill="none" stroke={pants} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+              <ellipse cx="34" cy="101" rx="7" ry="3.6" fill={shoes} />
             </g>
+            <g style={stride ? motion('stride', 'alternate-reverse', 'center top') : undefined}>
+              <path d="M64 78l6 15 12 7" fill="none" stroke={pants} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+              <ellipse cx="86" cy="101" rx="7" ry="3.6" fill={shoes} />
+            </g>
+            <rect x="52" y="44" width="16" height="9" rx="3" fill={skin} />
+            <g style={value.action === 'run' ? motion('stride', 'alternate', 'center top') : undefined}>
+              <path d={think ? 'M50 57l-10 12 13-23' : 'M50 57l-16 13'} fill="none" stroke={sleeve} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+              <circle cx={think ? 53 : 33} cy={think ? 45 : 71} r="4.2" fill={hand} />
+            </g>
+            <rect x="47" y="49" width="26" height="32" rx="9" fill={shirt} />
+            <path d="M54 49q6 7 12 0" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="2" strokeLinecap="round" />
+            {value.hero === 'worker' && <path d="M47 70h26" stroke="#fff" strokeOpacity=".7" strokeWidth="3" />}
+            {value.hero === 'robot' && <circle cx="60" cy="64" r="3.6" fill="var(--color-primary)" />}
+            <g style={wave || value.action === 'run' ? motion('stride', 'alternate-reverse', wave ? 'left center' : 'center top') : undefined}>
+              <path d={wave ? 'M70 57l15 3 6-16' : 'M70 57l16 13'} fill="none" stroke={sleeve} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+              <circle cx={wave ? 91 : 87} cy={wave ? 43 : 71} r="4.2" fill={hand} />
+              {value.action === 'thumbsUp' && <path d="M91 40l-1-7" stroke={hand} strokeWidth="4.5" strokeLinecap="round" />}
+            </g>
+          </>}
+          <g transform={faceOnly ? 'translate(-48 -4) scale(1.8)' : undefined}>
+            {value.hero === 'robot' ? <>
+              <path d="M60 18v-6" stroke="#64748b" strokeWidth="2.5" strokeLinecap="round" /><circle cx="60" cy="10.5" r="3.2" fill="var(--color-primary)" />
+              <rect x="41" y="18" width="38" height="35" rx="10" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="1.5" />
+              <rect x="46" y="25" width="28" height="15" rx="7.5" fill="#1e293b" />
+            </> : <>
+              {!faceOnly && <><circle cx="42" cy="37" r="3.6" fill={skin} /><circle cx="78" cy="37" r="3.6" fill={skin} /></>}
+              <circle cx="60" cy="35" r="18" fill={faceOnly ? '#ffd467' : skin} stroke={faceOnly ? '#f0a800' : undefined} strokeWidth={faceOnly ? 1.2 : undefined} />
+              {value.hero === 'person' && <path d="M42 34c-2-14 7-21 18-21s20 7 18 21c-3-8-8-11-18-11s-15 3-18 11z" fill="#3b2a20" />}
+              {value.hero === 'worker' && <><path d="M41 33h38a19 19 0 0 0-38 0z" fill="#fbbf24" /><rect x="38" y="31" width="44" height="4.5" rx="2.2" fill="#f59e0b" /></>}
+              {!sad && value.action !== 'surprise' && <><circle cx="50" cy="42" r="3" fill="#f4978e" opacity=".55" /><circle cx="70" cy="42" r="3" fill="#f4978e" opacity=".55" /></>}
+            </>}
+            {value.hero === 'robot' ? <g fill="#67e8f9">
+              <circle cx="54" cy="32.5" r="3" /><circle style={value.action === 'wink' ? motion('wink') : undefined} cx="66" cy="32.5" r="3" />
+              {value.action === 'surprise' ? <circle cx="60" cy="46" r="3.5" fill="#1e293b" /> : <path d={happy ? 'M53 44q7 7 14 0' : sad ? 'M54 48q6-6 12 0' : 'M54 45h12'} stroke="#1e293b" strokeWidth="2.2" fill="none" strokeLinecap="round" />}
+            </g> : <g fill="#273040">
+              <circle cx="54" cy="36" r="2.4" /><g style={value.action === 'wink' ? motion('wink') : undefined}><circle cx="66" cy="36" r="2.4" /></g>
+              <circle cx="54.8" cy="35.2" r=".8" fill="#fff" /><circle cx="66.8" cy="35.2" r=".8" fill="#fff" />
+              <path d={sad ? 'M50 32.5l6-2.5M70 32.5l-6-2.5' : value.action === 'surprise' ? 'M50.5 29.5q3.5-2.5 7 0M62.5 29.5q3.5-2.5 7 0' : 'M50.5 31q3.5-1.8 7 0M62.5 31q3.5-1.8 7 0'} stroke="#273040" strokeOpacity=".8" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+              {value.action === 'surprise' ? <ellipse cx="60" cy="45" rx="3.2" ry="4.2" /> :
+                <path d={happy ? 'M53 42q7 9 14 0' : sad ? 'M55 46.5q5-7 10 0' : 'M56 44.5q4 2 8 0'} stroke="#273040" strokeWidth="2" fill="none" strokeLinecap="round" />}
+            </g>}
             {value.action === 'cry' && <path className="lrc-tears" style={motion('tears')} d="M52 40q-6 9 0 9t0-9m16 0q-6 9 0 9t0-9" fill="#267fc1" />}
           </g>
         </g>

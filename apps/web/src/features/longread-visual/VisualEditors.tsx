@@ -174,7 +174,7 @@ function AnimationEditor({ lessonId, content, onChange }: Props) {
     <UploadPicker lessonId={lessonId} category={animationCategory[value.kind]} label={t('longreadAnimation.upload')} hint={t(`longreadAnimation.formats.${value.kind}`, { seconds: MAX_LOOP_VIDEO_SECONDS })}
       check={value.kind === 'video' ? async (file) => { const seconds = await videoSeconds(file); return seconds !== null && seconds > MAX_LOOP_VIDEO_SECONDS ? t('longreadAnimation.tooLong', { seconds: MAX_LOOP_VIDEO_SECONDS }) : null; } : undefined}
       onCreated={(files) => set({ fileId: files[0]!.id })} />
-    {value.fileId && <><FileStatus lessonId={lessonId} fileId={value.fileId} /><button type="button" className={btn} onClick={() => set({ fileId: null })}>{t('longreadMedia.remove')}</button></>}
+    {value.fileId && <><FileStatus lessonId={lessonId} fileId={value.fileId} onDelete={() => set({ fileId: null })} /><button type="button" className={btn} onClick={() => set({ fileId: null })}>{t('longreadMedia.remove')}</button></>}
     {text(t('longreadFiles.alt'), `${id}-alt`, value.alt, 2000, (alt) => set({ alt }))}
     <small>{t('longreadBlockSettings.altHint')}</small>
     <label><input type="checkbox" checked={value.decorative} onChange={(event) => set({ decorative: event.target.checked })} /> {t('longreadBlockSettings.decorative')}</label>

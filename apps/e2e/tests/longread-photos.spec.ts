@@ -33,6 +33,15 @@ test('a picture can be chosen from the already uploaded ones, not uploaded twice
   expect(files.uploaded).toHaveLength(0);
 });
 
+test('a picture saved under the wrong extension is uploaded as what it really is', async ({ page }) => {
+  const files = longreadFileServer(); await files.editor(page);
+  const panel = await openImageSettings(page);
+  const webp = Buffer.concat([Buffer.from('RIFF'), Buffer.from([1, 2, 3, 4]), Buffer.from('WEBP'), Buffer.alloc(16)]);
+  await panel.getByLabel('Заменить изображение').setInputFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: webp });
+  await expect.poll(() => files.batches.length).toBe(1);
+  expect(files.batches[0]).toEqual([{ fileName: 'photo.webp', mimeType: 'image/webp', sizeBytes: webp.length }]);
+});
+
 test('a wrong file is refused with a readable message before any request (PR 635)', async ({ page }) => {
   const files = longreadFileServer(); await files.editor(page);
   const panel = await openImageSettings(page);
