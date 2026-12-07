@@ -5040,6 +5040,7 @@
   },
   "longreadExchange": {
     "share": "Share longread",
+    "intro": "Hand the longread to another organization as a file or with a single-use code.",
     "download": "Download file",
     "issueCode": "Create single-use code",
     "replaceCode": "Replace code",

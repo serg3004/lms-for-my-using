@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { longreadEditorServer } from '../fixtures/longread-editor.js';
@@ -127,6 +127,13 @@ test('the reference of the mockup is in the repository', () => {
     expect(reference[`${screen}-${width}`], `geometry of ${screen}-${width}`).toBeDefined();
   }
   for (const entry of config.screens) for (const width of widths) expect(reference[`${entry.name}-${width}`], `geometry of ${entry.name}-${width}`).toBeDefined();
+});
+
+// PR 642: acceptance. Every one of the 27 screens has the reference and the picture of the app next to it (both widths): the pairs go
+// into the pull request description. The pictures of the app are evidence, not a baseline: they are never compared pixel by pixel.
+test('every screen has a pair: the reference and the picture of the app', () => {
+  const appPictures = new Set(readdirSync(`${referenceDir}longread-editor/app/`));
+  for (const screen of allScreens) for (const width of [1366, 1920]) expect(appPictures.has(`${screen}-${width}.png`), `app/${screen}-${width}.png`).toBe(true);
 });
 
 test('the rules were not weakened', () => {

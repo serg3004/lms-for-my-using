@@ -393,6 +393,14 @@ jobs:
           LMS_SCANNER_SECRET: longread-files-check-secret
         run: node scripts/longread-files-smoke.mjs --stub-scanner --delete
 
+      # PR 642: the whole life of a longread: an author makes it with a photo (through the API), a video over 8 MB (in parts to MinIO),
+      # an exercise and a «Continue» condition, publishes and gives it; the employee is stopped by the condition, answers, finishes; analytics; delete.
+      - name: Acceptance of a longread from creation to analytics
+        env:
+          LMS_FILE_ORIGIN: http://localhost:9000
+          LMS_SCANNER_SECRET: longread-files-check-secret
+        run: node scripts/longread-smoke.mjs --media --stub-scanner --delete
+
   build:
     name: Build
     runs-on: ubuntu-latest
