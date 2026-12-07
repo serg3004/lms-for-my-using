@@ -98,7 +98,7 @@ test.describe('WCAG AA browser baseline', () => {
     test(`longread settings in ${screen} are accessible at ${width}px`, async ({ page }, testInfo) => {
       await page.setViewportSize({ width, height: 900 });
       await openLongreadEntrypoints(page, { enabled: true, path });
-      await expect(page.getByRole('checkbox', { name: 'Лонгрид-уроки включены для организации' })).toBeChecked();
+      await expect(page.getByRole('checkbox', { name: 'Лонгриды включены для организации' })).toBeChecked();
       await auditAccessibility(page, testInfo, `longread-settings-${screen}`);
     });
   }

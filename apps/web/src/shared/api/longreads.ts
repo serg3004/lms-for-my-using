@@ -197,7 +197,7 @@ export const replyToLongreadFeedback = (id: string, feedbackId: string, reply: s
 /** PR 553: analytics of one longread by the place it is read in. */
 export type LongreadAnalyticsSummary = { readers: number; completed: number; inProgress: number; notStarted: number; completionPercent: number; averageProgress: number; medianSecondsToFinish: number | null };
 export type LongreadAnalytics = {
-  longread: { id: string; title: string }; place: string;
+  longread: { id: string; title: string; version?: number | null }; place: string;
   places: (LongreadAnalyticsSummary & { key: string; kind: 'standalone' | 'course'; title: string | null })[];
   summary: LongreadAnalyticsSummary;
   engagement: {
@@ -210,8 +210,8 @@ export type LongreadAnalytics = {
   exercises: { assessmentId: string; title: string; attempts: number; people: number; passed: number; averagePercent: number }[];
   readers: { total: number; page: number; perPage: number; items: { userId: string; name: string; department: string | null; place: { courseId: string; title: string } | null; status: LongreadReadingStatus; percent: number; chapter: string | null; startedAt: string | null; updatedAt: string | null; completedAt: string | null; grade: { percent: number; passed: boolean } | null }[] };
 };
-export const getLongreadAnalytics = (id: string, query: { place: string; page: number; language?: LongreadLanguage }, signal?: AbortSignal) =>
-  apiRequest<LongreadAnalytics>(`${assignPath(id)}/analytics?${new URLSearchParams({ place: query.place, page: String(query.page), perPage: '25', ...(query.language ? { language: query.language } : {}) })}`, { signal });
+export const getLongreadAnalytics = (id: string, query: { place: string; page: number; language?: LongreadLanguage; search?: string; status?: LongreadReadingStatus }, signal?: AbortSignal) =>
+  apiRequest<LongreadAnalytics>(`${assignPath(id)}/analytics?${new URLSearchParams({ place: query.place, page: String(query.page), perPage: '25', ...(query.language ? { language: query.language } : {}), ...(query.search ? { search: query.search } : {}), ...(query.status ? { status: query.status } : {}) })}`, { signal });
 export const downloadLongreadAnalytics = (id: string, place: string, locale: string, language?: LongreadLanguage) =>
   apiDownloadRequest(`${assignPath(id)}/analytics/export?${new URLSearchParams({ place, locale, ...(language ? { language } : {}) })}`, 60_000);
 /** PR 556: the server reads the title, description and picture address of a page; only public HTTPS addresses are allowed. */

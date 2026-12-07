@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { openLongreadEntrypoints } from '../fixtures/longread-entrypoints.js';
 import { longreadCourseId, longreadLessonId } from '../fixtures/longread-editor.js';
 
-const setting = 'Лонгрид-уроки включены для организации';
+const setting = 'Лонгриды включены для организации';
 
 test('Activity stays visible in the sidebar and opens the lesson form', async ({ page }) => {
   await openLongreadEntrypoints(page);
@@ -16,8 +16,10 @@ test('Activity stays visible in the sidebar and opens the lesson form', async ({
 
 test('Courses enables longreads for the organization and creates a draft inside a course', async ({ page }) => {
   const server = await openLongreadEntrypoints(page);
+  await expect(page.getByText('Выключено. Существующие лонгриды сохранены')).toBeVisible();
   await page.getByRole('checkbox', { name: setting }).check();
   await expect.poll(() => server.changes).toEqual([true]);
+  await expect(page.getByText('Включено. Новые лонгриды можно создавать в библиотеке и в курсах.')).toBeVisible();
   await page.getByRole('link', { name: 'Безопасность', exact: true }).click();
   await expect(page.getByRole('checkbox', { name: setting })).toBeChecked();
   await page.getByRole('button', { name: 'Добавить лонгрид', exact: false }).click();

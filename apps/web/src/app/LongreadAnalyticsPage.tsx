@@ -12,7 +12,7 @@ export function LongreadAnalyticsPage() {
   const { id = '' } = useParams();
   const { pathname } = useLocation();
   const base = pathname.startsWith('/instructor/') ? '/instructor' : pathname.startsWith('/manager/') ? '/manager' : '/admin';
-  const body = <LongreadAnalyticsView longreadId={id} showFeedback={base !== '/manager'} backHref={base === '/manager' ? '/manager/longreads' : `${base}/longreads/${encodeURIComponent(id)}`} />;
+  const body = <LongreadAnalyticsView longreadId={id} showFeedback={base !== '/manager'} canReset={base === '/admin'} backHref={base === '/manager' ? '/manager/longreads' : `${base}/longreads/${encodeURIComponent(id)}`} />;
   if (base === '/instructor') return <InstructorPageLayout>{body}</InstructorPageLayout>;
   if (base === '/manager') return <ManagerPageLayout>{body}</ManagerPageLayout>;
   return <AdminPageLayout brandLabel={t('admin.navLink')} sidebarLabel={t('admin.sidebarLabel')} navItems={[{ label: t('admin.longreadList.title', 'Longreads'), href: '/admin/longreads', isCurrent: true }]}>{body}</AdminPageLayout>;
