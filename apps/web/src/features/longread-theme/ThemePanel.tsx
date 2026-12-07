@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { appearanceContrast } from '@lms/shared/checklist-appearance';
-import { accentReadable, chapterBackgroundReadable, DEFAULT_LONGREAD_THEME, FONT_PRESETS, THEME_MIN_CONTRAST, THEME_PAPER, type FontChoice, type FontPreset, type LongreadTheme } from '@lms/shared/longread-theme';
+import { accentReadable, longreadThemeSchema, chapterBackgroundReadable, DEFAULT_LONGREAD_THEME, FONT_PRESETS, THEME_MIN_CONTRAST, THEME_PAPER, type FontChoice, type FontPreset, type LongreadTheme } from '@lms/shared/longread-theme';
 import { saveDefaultLongreadTheme } from '../../shared/api/longreads.js';
 import { ColorField } from '../../shared/ColorField.js';
 import { FileStatus, UploadPicker } from '../longread-files/FileEditors.js';
@@ -17,12 +17,19 @@ export const THEME_PRESETS = [
   { key: 'indigo', accent: '#4F46E5', heading: 'system', body: 'system' },
   { key: 'blue', accent: '#1565C0', heading: 'system', body: 'system' },
   { key: 'green', accent: '#2E7D32', heading: 'rounded', body: 'system' },
-  { key: 'warm', accent: '#8D4B00', heading: 'serif', body: 'serif' },
-  { key: 'berry', accent: '#6A1B9A', heading: 'serif', body: 'system' },
+  { key: 'warm', accent: '#8D4B00', heading: 'serif', body: 'serif', page: '#FFF8EE', text: '#2E2418', title: '#7A4100' },
+  { key: 'berry', accent: '#6A1B9A', heading: 'serif', body: 'system', page: '#FBF5FF', text: '#241530', title: '#6A1B9A' },
   { key: 'strict', accent: '#00695C', heading: 'mono', body: 'system' },
-] as const;
+] as { key: string; accent: string; heading: FontPreset; body: FontPreset; page?: string; text?: string; title?: string }[];
 /** Light tints for a chapter background: dark page text stays readable on every one. */
 export const BACKGROUND_SWATCHES = ['#FFF4E0', '#E8F5E9', '#E3F2FD', '#F3E5F5', '#FFEBEE', '#F5F5F5'] as const;
+
+/** Quick colours for the page, the text and the headings (all light-theme colours; the contrast is checked on every change). */
+const COLOR_SWATCHES = {
+  pageBackground: ['#FFFFFF', '#FFF8EE', '#F1F7FF', '#F2FAF4', '#FBF5FF', '#F5F5F5'],
+  textColor: ['#172033', '#2E2418', '#1B2A41', '#0F2F1B', '#241530', '#000000'],
+  headingColor: ['#4F46E5', '#7A4100', '#0B4F9E', '#1B5E20', '#6A1B9A', '#111827'],
+} as const;
 
 type Role = 'headingFont' | 'bodyFont';
 const CUSTOM = 'custom';
@@ -54,7 +61,7 @@ function FontRow({ role, lessonId, theme, onChange }: { role: Role; lessonId: st
 /** PR 557: the «Оформление» section of the editor: accent colour, heading and body fonts, a sample, and «make default». */
 export function ThemePanel({ lessonId, theme, canSetDefault, onChange }: { lessonId: string; theme: LongreadTheme | undefined; canSetDefault: boolean; onChange: (theme: LongreadTheme | undefined) => void }) {
   const { t } = useTranslation();
-  const [message, setMessage] = useState<{ kind: 'status' | 'alert'; key: string } | null>(null), [busy, setBusy] = useState(false), [rejected, setRejected] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ kind: 'status' | 'alert'; key: string } | null>(null), [busy, setBusy] = useState(false), [rejected, setRejected] = useState<string | null>(null), [colorProblem, setColorProblem] = useState<string | null>(null);
   const current = theme ?? DEFAULT_LONGREAD_THEME, sample = themeProps(theme);
   const ratio = current.accent ? appearanceContrast(current.accent, THEME_PAPER) : 0;
   async function makeDefault() {
@@ -70,7 +77,7 @@ export function ThemePanel({ lessonId, theme, canSetDefault, onChange }: { lesso
     <p>{t('longreadTheme.help')}</p>
     <div role="group" aria-label={t('longreadTheme.presetsLabel')} className="lr-theme__row">
       {THEME_PRESETS.map((preset) => <button key={preset.key} type="button" className="ds-button ds-button--secondary ds-button--sm" aria-pressed={(current.accent ?? '').toUpperCase() === preset.accent.toUpperCase() && current.headingFont.kind === 'preset' && current.headingFont.preset === preset.heading}
-        onClick={() => onChange({ ...current, accent: preset.accent, headingFont: { kind: 'preset', preset: preset.heading }, bodyFont: { kind: 'preset', preset: preset.body } })}>
+        onClick={() => onChange({ ...current, accent: preset.accent, headingFont: { kind: 'preset', preset: preset.heading }, bodyFont: { kind: 'preset', preset: preset.body }, pageBackground: preset.page ?? null, textColor: preset.text ?? null, headingColor: preset.title ?? null })}>
         <span aria-hidden="true" style={{ display: 'inline-block', inlineSize: 12, blockSize: 12, borderRadius: 6, marginInlineEnd: 6, background: preset.accent }} />{t(`longreadTheme.presets.${preset.key}`)}
       </button>)}
     </div>
@@ -79,6 +86,14 @@ export function ThemePanel({ lessonId, theme, canSetDefault, onChange }: { lesso
       onUnset={() => { setRejected(null); onChange({ ...current, accent: null }); }} />
     {rejected && <p role="alert">{t('longreadTheme.accentTooLight', { color: rejected })}</p>}
     {current.accent && <p>{t('longreadTheme.accentContrast', { ratio: ratio.toFixed(1), min: THEME_MIN_CONTRAST })}</p>}
+    <fieldset className="lr-theme__colors">
+      <legend>{t('longreadTheme.colors')}</legend>
+      {(['pageBackground', 'textColor', 'headingColor'] as const).map((field) => <ColorField key={field} label={t(`longreadTheme.${field}`)} showLabel value={current[field] ?? undefined} swatches={COLOR_SWATCHES[field]} fallback={COLOR_SWATCHES[field][0]}
+        onChange={(color) => { const next = { ...current, [field]: color }; if (longreadThemeSchema.safeParse(next).success) { setColorProblem(null); onChange(next); } else setColorProblem(field); }}
+        onUnset={() => { setColorProblem(null); onChange({ ...current, [field]: null }); }} />)}
+      {colorProblem && <p role="alert">{t('longreadTheme.colorTooLow', { name: t(`longreadTheme.${colorProblem}`) })}</p>}
+      <small>{t('longreadTheme.colorsHelp')}</small>
+    </fieldset>
     <FontRow role="headingFont" lessonId={lessonId} theme={current} onChange={(patch) => onChange({ ...current, ...patch })} />
     <FontRow role="bodyFont" lessonId={lessonId} theme={current} onChange={(patch) => onChange({ ...current, ...patch })} />
     <p>{t('longreadTheme.fontNote')}</p>

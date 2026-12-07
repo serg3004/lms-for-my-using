@@ -33,6 +33,41 @@ const mediaIcons: Partial<Record<string, string>> = {
   section: '▤', image: '▧', animation: '◐', gallery: '▦', beforeafter: '◧', counters: '№', stepsimage: '☰', imagetext: '▧', markedimage: '⊕', audio: '♪', video: '▶', embed: '▶', attachments: '↧', linkpreview: '↗', exercise: '?',
 };
 
+/** Stroke icons for the gallery tiles (24 x 24, one or two paths each). */
+const ICONS: Record<AddableBlockType, string> = {
+  paragraph: 'M4 6h16M4 11h16M4 16h10',
+  heading: 'M6 5v14M18 5v14M6 12h12',
+  divider: 'M4 12h16',
+  code: 'M9 7l-5 5 5 5M15 7l5 5-5 5M13 5l-2 14',
+  list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+  quote: 'M5 17c0-4 1-7 4-9M13 17c0-4 1-7 4-9M5 17h4v-4M13 17h4v-4',
+  note: 'M12 8h.01M11 12h1v5h1M12 3a9 9 0 100 18 9 9 0 000-18z',
+  image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9.5h.01',
+  character: 'M12 3a4 4 0 100 8 4 4 0 000-8zM5 21c0-4 3-7 7-7s7 3 7 7',
+  animation: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 3v18M12 3a9 9 0 010 18',
+  gallery: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  beforeafter: 'M4 5h16v14H4zM12 5v14M8 10l-2 2 2 2M16 10l2 2-2 2',
+  imagetext: 'M4 5h9v8H4zM15 6h5M15 10h5M4 17h16M4 20h10',
+  markedimage: 'M4 5h16v14H4zM12 9v6M9 12h6',
+  audio: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0zM19 16a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z',
+  video: 'M3 6h12v12H3zM15 10l6-3v10l-6-3',
+  embed: 'M3 5h18v14H3zM10 9l5 3-5 3z',
+  attachments: 'M20 11l-8 8a5 5 0 01-7-7l8-8a3.5 3.5 0 015 5l-8 8a2 2 0 01-3-3l7-7',
+  linkpreview: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1',
+  section: 'M4 4h16v16H4zM4 9h16',
+  columns: 'M4 4h16v16H4zM12 4v16',
+  table: 'M4 4h16v16H4zM4 10h16M4 15h16M10 4v16',
+  tabs: 'M3 8h6V4h6v4h6v12H3z',
+  accordion: 'M4 5h16v4H4zM4 11h16v4H4zM4 17h16v3H4zM17 7l-1.5-1M17 7l1.5-1',
+  timeline: 'M12 3v18M12 6h6M12 12H6M12 18h6M12 6h.01M12 12h.01M12 18h.01',
+  flashcards: 'M3 7h13v11H3zM8 4h13v11',
+  counters: 'M5 18V10M12 18V5M19 18v-6',
+  stepsimage: 'M4 6h16M4 12h10M4 18h16M18 10l2 2-2 2',
+  dialogue: 'M4 5h12v9H9l-4 3v-3H4zM20 9v8h-1v3l-4-3h-5',
+  exercise: 'M12 17h.01M9.5 9a2.5 2.5 0 115 0c0 1.5-2.5 2-2.5 4M12 3a9 9 0 100 18 9 9 0 000-18z',
+  continue: 'M5 12h14M13 6l6 6-6 6',
+};
+
 export function PageBlock({ block, t, preview = false }: { block: EditorBlock; t: TFunction; preview?: boolean }) {
   if (block.type === 'continue') {
     return <BlockAppearance settings={block.settings}>
@@ -61,15 +96,14 @@ function GalleryCards({ entries, onPick, t }: { entries: AddableBlockType[]; onP
 }
 
 function GalleryCard({ type, onPick, t }: { type: AddableBlockType; onPick: (type: AddableBlockType) => void; t: TFunction }) {
-  const [block] = useState(() => createBlock(type, t));
   const name = t(`longread.types.${type}`);
-  const runs = [{ text: type === 'heading' ? name : t('longreadCanvas.sample') }];
-  const content = block.type === 'list' ? { ...block.content, items: [1, 2].map((level) => ({ level, runs })) }
-    : 'runs' in block.content ? { ...block.content, runs }
-    : block.type === 'code' ? { ...block.content, code: 'const ready = true;' } : block.content;
   return <li>
     <button type="button" aria-label={name} data-block-type={type} onClick={() => onPick(type)}>{name}</button>
-    <div className="lr-gallery-sample" inert aria-hidden="true"><PageBlock block={{ ...block, content }} t={t} preview /></div>
+    <div className="lr-gallery-sample" inert aria-hidden="true">
+      {type === 'divider' && <hr />}
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[type]} /></svg>
+    </div>
+    <span className="lr-gallery-name" aria-hidden="true">{name}</span>
   </li>;
 }
 
@@ -100,7 +134,9 @@ export function BlockGallery({ open, onClose, onInsert, onInsertTemplate, templa
       </header>
       <div role="tabpanel" id="lr-gallery-panel" aria-labelledby={`lr-gallery-tab-${tab}`}>
       {tab === 'templates' && <><p>{t('longreadTheme.templates.help')}</p><ul className="lr-gallery-grid">{TEMPLATE_IDS.map((id) => <li key={id}>
-        <button type="button" disabled={templateRoom < 5} onClick={() => onInsertTemplate(templateBlocks(id, t))}>{t(`longreadTheme.templates.names.${id}`)}</button>
+        <button type="button" disabled={templateRoom < 5} aria-label={t(`longreadTheme.templates.names.${id}`)} onClick={() => onInsertTemplate(templateBlocks(id, t))}>{t(`longreadTheme.templates.names.${id}`)}</button>
+        <div className="lr-gallery-sample" inert aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16v6H4zM4 14h7v6H4zM14 14h6v6h-6z" /></svg></div>
+        <span className="lr-gallery-name" aria-hidden="true">{t(`longreadTheme.templates.names.${id}`)}</span>
       </li>)}</ul></>}
       {tab === 'blocks' && !query.trim() && recent.length > 0 && <><h3>{t('longreadCanvas.recent')}</h3><GalleryCards entries={recent} onPick={pick} t={t} /></>}
       {tab === 'blocks' && visible.map(({ group, entries }) => <section key={group}><h3>{t(`longreadCanvas.groups.${group}`)}</h3><GalleryCards entries={entries} onPick={pick} t={t} /></section>)}

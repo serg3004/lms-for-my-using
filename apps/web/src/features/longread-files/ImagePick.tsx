@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { listLongreadImages, type LongreadFile } from '../../shared/api/longreads.js';
+import { ApiClientError } from '../../shared/apiClient.js';
+import { deleteLongreadFile, listLongreadImages, type LongreadFile } from '../../shared/api/longreads.js';
 import { LongreadMediaContext, useLongreadImageUrl } from './Media.js';
 
 const button = 'admin-btn admin-btn--secondary';
@@ -16,8 +17,8 @@ export function ImageThumb({ fileId, size = 160 }: { fileId: string; size?: numb
 }
 
 /** "Choose from uploaded": the checked pictures of this longread, so a picture is not uploaded twice. */
-export function UploadedPicker({ lessonId, onPick }: { lessonId: string; onPick: (fileId: string) => void }) {
-  const { t } = useTranslation(), id = useId();
+export function UploadedPicker({ lessonId, onPick, onDeleted }: { lessonId: string; onPick: (fileId: string) => void; onDeleted?: (fileId: string) => void }) {
+  const { t } = useTranslation(), id = useId(), [problem, setProblem] = useState('');
   const [open, setOpen] = useState(false), [items, setItems] = useState<LongreadFile[] | null>(null), [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!open) return;
@@ -31,7 +32,13 @@ export function UploadedPicker({ lessonId, onPick }: { lessonId: string; onPick:
       {failed ? <p role="alert">{t('longreadFiles.uploadedFailed')}</p> : items === null ? <p role="status">{t('longreadFiles.checking')}</p> : items.length === 0 ? <p>{t('longreadFiles.uploadedEmpty')}</p>
         : <LongreadMediaContext.Provider value={{ lessonId, version: null }}><ul className="lr-uploaded">{items.map((file) => <li key={file.id}>
           <button type="button" className={button} onClick={() => { onPick(file.id); setOpen(false); }} aria-label={t('longreadFiles.useUploaded', { name: file.fileName })}>
-            <ImageThumb fileId={file.id} size={72} /><span>{file.fileName}</span></button></li>)}</ul></LongreadMediaContext.Provider>}
+            <ImageThumb fileId={file.id} size={72} /><span>{file.fileName}</span></button>
+          <button type="button" className={button} style={{ minHeight: 44 }} aria-label={t('longreadFiles.deleteNamed', { name: file.fileName })} onClick={() => {
+            setProblem('');
+            deleteLongreadFile(lessonId, file.id).then(() => { setItems((list) => list?.filter((item) => item.id !== file.id) ?? null); window.dispatchEvent(new CustomEvent('longread-files-updated', { detail: { lessonId } })); onDeleted?.(file.id); },
+              (cause: unknown) => setProblem(t(cause instanceof ApiClientError && cause.status === 409 ? 'longreadFiles.deleteUsed' : 'longreadFiles.deleteFailed')));
+          }}>{t('longreadFiles.deleteFile')}</button></li>)}</ul></LongreadMediaContext.Provider>}
+      {problem && <p role="alert">{problem}</p>}
     </div>}
   </div>;
 }

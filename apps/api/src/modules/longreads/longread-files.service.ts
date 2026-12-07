@@ -90,6 +90,23 @@ export class LongreadFilesService {
     await this.prisma.courseMaterial.updateMany({ where: { id: fileId, scanStatus: 'pending', quarantineKey: null }, data: { scanStatus: 'rejected', scanReason: 'upload_aborted', scanExpiresAt: null } });
     return result;
   }
+  /**
+   * An author removes an uploaded file that nothing uses: a picture they no longer want, a file stuck in the check, a failed upload.
+   * A file used by a saved version stays (409): the reader of that version still needs it. The page being edited may still point to it:
+   * the editor drops that link right after the delete, so a stuck or unwanted upload can always be removed.
+   */
+  async remove(ref: DocRef, fileId: string, organizationId: string) {
+    const file = await this.owned(ref, fileId, organizationId);
+    const keys = [file.quarantineKey, file.objectKey].filter((key): key is string => Boolean(key));
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM longread_documents WHERE id = ${file.longreadDocumentId}::uuid FOR UPDATE`;
+      const doc = await tx.longreadDocument.findUnique({ where: { id: file.longreadDocumentId! }, include: { chapters: { include: { blocks: { select: { content: true } } } }, revisions: { select: { settings: true, snapshot: true } } } });
+      if (doc && collectFileIds({ ...doc, chapters: [] }).has(file.id)) throw new ConflictException('The file is used by the longread; it is part of a saved version');
+      await tx.courseMaterial.deleteMany({ where: { id: file.id, organizationId, longreadDocumentId: file.longreadDocumentId } });
+    });
+    await Promise.all(keys.map((key) => this.storage.deleteObject(key).catch(() => undefined)));
+    return { id: file.id };
+  }
   async url(ref: DocRef, fileId: string, actor: CurrentUser, preview: boolean, version?: number, place: ReadPlace = typeof ref === 'string' ? ref : ref) {
     const file = await this.owned(ref, fileId, actor.organizationId);
     let allowPrint = false;

@@ -58,3 +58,12 @@ it('keeps animations off by default and bounds the effect settings (PR 588)', ()
   for (const value of [{ effect: 'spin' }, { speed: 'instant' }, { delay: 6 }, { delay: 0.5 }]) expect(longreadBlockSettingsSchema.safeParse(value).success).toBe(false);
   expect(longreadMotionSchema.safeParse({ enabled: true, bounce: true }).success).toBe(false);
 });
+
+describe('own colours of a longread', () => {
+  it('accepts readable page, text and heading colours and refuses ones that do not read', () => {
+    expect(longreadThemeSchema.safeParse({ pageBackground: '#FFF8EE', textColor: '#2E2418', headingColor: '#7A4100' }).success).toBe(true);
+    expect(longreadThemeSchema.safeParse({ textColor: '#CCCCCC' }).success).toBe(false);
+    expect(longreadThemeSchema.safeParse({ pageBackground: '#222222' }).success).toBe(false);
+    expect(longreadThemeSchema.safeParse({ pageBackground: '#222222', textColor: '#FFFFFF' }).success).toBe(true);
+  });
+});

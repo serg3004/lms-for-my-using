@@ -2,7 +2,7 @@ import { imageMotionSchema } from '@lms/shared/longread-visual';
 import type { LongreadImage } from '../../shared/api/longreads.js';
 
 export const fileTypes: Record<string, string> = {
-  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', json: 'application/json', pdf: 'application/pdf',
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', jfif: 'image/jpeg', png: 'image/png', bmp: 'image/bmp', avif: 'image/avif', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', json: 'application/json', pdf: 'application/pdf',
   doc: 'application/msword', ppt: 'application/vnd.ms-powerpoint', xls: 'application/vnd.ms-excel',
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
@@ -43,4 +43,33 @@ export function isAttachmentsContent(raw: unknown): raw is { files: { fileId: st
   if (!raw || typeof raw !== 'object') return false;
   const files = (raw as { files?: unknown }).files;
   return Array.isArray(files) && files.every((file) => file && typeof file.fileId === 'string' && uuid.test(file.fileId) && (file.label === undefined || typeof file.label === 'string'));
+}
+
+const extensionOf: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp' };
+/** The real picture format from the first bytes, or null when it is not one the server accepts as a picture. */
+export function sniffImageType(head: Uint8Array): string | null {
+  const ascii = (from: number, to: number) => String.fromCharCode(...head.slice(from, to));
+  if (head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff) return 'image/jpeg';
+  if (head[0] === 0x89 && ascii(1, 4) === 'PNG') return 'image/png';
+  if (ascii(0, 3) === 'GIF') return 'image/gif';
+  if (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') return 'image/webp';
+  return null;
+}
+/**
+ * Phones and the web often save a picture under the wrong extension (a WebP named ".jpg", a HEIC or AVIF photo, a BMP).
+ * The upload takes the picture as what it really is: the name and type follow the content, and a format the server does not
+ * accept is converted to JPEG in the browser when the browser can open it.
+ */
+export async function normalizeImageFile(file: File): Promise<File> {
+  if (!file.type.startsWith('image/') || file.type === 'image/svg+xml') return file;
+  try {
+    const type = sniffImageType(new Uint8Array(await file.slice(0, 16).arrayBuffer()));
+    const base = file.name.replace(/\.[^.]*$/, '') || 'image';
+    if (type) return type === file.type && file.name.toLowerCase().endsWith(`.${extensionOf[type]}`) ? file : new File([file], `${base}.${extensionOf[type]}`, { type });
+    const bitmap = await createImageBitmap(file), canvas = document.createElement('canvas');
+    canvas.width = bitmap.width; canvas.height = bitmap.height;
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0); bitmap.close();
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+    return blob ? new File([blob], `${base}.jpg`, { type: 'image/jpeg' }) : file;
+  } catch { return file; }
 }

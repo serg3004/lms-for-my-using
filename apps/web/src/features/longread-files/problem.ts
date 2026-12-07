@@ -1,7 +1,7 @@
 import { ApiClientError } from '../../shared/apiClient.js';
 
 /** PR 634: why a longread file did not upload or did not open, so each cause gets its own hint instead of one "unavailable". */
-export type FileProblem = 'scannerMissing' | 'scannerDown' | 'infected' | 'scanTimeout' | 'badContent' | 'executable' | 'storage' | 'uploadFailed' | 'rejected';
+export type FileProblem = 'scannerMissing' | 'scannerDown' | 'infected' | 'scanTimeout' | 'badContent' | 'badType' | 'executable' | 'storage' | 'uploadFailed' | 'rejected';
 
 /** The reason the API recorded on a rejected file (`scanReason`). */
 export function rejectionProblem(reason: string | null | undefined): FileProblem {
@@ -24,6 +24,7 @@ export function uploadProblem(error: unknown): FileProblem {
   if (!(error instanceof ApiClientError)) return 'uploadFailed';
   if (error.status === 503) return /not configured/i.test(error.message) ? 'scannerMissing' : 'scannerDown';
   if (error.status === 0) return 'storage';
+  if (error.status === 400) return /does not match|unsafe/i.test(error.message) ? 'badContent' : /not allowed|extension/i.test(error.message) ? 'badType' : 'uploadFailed';
   return 'uploadFailed';
 }
 

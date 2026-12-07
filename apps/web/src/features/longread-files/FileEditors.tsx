@@ -3,9 +3,9 @@ import { plainText } from '../../shared/RichText.js';
 import { AiDraftButton } from '../ai-assist/AiDraftButton.js';
 import { RichTextField } from '../../shared/RichTextField.js';
 import { useTranslation } from 'react-i18next';
-import { createLongreadFiles, getLongreadFile, longreadPath, type LongreadFile, type LongreadImage } from '../../shared/api/longreads.js';
-import { uploadMaterialFileWithProgress } from '../../shared/apiClient.js';
-import { acceptFiles, prepareFiles, isAttachmentsContent, type FileCategory } from './model.js';
+import { createLongreadFiles, deleteLongreadFile, getLongreadFile, longreadPath, type LongreadFile, type LongreadImage } from '../../shared/api/longreads.js';
+import { ApiClientError, uploadMaterialFileWithProgress } from '../../shared/apiClient.js';
+import { acceptFiles, normalizeImageFile, prepareFiles, isAttachmentsContent, type FileCategory } from './model.js';
 import { rejectionProblem, retryable, uploadProblem } from './problem.js';
 import { LongreadMediaContext, MediaImage } from './Media.js';
 import { UploadedPicker } from './ImagePick.js';
@@ -22,10 +22,12 @@ export function UploadPicker({ lessonId, image = false, multiple = false, catego
   const abort = useRef<AbortController | null>(null);
   const [again, setAgain] = useState<File[] | null>(null), [dragging, setDragging] = useState(false), [percent, setPercent] = useState(0);
   // The upload is a function of its own, so "Retry" repeats exactly the same files after a failure.
-  function start(files: File[]) {
+  function start(chosen: File[]) {
+    let files = chosen;
     const controller = new AbortController(); abort.current = controller;
     setBusy(true); setError(''); setAgain(null); setPercent(0); setStatus(t('longreadFiles.uploading', { percent: 0 }));
     return (async () => {
+      if (kind === 'image') files = await Promise.all(files.map(normalizeImageFile));
       const refusal = check ? await check(files[0]!) : null;
       if (refusal) { setStatus(''); setError(refusal); return; }
       const created = await createLongreadFiles(lessonId, files.map((file) => ({ fileName: file.name, mimeType: file.type, sizeBytes: file.size })));
@@ -41,7 +43,7 @@ export function UploadPicker({ lessonId, image = false, multiple = false, catego
       if (cause instanceof DOMException && cause.name === 'AbortError') { setStatus(t('longreadFiles.cancelled')); setPercent(0); return; }
       const problem = uploadProblem(cause);
       setStatus(''); setError(t(problem === 'uploadFailed' ? 'longreadFiles.errors.upload' : `longreadFiles.problem.${problem}`));
-      if (retryable(problem)) setAgain(files);
+      if (retryable(problem)) setAgain(chosen);
     }).finally(() => setBusy(false));
   }
   // The chosen or dropped files go through the same checks; a gallery takes several pictures at once (PR 635).
@@ -67,7 +69,19 @@ export function UploadPicker({ lessonId, image = false, multiple = false, catego
     {status && <p role="status">{status}</p>}{error && <p role="alert">{error}{again && <>{' '}<button type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44 }} disabled={busy} onClick={() => void start(again)}>{t('longread.retry')}</button></>}</p>}
   </div>;
 }
-export function FileStatus({ lessonId, fileId }: { lessonId: string; fileId: string }) {
+/** "Delete file": the uploaded file is removed for good (a file of a saved version stays), then the block drops its link. */
+export function DeleteFileButton({ lessonId, fileId, onDeleted }: { lessonId: string; fileId: string; onDeleted: () => void }) {
+  const { t } = useTranslation(); const [busy, setBusy] = useState(false), [problem, setProblem] = useState('');
+  return <>
+    <button type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44 }} disabled={busy} onClick={() => {
+      setBusy(true); setProblem('');
+      deleteLongreadFile(lessonId, fileId).then(() => { window.dispatchEvent(new CustomEvent('longread-files-updated', { detail: { lessonId } })); onDeleted(); },
+        (cause: unknown) => setProblem(t(cause instanceof ApiClientError && cause.status === 409 ? 'longreadFiles.deleteUsed' : 'longreadFiles.deleteFailed'))).finally(() => setBusy(false));
+    }}>{t('longreadFiles.deleteFile')}</button>
+    {problem && <p role="alert">{problem}</p>}
+  </>;
+}
+export function FileStatus({ lessonId, fileId, onDelete }: { lessonId: string; fileId: string; onDelete?: () => void }) {
   const { t } = useTranslation(); const [file, setFile] = useState<LongreadFile | null>(null), [error, setError] = useState(false), [retry, setRetry] = useState(0);
   useEffect(() => {
     const changed = (event: Event) => { if ((event as CustomEvent<{ lessonId: string }>).detail?.lessonId === lessonId) setRetry((n) => n + 1); };
@@ -82,7 +96,7 @@ export function FileStatus({ lessonId, fileId }: { lessonId: string; fileId: str
     }
     void load(); return () => { controller.abort(); clearTimeout(timer); };
   }, [lessonId, fileId, retry]);
-  return <span role="status" style={{ overflowWrap: 'anywhere' }}>{error ? <>{t('longreadFiles.unavailable')} <button type="button" onClick={() => setRetry((n) => n + 1)}>{t('longread.retry')}</button></> : `${file?.fileName ?? ''} · ${file?.scanStatus === 'rejected' ? t(`longreadFiles.problem.${rejectionProblem(file.scanReason)}`) : file?.scanStatus === 'available' && file.scanReason === 'builtin' ? t('longreadFiles.scan.builtin') : t(`longreadFiles.scan.${file?.scanStatus ?? 'pending'}`)}`}</span>;
+  return <><span role="status" style={{ overflowWrap: 'anywhere' }}>{error ? <>{t('longreadFiles.unavailable')} <button type="button" onClick={() => setRetry((n) => n + 1)}>{t('longread.retry')}</button></> : `${file?.fileName ?? ''} · ${file?.scanStatus === 'rejected' ? t(`longreadFiles.problem.${rejectionProblem(file.scanReason)}`) : file?.scanStatus === 'available' && file.scanReason === 'builtin' ? t('longreadFiles.scan.builtin') : t(`longreadFiles.scan.${file?.scanStatus ?? 'pending'}`)}`}</span>; {onDelete && <DeleteFileButton lessonId={lessonId} fileId={fileId} onDeleted={onDelete} />}</>;
 }
 const AnimateDialog = lazy(() => import('../longread-image-motion/AnimateDialog.js'));
 export function ImageFields({ lessonId, image, onChange, onReplace, inBlockSettings = false }: { lessonId: string; image: LongreadImage; inBlockSettings?: boolean; onReplace?: ImageReplacement; onChange: (patch: Partial<LongreadImage>) => void }) {
@@ -92,8 +106,8 @@ export function ImageFields({ lessonId, image, onChange, onReplace, inBlockSetti
   if (!image || typeof image.alt !== 'string' || typeof image.caption !== 'string' || typeof image.width !== 'number' || typeof image.align !== 'string' || image.fileId !== null && typeof image.fileId !== 'string') return <p>{t('longread.unknownMessage')}</p>;
   return <div style={{ minWidth: 0 }}>
     <UploadPicker lessonId={lessonId} image afterUpload={inBlockSettings} label={inBlockSettings && image.fileId ? t('longreadBlockSettings.replaceImage') : undefined} onCreated={(files) => onChange({ fileId: files[0]!.id })} />
-    <UploadedPicker lessonId={lessonId} onPick={(fileId) => onChange({ fileId })} />
-    {image.fileId && <><FileStatus lessonId={lessonId} fileId={image.fileId} />{!inBlockSettings && <LongreadMediaContext.Provider value={{ lessonId, version: null }}><MediaImage image={image} /></LongreadMediaContext.Provider>}
+    <UploadedPicker lessonId={lessonId} onPick={(fileId) => onChange({ fileId })} onDeleted={(fileId) => { if (current.current.fileId === fileId) onChange({ fileId: null }); }} />
+    {image.fileId && <><FileStatus lessonId={lessonId} fileId={image.fileId} onDelete={() => onChange({ fileId: null })} />{!inBlockSettings && <LongreadMediaContext.Provider value={{ lessonId, version: null }}><MediaImage image={image} /></LongreadMediaContext.Provider>}
       <button type="button" className="admin-btn admin-btn--secondary" onClick={() => onChange({ fileId: null })}>{t('longreadFiles.removeImage')}</button>
       <button type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44 }} aria-haspopup="dialog" onClick={() => setAnimating(true)}>{t(hasMotion(image.motion) ? 'longreadImageMotion.edit' : 'longreadImageMotion.open')}</button>
       {animating && <Suspense fallback={null}><AnimateDialog lessonId={lessonId} image={image} onReplace={onReplace && ((type, content) => { if (current.current.fileId === image.fileId) onReplace(type, content); setAnimating(false); })} onClose={() => setAnimating(false)} onSave={(motion) => { onChange({ motion }); setAnimating(false); }} /></Suspense>}</>}
@@ -122,6 +136,6 @@ export function AttachmentEditor({ lessonId, files, onChange }: { lessonId: stri
   const { t } = useTranslation();
   if (!isAttachmentsContent({ files })) return <p>{t('longread.unknownMessage')}</p>;
   return <div><UploadPicker lessonId={lessonId} image={false} onCreated={(created) => onChange((previous) => [...previous, ...created.map((file) => ({ fileId: file.id, label: file.fileName }))])} />
-    <ul style={{ paddingInlineStart: 20 }}>{files.map((file) => <li key={file.fileId} style={{ marginBlock: 12, overflowWrap: 'anywhere' }}><FileStatus lessonId={lessonId} fileId={file.fileId} />{' '}<button type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44, maxWidth: '100%', whiteSpace: 'normal', overflowWrap: 'anywhere', textAlign: 'start' }} onClick={() => onChange((previous) => previous.filter((item) => item.fileId !== file.fileId))}>{t('longreadFiles.removeFile', { name: file.label ?? file.fileId })}</button></li>)}</ul>
+    <ul style={{ paddingInlineStart: 20 }}>{files.map((file) => <li key={file.fileId} style={{ marginBlock: 12, overflowWrap: 'anywhere' }}><FileStatus lessonId={lessonId} fileId={file.fileId} onDelete={() => onChange((previous) => previous.filter((item) => item.fileId !== file.fileId))} />{' '}<button type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44, maxWidth: '100%', whiteSpace: 'normal', overflowWrap: 'anywhere', textAlign: 'start' }} onClick={() => onChange((previous) => previous.filter((item) => item.fileId !== file.fileId))}>{t('longreadFiles.removeFile', { name: file.label ?? file.fileId })}</button></li>)}</ul>
   </div>;
 }

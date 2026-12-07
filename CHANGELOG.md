@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1269 · Fixed · Longread photos, characters, block gallery and own colours
+
+- RU · Фото в лонгриде загружаются и с неверным расширением (WebP под именем .jpg, AVIF, BMP): имя и тип берутся по содержимому. Загруженный файл можно удалить, в том числе зависший. Персонажи перерисованы (волосы, одежда, руки, обувь), галерея блоков стала окном с плитками и иконками, как в макете. У лонгрида появились свои цвета: фон страницы, текст и заголовки (в светлой теме, с проверкой контраста).
+- EN · Longread photos upload even with a wrong extension (a WebP named .jpg, AVIF, BMP): the name and type follow the content. An uploaded file can be deleted, also one stuck in the check. The characters are redrawn (hair, clothes, hands, shoes) and the block gallery is a dialog with tiles and icons as in the mockup. A longread has its own colours: page background, text and headings (light theme, contrast checked).
+- KK · Лонгридтегі фото кеңейтімі қате болса да жүктеледі (.jpg деп аталған WebP, AVIF, BMP): аты мен түрі мазмұнға қарай алынады. Жүктелген файлды, соның ішінде тексеруде қатып қалғанын да жоюға болады. Кейіпкерлер қайта сызылды, блоктар галереясы макеттегідей плиткалары мен белгішелері бар терезе болды. Лонгридтің өз түстері бар: бет фоны, мәтін және тақырыптар (ашық тақырыпта, контраст тексеріледі).
+- ZH · 长文中的照片即使扩展名不对（命名为 .jpg 的 WebP、AVIF、BMP）也能上传：名称和类型按内容确定。已上传的文件可以删除，包括卡在检查中的文件。角色已重绘（头发、衣服、手、鞋），区块库改为带图标方块的对话框，与原型一致。长文有了自己的颜色：页面背景、文字和标题（浅色主题，检查对比度）。
+
 ## PR 1268 · Changed · Own look of a longread
 
 - RU · У лонгрида теперь своё оформление: цвета и шрифты не зависят от «Оформления» всего ЛМС. Если автор не выбрал цвет, лонгрид использует собственный индиго, от него считаются кнопки, полоса прогресса, метки и баннер главы. В панели «Оформление» лонгрида появились шесть готовых тем: Индиго, Синяя, Зелёная, Тёплая, Ягодная и Строгая.

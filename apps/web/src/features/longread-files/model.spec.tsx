@@ -44,3 +44,19 @@ describe('longread image/file state', () => {
     expect(() => prepareFiles([file], false)).toThrow('size');
   });
 });
+
+describe('pictures saved under the wrong name', () => {
+  it('names a WebP by its content, keeps a correct JPEG as it is and leaves other files alone', async () => {
+    const { normalizeImageFile, sniffImageType } = await import('./model.js');
+    const webp = new Uint8Array([0x52, 0x49, 0x46, 0x46, 1, 2, 3, 4, 0x57, 0x45, 0x42, 0x50, 0, 0, 0, 0]);
+    expect(sniffImageType(webp)).toBe('image/webp');
+    expect(sniffImageType(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe('image/jpeg');
+    expect(sniffImageType(new Uint8Array([0x3c, 0x73, 0x76, 0x67]))).toBeNull();
+    const fixed = await normalizeImageFile(new File([webp], 'photo.jpg', { type: 'image/jpeg' }));
+    expect(fixed.name).toBe('photo.webp'); expect(fixed.type).toBe('image/webp');
+    const jpeg = new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0])], 'a.jpg', { type: 'image/jpeg' });
+    expect(await normalizeImageFile(jpeg)).toBe(jpeg);
+    const pdf = new File(['%PDF'], 'a.pdf', { type: 'application/pdf' });
+    expect(await normalizeImageFile(pdf)).toBe(pdf);
+  });
+});
