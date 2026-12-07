@@ -11,4 +11,5 @@ Re-take the files only on the owner's word.
   PR 637 adds `library`, `library-menu`, `library-create` and `library-import` at 1366 and 1920 px.
   PR 638 adds `editor-chapter1`, `editor-chapter3`, `editor-phone`, `editor-gallery` and `editor-templates` at 1366 and 1920 px.
   PR 639 adds `editor-block`, `editor-settings-reading`, `editor-settings-look`, `dialog-usedin` and `dialog-publish` at 1366 and 1920 px.
+  PR 641 adds `analytics` and `org-settings` at 1366 and 1920 px.
   PR 640 adds `reader-chapter1`, `reader-prefs`, `reader-chapter2-locked`, `preview-photos`, `preview-dark` and `preview-phone` at 1366 and 1920 px.

@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getLongreadFeedback, replyToLongreadFeedback, type LongreadAnalytics, type LongreadFeedbackItem } from '../../shared/api/longreads.js';
-import { Button, PageState, Pagination } from '../../shared/ui.js';
+import { Badge, Button, PageState, Pagination } from '../../shared/ui.js';
 import { useAsyncData } from '../../shared/useAsyncData.js';
 
 export function LongreadFeedbackInbox({ id, place, language, data }: { id: string; place: string; language?: LongreadLanguage; data: LongreadAnalytics }) {
@@ -17,11 +17,11 @@ export function LongreadFeedbackInbox({ id, place, language, data }: { id: strin
     if (window.location.hash === '#feedback') section.current?.scrollIntoView({ block: 'start' });
   }, []);
   return <section ref={section} id="feedback" aria-label={title}>
-    <h2>{title}</h2>
+    <h3>{title}</h3>
     {state.status === 'loading' ? <PageState variant="loading" message={t('longreadAnalytics.loading')} />
       : state.status !== 'loaded' ? <PageState variant="error" message={error} />
         : <>
-          {state.data.items.length === 0 && <p>{t('longreadEngagement.noFeedback')}</p>}
+          {state.data.items.length === 0 && <p className="lr-hint">{t('longreadEngagement.noFeedback')}</p>}
           {state.data.items.map((row) => <FeedbackItem key={row.id} id={id} row={row}
             chapter={data.chapters.find(({ anchor }) => anchor === row.chapter)?.title ?? row.chapter}
             place={row.place === 'standalone' ? t('longreadAnalytics.standalone') : data.places.find(({ key }) => key === row.place)?.title ?? ''} />)}
@@ -52,16 +52,19 @@ function FeedbackItem({ id, row, chapter, place }: { id: string; row: LongreadFe
       setBusy(false);
     }
   }
-  return <article style={{ borderBlockEnd: '1px solid var(--color-border)', paddingBlock: 12, overflowWrap: 'anywhere' }}>
-    <h3>{chapter}</h3>
-    <p>{[row.user.lastName, row.user.firstName, place, t(`longreadEngagement.${row.rating}`)].filter(Boolean).join(' · ')}</p>
-    {row.question && <p><strong>{t('longreadEngagement.question')}</strong><br />{row.question}</p>}
-    {reply ? <p role="status"><strong>{t('longreadEngagement.reply')}</strong><br />{reply}</p>
-      : row.question && <form onSubmit={(event) => void submit(event)}>
-        <label htmlFor={inputId}>{t('longreadEngagement.reply')}</label>
-        <textarea id={inputId} value={draft} onChange={(event) => setDraft(event.target.value)} rows={3} maxLength={500} disabled={busy} style={{ display: 'block', inlineSize: 'min(100%, 32rem)' }} />
-        <Button type="submit" disabled={busy || !draft.trim()} style={{ marginBlockStart: 8 }}>{t('longreadEngagement.sendReply')}</Button>
-        {failed && <p role="alert">{t('longreadEngagement.saveError')}</p>}
+  const who = [row.user.lastName, row.user.firstName].filter(Boolean).join(' ');
+  return <article className="lr-fb">
+    <div className="lr-fb-row">
+      <b>{who}</b>
+      <Badge variant={row.rating === 'useful' ? 'success' : 'warning'} style={row.rating === 'useful' ? undefined : { color: 'var(--color-warning-text)' }}>{t(`longreadEngagement.${row.rating}`)}</Badge>
+      <span className="lr-hint" style={{ margin: 0 }}>{[chapter, place].filter(Boolean).join(' · ')}</span>
+    </div>
+    {row.question && <div>{row.question}</div>}
+    {reply ? <p className="lr-note lr-note--ok" role="status"><b>{t('longreadEngagement.reply')}:</b> {reply}</p>
+      : row.question && <form className="lr-fb-row" onSubmit={(event) => void submit(event)}>
+        <input id={inputId} type="text" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={500} disabled={busy} placeholder={t('longreadEngagement.reply')} aria-label={t('longreadEngagement.reply')} />
+        <Button type="submit" size="sm" disabled={busy || !draft.trim()}>{t('longreadEngagement.sendReply')}</Button>
+        {failed && <p role="alert" style={{ flexBasis: '100%', margin: 0 }}>{t('longreadEngagement.saveError')}</p>}
       </form>}
   </article>;
 }

@@ -22,6 +22,8 @@ type Row = { key: string; language?: LongreadLanguage; userId: string; status: S
 export const analyticsQuerySchema = z.object({
   place: z.union([z.literal('all'), z.literal('standalone'), z.string().uuid()]).default('all'),
   language: longreadLanguageSchema.optional(),
+  /** PR 641: the list of readers can be narrowed by part of the name and by status; the numbers above it never change. */
+  search: z.string().trim().max(100).optional(), status: z.enum(['not_started', 'in_progress', 'completed']).optional(),
   page: z.coerce.number().int().min(1).max(10_000).default(1), perPage: z.coerce.number().int().min(1).max(100).default(25),
 }).strict();
 export const analyticsExportSchema = z.object({
@@ -85,7 +87,7 @@ export class LongreadAnalyticsService {
     const rows: Row[] = [...standalone.map((item) => toRow('standalone', item)), ...progress.map((item) => toRow(item.courseId, item))];
     const reading = new Set(standalone.map((item) => item.userId));
     const waiting: Row[] = assigned.filter((item) => !reading.has(item.userId)).map((item) => ({ key: 'standalone', userId: item.userId, status: 'not_started' as const, percent: 0, chapter: null, startedAt: null, completedAt: null, updatedAt: null, chapters: {} }));
-    return { longread, chapters, placements, rows: [...rows, ...waiting], gradedBy: grading.success && grading.data?.mode === 'test' ? grading.data.assessmentId : null, userWhere };
+    return { longread, version: document?.publishedRevision?.number ?? null, chapters, placements, rows: [...rows, ...waiting], gradedBy: grading.success && grading.data?.mode === 'test' ? grading.data.assessmentId : null, userWhere };
   }
 
   async analytics(longreadId: string, actor: Actor, query: AnalyticsQuery, exportAll = false) {
@@ -174,14 +176,20 @@ export class LongreadAnalyticsService {
     const graded = rows.map(gradeOf).filter((grade): grade is { percent: number; passed: boolean } => grade !== null);
     const gradingSummary = gradingTest ? { ...gradingTest, graded: graded.length, passed: graded.filter((grade) => grade.passed).length, averagePercent: graded.length ? Math.round(graded.reduce((sum, grade) => sum + grade.percent, 0) / graded.length) : 0 } : null;
 
-    const sorted = [...rows].sort((a, b) => (b.updatedAt?.getTime() ?? 0) - (a.updatedAt?.getTime() ?? 0) || a.userId.localeCompare(b.userId));
+    let listed = query.status ? rows.filter((row) => row.status === query.status) : rows;
+    const needle = query.search?.trim().toLowerCase();
+    if (needle) {
+      const names = await this.people(organizationId, [...new Set(listed.map((row) => row.userId))]);
+      listed = listed.filter((row) => (names.get(row.userId)?.name ?? '').toLowerCase().includes(needle));
+    }
+    const sorted = [...listed].sort((a, b) => (b.updatedAt?.getTime() ?? 0) - (a.updatedAt?.getTime() ?? 0) || a.userId.localeCompare(b.userId));
     const slice = exportAll ? sorted : sorted.slice((query.page - 1) * query.perPage, query.page * query.perPage);
     const people = await this.people(organizationId, slice.map((row) => row.userId));
     const chapterTitle = new Map(data.chapters.map((chapter) => [chapter.anchor, chapter.title]));
     return {
-      longread: { id: data.longread.id, title: data.longread.title }, place: query.place, places, summary: summarize(rows), grading: gradingSummary, chapters: funnel, exercises, engagement,
+      longread: { id: data.longread.id, title: data.longread.title, version: data.version }, place: query.place, places, summary: summarize(rows), grading: gradingSummary, chapters: funnel, exercises, engagement,
       readers: {
-        total: rows.length, page: query.page, perPage: query.perPage,
+        total: listed.length, page: query.page, perPage: query.perPage,
         items: slice.map((row) => ({
           userId: row.userId, name: people.get(row.userId)?.name ?? '', department: people.get(row.userId)?.department ?? null, place: row.key === 'standalone' ? null : { courseId: row.key, title: titles.get(row.key)! },
           status: row.status, percent: row.percent, chapter: row.chapter ? chapterTitle.get(row.chapter) ?? null : null, startedAt: row.startedAt, updatedAt: row.updatedAt, completedAt: row.completedAt, grade: gradeOf(row),
