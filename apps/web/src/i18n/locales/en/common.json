@@ -4961,9 +4961,7 @@
     }
   },
   "longreadSettings": {
-<<<<<<< HEAD
     "ownLook": "Every longread has its own look: colours and fonts do not depend on the appearance of the whole LMS.",
-=======
     "enableHint": "Authors see the “Longreads” section and the “Add longread” button in course lessons.",
     "noteOn": "Enabled. New longreads can be created in the library and in courses.",
     "noteOff": "Disabled. Existing longreads are kept but readers cannot open them.",
@@ -4971,7 +4969,6 @@
     "themeNone": "No default theme: new longreads get the standard look.",
     "themeHow": "To replace it, open a longread: “Appearance” → “Make the default theme”.",
     "themeOpen": "Open the longread library",
->>>>>>> origin/main
     "title": "Longreads",
     "help": "This setting applies to all courses in the organization. Once enabled, open a course and choose Add longread.",
     "loadError": "Unable to load the longread setting. Try again.",
