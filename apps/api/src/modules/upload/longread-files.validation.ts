@@ -178,6 +178,17 @@ function validateSvg(bytes: Buffer) {
   for (const value of cssAddresses(text)) if (!value.startsWith('#') && !embeddedPicture.test(value)) fail();
 }
 
+/**
+ * A multipart form carries the file name as UTF-8 bytes, but the form parser reads it as Latin-1, so «Снимок экрана.png» arrives as
+ * mojibake and never equals the declared name. Reading those bytes back as UTF-8 returns the real name; a name that is plain Latin-1
+ * text (not valid UTF-8 once re-read) is left as it is.
+ */
+export function repairUploadedFileName(name: string): string {
+  if (!/[\u0080-\u00ff]/.test(name) || /[^\u0000-\u00ff]/.test(name)) return name;
+  const decoded = Buffer.from(name, 'latin1').toString('utf8');
+  return decoded.includes('\uFFFD') ? name : decoded;
+}
+
 export function validateBufferedLongreadFile(file: Express.Multer.File) {
   validateLongreadFileMetadata(file.originalname, file.mimetype, file.size);
   if (file.mimetype === LOTTIE_MIME_TYPE) validateLottie(file.buffer);

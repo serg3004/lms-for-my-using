@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { longreadLanguageSchema } from '@lms/shared/longread-translations';
 import { PrismaService } from '../../database/prisma.service.js';
 import { CourseMaterialsService, MaterialMalwareScanService, MaterialMultipartUploadService } from '../course-materials/public.js';
-import { UploadService, collectFileIds, isLongreadImage, isLongreadAudio, isLongreadVideo, isLongreadFont, validateBufferedLongreadFile, validateLongreadFileMetadata } from '../upload/public.js';
+import { UploadService, collectFileIds, isLongreadImage, isLongreadAudio, isLongreadVideo, isLongreadFont, validateBufferedLongreadFile, repairUploadedFileName, validateLongreadFileMetadata } from '../upload/public.js';
 import type { CurrentUser } from '../auth/public.js';
 import { LongreadsService } from './longreads.service.js';
 import { documentWhere, placementLessons, refLessonId, type DocRef } from './longread-document-ref.js';
@@ -66,6 +66,7 @@ export class LongreadFilesService {
   }
   async upload(ref: DocRef, fileId: string, organizationId: string, file: Express.Multer.File) {
     const expected = await this.owned(ref, fileId, organizationId);
+    file.originalname = repairUploadedFileName(file.originalname);
     validateBufferedLongreadFile(file);
     if (expected.fileName !== file.originalname || expected.mimeType !== file.mimetype || expected.sizeBytes !== file.size) throw new BadRequestException('Uploaded file differs from declared metadata');
     await this.reserve(ref, fileId, organizationId);

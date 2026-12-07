@@ -54,7 +54,7 @@ const gif = Buffer.concat([Buffer.from('GIF89a'), Buffer.from([1, 0, 1, 0, 0, 0,
 const webp = Buffer.concat([Buffer.from('RIFF'), Buffer.from([0x1a, 0, 0, 0]), Buffer.from('WEBPVP8 '), Buffer.alloc(18)]);
 const pdf = Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n');
 const fixtures = [
-  { name: 'picture.png', type: 'image/png', bytes: png }, { name: 'picture.jpg', type: 'image/jpeg', bytes: jpeg },
+  { name: 'picture.png', type: 'image/png', bytes: png }, { name: 'Снимок экрана 2026.png', type: 'image/png', bytes: png }, { name: 'picture.jpg', type: 'image/jpeg', bytes: jpeg },
   { name: 'picture.gif', type: 'image/gif', bytes: gif }, { name: 'picture.webp', type: 'image/webp', bytes: webp },
   { name: 'sound.mp3', type: 'audio/mpeg', bytes: mp3() }, { name: 'clip.mp4', type: 'video/mp4', bytes: mp4(64 * 1024) },
   { name: 'guide.pdf', type: 'application/pdf', bytes: pdf },
