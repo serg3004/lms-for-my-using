@@ -58,14 +58,13 @@ describe('PreviewToolbar (PR 587)', () => {
   const buttons = () => [...(host as HTMLDivElement).querySelectorAll('button')] as HTMLButtonElement[];
   const named = (name: string) => buttons().find((button) => button.getAttribute('aria-label') === name || button.textContent === name)!;
 
-  it('offers devices and themes as labelled icon buttons that say which one is chosen', async () => {
+  it('offers devices and themes as labelled buttons that say which one is chosen', async () => {
     const onDevice = vi.fn(), onTheme = vi.fn();
     await mount(<PreviewToolbar device="tablet" theme="dark" onDevice={onDevice} onTheme={onTheme} address={null} />);
     expect(named('Планшет').getAttribute('aria-pressed')).toBe('true');
     expect(named('Телефон').getAttribute('aria-pressed')).toBe('false');
     expect(named('Тёмная тема').getAttribute('aria-pressed')).toBe('true');
     expect(host!.querySelector('[role=group][aria-label="Устройство предпросмотра"]')).not.toBeNull();
-    expect(host!.querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(5);
     expect(buttons().find((button) => button.textContent === 'Копировать адрес предпросмотра')).toBeUndefined();
     await act(async () => named('Телефон').click());
     await act(async () => named('Светлая тема').click());

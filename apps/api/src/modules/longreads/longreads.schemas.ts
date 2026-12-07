@@ -14,7 +14,19 @@ export const MAX_BLOCKS_PER_DOCUMENT = 5000;
 const uuid = z.guid();
 
 export const longreadReaderQuerySchema = z.object({ chapter: z.string().regex(/^[A-Za-z0-9_-]{1,120}$/).optional(), language: longreadLanguageSchema.optional() }).strict();
-export const longreadPreviewQuerySchema = z.object({ chapterId: uuid.optional() }).strict();
+const anchor = z.string().regex(/^[A-Za-z0-9_-]{1,120}$/);
+/** PR 640: what the author did in the preview window while the conditions are checked. Kept by the window, never stored. */
+export const longreadPreviewStateSchema = z.object({
+  entered: z.record(anchor, z.number().int().nonnegative()).default({}),
+  passed: z.array(uuid).max(500).default([]),
+  completed: z.array(anchor).max(MAX_CHAPTERS).default([]),
+  answers: z.record(uuid, z.boolean()).default({}),
+}).strict();
+export type LongreadPreviewState = z.infer<typeof longreadPreviewStateSchema>;
+export const longreadPreviewQuerySchema = z.object({
+  chapterId: uuid.optional(), chapter: anchor.optional(), check: z.enum(['true']).optional(),
+  state: z.string().max(20000).optional(), action: z.enum(['continue', 'complete']).optional(), blockId: uuid.optional(),
+}).strict();
 export const longreadPositionSchema = z.object({
   version: z.number().int().min(1), chapter: z.string().regex(/^[A-Za-z0-9_-]{1,120}$/),
   headingIndex: z.number().int().min(0).max(MAX_BLOCKS_PER_CHAPTER - 1).nullable().optional(),

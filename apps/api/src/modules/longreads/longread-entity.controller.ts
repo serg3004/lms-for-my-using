@@ -18,6 +18,7 @@ import { LongreadMarksService } from './longread-marks.service.js';
 import { LongreadReaderService } from './longread-reader.service.js';
 import { LongreadVersionsService } from './longread-versions.service.js';
 import { LongreadsService } from './longreads.service.js';
+import { previewCheck } from './longread-preview-check.js';
 import { longreadPositionSchema, longreadPreviewQuerySchema, longreadReaderQuerySchema, saveLongreadSchema } from './longreads.schemas.js';
 
 const revisionSchema = z.object({ revision: z.number().int().min(1) }).strict();
@@ -248,7 +249,8 @@ export class LongreadEntityController {
   @Roles(...rolePolicies.lessonsCreate)
   async preview(@Param('id', ParseUUIDPipe) id: string, @Query() query: unknown, @Req() req: AuthenticatedRequest) {
     await this.entities.assertAuthor(id, req.currentUser!);
-    return this.reader.preview({ longreadId: id }, req.currentUser!.organizationId, longreadPreviewQuerySchema.parse(query).chapterId);
+    const parsed = longreadPreviewQuerySchema.parse(query);
+    return this.reader.preview({ longreadId: id }, req.currentUser!.organizationId, parsed.chapterId, previewCheck(parsed));
   }
 
   /** The place a person reads in: the course named by `courseId`, or the longread on its own. */
