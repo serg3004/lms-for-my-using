@@ -25,13 +25,19 @@
   .lr-reading-sidebar ol { margin: 0; padding: 0; list-style: none; }
 
   .lr-reading-chapters .ds-button {
-    display: grid;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     inline-size: 100%;
     min-block-size: 44px;
-    padding: .5rem .75rem;
+    padding: 9px 10px;
     border: 0;
-    border-inline-start: 3px solid transparent;
+    border-radius: var(--radius-sm);
+    background: none;
     color: var(--color-text);
+    font-size: .875rem;
+    font-weight: 600;
     white-space: normal;
     text-align: start;
   }
@@ -39,20 +45,24 @@
   .lr-reading-chapters button:disabled { opacity: 1; }
 
   .lr-reading-chapters button[aria-current] {
-    border-inline-start-color: var(--color-primary);
-    background: var(--color-selected);
-    font-weight: 700;
+    background: var(--color-accent-soft);
+    color: var(--color-accent-strong);
   }
 
 
   .lr-locked-explanation { margin: 0; }
 
   .lr-reading-sidebar progress {
+    appearance: none;
     inline-size: 100%;
-    accent-color: var(--color-primary);
+    block-size: 8px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--color-surface-muted);
+    overflow: hidden;
   }
 
-  .lr-reading-tools { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .lr-reading-tools { display: contents; }
   .lr-reading-tools > :empty { display: none; }
 
   .lr-print-article {
@@ -79,7 +89,7 @@
   }
 
   .lr-print-article h4[data-reader-heading] { font-size: 1.0625rem; }
-  .lr-reading-navigation { justify-content: space-between; margin-block-start: 1.5rem; }
+  .lr-reading-navigation { justify-content: space-between; margin-block-start: 1.5rem; padding-block-start: 14px; border-block-start: 1px solid var(--color-border); }
 
   .lr-reader-summary { min-block-size: 44px; cursor: pointer; }
   .lr-reading-preferences :is(label, select) { display: block; }
@@ -97,7 +107,44 @@
   [data-theme=contrast] .lr-chapter-body span[style*="color:"] { color: inherit !important; }
 
   @container (width >= 42rem) {
-    .lr-reading-layout { grid-template-columns: minmax(10rem, 15rem) minmax(0, 1fr); }
+    .lr-reading-layout { grid-template-columns: minmax(11rem, 19%) minmax(0, 1fr); }
+  }
+
+  /* PR 640: the reader as in the mockup (cover of the chapter, card with progress and chapter statuses, bottom bar). */
+  .lr-reader-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .75rem; }
+  .lr-reader-version { padding: 2px 9px; border-radius: 999px; background: var(--color-surface-muted); color: var(--color-text-muted); font-size: .75rem; font-weight: 700; }
+  .lr-reader-bar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+  .lr-reader-bar > details { flex: 0 0 auto; }
+  .lr-reader-bar > details[open] { flex: 1 0 100%; padding: 14px; border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-card); }
+  .lr-reader-bar summary { display: inline-flex; align-items: center; padding: .3rem .7rem; border-radius: var(--radius-sm); background: var(--color-surface); box-shadow: var(--shadow-button); font-size: .8125rem; font-weight: 600; list-style: none; }
+  .lr-reader-bar summary::-webkit-details-marker { display: none; }
+  .lr-reader-bar .lr-marks-panel > h3 { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lr-reader-note { margin: 0; padding: 12px 16px; border-radius: var(--radius-sm); background: var(--color-info-bg); color: var(--color-info-text); font-size: .875rem; }
+  .lr-reading-tools > [data-reader-search] { order: -1; }
+  .lr-reading-card { display: grid; gap: .5rem; padding: 14px; border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-card); }
+  .lr-reading-card__title { font-size: 1rem; }
+  .lr-reading-card__label { margin: .25rem 0 0; color: var(--color-text-muted); font-size: .75rem; font-weight: 700; }
+  .lr-reading-progress { display: grid; gap: .25rem; }
+  .lr-reading-progress label { color: var(--color-text-muted); font-size: .8125rem; }
+  .lr-reading-sidebar progress::-webkit-progress-bar { background: var(--color-surface-muted); }
+  .lr-reading-sidebar progress::-webkit-progress-value { border-radius: 4px; background: var(--color-primary); }
+  .lr-reading-sidebar progress::-moz-progress-bar { border-radius: 4px; background: var(--color-primary); }
+  .lr-reading-chapters button[data-status='locked'] { color: var(--color-text-muted); }
+  .lr-reading-chapters small { flex: none; padding: 2px 9px; border-radius: 999px; background: var(--color-surface-muted); color: var(--color-text-muted); font-size: .75rem; font-weight: 700; }
+  .lr-reading-chapters [data-status='available'] small { background: var(--color-info-bg); color: var(--color-info-text); }
+  .lr-reading-chapters [data-status='completed'] small { background: var(--color-success-bg); color: var(--color-success); }
+  .lr-reading-chapters [data-status='current'] small { background: var(--color-surface); color: var(--color-accent-strong); }
+  .lr-reading-navigation > :first-child::before { content: '← ' / ''; }
+  .lr-reading-navigation > :last-child::after { content: ' →' / ''; }
+  @media screen and (width < 760px) {
+    .lr-print-page { padding-inline: 16px; }
+  }
+  @media screen {
+    .lr-print-article { --lr-pad: clamp(16px, 4cqi, 34px); max-inline-size: none; padding-block-end: 1.5rem; border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-card); overflow: hidden; }
+    .lr-print-article:not(.lr-wide) > :not(.lr-reader-banner) { box-sizing: border-box; max-inline-size: calc(var(--lr-reading-width, 68ch) + 2 * var(--lr-pad)); margin-inline: auto; padding-inline: var(--lr-pad); }
+    .lr-reader-banner { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-block-size: 150px; padding: 26px var(--lr-pad); background: linear-gradient(120deg, #4f46e5, #6d3fe0); color: #fff; }
+    .lr-print-article .lr-reader-banner [data-chapter-title] { margin: 0; color: inherit; font-size: calc(clamp(1.5rem, 3.5cqi, 2.1rem) * var(--lr-reading-zoom, 1)); }
+    .lr-reader-banner .lr-reader-eyebrow { margin: 0; color: inherit; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
   }
 }
 /* PR 593: search, bookmarks, notes and highlights */

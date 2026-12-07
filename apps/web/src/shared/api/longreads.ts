@@ -92,7 +92,7 @@ export type LongreadReaderDocument = {
   completion?: LongreadCompletion;
   feedbackEnabled?: boolean;
   language?: { primary: LongreadLanguage; requested: LongreadLanguage; available: LongreadLanguage[]; fallbackChapters: string[]; fallbackCover: boolean };
-  lessonId: string; version: number | null; schemaVersion: number; preview: boolean; draftRevision?: number;
+  lessonId: string; version: number | null; schemaVersion: number; preview: boolean; draftRevision?: number; previewState?: LongreadPreviewState;
   settings: LongreadDraft['settings']; chapters: ReaderChapter[];
   navigation: { chapter: string; headingIndex: number | null; scrollFraction?: number; allowedAnchors: string[]; previousAnchor: string | null; nextAnchor: string | null };
 };
@@ -100,7 +100,18 @@ export const getPublishedLongread = (id: string, chapter?: string, signal?: Abor
   const query = new URLSearchParams({ ...(chapter ? { chapter } : {}), ...(language ? { language } : {}) });
   return apiRequest<LongreadReaderDocument>(`${longreadPath(id)}/published${query.size ? `?${query}` : ''}`, { signal });
 };
-export const getLongreadPreview = (id: string, chapterId?: string, signal?: AbortSignal) => apiRequest<LongreadReaderDocument>(`${longreadPath(id)}/preview${chapterId ? `?${new URLSearchParams({ chapterId })}` : ''}`, { signal });
+/** What the preview window keeps while the conditions are checked (never stored by the server). */
+export type LongreadPreviewState = { entered: Record<string, number>; passed: string[]; completed: string[]; answers: Record<string, boolean> };
+/** `check`: the preview acts as a reader, from the state the window keeps; `action` is one step (continue / finish the chapter). */
+export type LongreadPreviewCheck = { state?: LongreadPreviewState; action?: 'continue' | 'complete'; blockId?: string; chapter?: string };
+const base64url = (value: unknown) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(value)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export const getLongreadPreview = (id: string, chapterId?: string, signal?: AbortSignal, check?: LongreadPreviewCheck) => {
+  const query = new URLSearchParams({
+    ...(chapterId ? { chapterId } : {}),
+    ...(check ? { check: 'true', ...(check.state ? { state: base64url(check.state) } : {}), ...(check.action ? { action: check.action } : {}), ...(check.blockId ? { blockId: check.blockId } : {}), ...(check.chapter ? { chapter: check.chapter } : {}) } : {}),
+  }).toString();
+  return apiRequest<LongreadReaderDocument>(`${longreadPath(id)}/preview${query ? `?${query}` : ''}`, { signal });
+};
 export const saveReadingPosition = (id: string, input: { version: number; chapter: string; language?: LongreadLanguage; headingIndex?: number | null; scrollFraction?: number; mode: 'navigate' | 'bookmark'; offline?: { userId: string; occurredAt: number; complete?: true } }, signal?: AbortSignal) => apiRequest<LongreadReaderDocument>(`${longreadPath(id)}/position`, { method: 'PUT', body: JSON.stringify(input), signal });
 
 /** PR 593: the reader's own bookmarks, notes and highlights in this place (a course lesson, or the longread read on its own). */

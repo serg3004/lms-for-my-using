@@ -13,6 +13,7 @@ import type { AuthenticatedRequest } from '../auth/public.js';
 import { Roles, rolePolicies } from '../auth/public.js';
 import { RolesGuard } from '../auth/public.js';
 import { CourseAccessGuard, CourseScope } from '../course-access/public.js';
+import { previewCheck } from './longread-preview-check.js';
 import { longreadPositionSchema, longreadPreviewQuerySchema, longreadReaderQuerySchema, saveLongreadSchema } from './longreads.schemas.js';
 import { LongreadVersionsService } from './longread-versions.service.js';
 import { LongreadsService } from './longreads.service.js';
@@ -218,7 +219,8 @@ export class LongreadsController {
   @Roles(...rolePolicies.lessonsCreate)
   @CourseScope('param', 'id', 'lesson')
   preview(@Param('id', ParseUUIDPipe) lessonId: string, @Query() query: unknown, @Req() request: AuthenticatedRequest) {
-    return this.reader.preview(lessonId, request.currentUser!.organizationId, longreadPreviewQuerySchema.parse(query).chapterId);
+    const parsed = longreadPreviewQuerySchema.parse(query);
+    return this.reader.preview(lessonId, request.currentUser!.organizationId, parsed.chapterId, previewCheck(parsed));
   }
 
 }
