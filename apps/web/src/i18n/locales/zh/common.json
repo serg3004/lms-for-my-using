@@ -661,7 +661,7 @@
       "typePhoto": "照片",
       "typePractical": "实践任务",
       "typeLongread": "长文阅读",
-      "longreadEnabled": "为本组织启用长文阅读课程"
+      "longreadEnabled": "为本组织启用长文阅读"
     },
     "materials": {
       "connect": {
@@ -3822,6 +3822,11 @@
     "noData": "暂无数据。"
   },
   "longreadAnalytics": {
+    "reset": "要求重新阅读",
+    "version": "版本 {{number}}",
+    "searchReaders": "搜索员工",
+    "allStatuses": "所有状态",
+    "pageOf": "第 {{page}} 页，共 {{pages}} 页",
     "colGrade": "成绩",
     "gradeAverage": "平均成绩：{{title}}",
     "gradePassed": "通过：{{passed}} / {{graded}}",
@@ -4950,6 +4955,13 @@
     }
   },
   "longreadSettings": {
+    "enableHint": "作者可在课程课时中看到“长文阅读”栏目和“添加长文阅读”按钮。",
+    "noteOn": "已启用。可在资料库和课程中创建新的长文阅读。",
+    "noteOff": "已停用。现有长文阅读会保留，但读者无法打开。",
+    "themeSet": "已设置默认主题：新的长文阅读将使用其样式。",
+    "themeNone": "未设置默认主题：新的长文阅读使用标准样式。",
+    "themeHow": "要更换，请打开长文阅读：“外观” → “设为默认主题”。",
+    "themeOpen": "打开长文阅读资料库",
     "title": "长文阅读",
     "help": "此设置适用于组织中的所有课程。启用后，打开课程并选择“添加长文阅读”。",
     "loadError": "无法加载长文阅读设置。请重试。",

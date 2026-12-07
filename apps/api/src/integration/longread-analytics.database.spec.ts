@@ -228,6 +228,20 @@ describe('longread analytics by place (PR 553) — database', () => {
     const alone = new ExcelJS.Workbook(); await alone.xlsx.load((await analytics.exportXlsx(id, admin, 'standalone', 'en')).file as never);
     expect(alone.getWorksheet('Readers')!.rowCount).toBe(4);
   });
+  it('narrows the list of readers by name and status without touching the numbers above it (PR 641)', async () => {
+    const everyone = await analytics.analytics(id, admin, { place: 'all', page: 1, perPage: 25 });
+    const named = await analytics.analytics(id, admin, { place: 'all', page: 1, perPage: 25, search: ' BOB ' });
+    expect(named.readers.items.length).toBeGreaterThan(0);
+    expect(named.readers.items.every((row) => row.userId === bob.id)).toBe(true);
+    expect(named.readers.total).toBe(named.readers.items.length);
+    expect(named.summary).toEqual(everyone.summary);
+    const done = await analytics.analytics(id, admin, { place: 'all', page: 1, perPage: 25, status: 'completed' });
+    expect(done.readers.total).toBe(everyone.summary.completed);
+    expect(done.readers.items.every((row) => row.status === 'completed')).toBe(true);
+    const none = await analytics.analytics(id, admin, { place: 'all', page: 1, perPage: 25, search: 'no-such-person', status: 'completed' });
+    expect(none.readers).toMatchObject({ total: 0, items: [] });
+    expect(typeof everyone.longread.version).toBe('number');
+  });
   // PR 555: graded by a test, the grade is the last final result of that test in the same place.
   it('shows the grade by the chosen test per reader and place, only when the longread is graded', async () => {
     const test = await prisma.assessment.findFirstOrThrow({ where: { organizationId: org, longreadId: id } });

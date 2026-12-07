@@ -318,6 +318,8 @@ standalone test: `longread_assignments(longread_id, user_id, due_at, reminded_at
   `{ longread, place, places[{ key, kind, title, readers, completed, inProgress, notStarted, completionPercent, averageProgress, medianSecondsToFinish }], summary, chapters[{ anchor, title, entered, completed, medianSeconds }], exercises[{ assessmentId, title, attempts, people, passed, averagePercent }], readers{ total, page, perPage, items[{ userId, name, department, place, status, percent, chapter, startedAt, updatedAt, completedAt }] } }`.
   `summary` of `all` is the sum of `places`; course and standalone numbers are never mixed. People assigned but not yet reading count as `not_started`.
   An unknown place or a longread the caller may not manage is 404. Reading time is the time from entering a chapter to finishing it.
+- PR 641: `GET /longreads/:id/analytics` also accepts `search` (part of the reader's name, up to 100 characters) and `status` (`not_started|in_progress|completed`);
+  they narrow only `readers` (its `total` follows), never `summary`, `places` or the tables. `longread.version` is the published version number or `null`.
 - `GET /longreads/:id/analytics/export?place=…&locale=ru|en|kk|zh` → XLSX `longread-analytics.xlsx` (sheets: summary, chapters, exercises, readers; at most 5000 reader rows).
 
 ## Longread visual blocks and link preview (PR 556)
