@@ -1,0 +1,12 @@
+/* PR 641: the organization setting of longreads as in the mockup: checkbox with a hint, a note about the state, the default theme. */
+@layer features {
+  .lr-org { display: flex; flex-direction: column; gap: 12px; margin-block: 16px; }
+  .lr-org h2 { margin: 0; font-size: 1.125rem; }
+  .lr-org p { margin: 0; }
+  .lr-org__check { display: flex; align-items: flex-start; gap: 10px; min-block-size: 44px; font-weight: 600; }
+  .lr-org__check input { inline-size: auto; margin-block-start: .25rem; }
+  .lr-org__check small { display: block; font-weight: 400; color: var(--color-text-muted); }
+  .lr-org__note { padding: 10px 14px; border-radius: var(--radius-md); background: var(--color-warning-bg); }
+  .lr-org__note--on { background: var(--color-success-bg); }
+  .lr-org__theme { color: var(--color-text-muted); }
+}

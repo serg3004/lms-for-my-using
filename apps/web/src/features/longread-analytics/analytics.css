@@ -1,0 +1,38 @@
+/* PR 641: analytics of a longread laid out as in the mockup: header, numbers, two cards per row, readers. */
+@layer features {
+  .lr-analytics { display: flex; flex-direction: column; gap: 14px; }
+  .lr-an-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .lr-an-head > div { margin-inline-end: auto; min-width: 0; }
+  .lr-an-head h1 { margin: 0 0 4px; font-size: clamp(1.45rem, 4vw, 2.1rem); font-weight: 800; letter-spacing: -.02em; }
+  .lr-an-head p { margin: 0; color: var(--color-text-muted); }
+  .lr-an-tools { display: flex; flex-wrap: wrap; gap: 14px; }
+  .lr-an-tools label { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .lr-an-tools select { inline-size: auto; }
+  .lr-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+  .lr-kpi { padding: 14px 16px; border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-card); }
+  .lr-kpi small { display: block; color: var(--color-text-muted); font-size: .8125rem; font-weight: 600; }
+  .lr-kpi b { display: block; font-size: 1.9rem; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .lr-note { margin: 0; padding: 10px 14px; border-radius: var(--radius-md); background: var(--color-info-bg); }
+  .lr-note--ok { background: var(--color-success-bg); }
+  .lr-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; align-items: start; }
+  .lr-card { min-width: 0; padding: 16px; border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-card); }
+  .lr-card h2, .lr-card h3 { margin: 0 0 8px; font-size: 1rem; }
+  .lr-card h3:not(:first-child) { margin-block-start: 14px; }
+  .lr-card .lr-hint { margin: 2px 0 8px; font-size: .8125rem; color: var(--color-text-muted); }
+  .lr-bars { margin: 0; padding: 0; list-style: none; }
+  .lr-bars li { display: flex; align-items: center; gap: 10px; margin-block: 7px; font-size: .85rem; }
+  .lr-bars .l { flex: 0 0 36%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lr-bars .t { flex: 1; block-size: 14px; border-radius: 7px; background: var(--color-surface-secondary); overflow: hidden; }
+  .lr-bars .t i { display: block; block-size: 100%; border-radius: 7px; background: var(--color-primary); }
+  .lr-bars .v { flex: 0 0 56px; text-align: end; font-variant-numeric: tabular-nums; color: var(--color-text-muted); }
+  .lr-fb { display: flex; flex-direction: column; gap: 6px; margin-block-end: 8px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
+  .lr-fb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .lr-fb-row input { flex: 1 1 160px; min-width: 0; }
+  .lr-readers-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block-end: 10px; }
+  .lr-readers-bar h2 { margin: 0 auto 0 0; }
+  .lr-readers-bar input[type=search] { inline-size: min(100%, 240px); }
+  .lr-readers-bar select { inline-size: auto; }
+  .lr-prog { display: inline-block; inline-size: 90px; block-size: 8px; margin-inline-end: 8px; border-radius: 4px; background: var(--color-surface-secondary); overflow: hidden; vertical-align: middle; }
+  .lr-prog i { display: block; block-size: 100%; background: var(--color-primary); }
+  .lr-an-busy { opacity: .6; transition: opacity .15s; }
+}

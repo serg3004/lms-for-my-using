@@ -349,7 +349,7 @@ for (const width of [375, 1440]) for (const [screen, path] of [
   test(`longread settings in ${screen} are responsive at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await openLongreadEntrypoints(page, { enabled: true, path });
-    await expect(page.getByRole('checkbox', { name: 'Лонгрид-уроки включены для организации' })).toBeChecked();
+    await expect(page.getByRole('checkbox', { name: 'Лонгриды включены для организации' })).toBeChecked();
     await expectNoPageOverflow(page);
     await expectVisualMatch(page, `longread-settings-${screen}-${width}`, false, { maxDiffPixels: 3000 });
   });
