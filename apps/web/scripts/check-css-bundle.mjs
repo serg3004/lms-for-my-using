@@ -46,7 +46,8 @@ const assetDirectory = new URL('../dist/assets/', import.meta.url);
 // Bumped 168 KiB -> 172 KiB in PR 638: editor header, segmented device switch, chapter tools, chapter banner and the floating formatting bar.
 // Bumped 172 KiB -> 174 KiB in PR 640: reader banner, contents card with chapter statuses, preview switches.
 // Bumped 174 KiB -> 178 KiB in PR 641: analytics (numbers, two-column cards, bars, readers list) and the organization setting; the budget had ~0.7 KB left.
-const maximumCssBytes = 178 * 1024;
+// Bumped 178 KiB -> 182 KiB: the block gallery dialog with icon tiles, own colours of a longread (page, text, headings) and the redrawn characters.
+const maximumCssBytes = 182 * 1024;
 
 const cssAssets = (await readdir(assetDirectory)).filter((file) => file.endsWith('.css'));
 
