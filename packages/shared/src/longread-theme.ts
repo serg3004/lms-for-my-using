@@ -58,6 +58,8 @@ export const longreadThemeSchema = z.object({
   if (theme.accent && !accentReadable(theme.accent)) context.addIssue({ code: 'custom', path: ['accent'], message: 'Accent colour is too light: contrast with white must be at least 4.5' });
 });
 export type LongreadTheme = z.infer<typeof longreadThemeSchema>;
+/** A longread without its own accent still has its own colour: it never takes the accent of the LMS appearance. */
+export const LONGREAD_DEFAULT_ACCENT = '#4F46E5';
 export const DEFAULT_LONGREAD_THEME: LongreadTheme = { accent: null, headingFont: systemFont, bodyFont: systemFont };
 
 /** The accent is used for links, marks and buttons with white text, so it has to be readable on white. */

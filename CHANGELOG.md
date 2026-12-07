@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1268 · Changed · Own look of a longread
+
+- RU · У лонгрида теперь своё оформление: цвета и шрифты не зависят от «Оформления» всего ЛМС. Если автор не выбрал цвет, лонгрид использует собственный индиго, от него считаются кнопки, полоса прогресса, метки и баннер главы. В панели «Оформление» лонгрида появились шесть готовых тем: Индиго, Синяя, Зелёная, Тёплая, Ягодная и Строгая.
+- EN · A longread now has its own look: its colours and fonts no longer depend on the appearance of the whole LMS. When the author has not chosen a colour, the longread uses its own indigo, and buttons, the progress bar, marks and the chapter banner follow it. The longread Appearance panel has six ready-made themes: Indigo, Blue, Green, Warm, Berry and Strict.
+- KK · Лонгридтің енді өз безендіруі бар: түстері мен қаріптері бүкіл ЛМС «Рәсімдеуіне» тәуелді емес. Автор түс таңдамаса, лонгрид өз индигосын қолданады, түймелер, прогресс жолағы, белгілер және тарау баннері соған сәйкес болады. Лонгридтің «Рәсімдеу» панелінде алты дайын тақырып бар: Индиго, Көк, Жасыл, Жылы, Жидек және Қатаң.
+- ZH · 长文阅读现在有自己的样式：颜色和字体不再受整个 LMS 外观影响。作者未选择颜色时，长文阅读使用自己的靛蓝色，按钮、进度条、标记和章节横幅都随之变化。长文阅读的“外观”面板新增六个现成主题：靛蓝、蓝色、绿色、暖色、莓红和严谨。
+
 ## PR 641 · Changed · Longread analytics and organization setting
 
 - RU · Аналитика лонгрида стала как в макете: показатели в один ряд, главы и упражнения рядом, столбики «Где задерживаются», «Что открывают» и «Где бросают», отзывы читателей с ответом в строке, список «Кто читает» с поиском по имени, фильтром по статусу и страницами. Администратор может нажать «Заставить пройти заново» прямо на странице. Настройка «Лонгриды включены для организации» получила подсказку и плашку состояния и показывает, задана ли тема по умолчанию.

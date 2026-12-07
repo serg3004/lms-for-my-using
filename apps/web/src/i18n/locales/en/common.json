@@ -4955,6 +4955,7 @@
     }
   },
   "longreadSettings": {
+    "ownLook": "Every longread has its own look: colours and fonts do not depend on the appearance of the whole LMS.",
     "enableHint": "Authors see the “Longreads” section and the “Add longread” button in course lessons.",
     "noteOn": "Enabled. New longreads can be created in the library and in courses.",
     "noteOff": "Disabled. Existing longreads are kept but readers cannot open them.",
@@ -5057,6 +5058,8 @@
     "failed": "The longread exchange failed. Try again."
   },
   "longreadTheme": {
+    "presetsLabel": "Ready-made longread themes",
+    "presets": {"indigo": "Indigo", "blue": "Blue", "green": "Green", "warm": "Warm", "berry": "Berry", "strict": "Strict"},
     "title": "Appearance",
     "help": "The colour and fonts apply in reading and in preview. A colour that is hard to read is not applied.",
     "accent": "Accent colour",

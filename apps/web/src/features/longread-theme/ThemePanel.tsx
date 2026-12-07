@@ -12,6 +12,15 @@ import { MotionFields } from '../longread-motion/MotionFields.js';
 
 /** Quick accent colours: every one reads on white (AA). */
 export const ACCENT_SWATCHES = ['#1565C0', '#2E7D32', '#C62828', '#6A1B9A', '#00695C', '#8D4B00'] as const;
+/** Ready-made looks of a longread: its own accent and fonts, independent of the appearance of the whole LMS. */
+export const THEME_PRESETS = [
+  { key: 'indigo', accent: '#4F46E5', heading: 'system', body: 'system' },
+  { key: 'blue', accent: '#1565C0', heading: 'system', body: 'system' },
+  { key: 'green', accent: '#2E7D32', heading: 'rounded', body: 'system' },
+  { key: 'warm', accent: '#8D4B00', heading: 'serif', body: 'serif' },
+  { key: 'berry', accent: '#6A1B9A', heading: 'serif', body: 'system' },
+  { key: 'strict', accent: '#00695C', heading: 'mono', body: 'system' },
+] as const;
 /** Light tints for a chapter background: dark page text stays readable on every one. */
 export const BACKGROUND_SWATCHES = ['#FFF4E0', '#E8F5E9', '#E3F2FD', '#F3E5F5', '#FFEBEE', '#F5F5F5'] as const;
 
@@ -59,6 +68,12 @@ export function ThemePanel({ lessonId, theme, canSetDefault, onChange }: { lesso
   return <details className="admin-card lr-theme" style={{ marginBlock: 12, minWidth: 0 }}>
     <summary style={{ minHeight: 44 }}>{t('longreadTheme.title')}</summary>
     <p>{t('longreadTheme.help')}</p>
+    <div role="group" aria-label={t('longreadTheme.presetsLabel')} className="lr-theme__row">
+      {THEME_PRESETS.map((preset) => <button key={preset.key} type="button" className="ds-button ds-button--secondary ds-button--sm" aria-pressed={(current.accent ?? '').toUpperCase() === preset.accent.toUpperCase() && current.headingFont.kind === 'preset' && current.headingFont.preset === preset.heading}
+        onClick={() => onChange({ ...current, accent: preset.accent, headingFont: { kind: 'preset', preset: preset.heading }, bodyFont: { kind: 'preset', preset: preset.body } })}>
+        <span aria-hidden="true" style={{ display: 'inline-block', inlineSize: 12, blockSize: 12, borderRadius: 6, marginInlineEnd: 6, background: preset.accent }} />{t(`longreadTheme.presets.${preset.key}`)}
+      </button>)}
+    </div>
     <ColorField label={t('longreadTheme.accent')} showLabel value={current.accent ?? undefined} swatches={ACCENT_SWATCHES} fallback="#1565C0"
       onChange={(color) => { if (accentReadable(color)) { setRejected(null); onChange({ ...current, accent: color }); } else setRejected(color); }}
       onUnset={() => { setRejected(null); onChange({ ...current, accent: null }); }} />
