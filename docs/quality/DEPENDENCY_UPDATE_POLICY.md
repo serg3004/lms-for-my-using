@@ -263,6 +263,15 @@ A dependency PR should include:
 For a major stage, also include the canonical GitHub work item, upstream migration guide,
 compatibility findings, rollout/rollback decision, and before/after verification.
 
+## Pinned transitive dependencies
+
+A transitive dependency may be pinned in `pnpm.overrides` of the root `package.json` when a newer version breaks a verified behaviour and no fixed
+release exists yet. Each pin is listed here with the reason and the condition to remove it.
+
+| Package | Pinned to | Reason | Remove when |
+| --- | --- | --- | --- |
+| `prosemirror-view` | `1.44.0` | 1.44.1 (pulled in by the Tiptap 3.35.1 group) loses the text selection that the checklist rename and the test editor set on a field: `checklist-rename`, `longread-editor` and `assessment-editor` browser tests fail. | A later `prosemirror-view` release passes those tests (try it by removing the pin and running the browser tests). |
+
 ## Non-goals
 
 This policy does not:
