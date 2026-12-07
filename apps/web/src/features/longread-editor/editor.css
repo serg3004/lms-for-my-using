@@ -114,10 +114,12 @@
     font-size: clamp(1rem, 3vw, 1.25rem);
   }
 
-  .lr-preview-switch { display: inline-flex; gap: 4px; padding: 2px; border: 1px solid var(--color-border); border-radius: 10px; }
-  .lr-preview-icon { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 8px; color: var(--color-text); background: transparent; cursor: pointer; }
+  .lr-preview-switch { display: inline-flex; border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); overflow: hidden; background: var(--color-surface); }
+  .lr-preview-icon { min-height: 44px; padding: 6px 11px; border: 0; border-radius: 0; background: none; color: var(--color-text-muted); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
   .lr-preview-icon[aria-pressed='true'] { color: var(--color-on-primary); background: var(--color-primary); }
+  @media (width >= 760px) and (pointer: fine) { .lr-preview-icon { min-height: 0; } }
   .lr-preview-toolbar > .lr-preview-copy { flex: 0 1 auto; min-height: 44px; padding-inline: 12px; font-size: var(--text-sm); }
+  .lr-preview-toolbar > .lr-preview-check { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: var(--text-sm); }
   .lr-preview-address { flex: 1 1 14rem; min-width: 0; min-height: 44px; }
   .lr-preview-stage { display: flex; justify-content: center; min-width: 0; padding: 8px; }
   .lr-device-plain, .lr-device-frame { box-sizing: border-box; max-width: 100%; min-width: 0; color: var(--color-text); }
@@ -128,10 +130,10 @@
   .lr-preview-stage[data-device='tablet'] .lr-device-screen { block-size: min(75vh, 1024px); }
 
   .lr-preview-toolbar > button {
-    flex: 0 0 44px;
+    flex: 0 0 auto;
     min-height: 44px;
-    padding-inline: 0;
-    font-size: 1.25rem;
+    padding-inline: 12px;
+    font-size: var(--text-sm);
   }
 
   @media (hover: hover) and (pointer: fine) and (width >= 760px) {

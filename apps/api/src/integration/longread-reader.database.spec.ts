@@ -78,6 +78,25 @@ describe('longread reader and side-effect-free preview (PR 385) — database', (
     }
     expect(await activity()).toEqual(before); expect(await drafts.getDraft(lessonId, org)).toEqual(draft);
   });
+  it('checking the conditions in the preview shows what a reader who has just started sees and stores nothing', async () => {
+    const before = await activity();
+    const value = await controller.preview(lessonId, { chapterId: chapterIds[1], check: 'true' }, await request(admin, controller.preview)) as { preview: boolean; navigation: { chapter: string; allowedAnchors: string[] }; chapters: { blocks: unknown[] }[]; completion: { chapters: { accessible: boolean }[] } };
+    // Sequential reading: only the first chapter is open, so the asked-for chapter two falls back to chapter one and chapter two has no content.
+    expect(value.preview).toBe(true); expect(value.navigation.allowedAnchors).toEqual([anchors[0]]); expect(value.navigation.chapter).toBe(anchors[0]);
+    expect(value.completion.chapters.map((chapter) => chapter.accessible)).toEqual([true, false, false]);
+    expect(value.chapters[1]!.blocks).toHaveLength(0); expect(value.chapters[0]!.blocks.length).toBeGreaterThan(0);
+    // Finishing chapter one in the preview window opens chapter two; the window keeps the state, the database sees nothing.
+    const done = await controller.preview(lessonId, { check: 'true', action: 'complete', chapter: anchors[0] }, await request(admin, controller.preview)) as { previewState: { completed: string[] }; navigation: { allowedAnchors: string[] }; chapters: { blocks: unknown[] }[] };
+    expect(done.previewState.completed).toEqual([anchors[0]]); expect(done.navigation.allowedAnchors).toEqual([anchors[0], anchors[1]]);
+    const state = Buffer.from(JSON.stringify(done.previewState)).toString('base64url');
+    const second = await controller.preview(lessonId, { check: 'true', state, chapter: anchors[1] }, await request(admin, controller.preview)) as { navigation: { chapter: string }; chapters: { blocks: unknown[] }[] };
+    expect(second.navigation.chapter).toBe(anchors[1]); expect(second.chapters[1]!.blocks.length).toBeGreaterThan(0);
+    // A step that is not allowed is not accepted: chapter three cannot be finished before chapter two.
+    const refused = await controller.preview(lessonId, { check: 'true', state, action: 'complete', chapter: anchors[2] }, await request(admin, controller.preview)) as { previewState: { completed: string[] } };
+    expect(refused.previewState.completed).toEqual([anchors[0]]);
+    expect(await activity()).toEqual(before);
+  });
+
   it('applies the real role and instructor course guards; preview never exposes a foreign/hidden chapter', async () => {
     await expect(request(learner, controller.preview)).rejects.toBeInstanceOf(ForbiddenException);
     await expect(request(unassignedInstructor, controller.preview)).rejects.toBeInstanceOf(NotFoundException);

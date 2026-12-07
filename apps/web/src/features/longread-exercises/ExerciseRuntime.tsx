@@ -20,7 +20,7 @@ export function exerciseError(cause: unknown): string {
   }
   return 'longreadExercises.requestFailed';
 }
-export function ExerciseRuntime({ data, children }: { data: LongreadReaderDocument; children: ReactNode }) {
+export function ExerciseRuntime({ data, onPreviewAnswer, children }: { data: LongreadReaderDocument; onPreviewAnswer?: (blockId: string, correct: boolean) => void; children: ReactNode }) {
   const { t } = useTranslation(), completion = useCompletion();
   const session = useOptionalSession(), userId = session?.currentUser?.id ?? null;
   const enabled = data.chapters.some((chapter) => chapter.blocks.some((block) => block.type === 'exercise' && !block.hidden));
@@ -40,7 +40,11 @@ export function ExerciseRuntime({ data, children }: { data: LongreadReaderDocume
   useEffect(() => { void reload(); }, [reload, data.navigation.chapter]);
   const value: Runtime = { lessonId: data.lessonId, version: data.version, preview: data.preview, userId, state, loading, error, reload,
     submit: async (blockId, requestId, expectedAttempt, answer) => {
-      if (data.preview) return previewLongreadExercise(data.lessonId, blockId, data.draftRevision ?? 0, answer);
+      if (data.preview) {
+        const result = await previewLongreadExercise(data.lessonId, blockId, data.draftRevision ?? 0, answer);
+        onPreviewAnswer?.(blockId, !!result.isCorrect && !result.pendingReview);
+        return result;
+      }
       if (data.version === null) throw new Error('No published version');
       const next = await submitLongreadExercise(data.lessonId, blockId, { version: data.version, requestId, expectedAttempt, answer });
       if (active.current) { reads.current++; setLoading(false); setState(next); setError(''); }
