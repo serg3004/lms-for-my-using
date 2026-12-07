@@ -2,10 +2,9 @@
 @layer features {
   .lr-themed{font-family:var(--lr-body)}
   .lr-themed :is(h1,h2,h3,h4){font-family:var(--lr-heading)}
-  .lr-accent{--color-primary:var(--lr-accent-light);--color-on-primary:#fff}
-  [data-theme=dark] .lr-accent{--color-primary:var(--lr-accent-dark);--color-on-primary:#10131a}
+  .lr-accent{--color-primary:var(--lr-accent-light);--color-primary-hover:color-mix(in srgb,var(--lr-accent-light) 85%,#000);--color-accent-soft:color-mix(in srgb,var(--lr-accent-light) 12%,#fff);--color-accent-muted:var(--color-accent-soft);--color-accent-strong:color-mix(in srgb,var(--lr-accent-light) 80%,#000);--color-on-primary:#fff}
+  [data-theme=dark] .lr-accent,[data-preview-theme=dark] .lr-accent{--color-primary:var(--lr-accent-dark);--color-primary-hover:var(--lr-accent-dark);--color-accent-soft:color-mix(in srgb,var(--lr-accent-dark) 20%,#0f172a);--color-accent-muted:var(--color-accent-soft);--color-accent-strong:var(--lr-accent-dark);--color-on-primary:#10131a}
   [data-preview-theme=light] .lr-accent{--color-primary:var(--lr-accent-light);--color-on-primary:#fff}
-  [data-preview-theme=dark] .lr-accent{--color-primary:var(--lr-accent-dark);--color-on-primary:#10131a}
   .lr-bg{padding:16px;border-radius:12px;background:var(--lr-bg)}
   [data-theme=dark] .lr-bg{background:color-mix(in srgb,var(--lr-bg) 16%,transparent)}
   [data-preview-theme=light] .lr-bg{background:var(--lr-bg)}

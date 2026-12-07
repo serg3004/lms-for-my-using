@@ -43,7 +43,8 @@ describe('safe longread reader and contents', () => {
     expect(root.querySelector<HTMLElement>('article .lr-bg')?.style.getPropertyValue('--lr-bg')).toBe('#FFF4E0');
     const broken = { ...themed, settings: { ...themed.settings, theme: { accent: '#FFEB3B' } }, chapters: [{ ...themed.chapters[0]!, background: 'url(javascript:1)' }] };
     root.innerHTML = renderToStaticMarkup(<LongreadReader data={broken as never} onNavigate={() => {}} />);
-    expect(root.querySelector('section.longread-reader')!.className).not.toContain('lr-themed'); expect(root.querySelector('.lr-bg')).toBeNull();
+    // A broken accent is dropped, and the longread keeps its own default colour, not the LMS one.
+    expect(root.querySelector<HTMLElement>('section.longread-reader')!.style.getPropertyValue('--lr-accent-light')).toBe('#4F46E5'); expect(root.querySelector('.lr-bg')).toBeNull();
     expect(root.querySelector('style')).toBeNull();
   });
   it.each(['javascript:alert(1)', 'data:text/html,hi', 'vbscript:bad'])('refuses a dangerous run URL: %s', (href) => {

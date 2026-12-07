@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import './theme.css';
-import { accentOnDark, chapterBackgroundSchema, fontFamilyOf, longreadThemeSchema, type LongreadTheme } from '@lms/shared/longread-theme';
+import { accentOnDark, chapterBackgroundSchema, DEFAULT_LONGREAD_THEME, fontFamilyOf, LONGREAD_DEFAULT_ACCENT, longreadThemeSchema, type LongreadTheme } from '@lms/shared/longread-theme';
 
 type Vars = CSSProperties & Record<`--${string}`, string>;
 
@@ -14,13 +14,15 @@ export const readBackground = (raw: unknown): string | null => {
   return parsed.success ? parsed.data : null;
 };
 
-/** The class and the CSS variables of a themed reader; the stylesheet decides where each one is used (light, dark, contrast). */
-export function themeProps(raw: unknown): { className: string; style: Vars } | null {
-  const theme = readTheme(raw);
-  if (!theme) return null;
-  const style: Vars = { '--lr-heading': fontFamilyOf(theme.headingFont, 'heading'), '--lr-body': fontFamilyOf(theme.bodyFont, 'body') };
-  if (theme.accent) { style['--lr-accent-light'] = theme.accent; style['--lr-accent-dark'] = accentOnDark(theme.accent); }
-  return { className: `lr-themed${theme.accent ? ' lr-accent' : ''}`, style };
+/**
+ * The class and the CSS variables of a themed reader; the stylesheet decides where each one is used (light, dark, contrast).
+ * A longread has its own colours: without an accent of its own it uses the longread default, never the colour of the LMS appearance.
+ */
+export function themeProps(raw: unknown): { className: string; style: Vars } {
+  const theme = readTheme(raw) ?? DEFAULT_LONGREAD_THEME;
+  const accent = theme.accent ?? LONGREAD_DEFAULT_ACCENT;
+  const style: Vars = { '--lr-heading': fontFamilyOf(theme.headingFont, 'heading'), '--lr-body': fontFamilyOf(theme.bodyFont, 'body'), '--lr-accent-light': accent, '--lr-accent-dark': accentOnDark(accent) };
+  return { className: 'lr-themed lr-accent', style };
 }
 /** The address is only ever put into CSS when it is a plain HTTPS address without quotes, brackets or spaces. */
 export const safeFontUrl = (url: string) => /^(?:blob:)?https:\/\/[^\s"'()<>\\]+$/.test(url) ? url : null;

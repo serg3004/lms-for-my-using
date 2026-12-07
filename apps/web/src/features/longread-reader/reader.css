@@ -142,7 +142,7 @@
   @media screen {
     .lr-print-article { --lr-pad: clamp(16px, 4cqi, 34px); max-inline-size: none; padding-block-end: 1.5rem; border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-card); overflow: hidden; }
     .lr-print-article:not(.lr-wide) > :not(.lr-reader-banner) { box-sizing: border-box; max-inline-size: calc(var(--lr-reading-width, 68ch) + 2 * var(--lr-pad)); margin-inline: auto; padding-inline: var(--lr-pad); }
-    .lr-reader-banner { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-block-size: 150px; padding: 26px var(--lr-pad); background: linear-gradient(120deg, #4f46e5, #6d3fe0); color: #fff; }
+    .lr-reader-banner { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-block-size: 150px; padding: 26px var(--lr-pad); background: linear-gradient(120deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 72%, #6d3fe0)); color: var(--color-on-primary, #fff); }
     .lr-print-article .lr-reader-banner [data-chapter-title] { margin: 0; color: inherit; font-size: calc(clamp(1.5rem, 3.5cqi, 2.1rem) * var(--lr-reading-zoom, 1)); }
     .lr-reader-banner .lr-reader-eyebrow { margin: 0; color: inherit; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
   }

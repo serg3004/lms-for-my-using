@@ -4950,6 +4950,7 @@
     }
   },
   "longreadSettings": {
+    "ownLook": "每篇长文阅读都有自己的样式：颜色和字体不受整个 LMS 外观影响。",
     "title": "长文阅读",
     "help": "此设置适用于组织中的所有课程。启用后，打开课程并选择“添加长文阅读”。",
     "loadError": "无法加载长文阅读设置。请重试。",
@@ -5045,6 +5046,8 @@
     "failed": "长文交换失败，请重试。"
   },
   "longreadTheme": {
+    "presetsLabel": "长文阅读现成主题",
+    "presets": {"indigo": "靛蓝", "blue": "蓝色", "green": "绿色", "warm": "暖色", "berry": "莓红", "strict": "严谨"},
     "title": "外观",
     "help": "颜色和字体在阅读和预览中生效。可读性差的颜色不会被应用。",
     "accent": "强调色",

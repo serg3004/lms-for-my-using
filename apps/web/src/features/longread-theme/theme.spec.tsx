@@ -5,7 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { accentReadable, chapterBackgroundReadable } from '@lms/shared/longread-theme';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { documentValid, editableBlock } from '../longread-editor/model.js';
-import { ACCENT_SWATCHES, BACKGROUND_SWATCHES, ChapterBackground, ThemePanel } from './ThemePanel.js';
+import { ACCENT_SWATCHES, BACKGROUND_SWATCHES, ChapterBackground, THEME_PRESETS, ThemePanel } from './ThemePanel.js';
 import { readBackground, readTheme, safeFontUrl, themeProps } from './model.js';
 import { TEMPLATE_IDS, buildTemplate, type TemplateTexts } from './templates.js';
 
@@ -23,12 +23,13 @@ const hex = (label: string) => container.querySelector<HTMLInputElement>(`input[
 
 describe('PR 557 theme data', () => {
   it('turns a valid theme into variables and ignores an invalid one', () => {
-    expect(themeProps(undefined)).toBeNull(); expect(themeProps({ accent: 'red' })).toBeNull(); expect(themeProps({ css: 'x' })).toBeNull();
+    // A missing or broken theme never falls back to the colour of the LMS appearance: the longread default is used.
+    for (const broken of [undefined, { accent: 'red' }, { css: 'x' }]) expect(themeProps(broken).style['--lr-accent-light']).toBe('#4F46E5');
     const props = themeProps({ accent: '#1565C0', headingFont: { kind: 'preset', preset: 'serif' }, bodyFont: { kind: 'custom', fileId: id, name: 'Own', rightsConfirmed: true } })!;
     expect(props.className).toBe('lr-themed lr-accent');
     expect(props.style['--lr-accent-light']).toBe('#1565C0'); expect(props.style['--lr-accent-dark']).toMatch(/^#[0-9A-F]{6}$/);
     expect(props.style['--lr-body']).toMatch(/^"lr-font-body"/); expect(props.style['--lr-heading']).toMatch(/serif/);
-    expect(themeProps({})!.className).toBe('lr-themed'); expect(readTheme(null)).toBeNull();
+    expect(themeProps({}).className).toBe('lr-themed lr-accent'); expect(readTheme(null)).toBeNull();
   });
   it('accepts a background only when the page text stays readable, and a font address only when it is a plain HTTPS address', () => {
     expect(readBackground('#FFF4E0')).toBe('#FFF4E0'); expect(readBackground('#1B2A41')).toBeNull(); expect(readBackground('red')).toBeNull();
@@ -66,6 +67,13 @@ describe('PR 557 theme panel', () => {
     await act(async () => root.render(<ThemePanel lessonId="longread:1" theme={undefined} canSetDefault={false} onChange={onChange} {...props} />));
     return onChange;
   };
+  it('has ready-made themes with readable accents; one click sets the accent and fonts of the longread only', async () => {
+    for (const preset of THEME_PRESETS) expect(accentReadable(preset.accent)).toBe(true);
+    const onChange = await open();
+    const warm = [...document.querySelectorAll('button')].find((button) => button.textContent === 'Тёплая')!;
+    await act(async () => warm.click());
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ accent: '#8D4B00', headingFont: { kind: 'preset', preset: 'serif' }, bodyFont: { kind: 'preset', preset: 'serif' } }));
+  });
   it('applies a readable accent and refuses one that is too light, with a message', async () => {
     const onChange = await open();
     await type(hex('Акцентный цвет'), '#FFEB3B');
