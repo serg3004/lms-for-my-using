@@ -8,7 +8,7 @@ export type Lesson = { id: string; title: string; order: number };
 export type AssessmentStatus = 'draft' | 'published' | 'archived';
 export type AssessmentMode = 'graded' | 'survey';
 export type Assessment = { id: string; mode?: AssessmentMode; courseId?: string | null; folderId?: string | null; isLongreadExercise?: boolean; title: string; slug: string; description: string | null; passingScore: number; maxAttempts: number | null; timeLimitMinutes?: number | null; availableAfterCourseCompletion: boolean; passMessage: string | null; failMessage: string | null; showCorrectAnswers: boolean; randomizeOrder: boolean; status: string };
-export type QuestionType = ApiQuestionType;
+type QuestionType = ApiQuestionType;
 export type Question = { id: string; organizationId: string; type: QuestionType; definition?: QuestionDefinition | null; title: string; text: string | null; points: number; order: number };
 export type AnswerOption = { id: string; text: string | null; imageUrl: string | null; isCorrect: boolean; order: number };
 export type SaveState = { status: 'idle' | 'saving' | 'error'; message?: string };
@@ -70,63 +70,9 @@ export function mapAssessmentForm(form: AssessmentForm, fallbackSlug = ''): Vali
   return { mode: form.mode, title, slug, description: form.description.trim() || null, passingScore, maxAttempts, ...(timeLimitMinutes !== null ? { timeLimitMinutes } : {}), availableAfterCourseCompletion: form.availableAfterCourseCompletion, passMessage: form.passMessage.trim() || null, failMessage: form.failMessage.trim() || null, showCorrectAnswers: form.showCorrectAnswers, randomizeOrder: form.randomizeOrder, status: form.status };
 }
 
-export function appendOption(options: Record<string, AnswerOption[]>, questionId: string, option: AnswerOption) {
-  return { ...options, [questionId]: [...(options[questionId] ?? []), option] };
-}
-
-export function replaceOption(options: Record<string, AnswerOption[]>, questionId: string, updated: AnswerOption) {
-  return { ...options, [questionId]: (options[questionId] ?? []).map((option) => (option.id === updated.id ? updated : option)) };
-}
-
-export function removeOption(options: Record<string, AnswerOption[]>, questionId: string, optionId: string) {
-  return { ...options, [questionId]: (options[questionId] ?? []).filter((option) => option.id !== optionId) };
-}
-
-export type QuestionUpdatePayload = { title: string; type: QuestionType; points: number };
-export function buildQuestionUpdatePayload(title: string, type: QuestionType, points: string): QuestionUpdatePayload | null {
-  const trimmedTitle = title.trim();
-  if (!trimmedTitle) return null;
-  return { title: trimmedTitle, type, points: Number(points) || 1 };
-}
-
-export type OptionUpdatePayload = { text: string; isCorrect: boolean };
-export function buildOptionUpdatePayload(text: string, isCorrect: boolean): OptionUpdatePayload | null {
-  const trimmedText = text.trim();
-  if (!trimmedText) return null;
-  return { text: trimmedText, isCorrect };
-}
-
-export type QuestionCreatePayload = { organizationId: string; type: QuestionType; definition?: QuestionDefinition | null; title: string; points: number; order: number };
-export function buildQuestionCreatePayload(organizationId: string, type: QuestionType, title: string, points: string, order: number): QuestionCreatePayload | null {
-  const trimmedTitle = title.trim();
-  if (!trimmedTitle) return null;
-  return { organizationId, type, title: trimmedTitle, points: Number(points) || 1, order };
-}
-
-export type OptionCreatePayload = { organizationId: string; text: string; isCorrect: boolean; order: number };
-export function buildOptionCreatePayload(organizationId: string, text: string, isCorrect: boolean, order: number): OptionCreatePayload | null {
-  const trimmedText = text.trim();
-  if (!trimmedText) return null;
-  return { organizationId, text: trimmedText, isCorrect, order };
-}
-
 /** Extracts the user-facing message from an ApiClientError, falling back to a generic message for any other error. */
 export function resolveApiErrorMessage(error: unknown, fallback: string): string {
   return error instanceof ApiClientError ? error.message : fallback;
-}
-
-export function toggleOptionFormTarget(current: string | null, questionId: string): string | null {
-  return current === questionId ? null : questionId;
-}
-
-export type EditQuestionInitialState = { title: string; type: QuestionType; points: string };
-export function buildEditQuestionInitialState(question: Question): EditQuestionInitialState {
-  return { title: question.title, type: question.type, points: String(question.points) };
-}
-
-export type EditOptionInitialState = { text: string; correct: boolean };
-export function buildEditOptionInitialState(option: AnswerOption): EditOptionInitialState {
-  return { text: option.text ?? '', correct: option.isCorrect };
 }
 
 export function getAssessmentBuilderLoadErrorKey(error: unknown): string {
