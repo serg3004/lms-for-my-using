@@ -69,7 +69,8 @@ export function ShareLongreadDialog({ longreadId, onClose }: { longreadId: strin
       <button className="admin-dialog__close" disabled={busy} type="button" aria-label={t('longread.close')} onClick={onClose}>✕</button>
     </div>
     <div className="admin-form">
-      <div className="admin-form__actions">
+      <p className="admin-form__hint">{t('longreadExchange.intro')}</p>
+      <div className="admin-form__actions admin-form__actions--start">
         <Button type="button" variant="secondary" disabled={busy} onClick={() => void prepare('file')}>{t('longreadExchange.download')}</Button>
         <Button type="button" disabled={busy} onClick={() => void prepare('code')}>{t(issued ? 'longreadExchange.replaceCode' : 'longreadExchange.issueCode')}</Button>
       </div>
@@ -85,6 +86,7 @@ export function ShareLongreadDialog({ longreadId, onClose }: { longreadId: strin
       {busy && <p role="status">{t('longreadExchange.working')}</p>}
       {error && <p role="alert" className="admin-form__error">{t(error)}</p>}
     </div>
+    <div className="admin-dialog__footer"><Button type="button" variant="secondary" disabled={busy} onClick={onClose}>{t('longread.close')}</Button></div>
   </Dialog>;
 }
 
