@@ -585,7 +585,7 @@ scope (`lessonsCreate`, admin/assigned instructor) and the organization flag.
   count limit across the document; existing structured-document size limits still apply. Each file is at most
   50 MiB. Images: JPEG/PNG/GIF/WebP; attachments: PDF/DOC/DOCX/PPT/PPTX/XLS/XLSX. Extension and MIME must agree.
 - `GET .../files/:fileId` returns author-visible metadata/scan status, never storage keys or a quarantine URL.
-- `POST .../files/:fileId/content` uploads multipart field `file` through the existing 8 MiB buffered path.
+- `POST .../files/:fileId/content` uploads multipart field `file` through the existing 8 MiB buffered path. The form parser reads the file name as Latin-1, so the API restores the UTF-8 name (`repairUploadedFileName`) before comparing it with the declared `fileName`; a Cyrillic or Chinese name no longer ends in 400 «Uploaded file differs from declared metadata».
   `POST .../files/:fileId/multipart` starts the existing 8 MiB-part direct upload from registered metadata;
   `POST .../multipart/:uploadId/complete` accepts ordered `{ parts: [{ partNumber, etag }] }` (at most seven),
   and `DELETE .../multipart/:uploadId` aborts and marks an unattached reservation rejected. The existing size verification and expired-upload cleanup apply.

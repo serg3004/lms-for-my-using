@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { validateUploadMetadata } from './upload.validation.js';
-import { collectFileIds, isLongreadAttachment, isLongreadFont, normalizeFileId, validateLongreadFileMetadata, validateLongreadObject } from './longread-files.validation.js';
+import { collectFileIds, isLongreadAttachment, isLongreadFont, normalizeFileId, repairUploadedFileName, validateLongreadFileMetadata, validateLongreadObject } from './longread-files.validation.js';
 
 import { compound, officeZip } from '../../integration/longread-files.fixtures.js';
 const read = (bytes: Buffer) => async (start: number, end: number) => bytes.subarray(start, end + 1);
@@ -54,5 +54,15 @@ describe('longread upload policy and bounded content inspection', () => {
     const a = '38600000-0000-4000-8000-00000000000a', b = '38600000-0000-4000-8000-00000000000b';
     expect(normalizeFileId(a.toUpperCase())).toBe(a); expect(normalizeFileId('opaque non-file identifier')).toBeNull();
     expect([...collectFileIds({ cover: { fileId: a.toUpperCase() }, nested: [{ content: { files: [{ fileId: b }, { fileId: a }, { fileId: 'opaque non-file identifier' }] } }] })]).toEqual([a, b]);
+  });
+});
+
+describe('file names read from a multipart form', () => {
+  const asParsed = (name: string) => Buffer.from(name, 'utf8').toString('latin1');
+  it.each(['Снимок экрана.png', 'урок по охране.mp4', 'Фото №1 (копия).jpg', '安全培训.png', 'Алма-Ата ✓.webp'])('restores %s that the form parser read as Latin-1', (name) => {
+    expect(repairUploadedFileName(asParsed(name))).toBe(name);
+  });
+  it.each(['photo.png', 'café.png', 'résumé final.pdf', ''])('leaves %s as it is', (name) => {
+    expect(repairUploadedFileName(name)).toBe(name);
   });
 });

@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1271 · Fixed · Longread photos and videos with Russian file names upload
+
+- RU · Фото и видео с русскими (и любыми не латинскими) именами файлов, например «Снимок экрана.png», больше не отклоняются при загрузке в лонгрид: раньше сервер читал имя не в той кодировке и отвечал ошибкой 400. Администратору: после выкладки загрузить в лонгрид фото «Снимок экрана.png» и видео с русским именем.
+- EN · Photos and videos with Russian (or any non-Latin) file names, for example «Снимок экрана.png», are no longer refused when uploaded into a longread: the server used to read the name in the wrong encoding and answered 400. For an administrator: after the deploy, upload a photo named «Снимок экрана.png» and a video with a Russian name into a longread.
+- KK · Орысша (және кез келген латын емес) файл аттары бар фото мен бейне, мысалы «Снимок экрана.png», лонгридке жүктегенде енді қабылданбай қалмайды: сервер атауды дұрыс емес кодтауда оқып, 400 қатесін қайтаратын. Әкімшіге: жаңартудан кейін лонгридке «Снимок экрана.png» фотосын және орысша атаулы бейнені жүктеп көріңіз.
+- ZH · 俄文（或任何非拉丁文）文件名的照片和视频，例如“Снимок экрана.png”，上传到长文时不再被拒绝：服务器之前以错误的编码读取文件名并返回 400。管理员请注意：部署后向长文上传名为“Снимок экрана.png”的照片和俄文名称的视频。
+
 ## PR 1270 · Added · Longread acceptance on a real stack and dialogs in the mockup frame
 
 - RU · Лонгрид проверяется от создания до аналитики на настоящих базе и хранилище: фото, видео больше 8 МБ, упражнение, условие «Продолжить», назначение, прохождение сотрудником. Окна «Совместная работа» и «Обмен лонгридом» получили рамку макета: заголовок, отступы, пояснение и кнопку «Закрыть». Администратору: после выкладки загрузить фото и видео в лонгрид и убедиться, что оба показываются.
