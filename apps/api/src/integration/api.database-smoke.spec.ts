@@ -1,10 +1,15 @@
 /// <reference types="jest" />
 
 import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 
+import { jest } from '@jest/globals';
 import type { INestApplication } from '@nestjs/common';
+import { ModulesContainer } from '@nestjs/core';
 
+import { ApiExceptionFilter } from '../common/filters/api-exception.filter.js';
 import type { PrismaService } from '../database/prisma.service.js';
+import { UploadService } from '../modules/upload/public.js';
 import { assertSafeTestDatabase } from './database-test-safety.js';
 
 const TEST_JWT_SECRET = 'database-smoke-jwt-secret-32-characters';
@@ -92,6 +97,7 @@ describe('API database smoke', () => {
 
     app = testingModule.createNestApplication();
     app.setGlobalPrefix('api/v1');
+    app.useGlobalFilters(new ApiExceptionFilter());
 
     await app.listen(0, '127.0.0.1');
     baseUrl = await app.getUrl();
@@ -130,6 +136,9 @@ describe('API database smoke', () => {
   afterAll(async () => {
     try {
       for (const tenantId of [organizationId, ...additionalOrganizationIds].filter((id): id is string => Boolean(id))) {
+        await prisma.checklistSession.deleteMany({ where: { organizationId: tenantId } });
+        await prisma.checklistInstance.deleteMany({ where: { organizationId: tenantId } });
+        await prisma.courseMaterial.deleteMany({ where: { organizationId: tenantId } });
         await prisma.progress.deleteMany({ where: { organizationId: tenantId } });
         await prisma.assignment.deleteMany({ where: { organizationId: tenantId } });
         // Tests may create additional users (for example, an instructor). Remove
@@ -392,4 +401,392 @@ describe('API database smoke', () => {
       expect(reusedTokenResponse.status).toBe(401);
     }
   });
+  describe('organization isolation matrix (PR 609)', () => {
+    let own: Awaited<ReturnType<typeof createRecords>>;
+    let foreign: Awaited<ReturnType<typeof createRecords>>;
+    let ownToken: string;
+    let foreignToken: string;
+
+    async function createRecords(tenantId: string, adminId: string, token: string, marker: string) {
+      const passwordOwner = await prisma.user.findUniqueOrThrow({ where: { id: adminId } });
+      const member = await prisma.user.create({
+        data: {
+          organizationId: tenantId,
+          email: `${marker}-member@example.test`,
+          firstName: 'Member',
+          lastName: marker,
+          passwordHash: passwordOwner.passwordHash,
+          memberships: { create: { organizationId: tenantId, role: 'learner' } },
+        },
+      });
+      const course = await prisma.course.create({
+        data: { organizationId: tenantId, title: marker, slug: marker, status: 'published' },
+      });
+      const created = await request('/longreads', token, 'POST', { title: marker });
+      expect(created.status).toBe(201);
+      const longread = await prisma.longread.findUniqueOrThrow({ where: { id: created.body.id } });
+      const [assessment, checklist, folder, notification, material] = await Promise.all([
+        prisma.assessment.create({ data: { organizationId: tenantId, title: marker, slug: marker, createdBy: adminId } }),
+        prisma.checklist.create({ data: { organizationId: tenantId, title: marker, createdBy: adminId } }),
+        prisma.libraryFolder.create({ data: { organizationId: tenantId, name: marker, scope: 'course' } }),
+        prisma.notification.create({ data: { organizationId: tenantId, userId: adminId, type: 'matrix', data: {} } }),
+        prisma.courseMaterial.create({
+          data: {
+            organizationId: tenantId,
+            courseId: course.id,
+            title: marker,
+            slug: marker,
+            fileName: 'matrix.pdf',
+            objectKey: `organizations/${tenantId}/${marker}.pdf`,
+            scanStatus: 'available',
+          },
+        }),
+      ]);
+      await Promise.all([
+        prisma.progress.create({
+          data: { organizationId: tenantId, courseId: course.id, userId: member.id, status: 'in_progress' },
+        }),
+        prisma.assignment.create({
+          data: { organizationId: tenantId, courseId: course.id, userId: member.id },
+        }),
+      ]);
+      return { marker, course, longread, assessment, checklist, folder, member, notification, material };
+    }
+
+    async function login(tenantId: string, email: string) {
+      const response = await fetch(`${baseUrl}/api/v1/auth/login`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ organizationId: tenantId, email, password: TEST_PASSWORD }),
+      });
+      expect(response.ok).toBe(true);
+      return unwrapResponse(await readJson<LoginResponse>(response)).accessToken;
+    }
+
+    function send(path: string, token: string, method = 'GET', body?: object) {
+      return fetch(`${baseUrl}/api/v1${path}`, {
+        method,
+        headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+    }
+
+    async function request(path: string, token: string, method = 'GET', body?: object) {
+      const response = await send(path, token, method, body);
+      const text = await response.text();
+      return { status: response.status, body: text ? JSON.parse(text) : null };
+    }
+
+    async function expectHidden(path: string, method = 'GET', body?: object) {
+      const denied = await request(path, foreignToken, method, body);
+      expect(denied).toMatchObject({ status: 404, body: { statusCode: 404, error: { code: 'NOT_FOUND' } } });
+    }
+
+    beforeAll(async () => {
+      const marker = randomUUID();
+      const tenant = await prisma.organization.create({
+        data: { name: `Matrix ${marker}`, slug: `matrix-${marker}`, longreadEnabled: true },
+      });
+      additionalOrganizationIds.push(tenant.id);
+      await prisma.organization.update({ where: { id: organizationId! }, data: { longreadEnabled: true } });
+      const passwordOwner = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+      const admin = await prisma.user.create({
+        data: {
+          organizationId: tenant.id,
+          email: `matrix-admin-${marker}@example.test`,
+          firstName: 'Matrix',
+          lastName: 'Admin',
+          passwordHash: passwordOwner.passwordHash,
+          memberships: { create: { organizationId: tenant.id, role: 'admin' } },
+        },
+      });
+      [ownToken, foreignToken] = await Promise.all([login(organizationId!, userEmail), login(tenant.id, admin.email)]);
+      [own, foreign] = await Promise.all([
+        createRecords(organizationId!, userId!, ownToken, `own-${marker}`),
+        createRecords(tenant.id, admin.id, foreignToken, `foreign-${marker}`),
+      ]);
+    });
+
+    it.each([
+      ['longread', '/longreads', 'items'],
+      ['course', '/courses', 'items'],
+      ['assessment', '/assessments', null],
+      ['checklist', '/checklists', null],
+      ['member', '/users', 'items'],
+      ['folder', '/library-folders?scope=course', 'folders'],
+      ['notification', '/notifications', null],
+      ['material', '/material-library', null],
+    ] as const)('lists only the caller organization: %s', async (key, path, collection) => {
+      for (const [token, visible, hidden] of [[ownToken, own[key].id, foreign[key].id], [foreignToken, foreign[key].id, own[key].id]]) {
+        const { status, body } = await request(path, token);
+        expect(status).toBe(200);
+        const rows = collection ? body[collection] : body;
+        expect(rows.map(({ id }: { id: string }) => id)).toContain(visible);
+        expect(rows.map(({ id }: { id: string }) => id)).not.toContain(hidden);
+      }
+    });
+
+    it.each([
+      ['longread', '/longreads', ''],
+      ['course', '/courses', ''],
+      ['assessment', '/assessments', ''],
+      ['checklist', '/checklists', ''],
+      ['member', '/users', ''],
+      ['folder', '/library-folders', '/delete-impact'],
+      ['material', '/materials', ''],
+      ['course', '/reports/course-analytics/courses', ''],
+      ['member', '/reports/course-analytics/users', ''],
+    ] as const)('reads only an in-organization record: %s %s', async (key, route, suffix) => {
+      const path = `${route}/${own[key].id}${suffix}`;
+      expect((await request(path, ownToken)).status).toBe(200);
+      await expectHidden(path);
+    });
+
+    it.each([
+      ['/courses', 'course'],
+      ['/assessments', 'assessment'],
+      ['/checklists', 'checklist'],
+      ['/users', 'member'],
+    ] as const)('rejects a foreign organization in the creation body: %s', async (path, key) => {
+      const name = `create-${randomUUID()}`;
+      const payload = key === 'member'
+        ? { email: `${name}@example.test`, firstName: 'New', lastName: name, password: TEST_PASSWORD, role: 'learner' }
+        : { title: name, slug: name };
+      const find = {
+        course: () => prisma.course.findMany({ where: { slug: name }, select: { organizationId: true } }),
+        assessment: () => prisma.assessment.findMany({ where: { slug: name }, select: { organizationId: true } }),
+        checklist: () => prisma.checklist.findMany({ where: { title: name }, select: { organizationId: true } }),
+        member: () => prisma.user.findMany({ where: { email: `${name}@example.test` }, select: { organizationId: true } }),
+      }[key];
+      const refused = await request(path, ownToken, 'POST', { ...payload, organizationId: foreign.course.organizationId });
+      expect(refused).toMatchObject({ status: 403, body: { statusCode: 403, error: { code: 'FORBIDDEN' } } });
+      expect(await find()).toEqual([]);
+      expect((await request(path, ownToken, 'POST', { ...payload, organizationId })).status).toBe(201);
+      expect(await find()).toEqual([{ organizationId }]);
+    });
+
+    function readRecords() {
+      return {
+        longread: () => prisma.longread.findUniqueOrThrow({ where: { id: own.longread.id } }),
+        course: () => prisma.course.findUniqueOrThrow({ where: { id: own.course.id } }),
+        assessment: () => prisma.assessment.findUniqueOrThrow({ where: { id: own.assessment.id } }),
+        checklist: () => prisma.checklist.findUniqueOrThrow({ where: { id: own.checklist.id } }),
+        member: () => prisma.user.findUniqueOrThrow({ where: { id: own.member.id } }),
+        folder: () => prisma.libraryFolder.findUniqueOrThrow({ where: { id: own.folder.id } }),
+        material: () => prisma.courseMaterial.findUniqueOrThrow({ where: { id: own.material.id } }),
+      };
+    }
+
+    it.each([
+      ['longread', '/longreads', 'title'],
+      ['course', '/courses', 'title'],
+      ['assessment', '/assessments', 'title'],
+      ['checklist', '/checklists', 'title'],
+      ['member', '/users', 'firstName'],
+      ['folder', '/library-folders', 'name'],
+      ['material', '/materials', 'title'],
+    ] as const)('refuses foreign updates without changing PostgreSQL: %s', async (key, route, field) => {
+      const read = readRecords()[key];
+      const before = await read();
+      const path = `${route}/${own[key].id}`;
+      const requiredFields = key === 'member' ? { email: own.member.email, lastName: own.member.lastName } : {};
+      await expectHidden(path, 'PATCH', { ...requiredFields, [field]: 'Foreign change' });
+      expect(await read()).toEqual(before);
+      expect((await request(path, ownToken, 'PATCH', { ...requiredFields, [field]: `${own.marker}-updated` })).status).toBe(200);
+      expect(await read()).toMatchObject({ [field]: `${own.marker}-updated` });
+    });
+
+    it('counts and marks only the caller notifications', async () => {
+      const path = `/notifications/${own.notification.id}/read`;
+      const readAt = (id: string) => prisma.notification.findUniqueOrThrow({ where: { id }, select: { readAt: true } });
+      await expectHidden(path, 'PATCH');
+      expect(await readAt(own.notification.id)).toEqual({ readAt: null });
+      expect(await request('/notifications/unread-count', ownToken)).toMatchObject({ status: 200, body: { count: 1 } });
+      expect((await request(path, ownToken, 'PATCH')).status).toBe(200);
+      expect(await readAt(own.notification.id)).toEqual({ readAt: expect.any(Date) });
+      expect((await request('/notifications/read-all', ownToken, 'PATCH')).status).toBe(200);
+      expect(await readAt(foreign.notification.id)).toEqual({ readAt: null });
+    });
+
+    it('lists and exports only the caller courses and hides a foreign report identifier', async () => {
+      const summary = await request('/reports/summary', ownToken);
+      expect(summary.status).toBe(200);
+      const reportedUsers = summary.body.progress.map(({ user }: { user: { id: string } }) => user.id);
+      expect(reportedUsers).toContain(own.member.id);
+      expect(reportedUsers).not.toContain(foreign.member.id);
+      for (const [token, visible, hidden] of [[ownToken, own, foreign], [foreignToken, foreign, own]]) {
+        const list = await request('/reports/course-analytics', token);
+        expect(list.status).toBe(200);
+        expect(list.body.courses).toEqual(expect.arrayContaining([expect.objectContaining({ courseId: visible.course.id })]));
+        expect(list.body.courses).not.toEqual(expect.arrayContaining([expect.objectContaining({ courseId: hidden.course.id })]));
+        const exported = await request('/reports/course-analytics/export?view=courses&format=csv', token);
+        expect(exported.status).toBe(200);
+        expect(exported.body.csv).toContain(visible.marker);
+        expect(exported.body.csv).not.toContain(hidden.marker);
+      }
+      const path = `/reports/course-analytics/export?view=course&courseId=${own.course.id}&format=csv`;
+      expect((await request(path, ownToken)).status).toBe(200);
+      await expectHidden(path);
+    });
+
+    it('exports checklist sessions without rows from the other organization', async () => {
+      for (const records of [own, foreign]) {
+        const { checklist, member } = records;
+        const instance = await prisma.checklistInstance.create({
+          data: { organizationId: checklist.organizationId, checklistId: checklist.id, userId: member.id, status: 'completed' },
+        });
+        await prisma.checklistSession.create({
+          data: {
+            organizationId: checklist.organizationId,
+            instanceId: instance.id,
+            observerId: checklist.createdBy!,
+            status: 'completed',
+            timezone: 'UTC',
+            scheduledAt: new Date(),
+          },
+        });
+      }
+      const path = '/checklist-sessions/export';
+      for (const [token, visible, hidden] of [[ownToken, own, foreign], [foreignToken, foreign, own]]) {
+        const exported = await request(path, token);
+        expect(exported).toMatchObject({ status: 200, body: { rowCount: 1 } });
+        expect(exported.body.csv).toContain(visible.marker);
+        expect(exported.body.csv).not.toContain(hidden.marker);
+      }
+    });
+
+    it('signs an available course file only inside its organization', async () => {
+      const signedUrl = 'https://storage.example.test/matrix.pdf';
+      const sign = jest.spyOn(app.get(UploadService), 'getPresignedUrl').mockResolvedValue(signedUrl);
+      try {
+        const path = `/materials/${own.material.id}/download`;
+        expect(await request(path, ownToken)).toMatchObject({ status: 200, body: { url: signedUrl } });
+        expect(sign).toHaveBeenCalledWith(own.material.objectKey, own.material.fileName, expect.any(Number));
+        await expectHidden(path);
+        expect(sign).toHaveBeenCalledTimes(1);
+      } finally {
+        sign.mockRestore();
+      }
+    });
+
+    it('exports a longread only to its owner inside the organization', async () => {
+      const path = `/longreads/${own.longread.id}/exchange/export`;
+      const exported = await send(path, ownToken);
+      expect(exported.status).toBe(200);
+      expect(exported.headers.get('content-disposition')).toMatch(/attachment.*\.longread/);
+      expect((await exported.arrayBuffer()).byteLength).toBeGreaterThan(0);
+      await expectHidden(path);
+    });
+
+    it('checks the organization before signing a standalone longread attachment', async () => {
+      const document = await prisma.longreadDocument.findUniqueOrThrow({ where: { longreadId: own.longread.id } });
+      const file = await prisma.courseMaterial.create({
+        data: {
+          organizationId: own.longread.organizationId,
+          longreadDocumentId: document.id,
+          title: 'Attachment',
+          slug: randomUUID(),
+          fileName: 'matrix.pdf',
+          mimeType: 'application/pdf',
+          objectKey: `organizations/${own.longread.organizationId}/${randomUUID()}.pdf`,
+          scanStatus: 'available',
+        },
+      });
+      const sign = jest.spyOn(app.get(UploadService), 'getPresignedUrl').mockResolvedValue('https://storage.example.test/longread.pdf');
+      try {
+        const path = `/longreads/${own.longread.id}/files/${file.id}/preview`;
+        expect(await request(path, ownToken)).toMatchObject({ status: 200, body: { url: expect.any(String) } });
+        await expectHidden(path);
+        await expectHidden(`/longreads/${foreign.longread.id}/files/${file.id}/preview`);
+        expect(sign).toHaveBeenCalledTimes(1);
+        expect(sign).toHaveBeenCalledWith(file.objectKey, file.fileName, expect.any(Number));
+      } finally {
+        sign.mockRestore();
+      }
+    });
+
+    it('serves a profile photo only inside the user organization', async () => {
+      const key = `organizations/${own.member.organizationId}/profile-photos/${own.member.id}.webp`;
+      await prisma.user.update({ where: { id: own.member.id }, data: { photoObjectKey: key, photoMimeType: 'image/webp' } });
+      const bytes = Buffer.from('profile photo');
+      const read = jest.spyOn(app.get(UploadService), 'getObjectBytes').mockResolvedValue(bytes);
+      try {
+        const path = `/users/${own.member.id}/photo`;
+        const response = await send(path, ownToken);
+        expect(response.status).toBe(200);
+        expect(response.headers.get('content-type')).toBe('image/webp');
+        expect(Buffer.from(await response.arrayBuffer())).toEqual(bytes);
+        await expectHidden(path);
+        expect(read).toHaveBeenCalledTimes(1);
+        expect(read).toHaveBeenCalledWith(key, expect.any(Number));
+      } finally {
+        read.mockRestore();
+      }
+    });
+
+    it('reads assessment image bytes and signs links only in the caller storage namespace', async () => {
+      const imageId = `${randomUUID()}.png`;
+      const keyFor = (tenantId: string) => `organizations/${tenantId}/assessment-images/${imageId}`;
+      const ownKey = keyFor(own.assessment.organizationId);
+      const foreignKey = keyFor(foreign.assessment.organizationId);
+      const bytes = Buffer.from('assessment image');
+      const storage = app.get(UploadService);
+      const read = jest.spyOn(storage, 'getObjectBytes').mockImplementation(async (key) => key === ownKey ? bytes : null);
+      const sign = jest.spyOn(storage, 'getInlinePresignedUrl').mockImplementation(async (key) => `https://storage.example.test/${key}`);
+      try {
+        const path = `/assessment-images/${imageId}`;
+        const response = await send(`${path}/content`, ownToken);
+        expect(response.status).toBe(200);
+        expect(Buffer.from(await response.arrayBuffer())).toEqual(bytes);
+        await expectHidden(`${path}/content`);
+        expect(read.mock.calls.map(([key]) => key)).toEqual([ownKey, foreignKey]);
+        expect(await request(path, ownToken)).toMatchObject({ status: 200, body: { url: `https://storage.example.test/${ownKey}` } });
+        expect(await request(path, foreignToken)).toMatchObject({ status: 200, body: { url: `https://storage.example.test/${foreignKey}` } });
+      } finally {
+        sign.mockRestore();
+        read.mockRestore();
+      }
+    });
+
+    it('deletes a course file only inside its organization', async () => {
+      const read = readRecords().material;
+      const before = await read();
+      const removeObject = jest.spyOn(app.get(UploadService), 'deleteObject').mockResolvedValue(undefined);
+      try {
+        const path = `/materials/${own.material.id}`;
+        await expectHidden(path, 'DELETE');
+        expect(await read()).toEqual(before);
+        expect(removeObject).not.toHaveBeenCalled();
+        expect((await request(path, ownToken, 'DELETE')).status).toBe(200);
+        expect((await read()).deletedAt).toBeInstanceOf(Date);
+        expect(removeObject).toHaveBeenCalledWith(before.objectKey);
+      } finally {
+        removeObject.mockRestore();
+      }
+    });
+
+    it.each([
+      ['longread', '/longreads'],
+      ['assessment', '/assessments'],
+      ['checklist', '/checklists'],
+      ['folder', '/library-folders'],
+      ['course', '/courses'],
+    ] as const)('refuses foreign deletion without changing PostgreSQL: %s', async (key, route) => {
+      const read = readRecords()[key];
+      const before = await read();
+      const path = `${route}/${own[key].id}`;
+      await expectHidden(path, 'DELETE');
+      expect(await read()).toEqual(before);
+      expect((await request(path, ownToken, 'DELETE')).status).toBe(200);
+      expect((await read()).deletedAt).toBeInstanceOf(Date);
+    });
+
+    it('lists every controller in the isolation matrix or records a reason for its exclusion', async () => {
+      const matrix = await readFile(new URL('../../../../docs/quality/ORGANIZATION_ISOLATION_MATRIX.md', import.meta.url), 'utf8');
+      const registered = [...app.get(ModulesContainer).values()].flatMap((module) => [...module.controllers.values()].map(({ name }) => name));
+      const documented = [...matrix.matchAll(/^\| `(\w+Controller)` \| ([^|\n]+) \|$/gm)].map(([, controller]) => controller);
+      expect(documented.sort()).toEqual([...new Set(registered)].sort());
+    });
+  });
+
 });
