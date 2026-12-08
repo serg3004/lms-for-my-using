@@ -1,0 +1,106 @@
+# Изоляция организаций / Organization isolation / Ұйымдарды оқшаулау / 组织隔离
+
+- **RU** · Матрица PR 609. У двух организаций есть собственные данные и одинаковые роли. Списки и выгрузки проверяются по строкам, отказ по идентификатору — по контракту API, а запрещённая запись — по состоянию PostgreSQL. «—» означает, что для области нет такой операции.
+- **EN** · PR 609 matrix. Both organizations have their own data and matching roles. Tests check returned rows in lists and exports, the API error for denied identifiers, and PostgreSQL state after rejected writes. “—” means the operation does not apply.
+- **KK** · PR 609 матрицасы. Екі ұйымның өз деректері және бірдей рөлдері бар. Тесттер тізімдер мен экспорт жолдарын, бөгде идентификаторға API жауабын және қабылданбаған жазудан кейінгі PostgreSQL күйін тексереді. «—» операцияның қолданылмайтынын білдіреді.
+- **ZH** · PR 609 矩阵。两个组织各有自己的数据，角色相同。测试核对列表与导出的各行、访问外部标识符时的 API 错误，以及写入被拒后 PostgreSQL 的状态。“—”表示该操作不适用。
+
+## Операции / Operations / Операциялар / 操作
+
+[HTTP] · `organization isolation matrix (PR 609)`.
+
+| Область / Area / Сала / 领域 | Список / List / Тізім / 列表 | Чтение / Read / Оқу / 读取 | Изменение / Write / Өзгерту / 修改 | Экспорт / Export / Экспорт / 导出 | Файл / Download / Жүктеу / 下载 |
+| --- | --- | --- | --- | --- | --- |
+| Лонгриды / Longreads / Лонгридтер / 长文 | [HTTP] `GET /longreads` | [HTTP] `GET /longreads/:id` · [longread-acceptance][longread] | [HTTP] `PATCH/DELETE /longreads/:id` | [HTTP] `GET /longreads/:id/exchange/export` · [longread-exchange][exchange] | [HTTP] `GET /longreads/:id/files/:fileId/preview` · [longread-files][longread-files] `download` |
+| Курсы / Courses / Курстар / 课程 | [HTTP] `GET /courses`, `GET /material-library` | [HTTP] `GET /courses/:id`, `GET /materials/:id` | [HTTP] `POST /courses`, `PATCH/DELETE /courses/:id`, `PATCH/DELETE /materials/:id` | [HTTP] `GET /reports/course-analytics/export` | [HTTP] `GET /materials/:id/download` |
+| Тесты / Assessments / Тесттер / 测验 | [HTTP] `GET /assessments` · [assessment-folders][assessment-folders] `library` | [HTTP] `GET /assessments/:id` · [assessment-acceptance][assessments] | [HTTP] `POST /assessments`, `PATCH/DELETE /assessments/:id` · [assessment-acceptance][assessments] `createAttempt` | [assessment-acceptance][assessments] `exportsService.start` | [HTTP] `GET /assessment-images/:id/content`, `GET /assessment-images/:id` |
+| Чек-листы / Checklists / Чек-парақтар / 检查表 | [HTTP] `GET /checklists` · [checklist-instance-transfer][transfers] | [HTTP] `GET /checklists/:id` · [checklist-session-report][sessions] | [HTTP] `POST /checklists`, `PATCH/DELETE /checklists/:id` · [checklist-bulk-actions][bulk] | [HTTP] `GET /checklist-sessions/export` · [checklist-manager-analytics][checklist-export] `exportManagerAnalytics` | [checklist-cover][cover] · [checklist-sheet-photos][photos] · [checklist-voice-notes][voice] |
+| Пользователи / Users / Пайдаланушылар / 用户 | [HTTP] `GET /users` | [HTTP] `GET /users/:id` | [HTTP] `POST /users`, `PATCH /users/:id` | — | [HTTP] `GET /users/:id/photo` |
+| Отчёты / Reports / Есептер / 报表 | [HTTP] `GET /reports/summary`, `GET /reports/course-analytics` | [HTTP] `GET /reports/course-analytics/courses/:courseId`, `GET /reports/course-analytics/users/:userId` | — | [HTTP] `GET /reports/course-analytics/export` | [HTTP] `GET /reports/course-analytics/export?format=csv` |
+| Папки / Folders / Қалталар / 文件夹 | [HTTP] `GET /library-folders` · [checklist-folders][checklist-folders] | [HTTP] `GET /library-folders/:id/delete-impact` | [HTTP] `PATCH/DELETE /library-folders/:id` · [assessment-folders][assessment-folders] · [checklist-folders][checklist-folders] | — | — |
+| Уведомления / Notifications / Хабарландырулар / 通知 | [HTTP] `GET /notifications`, `GET /notifications/unread-count` | — | [HTTP] `PATCH /notifications/:id/read`, `PATCH /notifications/read-all` | — | — |
+
+- **RU** · Прежние тесты уже проверяли чтение курсов и пользователей, отчёты и экспорт тестов, обмен лонгридами, файлы лонгридов и чек-листов и видимость папок. Сценарии [HTTP] добавлены в PR 609. Ссылка на картинку теста формируется в пространстве ключей организации запрашивающего, а чужие байты API не возвращает.
+- **EN** · Existing tests covered course and user reads, assessment reports and exports, longread exchange, longread and checklist files, and folder visibility. PR 609 adds the [HTTP] scenarios. Assessment image links use the caller’s storage namespace, and the API does not return another organization’s bytes.
+- **KK** · Бұрынғы тесттер курстар мен пайдаланушыларды оқуды, тест есептері мен экспортын, лонгридтермен алмасуды, лонгрид пен чек-парақ файлдарын және қалталар көрінуін тексерді. [HTTP] сценарийлері PR 609-да қосылды. Тест суретінің сілтемесі сұраушы ұйымның сақтау кеңістігінде жасалады және API бөгде ұйымның байттарын бермейді.
+- **ZH** · 现有测试覆盖课程和用户读取、测验报表与导出、长文交换、长文和检查表文件，以及文件夹的可见性。PR 609 添加了 [HTTP] 场景。测验图片链接使用请求者组织的存储命名空间，API 不返回其他组织的文件内容。
+
+## Контроллеры / Controllers / Контроллерлер / 控制器
+
+| Контроллер / Controller / Контроллер / 控制器 | Область / Area / Сала / 领域 |
+| --- | --- |
+| `AssessmentAttemptsController` | Тесты и отчёты / Assessments and reports / Тесттер мен есептер / 测验与报表 |
+| `AssessmentFoldersController` | Папки тестов / Assessment folders / Тест қалталары / 测验文件夹 |
+| `AssessmentImagesController` | Файлы тестов / Assessment files / Тест файлдары / 测验文件 |
+| `AssessmentsController` | Тесты / Assessments / Тесттер / 测验 |
+| `ChecklistFoldersController` | Папки чек-листов / Checklist folders / Чек-парақ қалталары / 检查表文件夹 |
+| `ChecklistsController` | Чек-листы и отчёты / Checklists and reports / Чек-парақтар мен есептер / 检查表与报表 |
+| `CourseMaterialsController` | Материалы курсов / Course materials / Курс материалдары / 课程资料 |
+| `CoursesController` | Курсы / Courses / Курстар / 课程 |
+| `LibraryFoldersController` | Папки библиотеки / Library folders / Кітапхана қалталары / 资料库文件夹 |
+| `LongreadEntityController` | Лонгриды / Longreads / Лонгридтер / 长文 |
+| `LongreadEntityFilesController` | Файлы лонгридов / Longread files / Лонгрид файлдары / 长文文件 |
+| `LongreadExchangeController` | Экспорт лонгридов / Longread export / Лонгрид экспорты / 长文导出 |
+| `LongreadFilesController` | Файлы лонгридов в уроках / Longread files in lessons / Сабақтағы лонгрид файлдары / 课时内的长文文件 |
+| `LongreadsController` | Лонгриды в уроках / Longreads in lessons / Сабақтағы лонгридтер / 课时内的长文 |
+| `NotificationsController` | Уведомления / Notifications / Хабарландырулар / 通知 |
+| `ProfileController` | Фотографии пользователей / User photos / Пайдаланушы суреттері / 用户照片 |
+| `ReportsController` | Отчёты / Reports / Есептер / 报表 |
+| `UsersController` | Пользователи / Users / Пайдаланушылар / 用户 |
+
+## Исключения / Exceptions / Ерекшеліктер / 例外
+
+| Контроллер / Controller / Контроллер / 控制器 | Причина / Reason / Себеп / 原因 |
+| --- | --- |
+| `AiController` | Операции ИИ / AI operations / ЖИ операциялары / AI 操作 |
+| `AssessmentFeedbackTemplatesController` | Шаблоны форм обратной связи / Feedback form templates / Кері байланыс үлгілері / 反馈表模板 |
+| `AssessmentQuestionsController` | Банк вопросов и варианты / Question bank and options / Сұрақтар банкі мен жауап нұсқалары / 题库与选项 |
+| `AssignmentsController` | Назначение обучения / Learning assignments / Оқуды тағайындау / 学习任务分配 |
+| `AuditLogController` | Журнал аудита / Audit log / Аудит журналы / 审计日志 |
+| `AuthController` | Вход и сессии / Authentication and sessions / Кіру және сеанстар / 认证与会话 |
+| `CertificatesController` | Сертификаты / Certificates / Сертификаттар / 证书 |
+| `ChangelogController` | Публикация списка изменений продукта / Product changelog publication / Өнім өзгерістерінің тізімін жариялау / 产品更新日志发布 |
+| `ChecklistPublicController` | Гостевой доступ по ключу без учётной записи организации / Guest key access without an organization account / Ұйым тіркелгісінсіз кілтпен кіру / 无组织账号的访客密钥访问 |
+| `CustomRolesController` | Настройка ролей / Role configuration / Рөлдерді баптау / 角色配置 |
+| `DepartmentManagersController` | Руководители подразделений / Department managers / Бөлім басшылары / 部门主管 |
+| `DepartmentMembershipsController` | Членство в подразделениях / Department membership / Бөлім мүшелігі / 部门成员关系 |
+| `DepartmentsController` | Подразделения / Departments / Бөлімдер / 部门 |
+| `EmployeeCardController` | Карточка сотрудника и история структуры / Employee record and structure history / Қызметкер картасы және құрылым тарихы / 员工档案与组织结构历史 |
+| `GroupsController` | Учебные группы / Learning groups / Оқу топтары / 学习小组 |
+| `HealthController` | Состояние сервиса / Service health / Қызмет күйі / 服务健康状态 |
+| `LearnerDashboardController` | Сводка личного обучения / Personal learning dashboard / Жеке оқу жиынтығы / 个人学习面板 |
+| `LessonsController` | Управление уроками курса / Course lesson management / Курс сабақтарын басқару / 课程课时管理 |
+| `LongreadAccessController` | Каталог и правила автоназначения / Catalog and automatic assignment rules / Каталог пен автоматты тағайындау ережелері / 目录与自动分配规则 |
+| `LongreadAssignmentsController` | Выдача доступа, назначение и аналитика чтения / Grants, assignments and reading analytics / Рұқсаттар, тағайындаулар және оқу талдауы / 授权、分配与阅读分析 |
+| `LongreadInteractionsController` | События и обратная связь по чтению / Reading events and feedback / Оқу оқиғалары мен кері байланыс / 阅读事件与反馈 |
+| `ManagerController` | Сводка и настройки команды руководителя / Manager team dashboard and settings / Басшы тобының жиынтығы мен баптаулары / 主管团队面板与配置 |
+| `MaterialMalwareScanController` | Служебный приём вердиктов сканера / Scanner callback / Сканер нәтижесін қабылдау / 扫描器回调 |
+| `MePermissionsController` | Права текущей учётной записи / Current account permissions / Ағымдағы тіркелгі рұқсаттары / 当前账号权限 |
+| `MembershipsController` | Роли и членство в организации / Organization roles and membership / Ұйым рөлдері мен мүшелігі / 组织角色与成员关系 |
+| `MetricsController` | Служебные метрики / Service metrics / Қызмет метрикалары / 服务指标 |
+| `OpenApiController` | Описание API / API description / API сипаттамасы / API 说明 |
+| `OrgExternalReferencesController` | Внешние идентификаторы оргструктуры / Organization structure external references / Ұйым құрылымының сыртқы идентификаторлары / 组织结构外部引用 |
+| `OrgStructureAdminController` | Администрирование оргструктуры / Organization structure administration / Ұйым құрылымын басқару / 组织结构管理 |
+| `OrganizationsController` | Регистрация и настройки организаций / Organization registration and settings / Ұйымдарды тіркеу және баптау / 组织注册与配置 |
+| `PositionCoursesController` | Связи должностей с курсами / Position-to-course mappings / Лауазымдар мен курстар байланысы / 岗位与课程关联 |
+| `PositionsController` | Должности / Positions / Лауазымдар / 岗位 |
+| `ProgressController` | Учёт прохождения / Learning progress tracking / Оқу ілгерілеуін есепке алу / 学习进度跟踪 |
+| `ReportingLinesController` | Связи подчинения / Reporting relationships / Бағыну байланыстары / 汇报关系 |
+| `StandaloneAssessmentsController` | Назначение и выдача доступа к самостоятельным тестам / Standalone assessment assignments and grants / Дербес тесттерді тағайындау және рұқсат беру / 独立测验分配与授权 |
+| `TelegramWebhookController` | Служебный вебхук Telegram / Telegram service webhook / Telegram қызметтік вебхугы / Telegram 服务回调 |
+| `UserFieldsController` | Определения дополнительных полей / Custom field definitions / Қосымша өріс анықтамалары / 自定义字段定义 |
+
+[HTTP]: ../../apps/api/src/integration/api.database-smoke.spec.ts
+[longread]: ../../apps/api/src/integration/longread-acceptance.database.spec.ts
+[exchange]: ../../apps/api/src/integration/longread-exchange.database.spec.ts
+[longread-files]: ../../apps/api/src/integration/longread-files.database.spec.ts
+[assessments]: ../../apps/api/src/integration/assessment-acceptance.database.spec.ts
+[assessment-folders]: ../../apps/api/src/integration/assessment-folders.database.spec.ts
+[checklist-folders]: ../../apps/api/src/integration/checklist-folders.database.spec.ts
+[transfers]: ../../apps/api/src/integration/checklist-instance-transfer.database.spec.ts
+[sessions]: ../../apps/api/src/integration/checklist-session-report.database.spec.ts
+[bulk]: ../../apps/api/src/integration/checklist-bulk-actions.database.spec.ts
+[checklist-export]: ../../apps/api/src/integration/checklist-manager-analytics.database.spec.ts
+[cover]: ../../apps/api/src/integration/checklist-cover.database.spec.ts
+[photos]: ../../apps/api/src/integration/checklist-sheet-photos.database.spec.ts
+[voice]: ../../apps/api/src/integration/checklist-voice-notes.database.spec.ts
