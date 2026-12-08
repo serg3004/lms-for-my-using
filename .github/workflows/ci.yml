@@ -152,6 +152,11 @@ jobs:
       - name: Generate Prisma Client
         run: pnpm --filter @lms/api prisma:generate
 
+      - name: Knip
+        env:
+          KNIP_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: pnpm knip:check
+
       - name: Typecheck
         run: pnpm --recursive typecheck
 

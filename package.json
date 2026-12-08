@@ -15,6 +15,7 @@
     "test:visual": "playwright test --config apps/e2e/playwright.visual.config.ts",
     "agent:preflight": "node scripts/agent-preflight.mjs",
     "agent:preflight:test": "node --test scripts/agent-preflight.test.mjs",
+    "knip:check": "node scripts/check-knip.mjs",
     "security:waivers": "node scripts/validate-security-waivers.mjs",
     "security:artifacts:test": "node --test scripts/security-audit-artifacts.test.mjs",
     "security:hygiene": "node scripts/generate-code-hygiene-report.mjs",
@@ -41,9 +42,10 @@
     "docs:consistency:test": "pnpm changelog:test && node --test scripts/observability-docs.test.mjs scripts/api-contracts-split.test.mjs scripts/docs-staleness.test.mjs scripts/area-contracts.test.mjs scripts/module-passport.test.mjs scripts/docs-drift-report.test.mjs && node --test scripts/docs-consistency.test.mjs scripts/domain-model-map.test.mjs scripts/docs-agent-rules.test.mjs && pnpm docs:integrity:test && pnpm docs:prototype:test && pnpm docs:impact:test"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.65.2",
     "globals": "^17.15.0",
+    "knip": "6.53.0",
     "turbo": "^2.11.13",
     "typescript-eslint": "^8.74.0"
   },

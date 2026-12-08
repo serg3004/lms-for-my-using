@@ -1,0 +1,39 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "include": ["files", "dependencies", "exports", "nsExports", "types", "nsTypes"],
+  "workspaces": {
+    ".": {
+      "entry": [
+        "scripts/**/*.test.mjs",
+        "scripts/longread-mockup-layout.mjs"
+      ],
+      "project": ["*.{js,mjs,cjs,ts}", "scripts/**/*.{js,mjs,cjs,ts}"]
+    },
+    "apps/api": {
+      "entry": [
+        "src/main.ts",
+        "src/**/*.spec.ts",
+        "src/scripts/{admin-demo-seed,background-worker,generate-docs,material-storage-cleanup,migrate-legacy-positions,multipart-upload-cleanup,perf-org-structure-bench,positions-legacy-inventory,session-cleanup,smoke-test}.ts",
+        "scripts/**/*.test.mjs",
+        "prisma.config.ts",
+        "prisma/seed.mjs"
+      ],
+      "project": ["*.{ts,js,mjs,cjs}", "{src,scripts,prisma}/**/*.{ts,js,mjs,cjs}"]
+    },
+    "apps/e2e": {
+      "playwright": {
+        "config": ["playwright*.config.ts"]
+      },
+      "project": ["**/*.{ts,tsx,js,mjs,cjs}"]
+    },
+    "apps/web": {
+      "entry": ["src/main.tsx", "src/offline-reader.tsx", "public/{sw,theme-init}.js"],
+      "project": ["*.{ts,js,mjs,cjs}", "{src,scripts,public}/**/*.{ts,tsx,js,jsx,mjs,cjs}"]
+    },
+    "packages/shared": {
+      "entry": ["src/index.ts"],
+      "project": ["src/**/*.{ts,tsx,js,jsx,mjs,cjs}"],
+      "includeEntryExports": true
+    }
+  }
+}
