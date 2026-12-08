@@ -412,12 +412,14 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     needs: [changes]
-    if: needs.changes.outputs.docs_only != 'true'
     timeout-minutes: 15
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v6
@@ -431,13 +433,45 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
+        if: needs.changes.outputs.docs_only != 'true'
         run: pnpm install --frozen-lockfile
 
+      - name: Install web dependencies
+        if: needs.changes.outputs.docs_only == 'true'
+        run: pnpm --filter @lms/web... install --frozen-lockfile
+
       - name: Generate Prisma Client
+        if: needs.changes.outputs.docs_only != 'true'
         run: pnpm --filter @lms/api prisma:generate
 
       - name: Build
+        if: needs.changes.outputs.docs_only != 'true'
         run: pnpm --recursive build
+
+      - name: Build web
+        if: needs.changes.outputs.docs_only == 'true'
+        run: pnpm --filter @lms/web build
+
+      - name: Web build size
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && hashFiles('apps/web/dist/offline-assets.json') != '' }}
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          merge_base="$(git merge-base "$PR_BASE_SHA" "$PR_HEAD_SHA")"
+          base_dir="$(mktemp -d "$RUNNER_TEMP/web-size.XXXXXX")"
+          git worktree add --quiet --detach "$base_dir" "$merge_base"
+          trap 'git worktree remove --force "$base_dir"' EXIT
+          (
+            cd "$base_dir"
+            pnpm --filter @lms/web... install --frozen-lockfile
+            pnpm --filter @lms/web build
+          )
+          node apps/web/scripts/report-build-size.mjs \
+            "$base_dir/apps/web/dist" apps/web/dist "$merge_base" "$PR_HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Web build size tests
+        run: pnpm --filter @lms/web test:build-size
 
   e2e:
     name: Browser E2E (${{ matrix.shard }}/3)

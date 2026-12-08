@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "pnpm --filter @lms/shared build && tsc -b && vite build && pnpm check:css-bundle",
     "check:css-bundle": "node scripts/check-css-bundle.mjs",
+    "test:build-size": "node --test scripts/report-build-size.test.mjs",
     "lint": "pnpm lint:code && pnpm lint:css",
     "lint:code": "eslint \"src/**/*.{ts,tsx}\"",
     "lint:css": "stylelint \"src/styles/**/*.css\" \"src/features/longread-editor/*.css\" \"src/features/longread-visual/*.css\" \"src/features/longread-theme/*.css\" \"src/features/longread-motion/*.css\" \"src/features/longread-animation/*.css\" \"src/features/longread-image-motion/*.css\" && node scripts/check-css-architecture.mjs",
