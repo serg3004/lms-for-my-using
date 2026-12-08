@@ -47,9 +47,9 @@
 - [x] запрещённые операции не меняют данные, ответ соответствует контракту API
 - [x] новый контроллер без записи в матрице роняет CI
 
-## PR 610 — Опасные конструкции в коде
+## ✅ PR 610 — Опасные конструкции в коде
 
-**Статус:** план.
+**Статус:** выполнено / Implemented / Орындалды / 已实现.
 **Основание:** разрыв 163; `code-hygiene` и CodeQL уже закрывают `eval`, `Function`, `innerHTML`, `dangerouslySetInnerHTML`; пробелы: серверные запросы по пользовательскому URL, сырые SQL (`$queryRawUnsafe`, `$executeRawUnsafe` есть только в тестах и одном скрипте), обход очистки HTML.
 **Цель:** опасный способ нельзя добавить, не заметив.
 **Зависимости:** ESLint, CodeQL, `code-hygiene`.
@@ -60,9 +60,14 @@
 - Существующие нарушения записать исходным списком; исключения точечные, с причиной и датой пересмотра.
 
 **Критерии готовности:**
-- [ ] CI блокирует новые нарушения по трём категориям и показывает файл, строку и способ исправления
-- [ ] допустимые способы проходят проверку
-- [ ] исходный список не растёт
+- [x] CI блокирует новые нарушения по трём категориям и показывает файл, строку и способ исправления
+- [x] допустимые способы проходят проверку
+- [x] исходный список не растёт
+
+- **RU** · Используйте параметризованный SQL Prisma, `richTextSchema` и `descriptionRuns` для форматированного текста, `fetchLinkPreview` для предпросмотра пользовательских ссылок. В CI эталон исключений может только сокращаться относительно целевой ветки. [Эталон исключений](../../../scripts/code-hygiene-exceptions.json)
+- **EN** · Use parameterized Prisma SQL, `richTextSchema` and `descriptionRuns` for rich text, and `fetchLinkPreview` to preview user-supplied links. CI allows the exception inventory only to shrink relative to the target branch. [Exception inventory](../../../scripts/code-hygiene-exceptions.json)
+- **KK** · Параметрленген Prisma SQL, пішімделген мәтін үшін `richTextSchema` және `descriptionRuns`, пайдаланушы сілтемелерін алдын ала қарау үшін `fetchLinkPreview` қолданыңыз. CI жүйесінде ерекшеліктер эталоны мақсатты тармақпен салыстырғанда тек қысқара алады. [Ерекшеліктер эталоны](../../../scripts/code-hygiene-exceptions.json)
+- **ZH** · 请使用参数化的 Prisma SQL，使用 `richTextSchema` 和 `descriptionRuns` 处理富文本，并使用 `fetchLinkPreview` 预览用户提供的链接。CI 仅允许例外清单相对于目标分支缩减。[例外清单](../../../scripts/code-hygiene-exceptions.json)
 
 ## PR 611 — Неиспользуемые файлы, экспорты и зависимости
 

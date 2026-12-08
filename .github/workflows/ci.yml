@@ -93,6 +93,8 @@ jobs:
       - name: Collect code-hygiene report
         id: code-hygiene
         continue-on-error: true
+        env:
+          CODE_HYGIENE_BASE: ${{ github.event.pull_request.base.sha || 'origin/main' }}
         run: pnpm security:hygiene security-audit-artifacts/code-hygiene.json
 
       - name: Upload security audit artifacts
