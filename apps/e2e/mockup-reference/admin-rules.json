@@ -577,6 +577,11 @@
    "name": "studio-test-run",
    "fromPr": 644,
    "appFromPr": null
+  },
+  {
+   "name": "dlg-mmove",
+   "fromPr": 644,
+   "appFromPr": null
   }
  ]
 }
