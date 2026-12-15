@@ -1,14 +1,14 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
-import { openTypedAssessment, typedAssessmentId } from '../fixtures/assessment-typed-compat.js';
+import { openTypedAssessment, typedAssessmentId } from '../../fixtures/assessment-typed-compat.js';
 
 // "Check against the mockup" for the test editor. The rules and the reference come from the artifact "Редактор тестов ЛМС":
-// reference screenshots and the layout of the cards are in apps/e2e/mockup-reference/. A rule listed with a later PR is skipped
+// reference screenshots and the layout of the cards are in apps/e2e/mockup-reference/archive/ (archived in PR 643, not run). A rule listed with a later PR is skipped
 // until that PR; scripts/check-mockup-rules.mjs fails CI when a rule is removed, postponed or `currentPr` goes down.
 // The layout is compared by numbers (columns, position and width of the cards), not pixel by pixel: the content of the test and
 // the shell with its side menu differ from the mockup, so a screenshot would never match, and a number does not drift with fonts.
-const referenceDir = fileURLToPath(new URL('../mockup-reference/', import.meta.url));
+const referenceDir = fileURLToPath(new URL('../../mockup-reference/archive/', import.meta.url));
 type RuleList = { currentPr: number; rules: { name: string; fromPr: number }[] };
 type Reference = Record<string, { columns: number; fill: number; firstRow: { x: number; w: number }[] }>;
 const config = JSON.parse(readFileSync(`${referenceDir}rules.json`, 'utf8')) as RuleList;

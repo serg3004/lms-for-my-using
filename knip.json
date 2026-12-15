@@ -5,7 +5,7 @@
     ".": {
       "entry": [
         "scripts/**/*.test.mjs",
-        "scripts/longread-mockup-layout.mjs"
+        "scripts/archive/longread-mockup-layout.mjs"
       ],
       "project": ["*.{js,mjs,cjs,ts}", "scripts/**/*.{js,mjs,cjs,ts}"]
     },

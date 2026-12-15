@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1280 · Changed · Old mockup references moved to an archive, one index of references
+
+- RU · Старые эталоны экранов («Редактор тестов ЛМС» и «Редактор лонгридов ЛМС») перенесены в архив, их проверки не запускаются. Добавлен указатель `apps/e2e/mockup-reference/INDEX.md`: актуален только эталон «Управление обучением». Работа приложения не меняется, пользователям делать ничего не нужно.
+- EN · The old screen references («Редактор тестов ЛМС» and «Редактор лонгридов ЛМС») are moved to an archive and their checks are not run. An index `apps/e2e/mockup-reference/INDEX.md` is added: only the «Управление обучением» reference is current. The app does not change, nothing is required from users.
+- KK · Экрандардың ескі эталондары («Редактор тестов ЛМС» және «Редактор лонгридов ЛМС») мұрағатқа көшірілді, олардың тексерулері іске қосылмайды. `apps/e2e/mockup-reference/INDEX.md` көрсеткіші қосылды: тек «Управление обучением» эталоны өзекті. Қолданба өзгермейді, пайдаланушыларға ештеңе істеудің қажеті жоқ.
+- ZH · 旧的界面参考原型（«Редактор тестов ЛМС»和«Редактор лонгридов ЛМС»）已移入归档，其检查不再运行。新增索引 `apps/e2e/mockup-reference/INDEX.md`：只有“Управление обучением”是当前参考原型。应用不变，用户无需任何操作。
+
 ## PR 1279 · Added · Plan of the single mockup reference for the admin app
 
 - RU · Добавлен план этапа 26 (PR 643–646): один актуальный эталон «Управление обучением», старые эталоны уходят в архив, затем снимки экранов, спецификация данных и прав, сценарии и сверка в CI. Код приложения не меняется, пользователям делать ничего не нужно.

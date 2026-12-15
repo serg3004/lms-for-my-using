@@ -1,4 +1,4 @@
-/* PR 627: the look of the test editor follows the mockup "Редактор тестов ЛМС" (apps/e2e/mockup-reference/assessment-editor/).
+/* PR 627: the look of the test editor follows the mockup "Редактор тестов ЛМС" (apps/e2e/mockup-reference/archive/assessment-editor/).
    The values are the tokens of the mockup; they apply only inside the wrapper, the other sections of the app keep their theme. */
 .assessment-skin {
   --color-background: #f3f5f9;

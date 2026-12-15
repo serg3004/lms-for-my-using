@@ -1,13 +1,18 @@
-// Fails when a pull request weakens the "check against the mockup" rules (test editor and longread editor):
+// Fails when a pull request weakens the "check against the mockup" rules of the single reference «Управление обучением»
+// (apps/e2e/mockup-reference/admin-rules.json, created in PR 644; the rules of the old references are archived and not run):
 // a rule or a checked screen removed, postponed to a later PR, or `currentPr` lowered.
 // Usage: node scripts/check-mockup-rules.mjs <base-ref>   (e.g. origin/main)
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
-const files = ['apps/e2e/mockup-reference/rules.json', 'apps/e2e/mockup-reference/longread-rules.json'];
+const files = ['apps/e2e/mockup-reference/admin-rules.json'];
 const baseRef = process.argv[2] ?? 'origin/main';
 const problems = [];
 for (const file of files) {
+  if (!existsSync(file)) {
+    console.log(`${file} does not exist yet (it is created in PR 644): nothing to check.`);
+    continue;
+  }
   const now = JSON.parse(readFileSync(file, 'utf8'));
   let base;
   try {

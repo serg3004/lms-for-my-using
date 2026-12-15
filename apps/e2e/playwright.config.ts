@@ -35,6 +35,8 @@ const startApiCommand = [
 
 export default defineConfig({
   testDir: './tests',
+  // Archived specs (mockup references that were replaced by apps/e2e/mockup-reference/admin-app) are not run.
+  testIgnore: '**/archive/**',
   outputDir: '../../test-results',
   fullyParallel: true,
   forbidOnly: ci,
