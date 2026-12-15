@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1279 · Added · Plan of the single mockup reference for the admin app
+
+- RU · Добавлен план этапа 26 (PR 643–646): один актуальный эталон «Управление обучением», старые эталоны уходят в архив, затем снимки экранов, спецификация данных и прав, сценарии и сверка в CI. Код приложения не меняется, пользователям делать ничего не нужно.
+- EN · Added the plan of stage 26 (PR 643–646): one current «Управление обучением» mockup reference, old references move to an archive, then screen snapshots, a data and rights specification, scenarios and a CI comparison. The app code does not change, nothing is required from users.
+- KK · 26-кезеңнің жоспары қосылды (PR 643–646): «Управление обучением» бір өзекті эталоны, ескі эталондар мұрағатқа көшеді, содан кейін экран суреттері, деректер мен құқықтар сипаттамасы, сценарийлер және CI-да салыстыру. Қолданба коды өзгермейді, пайдаланушыларға ештеңе істеудің қажеті жоқ.
+- ZH · 新增第 26 阶段计划（PR 643–646）：统一的“Управление обучением”参考原型，旧参考原型移入归档，随后是屏幕截图、数据与权限规范、场景以及 CI 比对。应用代码不变，用户无需任何操作。
+
 ## PR 1271 · Fixed · Longread photos and videos with Russian file names upload
 
 - RU · Фото и видео с русскими (и любыми не латинскими) именами файлов, например «Снимок экрана.png», больше не отклоняются при загрузке в лонгрид: раньше сервер читал имя не в той кодировке и отвечал ошибкой 400. Администратору: после выкладки загрузить в лонгрид фото «Снимок экрана.png» и видео с русским именем.
