@@ -1,5 +1,7 @@
 # Reference of the longread mockup
 
+> **В архиве с PR 643.** Это старый эталон; актуальный указан в `apps/e2e/mockup-reference/INDEX.md`. Пути ниже даны до переноса: добавляйте `archive/`.
+
 Taken from the artifact "Редактор лонгридов ЛМС" (https://claude.ai/artifact/Nf3t1QDP191vPjTi7CCtUG, version 1, 2026-12-05) in a light theme at 1366 and 1920 px (a few screens are dark or phone-sized, the name says which). The mockup already uses the LMS tokens (`apps/web/src/styles/tokens.css`) and the Manrope font the app serves itself, so the app is brought to the mockup in layout, behaviour and detail, not in colours.
 
 - `longread-editor/<screen>-<width>.png`: what each screen must look like. 27 screens: library (+ create and import dialogs), editor (chapter, selected exercise, selected video, chapter with sections, block gallery, templates, reading settings, look settings, phone width, pictures), dialogs (publish, translations, access, collaboration, exchange, where used), preview (pictures, dark, phone), reader (chapter 1, locked chapter 2, reading preferences), analytics, organisation settings.

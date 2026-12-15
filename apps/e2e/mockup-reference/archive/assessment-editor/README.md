@@ -1,5 +1,7 @@
 # Reference of the test editor mockup
 
+> **В архиве с PR 643.** Это старый эталон; актуальный указан в `apps/e2e/mockup-reference/INDEX.md`. Пути ниже даны до переноса: добавляйте `archive/`.
+
 Taken from the artifact "Редактор тестов ЛМС" (version 2, 2026-12-04, card grid) in a light theme at 1366 and 1920 px. Since PR 627 the screenshots are taken with the real fonts of the mockup (Inter and Space Grotesk, the files the app serves itself).
 
 - `assessment-editor/<tab>-<width>.png`: what the editor must look like. The app is brought to the mockup, not the other way round.

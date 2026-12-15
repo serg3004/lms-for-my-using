@@ -1,17 +1,17 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
-import { longreadEditorServer } from '../fixtures/longread-editor.js';
-import { longreadReaderServer } from '../fixtures/longread-reader.js';
+import { longreadEditorServer } from '../../fixtures/longread-editor.js';
+import { longreadReaderServer } from '../../fixtures/longread-reader.js';
 
 // "Check against the mockup" for the longread module (PR 633). The reference is the artifact "Редактор лонгридов ЛМС":
-// snapshots, the source `mockup.html` and the measured geometry are in apps/e2e/mockup-reference/. The geometry is compared by numbers
+// snapshots, the source `mockup.html` and the measured geometry are in apps/e2e/mockup-reference/archive/ (archived in PR 643, not run). The geometry is compared by numbers
 // (shares of the content width: where the panels stand and how wide they are, the table columns, the smallest text), never pixel by pixel:
 // the app has its own shell with a side menu and real data. A rule or a screen listed with a later PR is skipped until that PR;
 // scripts/check-mockup-rules.mjs fails CI when a rule or a screen is removed, postponed or `currentPr` goes down.
 // LONGREAD_MEASURE=1 writes what the app looks like now to test-results/longread-app-layout.json: that is how the list of differences
 // in docs/product/future/LONGREAD_MOCKUP_PLAN.md was made.
-const referenceDir = fileURLToPath(new URL('../mockup-reference/', import.meta.url));
+const referenceDir = fileURLToPath(new URL('../../mockup-reference/archive/', import.meta.url));
 type Share = { x: number; w: number };
 type Geometry = { fill: number; panels: Record<string, Share>; minFont: number; columns?: string[]; dialog?: { w: number } };
 const config = JSON.parse(readFileSync(`${referenceDir}longread-rules.json`, 'utf8')) as { currentPr: number; rules: { name: string; fromPr: number }[]; screens: { name: string; fromPr: number }[] };
@@ -160,8 +160,8 @@ for (const entry of config.screens) {
         await page.setViewportSize({ width, height: 900 });
         await openers[entry.name]!(page);
         measured[`${entry.name}-${width}`] = await measure(page, entry.name);
-        mkdirSync(`${referenceDir}../../../test-results`, { recursive: true });
-        writeFileSync(`${referenceDir}../../../test-results/longread-app-layout-${entry.name}-${width}.json`, `${JSON.stringify(measured[`${entry.name}-${width}`], null, 2)}\n`);
+        mkdirSync(`${referenceDir}../../../../test-results`, { recursive: true });
+        writeFileSync(`${referenceDir}../../../../test-results/longread-app-layout-${entry.name}-${width}.json`, `${JSON.stringify(measured[`${entry.name}-${width}`], null, 2)}\n`);
       });
     }
   }

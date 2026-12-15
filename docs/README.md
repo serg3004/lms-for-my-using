@@ -98,7 +98,7 @@ Open plans (nothing here is a writable backlog; work items live in GitHub Issues
 
 - documentation plan for all modules (stage 21, PR 603–608): [`DOCUMENTATION_PLAN.md`](./archive/completed-plans/DOCUMENTATION_PLAN.md) (archived)
 - quality and security checks plan (stage 22, PR 609–616): [`product/future/APP_QUALITY_PLAN.md`](./product/future/APP_QUALITY_PLAN.md)
-- single mockup reference «Управление обучением», stage 26, PR 643–646 (archive of old references, snapshots, specification, scenarios; nothing started): [`product/future/ADMIN_MOCKUP_PLAN.md`](./product/future/ADMIN_MOCKUP_PLAN.md)
+- single mockup reference «Управление обучением», stage 26, PR 643–646 (archive of old references, snapshots, specification, scenarios; PR 643 done, the index of references is `apps/e2e/mockup-reference/INDEX.md`): [`product/future/ADMIN_MOCKUP_PLAN.md`](./product/future/ADMIN_MOCKUP_PLAN.md)
 - test editor rework plan (stage 23, PR 619–624): [`ASSESSMENTS_EDITOR_REWORK_PLAN.md`](./archive/completed-plans/ASSESSMENTS_EDITOR_REWORK_PLAN.md) (archived)
 - sign-in pages and appearance rework plan (PR 617): [`LOGIN_PAGES_PLAN.md`](./archive/completed-plans/LOGIN_PAGES_PLAN.md) (archived)
 - owner's open verification list: [`product/future/OWNER_CHECKS.md`](./product/future/OWNER_CHECKS.md)
@@ -112,8 +112,8 @@ Done plans (history, not authority; all in [`archive/completed-plans/`](./archiv
 - standalone longread, stage 16, PR 546–602: [`LONGREAD_STANDALONE_PLAN.md`](./archive/completed-plans/LONGREAD_STANDALONE_PLAN.md), acceptance of PR 546–553: [`LONGREAD_STANDALONE_ACCEPTANCE.md`](./archive/completed-plans/LONGREAD_STANDALONE_ACCEPTANCE.md)
 - visual refresh, stage 17, PR 565–570: [`VISUAL_REFRESH_PLAN.md`](./archive/completed-plans/VISUAL_REFRESH_PLAN.md); the rules it chose: [`product/future/VISUAL_RULES.md`](./product/future/VISUAL_RULES.md)
 - folders, theme and scale editor, stage 18, PR 575–579: [`UI_FOLDERS_THEME_SCALES_PLAN.md`](./archive/completed-plans/UI_FOLDERS_THEME_SCALES_PLAN.md)
-- longread module as in the mockup, stage 25, PR 633–642 (reference screenshots and the mockup source in `apps/e2e/mockup-reference/longread-editor/`): [`archive/completed-plans/LONGREAD_MOCKUP_PLAN.md`](./archive/completed-plans/LONGREAD_MOCKUP_PLAN.md) (archived)
-- closing the tests module, stage 24, PR 626–632 (mockup rules stay in `apps/e2e/mockup-reference/`): [`ASSESSMENTS_CLOSEOUT_PLAN.md`](./archive/completed-plans/ASSESSMENTS_CLOSEOUT_PLAN.md)
+- longread module as in the mockup, stage 25, PR 633–642 (reference screenshots and the mockup source in `apps/e2e/mockup-reference/archive/longread-editor/`): [`archive/completed-plans/LONGREAD_MOCKUP_PLAN.md`](./archive/completed-plans/LONGREAD_MOCKUP_PLAN.md) (archived)
+- closing the tests module, stage 24, PR 626–632 (old mockup rules and snapshots are in `apps/e2e/mockup-reference/archive/`): [`ASSESSMENTS_CLOSEOUT_PLAN.md`](./archive/completed-plans/ASSESSMENTS_CLOSEOUT_PLAN.md)
 - assessments completion, stage 20, PR 583–584: [`ASSESSMENTS_COMPLETION_PLAN.md`](./archive/completed-plans/ASSESSMENTS_COMPLETION_PLAN.md)
 - longread lesson type, PR 381–392: [`LONGREAD_LESSON_TYPE_PLAN.md`](./archive/completed-plans/LONGREAD_LESSON_TYPE_PLAN.md)
 

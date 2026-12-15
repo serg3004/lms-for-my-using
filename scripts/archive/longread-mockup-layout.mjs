@@ -1,6 +1,6 @@
-// Takes the geometry of the longread mockup (apps/e2e/mockup-reference/longread-editor/mockup.html) and writes
-// apps/e2e/mockup-reference/longread-layout.json. Run it only on the owner's word, together with new reference snapshots:
-//   node scripts/longread-mockup-layout.mjs
+// Takes the geometry of the longread mockup (apps/e2e/mockup-reference/archive/longread-editor/mockup.html) and writes
+// apps/e2e/mockup-reference/archive/longread-layout.json. Run it only on the owner's word, together with new reference snapshots:
+//   node scripts/archive/longread-mockup-layout.mjs
 // For every screen: how wide the content is, where the panels stand and how wide they are (shares of the content width),
 // and the smallest text size. The layout test of the app compares the app screens with these numbers, never pixel by pixel.
 import { writeFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
-const dir = fileURLToPath(new URL('../apps/e2e/mockup-reference/', import.meta.url));
+const dir = fileURLToPath(new URL('../../apps/e2e/mockup-reference/archive/', import.meta.url));
 const mockup = `file://${dir}longread-editor/mockup.html`;
 const sizes = [[1366, 900], [1920, 1080]];
 const extraWidths = [[360, 780], [768, 1024], [1536, 864]];

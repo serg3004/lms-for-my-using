@@ -109,7 +109,7 @@ jobs:
       - name: Web proxy sends API requests with a file extension to the API
         run: pnpm nginx:test
 
-      # The rules of the test editor mockup check may only get stricter (apps/e2e/mockup-reference/rules.json).
+      # The rules of the mockup check may only get stricter (apps/e2e/mockup-reference/admin-rules.json; until PR 644 creates it, nothing is compared).
       - name: Mockup rules are not weakened
         if: github.event_name == 'pull_request'
         run: node scripts/check-mockup-rules.mjs origin/${{ github.base_ref }}
