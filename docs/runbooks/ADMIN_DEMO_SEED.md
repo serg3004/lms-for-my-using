@@ -73,3 +73,17 @@ DATABASE_URL='postgresql://user:password@demo-host:5432/lms_demo' \
   NODE_ENV=production \
   pnpm --filter @lms/api admin:demo-seed --allow-demo-environment
 ```
+
+## Демо-данные эталона «Управление обучением» (PR 646)
+
+Отдельный набор повторяет данные эталона администратора (`apps/e2e/mockup-reference/admin-app/`): организация `learnspace-demo`, 48 пользователей, 6 подразделений, 7 должностей, 5 групп, 9 курсов, 34 урока, 18 материалов, 102 назначения, 5 тестов, 69 результатов, 42 сертификата. Он живёт в своей организации и не трогает `demo-company` и рабочие данные; пароль всех пользователей тот же, что у `demo-company` (см. выше). Данные лежат в `apps/api/prisma/mockup-demo-data.json` и выгружаются из эталона скриптом `scripts/admin-mockup-snapshots.mjs` (раздел `demo`).
+
+```bash
+pnpm --filter @lms/api build
+# проверка без записи
+pnpm --filter @lms/api admin:mockup-seed
+# загрузка (повторный запуск безопасен)
+pnpm --filter @lms/api admin:mockup-seed --apply --confirm-environment=<среда> --confirm-database=<база>
+```
+
+В рабочем окружении команда отказывает без `--allow-demo-environment`. Проекты «Учебных материалов», пространства, эскалации и прочее, для чего в базе нет таблиц, в набор не входят (см. `DATA_MODEL.md` эталона). Проверка набора в CI: `apps/api/src/integration/mockup-demo-seed.database.spec.ts`.

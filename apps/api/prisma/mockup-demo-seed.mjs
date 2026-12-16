@@ -1,0 +1,279 @@
+import { createHash, scryptSync } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
+// Demo dataset that repeats the data of the admin mockup (stage 26, PR 646).
+// It lives in its OWN organization so it never touches the working data or the
+// `demo-company` seed. It runs only through scripts/mockup-demo-seed.ts, which
+// needs explicit flags. Source of the data: prisma/mockup-demo-data.json,
+// exported from the mockup by scripts/admin-mockup-snapshots.mjs (section demo).
+
+const dataUrl = new URL('./mockup-demo-data.json', import.meta.url);
+const demoPassword = 'Demo1234!';
+const passwordSalt = 'mockup-demo-salt-2026';
+
+export const MOCKUP_DEMO_ORG_SLUG = 'learnspace-demo';
+
+/** Stable UUID (sha-256) from a kind and an id of the mockup. */
+export function demoId(kind, key) {
+  const h = createHash('sha256').update(`mockup-demo:${kind}:${key}`).digest('hex');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
+
+export function loadMockupDemoData() {
+  return JSON.parse(readFileSync(dataUrl, 'utf8'));
+}
+
+const USER_STATUS = { active: 'active', pending: 'invited', inactive: 'suspended' };
+const ASSIGNMENT_STATUS = { done: 'completed', cancelled: 'cancelled' };
+const COLORS = ['purple', 'blue', 'green', 'orange', 'red', 'teal'];
+
+function slugOf(text, fallback) {
+  const s = String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return s || fallback;
+}
+
+export async function seedMockupDemo(prisma) {
+  const data = loadMockupDemoData();
+  const org = demoId('org', 'main');
+  const hash = `scrypt:${passwordSalt}:${scryptSync(demoPassword, passwordSalt, 64).toString('hex')}`;
+  const at = (v) => (v ? new Date(v) : undefined);
+
+  await prisma.organization.createMany({
+    data: [{ id: org, name: data.organization.name, slug: data.organization.slug, status: 'active', plan: 'enterprise' }],
+    skipDuplicates: true,
+  });
+
+  const admin = demoId('user', data.users.find((u) => u.role === 'admin')?.id ?? data.users[0].id);
+
+  // Users and roles
+  await prisma.user.createMany({
+    data: data.users.map((u) => ({
+      id: demoId('user', u.id),
+      organizationId: org,
+      email: u.email,
+      passwordHash: hash,
+      firstName: u.firstName,
+      lastName: u.lastName,
+      middleName: u.middleName ?? null,
+      position: u.position ?? null,
+      phone: u.phone ?? null,
+      status: USER_STATUS[u.status] ?? 'active',
+      lastLoginAt: at(u.lastLoginAt),
+      createdAt: at(u.createdAt),
+    })),
+    skipDuplicates: true,
+  });
+  await prisma.membership.createMany({
+    data: data.users.flatMap((u) => (u.roles?.length ? u.roles : [u.role]).map((role) => ({
+      id: demoId('membership', `${u.id}:${role}`),
+      organizationId: org,
+      userId: demoId('user', u.id),
+      role,
+      assignedBy: admin,
+    }))),
+    skipDuplicates: true,
+  });
+
+  // Departments (one type), positions, groups
+  await prisma.departmentType.createMany({
+    data: [{ id: demoId('deptype', 'unit'), organizationId: org, code: 'unit', name: 'Подразделение' }],
+    skipDuplicates: true,
+  });
+  await prisma.department.createMany({
+    data: data.departments.map((d, i) => ({
+      id: demoId('dept', d.id),
+      organizationId: org,
+      departmentTypeId: demoId('deptype', 'unit'),
+      name: d.name,
+      code: d.id,
+      sortOrder: i,
+    })),
+    skipDuplicates: true,
+  });
+  // parents are set after all rows exist
+  for (const d of data.departments.filter((x) => x.parent)) {
+    await prisma.department.update({ where: { id: demoId('dept', d.id) }, data: { parentId: demoId('dept', d.parent) } });
+  }
+  await prisma.position.createMany({
+    data: data.positions.map((p) => ({ id: demoId('pos', p.id), organizationId: org, code: p.id, title: p.name })),
+    skipDuplicates: true,
+  });
+  const posByTitle = new Map(data.positions.map((p) => [p.name, p.id]));
+  await prisma.departmentMembership.createMany({
+    data: data.users.filter((u) => u.department).map((u) => ({
+      id: demoId('dmem', u.id),
+      organizationId: org,
+      departmentId: demoId('dept', u.department),
+      userId: demoId('user', u.id),
+      positionId: posByTitle.has(u.position) ? demoId('pos', posByTitle.get(u.position)) : null,
+      isPrimary: true,
+    })),
+    skipDuplicates: true,
+  });
+  await prisma.group.createMany({
+    data: data.groups.map((g) => ({ id: demoId('group', g.id), organizationId: org, name: g.name, slug: slugOf(g.id, g.id), status: 'active' })),
+    skipDuplicates: true,
+  });
+  await prisma.groupMember.createMany({
+    data: data.users.flatMap((u) => (u.groups ?? []).map((g) => ({
+      groupId: demoId('group', g), userId: demoId('user', u.id), organizationId: org,
+    }))),
+    skipDuplicates: true,
+  });
+
+  // Course folders, courses, lessons
+  const folderId = (name) => demoId('folder', `course:${name}`);
+  await prisma.libraryFolder.createMany({
+    data: (data.folders.courses ?? []).map((name, i) => ({
+      id: folderId(name), organizationId: org, scope: 'course', name, color: COLORS[i % COLORS.length], createdBy: admin,
+    })),
+    skipDuplicates: true,
+  });
+  await prisma.course.createMany({
+    data: data.courses.map((c) => ({
+      id: demoId('course', c.id),
+      organizationId: org,
+      title: c.title,
+      slug: `course-${c.id}`,
+      description: c.description ?? null,
+      status: c.status,
+      folderId: c.folder && data.folders.courses.includes(c.folder) ? folderId(c.folder) : null,
+      updatedAt: at(c.updatedAt),
+    })),
+    skipDuplicates: true,
+  });
+  await prisma.courseInstructor.createMany({
+    data: data.courses.flatMap((c) => (c.instructors ?? []).map((u) => ({
+      courseId: demoId('course', c.id), instructorId: demoId('user', u), organizationId: org,
+    }))),
+    skipDuplicates: true,
+  });
+  await prisma.lesson.createMany({
+    data: data.lessons.map((l) => ({
+      id: demoId('lesson', l.id),
+      organizationId: org,
+      courseId: demoId('course', l.course),
+      title: l.title,
+      slug: `lesson-${l.id}`,
+      description: l.desc || null,
+      type: l.type,
+      order: l.order,
+      status: l.status,
+    })),
+    skipDuplicates: true,
+  });
+
+  // Materials (files are records without stored objects, links keep their address)
+  await prisma.courseMaterial.createMany({
+    data: data.materials.map((m) => ({
+      id: demoId('material', m.id),
+      organizationId: org,
+      title: m.title,
+      slug: `material-${m.id}`,
+      description: m.description ?? null,
+      kind: m.kind === 'link' ? 'link' : 'file',
+      fileName: m.kind === 'link' ? null : m.fileName,
+      fileUrl: m.kind === 'link' ? m.url : null,
+      status: m.status === 'archived' ? 'archived' : 'active',
+      createdAt: at(m.addedAt),
+    })),
+    skipDuplicates: true,
+  });
+
+  // Assignments
+  await prisma.assignment.createMany({
+    data: data.assignments.map((a) => ({
+      id: demoId('assignment', a.id),
+      organizationId: org,
+      courseId: demoId('course', a.course),
+      userId: demoId('user', a.user),
+      status: ASSIGNMENT_STATUS[a.status] ?? 'assigned',
+      dueAt: at(a.due),
+      createdAt: at(a.createdAt),
+    })),
+    skipDuplicates: true,
+  });
+
+  // Tests: one single-choice question each, then attempts
+  await prisma.assessment.createMany({
+    data: data.tests.map((t) => ({
+      id: demoId('assessment', t.id),
+      organizationId: org,
+      courseId: demoId('course', t.course),
+      title: t.title,
+      slug: `test-${t.id}`,
+      status: 'published',
+      passingScore: t.pass,
+      maxAttempts: 3,
+      availableAfterCourseCompletion: false,
+    })),
+    skipDuplicates: true,
+  });
+  await prisma.assessmentQuestion.createMany({
+    data: data.tests.map((t) => ({
+      id: demoId('question', t.id),
+      organizationId: org,
+      assessmentId: demoId('assessment', t.id),
+      type: 'single_choice',
+      title: t.title,
+      order: 1,
+      points: 100,
+    })),
+    skipDuplicates: true,
+  });
+  await prisma.assessmentAnswerOption.createMany({
+    data: data.tests.flatMap((t) => [
+      { id: demoId('option', `${t.id}:1`), organizationId: org, questionId: demoId('question', t.id), text: 'Верно', isCorrect: true, order: 1 },
+      { id: demoId('option', `${t.id}:2`), organizationId: org, questionId: demoId('question', t.id), text: 'Неверно', isCorrect: false, order: 2 },
+    ]),
+    skipDuplicates: true,
+  });
+  await prisma.assessmentAttempt.createMany({
+    data: data.results.map((r) => ({
+      id: demoId('attempt', r.id),
+      organizationId: org,
+      assessmentId: demoId('assessment', r.test),
+      courseId: demoId('course', r.course),
+      userId: demoId('user', r.user),
+      status: 'completed',
+      score: r.score,
+      maxScore: 100,
+      percentage: r.score,
+      passed: r.passed,
+      startedAt: new Date(new Date(r.at).getTime() - r.time * 60_000),
+      completedAt: at(r.at),
+    })),
+    skipDuplicates: true,
+  });
+
+  // Certificates
+  await prisma.certificate.createMany({
+    data: data.certificates.map((c) => ({
+      id: demoId('certificate', c.id),
+      organizationId: org,
+      courseId: demoId('course', c.course),
+      userId: demoId('user', c.user),
+      status: 'issued',
+      issuedAt: at(c.at),
+    })),
+    skipDuplicates: true,
+  });
+}
+
+/** Expected sizes, used by the CLI check and the database test. */
+export function mockupDemoCounts() {
+  const d = loadMockupDemoData();
+  return {
+    users: d.users.length,
+    departments: d.departments.length,
+    positions: d.positions.length,
+    groups: d.groups.length,
+    courses: d.courses.length,
+    lessons: d.lessons.length,
+    materials: d.materials.length,
+    assignments: d.assignments.length,
+    assessments: d.tests.length,
+    attempts: d.results.length,
+    certificates: d.certificates.length,
+  };
+}

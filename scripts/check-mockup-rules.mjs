@@ -37,7 +37,7 @@ const allowedNew = [
   /^apps\/e2e\/mockup-reference\/INDEX\.md$/,
   /^apps\/e2e\/mockup-reference\/admin-rules\.json$/,
   /^apps\/e2e\/mockup-reference\/admin-app\/[A-Z0-9_]+\.md$/,
-  /^apps\/e2e\/mockup-reference\/admin-app\/(mockup\.html|measure\.js|screens\.json|states\.json|layout\.json)$/,
+  /^apps\/e2e\/mockup-reference\/admin-app\/(mockup\.html|measure\.js|screens\.json|states\.json|layout\.json|scenarios\.json)$/,
   /^apps\/e2e\/mockup-reference\/admin-app\/\d\d-[a-z0-9-]+\/.+\.png$/,
   /^apps\/e2e\/mockup-reference\/admin-app\/app\/.+\.png$/,
 ];

@@ -19,6 +19,7 @@
     "check:storage": "node scripts/storage-minio-check.mjs",
     "smoke:mvp": "node dist/scripts/smoke-test.js",
     "admin:demo-seed": "node dist/scripts/admin-demo-seed.js",
+    "admin:mockup-seed": "node dist/scripts/mockup-demo-seed.js",
     "storage:cleanup": "node dist/scripts/material-storage-cleanup.js",
     "storage:multipart-cleanup": "node dist/scripts/multipart-upload-cleanup.js",
     "session:cleanup": "node dist/scripts/session-cleanup.js",
