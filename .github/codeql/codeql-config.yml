@@ -1,0 +1,5 @@
+# The mockup reference is a static demo page that is never built or deployed (apps/e2e/mockup-reference/):
+# its "certs" are made-up demo rows kept in the browser's localStorage, so CodeQL reports on it are noise.
+# Remove this exclusion together with the folder after stage 27.
+paths-ignore:
+  - apps/e2e/mockup-reference/**

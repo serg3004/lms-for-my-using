@@ -25,6 +25,8 @@ On failed required dependency, the public readiness contract uses the canonical 
 
 ## Repository CI/security
 
+CodeQL skips only `apps/e2e/mockup-reference/` (`.github/codeql/codeql-config.yml`): it is a static demo page of the mockup that is never built or deployed; the exclusion is removed together with the folder after stage 27.
+
 Workflow implementation is owned by `.github/workflows/ci.yml` and `.github/workflows/codeql.yml`. The current CI chain includes documentation consistency together with security, lint/typecheck/tests/build and other configured repository gates; exact job topology must be read from the workflow when making a current claim.
 
 Browser E2E runs as three parallel Playwright shards and Visual regression as two; every shard executes a distinct part of the same test set (Playwright `--shard`), none is skipped, and `Checks` requires all shards to succeed. Failure artifacts carry the shard number in their name.
