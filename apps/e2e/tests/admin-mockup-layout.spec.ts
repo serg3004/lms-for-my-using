@@ -31,6 +31,18 @@ test('every screen has its snapshots and parts (valid PNG)', () => {
   }
 });
 
+test('every state inside a page (tabs, menus, drawers) has its snapshot', () => {
+  test.skip(!on('снимки и части на месте'));
+  const states = JSON.parse(readFileSync(`${dir}states.json`, 'utf8')) as Record<string, { kind: string; label: string; file: string }[]>;
+  expect(Object.keys(states).sort()).toEqual(catalog.screens.filter((screen) => screen.kind === 'view').map((screen) => screen.id).sort());
+  const files = Object.values(states).flat();
+  expect(files.length).toBeGreaterThanOrEqual(250);
+  for (const state of files) {
+    expect(existsSync(dir + state.file), state.file).toBe(true);
+    expect(readFileSync(dir + state.file).subarray(0, 4).equals(pngSignature), `${state.file} is a PNG`).toBe(true);
+  }
+});
+
 test('rules list every screen of the catalogue and the catalogue matches the mockup', async ({ page }) => {
   test.skip(!on('список экранов равен списку эталона'));
   expect(rules.screens.map((screen) => screen.name).sort()).toEqual(catalog.screens.map((screen) => screen.id).sort());

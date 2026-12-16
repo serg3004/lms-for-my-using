@@ -85,7 +85,7 @@ const SIZES = [[1366, 900], [1920, 1080], [390, 844]];
 const WIDTHS_MEASURE = [360, 768, 1366, 1536, 1920];
 
 // ADMIN_SNAP_ONLY=studio,dialogs runs just those parts (to try a change); screens.json and layout.json are written only by a full run.
-const only = (process.env.ADMIN_SNAP_ONLY ?? 'views,measure,compose,dialogs,studio').split(',');
+const only = (process.env.ADMIN_SNAP_ONLY ?? 'views,measure,compose,dialogs,studio,states').split(',');
 const browser = await chromium.launch();
 const seedScript = `(() => { let s = 20261215; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const st = document.createElement('style'); st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';
@@ -258,8 +258,64 @@ for (const [kind, , title] of studio) {
     screens.push({ id: sid, kind: 'studio', title: `${title}: ${view === 'edit' ? 'редактор' : 'чтение'}`, group: 'Студия', role: 'owner', composition: {}, snapshots: shots[sid], appRoute: kind === 'test' ? '/admin/assessments/:assessmentId/edit' : kind === 'longread' ? '/admin/longreads/:id' : '/admin/checklists', appStatus: 'ожидает PR стадии 27 (студия)', stage27: 'студия', scenarios: [] });
   }
 }
+
+// ---------- states: tabs, menus, drawers and other states inside every page ----------
+// Every visible tab and every distinct `data-a` action of a page is clicked once on a fresh page; when the screen changes
+// (menu, drawer, dialog, other tab or list) the result is a snapshot `<screen>/states/NN-<kind>-<name>.png` (1366 px, light theme).
+// Drawer tabs are taken one level deeper. The list is written to states.json.
+const states = {};
+const SKIP_ACT = new Set(['page', 'close', 'cfpg']);
+if (only.includes('states')) {
+  const probe = `(() => { const m = document.querySelector('#main') || document.body; const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
+    const tabs = [...m.querySelectorAll('[role=tab],.tabs button,.seg button,.tab')].filter(vis).map((e) => (e.innerText || e.getAttribute('aria-label') || '').trim());
+    const seen = new Set(); const acts = []; let idx = -1;
+    for (const e of m.querySelectorAll('[data-a]')) { if (!vis(e)) continue; idx += 1; const key = [e.dataset.a, e.dataset.f ?? '', e.dataset.v ?? '', e.dataset.k ?? ''].join('|'); if (seen.has(key)) continue; seen.add(key); acts.push({ a: e.dataset.a, idx, label: (e.innerText || e.getAttribute('aria-label') || e.dataset.v || '').trim().slice(0, 30) }); }
+    return { tabs, acts }; })()`;
+  const sig = `(() => { const m = document.querySelector('#main') || document.body; return [m.innerHTML.length, ui.menu ? 1 : 0, ui.drw ? JSON.stringify(ui.drw).length : 0, document.querySelector('.dlg') ? document.querySelector('.dlg').innerText.length : 0, m.innerText.length].join('|'); })()`;
+  const fresh = async () => { const o = await open(1366, 900, 'light'); return o; };
+  for (const id of Object.keys(VIEWS)) {
+    const { page, context } = await fresh();
+    await show(page, id, 'light');
+    const { tabs, acts } = await page.evaluate(probe);
+    const base = await page.evaluate(sig);
+    const list = [];
+    const take = async (kind, label, depth) => {
+      const n = list.length + 1;
+      if (n > 60) return;
+      const rel = `${place(id)}/states/${String(n).padStart(2, '0')}-${kind}-${slug(label)}.png`;
+      mkdirSync(dirname(dir + rel), { recursive: true });
+      await page.waitForTimeout(200);
+      await page.screenshot({ path: dir + rel });
+      list.push({ kind, label, file: rel });
+    };
+    const reset = async () => { await page.goto(mockup); await page.waitForFunction(() => typeof P !== 'undefined' && typeof render === 'function'); await page.evaluate((t) => { P.theme = t; applyTheme(); ui.tour = null; }, 'light'); await show(page, id, 'light'); };
+    for (let i = 0; i < tabs.length && i < 12; i += 1) {
+      const ok = await page.evaluate((k) => { const m = document.querySelector('#main') || document.body; const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
+        const e = [...m.querySelectorAll('[role=tab],.tabs button,.seg button,.tab')].filter(vis)[k]; if (!e) return false; e.dispatchEvent(new MouseEvent('click', { bubbles: true })); return true; }, i);
+      if (ok && (await page.evaluate(sig)) !== base) await take('tab', tabs[i] || `tab${i + 1}`);
+      await reset();
+    }
+    for (const item of acts.filter((x) => !SKIP_ACT.has(x.a)).slice(0, 28)) {
+      const a = item.a;
+      const ok = await page.evaluate((k) => { const m = document.querySelector('#main') || document.body; const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
+        const e = [...m.querySelectorAll('[data-a]')].filter(vis)[k]; if (!e) return false; e.dispatchEvent(new MouseEvent('click', { bubbles: true })); return true; }, item.idx);
+      if (ok && (await page.evaluate(sig)) !== base) {
+        await take('act', item.label ? `${a}-${item.label}` : a);
+        const dtabs = await page.evaluate(() => [...document.querySelectorAll('.drw [role=tab],.drw .tabs button,.drw .seg button')].filter((e) => e.getBoundingClientRect().width > 1).map((e) => (e.innerText || '').trim()));
+        for (let k = 1; k < dtabs.length && k < 6; k += 1) {
+          await page.evaluate((j) => { [...document.querySelectorAll('.drw [role=tab],.drw .tabs button,.drw .seg button')].filter((e) => e.getBoundingClientRect().width > 1)[j]?.dispatchEvent(new MouseEvent('click', { bubbles: true })); }, k);
+          await take('drawer', `${a}-${dtabs[k]}`);
+        }
+      }
+      await reset();
+    }
+    states[id] = list;
+    await context.close();
+  }
+  writeFileSync(`${dir}states.json`, `${JSON.stringify(states, null, 1)}\n`);
+}
 await browser.close();
-if (only.length === 5) {
+if (only.length >= 5 && only.includes('views')) {
 writeFileSync(`${dir}layout.json`, `${JSON.stringify(layout, null, 2)}\n`);
 writeFileSync(`${dir}screens.json`, `${JSON.stringify({ version: VERSION, fixedTime: FIXED_TIME, screens }, null, 2)}\n`);
 }
