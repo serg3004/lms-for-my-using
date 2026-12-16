@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1283 · Added · Demo dataset, language, theme and effect checks for the admin reference
+
+- RU · Добавлены демо-данные, повторяющие эталон администратора (отдельная организация, загружается только командой с подтверждением), реестр сценариев и проверки четырёх языков, четырёх тем и эффектов. Приложение для пользователей не меняется.
+- EN · A demo dataset that repeats the administrator reference (a separate organization, loaded only by a command with confirmation), a scenario registry and checks of four languages, four themes and effects are added. The app is not changed for users.
+- KK · Әкімші эталонын қайталайтын демо-деректер (бөлек ұйым, тек растауы бар команда арқылы жүктеледі), сценарийлер тізілімі және төрт тілді, төрт тақырыпты және эффектілерді тексеру қосылды. Пайдаланушыларға арналған қолданба өзгермейді.
+- ZH · 新增重复管理员参考界面的演示数据（独立组织，仅通过需确认的命令加载）、场景登记表，以及四种语言、四种主题和效果的检查。面向用户的应用不变。
+
 ## PR 1282 · Added · Specification pack for rebuilding the admin app from the reference
 
 - RU · Добавлены документы для пошаговой пересборки интерфейса администратора: модель данных, права, события, пространства, сценарии и порядок работ. Приложение не меняется, пользователям делать ничего не нужно.

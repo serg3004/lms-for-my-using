@@ -18,6 +18,7 @@ module.exports = {
     '<rootDir>/src/integration/assessment-description.database.spec.ts',
     '<rootDir>/src/integration/assessment-folders.database.spec.ts',
     '<rootDir>/src/integration/api.database-smoke.spec.ts',
+    '<rootDir>/src/integration/mockup-demo-seed.database.spec.ts',
     '<rootDir>/src/integration/checklist-snapshot.database.spec.ts',
     '<rootDir>/src/integration/checklist-session-domain.database.spec.ts',
     '<rootDir>/src/integration/checklist-session-lifecycle.database.spec.ts',

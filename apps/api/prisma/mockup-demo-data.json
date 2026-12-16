@@ -1,0 +1,4033 @@
+{
+ "version": 40,
+ "fixedTime": "2026-12-15T09:00:00",
+ "organization": {
+  "name": "LearnSpace Demo",
+  "slug": "learnspace-demo"
+ },
+ "departments": [
+  {
+   "id": "d1",
+   "name": "Розничная сеть",
+   "parent": null,
+   "head": null
+  },
+  {
+   "id": "d2",
+   "name": "Магазины Алматы",
+   "parent": "d1",
+   "head": null
+  },
+  {
+   "id": "d3",
+   "name": "Магазины Астаны",
+   "parent": "d1",
+   "head": null
+  },
+  {
+   "id": "d4",
+   "name": "Склад и логистика",
+   "parent": null,
+   "head": null
+  },
+  {
+   "id": "d5",
+   "name": "Колл-центр",
+   "parent": null,
+   "head": null
+  },
+  {
+   "id": "d6",
+   "name": "Офис и администрация",
+   "parent": null,
+   "head": null
+  }
+ ],
+ "groups": [
+  {
+   "id": "g1",
+   "name": "Новые сотрудники"
+  },
+  {
+   "id": "g2",
+   "name": "Кассиры"
+  },
+  {
+   "id": "g3",
+   "name": "Руководители смен"
+  },
+  {
+   "id": "g4",
+   "name": "Наставники"
+  },
+  {
+   "id": "g5",
+   "name": "Охрана труда"
+  }
+ ],
+ "positions": [
+  {
+   "id": "p0",
+   "name": "Продавец-консультант",
+   "courses": [
+    "c1",
+    "c2"
+   ]
+  },
+  {
+   "id": "p1",
+   "name": "Кассир",
+   "courses": [
+    "c1",
+    "c3"
+   ]
+  },
+  {
+   "id": "p2",
+   "name": "Старший смены",
+   "courses": [
+    "c1",
+    "c4"
+   ]
+  },
+  {
+   "id": "p3",
+   "name": "Кладовщик",
+   "courses": [
+    "c1",
+    "c6"
+   ]
+  },
+  {
+   "id": "p4",
+   "name": "Оператор",
+   "courses": [
+    "c1",
+    "c7"
+   ]
+  },
+  {
+   "id": "p5",
+   "name": "Менеджер",
+   "courses": [
+    "c1"
+   ]
+  },
+  {
+   "id": "p6",
+   "name": "Администратор зала",
+   "courses": [
+    "c1",
+    "c2"
+   ]
+  }
+ ],
+ "users": [
+  {
+   "id": "u1",
+   "firstName": "Айгерим",
+   "lastName": "Ахметова",
+   "middleName": null,
+   "email": "aygerim.ahmetova@company.example",
+   "role": "admin",
+   "roles": [
+    "admin",
+    "instructor"
+   ],
+   "status": "active",
+   "department": "d4",
+   "position": "Кладовщик",
+   "groups": [
+    "g4"
+   ],
+   "phone": "+7 780 923 24 75",
+   "lastLoginAt": "2026-12-04T06:27:16.404Z",
+   "createdAt": "2026-01-18T09:00:00.000Z"
+  },
+  {
+   "id": "u2",
+   "firstName": "Данияр",
+   "lastName": "Серіков",
+   "middleName": null,
+   "email": "daniyar.serikov@company.example",
+   "role": "manager",
+   "roles": [
+    "manager",
+    "instructor"
+   ],
+   "status": "active",
+   "department": "d5",
+   "position": "Кладовщик",
+   "groups": [
+    "g2"
+   ],
+   "phone": "+7 796 661 58 22",
+   "lastLoginAt": "2026-12-10T06:52:18.883Z",
+   "createdAt": "2026-09-15T09:00:00.000Z"
+  },
+  {
+   "id": "u3",
+   "firstName": "Мария",
+   "lastName": "Иванова",
+   "middleName": null,
+   "email": "mariya.ivanova@company.example",
+   "role": "manager",
+   "roles": [
+    "manager"
+   ],
+   "status": "active",
+   "department": "d2",
+   "position": "Кладовщик",
+   "groups": [
+    "g4"
+   ],
+   "phone": "+7 712 164 39 12",
+   "lastLoginAt": "2026-11-27T11:01:19.258Z",
+   "createdAt": "2025-10-19T09:00:00.000Z"
+  },
+  {
+   "id": "u4",
+   "firstName": "Алексей",
+   "lastName": "Петров",
+   "middleName": null,
+   "email": "aleksey.petrov@company.example",
+   "role": "instructor",
+   "roles": [
+    "instructor",
+    "mentor"
+   ],
+   "status": "active",
+   "department": "d5",
+   "position": "Кладовщик",
+   "groups": [
+    "g1"
+   ],
+   "phone": "+7 762 795 15 97",
+   "lastLoginAt": "2026-12-13T08:15:21.915Z",
+   "createdAt": "2026-08-16T09:00:00.000Z"
+  },
+  {
+   "id": "u5",
+   "firstName": "Динара",
+   "lastName": "Касымова",
+   "middleName": null,
+   "email": "dinara.kasymova@company.example",
+   "role": "instructor",
+   "roles": [
+    "instructor"
+   ],
+   "status": "active",
+   "department": "d2",
+   "position": "Администратор зала",
+   "groups": [
+    "g1"
+   ],
+   "phone": "+7 723 599 44 43",
+   "lastLoginAt": "2026-11-30T14:37:22.136Z",
+   "createdAt": "2026-03-26T09:00:00.000Z"
+  },
+  {
+   "id": "u6",
+   "firstName": "Сергей",
+   "lastName": "Новиков",
+   "middleName": null,
+   "email": "sergey.novikov@company.example",
+   "role": "instructor",
+   "roles": [
+    "instructor"
+   ],
+   "status": "active",
+   "department": "d4",
+   "position": "Менеджер",
+   "groups": [
+    "g2"
+   ],
+   "phone": "+7 742 515 57 79",
+   "lastLoginAt": "2026-11-14T03:31:11.293Z",
+   "createdAt": "2026-01-26T09:00:00.000Z"
+  },
+  {
+   "id": "u7",
+   "firstName": "Ольга",
+   "lastName": "Смирнова",
+   "middleName": null,
+   "email": "olga.smirnova@company.example",
+   "role": "mentor",
+   "roles": [
+    "mentor",
+    "instructor"
+   ],
+   "status": "active",
+   "department": "d5",
+   "position": "Оператор",
+   "groups": [
+    "g1"
+   ],
+   "phone": "+7 797 471 10 67",
+   "lastLoginAt": "2026-12-15T00:10:58.792Z",
+   "createdAt": "2025-11-08T09:00:00.000Z"
+  },
+  {
+   "id": "u8",
+   "firstName": "Ерлан",
+   "lastName": "Жумабаев",
+   "middleName": null,
+   "email": "erlan.zhumabaev@company.example",
+   "role": "mentor",
+   "roles": [
+    "mentor"
+   ],
+   "status": "active",
+   "department": "d6",
+   "position": "Кладовщик",
+   "groups": [
+    "g3"
+   ],
+   "phone": "+7 773 880 25 45",
+   "lastLoginAt": "2026-11-28T15:58:46.565Z",
+   "createdAt": "2026-09-21T09:00:00.000Z"
+  },
+  {
+   "id": "u9",
+   "firstName": "Елена",
+   "lastName": "Кузнецова",
+   "middleName": null,
+   "email": "elena.kuznecova@company.example",
+   "role": "mentor",
+   "roles": [
+    "mentor"
+   ],
+   "status": "active",
+   "department": "d3",
+   "position": "Оператор",
+   "groups": [
+    "g4"
+   ],
+   "phone": "+7 793 970 50 33",
+   "lastLoginAt": "2026-12-13T13:34:40.356Z",
+   "createdAt": "2026-11-06T09:00:00.000Z"
+  },
+  {
+   "id": "u10",
+   "firstName": "Тимур",
+   "lastName": "Абдрахманов",
+   "middleName": null,
+   "email": "timur.abdrahmanov@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d3",
+   "position": "Менеджер",
+   "groups": [
+    "g4"
+   ],
+   "phone": "+7 762 215 52 54",
+   "lastLoginAt": "2026-12-13T10:39:54.432Z",
+   "createdAt": "2025-12-02T09:00:00.000Z"
+  },
+  {
+   "id": "u11",
+   "firstName": "Наталья",
+   "lastName": "Попова",
+   "middleName": null,
+   "email": "natalya.popova@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d2",
+   "position": "Кассир",
+   "groups": [
+    "g5"
+   ],
+   "phone": "+7 767 603 14 36",
+   "lastLoginAt": "2026-12-12T17:21:56.204Z",
+   "createdAt": "2026-04-30T09:00:00.000Z"
+  },
+  {
+   "id": "u12",
+   "firstName": "Руслан",
+   "lastName": "Омаров",
+   "middleName": null,
+   "email": "ruslan.omarov@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d2",
+   "position": "Администратор зала",
+   "groups": [
+    "g5"
+   ],
+   "phone": "+7 738 857 97 98",
+   "lastLoginAt": "2026-11-19T08:04:54.807Z",
+   "createdAt": "2026-07-03T09:00:00.000Z"
+  },
+  {
+   "id": "u13",
+   "firstName": "Анастасия",
+   "lastName": "Соколова",
+   "middleName": null,
+   "email": "anastasiya.sokolova@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d6",
+   "position": "Кассир",
+   "groups": [
+    "g1"
+   ],
+   "phone": "+7 744 106 82 52",
+   "lastLoginAt": "2026-12-11T04:42:25.341Z",
+   "createdAt": "2026-10-27T09:00:00.000Z"
+  },
+  {
+   "id": "u14",
+   "firstName": "Бауыржан",
+   "lastName": "Нурпеисов",
+   "middleName": null,
+   "email": "bauyrzhan.nurpeisov@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d4",
+   "position": "Оператор",
+   "groups": [
+    "g3"
+   ],
+   "phone": "+7 717 495 81 43",
+   "lastLoginAt": "2026-12-14T17:58:15.623Z",
+   "createdAt": "2026-08-31T09:00:00.000Z"
+  },
+  {
+   "id": "u15",
+   "firstName": "Виктория",
+   "lastName": "Лебедева",
+   "middleName": null,
+   "email": "viktoriya.lebedeva@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d2",
+   "position": "Кладовщик",
+   "groups": [
+    "g5"
+   ],
+   "phone": "+7 724 442 90 74",
+   "lastLoginAt": "2026-12-09T20:34:47.103Z",
+   "createdAt": "2026-11-15T09:00:00.000Z"
+  },
+  {
+   "id": "u16",
+   "firstName": "Асель",
+   "lastName": "Мукашева",
+   "middleName": null,
+   "email": "asel.mukasheva@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d4",
+   "position": "Кладовщик",
+   "groups": [
+    "g1"
+   ],
+   "phone": "+7 761 604 42 53",
+   "lastLoginAt": "2026-12-12T04:46:06.809Z",
+   "createdAt": "2026-04-20T09:00:00.000Z"
+  },
+  {
+   "id": "u17",
+   "firstName": "Игорь",
+   "lastName": "Морозов",
+   "middleName": null,
+   "email": "igor.morozov@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d5",
+   "position": "Администратор зала",
+   "groups": [
+    "g5"
+   ],
+   "phone": "+7 757 344 69 17",
+   "lastLoginAt": "2026-12-06T18:53:43.231Z",
+   "createdAt": "2025-12-22T09:00:00.000Z"
+  },
+  {
+   "id": "u18",
+   "firstName": "Жанна",
+   "lastName": "Бекова",
+   "middleName": null,
+   "email": "zhanna.bekova@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d5",
+   "position": "Оператор",
+   "groups": [
+    "g5"
+   ],
+   "phone": "+7 751 140 85 70",
+   "lastLoginAt": "2026-12-13T02:25:43.068Z",
+   "createdAt": "2026-01-18T09:00:00.000Z"
+  },
+  {
+   "id": "u19",
+   "firstName": "Павел",
+   "lastName": "Волков",
+   "middleName": null,
+   "email": "pavel.volkov@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d4",
+   "position": "Оператор",
+   "groups": [
+    "g1"
+   ],
+   "phone": "+7 754 876 42 57",
+   "lastLoginAt": "2026-11-25T14:32:08.212Z",
+   "createdAt": "2026-07-25T09:00:00.000Z"
+  },
+  {
+   "id": "u20",
+   "firstName": "Камила",
+   "lastName": "Тулеуова",
+   "middleName": null,
+   "email": "kamila.tuleuova@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d2",
+   "position": "Оператор",
+   "groups": [
+    "g3"
+   ],
+   "phone": "+7 795 907 79 54",
+   "lastLoginAt": "2026-11-28T07:08:05.242Z",
+   "createdAt": "2026-10-17T09:00:00.000Z"
+  },
+  {
+   "id": "u21",
+   "firstName": "Андрей",
+   "lastName": "Захаров",
+   "middleName": null,
+   "email": "andrey.zaharov@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d3",
+   "position": "Кладовщик",
+   "groups": [
+    "g2"
+   ],
+   "phone": "+7 774 330 92 70",
+   "lastLoginAt": "2026-12-14T07:35:45.538Z",
+   "createdAt": "2026-10-06T09:00:00.000Z"
+  },
+  {
+   "id": "u22",
+   "firstName": "Зарина",
+   "lastName": "Исмаилова",
+   "middleName": null,
+   "email": "zarina.ismailova@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "inactive",
+   "department": "d4",
+   "position": "Кладовщик",
+   "groups": [
+    "g3"
+   ],
+   "phone": "+7 764 498 43 62",
+   "lastLoginAt": "2026-11-26T14:00:47.329Z",
+   "createdAt": "2026-06-06T09:00:00.000Z"
+  },
+  {
+   "id": "u23",
+   "firstName": "Дмитрий",
+   "lastName": "Орлов",
+   "middleName": null,
+   "email": "dmitriy.orlov@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d5",
+   "position": "Администратор зала",
+   "groups": [
+    "g2"
+   ],
+   "phone": "+7 793 371 56 89",
+   "lastLoginAt": "2026-12-02T00:39:58.783Z",
+   "createdAt": "2026-07-29T09:00:00.000Z"
+  },
+  {
+   "id": "u24",
+   "firstName": "Салтанат",
+   "lastName": "Рахимова",
+   "middleName": null,
+   "email": "saltanat.rahimova@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d4",
+   "position": "Продавец-консультант",
+   "groups": [
+    "g5"
+   ],
+   "phone": "+7 775 237 34 65",
+   "lastLoginAt": "2026-11-18T11:30:00.633Z",
+   "createdAt": "2026-01-13T09:00:00.000Z"
+  },
+  {
+   "id": "u25",
+   "firstName": "Артём",
+   "lastName": "Белов",
+   "middleName": null,
+   "email": "artem.belov@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d3",
+   "position": "Оператор",
+   "groups": [
+    "g4"
+   ],
+   "phone": "+7 753 815 28 95",
+   "lastLoginAt": "2026-12-06T00:01:59.028Z",
+   "createdAt": "2026-01-04T09:00:00.000Z"
+  },
+  {
+   "id": "u26",
+   "firstName": "Гульмира",
+   "lastName": "Сатпаева",
+   "middleName": null,
+   "email": "gulmira.satpaeva@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d4",
+   "position": "Продавец-консультант",
+   "groups": [
+    "g1"
+   ],
+   "phone": "+7 793 123 97 46",
+   "lastLoginAt": "2026-12-05T05:19:31.070Z",
+   "createdAt": "2026-01-29T09:00:00.000Z"
+  },
+  {
+   "id": "u27",
+   "firstName": "Максим",
+   "lastName": "Тихонов",
+   "middleName": null,
+   "email": "maksim.tihonov@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d5",
+   "position": "Администратор зала",
+   "groups": [
+    "g4"
+   ],
+   "phone": "+7 747 524 88 69",
+   "lastLoginAt": "2026-11-29T09:14:32.875Z",
+   "createdAt": "2026-06-13T09:00:00.000Z"
+  },
+  {
+   "id": "u28",
+   "firstName": "Мадина",
+   "lastName": "Есенова",
+   "middleName": null,
+   "email": "madina.esenova@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d2",
+   "position": "Кассир",
+   "groups": [
+    "g3"
+   ],
+   "phone": "+7 781 391 83 33",
+   "lastLoginAt": "2026-12-06T18:48:20.464Z",
+   "createdAt": "2026-07-06T09:00:00.000Z"
+  },
+  {
+   "id": "u29",
+   "firstName": "Роман",
+   "lastName": "Киселёв",
+   "middleName": null,
+   "email": "roman.kiselev@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d6",
+   "position": "Кассир",
+   "groups": [
+    "g1"
+   ],
+   "phone": "+7 715 309 93 55",
+   "lastLoginAt": "2026-11-23T23:20:34.325Z",
+   "createdAt": "2026-07-24T09:00:00.000Z"
+  },
+  {
+   "id": "u30",
+   "firstName": "Лейла",
+   "lastName": "Аскарова",
+   "middleName": null,
+   "email": "leyla.askarova@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d4",
+   "position": "Оператор",
+   "groups": [
+    "g3"
+   ],
+   "phone": "+7 767 871 82 42",
+   "lastLoginAt": "2026-12-06T13:56:15.864Z",
+   "createdAt": "2026-08-19T09:00:00.000Z"
+  },
+  {
+   "id": "u31",
+   "firstName": "Виталий",
+   "lastName": "Фёдоров",
+   "middleName": null,
+   "email": "vitaliy.fedorov@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d3",
+   "position": "Старший смены",
+   "groups": [
+    "g4"
+   ],
+   "phone": "+7 789 780 70 13",
+   "lastLoginAt": "2026-12-11T04:27:13.879Z",
+   "createdAt": "2025-10-18T09:00:00.000Z"
+  },
+  {
+   "id": "u32",
+   "firstName": "Алина",
+   "lastName": "Ким",
+   "middleName": null,
+   "email": "alina.kim@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d5",
+   "position": "Старший смены",
+   "groups": [
+    "g4"
+   ],
+   "phone": "+7 741 581 55 33",
+   "lastLoginAt": "2026-12-14T13:32:00.517Z",
+   "createdAt": "2026-04-25T09:00:00.000Z"
+  },
+  {
+   "id": "u33",
+   "firstName": "Николай",
+   "lastName": "Григорьев",
+   "middleName": null,
+   "email": "nikolay.grigorev@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d4",
+   "position": "Менеджер",
+   "groups": [
+    "g4"
+   ],
+   "phone": "+7 791 488 62 45",
+   "lastLoginAt": "2026-11-29T08:20:56.557Z",
+   "createdAt": "2026-03-03T09:00:00.000Z"
+  },
+  {
+   "id": "u34",
+   "firstName": "Диана",
+   "lastName": "Сейтқали",
+   "middleName": null,
+   "email": "diana.seytkali@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d4",
+   "position": "Кладовщик",
+   "groups": [
+    "g4"
+   ],
+   "phone": "+7 712 247 40 20",
+   "lastLoginAt": "2026-11-25T04:34:27.780Z",
+   "createdAt": "2026-08-18T09:00:00.000Z"
+  },
+  {
+   "id": "u35",
+   "firstName": "Олег",
+   "lastName": "Макаров",
+   "middleName": null,
+   "email": "oleg.makarov@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d5",
+   "position": "Менеджер",
+   "groups": [
+    "g4"
+   ],
+   "phone": "+7 730 240 90 92",
+   "lastLoginAt": "2026-11-27T10:46:38.197Z",
+   "createdAt": "2026-07-30T09:00:00.000Z"
+  },
+  {
+   "id": "u36",
+   "firstName": "Томирис",
+   "lastName": "Байжанова",
+   "middleName": null,
+   "email": "tomiris.bayzhanova@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d3",
+   "position": "Оператор",
+   "groups": [
+    "g2"
+   ],
+   "phone": "+7 769 986 39 68",
+   "lastLoginAt": "2026-12-05T07:44:41.885Z",
+   "createdAt": "2026-08-05T09:00:00.000Z"
+  },
+  {
+   "id": "u37",
+   "firstName": "Юрий",
+   "lastName": "Дмитриев",
+   "middleName": null,
+   "email": "yuriy.dmitriev@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d6",
+   "position": "Оператор",
+   "groups": [
+    "g1"
+   ],
+   "phone": "+7 779 690 35 33",
+   "lastLoginAt": "2026-12-14T05:05:48.276Z",
+   "createdAt": "2026-09-12T09:00:00.000Z"
+  },
+  {
+   "id": "u38",
+   "firstName": "Сабина",
+   "lastName": "Оспанова",
+   "middleName": null,
+   "email": "sabina.ospanova@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "inactive",
+   "department": "d4",
+   "position": "Старший смены",
+   "groups": [
+    "g1"
+   ],
+   "phone": "+7 720 721 57 25",
+   "lastLoginAt": "2026-11-19T02:57:20.844Z",
+   "createdAt": "2025-10-28T09:00:00.000Z"
+  },
+  {
+   "id": "u39",
+   "firstName": "Владимир",
+   "lastName": "Яковлев",
+   "middleName": null,
+   "email": "vladimir.yakovlev@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d3",
+   "position": "Продавец-консультант",
+   "groups": [
+    "g2"
+   ],
+   "phone": "+7 795 885 53 34",
+   "lastLoginAt": "2026-12-14T15:48:42.913Z",
+   "createdAt": "2025-12-11T09:00:00.000Z"
+  },
+  {
+   "id": "u40",
+   "firstName": "Ляззат",
+   "lastName": "Темирова",
+   "middleName": null,
+   "email": "lyazzat.temirova@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d3",
+   "position": "Кассир",
+   "groups": [
+    "g3"
+   ],
+   "phone": "+7 739 536 52 17",
+   "lastLoginAt": "2026-12-03T12:09:30.434Z",
+   "createdAt": "2026-02-27T09:00:00.000Z"
+  },
+  {
+   "id": "u41",
+   "firstName": "Константин",
+   "lastName": "Борисов",
+   "middleName": null,
+   "email": "konstantin.borisov@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d5",
+   "position": "Оператор",
+   "groups": [
+    "g3"
+   ],
+   "phone": "+7 794 919 85 49",
+   "lastLoginAt": "2026-12-14T05:39:47.263Z",
+   "createdAt": "2025-10-23T09:00:00.000Z"
+  },
+  {
+   "id": "u42",
+   "firstName": "Айнур",
+   "lastName": "Кенжебаева",
+   "middleName": null,
+   "email": "aynur.kenzhebaeva@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "active",
+   "department": "d5",
+   "position": "Администратор зала",
+   "groups": [
+    "g5"
+   ],
+   "phone": "+7 744 202 61 62",
+   "lastLoginAt": "2026-12-05T15:28:15.163Z",
+   "createdAt": "2026-03-23T09:00:00.000Z"
+  },
+  {
+   "id": "u43",
+   "firstName": "Станислав",
+   "lastName": "Крылов",
+   "middleName": null,
+   "email": "stanislav.krylov@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "pending",
+   "department": "d2",
+   "position": "Продавец-консультант",
+   "groups": [
+    "g1"
+   ],
+   "phone": "+7 722 445 75 64",
+   "lastLoginAt": null,
+   "createdAt": "2025-12-15T09:00:00.000Z"
+  },
+  {
+   "id": "u44",
+   "firstName": "Назгуль",
+   "lastName": "Абилова",
+   "middleName": null,
+   "email": "nazgul.abilova@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "pending",
+   "department": "d3",
+   "position": "Администратор зала",
+   "groups": [
+    "g1"
+   ],
+   "phone": "+7 790 364 64 44",
+   "lastLoginAt": null,
+   "createdAt": "2025-10-16T09:00:00.000Z"
+  },
+  {
+   "id": "u45",
+   "firstName": "Григорий",
+   "lastName": "Семёнов",
+   "middleName": null,
+   "email": "grigoriy.semenov@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "pending",
+   "department": "d3",
+   "position": "Кассир",
+   "groups": [
+    "g5"
+   ],
+   "phone": "+7 767 187 16 59",
+   "lastLoginAt": null,
+   "createdAt": "2026-08-13T09:00:00.000Z"
+  },
+  {
+   "id": "u46",
+   "firstName": "Раушан",
+   "lastName": "Исаева",
+   "middleName": null,
+   "email": "raushan.isaeva@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "pending",
+   "department": "d6",
+   "position": "Оператор",
+   "groups": [
+    "g4"
+   ],
+   "phone": "+7 736 210 87 23",
+   "lastLoginAt": null,
+   "createdAt": "2026-01-13T09:00:00.000Z"
+  },
+  {
+   "id": "u47",
+   "firstName": "Евгений",
+   "lastName": "Павлов",
+   "middleName": null,
+   "email": "evgeniy.pavlov@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "pending",
+   "department": "d2",
+   "position": "Старший смены",
+   "groups": [
+    "g1"
+   ],
+   "phone": "+7 728 510 53 36",
+   "lastLoginAt": null,
+   "createdAt": "2026-05-25T09:00:00.000Z"
+  },
+  {
+   "id": "u48",
+   "firstName": "Меруерт",
+   "lastName": "Садыкова",
+   "middleName": null,
+   "email": "meruert.sadykova@company.example",
+   "role": "learner",
+   "roles": [
+    "learner"
+   ],
+   "status": "pending",
+   "department": "d5",
+   "position": "Оператор",
+   "groups": [
+    "g3"
+   ],
+   "phone": "+7 710 394 23 74",
+   "lastLoginAt": null,
+   "createdAt": "2026-10-14T09:00:00.000Z"
+  }
+ ],
+ "courses": [
+  {
+   "id": "c1",
+   "title": "Адаптация нового сотрудника",
+   "description": "Первая неделя в компании: правила, люди, системы.",
+   "status": "published",
+   "instructors": [
+    "u4"
+   ],
+   "color": 1,
+   "folder": "Онбординг",
+   "certMonths": 1,
+   "updatedAt": "2026-12-12T09:00:00.000Z"
+  },
+  {
+   "id": "c2",
+   "title": "Охрана труда и безопасность",
+   "description": "Обязательный курс по инструкциям и действиям при ЧС.",
+   "status": "published",
+   "instructors": [
+    "u5"
+   ],
+   "color": 2,
+   "folder": "Безопасность",
+   "certMonths": 2,
+   "updatedAt": "2026-12-06T09:00:00.000Z"
+  },
+  {
+   "id": "c3",
+   "title": "Работа с кассой и возвраты",
+   "description": "Кассовые операции, возвраты, спорные ситуации.",
+   "status": "published",
+   "instructors": [
+    "u4",
+    "u6"
+   ],
+   "color": 3,
+   "folder": "Продажи и сервис",
+   "certMonths": null,
+   "updatedAt": "2026-12-01T09:00:00.000Z"
+  },
+  {
+   "id": "c4",
+   "title": "Сервис и общение с клиентом",
+   "description": "Стандарты обслуживания и работа с возражениями.",
+   "status": "published",
+   "instructors": [
+    "u6"
+   ],
+   "color": 4,
+   "folder": "Продажи и сервис",
+   "certMonths": null,
+   "updatedAt": "2026-11-24T09:00:00.000Z"
+  },
+  {
+   "id": "c5",
+   "title": "Мерчандайзинг и выкладка",
+   "description": "Планограммы, ценники, сезонные акции.",
+   "status": "draft",
+   "instructors": [
+    "u5"
+   ],
+   "color": 5,
+   "folder": "Продажи и сервис",
+   "certMonths": null,
+   "updatedAt": "2026-12-13T09:00:00.000Z"
+  },
+  {
+   "id": "c6",
+   "title": "Основы лидерства для смены",
+   "description": "Планирование смены, обратная связь, мотивация.",
+   "status": "published",
+   "instructors": [
+    "u2"
+   ],
+   "color": 6,
+   "folder": null,
+   "certMonths": null,
+   "updatedAt": "2026-11-15T09:00:00.000Z"
+  },
+  {
+   "id": "c7",
+   "title": "Складская логистика",
+   "description": "Приёмка, хранение, инвентаризация.",
+   "status": "published",
+   "instructors": [
+    "u5"
+   ],
+   "color": 7,
+   "folder": null,
+   "certMonths": null,
+   "updatedAt": "2026-10-31T09:00:00.000Z"
+  },
+  {
+   "id": "c8",
+   "title": "Старый регламент 2023",
+   "description": "Архивные материалы прошлого года.",
+   "status": "archived",
+   "instructors": [],
+   "color": null,
+   "folder": null,
+   "certMonths": null,
+   "updatedAt": "2026-05-29T09:00:00.000Z"
+  },
+  {
+   "id": "c9",
+   "title": "Информационная безопасность",
+   "description": "Пароли, фишинг, работа с данными.",
+   "status": "draft",
+   "instructors": [
+    "u4"
+   ],
+   "color": 1,
+   "folder": "Безопасность",
+   "certMonths": null,
+   "updatedAt": "2026-12-14T09:00:00.000Z"
+  }
+ ],
+ "lessons": [
+  {
+   "id": "l1",
+   "course": "c1",
+   "title": "Добро пожаловать",
+   "slug": "dobro-pozhalovat",
+   "type": "video",
+   "status": "published",
+   "order": 1,
+   "desc": "",
+   "dur": 27,
+   "folder": "Онбординг"
+  },
+  {
+   "id": "l2",
+   "course": "c1",
+   "title": "Правила и ценности",
+   "slug": "pravila-i-cennosti",
+   "type": "text",
+   "status": "published",
+   "order": 2,
+   "desc": "",
+   "dur": 13,
+   "folder": "Онбординг"
+  },
+  {
+   "id": "l3",
+   "course": "c1",
+   "title": "Знакомство с системами",
+   "slug": "znakomstvo-s-sistemami",
+   "type": "video",
+   "status": "published",
+   "order": 3,
+   "desc": "",
+   "dur": 21,
+   "folder": "Онбординг"
+  },
+  {
+   "id": "l4",
+   "course": "c1",
+   "title": "Тест по правилам",
+   "slug": "test-po-pravilam",
+   "type": "test",
+   "status": "published",
+   "order": 4,
+   "desc": "",
+   "dur": 34,
+   "folder": "Онбординг"
+  },
+  {
+   "id": "l5",
+   "course": "c2",
+   "title": "Чек-лист первого дня",
+   "slug": "chek-list-pervogo-dnya",
+   "type": "checklist",
+   "status": "published",
+   "order": 1,
+   "desc": "",
+   "dur": 26,
+   "folder": "Безопасность"
+  },
+  {
+   "id": "l6",
+   "course": "c2",
+   "title": "Наставник и обратная связь",
+   "slug": "nastavnik-i-obratnaya-svyaz",
+   "type": "longread",
+   "status": "published",
+   "order": 2,
+   "desc": "",
+   "dur": 30,
+   "folder": "Безопасность"
+  },
+  {
+   "id": "l7",
+   "course": "c2",
+   "title": "Инструкции по безопасности",
+   "slug": "instrukcii-po-bezopasnosti",
+   "type": "longread",
+   "status": "published",
+   "order": 3,
+   "desc": "",
+   "dur": 19,
+   "folder": "Безопасность"
+  },
+  {
+   "id": "l8",
+   "course": "c2",
+   "title": "Пожарная безопасность",
+   "slug": "pozharnaya-bezopasnost",
+   "type": "video",
+   "status": "published",
+   "order": 4,
+   "desc": "",
+   "dur": 13,
+   "folder": "Безопасность"
+  },
+  {
+   "id": "l9",
+   "course": "c3",
+   "title": "Эвакуация: практика",
+   "slug": "evakuaciya-praktika",
+   "type": "practical",
+   "status": "published",
+   "order": 1,
+   "desc": "",
+   "dur": 19,
+   "folder": "Продажи и сервис"
+  },
+  {
+   "id": "l10",
+   "course": "c3",
+   "title": "Фото рабочего места",
+   "slug": "foto-rabochego-mesta",
+   "type": "photo",
+   "status": "published",
+   "order": 2,
+   "desc": "",
+   "dur": 29,
+   "folder": "Продажи и сервис"
+  },
+  {
+   "id": "l11",
+   "course": "c3",
+   "title": "Проверка на рабочем месте",
+   "slug": "proverka-na-rabochem-meste",
+   "type": "work",
+   "status": "published",
+   "order": 3,
+   "desc": "",
+   "dur": 12,
+   "folder": "Продажи и сервис"
+  },
+  {
+   "id": "l12",
+   "course": "c3",
+   "title": "Итоговый тест",
+   "slug": "itogovyy-test",
+   "type": "test",
+   "status": "published",
+   "order": 4,
+   "desc": "",
+   "dur": 33,
+   "folder": "Продажи и сервис"
+  },
+  {
+   "id": "l13",
+   "course": "c3",
+   "title": "Открытие и закрытие смены",
+   "slug": "otkrytie-i-zakrytie-smeny",
+   "type": "checklist",
+   "status": "published",
+   "order": 5,
+   "desc": "",
+   "dur": 37,
+   "folder": "Продажи и сервис"
+  },
+  {
+   "id": "l14",
+   "course": "c4",
+   "title": "Возврат товара",
+   "slug": "vozvrat-tovara",
+   "type": "video",
+   "status": "published",
+   "order": 1,
+   "desc": "",
+   "dur": 15,
+   "folder": "Продажи и сервис"
+  },
+  {
+   "id": "l15",
+   "course": "c4",
+   "title": "Ошибки на кассе",
+   "slug": "oshibki-na-kasse",
+   "type": "text",
+   "status": "published",
+   "order": 2,
+   "desc": "",
+   "dur": 22,
+   "folder": "Продажи и сервис"
+  },
+  {
+   "id": "l16",
+   "course": "c4",
+   "title": "Тест: кассовые операции",
+   "slug": "test-kassovye-operacii",
+   "type": "test",
+   "status": "published",
+   "order": 3,
+   "desc": "",
+   "dur": 29,
+   "folder": "Продажи и сервис"
+  },
+  {
+   "id": "l17",
+   "course": "c4",
+   "title": "Практика: возврат",
+   "slug": "praktika-vozvrat",
+   "type": "practical",
+   "status": "published",
+   "order": 4,
+   "desc": "",
+   "dur": 30,
+   "folder": "Продажи и сервис"
+  },
+  {
+   "id": "l18",
+   "course": "c5",
+   "title": "Первый контакт с клиентом",
+   "slug": "pervyy-kontakt-s-klientom",
+   "type": "video",
+   "status": "published",
+   "order": 1,
+   "desc": "",
+   "dur": 24,
+   "folder": "Продажи и сервис"
+  },
+  {
+   "id": "l19",
+   "course": "c5",
+   "title": "Возражения клиентов",
+   "slug": "vozrazheniya-klientov",
+   "type": "longread",
+   "status": "published",
+   "order": 2,
+   "desc": "",
+   "dur": 12,
+   "folder": "Продажи и сервис"
+  },
+  {
+   "id": "l20",
+   "course": "c5",
+   "title": "Разбор диалогов",
+   "slug": "razbor-dialogov",
+   "type": "text",
+   "status": "draft",
+   "order": 3,
+   "desc": "",
+   "dur": 24,
+   "folder": "Продажи и сервис"
+  },
+  {
+   "id": "l21",
+   "course": "c6",
+   "title": "Тест по сервису",
+   "slug": "test-po-servisu",
+   "type": "test",
+   "status": "published",
+   "order": 1,
+   "desc": "",
+   "dur": 23,
+   "folder": ""
+  },
+  {
+   "id": "l22",
+   "course": "c6",
+   "title": "Планограмма",
+   "slug": "planogramma",
+   "type": "longread",
+   "status": "published",
+   "order": 2,
+   "desc": "",
+   "dur": 10,
+   "folder": ""
+  },
+  {
+   "id": "l23",
+   "course": "c6",
+   "title": "Ценники и акции",
+   "slug": "cenniki-i-akcii",
+   "type": "text",
+   "status": "published",
+   "order": 3,
+   "desc": "",
+   "dur": 11,
+   "folder": ""
+  },
+  {
+   "id": "l24",
+   "course": "c6",
+   "title": "Фото выкладки",
+   "slug": "foto-vykladki",
+   "type": "photo",
+   "status": "published",
+   "order": 4,
+   "desc": "",
+   "dur": 27,
+   "folder": ""
+  },
+  {
+   "id": "l25",
+   "course": "c6",
+   "title": "План смены",
+   "slug": "plan-smeny",
+   "type": "text",
+   "status": "published",
+   "order": 5,
+   "desc": "",
+   "dur": 10,
+   "folder": ""
+  },
+  {
+   "id": "l26",
+   "course": "c7",
+   "title": "Обратная связь сотрудникам",
+   "slug": "obratnaya-svyaz-sotrudnikam",
+   "type": "video",
+   "status": "published",
+   "order": 1,
+   "desc": "",
+   "dur": 8,
+   "folder": ""
+  },
+  {
+   "id": "l27",
+   "course": "c7",
+   "title": "Мотивация",
+   "slug": "motivaciya",
+   "type": "longread",
+   "status": "published",
+   "order": 2,
+   "desc": "",
+   "dur": 18,
+   "folder": ""
+  },
+  {
+   "id": "l28",
+   "course": "c7",
+   "title": "Проверка лидерских навыков",
+   "slug": "proverka-liderskih-navykov",
+   "type": "work",
+   "status": "published",
+   "order": 3,
+   "desc": "",
+   "dur": 35,
+   "folder": ""
+  },
+  {
+   "id": "l29",
+   "course": "c7",
+   "title": "Приёмка товара",
+   "slug": "priemka-tovara",
+   "type": "video",
+   "status": "published",
+   "order": 4,
+   "desc": "",
+   "dur": 5,
+   "folder": ""
+  },
+  {
+   "id": "l30",
+   "course": "c8",
+   "title": "Хранение",
+   "slug": "hranenie",
+   "type": "text",
+   "status": "archived",
+   "order": 1,
+   "desc": "",
+   "dur": 5,
+   "folder": ""
+  },
+  {
+   "id": "l31",
+   "course": "c8",
+   "title": "Инвентаризация",
+   "slug": "inventarizaciya",
+   "type": "checklist",
+   "status": "archived",
+   "order": 2,
+   "desc": "",
+   "dur": 38,
+   "folder": ""
+  },
+  {
+   "id": "l32",
+   "course": "c9",
+   "title": "Тест по складу",
+   "slug": "test-po-skladu",
+   "type": "test",
+   "status": "published",
+   "order": 1,
+   "desc": "",
+   "dur": 36,
+   "folder": "Безопасность"
+  },
+  {
+   "id": "l33",
+   "course": "c9",
+   "title": "Фишинг",
+   "slug": "fishing",
+   "type": "video",
+   "status": "published",
+   "order": 2,
+   "desc": "",
+   "dur": 19,
+   "folder": "Безопасность"
+  },
+  {
+   "id": "l34",
+   "course": "c9",
+   "title": "Пароли и доступы",
+   "slug": "paroli-i-dostupy",
+   "type": "text",
+   "status": "draft",
+   "order": 3,
+   "desc": "",
+   "dur": 22,
+   "folder": "Безопасность"
+  }
+ ],
+ "tests": [
+  {
+   "id": "t1",
+   "title": "Тест по правилам",
+   "course": "c1",
+   "pass": 70
+  },
+  {
+   "id": "t2",
+   "title": "Итоговый тест: безопасность",
+   "course": "c2",
+   "pass": 80
+  },
+  {
+   "id": "t3",
+   "title": "Тест: кассовые операции",
+   "course": "c3",
+   "pass": 75
+  },
+  {
+   "id": "t4",
+   "title": "Тест по сервису",
+   "course": "c4",
+   "pass": 70
+  },
+  {
+   "id": "t5",
+   "title": "Тест по складу",
+   "course": "c7",
+   "pass": 70
+  }
+ ],
+ "assignments": [
+  {
+   "id": "a1",
+   "course": "c3",
+   "user": "u2",
+   "due": "2027-01-07T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 82,
+   "source": "user",
+   "createdAt": "2026-10-10T09:00:00.000Z"
+  },
+  {
+   "id": "a2",
+   "course": "c4",
+   "user": "u2",
+   "due": "2026-12-14T09:00:00.000Z",
+   "status": "overdue",
+   "progress": 80,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-11-23T09:00:00.000Z"
+  },
+  {
+   "id": "a3",
+   "course": "c6",
+   "user": "u2",
+   "due": "2026-12-25T09:00:00.000Z",
+   "status": "progress",
+   "progress": 20,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-11-25T09:00:00.000Z"
+  },
+  {
+   "id": "a4",
+   "course": "c1",
+   "user": "u3",
+   "due": "2026-12-18T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 67,
+   "source": "user",
+   "createdAt": "2026-11-11T09:00:00.000Z"
+  },
+  {
+   "id": "a5",
+   "course": "c2",
+   "user": "u3",
+   "due": "2027-01-06T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 77,
+   "source": "user",
+   "createdAt": "2026-11-13T09:00:00.000Z"
+  },
+  {
+   "id": "a6",
+   "course": "c3",
+   "user": "u3",
+   "due": "2026-12-19T09:00:00.000Z",
+   "status": "progress",
+   "progress": 88,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-12-10T09:00:00.000Z"
+  },
+  {
+   "id": "a7",
+   "course": "c1",
+   "user": "u4",
+   "due": "2026-12-23T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 56,
+   "source": "user",
+   "createdAt": "2026-09-29T09:00:00.000Z"
+  },
+  {
+   "id": "a8",
+   "course": "c2",
+   "user": "u4",
+   "due": "2026-12-14T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 90,
+   "source": "user",
+   "createdAt": "2026-09-29T09:00:00.000Z"
+  },
+  {
+   "id": "a9",
+   "course": "c3",
+   "user": "u4",
+   "due": "2027-01-07T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 86,
+   "source": "user",
+   "createdAt": "2026-11-22T09:00:00.000Z"
+  },
+  {
+   "id": "a10",
+   "course": "c4",
+   "user": "u4",
+   "due": "2027-01-09T09:00:00.000Z",
+   "status": "assigned",
+   "progress": 0,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-10-25T09:00:00.000Z"
+  },
+  {
+   "id": "a11",
+   "course": "c1",
+   "user": "u5",
+   "due": "2026-12-24T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 60,
+   "source": "user",
+   "createdAt": "2026-09-24T09:00:00.000Z"
+  },
+  {
+   "id": "a12",
+   "course": "c2",
+   "user": "u5",
+   "due": "2026-12-21T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 77,
+   "source": "user",
+   "createdAt": "2026-10-06T09:00:00.000Z"
+  },
+  {
+   "id": "a13",
+   "course": "c7",
+   "user": "u5",
+   "due": "2026-12-07T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 95,
+   "source": "user",
+   "createdAt": "2026-09-22T09:00:00.000Z"
+  },
+  {
+   "id": "a14",
+   "course": "c3",
+   "user": "u6",
+   "due": "2026-12-28T09:00:00.000Z",
+   "status": "progress",
+   "progress": 13,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-10-19T09:00:00.000Z"
+  },
+  {
+   "id": "a15",
+   "course": "c7",
+   "user": "u6",
+   "due": "2026-12-30T09:00:00.000Z",
+   "status": "assigned",
+   "progress": 0,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-10-26T09:00:00.000Z"
+  },
+  {
+   "id": "a16",
+   "course": "c2",
+   "user": "u7",
+   "due": "2026-12-07T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 79,
+   "source": "user",
+   "createdAt": "2026-09-27T09:00:00.000Z"
+  },
+  {
+   "id": "a17",
+   "course": "c3",
+   "user": "u8",
+   "due": "2026-12-20T09:00:00.000Z",
+   "status": "assigned",
+   "progress": 0,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-11-30T09:00:00.000Z"
+  },
+  {
+   "id": "a18",
+   "course": "c4",
+   "user": "u8",
+   "due": "2027-01-01T09:00:00.000Z",
+   "status": "progress",
+   "progress": 41,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-11-24T09:00:00.000Z"
+  },
+  {
+   "id": "a19",
+   "course": "c6",
+   "user": "u8",
+   "due": "2026-12-21T09:00:00.000Z",
+   "status": "assigned",
+   "progress": 0,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-10-18T09:00:00.000Z"
+  },
+  {
+   "id": "a20",
+   "course": "c7",
+   "user": "u8",
+   "due": "2026-12-03T09:00:00.000Z",
+   "status": "cancelled",
+   "progress": 0,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-10-09T09:00:00.000Z"
+  },
+  {
+   "id": "a21",
+   "course": "c3",
+   "user": "u9",
+   "due": "2026-12-09T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 61,
+   "source": "user",
+   "createdAt": "2026-11-14T09:00:00.000Z"
+  },
+  {
+   "id": "a22",
+   "course": "c4",
+   "user": "u9",
+   "due": "2026-12-12T09:00:00.000Z",
+   "status": "cancelled",
+   "progress": 0,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-11-14T09:00:00.000Z"
+  },
+  {
+   "id": "a23",
+   "course": "c6",
+   "user": "u9",
+   "due": "2026-12-10T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 74,
+   "source": "user",
+   "createdAt": "2026-10-18T09:00:00.000Z"
+  },
+  {
+   "id": "a24",
+   "course": "c7",
+   "user": "u9",
+   "due": "2027-01-09T09:00:00.000Z",
+   "status": "assigned",
+   "progress": 0,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-11-15T09:00:00.000Z"
+  },
+  {
+   "id": "a25",
+   "course": "c1",
+   "user": "u10",
+   "due": "2026-12-27T09:00:00.000Z",
+   "status": "cancelled",
+   "progress": 0,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-12-04T09:00:00.000Z"
+  },
+  {
+   "id": "a26",
+   "course": "c2",
+   "user": "u10",
+   "due": "2027-01-10T09:00:00.000Z",
+   "status": "assigned",
+   "progress": 0,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-11-28T09:00:00.000Z"
+  },
+  {
+   "id": "a27",
+   "course": "c4",
+   "user": "u10",
+   "due": "2027-01-11T09:00:00.000Z",
+   "status": "progress",
+   "progress": 86,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-10-14T09:00:00.000Z"
+  },
+  {
+   "id": "a28",
+   "course": "c3",
+   "user": "u11",
+   "due": "2026-12-04T09:00:00.000Z",
+   "status": "overdue",
+   "progress": 10,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-10-30T09:00:00.000Z"
+  },
+  {
+   "id": "a29",
+   "course": "c6",
+   "user": "u11",
+   "due": "2027-01-10T09:00:00.000Z",
+   "status": "assigned",
+   "progress": 0,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-12-07T09:00:00.000Z"
+  },
+  {
+   "id": "a30",
+   "course": "c2",
+   "user": "u12",
+   "due": "2027-01-03T09:00:00.000Z",
+   "status": "progress",
+   "progress": 75,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-10-18T09:00:00.000Z"
+  },
+  {
+   "id": "a31",
+   "course": "c3",
+   "user": "u12",
+   "due": "2026-12-30T09:00:00.000Z",
+   "status": "progress",
+   "progress": 56,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-10-16T09:00:00.000Z"
+  },
+  {
+   "id": "a32",
+   "course": "c4",
+   "user": "u12",
+   "due": "2026-12-09T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 88,
+   "source": "user",
+   "createdAt": "2026-10-02T09:00:00.000Z"
+  },
+  {
+   "id": "a33",
+   "course": "c4",
+   "user": "u13",
+   "due": "2026-12-03T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 66,
+   "source": "user",
+   "createdAt": "2026-11-05T09:00:00.000Z"
+  },
+  {
+   "id": "a34",
+   "course": "c2",
+   "user": "u14",
+   "due": "2026-12-29T09:00:00.000Z",
+   "status": "progress",
+   "progress": 23,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-09-22T09:00:00.000Z"
+  },
+  {
+   "id": "a35",
+   "course": "c3",
+   "user": "u14",
+   "due": "2026-12-14T09:00:00.000Z",
+   "status": "overdue",
+   "progress": 79,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-11-11T09:00:00.000Z"
+  },
+  {
+   "id": "a36",
+   "course": "c4",
+   "user": "u14",
+   "due": "2026-12-11T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 81,
+   "source": "user",
+   "createdAt": "2026-10-11T09:00:00.000Z"
+  },
+  {
+   "id": "a37",
+   "course": "c6",
+   "user": "u14",
+   "due": "2026-12-04T09:00:00.000Z",
+   "status": "overdue",
+   "progress": 27,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-11-06T09:00:00.000Z"
+  },
+  {
+   "id": "a38",
+   "course": "c1",
+   "user": "u15",
+   "due": "2026-12-03T09:00:00.000Z",
+   "status": "cancelled",
+   "progress": 0,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-10-26T09:00:00.000Z"
+  },
+  {
+   "id": "a39",
+   "course": "c4",
+   "user": "u15",
+   "due": "2027-01-10T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 68,
+   "source": "user",
+   "createdAt": "2026-11-02T09:00:00.000Z"
+  },
+  {
+   "id": "a40",
+   "course": "c6",
+   "user": "u15",
+   "due": "2027-01-05T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 98,
+   "source": "user",
+   "createdAt": "2026-11-04T09:00:00.000Z"
+  },
+  {
+   "id": "a41",
+   "course": "c2",
+   "user": "u16",
+   "due": "2026-12-25T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 99,
+   "source": "user",
+   "createdAt": "2026-12-06T09:00:00.000Z"
+  },
+  {
+   "id": "a42",
+   "course": "c4",
+   "user": "u16",
+   "due": "2027-01-02T09:00:00.000Z",
+   "status": "progress",
+   "progress": 75,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-12-01T09:00:00.000Z"
+  },
+  {
+   "id": "a43",
+   "course": "c7",
+   "user": "u16",
+   "due": "2026-12-16T09:00:00.000Z",
+   "status": "assigned",
+   "progress": 0,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-11-19T09:00:00.000Z"
+  },
+  {
+   "id": "a44",
+   "course": "c1",
+   "user": "u17",
+   "due": "2026-12-17T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 79,
+   "source": "user",
+   "createdAt": "2026-10-02T09:00:00.000Z"
+  },
+  {
+   "id": "a45",
+   "course": "c3",
+   "user": "u17",
+   "due": "2026-12-26T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 60,
+   "source": "user",
+   "createdAt": "2026-11-22T09:00:00.000Z"
+  },
+  {
+   "id": "a46",
+   "course": "c4",
+   "user": "u17",
+   "due": "2027-01-11T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 81,
+   "source": "user",
+   "createdAt": "2026-12-09T09:00:00.000Z"
+  },
+  {
+   "id": "a47",
+   "course": "c7",
+   "user": "u17",
+   "due": "2027-01-10T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 92,
+   "source": "user",
+   "createdAt": "2026-11-09T09:00:00.000Z"
+  },
+  {
+   "id": "a48",
+   "course": "c1",
+   "user": "u18",
+   "due": "2026-12-27T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 93,
+   "source": "user",
+   "createdAt": "2026-10-16T09:00:00.000Z"
+  },
+  {
+   "id": "a49",
+   "course": "c1",
+   "user": "u19",
+   "due": "2027-01-04T09:00:00.000Z",
+   "status": "assigned",
+   "progress": 0,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-11-20T09:00:00.000Z"
+  },
+  {
+   "id": "a50",
+   "course": "c3",
+   "user": "u19",
+   "due": "2026-12-27T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 87,
+   "source": "user",
+   "createdAt": "2026-09-28T09:00:00.000Z"
+  },
+  {
+   "id": "a51",
+   "course": "c7",
+   "user": "u19",
+   "due": "2026-12-13T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 86,
+   "source": "user",
+   "createdAt": "2026-10-14T09:00:00.000Z"
+  },
+  {
+   "id": "a52",
+   "course": "c1",
+   "user": "u20",
+   "due": "2027-01-04T09:00:00.000Z",
+   "status": "progress",
+   "progress": 69,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-09-27T09:00:00.000Z"
+  },
+  {
+   "id": "a53",
+   "course": "c7",
+   "user": "u20",
+   "due": "2026-12-23T09:00:00.000Z",
+   "status": "cancelled",
+   "progress": 0,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-10-25T09:00:00.000Z"
+  },
+  {
+   "id": "a54",
+   "course": "c1",
+   "user": "u21",
+   "due": "2026-12-26T09:00:00.000Z",
+   "status": "assigned",
+   "progress": 0,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-10-09T09:00:00.000Z"
+  },
+  {
+   "id": "a55",
+   "course": "c3",
+   "user": "u21",
+   "due": "2026-12-06T09:00:00.000Z",
+   "status": "overdue",
+   "progress": 38,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-11-03T09:00:00.000Z"
+  },
+  {
+   "id": "a56",
+   "course": "c6",
+   "user": "u21",
+   "due": "2026-12-12T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 77,
+   "source": "user",
+   "createdAt": "2026-11-13T09:00:00.000Z"
+  },
+  {
+   "id": "a57",
+   "course": "c7",
+   "user": "u21",
+   "due": "2026-12-07T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 62,
+   "source": "user",
+   "createdAt": "2026-10-02T09:00:00.000Z"
+  },
+  {
+   "id": "a58",
+   "course": "c2",
+   "user": "u23",
+   "due": "2026-12-21T09:00:00.000Z",
+   "status": "progress",
+   "progress": 86,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-10-09T09:00:00.000Z"
+  },
+  {
+   "id": "a59",
+   "course": "c6",
+   "user": "u23",
+   "due": "2026-12-24T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 81,
+   "source": "user",
+   "createdAt": "2026-11-20T09:00:00.000Z"
+  },
+  {
+   "id": "a60",
+   "course": "c1",
+   "user": "u24",
+   "due": "2027-01-07T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 72,
+   "source": "user",
+   "createdAt": "2026-11-20T09:00:00.000Z"
+  },
+  {
+   "id": "a61",
+   "course": "c2",
+   "user": "u24",
+   "due": "2026-12-07T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 69,
+   "source": "user",
+   "createdAt": "2026-10-12T09:00:00.000Z"
+  },
+  {
+   "id": "a62",
+   "course": "c3",
+   "user": "u24",
+   "due": "2026-12-06T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 93,
+   "source": "user",
+   "createdAt": "2026-11-05T09:00:00.000Z"
+  },
+  {
+   "id": "a63",
+   "course": "c7",
+   "user": "u24",
+   "due": "2026-12-04T09:00:00.000Z",
+   "status": "overdue",
+   "progress": 65,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-10-22T09:00:00.000Z"
+  },
+  {
+   "id": "a64",
+   "course": "c1",
+   "user": "u25",
+   "due": "2027-01-10T09:00:00.000Z",
+   "status": "progress",
+   "progress": 60,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-10-22T09:00:00.000Z"
+  },
+  {
+   "id": "a65",
+   "course": "c3",
+   "user": "u25",
+   "due": "2027-01-08T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 87,
+   "source": "user",
+   "createdAt": "2026-11-24T09:00:00.000Z"
+  },
+  {
+   "id": "a66",
+   "course": "c7",
+   "user": "u26",
+   "due": "2026-12-31T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 64,
+   "source": "user",
+   "createdAt": "2026-11-03T09:00:00.000Z"
+  },
+  {
+   "id": "a67",
+   "course": "c2",
+   "user": "u27",
+   "due": "2026-12-05T09:00:00.000Z",
+   "status": "overdue",
+   "progress": 15,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-11-23T09:00:00.000Z"
+  },
+  {
+   "id": "a68",
+   "course": "c4",
+   "user": "u28",
+   "due": "2026-12-21T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 65,
+   "source": "user",
+   "createdAt": "2026-10-01T09:00:00.000Z"
+  },
+  {
+   "id": "a69",
+   "course": "c6",
+   "user": "u28",
+   "due": "2026-12-13T09:00:00.000Z",
+   "status": "overdue",
+   "progress": 83,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-10-31T09:00:00.000Z"
+  },
+  {
+   "id": "a70",
+   "course": "c3",
+   "user": "u29",
+   "due": "2027-01-08T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 76,
+   "source": "user",
+   "createdAt": "2026-11-22T09:00:00.000Z"
+  },
+  {
+   "id": "a71",
+   "course": "c7",
+   "user": "u29",
+   "due": "2026-12-25T09:00:00.000Z",
+   "status": "assigned",
+   "progress": 0,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-11-18T09:00:00.000Z"
+  },
+  {
+   "id": "a72",
+   "course": "c3",
+   "user": "u30",
+   "due": "2027-01-09T09:00:00.000Z",
+   "status": "progress",
+   "progress": 72,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-09-28T09:00:00.000Z"
+  },
+  {
+   "id": "a73",
+   "course": "c4",
+   "user": "u30",
+   "due": "2026-12-15T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 75,
+   "source": "user",
+   "createdAt": "2026-10-17T09:00:00.000Z"
+  },
+  {
+   "id": "a74",
+   "course": "c6",
+   "user": "u30",
+   "due": "2026-12-21T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 55,
+   "source": "user",
+   "createdAt": "2026-11-17T09:00:00.000Z"
+  },
+  {
+   "id": "a75",
+   "course": "c7",
+   "user": "u30",
+   "due": "2026-12-21T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 68,
+   "source": "user",
+   "createdAt": "2026-12-08T09:00:00.000Z"
+  },
+  {
+   "id": "a76",
+   "course": "c1",
+   "user": "u31",
+   "due": "2027-01-03T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 72,
+   "source": "user",
+   "createdAt": "2026-11-09T09:00:00.000Z"
+  },
+  {
+   "id": "a77",
+   "course": "c2",
+   "user": "u31",
+   "due": "2026-12-15T09:00:00.000Z",
+   "status": "progress",
+   "progress": 67,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-10-04T09:00:00.000Z"
+  },
+  {
+   "id": "a78",
+   "course": "c4",
+   "user": "u31",
+   "due": "2027-01-02T09:00:00.000Z",
+   "status": "progress",
+   "progress": 81,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-11-20T09:00:00.000Z"
+  },
+  {
+   "id": "a79",
+   "course": "c7",
+   "user": "u31",
+   "due": "2027-01-09T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 73,
+   "source": "user",
+   "createdAt": "2026-12-02T09:00:00.000Z"
+  },
+  {
+   "id": "a80",
+   "course": "c1",
+   "user": "u32",
+   "due": "2027-01-07T09:00:00.000Z",
+   "status": "assigned",
+   "progress": 0,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-10-18T09:00:00.000Z"
+  },
+  {
+   "id": "a81",
+   "course": "c2",
+   "user": "u32",
+   "due": "2027-01-04T09:00:00.000Z",
+   "status": "cancelled",
+   "progress": 0,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-12-04T09:00:00.000Z"
+  },
+  {
+   "id": "a82",
+   "course": "c4",
+   "user": "u32",
+   "due": "2027-01-03T09:00:00.000Z",
+   "status": "cancelled",
+   "progress": 0,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-09-24T09:00:00.000Z"
+  },
+  {
+   "id": "a83",
+   "course": "c7",
+   "user": "u32",
+   "due": "2026-12-19T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 64,
+   "source": "user",
+   "createdAt": "2026-10-15T09:00:00.000Z"
+  },
+  {
+   "id": "a84",
+   "course": "c2",
+   "user": "u33",
+   "due": "2026-12-11T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 78,
+   "source": "user",
+   "createdAt": "2026-10-09T09:00:00.000Z"
+  },
+  {
+   "id": "a85",
+   "course": "c6",
+   "user": "u33",
+   "due": "2026-12-21T09:00:00.000Z",
+   "status": "progress",
+   "progress": 25,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-10-28T09:00:00.000Z"
+  },
+  {
+   "id": "a86",
+   "course": "c1",
+   "user": "u34",
+   "due": "2026-12-14T09:00:00.000Z",
+   "status": "overdue",
+   "progress": 87,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-11-13T09:00:00.000Z"
+  },
+  {
+   "id": "a87",
+   "course": "c2",
+   "user": "u34",
+   "due": "2026-12-06T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 74,
+   "source": "user",
+   "createdAt": "2026-11-20T09:00:00.000Z"
+  },
+  {
+   "id": "a88",
+   "course": "c3",
+   "user": "u34",
+   "due": "2026-12-06T09:00:00.000Z",
+   "status": "overdue",
+   "progress": 28,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-12-10T09:00:00.000Z"
+  },
+  {
+   "id": "a89",
+   "course": "c1",
+   "user": "u35",
+   "due": "2026-12-11T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 89,
+   "source": "user",
+   "createdAt": "2026-10-07T09:00:00.000Z"
+  },
+  {
+   "id": "a90",
+   "course": "c4",
+   "user": "u36",
+   "due": "2026-12-12T09:00:00.000Z",
+   "status": "overdue",
+   "progress": 13,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-10-02T09:00:00.000Z"
+  },
+  {
+   "id": "a91",
+   "course": "c6",
+   "user": "u36",
+   "due": "2026-12-09T09:00:00.000Z",
+   "status": "overdue",
+   "progress": 74,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-09-23T09:00:00.000Z"
+  },
+  {
+   "id": "a92",
+   "course": "c1",
+   "user": "u37",
+   "due": "2026-12-12T09:00:00.000Z",
+   "status": "overdue",
+   "progress": 89,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-10-21T09:00:00.000Z"
+  },
+  {
+   "id": "a93",
+   "course": "c1",
+   "user": "u39",
+   "due": "2026-12-31T09:00:00.000Z",
+   "status": "progress",
+   "progress": 19,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-12-05T09:00:00.000Z"
+  },
+  {
+   "id": "a94",
+   "course": "c4",
+   "user": "u39",
+   "due": "2026-12-08T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 64,
+   "source": "user",
+   "createdAt": "2026-10-17T09:00:00.000Z"
+  },
+  {
+   "id": "a95",
+   "course": "c7",
+   "user": "u39",
+   "due": "2026-12-11T09:00:00.000Z",
+   "status": "overdue",
+   "progress": 82,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-11-13T09:00:00.000Z"
+  },
+  {
+   "id": "a96",
+   "course": "c7",
+   "user": "u40",
+   "due": "2027-01-03T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 65,
+   "source": "user",
+   "createdAt": "2026-11-12T09:00:00.000Z"
+  },
+  {
+   "id": "a97",
+   "course": "c4",
+   "user": "u41",
+   "due": "2026-12-24T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 84,
+   "source": "user",
+   "createdAt": "2026-10-06T09:00:00.000Z"
+  },
+  {
+   "id": "a98",
+   "course": "c1",
+   "user": "u42",
+   "due": "2026-12-19T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 89,
+   "source": "user",
+   "createdAt": "2026-11-12T09:00:00.000Z"
+  },
+  {
+   "id": "a99",
+   "course": "c4",
+   "user": "u42",
+   "due": "2026-12-12T09:00:00.000Z",
+   "status": "overdue",
+   "progress": 31,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-10-25T09:00:00.000Z"
+  },
+  {
+   "id": "a100",
+   "course": "c7",
+   "user": "u42",
+   "due": "2027-01-09T09:00:00.000Z",
+   "status": "done",
+   "progress": 100,
+   "score": 83,
+   "source": "user",
+   "createdAt": "2026-10-21T09:00:00.000Z"
+  },
+  {
+   "id": "amxoh0o00c",
+   "course": "c1",
+   "user": "u1",
+   "due": "2026-12-24T09:00:00.000Z",
+   "status": "progress",
+   "progress": 60,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-12-01T09:00:00.000Z"
+  },
+  {
+   "id": "amxoh0o00d",
+   "course": "c2",
+   "user": "u1",
+   "due": "2026-12-13T09:00:00.000Z",
+   "status": "overdue",
+   "progress": 35,
+   "score": null,
+   "source": "user",
+   "createdAt": "2026-12-01T09:00:00.000Z"
+  }
+ ],
+ "results": [
+  {
+   "id": "r1",
+   "user": "u2",
+   "test": "t3",
+   "course": "c3",
+   "score": 64,
+   "passed": false,
+   "at": "2026-12-01T20:39:24.724Z",
+   "time": 19
+  },
+  {
+   "id": "r2",
+   "user": "u3",
+   "test": "t1",
+   "course": "c1",
+   "score": 88,
+   "passed": true,
+   "at": "2026-11-17T08:53:15.658Z",
+   "time": 12
+  },
+  {
+   "id": "r3",
+   "user": "u3",
+   "test": "t2",
+   "course": "c2",
+   "score": 62,
+   "passed": false,
+   "at": "2026-11-14T00:22:06.942Z",
+   "time": 15
+  },
+  {
+   "id": "r4",
+   "user": "u3",
+   "test": "t3",
+   "course": "c3",
+   "score": 92,
+   "passed": true,
+   "at": "2026-12-12T13:12:48.565Z",
+   "time": 8
+  },
+  {
+   "id": "r5",
+   "user": "u4",
+   "test": "t1",
+   "course": "c1",
+   "score": 75,
+   "passed": true,
+   "at": "2026-11-12T23:35:03.786Z",
+   "time": 25
+  },
+  {
+   "id": "r6",
+   "user": "u4",
+   "test": "t2",
+   "course": "c2",
+   "score": 53,
+   "passed": false,
+   "at": "2026-10-31T14:14:18.163Z",
+   "time": 18
+  },
+  {
+   "id": "r7",
+   "user": "u4",
+   "test": "t3",
+   "course": "c3",
+   "score": 35,
+   "passed": false,
+   "at": "2026-11-09T06:17:09.958Z",
+   "time": 13
+  },
+  {
+   "id": "r8",
+   "user": "u4",
+   "test": "t3",
+   "course": "c3",
+   "score": 83,
+   "passed": true,
+   "at": "2026-10-17T17:24:00.683Z",
+   "time": 18
+  },
+  {
+   "id": "r9",
+   "user": "u5",
+   "test": "t1",
+   "course": "c1",
+   "score": 93,
+   "passed": true,
+   "at": "2026-11-09T01:43:08.379Z",
+   "time": 21
+  },
+  {
+   "id": "r10",
+   "user": "u5",
+   "test": "t2",
+   "course": "c2",
+   "score": 63,
+   "passed": false,
+   "at": "2026-12-05T03:08:22.032Z",
+   "time": 28
+  },
+  {
+   "id": "r11",
+   "user": "u5",
+   "test": "t5",
+   "course": "c7",
+   "score": 56,
+   "passed": false,
+   "at": "2026-10-25T07:57:53.521Z",
+   "time": 17
+  },
+  {
+   "id": "r12",
+   "user": "u6",
+   "test": "t3",
+   "course": "c3",
+   "score": 76,
+   "passed": true,
+   "at": "2026-12-07T02:41:05.271Z",
+   "time": 18
+  },
+  {
+   "id": "r13",
+   "user": "u7",
+   "test": "t2",
+   "course": "c2",
+   "score": 37,
+   "passed": false,
+   "at": "2026-11-10T13:08:44.647Z",
+   "time": 11
+  },
+  {
+   "id": "r14",
+   "user": "u8",
+   "test": "t4",
+   "course": "c4",
+   "score": 59,
+   "passed": false,
+   "at": "2026-11-25T23:51:34.752Z",
+   "time": 15
+  },
+  {
+   "id": "r15",
+   "user": "u9",
+   "test": "t3",
+   "course": "c3",
+   "score": 80,
+   "passed": true,
+   "at": "2026-10-26T05:38:19.147Z",
+   "time": 17
+  },
+  {
+   "id": "r16",
+   "user": "u10",
+   "test": "t4",
+   "course": "c4",
+   "score": 81,
+   "passed": true,
+   "at": "2026-10-26T06:49:26.040Z",
+   "time": 22
+  },
+  {
+   "id": "r17",
+   "user": "u12",
+   "test": "t2",
+   "course": "c2",
+   "score": 36,
+   "passed": false,
+   "at": "2026-12-14T08:59:41.963Z",
+   "time": 8
+  },
+  {
+   "id": "r18",
+   "user": "u12",
+   "test": "t3",
+   "course": "c3",
+   "score": 50,
+   "passed": false,
+   "at": "2026-11-09T05:02:57.592Z",
+   "time": 11
+  },
+  {
+   "id": "r19",
+   "user": "u12",
+   "test": "t4",
+   "course": "c4",
+   "score": 72,
+   "passed": true,
+   "at": "2026-11-07T15:30:30.358Z",
+   "time": 18
+  },
+  {
+   "id": "r20",
+   "user": "u13",
+   "test": "t4",
+   "course": "c4",
+   "score": 77,
+   "passed": true,
+   "at": "2026-11-05T06:40:44.474Z",
+   "time": 10
+  },
+  {
+   "id": "r21",
+   "user": "u14",
+   "test": "t2",
+   "course": "c2",
+   "score": 58,
+   "passed": false,
+   "at": "2026-11-07T04:03:45.399Z",
+   "time": 20
+  },
+  {
+   "id": "r22",
+   "user": "u14",
+   "test": "t4",
+   "course": "c4",
+   "score": 53,
+   "passed": false,
+   "at": "2026-10-17T16:13:26.398Z",
+   "time": 25
+  },
+  {
+   "id": "r23",
+   "user": "u15",
+   "test": "t4",
+   "course": "c4",
+   "score": 64,
+   "passed": false,
+   "at": "2026-12-01T21:51:05.610Z",
+   "time": 20
+  },
+  {
+   "id": "r24",
+   "user": "u16",
+   "test": "t2",
+   "course": "c2",
+   "score": 36,
+   "passed": false,
+   "at": "2026-12-01T15:17:56.855Z",
+   "time": 11
+  },
+  {
+   "id": "r25",
+   "user": "u16",
+   "test": "t4",
+   "course": "c4",
+   "score": 99,
+   "passed": true,
+   "at": "2026-11-24T17:59:06.250Z",
+   "time": 27
+  },
+  {
+   "id": "r26",
+   "user": "u16",
+   "test": "t4",
+   "course": "c4",
+   "score": 71,
+   "passed": true,
+   "at": "2026-11-01T07:25:34.556Z",
+   "time": 11
+  },
+  {
+   "id": "r27",
+   "user": "u17",
+   "test": "t1",
+   "course": "c1",
+   "score": 90,
+   "passed": true,
+   "at": "2026-11-22T03:48:56.942Z",
+   "time": 8
+  },
+  {
+   "id": "r28",
+   "user": "u17",
+   "test": "t3",
+   "course": "c3",
+   "score": 78,
+   "passed": true,
+   "at": "2026-12-11T20:27:43.958Z",
+   "time": 21
+  },
+  {
+   "id": "r29",
+   "user": "u17",
+   "test": "t3",
+   "course": "c3",
+   "score": 79,
+   "passed": true,
+   "at": "2026-12-09T16:28:58.669Z",
+   "time": 15
+  },
+  {
+   "id": "r30",
+   "user": "u17",
+   "test": "t4",
+   "course": "c4",
+   "score": 51,
+   "passed": false,
+   "at": "2026-11-22T05:58:33.858Z",
+   "time": 7
+  },
+  {
+   "id": "r31",
+   "user": "u17",
+   "test": "t5",
+   "course": "c7",
+   "score": 95,
+   "passed": true,
+   "at": "2026-11-20T06:01:44.259Z",
+   "time": 19
+  },
+  {
+   "id": "r32",
+   "user": "u17",
+   "test": "t5",
+   "course": "c7",
+   "score": 99,
+   "passed": true,
+   "at": "2026-11-09T17:55:59.148Z",
+   "time": 14
+  },
+  {
+   "id": "r33",
+   "user": "u18",
+   "test": "t1",
+   "course": "c1",
+   "score": 81,
+   "passed": true,
+   "at": "2026-12-09T23:32:37.514Z",
+   "time": 14
+  },
+  {
+   "id": "r34",
+   "user": "u19",
+   "test": "t3",
+   "course": "c3",
+   "score": 99,
+   "passed": true,
+   "at": "2026-11-01T06:16:35.381Z",
+   "time": 13
+  },
+  {
+   "id": "r35",
+   "user": "u19",
+   "test": "t5",
+   "course": "c7",
+   "score": 47,
+   "passed": false,
+   "at": "2026-11-21T01:47:39.499Z",
+   "time": 21
+  },
+  {
+   "id": "r36",
+   "user": "u20",
+   "test": "t1",
+   "course": "c1",
+   "score": 77,
+   "passed": true,
+   "at": "2026-10-16T14:30:10.191Z",
+   "time": 25
+  },
+  {
+   "id": "r37",
+   "user": "u20",
+   "test": "t1",
+   "course": "c1",
+   "score": 71,
+   "passed": true,
+   "at": "2026-11-14T02:12:34.521Z",
+   "time": 22
+  },
+  {
+   "id": "r38",
+   "user": "u21",
+   "test": "t5",
+   "course": "c7",
+   "score": 71,
+   "passed": true,
+   "at": "2026-11-24T19:33:26.027Z",
+   "time": 13
+  },
+  {
+   "id": "r39",
+   "user": "u23",
+   "test": "t2",
+   "course": "c2",
+   "score": 40,
+   "passed": false,
+   "at": "2026-11-30T08:35:40.395Z",
+   "time": 9
+  },
+  {
+   "id": "r40",
+   "user": "u24",
+   "test": "t1",
+   "course": "c1",
+   "score": 47,
+   "passed": false,
+   "at": "2026-11-25T06:24:19.803Z",
+   "time": 9
+  },
+  {
+   "id": "r41",
+   "user": "u24",
+   "test": "t2",
+   "course": "c2",
+   "score": 58,
+   "passed": false,
+   "at": "2026-11-22T02:27:37.887Z",
+   "time": 11
+  },
+  {
+   "id": "r42",
+   "user": "u24",
+   "test": "t3",
+   "course": "c3",
+   "score": 94,
+   "passed": true,
+   "at": "2026-12-05T03:22:54.446Z",
+   "time": 24
+  },
+  {
+   "id": "r43",
+   "user": "u25",
+   "test": "t1",
+   "course": "c1",
+   "score": 39,
+   "passed": false,
+   "at": "2026-10-16T15:30:24.751Z",
+   "time": 22
+  },
+  {
+   "id": "r44",
+   "user": "u25",
+   "test": "t3",
+   "course": "c3",
+   "score": 40,
+   "passed": false,
+   "at": "2026-10-18T14:03:54.484Z",
+   "time": 18
+  },
+  {
+   "id": "r45",
+   "user": "u26",
+   "test": "t5",
+   "course": "c7",
+   "score": 38,
+   "passed": false,
+   "at": "2026-10-27T20:55:45.230Z",
+   "time": 16
+  },
+  {
+   "id": "r46",
+   "user": "u28",
+   "test": "t4",
+   "course": "c4",
+   "score": 64,
+   "passed": false,
+   "at": "2026-11-27T07:14:09.293Z",
+   "time": 19
+  },
+  {
+   "id": "r47",
+   "user": "u29",
+   "test": "t3",
+   "course": "c3",
+   "score": 99,
+   "passed": true,
+   "at": "2026-12-09T14:23:19.229Z",
+   "time": 6
+  },
+  {
+   "id": "r48",
+   "user": "u30",
+   "test": "t3",
+   "course": "c3",
+   "score": 53,
+   "passed": false,
+   "at": "2026-12-07T07:33:40.843Z",
+   "time": 23
+  },
+  {
+   "id": "r49",
+   "user": "u30",
+   "test": "t4",
+   "course": "c4",
+   "score": 37,
+   "passed": false,
+   "at": "2026-10-21T02:15:51.852Z",
+   "time": 12
+  },
+  {
+   "id": "r50",
+   "user": "u30",
+   "test": "t4",
+   "course": "c4",
+   "score": 65,
+   "passed": false,
+   "at": "2026-10-20T05:42:21.850Z",
+   "time": 24
+  },
+  {
+   "id": "r51",
+   "user": "u30",
+   "test": "t5",
+   "course": "c7",
+   "score": 71,
+   "passed": true,
+   "at": "2026-11-20T05:34:41.737Z",
+   "time": 17
+  },
+  {
+   "id": "r52",
+   "user": "u31",
+   "test": "t1",
+   "course": "c1",
+   "score": 75,
+   "passed": true,
+   "at": "2026-10-19T17:33:47.083Z",
+   "time": 23
+  },
+  {
+   "id": "r53",
+   "user": "u31",
+   "test": "t2",
+   "course": "c2",
+   "score": 90,
+   "passed": true,
+   "at": "2026-10-29T22:35:52.461Z",
+   "time": 7
+  },
+  {
+   "id": "r54",
+   "user": "u31",
+   "test": "t4",
+   "course": "c4",
+   "score": 99,
+   "passed": true,
+   "at": "2026-12-06T20:24:18.785Z",
+   "time": 12
+  },
+  {
+   "id": "r55",
+   "user": "u31",
+   "test": "t5",
+   "course": "c7",
+   "score": 92,
+   "passed": true,
+   "at": "2026-11-15T23:54:52.530Z",
+   "time": 15
+  },
+  {
+   "id": "r56",
+   "user": "u32",
+   "test": "t5",
+   "course": "c7",
+   "score": 67,
+   "passed": false,
+   "at": "2026-10-16T22:26:42.910Z",
+   "time": 17
+  },
+  {
+   "id": "r57",
+   "user": "u32",
+   "test": "t5",
+   "course": "c7",
+   "score": 48,
+   "passed": false,
+   "at": "2026-12-10T04:39:52.204Z",
+   "time": 19
+  },
+  {
+   "id": "r58",
+   "user": "u33",
+   "test": "t2",
+   "course": "c2",
+   "score": 97,
+   "passed": true,
+   "at": "2026-12-13T04:13:21.249Z",
+   "time": 4
+  },
+  {
+   "id": "r59",
+   "user": "u34",
+   "test": "t2",
+   "course": "c2",
+   "score": 96,
+   "passed": true,
+   "at": "2026-12-02T00:31:06.970Z",
+   "time": 27
+  },
+  {
+   "id": "r60",
+   "user": "u35",
+   "test": "t1",
+   "course": "c1",
+   "score": 50,
+   "passed": false,
+   "at": "2026-10-31T15:20:06.382Z",
+   "time": 27
+  },
+  {
+   "id": "r61",
+   "user": "u35",
+   "test": "t1",
+   "course": "c1",
+   "score": 60,
+   "passed": false,
+   "at": "2026-12-01T13:44:19.693Z",
+   "time": 14
+  },
+  {
+   "id": "r62",
+   "user": "u39",
+   "test": "t1",
+   "course": "c1",
+   "score": 56,
+   "passed": false,
+   "at": "2026-12-09T16:36:12.574Z",
+   "time": 13
+  },
+  {
+   "id": "r63",
+   "user": "u39",
+   "test": "t1",
+   "course": "c1",
+   "score": 36,
+   "passed": false,
+   "at": "2026-12-14T06:13:10.719Z",
+   "time": 26
+  },
+  {
+   "id": "r64",
+   "user": "u39",
+   "test": "t4",
+   "course": "c4",
+   "score": 77,
+   "passed": true,
+   "at": "2026-11-05T01:27:52.242Z",
+   "time": 28
+  },
+  {
+   "id": "r65",
+   "user": "u40",
+   "test": "t5",
+   "course": "c7",
+   "score": 50,
+   "passed": false,
+   "at": "2026-10-16T13:02:14.100Z",
+   "time": 18
+  },
+  {
+   "id": "r66",
+   "user": "u40",
+   "test": "t5",
+   "course": "c7",
+   "score": 68,
+   "passed": false,
+   "at": "2026-10-23T02:34:58.562Z",
+   "time": 22
+  },
+  {
+   "id": "r67",
+   "user": "u41",
+   "test": "t4",
+   "course": "c4",
+   "score": 79,
+   "passed": true,
+   "at": "2026-12-01T05:30:06.735Z",
+   "time": 5
+  },
+  {
+   "id": "r68",
+   "user": "u42",
+   "test": "t1",
+   "course": "c1",
+   "score": 90,
+   "passed": true,
+   "at": "2026-12-06T13:06:46.568Z",
+   "time": 16
+  },
+  {
+   "id": "r69",
+   "user": "u42",
+   "test": "t5",
+   "course": "c7",
+   "score": 42,
+   "passed": false,
+   "at": "2026-11-15T03:36:39.544Z",
+   "time": 4
+  }
+ ],
+ "certificates": [
+  {
+   "id": "k1",
+   "user": "u2",
+   "course": "c3",
+   "at": "2026-11-13T09:00:00.000Z",
+   "no": "LS-2026013"
+  },
+  {
+   "id": "k2",
+   "user": "u3",
+   "course": "c1",
+   "at": "2026-11-21T09:00:00.000Z",
+   "no": "LS-2026020"
+  },
+  {
+   "id": "k3",
+   "user": "u4",
+   "course": "c1",
+   "at": "2026-11-04T09:00:00.000Z",
+   "no": "LS-2026027"
+  },
+  {
+   "id": "k4",
+   "user": "u4",
+   "course": "c2",
+   "at": "2026-11-10T09:00:00.000Z",
+   "no": "LS-2026034"
+  },
+  {
+   "id": "k5",
+   "user": "u5",
+   "course": "c1",
+   "at": "2026-11-04T09:00:00.000Z",
+   "no": "LS-2026041"
+  },
+  {
+   "id": "k6",
+   "user": "u5",
+   "course": "c2",
+   "at": "2026-11-24T09:00:00.000Z",
+   "no": "LS-2026048"
+  },
+  {
+   "id": "k7",
+   "user": "u5",
+   "course": "c7",
+   "at": "2026-11-14T09:00:00.000Z",
+   "no": "LS-2026055"
+  },
+  {
+   "id": "k8",
+   "user": "u7",
+   "course": "c2",
+   "at": "2026-11-17T09:00:00.000Z",
+   "no": "LS-2026062"
+  },
+  {
+   "id": "k9",
+   "user": "u9",
+   "course": "c3",
+   "at": "2026-11-10T09:00:00.000Z",
+   "no": "LS-2026069"
+  },
+  {
+   "id": "k10",
+   "user": "u12",
+   "course": "c4",
+   "at": "2026-10-27T09:00:00.000Z",
+   "no": "LS-2026076"
+  },
+  {
+   "id": "k11",
+   "user": "u13",
+   "course": "c4",
+   "at": "2026-11-13T09:00:00.000Z",
+   "no": "LS-2026083"
+  },
+  {
+   "id": "k12",
+   "user": "u14",
+   "course": "c4",
+   "at": "2026-12-08T09:00:00.000Z",
+   "no": "LS-2026090"
+  },
+  {
+   "id": "k13",
+   "user": "u15",
+   "course": "c4",
+   "at": "2026-11-21T09:00:00.000Z",
+   "no": "LS-2026097"
+  },
+  {
+   "id": "k14",
+   "user": "u15",
+   "course": "c6",
+   "at": "2026-12-14T09:00:00.000Z",
+   "no": "LS-2026104"
+  },
+  {
+   "id": "k15",
+   "user": "u16",
+   "course": "c2",
+   "at": "2026-12-11T09:00:00.000Z",
+   "no": "LS-2026111"
+  },
+  {
+   "id": "k16",
+   "user": "u17",
+   "course": "c4",
+   "at": "2026-11-25T09:00:00.000Z",
+   "no": "LS-2026118"
+  },
+  {
+   "id": "k17",
+   "user": "u17",
+   "course": "c7",
+   "at": "2026-11-30T09:00:00.000Z",
+   "no": "LS-2026125"
+  },
+  {
+   "id": "k18",
+   "user": "u18",
+   "course": "c1",
+   "at": "2026-11-18T09:00:00.000Z",
+   "no": "LS-2026132"
+  },
+  {
+   "id": "k19",
+   "user": "u19",
+   "course": "c3",
+   "at": "2026-10-27T09:00:00.000Z",
+   "no": "LS-2026139"
+  },
+  {
+   "id": "k20",
+   "user": "u19",
+   "course": "c7",
+   "at": "2026-11-19T09:00:00.000Z",
+   "no": "LS-2026146"
+  },
+  {
+   "id": "k21",
+   "user": "u21",
+   "course": "c6",
+   "at": "2026-11-11T09:00:00.000Z",
+   "no": "LS-2026153"
+  },
+  {
+   "id": "k22",
+   "user": "u21",
+   "course": "c7",
+   "at": "2026-11-09T09:00:00.000Z",
+   "no": "LS-2026160"
+  },
+  {
+   "id": "k23",
+   "user": "u23",
+   "course": "c6",
+   "at": "2026-12-09T09:00:00.000Z",
+   "no": "LS-2026167"
+  },
+  {
+   "id": "k24",
+   "user": "u24",
+   "course": "c1",
+   "at": "2026-12-14T09:00:00.000Z",
+   "no": "LS-2026174"
+  },
+  {
+   "id": "k25",
+   "user": "u24",
+   "course": "c2",
+   "at": "2026-10-28T09:00:00.000Z",
+   "no": "LS-2026181"
+  },
+  {
+   "id": "k26",
+   "user": "u24",
+   "course": "c3",
+   "at": "2026-12-02T09:00:00.000Z",
+   "no": "LS-2026188"
+  },
+  {
+   "id": "k27",
+   "user": "u26",
+   "course": "c7",
+   "at": "2026-11-28T09:00:00.000Z",
+   "no": "LS-2026195"
+  },
+  {
+   "id": "k28",
+   "user": "u28",
+   "course": "c4",
+   "at": "2026-11-14T09:00:00.000Z",
+   "no": "LS-2026202"
+  },
+  {
+   "id": "k29",
+   "user": "u29",
+   "course": "c3",
+   "at": "2026-11-09T09:00:00.000Z",
+   "no": "LS-2026209"
+  },
+  {
+   "id": "k30",
+   "user": "u30",
+   "course": "c6",
+   "at": "2026-11-04T09:00:00.000Z",
+   "no": "LS-2026216"
+  },
+  {
+   "id": "k31",
+   "user": "u30",
+   "course": "c7",
+   "at": "2026-11-14T09:00:00.000Z",
+   "no": "LS-2026223"
+  },
+  {
+   "id": "k32",
+   "user": "u31",
+   "course": "c1",
+   "at": "2026-12-09T09:00:00.000Z",
+   "no": "LS-2026230"
+  },
+  {
+   "id": "k33",
+   "user": "u31",
+   "course": "c7",
+   "at": "2026-10-31T09:00:00.000Z",
+   "no": "LS-2026237"
+  },
+  {
+   "id": "k34",
+   "user": "u32",
+   "course": "c7",
+   "at": "2026-11-04T09:00:00.000Z",
+   "no": "LS-2026244"
+  },
+  {
+   "id": "k35",
+   "user": "u33",
+   "course": "c2",
+   "at": "2026-12-12T09:00:00.000Z",
+   "no": "LS-2026251"
+  },
+  {
+   "id": "k36",
+   "user": "u34",
+   "course": "c2",
+   "at": "2026-11-02T09:00:00.000Z",
+   "no": "LS-2026258"
+  },
+  {
+   "id": "k37",
+   "user": "u35",
+   "course": "c1",
+   "at": "2026-12-14T09:00:00.000Z",
+   "no": "LS-2026265"
+  },
+  {
+   "id": "k38",
+   "user": "u39",
+   "course": "c4",
+   "at": "2026-12-14T09:00:00.000Z",
+   "no": "LS-2026272"
+  },
+  {
+   "id": "k39",
+   "user": "u40",
+   "course": "c7",
+   "at": "2026-11-16T09:00:00.000Z",
+   "no": "LS-2026279"
+  },
+  {
+   "id": "k40",
+   "user": "u41",
+   "course": "c4",
+   "at": "2026-11-26T09:00:00.000Z",
+   "no": "LS-2026286"
+  },
+  {
+   "id": "k41",
+   "user": "u42",
+   "course": "c1",
+   "at": "2026-12-13T09:00:00.000Z",
+   "no": "LS-2026293"
+  },
+  {
+   "id": "k42",
+   "user": "u42",
+   "course": "c7",
+   "at": "2026-12-12T09:00:00.000Z",
+   "no": "LS-2026300"
+  }
+ ],
+ "materials": [
+  {
+   "id": "mt1",
+   "title": "Положение о безопасности",
+   "fileName": "Положение о безопасности.pdf",
+   "kind": "file",
+   "mime": "pdf",
+   "size": 2.4,
+   "url": null,
+   "description": null,
+   "status": "active",
+   "folder": "Безопасность",
+   "addedAt": "2026-11-28T09:00:00.000Z"
+  },
+  {
+   "id": "mt2",
+   "title": "Чек-лист открытия смены",
+   "fileName": "Чек-лист открытия смены.xls",
+   "kind": "file",
+   "mime": "xls",
+   "size": 0.3,
+   "url": null,
+   "description": null,
+   "status": "active",
+   "folder": "Касса",
+   "addedAt": "2026-11-19T09:00:00.000Z"
+  },
+  {
+   "id": "mt3",
+   "title": "Приветствие нового сотрудника",
+   "fileName": "Приветствие нового сотрудника.ppt",
+   "kind": "file",
+   "mime": "ppt",
+   "size": 8.1,
+   "url": null,
+   "description": null,
+   "status": "active",
+   "folder": "Онбординг",
+   "addedAt": "2026-11-14T09:00:00.000Z"
+  },
+  {
+   "id": "mt4",
+   "title": "Схема эвакуации",
+   "fileName": "Схема эвакуации.png",
+   "kind": "file",
+   "mime": "img",
+   "size": 1.2,
+   "url": null,
+   "description": null,
+   "status": "active",
+   "folder": "Сервис",
+   "addedAt": "2026-10-03T09:00:00.000Z"
+  },
+  {
+   "id": "mt5",
+   "title": "Обучающее видео: касса.mp4",
+   "fileName": "Обучающее видео: касса.mp4",
+   "kind": "file",
+   "mime": "video",
+   "size": 184,
+   "url": null,
+   "description": null,
+   "status": "active",
+   "folder": "Склад",
+   "addedAt": "2026-12-05T09:00:00.000Z"
+  },
+  {
+   "id": "mt6",
+   "title": "База знаний (ссылка)",
+   "fileName": null,
+   "kind": "link",
+   "mime": "link",
+   "size": 0,
+   "url": "https://wiki.company.example/6",
+   "description": null,
+   "status": "active",
+   "folder": "Безопасность",
+   "addedAt": "2026-08-24T09:00:00.000Z"
+  },
+  {
+   "id": "mt7",
+   "title": "Регламент возвратов",
+   "fileName": "Регламент возвратов.doc",
+   "kind": "file",
+   "mime": "doc",
+   "size": 0.9,
+   "url": null,
+   "description": null,
+   "status": "active",
+   "folder": "Касса",
+   "addedAt": "2026-10-08T09:00:00.000Z"
+  },
+  {
+   "id": "mt8",
+   "title": "Планограммы осень",
+   "fileName": "Планограммы осень.zip",
+   "kind": "file",
+   "mime": "zip",
+   "size": 46,
+   "url": null,
+   "description": null,
+   "status": "archived",
+   "folder": "Онбординг",
+   "addedAt": "2026-10-31T09:00:00.000Z"
+  },
+  {
+   "id": "mt9",
+   "title": "Инструкция по кассе",
+   "fileName": "Инструкция по кассе.pdf",
+   "kind": "file",
+   "mime": "pdf",
+   "size": 3.6,
+   "url": null,
+   "description": null,
+   "status": "active",
+   "folder": "Сервис",
+   "addedAt": "2026-10-24T09:00:00.000Z"
+  },
+  {
+   "id": "mt10",
+   "title": "Стандарты сервиса",
+   "fileName": "Стандарты сервиса.ppt",
+   "kind": "file",
+   "mime": "ppt",
+   "size": 12.4,
+   "url": null,
+   "description": null,
+   "status": "active",
+   "folder": "Склад",
+   "addedAt": "2026-08-18T09:00:00.000Z"
+  },
+  {
+   "id": "mt11",
+   "title": "Контакты экстренных служб",
+   "fileName": "Контакты экстренных служб.pdf",
+   "kind": "file",
+   "mime": "pdf",
+   "size": 0.4,
+   "url": null,
+   "description": null,
+   "status": "active",
+   "folder": "Безопасность",
+   "addedAt": "2026-11-17T09:00:00.000Z"
+  },
+  {
+   "id": "mt12",
+   "title": "Видео: пожарная безопасность",
+   "fileName": "Видео: пожарная безопасность",
+   "kind": "file",
+   "mime": "video",
+   "size": 212,
+   "url": null,
+   "description": null,
+   "status": "active",
+   "folder": "Касса",
+   "addedAt": "2026-09-20T09:00:00.000Z"
+  },
+  {
+   "id": "mt13",
+   "title": "Шаблон графика смен",
+   "fileName": "Шаблон графика смен.xls",
+   "kind": "file",
+   "mime": "xls",
+   "size": 0.2,
+   "url": null,
+   "description": null,
+   "status": "active",
+   "folder": "Онбординг",
+   "addedAt": "2026-10-18T09:00:00.000Z"
+  },
+  {
+   "id": "mt14",
+   "title": "Политика ИБ",
+   "fileName": "Политика ИБ.pdf",
+   "kind": "file",
+   "mime": "pdf",
+   "size": 1.1,
+   "url": null,
+   "description": null,
+   "status": "active",
+   "folder": "Сервис",
+   "addedAt": "2026-09-30T09:00:00.000Z"
+  },
+  {
+   "id": "mt15",
+   "title": "Фирменный стиль",
+   "fileName": "Фирменный стиль.zip",
+   "kind": "file",
+   "mime": "zip",
+   "size": 58,
+   "url": null,
+   "description": null,
+   "status": "active",
+   "folder": "Склад",
+   "addedAt": "2026-12-10T09:00:00.000Z"
+  },
+  {
+   "id": "mt16",
+   "title": "Портал поставщиков (ссылка)",
+   "fileName": null,
+   "kind": "link",
+   "mime": "link",
+   "size": 0,
+   "url": "https://wiki.company.example/16",
+   "description": null,
+   "status": "active",
+   "folder": "Безопасность",
+   "addedAt": "2026-09-09T09:00:00.000Z"
+  },
+  {
+   "id": "mt17",
+   "title": "Приёмка товара",
+   "fileName": "Приёмка товара.doc",
+   "kind": "file",
+   "mime": "doc",
+   "size": 0.7,
+   "url": null,
+   "description": null,
+   "status": "active",
+   "folder": "Касса",
+   "addedAt": "2026-09-15T09:00:00.000Z"
+  },
+  {
+   "id": "mt18",
+   "title": "Фото эталонной выкладки",
+   "fileName": "Фото эталонной выкладки.jpg",
+   "kind": "file",
+   "mime": "img",
+   "size": 3.3,
+   "url": null,
+   "description": null,
+   "status": "active",
+   "folder": "Онбординг",
+   "addedAt": "2026-11-09T09:00:00.000Z"
+  }
+ ],
+ "folders": {
+  "materials": [
+   "Безопасность",
+   "Касса",
+   "Онбординг",
+   "Сервис",
+   "Склад"
+  ],
+  "courses": [
+   "Онбординг",
+   "Безопасность",
+   "Продажи и сервис"
+  ],
+  "tasks": [
+   "Онбординг",
+   "Безопасность",
+   "Продажи и сервис"
+  ],
+  "longread": [
+   "Онбординг",
+   "Безопасность",
+   "Продажи и сервис"
+  ],
+  "checklist": [
+   "Онбординг",
+   "Безопасность",
+   "Продажи и сервис"
+  ],
+  "test": [
+   "Онбординг",
+   "Безопасность",
+   "Продажи и сервис"
+  ]
+ }
+}

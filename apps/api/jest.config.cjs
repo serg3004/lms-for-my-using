@@ -86,6 +86,7 @@ module.exports = {
     '/src/integration/checklist-observer-deactivation\\.database\\.spec\\.ts$',
     '/src/integration/checklist-instance-transfer\\.database\\.spec\\.ts$',
     '/src/integration/checklist-report-export\\.database\\.spec\\.ts$',
+    '/src/integration/mockup-demo-seed\\.database\\.spec\\.ts$',
     '/src/integration/checklist-finish-incomplete\\.database\\.spec\\.ts$',
     '/src/integration/checklist-sheet-settings\\.database\\.spec\\.ts$',
     '/src/integration/checklist-session-report\\.database\\.spec\\.ts$',
