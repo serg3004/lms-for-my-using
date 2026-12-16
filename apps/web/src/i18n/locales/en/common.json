@@ -4420,6 +4420,23 @@
     }
   },
   "common": {
+    "filters": {
+      "label": "Filters",
+      "add": "Add filter",
+      "none": "All filters are in use",
+      "any": "Any",
+      "remove": "Remove filter: {{name}}",
+      "clear": "Reset filters"
+    },
+    "views": {
+      "label": "Saved views",
+      "name": "View name",
+      "save": "Save view",
+      "remove": "Delete view: {{name}}"
+    },
+    "drawer": {
+      "close": "Close panel"
+    },
     "close": "Close",
     "cancel": "Cancel",
     "saving": "Saving…",
