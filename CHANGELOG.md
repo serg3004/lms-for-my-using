@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1287 · Changed · Folders are part of the list in every section
+
+- RU · В курсах, заданиях, материалах, лонгридах и тестах папки показываются только внутри списка, вместе с элементами: отдельного блока «дерева папок» над списком больше нет. Открывать папку можно строкой, путь вверх идёт по «хлебным крошкам», элемент можно перетащить на строку папки или на любой пункт пути.
+- EN · In courses, assignments, materials, longreads and tests, folders now appear only inside the list together with the items: the separate folder tree block above the list is gone. Open a folder from its row, go up with the path, and drag an item onto a folder row or any step of the path.
+- KK · Курстарда, тапсырмаларда, материалдарда, лонгридтерде және тесттерде папкалар енді тек тізімнің ішінде элементтермен бірге көрінеді: тізім үстіндегі бөлек папка ағашы жоқ. Папканы жолынан ашуға, жол бойымен жоғары шығуға, элементті папка жолына немесе жол қадамына сүйрей салуға болады.
+- ZH · 课程、任务、资料、长文和测试中，文件夹现在只与条目一起显示在列表内，列表上方独立的文件夹树已移除。可从文件夹行打开，通过路径返回上级，也可把条目拖到文件夹行或路径中的任意一级。
+
 ## PR 1284 · Changed · Sidebar sections and the role name Instructor
 
 - RU · Меню администратора разбито на сворачиваемые разделы: Главное, Обучение, Люди, Организация, Доступ и безопасность, Система. Раздел с текущей страницей открыт, выбор запоминается. Роль «Преподаватель» теперь называется «Инструктор».

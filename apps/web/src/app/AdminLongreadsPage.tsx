@@ -174,7 +174,7 @@ export function AdminLongreadsPage() {
           </tbody></table>}
       </div> : <FolderLibraryTable<LongreadListItem>
         actionsRef={libraryActions} library={library} items={list?.items ?? []} columns={columns} itemTitle={(item) => item.title}
-        showFolders={!wholeLibrary && status === '' && page === 1} hideEmptyTree afterChange={() => void load()} label={t('admin.longreadList.title', 'Longreads')}
+        showFolders={!wholeLibrary && status === '' && page === 1} afterChange={() => void load()} label={t('admin.longreadList.title', 'Longreads')}
         toolbar={<>{tabStrip}
         <div className="lr-list-filters" role="search" aria-label={t('admin.longreadList.filters')} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 12, alignItems: 'end', marginBlockEnd: 12 }}>
           <label style={{ display: 'grid', gap: 4, minWidth: 0 }}>{t('admin.longreadList.searchLabel', 'Search longreads')}
