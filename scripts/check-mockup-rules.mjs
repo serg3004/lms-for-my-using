@@ -31,6 +31,23 @@ for (const file of files) {
   }
   console.log(`${file} is not weaker than in ${baseRef} (${(base.rules ?? []).length} -> ${(now.rules ?? []).length} rules).`);
 }
+// The mockup reference folder is closed for new files: a pull request may add only the kinds of files below
+// (the folder is deleted after stage 27, see apps/e2e/mockup-reference/admin-app/STAGE27_ORDER.md).
+const allowedNew = [
+  /^apps\/e2e\/mockup-reference\/INDEX\.md$/,
+  /^apps\/e2e\/mockup-reference\/admin-rules\.json$/,
+  /^apps\/e2e\/mockup-reference\/admin-app\/[A-Z0-9_]+\.md$/,
+  /^apps\/e2e\/mockup-reference\/admin-app\/(mockup\.html|measure\.js|screens\.json|states\.json|layout\.json)$/,
+  /^apps\/e2e\/mockup-reference\/admin-app\/\d\d-[a-z0-9-]+\/.+\.png$/,
+  /^apps\/e2e\/mockup-reference\/admin-app\/app\/.+\.png$/,
+];
+try {
+  const added = execFileSync('git', ['diff', '--name-only', '--diff-filter=A', `${baseRef}...HEAD`, '--', 'apps/e2e/mockup-reference'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+    .split('\n').filter(Boolean);
+  for (const file of added) if (!allowedNew.some((pattern) => pattern.test(file))) problems.push(`new file in the closed mockup folder: ${file}`);
+} catch {
+  console.log(`cannot list new files against ${baseRef}: folder check skipped.`);
+}
 if (problems.length > 0) {
   console.error(`Mockup rules were weakened:\n- ${problems.join('\n- ')}`);
   process.exit(1);
