@@ -2380,16 +2380,6 @@
 .folder-glyph--orange { --color-folder: var(--color-warning); }
 .folder-glyph--pink { --color-folder: color-mix(in srgb, var(--color-danger), var(--color-primary)); }
 .folder-glyph--gray { --color-folder: var(--color-text-muted); }
-.assessment-folder-tree {
-  padding: var(--space-2) var(--space-3);
-  margin-block-end: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-}
-.assessment-folder-tree__row { display: flex; align-items: center; gap: var(--space-1); }
-.assessment-folder-tree [aria-current="page"] { color: var(--color-text); text-decoration: underline; }
-.assessment-folder-tree__row > button:first-child:not(:only-child) { min-height: 44px; }
 
 /* PR 516: the scales / answer sets switch is a small segmented control, not a second tab strip. */
 .library-switch { display: inline-flex; margin-block: var(--space-3); padding: 2px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); }

@@ -58,7 +58,7 @@ test('creates, colors, moves and removes assessment folders on desktop and at 36
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/admin/assessments');
   const table = page.getByRole('table');
-  const tree = page.getByRole('navigation', { name: 'Assessment folders' });
+  const crumbs = page.getByRole('navigation', { name: 'Folder path' });
   const dialog = page.getByRole('dialog');
   await expect(table.getByText('Longread exercise')).toBeVisible();
   await table.getByRole('button', { name: 'Open folder: Operations' }).click();
@@ -69,27 +69,28 @@ test('creates, colors, moves and removes assessment folders on desktop and at 36
   await dialog.getByRole('radio', { name: 'Green' }).check();
   await dialog.getByRole('button', { name: 'Create', exact: true }).click();
   await expect(table.getByRole('row', { name: /Induction/ }).locator('.folder-glyph--green')).toBeVisible();
-  await tree.getByRole('button', { name: 'Collapse Operations' }).click();
-  await page.reload();
-  await expect(tree.getByRole('button', { name: 'Expand Operations' })).toBeVisible();
-  await expect(tree.getByRole('button', { name: /Induction/ })).toHaveCount(0);
-  await tree.getByRole('button', { name: 'Expand Operations' }).click();
-  await tree.getByRole('button', { name: /All assessments/ }).click();
-
-  await table.getByRole('row', { name: /Safety test/ }).dragTo(tree.getByRole('button', { name: /Induction/ }));
+  await crumbs.getByRole('button', { name: /All assessments/ }).click();
+  await expect(table.getByRole('row', { name: /Safety test/ })).toBeVisible();
+  await table.getByRole('row', { name: /Safety test/ }).dragTo(table.getByRole('row', { name: 'Select folder: Operations' }));
   await expect(table.getByRole('cell', { name: 'Safety test', exact: true })).toHaveCount(0);
+  await table.getByRole('button', { name: 'Open folder: Operations' }).click();
+  await expect(page).toHaveURL(/folder=parent/);
+  await expect(table.getByRole('row', { name: /Safety test/ })).toBeVisible();
+  await table.getByRole('row', { name: /Safety test/ }).dragTo(table.getByRole('row', { name: /Induction/ }));
+  await expect(table.getByRole('cell', { name: 'Safety test', exact: true })).toHaveCount(0);
+  await crumbs.getByRole('button', { name: /All assessments/ }).click();
 
   await table.getByRole('checkbox', { name: 'Select assessment: Operations test' }).check();
   await table.getByRole('checkbox', { name: 'Select assessment: Stock test' }).check();
   await page.getByRole('region', { name: /selected/i }).getByRole('button', { name: 'Move to folder…' }).click();
   await dialog.getByRole('radio', { name: 'Induction' }).check();
   await dialog.getByRole('button', { name: 'Move', exact: true }).click();
-  await expect(tree.getByRole('button', { name: 'Induction (3)' })).toBeVisible();
-  await tree.getByRole('button', { name: 'Induction (3)' }).click();
+  await table.getByRole('button', { name: 'Open folder: Operations' }).click();
+  await table.getByRole('button', { name: 'Open folder: Induction' }).click();
   await expect(page).toHaveURL(/folder=child/);
   await expect(page.getByRole('navigation', { name: 'Folder path' }).getByText('Induction')).toBeVisible();
   await expect(table.getByRole('cell', { name: 'Operations test', exact: true })).toBeVisible();
-  await tree.getByRole('button', { name: /Operations \(/ }).click();
+  await crumbs.getByRole('button', { name: 'Operations' }).click();
 
   await page.setViewportSize({ width: 360, height: 800 });
   await expect(table.getByRole('button', { name: 'Open folder: Induction' })).toBeVisible();
@@ -103,6 +104,6 @@ test('creates, colors, moves and removes assessment folders on desktop and at 36
   await expect(dialog).toContainText('Operations test');
   await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(table.getByRole('button', { name: 'Open folder: Induction' })).toHaveCount(0);
-  await tree.getByRole('button', { name: /All assessments/ }).click();
+  await crumbs.getByRole('button', { name: /All assessments/ }).click();
   await expect(table.getByRole('cell', { name: 'Safety test', exact: true })).toBeVisible();
 });
