@@ -15,6 +15,7 @@ const lessonSelect = {
   description: true,
   type: true,
   order: true,
+  sectionTitle: true,
   status: true,
   createdAt: true,
   updatedAt: true,

@@ -4420,6 +4420,38 @@
     }
   },
   "common": {
+    "courseCover": {
+      "title": "Cover",
+      "color": {
+        "purple": "Purple",
+        "green": "Green",
+        "blue": "Blue",
+        "orange": "Orange",
+        "pink": "Pink",
+        "gray": "Gray"
+      },
+      "icon": {
+        "book": "Book",
+        "shield": "Shield",
+        "briefcase": "Briefcase",
+        "chart": "Chart",
+        "people": "People",
+        "star": "Star"
+      },
+      "module": "Module",
+      "moduleHint": "Lessons with the same module name stay together",
+      "noModule": "No module",
+      "readiness": "Ready to publish",
+      "check": {
+        "title": "Has a title",
+        "description": "Has a description",
+        "lessons": "Has lessons",
+        "published": "Has a published lesson"
+      },
+      "open": "Quick view",
+      "openEditor": "Open the editor",
+      "lessonsOf": "Modules and lessons"
+    },
     "filters": {
       "label": "Filters",
       "add": "Add filter",

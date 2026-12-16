@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1288 · Added · Course cover, modules and quick view
+
+- RU · У курса появились обложка (цвет и значок) и модули: уроки можно сгруппировать по названию модуля. В редакторе курса есть блок «Готовность к публикации», а в списке курсов кнопка «Быстрый просмотр» открывает панель справа с обложкой, готовностью и уроками по модулям.
+- EN · Courses now have a cover (colour and icon) and modules: lessons can be grouped by module name. The course editor shows a "Ready to publish" list, and the course list has a "Quick view" button that opens a side panel with the cover, readiness and lessons by module.
+- KK · Курстарда мұқаба (түс және белгіше) және модульдер пайда болды: сабақтарды модуль атауы бойынша топтауға болады. Курс редакторында «Жариялауға дайындық» тізімі бар, ал курстар тізімінде «Жылдам қарау» түймесі мұқаба, дайындық және модульдер бойынша сабақтары бар бүйір панелін ашады.
+- ZH · 课程现在有封面（颜色和图标）和模块：课程可按模块名称分组。课程编辑器显示“发布准备”清单，课程列表中的“快速查看”按钮会打开侧边栏，显示封面、准备情况和按模块分组的课程。
+
 ## PR 1284 · Changed · Sidebar sections and the role name Instructor
 
 - RU · Меню администратора разбито на сворачиваемые разделы: Главное, Обучение, Люди, Организация, Доступ и безопасность, Система. Раздел с текущей страницей открыт, выбор запоминается. Роль «Преподаватель» теперь называется «Инструктор».

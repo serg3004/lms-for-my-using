@@ -34,6 +34,8 @@ export type CreateCourseInput = {
   category?: string;
   durationMinutes?: number;
   status?: string;
+  color?: string | null;
+  coverIcon?: string | null;
   /** PR 581: the folder of the course list the course is created in. */
   folderId?: string | null;
 };
@@ -45,6 +47,8 @@ export type UpdateCourseInput = {
   category?: string;
   durationMinutes?: number;
   status?: string;
+  color?: string | null;
+  coverIcon?: string | null;
 };
 
 export function createCourse(input: CreateCourseInput) {

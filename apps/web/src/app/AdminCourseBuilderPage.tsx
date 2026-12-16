@@ -13,6 +13,8 @@ import { AdminPageHeader, AdminPageLayout, ConfirmDialog, FormField, type AdminN
 import { Badge, Button, Card, PageState } from '../shared/ui.js';
 import { getCourse } from '../shared/api/courses.js';
 import { listLessons } from '../shared/api/lessons.js';
+import { CourseCover, CourseCoverPicker } from '../features/course-cover/CourseCover.js';
+import { courseReadiness, groupModules } from '../features/course-cover/courseModules.js';
 import type { CourseSummary, LessonSummary } from '../shared/api/types.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { useCourseBuilderMutations } from './course-builder/useCourseBuilderMutations.js';
@@ -54,6 +56,8 @@ export function AdminCourseBuilderPage() {
   const [formTitle, setFormTitle] = useState('');
   const [formDescription, setFormDescription] = useState('');
   const [saveState, setSaveState] = useState<SaveState>({ status: 'idle' });
+  const [cover, setCover] = useState<{ color: string | null; coverIcon: string | null }>({ color: null, coverIcon: null });
+  const [lessonModule, setLessonModule] = useState('');
 
   const [showAddLesson, setShowAddLesson] = useState(false);
   const [lessonTitle, setLessonTitle] = useState('');
@@ -101,6 +105,7 @@ export function AdminCourseBuilderPage() {
     if (loadedCourse) {
       setFormTitle(loadedCourse.title);
       setFormDescription(loadedCourse.description ?? '');
+      setCover({ color: loadedCourse.color ?? null, coverIcon: loadedCourse.coverIcon ?? null });
     }
   }, [loadedCourse]);
 
@@ -118,7 +123,7 @@ export function AdminCourseBuilderPage() {
     if (hasValidationErrors(nextCourseErrors)) return;
     setSaveState({ status: 'saving' });
     try {
-      await mutations.updateCourse(courseId, toCourseMutation({ title: formTitle, description: formDescription }));
+      await mutations.updateCourse(courseId, { ...toCourseMutation({ title: formTitle, description: formDescription }), color: cover.color, coverIcon: cover.coverIcon });
       setSaveState({ status: 'saved' });
       setTimeout(() => setSaveState({ status: 'idle' }), 2000);
       void loadData();
@@ -167,9 +172,11 @@ export function AdminCourseBuilderPage() {
         description: lessonDesc.trim() || undefined,
         type: longreadLesson ? 'longread' : 'text',
         order: pageState.data.lessons.length,
+        ...(lessonModule.trim() ? { sectionTitle: lessonModule.trim() } : {}),
         status: 'draft',
       });
       setShowAddLesson(false);
+      setLessonModule('');
       setLessonTitle('');
       setLessonDesc('');
       setLessonFormState({ status: 'idle' });
@@ -180,6 +187,17 @@ export function AdminCourseBuilderPage() {
         status: 'error',
         message: error instanceof ApiClientError ? error.message : t('admin.courseBuilder.lessonSaveError', 'Unable to create the lesson.'),
       });
+    }
+  }
+
+  async function handleLessonModule(lesson: LessonSummary, value: string) {
+    const next = value.trim() || null;
+    if (next === (lesson.sectionTitle?.trim() || null)) return;
+    try {
+      await mutations.updateLesson(lesson.id, { sectionTitle: next });
+      void loadData();
+    } catch {
+      // the field keeps what was typed; the next reload shows the saved value
     }
   }
 
@@ -267,6 +285,7 @@ export function AdminCourseBuilderPage() {
                 />
               </FormField>
               <RichTextField id="cb-desc" label={t('admin.courses.form.description', 'Description')} value={formDescription} maxLength={1000} onChange={(next) => setFormDescription(next)} />
+              <CourseCoverPicker color={cover.color} icon={cover.coverIcon} onChange={setCover} />
               {saveState.status === 'error' ? (
                 <p style={{ margin: '0 0 12px', fontSize: '13px', color: 'var(--color-danger)' }} role="alert">
                   {saveState.message}
@@ -312,34 +331,42 @@ export function AdminCourseBuilderPage() {
               </p>
             ) : (
               <div className="lesson-list">
-                {lessons
-                  .slice()
-                  .sort((a, b) => a.order - b.order)
-                  .map((lesson, idx) => {
-                    const { variant, label } = lessonStatusBadge(lesson.status, t);
-                    return (
-                      <div key={lesson.id} className="lesson-row" style={{ flexWrap: 'wrap' }}>
-                        <span className="lesson-row__drag" aria-hidden="true">⠿</span>
-                        <span className="lesson-row__num">{idx + 1}</span>
-                        <span className="lesson-row__title" style={{ overflowWrap: 'anywhere', flexBasis: '12ch' }}>{lesson.title}</span>
-                        <Badge variant={variant} style={{ marginRight: '4px' }}>{label}</Badge>
-                        <div className="lesson-row__actions" style={{ flexWrap: 'wrap', minWidth: 0 }}>
-                          {lesson.type === 'longread' && <Link to={`/admin/lessons/${lesson.id}/longread`} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, overflowWrap: 'anywhere' }}>{t('longread.openEditor')}</Link>}
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            type="button"
-                            title={lesson.status === 'published'
-                              ? t('admin.courseBuilder.unpublish', 'Unpublish')
-                              : t('admin.courseBuilder.publish', 'Publish')}
-                            onClick={() => void handleToggleLessonStatus(lesson)}
-                          >
-                            ✏
-                          </Button>
+                {(() => {
+                  let position = 0;
+                  return groupModules(lessons).map((group) => <div key={`${group.title ?? ''}:${group.lessons[0]!.id}`} role="group" aria-label={group.title ?? t('common.courseCover.noModule', 'No module')}>
+                    {group.title && <div className="td-meta" style={{ fontWeight: 600, padding: '8px 0 4px' }}>{t('common.courseCover.module', 'Module')}: {group.title}</div>}
+                    {group.lessons.map((lesson) => {
+                      position += 1;
+                      const { variant, label } = lessonStatusBadge(lesson.status, t);
+                      return (
+                        <div key={lesson.id} className="lesson-row" style={{ flexWrap: 'wrap' }}>
+                          <span className="lesson-row__drag" aria-hidden="true">⠿</span>
+                          <span className="lesson-row__num">{position}</span>
+                          <span className="lesson-row__title" style={{ overflowWrap: 'anywhere', flexBasis: '12ch' }}>{lesson.title}</span>
+                          <Badge variant={variant} style={{ marginRight: '4px' }}>{label}</Badge>
+                          <input aria-label={`${t('common.courseCover.module', 'Module')}: ${lesson.title}`} className="lesson-row__module" defaultValue={lesson.sectionTitle ?? ''}
+                            key={`${lesson.id}:${lesson.sectionTitle ?? ''}`} list="course-modules" maxLength={120} placeholder={t('common.courseCover.module', 'Module')} style={{ maxWidth: 160 }}
+                            onBlur={(event) => void handleLessonModule(lesson, event.target.value)} />
+                          <div className="lesson-row__actions" style={{ flexWrap: 'wrap', minWidth: 0 }}>
+                            {lesson.type === 'longread' && <Link to={`/admin/lessons/${lesson.id}/longread`} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, overflowWrap: 'anywhere' }}>{t('longread.openEditor')}</Link>}
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              type="button"
+                              title={lesson.status === 'published'
+                                ? t('admin.courseBuilder.unpublish', 'Unpublish')
+                                : t('admin.courseBuilder.publish', 'Publish')}
+                              onClick={() => void handleToggleLessonStatus(lesson)}
+                            >
+                              ✏
+                            </Button>
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>);
+                })()}
+                <datalist id="course-modules">{[...new Set(lessons.map((lesson) => lesson.sectionTitle?.trim()).filter(Boolean))].map((title) => <option key={title} value={title} />)}</datalist>
               </div>
             )}
           </Card>
@@ -348,7 +375,7 @@ export function AdminCourseBuilderPage() {
         {/* Right: sidebar */}
         <div>
           <Card style={{ marginBottom: '16px', padding: 0, overflow: 'hidden' }}>
-            <div style={{ height: '160px', background: 'linear-gradient(135deg,#4f46e5,#7c3aed)' }} />
+            <CourseCover color={cover.color} icon={cover.coverIcon} height={160} />
             <div style={{ padding: '18px' }}>
               <Badge variant={statusVariant}>{statusLabel}</Badge>
               <h2 style={{ margin: '10px 0 6px', fontSize: 'var(--text-lg)' }}>{course.title}</h2>
@@ -360,6 +387,11 @@ export function AdminCourseBuilderPage() {
 
           <Card style={{ marginBottom: '16px' }}>
             <div className="ds-card__title">{t('admin.courseBuilder.publicationTitle', 'Publication')}</div>
+            <ul aria-label={t('common.courseCover.readiness', 'Ready to publish')} style={{ listStyle: 'none', margin: '0 0 12px', padding: 0, display: 'grid', gap: 4, fontSize: 'var(--text-sm)' }}>
+              {courseReadiness(course, lessons).map((check) => <li key={check.key} style={{ color: check.ok ? 'var(--color-success-text, var(--color-text))' : 'var(--color-text-muted)' }}>
+                <span aria-hidden="true">{check.ok ? '✓' : '○'} </span>{t(`common.courseCover.check.${check.key}`, check.key)}
+              </li>)}
+            </ul>
             <div className="info-row">
               <span className="info-row__label">{t('admin.courses.col.status', 'Status')}</span>
               <Badge variant={statusVariant}>{statusLabel}</Badge>
@@ -444,6 +476,9 @@ export function AdminCourseBuilderPage() {
                 setLessonErrors((err) => clearFieldError(err, 'title'));
               }}
             />
+          </FormField>
+          <FormField id="lesson-module" label={t('common.courseCover.module', 'Module')} hint={t('common.courseCover.moduleHint', 'Lessons with the same module name stay together')}>
+            <input id="lesson-module" list="course-modules" maxLength={120} type="text" value={lessonModule} onChange={(event) => setLessonModule(event.target.value)} />
           </FormField>
           <RichTextField id="lesson-desc" label={t('admin.courses.form.description', 'Description')} value={lessonDesc} maxLength={1000} onChange={(next) => setLessonDesc(next)} />
           {lessonFormState.status === 'error' ? (

@@ -26,6 +26,8 @@ import { FolderCreateMenu } from '../shared/folders/FolderCreateMenu.js';
 import { FolderLibraryTable, type FolderLibraryActions } from '../shared/folders/FolderLibraryTable.js';
 import { canAddSubfolder } from '../shared/folders/folderTree.js';
 import { useLibraryFolders } from '../shared/folders/useLibraryFolders.js';
+import { CourseCover, CourseCoverPicker } from '../features/course-cover/CourseCover.js';
+import { CourseDrawer } from '../features/course-cover/CourseDrawer.js';
 import { OrganizationLongreadSettings, useOrganizationLongreads } from '../features/longread-settings/OrganizationLongreadSettings.js';
 
 type CourseStatus = 'draft' | 'published' | 'archived';
@@ -40,6 +42,8 @@ type AdminCourseSummary = {
   createdAt: string;
   updatedAt: string;
   folderId?: string | null;
+  color?: string | null;
+  coverIcon?: string | null;
   _count: { lessons: number };
 };
 
@@ -127,11 +131,15 @@ export function AdminCoursesPage() {
 
   function openCreate() {
     setFormTitle('');
+    setNewCover({ color: null, coverIcon: null });
     setFormDescription('');
     setFormState({ status: 'idle' });
     setCreateErrors({});
     setShowCreate(true);
   }
+
+  const [drawerId, setDrawerId] = useState<string | null>(null);
+  const [newCover, setNewCover] = useState<{ color: string | null; coverIcon: string | null }>({ color: null, coverIcon: null });
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
@@ -158,6 +166,8 @@ export function AdminCoursesPage() {
         slug,
         description: formDescription.trim() || undefined,
         status: 'draft',
+        ...(newCover.color ? { color: newCover.color } : {}),
+        ...(newCover.coverIcon ? { coverIcon: newCover.coverIcon } : {}),
         ...(library.status === 'loaded' && library.id ? { folderId: library.id } : {}),
       });
       setShowCreate(false);
@@ -281,12 +291,15 @@ export function AdminCoursesPage() {
       priority: 'primary',
       label: t('admin.courses.col.course', 'Course'),
       render: (course) => (
-        <>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+          <div style={{ flex: 'none', width: 40, borderRadius: 8, overflow: 'hidden' }}><CourseCover color={course.color} icon={course.coverIcon} height={40} /></div>
+          <div style={{ minWidth: 0 }}>
           <a className="td-title" href={`/admin/courses/${course.id}`}>{course.title}</a>
           {course.description ? (
             <div className="td-meta">{plainText(course.description).slice(0, 80)}{plainText(course.description).length > 80 ? '…' : ''}</div>
           ) : null}
-        </>
+          </div>
+        </div>
       ),
     },
     {
@@ -323,6 +336,9 @@ export function AdminCoursesPage() {
       label: '',
       render: (course) => (
         <div className="td-actions">
+          <Button variant="ghost" size="sm" type="button" onClick={() => setDrawerId(course.id)}>
+            {t('common.courseCover.open', 'Quick view')}
+          </Button>
           <Button variant="ghost" size="sm" type="button" onClick={() => void openInstructorsDialog(course)}>
             {t('admin.courses.instructors', 'Instructors')}
           </Button>
@@ -451,6 +467,8 @@ export function AdminCoursesPage() {
 
           <RichTextField id="course-description" label={t('admin.courses.form.description', 'Description')} value={formDescription} maxLength={1000} onChange={(next) => setFormDescription(next)} />
 
+          <CourseCoverPicker color={newCover.color} icon={newCover.coverIcon} onChange={setNewCover} />
+
           {formState.status === 'error' ? (
             <p className="admin-form__error" role="alert">{formState.message}</p>
           ) : null}
@@ -543,6 +561,7 @@ export function AdminCoursesPage() {
         onConfirm={() => void handleDelete()}
         onCancel={() => setDeletingId(null)}
       />
+      <CourseDrawer courseId={drawerId} onClose={() => setDrawerId(null)} />
     </AdminPageLayout>
   );
 }

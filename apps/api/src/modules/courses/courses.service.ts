@@ -25,6 +25,8 @@ const courseSelect = {
   durationMinutes: true,
   status: true,
   selfEnrollmentEnabled: true,
+  color: true,
+  coverIcon: true,
   folderId: true,
   createdAt: true,
   updatedAt: true,
