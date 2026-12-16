@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
 const dir = fileURLToPath(new URL('../apps/e2e/mockup-reference/admin-app/', import.meta.url));
 const mockup = `file://${dir}mockup.html`;
 const measureSrc = readFileSync(`${dir}measure.js`, 'utf8');
-const VERSION = 40;
+const VERSION = 41;
 const FIXED_TIME = '2026-12-15T09:00:00';
 
 // id -> [title, group, stage 27 module, route of the current app or null]
@@ -322,7 +322,7 @@ if (only.includes('demo')) {
     const iso = (t) => (typeof t === 'number' ? new Date(t).toISOString() : t ?? null);
     const pick = (list, keys) => list.map((x) => Object.fromEntries(keys.map((k) => [k, Array.isArray(x[k]) ? [...x[k]] : x[k] ?? null])));
     return {
-      version: 40,
+      version: 41,
       fixedTime: '2026-12-15T09:00:00',
       organization: { name: 'LearnSpace Demo', slug: 'learnspace-demo' },
       departments: pick(D.deps, ['id', 'name', 'parent', 'head']),
