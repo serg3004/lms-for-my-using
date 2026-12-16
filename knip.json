@@ -15,7 +15,7 @@
       "entry": [
         "src/main.ts",
         "src/**/*.spec.ts",
-        "src/scripts/{admin-demo-seed,background-worker,generate-docs,material-storage-cleanup,migrate-legacy-positions,multipart-upload-cleanup,perf-org-structure-bench,positions-legacy-inventory,session-cleanup,smoke-test}.ts",
+        "src/scripts/{admin-demo-seed,mockup-demo-seed,background-worker,generate-docs,material-storage-cleanup,migrate-legacy-positions,multipart-upload-cleanup,perf-org-structure-bench,positions-legacy-inventory,session-cleanup,smoke-test}.ts",
         "scripts/**/*.test.mjs",
         "prisma.config.ts",
         "prisma/seed.mjs"
