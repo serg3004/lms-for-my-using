@@ -13,9 +13,9 @@ const passwordSalt = 'mockup-demo-salt-2026';
 
 export const MOCKUP_DEMO_ORG_SLUG = 'learnspace-demo';
 
-/** Stable UUID from a kind and an id of the mockup. */
+/** Stable UUID (sha-256) from a kind and an id of the mockup. */
 export function demoId(kind, key) {
-  const h = createHash('sha1').update(`mockup-demo:${kind}:${key}`).digest('hex');
+  const h = createHash('sha256').update(`mockup-demo:${kind}:${key}`).digest('hex');
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
 }
 
