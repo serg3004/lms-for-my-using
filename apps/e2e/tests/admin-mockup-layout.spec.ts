@@ -43,6 +43,20 @@ test('every state inside a page (tabs, menus, drawers) has its snapshot', () => 
   }
 });
 
+test('every screen has a row in API_GAPS.md and PERMISSIONS.md, every entity a status in DATA_MODEL.md', () => {
+  test.skip(!on('у каждого экрана есть пара или статус'));
+  const gaps = readFileSync(`${dir}API_GAPS.md`, 'utf8');
+  const permissions = readFileSync(`${dir}PERMISSIONS.md`, 'utf8');
+  for (const screen of catalog.screens) {
+    expect(gaps, `API_GAPS.md: ${screen.id}`).toContain(`| \`${screen.id}\` |`);
+    expect(permissions, `PERMISSIONS.md: ${screen.id}`).toContain(`| \`${screen.id}\` |`);
+  }
+  const model = readFileSync(`${dir}DATA_MODEL.md`, 'utf8');
+  const rows = model.split('\n').filter((line) => /^\| .+ \| .+ \| .+ \| (есть|частично|нет)/.test(line));
+  expect(rows.length).toBeGreaterThanOrEqual(40);
+  for (const name of ['SCENARIOS.md', 'STAGE27_ORDER.md', 'EVENTS.md', 'SPACES.md']) expect(existsSync(dir + name), name).toBe(true);
+});
+
 test('rules list every screen of the catalogue and the catalogue matches the mockup', async ({ page }) => {
   test.skip(!on('список экранов равен списку эталона'));
   expect(rules.screens.map((screen) => screen.name).sort()).toEqual(catalog.screens.map((screen) => screen.id).sort());

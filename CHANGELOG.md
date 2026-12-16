@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1282 · Added · Specification pack for rebuilding the admin app from the reference
+
+- RU · Добавлены документы для пошаговой пересборки интерфейса администратора: модель данных, права, события, пространства, сценарии и порядок работ. Приложение не меняется, пользователям делать ничего не нужно.
+- EN · Documents for rebuilding the administrator interface step by step are added: data model, permissions, events, spaces, scenarios and the order of work. The app does not change, nothing is required from users.
+- KK · Әкімші интерфейсін кезең-кезеңімен қайта құруға арналған құжаттар қосылды: деректер моделі, құқықтар, оқиғалар, кеңістіктер, сценарийлер және жұмыс тәртібі. Қолданба өзгермейді, пайдаланушыларға ештеңе істеудің қажеті жоқ.
+- ZH · 新增用于逐步重建管理员界面的文档：数据模型、权限、事件、空间、场景和工作顺序。应用不变，用户无需任何操作。
+
 ## PR 1281 · Added · Reference snapshots and checks of the «Управление обучением» mockup
 
 - RU · Добавлен единый эталон интерфейса администратора: снимки всех экранов и окон (светлая и тёмная тема, три размера, блоки по отдельности), список экранов, описание эффектов помощника и автоматическая сверка. Приложение не меняется, пользователям делать ничего не нужно.
