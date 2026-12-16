@@ -17,6 +17,12 @@ The text says what is new for the user and, when needed, what an administrator s
 - EN · Courses now have a cover (colour and icon) and modules: lessons can be grouped by module name. The course editor shows a "Ready to publish" list, and the course list has a "Quick view" button that opens a side panel with the cover, readiness and lessons by module.
 - KK · Курстарда мұқаба (түс және белгіше) және модульдер пайда болды: сабақтарды модуль атауы бойынша топтауға болады. Курс редакторында «Жариялауға дайындық» тізімі бар, ал курстар тізімінде «Жылдам қарау» түймесі мұқаба, дайындық және модульдер бойынша сабақтары бар бүйір панелін ашады.
 - ZH · 课程现在有封面（颜色和图标）和模块：课程可按模块名称分组。课程编辑器显示“发布准备”清单，课程列表中的“快速查看”按钮会打开侧边栏，显示封面、准备情况和按模块分组的课程。
+## PR 1287 · Changed · Folders are part of the list in every section
+
+- RU · В курсах, заданиях, материалах, лонгридах и тестах папки показываются только внутри списка, вместе с элементами: отдельного блока «дерева папок» над списком больше нет. Открывать папку можно строкой, путь вверх идёт по «хлебным крошкам», элемент можно перетащить на строку папки или на любой пункт пути.
+- EN · In courses, assignments, materials, longreads and tests, folders now appear only inside the list together with the items: the separate folder tree block above the list is gone. Open a folder from its row, go up with the path, and drag an item onto a folder row or any step of the path.
+- KK · Курстарда, тапсырмаларда, материалдарда, лонгридтерде және тесттерде папкалар енді тек тізімнің ішінде элементтермен бірге көрінеді: тізім үстіндегі бөлек папка ағашы жоқ. Папканы жолынан ашуға, жол бойымен жоғары шығуға, элементті папка жолына немесе жол қадамына сүйрей салуға болады.
+- ZH · 课程、任务、资料、长文和测试中，文件夹现在只与条目一起显示在列表内，列表上方独立的文件夹树已移除。可从文件夹行打开，通过路径返回上级，也可把条目拖到文件夹行或路径中的任意一级。
 
 ## PR 1284 · Changed · Sidebar sections and the role name Instructor
 

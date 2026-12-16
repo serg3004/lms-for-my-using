@@ -7,7 +7,7 @@ import { ContextMenu, useContextMenu } from '../ContextMenu.js';
 import { Button, ConfirmDialog, DataTable, Menu, PageState, type Column } from '../ui.js';
 import { FolderDialog, MoveToFolderDialog, type FolderDialogTarget } from './FolderDialogs.js';
 import { FolderBulkDelete, FolderBulkMove } from './FolderBulkActions.js';
-import { FolderBreadcrumbs, FolderGlyph, FolderTreeRows } from './FolderTree.js';
+import { FolderBreadcrumbs, FolderGlyph } from './FolderTree.js';
 import { folderDrag } from './folderDrag.js';
 import { canAddSubfolder, childrenByParent, folderAndDescendantIds, folderPath } from './folderTree.js';
 import type { LibraryFolders } from './useLibraryFolders.js';
@@ -33,7 +33,7 @@ export type FolderLibraryActions = { createFolder: () => void };
  * the items already filtered by the open folder and its own columns; this component owns everything about folders.
  * Items are moved between folders but never deleted from here.
  */
-export function FolderLibraryTable<Item extends Selectable>({ actionsRef, library, items, columns, itemTitle, showFolders, afterChange, toolbar, footer, emptyMessage, label, hideEmptyTree, t }: {
+export function FolderLibraryTable<Item extends Selectable>({ actionsRef, library, items, columns, itemTitle, showFolders, afterChange, toolbar, footer, emptyMessage, label, t }: {
   actionsRef?: Ref<FolderLibraryActions>;
   library: LibraryFolders;
   items: Item[];
@@ -45,8 +45,6 @@ export function FolderLibraryTable<Item extends Selectable>({ actionsRef, librar
   /** Called after an item was moved, so the section reloads its own list. */
   afterChange: () => void;
   toolbar?: ReactNode;
-  /** With no folders the tree is one button that repeats the breadcrumb: leave it out (PR 593). */
-  hideEmptyTree?: boolean;
   footer?: ReactNode;
   emptyMessage: string;
   label: string;
@@ -231,24 +229,7 @@ export function FolderLibraryTable<Item extends Selectable>({ actionsRef, librar
     </>}
     {library.stale && <p role="status">{t('admin.checklists.folders.staleFolder')}</p>}
     {library.data && <>
-      <FolderBreadcrumbs folders={folderPath(folders, library.id)} label={t('admin.checklists.folders.crumbs')} rootLabel={rootLabel} onSelect={library.select} />
-      {!(hideEmptyTree && folders.length === 0) && <nav className="assessment-folder-tree" aria-label={t(`libraryFolders.${scope}.tree`)}>
-        <button className="checklist-library__open" type="button" aria-current={library.id === null ? 'page' : undefined}
-          onClick={() => library.select(null)} {...drag.drop(null, drop)}>{rootLabel} ({library.data.rootItemCount})</button>
-        <FolderTreeRows folders={folders} expanded={library.expanded} render={({ folder, level, hasChildren }) => {
-          const expanded = library.expanded.has(folder.id);
-          return <div className="assessment-folder-tree__row" style={{ paddingInlineStart: `${(level - 1) * 12}px` }}>
-            {hasChildren && <button className="ds-button ds-button--secondary ds-button--sm" aria-expanded={expanded}
-              aria-label={t(expanded ? 'libraryFolders.collapse' : 'libraryFolders.expand', { name: folder.name })}
-              type="button" onClick={() => library.toggle(folder.id)}><span aria-hidden="true">{expanded ? '▾' : '▸'}</span></button>}
-            <button className="checklist-library__open checklist-library__folder" type="button"
-              aria-current={folder.id === library.id ? 'page' : undefined} onClick={() => library.select(folder.id)}
-              {...drag.drop(folder.id, drop)}>
-              <FolderGlyph color={folder.color} /><span>{folder.name} ({folder.totalItemCount})</span>
-            </button>
-          </div>;
-        }} />
-      </nav>}
+      <FolderBreadcrumbs folders={folderPath(folders, library.id)} label={t('admin.checklists.folders.crumbs')} rootLabel={rootLabel} onSelect={library.select} dropProps={(id) => drag.drop(id, drop)} />
     </>}
     {error && <p role="alert">{error}</p>}
     {report && <div role="status" className="ui-state admin-inline-banner">

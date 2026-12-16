@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, type HTMLAttributes, type ReactNode } from 'react';
 import type { FolderColor } from '@lms/shared/constants/folder-colors';
 import { folderRows, type FolderNode, type FolderRow } from './folderTree.js';
 
@@ -22,20 +22,22 @@ export function FolderGlyph({ color = 'purple' }: { color?: FolderColor }) {
   </span>;
 }
 
-export function FolderBreadcrumbs<F extends FolderNode & { color?: FolderColor }>({ folders, label, rootLabel, onSelect }: {
+export function FolderBreadcrumbs<F extends FolderNode & { color?: FolderColor }>({ folders, label, rootLabel, onSelect, dropProps }: {
   folders: readonly F[];
+  /** Drop target props of a crumb (null = the root), so an item can be dragged up the path. */
+  dropProps?: (id: string | null) => HTMLAttributes<HTMLElement>;
   label: string;
   rootLabel: string;
   onSelect: (id: string | null) => void;
 }) {
   return <nav aria-label={label}>
     <ol className="checklist-folders__crumbs">
-      <li>{folders.length === 0 ? <b aria-current="page">{rootLabel}</b> : <button className="ds-button ds-button--secondary ds-button--sm" onClick={() => onSelect(null)} type="button">{rootLabel}</button>}</li>
+      <li>{folders.length === 0 ? <b aria-current="page">{rootLabel}</b> : <button className="ds-button ds-button--secondary ds-button--sm" onClick={() => onSelect(null)} type="button" {...dropProps?.(null)}>{rootLabel}</button>}</li>
       {folders.map((folder, index) => {
         const title = <>{folder.color && <FolderGlyph color={folder.color} />}{folder.name}</>;
         return <li key={folder.id}>
           <span aria-hidden="true">› </span>
-          {index === folders.length - 1 ? <b aria-current="page">{title}</b> : <button className="ds-button ds-button--secondary ds-button--sm" onClick={() => onSelect(folder.id)} type="button">{title}</button>}
+          {index === folders.length - 1 ? <b aria-current="page">{title}</b> : <button className="ds-button ds-button--secondary ds-button--sm" onClick={() => onSelect(folder.id)} type="button" {...dropProps?.(folder.id)}>{title}</button>}
         </li>;
       })}
     </ol>
