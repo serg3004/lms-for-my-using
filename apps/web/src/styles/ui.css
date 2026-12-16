@@ -2603,3 +2603,29 @@ input:focus-visible + .image-drop {
   /* The empty-area context menu of the checklist library runs its padding under this line: clicks pass through. */
   pointer-events: none;
 }
+
+/* Stage 27.3: filter chips, saved views and the side drawer of the reference. */
+.filter-chips, .saved-views { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.filter-chips__none { padding: 8px 10px; font-size: 13px; color: var(--color-text-muted); }
+.filter-chips__chip, .saved-views__item { display: inline-flex; align-items: center; border: 1px solid var(--color-border); font-size: 13px; background: var(--color-surface); }
+.filter-chips__chip { gap: 6px; max-width: 100%; border-radius: var(--radius-md); padding: 2px 4px 2px 12px; }
+.filter-chips__name { color: var(--color-text-muted); white-space: nowrap; }
+.filter-chips__chip :is(select, input) { min-width: 0; border: 0; background: transparent; color: var(--color-text); font: inherit; }
+.filter-chips__remove, .saved-views__item button { min-height: 28px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.filter-chips__remove { min-width: 28px; border-radius: var(--radius-md); }
+.filter-chips__clear { border: 0; background: none; padding: 6px 8px; color: var(--color-primary); font: inherit; font-size: 13px; cursor: pointer; }
+.saved-views__item { border-radius: 999px; padding-left: 12px; }
+.saved-views__form { display: inline-flex; gap: 6px; }
+.saved-views__form :is(input, button) { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 4px 8px; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 13px; }
+.saved-views__form button { cursor: pointer; }
+.saved-views__form button:disabled { opacity: 0.5; cursor: not-allowed; }
+.ds-dialog.side-drawer { width: min(620px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0 0 0 auto; padding: 0; border-radius: 0; flex-direction: column; box-shadow: -30px 0 60px -20px rgb(0 0 0 / 40%); }
+.ds-dialog.side-drawer[open] { display: flex; animation: side-drawer-in 0.2s ease-out; }
+@keyframes side-drawer-in { from { transform: translateX(40px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ds-dialog.side-drawer[open] { animation: none; } }
+.side-drawer__head { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--color-border); }
+.side-drawer__head h2 { flex: 1; margin: 0; font-size: 1.15rem; }
+.side-drawer__close { min-width: 44px; min-height: 44px; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--color-text-muted); cursor: pointer; }
+.side-drawer__sub { padding: 0 16px; border-bottom: 1px solid var(--color-border); overflow-x: auto; }
+.side-drawer__body { flex: 1; min-height: 0; padding: 20px; overflow: auto; }
+.side-drawer__foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--color-border); }

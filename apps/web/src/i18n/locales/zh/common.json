@@ -4420,6 +4420,23 @@
     }
   },
   "common": {
+    "filters": {
+      "label": "筛选",
+      "add": "添加筛选",
+      "none": "所有筛选均已添加",
+      "any": "任意",
+      "remove": "移除筛选：{{name}}",
+      "clear": "重置筛选"
+    },
+    "views": {
+      "label": "已保存的视图",
+      "name": "视图名称",
+      "save": "保存视图",
+      "remove": "删除视图：{{name}}"
+    },
+    "drawer": {
+      "close": "关闭面板"
+    },
     "close": "关闭",
     "cancel": "取消",
     "saving": "正在保存…",
