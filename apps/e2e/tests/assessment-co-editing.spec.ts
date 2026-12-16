@@ -77,7 +77,7 @@ test('the author names a co-author, and a non-owner does not see the section', a
   const calls = await mock(page);
   await page.goto(`/admin/assessments/${assessmentId}/edit?tab=settings`);
   const section = page.getByRole('group', { name: 'Соавторы теста' });
-  await section.getByLabel('Найти преподавателя по имени').fill('Пет');
+  await section.getByLabel('Найти инструктора по имени').fill('Пет');
   await section.getByRole('button', { name: '+ Петрова Ирина' }).click();
   await section.getByRole('button', { name: 'Сохранить соавторов' }).click();
   await expect(section.getByRole('status')).toContainText('Соавторы сохранены');

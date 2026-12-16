@@ -38,7 +38,7 @@ describe('ArchiveUserDialog (PR 495)', () => {
     const { host, onConfirm } = await render({ user, impact });
     expect(host.textContent).toContain('Архивировать Ivanov Ivan?');
     expect(host.textContent).toContain('Незавершённые сессии наблюдения: 2');
-    expect(host.textContent).toContain('единственный преподаватель: Safety');
+    expect(host.textContent).toContain('единственный инструктор: Safety');
     expect(host.textContent).toContain('Открытые назначения курсов: 4');
     const confirm = [...host.querySelectorAll('button')].find((button) => button.textContent === 'Архивировать')!;
     await act(async () => { confirm.click(); });

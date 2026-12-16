@@ -111,10 +111,22 @@ describe('admin shell navigation (UI refresh PR 310)', () => {
       { label: 'Checklists', href: '/admin/checklists', isCurrent: true },
     ];
 
-    expect(breadcrumbText(renderAt('/admin/checklists', builderNavItems))).toEqual(['Управление', 'Чек-листы']);
-    expect(breadcrumbText(renderAt('/admin/checklists/sessions'))).toEqual(['Управление', 'Чек-листы', 'Сессии']);
-    expect(breadcrumbText(renderAt('/admin/checklists/sessions/session-1'))).toEqual(['Управление', 'Чек-листы', 'Сессии', 'Отчёт по сессии']);
-    expect(breadcrumbText(renderAt('/admin/positions'))).toEqual(['Настройки', 'Организационная структура', 'Должности']);
+    expect(breadcrumbText(renderAt('/admin/checklists', builderNavItems))).toEqual(['Обучение', 'Чек-листы']);
+    expect(breadcrumbText(renderAt('/admin/checklists/sessions'))).toEqual(['Обучение', 'Чек-листы', 'Сессии']);
+    expect(breadcrumbText(renderAt('/admin/checklists/sessions/session-1'))).toEqual(['Обучение', 'Чек-листы', 'Сессии', 'Отчёт по сессии']);
+    expect(breadcrumbText(renderAt('/admin/positions'))).toEqual(['Организация', 'Организационная структура', 'Должности']);
+  });
+
+  it('groups the sidebar into collapsible sections and opens the one with the current page (PR 27.1)', () => {
+    const html = renderAt('/admin/users');
+    const section = (label: string) => html.match(new RegExp(`aria-controls="admin-nav-[a-z]+" aria-expanded="(true|false)"[^>]*><span>${label}</span>`))?.[1];
+
+    expect(html).toContain('Развернуть всё');
+    expect(section('Главное')).toBe('true');
+    expect(section('Люди')).toBe('true');
+    expect(section('Обучение')).toBe('false');
+    expect(section('Доступ и безопасность')).toBe('false');
+    expect(section('Система')).toBe('false');
   });
 
   it('shows the signed-in admin in the sidebar footer', () => {

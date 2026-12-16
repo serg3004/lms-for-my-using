@@ -163,12 +163,36 @@
 }
 
 .admin-nav-section-label {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  background: none;
   padding: 6px 10px 4px;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  text-align: left;
   color: var(--admin-sidebar-text-muted, #cbd5e1);
+  cursor: pointer;
+}
+
+.admin-nav-section-label:hover {
+  color: var(--admin-sidebar-text-active, #fff);
+}
+
+.admin-nav-all {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 2px 10px 6px;
+  font-size: 11px;
+  text-align: right;
+  color: var(--admin-sidebar-text-muted, #cbd5e1);
+  cursor: pointer;
 }
 
 .admin-nav-link,
@@ -319,7 +343,7 @@
     grid-template-columns: 72px minmax(0, 1fr);
   }
 
-  [data-nav="collapsed"] :is(.admin-brand__text, .learner-sidebar__brand > span:last-child, .admin-nav-section-label, .admin-sidebar-user__info, .learner-sidebar__user-info, .admin-nav-link span, .learner-sidebar__link span, .nav-collapse span:last-child) {
+  [data-nav="collapsed"] :is(.admin-brand__text, .learner-sidebar__brand > span:last-child, .admin-nav-section-label, .admin-nav-all, .admin-sidebar-user__info, .learner-sidebar__user-info, .admin-nav-link span, .learner-sidebar__link span, .nav-collapse span:last-child) {
     position: absolute;
     width: 1px;
     height: 1px;

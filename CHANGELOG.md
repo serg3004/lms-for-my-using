@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1284 · Changed · Sidebar sections and the role name Instructor
+
+- RU · Меню администратора разбито на сворачиваемые разделы: Главное, Обучение, Люди, Организация, Доступ и безопасность, Система. Раздел с текущей страницей открыт, выбор запоминается. Роль «Преподаватель» теперь называется «Инструктор».
+- EN · The administrator menu is split into collapsible sections: Main, Learning, People, Organization, Access and security, System. The section with the current page is open and the choice is remembered. English texts are unchanged, nothing is required from administrators.
+- KK · Әкімші мәзірі жиналатын бөлімдерге бөлінді: Басты, Оқыту, Адамдар, Ұйым, Қолжетімділік және қауіпсіздік, Жүйе. Ағымдағы бет бар бөлім ашық, таңдау есте сақталады.
+- ZH · 管理员菜单分为可折叠的分区：主页、学习、人员、组织、访问与安全、系统。当前页面所在分区默认展开，选择会被记住。俄语中的角色“Преподаватель”改名为“Инструктор”。
+
 ## PR 1283 · Added · Demo dataset, language, theme and effect checks for the admin reference
 
 - RU · Добавлены демо-данные, повторяющие эталон администратора (отдельная организация, загружается только командой с подтверждением), реестр сценариев и проверки четырёх языков, четырёх тем и эффектов. Приложение для пользователей не меняется.

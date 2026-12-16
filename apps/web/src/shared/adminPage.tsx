@@ -29,6 +29,7 @@ type AdminSidebarNavItem = {
 };
 
 type AdminSidebarSection = {
+  id: string;
   label: string;
   items: readonly AdminSidebarNavItem[];
 };
@@ -42,38 +43,74 @@ export const ORG_STRUCTURE_TAB_ROUTES = [
   '/admin/org-structure-tools',
 ] as const;
 
+const NAV_GROUPS_KEY = 'lms.navGroups';
+
+function readGroupChoice(): Record<string, boolean> {
+  try {
+    const raw = JSON.parse(localStorage.getItem(NAV_GROUPS_KEY) ?? '{}') as unknown;
+    return raw && typeof raw === 'object' ? Object.fromEntries(Object.entries(raw).filter(([, v]) => typeof v === 'boolean')) : {};
+  } catch {
+    return {};
+  }
+}
+
 function getAdminNav(t: TFunction): readonly AdminSidebarSection[] {
+  // PR 27.1: ten-section sidebar of the reference, limited to the pages that exist today.
   return [
     {
-      label: t('admin.nav.managementSection', 'Management'),
+      id: 'main',
+      label: t('admin.nav.sectionMain', 'Main'),
+      items: [{ label: t('admin.nav.dashboard', 'Dashboard'), href: '/admin' }],
+    },
+    {
+      id: 'learning',
+      label: t('admin.nav.sectionLearning', 'Learning'),
       items: [
-        { label: t('admin.nav.dashboard', 'Dashboard'), href: '/admin' },
         { label: t('admin.nav.courses', 'Courses'), href: '/admin/courses' },
         { label: t('admin.nav.lessons', 'Lessons'), href: '/admin/lessons' },
         { label: t('admin.nav.longreads', 'Longreads'), href: '/admin/longreads' },
         { label: t('admin.nav.materials', 'Materials'), href: '/admin/materials' },
         { label: t('admin.nav.assessments', 'Assessments'), href: '/admin/assessments' },
         { label: t('admin.nav.checklists', 'Checklists'), href: '/admin/checklists' },
+      ],
+    },
+    {
+      id: 'people',
+      label: t('admin.nav.sectionPeople', 'People'),
+      items: [
         { label: t('admin.nav.users', 'Users'), href: '/admin/users' },
         { label: t('admin.nav.assignments', 'Assignments'), href: '/admin/assignments' },
         { label: t('admin.nav.results', 'Results'), href: '/admin/results' },
       ],
     },
     {
-      label: t('admin.nav.settingsSection', 'Settings'),
+      id: 'organization',
+      label: t('admin.nav.sectionOrganization', 'Organization'),
       items: [
         {
           label: t('admin.nav.orgStructure', 'Organizational structure'),
           href: ORG_STRUCTURE_TAB_ROUTES[0],
           activePrefixes: ORG_STRUCTURE_TAB_ROUTES,
         },
+      ],
+    },
+    {
+      id: 'access',
+      label: t('admin.nav.sectionAccess', 'Access and security'),
+      items: [
         { label: t('admin.nav.roles', 'Roles'), href: '/admin/roles' },
         { label: t('admin.nav.customRoles', 'Roles and permissions'), href: '/admin/custom-roles' },
-        { label: t('admin.nav.themeSettings', 'Theme settings'), href: '/admin/appearance' },
         { label: t('security.navTitle'), href: '/admin/security' },
+        { label: t('admin.nav.auditLog', 'Audit log'), href: '/admin/audit-log' },
+      ],
+    },
+    {
+      id: 'system',
+      label: t('admin.nav.sectionSystem', 'System'),
+      items: [
+        { label: t('admin.nav.themeSettings', 'Theme settings'), href: '/admin/appearance' },
         { label: t('ai.navTitle'), href: '/admin/ai' },
         { label: t('learner.profileTitle'), href: '/profile' },
-        { label: t('admin.nav.auditLog', 'Audit log'), href: '/admin/audit-log' },
         { label: t('admin.nav.whatsNew', "What's new"), href: '/admin/whats-new' },
       ],
     },
@@ -170,6 +207,22 @@ export function AdminPageLayout({
   const isSidebarItemActive = (item: AdminSidebarNavItem) =>
     isAdminItemActive(item, pathname) || currentHrefs.has(item.href);
   const breadcrumbs = buildAdminBreadcrumbs(t, pathname, navItems);
+  const navSections = getAdminNav(t);
+  const [groupChoice, setGroupChoice] = useState<Record<string, boolean>>(readGroupChoice);
+  const sectionHasCurrent = (section: AdminSidebarSection) => section.items.some(isSidebarItemActive);
+  // A section the person has not touched is open when it holds the current page (and the first one always).
+  const isGroupOpen = (section: AdminSidebarSection) => groupChoice[section.id] ?? (section.id === 'main' || sectionHasCurrent(section));
+  const allOpen = navSections.every(isGroupOpen);
+  function saveGroups(next: Record<string, boolean>) {
+    setGroupChoice(next);
+    try { localStorage.setItem(NAV_GROUPS_KEY, JSON.stringify(next)); } catch { /* the choice just is not remembered */ }
+  }
+  function toggleGroup(section: AdminSidebarSection) {
+    saveGroups({ ...groupChoice, [section.id]: !isGroupOpen(section) });
+  }
+  function toggleAllGroups() {
+    saveGroups(Object.fromEntries(navSections.map((section) => [section.id, !allOpen])));
+  }
 
   return (
     <div className="admin-layout" data-nav={sidebar.navAttribute}>
@@ -221,23 +274,41 @@ export function AdminPageLayout({
         </div>
 
         <nav className="admin-nav">
-          {getAdminNav(t).map((section) => (
-            <div className="admin-nav-section" key={section.label}>
-              <div className="admin-nav-section-label">{section.label}</div>
-              {section.items.map((item) => (
-                <a
-                  aria-current={isSidebarItemActive(item) ? 'page' : undefined}
-                  className="admin-nav-link"
-                  href={item.href}
-                  title={sidebar.collapsed ? item.label : undefined}
-                  key={item.href}
+          <button className="admin-nav-all" onClick={toggleAllGroups} type="button">
+            {allOpen ? t('admin.nav.collapseAll', 'Collapse all') : t('admin.nav.expandAll', 'Expand all')}
+          </button>
+          {navSections.map((section) => {
+            const open = isGroupOpen(section);
+            const panelId = `admin-nav-${section.id}`;
+            return (
+              <div className="admin-nav-section" data-open={open ? 'true' : 'false'} key={section.id}>
+                <button
+                  aria-controls={panelId}
+                  aria-expanded={open}
+                  className="admin-nav-section-label"
+                  onClick={() => toggleGroup(section)}
+                  type="button"
                 >
-                  <NavIcon name={navIconForHref(item.href)} />
-                  <span>{item.label}</span>
-                </a>
-              ))}
-            </div>
-          ))}
+                  <span>{section.label}</span>
+                  <span aria-hidden="true" className="admin-nav-section-label__chevron">{open ? '▾' : '▸'}</span>
+                </button>
+                <div hidden={!open && !sidebar.collapsed} id={panelId}>
+                  {section.items.map((item) => (
+                    <a
+                      aria-current={isSidebarItemActive(item) ? 'page' : undefined}
+                      className="admin-nav-link"
+                      href={item.href}
+                      title={sidebar.collapsed ? item.label : undefined}
+                      key={item.href}
+                    >
+                      <NavIcon name={navIconForHref(item.href)} />
+                      <span>{item.label}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </nav>
 
         <div className="admin-sidebar-footer">
