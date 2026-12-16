@@ -271,7 +271,7 @@ if (only.includes('states')) {
     const seen = new Set(); const acts = []; let idx = -1;
     for (const e of m.querySelectorAll('[data-a]')) { if (!vis(e)) continue; idx += 1; const key = [e.dataset.a, e.dataset.f ?? '', e.dataset.v ?? '', e.dataset.k ?? ''].join('|'); if (seen.has(key)) continue; seen.add(key); acts.push({ a: e.dataset.a, idx, label: (e.innerText || e.getAttribute('aria-label') || e.dataset.v || '').trim().slice(0, 30) }); }
     return { tabs, acts }; })()`;
-  const sig = `(() => { const m = document.querySelector('#main') || document.body; return [m.innerHTML.length, ui.menu ? 1 : 0, ui.drw ? JSON.stringify(ui.drw).length : 0, document.querySelector('.dlg') ? document.querySelector('.dlg').innerText.length : 0, m.innerText.length].join('|'); })()`;
+  const sig = `(() => { const m = document.querySelector('#main') || document.body; return [m.querySelectorAll('*').length, ui.menu ? 1 : 0, ui.drw ? JSON.stringify(ui.drw).length : 0, document.querySelector('.dlg') ? document.querySelector('.dlg').innerText.length : 0, m.innerText.length].join('|'); })()`;
   const fresh = async () => { const o = await open(1366, 900, 'light'); return o; };
   for (const id of Object.keys(VIEWS)) {
     const { page, context } = await fresh();
