@@ -1,0 +1,2024 @@
+{
+  "dashboard": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.6,
+      "fill": 1,
+      "columns": 2,
+      "textNodes": 200,
+      "lowContrast": 4
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.6,
+      "fill": 1,
+      "columns": 4,
+      "textNodes": 201,
+      "lowContrast": 4
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 4,
+      "textNodes": 201,
+      "lowContrast": 4
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 4,
+      "textNodes": 202,
+      "lowContrast": 4
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 4,
+      "textNodes": 202,
+      "lowContrast": 4
+    }
+  },
+  "bi": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 60,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 61,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 61,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 62,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 62,
+      "lowContrast": 0
+    }
+  },
+  "courses": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 1,
+      "textNodes": 76,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 2,
+      "textNodes": 77,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 3,
+      "textNodes": 77,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 4,
+      "textNodes": 78,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 4,
+      "textNodes": 78,
+      "lowContrast": 0
+    }
+  },
+  "tasks": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 124,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 125,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 149,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 150,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 150,
+      "lowContrast": 0
+    }
+  },
+  "materials": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 1,
+      "textNodes": 70,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 2,
+      "textNodes": 71,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 3,
+      "textNodes": 71,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 4,
+      "textNodes": 72,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 4,
+      "textNodes": 72,
+      "lowContrast": 0
+    }
+  },
+  "lm": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 52,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 53,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 53,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 54,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 54,
+      "lowContrast": 0
+    }
+  },
+  "certs": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 359,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 360,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 360,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 361,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 361,
+      "lowContrast": 0
+    }
+  },
+  "users": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 125,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 126,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 158,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 159,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 159,
+      "lowContrast": 0
+    }
+  },
+  "ucard": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 71,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 72,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 72,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 73,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 73,
+      "lowContrast": 0
+    }
+  },
+  "team": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 176,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 177,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 177,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 178,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 178,
+      "lowContrast": 0
+    }
+  },
+  "assignments": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 147,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 148,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 159,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 160,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 160,
+      "lowContrast": 0
+    }
+  },
+  "review": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 83,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 84,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 84,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 85,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 85,
+      "lowContrast": 0
+    }
+  },
+  "results": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 136,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 137,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 143,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 144,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 144,
+      "lowContrast": 0
+    }
+  },
+  "analytics": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 2,
+      "textNodes": 233,
+      "lowContrast": 14
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 5,
+      "textNodes": 234,
+      "lowContrast": 14
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 6,
+      "textNodes": 234,
+      "lowContrast": 14
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 6,
+      "textNodes": 235,
+      "lowContrast": 14
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 6,
+      "textNodes": 235,
+      "lowContrast": 14
+    }
+  },
+  "reports": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 319,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 320,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 320,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 321,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 321,
+      "lowContrast": 0
+    }
+  },
+  "geomap": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 150,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 151,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 151,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 152,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 152,
+      "lowContrast": 0
+    }
+  },
+  "badge": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 43,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 44,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 44,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 45,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 45,
+      "lowContrast": 0
+    }
+  },
+  "wqr": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 54,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 55,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 55,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 56,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 56,
+      "lowContrast": 0
+    }
+  },
+  "notifc": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 56,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 57,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 57,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 58,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 58,
+      "lowContrast": 0
+    }
+  },
+  "st-longread": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 1,
+      "textNodes": 46,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 2,
+      "textNodes": 47,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 3,
+      "textNodes": 47,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 3,
+      "textNodes": 48,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 3,
+      "textNodes": 48,
+      "lowContrast": 0
+    }
+  },
+  "st-checklist": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 1,
+      "textNodes": 48,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 2,
+      "textNodes": 49,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 3,
+      "textNodes": 49,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 3,
+      "textNodes": 50,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 3,
+      "textNodes": 50,
+      "lowContrast": 0
+    }
+  },
+  "st-test": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 1,
+      "textNodes": 50,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 2,
+      "textNodes": 51,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 3,
+      "textNodes": 51,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 4,
+      "textNodes": 52,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 4,
+      "textNodes": 52,
+      "lowContrast": 0
+    }
+  },
+  "live": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 68,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 69,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 69,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 70,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 70,
+      "lowContrast": 0
+    }
+  },
+  "org": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 83,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 84,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 84,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 85,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 85,
+      "lowContrast": 0
+    }
+  },
+  "pos": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 78,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 79,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 79,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 80,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 80,
+      "lowContrast": 0
+    }
+  },
+  "arules": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 56,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 57,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 57,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 58,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 58,
+      "lowContrast": 0
+    }
+  },
+  "ufl": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 48,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 49,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 49,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 50,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 50,
+      "lowContrast": 0
+    }
+  },
+  "uimp": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 41,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 42,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 42,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 43,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 43,
+      "lowContrast": 0
+    }
+  },
+  "roles": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 87,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 88,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 88,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 89,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 89,
+      "lowContrast": 0
+    }
+  },
+  "perms": {
+    "360": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 170,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 171,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 171,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 172,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 172,
+      "lowContrast": 0
+    }
+  },
+  "pwd": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 88,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 89,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 89,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 90,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 90,
+      "lowContrast": 0
+    }
+  },
+  "sec": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 97,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 98,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 98,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 99,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 99,
+      "lowContrast": 0
+    }
+  },
+  "audit": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 406,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 407,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 407,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 408,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 408,
+      "lowContrast": 0
+    }
+  },
+  "look": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 81,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 82,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 82,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 83,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 83,
+      "lowContrast": 0
+    }
+  },
+  "ai": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 106,
+      "lowContrast": 1
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 107,
+      "lowContrast": 1
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 107,
+      "lowContrast": 1
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 108,
+      "lowContrast": 1
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 108,
+      "lowContrast": 1
+    }
+  },
+  "escal": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 61,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 62,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 62,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 63,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 63,
+      "lowContrast": 0
+    }
+  },
+  "profile": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 67,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 68,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 68,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 69,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 69,
+      "lowContrast": 0
+    }
+  },
+  "whatsnew": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 64,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 65,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 65,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 66,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 66,
+      "lowContrast": 0
+    }
+  },
+  "spaces": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 50,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 51,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 51,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 52,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 52,
+      "lowContrast": 0
+    }
+  },
+  "portal": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 63,
+      "lowContrast": 2
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 64,
+      "lowContrast": 2
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 63,
+      "lowContrast": 2
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 64,
+      "lowContrast": 2
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 64,
+      "lowContrast": 2
+    }
+  },
+  "ptcourses": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 44,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 45,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 44,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 45,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 45,
+      "lowContrast": 0
+    }
+  },
+  "pttests": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 36,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 37,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 36,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 37,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 37,
+      "lowContrast": 0
+    }
+  },
+  "ptcerts": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 29,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 30,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 29,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 30,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 30,
+      "lowContrast": 0
+    }
+  },
+  "ptmats": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 60,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 61,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 60,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 61,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 61,
+      "lowContrast": 0
+    }
+  },
+  "ptnotif": {
+    "360": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 36,
+      "lowContrast": 0
+    },
+    "768": {
+      "overflowX": false,
+      "minFont": 10.9,
+      "fill": 1,
+      "columns": 0,
+      "textNodes": 37,
+      "lowContrast": 0
+    },
+    "1366": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.81,
+      "columns": 0,
+      "textNodes": 36,
+      "lowContrast": 0
+    },
+    "1536": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.83,
+      "columns": 0,
+      "textNodes": 37,
+      "lowContrast": 0
+    },
+    "1920": {
+      "overflowX": false,
+      "minFont": 9.6,
+      "fill": 0.78,
+      "columns": 0,
+      "textNodes": 37,
+      "lowContrast": 0
+    }
+  },
+  "__components": {
+    "button": {
+      "fontSize": "12.8px",
+      "fontWeight": "700",
+      "fontFamily": "Manrope",
+      "color": "rgb(23, 32, 51)",
+      "background": "rgb(255, 255, 255)",
+      "borderRadius": "10px",
+      "padding": "6px 12px",
+      "height": 33,
+      "border": "1px solid rgb(184, 200, 224)"
+    },
+    "buttonPrimary": {
+      "fontSize": "14.08px",
+      "fontWeight": "700",
+      "fontFamily": "Manrope",
+      "color": "rgb(255, 255, 255)",
+      "background": "rgba(0, 0, 0, 0)",
+      "borderRadius": "12px",
+      "padding": "9px 16px",
+      "height": 41,
+      "border": "1px solid rgba(0, 0, 0, 0)"
+    },
+    "card": {
+      "fontSize": "14px",
+      "fontWeight": "500",
+      "fontFamily": "Manrope",
+      "color": "rgb(23, 32, 51)",
+      "background": "rgb(255, 255, 255)",
+      "borderRadius": "18px",
+      "padding": "0px",
+      "height": 926,
+      "border": "1px solid rgb(227, 232, 239)"
+    },
+    "input": {
+      "fontSize": "14.72px",
+      "fontWeight": "600",
+      "fontFamily": "Manrope",
+      "color": "rgb(23, 32, 51)",
+      "background": "rgb(255, 255, 255)",
+      "borderRadius": "12px",
+      "padding": "10px 13px 10px 40px",
+      "height": 42,
+      "border": "1px solid rgb(184, 200, 224)"
+    },
+    "sideItem": {
+      "fontSize": "14.72px",
+      "fontWeight": "700",
+      "fontFamily": "Manrope",
+      "color": "rgb(203, 213, 225)",
+      "background": "rgba(0, 0, 0, 0)",
+      "borderRadius": "12px",
+      "padding": "11px 12px",
+      "height": 44,
+      "border": "0px none rgb(203, 213, 225)"
+    },
+    "sideItemActive": {
+      "fontSize": "14.72px",
+      "fontWeight": "700",
+      "fontFamily": "Manrope",
+      "color": "rgb(255, 255, 255)",
+      "background": "rgba(0, 0, 0, 0)",
+      "borderRadius": "12px",
+      "padding": "11px 12px",
+      "height": 44,
+      "border": "0px none rgb(255, 255, 255)"
+    },
+    "sideGroup": {
+      "fontSize": "10.88px",
+      "fontWeight": "800",
+      "fontFamily": "Manrope",
+      "color": "rgb(203, 213, 225)",
+      "background": "rgba(0, 0, 0, 0)",
+      "borderRadius": "10px",
+      "padding": "10px 10px 6px",
+      "height": 32,
+      "border": "0px none rgb(203, 213, 225)"
+    },
+    "heading1": {
+      "fontSize": "20px",
+      "fontWeight": "700",
+      "fontFamily": "Manrope",
+      "color": "rgb(23, 32, 51)",
+      "background": "rgba(0, 0, 0, 0)",
+      "borderRadius": "0px",
+      "padding": "0px",
+      "height": 30,
+      "border": "0px none rgb(23, 32, 51)"
+    },
+    "tableHead": {
+      "fontSize": "11.52px",
+      "fontWeight": "800",
+      "fontFamily": "Manrope",
+      "color": "rgb(102, 112, 133)",
+      "background": "rgb(248, 250, 252)",
+      "borderRadius": "0px",
+      "padding": "12px 16px",
+      "height": 48,
+      "border": ""
+    },
+    "tableCell": {
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "fontFamily": "Manrope",
+      "color": "rgb(23, 32, 51)",
+      "background": "rgba(0, 0, 0, 0)",
+      "borderRadius": "0px",
+      "padding": "12px 16px",
+      "height": 86,
+      "border": ""
+    },
+    "badge": null,
+    "topbar": {
+      "fontSize": "14px",
+      "fontWeight": "500",
+      "fontFamily": "Manrope",
+      "color": "rgb(23, 32, 51)",
+      "background": "color(srgb 0.956863 0.960784 0.984314 / 0.86)",
+      "borderRadius": "0px",
+      "padding": "12px 28px",
+      "height": 66,
+      "border": ""
+    },
+    "tokens": {
+      "--color-primary": "#4f46e5",
+      "--color-bg": "",
+      "--color-surface": "#fff",
+      "--color-text": "#172033",
+      "--sidebar-bg": "",
+      "--sidebar-muted": "#cbd5e1"
+    }
+  }
+}

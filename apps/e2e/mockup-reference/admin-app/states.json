@@ -1,0 +1,1569 @@
+{
+ "dashboard": [
+  {
+   "kind": "tab",
+   "label": "Завершения",
+   "file": "01-glavnoe/dashboard/states/01-tab-завершения.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Назначения",
+   "file": "01-glavnoe/dashboard/states/02-tab-назначения.png"
+  },
+  {
+   "kind": "tab",
+   "label": "7 дней",
+   "file": "01-glavnoe/dashboard/states/03-tab-7-дней.png"
+  },
+  {
+   "kind": "tab",
+   "label": "90 дней",
+   "file": "01-glavnoe/dashboard/states/04-tab-90-дней.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Свой период",
+   "file": "01-glavnoe/dashboard/states/05-tab-свой-период.png"
+  },
+  {
+   "kind": "act",
+   "label": "tour-Тур за минуту",
+   "file": "01-glavnoe/dashboard/states/06-act-tour-тур-за-минуту.png"
+  },
+  {
+   "kind": "act",
+   "label": "wizx-Скрыть",
+   "file": "01-glavnoe/dashboard/states/07-act-wizx-скрыть.png"
+  },
+  {
+   "kind": "act",
+   "label": "go-Создайте структуру\nПодразделен",
+   "file": "01-glavnoe/dashboard/states/08-act-go-создайте-структуру-подразделен.png"
+  },
+  {
+   "kind": "act",
+   "label": "go-Добавьте людей\nВручную или имп",
+   "file": "01-glavnoe/dashboard/states/09-act-go-добавьте-людей-вручную-или-имп.png"
+  },
+  {
+   "kind": "act",
+   "label": "go-Опубликуйте курс\nХотя бы один",
+   "file": "01-glavnoe/dashboard/states/10-act-go-опубликуйте-курс-хотя-бы-один.png"
+  },
+  {
+   "kind": "act",
+   "label": "go-Назначьте обучение\nЛюдям, груп",
+   "file": "01-glavnoe/dashboard/states/11-act-go-назначьте-обучение-людям-груп.png"
+  },
+  {
+   "kind": "act",
+   "label": "report-Отчёт",
+   "file": "01-glavnoe/dashboard/states/12-act-report-отч-т.png"
+  },
+  {
+   "kind": "act",
+   "label": "new-Назначить курс",
+   "file": "01-glavnoe/dashboard/states/13-act-new-назначить-курс.png"
+  },
+  {
+   "kind": "act",
+   "label": "new-Создать пользователя",
+   "file": "01-glavnoe/dashboard/states/14-act-new-создать-пользователя.png"
+  },
+  {
+   "kind": "act",
+   "label": "go-Сертификатов\n42\n\n+128 за 30 дн",
+   "file": "01-glavnoe/dashboard/states/15-act-go-сертификатов-42-128-за-30-дн.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Завершения",
+   "file": "01-glavnoe/dashboard/states/16-act-fset-завершения.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Назначения",
+   "file": "01-glavnoe/dashboard/states/17-act-fset-назначения.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-7 дней",
+   "file": "01-glavnoe/dashboard/states/18-act-fset-7-дней.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-90 дней",
+   "file": "01-glavnoe/dashboard/states/19-act-fset-90-дней.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Свой период",
+   "file": "01-glavnoe/dashboard/states/20-act-fset-свой-период.png"
+  },
+  {
+   "kind": "act",
+   "label": "remindAll-Напомнить всем ожидающим",
+   "file": "01-glavnoe/dashboard/states/21-act-remindall-напомнить-всем-ожидающим.png"
+  },
+  {
+   "kind": "act",
+   "label": "depgo-Колл-центр\n70%",
+   "file": "01-glavnoe/dashboard/states/22-act-depgo-колл-центр-70.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Обучение",
+   "file": "01-glavnoe/dashboard/states/23-act-fset-обучение.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Люди",
+   "file": "01-glavnoe/dashboard/states/24-act-fset-люди.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Сертификаты",
+   "file": "01-glavnoe/dashboard/states/25-act-fset-сертификаты.png"
+  }
+ ],
+ "bi": [
+  {
+   "kind": "act",
+   "label": "biexp-Обучение",
+   "file": "01-glavnoe/bi/states/01-act-biexp-обучение.png"
+  },
+  {
+   "kind": "act",
+   "label": "biexp-Проверки",
+   "file": "01-glavnoe/bi/states/02-act-biexp-проверки.png"
+  },
+  {
+   "kind": "act",
+   "label": "biexp-Структура",
+   "file": "01-glavnoe/bi/states/03-act-biexp-структура.png"
+  },
+  {
+   "kind": "act",
+   "label": "biexp-Сводка",
+   "file": "01-glavnoe/bi/states/04-act-biexp-сводка.png"
+  }
+ ],
+ "courses": [
+  {
+   "kind": "tab",
+   "label": "Таблица",
+   "file": "02-obuchenie/courses/states/01-tab-таблица.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Аналитика",
+   "file": "02-obuchenie/courses/states/02-act-fset-аналитика.png"
+  },
+  {
+   "kind": "act",
+   "label": "menu-Создать",
+   "file": "02-obuchenie/courses/states/03-act-menu-создать.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-2\nОпубликовано",
+   "file": "02-obuchenie/courses/states/04-act-fset-2-опубликовано.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-0\nЧерновики",
+   "file": "02-obuchenie/courses/states/05-act-fset-0-черновики.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-1\nВ архиве",
+   "file": "02-obuchenie/courses/states/06-act-fset-1-в-архиве.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Таблица",
+   "file": "02-obuchenie/courses/states/07-act-fset-таблица.png"
+  },
+  {
+   "kind": "act",
+   "label": "cfset-Онбординг\n1 элемент",
+   "file": "02-obuchenie/courses/states/08-act-cfset-онбординг-1-элемент.png"
+  },
+  {
+   "kind": "act",
+   "label": "copen-Опубликован\nОсновы лидерства д",
+   "file": "02-obuchenie/courses/states/09-act-copen-опубликован-основы-лидерства-д.png"
+  },
+  {
+   "kind": "drawer",
+   "label": "copen-Структура5",
+   "file": "02-obuchenie/courses/states/10-drawer-copen-структура5.png"
+  },
+  {
+   "kind": "drawer",
+   "label": "copen-Инструкторы1",
+   "file": "02-obuchenie/courses/states/11-drawer-copen-инструкторы1.png"
+  },
+  {
+   "kind": "drawer",
+   "label": "copen-Назначения12",
+   "file": "02-obuchenie/courses/states/12-drawer-copen-назначения12.png"
+  },
+  {
+   "kind": "drawer",
+   "label": "copen-Условия",
+   "file": "02-obuchenie/courses/states/13-drawer-copen-условия.png"
+  },
+  {
+   "kind": "drawer",
+   "label": "copen-Доступ",
+   "file": "02-obuchenie/courses/states/14-drawer-copen-доступ.png"
+  }
+ ],
+ "tasks": [
+  {
+   "kind": "tab",
+   "label": "По курсам",
+   "file": "02-obuchenie/tasks/states/01-tab-по-курсам.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Доска",
+   "file": "02-obuchenie/tasks/states/02-tab-доска.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Аналитика",
+   "file": "02-obuchenie/tasks/states/03-act-fset-аналитика.png"
+  },
+  {
+   "kind": "act",
+   "label": "menu-Создать",
+   "file": "02-obuchenie/tasks/states/04-act-menu-создать.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-По курсам",
+   "file": "02-obuchenie/tasks/states/05-act-fset-по-курсам.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Доска",
+   "file": "02-obuchenie/tasks/states/06-act-fset-доска.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Видео\n2",
+   "file": "02-obuchenie/tasks/states/07-act-fset-видео-2.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Текст\n3",
+   "file": "02-obuchenie/tasks/states/08-act-fset-текст-3.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Тест\n1",
+   "file": "02-obuchenie/tasks/states/09-act-fset-тест-1.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Чек-лист\n1",
+   "file": "02-obuchenie/tasks/states/10-act-fset-чек-лист-1.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Проверка на рабочем месте\n1",
+   "file": "02-obuchenie/tasks/states/11-act-fset-проверка-на-рабочем-месте-1.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Фото\n1",
+   "file": "02-obuchenie/tasks/states/12-act-fset-фото-1.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Практическое задание\n0",
+   "file": "02-obuchenie/tasks/states/13-act-fset-практическое-задание-0.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Лонгрид\n2",
+   "file": "02-obuchenie/tasks/states/14-act-fset-лонгрид-2.png"
+  },
+  {
+   "kind": "act",
+   "label": "cfset-Онбординг\n4 элемента · Папка",
+   "file": "02-obuchenie/tasks/states/15-act-cfset-онбординг-4-элемента-папка.png"
+  },
+  {
+   "kind": "act",
+   "label": "tedit-Изменить",
+   "file": "02-obuchenie/tasks/states/16-act-tedit-изменить.png"
+  }
+ ],
+ "materials": [
+  {
+   "kind": "act",
+   "label": "fset-Аналитика",
+   "file": "02-obuchenie/materials/states/01-act-fset-аналитика.png"
+  },
+  {
+   "kind": "act",
+   "label": "menu-Создать",
+   "file": "02-obuchenie/materials/states/02-act-menu-создать.png"
+  },
+  {
+   "kind": "act",
+   "label": "march2-Архив\n1",
+   "file": "02-obuchenie/materials/states/03-act-march2-архив-1.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-PDF\n4",
+   "file": "02-obuchenie/materials/states/04-act-fset-pdf-4.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Документ\n2",
+   "file": "02-obuchenie/materials/states/05-act-fset-документ-2.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Таблица\n2",
+   "file": "02-obuchenie/materials/states/06-act-fset-таблица-2.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Презентация\n2",
+   "file": "02-obuchenie/materials/states/07-act-fset-презентация-2.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Изображение\n2",
+   "file": "02-obuchenie/materials/states/08-act-fset-изображение-2.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Видео\n2",
+   "file": "02-obuchenie/materials/states/09-act-fset-видео-2.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-ZIP-архив\n1",
+   "file": "02-obuchenie/materials/states/10-act-fset-zip-архив-1.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Ссылка\n2",
+   "file": "02-obuchenie/materials/states/11-act-fset-ссылка-2.png"
+  },
+  {
+   "kind": "act",
+   "label": "cfset-Безопасность\n4 элемента",
+   "file": "02-obuchenie/materials/states/12-act-cfset-безопасность-4-элемента.png"
+  }
+ ],
+ "lm": [
+  {
+   "kind": "act",
+   "label": "go-Библиотека курсов",
+   "file": "02-obuchenie/lm/states/01-act-go-библиотека-курсов.png"
+  },
+  {
+   "kind": "act",
+   "label": "lmsec-Недавние",
+   "file": "02-obuchenie/lm/states/02-act-lmsec-недавние.png"
+  },
+  {
+   "kind": "act",
+   "label": "lmnew-Новый проект",
+   "file": "02-obuchenie/lm/states/03-act-lmnew-новый-проект.png"
+  },
+  {
+   "kind": "act",
+   "label": "lmmembers-Добавить участников",
+   "file": "02-obuchenie/lm/states/04-act-lmmembers-добавить-участников.png"
+  },
+  {
+   "kind": "act",
+   "label": "menu-Действия проекта",
+   "file": "02-obuchenie/lm/states/05-act-menu-действия-проекта.png"
+  },
+  {
+   "kind": "act",
+   "label": "lmadd-Добавить существующее",
+   "file": "02-obuchenie/lm/states/06-act-lmadd-добавить-существующее.png"
+  }
+ ],
+ "certs": [
+  {
+   "kind": "tab",
+   "label": "Действуют",
+   "file": "02-obuchenie/certs/states/01-tab-действуют.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Скоро истекают",
+   "file": "02-obuchenie/certs/states/02-tab-скоро-истекают.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Истекли",
+   "file": "02-obuchenie/certs/states/03-tab-истекли.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Действуют",
+   "file": "02-obuchenie/certs/states/04-act-fset-действуют.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Скоро истекают",
+   "file": "02-obuchenie/certs/states/05-act-fset-скоро-истекают.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Истекли",
+   "file": "02-obuchenie/certs/states/06-act-fset-истекли.png"
+  },
+  {
+   "kind": "act",
+   "label": "cxview-Открыть сертификат",
+   "file": "02-obuchenie/certs/states/07-act-cxview-открыть-сертификат.png"
+  }
+ ],
+ "users": [
+  {
+   "kind": "act",
+   "label": "uexp-Экспорт",
+   "file": "03-lyudi/users/states/01-act-uexp-экспорт.png"
+  },
+  {
+   "kind": "act",
+   "label": "uimp-Импорт",
+   "file": "03-lyudi/users/states/02-act-uimp-импорт.png"
+  },
+  {
+   "kind": "act",
+   "label": "new-Добавить пользователя",
+   "file": "03-lyudi/users/states/03-act-new-добавить-пользователя.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Приглашения\n6",
+   "file": "03-lyudi/users/states/04-act-fset-приглашения-6.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-40\nАктивные",
+   "file": "03-lyudi/users/states/05-act-fset-40-активные.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-6\nОжидают входа",
+   "file": "03-lyudi/users/states/06-act-fset-6-ожидают-входа.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-2\nОтключены",
+   "file": "03-lyudi/users/states/07-act-fset-2-отключены.png"
+  },
+  {
+   "kind": "act",
+   "label": "svnew-Сохранить текущий вид",
+   "file": "03-lyudi/users/states/08-act-svnew-сохранить-текущий-вид.png"
+  },
+  {
+   "kind": "act",
+   "label": "uopen-АА\nАхметова Айгерим\naygerim.ah",
+   "file": "03-lyudi/users/states/09-act-uopen-аа-ахметова-айгерим-aygerim-ah.png"
+  },
+  {
+   "kind": "drawer",
+   "label": "uopen-Курсы2",
+   "file": "03-lyudi/users/states/10-drawer-uopen-курсы2.png"
+  },
+  {
+   "kind": "drawer",
+   "label": "uopen-Результаты0",
+   "file": "03-lyudi/users/states/11-drawer-uopen-результаты0.png"
+  },
+  {
+   "kind": "drawer",
+   "label": "uopen-Активность",
+   "file": "03-lyudi/users/states/12-drawer-uopen-активность.png"
+  },
+  {
+   "kind": "act",
+   "label": "uedit-Изменить",
+   "file": "03-lyudi/users/states/13-act-uedit-изменить.png"
+  },
+  {
+   "kind": "act",
+   "label": "menu-Действия",
+   "file": "03-lyudi/users/states/14-act-menu-действия.png"
+  }
+ ],
+ "ucard": [
+  {
+   "kind": "act",
+   "label": "go-Назначить курс",
+   "file": "03-lyudi/ucard/states/01-act-go-назначить-курс.png"
+  },
+  {
+   "kind": "act",
+   "label": "go-Бейдж и QR",
+   "file": "03-lyudi/ucard/states/02-act-go-бейдж-и-qr.png"
+  }
+ ],
+ "team": [],
+ "assignments": [
+  {
+   "kind": "tab",
+   "label": "Календарь",
+   "file": "03-lyudi/assignments/states/01-tab-календарь.png"
+  },
+  {
+   "kind": "tab",
+   "label": "По курсам",
+   "file": "03-lyudi/assignments/states/02-tab-по-курсам.png"
+  },
+  {
+   "kind": "act",
+   "label": "aexp-Экспорт",
+   "file": "03-lyudi/assignments/states/03-act-aexp-экспорт.png"
+  },
+  {
+   "kind": "act",
+   "label": "new-Назначить курс",
+   "file": "03-lyudi/assignments/states/04-act-new-назначить-курс.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-12\nНазначено",
+   "file": "03-lyudi/assignments/states/05-act-fset-12-назначено.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-18\nВ процессе",
+   "file": "03-lyudi/assignments/states/06-act-fset-18-в-процессе.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-49\nЗавершено",
+   "file": "03-lyudi/assignments/states/07-act-fset-49-завершено.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-16\nПросрочено",
+   "file": "03-lyudi/assignments/states/08-act-fset-16-просрочено.png"
+  },
+  {
+   "kind": "act",
+   "label": "svnew-Сохранить текущий вид",
+   "file": "03-lyudi/assignments/states/09-act-svnew-сохранить-текущий-вид.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Календарь",
+   "file": "03-lyudi/assignments/states/10-act-fset-календарь.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-По курсам",
+   "file": "03-lyudi/assignments/states/11-act-fset-по-курсам.png"
+  },
+  {
+   "kind": "act",
+   "label": "uopen-НП\nПопова Наталья\nМагазины Алм",
+   "file": "03-lyudi/assignments/states/12-act-uopen-нп-попова-наталья-магазины-алм.png"
+  },
+  {
+   "kind": "drawer",
+   "label": "uopen-Курсы2",
+   "file": "03-lyudi/assignments/states/13-drawer-uopen-курсы2.png"
+  },
+  {
+   "kind": "drawer",
+   "label": "uopen-Результаты0",
+   "file": "03-lyudi/assignments/states/14-drawer-uopen-результаты0.png"
+  },
+  {
+   "kind": "drawer",
+   "label": "uopen-Активность",
+   "file": "03-lyudi/assignments/states/15-drawer-uopen-активность.png"
+  },
+  {
+   "kind": "act",
+   "label": "aprog-Прогресс",
+   "file": "03-lyudi/assignments/states/16-act-aprog-прогресс.png"
+  },
+  {
+   "kind": "act",
+   "label": "menu-Действия",
+   "file": "03-lyudi/assignments/states/17-act-menu-действия.png"
+  }
+ ],
+ "review": [
+  {
+   "kind": "tab",
+   "label": "Проверено",
+   "file": "03-lyudi/review/states/01-tab-проверено.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Проверено",
+   "file": "03-lyudi/review/states/02-act-fset-проверено.png"
+  },
+  {
+   "kind": "act",
+   "label": "rvopen-Проверить",
+   "file": "03-lyudi/review/states/03-act-rvopen-проверить.png"
+  }
+ ],
+ "results": [
+  {
+   "kind": "act",
+   "label": "rexp-Экспорт",
+   "file": "03-lyudi/results/states/01-act-rexp-экспорт.png"
+  },
+  {
+   "kind": "act",
+   "label": "new-Выдать сертификат",
+   "file": "03-lyudi/results/states/02-act-new-выдать-сертификат.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Попытки\n69",
+   "file": "03-lyudi/results/states/03-act-fset-попытки-69.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Курсы",
+   "file": "03-lyudi/results/states/04-act-fset-курсы.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Сертификаты\n42",
+   "file": "03-lyudi/results/states/05-act-fset-сертификаты-42.png"
+  },
+  {
+   "kind": "act",
+   "label": "rtest-Попытки",
+   "file": "03-lyudi/results/states/06-act-rtest-попытки.png"
+  }
+ ],
+ "analytics": [
+  {
+   "kind": "act",
+   "label": "fset-Конструктор отчётов",
+   "file": "04-analitika/analytics/states/01-act-fset-конструктор-отч-тов.png"
+  },
+  {
+   "kind": "act",
+   "label": "dbedit-Настроить дашборд",
+   "file": "04-analitika/analytics/states/02-act-dbedit-настроить-дашборд.png"
+  },
+  {
+   "kind": "act",
+   "label": "dbnew-Новый дашборд",
+   "file": "04-analitika/analytics/states/03-act-dbnew-новый-дашборд.png"
+  },
+  {
+   "kind": "act",
+   "label": "dbcsv-Скачать CSV",
+   "file": "04-analitika/analytics/states/04-act-dbcsv-скачать-csv.png"
+  }
+ ],
+ "reports": [
+  {
+   "kind": "tab",
+   "label": "Подразделения",
+   "file": "04-analitika/reports/states/01-tab-подразделения.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Группы",
+   "file": "04-analitika/reports/states/02-tab-группы.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Курсы",
+   "file": "04-analitika/reports/states/03-tab-курсы.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Тесты",
+   "file": "04-analitika/reports/states/04-tab-тесты.png"
+  },
+  {
+   "kind": "act",
+   "label": "rsnew-Новое расписание",
+   "file": "04-analitika/reports/states/05-act-rsnew-новое-расписание.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-На карте",
+   "file": "04-analitika/reports/states/06-act-fset-на-карте.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Готовые отчёты\n14",
+   "file": "04-analitika/reports/states/07-act-fset-готовые-отч-ты-14.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Сохранённые\n0",
+   "file": "04-analitika/reports/states/08-act-fset-сохран-нные-0.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Расписание\n3",
+   "file": "04-analitika/reports/states/09-act-fset-расписание-3.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-История выгрузок\n0",
+   "file": "04-analitika/reports/states/10-act-fset-история-выгрузок-0.png"
+  },
+  {
+   "kind": "act",
+   "label": "menu-Добавить фильтр",
+   "file": "04-analitika/reports/states/11-act-menu-добавить-фильтр.png"
+  },
+  {
+   "kind": "act",
+   "label": "rpexp-Экспорт",
+   "file": "04-analitika/reports/states/12-act-rpexp-экспорт.png"
+  },
+  {
+   "kind": "act",
+   "label": "rpsave",
+   "file": "04-analitika/reports/states/13-act-rpsave.png"
+  },
+  {
+   "kind": "act",
+   "label": "rpcols-Колонки",
+   "file": "04-analitika/reports/states/14-act-rpcols-колонки.png"
+  },
+  {
+   "kind": "act",
+   "label": "rpsort-УЧАЩИЙСЯ",
+   "file": "04-analitika/reports/states/15-act-rpsort-учащийся.png"
+  }
+ ],
+ "geomap": [
+  {
+   "kind": "tab",
+   "label": "В зоне",
+   "file": "04-analitika/geomap/states/01-tab-в-зоне.png"
+  },
+  {
+   "kind": "tab",
+   "label": "С замечаниями",
+   "file": "04-analitika/geomap/states/02-tab-с-замечаниями.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Вне зоны",
+   "file": "04-analitika/geomap/states/03-tab-вне-зоны.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-В зоне",
+   "file": "04-analitika/geomap/states/04-act-fset-в-зоне.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-С замечаниями",
+   "file": "04-analitika/geomap/states/05-act-fset-с-замечаниями.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Вне зоны",
+   "file": "04-analitika/geomap/states/06-act-fset-вне-зоны.png"
+  },
+  {
+   "kind": "act",
+   "label": "gcsv-Таблица CSV",
+   "file": "04-analitika/geomap/states/07-act-gcsv-таблица-csv.png"
+  },
+  {
+   "kind": "act",
+   "label": "gset-Правила геопозиции",
+   "file": "04-analitika/geomap/states/08-act-gset-правила-геопозиции.png"
+  },
+  {
+   "kind": "act",
+   "label": "gsel-Колл-центр, Открытие смены",
+   "file": "04-analitika/geomap/states/09-act-gsel-колл-центр-открытие-смены.png"
+  }
+ ],
+ "badge": [
+  {
+   "kind": "act",
+   "label": "qrscan-Сканировать QR",
+   "file": "05-rabochie-mesta/badge/states/01-act-qrscan-сканировать-qr.png"
+  }
+ ],
+ "wqr": [
+  {
+   "kind": "act",
+   "label": "wprint-Лист для печати",
+   "file": "05-rabochie-mesta/wqr/states/01-act-wprint-лист-для-печати.png"
+  },
+  {
+   "kind": "act",
+   "label": "wnew-Новый QR",
+   "file": "05-rabochie-mesta/wqr/states/02-act-wnew-новый-qr.png"
+  },
+  {
+   "kind": "act",
+   "label": "wscan-Проверить скан",
+   "file": "05-rabochie-mesta/wqr/states/03-act-wscan-проверить-скан.png"
+  },
+  {
+   "kind": "act",
+   "label": "wedit-Изменить",
+   "file": "05-rabochie-mesta/wqr/states/04-act-wedit-изменить.png"
+  },
+  {
+   "kind": "act",
+   "label": "wdel-Удалить QR",
+   "file": "05-rabochie-mesta/wqr/states/05-act-wdel-удалить-qr.png"
+  }
+ ],
+ "notifc": [
+  {
+   "kind": "tab",
+   "label": "Непрочитанные (3)",
+   "file": "05-rabochie-mesta/notifc/states/01-tab-непрочитанные-3.png"
+  },
+  {
+   "kind": "act",
+   "label": "ncall-Прочитать все",
+   "file": "05-rabochie-mesta/notifc/states/02-act-ncall-прочитать-все.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Непрочитанные (3)",
+   "file": "05-rabochie-mesta/notifc/states/03-act-fset-непрочитанные-3.png"
+  },
+  {
+   "kind": "act",
+   "label": "ncread-Просрочены назначения\nРознична",
+   "file": "05-rabochie-mesta/notifc/states/04-act-ncread-просрочены-назначения-рознична.png"
+  }
+ ],
+ "st-longread": [
+  {
+   "kind": "act",
+   "label": "fset-Аналитика",
+   "file": "06-studiya/st-longread/states/01-act-fset-аналитика.png"
+  },
+  {
+   "kind": "act",
+   "label": "menu-Создать",
+   "file": "06-studiya/st-longread/states/02-act-menu-создать.png"
+  },
+  {
+   "kind": "act",
+   "label": "cfset-Онбординг\n2 элемента",
+   "file": "06-studiya/st-longread/states/03-act-cfset-онбординг-2-элемента.png"
+  }
+ ],
+ "st-checklist": [
+  {
+   "kind": "act",
+   "label": "fset-Сессии",
+   "file": "06-studiya/st-checklist/states/01-act-fset-сессии.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Оценочные шкалы",
+   "file": "06-studiya/st-checklist/states/02-act-fset-оценочные-шкалы.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Аналитика",
+   "file": "06-studiya/st-checklist/states/03-act-fset-аналитика.png"
+  },
+  {
+   "kind": "act",
+   "label": "menu-Создать",
+   "file": "06-studiya/st-checklist/states/04-act-menu-создать.png"
+  },
+  {
+   "kind": "act",
+   "label": "cfset-Онбординг\n2 элемента",
+   "file": "06-studiya/st-checklist/states/05-act-cfset-онбординг-2-элемента.png"
+  }
+ ],
+ "st-test": [
+  {
+   "kind": "tab",
+   "label": "Таблица",
+   "file": "06-studiya/st-test/states/01-tab-таблица.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Аналитика",
+   "file": "06-studiya/st-test/states/02-act-fset-аналитика.png"
+  },
+  {
+   "kind": "act",
+   "label": "menu-Создать",
+   "file": "06-studiya/st-test/states/03-act-menu-создать.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Таблица",
+   "file": "06-studiya/st-test/states/04-act-fset-таблица.png"
+  },
+  {
+   "kind": "act",
+   "label": "cfset-Онбординг\n1 элемент",
+   "file": "06-studiya/st-test/states/05-act-cfset-онбординг-1-элемент.png"
+  }
+ ],
+ "live": [
+  {
+   "kind": "tab",
+   "label": "Да",
+   "file": "06-studiya/live/states/01-tab-да.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Нет",
+   "file": "06-studiya/live/states/02-tab-нет.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Н/П",
+   "file": "06-studiya/live/states/03-tab-н-п.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Да",
+   "file": "06-studiya/live/states/04-tab-да.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Нет",
+   "file": "06-studiya/live/states/05-tab-нет.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Н/П",
+   "file": "06-studiya/live/states/06-tab-н-п.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Да",
+   "file": "06-studiya/live/states/07-tab-да.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Нет",
+   "file": "06-studiya/live/states/08-tab-нет.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Н/П",
+   "file": "06-studiya/live/states/09-tab-н-п.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Да",
+   "file": "06-studiya/live/states/10-tab-да.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Нет",
+   "file": "06-studiya/live/states/11-tab-нет.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Н/П",
+   "file": "06-studiya/live/states/12-tab-н-п.png"
+  },
+  {
+   "kind": "act",
+   "label": "lvset-Да",
+   "file": "06-studiya/live/states/13-act-lvset-да.png"
+  },
+  {
+   "kind": "act",
+   "label": "lvset-Нет",
+   "file": "06-studiya/live/states/14-act-lvset-нет.png"
+  },
+  {
+   "kind": "act",
+   "label": "lvset-Н/П",
+   "file": "06-studiya/live/states/15-act-lvset-н-п.png"
+  },
+  {
+   "kind": "act",
+   "label": "lvend-Завершить проверку",
+   "file": "06-studiya/live/states/16-act-lvend-завершить-проверку.png"
+  }
+ ],
+ "org": [
+  {
+   "kind": "act",
+   "label": "aclopen-Доступ",
+   "file": "07-organizaciya/org/states/01-act-aclopen-доступ.png"
+  },
+  {
+   "kind": "act",
+   "label": "orgadd-Подразделение верхнего уровня",
+   "file": "07-organizaciya/org/states/02-act-orgadd-подразделение-верхнего-уровня.png"
+  },
+  {
+   "kind": "act",
+   "label": "xfernew-Перенести сотрудников",
+   "file": "07-organizaciya/org/states/03-act-xfernew-перенести-сотрудников.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Схема",
+   "file": "07-organizaciya/org/states/04-act-fset-схема.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Группы\n5",
+   "file": "07-organizaciya/org/states/05-act-fset-группы-5.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-История\n1",
+   "file": "07-organizaciya/org/states/06-act-fset-история-1.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Команда",
+   "file": "07-organizaciya/org/states/07-act-fset-команда.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Компетенции\n4",
+   "file": "07-organizaciya/org/states/08-act-fset-компетенции-4.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Места",
+   "file": "07-organizaciya/org/states/09-act-fset-места.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Импорт и синхронизация",
+   "file": "07-organizaciya/org/states/10-act-fset-импорт-и-синхронизация.png"
+  },
+  {
+   "kind": "act",
+   "label": "orgdel",
+   "file": "07-organizaciya/org/states/11-act-orgdel.png"
+  },
+  {
+   "kind": "act",
+   "label": "depgo-Все сотрудники",
+   "file": "07-organizaciya/org/states/12-act-depgo-все-сотрудники.png"
+  }
+ ],
+ "pos": [
+  {
+   "kind": "act",
+   "label": "posnew-Новая должность",
+   "file": "07-organizaciya/pos/states/01-act-posnew-новая-должность.png"
+  },
+  {
+   "kind": "act",
+   "label": "posedit-Изменить курсы",
+   "file": "07-organizaciya/pos/states/02-act-posedit-изменить-курсы.png"
+  }
+ ],
+ "arules": [
+  {
+   "kind": "act",
+   "label": "arrun-Применить сейчас",
+   "file": "07-organizaciya/arules/states/01-act-arrun-применить-сейчас.png"
+  },
+  {
+   "kind": "act",
+   "label": "arnew-Новое правило",
+   "file": "07-organizaciya/arules/states/02-act-arnew-новое-правило.png"
+  },
+  {
+   "kind": "act",
+   "label": "aredit-Изменить правило",
+   "file": "07-organizaciya/arules/states/03-act-aredit-изменить-правило.png"
+  },
+  {
+   "kind": "act",
+   "label": "ardel-Удалить правило",
+   "file": "07-organizaciya/arules/states/04-act-ardel-удалить-правило.png"
+  }
+ ],
+ "ufl": [
+  {
+   "kind": "act",
+   "label": "flnew-Новое поле",
+   "file": "07-organizaciya/ufl/states/01-act-flnew-новое-поле.png"
+  },
+  {
+   "kind": "act",
+   "label": "fldel-Удалить поле",
+   "file": "07-organizaciya/ufl/states/02-act-fldel-удалить-поле.png"
+  }
+ ],
+ "uimp": [
+  {
+   "kind": "act",
+   "label": "impsample-Вставить пример",
+   "file": "07-organizaciya/uimp/states/01-act-impsample-вставить-пример.png"
+  },
+  {
+   "kind": "act",
+   "label": "impcheck-Проверить",
+   "file": "07-organizaciya/uimp/states/02-act-impcheck-проверить.png"
+  }
+ ],
+ "roles": [
+  {
+   "kind": "act",
+   "label": "rolenew-Создать роль",
+   "file": "08-dostup/roles/states/01-act-rolenew-создать-роль.png"
+  },
+  {
+   "kind": "act",
+   "label": "rolego-Люди",
+   "file": "08-dostup/roles/states/02-act-rolego-люди.png"
+  },
+  {
+   "kind": "act",
+   "label": "menu-Ещё",
+   "file": "08-dostup/roles/states/03-act-menu-ещ.png"
+  }
+ ],
+ "perms": [
+  {
+   "kind": "act",
+   "label": "permdef-Вернуть стандартные",
+   "file": "08-dostup/perms/states/01-act-permdef-вернуть-стандартные.png"
+  },
+  {
+   "kind": "act",
+   "label": "permcopy-Скопировать",
+   "file": "08-dostup/perms/states/02-act-permcopy-скопировать.png"
+  },
+  {
+   "kind": "act",
+   "label": "permgrp-Все права группы «Дашборд» для",
+   "file": "08-dostup/perms/states/03-act-permgrp-все-права-группы-дашборд-для.png"
+  },
+  {
+   "kind": "act",
+   "label": "permt-Видеть дашборд: Администратор",
+   "file": "08-dostup/perms/states/04-act-permt-видеть-дашборд-администратор.png"
+  }
+ ],
+ "pwd": [
+  {
+   "kind": "act",
+   "label": "pwdrec-Рекомендуемые настройки",
+   "file": "08-dostup/pwd/states/01-act-pwdrec-рекомендуемые-настройки.png"
+  },
+  {
+   "kind": "act",
+   "label": "pwshow",
+   "file": "08-dostup/pwd/states/02-act-pwshow.png"
+  }
+ ],
+ "sec": [
+  {
+   "kind": "act",
+   "label": "secout-Завершить все сессии",
+   "file": "08-dostup/sec/states/01-act-secout-завершить-все-сессии.png"
+  }
+ ],
+ "audit": [
+  {
+   "kind": "tab",
+   "label": "7 дней",
+   "file": "08-dostup/audit/states/01-tab-7-дней.png"
+  },
+  {
+   "kind": "act",
+   "label": "auexp-Выгрузить",
+   "file": "08-dostup/audit/states/02-act-auexp-выгрузить.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-7 дней",
+   "file": "08-dostup/audit/states/03-act-fset-7-дней.png"
+  }
+ ],
+ "look": [
+  {
+   "kind": "tab",
+   "label": "Как на устройстве",
+   "file": "09-sistema/look/states/01-tab-как-на-устройстве.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Тёмная",
+   "file": "09-sistema/look/states/02-tab-т-мная.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Для слабовидящих",
+   "file": "09-sistema/look/states/03-tab-для-слабовидящих.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Цвет бренда",
+   "file": "09-sistema/look/states/04-tab-цвет-бренда.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Светлое",
+   "file": "09-sistema/look/states/05-tab-светлое.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Компактная",
+   "file": "09-sistema/look/states/06-tab-компактная.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Свободная",
+   "file": "09-sistema/look/states/07-tab-свободная.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Мелкий",
+   "file": "09-sistema/look/states/08-tab-мелкий.png"
+  },
+  {
+   "kind": "act",
+   "label": "lookdef-Стандартное",
+   "file": "09-sistema/look/states/09-act-lookdef-стандартное.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Стартовые страницы",
+   "file": "09-sistema/look/states/10-act-fset-стартовые-страницы.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Импорт и экспорт",
+   "file": "09-sistema/look/states/11-act-fset-импорт-и-экспорт.png"
+  },
+  {
+   "kind": "act",
+   "label": "lkset-Значок book",
+   "file": "09-sistema/look/states/12-act-lkset-значок-book.png"
+  },
+  {
+   "kind": "act",
+   "label": "lkset-Значок star",
+   "file": "09-sistema/look/states/13-act-lkset-значок-star.png"
+  },
+  {
+   "kind": "act",
+   "label": "lkset-Значок layers",
+   "file": "09-sistema/look/states/14-act-lkset-значок-layers.png"
+  },
+  {
+   "kind": "act",
+   "label": "lkset-Значок bot",
+   "file": "09-sistema/look/states/15-act-lkset-значок-bot.png"
+  },
+  {
+   "kind": "act",
+   "label": "lkset-Значок shield",
+   "file": "09-sistema/look/states/16-act-lkset-значок-shield.png"
+  },
+  {
+   "kind": "act",
+   "label": "lkset-Синий",
+   "file": "09-sistema/look/states/17-act-lkset-синий.png"
+  },
+  {
+   "kind": "act",
+   "label": "lkset-Бирюзовый",
+   "file": "09-sistema/look/states/18-act-lkset-бирюзовый.png"
+  },
+  {
+   "kind": "act",
+   "label": "lkset-Зелёный",
+   "file": "09-sistema/look/states/19-act-lkset-зел-ный.png"
+  },
+  {
+   "kind": "act",
+   "label": "lkset-Янтарный",
+   "file": "09-sistema/look/states/20-act-lkset-янтарный.png"
+  },
+  {
+   "kind": "act",
+   "label": "lkset-Малиновый",
+   "file": "09-sistema/look/states/21-act-lkset-малиновый.png"
+  },
+  {
+   "kind": "act",
+   "label": "lkset-Фиолетовый",
+   "file": "09-sistema/look/states/22-act-lkset-фиолетовый.png"
+  },
+  {
+   "kind": "act",
+   "label": "lkset-Красный",
+   "file": "09-sistema/look/states/23-act-lkset-красный.png"
+  },
+  {
+   "kind": "act",
+   "label": "lkset-Как на устройстве",
+   "file": "09-sistema/look/states/24-act-lkset-как-на-устройстве.png"
+  },
+  {
+   "kind": "act",
+   "label": "lkset-Тёмная",
+   "file": "09-sistema/look/states/25-act-lkset-т-мная.png"
+  },
+  {
+   "kind": "act",
+   "label": "lkset-Для слабовидящих",
+   "file": "09-sistema/look/states/26-act-lkset-для-слабовидящих.png"
+  },
+  {
+   "kind": "act",
+   "label": "lkset-Цвет бренда",
+   "file": "09-sistema/look/states/27-act-lkset-цвет-бренда.png"
+  },
+  {
+   "kind": "act",
+   "label": "lkset-Светлое",
+   "file": "09-sistema/look/states/28-act-lkset-светлое.png"
+  },
+  {
+   "kind": "act",
+   "label": "lkset-Компактная",
+   "file": "09-sistema/look/states/29-act-lkset-компактная.png"
+  },
+  {
+   "kind": "act",
+   "label": "lkset-Свободная",
+   "file": "09-sistema/look/states/30-act-lkset-свободная.png"
+  }
+ ],
+ "ai": [
+  {
+   "kind": "tab",
+   "label": "Деловой",
+   "file": "09-sistema/ai/states/01-tab-деловой.png"
+  },
+  {
+   "kind": "tab",
+   "label": "Краткий",
+   "file": "09-sistema/ai/states/02-tab-краткий.png"
+  },
+  {
+   "kind": "act",
+   "label": "aiset-Деловой",
+   "file": "09-sistema/ai/states/03-act-aiset-деловой.png"
+  },
+  {
+   "kind": "act",
+   "label": "aiset-Краткий",
+   "file": "09-sistema/ai/states/04-act-aiset-краткий.png"
+  },
+  {
+   "kind": "act",
+   "label": "aiset-Быстрая\nМгновенные ответы на п",
+   "file": "09-sistema/ai/states/05-act-aiset-быстрая-мгновенные-ответы-на-п.png"
+  },
+  {
+   "kind": "act",
+   "label": "aiset-Продвинутая\nСложный анализ, до",
+   "file": "09-sistema/ai/states/06-act-aiset-продвинутая-сложный-анализ-до.png"
+  },
+  {
+   "kind": "act",
+   "label": "ailang-Русский",
+   "file": "09-sistema/ai/states/07-act-ailang-русский.png"
+  },
+  {
+   "kind": "act",
+   "label": "ailang-English",
+   "file": "09-sistema/ai/states/08-act-ailang-english.png"
+  },
+  {
+   "kind": "act",
+   "label": "ailang-Қазақша",
+   "file": "09-sistema/ai/states/09-act-ailang-аза-ша.png"
+  },
+  {
+   "kind": "act",
+   "label": "ailang-中文",
+   "file": "09-sistema/ai/states/10-act-ailang.png"
+  },
+  {
+   "kind": "act",
+   "label": "airole-Администратор",
+   "file": "09-sistema/ai/states/11-act-airole-администратор.png"
+  },
+  {
+   "kind": "act",
+   "label": "airole-Руководитель",
+   "file": "09-sistema/ai/states/12-act-airole-руководитель.png"
+  },
+  {
+   "kind": "act",
+   "label": "airole-Инструктор",
+   "file": "09-sistema/ai/states/13-act-airole-инструктор.png"
+  },
+  {
+   "kind": "act",
+   "label": "airole-Наставник",
+   "file": "09-sistema/ai/states/14-act-airole-наставник.png"
+  },
+  {
+   "kind": "act",
+   "label": "airole-Ученик",
+   "file": "09-sistema/ai/states/15-act-airole-ученик.png"
+  },
+  {
+   "kind": "act",
+   "label": "aipre-Методист",
+   "file": "09-sistema/ai/states/16-act-aipre-методист.png"
+  },
+  {
+   "kind": "act",
+   "label": "aipre-Аналитик",
+   "file": "09-sistema/ai/states/17-act-aipre-аналитик.png"
+  },
+  {
+   "kind": "act",
+   "label": "aiq-Кто просрочил курсы?",
+   "file": "09-sistema/ai/states/18-act-aiq-кто-просрочил-курсы.png"
+  },
+  {
+   "kind": "act",
+   "label": "aiq-Сколько пользователей ждут вхо",
+   "file": "09-sistema/ai/states/19-act-aiq-сколько-пользователей-ждут-вхо.png"
+  },
+  {
+   "kind": "act",
+   "label": "aiq-Придумай вопросы для курса Охр",
+   "file": "09-sistema/ai/states/20-act-aiq-придумай-вопросы-для-курса-охр.png"
+  },
+  {
+   "kind": "act",
+   "label": "aiq-Какие курсы лучше всего проход",
+   "file": "09-sistema/ai/states/21-act-aiq-какие-курсы-лучше-всего-проход.png"
+  }
+ ],
+ "escal": [
+  {
+   "kind": "act",
+   "label": "esrun-Проверить сейчас",
+   "file": "09-sistema/escal/states/01-act-esrun-проверить-сейчас.png"
+  },
+  {
+   "kind": "act",
+   "label": "esnew-Новое правило",
+   "file": "09-sistema/escal/states/02-act-esnew-новое-правило.png"
+  },
+  {
+   "kind": "act",
+   "label": "esdel-Удалить правило",
+   "file": "09-sistema/escal/states/03-act-esdel-удалить-правило.png"
+  }
+ ],
+ "profile": [
+  {
+   "kind": "act",
+   "label": "fset-Безопасность",
+   "file": "09-sistema/profile/states/01-act-fset-безопасность.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Уведомления",
+   "file": "09-sistema/profile/states/02-act-fset-уведомления.png"
+  },
+  {
+   "kind": "act",
+   "label": "fset-Сессии\n3",
+   "file": "09-sistema/profile/states/03-act-fset-сессии-3.png"
+  }
+ ],
+ "whatsnew": [],
+ "spaces": [
+  {
+   "kind": "act",
+   "label": "spnew-Новое пространство",
+   "file": "11-akkaunt/spaces/states/01-act-spnew-новое-пространство.png"
+  },
+  {
+   "kind": "act",
+   "label": "spgo-Открыто",
+   "file": "11-akkaunt/spaces/states/02-act-spgo-открыто.png"
+  },
+  {
+   "kind": "act",
+   "label": "spedit-Управление",
+   "file": "11-akkaunt/spaces/states/03-act-spedit-управление.png"
+  }
+ ],
+ "portal": [
+  {
+   "kind": "act",
+   "label": "acct-Сменить роль",
+   "file": "12-portal/portal/states/01-act-acct-сменить-роль.png"
+  },
+  {
+   "kind": "act",
+   "label": "ptopen-Продолжить",
+   "file": "12-portal/portal/states/02-act-ptopen-продолжить.png"
+  },
+  {
+   "kind": "act",
+   "label": "go-1\nВ процессе",
+   "file": "12-portal/portal/states/03-act-go-1-в-процессе.png"
+  },
+  {
+   "kind": "act",
+   "label": "go-1\nСертификаты",
+   "file": "12-portal/portal/states/04-act-go-1-сертификаты.png"
+  }
+ ],
+ "ptcourses": [
+  {
+   "kind": "act",
+   "label": "ptopen-Работа с кассой и возвраты\nЗав",
+   "file": "12-portal/ptcourses/states/01-act-ptopen-работа-с-кассой-и-возвраты-зав.png"
+  }
+ ],
+ "pttests": [
+  {
+   "kind": "act",
+   "label": "pttake-Пройти снова",
+   "file": "12-portal/pttests/states/01-act-pttake-пройти-снова.png"
+  }
+ ],
+ "ptcerts": [
+  {
+   "kind": "act",
+   "label": "ptcv-Открыть",
+   "file": "12-portal/ptcerts/states/01-act-ptcv-открыть.png"
+  }
+ ],
+ "ptmats": [
+  {
+   "kind": "act",
+   "label": "ptmv-Положение о безопасности\nФайл ",
+   "file": "12-portal/ptmats/states/01-act-ptmv-положение-о-безопасности-файл.png"
+  }
+ ],
+ "ptnotif": []
+}

@@ -1,0 +1,587 @@
+{
+ "currentPr": 644,
+ "note": "Единый эталон «Управление обучением». Правила и экраны нельзя ослаблять: scripts/check-mockup-rules.mjs сравнивает по name.",
+ "rules": [
+  {
+   "name": "снимки и части на месте",
+   "fromPr": 644
+  },
+  {
+   "name": "список экранов равен списку эталона",
+   "fromPr": 644
+  },
+  {
+   "name": "нет горизонтальной прокрутки",
+   "fromPr": 644
+  },
+  {
+   "name": "текст не мельче эталона",
+   "fromPr": 644
+  },
+  {
+   "name": "у каждого экрана есть пара или статус",
+   "fromPr": 644
+  },
+  {
+   "name": "эффекты и помощник описаны",
+   "fromPr": 644
+  }
+ ],
+ "screens": [
+  {
+   "name": "dashboard",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "bi",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "courses",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "tasks",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "materials",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "lm",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "certs",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "users",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "ucard",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "team",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "assignments",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "review",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "results",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "analytics",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "reports",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "geomap",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "badge",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "wqr",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "notifc",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "st-longread",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "st-checklist",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "st-test",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "live",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "org",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "pos",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "arules",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "ufl",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "uimp",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "roles",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "perms",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "pwd",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "sec",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "audit",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "look",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "ai",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "escal",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "profile",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "whatsnew",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "spaces",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "portal",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "ptcourses",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "pttests",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "ptcerts",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "ptmats",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "ptnotif",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-report",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-course",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-task",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-csv",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-import",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-user",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-assign",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-progress",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-due",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-cert",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-certview",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-material",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-folder",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-dep",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-group",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-role",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-rptsv",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-ffolder",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-acct",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-lren",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-dbname",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-rsnew",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-rpname",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-rpcols",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-fxset",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-lmname",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-lmmem",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-lmadd",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-rvw",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-pos",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-fld",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-tour",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-keys",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-askai",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-certv",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-ptmv",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-spnew",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-spedit",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-acl",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-cmts",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-prelock",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-wedit",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-wscan",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-wprint",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-arule",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-xfer",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-comp",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-geoset",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-esnew",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-chglog",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-svnew",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-fparent",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-fmove",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-cover",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-rbuild",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-rres",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-rsname",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-lmitem",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-confirm",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "studio-longread-edit",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "studio-longread-run",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "studio-checklist-edit",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "studio-checklist-run",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "studio-test-edit",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "studio-test-run",
+   "fromPr": 644,
+   "appFromPr": null
+  },
+  {
+   "name": "dlg-mmove",
+   "fromPr": 644,
+   "appFromPr": null
+  }
+ ]
+}

@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1281 · Added · Reference snapshots and checks of the «Управление обучением» mockup
+
+- RU · Добавлен единый эталон интерфейса администратора: снимки всех экранов и окон (светлая и тёмная тема, три размера, блоки по отдельности), список экранов, описание эффектов помощника и автоматическая сверка. Приложение не меняется, пользователям делать ничего не нужно.
+- EN · A single reference for the administrator interface is added: snapshots of every screen and dialog (light and dark theme, three sizes, blocks separately), a screen list, a description of the helper effects and an automatic check. The app does not change, nothing is required from users.
+- KK · Әкімші интерфейсінің бірыңғай эталоны қосылды: барлық экрандар мен терезелердің суреттері (ашық және қараңғы тақырып, үш өлшем, блоктар бөлек), экрандар тізімі, көмекші эффектілерінің сипаттамасы және автоматты тексеру. Қолданба өзгермейді, пайдаланушыларға ештеңе істеудің қажеті жоқ.
+- ZH · 新增管理员界面的统一参考：所有页面和对话框的截图（浅色和深色主题、三种尺寸、各区块单独截图）、页面清单、助手效果说明和自动核对。应用不变，用户无需任何操作。
+
 ## PR 1280 · Changed · Old mockup references moved to an archive, one index of references
 
 - RU · Старые эталоны экранов («Редактор тестов ЛМС» и «Редактор лонгридов ЛМС») перенесены в архив, их проверки не запускаются. Добавлен указатель `apps/e2e/mockup-reference/INDEX.md`: актуален только эталон «Управление обучением». Работа приложения не меняется, пользователям делать ничего не нужно.

@@ -1,11 +1,13 @@
 {
   "$schema": "./node_modules/knip/schema.json",
+  "ignore": ["apps/e2e/mockup-reference/admin-app/measure.js"],
   "include": ["files", "dependencies", "exports", "nsExports", "types", "nsTypes"],
   "workspaces": {
     ".": {
       "entry": [
         "scripts/**/*.test.mjs",
-        "scripts/archive/longread-mockup-layout.mjs"
+        "scripts/archive/longread-mockup-layout.mjs",
+        "scripts/admin-mockup-snapshots.mjs"
       ],
       "project": ["*.{js,mjs,cjs,ts}", "scripts/**/*.{js,mjs,cjs,ts}"]
     },
