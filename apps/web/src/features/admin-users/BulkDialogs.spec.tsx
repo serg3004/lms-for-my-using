@@ -40,7 +40,7 @@ describe('bulk dialogs and bar (PR 497)', () => {
     const host = await mount(<BulkArchiveDialog error={false} onCancel={onCancel} onConfirm={onConfirm} pending={{ count: 3, impact }} />);
     expect(host.textContent).toContain('Архивировать пользователей: 3?');
     expect(host.textContent).toContain('Незавершённые сессии наблюдения: 2');
-    expect(host.textContent).toContain('Курсов, где кто-то из них единственный преподаватель: 1');
+    expect(host.textContent).toContain('Курсов, где кто-то из них единственный инструктор: 1');
     expect(host.textContent).toContain('Открытые назначения курсов: 4');
     await act(async () => { [...host.querySelectorAll('button')].find((button) => button.textContent === 'Архивировать')!.click(); });
     expect(onConfirm).toHaveBeenCalledTimes(1);

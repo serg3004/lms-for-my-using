@@ -14,7 +14,7 @@ test('PR 495: the administrator sees the impact, archives a user and restores th
   await menuItem(page, 'Архивировать').click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('Незавершённые сессии наблюдения: 2');
-  await expect(dialog).toContainText('единственный преподаватель: Охрана труда');
+  await expect(dialog).toContainText('единственный инструктор: Охрана труда');
   await expect(dialog).toContainText('Открытые назначения курсов: 3');
   await dialog.getByRole('button', { name: 'Архивировать' }).click();
 
