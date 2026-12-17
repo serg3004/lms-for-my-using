@@ -19,7 +19,7 @@ export function listCertificates(params?: { page?: number; pageSize?: number }) 
 
 /** Stage 27.6: marks lapsed certificates as expired and opens the repeat-pass assignments. */
 export function sweepCertificateExpiry() {
-  return apiRequest<{ expired: number; assignments: number }>(`${certificatesPath}/expiry-sweep`, { method: 'POST' });
+  return apiRequest<{ expired: number; assignments: number; notified: number }>(`${certificatesPath}/expiry-sweep`, { method: 'POST' });
 }
 
 export function getCertificate(certificateId: string) {

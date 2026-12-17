@@ -1666,6 +1666,8 @@ model Certificate {
   issuedAt            DateTime           @default(now()) @map("issued_at") @db.Timestamptz
   /// Stage 27.6: end of validity (issue date plus the course's `certValidMonths`); null = unlimited.
   validUntil          DateTime?          @map("valid_until") @db.Timestamptz
+  /// Stage 27.7: when the "ends within 30 days" notice (in-app and e-mail) was sent; null = not yet. Reset on renewal.
+  expiryNoticeAt      DateTime?          @map("expiry_notice_at") @db.Timestamptz
   revokedAt           DateTime?          @map("revoked_at") @db.Timestamptz
   createdAt           DateTime           @default(now()) @map("created_at") @db.Timestamptz
   updatedAt           DateTime           @updatedAt @map("updated_at") @db.Timestamptz

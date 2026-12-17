@@ -8,6 +8,7 @@ import { isManagerTeamScoped, ManagerTeamScope } from '../manager-team-scope/pub
 import type { TeamScopeActor } from '../manager-team-scope/public.js';
 import type { IssueCertificateInput } from './certificates.schemas.js';
 import { renderCertificatePdf } from './certificate-pdf.js';
+import { notifyExpiringCertificates } from './certificate-expiry-notice.js';
 
 const privilegedCertificateRoles: UserRole[] = ['admin', 'manager', 'instructor'];
 
@@ -182,6 +183,7 @@ export class CertificatesService {
       status: 'issued',
       issuedAt,
       validUntil,
+      ...(existingCertificate ? { expiryNoticeAt: null } : {}),
       ...(assessmentAttempt?.effectiveResult ? { assessmentResult: assessmentAttempt.effectiveResult } : {}),
     };
     const created = existingCertificate
@@ -243,7 +245,8 @@ export class CertificatesService {
       });
       assignments += 1;
     }
-    return { expired: expired.count, assignments };
+    const notified = await notifyExpiringCertificates(this.prisma, orgFilter, now, leadDays);
+    return { expired: expired.count, assignments, notified };
   }
 
   private async validUntilFor(courseId: string, organizationId: string, from: Date): Promise<Date | null> {

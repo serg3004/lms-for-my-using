@@ -44,7 +44,7 @@ export function AdminCertificatesPage() {
     setSweep({ busy: true, message: null });
     try {
       const result = await sweepCertificateExpiry();
-      setSweep({ busy: false, message: t('admin.certificates.swept', { expired: result.expired, assignments: result.assignments }) });
+      setSweep({ busy: false, message: t('admin.certificates.swept', { expired: result.expired, assignments: result.assignments, notified: result.notified }) });
       await reload();
     } catch {
       setSweep({ busy: false, message: t('admin.certificates.sweepError', 'The check did not run. Try again.') });

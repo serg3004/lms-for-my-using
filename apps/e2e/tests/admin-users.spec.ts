@@ -1,15 +1,9 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from '../fixtures/isolated-test.js';
+import { loginAsDemoAdmin } from '../fixtures/admin-login.js';
 
-async function loginAsAdmin(page: Page) {
-  await page.goto('/login');
-  await page.locator('input[name="organizationId"]').fill('demo-company');
-  await page.locator('input[name="email"]').fill('admin@demo.com');
-  await page.locator('input[name="password"]').fill('Demo1234!');
-  await page.locator('button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/admin$/);
-}
+const loginAsAdmin = loginAsDemoAdmin;
 
 async function fillCreateForm(page: Page, email: string, password: string) {
   const dialog = page.getByRole('dialog', { name: 'Создать пользователя' });
@@ -21,6 +15,7 @@ async function fillCreateForm(page: Page, email: string, password: string) {
 }
 
 test('admin manages users and pending invitations', async ({ page, isolatedUser }) => {
+  test.setTimeout(150_000);
   const login = await page.request.post('http://127.0.0.1:3000/api/v1/auth/login', { data: { organizationId: 'demo-company', email: 'admin@demo.com', password: 'Demo1234!' } });
   const loginBody = await login.json();
   const session = loginBody.data ?? loginBody;

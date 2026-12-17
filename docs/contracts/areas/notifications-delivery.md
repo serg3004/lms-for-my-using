@@ -33,6 +33,7 @@
 | `assessment_review_due` | Срок проверки истёк |
 | `badge_lost` | Бейдж потерян |
 | `badge_scan_series` | Серия сканирований бейджа |
+| `certificate_expiring` | Срок сертификата заканчивается через 30 дней или меньше (один раз на сертификат; письмо уходит, если почта настроена) |
 | `checklist_instance_transferred` | Вам передана проверка |
 | `checklist_session_completed` | Сессия наблюдения завершена |
 | `checklist_session_deleted` | Сессия наблюдения удалена |

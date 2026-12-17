@@ -2464,3 +2464,5 @@
 .start-pages__actions { align-items: center; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .start-pages__dim { display: grid; gap: 0.35rem; }
 .start-pages__preview { border-radius: var(--radius-md); height: 9rem; }
+
+.admin-users-filters { display: grid; gap: 4px; margin-bottom: var(--space-3, 12px); }
