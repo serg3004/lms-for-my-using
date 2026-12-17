@@ -378,7 +378,7 @@ export class CertificatesService {
 }
 
 /** Expired, or issued with an end date that has passed: such a certificate is renewed by a repeat pass. */
-export function isLapsed(certificate: { status: string; validUntil?: Date | null }, now: Date) {
+function isLapsed(certificate: { status: string; validUntil?: Date | null }, now: Date) {
   if (certificate.status === 'expired') return true;
   return certificate.status === 'issued' && certificate.validUntil != null && certificate.validUntil <= now;
 }
