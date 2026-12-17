@@ -10,8 +10,8 @@ import type { CurrentUser, UserRole } from './auth.schemas.js';
  * for one colleague; with that token in the `x-view-as` header the API answers GET requests the way it would for that person
  * (their roles, their data) and refuses everything else. Start and end are written to the audit log.
  */
-export const viewAsHeaderName = 'x-view-as';
-export const viewAsLifetimeMinutes = 30;
+const viewAsHeaderName = 'x-view-as';
+const viewAsLifetimeMinutes = 30;
 const viewAsType = 'view-as';
 const algorithm = 'HS256';
 
