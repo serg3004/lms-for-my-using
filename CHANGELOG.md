@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1289 · Added · Course prerequisites, certificate validity and the Certificates screen
+
+- RU · У курса можно задать предпосылки (какие курсы пройти раньше), строгий порядок уроков и срок действия сертификата. Пока предпосылки не пройдены, курс закрыт для учащегося, и сервер не принимает прогресс. Просроченные сертификаты получают статус «Истёк», учащемуся автоматически назначается пересдача; новый экран «Сертификаты» показывает сроки.
+- EN · A course can now have prerequisites (courses to pass first), a strict lesson order and a certificate validity period. While prerequisites are not passed the course is closed for the learner and the server refuses progress. Lapsed certificates become "Expired" and a re-take is assigned automatically; the new Certificates screen shows the terms.
+- KK · Курсқа алдын ала өтетін курстарды, сабақтардың қатаң ретін және сертификаттың жарамдылық мерзімін қоюға болады. Алдын ала курстар өтілмегенше курс оқушыға жабық, сервер прогресті қабылдамайды. Мерзімі өткен сертификаттар «Мерзімі өтті» күйін алады, қайта тапсыру өздігінен тағайындалады; жаңа «Сертификаттар» экраны мерзімдерді көрсетеді.
+- ZH · 课程现在可以设置先修课程、严格的课时顺序和证书有效期。先修课程未通过时，课程对学员关闭，服务器拒绝记录进度。过期证书变为“已过期”，并自动指派重修；新的“证书”页面显示有效期。
+
 ## PR 1288 · Added · Course cover, modules and quick view
 
 - RU · У курса появились обложка (цвет и значок) и модули: уроки можно сгруппировать по названию модуля. В редакторе курса есть блок «Готовность к публикации», а в списке курсов кнопка «Быстрый просмотр» открывает панель справа с обложкой, готовностью и уроками по модулям.

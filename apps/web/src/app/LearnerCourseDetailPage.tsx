@@ -3,7 +3,7 @@ import { RichText } from '../shared/RichText.js';
 import { formatDate } from '../shared/formatDate.js';
 
 import { listAssignments } from '../shared/api/assignments.js';
-import { getCourse } from '../shared/api/courses.js';
+import { getCourse, getCourseLock, type CourseLockState } from '../shared/api/courses.js';
 import { listLessons } from '../shared/api/lessons.js';
 import { listProgress } from '../shared/api/progress.js';
 import type { CourseSummary, LessonSummary } from '../shared/api/types.js';
@@ -16,6 +16,8 @@ type LearnerCourseDetailData = {
   lessons: LessonSummary[];
   completedLessonIds: Set<string>;
   dueAt: string | null;
+  /** Stage 27.6: null when the lock state could not be read; the server still refuses progress on a closed course. */
+  lock: CourseLockState | null;
 };
 
 function formatDueAt(dueAt: string): string {
@@ -37,11 +39,12 @@ export function LearnerCourseDetailPage({ courseId }: { courseId: string }) {
 
   const { state: loadState } = useAsyncData<LearnerCourseDetailData>(
     async () => {
-      const [course, lessonsAll, { items: progressList }, assignmentsRes] = await Promise.all([
+      const [course, lessonsAll, { items: progressList }, assignmentsRes, lock] = await Promise.all([
         getCourse(courseId),
         listLessons(courseId),
         listProgress({ pageSize: 200 }),
         listAssignments({ pageSize: 50 }).catch(() => ({ items: [] as import('../shared/api/types.js').AssignmentSummary[] })),
+        getCourseLock(courseId).catch(() => null),
       ]);
       const assignments = assignmentsRes.items;
 
@@ -63,7 +66,7 @@ export function LearnerCourseDetailPage({ courseId }: { courseId: string }) {
 
       const dueAt = assignments.find((a) => a.courseId === courseId)?.dueAt ?? null;
 
-      return { course, lessons, completedLessonIds, dueAt };
+      return { course, lessons, completedLessonIds, dueAt, lock };
     },
     [courseId, currentUser, t],
     { unauthenticated: t('courseDetail.sessionExpired'), error: t('courseDetail.loadError') },
@@ -98,7 +101,8 @@ export function LearnerCourseDetailPage({ courseId }: { courseId: string }) {
     );
   }
 
-  const { course, lessons, completedLessonIds, dueAt } = loadState.data;
+  const { course, lessons, completedLessonIds, dueAt, lock } = loadState.data;
+  const closed = lock != null && !lock.open;
   const totalLessons = lessons.length;
   const completedLessons = lessons.filter((l) => completedLessonIds.has(l.id)).length;
   const progressPercent = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
@@ -131,6 +135,12 @@ export function LearnerCourseDetailPage({ courseId }: { courseId: string }) {
         <span aria-hidden="true"> / </span>
         <span>{course.title}</span>
       </nav>
+
+      {closed ? <section className="ds-card" role="alert" style={{ padding: '20px 24px', marginBottom: 16 }}>
+        <h3 className="lcd-section-title">{t('courseDetail.lockedTitle', 'The course is closed for now')}</h3>
+        <p style={{ margin: '0 0 8px' }}>{t('courseDetail.lockedText', 'Pass these courses first:')}</p>
+        <ul style={{ margin: 0 }}>{lock.missing.map((item) => <li key={item.id}><a href={`/learn/courses/${encodeURIComponent(item.id)}`}>{item.title}</a></li>)}</ul>
+      </section> : null}
 
       <section className="lcd-hero">
         <div className="lcd-hero__text">
@@ -219,14 +229,15 @@ export function LearnerCourseDetailPage({ courseId }: { courseId: string }) {
             </div>
             <div className="info-row">
               <span className="info-row__label">{t('courseDetail.detailsCertificate')}</span>
-              <span>{t('courseDetail.detailsCertificateValue')}</span>
+              <span>{course.certValidMonths ? t('courseDetail.detailsCertificateMonths', { count: course.certValidMonths }) : t('courseDetail.detailsCertificateValue')}</span>
             </div>
           </div>
 
           <div className="ds-card lcd-actions" style={{ padding: '24px' }}>
-            <a className="learner-btn learner-btn--primary" href={continueHref}>
-              {t('courseDetail.continueLearning')}
-            </a>
+            {closed ? <span aria-disabled="true" className="learner-btn learner-btn--primary" style={{ opacity: 0.5, cursor: 'not-allowed' }}>{t('courseDetail.continueLearning')}</span>
+              : <a className="learner-btn learner-btn--primary" href={continueHref}>
+                {t('courseDetail.continueLearning')}
+              </a>}
             <a
               className="learner-btn learner-btn--secondary"
               href={`/learn/courses/${encodeURIComponent(courseId)}/lessons`}

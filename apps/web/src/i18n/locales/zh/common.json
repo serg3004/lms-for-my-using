@@ -198,6 +198,44 @@
     "brandSub": "学习平台"
   },
   "admin": {
+    "certificates": {
+      "title": "证书",
+      "eyebrow": "人员",
+      "subtitle": "谁持有有效证书、谁的证书即将到期、谁需要重新学习课程。",
+      "sessionExpired": "会话已过期，请重新登录。",
+      "loadError": "无法加载证书。",
+      "unlimited": "无期限",
+      "sweep": "检查有效期",
+      "swept": "已过期 {{expired}} 个，已创建重考任务 {{assignments}} 个。",
+      "sweepError": "检查未能执行，请重试。",
+      "filterAll": "全部状态",
+      "empty": "暂无证书。",
+      "col": {
+        "learner": "员工",
+        "course": "课程",
+        "issued": "颁发日期",
+        "until": "有效期至",
+        "status": "状态"
+      },
+      "standing": {
+        "valid": "有效",
+        "soon": "30 天内到期",
+        "expired": "已过期",
+        "revoked": "已撤销"
+      }
+    },
+    "courseConditions": {
+      "title": "条件",
+      "prerequisites": "需先完成这些课程",
+      "noOthers": "暂无其他课程。",
+      "strict": "课程按顺序开放",
+      "months": "证书有效期（月）",
+      "unlimited": "无期限",
+      "monthsInvalid": "请输入 1 到 120 的整数，或留空。",
+      "monthsHint": "到期后，员工会收到重新学习该课程的任务。",
+      "loadError": "无法加载条件。",
+      "saveError": "无法保存条件。"
+    },
       "longreadAssign": {
         "open": "分配与链接",
         "title": "分配：{{title}}",
@@ -380,6 +418,7 @@
       "users": "用户",
       "assignments": "任务",
       "results": "结果",
+      "certificates": "证书",
       "orgStructure": "组织架构",
       "groups": "小组",
       "departments": "部门",
@@ -2860,7 +2899,13 @@
     "detailsAuthor": "作者",
     "detailsNoAuthor": "—",
     "detailsCertificate": "证书",
-    "detailsCertificateValue": "完成后获得"
+    "detailsCertificateValue": "完成后获得",
+    "lockedTitle": "课程暂未开放",
+    "lockedText": "请先完成这些课程：",
+    "detailsCertificateMonths_one": "证书有效期 {{count}} 个月",
+    "detailsCertificateMonths_few": "证书有效期 {{count}} 个月",
+    "detailsCertificateMonths_many": "证书有效期 {{count}} 个月",
+    "detailsCertificateMonths_other": "证书有效期 {{count}} 个月"
   },
   "lessons": {
     "navLink": "课时",

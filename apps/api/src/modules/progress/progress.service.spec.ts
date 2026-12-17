@@ -222,6 +222,7 @@ describe('ProgressService createProgress — learner access without an admin/man
       departmentMembership: {
         findFirst: async () => null,
       },
+      coursePrerequisite: { findMany: async () => [] },
       progress: {
         findUniqueOrThrow: async () => created,
       },

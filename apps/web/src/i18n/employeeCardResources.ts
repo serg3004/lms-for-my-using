@@ -9,7 +9,7 @@ type Texts = {
   fields: { position: string; department: string; employeeNumber: string; email: string; phone: string };
   blocks: { courses: string; certificates: string; checklists: string; clearance: string };
   clearance: { ok: string; notOk: string; overdueCourses: string; overdueChecklists: string; revokedCertificates: string };
-  status: { done: string; overdue: string; open: string; valid: string; revoked: string; passed: string; notPassed: string; due: string; issued: string };
+  status: { done: string; overdue: string; open: string; valid: string; revoked: string; expired: string; passed: string; notPassed: string; due: string; issued: string };
   policy: { title: string; hint: string; save: string; saving: string; saved: string; saveError: string; loadError: string; detailNote: string };
   inspectors: {
     title: string; hint: string; email: string; firstName: string; lastName: string; until: string; untilHint: string; visibleTitle: string; create: string; creating: string; created: string; createError: string; empty: string; loadError: string;
@@ -32,7 +32,7 @@ export const employeeCardResources: Record<'ru' | 'en' | 'kk' | 'zh', Texts> = {
     fields: { position: 'Должность', department: 'Подразделение', employeeNumber: 'Табельный номер', email: 'Почта', phone: 'Телефон' },
     blocks: { courses: 'Курсы', certificates: 'Удостоверения', checklists: 'Чек-листы', clearance: 'Допуск' },
     clearance: { ok: 'Допуск действителен: да', notOk: 'Допуск действителен: нет', overdueCourses: 'Просроченных курсов', overdueChecklists: 'Просроченных чек-листов', revokedCertificates: 'Отозванных удостоверений' },
-    status: { done: 'пройден', overdue: 'просрочен', open: 'в работе', valid: 'действует', revoked: 'отозвано', passed: 'зачтено', notPassed: 'не зачтено', due: 'срок', issued: 'выдано' },
+    status: { done: 'пройден', overdue: 'просрочен', open: 'в работе', valid: 'действует', revoked: 'отозвано', expired: 'срок истёк', passed: 'зачтено', notPassed: 'не зачтено', due: 'срок', issued: 'выдано' },
     policy: {
       title: 'Карточка сотрудника по скану', hint: 'Любой вошедший пользователь организации может навести камеру на бейдж и открыть карточку. Отметьте, какие блоки видны всем.', save: 'Сохранить настройки карточки', saving: 'Сохраняем…', saved: 'Настройки карточки сохранены.', saveError: 'Не удалось сохранить настройки карточки.', loadError: 'Не удалось загрузить настройки карточки.',
       detailNote: 'Подробности (баллы, почта, телефон) видят только сам сотрудник, администратор и руководитель его команды. Каждый просмотр записывается, сотрудник видит, кто смотрел его карточку.',
@@ -57,7 +57,7 @@ export const employeeCardResources: Record<'ru' | 'en' | 'kk' | 'zh', Texts> = {
     fields: { position: 'Position', department: 'Department', employeeNumber: 'Employee number', email: 'Email', phone: 'Phone' },
     blocks: { courses: 'Courses', certificates: 'Certificates', checklists: 'Checklists', clearance: 'Admission' },
     clearance: { ok: 'Admission valid: yes', notOk: 'Admission valid: no', overdueCourses: 'Overdue courses', overdueChecklists: 'Overdue checklists', revokedCertificates: 'Withdrawn certificates' },
-    status: { done: 'passed', overdue: 'overdue', open: 'in progress', valid: 'valid', revoked: 'withdrawn', passed: 'passed', notPassed: 'not passed', due: 'due', issued: 'issued' },
+    status: { done: 'passed', overdue: 'overdue', open: 'in progress', valid: 'valid', revoked: 'withdrawn', expired: 'expired', passed: 'passed', notPassed: 'not passed', due: 'due', issued: 'issued' },
     policy: {
       title: 'Employee card by scan', hint: 'Any signed-in user of the organization can point a camera at a badge and open the card. Choose which blocks everybody sees.', save: 'Save card settings', saving: 'Saving…', saved: 'Card settings saved.', saveError: 'The card settings could not be saved.', loadError: 'The card settings could not be loaded.',
       detailNote: 'Details (scores, email, phone) are seen only by the employee, the administrator and the manager of their team. Every view is recorded and the employee sees who looked at their card.',
@@ -82,7 +82,7 @@ export const employeeCardResources: Record<'ru' | 'en' | 'kk' | 'zh', Texts> = {
     fields: { position: 'Лауазымы', department: 'Бөлімше', employeeNumber: 'Табель нөмірі', email: 'Пошта', phone: 'Телефон' },
     blocks: { courses: 'Курстар', certificates: 'Куәліктер', checklists: 'Чек-парақтар', clearance: 'Рұқсат' },
     clearance: { ok: 'Рұқсат жарамды: иә', notOk: 'Рұқсат жарамды: жоқ', overdueCourses: 'Мерзімі өткен курстар', overdueChecklists: 'Мерзімі өткен чек-парақтар', revokedCertificates: 'Қайтарып алынған куәліктер' },
-    status: { done: 'өтілді', overdue: 'мерзімі өтті', open: 'орындалуда', valid: 'жарамды', revoked: 'қайтарылды', passed: 'есептелді', notPassed: 'есептелмеді', due: 'мерзімі', issued: 'берілді' },
+    status: { done: 'өтілді', overdue: 'мерзімі өтті', open: 'орындалуда', valid: 'жарамды', revoked: 'қайтарылды', expired: 'мерзімі өтті', passed: 'есептелді', notPassed: 'есептелмеді', due: 'мерзімі', issued: 'берілді' },
     policy: {
       title: 'Сканер арқылы қызметкер картасы', hint: 'Ұйымның кез келген кірген пайдаланушысы камераны бейджге бағыттап, картаны аша алады. Барлығына қандай блоктар көрінетінін белгілеңіз.', save: 'Карта баптауларын сақтау', saving: 'Сақталуда…', saved: 'Карта баптаулары сақталды.', saveError: 'Карта баптауларын сақтау мүмкін болмады.', loadError: 'Карта баптауларын жүктеу мүмкін болмады.',
       detailNote: 'Егжей-тегжейді (балл, пошта, телефон) тек қызметкердің өзі, әкімші және команда жетекшісі көреді. Әр қарау жазылады, қызметкер картасын кім қарағанын көреді.',
@@ -107,7 +107,7 @@ export const employeeCardResources: Record<'ru' | 'en' | 'kk' | 'zh', Texts> = {
     fields: { position: '职位', department: '部门', employeeNumber: '工号', email: '邮箱', phone: '电话' },
     blocks: { courses: '课程', certificates: '证书', checklists: '检查表', clearance: '准入' },
     clearance: { ok: '准入有效：是', notOk: '准入有效：否', overdueCourses: '逾期课程', overdueChecklists: '逾期检查表', revokedCertificates: '已撤销的证书' },
-    status: { done: '已完成', overdue: '已逾期', open: '进行中', valid: '有效', revoked: '已撤销', passed: '通过', notPassed: '未通过', due: '截止', issued: '颁发' },
+    status: { done: '已完成', overdue: '已逾期', open: '进行中', valid: '有效', revoked: '已撤销', expired: '已过期', passed: '通过', notPassed: '未通过', due: '截止', issued: '颁发' },
     policy: {
       title: '扫码查看员工卡', hint: '组织内任何已登录的用户都可以用相机对准工牌打开员工卡。请选择所有人可见的内容。', save: '保存员工卡设置', saving: '正在保存…', saved: '员工卡设置已保存。', saveError: '无法保存员工卡设置。', loadError: '无法加载员工卡设置。',
       detailNote: '详细信息（分数、邮箱、电话）仅员工本人、管理员和其团队负责人可见。每次查看都会被记录，员工可以看到谁查看了他的员工卡。',

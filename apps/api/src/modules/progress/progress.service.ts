@@ -1,3 +1,4 @@
+import { CoursePrerequisitesService } from '../course-prerequisites/public.js';
 import { publicLongreadProgress } from '@lms/shared/longread-progress';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 
@@ -35,6 +36,7 @@ export class ProgressService {
     private readonly prisma: PrismaService,
     private readonly teamScope: ManagerTeamScope = new ManagerTeamScope(),
     private readonly learningTargets: LearningTargetResolverService = new LearningTargetResolverService(prisma),
+    private readonly prerequisites: CoursePrerequisitesService = new CoursePrerequisitesService(prisma),
   ) {}
 
   async listProgress(actorInput: TeamScopeActor | string, userId: string | undefined, page: number, pageSize: number, instructorId?: string) {
@@ -81,6 +83,9 @@ export class ProgressService {
 
     if (isLearnerOnly(actor.roles)) {
       await this.ensureLearnerCanRecordProgress(input.courseId, input.userId, input.organizationId, course.selfEnrollmentEnabled);
+      // Stage 27.6: a course closed by its prerequisites, or a lesson closed by the strict order, takes no progress.
+      await this.prerequisites.assertOpen(input.courseId, input.userId, input.organizationId);
+      if (input.lessonId) await this.prerequisites.assertLessonInOrder(input.courseId, input.lessonId, input.userId, input.organizationId);
     }
 
     if (input.lessonId) {

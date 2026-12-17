@@ -198,6 +198,44 @@
     "brandSub": "Learning Platform"
   },
   "admin": {
+    "certificates": {
+      "title": "Certificates",
+      "eyebrow": "People",
+      "subtitle": "Who holds a valid certificate, whose ends soon, and who has to pass the course again.",
+      "sessionExpired": "Your session expired. Sign in again.",
+      "loadError": "Unable to load certificates.",
+      "unlimited": "No limit",
+      "sweep": "Check validity",
+      "swept": "{{expired}} expired, {{assignments}} repeat-pass assignments created.",
+      "sweepError": "The check did not run. Try again.",
+      "filterAll": "All statuses",
+      "empty": "No certificates yet.",
+      "col": {
+        "learner": "Employee",
+        "course": "Course",
+        "issued": "Issued",
+        "until": "Valid until",
+        "status": "Status"
+      },
+      "standing": {
+        "valid": "Valid",
+        "soon": "Ends within 30 days",
+        "expired": "Expired",
+        "revoked": "Revoked"
+      }
+    },
+    "courseConditions": {
+      "title": "Conditions",
+      "prerequisites": "Pass these courses first",
+      "noOthers": "There are no other courses yet.",
+      "strict": "Lessons open one after another",
+      "months": "Certificate is valid for, months",
+      "unlimited": "No limit",
+      "monthsInvalid": "Enter a whole number from 1 to 120, or leave it empty.",
+      "monthsHint": "When it ends, the employee gets an assignment to pass the course again.",
+      "loadError": "Unable to load the conditions.",
+      "saveError": "Unable to save the conditions."
+    },
       "longreadAssign": {
         "open": "Assign and link",
         "title": "Assign: {{title}}",
@@ -380,6 +418,7 @@
       "users": "Users",
       "assignments": "Assignments",
       "results": "Results",
+      "certificates": "Certificates",
       "orgStructure": "Organizational structure",
       "groups": "Groups",
       "departments": "Departments",
@@ -2860,7 +2899,13 @@
     "detailsAuthor": "Author",
     "detailsNoAuthor": "—",
     "detailsCertificate": "Certificate",
-    "detailsCertificateValue": "After completion"
+    "detailsCertificateValue": "After completion",
+    "lockedTitle": "The course is closed for now",
+    "lockedText": "Pass these courses first:",
+    "detailsCertificateMonths_one": "Certificate valid for {{count}} month",
+    "detailsCertificateMonths_few": "Certificate valid for {{count}} months",
+    "detailsCertificateMonths_many": "Certificate valid for {{count}} months",
+    "detailsCertificateMonths_other": "Certificate valid for {{count}} months"
   },
   "lessons": {
     "navLink": "Lessons",

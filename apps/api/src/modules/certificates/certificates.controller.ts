@@ -28,6 +28,14 @@ export class CertificatesController {
     return this.certificatesService.listCertificates(request.currentUser!, page, pageSize);
   }
 
+  /** Stage 27.6: mark lapsed certificates and open the repeat-pass assignments of the caller's organization. */
+  @Post('expiry-sweep')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('admin', 'manager')
+  sweepExpiry(@Req() request: AuthenticatedRequest) {
+    return this.certificatesService.sweepExpiry(request.currentUser!.organizationId);
+  }
+
   @Get(':id/pdf')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(...rolePolicies.certificatesRead)

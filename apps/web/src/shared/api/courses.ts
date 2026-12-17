@@ -49,6 +49,8 @@ export type UpdateCourseInput = {
   status?: string;
   color?: string | null;
   coverIcon?: string | null;
+  strictOrder?: boolean;
+  certValidMonths?: number | null;
 };
 
 export function createCourse(input: CreateCourseInput) {
@@ -63,6 +65,21 @@ export function updateCourse(courseId: string, input: UpdateCourseInput) {
     method: 'PATCH',
     body: JSON.stringify(input),
   });
+}
+
+export type RequiredCourse = { id: string; title: string };
+export type CourseLockState = { open: boolean; strictOrder: boolean; missing: RequiredCourse[] };
+
+export function listCoursePrerequisites(courseId: string) {
+  return apiRequest<RequiredCourse[]>(`${getCoursePath(courseId)}/prerequisites`);
+}
+
+export function setCoursePrerequisites(courseId: string, courseIds: string[]) {
+  return apiRequest<RequiredCourse[]>(`${getCoursePath(courseId)}/prerequisites`, { method: 'PUT', body: JSON.stringify({ courseIds }) });
+}
+
+export function getCourseLock(courseId: string) {
+  return apiRequest<CourseLockState>(`${getCoursePath(courseId)}/lock`);
 }
 
 export function deleteCourse(courseId: string) {

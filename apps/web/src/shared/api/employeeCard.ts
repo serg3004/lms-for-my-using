@@ -12,7 +12,7 @@ export type EmployeeCard = {
   subject: { name: string; hasPhoto: boolean; position?: string | null; department?: string | null; employeeNumber?: string | null; email?: string | null; phone?: string | null };
   clearance?: { ok: boolean; overdueCourses?: number; overdueChecklists?: number; revokedCertificates?: number };
   courses?: Array<{ title: string; status: DatedStatus; dueAt?: string }>;
-  certificates?: Array<{ title: string; status: 'valid' | 'revoked'; issuedAt: string }>;
+  certificates?: Array<{ title: string; status: 'valid' | 'revoked' | 'expired'; issuedAt: string }>;
   checklists?: Array<{ title: string; status: DatedStatus; passed?: boolean; percentage?: number }>;
 };
 export type InspectorItem = { userId: string; name: string; email: string; visible: InspectorVisible[]; accessUntil: string; createdAt: string; state: 'active' | 'invited' | 'expired' | 'revoked' };

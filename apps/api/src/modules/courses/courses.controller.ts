@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 
 import { folderFilterOf } from '../../common/folder-filter.schema.js';
 import { paginationQuerySchema } from '../../common/pagination.schema.js';
@@ -16,7 +16,9 @@ import {
   updateCourseSchema,
   UpdateCourseInput,
   updateCourseStatusSchema,
+  setCoursePrerequisitesSchema,
 } from './courses.schemas.js';
+import { CoursePrerequisitesService } from '../course-prerequisites/public.js';
 import { CoursesService } from './courses.service.js';
 
 @Controller('courses')
@@ -25,6 +27,7 @@ export class CoursesController {
   constructor(
     private readonly coursesService: CoursesService,
     private readonly courseAccess: CourseAccessPolicy,
+    private readonly prerequisites: CoursePrerequisitesService,
   ) {}
 
   @Get()
@@ -51,6 +54,32 @@ export class CoursesController {
     const user = request.currentUser!;
     await this.courseAccess.assertCourseAccess(courseId, user);
     return this.coursesService.getCourse(courseId, user.organizationId, isLearnerOnly(user.roles) && !isOrgWideGrant(user));
+  }
+
+  @Get(':id/prerequisites')
+  @Roles(...rolePolicies.coursesRead)
+  async listPrerequisites(@Param('id') courseId: string, @Req() request: AuthenticatedRequest) {
+    const user = request.currentUser!;
+    await this.courseAccess.assertCourseAccess(courseId, user);
+    return this.prerequisites.list(courseId, user.organizationId);
+  }
+
+  @Put(':id/prerequisites')
+  @Roles(...rolePolicies.coursesCreate)
+  async setPrerequisites(@Param('id') courseId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
+    const user = request.currentUser!;
+    await this.courseAccess.assertCourseAccess(courseId, user);
+    const { courseIds } = setCoursePrerequisitesSchema.parse(body);
+    return this.prerequisites.replace(courseId, user.organizationId, courseIds, user.id);
+  }
+
+  /** Stage 27.6: is the course open for the signed-in person, and which required courses are still missing. */
+  @Get(':id/lock')
+  @Roles(...rolePolicies.coursesRead)
+  async getLockState(@Param('id') courseId: string, @Req() request: AuthenticatedRequest) {
+    const user = request.currentUser!;
+    await this.courseAccess.assertCourseAccess(courseId, user);
+    return this.prerequisites.lockState(courseId, user.id, user.organizationId);
   }
 
   @Get(':id/completion')

@@ -86,6 +86,8 @@ export type CourseSummary = {
   /** Stage 27.5: cover of the course card. */
   color?: string | null;
   coverIcon?: string | null;
+  strictOrder?: boolean;
+  certValidMonths?: number | null;
   createdAt: string;
   updatedAt: string;
   _count?: { lessons: number };
@@ -245,6 +247,8 @@ export type CertificateSummary = {
   assessmentAttemptId: string | null;
   status: string;
   issuedAt: string;
+  /** Stage 27.6: end of validity, null = unlimited. */
+  validUntil?: string | null;
   revokedAt: string | null;
   createdAt: string;
   updatedAt: string;

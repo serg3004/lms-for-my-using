@@ -198,6 +198,44 @@
     "brandSub": "Учебная платформа"
   },
   "admin": {
+    "certificates": {
+      "title": "Сертификаты",
+      "eyebrow": "Люди",
+      "subtitle": "У кого действующий сертификат, чей скоро закончится и кому нужно пройти курс заново.",
+      "sessionExpired": "Сессия истекла. Войдите снова.",
+      "loadError": "Не удалось загрузить сертификаты.",
+      "unlimited": "Без срока",
+      "sweep": "Проверить сроки",
+      "swept": "Срок истёк у {{expired}}, создано назначений на пересдачу: {{assignments}}.",
+      "sweepError": "Проверка не выполнилась. Попробуйте ещё раз.",
+      "filterAll": "Все статусы",
+      "empty": "Сертификатов пока нет.",
+      "col": {
+        "learner": "Сотрудник",
+        "course": "Курс",
+        "issued": "Выдан",
+        "until": "Действует до",
+        "status": "Статус"
+      },
+      "standing": {
+        "valid": "Действует",
+        "soon": "Заканчивается в течение 30 дней",
+        "expired": "Срок истёк",
+        "revoked": "Отозван"
+      }
+    },
+    "courseConditions": {
+      "title": "Условия",
+      "prerequisites": "Сначала пройти курсы",
+      "noOthers": "Других курсов пока нет.",
+      "strict": "Уроки открываются по очереди",
+      "months": "Сертификат действует, месяцев",
+      "unlimited": "Без срока",
+      "monthsInvalid": "Введите целое число от 1 до 120 или оставьте пустым.",
+      "monthsHint": "Когда срок закончится, сотрудник получит назначение пройти курс заново.",
+      "loadError": "Не удалось загрузить условия.",
+      "saveError": "Не удалось сохранить условия."
+    },
       "longreadAssign": {
         "open": "Назначить и ссылка",
         "title": "Назначение: {{title}}",
@@ -380,6 +418,7 @@
       "users": "Пользователи",
       "assignments": "Назначения",
       "results": "Результаты",
+      "certificates": "Сертификаты",
       "orgStructure": "Организационная структура",
       "groups": "Группы",
       "departments": "Подразделения",
@@ -2860,7 +2899,13 @@
     "detailsAuthor": "Автор",
     "detailsNoAuthor": "—",
     "detailsCertificate": "Сертификат",
-    "detailsCertificateValue": "После завершения"
+    "detailsCertificateValue": "После завершения",
+    "lockedTitle": "Курс пока закрыт",
+    "lockedText": "Сначала пройдите эти курсы:",
+    "detailsCertificateMonths_one": "Сертификат действует {{count}} месяц",
+    "detailsCertificateMonths_few": "Сертификат действует {{count}} месяца",
+    "detailsCertificateMonths_many": "Сертификат действует {{count}} месяцев",
+    "detailsCertificateMonths_other": "Сертификат действует {{count}} мес."
   },
   "lessons": {
     "navLink": "Уроки",

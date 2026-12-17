@@ -20,6 +20,7 @@ const certificateSelect = {
   assessmentResult: true,
   status: true,
   issuedAt: true,
+  validUntil: true,
   revokedAt: true,
   createdAt: true,
   updatedAt: true,
@@ -54,6 +55,7 @@ type CertificateRow = {
   assessmentResult?: unknown;
   status: string;
   issuedAt: Date;
+  validUntil?: Date | null;
   revokedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
@@ -78,6 +80,7 @@ type CertificatePrisma = PrismaService & {
     findMany(args: unknown): Promise<CertificateRow[]>;
     findFirst(args: unknown): Promise<CertificateRow | null>;
     create(args: unknown): Promise<CertificateRow>;
+    update(args: unknown): Promise<CertificateRow>;
     count(args: unknown): Promise<number>;
   };
 };
@@ -158,11 +161,13 @@ export class CertificatesService {
       select: certificateSelect,
     });
 
-    if (existingCertificate) {
+    // Stage 27.6: a certificate whose validity ran out is renewed by a repeat pass; any other existing one is returned as it is.
+    const renewing = existingCertificate !== null && isLapsed(existingCertificate, new Date());
+    if (existingCertificate && !renewing) {
       return existingCertificate;
     }
 
-    const assessmentAttempt = await this.findPassedAssessmentAttempt(input);
+    const assessmentAttempt = await this.findPassedAssessmentAttempt(input, renewing ? existingCertificate.validUntil ?? existingCertificate.issuedAt : undefined);
     const assessmentAttemptId = assessmentAttempt?.id ?? null;
     const isCourseCompleted = await this.isCourseCompleted(input.courseId, input.userId, input.organizationId);
 
@@ -170,16 +175,21 @@ export class CertificatesService {
       throw new ForbiddenException('Certificate is not available before course completion or passed assessment');
     }
 
-    const created = await this.certificatesPrisma.certificate.create({
-      data: {
-        organizationId: input.organizationId,
-        courseId: input.courseId,
-        userId: input.userId,
-        assessmentAttemptId,
-        ...(assessmentAttempt?.effectiveResult ? { assessmentResult: assessmentAttempt.effectiveResult } : {}),
-      },
-      select: certificateSelect,
-    });
+    const issuedAt = new Date();
+    const validUntil = await this.validUntilFor(input.courseId, input.organizationId, issuedAt);
+    const data = {
+      assessmentAttemptId,
+      status: 'issued',
+      issuedAt,
+      validUntil,
+      ...(assessmentAttempt?.effectiveResult ? { assessmentResult: assessmentAttempt.effectiveResult } : {}),
+    };
+    const created = existingCertificate
+      ? await this.certificatesPrisma.certificate.update({ where: { id: existingCertificate.id }, data, select: certificateSelect })
+      : await this.certificatesPrisma.certificate.create({
+        data: { organizationId: input.organizationId, courseId: input.courseId, userId: input.userId, ...data },
+        select: certificateSelect,
+      });
 
     await this.auditLog.record({
       organizationId: input.organizationId,
@@ -187,11 +197,61 @@ export class CertificatesService {
       action: 'certificate.issued',
       targetType: 'certificate',
       targetId: created.id,
-      summary: 'Issued certificate',
+      summary: renewing ? 'Renewed certificate' : 'Issued certificate',
       metadata: { courseId: input.courseId, userId: input.userId },
     });
 
     return created;
+  }
+
+  /**
+   * Stage 27.6: marks the certificates whose validity ran out as expired and, for every certificate that is expired or
+   * runs out within `leadDays`, opens one assignment of the course with source `recert` (due when the certificate ends,
+   * or in `leadDays` if it already ended). A learner whose certificate expired starts the course over: lesson progress
+   * is reset, so the repeat pass is real. Safe to run again: an open `recert` assignment is never doubled.
+   */
+  async sweepExpiry(organizationId: string | null, now: Date = new Date(), leadDays = 30) {
+    const orgFilter = organizationId ? { organizationId } : {};
+    const expired = await this.prisma.certificate.updateMany({
+      where: { ...orgFilter, status: 'issued', deletedAt: null, validUntil: { not: null, lte: now } },
+      data: { status: 'expired' },
+    });
+    const horizon = new Date(now.getTime() + leadDays * 86_400_000);
+    const due = await this.prisma.certificate.findMany({
+      where: { ...orgFilter, deletedAt: null, validUntil: { not: null, lte: horizon }, status: { in: ['issued', 'expired'] }, course: { deletedAt: null } },
+      select: { id: true, organizationId: true, courseId: true, userId: true, status: true, validUntil: true, issuedAt: true },
+    });
+    let assignments = 0;
+    for (const certificate of due) {
+      const open = await this.prisma.assignment.findFirst({
+        where: { organizationId: certificate.organizationId, courseId: certificate.courseId, userId: certificate.userId, source: 'recert', deletedAt: null, status: 'assigned', createdAt: { gte: certificate.issuedAt } },
+        select: { id: true },
+      });
+      if (certificate.status === 'expired') {
+        await this.prisma.progress.updateMany({
+          where: { organizationId: certificate.organizationId, courseId: certificate.courseId, userId: certificate.userId, deletedAt: null, status: 'completed' },
+          data: { status: 'in_progress', completedAt: null },
+        });
+      }
+      if (open) continue;
+      const stillValid = certificate.validUntil && certificate.validUntil > now;
+      await this.prisma.assignment.create({
+        data: {
+          organizationId: certificate.organizationId, courseId: certificate.courseId, userId: certificate.userId, source: 'recert',
+          dueAt: stillValid ? certificate.validUntil : new Date(now.getTime() + leadDays * 86_400_000),
+        },
+      });
+      assignments += 1;
+    }
+    return { expired: expired.count, assignments };
+  }
+
+  private async validUntilFor(courseId: string, organizationId: string, from: Date): Promise<Date | null> {
+    const course = await this.prisma.course.findFirst({ where: { id: courseId, organizationId }, select: { certValidMonths: true } });
+    if (!course?.certValidMonths) return null;
+    const until = new Date(from);
+    until.setUTCMonth(until.getUTCMonth() + course.certValidMonths);
+    return until;
   }
 
   private get certificatesPrisma() {
@@ -284,7 +344,7 @@ export class CertificatesService {
     return totalLessons > 0 && completedLessons >= totalLessons;
   }
 
-  private async findPassedAssessmentAttempt(input: IssueCertificateInput) {
+  private async findPassedAssessmentAttempt(input: IssueCertificateInput, completedAfter?: Date) {
     const assessmentAttempt = await this.prisma.assessmentAttempt.findFirst({
       where: {
         ...(input.assessmentAttemptId ? { id: input.assessmentAttemptId } : { passed: true }),
@@ -293,6 +353,7 @@ export class CertificatesService {
         userId: input.userId,
         countsTowardResults: true,
         deletedAt: null,
+        ...(completedAfter ? { completedAt: { gt: completedAfter } } : {}),
         courseId: input.courseId,
         assessment: {
           deletedAt: null,
@@ -314,4 +375,10 @@ export class CertificatesService {
     const effectiveResult = effectiveAssessmentResult(policy, attempts, assessmentAttempt.assessment.passingScore);
     return effectiveResult?.passed ? { id: effectiveResult.attemptId, effectiveResult } : null;
   }
+}
+
+/** Expired, or issued with an end date that has passed: such a certificate is renewed by a repeat pass. */
+function isLapsed(certificate: { status: string; validUntil?: Date | null }, now: Date) {
+  if (certificate.status === 'expired') return true;
+  return certificate.status === 'issued' && certificate.validUntil != null && certificate.validUntil <= now;
 }
