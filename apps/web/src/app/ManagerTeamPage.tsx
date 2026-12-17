@@ -88,6 +88,7 @@ export function ManagerTeamPage() {
           <option value="good">{t('manager.team.filterGood')}</option>
           <option value="risk">{t('manager.team.filterRisk')}</option>
         </select>
+        {state.data.summary.members.some((member) => member.status === 'risk') ? <a className="ds-button ds-button--secondary" href="/manager/overdue">{t('manager.team.remindOverdue')}</a> : null}
       </div>
 
       <PendingInvitations />

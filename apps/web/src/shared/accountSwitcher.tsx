@@ -69,6 +69,7 @@ export function AccountSwitcher() {
           {available.map((role) => (
             <a
               className={`account-switcher__option${role === activeRole ? ' account-switcher__option--active' : ''}`}
+              aria-current={role === activeRole ? 'page' : undefined}
               href={ROLE_HOME[role]}
               key={role}
               role="menuitem"

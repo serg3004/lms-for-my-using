@@ -206,7 +206,7 @@
       "loadError": "无法加载证书。",
       "unlimited": "无期限",
       "sweep": "检查有效期",
-      "swept": "已过期 {{expired}} 个，已创建重考任务 {{assignments}} 个。",
+      "swept": "已过期 {{expired}} 个，已创建重考任务 {{assignments}} 个，已发送提醒 {{notified}} 条。",
       "sweepError": "检查未能执行，请重试。",
       "filterAll": "全部状态",
       "empty": "暂无证书。",
@@ -3534,6 +3534,7 @@
       }
     },
     "team": {
+      "remindOverdue": "提醒逾期人员",
       "eyebrow": "员工",
       "title": "团队",
       "subtitle": "跟踪员工进度和结果。",
@@ -3940,6 +3941,10 @@
     "markAllRead": "全部标记为已读",
     "loadError": "无法加载通知。",
     "types": {
+      "certificate_expiring": {
+        "title": "证书即将到期",
+        "message": "课程“{{courseTitle}}”的证书有效期不足 30 天。请重新学习课程。"
+      },
         "longread_feedback_question": {
           "title": "关于长文的问题",
           "message": "关于《{{longreadTitle}}》的问题 — {{question}}"

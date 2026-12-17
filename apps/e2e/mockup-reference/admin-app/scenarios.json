@@ -29,7 +29,8 @@
    "steps": "«Сменить аккаунт» → выбрать «Портал ученика», затем роль",
    "expected": "меню меняется на меню портала и обратно; роль в шапке верная",
    "reference": "есть",
-   "pendingPr": "27.7"
+   "coveredBy": "admin-users-filters.spec.ts",
+   "full": true
   },
   {
    "id": "S-04",
@@ -213,7 +214,8 @@
    "steps": "статус «Отключён» → снова «Активен»",
    "expected": "отключённый не входит; запись в журнале аудита",
    "reference": "есть",
-   "pendingPr": "27.7"
+   "coveredBy": "admin-users-filters.spec.ts",
+   "full": true
   },
   {
    "id": "S-33",
@@ -256,8 +258,7 @@
    "expected": "уведомление уходит только своей команде",
    "reference": "есть",
    "coveredBy": "manager-workspace.spec.ts",
-   "full": false,
-   "pendingPr": "27.7"
+   "full": false
   },
   {
    "id": "S-37",
@@ -266,8 +267,9 @@
    "role": "администратор",
    "steps": "«Пользователи» → фильтры → «Сохранить вид»",
    "expected": "вид в списке видов; открывается с теми же фильтрами и колонками",
-   "reference": "нет в приложении",
-   "pendingPr": "27.3"
+   "reference": "есть",
+   "coveredBy": "admin-users-filters.spec.ts",
+   "full": true
   },
   {
    "id": "S-40",
