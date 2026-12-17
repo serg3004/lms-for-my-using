@@ -106,7 +106,7 @@ export class EmployeeCardService {
     }
     if (blocks.includes('certificates')) {
       const rows = await this.prisma.certificate.findMany({ where, orderBy: [{ issuedAt: 'desc' }, { id: 'asc' }], take: listLimit, select: { status: true, issuedAt: true, course: { select: { title: true } } } });
-      card.certificates = rows.map((row) => ({ title: row.course.title, status: row.status === 'revoked' ? 'revoked' : 'valid', issuedAt: row.issuedAt.toISOString() }));
+      card.certificates = rows.map((row) => ({ title: row.course.title, status: row.status === 'revoked' ? 'revoked' : row.status === 'expired' ? 'expired' : 'valid', issuedAt: row.issuedAt.toISOString() }));
     }
     if (blocks.includes('checklists')) {
       const rows = await this.prisma.checklistInstance.findMany({

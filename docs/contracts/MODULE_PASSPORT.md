@@ -25,6 +25,7 @@
 | `changelog` | нет: журнал изменений читается из файла CHANGELOG.md, своих таблиц нет | [`api/admin.md`](./api/admin.md) | Changelog / Что нового | `HTTP` |
 | `checklists` | 9 | [`api/checklist-sessions.md`](./api/checklist-sessions.md) | Checklist instance / session | `HTTP` |
 | `course-access` | 5 | [`areas/courses-lessons.md`](./areas/courses-lessons.md) | Course access / Доступ к курсу | нет: только политика и guard без маршрутов, решения видны в HTTP-метриках вызывающих модулей |
+| `course-prerequisites` | 7 | [`areas/courses-lessons.md`](./areas/courses-lessons.md) | Course prerequisite / Предпосылка курса | нет: сервис без собственных маршрутов, решения видны в HTTP-метриках курсов и прогресса |
 | `course-materials` | 7 | [`areas/courses-lessons.md`](./areas/courses-lessons.md) | Course material / Материал курса | `HTTP` |
 | `courses` | 5 | [`areas/courses-lessons.md`](./areas/courses-lessons.md) | Course / Курс, Lesson / Урок | `HTTP` |
 | `custom-roles` | 4 | [`areas/access-audit.md`](./areas/access-audit.md) | Custom role / Своя роль | `HTTP` |

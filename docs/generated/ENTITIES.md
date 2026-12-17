@@ -51,6 +51,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `CourseInstructor` |
 | `CourseMaterial` |
 | `CourseMaterialLink` |
+| `CoursePrerequisite` |
 | `CustomRole` |
 | `CustomRolePermission` |
 | `Department` |
@@ -124,7 +125,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `AssessmentQuestionType` | `single_choice`, `multiple_choice`, `true_false`, `matching`, `ordering`, `fill_blank`, `short_answer`, `image_drop`, `card_sort` |
 | `AssessmentStatus` | `draft`, `published`, `archived` |
 | `AssignmentStatus` | `assigned`, `completed`, `cancelled` |
-| `CertificateStatus` | `issued`, `revoked` |
+| `CertificateStatus` | `issued`, `revoked`, `expired` |
 | `ChecklistAccessMode` | `assigned`, `free` |
 | `ChecklistAnswerState` | `unanswered`, `answered`, `skipped` |
 | `ChecklistContextFieldType` | `text`, `textarea`, `date` |

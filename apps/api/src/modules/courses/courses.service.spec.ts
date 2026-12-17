@@ -26,6 +26,7 @@ describe('Courses validation', () => {
       slug: 'safety-basics',
       status: 'draft',
       selfEnrollmentEnabled: false,
+      strictOrder: false,
     });
   });
 

@@ -20,6 +20,7 @@ const AdminChecklistsPage = lazy(() => import('../AdminChecklistsPage.js').then(
 const AdminChecklistSessionsPage = lazy(() => import('../AdminChecklistSessionsPage.js').then((m) => ({ default: m.AdminChecklistSessionsPage })));
 const AdminChecklistSessionReportPage = lazy(() => import('../AdminChecklistSessionReportPage.js').then((m) => ({ default: m.AdminChecklistSessionReportPage })));
 const AdminCourseBuilderPage = lazy(() => import('../AdminCourseBuilderPage.js').then((m) => ({ default: m.AdminCourseBuilderPage })));
+const AdminCertificatesPage = lazy(() => import('../AdminCertificatesPage.js').then((m) => ({ default: m.AdminCertificatesPage })));
 const AdminCoursesPage = lazy(() => import('../AdminCoursesPage.js').then((m) => ({ default: m.AdminCoursesPage })));
 const AdminCustomRolesPage = lazy(() => import('../AdminCustomRolesPage.js').then((m) => ({ default: m.AdminCustomRolesPage })));
 const AdminDashboardPage = lazy(() => import('../AdminDashboardPage.js').then((m) => ({ default: m.AdminDashboardPage })));
@@ -71,6 +72,7 @@ export function AdminRoutes() {
     <Route path="/admin/audit-log" element={<AdminAuditLogPage />} />
     <Route path="/admin/whats-new" element={<AdminWhatsNewPage />} />
     <Route path="/admin/courses" element={<AdminCoursesPage />} />
+    <Route path="/admin/certificates" element={<AdminCertificatesPage />} />
     <Route path="/admin/courses/:courseId" element={<AdminCourseBuilderPage />} />
     <Route path="/admin/lessons/:id/longread" element={<LongreadEditorPage />} />
     <Route path="/admin/longreads" element={<AdminLongreadsPage />} />

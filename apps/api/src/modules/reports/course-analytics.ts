@@ -40,7 +40,7 @@ export type AnalyticsAttempt = {
   startedAt: Date;
   completedAt: Date | null;
 };
-export type AnalyticsCertificate = { courseId: string; userId: string; status: 'issued' | 'revoked'; issuedAt: Date };
+export type AnalyticsCertificate = { courseId: string; userId: string; status: 'issued' | 'revoked' | 'expired'; issuedAt: Date };
 
 export type CourseUserRow = {
   courseId: string;
@@ -59,7 +59,7 @@ export type CourseUserRow = {
   durationMinutes: number | null;
   dueAt: Date | null;
   overdue: boolean;
-  certificate: { status: 'issued' | 'revoked'; issuedAt: Date } | null;
+  certificate: { status: 'issued' | 'revoked' | 'expired'; issuedAt: Date } | null;
 };
 
 export type CourseSummaryRow = {

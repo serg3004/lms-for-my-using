@@ -1,3 +1,4 @@
+import { CoursePrerequisitesService } from '../modules/course-prerequisites/public.js';
 import { type ExecutionContext, type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { jest } from '@jest/globals';
@@ -80,6 +81,7 @@ describe('Course instructor role HTTP contract', () => {
       controllers: [CoursesController],
       providers: [
         CoursesService,
+        CoursePrerequisitesService,
         { provide: PrismaService, useValue: prisma },
         { provide: AuditLogService, useValue: { record: jest.fn(async () => undefined) } },
         {

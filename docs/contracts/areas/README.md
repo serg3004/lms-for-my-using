@@ -8,7 +8,7 @@
 
 | Модуль | Контракт |
 | --- | --- |
-| `courses`, `lessons`, `course-materials`, `course-access`, `position-courses` | [`courses-lessons.md`](./courses-lessons.md) |
+| `courses`, `lessons`, `course-materials`, `course-access`, `course-prerequisites`, `position-courses` | [`courses-lessons.md`](./courses-lessons.md) |
 | `progress`, `certificates`, `learner-dashboard` | [`learning-progress.md`](./learning-progress.md) |
 | `assessments`, `assessment-questions`, `assessment-attempts` | [`assessments.md`](./assessments.md) |
 | `assignments`, `learning-targets` | [`assignments-targets.md`](./assignments-targets.md) |

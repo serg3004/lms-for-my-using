@@ -57,17 +57,20 @@
 
 ## 5. Курсы и уроки
 
-Модели: `Course`, `CourseInstructor`, `Lesson`.
+Модели: `Course`, `CourseInstructor`, `CoursePrerequisite`, `Lesson`.
 
 Контракт области: [`areas/courses-lessons.md`](./areas/courses-lessons.md).
 
 - Курс принадлежит организации, у него есть инструкторы ([`INSTRUCTOR_COURSE_OWNERSHIP.md`](./INSTRUCTOR_COURSE_OWNERSHIP.md)); урок принадлежит курсу, порядок и адрес уникальны внутри курса.
 - Обложка курса: `Course.color` (цвет из палитры папок) и `Course.coverIcon` (значок из короткого списка), оба необязательные. Модуль курса: `Lesson.sectionTitle`, уроки с одинаковым названием образуют один модуль, пусто означает «без модуля»; отдельной сущности «модуль» нет.
+- Предпосылки: `CoursePrerequisite` (курс, требуемый курс; без петель и самоссылок), `Course.strictOrder` (уроки строго по порядку), `Course.certValidMonths` (срок действия сертификата, 1–120 месяцев, пусто означает бессрочный). Закрытый курс не даёт прогресса учащемуся (`course_locked`, `lesson_locked`).
 - Удаление курса и урока мягкое. Урок остаётся «якорем» подключённых материалов (лонгрид, тест); удалять урок, пока на нём держится чужой прогресс, нужно осознанно.
 
 ## 6. Назначения, прогресс и сертификаты
 
 Модели: `Assignment`, `Progress`, `Certificate`.
+
+- Срок сертификата: `Certificate.validUntil`, статус `expired`; просроченный сертификат продлевается на месте после нового прохождения. `Assignment.source` (`manual`, `rule`, `recert`): назначение на пересдачу создаётся фоновой проверкой сроков.
 
 Контракт области: [`areas/assignments-targets.md`](./areas/assignments-targets.md), [`areas/learning-progress.md`](./areas/learning-progress.md).
 

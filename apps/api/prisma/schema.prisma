@@ -183,6 +183,8 @@ enum AssessmentAttemptStatus {
 enum CertificateStatus {
   issued
   revoked
+  /// Stage 27.6: the validity period of the course ran out; renewed by a repeat pass (assignment source `recert`).
+  expired
 }
 
 enum ChecklistStatus {
@@ -421,6 +423,7 @@ model Organization {
   users                      User[]
   groups                     Group[]
   courses                    Course[]
+  coursePrerequisites        CoursePrerequisite[]
   assignments                Assignment[]
   progress                   Progress[]
   assessments                Assessment[]
@@ -1031,6 +1034,12 @@ model Course {
   /// Stage 27.5: cover of the course card, a palette colour and an icon (null = the default look).
   color                 String?
   coverIcon             String?            @map("cover_icon")
+  /// Stage 27.6: lessons must be passed in their order.
+  strictOrder           Boolean            @default(false) @map("strict_order")
+  /// Stage 27.6: months a certificate of this course stays valid (null = unlimited).
+  certValidMonths       Int?               @map("cert_valid_months")
+  prerequisites         CoursePrerequisite[] @relation("CoursePrerequisiteCourse")
+  requiredBy            CoursePrerequisite[] @relation("CoursePrerequisiteRequired")
   createdAt             DateTime           @default(now()) @map("created_at") @db.Timestamptz
   updatedAt             DateTime           @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt             DateTime?          @map("deleted_at") @db.Timestamptz
@@ -1058,6 +1067,23 @@ model Course {
   @@index([organizationId, createdAt, id])
   @@index([organizationId, folderId])
   @@map("courses")
+}
+
+/// Stage 27.6: a course that must be passed before another course opens for a learner.
+model CoursePrerequisite {
+  id               String       @id @default(uuid()) @db.Uuid
+  organizationId   String       @map("organization_id") @db.Uuid
+  courseId         String       @map("course_id") @db.Uuid
+  requiredCourseId String       @map("required_course_id") @db.Uuid
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  course           Course       @relation("CoursePrerequisiteCourse", fields: [courseId], references: [id], onDelete: Cascade)
+  requiredCourse   Course       @relation("CoursePrerequisiteRequired", fields: [requiredCourseId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, requiredCourseId])
+  @@index([organizationId, courseId])
+  @@index([requiredCourseId])
+  @@map("course_prerequisites")
 }
 
 model CourseInstructor {
@@ -1206,6 +1232,8 @@ model Assignment {
   includeDescendants Boolean          @default(false) @map("include_descendants")
   status             AssignmentStatus @default(assigned)
   dueAt              DateTime?        @map("due_at") @db.Timestamptz
+  /// Stage 27.6: where the assignment came from: `manual`, `rule` (auto-assignment, stage 27.9) or `recert` (certificate renewal).
+  source             String           @default("manual")
   createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz
   updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt          DateTime?        @map("deleted_at") @db.Timestamptz
@@ -1636,6 +1664,8 @@ model Certificate {
   assessmentAttemptId String?            @map("assessment_attempt_id") @db.Uuid
   status              CertificateStatus  @default(issued)
   issuedAt            DateTime           @default(now()) @map("issued_at") @db.Timestamptz
+  /// Stage 27.6: end of validity (issue date plus the course's `certValidMonths`); null = unlimited.
+  validUntil          DateTime?          @map("valid_until") @db.Timestamptz
   revokedAt           DateTime?          @map("revoked_at") @db.Timestamptz
   createdAt           DateTime           @default(now()) @map("created_at") @db.Timestamptz
   updatedAt           DateTime           @updatedAt @map("updated_at") @db.Timestamptz
@@ -1647,6 +1677,7 @@ model Certificate {
 
   @@unique([organizationId, courseId, userId])
   @@index([organizationId, status])
+  @@index([organizationId, status, validUntil])
   @@index([organizationId, issuedAt, id])
   @@index([courseId])
   @@index([userId])

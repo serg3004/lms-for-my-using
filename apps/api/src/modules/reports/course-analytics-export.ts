@@ -13,7 +13,7 @@ type CourseUserStatus = 'not_started' | 'in_progress' | 'completed';
 type Row = {
   status: CourseUserStatus; lessonsTotal: number; lessonsCompleted: number; lessonsPercent: number; testPercent: number | null; testScore: number | null;
   attempts: number; testResult: CourseTestResult; startedAt: Date | string | null; completedAt: Date | string | null; durationMinutes: number | null;
-  dueAt: Date | string | null; overdue: boolean; certificate: { status: 'issued' | 'revoked' } | null;
+  dueAt: Date | string | null; overdue: boolean; certificate: { status: 'issued' | 'revoked' | 'expired' } | null;
 };
 type Summary = {
   assigned: number; started: number; completed: number; completedPercent: number; passed: number; failed: number; overdue: number;
@@ -23,7 +23,7 @@ type Summary = {
 const L = {
   status: { not_started: { ru: 'Не начат', en: 'Not started', kk: 'Басталмаған', zh: '未开始' }, in_progress: { ru: 'В процессе', en: 'In progress', kk: 'Орындалуда', zh: '进行中' }, completed: { ru: 'Завершён', en: 'Completed', kk: 'Аяқталған', zh: '已完成' } },
   result: { passed: { ru: 'Сдал', en: 'Passed', kk: 'Тапсырды', zh: '通过' }, failed: { ru: 'Не сдал', en: 'Failed', kk: 'Тапсырмады', zh: '未通过' }, pending: { ru: 'Тест не проходил', en: 'Test not taken', kk: 'Тест тапсырылмаған', zh: '未参加测试' }, no_test: { ru: 'Без теста', en: 'No test', kk: 'Тестсіз', zh: '无测试' } },
-  certificate: { issued: { ru: 'Выдан', en: 'Issued', kk: 'Берілген', zh: '已颁发' }, revoked: { ru: 'Отозван', en: 'Revoked', kk: 'Қайтарып алынған', zh: '已撤销' } },
+  certificate: { issued: { ru: 'Выдан', en: 'Issued', kk: 'Берілген', zh: '已颁发' }, revoked: { ru: 'Отозван', en: 'Revoked', kk: 'Қайтарып алынған', zh: '已撤销' }, expired: { ru: 'Срок истёк', en: 'Expired', kk: 'Мерзімі өтті', zh: '已过期' } },
   yes: { ru: 'Да', en: 'Yes', kk: 'Иә', zh: '是' },
   no: { ru: 'Нет', en: 'No', kk: 'Жоқ', zh: '否' },
   note: {

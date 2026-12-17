@@ -198,6 +198,44 @@
     "brandSub": "Оқыту платформасы"
   },
   "admin": {
+    "certificates": {
+      "title": "Сертификаттар",
+      "eyebrow": "Адамдар",
+      "subtitle": "Кімде жарамды сертификат бар, кімдікі жақында аяқталады және кім курсты қайта өтуі керек.",
+      "sessionExpired": "Сессия аяқталды. Қайта кіріңіз.",
+      "loadError": "Сертификаттарды жүктеу мүмкін болмады.",
+      "unlimited": "Мерзімсіз",
+      "sweep": "Мерзімді тексеру",
+      "swept": "Мерзімі өткені: {{expired}}, қайта тапсыруға тапсырмалар құрылды: {{assignments}}.",
+      "sweepError": "Тексеру орындалмады. Қайталап көріңіз.",
+      "filterAll": "Барлық мәртебелер",
+      "empty": "Сертификаттар әзірге жоқ.",
+      "col": {
+        "learner": "Қызметкер",
+        "course": "Курс",
+        "issued": "Берілген",
+        "until": "Жарамдылық мерзімі",
+        "status": "Мәртебе"
+      },
+      "standing": {
+        "valid": "Жарамды",
+        "soon": "30 күн ішінде аяқталады",
+        "expired": "Мерзімі өтті",
+        "revoked": "Қайтарып алынды"
+      }
+    },
+    "courseConditions": {
+      "title": "Шарттар",
+      "prerequisites": "Алдымен мына курстардан өту",
+      "noOthers": "Басқа курстар әзірге жоқ.",
+      "strict": "Сабақтар кезекпен ашылады",
+      "months": "Сертификат жарамды, ай",
+      "unlimited": "Мерзімсіз",
+      "monthsInvalid": "1-ден 120-ға дейінгі бүтін сан енгізіңіз немесе бос қалдырыңыз.",
+      "monthsHint": "Мерзім аяқталғанда қызметкер курсты қайта өту тапсырмасын алады.",
+      "loadError": "Шарттарды жүктеу мүмкін болмады.",
+      "saveError": "Шарттарды сақтау мүмкін болмады."
+    },
       "longreadAssign": {
         "open": "Тағайындау және сілтеме",
         "title": "Тағайындау: {{title}}",
@@ -380,6 +418,7 @@
       "users": "Пайдаланушылар",
       "assignments": "Тапсырмалар",
       "results": "Нәтижелер",
+      "certificates": "Сертификаттар",
       "orgStructure": "Ұйымдық құрылым",
       "groups": "Топтар",
       "departments": "Бөлімшелер",
@@ -2860,7 +2899,13 @@
     "detailsAuthor": "Автор",
     "detailsNoAuthor": "—",
     "detailsCertificate": "Сертификат",
-    "detailsCertificateValue": "Аяқтағаннан кейін"
+    "detailsCertificateValue": "Аяқтағаннан кейін",
+    "lockedTitle": "Курс әзірге жабық",
+    "lockedText": "Алдымен мына курстардан өтіңіз:",
+    "detailsCertificateMonths_one": "Сертификат {{count}} ай жарамды",
+    "detailsCertificateMonths_few": "Сертификат {{count}} ай жарамды",
+    "detailsCertificateMonths_many": "Сертификат {{count}} ай жарамды",
+    "detailsCertificateMonths_other": "Сертификат {{count}} ай жарамды"
   },
   "lessons": {
     "navLink": "Сабақтар",

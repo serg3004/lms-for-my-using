@@ -123,6 +123,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/auth/reset-password-request` | `Auth` | `public` |
 | `GET` | `/api/v1/certificates` | `Certificates` | `bearer` |
 | `POST` | `/api/v1/certificates` | `Certificates` | `bearer` |
+| `POST` | `/api/v1/certificates/expiry-sweep` | `Certificates` | `bearer` |
 | `GET` | `/api/v1/certificates/{id}` | `Certificates` | `bearer` |
 | `GET` | `/api/v1/certificates/{id}/pdf` | `Certificates` | `bearer` |
 | `GET` | `/api/v1/changelog` | `Changelog` | `bearer` |
@@ -283,6 +284,9 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/courses/{id}/instructors` | `Courses` | `bearer` |
 | `POST` | `/api/v1/courses/{id}/instructors` | `Courses` | `bearer` |
 | `DELETE` | `/api/v1/courses/{id}/instructors/{instructorId}` | `Courses` | `bearer` |
+| `GET` | `/api/v1/courses/{id}/lock` | `Courses` | `bearer` |
+| `GET` | `/api/v1/courses/{id}/prerequisites` | `Courses` | `bearer` |
+| `PUT` | `/api/v1/courses/{id}/prerequisites` | `Courses` | `bearer` |
 | `PATCH` | `/api/v1/courses/{id}/status` | `Courses` | `bearer` |
 | `GET` | `/api/v1/custom-roles` | `CustomRoles` | `bearer` |
 | `POST` | `/api/v1/custom-roles` | `CustomRoles` | `bearer` |
