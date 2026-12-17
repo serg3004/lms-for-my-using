@@ -3812,6 +3812,13 @@
   "mentor": {
     "navLink": "导师"
   },
+  "viewAs": {
+    "banner": "正在以 {{name}} 的视角查看。只读，无法修改任何内容。",
+    "exit": "退出查看",
+    "action": "以此人身份查看",
+    "menuItem": "以他人身份查看…",
+    "failed": "无法打开查看模式，请重试。"
+  },
   "accountSwitcher": {
     "button": "切换账户"
   },

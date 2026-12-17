@@ -35,6 +35,7 @@ export const activationQrSchema = z.object({
 }).strict();
 
 /** PR 505: the code shown as a QR and the secret the device keeps are 32 random bytes in base64url. */
+export const viewAsStartSchema = z.object({ userId: z.guid() }).strict();
 export const qrCodeSchema = z.object({ code: z.string().regex(/^[A-Za-z0-9_-]{43}$/) }).strict();
 /** PR 506: the token on the badge and the PIN (4 to 6 digits). The PIN is optional on the first scan: the answer says whether one is needed. */
 export const badgeLoginSchema = z.object({
@@ -105,6 +106,8 @@ export const currentUserSchema = z.object({
   kiosk: z.boolean().optional(),
   /** PR 507: set only for an outside inspector: what the account may be shown, and until when. */
   inspector: z.object({ visible: z.array(z.string()), accessUntil: z.string() }).optional(),
+  /** Stage 27.7: set only while an administrator looks at this person's screens (view only). */
+  viewAs: z.object({ actorId: z.guid(), actorName: z.string() }).optional(),
   roles: z.array(userRoleSchema),
 });
 

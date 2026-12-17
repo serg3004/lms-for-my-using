@@ -19,7 +19,7 @@ function roleLabel(t: TFunction, role: string) {
   return t(`admin.roles.options.${role}`, role);
 }
 
-export function AdminUsersTable({ extraFields = [], selection, batchActions, users, onEdit, onToggleStatus, onResetPassword, onTemporaryPassword, onTelegram, onLink, onRights, onArchive, onRestore }: { /** PR 500: custom fields shown as extra columns. */ extraFields?: UserFieldView[]; selection?: DataTableSelection<AdminUserSummary>; batchActions?: ReactNode; users: AdminUserSummary[]; onArchive?: (u: AdminUserSummary) => void; onRestore?: (u: AdminUserSummary) => void; onEdit: (u: AdminUserSummary) => void; onToggleStatus: (u: AdminUserSummary) => void; onResetPassword: (u: AdminUserSummary) => void; onTemporaryPassword?: (u: AdminUserSummary) => void; onTelegram?: (u: AdminUserSummary) => void; /** PR 572: the install link by e-mail or Telegram. */ onLink?: (u: AdminUserSummary) => void; onRights?: (u: AdminUserSummary) => void }) {
+export function AdminUsersTable({ extraFields = [], selection, batchActions, users, onEdit, onToggleStatus, onResetPassword, onTemporaryPassword, onTelegram, onLink, onRights, onArchive, onRestore, onViewAs }: { /** Stage 27.7: an administrator opens a view-only look at this person's screens. */ onViewAs?: (u: AdminUserSummary) => void; /** PR 500: custom fields shown as extra columns. */ extraFields?: UserFieldView[]; selection?: DataTableSelection<AdminUserSummary>; batchActions?: ReactNode; users: AdminUserSummary[]; onArchive?: (u: AdminUserSummary) => void; onRestore?: (u: AdminUserSummary) => void; onEdit: (u: AdminUserSummary) => void; onToggleStatus: (u: AdminUserSummary) => void; onResetPassword: (u: AdminUserSummary) => void; onTemporaryPassword?: (u: AdminUserSummary) => void; onTelegram?: (u: AdminUserSummary) => void; /** PR 572: the install link by e-mail or Telegram. */ onLink?: (u: AdminUserSummary) => void; onRights?: (u: AdminUserSummary) => void }) {
   const { t, i18n } = useTranslation();
   const language = languageOf(i18n.language);
   const fieldColumns: Column<AdminUserSummary>[] = extraFields.map((field) => ({ key: `field:${field.key}`, label: fieldLabel(field, language), priority: 'secondary' as const, render: (u: AdminUserSummary) => displayValue(field, u.customFields?.[field.key], language, t('userFields.yes'), t('userFields.no')) || '—' }));
@@ -41,6 +41,7 @@ export function AdminUsersTable({ extraFields = [], selection, batchActions, use
           {reachable && onTelegram ? <button onClick={() => onTelegram(u)} role="menuitem" type="button">{t('telegram.action')}</button> : null}
           {reachable && onLink ? <button onClick={() => onLink(u)} role="menuitem" type="button">{t('pwa.send.action')}</button> : null}
           {live && onTemporaryPassword ? <button onClick={() => onTemporaryPassword(u)} role="menuitem" type="button">{t('security.tempAction')}</button> : null}
+          {onViewAs && reachable ? <button onClick={() => onViewAs(u)} role="menuitem" type="button">{t('viewAs.action')}</button> : null}
           <a href={`/admin/users/${u.id}/logins`} role="menuitem">{t('security.journalLink')}</a>
           <a href={`/admin/results/courses/user/${u.id}`} role="menuitem">{t('courseAnalytics.userLink', 'Course report')}</a>
           {u.status === 'archived'

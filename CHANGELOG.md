@@ -2,7 +2,14 @@
 
 Entries go newest first. Every entry is one heading and four lines, one per language.
 
-    ## PR <number or range> · <Added | Changed | Fixed | Security> · <title>
+    ## PR 1291 · Added · View-only look at a colleague's screens for administrators
+
+- RU · Администратор может посмотреть программу глазами сотрудника: в списке пользователей действие «Посмотреть как этот сотрудник» (или пункт в «Сменить аккаунт»). Видно меню, курсы и данные этого человека, но менять ничего нельзя; вверху полоса «Только чтение» с кнопкой «Выйти из просмотра». Просмотр длится до 30 минут, начало и конец записываются в журнал аудита.
+- EN · An administrator can look at the app through a colleague's eyes: the "View as this person" action in the users list (or an item in "Switch account"). The menu, courses and data of that person are shown, but nothing can be changed; a "Read only" strip with an "Exit view" button stays on top. The view lasts up to 30 minutes, and its start and end are written to the audit log.
+- KK · Әкімші бағдарламаны қызметкердің көзімен көре алады: пайдаланушылар тізімінде «Осы қызметкер ретінде қарау» әрекеті (немесе «Аккаунтты ауыстыру» ішіндегі тармақ). Осы адамның мәзірі, курстары мен деректері көрсетіледі, бірақ ештеңені өзгертуге болмайды; жоғарыда «Тек оқу» жолағы мен «Көру режимінен шығу» түймесі тұрады. Көру 30 минутқа дейін созылады, басталуы мен аяқталуы аудит журналына жазылады.
+- ZH · 管理员可以用同事的视角查看应用：在用户列表中选择“以此人身份查看”（或“切换账号”中的菜单项）。会显示该人的菜单、课程和数据，但无法修改任何内容；顶部有“只读”提示条和“退出查看”按钮。查看最长 30 分钟，开始和结束都会记录到审计日志。
+
+## PR <number or range> · <Added | Changed | Fixed | Security> · <title>
 
     - RU · ...
     - EN · ...

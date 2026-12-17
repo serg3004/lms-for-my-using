@@ -62,6 +62,7 @@ module.exports = {
     '/src/integration/custom-roles\\.database\\.spec\\.ts$',
     '/src/integration/custom-roles-checklists\\.database\\.spec\\.ts$',
     '/src/integration/custom-roles-learning\\.database\\.spec\\.ts$',
+    '/src/integration/view-as\\.database\\.spec\\.ts$',
     '/src/integration/custom-roles-users\\.database\\.spec\\.ts$',
     '/src/integration/custom-roles-api\\.database\\.spec\\.ts$',
     '/src/integration/custom-roles-acceptance\\.database\\.spec\\.ts$',

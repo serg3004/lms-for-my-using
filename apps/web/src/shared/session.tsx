@@ -66,7 +66,7 @@ export function SessionProvider({ authenticated, children }: { authenticated: bo
   }, [authenticated, refreshUser, status]);
 
   useEffect(() => {
-    if (!authenticated || !currentUser) return;
+    if (!authenticated || !currentUser || currentUser.viewAs) return;
     const sync = () => {
       if (document.visibilityState === 'visible') void syncOfflineProgress(currentUser.id);
     };

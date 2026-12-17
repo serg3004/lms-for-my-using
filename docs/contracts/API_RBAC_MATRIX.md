@@ -494,3 +494,5 @@ Longread picture list (PR 635): `GET /lessons/:id/longread/files?kind=image` and
 Longread file delete: `DELETE /lessons/:id/longread/files/:fileId` and `DELETE /longreads/:id/files/:fileId` use `lessonsCreate` (admin/instructor) and the `longread.edit` catalog action, like upload. A file that is part of a saved version answers 409; any other file of the longread, also one stuck in the check, is removed with its stored object.
 
 Stage 27.6: `GET /courses/:id/prerequisites`, `GET /courses/:id/lock` use `course.read`, `PUT /courses/:id/prerequisites` uses `course.edit` (same course scope as editing a course); `POST /certificates/expiry-sweep` is admin and manager only.
+
+View only as a colleague (stage 27.7): `POST /auth/view-as/start` and `POST /auth/view-as/end` need an authenticated session; the service itself allows only the built-in `admin` role (a custom role, kiosk, inspector or view-only session gets 403). With `x-view-as` the guard replaces the current user by the person and lets only `GET`/`HEAD` through, so every role check sees the colleague's rights, not the administrator's.

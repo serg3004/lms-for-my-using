@@ -5,6 +5,7 @@ import { CurrentUser } from './auth.schemas.js';
 import { AuthService } from './auth.service.js';
 import { isInspectorRoute, inspectorRestrictedBody } from './inspector-routes.js';
 import { isKioskRoute, kioskRestrictedBody } from './kiosk-routes.js';
+import { isViewAsReadMethod, viewAsReadOnlyBody, viewAsTokenFrom } from './view-as.js';
 
 export type AuthenticatedRequest = {
   body?: Record<string, unknown>;
@@ -25,7 +26,12 @@ export class AuthGuard implements CanActivate {
     const accessToken = resolveAccessToken(request.headers);
 
     assertValidCsrf(request.headers, request.method, accessToken.source);
-    request.currentUser = await this.authService.getCurrentUser(accessToken.token);
+    request.currentUser = await this.authService.getCurrentUser(accessToken.token, viewAsTokenFrom(request.headers));
+
+    // Stage 27.7: an administrator looking at a colleague's screens (view only) reads, and nothing else.
+    if (request.currentUser.viewAs && !isViewAsReadMethod(request.method)) {
+      throw new ForbiddenException(viewAsReadOnlyBody());
+    }
 
     // PR 506: a kiosk session (opened by a badge) reaches only the person's own assigned work; everything else is closed here.
     const path = (request.originalUrl ?? request.url ?? '').split('?')[0];

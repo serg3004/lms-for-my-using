@@ -4,6 +4,7 @@ export const PINO_REDACT_PATHS = [
   'req.headers["x-api-key"]',
   'req.headers["x-auth-token"]',
   'req.headers["x-csrf-token"]',
+  'req.headers["x-view-as"]',
   'req.headers["set-cookie"]',
   'res.headers["set-cookie"]',
   'req.query.fieldFilters',

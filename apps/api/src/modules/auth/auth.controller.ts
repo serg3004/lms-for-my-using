@@ -25,6 +25,7 @@ import {
   badgeLoginSchema,
   badgePinSchema,
   qrCodeSchema,
+  viewAsStartSchema,
   qrPollSchema,
   invitationAcceptSchema,
   passwordResetConfirmSchema,
@@ -32,6 +33,7 @@ import {
   updatePreferencesSchema,
 } from './auth.schemas.js';
 import type { AuthenticatedRequest } from './auth.guard.js';
+import { viewAsTokenFrom } from './view-as.js';
 
 type AuthRequest = {
   headers: AuthHeaders & { 'user-agent'?: string | string[] | undefined };
@@ -268,7 +270,24 @@ export class AuthController {
   getCurrentUser(@Req() request: AuthRequest) {
     const accessToken = resolveAccessToken(request.headers);
 
-    return this.authService.getCurrentUser(accessToken.token);
+    return this.authService.getCurrentUser(accessToken.token, viewAsTokenFrom(request.headers));
+  }
+
+  /** Stage 27.7: an administrator asks for a view-only look at one colleague's screens; the answer carries a short-lived token. */
+  @Post('view-as/start')
+  @AuthenticatedAccess()
+  startViewAs(@Req() request: AuthRequest, @Body() body: unknown) {
+    const accessToken = resolveAccessToken(request.headers);
+    assertValidCsrf(request.headers, request.method, accessToken.source);
+    return this.authService.startViewAs(accessToken.token, viewAsStartSchema.parse(body).userId);
+  }
+
+  @Post('view-as/end')
+  @AuthenticatedAccess()
+  endViewAs(@Req() request: AuthRequest) {
+    const accessToken = resolveAccessToken(request.headers);
+    assertValidCsrf(request.headers, request.method, accessToken.source);
+    return this.authService.endViewAs(accessToken.token, viewAsTokenFrom(request.headers));
   }
 
   @Patch('me/preferences')

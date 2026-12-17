@@ -54,6 +54,8 @@ export type CurrentUser = {
   kiosk?: boolean;
   /** PR 507: set only for an outside inspector, who opens nothing but the employee card. */
   inspector?: { visible: string[]; accessUntil: string };
+  /** Stage 27.7: set while an administrator looks at this person's screens (view only). */
+  viewAs?: { actorId: string; actorName: string };
   roles: UserRole[];
 };
 
