@@ -2467,3 +2467,23 @@
 
 .view-as-banner { position: sticky; top: 0; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; padding: 8px 16px; background: var(--color-warning-bg); color: var(--color-warning-text); border-bottom: 1px solid var(--color-border); font-size: 14px; }
 .admin-users-filters { display: grid; gap: 4px; margin-bottom: var(--space-3, 12px); }
+
+/* Stage 27.8: group rule, competencies, structure snapshots. */
+.admin-group-rule { display: grid; gap: 8px; margin: 8px 0; padding: 12px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface-muted); }
+.admin-group-rule__count { margin: 0; font-size: 13.5px; color: var(--color-text-muted); }
+.admin-competency-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.admin-competency-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); }
+.admin-competency-list small { grid-column: 1; color: var(--color-text-muted); overflow-wrap: anywhere; }
+.admin-competency-list .admin-table-actions { grid-column: 2; grid-row: 1 / span 2; }
+.admin-competency-matrix { border-collapse: collapse; min-width: 480px; }
+.admin-competency-matrix th, .admin-competency-matrix td { padding: 6px 10px; border-bottom: 1px solid var(--color-border); text-align: left; }
+.admin-competency-cell { min-width: 84px; min-height: 36px; padding: 4px 10px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text); cursor: pointer; }
+.admin-competency-cell--l1 { background: var(--color-warning-bg); color: var(--color-warning-text); }
+.admin-competency-cell--l2, .admin-competency-cell--l3 { border-color: var(--color-primary); color: var(--color-primary); font-weight: 600; }
+.admin-competency-courses { display: grid; gap: 4px; max-height: 14rem; margin: 8px 0; padding: 8px 12px; overflow: auto; border: 1px solid var(--color-border); border-radius: 8px; }
+.admin-snapshot-save { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.admin-snapshot-save input { flex: 1 1 14rem; min-width: 0; }
+.admin-snapshot-changes { display: grid; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; }
+.admin-snapshot-changes [data-kind='removed'] strong { color: var(--color-danger); }
+.admin-snapshot-changes [data-kind='added'] strong { color: var(--color-success); }
+.admin-snapshot-tree { margin-bottom: 12px; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface-muted); }

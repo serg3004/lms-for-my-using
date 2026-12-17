@@ -27,6 +27,7 @@ module.exports = {
   },
   roots: ['<rootDir>/src'],
   testPathIgnorePatterns: [
+    '/src/integration/org-insights\\.database\\.spec\\.ts$',
     '/src/integration/ai-layer\\.database\\.spec\\.ts$',
     '/src/integration/longread-exchange\\.database\\.spec\\.ts$',
     '/src/integration/longread-exercises\\.database\\.spec\\.ts$',

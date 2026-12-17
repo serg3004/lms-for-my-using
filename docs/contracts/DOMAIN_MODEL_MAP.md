@@ -38,11 +38,12 @@
 
 ## 3. Оргструктура
 
-Модели: `Group`, `GroupMember`, `ManagerGroup`, `DepartmentType`, `Department`, `DepartmentMembership`, `DepartmentManager`, `Position`, `PositionCourse`, `ReportingLine`, `OrgStructureEvent`, `OrgStructureImportPreview`, `OrgExternalReference`.
+Модели: `Group`, `GroupMember`, `ManagerGroup`, `DepartmentType`, `Department`, `DepartmentMembership`, `DepartmentManager`, `Position`, `PositionCourse`, `Competency`, `CompetencyCourse`, `PositionCompetency`, `OrgStructureSnapshot`, `ReportingLine`, `OrgStructureEvent`, `OrgStructureImportPreview`, `OrgExternalReference`.
 
 Контракт области: [`areas/org-structure.md`](./areas/org-structure.md).
 
 - Подразделение это дерево; сотрудник состоит в подразделениях, у руководителя есть зона ответственности (подразделения и группы).
+- Этап 27.8: `Group.isDynamic` и `Group.rule` (подразделение с вложенными, должность, роль, принят за N дней) делают группу динамической, состав пересчитывается при сохранении и по кнопке; `OrgStructureSnapshot` хранит имя и дерево подразделений (не больше 30 на организацию) для сравнения с текущей структурой; `Competency` (уникальное имя в организации) связана с курсами через `CompetencyCourse`, требуемый уровень 1–3 для должности хранит `PositionCompetency` (нет строки — не требуется), уровень сотрудника считается по завершённым назначениям курсов компетенции.
 - Должность связана с курсами через `PositionCourse`: это матрица требований (требование, срок в днях, архив); одна запись на (организация, должность, курс).
 - Импорт работает в два шага: предпросмотр (хранится хэшем, с отметкой применения и сроком), потом применение; каждое изменение пишет событие структуры. Внешние идентификаторы связывают записи с чужими системами.
 - Область видимости руководителя вычисляется из этих связей, а не хранится отдельно (см. модуль `manager-team-scope`).

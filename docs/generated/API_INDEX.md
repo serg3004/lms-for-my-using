@@ -269,6 +269,13 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `PATCH` | `/api/v1/checklists/{id}/public-access` | `Checklists` | `bearer` |
 | `POST` | `/api/v1/checklists/{id}/public-access/reissue` | `Checklists` | `bearer` |
 | `POST` | `/api/v1/checklists/{id}/start` | `Checklists` | `bearer` |
+| `GET` | `/api/v1/competencies` | `OrgInsights` | `bearer` |
+| `POST` | `/api/v1/competencies` | `OrgInsights` | `bearer` |
+| `GET` | `/api/v1/competencies/gaps` | `OrgInsights` | `bearer` |
+| `POST` | `/api/v1/competencies/gaps/{userId}/assign` | `OrgInsights` | `bearer` |
+| `PATCH` | `/api/v1/competencies/{id}` | `OrgInsights` | `bearer` |
+| `DELETE` | `/api/v1/competencies/{id}` | `OrgInsights` | `bearer` |
+| `PUT` | `/api/v1/competencies/{id}/positions/{positionId}` | `OrgInsights` | `bearer` |
 | `GET` | `/api/v1/courses` | `Courses` | `bearer` |
 | `POST` | `/api/v1/courses` | `Courses` | `bearer` |
 | `GET` | `/api/v1/courses/summary` | `Courses` | `bearer` |
@@ -334,6 +341,8 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/employee-card/views` | `EmployeeCard` | `bearer` |
 | `GET` | `/api/v1/groups` | `Groups` | `bearer` |
 | `POST` | `/api/v1/groups` | `Groups` | `bearer` |
+| `POST` | `/api/v1/groups/rule-preview` | `Groups` | `bearer` |
+| `POST` | `/api/v1/groups/sync-dynamic` | `Groups` | `bearer` |
 | `GET` | `/api/v1/groups/{id}` | `Groups` | `bearer` |
 | `PATCH` | `/api/v1/groups/{id}` | `Groups` | `bearer` |
 | `GET` | `/api/v1/groups/{id}/managers` | `Groups` | `bearer` |
@@ -342,6 +351,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/groups/{id}/members` | `Groups` | `bearer` |
 | `POST` | `/api/v1/groups/{id}/members` | `Groups` | `bearer` |
 | `DELETE` | `/api/v1/groups/{id}/members/{userId}` | `Groups` | `bearer` |
+| `POST` | `/api/v1/groups/{id}/sync` | `Groups` | `bearer` |
 | `GET` | `/api/v1/health` | `Health` | `public` |
 | `GET` | `/api/v1/health/live` | `Health` | `public` |
 | `GET` | `/api/v1/health/ready` | `Health` | `public` |
@@ -509,6 +519,10 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/org-structure/history` | `OrgStructureAdmin` | `bearer` |
 | `POST` | `/api/v1/org-structure/imports/commit` | `OrgStructureAdmin` | `bearer` |
 | `POST` | `/api/v1/org-structure/imports/preview` | `OrgStructureAdmin` | `bearer` |
+| `GET` | `/api/v1/org-structure/snapshots` | `OrgInsights` | `bearer` |
+| `POST` | `/api/v1/org-structure/snapshots` | `OrgInsights` | `bearer` |
+| `GET` | `/api/v1/org-structure/snapshots/{id}` | `OrgInsights` | `bearer` |
+| `DELETE` | `/api/v1/org-structure/snapshots/{id}` | `OrgInsights` | `bearer` |
 | `GET` | `/api/v1/organizations` | `Organizations` | `bearer` |
 | `POST` | `/api/v1/organizations` | `Organizations` | `bearer` |
 | `POST` | `/api/v1/organizations/register` | `Organizations` | `public` |

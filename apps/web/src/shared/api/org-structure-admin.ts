@@ -34,3 +34,54 @@ export const ORG_STRUCTURE_HISTORY_PAGE_SIZE = 25;
 export function listOrgStructureHistory(page = 1) {
   return apiRequest<{ items: OrgStructureEvent[]; total: number; page: number; pageSize: number }>(`/org-structure/history?page=${page}&pageSize=${ORG_STRUCTURE_HISTORY_PAGE_SIZE}`);
 }
+
+// Stage 27.8: dynamic groups, structure snapshots and competencies.
+export type GroupRule = { departmentId?: string; positionId?: string; role?: 'learner' | 'instructor' | 'mentor' | 'manager' | 'admin'; hiredWithinDays?: number };
+
+export function previewGroupRule(rule: GroupRule) {
+  return apiRequest<{ count: number }>('/groups/rule-preview', { method: 'POST', body: JSON.stringify({ rule }) });
+}
+export function syncDynamicGroup(groupId: string) {
+  return apiRequest<{ groups: number; joined: number; left: number }>(`/groups/${encodeURIComponent(groupId)}/sync`, { method: 'POST' });
+}
+
+type OrgSnapshotSummary = { id: string; name: string; createdAt: string };
+export type OrgSnapshotChange = { kind: 'added' | 'renamed' | 'moved' | 'removed'; departmentId: string; name: string; from?: string | null; to?: string | null };
+type OrgSnapshotDetail = OrgSnapshotSummary & { tree: { id: string; name: string; parentId: string | null }[]; changes: OrgSnapshotChange[] };
+
+export function listOrgSnapshots() {
+  return apiRequest<OrgSnapshotSummary[]>('/org-structure/snapshots');
+}
+export function createOrgSnapshot(name: string) {
+  return apiRequest<OrgSnapshotSummary>('/org-structure/snapshots', { method: 'POST', body: JSON.stringify({ name }) });
+}
+export function getOrgSnapshot(id: string) {
+  return apiRequest<OrgSnapshotDetail>(`/org-structure/snapshots/${encodeURIComponent(id)}`);
+}
+export function deleteOrgSnapshot(id: string) {
+  return apiRequest<{ deleted: boolean }>(`/org-structure/snapshots/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
+export type Competency = { id: string; name: string; courseIds: string[] };
+type CompetencyRequirement = { positionId: string; competencyId: string; level: number };
+type CompetencyGap = { userId: string; name: string; position: string; missing: { competencyId: string; name: string; required: number; current: number }[] };
+
+export function getCompetencies() {
+  return apiRequest<{ competencies: Competency[]; requirements: CompetencyRequirement[] }>('/competencies');
+}
+export function getCompetencyGaps() {
+  return apiRequest<CompetencyGap[]>('/competencies/gaps');
+}
+export function saveCompetency(input: { id?: string; name: string; courseIds: string[] }) {
+  const { id, ...body } = input;
+  return apiRequest<{ id: string }>(id ? `/competencies/${encodeURIComponent(id)}` : '/competencies', { method: id ? 'PATCH' : 'POST', body: JSON.stringify(body) });
+}
+export function deleteCompetency(id: string) {
+  return apiRequest<{ deleted: boolean }>(`/competencies/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+export function setCompetencyLevel(competencyId: string, positionId: string, level: number) {
+  return apiRequest<CompetencyRequirement>(`/competencies/${encodeURIComponent(competencyId)}/positions/${encodeURIComponent(positionId)}`, { method: 'PUT', body: JSON.stringify({ level }) });
+}
+export function assignCompetencyGaps(userId: string) {
+  return apiRequest<{ assigned: number }>(`/competencies/gaps/${encodeURIComponent(userId)}/assign`, { method: 'POST' });
+}

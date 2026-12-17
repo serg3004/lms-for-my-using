@@ -11,6 +11,7 @@ import {
   assignGroupMemberSchema,
   createGroupSchema,
   CreateGroupInput,
+  groupRulePreviewSchema,
   listGroupsQuerySchema,
   updateGroupSchema,
 } from './groups.schemas.js';
@@ -26,6 +27,24 @@ export class GroupsController {
   listGroups(@Req() request: AuthenticatedRequest, @Query() query: unknown) {
     const { status } = listGroupsQuerySchema.parse(query);
     return this.groupsService.listGroups(request.currentUser!.organizationId, status);
+  }
+
+  @Post('rule-preview')
+  @Roles(...rolePolicies.groupsWrite)
+  previewRule(@Body() body: unknown, @Req() request: AuthenticatedRequest) {
+    return this.groupsService.previewRule(request.currentUser!.organizationId, groupRulePreviewSchema.parse(body).rule);
+  }
+
+  @Post('sync-dynamic')
+  @Roles(...rolePolicies.groupsWrite)
+  syncAllDynamic(@Req() request: AuthenticatedRequest) {
+    return this.groupsService.syncDynamic(request.currentUser!.organizationId);
+  }
+
+  @Post(':id/sync')
+  @Roles(...rolePolicies.groupsWrite)
+  syncDynamicGroup(@Param('id') groupId: string, @Req() request: AuthenticatedRequest) {
+    return this.groupsService.syncDynamic(request.currentUser!.organizationId, groupId);
   }
 
   @Get(':id')
