@@ -16,9 +16,14 @@ async function fillCreateForm(page: Page, email: string, password: string) {
 
 test('admin manages users and pending invitations', async ({ page, isolatedUser }) => {
   test.setTimeout(150_000);
-  const login = await page.request.post('http://127.0.0.1:3000/api/v1/auth/login', { data: { organizationId: 'demo-company', email: 'admin@demo.com', password: 'Demo1234!' } });
-  const loginBody = await login.json();
-  const session = loginBody.data ?? loginBody;
+  let session: { accessToken: string; user: { organizationId: string } } | undefined;
+  for (let attempt = 0; attempt < 5 && !session?.user; attempt += 1) {
+    const login = await page.request.post('http://127.0.0.1:3000/api/v1/auth/login', { data: { organizationId: 'demo-company', email: 'admin@demo.com', password: 'Demo1234!' } });
+    const loginBody = await login.json();
+    session = loginBody.data ?? loginBody;
+    if (!session?.user) await page.waitForTimeout(15_000);
+  }
+  if (!session?.user) throw new Error('admin sign-in was refused five times');
   const createdDepartment = await page.request.post('http://127.0.0.1:3000/api/v1/departments', { headers: { Authorization: `Bearer ${session.accessToken}` }, data: { organizationId: session.user.organizationId, name: `Creation ${isolatedUser.externalId}` } });
   expect(createdDepartment.ok()).toBeTruthy();
   await loginAsAdmin(page);
