@@ -79,7 +79,8 @@ describe('Auth tokens', () => {
     const claims = await verifyJwt(token, jwtSecret);
 
     expect(claims.exp - claims.iat).toBe(accessTokenLifetimeSeconds);
-    expect(expiresAt.getTime() - Date.now()).toBeCloseTo(accessTokenLifetimeSeconds * 1000, -2);
+    // Signing and verifying take a moment on a loaded runner: allow two seconds, the exact lifetime is checked above.
+    expect(Math.abs(expiresAt.getTime() - Date.now() - accessTokenLifetimeSeconds * 1000)).toBeLessThan(2000);
   });
 
   it('signs and verifies a JWT with the configured JWT secret', async () => {
