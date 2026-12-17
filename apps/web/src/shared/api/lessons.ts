@@ -30,6 +30,7 @@ export type CreateLessonInput = {
   description?: string;
   type?: string;
   order?: number;
+  sectionTitle?: string | null;
   status?: string;
 };
 
@@ -38,6 +39,7 @@ export type UpdateLessonInput = {
   description?: string | null;
   type?: string;
   order?: number;
+  sectionTitle?: string | null;
   status?: string;
 };
 

@@ -19,6 +19,8 @@ export const createLessonSchema = z.object({
   description: richTextSchema(1000).optional(),
   type: lessonTypeSchema.default('text'),
   order: z.number().int().min(0).default(0),
+  /** Stage 27.5: the module of the lesson. */
+  sectionTitle: z.string().trim().min(1).max(120).nullable().optional(),
   status: lessonStatusSchema.default('draft'),
 });
 
@@ -35,6 +37,7 @@ export const updateLessonSchema = z
     description: richTextSchema(1000).nullable(),
     type: lessonTypeSchema,
     order: z.number().int().min(0),
+    sectionTitle: z.string().trim().min(1).max(120).nullable(),
     status: lessonStatusSchema,
   })
   .partial();

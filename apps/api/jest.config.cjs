@@ -19,6 +19,7 @@ module.exports = {
     '^@lms/shared/ai$': '<rootDir>/../../packages/shared/src/ai.ts',
     '^@lms/shared/longread-theme$': '<rootDir>/../../packages/shared/src/longread-theme.ts',
     '^@lms/shared/permission-catalog$': '<rootDir>/../../packages/shared/src/permission-catalog.ts',
+    '^@lms/shared/constants/course-cover$': '<rootDir>/../../packages/shared/src/constants/course-cover.ts',
     '^@lms/shared/constants/folder-colors$': '<rootDir>/../../packages/shared/src/constants/folder-colors.ts',
     '^@lms/shared/constants/roles$': '<rootDir>/../../packages/shared/src/constants/roles.ts',
     '^@lms/shared$': '<rootDir>/../../packages/shared/src/index.ts',

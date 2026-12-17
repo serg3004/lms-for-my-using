@@ -4420,6 +4420,38 @@
     }
   },
   "common": {
+    "courseCover": {
+      "title": "封面",
+      "color": {
+        "purple": "紫色",
+        "green": "绿色",
+        "blue": "蓝色",
+        "orange": "橙色",
+        "pink": "粉色",
+        "gray": "灰色"
+      },
+      "icon": {
+        "book": "书本",
+        "shield": "盾牌",
+        "briefcase": "公文包",
+        "chart": "图表",
+        "people": "人员",
+        "star": "星标"
+      },
+      "module": "模块",
+      "moduleHint": "模块名称相同的课程会放在一起",
+      "noModule": "无模块",
+      "readiness": "发布准备",
+      "check": {
+        "title": "有标题",
+        "description": "有描述",
+        "lessons": "有课程",
+        "published": "有已发布课程"
+      },
+      "open": "快速查看",
+      "openEditor": "打开编辑器",
+      "lessonsOf": "模块与课程"
+    },
     "filters": {
       "label": "筛选",
       "add": "添加筛选",

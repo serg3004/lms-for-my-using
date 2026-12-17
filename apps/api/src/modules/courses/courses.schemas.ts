@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { richTextSchema } from '@lms/shared/rich-text';
+import { COURSE_COLORS, COURSE_ICONS } from '@lms/shared/constants/course-cover';
 
 export const courseStatusSchema = z.enum(['draft', 'published', 'archived']);
 
@@ -21,6 +22,9 @@ export const createCourseSchema = z.object({
   durationMinutes: z.number().int().min(1).max(10_000).optional(),
   status: courseStatusSchema.default('draft'),
   selfEnrollmentEnabled: z.boolean().default(false),
+  /** Stage 27.5: cover colour and icon of the course card. */
+  color: z.enum(COURSE_COLORS).nullable().optional(),
+  coverIcon: z.enum(COURSE_ICONS).nullable().optional(),
   /** PR 581: the folder of the course list the course is created in; moving it later is done by the folder tools. */
   folderId: z.guid().nullable().optional(),
 });

@@ -50,6 +50,11 @@
       "development": "./src/constants/folder-colors.ts",
       "import": "./dist/constants/folder-colors.js"
     },
+    "./constants/course-cover": {
+      "types": "./src/constants/course-cover.ts",
+      "development": "./src/constants/course-cover.ts",
+      "import": "./dist/constants/course-cover.js"
+    },
     "./constants/roles": {
       "types": "./src/constants/roles.ts",
       "import": "./dist/constants/roles.js"

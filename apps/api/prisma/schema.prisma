@@ -1028,6 +1028,9 @@ model Course {
   durationMinutes       Int?               @map("duration_minutes")
   status                CourseStatus       @default(draft)
   selfEnrollmentEnabled Boolean            @default(false) @map("self_enrollment_enabled")
+  /// Stage 27.5: cover of the course card, a palette colour and an icon (null = the default look).
+  color                 String?
+  coverIcon             String?            @map("cover_icon")
   createdAt             DateTime           @default(now()) @map("created_at") @db.Timestamptz
   updatedAt             DateTime           @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt             DateTime?          @map("deleted_at") @db.Timestamptz
@@ -1082,6 +1085,8 @@ model Lesson {
   description    String?
   type           String            @default("text")
   order          Int               @default(0)
+  /// Stage 27.5: the module (section) the lesson belongs to; lessons with the same title form one module, null = no module.
+  sectionTitle   String?           @map("section_title")
   status         LessonStatus      @default(draft)
   createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime          @updatedAt @map("updated_at") @db.Timestamptz

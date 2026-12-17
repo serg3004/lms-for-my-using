@@ -83,6 +83,9 @@ export type CourseSummary = {
   category: string | null;
   durationMinutes: number | null;
   status: string;
+  /** Stage 27.5: cover of the course card. */
+  color?: string | null;
+  coverIcon?: string | null;
   createdAt: string;
   updatedAt: string;
   _count?: { lessons: number };
@@ -111,6 +114,8 @@ export type LessonSummary = {
   description: string | null;
   type: string;
   order: number;
+  /** Stage 27.5: the module of the lesson. */
+  sectionTitle?: string | null;
   status: string;
   createdAt: string;
   updatedAt: string;
