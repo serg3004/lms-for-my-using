@@ -2,9 +2,15 @@ import { Logger } from '@nestjs/common';
 
 import { isMailConfigured, sendMail } from '../../common/mail/mailer.js';
 import { PrismaService } from '../../database/prisma.service.js';
-import { resolveMessageLocale, type MessageLocale } from '../users/telegram-messages.js';
 
 const CERTIFICATE_EXPIRING_TYPE = 'certificate_expiring';
+
+type MessageLocale = 'ru' | 'en' | 'kk' | 'zh';
+
+function resolveMessageLocale(locale: string | null | undefined): MessageLocale {
+  const code = (locale ?? '').toLowerCase().slice(0, 2);
+  return code === 'en' || code === 'kk' || code === 'zh' ? code : 'ru';
+}
 
 const logger = new Logger('CertificateExpiryNotice');
 
