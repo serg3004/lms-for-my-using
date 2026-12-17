@@ -206,7 +206,7 @@
       "loadError": "Unable to load certificates.",
       "unlimited": "No limit",
       "sweep": "Check validity",
-      "swept": "{{expired}} expired, {{assignments}} repeat-pass assignments created.",
+      "swept": "{{expired}} expired, {{assignments}} repeat-pass assignments created, {{notified}} reminders sent.",
       "sweepError": "The check did not run. Try again.",
       "filterAll": "All statuses",
       "empty": "No certificates yet.",
@@ -3534,6 +3534,7 @@
       }
     },
     "team": {
+      "remindOverdue": "Remind those who are overdue",
       "eyebrow": "Employees",
       "title": "Team",
       "subtitle": "Track employee progress and results.",
@@ -3933,6 +3934,10 @@
     "markAllRead": "Mark all as read",
     "loadError": "Unable to load notifications.",
     "types": {
+      "certificate_expiring": {
+        "title": "Certificate is about to expire",
+        "message": "The certificate for the course \"{{courseTitle}}\" is valid for less than 30 more days. Take the course again."
+      },
         "longread_feedback_question": {
           "title": "Question about a longread",
           "message": "A question about “{{longreadTitle}}” — {{question}}"

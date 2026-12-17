@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1290 · Added · 30-day certificate notice, people list filter chips and saved views
+
+- RU · За 30 дней до конца срока сертификата сотрудник получает уведомление в приложении и письмо (если почта настроена), по одному разу. В списке пользователей фильтры стали чипами («Добавить фильтр»: роль, статус, поле), а набор фильтров можно сохранить как вид и открыть снова. На странице «Команда» у руководителя появилась кнопка «Напомнить просроченным».
+- EN · Thirty days before a certificate ends, the employee gets an in-app notice and an e-mail (if mail is set up), once. In the people list the filters are now chips ("Add filter": role, status, field), and a set of filters can be saved as a view and opened again. A manager's Team page has a "Remind those who are overdue" button.
+- KK · Сертификаттың мерзімі аяқталуына 30 күн қалғанда қызметкер қолданбада хабарлама мен хат (пошта бапталса) алады, бір реттен. Пайдаланушылар тізімінде сүзгілер чип болды («Сүзгі қосу»: рөл, күй, өріс), сүзгілер жиынын көрініс ретінде сақтап, қайта ашуға болады. Басшының «Команда» бетінде «Мерзімі өткендерге еске салу» түймесі пайда болды.
+- ZH · 证书到期前 30 天，员工会收到应用内通知和邮件（已配置邮件时），每张证书仅一次。用户列表的筛选改为标签（“添加筛选”：角色、状态、字段），一组筛选可保存为视图并再次打开。主管的“团队”页新增“提醒逾期人员”按钮。
+
 ## PR 1289 · Added · Course prerequisites, certificate validity and the Certificates screen
 
 - RU · У курса можно задать предпосылки (какие курсы пройти раньше), строгий порядок уроков и срок действия сертификата. Пока предпосылки не пройдены, курс закрыт для учащегося, и сервер не принимает прогресс. Просроченные сертификаты получают статус «Истёк», учащемуся автоматически назначается пересдача; новый экран «Сертификаты» показывает сроки.

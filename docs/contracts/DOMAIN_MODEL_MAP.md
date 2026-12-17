@@ -70,7 +70,7 @@
 
 Модели: `Assignment`, `Progress`, `Certificate`.
 
-- Срок сертификата: `Certificate.validUntil`, статус `expired`; просроченный сертификат продлевается на месте после нового прохождения. `Assignment.source` (`manual`, `rule`, `recert`): назначение на пересдачу создаётся фоновой проверкой сроков.
+- Срок сертификата: `Certificate.validUntil`, `Certificate.expiryNoticeAt` (когда ушло напоминание «срок заканчивается через 30 дней», один раз; при продлении сбрасывается), статус `expired`; просроченный сертификат продлевается на месте после нового прохождения. `Assignment.source` (`manual`, `rule`, `recert`): назначение на пересдачу создаётся фоновой проверкой сроков.
 
 Контракт области: [`areas/assignments-targets.md`](./areas/assignments-targets.md), [`areas/learning-progress.md`](./areas/learning-progress.md).
 

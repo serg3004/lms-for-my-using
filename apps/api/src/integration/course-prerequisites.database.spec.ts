@@ -101,8 +101,8 @@ describe('course prerequisites and certificate validity (database)', () => {
     // a year and a day later the certificate has lapsed
     const later = new Date(issued.validUntil!.getTime() + 86_400_000);
     const first = await service.sweepExpiry(organizationId, later);
-    expect(first).toEqual({ expired: 1, assignments: 1 });
-    expect(await service.sweepExpiry(organizationId, later)).toEqual({ expired: 0, assignments: 0 });
+    expect(first).toEqual({ expired: 1, assignments: 1, notified: 0 });
+    expect(await service.sweepExpiry(organizationId, later)).toEqual({ expired: 0, assignments: 0, notified: 0 });
     expect(await client.assignment.count({ where: { organizationId, courseId: valid.id, userId, source: 'recert' } })).toBe(1);
     expect((await client.certificate.findUniqueOrThrow({ where: { id: issued.id } })).status).toBe('expired');
     expect(await client.progress.count({ where: { organizationId, courseId: valid.id, userId, status: 'completed' } })).toBe(0);
@@ -125,7 +125,10 @@ describe('course prerequisites and certificate validity (database)', () => {
     await complete(soon.id, soon.lessons[1]!);
     const issued = await service.issueCertificate({ organizationId, courseId: soon.id, userId }, { id: adminId, organizationId, roles: ['admin'] });
     const nearEnd = new Date(issued.validUntil!.getTime() - 10 * 86_400_000);
-    expect(await service.sweepExpiry(organizationId, nearEnd)).toEqual({ expired: 0, assignments: 1 });
+    expect(await service.sweepExpiry(organizationId, nearEnd)).toEqual({ expired: 0, assignments: 1, notified: 1 });
+    expect(await client.notification.count({ where: { organizationId, userId, type: 'certificate_expiring' } })).toBe(1);
+    expect(await service.sweepExpiry(organizationId, nearEnd)).toEqual({ expired: 0, assignments: 0, notified: 0 });
+    expect(await client.notification.count({ where: { organizationId, userId, type: 'certificate_expiring' } })).toBe(1);
     expect((await client.certificate.findUniqueOrThrow({ where: { id: issued.id } })).status).toBe('issued');
     expect(await client.progress.count({ where: { organizationId, courseId: soon.id, userId, status: 'completed' } })).toBe(2);
   });
