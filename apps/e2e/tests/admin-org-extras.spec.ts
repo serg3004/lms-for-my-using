@@ -24,7 +24,7 @@ test('organization: dynamic group, competency and structure snapshot', async ({ 
   const competency = page.locator('dialog[open]');
   await competency.getByLabel('Название').fill(`Касса ${stamp}`);
   await competency.getByRole('button', { name: 'Сохранить' }).click();
-  await expect(page.getByText(`Касса ${stamp}`)).toBeVisible();
+  await expect(page.locator('strong', { hasText: `Касса ${stamp}` })).toBeVisible();
 
   await page.goto('/admin/org-structure-tools');
   await page.getByLabel('Название снимка').fill(`До изменений ${stamp}`);
