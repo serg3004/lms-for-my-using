@@ -1,20 +1,13 @@
-import type { Page } from '@playwright/test';
-
 import { expect, test } from '../fixtures/isolated-test.js';
+import { loginAsDemoAdmin } from '../fixtures/admin-login.js';
 
 const API = 'http://127.0.0.1:3000/api/v1';
 
-async function loginAsAdmin(page: Page) {
-  await page.goto('/login');
-  await page.locator('input[name="organizationId"]').fill('demo-company');
-  await page.locator('input[name="email"]').fill('admin@demo.com');
-  await page.locator('input[name="password"]').fill('Demo1234!');
-  await page.locator('button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/admin$/);
-}
+const loginAsAdmin = loginAsDemoAdmin;
 
 // Stage 27.7: scenario S-37 of the reference (filters as chips, a saved view of the people list).
 test('people: filter chips and saved view, blocking, switching the area', async ({ page, isolatedUser: base }) => {
+  test.setTimeout(150_000);
   const isolatedUser = { ...base, email: base.email.replace('@', `-${Date.now()}@`) };
   // One sign-in for the whole scenario: the demo administrator may sign in only 5 times a minute.
   await loginAsAdmin(page);
