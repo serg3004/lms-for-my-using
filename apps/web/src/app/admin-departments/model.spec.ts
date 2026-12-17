@@ -35,6 +35,9 @@ function department(overrides: Partial<Department> & { id: string }): Department
     name: overrides.id,
     code: null,
     description: null,
+    address: null,
+    timezone: null,
+    language: null,
     sortOrder: 0,
     status: 'active',
     directManagerMode: 'LOCAL',
@@ -194,7 +197,16 @@ describe('form helpers', () => {
       code: undefined,
       description: undefined,
       departmentTypeId: undefined,
+      address: undefined,
+      timezone: undefined,
+      language: undefined,
     });
+  });
+
+  it('keeps the place fields of a department and clears them to null on update', () => {
+    const form = { name: 'Office', code: '', description: '', departmentTypeId: '', address: ' Abay 1 ', timezone: 'Asia/Almaty', language: 'kk' };
+    expect(buildCreateDepartmentPayload('org-1', null, form)).toMatchObject({ address: 'Abay 1', timezone: 'Asia/Almaty', language: 'kk' });
+    expect(buildUpdateDepartmentPayload({ ...form, address: '', language: '' })).toMatchObject({ address: null, timezone: 'Asia/Almaty', language: null });
   });
 
   it('buildCreateDepartmentPayload omits parentId for a root department', () => {
@@ -204,7 +216,7 @@ describe('form helpers', () => {
 
   it('buildUpdateDepartmentPayload nulls out cleared optional fields', () => {
     const payload = buildUpdateDepartmentPayload({ name: 'Engineering', code: '', description: '', departmentTypeId: '' });
-    expect(payload).toEqual({ name: 'Engineering', code: null, description: null, departmentTypeId: null });
+    expect(payload).toEqual({ name: 'Engineering', code: null, description: null, departmentTypeId: null, address: null, timezone: null, language: null });
   });
 
   it('resolveDepartmentSaveErrorMessage maps 409 to the code-exists message', () => {

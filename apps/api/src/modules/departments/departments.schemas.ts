@@ -12,6 +12,16 @@ export const departmentManagerModeSchema = z.enum(['LOCAL', 'INHERIT', 'MERGE'])
 const departmentCodeSchema = z.string().trim().min(1).max(60);
 const departmentNameSchema = z.string().trim().min(1).max(160);
 const departmentDescriptionSchema = richTextSchema(1000);
+const departmentAddressSchema = z.string().trim().min(1).max(300);
+const departmentTimezoneSchema = z.string().trim().min(1).max(64).refine((value) => {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}, 'Unknown time zone');
+const departmentLanguageSchema = z.enum(['ru', 'en', 'kk', 'zh']);
 const sortOrderSchema = z.number().int().min(0).max(1_000_000);
 
 export const createDepartmentSchema = z.object({
@@ -21,6 +31,9 @@ export const createDepartmentSchema = z.object({
   name: departmentNameSchema,
   code: departmentCodeSchema.optional(),
   description: departmentDescriptionSchema.optional(),
+  address: departmentAddressSchema.optional(),
+  timezone: departmentTimezoneSchema.optional(),
+  language: departmentLanguageSchema.optional(),
   sortOrder: sortOrderSchema.default(0),
   directManagerMode: departmentManagerModeSchema.default('LOCAL'),
   functionalManagerMode: departmentManagerModeSchema.default('LOCAL'),
@@ -33,6 +46,9 @@ export const updateDepartmentSchema = z
     departmentTypeId: z.guid().nullable(),
     code: departmentCodeSchema.nullable(),
     description: departmentDescriptionSchema.nullable(),
+    address: departmentAddressSchema.nullable(),
+    timezone: departmentTimezoneSchema.nullable(),
+    language: departmentLanguageSchema.nullable(),
     sortOrder: sortOrderSchema,
   })
   .partial();

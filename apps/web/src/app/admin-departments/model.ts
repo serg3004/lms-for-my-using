@@ -163,7 +163,7 @@ export function validateDepartmentName(name: string, message: string): { name?: 
 export function buildCreateDepartmentPayload(
   organizationId: string,
   parentId: string | null,
-  form: { name: string; code: string; description: string; departmentTypeId: string },
+  form: { name: string; code: string; description: string; departmentTypeId: string; address?: string; timezone?: string; language?: string },
 ) {
   return {
     organizationId,
@@ -172,20 +172,26 @@ export function buildCreateDepartmentPayload(
     code: form.code.trim() || undefined,
     description: form.description.trim() || undefined,
     departmentTypeId: form.departmentTypeId || undefined,
+    address: form.address?.trim() || undefined,
+    timezone: form.timezone?.trim() || undefined,
+    language: form.language || undefined,
   };
 }
 
-export function buildUpdateDepartmentPayload(form: { name: string; code: string; description: string; departmentTypeId: string }) {
+export function buildUpdateDepartmentPayload(form: { name: string; code: string; description: string; departmentTypeId: string; address?: string; timezone?: string; language?: string }) {
   return {
     name: form.name.trim(),
     code: form.code.trim() || null,
     description: form.description.trim() || null,
     departmentTypeId: form.departmentTypeId || null,
+    address: form.address?.trim() || null,
+    timezone: form.timezone?.trim() || null,
+    language: form.language || null,
   };
 }
 
 export function initialDepartmentFormState() {
-  return { name: '', code: '', description: '', departmentTypeId: '' };
+  return { name: '', code: '', description: '', departmentTypeId: '', address: '', timezone: '', language: '' };
 }
 
 export function editDepartmentFormState(department: Department) {
@@ -194,6 +200,9 @@ export function editDepartmentFormState(department: Department) {
     code: department.code ?? '',
     description: department.description ?? '',
     departmentTypeId: department.departmentTypeId ?? '',
+    address: department.address ?? '',
+    timezone: department.timezone ?? '',
+    language: department.language ?? '',
   };
 }
 

@@ -63,3 +63,16 @@ export async function syncDynamicGroup(prisma: PrismaService, organizationId: st
   ]);
   return { joined: join.length, left: leave.length, total: wanted.size };
 }
+
+/** Recomputes every dynamic group of the organisation; called after people move between departments. Never throws: a failed recompute must not undo the move. */
+export async function syncAllDynamicGroups(prisma: PrismaService, organizationId: string): Promise<void> {
+  try {
+    const groups = await prisma.group.findMany({ where: { organizationId, isDynamic: true, deletedAt: null }, select: { id: true, rule: true } });
+    for (const group of groups) {
+      const rule = groupRuleSchema.safeParse(group.rule);
+      if (rule.success) await syncDynamicGroup(prisma, organizationId, group.id, rule.data);
+    }
+  } catch {
+    // The button «Пересчитать» still recomputes by hand.
+  }
+}

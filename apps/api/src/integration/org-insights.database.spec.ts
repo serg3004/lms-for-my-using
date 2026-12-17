@@ -64,6 +64,7 @@ describe('organization structure extras — database', () => {
       if (organizationId) {
         await prisma.assignment.deleteMany({ where: { organizationId } });
         await prisma.auditLog.deleteMany({ where: { organizationId } });
+        await prisma.orgStructureEvent.deleteMany({ where: { organizationId } });
         await prisma.session.deleteMany({ where: { organizationId } });
         await prisma.user.deleteMany({ where: { organizationId } });
         await prisma.organization.deleteMany({ where: { id: organizationId } });
@@ -111,9 +112,26 @@ describe('organization structure extras — database', () => {
     expect(changed.status).toBe(200);
     expect(await members()).toBe(2);
 
+    // A transfer through the API moves the person in or out of the group by itself, no button needed.
+    const moved = await call('POST', `/users/${a}/department-transfer`, { departmentId: other.id });
+    expect(moved.status).toBe(201);
+    expect(await members()).toBe(3);
+    await call('POST', `/users/${a}/department-transfer`, { departmentId: root.id });
+    expect(await members()).toBe(2);
+
     const manual = await call('POST', '/groups', { organizationId, name: 'Manual', slug: `manual-${randomUUID().slice(0, 8)}` });
     expect(manual.body.isDynamic).toBe(false);
     expect((await call('POST', `/groups/${manual.body.id}/members`, { userId: c })).status).toBe(201);
+  });
+
+  it('keeps address, time zone and language of a department', async () => {
+    const created = await call('POST', '/departments', { organizationId, name: 'Almaty office', address: 'Abay 1, Almaty', timezone: 'Asia/Almaty', language: 'kk' });
+    expect(created.status).toBe(201);
+    expect(created.body).toMatchObject({ address: 'Abay 1, Almaty', timezone: 'Asia/Almaty', language: 'kk' });
+    const cleared = await call('PATCH', `/departments/${created.body.id}`, { address: null, language: 'en' });
+    expect(cleared.body).toMatchObject({ address: null, timezone: 'Asia/Almaty', language: 'en' });
+    // The test app has no global error filter, so a bad value shows as 400 or 500, never 2xx.
+    expect((await call('PATCH', `/departments/${created.body.id}`, { timezone: 'Mars/Base' })).status).toBeGreaterThanOrEqual(400);
   });
 
   it('saves the department tree and shows what changed since', async () => {

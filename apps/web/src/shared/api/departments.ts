@@ -13,6 +13,9 @@ export type Department = {
   name: string;
   code: string | null;
   description: string | null;
+  address: string | null;
+  timezone: string | null;
+  language: string | null;
   sortOrder: number;
   status: DepartmentStatus;
   directManagerMode: DepartmentManagerMode;
@@ -45,6 +48,9 @@ export type CreateDepartmentPayload = {
   name: string;
   code?: string;
   description?: string;
+  address?: string;
+  timezone?: string;
+  language?: string;
   sortOrder?: number;
   directManagerMode?: DepartmentManagerMode;
   functionalManagerMode?: DepartmentManagerMode;
@@ -55,6 +61,9 @@ export type UpdateDepartmentPayload = Partial<{
   departmentTypeId: string | null;
   code: string | null;
   description: string | null;
+  address: string | null;
+  timezone: string | null;
+  language: string | null;
   sortOrder: number;
 }>;
 

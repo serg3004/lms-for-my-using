@@ -804,6 +804,9 @@ model Department {
   name                  String
   code                  String?
   description           String?
+  address               String?
+  timezone              String?
+  language              String?
   sortOrder             Int                    @default(0) @map("sort_order")
   status                DepartmentStatus       @default(active)
   directManagerMode     DepartmentManagerMode  @default(LOCAL) @map("direct_manager_mode")
