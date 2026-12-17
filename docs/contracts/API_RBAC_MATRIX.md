@@ -492,3 +492,5 @@ Start-page backgrounds (PR 617): `POST` and `DELETE /organizations/:id/start-bac
 Longread picture list (PR 635): `GET /lessons/:id/longread/files?kind=image` and `GET /longreads/:id/files?kind=image` use `lessonsCreate` (admin/instructor) and the `longread.edit` catalog action, like upload; the lesson route keeps the course scope, the entity route checks authorship first. A learner gets 403 (checked in `scripts/longread-files-smoke.mjs`).
 
 Longread file delete: `DELETE /lessons/:id/longread/files/:fileId` and `DELETE /longreads/:id/files/:fileId` use `lessonsCreate` (admin/instructor) and the `longread.edit` catalog action, like upload. A file that is part of a saved version answers 409; any other file of the longread, also one stuck in the check, is removed with its stored object.
+
+Stage 27.6: `GET /courses/:id/prerequisites`, `GET /courses/:id/lock` use `course.read`, `PUT /courses/:id/prerequisites` uses `course.edit` (same course scope as editing a course); `POST /certificates/expiry-sweep` is admin and manager only.
