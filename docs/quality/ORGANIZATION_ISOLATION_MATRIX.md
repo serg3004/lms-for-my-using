@@ -80,6 +80,7 @@
 | `MetricsController` | Служебные метрики / Service metrics / Қызмет метрикалары / 服务指标 |
 | `OpenApiController` | Описание API / API description / API сипаттамасы / API 说明 |
 | `OrgExternalReferencesController` | Внешние идентификаторы оргструктуры / Organization structure external references / Ұйым құрылымының сыртқы идентификаторлары / 组织结构外部引用 |
+| `OrgInsightsController` | Компетенции и снимки оргструктуры / Competencies and structure snapshots / Құзыреттер және құрылым көшірмелері / 能力与结构快照 |
 | `OrgStructureAdminController` | Администрирование оргструктуры / Organization structure administration / Ұйым құрылымын басқару / 组织结构管理 |
 | `OrganizationsController` | Регистрация и настройки организаций / Organization registration and settings / Ұйымдарды тіркеу және баптау / 组织注册与配置 |
 | `PositionCoursesController` | Связи должностей с курсами / Position-to-course mappings / Лауазымдар мен курстар байланысы / 岗位与课程关联 |
