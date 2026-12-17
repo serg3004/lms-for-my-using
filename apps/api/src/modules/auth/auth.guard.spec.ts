@@ -221,4 +221,24 @@ describe('AuthGuard with an outside inspector (PR 507)', () => {
 
     await expect(new AuthGuard(inspectorService).canActivate(createContext(request))).resolves.toBe(true);
   });
+
+  it('passes the view-as header on and lets a view-only session read but not write', async () => {
+    const seen: Array<string | undefined> = [];
+    const authService = {
+      getCurrentUser: async (_token: string, viewAs?: string) => {
+        seen.push(viewAs);
+        return { ...currentUser, viewAs: { actorId: 'a', actorName: 'Admin' } };
+      },
+    } as unknown as AuthService;
+
+    const read: AuthenticatedRequest = { headers: { authorization: 'Bearer token', 'x-view-as': 'view-token' }, method: 'GET' };
+    await expect(new AuthGuard(authService).canActivate(createContext(read))).resolves.toBe(true);
+    expect(seen).toEqual(['view-token']);
+
+    const write: AuthenticatedRequest = {
+      headers: { authorization: 'Bearer token', 'x-view-as': 'view-token', 'x-csrf-token': 'x' },
+      method: 'POST',
+    };
+    await expect(new AuthGuard(authService).canActivate(createContext(write))).rejects.toBeInstanceOf(ForbiddenException);
+  });
 });

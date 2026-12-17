@@ -34,7 +34,8 @@ describe('view as another person (view only) — database', () => {
 
   const call = (method: string, path: string, headers: Record<string, string>, body?: unknown) =>
     fetch(`${baseUrl}/api/v1${path}`, { method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
-  const json = async (response: Response) => { const body = (await response.json()) as { data?: unknown }; return (body.data ?? body) as Record<string, any>; };
+  const json = async (response: Response) => { const body = (await response.json()) as { data?: unknown }; // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return (body.data ?? body) as Record<string, any>; };
 
   beforeAll(async () => {
     assertSafeTestDatabase(process.env.DATABASE_URL, { allowExternalHost: process.env.ALLOW_EXTERNAL_TEST_DATABASE === 'true' });
