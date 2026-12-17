@@ -2465,4 +2465,5 @@
 .start-pages__dim { display: grid; gap: 0.35rem; }
 .start-pages__preview { border-radius: var(--radius-md); height: 9rem; }
 
+.view-as-banner { position: sticky; top: 0; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; padding: 8px 16px; background: var(--color-warning-bg); color: var(--color-warning-text); border-bottom: 1px solid var(--color-border); font-size: 14px; }
 .admin-users-filters { display: grid; gap: 4px; margin-bottom: var(--space-3, 12px); }

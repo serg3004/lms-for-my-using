@@ -121,6 +121,8 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/auth/refresh` | `Auth` | `public` |
 | `POST` | `/api/v1/auth/reset-password` | `Auth` | `public` |
 | `POST` | `/api/v1/auth/reset-password-request` | `Auth` | `public` |
+| `POST` | `/api/v1/auth/view-as/end` | `Auth` | `bearer` |
+| `POST` | `/api/v1/auth/view-as/start` | `Auth` | `bearer` |
 | `GET` | `/api/v1/certificates` | `Certificates` | `bearer` |
 | `POST` | `/api/v1/certificates` | `Certificates` | `bearer` |
 | `POST` | `/api/v1/certificates/expiry-sweep` | `Certificates` | `bearer` |

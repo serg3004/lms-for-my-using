@@ -22,6 +22,8 @@ export type AuditLogAction =
   | 'user.temporary_password_issued'
   | 'user.login_locked'
   | 'user.login_unlocked'
+  | 'user.view_as_started'
+  | 'user.view_as_ended'
   | 'user.sessions_revoked'
   | 'user.qr_login_approved'
   | 'user.qr_login_denied'

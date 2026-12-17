@@ -1,3 +1,4 @@
+import { clearViewAs, readViewAs } from './viewAs.js';
 import type { ApiErrorCode, ApiErrorDetail, ApiErrorResponse } from '@lms/shared/types/api';
 
 const apiBasePath = '/api/v1';
@@ -326,11 +327,20 @@ async function refreshAccessToken() {
   return refreshRequest;
 }
 
+/** Stage 27.7: while an administrator looks at a colleague's screens the view token rides on every call. */
+function withViewAs(path: string, headers: Headers) {
+  const view = readViewAs();
+  if (view && !path.startsWith('/auth/view-as/start')) headers.set('X-View-As', view.token);
+  return headers;
+}
+
+const viewAsAllowedWrites = ['/auth/view-as/end', '/auth/logout', '/auth/refresh'];
+
 async function executeApiRequest(path: string, init: RequestInit, signal: AbortSignal) {
   return fetch(`${apiBasePath}${path}`, {
     ...init,
     credentials: init.credentials ?? 'same-origin',
-    headers: buildHeaders(init),
+    headers: withViewAs(path, buildHeaders(init)),
     signal,
   });
 }
@@ -344,7 +354,19 @@ async function apiResponse(path: string, init: RequestInit, timeoutMs: number) {
   const refreshCountAtRequestStart = successfulRefreshCount;
 
   try {
+    const verb = (init.method ?? 'GET').toUpperCase();
+    if (readViewAs() && verb !== 'GET' && verb !== 'HEAD' && !viewAsAllowedWrites.some((allowed) => path.startsWith(allowed))) {
+      throw new ApiClientError('View-only mode: nothing can be changed', 403);
+    }
     let response = await executeApiRequest(path, init, signal);
+
+    if (response.status === 403 && readViewAs()) {
+      const body = await response.clone().json().catch(() => null) as { error?: { details?: { code?: string }[] } } | null;
+      if (body?.error?.details?.some((detail) => detail.code === 'VIEW_AS_ENDED') && typeof window !== 'undefined') {
+        clearViewAs();
+        window.location.assign('/admin/users');
+      }
+    }
 
     if (response.status === 401 && path !== '/auth/login' && path !== '/auth/refresh') {
       const refreshed = successfulRefreshCount > refreshCountAtRequestStart

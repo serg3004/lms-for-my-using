@@ -11,6 +11,7 @@ import { ManagerRoutes } from './routes/ManagerRoutes.js';
 import { MentorRoutes } from './routes/MentorRoutes.js';
 import { PublicRoutes } from './routes/PublicRoutes.js';
 import { SessionProvider } from '../shared/session.js';
+import { ViewAsBanner } from '../features/view-as/ViewAsBanner.js';
 
 export { getRootNavigationItems } from './navigationPolicy.js';
 
@@ -21,6 +22,7 @@ export function App() {
 
   return (
     <SessionProvider authenticated={isAuthenticatedShell}>
+    <ViewAsBanner />
     <ProtectedRoute protectedPathPrefixes={[...protectedPathPrefixes]} canAccess={canAccess}>
       <RouteErrorBoundary>
         <Suspense fallback={null}>

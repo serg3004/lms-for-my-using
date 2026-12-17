@@ -23,6 +23,7 @@ import { Badges } from './badge.js';
 import { kioskRestrictedBody } from './kiosk-routes.js';
 import { QrLogin } from './qr-login.js';
 import { EMPLOYEE_NUMBER_KEY, findUserIdByEmployeeNumber, fullNameMatches, namesMatch } from './employee-identity.js';
+import { ViewAs } from './view-as.js';
 import { createPasswordResetToken, hashPasswordResetToken, PasswordResetDelivery, passwordResetLifetimeMs } from './password-reset.js';
 
 type ActivationQr = NonNullable<IdentityActivationInput['qr']>;
@@ -89,6 +90,7 @@ export class AuthService {
   private readonly journal: LoginJournal;
   private readonly qr: QrLogin;
   private readonly badges: Badges;
+  private readonly viewAs: ViewAs;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -98,6 +100,10 @@ export class AuthService {
     this.journal = new LoginJournal(prisma);
     this.qr = new QrLogin(prisma);
     this.badges = new Badges(prisma);
+    this.viewAs = new ViewAs(prisma, async (id, organizationId) => {
+      const record = await prisma.user.findFirst({ where: { id, organizationId, deletedAt: null, status: { not: 'archived' } }, select: currentUserSelect });
+      return record ? this.withRoles(record) : null;
+    });
   }
 
   async findActiveUserByLoginIdentity(input: Pick<LoginInput, 'organizationId' | 'email'>) {
@@ -957,7 +963,21 @@ export class AuthService {
     };
   }
 
-  async getCurrentUser(accessToken: string) {
+  /** `viewAsToken`: the administrator's view-only token (header `x-view-as`); the answer is then the person it names. */
+  async getCurrentUser(accessToken: string, viewAsToken?: string) {
+    const real = await this.getSessionUser(accessToken);
+    return viewAsToken ? this.viewAs.resolve(real, viewAsToken) : real;
+  }
+
+  async startViewAs(accessToken: string, targetId: string) {
+    return this.viewAs.start(await this.getSessionUser(accessToken), targetId);
+  }
+
+  async endViewAs(accessToken: string, viewAsToken: string | undefined) {
+    return this.viewAs.end(await this.getSessionUser(accessToken), viewAsToken);
+  }
+
+  private async getSessionUser(accessToken: string) {
     try {
       const claims = await verifyJwt(accessToken);
 

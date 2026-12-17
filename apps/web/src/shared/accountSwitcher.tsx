@@ -23,6 +23,12 @@ const ROLE_LABEL_KEY: Record<UserRole, string> = {
   learner: 'learner.navLink',
 };
 
+/** The first screen of the person's main role (administrator, then instructor, mentor, manager, learner). */
+export function getHomePath(roles: UserRole[]): string {
+  const role = ROLE_ORDER.find((candidate) => roles.includes(candidate)) ?? 'learner';
+  return ROLE_HOME[role];
+}
+
 export function getActiveRole(pathname: string): UserRole | null {
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return 'admin';
   if (pathname.startsWith('/instructor')) return 'instructor';
@@ -71,6 +77,7 @@ export function AccountSwitcher() {
               {t(ROLE_LABEL_KEY[role])}
             </a>
           ))}
+          {roles.includes('admin') ? <a className="account-switcher__option" href="/admin/users" role="menuitem">{t('viewAs.menuItem')}</a> : null}
         </div>
     </Menu>
   );

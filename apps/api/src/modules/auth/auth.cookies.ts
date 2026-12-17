@@ -20,6 +20,7 @@ export type AuthHeaders = {
   authorization?: HeaderValue;
   cookie?: HeaderValue;
   [csrfHeaderName]?: HeaderValue;
+  'x-view-as'?: HeaderValue;
 };
 
 export type AuthCookieResponse = {

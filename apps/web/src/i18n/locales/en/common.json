@@ -3813,6 +3813,13 @@
   "mentor": {
     "navLink": "Mentor"
   },
+  "viewAs": {
+    "banner": "Viewing as {{name}}. Read only, nothing can be changed.",
+    "exit": "Exit view",
+    "action": "View as this person",
+    "menuItem": "View as a person…",
+    "failed": "Could not open the view. Try again."
+  },
   "accountSwitcher": {
     "button": "Switch account"
   },
