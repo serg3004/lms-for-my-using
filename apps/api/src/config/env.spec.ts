@@ -89,6 +89,12 @@ describe('API environment validation', () => {
     ).toThrow(/NODE_ENV/);
   });
 
+  it('allows a higher per-account sign-in budget only under NODE_ENV=test', () => {
+    const base = { DATABASE_URL: validDatabaseUrl, JWT_SECRET: validJwtSecret, E2E_ACCOUNT_RATE_LIMIT_FACTOR: '4' };
+    expect(loadApiEnv({ ...base, NODE_ENV: 'test' }).E2E_ACCOUNT_RATE_LIMIT_FACTOR).toBe(4);
+    expect(() => loadApiEnv({ ...base, NODE_ENV: 'development' })).toThrow(/E2E_ACCOUNT_RATE_LIMIT_FACTOR.*only when NODE_ENV=test/);
+  });
+
   it('requires an explicit trusted proxy policy in production', () => {
     expect(() =>
       loadApiEnv({

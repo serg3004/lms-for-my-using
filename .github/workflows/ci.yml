@@ -507,6 +507,8 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/lms_test?schema=public
       NODE_ENV: test
       JWT_SECRET: e2e-only-jwt-secret-at-least-32-characters
+      # The demo administrator signs in from many specs of a shard; the budget of 10 sign-ins per 15 minutes is for people, not for tests.
+      E2E_ACCOUNT_RATE_LIMIT_FACTOR: '5'
 
     steps:
       - name: Checkout

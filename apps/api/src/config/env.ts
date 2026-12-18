@@ -40,6 +40,8 @@ const apiEnvSchema = z
       .regex(/^[a-zA-Z0-9_-]+$/)
       .default(DEFAULT_RATE_LIMIT_NAMESPACE),
     ALLOW_IN_MEMORY_RATE_LIMIT: z.enum(['true']).optional(),
+    // Browser tests sign the same demo account in from many specs; only NODE_ENV=test may raise the per-account sign-in budget.
+    E2E_ACCOUNT_RATE_LIMIT_FACTOR: z.coerce.number().int().min(1).max(10).optional(),
     SENTRY_DSN: z.string().url().optional(),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
     METRICS_BEARER_TOKEN: z.string().min(32).optional(),
@@ -48,6 +50,13 @@ const apiEnvSchema = z
     TRUST_PROXY: z.string().trim().min(1).optional(),
   })
   .superRefine((env, context) => {
+    if (env.E2E_ACCOUNT_RATE_LIMIT_FACTOR !== undefined && env.NODE_ENV !== 'test') {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['E2E_ACCOUNT_RATE_LIMIT_FACTOR'],
+        message: 'is allowed only when NODE_ENV=test',
+      });
+    }
     if (env.NODE_ENV === 'production' && env.TRUST_PROXY === undefined) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
