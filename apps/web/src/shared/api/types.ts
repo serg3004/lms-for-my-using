@@ -329,6 +329,8 @@ export type AssessmentAttemptSummary = {
   reportAvailable?: boolean;
   effectiveResult?: EffectiveAssessmentResult;
   lockedAnswers?: CreateAttemptAnswerInput[];
+  /** 27.11: reviewer comments on answers sent back for rework. */
+  returned?: { questionId: string; comment: string }[];
   id: string;
   organizationId: string;
   assessmentId: string;

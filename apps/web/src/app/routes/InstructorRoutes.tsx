@@ -15,6 +15,7 @@ const InstructorDashboardPage = lazy(() => import('../InstructorDashboardPage.js
 const InstructorCoursesPage = lazy(() => import('../InstructorCoursesPage.js').then((m) => ({ default: m.InstructorCoursesPage })));
 const InstructorCourseFormPage = lazy(() => import('../InstructorCourseFormPage.js').then((m) => ({ default: m.InstructorCourseFormPage })));
 const InstructorCourseStudentsPage = lazy(() => import('../InstructorCourseStudentsPage.js').then((m) => ({ default: m.InstructorCourseStudentsPage })));
+const InstructorReviewsPage = lazy(() => import('../ReviewQueuePage.js').then((m) => ({ default: m.InstructorReviewsPage })));
 const InstructorChecklistReviewsPage = lazy(() => import('../InstructorChecklistReviewsPage.js').then((m) => ({ default: m.InstructorChecklistReviewsPage })));
 const InstructorChecklistSessionsPage = lazy(() => import('../InstructorChecklistSessionsPage.js').then((m) => ({ default: m.InstructorChecklistSessionsPage })));
 const AllSessionsPage = lazy(() => import('../AdminChecklistSessionsPage.js').then((m) => ({ default: () => <m.AdminChecklistSessionsPage variant="observer" /> })));
@@ -45,6 +46,7 @@ export function InstructorRoutes() {
       <Route path="courses/new" element={<InstructorCourseFormPage mode="create" />} />
       <Route path="courses/:courseId/edit" element={<CourseEditRoute />} />
       <Route path="courses/:courseId/students" element={<CourseStudentsRoute />} />
+      <Route path="reviews" element={<InstructorReviewsPage />} />
       <Route path="checklists" element={<InstructorChecklistReviewsPage />} />
       <Route path="checklists/analytics" element={<AnalyticsPage />} />
       <Route path="checklists/sheet-analytics" element={<SheetAnalyticsPage />} />

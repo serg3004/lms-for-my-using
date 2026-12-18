@@ -198,6 +198,44 @@
     "brandSub": "Learning Platform"
   },
   "admin": {
+    "reviews": {
+      "tab": { "pending": "Waiting for review", "reviewed": "Reviewed" },
+      "source": { "all": "All sources", "assessment": "Test answer", "checklist": "Checklist", "assessmentPlural": "Test answers", "checklistPlural": "Checklists" },
+      "eyebrow": "Management",
+      "title": "Review of works",
+      "subtitle": "Free-text test answers and submitted checklists that wait for your decision.",
+      "loading": "Loading works to check...",
+      "sessionExpired": "Your session expired. Sign in again.",
+      "loadError": "Unable to load the works to check.",
+      "tabsLabel": "Works to check",
+      "searchLabel": "Search works",
+      "searchPlaceholder": "Learner, test or answer",
+      "sourceLabel": "Source",
+      "partial": "Some works are not shown: your role cannot see one of the sources.",
+      "saved": "The score is saved. The learner will see it.",
+      "saveError": "Unable to save the score. Check the score and try again.",
+      "returnButton": "Return for rework",
+      "returned": "The answer is sent back. The learner got a notification and can answer again.",
+      "returnError": "Unable to send the answer back. Try again.",
+      "returnNeedComment": "To send the answer back, write what to improve in the comment.",
+      "emptyPendingTitle": "Everything is checked",
+      "emptyPending": "New works will appear here as soon as learners send them.",
+      "emptyReviewedTitle": "Nothing here yet",
+      "emptyReviewed": "Works you have checked will appear here.",
+      "unknownPerson": "Unknown learner",
+      "scoreLine": "Score: {{score}} of {{max}}",
+      "passed": "Passed",
+      "notPassed": "Not passed",
+      "waiting": "waiting {{days}} d.",
+      "done": "Checked",
+      "check": "Check",
+      "dialogTitle": "Check the answer",
+      "scoreLabel": "Score, points (0–{{max}})",
+      "commentLabel": "Comment to the learner",
+      "commentPlaceholder": "What went well and what to improve",
+      "cancel": "Cancel",
+      "save": "Save score"
+    },
     "assignmentsView": {
       "actionError": "The action failed. Try again.",
       "assignMore": "Assign more",
@@ -630,6 +668,7 @@
     "eyebrow": "Administrator",
     "sidebarLabel": "Admin navigation",
     "nav": {
+      "reviews": "Review of works",
       "competencies": "Competencies",
       "assignmentRules": "Auto-assignment",
       "sectionMain": "Main",
@@ -3472,6 +3511,8 @@
       "defaultSaved": "Default theme saved."
     },
     "saveInterrupted": "Saving was interrupted. Your answers are still in this browser. Retry when you are back online.",
+    "returnedTitle": "The answer was returned for rework",
+    "returnedBody": "The reviewer returned your answer for rework. Fix your answers and submit the test again.",
     "retrySave": "Retry",
     "timeEnded": "Time is up. The attempt ended without a passing result.",
     "answeredCount": "{{count}} of {{total}} answered",
@@ -4207,6 +4248,10 @@
       "assessment_due_soon": {
         "title": "Assessment deadline approaching",
         "message": "Complete {{assessmentTitle}} before the deadline."
+      },
+      "assessment_returned": {
+        "title": "Test returned for rework",
+        "message": "Test “{{assessmentTitle}}” was returned for rework: {{comment}}"
       },
       "assessment_review_due": {
         "title": "Review is overdue",

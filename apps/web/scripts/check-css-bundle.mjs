@@ -49,7 +49,8 @@ const assetDirectory = new URL('../dist/assets/', import.meta.url);
 // Bumped 178 KiB -> 182 KiB: the block gallery dialog with icon tiles, own colours of a longread (page, text, headings) and the redrawn characters.
 // Bumped 182 KiB -> 184 KiB in stage 27.8: dynamic group rule, competency matrix and the structure snapshots card (~2 KB); stages 27.1-27.7 used the old room.
 // Bumped 184 KiB -> 190 KiB in stage 27.10: the assignments calendar, the by-course cards, the status tiles and the results histogram (~4.6 KB).
-const maximumCssBytes = 190 * 1024;
+// Bumped 190 KiB -> 192 KiB in stage 27.11: the review of works screen (cards, tab bar, score window, ~2.3 KB).
+const maximumCssBytes = 192 * 1024;
 
 const cssAssets = (await readdir(assetDirectory)).filter((file) => file.endsWith('.css'));
 

@@ -31,6 +31,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/assessment-images/{id}/content` | `AssessmentImages` | `bearer` |
 | `GET` | `/api/v1/assessment-reviews` | `AssessmentAttempts` | `bearer` |
 | `POST` | `/api/v1/assessment-reviews/{id}` | `AssessmentAttempts` | `bearer` |
+| `POST` | `/api/v1/assessment-reviews/{id}/return` | `AssessmentAttempts` | `bearer` |
 | `GET` | `/api/v1/assessments` | `Assessments` | `bearer` |
 | `POST` | `/api/v1/assessments` | `Assessments` | `bearer` |
 | `PATCH` | `/api/v1/assessments/default-theme` | `Assessments` | `bearer` |

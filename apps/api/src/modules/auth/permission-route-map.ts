@@ -22,6 +22,7 @@ export const permissionRouteMap: Readonly<Record<string, readonly PermissionActi
   'AssessmentAttemptsController.previewAttempt': ['assessment.author'],
   'AssessmentAttemptsController.reviewQueue': ['assessment.answer.review'],
   'AssessmentAttemptsController.reviewAnswer': ['assessment.answer.review'],
+  'AssessmentAttemptsController.returnAnswer': ['assessment.answer.review'],
   'AssessmentAttemptsController.recordAnswer': ['assessment.attempt.start'],
   'AssessmentAttemptsController.saveAnalyticsLayout': ['assessment.attempt.read'],
   'AssessmentAttemptsController.startAttempt': ['assessment.attempt.start'],
