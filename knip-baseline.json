@@ -71,7 +71,6 @@
       ["exports", "apps/api/src/common/folder-share.ts", "SHAREABLE_ROLES"],
       ["exports", "apps/api/src/common/login-protection.ts", "defaultLoginProtection"],
       ["exports", "apps/api/src/common/middleware/api-hardening.ts", "DEFAULT_PUBLIC_CHECKLIST_RATE_LIMITS"],
-      ["exports", "apps/api/src/common/middleware/api-hardening.ts", "DEFAULT_SENSITIVE_RATE_LIMIT_POLICY"],
       ["types", "apps/api/src/common/middleware/api-hardening.ts", "RateLimitMode"],
       ["types", "apps/api/src/common/middleware/api-hardening.ts", "RateLimitObservability"],
       ["exports", "apps/api/src/common/no-email.ts", "NO_EMAIL_DOMAIN"],

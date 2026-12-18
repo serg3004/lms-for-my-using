@@ -17,6 +17,7 @@
 | `assessment-attempts` | 8 | [`areas/assessments.md`](./areas/assessments.md) | Attempt / Попытка | `lms_assessment_attempts_total` |
 | `assessment-questions` | 8 | [`areas/assessments.md`](./areas/assessments.md) | Question type / Тип вопроса | `HTTP` |
 | `assessments` | 8 | [`areas/assessments.md`](./areas/assessments.md) | Assessment / Тест | `HTTP` |
+| `assignment-rules` | 6 | [`areas/assignments-targets.md`](./areas/assignments-targets.md) | Assignment rule / Правило автоназначения | `HTTP` |
 | `assignments` | 6 | [`areas/assignments-targets.md`](./areas/assignments-targets.md) | Assignment / Назначение | `HTTP` |
 | `audit-log` | 12 | [`areas/access-audit.md`](./areas/access-audit.md) | Audit log / Журнал аудита | `HTTP` |
 | `auth` | 2 | [`AUTH_SESSION_STORE_DESIGN.md`](./AUTH_SESSION_STORE_DESIGN.md) | Session / Сессия входа | `lms_auth_login_protection_total` |

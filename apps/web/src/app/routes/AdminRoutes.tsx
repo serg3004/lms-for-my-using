@@ -32,6 +32,7 @@ const AdminLessonsPage = lazy(() => import('../AdminLessonsPage.js').then((m) =>
 const AdminMaterialLibraryPage = lazy(() => import('../AdminMaterialLibraryPage.js').then((m) => ({ default: m.AdminMaterialLibraryPage })));
 const AdminMaterialsPage = lazy(() => import('../AdminMaterialsPage.js').then((m) => ({ default: m.AdminMaterialsPage })));
 const AdminPositionCoursesPage = lazy(() => import('../AdminPositionCoursesPage.js').then((m) => ({ default: m.AdminPositionCoursesPage })));
+const AdminAssignmentRulesPage = lazy(() => import('../AdminAssignmentRulesPage.js').then((m) => ({ default: m.AdminAssignmentRulesPage })));
 const AdminCompetenciesPage = lazy(() => import('../AdminCompetenciesPage.js').then((m) => ({ default: m.AdminCompetenciesPage })));
 const AdminPositionsPage = lazy(() => import('../AdminPositionsPage.js').then((m) => ({ default: m.AdminPositionsPage })));
 const AdminResultsCertificatesPage = lazy(() => import('../AdminResultsCertificatesPage.js').then((m) => ({ default: m.AdminResultsCertificatesPage })));
@@ -67,6 +68,7 @@ export function AdminRoutes() {
     <Route path="/admin/departments/:id/users" element={<AdminDepartmentUsersPage />} />
     <Route path="/admin/competencies" element={<AdminCompetenciesPage />} />
     <Route path="/admin/positions" element={<AdminPositionsPage />} />
+    <Route path="/admin/assignment-rules" element={<AdminAssignmentRulesPage />} />
     <Route path="/admin/position-courses" element={<AdminPositionCoursesPage />} />
     <Route path="/admin/appearance" element={<AdminThemeSettingsPage />} />
     <Route path="/admin/ai" element={<AdminAiPage />} />

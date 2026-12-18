@@ -261,6 +261,11 @@ export function createSecurityHeadersMiddleware(): Middleware {
   };
 }
 
+/** Browser tests only (NODE_ENV=test, checked in env.ts): raises the per-account budgets, never the address or global ones. */
+export function scaleAccountRateLimits(policy: SensitiveRateLimitPolicy, factor: number): SensitiveRateLimitPolicy {
+  return { ...policy, account: policy.account.map((rule) => ({ ...rule, maxRequests: rule.maxRequests * factor })) };
+}
+
 export function createSensitiveRouteRateLimitMiddleware(
   store?: RateLimitStore,
   policy: SensitiveRateLimitPolicy = DEFAULT_SENSITIVE_RATE_LIMIT_POLICY,

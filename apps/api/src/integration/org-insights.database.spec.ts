@@ -62,6 +62,8 @@ describe('organization structure extras — database', () => {
   afterAll(async () => {
     try {
       if (organizationId) {
+        await prisma.assignmentRuleRun.deleteMany({ where: { organizationId } });
+        await prisma.assignmentRule.deleteMany({ where: { organizationId } });
         await prisma.positionCourse.deleteMany({ where: { organizationId } });
         await prisma.assignment.deleteMany({ where: { organizationId } });
         await prisma.auditLog.deleteMany({ where: { organizationId } });
@@ -172,6 +174,71 @@ describe('organization structure extras — database', () => {
     expect(history).toHaveLength(2);
     expect(history.find((row) => row.departmentId === from.id)?.effectiveTo).not.toBeNull();
     expect(history.find((row) => row.departmentId === to.id)?.effectiveTo).toBeNull();
+  });
+
+  // S-34: a rule assigns its courses on a move, once, with a due date; «unassign» takes unfinished ones back.
+  it('S-34: a rule assigns courses on a transfer without duplicates and takes them back when the person no longer fits', async () => {
+    const shop = await prisma.department.create({ data: { organizationId, name: 'Rule shop' } });
+    const other = await prisma.department.create({ data: { organizationId, name: 'Rule other' } });
+    const cashier = await prisma.position.create({ data: { organizationId, code: `RC-${randomUUID().slice(0, 6)}`, title: 'Rule cashier' } });
+    const course = await prisma.course.create({ data: { organizationId, title: 'Cash on transfer', slug: `rule-${randomUUID().slice(0, 8)}`, status: 'published' } });
+    const draft = await prisma.course.create({ data: { organizationId, title: 'Draft course', slug: `rule-d-${randomUUID().slice(0, 8)}`, status: 'draft' } });
+    const user = await createUser('ruled', 'learner');
+    await place(user, other.id);
+
+    const created = await call('POST', '/assignment-rules', { name: 'Cashier on transfer', trigger: 'move', positionId: cashier.id, departmentId: shop.id, dueDays: 10, unassign: true, courseIds: [course.id, draft.id] });
+    expect(created.status).toBe(201);
+    expect(created.body).toMatchObject({ name: 'Cashier on transfer', dueDays: 10, unassign: true, enabled: true });
+    expect(created.body.courses).toHaveLength(2);
+    expect((await call('POST', '/assignment-rules', { name: 'No courses', courseIds: [] })).status).toBeGreaterThanOrEqual(400);
+
+    const preview = await call('POST', '/assignment-rules/preview', { departmentId: shop.id, positionId: cashier.id });
+    expect(preview.body.count).toBe(0);
+
+    const held = async () => prisma.assignment.findMany({ where: { organizationId, userId: user, courseId: course.id, deletedAt: null }, orderBy: { createdAt: 'asc' } });
+
+    expect((await call('POST', `/users/${user}/department-transfer`, { departmentId: shop.id, positionId: cashier.id })).status).toBe(201);
+    const first = await held();
+    expect(first).toHaveLength(1);
+    expect(first[0]).toMatchObject({ source: 'rule', status: 'assigned' });
+    const days = Math.round((first[0]!.dueAt!.getTime() - first[0]!.createdAt.getTime()) / 86_400_000);
+    expect(days).toBe(10);
+    // The draft course is never assigned.
+    expect(await prisma.assignment.count({ where: { organizationId, userId: user, courseId: draft.id } })).toBe(0);
+
+    // A repeat run and a second move into the same place do not duplicate.
+    const rerun = await call('POST', '/assignment-rules/run');
+    expect(rerun.status).toBe(201);
+    expect(rerun.body.assigned).toBe(0);
+    expect(await held()).toHaveLength(1);
+
+    // Moving away: the unfinished course of the rule is cancelled.
+    expect((await call('POST', `/users/${user}/department-transfer`, { departmentId: other.id })).status).toBe(201);
+    expect((await held())[0]!.status).toBe('cancelled');
+
+    const log = (await call('GET', '/assignment-rules')).body as { runs: Array<{ trigger: string; assigned: number; removed: number }>; rules: Array<{ reached: number }> };
+    expect(log.runs.some((run) => run.trigger === 'move' && run.assigned === 1)).toBe(true);
+    expect(log.runs.some((run) => run.trigger === 'move' && run.removed === 1)).toBe(true);
+    expect(log.runs.some((run) => run.trigger === 'manual')).toBe(true);
+    expect(log.rules[0]!.reached).toBeGreaterThanOrEqual(1);
+
+    // Switched off and deleted rules stop working; deleting keeps what was already assigned.
+    const ruleId = created.body.id as string;
+    expect((await call('PATCH', `/assignment-rules/${ruleId}`, { enabled: false })).body.enabled).toBe(false);
+    expect((await call('DELETE', `/assignment-rules/${ruleId}`)).status).toBe(200);
+    expect((await held())).toHaveLength(1);
+  });
+
+  it('S-34: a rule for new employees gives its course when the account is created', async () => {
+    const course = await prisma.course.create({ data: { organizationId, title: 'Welcome', slug: `welcome-${randomUUID().slice(0, 8)}`, status: 'published' } });
+    const created = await call('POST', '/assignment-rules', { name: 'Welcome for learners', trigger: 'join', role: 'learner', dueDays: 7, courseIds: [course.id] });
+    expect(created.status).toBe(201);
+    const made = await call('POST', '/users', { organizationId, email: `joiner-${randomUUID().slice(0, 8)}@example.test`, password: 'Sturdy-Pass-12345!', firstName: 'New', lastName: 'Joiner', role: 'learner' });
+    if (made.status !== 201) throw new Error(JSON.stringify(made.body));
+    const got = await prisma.assignment.findMany({ where: { organizationId, userId: made.body.id as string, courseId: course.id } });
+    expect(got).toHaveLength(1);
+    expect(got[0]!.source).toBe('rule');
+    await call('DELETE', `/assignment-rules/${created.body.id}`);
   });
 
   it('keeps address, time zone and language of a department', async () => {

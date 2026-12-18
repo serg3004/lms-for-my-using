@@ -2,6 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { Prisma } from '@prisma/client';
 
 import { PrismaService } from '../../database/prisma.service.js';
+import { applyRulesAfterChange } from '../assignment-rules/public.js';
 import { syncAllDynamicGroups } from '../groups/public.js';
 import { newOperationId, recordOrgStructureEvent, runSerializableWithRetry } from '../departments/public.js';
 import { BulkTransferInput, CreateDepartmentMembershipInput, DepartmentTransferInput, ListDepartmentUsersQuery } from './department-memberships.schemas.js';
@@ -117,11 +118,19 @@ export class DepartmentMembershipsService {
     });
   }
 
-  /** Stage 27.8: people moved, so dynamic groups are recomputed right away. */
+  /** Stage 27.8: people moved, so dynamic groups are recomputed right away. Stage 27.9: and the course rules run. */
   async createMembership(input: CreateDepartmentMembershipInput, actorId: string | null) {
+    const trigger = await this.ruleTrigger(input.organizationId, input.userId);
     const result = await this.createMembershipCore(input, actorId);
     await syncAllDynamicGroups(this.prisma, input.organizationId);
+    if (input.isPrimary) await applyRulesAfterChange(this.prisma, input.organizationId, input.userId, trigger);
     return result;
+  }
+
+  /** A person who never had a department is «new» for the rules; anyone else «moved». */
+  private async ruleTrigger(organizationId: string, userId: string): Promise<'join' | 'move'> {
+    const before = await this.prisma.departmentMembership.count({ where: { organizationId, userId } });
+    return before === 0 ? 'join' : 'move';
   }
 
   private async createMembershipCore(input: CreateDepartmentMembershipInput, actorId: string | null) {
@@ -195,8 +204,10 @@ export class DepartmentMembershipsService {
   /** Transfer = close the user's current primary membership (if any) + create a new one, atomically. */
   /** Stage 27.8: people moved, so dynamic groups are recomputed right away. */
   async transferPrimaryDepartment(userId: string, organizationId: string, input: DepartmentTransferInput, actorId: string | null) {
+    const trigger = await this.ruleTrigger(organizationId, userId);
     const result = await this.transferPrimaryDepartmentCore(userId, organizationId, input, actorId);
     await syncAllDynamicGroups(this.prisma, organizationId);
+    await applyRulesAfterChange(this.prisma, organizationId, userId, trigger);
     return result;
   }
 
@@ -254,8 +265,11 @@ export class DepartmentMembershipsService {
   /** Bulk transfer = the same close-old-primary + create-new-primary move, applied to every user in one transaction. */
   /** Stage 27.8: people moved, so dynamic groups are recomputed right away. */
   async bulkTransfer(departmentId: string, organizationId: string, input: BulkTransferInput, actorId: string | null) {
+    const triggers = new Map<string, 'join' | 'move'>();
+    for (const userId of input.userIds) triggers.set(userId, await this.ruleTrigger(organizationId, userId));
     const result = await this.bulkTransferCore(departmentId, organizationId, input, actorId);
     await syncAllDynamicGroups(this.prisma, organizationId);
+    for (const [userId, trigger] of triggers) await applyRulesAfterChange(this.prisma, organizationId, userId, trigger);
     return result;
   }
 

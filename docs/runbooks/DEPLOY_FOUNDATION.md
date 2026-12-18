@@ -124,6 +124,8 @@ This permits startup without Redis but degrades protection to per-process in-mem
 
 If Redis was configured and later becomes unavailable at runtime, sensitive routes fail closed with retryable `503 RATE_LIMIT_UNAVAILABLE`; they do not switch to the local fallback. Configured Redis failure also makes readiness fail. See `docs/contracts/RATE_LIMIT_FAILURE_POLICY.md`.
 
+`E2E_ACCOUNT_RATE_LIMIT_FACTOR` (1–10) multiplies only the per-account sign-in budgets and exists for the browser tests of CI. The API refuses to start with it unless `NODE_ENV=test`, so never set it on a stand or in production.
+
 ---
 
 ## 8. Staging model

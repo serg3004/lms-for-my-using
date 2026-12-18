@@ -22,6 +22,10 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `AssessmentPlacement` |
 | `AssessmentQuestion` |
 | `Assignment` |
+| `AssignmentRule` |
+| `AssignmentRuleCourse` |
+| `AssignmentRuleGrant` |
+| `AssignmentRuleRun` |
 | `AuditLog` |
 | `BadgeScanLog` |
 | `Certificate` |

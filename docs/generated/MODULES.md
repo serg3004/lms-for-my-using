@@ -10,6 +10,7 @@ Canonical owner: `apps/api/src/app.module.ts`.
 | `AssessmentAttemptsModule` |
 | `AssessmentQuestionsModule` |
 | `AssessmentsModule` |
+| `AssignmentRulesModule` |
 | `AssignmentsModule` |
 | `AuditLogModule` |
 | `AuthModule` |

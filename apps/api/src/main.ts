@@ -12,6 +12,8 @@ import {
   createRedisRateLimitStore,
   createSecurityHeadersMiddleware,
   createSensitiveRouteRateLimitMiddleware,
+  DEFAULT_SENSITIVE_RATE_LIMIT_POLICY,
+  scaleAccountRateLimits,
 } from './common/middleware/api-hardening.js';
 import { handleStartupError } from './common/startup.js';
 import { createTelemetryContextMiddleware } from './common/telemetry/telemetry-context.js';
@@ -81,7 +83,12 @@ async function bootstrap(): Promise<void> {
 
   app.use(createSecurityHeadersMiddleware());
   app.use(
-    createSensitiveRouteRateLimitMiddleware(rateLimitStore, undefined, {
+    createSensitiveRouteRateLimitMiddleware(
+      rateLimitStore,
+      apiEnv.E2E_ACCOUNT_RATE_LIMIT_FACTOR
+        ? scaleAccountRateLimits(DEFAULT_SENSITIVE_RATE_LIMIT_POLICY, apiEnv.E2E_ACCOUNT_RATE_LIMIT_FACTOR)
+        : undefined,
+      {
       observability: redis
         ? {
             recordRequest(mode, route) {

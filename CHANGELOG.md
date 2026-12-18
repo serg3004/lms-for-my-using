@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1293 · Added · Automatic assignment of courses by rules
+
+- RU · Новый экран «Автоназначение» в «Организационной структуре»: правило определяет, кому и когда назначить курсы (новому сотруднику, при переводе или в обоих случаях; подразделение с вложенными, должность, роль; срок в днях). Один курс одному человеку повторно не назначается, а после перевода правило может отменить непройденные курсы. Кнопка «Применить сейчас» проверяет всех сотрудников, журнал показывает последние запуски.
+- EN · A new "Auto-assignment" screen in "Organizational structure": a rule decides who gets which courses and when (a new employee, on a transfer, or both; department with sub-departments, position, role; a term in days). A course is never assigned to the same person twice, and after a transfer the rule can cancel unfinished courses. "Apply now" checks everyone and the log shows the latest runs.
+- KK · «Ұйымдық құрылымда» жаңа «Автотағайындау» экраны: ереже кімге және қашан курс тағайындалатынын анықтайды (жаңа қызметкер, ауыстыру немесе екеуі де; ішкі бөлімдері бар бөлім, лауазым, рөл; күнмен берілген мерзім). Бір курс бір адамға екі рет тағайындалмайды, ал ауыстырудан кейін ереже аяқталмаған курстарды тоқтата алады. «Қазір қолдану» барлық қызметкерді тексереді, журнал соңғы іске қосуларды көрсетеді.
+- ZH · 在“组织结构”中新增“自动分配”页面：规则决定谁在何时获得哪些课程（新员工、调动或两者；含下级的部门、职位、角色；以天计的期限）。同一课程不会重复分配给同一个人，调动后规则可取消未完成的课程。“立即应用”会检查所有人，日志显示最近的运行。
+
 ## PR 1292 · Added · Dynamic groups, saved structure snapshots and competencies
 
 - RU · Группу можно собирать автоматически по правилу (подразделение с вложенными, должность, роль, срок с приёма): люди входят и выходят сами, число подходящих видно сразу. На вкладке «Импорт и история» можно сохранить дерево подразделений и потом увидеть, что добавили, переименовали, переместили или удалили. Новая вкладка «Компетенции»: компетенции с курсами, требуемый уровень по должностям и список пробелов с кнопкой «Назначить курсы». У подразделения есть адрес, часовой пояс и язык, а динамические группы пересчитываются сами при переводе сотрудника.

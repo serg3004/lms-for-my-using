@@ -446,6 +446,8 @@ model Organization {
   positionCourses            PositionCourse[]
   orgSnapshots               OrgStructureSnapshot[]
   competencies               Competency[]
+  assignmentRules            AssignmentRule[]
+  assignmentRuleRuns         AssignmentRuleRun[]
   competencyCourses          CompetencyCourse[]
   positionCompetencies       PositionCompetency[]
   orgStructureEvents         OrgStructureEvent[]
@@ -521,6 +523,7 @@ model OrganizationTheme {
 }
 
 model User {
+  assignmentRuleGrants AssignmentRuleGrant[] @relation("AssignmentRuleGrantUser")
   id                         String                     @id @default(uuid()) @db.Uuid
   organizationId             String                     @map("organization_id") @db.Uuid
   email                      String
@@ -821,6 +824,7 @@ model Department {
   memberships           DepartmentMembership[]
   managers              DepartmentManager[]
   assignments           Assignment[]
+  assignmentRules       AssignmentRule[]
 
   @@unique([id, organizationId])
   @@index([organizationId, parentId, status, sortOrder])
@@ -877,6 +881,7 @@ model Position {
   memberships     DepartmentMembership[]
   positionCourses PositionCourse[]
   competencies    PositionCompetency[]
+  assignmentRules AssignmentRule[]
 
   @@unique([id, organizationId])
   @@unique([organizationId, code])
@@ -1050,6 +1055,7 @@ model Course {
   /// Stage 27.6: months a certificate of this course stays valid (null = unlimited).
   certValidMonths       Int?               @map("cert_valid_months")
   prerequisites         CoursePrerequisite[] @relation("CoursePrerequisiteCourse")
+  assignmentRuleCourses AssignmentRuleCourse[]
   requiredBy            CoursePrerequisite[] @relation("CoursePrerequisiteRequired")
   createdAt             DateTime           @default(now()) @map("created_at") @db.Timestamptz
   updatedAt             DateTime           @updatedAt @map("updated_at") @db.Timestamptz
@@ -1264,6 +1270,7 @@ model Assignment {
   /// PR 581: the folder of the assignment list (scope `assignment`); null = the root level.
   folderId String?        @map("folder_id") @db.Uuid
   folder   LibraryFolder? @relation("AssignmentFolder", fields: [organizationId, folderId], references: [organizationId, id], onDelete: Restrict)
+  ruleGrants AssignmentRuleGrant[]
 
   @@index([organizationId, departmentId])
   @@index([dueAt])
@@ -3225,4 +3232,81 @@ model PositionCompetency {
   @@id([positionId, competencyId])
   @@index([competencyId])
   @@map("position_competencies")
+}
+
+/// Stage 27.9: a rule that assigns courses by itself: to a new employee, on a move to a department, or both.
+/// The condition is department (with sub-departments), position and role; an empty field means "any".
+model AssignmentRule {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  name           String
+  /// `join` (new employee), `move` (transfer to a department) or `any`.
+  trigger        String       @default("join")
+  departmentId   String?      @map("department_id") @db.Uuid
+  positionId     String?      @map("position_id") @db.Uuid
+  /// A UserRole value or null.
+  role           String?
+  dueDays        Int          @default(14) @map("due_days")
+  /// Cancel the unfinished courses of this rule when the person no longer fits (after a move).
+  unassign       Boolean      @default(false)
+  enabled        Boolean      @default(true)
+  createdBy      String?      @map("created_by") @db.Uuid
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  department     Department?  @relation(fields: [departmentId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  position       Position?    @relation(fields: [positionId], references: [id], onDelete: SetNull)
+  courses        AssignmentRuleCourse[]
+  grants         AssignmentRuleGrant[]
+  runs           AssignmentRuleRun[]
+
+  @@index([organizationId, enabled])
+  @@map("assignment_rules")
+}
+
+model AssignmentRuleCourse {
+  ruleId   String         @map("rule_id") @db.Uuid
+  courseId String         @map("course_id") @db.Uuid
+  rule     AssignmentRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  course   Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@id([ruleId, courseId])
+  @@index([courseId])
+  @@map("assignment_rule_courses")
+}
+
+/// One course given to one person by one rule: this is what keeps a repeat run from assigning the same course twice
+/// and tells the rule which assignments it may cancel.
+model AssignmentRuleGrant {
+  ruleId       String         @map("rule_id") @db.Uuid
+  userId       String         @map("user_id") @db.Uuid
+  courseId     String         @map("course_id") @db.Uuid
+  assignmentId String         @map("assignment_id") @db.Uuid
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  rule         AssignmentRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  user         User           @relation("AssignmentRuleGrantUser", fields: [userId], references: [id], onDelete: Cascade)
+  assignment   Assignment     @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+
+  @@id([ruleId, userId, courseId])
+  @@index([userId])
+  @@index([assignmentId])
+  @@map("assignment_rule_grants")
+}
+
+/// The log of runs: every manual run, and every automatic one that assigned or cancelled something.
+model AssignmentRuleRun {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
+  ruleId         String?         @map("rule_id") @db.Uuid
+  /// `manual`, `join` or `move`.
+  trigger        String
+  userId         String?         @map("user_id") @db.Uuid
+  assigned       Int             @default(0)
+  removed        Int             @default(0)
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  rule           AssignmentRule? @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@map("assignment_rule_runs")
 }

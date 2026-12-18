@@ -24,6 +24,7 @@ const catalogFiles = [
 /** Role-protected controllers outside the seven areas: kept on system roles, not given to custom roles in this version. */
 const outsideCatalog: Record<string, string> = {
   'ai/': 'AI settings and usage stay with the administrator; asking for a draft is for authors (same roles as creating lessons) and not delegated in this version',
+  'assignment-rules/': 'rules that assign courses by themselves stay with the administrator, like the organization structure',
   'assignments/': 'assignments are a separate area; not part of the first version',
   'audit-log/': 'security: the audit journal stays with the administrator',
   'changelog/': 'what is new in the product is read by the administrator',

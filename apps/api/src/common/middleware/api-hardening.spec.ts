@@ -5,7 +5,9 @@ import {
   createRedisRateLimitStore,
   createSecurityHeadersMiddleware,
   createSensitiveRouteRateLimitMiddleware,
+  DEFAULT_SENSITIVE_RATE_LIMIT_POLICY,
   matchPublicChecklistRoute,
+  scaleAccountRateLimits,
   type MinimalRedis,
 } from './api-hardening';
 
@@ -516,5 +518,15 @@ describe('Redis rate limit store', () => {
       expect(tracker.calls).toBe(0);
       expect(response.statusCode).toBe(503);
     });
+  });
+});
+
+describe('scaleAccountRateLimits (browser tests only)', () => {
+  it('raises the per-account budgets and leaves the address and global ones alone', () => {
+    const scaled = scaleAccountRateLimits(DEFAULT_SENSITIVE_RATE_LIMIT_POLICY, 3);
+    expect(scaled.account.map((rule) => rule.maxRequests)).toEqual([15, 30, 60]);
+    expect(scaled.account.map((rule) => rule.windowMs)).toEqual(DEFAULT_SENSITIVE_RATE_LIMIT_POLICY.account.map((rule) => rule.windowMs));
+    expect(scaled.ip).toEqual(DEFAULT_SENSITIVE_RATE_LIMIT_POLICY.ip);
+    expect(scaled.global).toEqual(DEFAULT_SENSITIVE_RATE_LIMIT_POLICY.global);
   });
 });
