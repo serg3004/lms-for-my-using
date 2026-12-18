@@ -1,7 +1,7 @@
 // Stage 27.11: one list of works to check from two sources: free-text test answers and submitted checklists.
 import type { ChecklistInstanceSummary } from '../../shared/api/types.js';
 
-export type ReviewSource = 'assessment' | 'checklist';
+type ReviewSource = 'assessment' | 'checklist';
 export type ReviewState = 'pending' | 'reviewed';
 
 export type AssessmentReviewAnswer = {
