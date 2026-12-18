@@ -241,6 +241,72 @@ describe('organization structure extras — database', () => {
     await call('DELETE', `/assignment-rules/${created.body.id}`);
   });
 
+  it('S-41: moving a due date tells the learner once, a closed assignment refuses it, a reminder reaches the learner', async () => {
+    const course = await prisma.course.create({ data: { organizationId, title: 'Due date course', slug: `due-${randomUUID().slice(0, 8)}`, status: 'published' } });
+    const learner = await createUser('due-learner', 'learner');
+    const created = await call('POST', '/assignments', { organizationId, courseId: course.id, userId: learner, dueAt: '2027-02-01T00:00:00.000Z' });
+    expect(created.status).toBe(201);
+    expect(created.body.source).toBe('manual');
+    const id = created.body.id as string;
+
+    const moved = await call('PATCH', `/assignments/${id}/due`, { dueAt: '2027-02-15T00:00:00.000Z' });
+    expect(moved.status).toBe(200);
+    expect(moved.body.dueAt).toBe('2027-02-15T00:00:00.000Z');
+    const notices = await prisma.notification.findMany({ where: { organizationId, userId: learner, type: 'assignment_due_changed' } });
+    expect(notices).toHaveLength(1);
+    expect(notices[0]!.data).toMatchObject({ courseTitle: 'Due date course', dueDate: '2027-02-15' });
+    // The same date again tells nobody; removing the date is allowed and says so.
+    expect((await call('PATCH', `/assignments/${id}/due`, { dueAt: '2027-02-15T00:00:00.000Z' })).status).toBe(200);
+    expect(await prisma.notification.count({ where: { organizationId, userId: learner, type: 'assignment_due_changed' } })).toBe(1);
+    expect((await call('PATCH', `/assignments/${id}/due`, { dueAt: null })).body.dueAt).toBeNull();
+    expect((await call('PATCH', `/assignments/${id}/due`, { dueAt: 'not a date' })).status).toBeGreaterThanOrEqual(400);
+
+    const reminder = await call('POST', '/assignments/reminders', { assignmentIds: [id, randomUUID()] });
+    expect(reminder.status).toBe(201);
+    expect(reminder.body).toMatchObject({ sent: 1, failed: 1 });
+    expect(await prisma.notification.count({ where: { organizationId, userId: learner, type: 'assignment_reminder' } })).toBe(1);
+
+    expect((await call('PATCH', `/assignments/${id}/status`, { status: 'completed' })).status).toBe(200);
+    expect((await call('PATCH', `/assignments/${id}/due`, { dueAt: '2027-03-01T00:00:00.000Z' })).status).toBe(409);
+    expect((await call('POST', '/assignments/reminders', { assignmentIds: [id] })).body).toMatchObject({ sent: 0, failed: 1 });
+    expect(await prisma.auditLog.count({ where: { organizationId, action: 'assignment.due_changed', targetId: id } })).toBe(3);
+  });
+
+  it('S-40: a group assignment reaches every member with a reminder and a due-date notice', async () => {
+    const course = await prisma.course.create({ data: { organizationId, title: 'Group course', slug: `grp-${randomUUID().slice(0, 8)}`, status: 'published' } });
+    const first = await createUser('grp-one', 'learner');
+    const second = await createUser('grp-two', 'learner');
+    const group = await prisma.group.create({ data: { organizationId, name: 'Stage 27.10 group', slug: `g-${randomUUID().slice(0, 8)}` } });
+    await prisma.groupMember.createMany({ data: [first, second].map((userId) => ({ groupId: group.id, userId, organizationId })) });
+    const created = await call('POST', '/assignments', { organizationId, courseId: course.id, groupId: group.id, dueAt: '2027-02-01T00:00:00.000Z' });
+    expect(created.status).toBe(201);
+    const id = created.body.id as string;
+
+    expect((await call('POST', '/assignments/reminders', { assignmentIds: [id] })).body).toMatchObject({ sent: 1, failed: 0, results: [{ recipients: 2 }] });
+    expect((await call('PATCH', `/assignments/${id}/due`, { dueAt: '2027-02-20T00:00:00.000Z' })).status).toBe(200);
+    for (const userId of [first, second]) {
+      expect(await prisma.notification.count({ where: { organizationId, userId, type: { in: ['assignment_reminder', 'assignment_due_changed'] } } })).toBe(2);
+    }
+  });
+
+  it('deleting an assignment removes it from the list and the audit remembers it; a learner cannot do any of it', async () => {
+    const course = await prisma.course.create({ data: { organizationId, title: 'Delete course', slug: `del-${randomUUID().slice(0, 8)}`, status: 'published' } });
+    const learner = await createUser('del-learner', 'learner');
+    const created = await call('POST', '/assignments', { organizationId, courseId: course.id, userId: learner });
+    const id = created.body.id as string;
+    const learnerHeaders = await login(learner);
+    const asLearner = (method: string, path: string, body?: unknown) => fetch(`${baseUrl}/api/v1${path}`, { method, headers: learnerHeaders, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+    expect((await asLearner('DELETE', `/assignments/${id}`)).status).toBe(403);
+    expect((await asLearner('PATCH', `/assignments/${id}/due`, { dueAt: null })).status).toBe(403);
+    expect((await asLearner('POST', '/assignments/reminders', { assignmentIds: [id] })).status).toBe(403);
+
+    expect((await call('DELETE', `/assignments/${id}`)).body).toMatchObject({ id, deleted: true });
+    const listed = (await call('GET', '/assignments?pageSize=200')).body as { items: Array<{ id: string }> };
+    expect(listed.items.some((item) => item.id === id)).toBe(false);
+    expect((await call('DELETE', `/assignments/${id}`)).status).toBe(404);
+    expect(await prisma.auditLog.count({ where: { organizationId, action: 'assignment.deleted', targetId: id } })).toBe(1);
+  });
+
   it('keeps address, time zone and language of a department', async () => {
     const created = await call('POST', '/departments', { organizationId, name: 'Almaty office', address: 'Abay 1, Almaty', timezone: 'Asia/Almaty', language: 'kk' });
     expect(created.status).toBe(201);

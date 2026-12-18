@@ -88,7 +88,10 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `DELETE` | `/api/v1/assignment-rules/{id}` | `AssignmentRules` | `bearer` |
 | `GET` | `/api/v1/assignments` | `Assignments` | `bearer` |
 | `POST` | `/api/v1/assignments` | `Assignments` | `bearer` |
+| `POST` | `/api/v1/assignments/reminders` | `Assignments` | `bearer` |
 | `GET` | `/api/v1/assignments/{id}` | `Assignments` | `bearer` |
+| `DELETE` | `/api/v1/assignments/{id}` | `Assignments` | `bearer` |
+| `PATCH` | `/api/v1/assignments/{id}/due` | `Assignments` | `bearer` |
 | `PATCH` | `/api/v1/assignments/{id}/status` | `Assignments` | `bearer` |
 | `GET` | `/api/v1/attempts/{id}` | `AssessmentAttempts` | `bearer` |
 | `GET` | `/api/v1/attempts/{id}/feedback` | `AssessmentAttempts` | `bearer` |

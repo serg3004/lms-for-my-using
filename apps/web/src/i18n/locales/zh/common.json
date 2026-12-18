@@ -198,6 +198,123 @@
     "brandSub": "学习平台"
   },
   "admin": {
+    "assignmentsView": {
+      "actionError": "操作失败，请重试。",
+      "assignMore": "继续分配",
+      "bulkDue": "截止日期顺延7天",
+      "calDone": "已完成 {{n}}",
+      "calOpen": "待完成 {{n}}",
+      "calOverdue": "逾期 {{n}}",
+      "calendarDay": "{{day}}日：分配 {{n}} 项",
+      "calendarHint": "点击某一天，查看谁需要在当天完成课程。",
+      "calendarLabel": "截止日期日历",
+      "cancelAssignment": "取消分配",
+      "cancelBulk": "取消",
+      "clearDue": "移除截止日期",
+      "col": {
+        "progress": "进度",
+        "source": "来源"
+      },
+      "delete": "删除",
+      "deleteManyTitle": "删除所选分配？",
+      "deleteMessage": "分配记录将被删除，测验结果保留。将删除：{{n}}。",
+      "deleteTitle": "删除该分配？",
+      "deleted": "已删除：{{n}}",
+      "distribution": "按状态分布",
+      "done": "完成：{{n}}",
+      "dueFrom": "截止日期自",
+      "dueIn": "{{days}} 天后",
+      "dueMoved": "已调整截止日期：{{n}}",
+      "dueOn": "截止日期 {{date}}",
+      "dueTo": "截止日期至",
+      "dueToday": "今天",
+      "emptyFiltered": "未找到分配。请调整或重置筛选条件。",
+      "export": "导出",
+      "learnersCount": "分配数：{{n}}",
+      "look": {
+        "all": "全部",
+        "assigned": "已分配",
+        "progress": "进行中",
+        "done": "已完成",
+        "overdue": "已逾期",
+        "cancelled": "已取消"
+      },
+      "markDone": "标记为已完成",
+      "moveDue": "调整截止日期",
+      "newDue": "新的截止日期",
+      "nextMonth": "下个月",
+      "noData": "请先至少创建一门课程和一名用户。",
+      "nothingOnDay": "当天没有分配。",
+      "nothingToRemind": "无需提醒：所选分配已关闭",
+      "overdueBy": "逾期 {{days}} 天",
+      "prevMonth": "上个月",
+      "remind": "提醒",
+      "remindOverdue": "提醒逾期者",
+      "reminded": "已发送提醒：{{n}}",
+      "resume": "恢复",
+      "rowActions": "操作：{{name}}",
+      "saveDue": "保存",
+      "searchLabel": "搜索分配",
+      "searchPlaceholder": "学员或课程",
+      "showList": "显示列表",
+      "source": {
+        "manual": "手动",
+        "rule": "规则",
+        "recert": "续证",
+        "competency": "能力"
+      },
+      "statusTiles": "按状态分配",
+      "today": "今天",
+      "view": {
+        "calendar": "日历",
+        "course": "按课程",
+        "list": "列表"
+      },
+      "viewLabel": "视图"
+    },
+    "resultsView": {
+      "assessmentReport": "测验结果",
+      "certExpired": "已过期",
+      "certIssued": "有效",
+      "certificatesReport": "已颁发的证书",
+      "col": {
+        "attempts": "尝试次数",
+        "average": "平均分",
+        "dueDate": "截止日期",
+        "learnerOrGroup": "学员或小组",
+        "passRate": "通过率",
+        "test": "测验",
+        "validUntil": "有效期至"
+      },
+      "histogramHint": "所有测验的全部尝试。红色：低于70%的及格线。",
+      "histogramTitle": "分数分布",
+      "needHelpEmpty": "所有最近一次尝试均已通过。",
+      "needHelpHint": "最近一次尝试未通过。",
+      "needHelpLine": "未通过次数：{{failed}}，最近得分 {{score}}%",
+      "needHelpTitle": "需要帮助",
+      "noCertificates": "尚未颁发证书。",
+      "noExpiry": "长期有效",
+      "noOpenAssignment": "该学员没有此课程的未完成分配，无需提醒。",
+      "noOverdue": "没有逾期的分配。",
+      "overdueReport": "逾期的分配",
+      "passingScore": "及格分 {{score}}%",
+      "progressReport": "学员进度",
+      "remind": "提醒",
+      "remindError": "无法发送提醒。",
+      "reminded": "提醒已发送。",
+      "showAttempts": "尝试",
+      "stats": {
+        "overdue": "逾期分配"
+      },
+      "tab": {
+        "attempts": "尝试",
+        "certificates": "证书",
+        "courses": "课程",
+        "overview": "概览"
+      },
+      "tabsLabel": "结果分区",
+      "testsTitle": "测验"
+    },
     "assignmentRules": {
       "title": "自动分配",
       "sessionExpired": "会话已过期，请重新登录。",
@@ -4102,6 +4219,14 @@
       "assessment_failed": {
         "title": "测试未通过",
         "message": "您未通过测试“{{assessmentTitle}}”（{{percentage}}%）。"
+      },
+      "assignment_due_changed": {
+        "title": "课程截止日期已调整",
+        "message": "课程「{{courseTitle}}」的新截止日期：{{dueDate}}。"
+      },
+      "assignment_reminder": {
+        "title": "课程提醒",
+        "message": "提醒您完成课程「{{courseTitle}}」。"
       },
       "manager_overdue_reminder": {
         "title": "逾期学习提醒",

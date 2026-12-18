@@ -198,6 +198,123 @@
     "brandSub": "Learning Platform"
   },
   "admin": {
+    "assignmentsView": {
+      "actionError": "The action failed. Try again.",
+      "assignMore": "Assign more",
+      "bulkDue": "Move due date by 7 days",
+      "calDone": "{{n}} done",
+      "calOpen": "{{n}} due",
+      "calOverdue": "{{n}} overdue",
+      "calendarDay": "{{day}}: {{n}} assignments",
+      "calendarHint": "Pick a day to see who has to finish a course then.",
+      "calendarLabel": "Due dates calendar",
+      "cancelAssignment": "Cancel assignment",
+      "cancelBulk": "Cancel",
+      "clearDue": "Remove due date",
+      "col": {
+        "progress": "Progress",
+        "source": "Source"
+      },
+      "delete": "Delete",
+      "deleteManyTitle": "Delete the chosen assignments?",
+      "deleteMessage": "The assignment record will be deleted. Test results stay. Assignments deleted: {{n}}.",
+      "deleteTitle": "Delete the assignment?",
+      "deleted": "Deleted: {{n}}",
+      "distribution": "Split by status",
+      "done": "Done: {{n}}",
+      "dueFrom": "Due from",
+      "dueIn": "in {{days}} d",
+      "dueMoved": "Due date changed: {{n}}",
+      "dueOn": "Due on {{date}}",
+      "dueTo": "Due to",
+      "dueToday": "today",
+      "emptyFiltered": "No assignments found. Change the filters or reset them.",
+      "export": "Export",
+      "learnersCount": "Assignments: {{n}}",
+      "look": {
+        "all": "All",
+        "assigned": "Assigned",
+        "progress": "In progress",
+        "done": "Completed",
+        "overdue": "Overdue",
+        "cancelled": "Cancelled"
+      },
+      "markDone": "Mark as completed",
+      "moveDue": "Change due date",
+      "newDue": "New due date",
+      "nextMonth": "Next month",
+      "noData": "Create at least one course and user before assigning courses.",
+      "nothingOnDay": "Nothing is assigned for this day.",
+      "nothingToRemind": "Nothing to remind: the chosen assignments are already closed",
+      "overdueBy": "overdue by {{days}} d",
+      "prevMonth": "Previous month",
+      "remind": "Remind",
+      "remindOverdue": "Remind overdue",
+      "reminded": "Reminders sent: {{n}}",
+      "resume": "Resume",
+      "rowActions": "Actions: {{name}}",
+      "saveDue": "Save",
+      "searchLabel": "Search assignments",
+      "searchPlaceholder": "Learner or course",
+      "showList": "Show list",
+      "source": {
+        "manual": "Manual",
+        "rule": "Rule",
+        "recert": "Renewal",
+        "competency": "Competency"
+      },
+      "statusTiles": "Assignments by status",
+      "today": "Today",
+      "view": {
+        "calendar": "Calendar",
+        "course": "By course",
+        "list": "List"
+      },
+      "viewLabel": "View"
+    },
+    "resultsView": {
+      "assessmentReport": "Assessment results",
+      "certExpired": "Expired",
+      "certIssued": "Issued",
+      "certificatesReport": "Issued certificates",
+      "col": {
+        "attempts": "Attempts",
+        "average": "Average score",
+        "dueDate": "Due date",
+        "learnerOrGroup": "Learner or group",
+        "passRate": "Passed",
+        "test": "Test",
+        "validUntil": "Valid until"
+      },
+      "histogramHint": "All attempts of all tests. Red: below the passing score of 70%.",
+      "histogramTitle": "Score distribution",
+      "needHelpEmpty": "All latest attempts are passed.",
+      "needHelpHint": "The latest attempt is not passed.",
+      "needHelpLine": "failed attempts: {{failed}}, last score {{score}}%",
+      "needHelpTitle": "Needs help",
+      "noCertificates": "No certificates have been issued yet.",
+      "noExpiry": "No expiry",
+      "noOpenAssignment": "The learner has no open assignment of this course to remind about.",
+      "noOverdue": "There are no overdue assignments.",
+      "overdueReport": "Overdue assignments",
+      "passingScore": "passing score {{score}}%",
+      "progressReport": "Learner progress",
+      "remind": "Remind",
+      "remindError": "Could not send the reminder.",
+      "reminded": "Reminder sent.",
+      "showAttempts": "Attempts",
+      "stats": {
+        "overdue": "Overdue assignments"
+      },
+      "tab": {
+        "attempts": "Attempts",
+        "certificates": "Certificates",
+        "courses": "Courses",
+        "overview": "Overview"
+      },
+      "tabsLabel": "Results sections",
+      "testsTitle": "Tests"
+    },
     "assignmentRules": {
       "title": "Auto-assignment",
       "sessionExpired": "Your session expired. Sign in again.",
@@ -4102,6 +4219,14 @@
       "assessment_failed": {
         "title": "Test failed",
         "message": "You did not pass \"{{assessmentTitle}}\" ({{percentage}}%)."
+      },
+      "assignment_due_changed": {
+        "title": "Course due date changed",
+        "message": "New due date of the course “{{courseTitle}}”: {{dueDate}}."
+      },
+      "assignment_reminder": {
+        "title": "Course reminder",
+        "message": "A reminder about the course “{{courseTitle}}”: it is time to complete it."
       },
       "manager_overdue_reminder": {
         "title": "Overdue learning reminder",

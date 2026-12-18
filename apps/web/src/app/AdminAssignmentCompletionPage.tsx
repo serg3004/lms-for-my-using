@@ -10,12 +10,26 @@ import { FolderCreateMenu } from '../shared/folders/FolderCreateMenu.js';
 import { FolderLibraryTable, type FolderLibraryActions } from '../shared/folders/FolderLibraryTable.js';
 import { canAddSubfolder } from '../shared/folders/folderTree.js';
 import { useLibraryFolders } from '../shared/folders/useLibraryFolders.js';
-import { Button, DataTable, EmptyState, PageState, StatCard, StatsGrid, type Column } from '../shared/ui.js';
+import { Button, ConfirmDialog, DataTable, Dialog, EmptyState, MoreMenu, PageState, StatCard, StatsGrid, type Column } from '../shared/ui.js';
+import { deleteAssignment, sendAssignmentReminders, updateAssignmentDue } from '../shared/api/assignmentActions.js';
+import { downloadCsvFile } from '../shared/downloadCsv.js';
+import { toCsv } from '../features/admin-users-import/importFile.js';
 import type { PaginatedResponse } from '../shared/api/types.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
+import { AssignmentsByCourse } from './admin-assignments/AssignmentsByCourse.js';
+import { AssignmentsCalendar } from './admin-assignments/AssignmentsCalendar.js';
+import { AssignmentsFilterBar, type AssignmentsViewKind } from './admin-assignments/AssignmentsFilters.js';
 import {
-  ASSIGNMENT_STATUSES,
+  EMPTY_ASSIGNMENT_FILTERS,
   computeAssignmentStats,
+  countByLook,
+  dayKey,
+  daysToDue,
+  describeAssignments,
+  filterAssignmentRows,
+  isOpenAssignment,
+  type AssignmentFilters,
+  type AssignmentRow,
   findCourseTitle,
   findDepartmentLabel,
   findGroupLabel,
@@ -63,15 +77,17 @@ export function AdminAssignmentCompletionPage() {
     { label: t('admin.assignments.title', 'Assignments'), href: '/admin/assignments', isCurrent: true },
   ];
 
-  const assignmentStatusLabels: Record<AssignmentStatus, string> = {
-    assigned: t('admin.assignments.status.assigned', 'Assigned'),
-    completed: t('admin.assignments.completed', 'Completed'),
-    cancelled: t('admin.assignments.status.cancelled', 'Cancelled'),
-  };
+  const [filters, setFilters] = useState<AssignmentFilters>(EMPTY_ASSIGNMENT_FILTERS);
+  const [view, setView] = useState<AssignmentsViewKind>('list');
+  const [monthOffset, setMonthOffset] = useState(0);
+  const [dueTarget, setDueTarget] = useState<{ ids: string[]; value: string } | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<{ ids: string[]; clear?: () => void } | null>(null);
+  const [notice, setNotice] = useState<{ tone: 'ok' | 'warn'; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
 
   const pendingCourseIdRef = useRef<string | undefined>(undefined);
 
-  const { state: loadState, reload: loadData, mutate } = useAsyncData<AdminAssignmentCompletionData>(
+  const { state: loadState, reload: loadData } = useAsyncData<AdminAssignmentCompletionData>(
     async () => {
       const [{ items: courses }, { items: users }, groups, { items: departments }, { items: assignments }, { items: progressItems }] = await Promise.all([
         apiRequest<PaginatedResponse<Course>>('/courses?pageSize=200'),
@@ -151,18 +167,6 @@ export function AdminAssignmentCompletionPage() {
     }
   }
 
-  async function handleUpdateAssignmentStatus(assignmentId: string, newStatus: string) {
-    try {
-      const updated = await apiRequest<Assignment>(`/assignments/${encodeURIComponent(assignmentId)}/status`, {
-        method: 'PATCH',
-        body: JSON.stringify({ status: newStatus }),
-      });
-      mutate((data) => ({ ...data, assignments: data.assignments.map((a) => (a.id === assignmentId ? updated : a)) }));
-    } catch {
-      await loadData();
-    }
-  }
-
   async function handleRecordCompletion(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -204,6 +208,87 @@ export function AdminAssignmentCompletionPage() {
     }
   }
 
+  async function runAction(action: () => Promise<string>, failure: string) {
+    setBusy(true);
+    try {
+      setNotice({ tone: 'ok', text: await action() });
+    } catch {
+      setNotice({ tone: 'warn', text: failure });
+    } finally {
+      setBusy(false);
+    }
+    await loadData();
+  }
+
+  function remind(ids: string[], clear?: () => void) {
+    void runAction(async () => {
+      const { sent } = await sendAssignmentReminders(ids);
+      clear?.();
+      return sent > 0 ? t('admin.assignmentsView.reminded', 'Reminders sent: {{n}}', { n: sent }) : t('admin.assignmentsView.nothingToRemind', 'Nothing to remind: the chosen assignments are already closed');
+    }, t('admin.assignmentsView.actionError', 'The action failed. Try again.'));
+  }
+
+  function setStatusFor(ids: string[], status: AssignmentStatus, clear?: () => void) {
+    void runAction(async () => {
+      await Promise.all(ids.map((id) => apiRequest<Assignment>(`/assignments/${encodeURIComponent(id)}/status`, { method: 'PATCH', body: JSON.stringify({ status }) })));
+      clear?.();
+      return t('admin.assignmentsView.done', 'Done: {{n}}', { n: ids.length });
+    }, t('admin.assignmentsView.actionError', 'The action failed. Try again.'));
+  }
+
+  function moveDue(ids: string[], dueAt: string | null, clear?: () => void) {
+    void runAction(async () => {
+      const results = await Promise.allSettled(ids.map((id) => updateAssignmentDue(id, dueAt)));
+      clear?.();
+      setDueTarget(null);
+      const moved = results.filter((result) => result.status === 'fulfilled').length;
+      return t('admin.assignmentsView.dueMoved', 'Due date changed: {{n}}', { n: moved });
+    }, t('admin.assignmentsView.actionError', 'The action failed. Try again.'));
+  }
+
+  function shiftDue(rows: AssignmentRow[], days: number, clear: () => void) {
+    void runAction(async () => {
+      const open = rows.filter((row) => isOpenAssignment(row));
+      const results = await Promise.allSettled(open.map((row) => {
+        const base = row.dueAt ? new Date(row.dueAt) : new Date();
+        base.setDate(base.getDate() + days);
+        return updateAssignmentDue(row.id, base.toISOString());
+      }));
+      clear();
+      return t('admin.assignmentsView.dueMoved', 'Due date changed: {{n}}', { n: results.filter((result) => result.status === 'fulfilled').length });
+    }, t('admin.assignmentsView.actionError', 'The action failed. Try again.'));
+  }
+
+  function removeAssignments() {
+    const target = confirmDelete;
+    if (!target) return;
+    setConfirmDelete(null);
+    void runAction(async () => {
+      await Promise.all(target.ids.map(deleteAssignment));
+      target.clear?.();
+      return t('admin.assignmentsView.deleted', 'Deleted: {{n}}', { n: target.ids.length });
+    }, t('admin.assignmentsView.actionError', 'The action failed. Try again.'));
+  }
+
+  function exportList(rows: AssignmentRow[], data: AdminAssignmentCompletionData) {
+    const header = [t('admin.assignments.col.learner', 'Learner'), t('admin.assignments.col.course', 'Course'), t('admin.assignments.col.dueAt', 'Due date'), t('admin.assignmentsView.col.source', 'Source'), t('admin.assignmentsView.col.progress', 'Progress'), t('admin.assignments.col.status', 'Status')];
+    const body = rows.map((row) => [
+      learnerText(row, data),
+      findCourseTitle(data.courses, row.courseId),
+      row.dueAt ? dayKey(row.dueAt) : '',
+      t(`admin.assignmentsView.source.${row.source ?? 'manual'}`, row.source ?? 'manual'),
+      row.percent === null ? '' : `${row.percent}%`,
+      t(`admin.assignmentsView.look.${row.look}`, row.look),
+    ]);
+    downloadCsvFile(`assignments-${dayKey(new Date())}.csv`, toCsv([header, ...body]));
+  }
+
+  function learnerText(a: Pick<Assignment, 'userId' | 'groupId' | 'departmentId' | 'includeDescendants'>, data: AdminAssignmentCompletionData): string {
+    if (a.userId) return findUserLabel(data.users, a.userId, a.userId);
+    if (a.groupId) return findGroupLabel(data.groups, a.groupId, t('admin.assignments.groupAssignment', 'Group'));
+    return `${findDepartmentLabel(data.departments, a.departmentId ?? null, t('admin.assignments.departmentAssignment', 'Department'))}${a.includeDescendants ? ` (${t('admin.assignments.includeDescendantsShort', '+ sub-departments')})` : ''}`;
+  }
+
   if (loadState.status === 'loading') {
     return (
       <main className="admin-state">
@@ -220,32 +305,59 @@ export function AdminAssignmentCompletionPage() {
     );
   }
 
-  const assignmentColumns: Column<Assignment>[] = [
-            { key: 'course', label: t('admin.assignments.col.course', 'Course'), priority: 'primary', render: (a) => findCourseTitle(loadState.data.courses, a.courseId) },
-            { key: 'learner', label: t('admin.assignments.col.learner', 'Learner'), priority: 'primary', render: (a) => a.userId
-              ? findUserLabel(loadState.data.users, a.userId, a.userId)
-              : a.groupId
-                ? findGroupLabel(loadState.data.groups, a.groupId, t('admin.assignments.groupAssignment', 'Group'))
-                : `${findDepartmentLabel(loadState.data.departments, a.departmentId ?? null, t('admin.assignments.departmentAssignment', 'Department'))}${a.includeDescendants ? ` (${t('admin.assignments.includeDescendantsShort', '+ sub-departments')})` : ''}` },
-            { key: 'dueAt', label: t('admin.assignments.col.dueAt', 'Due date'), priority: 'secondary', render: (a) => a.dueAt
-              ? formatDate(a.dueAt)
-              : t('admin.assignments.noDueDate', '—') },
-            { key: 'status', label: t('admin.assignments.col.status', 'Status'), priority: 'secondary', render: (a) => (
-              <select
-                className="admin-status-select"
-                value={a.status}
-                onChange={(event) => void handleUpdateAssignmentStatus(a.id, event.target.value)}
-              >
-                {ASSIGNMENT_STATUSES.map((s) => (
-                  <option key={s} value={s}>{assignmentStatusLabels[s]}</option>
-                ))}
-              </select>
-            )},
+  const data = loadState.data;
+  const now = Date.now();
+  const allRows = describeAssignments(data.assignments, data.courses, data.progressItems, now);
+  const openFolderId = library.status === 'loaded' ? library.id : null;
+  // The calendar and the by-course cards look at every assignment; only the list is cut by the open folder.
+  const visible = filterAssignmentRows(allRows, filters, (row) => `${learnerText(row, data)} ${findCourseTitle(data.courses, row.courseId)}`);
+  const folderRows = library.data ? visible.filter((row) => (row.folderId ?? null) === openFolderId || filters.query !== '') : visible;
+  const counts = countByLook(allRows);
+  const stats = computeAssignmentStats(data.assignments, now);
+  const overdueIds = allRows.filter((row) => row.look === 'overdue').map((row) => row.id);
+
+  const lookLabel = (row: AssignmentRow) => t(`admin.assignmentsView.look.${row.look}`, row.look);
+  const assignmentColumns: Column<AssignmentRow>[] = [
+    { key: 'learner', label: t('admin.assignments.col.learner', 'Learner'), priority: 'primary', render: (a) => learnerText(a, data) },
+    { key: 'course', label: t('admin.assignments.col.course', 'Course'), priority: 'primary', render: (a) => findCourseTitle(data.courses, a.courseId) },
+    { key: 'dueAt', label: t('admin.assignments.col.dueAt', 'Due date'), priority: 'secondary', render: (a) => {
+      if (!a.dueAt) return t('admin.assignments.noDueDate', '—');
+      const days = daysToDue(a.dueAt, now);
+      const hint = !isOpenAssignment(a) ? '' : days < 0 ? t('admin.assignmentsView.overdueBy', 'overdue by {{days}} d', { days: -days }) : days === 0 ? t('admin.assignmentsView.dueToday', 'today') : t('admin.assignmentsView.dueIn', 'in {{days}} d', { days });
+      return <>{formatDate(a.dueAt)}{hint ? <small className={`as-due${a.look === 'overdue' ? ' as-due--bad' : ''}`}>{hint}</small> : null}</>;
+    } },
+    { key: 'source', label: t('admin.assignmentsView.col.source', 'Source'), priority: 'secondary', render: (a) => <span className={`as-source as-source--${a.source ?? 'manual'}`}>{t(`admin.assignmentsView.source.${a.source ?? 'manual'}`, a.source ?? 'manual')}</span> },
+    { key: 'progress', label: t('admin.assignmentsView.col.progress', 'Progress'), priority: 'secondary', render: (a) => a.percent === null ? t('admin.assignments.noScore', '—') : (
+      <span className="as-progress"><i aria-hidden="true"><b className={`as-look--${a.look}`} style={{ width: `${a.percent}%` }} /></i>{a.percent}%</span>
+    ) },
+    { key: 'status', label: t('admin.assignments.col.status', 'Status'), priority: 'secondary', render: (a) => <span className={`as-badge as-badge--${a.look}`}>{lookLabel(a)}</span> },
+    { key: 'actions', label: '', priority: 'primary', render: (a) => (
+      <MoreMenu label={t('admin.assignmentsView.rowActions', 'Actions: {{name}}', { name: learnerText(a, data) })}>
+        {isOpenAssignment(a) && <button onClick={() => setDueTarget({ ids: [a.id], value: a.dueAt ? dayKey(a.dueAt) : '' })} role="menuitem" type="button">{t('admin.assignmentsView.moveDue', 'Change due date')}</button>}
+        {isOpenAssignment(a) && <button onClick={() => remind([a.id])} role="menuitem" type="button">{t('admin.assignmentsView.remind', 'Remind')}</button>}
+        {isOpenAssignment(a) && <button onClick={() => setStatusFor([a.id], 'completed')} role="menuitem" type="button">{t('admin.assignmentsView.markDone', 'Mark as completed')}</button>}
+        {isOpenAssignment(a) && <button onClick={() => setStatusFor([a.id], 'cancelled')} role="menuitem" type="button">{t('admin.assignmentsView.cancelAssignment', 'Cancel assignment')}</button>}
+        {a.status === 'cancelled' && <button onClick={() => setStatusFor([a.id], 'assigned')} role="menuitem" type="button">{t('admin.assignmentsView.resume', 'Resume')}</button>}
+        <button onClick={() => setConfirmDelete({ ids: [a.id] })} role="menuitem" type="button">{t('admin.assignmentsView.delete', 'Delete')}</button>
+      </MoreMenu>
+    ) },
   ];
 
-  const openFolderId = library.status === 'loaded' ? library.id : null;
-  const folderAssignments = library.data ? loadState.data.assignments.filter((a) => (a.folderId ?? null) === openFolderId) : loadState.data.assignments;
-  const stats = computeAssignmentStats(loadState.data.assignments, Date.now());
+  const bulkActions = (picked: AssignmentRow[], clear: () => void) => {
+    const ids = picked.map((row) => row.id);
+    return <>
+      <Button disabled={busy} onClick={() => remind(ids, clear)} type="button" variant="secondary">{t('admin.assignmentsView.remind', 'Remind')}</Button>
+      <Button disabled={busy} onClick={() => shiftDue(picked, 7, clear)} type="button" variant="secondary">{t('admin.assignmentsView.bulkDue', 'Move due date by 7 days')}</Button>
+      <Button disabled={busy} onClick={() => setStatusFor(ids, 'cancelled', clear)} type="button" variant="secondary">{t('admin.assignmentsView.cancelBulk', 'Cancel')}</Button>
+      <Button disabled={busy} onClick={() => setConfirmDelete({ ids, clear })} type="button" variant="danger">{t('admin.assignmentsView.delete', 'Delete')}</Button>
+    </>;
+  };
+
+  const listEmpty = filters.query || filters.look || filters.courseId || filters.source || filters.from || filters.to || filters.day
+    ? t('admin.assignmentsView.emptyFiltered', 'No assignments found. Change the filters or reset them.')
+    : t('admin.assignments.empty', 'No assignments found.');
+  const details = { label: t('courses.details'), expandLabel: (a: AssignmentRow) => `${t('courses.details')}: ${findCourseTitle(data.courses, a.courseId)}`, collapseLabel: (a: AssignmentRow) => `${t('courses.details')}: ${findCourseTitle(data.courses, a.courseId)}` };
+  const dayTitle = filters.day ? t('admin.assignmentsView.dueOn', 'Due on {{date}}', { date: formatDate(`${filters.day}T12:00:00`) }) : '';
 
   return (
     <AdminPageLayout
@@ -259,6 +371,14 @@ export function AdminAssignmentCompletionPage() {
         subtitle={t('admin.assignments.subtitle', 'Assign courses to learners and track completion.')}
         action={
           <div className="admin-header-actions">
+            <Button variant="secondary" type="button" onClick={() => exportList(visible, data)} disabled={visible.length === 0}>
+              {t('admin.assignmentsView.export', 'Export')}
+            </Button>
+            {overdueIds.length > 0 && (
+              <Button variant="secondary" type="button" onClick={() => remind(overdueIds)} disabled={busy}>
+                {t('admin.assignmentsView.remindOverdue', 'Remind overdue')}
+              </Button>
+            )}
             {library.data ? (
               <FolderCreateMenu
                 canCreateFolder={canAddSubfolder(library.data.folders, library.id)}
@@ -272,7 +392,7 @@ export function AdminAssignmentCompletionPage() {
                 variant="primary"
                 type="button"
                 onClick={openAssignDialog}
-                disabled={loadState.data.courses.length === 0 || loadState.data.users.length === 0}
+                disabled={data.courses.length === 0 || data.users.length === 0}
               >
                 + {t('admin.assignments.create', 'Assign course')}
               </Button>
@@ -291,25 +411,69 @@ export function AdminAssignmentCompletionPage() {
         <StatCard label={t('admin.assignments.stats.completed', 'Completed total')} value={stats.completed} />
       </StatsGrid>
 
+      {notice && <p className={`as-notice as-notice--${notice.tone}`} role="status">{notice.text}</p>}
+
       <AdminCard>
         <h2>{t('admin.assignments.listTitle', 'Assignments')}</h2>
-        {library.data ? (
-          <FolderLibraryTable<Assignment>
-            actionsRef={libraryActions} library={library} items={folderAssignments}
+        <AssignmentsFilterBar
+          counts={counts}
+          courses={data.courses}
+          filters={filters}
+          onChange={setFilters}
+          onView={setView}
+          total={allRows.length}
+          view={view}
+        />
+        {view === 'list' && (library.data ? (
+          <FolderLibraryTable<AssignmentRow>
+            actionsRef={libraryActions} library={library} items={folderRows}
             columns={assignmentColumns}
-            itemTitle={(a) => findCourseTitle(loadState.data.courses, a.courseId)} showFolders
-            afterChange={() => void loadData()} emptyMessage={t('admin.assignments.empty', 'No assignments found.')}
+            itemTitle={(a) => findCourseTitle(data.courses, a.courseId)} showFolders={!filters.query}
+            afterChange={() => void loadData()} emptyMessage={listEmpty}
+            itemBatchActions={bulkActions}
             label={t('admin.assignments.listTitle', 'Assignments')} t={t}
           />
         ) : (
-        <DataTable<Assignment>
-          label={t('admin.assignments.listTitle', 'Assignments')}
-          columns={assignmentColumns}
-          rows={loadState.data.assignments}
-          keyExtractor={(a) => a.id}
-          responsiveDetails={{ label: t('courses.details'), expandLabel: (a) => `${t('courses.details')}: ${findCourseTitle(loadState.data.courses, a.courseId)}`, collapseLabel: (a) => `${t('courses.details')}: ${findCourseTitle(loadState.data.courses, a.courseId)}` }}
-          emptyMessage={t('admin.assignments.empty', 'No assignments found.')}
-        />
+          <DataTable<AssignmentRow>
+            label={t('admin.assignments.listTitle', 'Assignments')}
+            columns={assignmentColumns}
+            rows={visible}
+            keyExtractor={(a) => a.id}
+            responsiveDetails={details}
+            emptyMessage={listEmpty}
+          />
+        ))}
+        {view === 'calendar' && (
+          <>
+            <AssignmentsCalendar
+              monthOffset={monthOffset}
+              onMonth={setMonthOffset}
+              onPick={(day) => setFilters({ ...filters, day })}
+              pickedDay={filters.day}
+              rows={filterAssignmentRows(allRows, { ...filters, day: '' }, (row) => `${learnerText(row, data)} ${findCourseTitle(data.courses, row.courseId)}`)}
+            />
+            {filters.day && (
+              <>
+                <h3>{dayTitle}</h3>
+                <DataTable<AssignmentRow>
+                  label={dayTitle}
+                  columns={assignmentColumns}
+                  rows={visible}
+                  keyExtractor={(a) => a.id}
+                  responsiveDetails={details}
+                  emptyMessage={t('admin.assignmentsView.nothingOnDay', 'Nothing is assigned for this day.')}
+                />
+              </>
+            )}
+          </>
+        )}
+        {view === 'course' && (
+          <AssignmentsByCourse
+            courses={data.courses}
+            onAssignMore={(courseId) => { setCourseId(courseId); openAssignDialog(); }}
+            onShowList={(courseId) => { setFilters({ ...filters, courseId }); setView('list'); }}
+            rows={visible}
+          />
         )}
       </AdminCard>
 
@@ -334,6 +498,29 @@ export function AdminAssignmentCompletionPage() {
         />
       </AdminCard>
 
+      <Dialog className="as-due-dialog" labelledBy="as-due-title" onClose={() => setDueTarget(null)} open={dueTarget !== null}>
+        <h2 id="as-due-title">{t('admin.assignmentsView.moveDue', 'Change due date')}</h2>
+        <FormField id="as-due-input" label={t('admin.assignmentsView.newDue', 'New due date')}>
+          <input id="as-due-input" onChange={(event) => setDueTarget((current) => (current ? { ...current, value: event.target.value } : current))} type="date" value={dueTarget?.value ?? ''} />
+        </FormField>
+        <div className="ds-dialog__actions">
+          <Button onClick={() => setDueTarget(null)} type="button" variant="secondary">{t('admin.assignments.cancel', 'Cancel')}</Button>
+          <Button disabled={busy} onClick={() => dueTarget && moveDue(dueTarget.ids, dueTarget.value ? new Date(`${dueTarget.value}T00:00:00`).toISOString() : null)} type="button" variant="primary">{dueTarget?.value ? t('admin.assignmentsView.saveDue', 'Save') : t('admin.assignmentsView.clearDue', 'Remove due date')}</Button>
+        </div>
+      </Dialog>
+
+      <ConfirmDialog
+        busy={busy}
+        cancelLabel={t('admin.assignments.cancel', 'Cancel')}
+        confirmLabel={t('admin.assignmentsView.delete', 'Delete')}
+        danger
+        message={t('admin.assignmentsView.deleteMessage', 'The assignment record will be deleted. Test results stay. Assignments deleted: {{n}}.', { n: confirmDelete?.ids.length ?? 0 })}
+        onCancel={() => setConfirmDelete(null)}
+        onConfirm={removeAssignments}
+        open={confirmDelete !== null}
+        title={confirmDelete && confirmDelete.ids.length > 1 ? t('admin.assignmentsView.deleteManyTitle', 'Delete the chosen assignments?') : t('admin.assignmentsView.deleteTitle', 'Delete the assignment?')}
+      />
+
       <dialog ref={assignDialogRef} className="admin-dialog">
         <header className="admin-dialog__header">
           <h2>{t('admin.assignments.createTitle', 'Assign course')}</h2>
@@ -342,7 +529,7 @@ export function AdminAssignmentCompletionPage() {
         {loadState.data.courses.length === 0 || loadState.data.users.length === 0 ? (
           <EmptyState
             message={t(
-              'admin.assignments.noData',
+              'admin.assignmentsView.noData',
               'Create at least one course and user before assigning courses.',
             )}
           />

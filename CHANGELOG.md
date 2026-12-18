@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1294 · Added · Assignments and results screens like the reference
+
+- RU · «Назначения»: плитки статусов, поиск и фильтры с сохранёнными видами, календарь сроков и вид «По курсам», источник назначения (вручную, правило, пересдача), перенос срока, напоминание, удаление и массовые действия, экспорт CSV. «Результаты»: вкладки «Обзор», «Попытки», «Курсы», «Сертификаты», блок «Нужна помощь» и окно «Выдать сертификат»; в таблице сертификатов видно, до какого дня он действует.
+- EN · "Assignments": status tiles, search and filters with saved views, a due-date calendar and a "By course" view, the source of an assignment (manual, rule, repeat pass), moving a due date, reminders, deleting and bulk actions, CSV export. "Results": tabs Overview, Attempts, Courses and Certificates, a "Needs help" block and an "Issue certificate" window; the certificate table shows until which day a certificate is valid.
+- KK · «Тағайындаулар»: мәртебе тақталары, іздеу және сақталған көріністері бар сүзгілер, мерзім күнтізбесі және «Курстар бойынша» көрінісі, тағайындау көзі (қолмен, ереже, қайта тапсыру), мерзімді ауыстыру, еске салу, жою және жаппай әрекеттер, CSV экспорты. «Нәтижелер»: «Шолу», «Талпыныстар», «Курстар», «Сертификаттар» беттері, «Көмек керек» блогы және «Сертификат беру» терезесі; сертификаттар кестесінде қай күнге дейін жарамды екені көрінеді.
+- ZH · “分配”：状态卡片、搜索与带已保存视图的筛选、期限日历和“按课程”视图、分配来源（手动、规则、重考）、调整期限、提醒、删除和批量操作、CSV 导出。“结果”：概览、尝试、课程、证书标签页，“需要帮助”区块和“颁发证书”窗口；证书表显示有效期至哪一天。
+
 ## PR 1293 · Added · Automatic assignment of courses by rules
 
 - RU · Новый экран «Автоназначение» в «Организационной структуре»: правило определяет, кому и когда назначить курсы (новому сотруднику, при переводе или в обоих случаях; подразделение с вложенными, должность, роль; срок в днях). Один курс одному человеку повторно не назначается, а после перевода правило может отменить непройденные курсы. Кнопка «Применить сейчас» проверяет всех сотрудников, журнал показывает последние запуски.

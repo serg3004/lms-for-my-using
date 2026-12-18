@@ -107,6 +107,7 @@ export class ReportsService {
             id: true,
             status: true,
             issuedAt: true,
+            validUntil: true,
             course: { select: { id: true, title: true } },
             user: { select: { id: true, firstName: true, lastName: true, email: true } },
           },

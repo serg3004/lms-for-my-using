@@ -86,6 +86,8 @@ export type AuditLogAction =
   | 'group.created'
   | 'group.updated'
   | 'assignment.created'
+  | 'assignment.due_changed'
+  | 'assignment.deleted'
   | 'position_course.created'
   | 'position_course.updated'
   | 'position_course.archived'
