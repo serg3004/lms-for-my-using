@@ -198,6 +198,47 @@
     "brandSub": "学习平台"
   },
   "admin": {
+    "assignmentRules": {
+      "title": "自动分配",
+      "sessionExpired": "会话已过期，请重新登录。",
+      "loadError": "无法加载规则。",
+      "loading": "加载中…",
+      "listTitle": "规则",
+      "hint": "添加或调动员工时，规则会自动触发。“立即应用”会检查所有在职人员。同一课程不会重复分配。",
+      "runNow": "立即应用",
+      "add": "新建规则",
+      "edit": "编辑规则",
+      "ran": "已分配：{{assigned}}，已取消：{{removed}}。",
+      "empty": "还没有规则。",
+      "emptyHint": "创建规则后，培训会自动分配。",
+      "off": "已关闭",
+      "dueInDays": "{{days}} 天内完成",
+      "unassignShort": "调动后取消未完成的课程",
+      "reached": "已覆盖：{{people}}",
+      "switchOff": "关闭",
+      "switchOn": "开启",
+      "logTitle": "最近运行",
+      "logSubtitle": "每次手动运行，以及每次有变化的自动运行。",
+      "noRuns": "尚未运行。",
+      "runResult": "已分配：{{assigned}}，已取消：{{removed}}。",
+      "saveError": "更改未保存，请重试。",
+      "everyone": "所有人",
+      "fieldTrigger": "触发时机",
+      "fieldDue": "完成天数",
+      "unassign": "调动后取消该规则之前的课程",
+      "unassignHint": "如果员工不再符合条件，其未完成的该规则课程将被取消。",
+      "coursesLegend": "要分配的课程",
+      "triggers": {
+        "join": "新员工",
+        "move": "调入部门",
+        "any": "两者之一"
+      },
+      "runKinds": {
+        "manual": "手动",
+        "join": "新员工",
+        "move": "调动"
+      }
+    },
     "competencies": {
       "title": "能力",
       "sessionExpired": "会话已过期，请重新登录。",
@@ -473,6 +514,7 @@
     "sidebarLabel": "管理员导航",
     "nav": {
       "competencies": "能力",
+      "assignmentRules": "自动分配",
       "sectionMain": "主页",
       "sectionLearning": "学习",
       "sectionPeople": "人员",

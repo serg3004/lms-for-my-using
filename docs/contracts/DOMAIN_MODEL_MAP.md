@@ -69,7 +69,9 @@
 
 ## 6. Назначения, прогресс и сертификаты
 
-Модели: `Assignment`, `Progress`, `Certificate`.
+Модели: `Assignment`, `Progress`, `Certificate`, `AssignmentRule`, `AssignmentRuleCourse`, `AssignmentRuleGrant`, `AssignmentRuleRun`.
+
+- Этап 27.9: правило автоназначения (`AssignmentRule`: когда сработать, подразделение с вложенными, должность, роль, срок, «снимать при переводе») со своими курсами (`AssignmentRuleCourse`); `AssignmentRuleGrant` хранит «правило дало человеку этот курс» и не даёт назначить повторно; `AssignmentRuleRun` — журнал запусков. Созданное правилом назначение — обычное `Assignment` с `source = 'rule'`.
 
 - Срок сертификата: `Certificate.validUntil`, `Certificate.expiryNoticeAt` (когда ушло напоминание «срок заканчивается через 30 дней», один раз; при продлении сбрасывается), статус `expired`; просроченный сертификат продлевается на месте после нового прохождения. `Assignment.source` (`manual`, `rule`, `recert`): назначение на пересдачу создаётся фоновой проверкой сроков.
 

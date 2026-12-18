@@ -1,3 +1,4 @@
+import { AssignmentRulesController } from '../modules/assignment-rules/assignment-rules.controller.js';
 import { AiController } from '../modules/ai/ai.controller.js';
 import { AssessmentAttemptsController } from '../modules/assessment-attempts/assessment-attempts.controller.js';
 import { AssessmentQuestionsController } from '../modules/assessment-questions/assessment-questions.controller.js';
@@ -104,6 +105,7 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'organizations/organizations.controller.ts', Controller: OrganizationsController },
   { file: 'org-external-references/org-external-references.controller.ts', Controller: OrgExternalReferencesController },
   { file: 'org-structure-admin/competencies.controller.ts', Controller: OrgInsightsController },
+  { file: 'assignment-rules/assignment-rules.controller.ts', Controller: AssignmentRulesController },
   { file: 'org-structure-admin/org-structure-admin.controller.ts', Controller: OrgStructureAdminController },
   { file: 'position-courses/position-courses.controller.ts', Controller: PositionCoursesController },
   { file: 'positions/positions.controller.ts', Controller: PositionsController },

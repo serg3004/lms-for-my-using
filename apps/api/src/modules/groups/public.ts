@@ -1,1 +1,1 @@
-export { syncAllDynamicGroups } from './groups.dynamic.js';
+export { matchGroupRule, syncAllDynamicGroups } from './groups.dynamic.js';

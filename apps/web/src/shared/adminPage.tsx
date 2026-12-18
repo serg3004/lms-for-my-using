@@ -41,6 +41,7 @@ export const ORG_STRUCTURE_TAB_ROUTES = [
   '/admin/position-courses',
   '/admin/groups',
   '/admin/competencies',
+  '/admin/assignment-rules',
   '/admin/org-structure-tools',
 ] as const;
 
@@ -383,7 +384,7 @@ export function AdminPageLayout({
 
 // ── OrgStructureTabs ─────────────────────────────────────────────────────────
 
-export type OrgStructureTabKey = 'departments' | 'positions' | 'positionCourses' | 'groups' | 'competencies' | 'importHistory';
+export type OrgStructureTabKey = 'departments' | 'positions' | 'positionCourses' | 'groups' | 'competencies' | 'assignmentRules' | 'importHistory';
 
 const ORG_STRUCTURE_TABS: readonly { key: OrgStructureTabKey; href: string; labelKey: string; fallback: string }[] = [
   { key: 'departments', href: '/admin/departments', labelKey: 'admin.nav.departments', fallback: 'Departments' },
@@ -391,6 +392,7 @@ const ORG_STRUCTURE_TABS: readonly { key: OrgStructureTabKey; href: string; labe
   { key: 'positionCourses', href: '/admin/position-courses', labelKey: 'admin.nav.positionCourses', fallback: 'Position courses' },
   { key: 'groups', href: '/admin/groups', labelKey: 'admin.nav.groups', fallback: 'Groups' },
   { key: 'competencies', href: '/admin/competencies', labelKey: 'admin.nav.competencies', fallback: 'Competencies' },
+  { key: 'assignmentRules', href: '/admin/assignment-rules', labelKey: 'admin.nav.assignmentRules', fallback: 'Auto-assignment' },
   { key: 'importHistory', href: '/admin/org-structure-tools', labelKey: 'admin.nav.orgStructureTools', fallback: 'Import & history' },
 ];
 

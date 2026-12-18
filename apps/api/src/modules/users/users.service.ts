@@ -17,6 +17,7 @@ import type { CustomFieldValues, FieldChange, FieldViewer, FieldWrite } from '..
 import { isMailConfigured, sendMail } from '../../common/mail/mailer.js';
 import { linkTexts } from './link-messages.js';
 import { TelegramDeliveryService, type DeliveryKind } from './telegram-delivery.service.js';
+import { applyRulesAfterChange } from '../assignment-rules/public.js';
 import { assertNoRoleChange, UserRegistrarAccess, type Registrar } from './user-registrar-access.js';
 import { lookupImportDepartment, resolveImportRole, type ImportRole } from './user-import.js';
 import {
@@ -511,6 +512,9 @@ export class UsersService {
       summary: `Created user ${userLabel(created)}`,
       ...(registrar || departmentId || input.role || fieldChanges.length > 0 ? { metadata: { departmentId, ...fieldAuditMetadata(fieldChanges), ...(registrar ? { delegated: registrar.scope } : {}) } } : {}),
     });
+
+    // Stage 27.9: the course rules for a new employee run right after the account exists.
+    await applyRulesAfterChange(this.prisma, input.organizationId, created.id, 'join');
 
     if (wantsTemporary) {
       const issued = await this.authService!.issueTemporaryPasswordFor({ id: created.id, organizationId: input.organizationId, email: created.email, firstName: created.firstName, lastName: created.lastName });

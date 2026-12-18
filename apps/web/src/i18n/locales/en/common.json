@@ -198,6 +198,47 @@
     "brandSub": "Learning Platform"
   },
   "admin": {
+    "assignmentRules": {
+      "title": "Auto-assignment",
+      "sessionExpired": "Your session expired. Sign in again.",
+      "loadError": "Unable to load the assignment rules.",
+      "loading": "Loading…",
+      "listTitle": "Rules",
+      "hint": "A rule fires by itself when a person is added or moved. «Apply now» checks all active people. A course is never assigned twice.",
+      "runNow": "Apply now",
+      "add": "New rule",
+      "edit": "Edit rule",
+      "ran": "Assigned {{assigned}}, cancelled {{removed}}.",
+      "empty": "No rules yet.",
+      "emptyHint": "Create a rule and the training will be assigned by itself.",
+      "off": "off",
+      "dueInDays": "{{days}} days to finish",
+      "unassignShort": "cancels unfinished courses after a move",
+      "reached": "Reached: {{people}}",
+      "switchOff": "Turn off",
+      "switchOn": "Turn on",
+      "logTitle": "Recent runs",
+      "logSubtitle": "Every manual run and every automatic one that changed something.",
+      "noRuns": "Nothing has run yet.",
+      "runResult": "Assigned {{assigned}}, cancelled {{removed}}.",
+      "saveError": "The change was not saved. Try again.",
+      "everyone": "Everyone",
+      "fieldTrigger": "When it fires",
+      "fieldDue": "Days to finish",
+      "unassign": "Cancel earlier courses of the rule after a move",
+      "unassignHint": "If the person no longer fits, their unfinished courses of this rule are cancelled.",
+      "coursesLegend": "Courses to assign",
+      "triggers": {
+        "join": "New employee",
+        "move": "Move to a department",
+        "any": "Either of the two"
+      },
+      "runKinds": {
+        "manual": "By hand",
+        "join": "New employee",
+        "move": "Move"
+      }
+    },
     "competencies": {
       "title": "Competencies",
       "sessionExpired": "Your session expired. Sign in again.",
@@ -473,6 +514,7 @@
     "sidebarLabel": "Admin navigation",
     "nav": {
       "competencies": "Competencies",
+      "assignmentRules": "Auto-assignment",
       "sectionMain": "Main",
       "sectionLearning": "Learning",
       "sectionPeople": "People",
