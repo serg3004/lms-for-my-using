@@ -1,7 +1,6 @@
 import type { APIRequestContext } from '@playwright/test';
 
 import { expect, test } from '../fixtures/isolated-test.js';
-import { loginAsDemoAdmin } from '../fixtures/admin-login.js';
 
 // Stage 27.8, scenarios S-33 and S-35 of admin-app/SCENARIOS.md, on the real API:
 //  S-33  a requirement «position → course» is added in the admin screen; a person who takes the position is placed with it;
@@ -22,7 +21,9 @@ async function adminToken(request: APIRequestContext) {
   throw new Error('admin sign-in was refused five times');
 }
 
-test('S-33 and S-35: position requirement and bulk transfer of people', async ({ page, request }, testInfo) => {
+test('S-33 and S-35: position requirement and bulk transfer of people', async ({ page }, testInfo) => {
+  // One sign-in only (the demo account allows five a minute, shared with the other specs): the page and its request share the session.
+  const request = page.request;
   test.setTimeout(240_000);
   const suffix = `${testInfo.workerIndex}-${Date.now()}`;
   const { token, organizationId } = await adminToken(request);
@@ -48,7 +49,6 @@ test('S-33 and S-35: position requirement and bulk transfer of people', async ({
   }
 
   // S-33: the requirement is added in the screen.
-  await loginAsDemoAdmin(page);
   await page.goto('/admin/position-courses');
   await page.getByRole('button', { name: /Добавить требование/ }).click();
   const dialog = page.locator('dialog[open]');
