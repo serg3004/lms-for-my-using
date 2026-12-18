@@ -18,10 +18,16 @@ const assignmentSelect = {
   folderId: true,
   status: true,
   dueAt: true,
+  source: true,
   createdAt: true,
   updatedAt: true,
   course: { select: { title: true } },
 } as const;
+
+/** Stage 27.10: the people an assignment is for: its learner, or the members of its group. */
+function recipientsOf(assignment: { userId: string | null; group: { members: { userId: string }[] } | null }): string[] {
+  return [...new Set(assignment.userId ? [assignment.userId] : (assignment.group?.members ?? []).map((item) => item.userId))];
+}
 
 @Injectable()
 export class AssignmentsService {
@@ -129,6 +135,132 @@ export class AssignmentsService {
       data: { status },
       select: assignmentSelect,
     });
+  }
+
+  /** Stage 27.10: moves the due date of an assignment that is still open. */
+  async updateAssignmentDue(assignmentId: string, actorInput: TeamScopeActor | string, dueAt: Date | null) {
+    const actor = normalizeActor(actorInput);
+    const assignment = await this.prisma.assignment.findFirst({
+      where: { id: assignmentId, organizationId: actor.organizationId, ...this.teamScope.assignment(actor), deletedAt: null },
+      select: {
+        id: true, status: true, dueAt: true, userId: true, course: { select: { title: true } },
+        group: { select: { members: { where: { organizationId: actor.organizationId, deletedAt: null, user: { deletedAt: null } }, select: { userId: true } } } },
+      },
+    });
+    if (!assignment) throw new NotFoundException('Assignment not found');
+    if (assignment.status !== 'assigned') throw new ConflictException('Only an open assignment can change its due date');
+
+    const updated = await this.prisma.assignment.update({
+      where: { id: assignmentId, organizationId: actor.organizationId },
+      data: { dueAt },
+      select: assignmentSelect,
+    });
+    await this.auditLog.record({
+      organizationId: actor.organizationId,
+      actorId: actor.id || null,
+      action: 'assignment.due_changed',
+      targetType: 'assignment',
+      targetId: assignmentId,
+      summary: 'Changed assignment due date',
+      metadata: { from: assignment.dueAt?.toISOString() ?? null, to: dueAt?.toISOString() ?? null },
+    });
+    // The learners are told about the new date once (a group goes to its members).
+    const recipients = recipientsOf(assignment);
+    if (recipients.length > 0 && dueAt?.getTime() !== assignment.dueAt?.getTime()) {
+      await this.prisma.notification.createMany({
+        data: recipients.map((userId) => ({
+          organizationId: actor.organizationId,
+          userId,
+          type: 'assignment_due_changed',
+          data: { assignmentId, courseTitle: assignment.course.title, dueDate: dueAt ? dueAt.toISOString().slice(0, 10) : '—' },
+          link: `/learn/assignments/${assignmentId}`,
+        })),
+      });
+    }
+    return updated;
+  }
+
+  /** Stage 27.10: removes an assignment from the lists; the progress and results of the learner stay. */
+  async deleteAssignment(assignmentId: string, actorInput: TeamScopeActor | string) {
+    const actor = normalizeActor(actorInput);
+    const assignment = await this.prisma.assignment.findFirst({
+      where: { id: assignmentId, organizationId: actor.organizationId, ...this.teamScope.assignment(actor), deletedAt: null },
+      select: { id: true, courseId: true },
+    });
+    if (!assignment) throw new NotFoundException('Assignment not found');
+
+    await this.prisma.assignment.update({
+      where: { id: assignmentId, organizationId: actor.organizationId },
+      data: { deletedAt: new Date() },
+    });
+    await this.auditLog.record({
+      organizationId: actor.organizationId,
+      actorId: actor.id || null,
+      action: 'assignment.deleted',
+      targetType: 'assignment',
+      targetId: assignmentId,
+      summary: 'Deleted assignment',
+      metadata: { courseId: assignment.courseId },
+    });
+    return { id: assignmentId, deleted: true };
+  }
+
+  /** Stage 27.10: a notification to every learner of the open assignments (a group goes to its members). */
+  async sendReminders(actorInput: TeamScopeActor | string, assignmentIds: string[]) {
+    const actor = normalizeActor(actorInput);
+    const assignments = await this.prisma.assignment.findMany({
+      where: {
+        id: { in: assignmentIds },
+        organizationId: actor.organizationId,
+        ...this.teamScope.assignment(actor),
+        deletedAt: null,
+        status: 'assigned',
+      },
+      select: {
+        id: true,
+        userId: true,
+        course: { select: { title: true } },
+        group: {
+          select: {
+            members: {
+              where: { organizationId: actor.organizationId, deletedAt: null, user: { deletedAt: null } },
+              select: { userId: true },
+            },
+          },
+        },
+      },
+    });
+    const byId = new Map(assignments.map((assignment) => [assignment.id, assignment]));
+    const results: { assignmentId: string; status: 'sent' | 'failed'; recipients?: number; reason?: 'not_applicable' | 'no_recipients' }[] = [];
+
+    for (const assignmentId of assignmentIds) {
+      const assignment = byId.get(assignmentId);
+      if (!assignment) {
+        results.push({ assignmentId, status: 'failed', reason: 'not_applicable' });
+        continue;
+      }
+      const recipientIds = recipientsOf(assignment);
+      if (recipientIds.length === 0) {
+        results.push({ assignmentId, status: 'failed', reason: 'no_recipients' });
+        continue;
+      }
+      await this.prisma.notification.createMany({
+        data: recipientIds.map((userId) => ({
+          organizationId: actor.organizationId,
+          userId,
+          type: 'assignment_reminder',
+          data: { assignmentId, courseTitle: assignment.course.title },
+          link: `/learn/assignments/${assignmentId}`,
+        })),
+      });
+      results.push({ assignmentId, status: 'sent', recipients: recipientIds.length });
+    }
+
+    return {
+      sent: results.filter((result) => result.status === 'sent').length,
+      failed: results.filter((result) => result.status === 'failed').length,
+      results,
+    };
   }
 
   private async ensureCourseExists(courseId: string, organizationId: string) {

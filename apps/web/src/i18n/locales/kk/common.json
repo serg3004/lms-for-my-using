@@ -198,6 +198,123 @@
     "brandSub": "Оқыту платформасы"
   },
   "admin": {
+    "assignmentsView": {
+      "actionError": "Әрекет орындалмады. Қайталап көріңіз.",
+      "assignMore": "Тағы тағайындау",
+      "bulkDue": "Мерзімді 7 күнге ауыстыру",
+      "calDone": "{{n}} аяқталды",
+      "calOpen": "{{n}} мерзімде",
+      "calOverdue": "{{n}} мерзімі өткен",
+      "calendarDay": "{{day}}: тағайындаулар {{n}}",
+      "calendarHint": "Курсты кім аяқтауы керек екенін көру үшін күнді басыңыз.",
+      "calendarLabel": "Мерзімдер күнтізбесі",
+      "cancelAssignment": "Тағайындауды болдырмау",
+      "cancelBulk": "Болдырмау",
+      "clearDue": "Мерзімді алып тастау",
+      "col": {
+        "progress": "Үлгерім",
+        "source": "Көзі"
+      },
+      "delete": "Жою",
+      "deleteManyTitle": "Таңдалған тағайындауларды жою керек пе?",
+      "deleteMessage": "Тағайындау жазбасы жойылады, тест нәтижелері сақталады. Жойылатыны: {{n}}.",
+      "deleteTitle": "Тағайындауды жою керек пе?",
+      "deleted": "Жойылды: {{n}}",
+      "distribution": "Мәртебе бойынша бөліну",
+      "done": "Дайын: {{n}}",
+      "dueFrom": "Мерзімі бастап",
+      "dueIn": "{{days}} күннен кейін",
+      "dueMoved": "Мерзім ауыстырылды: {{n}}",
+      "dueOn": "Мерзімі {{date}}",
+      "dueTo": "Мерзімі дейін",
+      "dueToday": "бүгін",
+      "emptyFiltered": "Тағайындау табылмады. Сүзгілерді өзгертіңіз немесе тастаңыз.",
+      "export": "Экспорт",
+      "learnersCount": "Тағайындаулар: {{n}}",
+      "look": {
+        "all": "Барлығы",
+        "assigned": "Тағайындалды",
+        "progress": "Орындалуда",
+        "done": "Аяқталды",
+        "overdue": "Мерзімі өтті",
+        "cancelled": "Болдырылмады"
+      },
+      "markDone": "Аяқталды деп белгілеу",
+      "moveDue": "Мерзімді ауыстыру",
+      "newDue": "Жаңа мерзім",
+      "nextMonth": "Келесі ай",
+      "noData": "Алдымен кемінде бір курс пен бір пайдаланушы жасаңыз.",
+      "nothingOnDay": "Бұл күнге ештеңе тағайындалмаған.",
+      "nothingToRemind": "Еске салатын ештеңе жоқ: таңдалған тағайындаулар жабық",
+      "overdueBy": "{{days}} күнге кешікті",
+      "prevMonth": "Алдыңғы ай",
+      "remind": "Еске салу",
+      "remindOverdue": "Мерзімі өткендерге еске салу",
+      "reminded": "Еске салулар жіберілді: {{n}}",
+      "resume": "Жалғастыру",
+      "rowActions": "Әрекеттер: {{name}}",
+      "saveDue": "Сақтау",
+      "searchLabel": "Тағайындауларды іздеу",
+      "searchPlaceholder": "Оқушы немесе курс",
+      "showList": "Тізімді көрсету",
+      "source": {
+        "manual": "Қолмен",
+        "rule": "Ереже",
+        "recert": "Қайта тапсыру",
+        "competency": "Құзыреттілік"
+      },
+      "statusTiles": "Мәртебе бойынша тағайындаулар",
+      "today": "Бүгін",
+      "view": {
+        "calendar": "Күнтізбе",
+        "course": "Курстар бойынша",
+        "list": "Тізім"
+      },
+      "viewLabel": "Көрініс"
+    },
+    "resultsView": {
+      "assessmentReport": "Тест нәтижелері",
+      "certExpired": "Мерзімі өткен",
+      "certIssued": "Жарамды",
+      "certificatesReport": "Берілген сертификаттар",
+      "col": {
+        "attempts": "Әрекеттер",
+        "average": "Орташа балл",
+        "dueDate": "Мерзімі",
+        "learnerOrGroup": "Оқушы немесе топ",
+        "passRate": "Тапсырды",
+        "test": "Тест",
+        "validUntil": "Жарамдылық мерзімі"
+      },
+      "histogramHint": "Барлық тесттердің барлық әрекеттері. Қызыл түс: 70%-дан төмен балдар.",
+      "histogramTitle": "Балдардың бөлінуі",
+      "needHelpEmpty": "Соңғы әрекеттердің бәрі тапсырылған.",
+      "needHelpHint": "Соңғы әрекет тапсырылмаған.",
+      "needHelpLine": "сәтсіз әрекеттер: {{failed}}, соңғы балл {{score}}%",
+      "needHelpTitle": "Көмек қажет",
+      "noCertificates": "Сертификаттар әлі берілмеген.",
+      "noExpiry": "Мерзімсіз",
+      "noOpenAssignment": "Оқушыда бұл курстың ашық тағайындауы жоқ, еске салатын ештеңе жоқ.",
+      "noOverdue": "Мерзімі өткен тағайындаулар жоқ.",
+      "overdueReport": "Мерзімі өткен тағайындаулар",
+      "passingScore": "өту балы {{score}}%",
+      "progressReport": "Оқушылардың үлгерімі",
+      "remind": "Еске салу",
+      "remindError": "Еске салуды жіберу мүмкін болмады.",
+      "reminded": "Еске салу жіберілді.",
+      "showAttempts": "Әрекеттер",
+      "stats": {
+        "overdue": "Мерзімі өткен тағайындаулар"
+      },
+      "tab": {
+        "attempts": "Әрекеттер",
+        "certificates": "Сертификаттар",
+        "courses": "Курстар",
+        "overview": "Шолу"
+      },
+      "tabsLabel": "Нәтижелер бөлімдері",
+      "testsTitle": "Тесттер"
+    },
     "assignmentRules": {
       "title": "Автотағайындау",
       "sessionExpired": "Сессия аяқталды. Қайта кіріңіз.",
@@ -4102,6 +4219,14 @@
       "assessment_failed": {
         "title": "Тест тапсырылмады",
         "message": "Сіз «{{assessmentTitle}}» тестін тапсыра алмадыңыз ({{percentage}}%)."
+      },
+      "assignment_due_changed": {
+        "title": "Курс мерзімі өзгерді",
+        "message": "«{{courseTitle}}» курсының жаңа мерзімі: {{dueDate}}."
+      },
+      "assignment_reminder": {
+        "title": "Курс туралы еске салу",
+        "message": "«{{courseTitle}}» курсы туралы еске салу: оны өтетін уақыт болды."
       },
       "manager_overdue_reminder": {
         "title": "Мерзімі өткен оқу туралы еске салу",

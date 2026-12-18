@@ -280,7 +280,8 @@
    "steps": "«Назначить курс» → курс, группа, срок",
    "expected": "назначение у каждого члена группы; повтор не создаёт дубль",
    "reference": "есть",
-   "pendingPr": "27.10"
+   "coveredBy": "admin-assignments-results.spec.ts",
+   "full": true
   },
   {
    "id": "S-41",
@@ -290,7 +291,8 @@
    "steps": "«Перенести срок» → дата",
    "expected": "срок изменён, ученик получает уведомление",
    "reference": "есть",
-   "pendingPr": "27.10"
+   "coveredBy": "admin-assignments-results.spec.ts",
+   "full": true
   },
   {
    "id": "S-42",
@@ -300,7 +302,7 @@
    "steps": "«Результаты» → «Выдать сертификат»",
    "expected": "сертификат с номером; ученик видит его в портале, PDF открывается",
    "reference": "есть",
-   "pendingPr": "27.10"
+   "coveredBy": "admin-assignments-results.spec.ts"
   },
   {
    "id": "S-43",

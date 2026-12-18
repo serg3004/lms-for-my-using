@@ -609,10 +609,10 @@ describe('admin page smoke rendering', () => {
   });
 
   it('renders results and certificates happy path without crashing', () => {
-    // Two analytics filter states precede the five certificate form states.
-    // The loaded report is useAsyncData's internal state, call #8.
+    // Two analytics filter states precede the five certificate form states and the three of stage 27.10 (tab, dialog, notice).
+    // The loaded report is useAsyncData's internal state, call #11.
     useStateAtCalls({
-      8: {
+      11: {
         status: 'loaded',
         data: {
           courses: [{ id: 'course-1', organizationId: 'org-1', title: 'Workplace Safety' }],
@@ -636,17 +636,20 @@ describe('admin page smoke rendering', () => {
             certificatesIssuedTotal: 1,
             overdueTotal: 0,
           },
-          assessmentResults: [
+          // A failed latest attempt puts the learner into the «Needs help» list of the overview tab.
+          allResults: [
             {
               id: 'result-1',
               assessmentId: 'assessment-1',
               userId: 'user-1',
-              score: 4,
+              score: 2,
               maxScore: 5,
-              percentage: 80,
-              passed: true,
+              percentage: 40,
+              passed: false,
+              completedAt: ts,
             },
           ],
+          openAssignments: [],
           selectedAssessmentId: 'assessment-1',
         },
       },
@@ -731,9 +734,10 @@ describe('admin page smoke rendering', () => {
 
   it('renders assignment completion happy path without crashing', () => {
     // useState call order in AdminAssignmentCompletionPage: 11 form/dialog states (PR 277 added
-    // departmentId/includeDescendants), the 2 of useLibraryFolders (PR 581), then useAsyncData's internal loadState useState is call 14.
+    // departmentId/includeDescendants), the 2 of useLibraryFolders (PR 581), the 7 of stage 27.10 (filters, view, month,
+    // due dialog, delete dialog, notice, busy), then useAsyncData's internal loadState useState is call 21.
     useStateAtCalls({
-      14: {
+      21: {
         status: 'loaded',
         data: {
           courses: [{ id: 'course-1', organizationId: 'org-1', title: 'Workplace Safety', status: 'published' }],

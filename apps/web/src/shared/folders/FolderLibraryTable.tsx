@@ -33,7 +33,7 @@ export type FolderLibraryActions = { createFolder: () => void };
  * the items already filtered by the open folder and its own columns; this component owns everything about folders.
  * Items are moved between folders but never deleted from here.
  */
-export function FolderLibraryTable<Item extends Selectable>({ actionsRef, library, items, columns, itemTitle, showFolders, afterChange, toolbar, footer, emptyMessage, label, t }: {
+export function FolderLibraryTable<Item extends Selectable>({ actionsRef, library, items, columns, itemTitle, showFolders, afterChange, toolbar, footer, emptyMessage, label, itemBatchActions, t }: {
   actionsRef?: Ref<FolderLibraryActions>;
   library: LibraryFolders;
   items: Item[];
@@ -48,6 +48,8 @@ export function FolderLibraryTable<Item extends Selectable>({ actionsRef, librar
   footer?: ReactNode;
   emptyMessage: string;
   label: string;
+  /** Stage 27.10: extra buttons of the selection bar when only items (no folders) are selected; `clear` empties the selection. */
+  itemBatchActions?: (items: Item[], clear: () => void) => ReactNode;
   t: TFunction;
 }) {
   const scope = library.scope;
@@ -267,6 +269,7 @@ export function FolderLibraryTable<Item extends Selectable>({ actionsRef, librar
       batchActions={library.data ? (selected) => <>
         <FolderBulkMove busy={busy} onClick={() => setMove(selected)} t={t} />
         {selected.every((row) => row.kind === 'folder') && <FolderBulkDelete busy={busy} onClick={() => void previewDelete(selected)} t={t} />}
+        {itemBatchActions && selected.every((row) => row.kind === 'item') && itemBatchActions(selected.map((row) => row.item as Item), () => setSelection(new Set()))}
       </> : undefined}
     />
     {footer}
