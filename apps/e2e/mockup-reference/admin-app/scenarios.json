@@ -302,7 +302,8 @@
    "steps": "«Результаты» → «Выдать сертификат»",
    "expected": "сертификат с номером; ученик видит его в портале, PDF открывается",
    "reference": "есть",
-   "coveredBy": "admin-assignments-results.spec.ts"
+   "coveredBy": "admin-assignments-results.spec.ts",
+   "full": true
   },
   {
    "id": "S-43",

@@ -94,4 +94,26 @@ test('S-40..S-42: assignments list, calendar, due date, reminder, delete; result
   await issue.locator('button[type="submit"]').click();
   // The learner has not finished the course yet, so the server refuses and the dialog says so.
   await expect(issue.getByRole('alert')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(issue).not.toBeVisible();
+
+  // S-42: a learner who finished every lesson gets the certificate through the same dialog.
+  const finisher = await post('/users', { organizationId, email: `fin-${suffix}@example.invalid`, password: 'Scenario12345!', firstName: 'Done', lastName: `Fin${suffix.replace(/[^0-9a-z]/gi, '')}`, status: 'active' });
+  await post('/assignments', { organizationId, courseId: published.id, userId: finisher.id });
+  const lessons = await (await request.get(`${API}/lessons?courseId=${published.id}&pageSize=100`, { headers })).json();
+  for (const lesson of (lessons.data ?? lessons).items as Array<{ id: string; status: string }>) {
+    if (lesson.status !== 'published') continue;
+    await post('/progress', { organizationId, courseId: published.id, lessonId: lesson.id, userId: finisher.id, status: 'completed', completedAt: new Date().toISOString() });
+  }
+  await page.goto('/admin/results');
+  await page.getByRole('button', { name: 'Выдать сертификат' }).first().click();
+  const done = page.locator('dialog[open]');
+  await done.locator('select').nth(0).selectOption(published.id);
+  await done.locator('select').nth(1).selectOption(finisher.id);
+  await done.locator('button[type="submit"]').click();
+  await expect(done).not.toBeVisible();
+  const certificates = await (await request.get(`${API}/certificates?userId=${finisher.id}&pageSize=10`, { headers })).json();
+  expect(((certificates.data ?? certificates).items as Array<{ userId: string }>).some((entry) => entry.userId === finisher.id)).toBeTruthy();
+  await page.getByRole('tab', { name: /^Сертификаты/ }).click();
+  await expect(page.getByRole('tabpanel').getByText('Действует').first()).toBeVisible();
 });
