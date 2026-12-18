@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 
 import { folderFilterOf } from '../../common/folder-filter.schema.js';
 import { paginationQuerySchema } from '../../common/pagination.schema.js';
@@ -14,6 +14,8 @@ import { AssignmentsService } from './assignments.service.js';
 import {
   createAssignmentSchema,
   CreateAssignmentInput,
+  sendAssignmentRemindersSchema,
+  updateAssignmentDueSchema,
   updateAssignmentStatusSchema,
 } from './assignments.schemas.js';
 
@@ -66,5 +68,27 @@ export class AssignmentsController {
       request.currentUser!,
       input.status,
     );
+  }
+
+  @Patch(':id/due')
+  @Roles(...rolePolicies.assignmentsCreate)
+  @CourseScope('param', 'id', 'assignment')
+  updateAssignmentDue(@Param('id') assignmentId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
+    const input = updateAssignmentDueSchema.parse(body);
+    return this.assignmentsService.updateAssignmentDue(assignmentId, request.currentUser!, input.dueAt);
+  }
+
+  @Post('reminders')
+  @Roles(...rolePolicies.assignmentsCreate)
+  sendReminders(@Body() body: unknown, @Req() request: AuthenticatedRequest) {
+    const input = sendAssignmentRemindersSchema.parse(body);
+    return this.assignmentsService.sendReminders(request.currentUser!, input.assignmentIds);
+  }
+
+  @Delete(':id')
+  @Roles(...rolePolicies.assignmentsCreate)
+  @CourseScope('param', 'id', 'assignment')
+  deleteAssignment(@Param('id') assignmentId: string, @Req() request: AuthenticatedRequest) {
+    return this.assignmentsService.deleteAssignment(assignmentId, request.currentUser!);
   }
 }

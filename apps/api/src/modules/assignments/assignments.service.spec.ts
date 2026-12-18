@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 
 import { PrismaService } from '../../database/prisma.service.js';
@@ -170,5 +171,73 @@ describe('AssignmentsService createAssignment — department targeting', () => {
     const service = buildService(null);
 
     await expect(service.createAssignment(input)).rejects.toBeInstanceOf(NotFoundException);
+  });
+});
+
+describe('AssignmentsService stage 27.10 — due date, reminders and deletion', () => {
+  const organizationId = '11111111-1111-1111-1111-111111111111';
+  const actor = { id: 'admin-1', organizationId, roles: ['admin'] } as never;
+
+  function build(found: { id: string; status: string; dueAt?: Date | null; userId?: string | null } | null) {
+    const update = jest.fn(async () => ({ id: 'assignment-1' }));
+    const createMany = jest.fn(async () => ({ count: 1 }));
+    const record = jest.fn(async () => undefined);
+    const prisma = {
+      assignment: {
+        findFirst: jest.fn(async () => (found ? { ...found, userId: found.userId ?? 'user-1', course: { title: 'Safety' }, group: null } : null)),
+        findMany: jest.fn(async () => (found ? [{ id: found.id, userId: found.userId ?? 'user-1', course: { title: 'Safety' }, group: null }] : [])),
+        update,
+      },
+      notification: { createMany },
+    } as unknown as PrismaService;
+    const service = new AssignmentsService(prisma, { record } as never);
+    return { service, update, createMany, record };
+  }
+
+  it('moves the due date of an open assignment and writes the audit', async () => {
+    const { service, update, record, createMany } = build({ id: 'assignment-1', status: 'assigned', dueAt: null });
+    const dueAt = new Date('2027-01-10T00:00:00.000Z');
+
+    await service.updateAssignmentDue('assignment-1', actor, dueAt);
+
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ data: { dueAt } }));
+    expect(record).toHaveBeenCalledWith(expect.objectContaining({ action: 'assignment.due_changed' }));
+    expect(createMany).toHaveBeenCalledWith({
+      data: [expect.objectContaining({ userId: 'user-1', type: 'assignment_due_changed', data: expect.objectContaining({ dueDate: '2027-01-10' }) })],
+    });
+  });
+
+  it('refuses to move the due date of a completed assignment', async () => {
+    const { service, update } = build({ id: 'assignment-1', status: 'completed' });
+
+    await expect(service.updateAssignmentDue('assignment-1', actor, new Date())).rejects.toBeInstanceOf(ConflictException);
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('answers not found for a missing assignment on due date and deletion', async () => {
+    const { service } = build(null);
+
+    await expect(service.updateAssignmentDue('x', actor, null)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.deleteAssignment('x', actor)).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('deletes by setting deletedAt and writes the audit', async () => {
+    const { service, update, record } = build({ id: 'assignment-1', status: 'assigned' });
+
+    await expect(service.deleteAssignment('assignment-1', actor)).resolves.toEqual({ id: 'assignment-1', deleted: true });
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ data: { deletedAt: expect.any(Date) } }));
+    expect(record).toHaveBeenCalledWith(expect.objectContaining({ action: 'assignment.deleted' }));
+  });
+
+  it('sends a reminder to the learner and reports ids that do not apply', async () => {
+    const { service, createMany } = build({ id: 'assignment-1', status: 'assigned', userId: 'user-1' });
+
+    const result = await service.sendReminders(actor, ['assignment-1', 'other']);
+
+    expect(result.sent).toBe(1);
+    expect(result.failed).toBe(1);
+    expect(createMany).toHaveBeenCalledWith({
+      data: [expect.objectContaining({ userId: 'user-1', type: 'assignment_reminder', link: '/learn/assignments/assignment-1' })],
+    });
   });
 });

@@ -232,6 +232,123 @@
       "cancel": "Отмена",
       "save": "Сохранить оценку"
     },
+    "assignmentsView": {
+      "actionError": "Действие не удалось. Попробуйте ещё раз.",
+      "assignMore": "Назначить ещё",
+      "bulkDue": "Перенести срок на 7 дней",
+      "calDone": "{{n}} завершено",
+      "calOpen": "{{n}} к сроку",
+      "calOverdue": "{{n}} просрочено",
+      "calendarDay": "{{day}}: назначений {{n}}",
+      "calendarHint": "Нажмите на день, чтобы увидеть, кто должен завершить курс.",
+      "calendarLabel": "Календарь сроков",
+      "cancelAssignment": "Отменить назначение",
+      "cancelBulk": "Отменить",
+      "clearDue": "Убрать срок",
+      "col": {
+        "progress": "Прогресс",
+        "source": "Источник"
+      },
+      "delete": "Удалить",
+      "deleteManyTitle": "Удалить выбранные назначения?",
+      "deleteMessage": "Запись о назначении будет удалена, результаты тестов сохранятся. Будет удалено: {{n}}.",
+      "deleteTitle": "Удалить назначение?",
+      "deleted": "Удалено: {{n}}",
+      "distribution": "Распределение по статусам",
+      "done": "Готово: {{n}}",
+      "dueFrom": "Срок с",
+      "dueIn": "через {{days}} дн.",
+      "dueMoved": "Срок перенесён: {{n}}",
+      "dueOn": "Срок {{date}}",
+      "dueTo": "Срок по",
+      "dueToday": "сегодня",
+      "emptyFiltered": "Назначений не найдено. Измените фильтры или сбросьте их.",
+      "export": "Экспорт",
+      "learnersCount": "Назначений: {{n}}",
+      "look": {
+        "all": "Всего",
+        "assigned": "Назначено",
+        "progress": "В процессе",
+        "done": "Завершено",
+        "overdue": "Просрочено",
+        "cancelled": "Отменено"
+      },
+      "markDone": "Отметить завершённым",
+      "moveDue": "Перенести срок",
+      "newDue": "Новый срок",
+      "nextMonth": "Следующий месяц",
+      "noData": "Сначала создайте хотя бы один курс и одного пользователя.",
+      "nothingOnDay": "На этот день ничего не назначено.",
+      "nothingToRemind": "Напоминать некому: выбранные назначения уже закрыты",
+      "overdueBy": "просрочено на {{days}} дн.",
+      "prevMonth": "Прошлый месяц",
+      "remind": "Напомнить",
+      "remindOverdue": "Напомнить просроченным",
+      "reminded": "Напоминаний отправлено: {{n}}",
+      "resume": "Возобновить",
+      "rowActions": "Действия: {{name}}",
+      "saveDue": "Сохранить",
+      "searchLabel": "Поиск назначений",
+      "searchPlaceholder": "Ученик или курс",
+      "showList": "Показать список",
+      "source": {
+        "manual": "Вручную",
+        "rule": "Правило",
+        "recert": "Пересдача",
+        "competency": "Компетенция"
+      },
+      "statusTiles": "Назначения по статусам",
+      "today": "Сегодня",
+      "view": {
+        "calendar": "Календарь",
+        "course": "По курсам",
+        "list": "Список"
+      },
+      "viewLabel": "Вид"
+    },
+    "resultsView": {
+      "assessmentReport": "Результаты теста",
+      "certExpired": "Просрочен",
+      "certIssued": "Действует",
+      "certificatesReport": "Выданные сертификаты",
+      "col": {
+        "attempts": "Попыток",
+        "average": "Средний балл",
+        "dueDate": "Срок",
+        "learnerOrGroup": "Ученик или группа",
+        "passRate": "Сдали",
+        "test": "Тест",
+        "validUntil": "Действует до"
+      },
+      "histogramHint": "Все попытки по всем тестам. Красным отмечены баллы ниже 70%.",
+      "histogramTitle": "Распределение баллов",
+      "needHelpEmpty": "Все последние попытки сданы.",
+      "needHelpHint": "Последняя попытка не сдана.",
+      "needHelpLine": "неудачных попыток: {{failed}}, последний балл {{score}}%",
+      "needHelpTitle": "Нужна помощь",
+      "noCertificates": "Сертификаты ещё не выдавались.",
+      "noExpiry": "Бессрочно",
+      "noOpenAssignment": "У ученика нет открытого назначения этого курса, напоминать не о чем.",
+      "noOverdue": "Просроченных назначений нет.",
+      "overdueReport": "Просроченные назначения",
+      "passingScore": "проходной балл {{score}}%",
+      "progressReport": "Прогресс учеников",
+      "remind": "Напомнить",
+      "remindError": "Не удалось отправить напоминание.",
+      "reminded": "Напоминание отправлено.",
+      "showAttempts": "Попытки",
+      "stats": {
+        "overdue": "Просроченные назначения"
+      },
+      "tab": {
+        "attempts": "Попытки",
+        "certificates": "Сертификаты",
+        "courses": "Курсы",
+        "overview": "Обзор"
+      },
+      "tabsLabel": "Разделы результатов",
+      "testsTitle": "Тесты"
+    },
     "assignmentRules": {
       "title": "Автоназначение",
       "sessionExpired": "Сессия истекла. Войдите снова.",
@@ -4137,6 +4254,14 @@
       "assessment_failed": {
         "title": "Тест не сдан",
         "message": "Вы не сдали тест «{{assessmentTitle}}» ({{percentage}}%)."
+      },
+      "assignment_due_changed": {
+        "title": "Срок курса изменён",
+        "message": "Новый срок курса «{{courseTitle}}»: {{dueDate}}."
+      },
+      "assignment_reminder": {
+        "title": "Напоминание о курсе",
+        "message": "Вам напоминают о курсе «{{courseTitle}}»: пора пройти его."
       },
       "manager_overdue_reminder": {
         "title": "Напоминание о просроченном обучении",

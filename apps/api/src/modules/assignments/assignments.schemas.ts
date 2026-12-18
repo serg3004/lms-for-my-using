@@ -30,3 +30,15 @@ export const updateAssignmentStatusSchema = z.object({
   status: assignmentStatusSchema,
 });
 export type UpdateAssignmentStatusInput = z.infer<typeof updateAssignmentStatusSchema>;
+
+/** Stage 27.10: the due date of an open assignment moves to a new day (null removes it). */
+export const updateAssignmentDueSchema = z.object({
+  dueAt: z.coerce.date().nullable(),
+});
+
+const assignmentReminderMaxItems = 50;
+
+/** Stage 27.10: a reminder to the learners of open assignments. */
+export const sendAssignmentRemindersSchema = z.object({
+  assignmentIds: z.array(z.guid()).min(1).max(assignmentReminderMaxItems),
+});

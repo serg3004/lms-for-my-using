@@ -46,6 +46,14 @@
 - Журнал `AssignmentRuleRun`: каждый ручной запуск и каждый автоматический, который что-то изменил.
 - Маршруты: `GET|POST /assignment-rules`, `PATCH|DELETE /assignment-rules/{id}`, `POST /assignment-rules/preview` (сколько людей подходит), `POST /assignment-rules/run`. Права: чтение `organizationsRead`, изменение `organizationFeaturesWrite`, то есть только администратор.
 
+## Назначения и результаты (этап 27.10)
+
+- Перенос срока: `PATCH /assignments/{id}/due` с `dueAt` (дата или `null`). Только для назначения в статусе `assigned`, иначе 409. Пишет аудит `assignment.due_changed`; ученик (или каждый член группы) получает уведомление `assignment_due_changed`, только если дата действительно изменилась.
+- Напоминания: `POST /assignments/reminders` со списком до 50 назначений. Закрытым (завершённым, отменённым) напоминание не уходит; ответ `{sent, failed, results}`. Тип уведомления `assignment_reminder`, ссылка `/learn/assignments/{id}`.
+- Удаление: `DELETE /assignments/{id}` — мягкое (`deletedAt`), аудит `assignment.deleted`; результаты тестов остаются.
+- Список назначений теперь отдаёт `source` (`manual`, `rule`, `recert`, `competency`); в отчёте по сертификатам есть `validUntil`.
+- Экраны: «Назначения» (плитки статусов, фильтры и сохранённые виды, виды «Список/Календарь/По курсам», действия строки и массовые действия, экспорт CSV), «Результаты» (вкладки «Обзор/Попытки/Курсы/Сертификаты», блок «Нужна помощь», окно «Выдать сертификат»). Права как у создания назначений.
+
 ## Связанное
 
 - Требования должности к курсам: [`courses-lessons.md`](./courses-lessons.md). Оргструктура: [`org-structure.md`](./org-structure.md). Прогресс: [`learning-progress.md`](./learning-progress.md).
