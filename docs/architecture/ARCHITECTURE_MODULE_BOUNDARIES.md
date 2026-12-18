@@ -94,6 +94,8 @@ Custom user fields: the `user-fields` module (PR 499) owns `user_field_definitio
 
 Authorization changes require negative and positive tests at the owning layer.
 
+Assignment rules: the `assignment-rules` module (stage 27.9) owns `assignment_rules`, their courses, the per-person grants and the run log. The `users` and `department-memberships` modules call it only through `assignment-rules/public.ts` (`applyRulesAfterChange`) after a person is created, added to a department or moved; the call never fails the caller. The module reads people and departments through Prisma and the public entry points of `departments` (`getSubtreeDepartmentIds`) and `groups` (`matchGroupRule`), and creates ordinary assignments with `source = 'rule'`.
+
 ## Testing and change placement
 
 Use the narrowest meaningful test for the changed layer. Cross-layer contract changes may legitimately touch API + Web + Prisma, but unrelated refactors should remain separate.
