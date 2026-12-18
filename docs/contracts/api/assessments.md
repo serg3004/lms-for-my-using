@@ -429,6 +429,10 @@ submitted answer.
   integer from zero to the frozen question's point limit. The comment is plain
   text up to 4000 characters. The response returns the attempt status. A
   repeated decision or an answer outside the caller's write scope returns 404.
+- `POST /assessment-reviews/:id/return` accepts `{ comment }` (required, up to
+  4000 characters) and sends the learner's pending attempt back: the attempt is
+  `in_progress` again with the answers as a draft, and the learner gets an
+  `assessment_returned` notification. A longread-embedded attempt returns 400.
 - A submitted attempt remains `pending_review` until every manual answer is
   graded. Pending attempts consume a retry and are excluded from final
   results and certificate issuance. Longread gates and test finalization

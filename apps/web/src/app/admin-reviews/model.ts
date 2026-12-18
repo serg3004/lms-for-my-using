@@ -13,6 +13,7 @@ export type AssessmentReviewAnswer = {
   dueAt: string;
   maxScore: number;
   canReview: boolean;
+  canReturn?: boolean;
   state?: ReviewState;
   score?: number;
   comment?: string;
@@ -30,6 +31,7 @@ export type ReviewRow = {
   at: string;
   state: ReviewState;
   canReview: boolean;
+  canReturn?: boolean;
   maxScore?: number;
   score?: number;
   comment?: string;
@@ -56,6 +58,7 @@ export function assessmentRows(answers: AssessmentReviewAnswer[], state: ReviewS
     at: state === 'reviewed' ? (answer.reviewedAt ?? answer.dueAt) : answer.dueAt,
     state,
     canReview: state === 'pending' && answer.canReview,
+    canReturn: state === 'pending' && answer.canReturn === true,
     maxScore: answer.maxScore,
     score: answer.score,
     comment: answer.comment,

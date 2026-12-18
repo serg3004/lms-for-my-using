@@ -2569,3 +2569,6 @@
 .rs-help { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .rs-help li { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 @media (max-width: 640px) { .as-row { grid-template-columns: 1fr; } .as-cal__day { min-height: 52px; } }
+
+.rv-returned { margin: 0 0 16px; padding: 12px 16px; border-radius: 10px; border: 1px solid var(--color-warning-text); background: var(--color-surface); color: var(--color-text); }
+.rv-returned p { margin: 6px 0 0; overflow-wrap: anywhere; }

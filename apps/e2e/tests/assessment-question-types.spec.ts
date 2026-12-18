@@ -175,9 +175,27 @@ test('resumes saved answers, grades all seven question types and finalizes timed
         await expect(page.getByText('Моё объяснение', { exact: true })).toBeVisible();
         await expect(page.getByRole('button', { name: 'Проверить' }).first()).toBeEnabled();
 
+        // Stage 27.11: send the answer back for rework; the learner sees the comment and answers again.
+        await page.getByRole('button', { name: 'Проверить' }).first().click();
+        const returnDialog = page.locator('dialog[open]');
+        await returnDialog.getByRole('button', { name: 'Вернуть на доработку' }).click();
+        await expect(returnDialog.getByText(/напишите в комментарии/)).toBeVisible();
+        await returnDialog.getByRole('textbox', { name: 'Комментарий ученику' }).fill('Опишите шаги подробнее');
+        await returnDialog.getByRole('button', { name: 'Вернуть на доработку' }).click();
+        await expect(page.getByText(/Ответ возвращён/)).toBeVisible();
+        expect(await db.notification.count({ where: { userId: learner.actor.id, type: 'assessment_returned' } })).toBe(1);
+        await takingPage.goto(`/learn/assessments/${manual.id}/take`);
+        await expect(takingPage.getByText('Опишите шаги подробнее', { exact: true })).toBeVisible();
+        await expect(takingPage.getByRole('textbox', { name: 'Короткий ответ' })).toHaveValue('Моё объяснение');
+        await takingPage.getByRole('textbox', { name: 'Короткий ответ' }).fill('Моё объяснение, шаг за шагом');
+        await takingPage.getByRole('button', { name: 'Отправить ответы', exact: true }).click();
+        await expect(takingPage.getByText('Ожидает проверки', { exact: true })).toBeVisible();
+        await takingPage.getByRole('link', { name: 'Разбор ответов' }).click();
+        expect(await db.assessmentAttempt.count({ where: { assessmentId: manual.id, userId: learner.actor.id } })).toBe(1);
+
         await page.goto('/learn/assessment-reviews');
         await page.getByRole('link', { name: /Ручная проверка.*Объясните решение/ }).click();
-        await expect(page.getByText('Моё объяснение', { exact: true })).toBeVisible();
+        await expect(page.getByText('Моё объяснение, шаг за шагом', { exact: true })).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
         await page.setViewportSize({ width: 1440, height: 900 });
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);

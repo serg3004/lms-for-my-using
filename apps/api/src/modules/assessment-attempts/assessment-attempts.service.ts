@@ -511,9 +511,15 @@ export class AssessmentAttemptsService {
         });
       });
       const attempt = await this.getAttempt(active.id, { id: userId, organizationId, roles: ['learner'] });
+      // 27.11: answers the reviewer sent back stay as soft-deleted rows with their comment; show them on the reopened attempt.
+      const returnedRows = await this.prisma.assessmentAttemptAnswer.findMany({
+        where: { attemptId: active.id, organizationId, deletedAt: { not: null }, reviewedBy: { not: null }, reviewComment: { not: null }, reviewPending: false },
+        orderBy: { updatedAt: 'desc' }, take: 5, select: { questionId: true, reviewComment: true },
+      });
       return {
         ...attempt,
         lockedAnswers: z.array(draftAssessmentAnswerSchema).parse(active.lockedAnswers ?? []),
+        ...(returnedRows.length ? { returned: returnedRows.map((row) => ({ questionId: row.questionId, comment: row.reviewComment ?? '' })) } : {}),
         ...(active.bankQuestionSnapshot ? { questions: publicSample(active.bankQuestionSnapshot, assessmentId, organizationId, userId, assessment.randomizeOrder) } : {}),
       };
     }

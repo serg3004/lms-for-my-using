@@ -21,7 +21,7 @@ let root: ReturnType<typeof createRoot> | undefined;
 let host: HTMLDivElement | undefined;
 afterEach(() => { act(() => root?.unmount()); host?.remove(); vi.clearAllMocks(); });
 
-const answer = { id: 'a1', employee: { firstName: 'Анна', lastName: 'Ким' }, assessment: 'Охрана труда', question: 'Опишите эвакуацию', response: 'Выхожу по плану', dueAt: '2026-12-10T10:00:00.000Z', maxScore: 5, canReview: true };
+const answer = { id: 'a1', employee: { firstName: 'Анна', lastName: 'Ким' }, assessment: 'Охрана труда', question: 'Опишите эвакуацию', response: 'Выхожу по плану', dueAt: '2026-12-10T10:00:00.000Z', maxScore: 5, canReview: true, canReturn: true };
 const instance = { id: 'c1', userId: 'u1', submittedAt: '2026-12-09T10:00:00.000Z', completedAt: null, updatedAt: '2026-12-09T10:00:00.000Z', passed: null, percentage: null, checklist: { title: 'Открытие смены' }, results: [] };
 
 beforeEach(async () => {
@@ -70,6 +70,21 @@ describe('review of works (stage 27.11)', () => {
     await flush();
     expect(client.apiRequest).toHaveBeenCalledWith('/assessment-reviews/a1', expect.objectContaining({ method: 'POST', body: JSON.stringify({ score: 4, comment: 'Хорошо' }) }));
     expect(host?.textContent).toContain('Оценка сохранена');
+  });
+
+  it('returns a test answer for rework only with a comment', async () => {
+    await show();
+    await act(async () => button('Проверить')?.click());
+    const dialog = host?.querySelector('dialog[open]');
+    const back = [...(dialog?.querySelectorAll('button') ?? [])].find((item) => item.textContent?.trim() === 'Вернуть на доработку') as HTMLButtonElement;
+    await act(async () => back.click());
+    expect(dialog?.textContent).toContain('напишите в комментарии');
+    expect(client.apiRequest).not.toHaveBeenCalledWith('/assessment-reviews/a1/return', expect.anything());
+    (dialog?.querySelector('textarea') as HTMLTextAreaElement).value = 'Опишите шаги подробнее';
+    await act(async () => back.click());
+    await flush();
+    expect(client.apiRequest).toHaveBeenCalledWith('/assessment-reviews/a1/return', expect.objectContaining({ method: 'POST', body: JSON.stringify({ comment: 'Опишите шаги подробнее' }) }));
+    expect(host?.textContent).toContain('Ответ возвращён');
   });
 
   it('shows the checked works on their own tab with the score', async () => {

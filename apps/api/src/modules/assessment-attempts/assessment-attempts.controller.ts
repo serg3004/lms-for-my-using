@@ -21,7 +21,7 @@ import { AssessmentSurveyReportService } from './assessment-survey-report.servic
 import { AssessmentFeedbackResponsesService } from './assessment-feedback-responses.service.js';
 import { AssessmentAttemptReportService } from './assessment-attempt-report.service.js';
 
-import { AssessmentManualReviewService, reviewQueueQuery, reviewAnswerInput } from './assessment-manual-review.service.js';
+import { AssessmentManualReviewService, reviewQueueQuery, reviewAnswerInput, returnAnswerInput } from './assessment-manual-review.service.js';
 
 const exportId = z.string().regex(/^[a-f0-9]{64}$/);
 
@@ -57,6 +57,13 @@ export class AssessmentAttemptsController {
   @Roles(...rolePolicies.assessmentAnswerReview)
   reviewAnswer(@Req() request: AuthenticatedRequest, @Param('id') id: string, @Body() body: unknown) {
     return this.manualReview.review(request.currentUser!, z.guid().parse(id), reviewAnswerInput.parse(body));
+  }
+
+  /** Stage 27.11: «Вернуть на доработку» — the answer goes back to the learner with a comment. */
+  @Post('assessment-reviews/:id/return')
+  @Roles(...rolePolicies.assessmentAnswerReview)
+  returnAnswer(@Req() request: AuthenticatedRequest, @Param('id') id: string, @Body() body: unknown) {
+    return this.manualReview.returnAnswer(request.currentUser!, z.guid().parse(id), returnAnswerInput.parse(body));
   }
 
   @Get('assessments/:assessmentId/attempts')

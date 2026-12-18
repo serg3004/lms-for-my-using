@@ -126,7 +126,20 @@ describe('assessments module acceptance — database (PR 536)', () => {
     const reviews = new AssessmentManualReviewService(prisma, new EffectivePermissionsLookup(prisma), new ManagerTeamScope(), {} as BackgroundJobsService);
     const queue = (await reviews.queue(creator, {})).answers;
     expect(queue).toHaveLength(2);
-    for (const answer of queue) await expect(reviews.review(creator, answer.id, { score: 8, comment: 'Good' })).resolves.toEqual({ status: 'completed' });
+    // Stage 27.11: the reviewer sends Ann's answer back with a comment; her attempt opens again with her answers as a draft, she is told, and she submits again.
+    expect(queue.every((answer) => answer.canReturn === true)).toBe(true);
+    const annPending = await prisma.assessmentAttemptAnswer.findFirstOrThrow({ where: { attemptId: annAttempt.id, reviewPending: true, deletedAt: null } });
+    await expect(reviews.returnAnswer(creator, annPending.id, { comment: 'Add the steps' })).resolves.toEqual({ status: 'returned' });
+    expect(await prisma.assessmentAttempt.findUniqueOrThrow({ where: { id: annAttempt.id } })).toMatchObject({ status: 'in_progress', completedAt: null });
+    expect((await reviews.queue(creator, {})).answers).toHaveLength(1);
+    expect(await prisma.notification.count({ where: { userId: ann.id, type: 'assessment_returned' } })).toBe(1);
+    const reopened = await attempts.startAttempt(testId, ann.id, org, null, true);
+    expect(reopened.lockedAnswers?.length).toBeGreaterThan(0);
+    expect(reopened.returned).toEqual([{ questionId: annPending.questionId, comment: 'Add the steps' }]);
+    await expect(attempts.createAttempt(testId, ann.id, org, { answers: answers([multipleOptions[0]!.id]), placementId: null, attemptId: annAttempt.id })).resolves.toMatchObject({ id: annAttempt.id, status: 'pending_review' });
+    const queueAgain = (await reviews.queue(creator, {})).answers;
+    expect(queueAgain).toHaveLength(2);
+    for (const answer of queueAgain) await expect(reviews.review(creator, answer.id, { score: 8, comment: 'Good' })).resolves.toEqual({ status: 'completed' });
 
     // Stage 27.11: the reviewed answers move from the waiting list to the «checked» list with the score and the comment.
     expect((await reviews.queue(creator, {})).answers).toHaveLength(0);

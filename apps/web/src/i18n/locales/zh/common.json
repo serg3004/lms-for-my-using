@@ -214,6 +214,10 @@
       "partial": "部分作业未显示：您的角色无法查看其中一个来源。",
       "saved": "分数已保存，学员将看到。",
       "saveError": "无法保存分数。请检查分数后重试。",
+      "returnButton": "退回修改",
+      "returned": "答案已退回。学员已收到通知，可以重新作答。",
+      "returnError": "无法退回答案。请重试。",
+      "returnNeedComment": "退回答案前，请在评语中写明需要改进的地方。",
       "emptyPendingTitle": "全部已审核",
       "emptyPending": "学员提交后，新作业会显示在这里。",
       "emptyReviewedTitle": "暂无内容",
@@ -3507,6 +3511,8 @@
       "defaultSaved": "默认主题已保存。"
     },
     "saveInterrupted": "保存中断。答案仍保留在此浏览器中，请在恢复连接后重试。",
+    "returnedTitle": "答案已退回修改",
+    "returnedBody": "审核人已将您的答案退回修改。请修改答案后重新提交测试。",
     "retrySave": "重试",
     "timeEnded": "时间已到。本次答题已结束，测验未通过。",
     "answeredCount": "已回答 {{count}} / {{total}} 题",
@@ -4242,6 +4248,10 @@
       "assessment_due_soon": {
         "title": "测验即将截止",
         "message": "请在截止前完成《{{assessmentTitle}}》。"
+      },
+      "assessment_returned": {
+        "title": "测试已退回修改",
+        "message": "测试“{{assessmentTitle}}”已退回修改：{{comment}}"
       },
       "assessment_review_due": {
         "title": "审核已逾期",

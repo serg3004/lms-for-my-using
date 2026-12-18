@@ -522,6 +522,14 @@ export function LearnerAssessmentTakingPage({ assessmentId, token, preview }: { 
         </div>
       </section>
 
+      {loadState.status === 'loaded' && !!loadState.data.startedAttempt?.returned?.length && (
+        <div role="status" className="rv-returned">
+          <strong>{t('assessments.returnedTitle')}</strong>
+          <p>{t('assessments.returnedBody')}</p>
+          {loadState.data.startedAttempt.returned.map((item) => <p key={item.questionId}>{item.comment}</p>)}
+        </div>
+      )}
+
       <section style={{ position: 'sticky', top: 64, zIndex: 2, marginBottom: 16, padding: 10,
         borderRadius: 10, background: 'var(--color-surface)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>

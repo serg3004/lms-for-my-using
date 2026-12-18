@@ -59,6 +59,7 @@ export function ReviewQueueContent() {
   const [open, setOpen] = useState<ReviewRow | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
+  const [returnError, setReturnError] = useState(false);
   const scoreRef = useRef<HTMLInputElement>(null);
   const commentRef = useRef<HTMLTextAreaElement>(null);
 
@@ -97,6 +98,7 @@ export function ReviewQueueContent() {
 
   function openRow(row: ReviewRow) {
     setNotice(null);
+    setReturnError(false);
     setOpen(row);
   }
 
@@ -114,6 +116,27 @@ export function ReviewQueueContent() {
       await reload();
     } catch {
       setNotice({ tone: 'error', text: t('admin.reviews.saveError', 'Unable to save the score. Check the score and try again.') });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function returnForRework() {
+    if (!open || busy) return;
+    const comment = commentRef.current?.value.trim() ?? '';
+    if (!comment) {
+      setReturnError(true);
+      commentRef.current?.focus();
+      return;
+    }
+    setBusy(true);
+    try {
+      await apiRequest(`/assessment-reviews/${open.id}/return`, { method: 'POST', body: JSON.stringify({ comment }) });
+      setOpen(null);
+      setNotice({ tone: 'ok', text: t('admin.reviews.returned', 'The answer is sent back. The learner got a notification and can answer again.') });
+      await reload();
+    } catch {
+      setNotice({ tone: 'error', text: t('admin.reviews.returnError', 'Unable to send the answer back. Try again.') });
     } finally {
       setBusy(false);
     }
@@ -213,8 +236,12 @@ export function ReviewQueueContent() {
               {t('admin.reviews.commentLabel', 'Comment to the learner')}
               <textarea maxLength={4000} placeholder={t('admin.reviews.commentPlaceholder', 'What went well and what to improve')} ref={commentRef} rows={3} />
             </label>
+            {returnError && <p className="rv-note rv-note--error" role="alert">{t('admin.reviews.returnNeedComment', 'To send the answer back, write what to improve in the comment.')}</p>}
             <div className="rv-dialog__foot">
               <Button onClick={() => setOpen(null)} type="button" variant="secondary">{t('admin.reviews.cancel', 'Cancel')}</Button>
+              {open.source === 'assessment' && open.canReturn && (
+                <Button disabled={busy} onClick={() => void returnForRework()} type="button" variant="secondary">{t('admin.reviews.returnButton', 'Return for rework')}</Button>
+              )}
               <Button disabled={busy} type="submit" variant="primary">{t('admin.reviews.save', 'Save score')}</Button>
             </div>
           </form>
