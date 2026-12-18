@@ -225,7 +225,8 @@
    "steps": "«Должности» → «Кассир» → привязать курс",
    "expected": "при назначении сотрудника на должность курс появляется в его назначениях",
    "reference": "есть",
-   "pendingPr": "27.8"
+   "coveredBy": "admin-org-scenarios.spec.ts",
+   "full": true
   },
   {
    "id": "S-34",
@@ -245,9 +246,8 @@
    "steps": "«Организационная структура» → «Перенос сотрудников»",
    "expected": "сотрудники в новом подразделении, история переводов хранится",
    "reference": "есть",
-   "coveredBy": "admin-departments.spec.ts",
-   "full": false,
-   "pendingPr": "27.8"
+   "coveredBy": "admin-org-scenarios.spec.ts",
+   "full": true
   },
   {
    "id": "S-36",

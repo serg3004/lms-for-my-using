@@ -40,6 +40,7 @@ export const ORG_STRUCTURE_TAB_ROUTES = [
   '/admin/positions',
   '/admin/position-courses',
   '/admin/groups',
+  '/admin/competencies',
   '/admin/org-structure-tools',
 ] as const;
 
@@ -382,20 +383,21 @@ export function AdminPageLayout({
 
 // ── OrgStructureTabs ─────────────────────────────────────────────────────────
 
-export type OrgStructureTabKey = 'departments' | 'positions' | 'positionCourses' | 'groups' | 'importHistory';
+export type OrgStructureTabKey = 'departments' | 'positions' | 'positionCourses' | 'groups' | 'competencies' | 'importHistory';
 
 const ORG_STRUCTURE_TABS: readonly { key: OrgStructureTabKey; href: string; labelKey: string; fallback: string }[] = [
   { key: 'departments', href: '/admin/departments', labelKey: 'admin.nav.departments', fallback: 'Departments' },
   { key: 'positions', href: '/admin/positions', labelKey: 'admin.nav.positions', fallback: 'Positions' },
   { key: 'positionCourses', href: '/admin/position-courses', labelKey: 'admin.nav.positionCourses', fallback: 'Position courses' },
   { key: 'groups', href: '/admin/groups', labelKey: 'admin.nav.groups', fallback: 'Groups' },
+  { key: 'competencies', href: '/admin/competencies', labelKey: 'admin.nav.competencies', fallback: 'Competencies' },
   { key: 'importHistory', href: '/admin/org-structure-tools', labelKey: 'admin.nav.orgStructureTools', fallback: 'Import & history' },
 ];
 
 /** In-page tab strip shared by the five pages that make up the "Organizational structure" section. */
 export function OrgStructureTabs({ current, counts }: { current: OrgStructureTabKey; counts?: OrgStructureCounts }) {
   const { t } = useTranslation();
-  const countByTab: Record<OrgStructureTabKey, number> | undefined = counts ? {
+  const countByTab: Partial<Record<OrgStructureTabKey, number>> | undefined = counts ? {
     departments: counts.departments,
     positions: counts.positions,
     positionCourses: counts.positionCourses,
@@ -423,7 +425,7 @@ export function OrgStructureTabs({ current, counts }: { current: OrgStructureTab
           key={tab.key}
         >
           <span>{t(tab.labelKey, tab.fallback)}</span>
-          {countByTab ? <span className="admin-org-tabs__count">{countByTab[tab.key]}</span> : null}
+          {countByTab?.[tab.key] !== undefined ? <span className="admin-org-tabs__count">{countByTab[tab.key]}</span> : null}
         </a>
       ))}
     </nav>

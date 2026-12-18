@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { richTextSchema } from '@lms/shared/rich-text';
 
+import { groupRuleSchema } from './groups.dynamic.js';
+
 export const groupStatusSchema = z.enum(['active', 'archived']);
 
 const groupSlugSchema = z
@@ -17,6 +19,8 @@ export const createGroupSchema = z.object({
   description: richTextSchema(500).optional(),
   location: z.string().trim().max(120).optional(),
   status: groupStatusSchema.default('active'),
+  isDynamic: z.boolean().default(false),
+  rule: groupRuleSchema.optional(),
 });
 
 export type CreateGroupInput = z.infer<typeof createGroupSchema>;
@@ -27,6 +31,8 @@ export const updateGroupSchema = z
     description: richTextSchema(500).nullable(),
     location: z.string().trim().max(120).nullable(),
     status: groupStatusSchema,
+    isDynamic: z.boolean(),
+    rule: groupRuleSchema.nullable(),
   })
   .partial();
 
@@ -51,3 +57,5 @@ export const listGroupsQuerySchema = z.object({
   status: listGroupsFilterSchema.default('active'),
 });
 export type ListGroupsQuery = z.infer<typeof listGroupsQuerySchema>;
+
+export const groupRulePreviewSchema = z.object({ rule: groupRuleSchema });

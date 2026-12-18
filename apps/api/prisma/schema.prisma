@@ -444,6 +444,10 @@ model Organization {
   reportingLines             ReportingLine[]
   positions                  Position[]
   positionCourses            PositionCourse[]
+  orgSnapshots               OrgStructureSnapshot[]
+  competencies               Competency[]
+  competencyCourses          CompetencyCourse[]
+  positionCompetencies       PositionCompetency[]
   orgStructureEvents         OrgStructureEvent[]
   orgStructureImportPreviews OrgStructureImportPreview[]
   orgExternalReferences      OrgExternalReference[]
@@ -727,6 +731,9 @@ model Group {
   description    String?
   location       String?
   status         GroupStatus    @default(active)
+  /// Stage 27.8: a dynamic group collects its people by `rule` ({departmentId?, positionId?, role?, hiredWithinDays?}); members are kept in sync on save and on request.
+  isDynamic      Boolean        @default(false) @map("is_dynamic")
+  rule           Json?
   createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt      DateTime?      @map("deleted_at") @db.Timestamptz
@@ -797,6 +804,9 @@ model Department {
   name                  String
   code                  String?
   description           String?
+  address               String?
+  timezone              String?
+  language              String?
   sortOrder             Int                    @default(0) @map("sort_order")
   status                DepartmentStatus       @default(active)
   directManagerMode     DepartmentManagerMode  @default(LOCAL) @map("direct_manager_mode")
@@ -866,6 +876,7 @@ model Position {
   organization    Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   memberships     DepartmentMembership[]
   positionCourses PositionCourse[]
+  competencies    PositionCompetency[]
 
   @@unique([id, organizationId])
   @@unique([organizationId, code])
@@ -1053,6 +1064,7 @@ model Course {
   certificates          Certificate[]
   instructors           CourseInstructor[]
   positionCourses       PositionCourse[]
+  competencyCourses     CompetencyCourse[]
 
   assessmentPlacements AssessmentPlacement[]
   longreadPlacements LongreadPlacement[]
@@ -3155,4 +3167,62 @@ model LongreadTemplate {
 
   @@index([organizationId, deletedAt])
   @@map("longread_templates")
+}
+
+/// Stage 27.8: a saved copy of the department tree (names and parents) to compare with the structure later.
+model OrgStructureSnapshot {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  name           String
+  createdById    String?      @map("created_by_id") @db.Uuid
+  tree           Json
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+  @@map("org_structure_snapshots")
+}
+
+/// Stage 27.8: what an employee should be able to do; courses give it, positions require a level (1..3).
+model Competency {
+  id             String               @id @default(uuid()) @db.Uuid
+  organizationId String               @map("organization_id") @db.Uuid
+  name           String
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime             @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  courses        CompetencyCourse[]
+  positions      PositionCompetency[]
+
+  @@unique([organizationId, name])
+  @@unique([id, organizationId])
+  @@map("competencies")
+}
+
+model CompetencyCourse {
+  competencyId   String       @map("competency_id") @db.Uuid
+  courseId       String       @map("course_id") @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  competency     Competency   @relation(fields: [competencyId], references: [id], onDelete: Cascade)
+  course         Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([competencyId, courseId])
+  @@index([courseId])
+  @@map("competency_courses")
+}
+
+/// The level of a competency a position requires (1..3, DB CHECK in the migration); no row = not required.
+model PositionCompetency {
+  positionId     String       @map("position_id") @db.Uuid
+  competencyId   String       @map("competency_id") @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  level          Int
+  position       Position     @relation(fields: [positionId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  competency     Competency   @relation(fields: [competencyId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([positionId, competencyId])
+  @@index([competencyId])
+  @@map("position_competencies")
 }

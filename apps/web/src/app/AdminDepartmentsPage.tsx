@@ -34,6 +34,7 @@ import { listUsers } from '../shared/api/users.js';
 import type { UserSummary } from '../shared/api/types.js';
 import { useSession } from '../shared/session.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
+import { DepartmentPlaceFields } from './admin-departments/DepartmentPlaceFields.js';
 import { AdminPageLayout, AdminSectionCard, ConfirmDialog, FormField, OrgStructurePageHeader, useOrgStructureCounts, type AdminNavItem } from '../shared/adminPage.js';
 import { clearFieldError, hasValidationErrors, type FormValidationErrors } from '../shared/formValidation.js';
 import { Badge, Button, EmptyState, PageState } from '../shared/ui.js';
@@ -813,6 +814,9 @@ export function AdminDepartmentsPage() {
               {selected.status === 'archived' ? <p className="admin-form__hint">{t('admin.departments.archived', 'Archived')}</p> : null}
               {selected.code ? <p>{t('admin.departments.fieldCode', 'Code')}: {selected.code}</p> : null}
               <p>{t('admin.departments.fieldType', 'Type')}: {typeLabel(selected.departmentTypeId) ?? t('admin.departments.noType', 'Not set')}</p>
+              {selected.address ? <p>{t('admin.departments.fieldAddress', 'Address')}: {selected.address}</p> : null}
+              {selected.timezone ? <p>{t('admin.departments.fieldTimezone', 'Time zone')}: {selected.timezone}</p> : null}
+              {selected.language ? <p>{t('admin.departments.fieldLanguage', 'Language')}: {selected.language}</p> : null}
               {selected.description ? <p><RichText value={selected.description} /></p> : null}
               <p>
                 {t('admin.departments.headcountDirect', 'Direct headcount: {{count}}', { count: selected.directUserCount })}
@@ -1026,6 +1030,7 @@ export function AdminDepartmentsPage() {
               {activeTypes.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}
             </select>
           </FormField>
+          <DepartmentPlaceFields idPrefix="department-create" value={{ address: createForm.address ?? '', timezone: createForm.timezone ?? '', language: createForm.language ?? '' }} onChange={(next) => setCreateForm((prev) => ({ ...prev, ...next }))} />
           <RichTextField id="department-create-description" label={t('admin.departments.fieldDescription', 'Description')} value={createForm.description} maxLength={1000} onChange={(next) => setCreateForm((prev) => ({ ...prev, description: next }))} />
           {createState.status === 'error' ? <p className="admin-form__error" role="alert">{createState.message}</p> : null}
           <div className="admin-form__actions">
@@ -1061,6 +1066,7 @@ export function AdminDepartmentsPage() {
               {activeTypes.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}
             </select>
           </FormField>
+          <DepartmentPlaceFields idPrefix="department-edit" value={{ address: editForm.address ?? '', timezone: editForm.timezone ?? '', language: editForm.language ?? '' }} onChange={(next) => setEditForm((prev) => ({ ...prev, ...next }))} />
           <RichTextField id="department-edit-description" label={t('admin.departments.fieldDescription', 'Description')} value={editForm.description} maxLength={1000} onChange={(next) => setEditForm((prev) => ({ ...prev, description: next }))} />
           {editState.status === 'error' ? <p className="admin-form__error" role="alert">{editState.message}</p> : null}
           <div className="admin-form__actions">

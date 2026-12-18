@@ -139,11 +139,11 @@ describe('admin page smoke rendering', () => {
     useLoadingState();
     expect(renderToStaticMarkup(<AdminGroupsPage />)).toContain('role="status"');
 
-    // useState call order in AdminGroupsPage: 21 form/dialog states (19 declared directly,
+    // useState call order in AdminGroupsPage: 23 form/dialog states (21 declared directly,
     // plus the memberSearch/managerSearch useUserSearch() internal states), then
-    // useAsyncData's internal state as call #22.
+    // useAsyncData's internal state as call #24 (stage 27.8 added two rule-form states).
     useStateAtCalls({
-      22: {
+      24: {
         status: 'loaded',
         data: {
           organizationId: 'org-1',
@@ -156,6 +156,8 @@ describe('admin page smoke rendering', () => {
             description: null,
             location: 'Almaty',
             status: 'active',
+            isDynamic: false,
+            rule: null,
             _count: { members: 3 },
             managers: [{ manager: { id: 'user-1', firstName: 'Admin', lastName: 'User' } }],
           }],

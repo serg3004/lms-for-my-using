@@ -47,6 +47,8 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `ChecklistTemplate` |
 | `ChecklistVoiceNote` |
 | `ChecklistWorkplaceSettings` |
+| `Competency` |
+| `CompetencyCourse` |
 | `Course` |
 | `CourseInstructor` |
 | `CourseMaterial` |
@@ -92,6 +94,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `OrgExternalReference` |
 | `OrgStructureEvent` |
 | `OrgStructureImportPreview` |
+| `OrgStructureSnapshot` |
 | `Organization` |
 | `OrganizationAiSettings` |
 | `OrganizationTheme` |
@@ -99,6 +102,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `PasswordHistory` |
 | `PasswordResetToken` |
 | `Position` |
+| `PositionCompetency` |
 | `PositionCourse` |
 | `Progress` |
 | `QrLoginRequest` |

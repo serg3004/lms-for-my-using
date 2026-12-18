@@ -2,6 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { Prisma } from '@prisma/client';
 
 import { PrismaService } from '../../database/prisma.service.js';
+import { syncAllDynamicGroups } from '../groups/public.js';
 import { newOperationId, recordOrgStructureEvent, runSerializableWithRetry } from '../departments/public.js';
 import { BulkTransferInput, CreateDepartmentMembershipInput, DepartmentTransferInput, ListDepartmentUsersQuery } from './department-memberships.schemas.js';
 
@@ -116,7 +117,14 @@ export class DepartmentMembershipsService {
     });
   }
 
+  /** Stage 27.8: people moved, so dynamic groups are recomputed right away. */
   async createMembership(input: CreateDepartmentMembershipInput, actorId: string | null) {
+    const result = await this.createMembershipCore(input, actorId);
+    await syncAllDynamicGroups(this.prisma, input.organizationId);
+    return result;
+  }
+
+  private async createMembershipCore(input: CreateDepartmentMembershipInput, actorId: string | null) {
     return this.prisma.$transaction(async (tx) => {
       await ensureAssignable(tx, input.organizationId, input.departmentId, input.userId);
       await ensurePositionAssignable(tx, input.organizationId, input.positionId);
@@ -148,7 +156,14 @@ export class DepartmentMembershipsService {
     });
   }
 
+  /** Stage 27.8: people moved, so dynamic groups are recomputed right away. */
   async closeMembership(id: string, organizationId: string, actorId: string | null) {
+    const result = await this.closeMembershipCore(id, organizationId, actorId);
+    await syncAllDynamicGroups(this.prisma, organizationId);
+    return result;
+  }
+
+  private async closeMembershipCore(id: string, organizationId: string, actorId: string | null) {
     return this.prisma.$transaction(async (tx) => {
       const existing = await tx.departmentMembership.findFirst({
         where: { id, organizationId },
@@ -178,7 +193,14 @@ export class DepartmentMembershipsService {
   }
 
   /** Transfer = close the user's current primary membership (if any) + create a new one, atomically. */
+  /** Stage 27.8: people moved, so dynamic groups are recomputed right away. */
   async transferPrimaryDepartment(userId: string, organizationId: string, input: DepartmentTransferInput, actorId: string | null) {
+    const result = await this.transferPrimaryDepartmentCore(userId, organizationId, input, actorId);
+    await syncAllDynamicGroups(this.prisma, organizationId);
+    return result;
+  }
+
+  private async transferPrimaryDepartmentCore(userId: string, organizationId: string, input: DepartmentTransferInput, actorId: string | null) {
     return runSerializableWithRetry(this.prisma, async (tx) => {
       await ensureAssignable(tx, organizationId, input.departmentId, userId);
       await ensurePositionAssignable(tx, organizationId, input.positionId);
@@ -230,7 +252,14 @@ export class DepartmentMembershipsService {
   }
 
   /** Bulk transfer = the same close-old-primary + create-new-primary move, applied to every user in one transaction. */
+  /** Stage 27.8: people moved, so dynamic groups are recomputed right away. */
   async bulkTransfer(departmentId: string, organizationId: string, input: BulkTransferInput, actorId: string | null) {
+    const result = await this.bulkTransferCore(departmentId, organizationId, input, actorId);
+    await syncAllDynamicGroups(this.prisma, organizationId);
+    return result;
+  }
+
+  private async bulkTransferCore(departmentId: string, organizationId: string, input: BulkTransferInput, actorId: string | null) {
     return runSerializableWithRetry(this.prisma, async (tx) => {
       const department = await tx.department.findFirst({ where: { id: departmentId, organizationId }, select: { id: true, status: true } });
       if (!department) throw new NotFoundException('Department not found');

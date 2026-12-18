@@ -104,6 +104,7 @@ module.exports = {
     '<rootDir>/src/integration/longread-assignments.database.spec.ts',
     '<rootDir>/src/integration/longread-files-exercises-place.database.spec.ts',
     '<rootDir>/src/integration/ai-layer.database.spec.ts',
+    '<rootDir>/src/integration/org-insights.database.spec.ts',
   ],
   testPathIgnorePatterns: [],
   testTimeout: 60_000,

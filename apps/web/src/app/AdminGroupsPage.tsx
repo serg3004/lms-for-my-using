@@ -19,10 +19,12 @@ import {
   usersAvailableToAdd,
   validateGroupName,
 } from './admin-groups/model.js';
+import { EMPTY_RULE_FORM, GroupRuleFields, ruleFormFromGroup, ruleFromForm, type GroupRuleForm } from './admin-groups/GroupRuleFields.js';
+import { syncDynamicGroup, type GroupRule } from '../shared/api/org-structure-admin.js';
 import { slugify } from '../shared/slugify.js';
 import { AdminPageLayout, AdminSectionCard, FormField, OrgStructurePageHeader, type AdminNavItem } from '../shared/adminPage.js';
 import { clearFieldError, hasValidationErrors, type FormValidationErrors } from '../shared/formValidation.js';
-import { Avatar, Button, DataTable, EmptyState, InlineFeedback, PageState, StatCard, StatsGrid, type Column } from '../shared/ui.js';
+import { Avatar, Badge, Button, DataTable, EmptyState, InlineFeedback, PageState, StatCard, StatsGrid, type Column } from '../shared/ui.js';
 import type { UserSummary } from '../shared/api/types.js';
 
 const USER_SEARCH_DEBOUNCE_MS = 300;
@@ -38,6 +40,8 @@ type Group = {
   description: string | null;
   location: string | null;
   status: GroupStatus;
+  isDynamic: boolean;
+  rule: GroupRule | null;
   _count: { members: number };
   managers: Array<{ manager: { id: string; firstName: string; lastName: string } }>;
 };
@@ -108,6 +112,8 @@ export function AdminGroupsPage() {
   const [name, setName] = useState('');
   const [location, setLocation] = useState('');
   const [description, setDescription] = useState('');
+  const [createRule, setCreateRule] = useState<GroupRuleForm>(EMPTY_RULE_FORM);
+  const [editRule, setEditRule] = useState<GroupRuleForm>(EMPTY_RULE_FORM);
   const [createErrors, setCreateErrors] = useState<FormValidationErrors<'name'>>({});
   const [submitState, setSubmitState] = useState<{ status: 'idle' | 'saving' | 'error'; message?: string }>({
     status: 'idle',
@@ -162,6 +168,7 @@ export function AdminGroupsPage() {
     setLocation(initial.location);
     setDescription(initial.description);
     setCreateErrors({});
+    setCreateRule(EMPTY_RULE_FORM);
     setSubmitState({ status: 'idle' });
     setShowCreate(true);
   }
@@ -180,7 +187,10 @@ export function AdminGroupsPage() {
     try {
       await apiRequest<Group>('/groups', {
         method: 'POST',
-        body: JSON.stringify(buildCreateGroupPayload(loadState.data.organizationId, slugify(groupName), { name, location, description })),
+        body: JSON.stringify({
+          ...buildCreateGroupPayload(loadState.data.organizationId, slugify(groupName), { name, location, description }),
+          ...(createRule.dynamic ? { isDynamic: true, rule: ruleFromForm(createRule) } : {}),
+        }),
       });
       setShowCreate(false);
       await load();
@@ -202,6 +212,7 @@ export function AdminGroupsPage() {
     setEditLocation(initial.location);
     setEditDescription(initial.description);
     setEditStatus(initial.status);
+    setEditRule(ruleFormFromGroup(group));
     setEditErrors({});
     setEditState({ status: 'idle' });
     editDialogRef.current?.showModal();
@@ -221,7 +232,11 @@ export function AdminGroupsPage() {
     try {
       await apiRequest<Group>(`/groups/${encodeURIComponent(editGroup.id)}`, {
         method: 'PATCH',
-        body: JSON.stringify(buildUpdateGroupPayload({ name: editName, location: editLocation, description: editDescription, status: editStatus })),
+        body: JSON.stringify({
+          ...buildUpdateGroupPayload({ name: editName, location: editLocation, description: editDescription, status: editStatus }),
+          isDynamic: editRule.dynamic,
+          rule: editRule.dynamic ? ruleFromForm(editRule) : null,
+        }),
       });
       editDialogRef.current?.close();
       setEditGroup(null);
@@ -392,7 +407,7 @@ export function AdminGroupsPage() {
           <DataTable<Group>
             label={t('admin.groups.title', 'Groups')}
             columns={[
-              { key: 'name', label: t('admin.groups.colUnit', 'Group'), priority: 'primary', render: (g) => <strong>{g.name}</strong> },
+              { key: 'name', label: t('admin.groups.colUnit', 'Group'), priority: 'primary', render: (g) => <><strong>{g.name}</strong>{g.isDynamic ? <> <Badge variant="info">{t('admin.groupRule.badge', 'Auto')}</Badge></> : null}</> },
               { key: 'members', label: t('admin.groups.colPeople', 'Members'), priority: 'primary', align: 'end', render: (g) => g._count.members },
               { key: 'manager', label: t('admin.groups.colHead', 'Manager'), priority: 'secondary', render: (g) => <GroupManagersCell group={g} /> },
               { key: 'actions', label: '', priority: 'secondary', render: (g) => (
@@ -400,6 +415,11 @@ export function AdminGroupsPage() {
                   <button className="admin-btn admin-btn--sm admin-btn--secondary" type="button" onClick={() => void openMembersDialog(g)}>
                     {t('admin.groups.members', 'Members')}
                   </button>
+                  {g.isDynamic ? (
+                    <button className="admin-btn admin-btn--sm admin-btn--secondary" type="button" onClick={() => void syncDynamicGroup(g.id).then(load)}>
+                      {t('admin.groupRule.recalculate', 'Recalculate')}
+                    </button>
+                  ) : null}
                   <button className="admin-btn admin-btn--sm admin-btn--secondary" type="button" onClick={() => openEditDialog(g)}>
                     {t('admin.groups.edit', 'Edit')}
                   </button>
@@ -436,6 +456,7 @@ export function AdminGroupsPage() {
             <input id="group-create-location" value={location} maxLength={120} onChange={(e) => setLocation(e.target.value)} />
           </FormField>
           <RichTextField id="group-create-description" label={t('admin.groups.fieldDescription', 'Description')} value={description} maxLength={500} onChange={(next) => setDescription(next)} />
+          <GroupRuleFields idPrefix="group-create" form={createRule} onChange={setCreateRule} />
           {submitState.status === 'error' ? (
             <p className="admin-form__error" role="alert">{submitState.message}</p>
           ) : null}
@@ -472,6 +493,7 @@ export function AdminGroupsPage() {
             <input id="group-edit-location" value={editLocation} maxLength={120} onChange={(e) => setEditLocation(e.target.value)} />
           </FormField>
           <RichTextField id="group-edit-description" label={t('admin.groups.fieldDescription', 'Description')} value={editDescription} maxLength={500} onChange={(next) => setEditDescription(next)} />
+          <GroupRuleFields idPrefix="group-edit" form={editRule} onChange={setEditRule} />
           <FormField id="group-edit-status" label={t('admin.groups.fieldStatus', 'Status')}>
             <select id="group-edit-status" value={editStatus} onChange={(e) => setEditStatus(e.target.value as GroupStatus)}>
               <option value="active">{t('admin.groups.statusActive', 'Active')}</option>
@@ -557,17 +579,22 @@ export function AdminGroupsPage() {
                 groupMembers.map((member) => (
                   <li key={member.id}>
                     <span>{formatUserName(member)}</span>
-                    <button
-                      className="admin-btn admin-btn--sm admin-btn--secondary"
-                      type="button"
-                      onClick={() => void handleRemoveMember(member.id)}
-                    >
-                      {t('admin.groups.remove', 'Remove')}
-                    </button>
+                    {membersGroup?.isDynamic ? null : (
+                      <button
+                        className="admin-btn admin-btn--sm admin-btn--secondary"
+                        type="button"
+                        onClick={() => void handleRemoveMember(member.id)}
+                      >
+                        {t('admin.groups.remove', 'Remove')}
+                      </button>
+                    )}
                   </li>
                 ))
               )}
             </ul>
+            {membersGroup?.isDynamic ? (
+              <p className="admin-form__hint">{t('admin.groupRule.membersFollowRule', 'The members of this group follow its rule. Change the rule to change who is in.')}</p>
+            ) : (
             <div className="admin-membership-add">
               <input
                 type="search"
@@ -585,6 +612,7 @@ export function AdminGroupsPage() {
                 {t('admin.groups.add', 'Add')}
               </button>
             </div>
+            )}
             {memberSearch.status === 'error' ? (
               <p className="admin-form__hint">{t('admin.groups.searchError', 'Unable to search users.')}</p>
             ) : memberSearch.term.trim() && memberSearch.status === 'idle' && memberCandidates.length === 0 ? (

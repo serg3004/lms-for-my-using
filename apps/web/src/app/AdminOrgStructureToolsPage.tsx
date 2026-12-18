@@ -12,6 +12,7 @@ import {
   type ImportPreview,
   type OrgStructureEvent,
 } from '../shared/api/org-structure-admin.js';
+import { OrgSnapshotsCard } from '../features/org-snapshots/OrgSnapshotsCard.js';
 import { formatDate } from '../shared/formatDate.js';
 import { useSession } from '../shared/session.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
@@ -197,6 +198,8 @@ export function AdminOrgStructureToolsPage() {
           </>
         )}
       </AdminSectionCard>
+
+      <OrgSnapshotsCard />
     </AdminPageLayout>
   );
 }

@@ -137,7 +137,7 @@ describe('GroupsService membership', () => {
           deletedAt: null,
           managers: { some: { managerId: managerActor.id, organizationId, deletedAt: null } },
         },
-        select: { id: true },
+        select: { id: true, isDynamic: true },
       });
     });
 

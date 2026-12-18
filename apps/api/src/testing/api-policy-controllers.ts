@@ -41,6 +41,7 @@ import { MembershipsController } from '../modules/memberships/memberships.contro
 import { NotificationsController } from '../modules/notifications/notifications.controller.js';
 import { OpenApiController } from '../modules/openapi/openapi.controller.js';
 import { OrgExternalReferencesController } from '../modules/org-external-references/org-external-references.controller.js';
+import { OrgInsightsController } from '../modules/org-structure-admin/competencies.controller.js';
 import { OrgStructureAdminController } from '../modules/org-structure-admin/org-structure-admin.controller.js';
 import { OrganizationsController } from '../modules/organizations/organizations.controller.js';
 import { PositionCoursesController } from '../modules/position-courses/position-courses.controller.js';
@@ -102,6 +103,7 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'openapi/openapi.controller.ts', Controller: OpenApiController },
   { file: 'organizations/organizations.controller.ts', Controller: OrganizationsController },
   { file: 'org-external-references/org-external-references.controller.ts', Controller: OrgExternalReferencesController },
+  { file: 'org-structure-admin/competencies.controller.ts', Controller: OrgInsightsController },
   { file: 'org-structure-admin/org-structure-admin.controller.ts', Controller: OrgStructureAdminController },
   { file: 'position-courses/position-courses.controller.ts', Controller: PositionCoursesController },
   { file: 'positions/positions.controller.ts', Controller: PositionsController },

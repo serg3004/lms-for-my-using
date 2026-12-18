@@ -78,6 +78,7 @@ describe('Groups validation', () => {
       name: 'Sales Team',
       slug: 'sales-team',
       status: 'active',
+      isDynamic: false,
     });
   });
 
