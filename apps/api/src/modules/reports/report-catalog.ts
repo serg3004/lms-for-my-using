@@ -8,7 +8,7 @@ import { progressQueryFromConfig } from './report-config.js';
 import { label, type LabelKey, type ReportLang } from './report-labels.js';
 import type { ReportConfig } from './reports.schemas.js';
 
-export type Cell = string | number;
+type Cell = string | number;
 type CatalogRow = Record<string, Cell>;
 type CatalogColumn = { key: string; label: string; defaultOn: boolean };
 

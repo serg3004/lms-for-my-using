@@ -5,7 +5,7 @@ import { apiRequest } from '../apiClient.js';
 export const PROGRESS_DIMENSIONS = ['users', 'departments', 'groups', 'courses', 'tests'] as const;
 export type ProgressDimension = (typeof PROGRESS_DIMENSIONS)[number];
 export const PROGRESS_STATES = ['passed', 'failed', 'inProgress', 'notStarted', 'overdue'] as const;
-export type ProgressState = (typeof PROGRESS_STATES)[number];
+type ProgressState = (typeof PROGRESS_STATES)[number];
 export type ReportPeriod = 'all' | '7' | '30' | '90' | '365' | 'custom';
 export type SortKey = 'name' | 'assigned' | 'passed' | 'failed' | 'inProgress' | 'notStarted' | 'overdue' | 'percent' | 'avgScore';
 
@@ -26,9 +26,9 @@ export type ReportConfig = {
   columns?: string[];
 };
 
-export type ProgressCounts = { assigned: number; passed: number; failed: number; inProgress: number; notStarted: number; overdue: number; percent: number; avgScore: number | null };
+type ProgressCounts = { assigned: number; passed: number; failed: number; inProgress: number; notStarted: number; overdue: number; percent: number; avgScore: number | null };
 export type ProgressRow = ProgressCounts & { id: string; name: string; department?: string; position?: string; group?: string };
-export type ProgressColumn = { key: string; label: string; defaultOn: boolean };
+type ProgressColumn = { key: string; label: string; defaultOn: boolean };
 type Option = { id: string; name: string };
 export type ProgressResponse = {
   dimension: ProgressDimension;
