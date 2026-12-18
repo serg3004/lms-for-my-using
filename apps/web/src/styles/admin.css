@@ -2487,3 +2487,25 @@
 .admin-snapshot-changes [data-kind='removed'] strong { color: var(--color-danger); }
 .admin-snapshot-changes [data-kind='added'] strong { color: var(--color-success); }
 .admin-snapshot-tree { margin-bottom: 12px; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface-muted); }
+
+/* Stage 27.11: review of works (one list of test answers and checklists). */
+.rv-page { display: grid; gap: var(--space-4); }
+.rv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.rv-bar select, .rv-search input { min-height: 40px; padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text); }
+.rv-search { flex: 1 1 220px; min-width: 0; }
+.rv-search input { width: 100%; }
+.rv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.rv-note { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--color-surface-muted); color: var(--color-text); }
+.rv-note--ok { background: var(--color-success-bg); }
+.rv-note--error { background: var(--color-danger-bg, var(--color-surface-muted)); }
+.rv-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.rv-card { display: grid; align-content: start; gap: var(--space-2); min-width: 0; padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); overflow-wrap: anywhere; }
+.rv-card__head, .rv-card__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.rv-card__meta { color: var(--color-text-muted); }
+.rv-card__text { margin: 0; }
+.rv-card__foot { margin-top: auto; padding-top: var(--space-2); color: var(--color-text-muted); }
+.rv-dialog { display: grid; gap: var(--space-3); padding: var(--space-5); }
+.rv-dialog label { display: grid; gap: var(--space-1); font-weight: 600; }
+.rv-dialog input, .rv-dialog textarea { padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text); font: inherit; }
+.rv-answer { margin: 0; padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface-muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+.rv-dialog__foot { display: flex; justify-content: flex-end; gap: var(--space-2); }

@@ -17,6 +17,8 @@ export const reviewQueueQuery = z.object({
   dueBefore: z.iso.datetime().optional(),
   answerId: z.guid().optional(),
   after: z.guid().optional(),
+  /** Stage 27.11: `reviewed` lists the answers that have already been graded (the «Проверено» tab). */
+  status: z.enum(['pending', 'reviewed']).default('pending'),
 });
 
 export const reviewAnswerInput = z.object({
@@ -95,23 +97,25 @@ export class AssessmentManualReviewService {
     }
   }
 
-  private async scope(actor: CurrentUser, write: boolean): Promise<Prisma.AssessmentAttemptWhereInput> {
+  private async scope(actor: CurrentUser, write: boolean, reviewed = false): Promise<Prisma.AssessmentAttemptWhereInput> {
     const permissions = await this.permissions.forUser(actor);
     const granted = permissions.get('assessment.answer.review')?.scopes.has('organization');
     const manager = actor.roles.includes('manager');
     return {
-      organizationId: actor.organizationId, status: 'pending_review', deletedAt: null,
+      organizationId: actor.organizationId, status: reviewed ? { in: ['pending_review', 'completed'] } : 'pending_review', deletedAt: null,
       ...(manager ? { user: this.teamScope.user({ ...actor, roles: ['manager'] }) } : {}),
       ...(!granted && (write || !manager) ? { assessment: { createdBy: actor.id } } : {}),
     };
   }
 
-  async queue(actor: CurrentUser, query: z.infer<typeof reviewQueueQuery>) {
-    const scope = await this.scope(actor, false);
+  async queue(actor: CurrentUser, query: z.input<typeof reviewQueueQuery>) {
+    const reviewed = query.status === 'reviewed';
+    const scope = await this.scope(actor, false, reviewed);
     const writable = await this.scope(actor, true);
     const rows = await this.prisma.assessmentAttemptAnswer.findMany({
       where: {
-        organizationId: actor.organizationId, deletedAt: null, reviewPending: true,
+        organizationId: actor.organizationId, deletedAt: null,
+        ...(reviewed ? { reviewPending: false, reviewedBy: { not: null } } : { reviewPending: true }),
         id: query.answerId ?? (query.after ? { gt: query.after } : undefined),
         attempt: { AND: [scope, {
           assessmentId: query.assessmentId,
@@ -125,7 +129,7 @@ export class AssessmentManualReviewService {
       },
       take: 51,
       orderBy: { id: 'asc' },
-      select: { id: true, response: true, frozenQuestion: true, attempt: { select: {
+      select: { id: true, response: true, frozenQuestion: true, score: true, reviewComment: true, updatedAt: true, attempt: { select: {
         assessmentId: true, completedAt: true, assessment: { select: { title: true, createdBy: true } },
         user: { select: { firstName: true, lastName: true } },
       } } },
@@ -138,7 +142,9 @@ export class AssessmentManualReviewService {
         assessmentId: row.attempt.assessmentId, assessment: row.attempt.assessment.title,
         employee: row.attempt.user,
         dueAt: new Date(row.attempt.completedAt!.getTime() + reviewDelayMs),
-        canReview: !writable.assessment || row.attempt.assessment.createdBy === actor.id,
+        canReview: !reviewed && (!writable.assessment || row.attempt.assessment.createdBy === actor.id),
+        state: reviewed ? 'reviewed' : 'pending',
+        ...(reviewed ? { score: row.score, comment: row.reviewComment ?? '', reviewedAt: row.updatedAt } : {}),
       };
     }) };
   }

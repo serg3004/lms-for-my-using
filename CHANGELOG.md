@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1295 · Added · One screen for checking works
+
+- RU · Новый экран «Проверка работ»: ответы на вопросы теста со свободным текстом и сданные чек-листы в одном списке. Вкладки «Ждут проверки» и «Проверено», поиск и фильтр по источнику. Оценку и комментарий к ответу теста можно поставить прямо в окне, ученик увидит её сразу. Экран есть у администратора и у инструктора.
+- EN · A new "Review of works" screen: free-text test answers and submitted checklists in one list. Tabs "Waiting for review" and "Reviewed", search and a filter by source. A score and a comment for a test answer are given right in a window, and the learner sees them at once. The screen is available to administrators and instructors.
+- KK · Жаңа «Жұмыстарды тексеру» экраны: еркін мәтінді тест жауаптары мен тапсырылған чек-парақтар бір тізімде. «Тексеруді күтеді» және «Тексерілген» беттері, іздеу және көз бойынша сүзгі. Тест жауабына баға мен пікірді терезеде қоюға болады, оқушы оны бірден көреді. Экран әкімшіге және нұсқаушыға қолжетімді.
+- ZH · 新增“作业审核”页面：自由文本测验答案和已提交的清单显示在同一个列表中。包含“等待审核”和“已审核”标签页、搜索和按来源筛选。测验答案的分数和评语可直接在窗口中给出，学员会立即看到。管理员和讲师均可使用。
+
 ## PR 1293 · Added · Automatic assignment of courses by rules
 
 - RU · Новый экран «Автоназначение» в «Организационной структуре»: правило определяет, кому и когда назначить курсы (новому сотруднику, при переводе или в обоих случаях; подразделение с вложенными, должность, роль; срок в днях). Один курс одному человеку повторно не назначается, а после перевода правило может отменить непройденные курсы. Кнопка «Применить сейчас» проверяет всех сотрудников, журнал показывает последние запуски.

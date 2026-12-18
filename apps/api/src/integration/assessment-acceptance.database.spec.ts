@@ -128,6 +128,12 @@ describe('assessments module acceptance — database (PR 536)', () => {
     expect(queue).toHaveLength(2);
     for (const answer of queue) await expect(reviews.review(creator, answer.id, { score: 8, comment: 'Good' })).resolves.toEqual({ status: 'completed' });
 
+    // Stage 27.11: the reviewed answers move from the waiting list to the «checked» list with the score and the comment.
+    expect((await reviews.queue(creator, {})).answers).toHaveLength(0);
+    const checked = (await reviews.queue(creator, { status: 'reviewed' })).answers;
+    expect(checked).toHaveLength(2);
+    expect(checked[0]).toMatchObject({ state: 'reviewed', score: 8, comment: 'Good', canReview: false });
+
     // Partial score: one of two right choices gives half of the question (2 of 4); both give all 4; the rest is right.
     const annResult = await results.getAttemptResult(annAttempt.id, ann);
     const benResult = await results.getAttemptResult(benAttempt.id, ben);

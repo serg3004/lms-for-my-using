@@ -320,7 +320,8 @@
    "steps": "«Проверка работ» → открыть → оценить, комментарий",
    "expected": "работа уходит из очереди, ученик видит оценку",
    "reference": "есть",
-   "pendingPr": "27.11"
+   "coveredBy": "assessment-question-types.spec.ts",
+   "full": true
   },
   {
    "id": "S-50",

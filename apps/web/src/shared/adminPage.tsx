@@ -83,6 +83,7 @@ function getAdminNav(t: TFunction): readonly AdminSidebarSection[] {
         { label: t('admin.nav.users', 'Users'), href: '/admin/users' },
         { label: t('admin.nav.assignments', 'Assignments'), href: '/admin/assignments' },
         { label: t('admin.nav.results', 'Results'), href: '/admin/results' },
+        { label: t('admin.nav.reviews', 'Review of works'), href: '/admin/reviews' },
         { label: t('admin.nav.certificates', 'Certificates'), href: '/admin/certificates' },
       ],
     },

@@ -170,6 +170,11 @@ test('resumes saved answers, grades all seven question types and finalizes timed
           headers: learner.headers, data: { score: 4, comment: '' },
         })).status()).toBe(404);
 
+        // Stage 27.11 (S-44): the waiting work is also on the unified screen, with the learner's answer.
+        await page.goto('/admin/reviews');
+        await expect(page.getByText('Моё объяснение', { exact: true })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Проверить' }).first()).toBeEnabled();
+
         await page.goto('/learn/assessment-reviews');
         await page.getByRole('link', { name: /Ручная проверка.*Объясните решение/ }).click();
         await expect(page.getByText('Моё объяснение', { exact: true })).toBeVisible();
@@ -180,10 +185,17 @@ test('resumes saved answers, grades all seven question types and finalizes timed
         const reviewScan = await new AxeBuilder({ page }).include('main')
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         expect(reviewScan.violations.map(({ id }) => id)).toEqual([]);
-        await page.getByRole('spinbutton', { name: /Балл/ }).fill('3');
-        await page.getByRole('textbox', { name: 'Комментарий' }).fill('Хорошее объяснение');
-        await page.getByRole('button', { name: 'Сохранить оценку' }).click();
-        await expect(page.getByText('Оценка сохранена.', { exact: true })).toBeVisible();
+        // The old form is only opened and scanned above; the score is given in the window of the unified screen.
+        await page.goto('/admin/reviews');
+        await page.getByRole('button', { name: 'Проверить' }).first().click();
+        const reviewDialog = page.locator('dialog[open]');
+        await reviewDialog.getByRole('spinbutton', { name: /Оценка, баллов/ }).fill('3');
+        await reviewDialog.getByRole('textbox', { name: 'Комментарий ученику' }).fill('Хорошее объяснение');
+        await reviewDialog.getByRole('button', { name: 'Сохранить оценку' }).click();
+        await expect(page.getByText('Оценка сохранена, ученик её увидит.')).toBeVisible();
+        await page.getByRole('tab', { name: /^Проверено/ }).click();
+        await expect(page.getByText('Оценка: 3 из 4')).toBeVisible();
+        await expect(page.getByText(/Хорошее объяснение/)).toBeVisible();
         await takingPage.reload();
         await expect(takingPage.locator('.learner-quiz__result-score')).toContainText('75%');
         await expect(takingPage.getByText('Хорошее объяснение', { exact: true })).toBeVisible();
