@@ -2,7 +2,7 @@ import type { PrismaService } from '../../database/prisma.service.js';
 import { getSubtreeDepartmentIds } from '../departments/public.js';
 
 /** Stage 27.9: what makes a rule fire. `manual` is the button «Применить сейчас»: it ignores the trigger. */
-export type RuleRunTrigger = 'join' | 'move' | 'manual';
+type RuleRunTrigger = 'join' | 'move' | 'manual';
 
 const DAY_MS = 86_400_000;
 

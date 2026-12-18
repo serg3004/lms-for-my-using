@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const ruleTriggerSchema = z.enum(['join', 'move', 'any']);
+const ruleTriggerSchema = z.enum(['join', 'move', 'any']);
 const roleSchema = z.enum(['learner', 'instructor', 'mentor', 'manager', 'admin']);
 
 export const assignmentRuleBodySchema = z.object({

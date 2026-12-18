@@ -19,7 +19,7 @@ export type AssignmentRule = {
   reached: number;
 };
 
-export type AssignmentRuleRun = { id: string; trigger: 'manual' | 'join' | 'move'; userId: string | null; assigned: number; removed: number; createdAt: string };
+type AssignmentRuleRun = { id: string; trigger: 'manual' | 'join' | 'move'; userId: string | null; assigned: number; removed: number; createdAt: string };
 
 export type AssignmentRuleDraft = {
   name: string;
