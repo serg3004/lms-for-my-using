@@ -421,6 +421,12 @@ These management permissions are reserved for the built-in roles. All lookups ar
 
 `GET /reports/course-analytics/export` (PR 475) has the same roles (`admin`, `manager`, `instructor`) and the same object scope as the three reads it repeats; it adds the `course_report.exported` audit entry and refuses an unreadable course or user with 404 before anything is exported.
 
+## Analysis of progress and the report library (stage 27.12)
+
+`GET /reports/progress` and `GET /reports/analytics-overview` use the policy of the course analytics (`report.course.read`: `admin`, `manager`, `instructor`) and the same object scope: administrator, the whole organization; manager, only their team; instructor, only courses they teach. They cut the rows of the course analytics by slice, so they never show what the viewer cannot see.
+
+Everything under `/reports/library/` is for the administrator only (`adminDashboardRead` plus an explicit role check in the controller): `GET templates`, `POST run`, `POST export`, `GET`/`POST saved`, `PATCH`/`DELETE saved/:id`, `GET`/`POST schedules`, `PATCH`/`DELETE schedules/:id`, `POST schedules/:id/run` and `GET history`. A saved view and a timetable are visible and changeable only by their owner. A timetable's recipients must belong to the organization; when the owner is no longer an active administrator the timetable is switched off instead of running with rights the owner has lost. Every file made writes a `ReportRun` row and a `report.exported` audit entry (kind, format, row count; never values); creating, changing and deleting a timetable write `report_schedule.created|updated|deleted`.
+
 
 ## Password policy and changing your own password (PR 488)
 

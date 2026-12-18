@@ -447,6 +447,9 @@ model Organization {
   orgSnapshots               OrgStructureSnapshot[]
   competencies               Competency[]
   assignmentRules            AssignmentRule[]
+  savedReports               SavedReport[]
+  reportSchedules            ReportSchedule[]
+  reportRuns                 ReportRun[]
   assignmentRuleRuns         AssignmentRuleRun[]
   competencyCourses          CompetencyCourse[]
   positionCompetencies       PositionCompetency[]
@@ -3309,4 +3312,66 @@ model AssignmentRuleRun {
 
   @@index([organizationId, createdAt])
   @@map("assignment_rule_runs")
+}
+
+/// Stage 27.12: a report set up once (a ready-made one or the analysis of progress, with its period, filters and columns) and kept under a name.
+model SavedReport {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  ownerId        String       @map("owner_id") @db.Uuid
+  name           String
+  /// `progress` or the id of a ready-made report.
+  kind           String
+  /// Period, filters, dimension and visible columns exactly as the screen sent them.
+  config         Json
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, ownerId])
+  @@map("saved_reports")
+}
+
+/// Stage 27.12: a report that is made again on a timetable; the people in `recipientIds` get a notification with a link to the history.
+model ReportSchedule {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  ownerId        String       @map("owner_id") @db.Uuid
+  name           String
+  kind           String
+  config         Json
+  /// `daily`, `weekly` (Monday) or `monthly` (the 1st); always at 09:00 UTC.
+  frequency      String
+  /// `csv` or `xlsx`: the format the file has when it is downloaded from the history.
+  format         String       @default("xlsx")
+  recipientIds   String[]     @default([]) @map("recipient_ids") @db.Uuid
+  enabled        Boolean      @default(true)
+  nextRunAt      DateTime     @map("next_run_at") @db.Timestamptz
+  lastRunAt      DateTime?    @map("last_run_at") @db.Timestamptz
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, enabled, nextRunAt])
+  @@map("report_schedules")
+}
+
+/// Stage 27.12: one made report: a download by a person or a run of a timetable. Keeps what was asked (not the file): the file is made again from `config`.
+model ReportRun {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  userId         String?      @map("user_id") @db.Uuid
+  scheduleId     String?      @map("schedule_id") @db.Uuid
+  name           String
+  kind           String
+  config         Json
+  format         String
+  rowCount       Int          @map("row_count")
+  /// `manual` or `schedule`.
+  trigger        String
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+  @@map("report_runs")
 }

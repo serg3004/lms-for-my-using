@@ -88,6 +88,14 @@ function getAdminNav(t: TFunction): readonly AdminSidebarSection[] {
       ],
     },
     {
+      id: 'analytics',
+      label: t('admin.nav.sectionAnalytics', 'Analytics'),
+      items: [
+        { label: t('admin.nav.analytics', 'Analytics'), href: '/admin/analytics' },
+        { label: t('admin.nav.reportLibrary', 'Reports'), href: '/admin/reports' },
+      ],
+    },
+    {
       id: 'organization',
       label: t('admin.nav.sectionOrganization', 'Organization'),
       items: [

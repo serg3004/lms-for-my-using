@@ -112,7 +112,10 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `QrLoginRequest` |
 | `QuestionBankEntry` |
 | `QuestionBankFolder` |
+| `ReportRun` |
+| `ReportSchedule` |
 | `ReportingLine` |
+| `SavedReport` |
 | `Session` |
 | `TelegramLinkCode` |
 | `User` |

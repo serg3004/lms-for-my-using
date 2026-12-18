@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { analyticsFieldFiltersSchema, fieldKeySchema } from '../user-fields/public.js';
+import { PROGRESS_DIMENSIONS, PROGRESS_STATES, SORT_KEYS } from './progress-analytics.js';
 
 export const reportsSummaryQuerySchema = z.object({
   groupByField: fieldKeySchema.optional(),
@@ -42,3 +43,75 @@ export const courseAnalyticsExportQuerySchema = z.object({
   .refine((value) => (value.view !== 'course' || value.courseId) && (value.view !== 'user' || value.userId), { message: 'courseId or userId is required for this view', path: ['view'] });
 
 export type CourseAnalyticsExportQuery = z.infer<typeof courseAnalyticsExportQuerySchema>;
+
+const progressBase = {
+  ...analyticsFilterShape,
+  dimension: z.enum(PROGRESS_DIMENSIONS).default('users'),
+  userId: z.guid().optional(),
+  state: z.enum(PROGRESS_STATES).optional(),
+  search: z.string().trim().max(100).optional(),
+  sort: z.enum(SORT_KEYS).default('name'),
+  direction: z.enum(['asc', 'desc']).default('asc'),
+};
+
+/** Stage 27.12: the analysis of progress (slices, filters, sorting and pages are done by the server). */
+export const progressQuerySchema = z.object({
+  ...progressBase,
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(25),
+}).refine(periodOrder, periodOrderIssue);
+export type ProgressQuery = z.infer<typeof progressQuerySchema>;
+
+/** The overview of the analytics page: the same filters without a slice. */
+export const analyticsOverviewQuerySchema = z.object({
+  from: analyticsFilterShape.from,
+  to: analyticsFilterShape.to,
+  courseIds: analyticsFilterShape.courseIds,
+  userId: z.guid().optional(),
+}).refine(periodOrder, periodOrderIssue);
+export type AnalyticsOverviewQuery = z.infer<typeof analyticsOverviewQuerySchema>;
+
+/** What a saved report, a schedule or a download remembers: a period (preset or own) and filters, as the screen holds them. */
+export const reportConfigSchema = z.object({
+  period: z.enum(['all', '7', '30', '90', '365', 'custom']).default('all'),
+  from: z.string().date().optional(),
+  to: z.string().date().optional(),
+  dimension: z.enum(PROGRESS_DIMENSIONS).optional(),
+  departmentId: z.guid().optional(),
+  groupId: z.guid().optional(),
+  managerId: z.guid().optional(),
+  courseIds: z.array(z.guid()).max(100).optional(),
+  state: z.enum(PROGRESS_STATES).optional(),
+  search: z.string().trim().max(100).optional(),
+  sort: z.enum(SORT_KEYS).optional(),
+  direction: z.enum(['asc', 'desc']).optional(),
+  /** Keys of the visible columns; empty or missing = the default ones. */
+  columns: z.array(z.string().max(40)).max(40).optional(),
+}).strict().refine((value) => value.period !== 'custom' || (value.from && value.to && value.from <= value.to), { message: 'A custom period needs from and to, from not after to', path: ['to'] });
+export type ReportConfig = z.infer<typeof reportConfigSchema>;
+
+const reportKind = z.string().min(1).max(40);
+const reportName = z.string().trim().min(1).max(120);
+
+export const runReportSchema = z.object({ kind: reportKind, config: reportConfigSchema }).strict();
+export const exportReportSchema = runReportSchema.extend({ format: z.enum(['csv', 'xlsx']).default('xlsx') }).strict();
+export const saveReportSchema = z.object({ name: reportName, kind: reportKind, config: reportConfigSchema }).strict();
+export const updateSavedReportSchema = z.object({ name: reportName.optional(), config: reportConfigSchema.optional() }).strict();
+const REPORT_FREQUENCIES = ['daily', 'weekly', 'monthly'] as const;
+export const reportScheduleSchema = z.object({
+  name: reportName,
+  kind: reportKind,
+  config: reportConfigSchema,
+  frequency: z.enum(REPORT_FREQUENCIES),
+  format: z.enum(['csv', 'xlsx']).default('xlsx'),
+  recipientIds: z.array(z.guid()).max(50).default([]),
+  enabled: z.boolean().default(true),
+}).strict();
+export const updateReportScheduleSchema = z.object({
+  name: reportName.optional(),
+  config: reportConfigSchema.optional(),
+  frequency: z.enum(REPORT_FREQUENCIES).optional(),
+  format: z.enum(['csv', 'xlsx']).optional(),
+  recipientIds: z.array(z.guid()).max(50).optional(),
+  enabled: z.boolean().optional(),
+}).strict();

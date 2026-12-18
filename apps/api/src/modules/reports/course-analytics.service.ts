@@ -122,7 +122,7 @@ export class CourseAnalyticsService {
   }
 
   /** Choices for the department, group and manager filters; an instructor has none (they see only their courses). */
-  private async filterOptions(actor: TeamScopeActor) {
+  async filterOptions(actor: TeamScopeActor) {
     const organizationId = actor.organizationId;
     const isAdmin = actor.roles.includes('admin') || isOrgWideGrant(actor);
     const isManager = !isAdmin && actor.roles.includes('manager');
@@ -191,6 +191,11 @@ export class CourseAnalyticsService {
       ...(data.field ? { fieldColumn: data.field.label } : {}),
       rows: data.rows.map((row) => ({ ...row, ...(data.field ? { fieldLabel: data.field.values.get(row.userId)?.label ?? '' } : {}), courseTitle: titles.get(row.courseId) ?? '' })),
     };
+  }
+
+  /** Stage 27.12: the (course, employee) rows of the analysis of progress: the same scope and filters as every analytics read. */
+  loadRows(actor: ReportActor, query: CourseAnalyticsQuery) {
+    return this.load(actor, query, {});
   }
 
   private async load(actor: ReportActor, query: CourseAnalyticsQuery, scope: Scope) {
