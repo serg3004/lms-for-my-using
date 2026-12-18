@@ -62,6 +62,7 @@ describe('organization structure extras — database', () => {
   afterAll(async () => {
     try {
       if (organizationId) {
+        await prisma.positionCourse.deleteMany({ where: { organizationId } });
         await prisma.assignment.deleteMany({ where: { organizationId } });
         await prisma.auditLog.deleteMany({ where: { organizationId } });
         await prisma.orgStructureEvent.deleteMany({ where: { organizationId } });
@@ -122,6 +123,55 @@ describe('organization structure extras — database', () => {
     const manual = await call('POST', '/groups', { organizationId, name: 'Manual', slug: `manual-${randomUUID().slice(0, 8)}` });
     expect(manual.body.isDynamic).toBe(false);
     expect((await call('POST', `/groups/${manual.body.id}/members`, { userId: c })).status).toBe(201);
+  });
+
+  // S-33: a course bound to a position reaches the person who takes that position, with a due date counted from the move.
+  it('S-33: a course of a position appears in the learning targets of the person who takes the position', async () => {
+    const { LearningTargetResolverService } = await import('../modules/learning-targets/public.js');
+    const resolver = app.get(LearningTargetResolverService);
+    const office = await prisma.department.create({ data: { organizationId, name: 'Cash office' } });
+    const position = await prisma.position.create({ data: { organizationId, code: `CASH-${randomUUID().slice(0, 6)}`, title: 'Cashier' } });
+    const course = await prisma.course.create({ data: { organizationId, title: 'Cash desk basics', slug: `cash-${randomUUID().slice(0, 8)}`, status: 'published' } });
+    const user = await createUser('cashier', 'learner');
+
+    const bound = await call('POST', '/position-courses', { organizationId, positionId: position.id, courseId: course.id, requirement: 'REQUIRED', dueDays: 14 });
+    expect(bound.status).toBe(201);
+    expect((await resolver.resolveForUser(organizationId, user, course.id)).sources).toEqual([]);
+
+    expect((await call('POST', `/users/${user}/department-transfer`, { departmentId: office.id, positionId: position.id })).status).toBe(201);
+    const after = await resolver.resolveForUser(organizationId, user, course.id);
+    expect(after.sources).toHaveLength(1);
+    expect(after.sources[0]).toMatchObject({ type: 'POSITION', requirement: 'REQUIRED' });
+    const membership = await prisma.departmentMembership.findFirstOrThrow({ where: { userId: user, organizationId, effectiveTo: null } });
+    expect(Math.round((after.sources[0]!.dueAt!.getTime() - membership.effectiveFrom.getTime()) / 86_400_000)).toBe(14);
+
+    // The requirement is archived: the course leaves the targets again.
+    expect((await call('POST', `/position-courses/${bound.body.id}/archive`)).status).toBe(201);
+    expect((await resolver.resolveForUser(organizationId, user, course.id)).sources).toEqual([]);
+  });
+
+  // S-35: a bulk transfer puts people into the new department and keeps the old rows as history.
+  it('S-35: a bulk transfer moves people to the new department and the history keeps the old rows', async () => {
+    const from = await prisma.department.create({ data: { organizationId, name: 'Old shop' } });
+    const to = await prisma.department.create({ data: { organizationId, name: 'New shop' } });
+    const first = await createUser('mover1', 'learner');
+    const second = await createUser('mover2', 'learner');
+    await place(first, from.id);
+    await place(second, from.id);
+
+    const moved = await call('POST', `/departments/${to.id}/users/bulk-transfer`, { userIds: [first, second] });
+    expect(moved.status).toBe(201);
+
+    const inNew = (await call('GET', `/departments/${to.id}/users`)).body as { items?: Array<{ userId?: string; user?: { id: string } }> } | Array<{ userId?: string; user?: { id: string } }>;
+    const rows = Array.isArray(inNew) ? inNew : (inNew.items ?? []);
+    const ids = rows.map((row) => row.userId ?? row.user?.id);
+    expect(ids).toEqual(expect.arrayContaining([first, second]));
+    expect(((await call('GET', `/departments/${from.id}/users`)).body as { items?: unknown[] }).items ?? []).toHaveLength(0);
+
+    const history = (await call('GET', `/users/${first}/department-memberships`)).body as Array<{ departmentId: string; effectiveTo: string | null }>;
+    expect(history).toHaveLength(2);
+    expect(history.find((row) => row.departmentId === from.id)?.effectiveTo).not.toBeNull();
+    expect(history.find((row) => row.departmentId === to.id)?.effectiveTo).toBeNull();
   });
 
   it('keeps address, time zone and language of a department', async () => {
