@@ -35,12 +35,10 @@ export type UpdateAssignmentStatusInput = z.infer<typeof updateAssignmentStatusS
 export const updateAssignmentDueSchema = z.object({
   dueAt: z.coerce.date().nullable(),
 });
-export type UpdateAssignmentDueInput = z.infer<typeof updateAssignmentDueSchema>;
 
-export const assignmentReminderMaxItems = 50;
+const assignmentReminderMaxItems = 50;
 
 /** Stage 27.10: a reminder to the learners of open assignments. */
 export const sendAssignmentRemindersSchema = z.object({
   assignmentIds: z.array(z.guid()).min(1).max(assignmentReminderMaxItems),
 });
-export type SendAssignmentRemindersInput = z.infer<typeof sendAssignmentRemindersSchema>;
