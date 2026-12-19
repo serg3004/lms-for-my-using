@@ -4,7 +4,7 @@ import type { TFunction } from 'i18next';
 import { formatDate } from '../../shared/formatDate.js';
 
 import type { ReactNode } from 'react';
-import { DataTable, MoreMenu, StatusBadge, type Column, type DataTableSelection } from '../../shared/ui.js';
+import { Avatar, DataTable, MoreMenu, StatusBadge, type Column, type DataTableSelection } from '../../shared/ui.js';
 import type { UserFieldView } from '../../shared/api/userFields.js';
 import { displayValue, fieldLabel, languageOf } from '../user-fields/model.js';
 import { isNoEmail, userName, type AdminUserSummary, type UserStatus } from './model.js';
@@ -24,9 +24,16 @@ export function AdminUsersTable({ extraFields = [], selection, batchActions, use
   const language = languageOf(i18n.language);
   const fieldColumns: Column<AdminUserSummary>[] = extraFields.map((field) => ({ key: `field:${field.key}`, label: fieldLabel(field, language), priority: 'secondary' as const, render: (u: AdminUserSummary) => displayValue(field, u.customFields?.[field.key], language, t('userFields.yes'), t('userFields.no')) || '—' }));
   const columns: Column<AdminUserSummary>[] = [
-    { key: 'name', label: t('admin.users.col.name', 'Name'), priority: 'primary', render: userName },
-    { key: 'email', label: t('admin.users.col.email', 'Email'), priority: 'secondary', render: (u) => isNoEmail(u.email) ? t('identity.admin.noEmailLabel') : u.email },
-    { key: 'role', label: t('admin.users.col.role', 'Role'), priority: 'secondary', render: (u) => u.memberships.map((m) => roleLabel(t, m.role)).join(', ') || '—' },
+    { key: 'name', label: t('admin.users.col.name', 'Name'), priority: 'primary', render: (u) => (
+      <div className="user-cell">
+        <Avatar firstName={u.firstName} lastName={u.lastName} size="md" />
+        <div className="user-cell__text">
+          <b>{userName(u)}</b>
+          <span>{isNoEmail(u.email) ? t('identity.admin.noEmailLabel') : u.email}</span>
+        </div>
+      </div>
+    ) },
+    { key: 'role', label: t('admin.users.col.role', 'Role'), priority: 'secondary', render: (u) => u.memberships.length ? <span className="role-chips">{u.memberships.map((m) => <span className="role-chip" key={m.role}>{roleLabel(t, m.role)}</span>)}</span> : '—' },
     { key: 'status', label: t('admin.users.col.status', 'Status'), priority: 'primary', render: (u) => <StatusBadge tone={statusTone(u.status)}>{t(`admin.users.status.${u.status}`, u.status)}</StatusBadge> },
     { key: 'lastLogin', label: t('admin.users.col.lastLogin', 'Last login'), priority: 'tertiary', render: (u) => u.lastLoginAt ? formatDate(u.lastLoginAt, undefined, { dateStyle: 'medium', timeStyle: 'short' }) : t('admin.users.never', 'Never') },
     ...fieldColumns,

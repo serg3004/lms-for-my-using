@@ -8,7 +8,7 @@ import { ApiClientError } from '../shared/apiClient.js';
 import { useSession } from '../shared/session.js';
 import { clearFieldError, hasValidationErrors, validateRequiredFields, type FormValidationErrors } from '../shared/formValidation.js';
 import { AdminPageHeader, AdminPageLayout, ConfirmDialog, FormField, type AdminNavItem } from '../shared/adminPage.js';
-import { Badge, Button, DataTable, Pagination, PageState, SearchInput, SectionHeader, StatCard, StatsGrid, Toolbar, type Column } from '../shared/ui.js';
+import { Badge, Button, DataTable, MoreMenu, Pagination, PageState, SearchInput, type Column } from '../shared/ui.js';
 import type { PaginatedResponse, UserSummary } from '../shared/api/types.js';
 import { apiRequest } from '../shared/apiClient.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
@@ -28,6 +28,8 @@ import { canAddSubfolder } from '../shared/folders/folderTree.js';
 import { useLibraryFolders } from '../shared/folders/useLibraryFolders.js';
 import { CourseCover, CourseCoverPicker } from '../features/course-cover/CourseCover.js';
 import { CourseDrawer } from '../features/course-cover/CourseDrawer.js';
+import { KpiFilters, PageTabs, useListView, ViewSwitch } from '../shared/libraryChrome.js';
+import { LineIcon } from '../shared/lineIcons.js';
 import { OrganizationLongreadSettings, useOrganizationLongreads } from '../features/longread-settings/OrganizationLongreadSettings.js';
 
 type CourseStatus = 'draft' | 'published' | 'archived';
@@ -89,6 +91,8 @@ export function AdminCoursesPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | CourseStatus>('all');
+  const [sort, setSort] = useState<'newest' | 'oldest' | 'name'>('newest');
+  const [view, setView] = useListView('courses');
   const dialogRef = useRef<HTMLDialogElement>(null);
   // PR 581: folders of the course list. Without access (or when they fail to load) the plain list stays.
   const library = useLibraryFolders('course');
@@ -283,7 +287,36 @@ export function AdminCoursesPage() {
     const matchesSearch = !search.trim() || course.title.toLowerCase().includes(search.trim().toLowerCase());
     const matchesStatus = statusFilter === 'all' || course.status === statusFilter;
     return matchesSearch && matchesStatus;
-  });
+  }).sort((a, b) => sort === 'name' ? a.title.localeCompare(b.title) : sort === 'oldest' ? a.createdAt.localeCompare(b.createdAt) : b.createdAt.localeCompare(a.createdAt));
+
+  const renderCourseCard = (course: AdminCourseSummary) => (
+    <article className="course-card">
+      <a className="course-card__cover-link" href={`/admin/courses/${course.id}`} aria-label={course.title}>
+        <CourseCover color={course.color} icon={course.coverIcon} height={110} large />
+      </a>
+      <span className={`course-card__status course-card__status--${course.status}`}>
+        {course.status === 'published' ? t('admin.courses.status.published', 'Published')
+          : course.status === 'archived' ? t('admin.courses.status.archived', 'Archived')
+          : t('admin.courses.status.draft', 'Draft')}
+      </span>
+      <div className="course-card__menu">
+        <MoreMenu label={t('admin.courses.cardActions', 'Actions: {{title}}', { title: course.title })}>
+          <button onClick={() => setDrawerId(course.id)} role="menuitem" type="button">{t('common.courseCover.open', 'Quick view')}</button>
+          <button onClick={() => void openInstructorsDialog(course)} role="menuitem" type="button">{t('admin.courses.instructors', 'Instructors')}</button>
+          <button onClick={() => window.location.assign(`/admin/courses/${course.id}`)} role="menuitem" type="button">{t('common.edit', 'Edit')}</button>
+          <button className="ds-menu__danger" onClick={() => setDeletingId(course.id)} role="menuitem" type="button">{t('common.delete', 'Delete')}</button>
+        </MoreMenu>
+      </div>
+      <div className="course-card__body">
+        <a className="course-card__title" href={`/admin/courses/${course.id}`}>{course.title}</a>
+        <p className="course-card__text">{course.description ? plainText(course.description).slice(0, 110) : '\u00a0'}</p>
+        <div className="course-card__meta">
+          <span><LineIcon name="clipboard" size={16} /> {course._count.lessons}</span>
+          <time dateTime={course.updatedAt}>{formatDate(course.updatedAt)}</time>
+        </div>
+      </div>
+    </article>
+  );
 
   const courseColumns: Column<AdminCourseSummary>[] = [
     {
@@ -359,6 +392,7 @@ export function AdminCoursesPage() {
       sidebarLabel={t('admin.sidebarLabel', 'Admin navigation')}
       navItems={navItems}
     >
+      <PageTabs items={[{ href: '/admin/courses', label: t('admin.courses.tabs.courses'), current: true }, { href: '/admin/results/courses', label: t('admin.courses.tabs.analytics') }]} />
       <AdminPageHeader
         eyebrow={t('admin.courses.eyebrow', 'Learning content')}
         title={t('admin.courses.title', 'Courses')}
@@ -370,47 +404,42 @@ export function AdminCoursesPage() {
           </Button>}
       />
 
-      <StatsGrid>
-        <StatCard label={t('admin.courses.stats.total', 'Total courses')} value={courses.length} />
-        <StatCard
-          label={t('admin.courses.stats.published', 'Published')}
-          value={published}
-          trend={draft > 0 ? `${draft} в черновике` : undefined}
-        />
-        <StatCard label={t('admin.courses.stats.draft', 'Draft')} value={draft} />
-        <StatCard label={t('admin.courses.stats.archived', 'Archived')} value={archived} />
-      </StatsGrid>
-
-      <OrganizationLongreadSettings feature={longreads} />
-      <SectionHeader title={t('admin.courses.title', 'Courses')} />
-
-      <Toolbar
-        left={
-          <SearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder={t('admin.courses.searchPlaceholder', 'Search courses...')}
-          />
-        }
-        right={
-          <select
-            className="admin-status-select"
-            aria-label={t('admin.courses.col.status', 'Status')}
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as 'all' | CourseStatus)}
-          >
-            <option value="all">{t('admin.courses.allStatuses', 'All statuses')}</option>
-            <option value="published">{t('admin.courses.status.published', 'Published')}</option>
-            <option value="draft">{t('admin.courses.status.draft', 'Draft')}</option>
-            <option value="archived">{t('admin.courses.status.archived', 'Archived')}</option>
-          </select>
-        }
+      <KpiFilters
+        items={[
+          { key: 'all', value: courses.length, label: t('admin.courses.stats.total', 'Total courses') },
+          { key: 'published', value: published, label: t('admin.courses.stats.published', 'Published'), hint: draft > 0 ? `${draft} в черновике` : undefined },
+          { key: 'draft', value: draft, label: t('admin.courses.stats.draft', 'Draft') },
+          { key: 'archived', value: archived, label: t('admin.courses.stats.archived', 'Archived') },
+        ]}
+        label={t('admin.courses.col.status', 'Status')}
+        onChange={setStatusFilter}
+        value={statusFilter}
       />
+
+      <div className="lib-toolbar">
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder={t('admin.courses.searchPlaceholder', 'Search courses...')}
+        />
+        <select aria-label={t('common.lib.sort')} className="lib-select" onChange={(e) => setSort(e.target.value as typeof sort)} value={sort}>
+          <option value="newest">{t('common.lib.newest')}</option>
+          <option value="oldest">{t('common.lib.oldest')}</option>
+          <option value="name">{t('common.lib.byName')}</option>
+        </select>
+        <select aria-label={t('admin.courses.col.status', 'Status')} className="lib-select lib-select--status" onChange={(e) => setStatusFilter(e.target.value as 'all' | CourseStatus)} value={statusFilter}>
+          <option value="all">{t('admin.courses.allStatuses', 'All statuses')}</option>
+          <option value="published">{t('admin.courses.status.published', 'Published')}</option>
+          <option value="draft">{t('admin.courses.status.draft', 'Draft')}</option>
+          <option value="archived">{t('admin.courses.status.archived', 'Archived')}</option>
+        </select>
+        <ViewSwitch onChange={setView} value={view} />
+      </div>
 
       {library.data ? (
         <FolderLibraryTable<AdminCourseSummary>
           actionsRef={libraryActions} library={library} items={filteredCourses} columns={courseColumns}
-          itemTitle={(course) => course.title} showFolders={page === 1 && !search.trim() && statusFilter === 'all'}
+          itemTitle={(course) => course.title} view={view} renderCard={renderCourseCard} showFolders={page === 1 && !search.trim() && statusFilter === 'all'}
           afterChange={() => void loadData()} label={t('admin.courses.title', 'Courses')}
           emptyMessage={t('admin.courses.empty', 'No courses yet. Create your first course.')} t={t}
           footer={<Pagination page={page} pageSize={pageState.data.pageSize} total={pageState.data.total} onPage={setPage} />}
@@ -428,6 +457,11 @@ export function AdminCoursesPage() {
           <Pagination page={page} pageSize={pageState.data.pageSize} total={pageState.data.total} onPage={setPage} />
         </>
       )}
+
+      <details className="lib-settings" open>
+        <summary>{t('admin.courses.longreadSettings', 'Longread settings')}</summary>
+        <OrganizationLongreadSettings feature={longreads} />
+      </details>
 
       {/* Create course dialog */}
       <dialog className="admin-dialog" ref={dialogRef} onClose={() => setShowCreate(false)}>

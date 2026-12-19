@@ -1100,6 +1100,15 @@
     },
     "navLink": "Admin",
     "eyebrow": "Administrator",
+    "shell": {
+      "searchLabel": "Quick jump to pages",
+      "brandSub": "Learning platform",
+      "search": "Search everything",
+      "searchEmpty": "Nothing found",
+      "settings": "Settings",
+      "account": "Profile",
+      "role": "Administrator"
+    },
     "sidebarLabel": "Admin navigation",
     "nav": {
       "reviews": "Review of works",
@@ -1202,6 +1211,11 @@
       }
     },
     "courses": {
+      "longreadSettings": "Longread settings",
+      "tabs": {
+        "courses": "Courses",
+        "analytics": "Analytics"
+      },
       "createMenu": { "course": "Course" },
       "eyebrow": "Learning content",
       "title": "Courses",
@@ -1250,6 +1264,10 @@
       "addInstructor": "Add"
     },
     "users": {
+      "kpi": {
+        "all": "Total",
+        "kpiLabel": "User statuses"
+      },
       "moreActions": "More actions: {{name}}",
       "fieldDepartment": "Department",
       "noDepartmentOption": "— No department —",
@@ -1370,6 +1388,11 @@
       "close": "Close"
     },
     "lessons": {
+      "allCourses": "All courses",
+      "tabs": {
+        "tasks": "Tasks",
+        "analytics": "Analytics"
+      },
       "eyebrow": "Learning content",
       "sessionExpired": "Your session expired. Sign in again.",
       "loadError": "Unable to load activities.",
@@ -1392,6 +1415,7 @@
       "create": "Create draft",
       "lessonsTitle": "Lessons",
       "col": {
+        "lesson": "Lesson",
         "title": "Title",
         "slug": "Slug",
         "status": "Status"
@@ -5208,6 +5232,18 @@
     }
   },
   "common": {
+    "edit": "Edit",
+    "delete": "Delete",
+    "lib": {
+      "cards": "Cards",
+      "table": "Table",
+      "view": "List view",
+      "sort": "Sort",
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "byName": "By name",
+      "tabsLabel": "Sections"
+    },
     "courseCover": {
       "title": "Cover",
       "color": {

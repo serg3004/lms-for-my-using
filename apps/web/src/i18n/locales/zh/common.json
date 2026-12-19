@@ -1100,6 +1100,15 @@
     },
     "navLink": "管理员",
     "eyebrow": "管理员",
+    "shell": {
+      "searchLabel": "快速跳转页面",
+      "brandSub": "学习平台",
+      "search": "全局搜索",
+      "searchEmpty": "未找到内容",
+      "settings": "设置",
+      "account": "个人资料",
+      "role": "管理员"
+    },
     "sidebarLabel": "管理员导航",
     "nav": {
       "reviews": "作业审核",
@@ -1202,6 +1211,11 @@
       }
     },
     "courses": {
+      "longreadSettings": "长文设置",
+      "tabs": {
+        "courses": "课程",
+        "analytics": "分析"
+      },
       "createMenu": { "course": "课程" },
       "eyebrow": "学习内容",
       "title": "课程",
@@ -1250,6 +1264,10 @@
       "addInstructor": "添加"
     },
     "users": {
+      "kpi": {
+        "all": "全部",
+        "kpiLabel": "用户状态"
+      },
       "moreActions": "更多操作：{{name}}",
       "fieldDepartment": "部门",
       "noDepartmentOption": "— 无部门 —",
@@ -1370,6 +1388,11 @@
       "close": "关闭"
     },
     "lessons": {
+      "allCourses": "所有课程",
+      "tabs": {
+        "tasks": "任务",
+        "analytics": "分析"
+      },
       "eyebrow": "学习内容",
       "sessionExpired": "会话已过期。请重新登录。",
       "loadError": "无法加载活动。",
@@ -1392,6 +1415,7 @@
       "create": "创建草稿",
       "lessonsTitle": "课时",
       "col": {
+        "lesson": "任务",
         "title": "标题",
         "slug": "Slug",
         "status": "状态"
@@ -5208,6 +5232,18 @@
     }
   },
   "common": {
+    "edit": "编辑",
+    "delete": "删除",
+    "lib": {
+      "cards": "卡片",
+      "table": "表格",
+      "view": "列表视图",
+      "sort": "排序",
+      "newest": "最新优先",
+      "oldest": "最早优先",
+      "byName": "按名称",
+      "tabsLabel": "分区"
+    },
     "courseCover": {
       "title": "封面",
       "color": {

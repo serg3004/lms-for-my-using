@@ -4,13 +4,14 @@ import { useTranslation } from 'react-i18next';
 
 import { AccountSwitcher } from './accountSwitcher.js';
 import { getOrgStructureCounts, type OrgStructureCounts } from './api/org-structure-admin.js';
+import { getOrganization } from './api/organizations.js';
 import { LanguageSwitcher, NotificationBell } from './learnerLayout.js';
 import { logout } from './logout.js';
 import { NavIcon, navIconForHref } from './navIcons.js';
 import { useNavigationDrawer } from './navigationDrawer.js';
 import { SidebarCollapseToggle, useSidebarCollapsed } from './sidebarCollapse.js';
 import { useOptionalSession } from './session.js';
-import { Avatar, MoreMenu, SkipLink } from './ui.js';
+import { Avatar, Menu, MoreMenu, SkipLink } from './ui.js';
 import { AuthorshipNote } from './AuthorshipNote.js';
 
 const BRAND_NAME = 'LearnSpace';
@@ -189,11 +190,82 @@ type AdminPageLayoutProps = {
   brandLabel: string;
   sidebarLabel: string;
   navItems: readonly AdminNavItem[];
-  currentUser?: { firstName: string; lastName?: string; email: string };
+  currentUser?: { firstName: string; lastName?: string; email: string; organizationId?: string };
   /** Route used for active state and breadcrumbs; defaults to `window.location.pathname`. */
   currentPath?: string;
   children: ReactNode;
 };
+
+
+/** Stage 27 shell: small line icons of the reference top bar and sidebar. */
+function ShellIcon({ name }: { name: 'menu' | 'search' | 'globe' | 'gear' | 'chevron' | 'cap' }) {
+  const paths = {
+    menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+    search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>,
+    globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18" /></>,
+    gear: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></>,
+    chevron: <path d="m9 6 6 6-6 6" />,
+    cap: <><path d="m3 9 9-5 9 5-9 5z" /><path d="M7 11.5V16c0 1.4 2.2 3 5 3s5-1.6 5-3v-4.5M21 9v5" /></>,
+  } as const;
+  return (
+    <svg aria-hidden="true" className={`shell-icon shell-icon--${name}`} fill="none" height="20" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="20">
+      {paths[name]}
+    </svg>
+  );
+}
+
+/** «Поиск по всему»: finds sidebar pages by name; Enter opens the first match. */
+function ShellSearch({ sections }: { sections: readonly AdminSidebarSection[] }) {
+  const { t } = useTranslation();
+  const [query, setQuery] = useState('');
+  const listId = useId();
+  const needle = query.trim().toLocaleLowerCase();
+  const found = needle
+    ? sections.flatMap((section) => section.items.map((item) => ({ ...item, group: section.label })))
+      .filter((item) => item.label.toLocaleLowerCase().includes(needle)).slice(0, 8)
+    : [];
+  return (
+    <div className="shell-search">
+      <ShellIcon name="search" />
+      <input
+        aria-controls={listId}
+        aria-label={t('admin.shell.searchLabel')}
+        className="shell-search__input"
+        onChange={(event) => setQuery(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') setQuery('');
+          if (event.key === 'Enter' && found[0]) window.location.href = found[0].href;
+        }}
+        type="text"
+        value={query}
+      />
+      {query ? null : <span aria-hidden="true" className="shell-search__hint">{t('admin.shell.search')}</span>}
+      {needle ? (
+        <ul className="shell-search__list" id={listId}>
+          {found.length ? found.map((item) => (
+            <li key={item.href}><a href={item.href}><span>{item.label}</span><small>{item.group}</small></a></li>
+          )) : <li className="shell-search__empty">{t('admin.shell.searchEmpty')}</li>}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
+function WorkspaceChip({ organizationId }: { organizationId?: string }) {
+  const [name, setName] = useState<string | null>(null);
+  useEffect(() => {
+    if (!organizationId) return;
+    let alive = true;
+    void getOrganization(organizationId).then((org) => { if (alive) setName(org.name); }).catch(() => { /* the product name stays */ });
+    return () => { alive = false; };
+  }, [organizationId]);
+  return (
+    <span className="shell-workspace">
+      <span aria-hidden="true" className="shell-workspace__dot" />
+      <span className="shell-workspace__name">{name ?? BRAND_NAME}</span>
+    </span>
+  );
+}
 
 export function AdminPageLayout({
   brandLabel,
@@ -272,10 +344,10 @@ export function AdminPageLayout({
       >
         <div className="admin-sidebar-header">
           <a className="admin-brand" href="/admin">
-            <span className="admin-brand__logo">{BRAND_NAME[0]}</span>
+            <span className="admin-brand__logo"><ShellIcon name="cap" /></span>
             <span className="admin-brand__text">
               <span>{BRAND_NAME}</span>
-              <span className="admin-brand__role">{brandLabel}</span>
+              <span className="admin-brand__role" title={brandLabel}>{t('admin.shell.brandSub')}</span>
             </span>
           </a>
           <button
@@ -306,7 +378,7 @@ export function AdminPageLayout({
                   type="button"
                 >
                   <span>{section.label}</span>
-                  <span aria-hidden="true" className="admin-nav-section-label__chevron">{open ? '▾' : '▸'}</span>
+                  <span aria-hidden="true" className="admin-nav-section-label__chevron"><ShellIcon name="chevron" /></span>
                 </button>
                 <div hidden={!open && !sidebar.collapsed} id={panelId}>
                   {section.items.map((item) => (
@@ -334,7 +406,7 @@ export function AdminPageLayout({
               <Avatar firstName={currentUser.firstName} lastName={currentUser.lastName ?? undefined} size="sm" />
               <div className="admin-sidebar-user__info">
                 <div className="admin-sidebar-user__name">{fullName(currentUser)}</div>
-                <div className="admin-sidebar-user__email">{currentUser.email}</div>
+                <div className="admin-sidebar-user__email" title={currentUser.email}>{t('admin.shell.role')}</div>
               </div>
             </div>
           ) : null}
@@ -353,6 +425,15 @@ export function AdminPageLayout({
       </aside>
 
       <header className="admin-topheader">
+        <button
+          aria-label={sidebar.collapsed ? t('a11y.expandNav', 'Expand menu') : t('a11y.collapseNav', 'Collapse menu')}
+          aria-pressed={sidebar.collapsed}
+          className="shell-btn shell-btn--square admin-topheader__menu"
+          onClick={sidebar.toggle}
+          type="button"
+        >
+          <ShellIcon name="menu" />
+        </button>
         <nav aria-label={t('a11y.breadcrumb', 'Breadcrumb')} className="admin-breadcrumbs">
           <ol>
             {breadcrumbs.map((crumb, index) => {
@@ -372,19 +453,39 @@ export function AdminPageLayout({
           </ol>
         </nav>
         <div className="admin-topheader__actions">
+          <WorkspaceChip organizationId={currentUser?.organizationId} />
+          <ShellSearch sections={navSections} />
           {/* PR 302 review fix: was a static, non-interactive bell emoji -- admins (the primary
               recipients of e.g. checklist_session_observer_unavailable) never saw an in-app alert
               for their own notifications unless they happened to visit a /learn route. */}
           <NotificationBell />
-          <AccountSwitcher />
+          <AccountSwitcher compact />
           <LanguageSwitcher />
-          <button
-            className="admin-topheader__logout"
-            onClick={() => { void handleLogout(); }}
-            type="button"
-          >
-            {t('nav.logout')}
-          </button>
+          <a aria-label={t('admin.shell.settings')} className="shell-btn shell-btn--square" href="/admin/appearance" title={t('admin.shell.settings')}>
+            <ShellIcon name="gear" />
+          </a>
+          {currentUser ? (
+            <Menu
+              align="end"
+              ariaLabel={t('admin.shell.account')}
+              buttonClassName="shell-profile"
+              className="shell-profile-menu"
+              label={(
+                <>
+                  <Avatar firstName={currentUser.firstName} lastName={currentUser.lastName ?? undefined} size="sm" />
+                  <span className="shell-profile__text">
+                    <span className="shell-profile__name">{fullName(currentUser)}</span>
+                    <span className="shell-profile__role">{t('admin.shell.role')}</span>
+                  </span>
+                </>
+              )}
+            >
+              <a href="/admin/appearance" role="menuitem">{t('admin.shell.settings')}</a>
+              <button onClick={() => { void handleLogout(); }} role="menuitem" type="button">{t('nav.logout')}</button>
+            </Menu>
+          ) : (
+            <button className="admin-topheader__logout" onClick={() => { void handleLogout(); }} type="button">{t('nav.logout')}</button>
+          )}
         </div>
       </header>
 

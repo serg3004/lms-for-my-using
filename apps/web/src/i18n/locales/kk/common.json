@@ -1100,6 +1100,15 @@
     },
     "navLink": "Әкімші",
     "eyebrow": "Әкімші",
+    "shell": {
+      "searchLabel": "Беттерге жылдам өту",
+      "brandSub": "Оқыту платформасы",
+      "search": "Барлығынан іздеу",
+      "searchEmpty": "Ештеңе табылмады",
+      "settings": "Баптаулар",
+      "account": "Профиль",
+      "role": "Әкімші"
+    },
     "sidebarLabel": "Әкімші навигациясы",
     "nav": {
       "reviews": "Жұмыстарды тексеру",
@@ -1202,6 +1211,11 @@
       }
     },
     "courses": {
+      "longreadSettings": "Лонгрид баптаулары",
+      "tabs": {
+        "courses": "Курстар",
+        "analytics": "Аналитика"
+      },
       "createMenu": { "course": "Курс" },
       "eyebrow": "Оқу контенті",
       "title": "Курстар",
@@ -1250,6 +1264,10 @@
       "addInstructor": "Қосу"
     },
     "users": {
+      "kpi": {
+        "all": "Барлығы",
+        "kpiLabel": "Пайдаланушы мәртебелері"
+      },
       "moreActions": "Қосымша әрекеттер: {{name}}",
       "fieldDepartment": "Бөлімше",
       "noDepartmentOption": "— Бөлімшесіз —",
@@ -1370,6 +1388,11 @@
       "close": "Жабу"
     },
     "lessons": {
+      "allCourses": "Барлық курстар",
+      "tabs": {
+        "tasks": "Тапсырмалар",
+        "analytics": "Аналитика"
+      },
       "eyebrow": "Оқу контенті",
       "sessionExpired": "Сессия аяқталды. Қайта кіріңіз.",
       "loadError": "Тапсырмаларды жүктеу мүмкін болмады.",
@@ -1392,6 +1415,7 @@
       "create": "Жоба құру",
       "lessonsTitle": "Сабақтар",
       "col": {
+        "lesson": "Тапсырма",
         "title": "Атауы",
         "slug": "Slug",
         "status": "Күй"
@@ -5208,6 +5232,18 @@
     }
   },
   "common": {
+    "edit": "Өзгерту",
+    "delete": "Жою",
+    "lib": {
+      "cards": "Карточкалар",
+      "table": "Кесте",
+      "view": "Тізім түрі",
+      "sort": "Сұрыптау",
+      "newest": "Алдымен жаңалары",
+      "oldest": "Алдымен ескілері",
+      "byName": "Атауы бойынша",
+      "tabsLabel": "Бөлімдер"
+    },
     "courseCover": {
       "title": "Мұқаба",
       "color": {

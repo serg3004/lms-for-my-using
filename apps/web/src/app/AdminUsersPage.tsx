@@ -28,6 +28,8 @@ import { downloadXlsxFile } from '../shared/downloadCsv.js';
 import { exportRows, loadAllUsers } from '../features/admin-users/exportUsers.js';
 import { fieldLabel, languageOf, missingRequired } from '../features/user-fields/model.js';
 import { useUserFieldViews } from '../features/user-fields/useUserFieldViews.js';
+import { useUserCounts } from '../features/admin-users/useUserCounts.js';
+import { KpiFilters } from '../shared/libraryChrome.js';
 
 const SHOWN_FIELDS_KEY = 'admin.users.shownFields';
 function readShownFields(): string[] {
@@ -49,6 +51,7 @@ export function AdminUsersPage() {
   const usersQuery = useAdminUsers();
   const mutations = useAdminUserMutations(usersQuery.reload);
   const userFields = useUserFieldViews('users');
+  const counts = useUserCounts(usersQuery.state.status === 'loaded' ? usersQuery.state.total : null);
   const [shownFields, setShownFields] = useState<string[]>(readShownFields);
   const [exporting, setExporting] = useState(false);
   const bulk = useBulkUserActions({ users: usersQuery.users, filters: usersQuery.filters, resetKey: `${usersQuery.page}|${usersQuery.filters.query}|${usersQuery.filters.role}|${usersQuery.filters.status}|${usersQuery.filters.fieldKey}|${usersQuery.filters.fieldValue}`, reload: usersQuery.reload });
@@ -180,6 +183,17 @@ export function AdminUsersPage() {
       action={<div className="td-actions"><a className="admin-btn admin-btn--secondary" href="/admin/user-fields">{t('userFields.settingsLink')}</a><a className="admin-btn admin-btn--secondary" href="/admin/users/import">{t('usersImport.button')}</a><button className="admin-btn admin-btn--primary" onClick={() => open('create')} type="button">{t('admin.users.createButton', 'Create user')}</button></div>}
     />
     <PendingInvitations organizationId={usersQuery.state.currentUser.organizationId} canEnableTelegram={canArchive} />
+    {counts ? <KpiFilters
+      items={[
+        { key: 'all', value: counts.all, label: t('admin.users.kpi.all') },
+        { key: 'active', value: counts.active, label: t('admin.users.status.active', 'Active') },
+        { key: 'invited', value: counts.invited, label: t('admin.users.status.invited', 'Invited') },
+        { key: 'suspended', value: counts.suspended, label: t('admin.users.status.suspended', 'Suspended') },
+      ]}
+      label={t('admin.users.kpi.kpiLabel')}
+      onChange={(key) => usersQuery.setFilters({ ...usersQuery.filters, status: key === 'all' ? '' : key as typeof usersQuery.filters.status })}
+      value={usersQuery.filters.status || 'all'}
+    /> : null}
     <AdminUsersFilters filters={usersQuery.filters} onChange={usersQuery.setFilters} fields={userFields.fields} />
     <div className="td-actions">
       {userFields.fields.length > 0 ? <details><summary>{t('userFields.columns')}</summary><div style={{ display: 'grid', gap: '0.25rem', padding: '0.5rem 0' }}>{userFields.fields.map((field) => <label key={field.key}><input type="checkbox" checked={shownFields.includes(field.key)} onChange={() => toggleField(field.key)} /> {fieldLabel(field, language)}</label>)}</div></details> : null}

@@ -133,7 +133,17 @@ describe('admin shell navigation (UI refresh PR 310)', () => {
     const html = renderAt('/admin/users');
 
     expect(html).toContain('class="admin-sidebar-user__name">Admin Demo');
-    expect(html).toContain('class="admin-sidebar-user__email">admin@demo.com');
+    expect(html).toContain('class="admin-sidebar-user__email" title="admin@demo.com">Администратор');
+  });
+
+  it('puts the reference tools in the top bar: workspace, search, settings, profile (Stage 27 shell)', () => {
+    const html = renderAt('/admin/users');
+
+    expect(html).toContain('class="shell-workspace"');
+    expect(html).toContain('class="shell-search__hint"');
+    expect(html).toContain('href="/admin/appearance"');
+    expect(html).toContain('class="shell-profile"');
+    expect(html).toContain('Учебная платформа');
   });
 });
 

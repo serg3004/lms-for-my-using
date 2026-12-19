@@ -33,7 +33,7 @@ export type FolderLibraryActions = { createFolder: () => void };
  * the items already filtered by the open folder and its own columns; this component owns everything about folders.
  * Items are moved between folders but never deleted from here.
  */
-export function FolderLibraryTable<Item extends Selectable>({ actionsRef, library, items, columns, itemTitle, showFolders, afterChange, toolbar, footer, emptyMessage, label, itemBatchActions, t }: {
+export function FolderLibraryTable<Item extends Selectable>({ actionsRef, library, items, columns, itemTitle, showFolders, afterChange, toolbar, footer, emptyMessage, label, itemBatchActions, view = 'table', renderCard, t }: {
   actionsRef?: Ref<FolderLibraryActions>;
   library: LibraryFolders;
   items: Item[];
@@ -50,6 +50,9 @@ export function FolderLibraryTable<Item extends Selectable>({ actionsRef, librar
   label: string;
   /** Stage 27.10: extra buttons of the selection bar when only items (no folders) are selected; `clear` empties the selection. */
   itemBatchActions?: (items: Item[], clear: () => void) => ReactNode;
+  /** Stage 27: `cards` shows folders as tiles and items as the cards of `renderCard`, as in the reference. */
+  view?: 'table' | 'cards';
+  renderCard?: (item: Item) => ReactNode;
   t: TFunction;
 }) {
   const scope = library.scope;
@@ -199,6 +202,26 @@ export function FolderLibraryTable<Item extends Selectable>({ actionsRef, librar
   }
   const menuContent = contextMenuContent();
 
+  function folderMenu(row: Row<Item>, folder: LibraryFolder) {
+    return <Menu align="end" buttonClassName="ds-button ds-button--secondary ds-button--sm"
+      label={<><span aria-hidden="true">⋮</span><span className="ui-visually-hidden">{t('admin.checklists.folders.actions', { name: folder.name })}</span></>}>
+      <button type="button" role="menuitem" onClick={() => setEdit({ kind: 'edit', folder })}>{t('libraryFolders.settings')}</button>
+      <button type="button" role="menuitem" disabled={!canAddSubfolder(folders, folder.id)} onClick={() => setEdit({ kind: 'create', parent: folder })}>{t('admin.checklists.contextMenu.newInside')}</button>
+      <button type="button" role="menuitem" onClick={() => setMove([row])}>{t('admin.checklists.folders.moveOpen')}</button>
+      <button type="button" role="menuitem" onClick={() => void previewDelete([row])}>{t('admin.checklists.folders.delete')}</button>
+    </Menu>;
+  }
+
+  function rowTrigger(row: Row<Item>) {
+    if (!library.data || busy) return {};
+    const key = rowKey(row);
+    return {
+      ...menu.triggerProps({ key }, () => { if (!selection.has(key)) setSelection(new Set([key])); }),
+      tabIndex: 0,
+      'data-row-key': key,
+    };
+  }
+
   const tableColumns = columns.map((column): Column<Row<Item>> => ({
     ...column,
     render: (row) => {
@@ -212,13 +235,7 @@ export function FolderLibraryTable<Item extends Selectable>({ actionsRef, librar
         </span>
         <div className="admin-form__hint">{t(`libraryFolders.${scope}.contents`, { folders: folder.childFolderCount, items: folder.itemCount })}</div>
       </>;
-      if (column.key === 'actions') return <Menu align="end" buttonClassName="ds-button ds-button--secondary ds-button--sm"
-        label={<><span aria-hidden="true">⋮</span><span className="ui-visually-hidden">{t('admin.checklists.folders.actions', { name: folder.name })}</span></>}>
-        <button type="button" role="menuitem" onClick={() => setEdit({ kind: 'edit', folder })}>{t('libraryFolders.settings')}</button>
-        <button type="button" role="menuitem" disabled={!canAddSubfolder(folders, folder.id)} onClick={() => setEdit({ kind: 'create', parent: folder })}>{t('admin.checklists.contextMenu.newInside')}</button>
-        <button type="button" role="menuitem" onClick={() => setMove([row])}>{t('admin.checklists.folders.moveOpen')}</button>
-        <button type="button" role="menuitem" onClick={() => void previewDelete([row])}>{t('admin.checklists.folders.delete')}</button>
-      </Menu>;
+      if (column.key === 'actions') return folderMenu(row, folder);
       return null;
     },
   }));
@@ -240,6 +257,26 @@ export function FolderLibraryTable<Item extends Selectable>({ actionsRef, librar
       <button type="button" className="admin-inline-banner__close" aria-label={t('admin.checklists.close', 'Close')} onClick={() => setReport(null)}>×</button>
     </div>}
     {toolbar}
+    {view === 'cards' && renderCard ? (
+      <div aria-label={label} className="lib-cards" role="list">
+        {rows.length === 0 ? <p className="lib-cards__empty">{emptyMessage}</p> : rows.map((row) => row.kind === 'folder' ? (
+          <div className="lib-folder" key={rowKey(row)} role="listitem" {...rowTrigger(row)} {...(library.data && !busy ? drag.drop(row.item.id, drop) : {})}>
+            <FolderGlyph color={row.item.color} />
+            <span className="lib-folder__text">
+              <button className="lib-folder__open" type="button" onClick={() => library.select(row.item.id)}
+                aria-label={t('admin.checklists.folders.openFolder', { name: row.item.name })}>{row.item.name}</button>
+              <span className="lib-folder__meta">{t(`libraryFolders.${scope}.contents`, { folders: row.item.childFolderCount, items: row.item.itemCount })}</span>
+            </span>
+            {library.data ? folderMenu(row, row.item) : null}
+          </div>
+        ) : (
+          <div className="lib-cards__item" key={rowKey(row)} role="listitem" {...rowTrigger(row)}
+            {...(library.data && !busy ? { draggable: true, onDragStart: (event: React.DragEvent) => drag.start(event, row.item.id) } : {})}>
+            {renderCard(row.item)}
+          </div>
+        ))}
+      </div>
+    ) : (
     <DataTable label={label} columns={tableColumns} rows={rows} keyExtractor={rowKey}
       emptyMessage={emptyMessage}
       responsiveDetails={{
@@ -272,6 +309,7 @@ export function FolderLibraryTable<Item extends Selectable>({ actionsRef, librar
         {itemBatchActions && selected.every((row) => row.kind === 'item') && itemBatchActions(selected.map((row) => row.item as Item), () => setSelection(new Set()))}
       </> : undefined}
     />
+    )}
     {footer}
     <ContextMenu label={menuContent.label} onClose={menu.close} state={menu.state}>{menuContent.items}</ContextMenu>
 

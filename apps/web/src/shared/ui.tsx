@@ -241,7 +241,7 @@ export function SearchInput({ value, onChange, label, placeholder, className }: 
   return (
     <div className={['ds-search', className].filter(Boolean).join(' ')}>
       <span aria-hidden="true" className="ds-search__icon">
-        ⌕
+        <svg fill="none" height="18" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="18"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
       </span>
       <input
         aria-label={label ?? placeholder ?? 'Search'}
