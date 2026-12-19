@@ -2732,9 +2732,9 @@
 
 /* ── Stage 27 shell: sidebar and top bar as in the reference ─────────────── */
 
-.admin-layout { grid-template-columns: 264px minmax(0, 1fr); }
+html .admin-layout { grid-template-columns: 264px minmax(0, 1fr); }
 
-.admin-sidebar-header { padding: 22px 20px 12px; border-bottom: 0; }
+html .admin-sidebar-header { padding: 22px 20px 12px; border-bottom: 0; }
 .admin-brand { gap: 12px; }
 .admin-brand__logo {
   width: 44px;
@@ -2745,13 +2745,13 @@
   color: #fff;
 }
 .admin-brand__logo .shell-icon { width: 26px; height: 26px; }
-.admin-brand__text { gap: 2px; font-size: 1.125rem; }
+html .admin-brand__text { gap: 2px; font-size: 1.125rem; }
 .admin-brand__role { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
 
-.admin-nav { padding: 6px 14px 12px; }
-.admin-nav-all { padding: 10px 10px 6px; text-align: left; font-size: 13px; font-weight: 600; color: var(--admin-sidebar-text); }
-.admin-nav-section { margin-bottom: 2px; }
-.admin-nav-section-label { padding: 9px 10px; font-size: 11.5px; letter-spacing: 0.14em; }
+html .admin-nav { padding: 6px 14px 12px; }
+html .admin-nav-all { padding: 10px 10px 6px; text-align: left; font-size: 13px; font-weight: 600; color: var(--admin-sidebar-text); }
+html .admin-nav-section { margin-bottom: 2px; }
+html .admin-nav-section-label { padding: 9px 10px; font-size: 11.5px; letter-spacing: 0.14em; }
 .admin-nav-section-label__chevron { display: inline-flex; transition: transform 0.15s; }
 .admin-nav-section-label__chevron .shell-icon { width: 16px; height: 16px; }
 .admin-breadcrumbs { flex: 1 1 auto; min-width: 0; }
@@ -2764,13 +2764,13 @@
   box-shadow: inset 3px 0 0 #8b6cff;
 }
 
-.admin-sidebar-footer { padding: 10px 14px 16px; border-top: 0; }
+html .admin-sidebar-footer { padding: 10px 14px 16px; border-top: 0; }
 .admin-sidebar .nav-collapse { display: none; }
-.admin-sidebar-user { padding: 8px 6px; gap: 12px; }
+html .admin-sidebar-user { padding: 8px 6px; gap: 12px; }
 .admin-sidebar-user__name { font-size: 14.5px; font-weight: 700; }
 .admin-sidebar-user__email { font-size: 13px; }
 
-.admin-topheader { gap: 14px; justify-content: flex-start; height: 74px; padding: 0 28px 0 28px; border-bottom: 0; background: transparent; }
+html .admin-topheader { gap: 14px; justify-content: flex-start; height: 74px; padding: 0 28px 0 28px; border-bottom: 0; background: transparent; }
 .shell-btn {
   display: inline-flex;
   align-items: center;
@@ -2786,12 +2786,12 @@
 }
 .shell-btn--square { width: 44px; padding: 0; }
 .shell-btn:hover { background: var(--color-surface-muted); text-decoration: none; }
-.admin-breadcrumbs { flex: 1 1 auto; min-width: 0; }
+html .admin-breadcrumbs { flex: 1 1 auto; min-width: 0; }
 .admin-breadcrumbs ol { flex-wrap: nowrap; }
 .admin-breadcrumbs li:not(:last-child) { display: none; }
 .admin-breadcrumbs li + li::before { content: none; }
 .admin-breadcrumbs [aria-current="page"] { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.admin-topheader__actions { gap: 10px; }
+html .admin-topheader__actions { gap: 10px; }
 .admin-topheader .lang-switcher__btn,
 .admin-topheader .notification-bell__btn,
 .admin-topheader .account-switcher__btn { height: 44px; border-radius: 12px; }
@@ -2854,23 +2854,23 @@
 .icon-tile--pink { background: color-mix(in srgb, #ec4899 14%, var(--color-surface)); color: #db2777; }
 
 .hm-card, .rp-panel { border-radius: 18px; box-shadow: 0 1px 2px rgb(23 32 51 / 4%), 0 8px 24px rgb(23 32 51 / 4%); }
-.hm-card { padding: 18px 20px; gap: 6px; min-height: 120px; }
+html .hm-card { padding: 18px 20px; gap: 6px; min-height: 120px; }
 .hm-card__head { display: flex; align-items: center; gap: 12px; }
 .hm-card__head h3 { font-size: 15px; font-weight: 600; }
-.hm-card__value { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; margin-top: 4px; }
-.hm-delta { font-weight: 700; }
+html .hm-card__value { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; margin-top: 4px; }
+html .hm-delta { font-weight: 700; }
 .hm-card .hm-spark { position: absolute; right: 18px; bottom: 16px; width: 38%; height: 30px; margin: 0; }
-.hm-ring { top: auto; bottom: 14px; right: 18px; width: 56px; height: 56px; }
-.hm-steps li { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; box-shadow: 0 1px 2px rgb(23 32 51 / 4%); }
-.hm-steps__mark { width: 30px; height: 30px; background: var(--color-surface-muted); color: #fff; }
+html .hm-ring { top: auto; bottom: 14px; right: 18px; width: 56px; height: 56px; }
+html .hm-steps li { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; box-shadow: 0 1px 2px rgb(23 32 51 / 4%); }
+html .hm-steps__mark { width: 30px; height: 30px; background: var(--color-surface-muted); color: #fff; }
 .hm-steps .is-done .hm-steps__mark { background: #16a34a; }
 .hm-steps__text { display: grid; gap: 2px; min-width: 0; }
 .hm-steps__text a { color: var(--color-text); font-weight: 700; text-decoration: none; }
-.hm-steps .is-done a { text-decoration: none; }
+html .hm-steps .is-done a { text-decoration: none; }
 .hm-count { display: inline-grid; place-items: center; min-width: 24px; height: 24px; margin-left: 6px; padding: 0 7px; border-radius: 999px; background: color-mix(in srgb, #ef4444 14%, var(--color-surface)); color: #dc2626; font-size: 12px; }
 .hm-attention li { padding: 12px 14px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface); }
-.hm-attention b { min-width: 0; }
-.hm-attention span { font-weight: 600; }
+html .hm-attention b { min-width: 0; }
+html .hm-attention span { font-weight: 600; }
 
 /* ── Stage 27: library lists (courses, tasks): tabs, number filters, tiles and cards ── */
 
@@ -2942,7 +2942,7 @@
 .role-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .role-chip { display: inline-block; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface)); color: var(--color-primary); font-size: 12px; font-weight: 700; white-space: nowrap; }
 
-.admin-users-filters { gap: 12px; }
+html .admin-users-filters { gap: 12px; }
 .admin-users-filters .admin-users-filter { max-width: 420px; position: relative; }
 .admin-users-filters .admin-users-filter > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .admin-users-filters .admin-users-filter input { width: 100%; height: 44px; padding: 0 14px 0 40px; border-radius: 12px; background: var(--color-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center; }
@@ -2953,38 +2953,38 @@
 .ui-status-badge { white-space: nowrap; }
 
 /* ── Stage 27: assignments list as in the reference ──────────────────────── */
-.as-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
-.as-tile { padding: 16px 18px; border-radius: 16px; box-shadow: 0 1px 2px rgb(23 32 51 / 4%); }
-.as-tile b { font-size: 28px; line-height: 1.1; }
-.as-tile--on { border-width: 2px; padding: 15px 17px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 14%, transparent); }
-.as-tile--bad b { color: #dc2626; }
+html .as-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+html .as-tile { padding: 16px 18px; border-radius: 16px; box-shadow: 0 1px 2px rgb(23 32 51 / 4%); }
+html .as-tile b { font-size: 28px; line-height: 1.1; }
+html .as-tile--on { border-width: 2px; padding: 15px 17px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 14%, transparent); }
+html .as-tile--bad b { color: #dc2626; }
 .as-search { position: relative; }
-.as-search input { height: 44px; padding-left: 40px; border-radius: 12px; background: var(--color-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center; }
-.as-seg { padding: 4px; gap: 4px; border-radius: 12px; background: var(--color-surface-muted); }
-.as-seg button { min-height: 36px; border-radius: 9px; background: transparent; color: var(--color-text-muted); font-weight: 700; }
-.as-seg .as-seg__on { background: var(--color-surface); color: var(--color-primary); box-shadow: 0 1px 3px rgb(23 32 51 / 12%); }
+html .as-search input { height: 44px; padding-left: 40px; border-radius: 12px; background: var(--color-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center; }
+html .as-seg { padding: 4px; gap: 4px; border-radius: 12px; background: var(--color-surface-muted); }
+html .as-seg button { min-height: 36px; border-radius: 9px; background: transparent; color: var(--color-text-muted); font-weight: 700; }
+html .as-seg .as-seg__on { background: var(--color-surface); color: var(--color-primary); box-shadow: 0 1px 3px rgb(23 32 51 / 12%); }
 .as-badge { padding: 4px 12px; font-weight: 700; }
 .as-block { display: grid; gap: 12px; margin-bottom: 20px; }
 @media (max-width: 900px) { .as-tiles { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); } }
 
 /* ── Stage 27: page tabs are a segmented pill strip, as in the reference ──── */
-.admin-org-tabs { display: inline-flex; max-width: 100%; padding: 4px; gap: 4px; margin: 0 0 20px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface-muted); box-shadow: none; }
-.admin-org-tabs__tab { padding: 9px 16px; border-radius: 10px; border-bottom: 0; font-weight: 700; }
-.admin-org-tabs__tab[aria-current='page'],
+html .admin-org-tabs { display: inline-flex; max-width: 100%; padding: 4px; gap: 4px; margin: 0 0 20px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface-muted); box-shadow: none; }
+html .admin-org-tabs__tab { padding: 9px 16px; border-radius: 10px; border-bottom: 0; font-weight: 700; }
+html .admin-org-tabs__tab[aria-current='page'],
 .admin-org-tabs__tab[aria-selected='true'] { background: var(--color-surface); color: var(--color-primary); box-shadow: 0 1px 3px rgb(23 32 51 / 12%); }
-.admin-builder-tabbar .admin-org-tabs { margin: 0 0 8px; }
+html .admin-builder-tabbar .admin-org-tabs { margin: 0 0 8px; }
 
 /* ── Stage 27: results overview ──────────────────────────────────────────── */
-.rs-overview { grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); align-items: start; }
+html .rs-overview { grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); align-items: start; }
 .rs-overview > .admin-card:nth-child(2) { grid-column: 1 / -1; order: 3; }
 .rs-overview > .admin-card:nth-child(3) { order: 2; }
 @media (max-width: 900px) { .rs-overview { grid-template-columns: minmax(0, 1fr); } }
-.rs-hist { min-height: 190px; gap: 10px; padding-top: 12px; }
-.rs-hist i { max-width: 58px; border-radius: 8px 8px 2px 2px; background: linear-gradient(180deg, #7c5cff, #5b3fe0); }
-.rs-hist .rs-hist__low { background: linear-gradient(180deg, #f87171, #dc2626); }
+html .rs-hist { min-height: 190px; gap: 10px; padding-top: 12px; }
+html .rs-hist i { max-width: 58px; border-radius: 8px 8px 2px 2px; background: linear-gradient(180deg, #7c5cff, #5b3fe0); }
+html .rs-hist .rs-hist__low { background: linear-gradient(180deg, #f87171, #dc2626); }
 .rs-hist b { font-size: 12px; }
-.rs-help li { padding: 10px 0; border-bottom: 1px solid var(--color-border); flex-wrap: nowrap; }
+html .rs-help li { padding: 10px 0; border-bottom: 1px solid var(--color-border); flex-wrap: nowrap; }
 .rs-help li:last-child { border-bottom: 0; }
 .shell-search__hint { position: absolute; left: 40px; right: 10px; overflow: hidden; color: var(--color-text-muted); font-size: 14px; white-space: nowrap; text-overflow: ellipsis; pointer-events: none; }
-.shell-search__input { position: relative; z-index: 1; }
+html .shell-search__input { position: relative; z-index: 1; }
 @media (max-width: 1280px) { .shell-search__hint { display: none; } }
