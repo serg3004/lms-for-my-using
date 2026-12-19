@@ -17,6 +17,7 @@ module.exports = {
     '<rootDir>/src/integration/assessment-description.database.spec.ts',
     '<rootDir>/src/integration/assessment-description.database.spec.ts',
     '<rootDir>/src/integration/assessment-folders.database.spec.ts',
+    '<rootDir>/src/integration/material-projects.database.spec.ts',
     '<rootDir>/src/integration/api.database-smoke.spec.ts',
     '<rootDir>/src/integration/mockup-demo-seed.database.spec.ts',
     '<rootDir>/src/integration/course-prerequisites.database.spec.ts',

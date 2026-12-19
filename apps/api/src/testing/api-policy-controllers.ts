@@ -26,6 +26,7 @@ import { EmployeeCardController } from '../modules/employee-card/employee-card.c
 import { GroupsController } from '../modules/groups/groups.controller.js';
 import { HealthController } from '../modules/health/health.controller.js';
 import { LearnerDashboardController } from '../modules/learner-dashboard/learner-dashboard.controller.js';
+import { MaterialProjectsController } from '../modules/material-projects/material-projects.controller.js';
 import { LibraryFoldersController } from '../modules/library-folders/library-folders.controller.js';
 import { LessonsController } from '../modules/lessons/lessons.controller.js';
 import { LongreadFilesController } from '../modules/longreads/longread-files.controller.js';
@@ -66,6 +67,7 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'assessments/assessment-feedback-templates.controller.ts', Controller: AssessmentFeedbackTemplatesController },
   { file: 'assessments/assessment-folders.controller.ts', Controller: AssessmentFoldersController },
   { file: 'library-folders/library-folders.controller.ts', Controller: LibraryFoldersController },
+  { file: 'material-projects/material-projects.controller.ts', Controller: MaterialProjectsController },
   { file: 'assessments/assessment-images.controller.ts', Controller: AssessmentImagesController },
   { file: 'assessments/assessments.controller.ts', Controller: AssessmentsController },
   { file: 'assessments/standalone-assessments.controller.ts', Controller: StandaloneAssessmentsController },
