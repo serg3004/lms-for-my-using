@@ -474,7 +474,7 @@ export function AdminPageLayout({
                 <>
                   <Avatar decorative firstName={currentUser.firstName} lastName={currentUser.lastName ?? undefined} size="sm" />
                   <span className="shell-profile__text">
-                    <span className="shell-profile__name">{fullName(currentUser)}</span>
+                    <span className="shell-profile__name">{fullName(currentUser)}</span>{' '}
                     <span className="shell-profile__role">{t('admin.shell.role')}</span>
                   </span>
                 </>
