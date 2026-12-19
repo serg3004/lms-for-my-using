@@ -37,7 +37,7 @@ test('projects of «Учебные материалы»: empty project, folders,
   await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible();
   await expect(page.getByText('Здесь пока пусто')).toBeVisible();
   await expect(page.getByRole('row')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Создать', exact: true }).click();
+  await page.getByRole('button', { name: /^＋ Создать/ }).first().click();
   for (const kind of ['Папка', 'Курс', 'Траектория обучения', 'Лонгрид', 'Чек-лист', 'Тест', 'Задание', 'Ссылка']) {
     await expect(page.getByRole('menuitem', { name: kind, exact: true })).toBeVisible();
   }
@@ -50,14 +50,14 @@ test('projects of «Учебные материалы»: empty project, folders,
   // Inside the folder: a link and a task; the path shows the folder.
   await page.getByRole('button', { name: '📁 Охрана труда' }).click();
   await expect(page.getByRole('navigation', { name: 'Путь по папкам' })).toContainText('Охрана труда');
-  await page.getByRole('button', { name: 'Создать', exact: true }).click();
+  await page.getByRole('button', { name: /^＋ Создать/ }).first().click();
   await page.getByRole('menuitem', { name: 'Ссылка', exact: true }).click();
   const linkDialog = page.getByRole('dialog', { name: 'Ссылка', exact: true });
   await linkDialog.getByLabel('Название').fill('Памятка');
   await linkDialog.getByLabel('Адрес ссылки').fill('https://example.com/memo');
   await linkDialog.getByRole('button', { name: 'Сохранить' }).click();
   await expect(page.getByRole('link', { name: 'Памятка' })).toHaveAttribute('href', 'https://example.com/memo');
-  await page.getByRole('button', { name: 'Создать', exact: true }).click();
+  await page.getByRole('button', { name: /^＋ Создать/ }).first().click();
   await page.getByRole('menuitem', { name: 'Задание', exact: true }).click();
   const taskDialog = page.getByRole('dialog', { name: 'Задание', exact: true });
   await taskDialog.getByLabel('Название').fill('Пройти инструктаж');
@@ -113,11 +113,11 @@ test('projects of «Учебные материалы»: empty project, folders,
   await otherPage.getByRole('navigation', { name: 'Учебные материалы' }).getByRole('button', { name: 'Доступные мне' }).click();
   await otherPage.getByRole('button', { name, exact: true }).click();
   await expect(otherPage.getByRole('heading', { name, level: 2 })).toBeVisible();
-  await expect(otherPage.getByRole('button', { name: 'Создать', exact: true })).toHaveCount(0);
+  await expect(otherPage.getByRole('button', { name: /^＋ Создать/ }).first()).toHaveCount(0);
   await expect(otherPage.getByRole('button', { name: 'Добавить существующее' })).toHaveCount(0);
   await manage.getByLabel(`Роль: ${second.lastName} ${second.firstName}`).selectOption('editor');
   await otherPage.reload();
-  await expect(otherPage.getByRole('button', { name: 'Создать', exact: true })).toBeVisible();
+  await expect(otherPage.getByRole('button', { name: /^＋ Создать/ }).first()).toBeVisible();
   await other.close();
   await manage.getByLabel('Для всей организации').selectOption('view');
   await expect(manage.getByLabel('Для всей организации')).toHaveValue('view');

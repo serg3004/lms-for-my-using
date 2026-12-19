@@ -536,6 +536,7 @@
       }
     },
     "mp": {
+      "addMembers": "Add members",
       "title": "Learning materials",
       "eyebrow": "Learning",
       "subtitle": "Projects with your own folders, courses, tests and links. A project is empty until you fill it.",

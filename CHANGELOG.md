@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1299 · Changed · Learning materials look like the reference
+
+- RU · «Учебные материалы» приведены к эталону: левая панель и проект в одной карточке, название проекта крупно справа от значка загрузки и кнопки «Создать», под ним круглые значки участников, «+» и «⋯», строка поиска со значком, пустой проект с иконкой папки и кнопкой «Создать».
+- EN · «Learning materials» now follow the reference: the left panel and the project in one card, the project name with the upload icon and the «Create» button, round member icons with «+» and «⋯» under it, a search field with an icon, and an empty project with a folder icon and a «Create» button.
+- KK · «Оқу материалдары» үлгіге сәйкестендірілді: сол жақ панель мен жоба бір карточкада, жоба атауы жүктеу белгішесі және «Жасау» батырмасымен, астында қатысушылардың дөңгелек белгішелері, «+» және «⋯», белгішесі бар іздеу жолы, қалта белгішесі мен «Жасау» батырмасы бар бос жоба.
+- ZH · “学习资料”页面对齐参考设计：左侧面板与项目位于同一卡片，项目名称旁为上传图标和“创建”按钮，其下是圆形成员图标、“+”和“⋯”，带图标的搜索栏，空项目显示文件夹图标和“创建”按钮。
+
 ## PR 1298 · Added · Learning material projects
 
 - RU · Новый раздел «Учебные материалы» (Обучение): слева «Библиотека курсов», «Недавние», «Избранное», «Доступные мне», «Корзина» и список проектов с кнопкой «+». Проект создаётся пустым; в нём вы сами собираете папки (вложенные, с путём вверху), курсы, траектории, лонгриды, чек-листы, тесты, задания и ссылки. «Создать» курс, лонгрид, чек-лист или тест сразу делает черновик в библиотеке, «Добавить существующее» кладёт в проект ссылку на готовый объект. «Управление проектом»: участники с ролями «Редактор», «Назначающий», «Читатель», доступ для всей организации и удаление. Удалённая запись уходит в «Корзину» и возвращается на своё место. Администратору: перед обновлением применяется миграция с четырьмя пустыми таблицами.
