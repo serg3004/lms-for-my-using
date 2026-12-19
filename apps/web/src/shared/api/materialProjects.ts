@@ -2,7 +2,7 @@ import { apiRequest } from '../apiClient.js';
 
 /** Stage 27.14: client of the projects of «Учебные материалы» (API: `/material-projects`). */
 
-export type ProjectRole = 'owner' | 'editor' | 'assigner' | 'viewer';
+type ProjectRole = 'owner' | 'editor' | 'assigner' | 'viewer';
 export type MemberRole = Exclude<ProjectRole, 'owner'>;
 export type ItemKind = 'folder' | 'course' | 'path' | 'longread' | 'checklist' | 'test' | 'task' | 'link';
 export type RefType = 'course' | 'assessment' | 'checklist' | 'longread';
@@ -11,13 +11,13 @@ export type ProjectListItem = {
   id: string; name: string; orgAccess: 'none' | 'view'; role: ProjectRole;
   members: Array<{ id: string; name: string }>; memberCount: number;
 };
-export type ProjectMember = { userId: string; name: string; email: string; role: ProjectRole };
+type ProjectMember = { userId: string; name: string; email: string; role: ProjectRole };
 export type ProjectDetail = { id: string; name: string; orgAccess: 'none' | 'view'; role: ProjectRole; members: ProjectMember[] };
 export type ProjectItem = {
   id: string; projectId: string; projectName: string | null; parentId: string | null; kind: ItemKind; title: string;
   refType: RefType | null; refId: string | null; missing: boolean; url: string | null; updatedAt: string; deletedAt: string | null; favorite: boolean;
 };
-export type ProjectItems = { items: ProjectItem[]; path: Array<{ id: string; title: string }> };
+type ProjectItems = { items: ProjectItem[]; path: Array<{ id: string; title: string }> };
 export type MemberCandidate = { id: string; name: string; email: string };
 
 const base = '/material-projects';
