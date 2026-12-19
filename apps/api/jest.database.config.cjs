@@ -21,6 +21,7 @@ module.exports = {
     '<rootDir>/src/integration/mockup-demo-seed.database.spec.ts',
     '<rootDir>/src/integration/course-prerequisites.database.spec.ts',
     '<rootDir>/src/integration/report-library.database.spec.ts',
+    '<rootDir>/src/integration/admin-home.database.spec.ts',
     '<rootDir>/src/integration/checklist-snapshot.database.spec.ts',
     '<rootDir>/src/integration/checklist-session-domain.database.spec.ts',
     '<rootDir>/src/integration/checklist-session-lifecycle.database.spec.ts',

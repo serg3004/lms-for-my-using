@@ -126,6 +126,7 @@ const ICON_PATHS: Record<NavIconName, ReactNode> = {
 /** Icon for a sidebar destination, keyed by its route. Unknown routes fall back to `dashboard`. */
 const ICON_BY_HREF: Record<string, NavIconName> = {
   '/admin': 'dashboard',
+  '/admin/bi': 'dashboard',
   '/admin/courses': 'courses',
   '/admin/lessons': 'lessons',
   '/admin/longreads': 'lessons',

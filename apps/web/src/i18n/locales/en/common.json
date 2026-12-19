@@ -360,6 +360,181 @@
       "title": "Analytics",
       "toReports": "Reports and files"
     },
+    "home": {
+      "loadError": "Unable to load the home page. Try again later.",
+      "greeting": {
+        "morning": "Good morning, {{name}}",
+        "day": "Good afternoon, {{name}}",
+        "evening": "Good evening, {{name}}",
+        "night": "Hello, {{name}}"
+      },
+      "actions": {
+        "report": "Report",
+        "assign": "Assign a course",
+        "createUser": "Create a user"
+      },
+      "start": {
+        "title": "Getting started",
+        "tour": "One-minute tour",
+        "hide": "Hide",
+        "done": "Done",
+        "step": {
+          "structure": "Set up the structure",
+          "people": "Add people",
+          "course": "Publish a course",
+          "assignment": "Assign the training"
+        },
+        "hint": {
+          "structure": "Departments and positions",
+          "people": "Invite or import employees",
+          "course": "At least one published course",
+          "assignment": "Give a course to people"
+        }
+      },
+      "tour": {
+        "title": "One-minute tour",
+        "structure": "Departments and positions tell the system who works where; courses and rules are assigned by them.",
+        "people": "Add employees one by one, import a file or send an invitation.",
+        "course": "Build a course from lessons, tests and longreads and publish it.",
+        "assignment": "Assign the course to people, groups or a department and set a due date.",
+        "close": "Got it"
+      },
+      "kpi": {
+        "users": "Users",
+        "courses": "Courses",
+        "completion": "Completion",
+        "certificates": "Certificates",
+        "last30": "for 30 days",
+        "perMonth": "for the month",
+        "published": "published"
+      },
+      "chart": {
+        "title": "Learning progress",
+        "period": "Period",
+        "tabs": "Chart data",
+        "tab": {
+          "all": "All",
+          "completions": "Completions",
+          "assignments": "Assignments"
+        },
+        "completions": "Completed",
+        "assignments": "Assigned"
+      },
+      "attention": {
+        "title": "Needs attention",
+        "remindAll": "Remind everyone waiting",
+        "empty": "Nothing needs attention right now.",
+        "open": "Open",
+        "invited": "people have not signed in yet",
+        "overdue": "assignments are overdue",
+        "drafts": "courses are still drafts",
+        "sent": "Reminders sent: {{sent}}, not delivered: {{failed}}",
+        "sendError": "Unable to send the reminders. Try again later.",
+        "confirmTitle": "Send reminders?",
+        "confirmText": "Learners with overdue assignments will get a notification. Up to {{limit}} assignments are taken.",
+        "send": "Send"
+      },
+      "funnel": {
+        "title": "Learning funnel",
+        "assigned": "Assigned",
+        "started": "Started",
+        "passed": "Finished",
+        "certificates": "Certificate"
+      },
+      "departments": {
+        "title": "Departments",
+        "empty": "No departments with assignments yet."
+      },
+      "system": {
+        "title": "System state",
+        "check": "Check",
+        "checking": "Checking...",
+        "error": "Unable to check the system.",
+        "checkedAt": "Checked at {{time}}",
+        "name": {
+          "api": "API",
+          "database": "PostgreSQL",
+          "storage": "File storage",
+          "mail": "Mail",
+          "antivirus": "Antivirus",
+          "jobs": "Background jobs"
+        },
+        "state": {
+          "ok": "Works",
+          "warn": "Has problems",
+          "error": "Does not answer",
+          "off": "Not connected"
+        }
+      },
+      "deadlines": {
+        "title": "Upcoming deadlines",
+        "all": "All",
+        "empty": "No deadlines in the next 14 days.",
+        "overdue": "Overdue"
+      },
+      "activity": {
+        "title": "Recent activity",
+        "tabs": "Kind of events",
+        "tab": {
+          "all": "All",
+          "learning": "Learning",
+          "people": "People",
+          "certificates": "Certificates"
+        },
+        "empty": "No recent activity.",
+        "user_added": "New user: {{name}}",
+        "certificate_issued": "Certificate: {{name}}, {{course}}",
+        "assignment_created": "Course assigned: {{course}}",
+        "course_completed": "Course finished: {{name}}, {{course}}"
+      },
+      "heat": {
+        "title": "Learning map",
+        "hint": "Average progress of employees: departments by courses.",
+        "empty": "The map appears when courses are assigned to employees."
+      }
+    },
+    "bi": {
+      "title": "Unified dashboard",
+      "eyebrow": "Main",
+      "subtitle": "The main numbers of learning and checks on one page, and the files for BI tools.",
+      "loading": "Building the dashboard...",
+      "loadError": "Unable to build the dashboard. Try again later.",
+      "tile": {
+        "completion": "Training completion",
+        "overdue": "Overdue assignments",
+        "checksClean": "Checks without remarks",
+        "violations": "Violations in checks",
+        "readings": "Longread readings",
+        "certificates": "Certificates",
+        "employees": "Employees"
+      },
+      "departments": "Completion by department",
+      "noDepartments": "No data yet.",
+      "export": {
+        "title": "Export for BI",
+        "hint": "Four files in CSV: open them in Excel or connect them to a BI tool.",
+        "learning": "Learning",
+        "checks": "Checks",
+        "structure": "Structure",
+        "summary": "Summary",
+        "making": "Making..."
+      },
+      "exportError": "Unable to make the file. Try again later.",
+      "access": {
+        "switch": "Access by API",
+        "hint": "A read-only key for Power BI, Excel or Metabase. The key opens only these four data sets of your organization.",
+        "loadError": "Unable to read the state of the key.",
+        "error": "Unable to change the access. Try again later.",
+        "once": "Copy the key now: it is shown only once.",
+        "keyLabel": "Key",
+        "copy": "Copy",
+        "copied": "The key is copied.",
+        "state": "The key ends with …{{hint}}.",
+        "used": "Last used: {{date}}.",
+        "unused": "It has not been used yet.",
+        "usage": "Send the header Authorization: Bearer <key> to"
+      }
+    },
     "reviews": {
       "tab": { "pending": "Waiting for review", "reviewed": "Reviewed" },
       "source": { "all": "All sources", "assessment": "Test answer", "checklist": "Checklist", "assessmentPlural": "Test answers", "checklistPlural": "Checklists" },
@@ -836,6 +1011,7 @@
       "sectionMain": "Main",
       "sectionLearning": "Learning",
       "sectionPeople": "People",
+      "bi": "Unified dashboard",
       "sectionAnalytics": "Analytics",
       "analytics": "Analytics",
       "reportLibrary": "Reports",

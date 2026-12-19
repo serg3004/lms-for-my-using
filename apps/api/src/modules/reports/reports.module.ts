@@ -2,6 +2,11 @@ import { Module } from '@nestjs/common';
 
 import { DatabaseModule } from '../../database/database.module.js';
 import { AuthModule } from '../auth/auth.module.js';
+import { BackgroundJobsModule } from '../background-jobs/background-jobs.module.js';
+import { UploadModule } from '../upload/upload.module.js';
+import { AdminHomeService } from './admin-home.service.js';
+import { BiExportService } from './bi-export.service.js';
+import { BiPublicController } from './bi-public.controller.js';
 import { CourseAnalyticsService } from './course-analytics.service.js';
 import { ProgressReportService } from './progress-report.service.js';
 import { ReportLibraryService } from './report-library.service.js';
@@ -10,8 +15,8 @@ import { ReportsController } from './reports.controller.js';
 import { ReportsService } from './reports.service.js';
 
 @Module({
-  imports: [AuthModule, DatabaseModule],
-  controllers: [ReportsController],
-  providers: [ReportsService, CourseAnalyticsService, ProgressReportService, ReportLibraryService, ReportScheduleScheduler],
+  imports: [AuthModule, BackgroundJobsModule, DatabaseModule, UploadModule],
+  controllers: [ReportsController, BiPublicController],
+  providers: [ReportsService, CourseAnalyticsService, ProgressReportService, ReportLibraryService, ReportScheduleScheduler, AdminHomeService, BiExportService],
 })
 export class ReportsModule {}

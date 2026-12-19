@@ -450,6 +450,7 @@ model Organization {
   savedReports               SavedReport[]
   reportSchedules            ReportSchedule[]
   reportRuns                 ReportRun[]
+  biAccessTokens             BiAccessToken[]
   assignmentRuleRuns         AssignmentRuleRun[]
   competencyCourses          CompetencyCourse[]
   positionCompetencies       PositionCompetency[]
@@ -3374,4 +3375,22 @@ model ReportRun {
 
   @@index([organizationId, createdAt])
   @@map("report_runs")
+}
+
+/// Stage 27.13: the read-only key of the «Доступ по API» switch of the unified dashboard: BI tools read the datasets with it.
+/// Only the SHA-256 of the key is stored (the key itself is shown once); at most one key per organization is active (`revokedAt` null).
+model BiAccessToken {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  tokenHash      String       @unique @map("token_hash")
+  /// The last four characters of the key, so an administrator can tell which key is active.
+  tokenHint      String       @map("token_hint")
+  createdById    String?      @map("created_by_id") @db.Uuid
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  lastUsedAt     DateTime?    @map("last_used_at") @db.Timestamptz
+  revokedAt      DateTime?    @map("revoked_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, revokedAt])
+  @@map("bi_access_tokens")
 }

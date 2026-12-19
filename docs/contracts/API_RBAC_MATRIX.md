@@ -507,3 +507,9 @@ Longread file delete: `DELETE /lessons/:id/longread/files/:fileId` and `DELETE /
 Stage 27.6: `GET /courses/:id/prerequisites`, `GET /courses/:id/lock` use `course.read`, `PUT /courses/:id/prerequisites` uses `course.edit` (same course scope as editing a course); `POST /certificates/expiry-sweep` is admin and manager only.
 
 View only as a colleague (stage 27.7): `POST /auth/view-as/start` and `POST /auth/view-as/end` need an authenticated session; the service itself allows only the built-in `admin` role (a custom role, kiosk, inspector or view-only session gets 403). With `x-view-as` the guard replaces the current user by the person and lets only `GET`/`HEAD` through, so every role check sees the colleague's rights, not the administrator's.
+
+## Administrator home and BI export (stage 27.13)
+
+`GET /reports/admin-home`, `GET /reports/system-status`, `GET /reports/bi/summary`, `GET /reports/bi/export/:dataset` and `GET`/`POST /reports/bi/access…` are for the administrator only (`adminDashboardRead` plus an explicit role check in the controller).
+
+`GET /bi/export/:dataset` is public for the router (`@PublicAccess()`) and is guarded by the read-only key of the organization (`Authorization: Bearer lmsbi_…`, only its SHA-256 is stored): a missing, wrong or switched-off key gives 401; the key reads the four data sets of its own organization and nothing else.

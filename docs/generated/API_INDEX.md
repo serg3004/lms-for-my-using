@@ -133,6 +133,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/auth/reset-password-request` | `Auth` | `public` |
 | `POST` | `/api/v1/auth/view-as/end` | `Auth` | `bearer` |
 | `POST` | `/api/v1/auth/view-as/start` | `Auth` | `bearer` |
+| `GET` | `/api/v1/bi/export/{dataset}` | `BiPublic` | `bearer` |
 | `GET` | `/api/v1/certificates` | `Certificates` | `bearer` |
 | `POST` | `/api/v1/certificates` | `Certificates` | `bearer` |
 | `POST` | `/api/v1/certificates/expiry-sweep` | `Certificates` | `bearer` |
@@ -607,7 +608,13 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `PATCH` | `/api/v1/reporting-lines/{id}` | `ReportingLines` | `bearer` |
 | `POST` | `/api/v1/reporting-lines/{id}/close` | `ReportingLines` | `bearer` |
 | `GET` | `/api/v1/reports/admin-dashboard` | `Reports` | `bearer` |
+| `GET` | `/api/v1/reports/admin-home` | `Reports` | `bearer` |
 | `GET` | `/api/v1/reports/analytics-overview` | `Reports` | `bearer` |
+| `GET` | `/api/v1/reports/bi/access` | `Reports` | `bearer` |
+| `POST` | `/api/v1/reports/bi/access/disable` | `Reports` | `bearer` |
+| `POST` | `/api/v1/reports/bi/access/enable` | `Reports` | `bearer` |
+| `GET` | `/api/v1/reports/bi/export/{dataset}` | `Reports` | `bearer` |
+| `GET` | `/api/v1/reports/bi/summary` | `Reports` | `bearer` |
 | `GET` | `/api/v1/reports/course-analytics` | `Reports` | `bearer` |
 | `GET` | `/api/v1/reports/course-analytics/courses/{courseId}` | `Reports` | `bearer` |
 | `GET` | `/api/v1/reports/course-analytics/export` | `Reports` | `bearer` |
@@ -627,6 +634,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/reports/library/templates` | `Reports` | `bearer` |
 | `GET` | `/api/v1/reports/progress` | `Reports` | `bearer` |
 | `GET` | `/api/v1/reports/summary` | `Reports` | `bearer` |
+| `GET` | `/api/v1/reports/system-status` | `Reports` | `bearer` |
 | `POST` | `/api/v1/telegram/webhook` | `TelegramWebhook` | `bearer` |
 | `GET` | `/api/v1/user-fields` | `UserFields` | `bearer` |
 | `POST` | `/api/v1/user-fields` | `UserFields` | `bearer` |

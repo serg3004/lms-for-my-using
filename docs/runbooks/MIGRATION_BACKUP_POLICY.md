@@ -1166,3 +1166,8 @@ Deploy `20261202150000_longread_templates` before the API. It only creates `long
 `(organization_id, deleted_at)` and a foreign key to the organization with cascade delete. The table starts empty and
 existing tables are untouched. To roll back the application, leave the table in place: saved templates are then
 available again on the next rollout.
+
+## BI access key migration (stage 27.13)
+
+Apply `20261219120000_bi_access` before deploying the API. It only creates the empty table `bi_access_tokens` with its
+indexes; no existing row is changed. On application rollback keep the table: the previous API ignores it.

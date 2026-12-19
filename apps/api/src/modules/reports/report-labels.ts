@@ -131,13 +131,23 @@ const TEXT = {
   d_dep: ['Сотрудники, назначения и обученность по подразделениям.', 'Employees, assignments and training progress by department.', 'Бөлімдер бойынша қызметкерлер, тағайындаулар және оқытылу.', '按部门统计员工、分配和培训进度。'],
   t_act: ['Журнал действий', 'Action log', 'Әрекеттер журналы', '操作日志'],
   d_act: ['События в системе: назначения, сертификаты, входы.', 'Events in the system: assignments, certificates, sign-ins.', 'Жүйедегі оқиғалар: тағайындаулар, сертификаттар, кірулер.', '系统事件：分配、证书、登录。'],
+  bi_indicator: ['Показатель', 'Indicator', 'Көрсеткіш', '指标'],
+  bi_value: ['Значение', 'Value', 'Мәні', '数值'],
+  bi_completion: ['Выполнение обучения, %', 'Training completion, %', 'Оқытуды орындау, %', '培训完成率，%'],
+  bi_overdue: ['Просрочено назначений', 'Overdue assignments', 'Мерзімі өткен тағайындаулар', '逾期分配'],
+  bi_checks_clean: ['Проверки без замечаний, %', 'Checks without remarks, %', 'Ескертусіз тексерулер, %', '无问题检查，%'],
+  bi_violations: ['Нарушений в проверках', 'Violations in checks', 'Тексерулердегі бұзушылықтар', '检查中的违规'],
+  bi_readings: ['Чтений лонгридов', 'Longread readings', 'Лонгрид оқулары', '长文阅读次数'],
+  bi_certificates: ['Сертификатов', 'Certificates', 'Сертификаттар', '证书'],
+  bi_employees: ['Сотрудников', 'Employees', 'Қызметкерлер', '员工'],
   progress_title: ['Анализ прогресса', 'Progress analysis', 'Прогресті талдау', '进度分析'],
 } satisfies Record<string, readonly [string, string, string, string]>;
 
 export type LabelKey = keyof typeof TEXT;
 
-export function reportLang(value: string | null | undefined): ReportLang {
-  const short = (value ?? '').slice(0, 2).toLowerCase();
+export function reportLang(value: unknown): ReportLang {
+  // A query value can arrive as a list; only a plain text counts.
+  const short = (typeof value === 'string' ? value : '').slice(0, 2).toLowerCase();
   return (REPORT_LANGS as readonly string[]).includes(short) ? (short as ReportLang) : 'ru';
 }
 

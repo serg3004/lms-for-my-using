@@ -264,7 +264,7 @@ export class ProgressReportService {
     }).filter((row) => !query.state || row[query.state] > 0);
   }
 
-  private async userMeta(organizationId: string, userIds: string[], want: { department: boolean; groups: boolean; position: boolean }) {
+  async userMeta(organizationId: string, userIds: string[], want: { department: boolean; groups: boolean; position: boolean }) {
     const department = new Map<string, { id: string; name: string }>();
     const groups = new Map<string, Array<{ id: string; name: string }>>();
     const position = new Map<string, string>();

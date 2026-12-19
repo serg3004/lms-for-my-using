@@ -62,7 +62,10 @@ function getAdminNav(t: TFunction): readonly AdminSidebarSection[] {
     {
       id: 'main',
       label: t('admin.nav.sectionMain', 'Main'),
-      items: [{ label: t('admin.nav.dashboard', 'Dashboard'), href: '/admin' }],
+      items: [
+        { label: t('admin.nav.dashboard', 'Dashboard'), href: '/admin' },
+        { label: t('admin.nav.bi', 'Unified dashboard'), href: '/admin/bi' },
+      ],
     },
     {
       id: 'learning',

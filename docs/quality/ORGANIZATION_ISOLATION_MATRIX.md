@@ -67,6 +67,7 @@
 | `DepartmentsController` | Подразделения / Departments / Бөлімдер / 部门 |
 | `EmployeeCardController` | Карточка сотрудника и история структуры / Employee record and structure history / Қызметкер картасы және құрылым тарихы / 员工档案与组织结构历史 |
 | `GroupsController` | Учебные группы / Learning groups / Оқу топтары / 学习小组 |
+| `BiPublicController` | Выгрузка для BI по ключу организации / BI export by an organization key / Ұйым кілті бойынша BI жүктеу / 按组织密钥的 BI 导出 |
 | `HealthController` | Состояние сервиса / Service health / Қызмет күйі / 服务健康状态 |
 | `LearnerDashboardController` | Сводка личного обучения / Personal learning dashboard / Жеке оқу жиынтығы / 个人学习面板 |
 | `LessonsController` | Управление уроками курса / Course lesson management / Курс сабақтарын басқару / 课程课时管理 |
