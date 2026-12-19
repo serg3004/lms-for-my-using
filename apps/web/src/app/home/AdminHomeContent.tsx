@@ -204,7 +204,9 @@ export function AdminHomeContent() {
               </div>
               {problem && <p className="rp-note rp-note--error" role="alert">{problem === 'order' ? t('admin.reportsPage.periodOrder', 'The start day is after the end day.') : t('admin.reportsPage.periodIncomplete', 'Choose both days.')}</p>}
               <Tabs idPrefix="hm-chart" label={t('admin.home.chart.tabs', 'Chart data')} onChange={(key) => setChartTab(key as ChartTab)} tabs={CHART_TABS.map((key) => ({ key, label: t(`admin.home.chart.tab.${key}`, key) }))} value={chartTab} />
-              <AreaChart label={t('admin.home.chart.title', 'Learning progress')} lang={lang} lines={lines} names={names} />
+              <div aria-labelledby={`hm-chart-tab-${chartTab}`} id="hm-chart-panel" role="tabpanel">
+                <AreaChart label={t('admin.home.chart.title', 'Learning progress')} lang={lang} lines={lines} names={names} />
+              </div>
             </section>
             <Attention data={data.attention} onReload={() => { void reload(); }} />
           </div>
@@ -261,16 +263,18 @@ export function AdminHomeContent() {
             <section aria-labelledby="hm-activity" className="rp-panel">
               <h2 id="hm-activity">{t('admin.home.activity.title', 'Recent activity')}</h2>
               <Tabs idPrefix="hm-activity" label={t('admin.home.activity.tabs', 'Kind of events')} onChange={(key) => setActivityTab(key as ActivityTab)} tabs={ACTIVITY_TABS.map((key) => ({ key, label: t(`admin.home.activity.tab.${key}`, key) }))} value={activityTab} />
-              {activity.length === 0 ? <p className="hm-muted">{t('admin.home.activity.empty', 'No recent activity.')}</p> : (
-                <ul className="hm-activity">
-                  {activity.map((item) => (
-                    <li key={`${item.type}:${item.id}`}>
-                      <span>{t(`admin.home.activity.${item.type}`, item.type, { name: item.name, course: item.course ?? '' })}</span>
-                      <time className="hm-muted" dateTime={item.date}>{formatDate(item.date, lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <div aria-labelledby={`hm-activity-tab-${activityTab}`} id="hm-activity-panel" role="tabpanel">
+                {activity.length === 0 ? <p className="hm-muted">{t('admin.home.activity.empty', 'No recent activity.')}</p> : (
+                  <ul className="hm-activity">
+                    {activity.map((item) => (
+                      <li key={`${item.type}:${item.id}`}>
+                        <span>{t(`admin.home.activity.${item.type}`, item.type, { name: item.name, course: item.course ?? '' })}</span>
+                        <time className="hm-muted" dateTime={item.date}>{formatDate(item.date, lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             </section>
           </div>
 
