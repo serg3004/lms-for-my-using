@@ -165,8 +165,8 @@ Owner: `packages/shared/src/permission-catalog.ts`; the route table is `apps/api
 | `assessment.attempt.start` | tests | `own` | yes | - | `assessmentAttemptsCreate` | `admin`, `manager`, `instructor`, `learner` | 7 |
 | `report.summary.read` | reports | `team`, `department`, `organization` | yes | - | `reportsRead` | `admin`, `manager` | 1 |
 | `report.team.read` | reports | `team`, `department` | yes | - | `managerTeamSummaryRead` | `admin`, `manager` | 2 |
-| `report.course.read` | reports | `team`, `department`, `organization` | yes | - | `courseAnalyticsRead` | `admin`, `manager`, `instructor` | 4 |
-| `report.admin.dashboard.read` | reports | `organization` | yes | - | `adminDashboardRead` | `admin` | 1 |
+| `report.course.read` | reports | `team`, `department`, `organization` | yes | - | `courseAnalyticsRead` | `admin`, `manager`, `instructor` | 6 |
+| `report.admin.dashboard.read` | reports | `organization` | yes | - | `adminDashboardRead` | `admin` | 14 |
 | `user.read` | users | `team`, `department`, `organization` | yes | - | `usersRead` | `admin`, `manager` | 2 |
 | `user.create` | users | `department`, `organization` | yes | `user.read` | `usersCreate` | `admin`, `manager` | 2 |
 | `user.import` | users | `department`, `organization` | yes | `user.read` | `usersImport` | `admin`, `manager` | 1 |

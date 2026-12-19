@@ -472,7 +472,6 @@
       ["exports", "apps/web/src/shared/theme.ts", "themeVariablesFor"],
       ["exports", "apps/web/src/shared/themeMode.ts", "applyThemeMode"],
       ["exports", "apps/web/src/shared/ui.tsx", "PageSkeleton"],
-      ["exports", "apps/web/src/shared/ui.tsx", "TableWrap"],
       ["types", "apps/web/src/shared/ui.tsx", "DataTableExpansion"],
       ["types", "apps/web/src/shared/ui.tsx", "DataTableResponsiveDetails"],
       ["types", "apps/web/src/shared/ui.tsx", "FeedbackTone"],

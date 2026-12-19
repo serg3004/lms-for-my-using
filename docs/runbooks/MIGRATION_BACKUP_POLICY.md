@@ -6,6 +6,12 @@
 >
 > **Проверено по `main`:** `bd602622a4647f825cf5f5bc3bf10f663940c0a5` (2026-08-09).
 
+## Report library migration (stage 27.12)
+
+Apply `20261218190000_report_library` before deploying the API. It only creates the empty tables `saved_reports`,
+`report_schedules` and `report_runs` with their indexes; no existing row is changed. On application rollback keep the
+tables: the previous API ignores them. Schedules run only where `BACKGROUND_JOBS_RUN_WORKER=true`.
+
 ## Longread collaboration migration (PR 600)
 
 Apply `20261202180000_longread_collaboration` before deploying the API. The migration adds empty editor grants to

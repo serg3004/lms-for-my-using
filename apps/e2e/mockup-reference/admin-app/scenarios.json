@@ -334,9 +334,8 @@
    "steps": "«Аналитика» → вкладка «Подразделения» → «Добавить фильтр» → период «30 дней»",
    "expected": "KPI и таблица пересчитаны; можно сортировать, менять колонки, выгрузить CSV",
    "reference": "есть",
-   "coveredBy": "course-analytics.spec.ts",
-   "full": false,
-   "pendingPr": "27.12"
+   "coveredBy": "admin-reports.spec.ts",
+   "full": true
   },
   {
    "id": "S-51",
@@ -346,7 +345,8 @@
    "steps": "«Свой период» → даты",
    "expected": "диапазон применяется ко всем графикам страницы",
    "reference": "есть",
-   "pendingPr": "27.12"
+   "coveredBy": "admin-reports.spec.ts",
+   "full": true
   },
   {
    "id": "S-52",
@@ -355,8 +355,9 @@
    "role": "администратор",
    "steps": "«Отчёты» → шаблон → «Сохранить отчёт» → «Новое расписание»",
    "expected": "отчёт в списке; расписание включается и выключается; история запусков растёт",
-   "reference": "нет в приложении",
-   "pendingPr": "27.12"
+   "reference": "есть",
+   "coveredBy": "admin-reports.spec.ts",
+   "full": true
   },
   {
    "id": "S-53",
