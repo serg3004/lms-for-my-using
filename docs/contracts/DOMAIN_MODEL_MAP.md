@@ -83,13 +83,14 @@
 
 ## 7. Материалы и файлы
 
-Модели: `CourseMaterial`, `CourseMaterialLink`, `MultipartUpload`, `MaterialFileDeletionAudit`, `LibraryFolder`.
+Модели: `CourseMaterial`, `CourseMaterialLink`, `MultipartUpload`, `MaterialFileDeletionAudit`, `LibraryFolder`, `MaterialProject`, `MaterialProjectMember`, `MaterialProjectItem`, `MaterialProjectFavorite`.
 
-Контракт области: [`areas/courses-lessons.md`](./areas/courses-lessons.md), [`areas/library-folders.md`](./areas/library-folders.md), [`STORAGE_UPLOAD_STATUS.md`](./STORAGE_UPLOAD_STATUS.md).
+Контракт области: [`areas/courses-lessons.md`](./areas/courses-lessons.md), [`areas/library-folders.md`](./areas/library-folders.md), [`areas/material-projects.md`](./areas/material-projects.md), [`STORAGE_UPLOAD_STATUS.md`](./STORAGE_UPLOAD_STATUS.md).
 
 - Файл это запись материала плюс объект в хранилище ([`STORAGE_UPLOAD_STATUS.md`](./STORAGE_UPLOAD_STATUS.md)); составная загрузка живёт до завершения или истечения.
 - Папки библиотеки общие для разных видов материалов (тип папки различает назначение).
 - Удаление файла оставляет запись аудита: кто, когда, почему.
+- Проект «Учебных материалов» (этап 27.14): `MaterialProject` с участниками и ролью (`owner`, `editor`, `assigner`, `viewer`), записи `MaterialProjectItem` (папка, курс, траектория, лонгрид, чек-лист, тест, задание, ссылка; ссылка на объект библиотеки через `refType`+`refId` без внешнего ключа), `MaterialProjectFavorite` (избранное у каждого своё). Удаление записи и проекта мягкое (`deletedAt`).
 
 ## 8. Тесты
 

@@ -18,6 +18,7 @@
 | `custom-roles`, `audit-log` | [`access-audit.md`](./access-audit.md) |
 | `reports` | [`reports-analytics.md`](./reports-analytics.md) |
 | `library-folders` | [`library-folders.md`](./library-folders.md) |
+| `material-projects` | [`material-projects.md`](./material-projects.md) |
 | `ai` | [`ai-layer.md`](./ai-layer.md) |
 
 ## Модули, у которых контракт уже есть в другом месте

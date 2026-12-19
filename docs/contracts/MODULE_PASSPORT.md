@@ -39,6 +39,7 @@
 | `learning-targets` | 6 | [`areas/assignments-targets.md`](./areas/assignments-targets.md) | Learning target / Адресат назначения | `lms_org_learning_target_resolution_duration_seconds` |
 | `lessons` | 5 | [`areas/courses-lessons.md`](./areas/courses-lessons.md) | Course / Курс, Lesson / Урок | `HTTP` |
 | `library-folders` | 7 | [`areas/library-folders.md`](./areas/library-folders.md) | Library folder / Папка библиотеки | `HTTP` |
+| `material-projects` | 7 | [`areas/material-projects.md`](./areas/material-projects.md) | Material project / Проект учебных материалов | `HTTP` |
 | `longreads` | 10 | [`api/longreads.md`](./api/longreads.md) | Longread / Лонгрид | `lms_longread_events_total` |
 | `manager` | 3 | [`areas/org-structure.md`](./areas/org-structure.md) | Manager / Руководитель | `HTTP` |
 | `manager-team-scope` | 3 | [`areas/org-structure.md`](./areas/org-structure.md) | Team scope / Команда руководителя | `lms_org_scope_resolution_duration_seconds` |

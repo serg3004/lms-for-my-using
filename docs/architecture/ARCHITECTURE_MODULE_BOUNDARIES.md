@@ -34,6 +34,8 @@ These are architecture decisions. Current versions, wiring and implementation de
 
 Folders of courses and assignments (PR 581) live in one `library-folders` module keyed by a `scope`; other sections with folders (checklists, tests) keep their own modules and share only the folder rules in `apps/api/src/common/`.
 
+Projects of «Учебные материалы» (stage 27.14) live in their own `material-projects` module (imports only `AuthModule` and `DatabaseModule`). A record points at a course, test, checklist or longread by `refType` + `refId` with no foreign key and no import of those modules: the existence and the current title are read from the tables of the same organization.
+
 The `changelog` module (PR 603) only reads `CHANGELOG.md` and serves it to administrators; it owns no table and calls no other domain module.
 
 The generated module inventory is deterministic and CI-checked; it is not a new authority over `AppModule`.

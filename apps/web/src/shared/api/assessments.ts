@@ -80,3 +80,11 @@ export function listAssessmentQuestions(assessmentId: string) {
 export function getAttemptResult(attemptId: string) {
   return apiRequest<AssessmentAttemptResult>(`/attempts/${encodeURIComponent(attemptId)}/result`);
 }
+
+/** Stage 27.14: an empty draft test outside any course (made from «Учебные материалы»); it is filled in the test editor. */
+export function createAssessmentDraft(organizationId: string, title: string) {
+  return apiRequest<{ id: string }>(assessmentsPath, {
+    method: 'POST',
+    body: JSON.stringify({ organizationId, title, slug: `assessment-${crypto.randomUUID()}`, status: 'draft', availableAfterCourseCompletion: false }),
+  });
+}

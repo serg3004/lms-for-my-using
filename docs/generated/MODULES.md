@@ -37,6 +37,7 @@ Canonical owner: `apps/api/src/app.module.ts`.
 | `LongreadsModule` |
 | `ManagerModule` |
 | `ManagerTeamScopeModule` |
+| `MaterialProjectsModule` |
 | `MembershipsModule` |
 | `NotificationsModule` |
 | `ObservabilityModule` |

@@ -451,6 +451,7 @@ model Organization {
   reportSchedules            ReportSchedule[]
   reportRuns                 ReportRun[]
   biAccessTokens             BiAccessToken[]
+  materialProjects           MaterialProject[]
   assignmentRuleRuns         AssignmentRuleRun[]
   competencyCourses          CompetencyCourse[]
   positionCompetencies       PositionCompetency[]
@@ -528,6 +529,8 @@ model OrganizationTheme {
 
 model User {
   assignmentRuleGrants AssignmentRuleGrant[] @relation("AssignmentRuleGrantUser")
+  materialProjectMemberships MaterialProjectMember[]
+  materialProjectFavorites   MaterialProjectFavorite[]
   id                         String                     @id @default(uuid()) @db.Uuid
   organizationId             String                     @map("organization_id") @db.Uuid
   email                      String
@@ -3393,4 +3396,75 @@ model BiAccessToken {
 
   @@index([organizationId, revokedAt])
   @@map("bi_access_tokens")
+}
+
+/// Stage 27.14: a project of «Учебные материалы». It starts empty; people fill it with their own records.
+model MaterialProject {
+  id             String                  @id @default(uuid()) @db.Uuid
+  organizationId String                  @map("organization_id") @db.Uuid
+  name           String
+  /// `none` = only the members see the project, `view` = everybody in the organization can read it.
+  orgAccess      String                  @default("none") @map("org_access")
+  createdById    String?                 @map("created_by_id") @db.Uuid
+  createdAt      DateTime                @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime                @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt      DateTime?               @map("deleted_at") @db.Timestamptz
+  organization   Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  members        MaterialProjectMember[]
+  items          MaterialProjectItem[]
+
+  @@index([organizationId, deletedAt])
+  @@map("material_projects")
+}
+
+/// `role`: `owner`, `editor`, `assigner` or `viewer`.
+model MaterialProjectMember {
+  id        String          @id @default(uuid()) @db.Uuid
+  projectId String          @map("project_id") @db.Uuid
+  userId    String          @map("user_id") @db.Uuid
+  role      String
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  project   MaterialProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@index([userId])
+  @@map("material_project_members")
+}
+
+/// A record of a project. `kind`: folder, course, path, longread, checklist, test, task or link.
+/// A record may point at an object of the library (`refType` + `refId`) or at an address (`url`); a deleted one waits in the trash.
+model MaterialProjectItem {
+  id           String                     @id @default(uuid()) @db.Uuid
+  projectId    String                     @map("project_id") @db.Uuid
+  parentId     String?                    @map("parent_id") @db.Uuid
+  kind         String
+  title        String
+  refType      String?                    @map("ref_type")
+  refId        String?                    @map("ref_id") @db.Uuid
+  url          String?
+  createdById  String?                    @map("created_by_id") @db.Uuid
+  createdAt    DateTime                   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime                   @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt    DateTime?                  @map("deleted_at") @db.Timestamptz
+  deletedById  String?                    @map("deleted_by_id") @db.Uuid
+  project      MaterialProject            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  parent       MaterialProjectItem?       @relation("MaterialProjectItemTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children     MaterialProjectItem[]      @relation("MaterialProjectItemTree")
+  favorites    MaterialProjectFavorite[]
+
+  @@index([projectId, parentId, deletedAt])
+  @@index([projectId, updatedAt])
+  @@map("material_project_items")
+}
+
+model MaterialProjectFavorite {
+  userId    String              @map("user_id") @db.Uuid
+  itemId    String              @map("item_id") @db.Uuid
+  createdAt DateTime            @default(now()) @map("created_at") @db.Timestamptz
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item      MaterialProjectItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@id([userId, itemId])
+  @@map("material_project_favorites")
 }

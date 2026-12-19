@@ -1171,3 +1171,9 @@ available again on the next rollout.
 
 Apply `20261219120000_bi_access` before deploying the API. It only creates the empty table `bi_access_tokens` with its
 indexes; no existing row is changed. On application rollback keep the table: the previous API ignores it.
+
+## Material projects migration (stage 27.14)
+
+Apply `20261219180000_material_projects` before deploying the API. It only creates four empty tables (`material_projects`,
+`material_project_members`, `material_project_items`, `material_project_favorites`) with their indexes and foreign keys; no
+existing row is changed. On application rollback keep the tables: the previous API ignores them.

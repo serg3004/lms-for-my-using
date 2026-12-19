@@ -92,6 +92,10 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `LongreadTemplate` |
 | `ManagerGroup` |
 | `MaterialFileDeletionAudit` |
+| `MaterialProject` |
+| `MaterialProjectFavorite` |
+| `MaterialProjectItem` |
+| `MaterialProjectMember` |
 | `Membership` |
 | `MessageDelivery` |
 | `MultipartUpload` |

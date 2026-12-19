@@ -152,7 +152,8 @@
    "steps": "«ПРОЕКТЫ +» → название",
    "expected": "проект без записей; «Создать» предлагает Папка, Курс, Траектория, Лонгрид, Чек-лист, Тест, Задание, Ссылка",
    "reference": "есть",
-   "pendingPr": "27.14"
+   "coveredBy": "admin-material-projects.spec.ts",
+   "full": true
   },
   {
    "id": "S-21",
@@ -162,7 +163,8 @@
    "steps": "«Управление проектом» → добавить редактора, читателя, доступ организации «чтение»",
    "expected": "читатель не видит «Создать»; редактор создаёт записи",
    "reference": "есть",
-   "pendingPr": "27.14"
+   "coveredBy": "admin-material-projects.spec.ts",
+   "full": true
   },
   {
    "id": "S-22",
@@ -172,7 +174,8 @@
    "steps": "удалить запись → «Корзина» → «Восстановить»",
    "expected": "запись уходит в корзину и возвращается на прежнее место",
    "reference": "есть",
-   "pendingPr": "27.14"
+   "coveredBy": "admin-material-projects.spec.ts",
+   "full": true
   },
   {
    "id": "S-23",
@@ -182,7 +185,8 @@
    "steps": "иконка загрузки → выбрать курс из библиотеки",
    "expected": "в проекте ссылка на курс; изменение курса видно из проекта",
    "reference": "есть",
-   "pendingPr": "27.14"
+   "coveredBy": "admin-material-projects.spec.ts",
+   "full": true
   },
   {
    "id": "S-30",
