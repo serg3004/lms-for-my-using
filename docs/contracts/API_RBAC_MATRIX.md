@@ -513,3 +513,7 @@ View only as a colleague (stage 27.7): `POST /auth/view-as/start` and `POST /aut
 `GET /reports/admin-home`, `GET /reports/system-status`, `GET /reports/bi/summary`, `GET /reports/bi/export/:dataset` and `GET`/`POST /reports/bi/access…` are for the administrator only (`adminDashboardRead` plus an explicit role check in the controller).
 
 `GET /bi/export/:dataset` is public for the router (`@PublicAccess()`) and is guarded by the read-only key of the organization (`Authorization: Bearer lmsbi_…`, only its SHA-256 is stored): a missing, wrong or switched-off key gives 401; the key reads the four data sets of its own organization and nothing else.
+
+## Projects of «Учебные материалы» (stage 27.14)
+
+All `/material-projects…` routes use `coursesCreate` (administrator and instructor) and are not in the permission catalog (they are listed as outside it in `permission-catalog.audit.spec.ts`): the role inside a project decides, and the service checks it. `owner` manages members, access for the organization, the name and deleting; `editor` adds, renames, moves and deletes records; `assigner` and `viewer` only read; a person who is not a member sees nothing unless the project is open to the organization («просмотр»), and an administrator who is not a member sees such a project as a reader. Another organization gets 404.
