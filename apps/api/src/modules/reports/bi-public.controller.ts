@@ -14,8 +14,8 @@ export class BiPublicController {
   @PublicAccess()
   async exportDataset(
     @Param('dataset') dataset: string,
-    @Query('format') format: string | undefined,
-    @Query('lang') lang: string | undefined,
+    @Query('format') format: unknown,
+    @Query('lang') lang: unknown,
     @Headers('authorization') authorization: string | undefined,
     @Res({ passthrough: true }) response: { type(value: string): unknown },
   ) {

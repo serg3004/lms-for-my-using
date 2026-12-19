@@ -145,8 +145,9 @@ const TEXT = {
 
 export type LabelKey = keyof typeof TEXT;
 
-export function reportLang(value: string | null | undefined): ReportLang {
-  const short = (value ?? '').slice(0, 2).toLowerCase();
+export function reportLang(value: unknown): ReportLang {
+  // A query value can arrive as a list; only a plain text counts.
+  const short = (typeof value === 'string' ? value : '').slice(0, 2).toLowerCase();
   return (REPORT_LANGS as readonly string[]).includes(short) ? (short as ReportLang) : 'ru';
 }
 
