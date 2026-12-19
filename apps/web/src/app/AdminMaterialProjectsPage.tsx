@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 
 import { ManageDialog, NameDialog, PickerDialog } from './materialProjects/projectDialogs.js';
-import { AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
+import { AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
 import { createAssessmentDraft } from '../shared/api/assessments.js';
 import { createChecklist } from '../shared/api/checklists.js';
 import { createCourse, listCourseSummaries } from '../shared/api/courses.js';
@@ -90,6 +90,17 @@ function ItemsTable({ items, actions, trash, onRestore }: { items: ProjectItem[]
   );
 }
 
+const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.slice(0, 1).toUpperCase()).join('');
+
+function CreateMenu({ label, onPick, primary }: { label: string; onPick: (kind: ItemKind) => void; primary?: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <Menu align="end" buttonClassName={`ds-button ${primary ? 'ds-button--primary' : 'ds-button--secondary'} ds-button--md`} label={<>＋ {label} ▾</>}>
+      {CREATE_KINDS.map((kind) => <button key={kind} onClick={() => onPick(kind)} role="menuitem" type="button">{t(`admin.mp.kind.${kind}`, kind)}</button>)}
+    </Menu>
+  );
+}
+
 function ProjectView({ projectId, folderId, onOpenFolder, onChanged, onGone }: { projectId: string; folderId: string | null; onOpenFolder: (id: string | null) => void; onChanged: () => void; onGone: () => void }) {
   const { t } = useTranslation();
   const { currentUser } = useSession();
@@ -138,24 +149,19 @@ function ProjectView({ projectId, folderId, onOpenFolder, onChanged, onGone }: {
   return (
     <section aria-labelledby="mp-project-title" className="mp-project">
       <header className="mp-head">
-        <div>
-          <h2 id="mp-project-title">{project.name}</h2>
-          <p className="hm-muted">{t(`admin.mp.role.${project.role}`, project.role)} · {t('admin.mp.membersCount', '{{n}} members', { n: project.members.length })}</p>
-        </div>
-        <ul aria-label={t('admin.mp.members', 'Project members')} className="mp-avatars">
-          {project.members.slice(0, 5).map((member) => <li key={member.userId} title={member.name}>{member.name.slice(0, 1).toUpperCase()}</li>)}
-        </ul>
-        <Button onClick={() => setDialog('manage')} size="sm" type="button" variant="secondary">{project.role === 'owner' ? t('admin.mp.manage', 'Project management') : t('admin.mp.members', 'Project members')}</Button>
+        <h2 id="mp-project-title">{project.name}</h2>
+        {canEdit && <button aria-label={t('admin.mp.addExisting', 'Add existing')} className="ds-button ds-button--secondary ds-button--md ds-button--icon mp-up" onClick={() => setDialog('pick')} type="button">⬆</button>}
+        {canEdit && <CreateMenu label={t('admin.mp.create', 'Create')} onPick={(kind) => setDialog({ type: 'create', kind })} primary />}
       </header>
-      <div className="rp-row">
-        <label className="rp-field">{t('admin.mp.search', 'Search by name')}<input onChange={(event) => setSearch(event.target.value)} type="search" value={search} /></label>
-        {canEdit && <Button onClick={() => setDialog('pick')} type="button" variant="secondary">{t('admin.mp.addExisting', 'Add existing')}</Button>}
-        {canEdit && (
-          <Menu label={t('admin.mp.create', 'Create')} buttonClassName="ds-button ds-button--primary ds-button--md">
-            {CREATE_KINDS.map((kind) => <button key={kind} onClick={() => setDialog({ type: 'create', kind })} role="menuitem" type="button">{kindLabel(kind)}</button>)}
-          </Menu>
-        )}
+      <div className="mp-who">
+        <ul aria-label={t('admin.mp.members', 'Project members')} className="mp-avatars">
+          {project.members.slice(0, 4).map((member, index) => <li className={`mp-av mp-av--${index % 4}`} key={member.userId} title={member.name}>{initials(member.name)}</li>)}
+        </ul>
+        <button aria-label={t('admin.mp.addMembers', 'Add members')} className="mp-round" onClick={() => setDialog('manage')} type="button">+</button>
+        <button aria-label={t('admin.mp.manage', 'Project management')} className="mp-round" onClick={() => setDialog('manage')} type="button">⋯</button>
+        <span className="hm-muted">{t(`admin.mp.role.${project.role}`, project.role)}</span>
       </div>
+      <label className="mp-search"><span aria-hidden="true">⌕</span><input aria-label={t('admin.mp.search', 'Search by name')} onChange={(event) => setSearch(event.target.value)} placeholder={t('admin.mp.search', 'Search by name')} type="search" value={search} /></label>
       {list.state.status === 'loaded' && items && items.path.length > 0 && !search.trim() && (
         <nav aria-label={t('admin.mp.breadcrumbs', 'Folder path')} className="mp-crumbs">
           <button onClick={() => onOpenFolder(null)} type="button">{project.name}</button>
@@ -166,9 +172,12 @@ function ProjectView({ projectId, folderId, onOpenFolder, onChanged, onGone }: {
       {list.state.status === 'loading' && <PageState message={t('admin.mp.loading', 'Loading...')} variant="loading" />}
       {list.state.status === 'error' && <PageState message={list.state.message} variant="error" />}
       {items && items.items.length === 0 && (
-        <EmptyState
-          message={search.trim() ? t('admin.mp.nothingFound', 'Nothing found.') : canEdit ? t('admin.mp.emptyEdit', 'Press «Create» to add a folder, course, test or link. You fill it yourself.') : t('admin.mp.emptyRead', 'There is nothing in this project yet.')}
-          title={search.trim() ? undefined : t('admin.mp.empty', 'It is empty here yet')} />
+        <div className="mp-empty" role="status">
+          {!search.trim() && <span aria-hidden="true" className="mp-empty__icon">🗀</span>}
+          {!search.trim() && <h3>{t('admin.mp.empty', 'It is empty here yet')}</h3>}
+          <p>{search.trim() ? t('admin.mp.nothingFound', 'Nothing found.') : canEdit ? t('admin.mp.emptyEdit', 'Press «Create» to add a folder, course, test or link. You fill it yourself.') : t('admin.mp.emptyRead', 'There is nothing in this project yet.')}</p>
+          {canEdit && !search.trim() && <CreateMenu label={t('admin.mp.create', 'Create')} onPick={(kind) => setDialog({ type: 'create', kind })} primary />}
+        </div>
       )}
       {items && items.items.length > 0 && (
         <ItemsTable actions={{
@@ -254,6 +263,7 @@ function Workspace() {
   return (
     <div className="mp-layout">
       <nav aria-label={t('admin.mp.title', 'Learning materials')} className="mp-panel">
+        <h1>{t('admin.mp.title', 'Learning materials')}</h1>
         <ul>
           {VIEWS.map((value) => (
             <li key={value}><button aria-current={!projectId && view === value ? 'page' : undefined} onClick={() => setParams(value === 'library' ? {} : { v: value })} type="button">{t(`admin.mp.view.${value}`, value)}</button></li>
@@ -292,11 +302,6 @@ export function AdminMaterialProjectsPage(): ReactNode {
   ];
   return (
     <AdminPageLayout brandLabel={t('admin.navLink', 'Admin')} navItems={navItems} sidebarLabel={t('admin.sidebarLabel', 'Admin navigation')}>
-      <AdminPageHeader
-        eyebrow={t('admin.mp.eyebrow', 'Learning')}
-        subtitle={t('admin.mp.subtitle', 'Projects with your own folders, courses, tests and links. A project is empty until you fill it.')}
-        title={t('admin.mp.title', 'Learning materials')}
-      />
       <Workspace />
     </AdminPageLayout>
   );
