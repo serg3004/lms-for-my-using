@@ -36,6 +36,7 @@ const AdminAssignmentRulesPage = lazy(() => import('../AdminAssignmentRulesPage.
 const AdminCompetenciesPage = lazy(() => import('../AdminCompetenciesPage.js').then((m) => ({ default: m.AdminCompetenciesPage })));
 const AdminPositionsPage = lazy(() => import('../AdminPositionsPage.js').then((m) => ({ default: m.AdminPositionsPage })));
 const AdminAnalyticsPage = lazy(() => import('../AdminAnalyticsPage.js').then((m) => ({ default: m.AdminAnalyticsPage })));
+const AdminBiPage = lazy(() => import('../AdminBiPage.js').then((m) => ({ default: m.AdminBiPage })));
 const AdminReportsPage = lazy(() => import('../AdminReportsPage.js').then((m) => ({ default: m.AdminReportsPage })));
 const AdminReviewsPage = lazy(() => import('../ReviewQueuePage.js').then((m) => ({ default: m.AdminReviewsPage })));
 const AdminResultsCertificatesPage = lazy(() => import('../AdminResultsCertificatesPage.js').then((m) => ({ default: m.AdminResultsCertificatesPage })));
@@ -106,5 +107,6 @@ export function AdminRoutes() {
     <Route path="/admin/reviews" element={<AdminReviewsPage />} />
     <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
     <Route path="/admin/reports" element={<AdminReportsPage />} />
+    <Route path="/admin/bi" element={<AdminBiPage />} />
   </>;
 }

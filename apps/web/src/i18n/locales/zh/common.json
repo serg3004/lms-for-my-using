@@ -360,6 +360,181 @@
       "title": "分析",
       "toReports": "报告与文件"
     },
+    "home": {
+      "loadError": "无法加载首页，请稍后重试。",
+      "greeting": {
+        "morning": "早上好，{{name}}",
+        "day": "下午好，{{name}}",
+        "evening": "晚上好，{{name}}",
+        "night": "您好，{{name}}"
+      },
+      "actions": {
+        "report": "报告",
+        "assign": "分配课程",
+        "createUser": "创建用户"
+      },
+      "start": {
+        "title": "开始使用",
+        "tour": "一分钟导览",
+        "hide": "隐藏",
+        "done": "已完成",
+        "step": {
+          "structure": "设置组织结构",
+          "people": "添加人员",
+          "course": "发布课程",
+          "assignment": "分配培训"
+        },
+        "hint": {
+          "structure": "部门和职位",
+          "people": "邀请或导入员工",
+          "course": "至少一门已发布课程",
+          "assignment": "把课程分配给员工"
+        }
+      },
+      "tour": {
+        "title": "一分钟导览",
+        "structure": "部门和职位告诉系统谁在哪里工作，课程和规则据此分配。",
+        "people": "逐个添加员工、导入文件或发送邀请。",
+        "course": "用课时、测验和长文组建课程并发布。",
+        "assignment": "把课程分配给人员、小组或部门并设置截止日期。",
+        "close": "明白了"
+      },
+      "kpi": {
+        "users": "用户",
+        "courses": "课程",
+        "completion": "完成率",
+        "certificates": "证书",
+        "last30": "30 天内",
+        "perMonth": "本月",
+        "published": "已发布"
+      },
+      "chart": {
+        "title": "培训进度",
+        "period": "时间段",
+        "tabs": "图表数据",
+        "tab": {
+          "all": "全部",
+          "completions": "完成",
+          "assignments": "分配"
+        },
+        "completions": "已完成",
+        "assignments": "已分配"
+      },
+      "attention": {
+        "title": "需要关注",
+        "remindAll": "提醒所有待办人员",
+        "empty": "目前没有需要关注的事项。",
+        "open": "打开",
+        "invited": "人尚未登录",
+        "overdue": "项分配已逾期",
+        "drafts": "门课程仍是草稿",
+        "sent": "已发送提醒：{{sent}}，未送达：{{failed}}",
+        "sendError": "无法发送提醒，请稍后重试。",
+        "confirmTitle": "发送提醒？",
+        "confirmText": "逾期学员将收到通知，最多处理 {{limit}} 项分配。",
+        "send": "发送"
+      },
+      "funnel": {
+        "title": "培训漏斗",
+        "assigned": "已分配",
+        "started": "已开始",
+        "passed": "已完成",
+        "certificates": "证书"
+      },
+      "departments": {
+        "title": "部门",
+        "empty": "暂无有分配的部门。"
+      },
+      "system": {
+        "title": "系统状态",
+        "check": "检查",
+        "checking": "正在检查…",
+        "error": "无法检查系统。",
+        "checkedAt": "检查时间：{{time}}",
+        "name": {
+          "api": "API",
+          "database": "PostgreSQL",
+          "storage": "文件存储",
+          "mail": "邮件",
+          "antivirus": "杀毒",
+          "jobs": "后台任务"
+        },
+        "state": {
+          "ok": "正常",
+          "warn": "有问题",
+          "error": "无响应",
+          "off": "未连接"
+        }
+      },
+      "deadlines": {
+        "title": "近期截止",
+        "all": "全部",
+        "empty": "未来 14 天没有截止日期。",
+        "overdue": "已逾期"
+      },
+      "activity": {
+        "title": "最近活动",
+        "tabs": "事件类型",
+        "tab": {
+          "all": "全部",
+          "learning": "培训",
+          "people": "人员",
+          "certificates": "证书"
+        },
+        "empty": "暂无活动。",
+        "user_added": "新用户：{{name}}",
+        "certificate_issued": "证书：{{name}}，{{course}}",
+        "assignment_created": "已分配课程：{{course}}",
+        "course_completed": "课程完成：{{name}}，{{course}}"
+      },
+      "heat": {
+        "title": "培训地图",
+        "hint": "员工平均进度：按部门和课程。",
+        "empty": "给员工分配课程后将显示地图。"
+      }
+    },
+    "bi": {
+      "title": "统一仪表盘",
+      "eyebrow": "主要",
+      "subtitle": "培训和检查的主要数据集中在一页，并提供 BI 工具使用的文件。",
+      "loading": "正在生成仪表盘…",
+      "loadError": "无法生成仪表盘，请稍后重试。",
+      "tile": {
+        "completion": "培训完成率",
+        "overdue": "逾期分配",
+        "checksClean": "无问题检查",
+        "violations": "检查中的违规",
+        "readings": "长文阅读次数",
+        "certificates": "证书",
+        "employees": "员工"
+      },
+      "departments": "各部门完成情况",
+      "noDepartments": "暂无数据。",
+      "export": {
+        "title": "BI 导出",
+        "hint": "四个 CSV 文件：可用 Excel 打开或接入 BI 工具。",
+        "learning": "培训",
+        "checks": "检查",
+        "structure": "结构",
+        "summary": "汇总",
+        "making": "生成中…"
+      },
+      "exportError": "无法生成文件，请稍后重试。",
+      "access": {
+        "switch": "通过 API 访问",
+        "hint": "用于 Power BI、Excel 或 Metabase 的只读密钥，仅能读取贵组织的这四组数据。",
+        "loadError": "无法读取密钥状态。",
+        "error": "无法更改访问，请稍后重试。",
+        "once": "请立即复制密钥：它只显示一次。",
+        "keyLabel": "密钥",
+        "copy": "复制",
+        "copied": "密钥已复制。",
+        "state": "密钥以 …{{hint}} 结尾。",
+        "used": "最近使用：{{date}}。",
+        "unused": "密钥尚未使用。",
+        "usage": "在请求头 Authorization: Bearer <密钥> 中访问"
+      }
+    },
     "reviews": {
       "tab": { "pending": "等待审核", "reviewed": "已审核" },
       "source": { "all": "所有来源", "assessment": "测验答案", "checklist": "清单", "assessmentPlural": "测验答案", "checklistPlural": "清单" },
@@ -836,6 +1011,7 @@
       "sectionMain": "主页",
       "sectionLearning": "学习",
       "sectionPeople": "人员",
+      "bi": "统一仪表盘",
       "sectionAnalytics": "分析",
       "analytics": "分析",
       "reportLibrary": "报告",

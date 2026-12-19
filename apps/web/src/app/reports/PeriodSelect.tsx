@@ -5,10 +5,10 @@ import { PERIODS, periodProblem, withPeriod } from './model.js';
 
 const FALLBACK: Record<ReportPeriod, string> = { all: 'All time', '7': '7 days', '30': '30 days', '90': '90 days', '365': 'Year', custom: 'Own period' };
 
-type Props = { config: ReportConfig; onChange: (config: ReportConfig) => void; label?: string };
+type Props = { config: ReportConfig; onChange: (config: ReportConfig) => void; label?: string; periods?: readonly ReportPeriod[] };
 
 /** The period of a report: a preset counted back from today, or two days chosen by hand («Свой период»). */
-export function PeriodSelect({ config, onChange, label }: Props) {
+export function PeriodSelect({ config, onChange, label, periods = PERIODS }: Props) {
   const { t } = useTranslation();
   const problem = periodProblem(config);
   const name = label ?? t('admin.reportsPage.periodLabel', 'Period');
@@ -17,7 +17,7 @@ export function PeriodSelect({ config, onChange, label }: Props) {
       <label className="rp-field">
         <span>{name}</span>
         <select onChange={(event) => onChange(withPeriod(config, event.target.value as ReportPeriod))} value={config.period}>
-          {PERIODS.map((period) => <option key={period} value={period}>{t(`admin.reportsPage.period.${period}`, FALLBACK[period])}</option>)}
+          {periods.map((period) => <option key={period} value={period}>{t(`admin.reportsPage.period.${period}`, FALLBACK[period])}</option>)}
         </select>
       </label>
       {config.period === 'custom' && (

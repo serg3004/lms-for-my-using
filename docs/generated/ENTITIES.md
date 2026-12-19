@@ -28,6 +28,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `AssignmentRuleRun` |
 | `AuditLog` |
 | `BadgeScanLog` |
+| `BiAccessToken` |
 | `Certificate` |
 | `Checklist` |
 | `ChecklistAnalyticsDashboardLayout` |

@@ -166,7 +166,7 @@ Owner: `packages/shared/src/permission-catalog.ts`; the route table is `apps/api
 | `report.summary.read` | reports | `team`, `department`, `organization` | yes | - | `reportsRead` | `admin`, `manager` | 1 |
 | `report.team.read` | reports | `team`, `department` | yes | - | `managerTeamSummaryRead` | `admin`, `manager` | 2 |
 | `report.course.read` | reports | `team`, `department`, `organization` | yes | - | `courseAnalyticsRead` | `admin`, `manager`, `instructor` | 6 |
-| `report.admin.dashboard.read` | reports | `organization` | yes | - | `adminDashboardRead` | `admin` | 14 |
+| `report.admin.dashboard.read` | reports | `organization` | yes | - | `adminDashboardRead` | `admin` | 21 |
 | `user.read` | users | `team`, `department`, `organization` | yes | - | `usersRead` | `admin`, `manager` | 2 |
 | `user.create` | users | `department`, `organization` | yes | `user.read` | `usersCreate` | `admin`, `manager` | 2 |
 | `user.import` | users | `department`, `organization` | yes | `user.read` | `usersImport` | `admin`, `manager` | 1 |

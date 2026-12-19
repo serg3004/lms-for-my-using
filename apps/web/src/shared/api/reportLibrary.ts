@@ -69,7 +69,7 @@ export type ReportRunItem = { id: string; name: string; kind: string; config: Re
 const DAY_MS = 86_400_000;
 
 /** The period of a config as the two moments the server reads (a preset is counted back from now, a custom one is whole days). */
-function periodBounds(config: Pick<ReportConfig, 'period' | 'from' | 'to'>, now: Date = new Date()): { from?: string; to?: string } {
+export function periodBounds(config: Pick<ReportConfig, 'period' | 'from' | 'to'>, now: Date = new Date()): { from?: string; to?: string } {
   if (config.period === 'all') return {};
   if (config.period === 'custom') {
     if (!config.from || !config.to) return {};

@@ -72,15 +72,6 @@ function useLoadingState() {
   ]);
 }
 
-function useFirstCallReadyState(value: unknown) {
-  let callCount = 0;
-  reactMocks.useState.mockImplementation((initialState: unknown) => {
-    callCount++;
-    const resolvedInitial = typeof initialState === 'function' ? (initialState as () => unknown)() : initialState;
-    return [callCount === 1 ? value : resolvedInitial, vi.fn()];
-  });
-}
-
 function useStateAtCalls(overrides: Record<number, unknown>) {
   let callCount = 0;
   reactMocks.useState.mockImplementation((initialState: unknown) => {
@@ -310,34 +301,14 @@ describe('admin page smoke rendering', () => {
     expect(html).toContain('href="/admin/appearance"');
     expect(html).not.toContain('/admin/theme-settings');
   });
-  it('renders dashboard loading state without crashing', () => {
+  it('renders the home page of an administrator without crashing', () => {
     useLoadingState();
 
-    const html = renderToStaticMarkup(<AdminDashboardPage />);
-
-    expect(html).toContain('admin-state');
-  });
-
-  it('renders dashboard authenticated state without crashing', () => {
-    useFirstCallReadyState({
-      status: 'loaded',
-      data: {
-        user: currentUser,
-        stats: {
-          usersTotal: 4,
-          coursesTotal: 2,
-          completionRate: 50,
-          certificatesTotal: 1,
-          pendingActivationCount: 1,
-          systemAvailable: true,
-          activity: [{ key: 'user-1', date: ts, message: 'New user added: Admin User' }],
-        },
-      },
-    });
-
-    const html = renderToStaticMarkup(<AdminDashboardPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><AdminDashboardPage /></MemoryRouter>);
 
     expect(html).toContain('href="/admin/users"');
+    expect(html).toContain('href="/admin/bi"');
+    expect(html).toContain('href="/admin/reports"');
   });
 
   it('renders users loading state without crashing', () => {
