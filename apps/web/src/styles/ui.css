@@ -1102,6 +1102,10 @@
   font-size: var(--text-base);
 }
 
+.ds-avatar--drawn::before {
+  content: attr(data-initials);
+}
+
 /* ── Spinner ─────────────────────────────────────────────────────────────── */
 
 .ds-spinner {

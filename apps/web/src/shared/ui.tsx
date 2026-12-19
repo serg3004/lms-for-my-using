@@ -301,8 +301,12 @@ function avatarColor(name: string): string {
   return AVATAR_PALETTE[Math.abs(h) % AVATAR_PALETTE.length];
 }
 
-export function Avatar({ firstName, lastName, size = 'md' }: AvatarProps) {
+export function Avatar({ firstName, lastName, size = 'md', decorative = false }: AvatarProps & { decorative?: boolean }) {
   const initials = `${firstName[0] ?? ''}${lastName?.[0] ?? ''}`.toUpperCase();
+  if (decorative) {
+    // The initials are drawn by CSS, so they are not part of the visible text of a button that holds the avatar.
+    return <span aria-hidden="true" className={`ds-avatar ds-avatar--${size} ds-avatar--drawn`} data-initials={initials} style={{ background: avatarColor(`${firstName}${lastName ?? ''}`) }} />;
+  }
   return (
     <span
       aria-label={[firstName, lastName].filter(Boolean).join(' ')}

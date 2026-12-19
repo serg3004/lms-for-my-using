@@ -228,7 +228,7 @@ function ShellSearch({ sections }: { sections: readonly AdminSidebarSection[] })
     <div className="shell-search">
       <ShellIcon name="search" />
       <input
-        aria-controls={listId}
+        aria-controls={needle ? listId : undefined}
         aria-label={t('admin.shell.searchLabel')}
         className="shell-search__input"
         onChange={(event) => setQuery(event.target.value)}
@@ -467,12 +467,12 @@ export function AdminPageLayout({
           {currentUser ? (
             <Menu
               align="end"
-              ariaLabel={t('admin.shell.account')}
+              ariaLabel={`${fullName(currentUser)} ${t('admin.shell.role')}`.trim()}
               buttonClassName="shell-profile"
               className="shell-profile-menu"
               label={(
                 <>
-                  <Avatar firstName={currentUser.firstName} lastName={currentUser.lastName ?? undefined} size="sm" />
+                  <Avatar decorative firstName={currentUser.firstName} lastName={currentUser.lastName ?? undefined} size="sm" />
                   <span className="shell-profile__text">
                     <span className="shell-profile__name">{fullName(currentUser)}</span>
                     <span className="shell-profile__role">{t('admin.shell.role')}</span>

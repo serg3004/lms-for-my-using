@@ -2732,7 +2732,7 @@
 
 /* ── Stage 27 shell: sidebar and top bar as in the reference ─────────────── */
 
-html .admin-layout { grid-template-columns: 264px minmax(0, 1fr); }
+html .admin-layout { grid-template-columns: 256px minmax(0, 1fr); }
 
 html .admin-sidebar-header { padding: 22px 20px 12px; border-bottom: 0; }
 .admin-brand { gap: 12px; }
