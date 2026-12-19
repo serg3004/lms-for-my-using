@@ -134,6 +134,8 @@ export type AuditLogAction =
   | 'report_schedule.created'
   | 'report_schedule.updated'
   | 'report_schedule.deleted'
+  | 'bi_access.enabled'
+  | 'bi_access.disabled'
   | 'checklist_session.report_pdf_downloaded'
   | 'checklist_instance.report_pdf_downloaded'
   | 'checklist_scale.created'

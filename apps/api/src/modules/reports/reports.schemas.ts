@@ -115,3 +115,8 @@ export const updateReportScheduleSchema = z.object({
   recipientIds: z.array(z.guid()).max(50).optional(),
   enabled: z.boolean().optional(),
 }).strict();
+
+/** Stage 27.13: the period of the chart on the home page (the rest of the page does not depend on it). */
+export const adminHomeQuerySchema = z.object({ from: analyticsFilterShape.from, to: analyticsFilterShape.to }).refine(periodOrder, periodOrderIssue);
+
+export const biDatasetSchema = z.enum(['learning', 'checks', 'structure', 'summary']);

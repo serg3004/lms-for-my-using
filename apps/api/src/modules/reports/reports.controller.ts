@@ -2,12 +2,14 @@ import { Body, Controller, Delete, ForbiddenException, Get, Param, ParseUUIDPipe
 
 import { AuthGuard, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
+import { AdminHomeService } from './admin-home.service.js';
+import { BiExportService } from './bi-export.service.js';
 import { CourseAnalyticsService } from './course-analytics.service.js';
 import { ProgressReportService } from './progress-report.service.js';
 import { ReportLibraryService } from './report-library.service.js';
 import { reportLang } from './report-labels.js';
 import {
-  analyticsOverviewQuerySchema, courseAnalyticsExportQuerySchema, courseAnalyticsQuerySchema, exportReportSchema, progressQuerySchema, reportScheduleSchema,
+  adminHomeQuerySchema, analyticsOverviewQuerySchema, biDatasetSchema, courseAnalyticsExportQuerySchema, courseAnalyticsQuerySchema, exportReportSchema, progressQuerySchema, reportScheduleSchema,
   reportsSummaryQuerySchema, runReportSchema, saveReportSchema, updateReportScheduleSchema, updateSavedReportSchema,
 } from './reports.schemas.js';
 import { ReportsService } from './reports.service.js';
@@ -20,6 +22,8 @@ export class ReportsController {
     private readonly courseAnalytics: CourseAnalyticsService,
     private readonly progress: ProgressReportService,
     private readonly library: ReportLibraryService,
+    private readonly home: AdminHomeService,
+    private readonly bi: BiExportService,
   ) {}
 
   /** The library of reports shows the whole organization (users, audit log): it is for administrators even when a custom role opens the route. */
@@ -48,6 +52,50 @@ export class ReportsController {
   @Roles(...rolePolicies.adminDashboardRead)
   getAdminDashboard(@Req() request: AuthenticatedRequest) {
     return this.reportsService.getAdminDashboard(request.currentUser!);
+  }
+
+  /** Stage 27.13: the data of the home page of an administrator. */
+  @Get('admin-home')
+  @Roles(...rolePolicies.adminDashboardRead)
+  getAdminHome(@Query() query: unknown, @Req() request: AuthenticatedRequest) {
+    return this.home.home(this.admin(request), adminHomeQuerySchema.parse(query));
+  }
+
+  @Get('system-status')
+  @Roles(...rolePolicies.adminDashboardRead)
+  getSystemStatus(@Req() request: AuthenticatedRequest) {
+    return this.home.systemStatus(this.admin(request));
+  }
+
+  @Get('bi/summary')
+  @Roles(...rolePolicies.adminDashboardRead)
+  getBiSummary(@Req() request: AuthenticatedRequest) {
+    return this.bi.summary(this.admin(request));
+  }
+
+  @Get('bi/export/:dataset')
+  @Roles(...rolePolicies.adminDashboardRead)
+  async exportBi(@Param('dataset') dataset: string, @Query('lang') lang: unknown, @Req() request: AuthenticatedRequest) {
+    const actor = this.admin(request);
+    return this.bi.dataset(actor, biDatasetSchema.parse(dataset), this.lang(request, lang));
+  }
+
+  @Get('bi/access')
+  @Roles(...rolePolicies.adminDashboardRead)
+  getBiAccess(@Req() request: AuthenticatedRequest) {
+    return this.bi.access(this.admin(request));
+  }
+
+  @Post('bi/access/enable')
+  @Roles(...rolePolicies.adminDashboardRead)
+  enableBiAccess(@Req() request: AuthenticatedRequest) {
+    return this.bi.enable(this.admin(request));
+  }
+
+  @Post('bi/access/disable')
+  @Roles(...rolePolicies.adminDashboardRead)
+  disableBiAccess(@Req() request: AuthenticatedRequest) {
+    return this.bi.disable(this.admin(request));
   }
 
   @Get('course-analytics')
