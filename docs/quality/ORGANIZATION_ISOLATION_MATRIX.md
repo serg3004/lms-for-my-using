@@ -39,6 +39,7 @@
 | `CoursesController` | Курсы / Courses / Курстар / 课程 |
 | `LibraryFoldersController` | Папки библиотеки / Library folders / Кітапхана қалталары / 资料库文件夹 |
 | `MaterialProjectsController` | Проекты учебных материалов / Learning material projects / Оқу материалдарының жобалары / 学习资料项目 |
+| `ObjectAccessController` | Доступ к объекту / Access to an object / Нысанға қолжетімділік / 对象访问权限 |
 | `LongreadEntityController` | Лонгриды / Longreads / Лонгридтер / 长文 |
 | `LongreadEntityFilesController` | Файлы лонгридов / Longread files / Лонгрид файлдары / 长文文件 |
 | `LongreadExchangeController` | Экспорт лонгридов / Longread export / Лонгрид экспорты / 长文导出 |

@@ -19,12 +19,16 @@ export class CourseAccessGuard implements CanActivate {
     if (!scope) return true;
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const user = request.currentUser!;
-    if (!this.policy.isInstructorScoped(user)) return true;
     const source = scope.source === 'param' ? request.params : request.body;
     const id = source?.[scope.key];
     if (typeof id !== 'string') return true; // validation handles malformed/missing input
+    // A person who writes courses needs the «edit» level on a narrowed object; reading (and a learner's progress) needs «open».
+    const authors = user.roles.includes('admin') || user.roles.includes('instructor');
+    const need = request.method !== 'GET' && authors ? 'edit' : 'open';
+    if (scope.resource === 'lesson') await this.policy.assertLessonObjectAccess(id, user, need);
+    else if (!scope.resource) await this.policy.assertCourseAccess(id, user, need);
+    if (!this.policy.isInstructorScoped(user)) return true;
     if (scope.resource) await this.policy.assertResourceAccess(scope.resource, id, user);
-    else await this.policy.assertCourseAccess(id, user);
     return true;
   }
 }

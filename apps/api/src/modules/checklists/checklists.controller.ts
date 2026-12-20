@@ -18,6 +18,7 @@ import { listTemplates } from './checklist-templates.js';
 import { voiceNoteFieldsSchema, type VoiceKind } from './checklist-voice-notes.js';
 import { reorderSheetPhotosSchema, sheetPhotoCaptionSchema, updateSheetPhotoSchema } from './checklist-sheet-photos.js';
 import { ChecklistsService } from './checklists.service.js';
+import { ObjectAccessGuard, ObjectAccessList, ObjectAccessListInterceptor, ObjectAccessScope } from '../object-access/public.js';
 import {
   assignChecklistSchema,
   assignChecklistReviewerSchema,
@@ -144,6 +145,8 @@ export class ChecklistsController {
   // ---- Templates ----
   @Get('checklists')
   @Roles(...rolePolicies.checklistsRead)
+  @UseInterceptors(ObjectAccessListInterceptor)
+  @ObjectAccessList('checklist')
   listChecklists(@Query() rawQuery: unknown, @Req() request: AuthenticatedRequest) {
     const { status, search } = checklistListQuerySchema.parse(rawQuery);
     return this.checklistsService.listChecklists(request.currentUser!.organizationId, status, request.currentUser!, search);
@@ -247,6 +250,8 @@ export class ChecklistsController {
   /** PR 464: public (link/QR) entry settings of a free sheet. Read: every sheet role (the token only for an administrator). */
   @Get('checklists/:id/public-access')
   @Roles(...rolePolicies.checklistsRead)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('checklist', 'id', 'open')
   async getPublicAccess(@Param('id') id: string, @Req() request: AuthenticatedRequest) {
     assertUuid(id);
     const user = request.currentUser!;
@@ -255,6 +260,8 @@ export class ChecklistsController {
 
   @Patch('checklists/:id/public-access')
   @Roles(...rolePolicies.checklistAccessSettingsWrite)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('checklist', 'id', 'edit')
   async updatePublicAccess(@Param('id') id: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     assertUuid(id);
     const user = request.currentUser!;
@@ -264,6 +271,8 @@ export class ChecklistsController {
   /** PR 464: a new token; the old link stops working at once. */
   @Post('checklists/:id/public-access/reissue')
   @Roles(...rolePolicies.checklistAccessSettingsWrite)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('checklist', 'id', 'edit')
   async reissuePublicAccess(@Param('id') id: string, @Req() request: AuthenticatedRequest) {
     assertUuid(id);
     const user = request.currentUser!;
@@ -273,6 +282,8 @@ export class ChecklistsController {
   /** PR 460: one sheet by criteria, groups, feedback fields or notes. */
   @Get('checklists/:id/analytics/items')
   @Roles(...rolePolicies.checklistManagerAnalyticsRead)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('checklist', 'id', 'open')
   async getItemAnalytics(@Param('id') id: string, @Query() rawQuery: unknown, @Req() request: AuthenticatedRequest) {
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) throw new BadRequestException('Invalid checklist id');
     const user = request.currentUser!;
@@ -389,6 +400,8 @@ export class ChecklistsController {
   }
   @Post('checklists/:id/start')
   @Roles(...rolePolicies.checklistsStartFree)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('checklist', 'id', 'edit')
   async startFreeChecklist(@Param('id') checklistId: string, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
     return presentLearnerInstance(await this.checklistsService.startFreeChecklist(checklistId, user.organizationId, user.id), !isLearnerOnly(user.roles));
@@ -396,6 +409,8 @@ export class ChecklistsController {
 
   @Get('checklists/:id')
   @Roles(...rolePolicies.checklistsRead)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('checklist', 'id', 'open')
   getChecklist(@Param('id') checklistId: string, @Req() request: AuthenticatedRequest) {
     return this.checklistsService.getChecklist(checklistId, request.currentUser!.organizationId);
   }
@@ -410,6 +425,8 @@ export class ChecklistsController {
   }
   @Patch('checklists/:id')
   @Roles(...rolePolicies.checklistsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('checklist', 'id', 'edit')
   async updateChecklist(@Param('id') checklistId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     await this.checklistsService.assertCanEdit({ checklistId }, request.currentUser!.organizationId, request.currentUser!);
     const input = updateChecklistSchema.parse(body);
@@ -433,12 +450,16 @@ export class ChecklistsController {
   }
   @Post('checklists/:id/copy')
   @Roles(...rolePolicies.checklistsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('checklist', 'id', 'edit')
   copyChecklist(@Param('id') checklistId: string, @Req() request: AuthenticatedRequest) {
     return this.checklistsService.copyChecklist(checklistId, request.currentUser!.organizationId, request.currentUser!.id, this.mayUseFreeAccess(request.currentUser!));
   }
   // PR 355: cover image. The cover is private storage; GET returns a short-lived signed URL.
   @Post('checklists/:id/cover')
   @Roles(...rolePolicies.checklistsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('checklist', 'id', 'edit')
   @UseInterceptors(
     FileInterceptor('file', { storage: memoryStorage(), limits: { fileSize: MAX_BUFFERED_UPLOAD_SIZE_BYTES } }),
   )
@@ -464,6 +485,8 @@ export class ChecklistsController {
   }
   @Get('checklists/:id/cover')
   @Roles(...rolePolicies.checklistInstancesRead)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('checklist', 'id', 'open')
   getCover(@Param('id') checklistId: string, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
     return this.checklistsService.getCoverDownload(checklistId, user.organizationId, user.id, !isLearnerOnly(user.roles));
@@ -471,12 +494,16 @@ export class ChecklistsController {
   // PR 400: the picture itself, served by the API (the browser cannot reach the storage).
   @Get('checklists/:id/cover/file')
   @Roles(...rolePolicies.checklistInstancesRead)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('checklist', 'id', 'open')
   async getCoverFile(@Param('id') checklistId: string, @Headers('if-none-match') ifNoneMatch: string | undefined, @Req() request: AuthenticatedRequest, @Res() response: FileDownloadResponse) {
     const user = request.currentUser!;
     sendPrivateImage(ifNoneMatch, response, await this.checklistsService.getCoverFile(checklistId, user.organizationId, user.id, !isLearnerOnly(user.roles)));
   }
   @Delete('checklists/:id/cover')
   @Roles(...rolePolicies.checklistsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('checklist', 'id', 'edit')
   async removeCover(@Param('id') checklistId: string, @Req() request: AuthenticatedRequest) {
     await this.checklistsService.assertCanEdit({ checklistId }, request.currentUser!.organizationId, request.currentUser!);
     return this.checklistsService.removeCover(checklistId, request.currentUser!.organizationId, request.currentUser!.id);
@@ -484,6 +511,8 @@ export class ChecklistsController {
   // PR 421: extra pictures of a sheet (up to 6), shown to the employee during the pass.
   @Post('checklists/:id/photos')
   @Roles(...rolePolicies.checklistsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('checklist', 'id', 'edit')
   @UseInterceptors(
     FileInterceptor('file', { storage: memoryStorage(), limits: { fileSize: MAX_BUFFERED_UPLOAD_SIZE_BYTES } }),
   )
@@ -518,6 +547,8 @@ export class ChecklistsController {
   }
   @Put('checklists/:id/photos/order')
   @Roles(...rolePolicies.checklistsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('checklist', 'id', 'edit')
   async reorderSheetPhotos(@Param('id') checklistId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
     await this.checklistsService.assertCanEdit({ checklistId }, user.organizationId, user);
@@ -525,6 +556,8 @@ export class ChecklistsController {
   }
   @Patch('checklists/:id/photos/:photoId')
   @Roles(...rolePolicies.checklistsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('checklist', 'id', 'edit')
   async updateSheetPhoto(@Param('id') checklistId: string, @Param('photoId') photoId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
     await this.checklistsService.assertCanEdit({ checklistId }, user.organizationId, user);
@@ -532,6 +565,8 @@ export class ChecklistsController {
   }
   @Delete('checklists/:id/photos/:photoId')
   @Roles(...rolePolicies.checklistsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('checklist', 'id', 'edit')
   async removeSheetPhoto(@Param('id') checklistId: string, @Param('photoId') photoId: string, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
     await this.checklistsService.assertCanEdit({ checklistId }, user.organizationId, user);
@@ -539,12 +574,16 @@ export class ChecklistsController {
   }
   @Get('checklists/:id/photos/:photoId/file')
   @Roles(...rolePolicies.checklistInstancesRead)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('checklist', 'id', 'open')
   async getSheetPhotoFile(@Param('id') checklistId: string, @Param('photoId') photoId: string, @Headers('if-none-match') ifNoneMatch: string | undefined, @Req() request: AuthenticatedRequest, @Res() response: FileDownloadResponse) {
     const user = request.currentUser!;
     sendPrivateImage(ifNoneMatch, response, await this.checklistsService.getSheetPhotoFile(checklistId, photoId, user.organizationId, user.id, !isLearnerOnly(user.roles)));
   }
   @Delete('checklists/:id')
   @Roles(...rolePolicies.checklistsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('checklist', 'id', 'edit')
   async deleteChecklist(@Param('id') checklistId: string, @Req() request: AuthenticatedRequest) {
     await this.checklistsService.assertCanEdit({ checklistId }, request.currentUser!.organizationId, request.currentUser!);
     return this.checklistsService.deleteChecklist(checklistId, request.currentUser!.organizationId, request.currentUser!.id);

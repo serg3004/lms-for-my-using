@@ -820,9 +820,14 @@ export function Menu({ label, children, align = 'start', className, buttonClassN
       if (!button) return;
       const rect = button.getBoundingClientRect();
       const panelHeight = root?.querySelector<HTMLElement>('.ds-menu__content')?.offsetHeight ?? 0;
-      const opensUp = panelHeight > 0 && rect.bottom + 6 + panelHeight > window.innerHeight && rect.top - 6 - panelHeight >= 0;
+      const below = window.innerHeight - rect.bottom - 6;
+      const above = rect.top - 6;
+      const opensUp = panelHeight > 0 && panelHeight > below && above > below;
+      // A tall menu that fits on neither side scrolls inside the free space instead of running off the screen.
+      const room = Math.max(120, (opensUp ? above : below) - 8);
       setPlacement({
         position: 'fixed',
+        ...(panelHeight > room ? { maxHeight: room, overflowY: 'auto' as const } : {}),
         ...(opensUp ? { bottom: window.innerHeight - rect.top + 6, top: 'auto' } : { top: rect.bottom + 6 }),
         ...(align === 'end' ? { right: document.documentElement.clientWidth - rect.right, left: 'auto' } : { left: rect.left }),
       });

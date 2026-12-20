@@ -40,6 +40,7 @@ Canonical owner: `apps/api/src/app.module.ts`.
 | `MaterialProjectsModule` |
 | `MembershipsModule` |
 | `NotificationsModule` |
+| `ObjectAccessModule` |
 | `ObservabilityModule` |
 | `OpenApiModule` |
 | `OrgExternalReferencesModule` |

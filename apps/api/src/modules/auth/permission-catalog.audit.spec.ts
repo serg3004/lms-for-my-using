@@ -37,6 +37,7 @@ const outsideCatalog: Record<string, string> = {
   'groups/': 'organization structure stays with the administrator',
   'learner-dashboard/': 'own data of the signed-in user',
   'library-folders/': 'folders of the course and assignment lists: managed by the administrator (and the manager for assignments), not delegated in this version',
+  'object-access/': 'access to one object, notes and history: the same roles as the course editor (administrator, instructor), history only for the administrator; the level inside an object is checked by the service',
   'material-projects/': 'projects of «Учебные материалы»: the role inside each project (owner, editor, assigner, viewer) decides, checked by the service; the screen itself lives in the administrator area',
   'memberships/': 'granting roles (including admin) is never delegated',
   'notifications/': 'own notifications of the signed-in user',

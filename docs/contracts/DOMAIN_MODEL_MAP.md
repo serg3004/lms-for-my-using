@@ -50,9 +50,9 @@
 
 ## 4. Роли и доступ
 
-Модели: `CustomRole`, `CustomRolePermission`, `UserCustomRoleAssignment`.
+Модели: `CustomRole`, `CustomRolePermission`, `UserCustomRoleAssignment`, `ObjectAccess`, `ObjectAccessMember`, `ObjectComment`.
 
-Контракт области: [`areas/access-audit.md`](./areas/access-audit.md).
+Контракт области: [`areas/access-audit.md`](./areas/access-audit.md), [`areas/object-access.md`](./areas/object-access.md).
 
 - Базовые роли заданы кодом, собственные роли организации добавляются поверх; права роли это набор разрешений, а не отдельные флаги пользователя. Порядок выкладки: [`CUSTOM_ROLES_ROLLOUT.md`](../runbooks/CUSTOM_ROLES_ROLLOUT.md).
 

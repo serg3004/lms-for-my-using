@@ -540,6 +540,13 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `PATCH` | `/api/v1/notifications/read-all` | `Notifications` | `bearer` |
 | `GET` | `/api/v1/notifications/unread-count` | `Notifications` | `bearer` |
 | `PATCH` | `/api/v1/notifications/{id}/read` | `Notifications` | `bearer` |
+| `GET` | `/api/v1/object-access/candidates` | `ObjectAccess` | `bearer` |
+| `GET` | `/api/v1/object-access/{type}/{id}` | `ObjectAccess` | `bearer` |
+| `PUT` | `/api/v1/object-access/{type}/{id}` | `ObjectAccess` | `bearer` |
+| `GET` | `/api/v1/object-comments` | `ObjectAccess` | `bearer` |
+| `POST` | `/api/v1/object-comments` | `ObjectAccess` | `bearer` |
+| `DELETE` | `/api/v1/object-comments/{id}` | `ObjectAccess` | `bearer` |
+| `GET` | `/api/v1/object-history/{type}/{id}` | `ObjectAccess` | `bearer` |
 | `GET` | `/api/v1/openapi` | `OpenApi` | `public` |
 | `GET` | `/api/v1/org-external-references` | `OrgExternalReferences` | `bearer` |
 | `POST` | `/api/v1/org-external-references` | `OrgExternalReferences` | `bearer` |

@@ -17,6 +17,7 @@ import { FolderCreateMenu } from '../shared/folders/FolderCreateMenu.js';
 import { FolderLibraryTable, type FolderLibraryActions } from '../shared/folders/FolderLibraryTable.js';
 import { canAddSubfolder } from '../shared/folders/folderTree.js';
 import { useLibraryFolders } from '../shared/folders/useLibraryFolders.js';
+import { useObjectDialogs } from '../shared/objectAccess/ObjectDialogs.js';
 import { Badge, Button, ConfirmDialog, MoreMenu, Pagination, Tabs, type Column } from '../shared/ui.js';
 
 const PAGE_SIZE = 50;
@@ -85,6 +86,7 @@ export function AdminLongreadsPage() {
 
   const date = (value: string) => new Date(value).toLocaleDateString(i18n.language);
   const owner = (item: LongreadListItem) => item.createdBy === currentUser?.id ? t('admin.longreadList.ownerMine') : t('admin.longreadList.ownerOrg');
+  const objectDialogs = useObjectDialogs();
   const columns: Column<LongreadListItem>[] = [
     { key: 'title', priority: 'primary', label: t('admin.longreadList.colTitle', 'Title'), render: (item) => <div style={{ minWidth: 0 }}>
       <a href={`/admin/longreads/${encodeURIComponent(item.id)}`}>{item.title}</a>
@@ -107,6 +109,7 @@ export function AdminLongreadsPage() {
         {item.published && !item.archived && <button type="button" role="menuitem" onClick={() => setAssigning(item)}>{t('admin.longreadAssign.open')}</button>}
         {!item.archived && <button type="button" role="menuitem" onClick={() => setAttaching(item)}>{t('admin.longreadList.attach', 'Use in course')}</button>}
         <button type="button" role="menuitem" onClick={() => void copy(item)}>{t('admin.longreadList.copy')}</button>
+        {objectDialogs.menuItems('longread', item.id, item.title)}
         <button type="button" role="menuitem" onClick={() => setSavingTemplate(item)}>{t('longreadTemplates.saveTitle')}</button>
         {item.archived
           ? <button type="button" role="menuitem" onClick={() => void toggleArchive(item, false)}>{t('admin.longreadList.restore')}</button>
@@ -222,6 +225,7 @@ export function AdminLongreadsPage() {
       {savingTemplate && <SaveTemplateDialog longreadId={savingTemplate.id} defaultName={savingTemplate.title} onClose={() => setSavingTemplate(null)} />}
       <LongreadAssignDialog longread={assigning} onClose={() => setAssigning(null)} canManageAccess={currentUser?.roles.includes('admin')} />
       <AttachToCourseDialog longread={attaching} usedCourseIds={attaching?.courses.map((course) => course.id) ?? []} onClose={() => setAttaching(null)} onAttached={() => { setAttaching(null); void load(); }} />
+      {objectDialogs.node}
     </AdminPageLayout>
   );
 }

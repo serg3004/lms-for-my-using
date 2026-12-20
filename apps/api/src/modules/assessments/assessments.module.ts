@@ -17,9 +17,10 @@ import { StandaloneAssessmentsService } from './standalone-assessments.service.j
 import { AssessmentFoldersController } from './assessment-folders.controller.js';
 import { AssessmentFoldersService } from './assessment-folders.service.js';
 import { AssessmentSampleService } from './assessment-sample.service.js';
+import { ObjectAccessModule } from '../object-access/public.js';
 
 @Module({
-  imports: [AuthModule, DatabaseModule, BackgroundJobsModule, UploadModule],
+  imports: [ObjectAccessModule, AuthModule, DatabaseModule, BackgroundJobsModule, UploadModule],
   controllers: [AssessmentFeedbackTemplatesController, AssessmentImagesController, AssessmentFoldersController, StandaloneAssessmentsController, AssessmentsController],
   providers: [AssessmentSampleService, AssessmentFoldersService, AssessmentsService, AssessmentCoEditingService, AssessmentFeedbackService, StandaloneAssessmentsService],
   exports: [StandaloneAssessmentsService],

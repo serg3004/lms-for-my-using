@@ -19,6 +19,7 @@ import { canAddSubfolder, deleteImpactMessage, folderErrorMessage, folderPath, l
 import { ChecklistTable } from '../features/admin-checklists/ChecklistTable.js';
 import { CHECKLIST_STATUSES, filterChecklists, isUntouchedDraft } from '../features/admin-checklists/domain.js';
 import { Button, PageState, SearchInput, Toolbar, type DataTableSort } from '../shared/ui.js';
+import { useObjectDialogs } from '../shared/objectAccess/ObjectDialogs.js';
 import {
   bulkChecklistAction,
   bulkChecklistFolderAction,
@@ -335,6 +336,7 @@ export function AdminChecklistsPage({ variant = 'admin' }: { variant?: 'admin' |
         : error instanceof ApiClientError ? error.message : t('admin.checklists.createError', 'Unable to create the checklist.'));
     }
   }
+  const objectDialogs = useObjectDialogs();
   if (loadState.status === 'loading') {
     return <main className="admin-state"><PageState message={t('admin.checklists.loading', 'Loading checklists...')} variant="loading" /></main>;
   }
@@ -348,8 +350,8 @@ export function AdminChecklistsPage({ variant = 'admin' }: { variant?: 'admin' |
     { label: t('admin.checklists.title', 'Checklists'), href: '/admin/checklists', isCurrent: true },
   ];
   const shell = (children: ReactNode) => (variant === 'observer'
-    ? <ObserverPageLayout>{children}</ObserverPageLayout>
-    : <AdminPageLayout brandLabel={t('admin.navLink', 'Admin')} sidebarLabel={t('admin.navLink', 'Admin')} navItems={navItems} currentUser={currentUser!}>{children}</AdminPageLayout>);
+    ? <ObserverPageLayout>{children}{objectDialogs.node}</ObserverPageLayout>
+    : <AdminPageLayout brandLabel={t('admin.navLink', 'Admin')} sidebarLabel={t('admin.navLink', 'Admin')} navItems={navItems} currentUser={currentUser!}>{children}{objectDialogs.node}</AdminPageLayout>);
   if (selectedId) {
     const checklist = loadState.data.checklists.find((c) => c.id === selectedId);
     if (!checklist) {
@@ -445,7 +447,7 @@ export function AdminChecklistsPage({ variant = 'admin' }: { variant?: 'admin' |
               <button type="button" className="admin-inline-banner__close" aria-label={t('admin.checklists.close', 'Close')} onClick={() => setBulkResult(null)}>×</button>
             </div>
           )}
-          <ChecklistTable rows={sortedSheets} childFolders={shownFolders} allSheets={loadState.data.checklists} showFolderPath={searching} statusLabels={statusLabels} scoringModeLabels={scoringModeLabels} folders={folders}
+          <ChecklistTable extraMenuItems={(checklist) => objectDialogs.menuItems('checklist', checklist.id, plainText(checklist.title))} rows={sortedSheets} childFolders={shownFolders} allSheets={loadState.data.checklists} showFolderPath={searching} statusLabels={statusLabels} scoringModeLabels={scoringModeLabels} folders={folders}
             onStatusChange={updateStatus} onEdit={(checklist) => setSelectedId(checklist.id)} onCopy={copy} onDelete={setDeleteTarget} onMove={(checklist) => setMoveTargets({ sheets: [checklist], folders: [] })} onDropToFolder={(checklist, folderId) => void runMove({ sheets: [checklist], folders: [] }, folderId)}
             selectedKeys={selectedKeys} onSelectionChange={setSelectedKeys}
             onMoveSelection={setMoveTargets} onDeleteSelection={(selection) => void requestSelectionDelete(selection)}

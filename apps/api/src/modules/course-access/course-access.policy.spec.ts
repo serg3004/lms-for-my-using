@@ -168,4 +168,35 @@ describe('CourseAccessPolicy', () => {
     await policy.assignInstructor(courseId, user(['admin']));
     expect(upsert).not.toHaveBeenCalled();
   });
+  it('checks object access of the course for open and edit, and for the course behind a lesson', async () => {
+    const assertOpen = jest.fn(async () => undefined);
+    const assertEdit = jest.fn(async () => undefined);
+    const findFirst = jest.fn(async () => ({ courseId }));
+    const policy = new CourseAccessPolicy(
+      { lesson: { findFirst } } as unknown as PrismaService,
+      { assertOpen, assertEdit } as never,
+    );
+    const admin = user(['admin']);
+    const actor = { id: instructorId, organizationId, roles: ['admin'] };
+
+    await policy.assertCourseAccess(courseId, admin);
+    expect(assertOpen).toHaveBeenCalledWith(actor, 'course', courseId);
+    await policy.assertCourseAccess(courseId, admin, 'edit');
+    expect(assertEdit).toHaveBeenCalledWith(actor, 'course', courseId);
+
+    await policy.assertLessonObjectAccess('lesson-1', admin, 'edit');
+    expect(findFirst).toHaveBeenCalledWith({ where: { id: 'lesson-1', organizationId }, select: { courseId: true } });
+    expect(assertEdit).toHaveBeenCalledTimes(2);
+
+    findFirst.mockResolvedValueOnce(null as never);
+    await expect(policy.assertLessonObjectAccess('missing', admin)).resolves.toBeUndefined();
+    expect(assertOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips the lesson lookup when object access is not available', async () => {
+    const findFirst = jest.fn();
+    const policy = new CourseAccessPolicy({ lesson: { findFirst } } as unknown as PrismaService);
+    await expect(policy.assertLessonObjectAccess('lesson-1', user(['admin']))).resolves.toBeUndefined();
+    expect(findFirst).not.toHaveBeenCalled();
+  });
 });

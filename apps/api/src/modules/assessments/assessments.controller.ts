@@ -1,5 +1,5 @@
 import { assessmentThemeSchema } from '@lms/shared/assessment-presentation';
-import { Body, Controller, ForbiddenException, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, ForbiddenException, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import type { PermissionActionKey } from '@lms/shared/permission-catalog';
 import { AuthGuard, EffectivePermissionsLookup, hasPermission } from '../auth/public.js';
@@ -14,6 +14,7 @@ import { gradeAssessmentAnswers } from '../../common/assessment-grading.js';
 import { AssessmentsService } from './assessments.service.js';
 import { AssessmentCoEditingService, coAuthorsInput, creatorInput } from './assessment-co-editing.service.js';
 import { AssessmentFeedbackService } from './assessment-feedback.service.js';
+import { ObjectAccessGuard, ObjectAccessList, ObjectAccessListInterceptor, ObjectAccessScope } from '../object-access/public.js';
 import {
   assessmentLibrarySchema,
   saveAssessmentEditorSchema,
@@ -38,6 +39,8 @@ export class AssessmentsController {
 
   @Get()
   @Roles(...rolePolicies.assessmentsRead)
+  @UseInterceptors(ObjectAccessListInterceptor)
+  @ObjectAccessList('assessment')
   listAssessments(@Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
     return this.assessmentsService.listAssessments(
@@ -48,6 +51,8 @@ export class AssessmentsController {
 
   @Get('library')
   @Roles(...rolePolicies.assessmentsCreate)
+  @UseInterceptors(ObjectAccessListInterceptor)
+  @ObjectAccessList('assessment')
   listLibrary(@Query() query: unknown, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
     return this.assessmentsService.listLibrary(user.organizationId, user, isInstructorCourseScoped(user), assessmentLibrarySchema.parse(query));
@@ -61,6 +66,8 @@ export class AssessmentsController {
 
   @Get(':id')
   @Roles(...rolePolicies.assessmentsRead)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('assessment', 'id', 'open')
   @CourseScope('param', 'id', 'assessment')
   getAssessment(@Param('id') assessmentId: string, @Req() request: AuthenticatedRequest) {
     return this.assessmentsService.getAssessment(assessmentId, request.currentUser!.organizationId);
@@ -80,6 +87,8 @@ export class AssessmentsController {
 
   @Get(':id/editor')
   @Roles(...rolePolicies.assessmentsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('assessment', 'id', 'open')
   async getEditor(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
     await this.assertEditorAccess(id, user, ['assessment.author', 'assessment.question.read', 'assessment.option.read']);
@@ -88,6 +97,8 @@ export class AssessmentsController {
 
   @Patch(':id/editor')
   @Roles(...rolePolicies.assessmentsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('assessment', 'id', 'edit')
   async saveEditor(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
     await this.assertEditorAccess(id, user, ['assessment.author', 'assessment.question.edit', 'assessment.option.edit']);
@@ -97,6 +108,8 @@ export class AssessmentsController {
   /** PR 542: a heartbeat of the open editor; the answer lists the others who have this test open now. */
   @Post(':id/editor/presence')
   @Roles(...rolePolicies.assessmentsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('assessment', 'id', 'edit')
   async editorPresence(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
     await this.assertEditorAccess(id, user, ['assessment.author', 'assessment.question.read', 'assessment.option.read']);
@@ -105,18 +118,24 @@ export class AssessmentsController {
 
   @Delete(':id/editor/presence')
   @Roles(...rolePolicies.assessmentsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('assessment', 'id', 'edit')
   async leaveEditor(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {
     await this.coEditing.leave(id, request.currentUser!);
   }
 
   @Get(':id/co-authors')
   @Roles(...rolePolicies.assessmentsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('assessment', 'id', 'open')
   coAuthors(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {
     return this.coEditing.getCoAuthors(id, request.currentUser!);
   }
 
   @Put(':id/co-authors')
   @Roles(...rolePolicies.assessmentsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('assessment', 'id', 'edit')
   setCoAuthors(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     return this.coEditing.setCoAuthors(id, request.currentUser!, coAuthorsInput.parse(body));
   }
@@ -124,12 +143,16 @@ export class AssessmentsController {
   /** PR 571: the creator of the test decides, with the administrator, who reads the report of an attempt. */
   @Get(':id/creator')
   @Roles(...rolePolicies.assessmentsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('assessment', 'id', 'open')
   creator(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {
     return this.coEditing.getCreator(id, request.currentUser!);
   }
 
   @Put(':id/creator')
   @Roles(...rolePolicies.assessmentsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('assessment', 'id', 'edit')
   setCreator(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     return this.coEditing.setCreator(id, request.currentUser!, creatorInput.parse(body));
   }
@@ -137,6 +160,8 @@ export class AssessmentsController {
   /** PR 544: the feedback form of the test (the switch, the title, the thanks and the questions). */
   @Get(':id/feedback')
   @Roles(...rolePolicies.assessmentsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('assessment', 'id', 'open')
   async feedbackForm(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
     await this.assertEditorAccess(id, user, ['assessment.author', 'assessment.question.read', 'assessment.option.read']);
@@ -145,6 +170,8 @@ export class AssessmentsController {
 
   @Put(':id/feedback')
   @Roles(...rolePolicies.assessmentsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('assessment', 'id', 'edit')
   async saveFeedbackForm(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
     await this.assertEditorAccess(id, user, ['assessment.author', 'assessment.question.edit', 'assessment.option.edit']);
@@ -164,6 +191,8 @@ export class AssessmentsController {
 
   @Post(':id/editor/preview')
   @Roles(...rolePolicies.assessmentsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('assessment', 'id', 'edit')
   @CourseScope('param', 'id', 'assessment')
   async previewEditor(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     await this.assessmentsService.getAssessment(id, request.currentUser!.organizationId);
@@ -174,6 +203,8 @@ export class AssessmentsController {
 
   @Post(':id/copy')
   @Roles(...rolePolicies.assessmentsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('assessment', 'id', 'edit')
   @CourseScope('param', 'id', 'assessment')
   copyAssessment(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
@@ -182,24 +213,32 @@ export class AssessmentsController {
 
   @Get(':id/placements')
   @Roles('admin')
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('assessment', 'id', 'open')
   listPlacements(@Param('id') id: string, @Req() request: AuthenticatedRequest) {
     return this.assessmentsService.listPlacements(id, request.currentUser!.organizationId);
   }
 
   @Post(':id/placements')
   @Roles('admin')
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('assessment', 'id', 'edit')
   attachPlacement(@Param('id') id: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     return this.assessmentsService.attachPlacement(id, request.currentUser!.organizationId, assessmentPlacementSchema.parse(body));
   }
 
   @Delete(':id/placements/:placementId')
   @Roles('admin')
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('assessment', 'id', 'edit')
   detachPlacement(@Param('id') id: string, @Param('placementId') placementId: string, @Req() request: AuthenticatedRequest) {
     return this.assessmentsService.detachPlacement(id, placementId, request.currentUser!.organizationId);
   }
 
   @Patch(':id/status')
   @Roles(...rolePolicies.assessmentsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('assessment', 'id', 'edit')
   @CourseScope('param', 'id', 'assessment')
   updateAssessmentStatus(
     @Param('id') assessmentId: string,
@@ -216,6 +255,8 @@ export class AssessmentsController {
 
   @Patch(':id')
   @Roles(...rolePolicies.assessmentsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('assessment', 'id', 'edit')
   @CourseScope('param', 'id', 'assessment')
   updateAssessment(@Param('id') assessmentId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     const input = updateAssessmentSchema.parse(body);
@@ -224,6 +265,8 @@ export class AssessmentsController {
 
   @Delete(':id')
   @Roles(...rolePolicies.assessmentsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('assessment', 'id', 'edit')
   @CourseScope('param', 'id', 'assessment')
   deleteAssessment(@Param('id') assessmentId: string, @Req() request: AuthenticatedRequest) {
     return this.assessmentsService.deleteAssessment(assessmentId, request.currentUser!.organizationId);

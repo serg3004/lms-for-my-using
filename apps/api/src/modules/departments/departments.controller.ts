@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import {
   AuthGuard,
@@ -11,6 +11,7 @@ import {
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { DepartmentTypesService } from './department-types.service.js';
 import { DepartmentsService } from './departments.service.js';
+import { ObjectAccessGuard, ObjectAccessList, ObjectAccessListInterceptor, ObjectAccessScope } from '../object-access/public.js';
 import {
   createDepartmentSchema,
   createDepartmentTypeSchema,
@@ -40,6 +41,8 @@ export class DepartmentsController {
 
   @Get('departments')
   @Roles(...rolePolicies.departmentsRead)
+  @UseInterceptors(ObjectAccessListInterceptor)
+  @ObjectAccessList('department')
   listDepartments(@Query() query: unknown, @Req() request: AuthenticatedRequest) {
     const parsed = listDepartmentsQuerySchema.parse(query);
     return this.departmentsService.listDepartments(request.currentUser!.organizationId, parsed);
@@ -56,12 +59,16 @@ export class DepartmentsController {
 
   @Get('departments/:id')
   @Roles(...rolePolicies.departmentsRead)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('department', 'id', 'open')
   getDepartment(@Param('id') id: string, @Req() request: AuthenticatedRequest) {
     return this.departmentsService.getDepartment(id, request.currentUser!.organizationId);
   }
 
   @Patch('departments/:id')
   @Roles(...rolePolicies.departmentsWrite)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('department', 'id', 'edit')
   updateDepartment(@Param('id') id: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     const input = updateDepartmentSchema.parse(body);
     return this.departmentsService.updateDepartment(id, request.currentUser!.organizationId, input, request.currentUser!.id);
@@ -69,6 +76,8 @@ export class DepartmentsController {
 
   @Get('departments/:id/children')
   @Roles(...rolePolicies.departmentsRead)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('department', 'id', 'open')
   getChildren(@Param('id') id: string, @Query() query: unknown, @Req() request: AuthenticatedRequest) {
     const { status } = departmentStatusFilterQuerySchema.parse(query);
     return this.departmentsService.getChildren(id, request.currentUser!.organizationId, status);
@@ -76,12 +85,16 @@ export class DepartmentsController {
 
   @Get('departments/:id/path')
   @Roles(...rolePolicies.departmentsRead)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('department', 'id', 'open')
   getPath(@Param('id') id: string, @Req() request: AuthenticatedRequest) {
     return this.departmentsService.getPath(id, request.currentUser!.organizationId);
   }
 
   @Post('departments/:id/move')
   @Roles(...rolePolicies.departmentsWrite)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('department', 'id', 'edit')
   moveDepartment(@Param('id') id: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     const input = moveDepartmentSchema.parse(body);
     return this.departmentsService.moveDepartment(id, request.currentUser!.organizationId, input, request.currentUser!.id);
@@ -89,12 +102,16 @@ export class DepartmentsController {
 
   @Post('departments/:id/archive')
   @Roles(...rolePolicies.departmentsWrite)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('department', 'id', 'edit')
   archiveDepartment(@Param('id') id: string, @Req() request: AuthenticatedRequest) {
     return this.departmentsService.archiveDepartment(id, request.currentUser!.organizationId, request.currentUser!.id);
   }
 
   @Post('departments/:id/restore')
   @Roles(...rolePolicies.departmentsWrite)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('department', 'id', 'edit')
   restoreDepartment(@Param('id') id: string, @Req() request: AuthenticatedRequest) {
     return this.departmentsService.restoreDepartment(id, request.currentUser!.organizationId, request.currentUser!.id);
   }

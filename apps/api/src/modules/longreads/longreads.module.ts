@@ -28,9 +28,10 @@ import { LongreadsService } from './longreads.service.js';
 
 import { LongreadInteractionsController } from './longread-interactions.controller.js';
 import { LongreadInteractionsService } from './longread-interactions.service.js';
+import { ObjectAccessModule } from '../object-access/public.js';
 
 @Module({
-  imports: [AuthModule, BackgroundJobsModule, CourseMaterialsModule, UploadModule],
+  imports: [ObjectAccessModule, AuthModule, BackgroundJobsModule, CourseMaterialsModule, UploadModule],
   controllers: [LongreadInteractionsController, LongreadsController, LongreadAssignmentsController, LongreadAccessController, LongreadEntityController, LongreadExchangeController, LongreadEntityFilesController, LongreadFilesController],
   providers: [LongreadInteractionsService, LongreadAccessService, LongreadAnalyticsService, LongreadAssignmentsService, LongreadEntityService, LongreadTemplatesService, LongreadExchangeService, LongreadExercisesService, LongreadQuestionBankService, LongreadFilesService, LongreadsService, LongreadVersionsService, LongreadReaderService, LongreadMarksService, LongreadProgressService],
   exports: [LongreadsService],

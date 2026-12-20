@@ -1,4 +1,61 @@
 {
+  "objectDialogs": {
+    "menu": {
+      "access": "Access…",
+      "comments": "Discussion",
+      "history": "Change history"
+    },
+    "tab": {
+      "access": "Access",
+      "comments": "Discussion"
+    },
+    "access": {
+      "title": "Access to the object",
+      "hint": "By default the object is open to everybody who may use this section. You can limit it to chosen people.",
+      "all": "Everybody who may use the section",
+      "selected": "Only chosen people",
+      "add": "Add a person",
+      "searchHint": "Name or e-mail",
+      "noMembers": "Nobody is chosen yet: only administrators will see the object.",
+      "view": "Can open",
+      "edit": "Can change",
+      "levelOf": "Level: {{name}}",
+      "remove": "Remove: {{name}}",
+      "readOnly": "You may open this object, but only people with the right to change it can change the access."
+    },
+    "loading": "Loading…",
+    "loadError": "Unable to load.",
+    "saveError": "Unable to save. Try again later.",
+    "done": "Done",
+    "close": "Close",
+    "comments": {
+      "title": "Discussion",
+      "empty": "No comments yet. Write the first one.",
+      "new": "New comment",
+      "placeholder": "What needs fixing or clarifying",
+      "send": "Send"
+    },
+    "history": {
+      "title": "Change history",
+      "empty": "Nothing has been recorded for this object yet.",
+      "when": "When",
+      "who": "Who",
+      "what": "What was done",
+      "access": "Changed the access",
+      "commentAdded": "Wrote a comment",
+      "commentDeleted": "Deleted a comment",
+      "verb": {
+        "created": "Created",
+        "updated": "Changed",
+        "deleted": "Deleted",
+        "archived": "Archived",
+        "restored": "Restored",
+        "published": "Published",
+        "attached": "Attached",
+        "detached": "Detached"
+      }
+    }
+  },
   "questionBank": {
     "detach": "Make a copy for this assessment",
     "title": "Question bank",
@@ -1211,6 +1268,7 @@
       }
     },
     "courses": {
+      "cardActions": "Actions: {{title}}",
       "longreadSettings": "Longread settings",
       "tabs": {
         "courses": "Courses",
