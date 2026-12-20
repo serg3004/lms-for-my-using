@@ -73,6 +73,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `LoginAttempt` |
 | `LoginEvent` |
 | `Longread` |
+| `LongreadAnalyticsDashboard` |
 | `LongreadAssignment` |
 | `LongreadAssignmentRule` |
 | `LongreadAssignmentRuleRun` |
@@ -103,6 +104,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `ObjectAccess` |
 | `ObjectAccessMember` |
 | `ObjectComment` |
+| `ObjectCover` |
 | `OrgExternalReference` |
 | `OrgStructureEvent` |
 | `OrgStructureImportPreview` |

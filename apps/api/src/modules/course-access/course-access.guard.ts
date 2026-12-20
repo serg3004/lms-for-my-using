@@ -27,6 +27,7 @@ export class CourseAccessGuard implements CanActivate {
     const need = request.method !== 'GET' && authors ? 'edit' : 'open';
     if (scope.resource === 'lesson') await this.policy.assertLessonObjectAccess(id, user, need);
     else if (!scope.resource) await this.policy.assertCourseAccess(id, user, need);
+    else if (scope.resource === 'assessment' || scope.resource === 'attempt') await this.policy.assertAssessmentObjectAccess(scope.resource, id, user);
     if (!this.policy.isInstructorScoped(user)) return true;
     if (scope.resource) await this.policy.assertResourceAccess(scope.resource, id, user);
     return true;

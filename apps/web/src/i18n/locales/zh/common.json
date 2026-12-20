@@ -1,4 +1,74 @@
 {
+  "longreadLibraryAnalytics": {
+    "title": "长文分析",
+    "subtitle": "员工如何阅读长文：浏览量、读完率、停留位置。",
+    "loading": "加载中…",
+    "loadError": "无法加载分析数据。",
+    "dashboardError": "无法加载仪表板。",
+    "saveError": "无法保存仪表板。",
+    "empty": "该时间段内没有数据。",
+    "main": "主要",
+    "customize": "自定义仪表板",
+    "reset": "重置布局",
+    "filters": "筛选",
+    "dashboards": "仪表板",
+    "newDashboard": "新建仪表板",
+    "dashboardName": "仪表板名称",
+    "deleteDashboard": "删除仪表板",
+    "deleteMessage": "仪表板“{{name}}”将被删除，数据不受影响。",
+    "create": "创建",
+    "moveEarlier": "上移：{{title}}",
+    "moveLater": "下移：{{title}}",
+    "size": "大小：{{title}}",
+    "hide": "隐藏",
+    "noDepartment": "无部门",
+    "departmentReaders": "读者：{{count}}",
+    "filter": {
+      "period": "时间段",
+      "from": "从",
+      "to": "到",
+      "longread": "长文",
+      "allLongreads": "全部（{{count}}）",
+      "employee": "员工",
+      "allEmployees": "全部员工"
+    },
+    "period": {
+      "week": "周",
+      "month": "月",
+      "quarter": "季度",
+      "custom": "自定义时间段"
+    },
+    "kpi": {
+      "views": "浏览量",
+      "perPeriod": "本期",
+      "finished": "读完",
+      "minutes": "{{minutes}} 分钟",
+      "time": "中位时长",
+      "answered": "已回答问题",
+      "notes": "笔记"
+    },
+    "card": {
+      "kpi": "关键数字",
+      "stops": "读者在哪里停下",
+      "perDay": "每日浏览量",
+      "top": "长文",
+      "departments": "各部门读完率"
+    },
+    "top": {
+      "title": "长文",
+      "views": "浏览量",
+      "readers": "读者",
+      "finished": "读完"
+    }
+  },
+  "libraryCards": {
+    "cover": {
+      "title": "封面",
+      "error": "无法保存封面，请稍后再试。",
+      "reset": "默认封面",
+      "menu": "封面…"
+    }
+  },
   "objectDialogs": {
     "menu": {
       "access": "访问权限…",
@@ -1026,6 +1096,10 @@
         "error": "无法对长文执行该操作。"
       },
     "longreadList": {
+      "tabs": {
+        "library": "长文",
+        "analytics": "分析"
+      },
       "colActions": "操作",
       "tabsLabel": "资料库分区",
       "tab_all": "全部",
@@ -1556,6 +1630,10 @@
       }
     },
     "assessmentBuilder": {
+      "tabs": {
+        "library": "测试",
+        "analytics": "分析"
+      },
       "creator": {
         "title": "测验创建者",
         "hint": "创建者和管理员可以查看员工的作答报告。旧测验没有创建者：请在此指定。",
@@ -5290,6 +5368,7 @@
     }
   },
   "common": {
+    "save": "保存",
     "edit": "编辑",
     "delete": "删除",
     "lib": {

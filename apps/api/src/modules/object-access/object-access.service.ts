@@ -2,7 +2,7 @@ import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/commo
 
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
-import type { ObjectType, SetObjectAccessInput } from './object-access.schemas.js';
+import type { ObjectType, SetCoverInput, SetObjectAccessInput } from './object-access.schemas.js';
 
 export type AccessActor = { id: string; organizationId: string; roles: string[] };
 export type AccessLevel = 'view' | 'edit';
@@ -160,6 +160,7 @@ export class ObjectAccessService {
 
   async history(actor: AccessActor, type: ObjectType, id: string, page: number, pageSize: number) {
     await this.assertExists(actor.organizationId, type, id);
+    await this.assertOpen(actor, type, id);
     const where = { organizationId: actor.organizationId, targetType: type, targetId: id } as const;
     const upTo = page * pageSize;
     // A department keeps its own events in the structure journal; they are merged with the audit entries (rights, notes).
@@ -182,5 +183,21 @@ export class ObjectAccessService {
       items: merged.map((row) => ({ id: row.id, action: row.action, summary: row.summary, at: row.at.toISOString(), actor: row.actorId ? names.get(row.actorId) ?? null : null })),
       page, pageSize, total: total + eventTotal,
     };
+  }
+
+  // ---- covers (stage 27.16) ----
+
+  async listCovers(actor: AccessActor, type: 'longread' | 'assessment' | 'checklist') {
+    const rows = await this.prisma.objectCover.findMany({ where: { organizationId: actor.organizationId, targetType: type }, take: 5000, select: { targetId: true, color: true, icon: true } });
+    return { items: rows.map((row) => ({ id: row.targetId, color: row.color, icon: row.icon })) };
+  }
+
+  async setCover(actor: AccessActor, type: 'longread' | 'assessment' | 'checklist', id: string, input: SetCoverInput) {
+    await this.assertExists(actor.organizationId, type, id);
+    await this.assertEdit(actor, type, id);
+    const key = { organizationId_targetType_targetId: { organizationId: actor.organizationId, targetType: type, targetId: id } };
+    if (!input.color && !input.icon) await this.prisma.objectCover.deleteMany({ where: { organizationId: actor.organizationId, targetType: type, targetId: id } });
+    else await this.prisma.objectCover.upsert({ where: key, create: { organizationId: actor.organizationId, targetType: type, targetId: id, color: input.color, icon: input.icon }, update: { color: input.color, icon: input.icon } });
+    return { id, color: input.color, icon: input.icon };
   }
 }

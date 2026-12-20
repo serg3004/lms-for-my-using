@@ -199,4 +199,26 @@ describe('CourseAccessPolicy', () => {
     await expect(policy.assertLessonObjectAccess('lesson-1', user(['admin']))).resolves.toBeUndefined();
     expect(findFirst).not.toHaveBeenCalled();
   });
+  it('checks object access of the test for a test and for an attempt at it', async () => {
+    const assertOpen = jest.fn(async () => undefined);
+    const findFirst = jest.fn(async () => ({ assessmentId: 'a-1' }));
+    const policy = new CourseAccessPolicy(
+      { assessmentAttempt: { findFirst } } as unknown as PrismaService,
+      { assertOpen } as never,
+    );
+    const learner = user(['learner']);
+    const actor = { id: instructorId, organizationId, roles: ['learner'] };
+
+    await policy.assertAssessmentObjectAccess('assessment', 'a-2', learner);
+    expect(assertOpen).toHaveBeenLastCalledWith(actor, 'assessment', 'a-2');
+    await policy.assertAssessmentObjectAccess('attempt', 'att-1', learner);
+    expect(findFirst).toHaveBeenCalledWith({ where: { id: 'att-1', organizationId }, select: { assessmentId: true } });
+    expect(assertOpen).toHaveBeenLastCalledWith(actor, 'assessment', 'a-1');
+
+    findFirst.mockResolvedValueOnce(null as never);
+    await policy.assertAssessmentObjectAccess('attempt', 'missing', learner);
+    expect(assertOpen).toHaveBeenCalledTimes(2);
+
+    await expect(new CourseAccessPolicy({} as PrismaService).assertAssessmentObjectAccess('assessment', 'a-3', learner)).resolves.toBeUndefined();
+  });
 });

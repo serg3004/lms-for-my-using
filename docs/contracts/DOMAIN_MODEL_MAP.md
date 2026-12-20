@@ -50,7 +50,7 @@
 
 ## 4. Роли и доступ
 
-Модели: `CustomRole`, `CustomRolePermission`, `UserCustomRoleAssignment`, `ObjectAccess`, `ObjectAccessMember`, `ObjectComment`.
+Модели: `CustomRole`, `CustomRolePermission`, `UserCustomRoleAssignment`, `ObjectAccess`, `ObjectAccessMember`, `ObjectComment`, `ObjectCover`.
 
 Контракт области: [`areas/access-audit.md`](./areas/access-audit.md), [`areas/object-access.md`](./areas/object-access.md).
 
@@ -113,7 +113,9 @@
 
 ## 10. Лонгриды
 
-Модели: `Longread`, `LongreadDocument`, `LongreadChapter`, `LongreadBlock`, `LongreadRevision`, `LongreadPlacement`, `LongreadAssignment`, `LongreadAssignmentRule`, `LongreadAssignmentRuleRun`, `LongreadLinkAccess`, `LongreadReading`, `LongreadProgressReset`, `LongreadReaderMark`, `LongreadExchangeCode`, `LongreadInteractionTotal`, `LongreadInteractionSession`, `LongreadChapterFeedback`, `LongreadTemplate`.
+Модели: `Longread`, `LongreadDocument`, `LongreadChapter`, `LongreadBlock`, `LongreadRevision`, `LongreadPlacement`, `LongreadAssignment`, `LongreadAssignmentRule`, `LongreadAssignmentRuleRun`, `LongreadLinkAccess`, `LongreadReading`, `LongreadProgressReset`, `LongreadReaderMark`, `LongreadExchangeCode`, `LongreadInteractionTotal`, `LongreadInteractionSession`, `LongreadChapterFeedback`, `LongreadTemplate`, `LongreadAnalyticsDashboard`.
+
+Дашборды аналитики лонгридов (`LongreadAnalyticsDashboard`, этап 27.16): принадлежат одному человеку в организации, хранят порядок, размер и скрытие карточек (`cards` JSON); дашборд с пустым именем основной, создаётся при первом открытии, последний удалить нельзя.
 
 Контракт области: [`api/longreads.md`](./api/longreads.md).
 

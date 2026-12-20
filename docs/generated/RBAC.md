@@ -152,7 +152,7 @@ Owner: `packages/shared/src/permission-catalog.ts`; the route table is `apps/api
 | `material.read` | courses | `own`, `organization` | yes | - | `courseMaterialsRead` | `admin`, `manager`, `instructor`, `learner` | 3 |
 | `material.edit` | courses | `own`, `organization` | yes | `material.read` | `courseMaterialsCreate` | `admin`, `instructor` | 14 |
 | `longread.read` | longreads | `own`, `organization` | yes | - | `lessonsRead` | `admin`, `manager`, `instructor`, `learner` | 26 |
-| `longread.edit` | longreads | `own`, `organization` | yes | `longread.read` | `lessonsCreate` | `admin`, `instructor` | 75 |
+| `longread.edit` | longreads | `own`, `organization` | yes | `longread.read` | `lessonsCreate` | `admin`, `instructor` | 80 |
 | `longread.rules.manage` | longreads | `team`, `department`, `organization` | no | `longread.read` | `longreadRulesManage` | `admin`, `manager` | 4 |
 | `longread.catalog.manage` | longreads | `organization` | no | `longread.read` | `longreadCatalogManage` | `admin` | 1 |
 | `assessment.read` | tests | `own`, `organization` | yes | - | `assessmentsRead` | `admin`, `manager`, `instructor`, `learner` | 4 |
@@ -170,7 +170,7 @@ Owner: `packages/shared/src/permission-catalog.ts`; the route table is `apps/api
 | `user.read` | users | `team`, `department`, `organization` | yes | - | `usersRead` | `admin`, `manager` | 2 |
 | `user.create` | users | `department`, `organization` | yes | `user.read` | `usersCreate` | `admin`, `manager` | 2 |
 | `user.import` | users | `department`, `organization` | yes | `user.read` | `usersImport` | `admin`, `manager` | 1 |
-| `user.update` | users | `department`, `organization` | yes | `user.read` | `usersUpdate` | `admin`, `manager` | 7 |
+| `user.update` | users | `department`, `organization` | yes | `user.read` | `usersUpdate` | `admin`, `manager` | 12 |
 | `user.deactivate` | users | `department`, `organization` | yes | `user.read` | `usersDeactivate` | `admin`, `manager` | 4 |
 | `user.reset-password` | users | `department`, `organization` | yes | `user.read` | `usersResetPassword` | `admin`, `manager` | 8 |
 | `user.invitation.manage` | users | `organization` | no | - | `usersCreate` | `admin`, `manager` | 15 |

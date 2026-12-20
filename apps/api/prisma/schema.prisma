@@ -454,6 +454,7 @@ model Organization {
   materialProjects           MaterialProject[]
   objectAccess               ObjectAccess[]
   objectComments             ObjectComment[]
+  objectCovers               ObjectCover[]
   assignmentRuleRuns         AssignmentRuleRun[]
   competencyCourses          CompetencyCourse[]
   positionCompetencies       PositionCompetency[]
@@ -493,6 +494,7 @@ model Organization {
   longreads                  Longread[]
   longreadPlacements         LongreadPlacement[]
   longreadReadings           LongreadReading[]
+  longreadAnalyticsDashboards LongreadAnalyticsDashboard[]
   longreadProgressResets     LongreadProgressReset[]
   longreadChapters           LongreadChapter[]
   longreadRevisions          LongreadRevision[]
@@ -602,6 +604,7 @@ model User {
   assessmentsCreated        Assessment[]
   longreadsCreated          Longread[]                  @relation("LongreadCreator")
   longreadReadings          LongreadReading[]           @relation("LongreadReader")
+  longreadAnalyticsDashboards LongreadAnalyticsDashboard[] @relation("LongreadAnalyticsDashboardOwner")
   longreadResetsOfUser      LongreadProgressReset[]     @relation("LongreadResetUser")
   longreadResetsByUser      LongreadProgressReset[]     @relation("LongreadResetActor")
   assessmentFoldersCreated  AssessmentFolder[]
@@ -2850,6 +2853,24 @@ model LongreadReaderMark {
   @@map("longread_reader_marks")
 }
 
+/// Stage 27.16: a dashboard of the longread analytics page («Основной», «Новый дашборд»): its own cards, order and sizes, per person.
+model LongreadAnalyticsDashboard {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  name           String
+  /// `[{ id, size: 's'|'m'|'l', hidden }]`, in display order.
+  cards          Json
+  position       Int          @default(0)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation("LongreadAnalyticsDashboardOwner", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, userId, position])
+  @@map("longread_analytics_dashboards")
+}
+
 model LongreadReading {
   id                   String            @id @default(uuid()) @db.Uuid
   organizationId       String            @map("organization_id") @db.Uuid
@@ -3505,6 +3526,20 @@ model ObjectAccessMember {
   @@unique([accessId, userId])
   @@index([userId])
   @@map("object_access_members")
+}
+
+/// Stage 27.16: the cover (colour and icon) of a longread, test or checklist in the cards of its library.
+model ObjectCover {
+  organizationId String       @map("organization_id") @db.Uuid
+  targetType     String       @map("target_type")
+  targetId       String       @map("target_id") @db.Uuid
+  color          String?
+  icon           String?
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, targetType, targetId])
+  @@map("object_covers")
 }
 
 /// Stage 27.15: a note under a course, a library item or a department (the «Обсуждение» window). Staff only.
