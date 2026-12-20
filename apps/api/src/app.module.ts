@@ -9,6 +9,7 @@ import { AssessmentAttemptsModule } from './modules/assessment-attempts/assessme
 import { AssessmentQuestionsModule } from './modules/assessment-questions/assessment-questions.module.js';
 import { AssessmentsModule } from './modules/assessments/assessments.module.js';
 import { LibraryFoldersModule } from './modules/library-folders/library-folders.module.js';
+import { ObjectAccessModule } from './modules/object-access/object-access.module.js';
 import { MaterialProjectsModule } from './modules/material-projects/material-projects.module.js';
 import { AssignmentsModule } from './modules/assignments/assignments.module.js';
 import { BackgroundJobsModule } from './modules/background-jobs/background-jobs.module.js';
@@ -93,6 +94,7 @@ import { UserFieldsModule } from './modules/user-fields/public.js';
     AssessmentsModule,
     LibraryFoldersModule,
     MaterialProjectsModule,
+    ObjectAccessModule,
     AssignmentsModule,
     BackgroundJobsModule,
     AuthModule,

@@ -1,7 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { PrismaService } from '../../database/prisma.service.js';
 import type { CurrentUser } from '../auth/public.js';
+import { ObjectAccessService } from '../object-access/public.js';
 
 export type CourseScopedUser = Pick<CurrentUser, 'id' | 'organizationId' | 'roles'>;
 export type CourseResource = 'lesson' | 'material' | 'assessment' | 'question' | 'option' | 'assignment' | 'progress' | 'attempt' | 'certificate';
@@ -9,7 +10,7 @@ export type CourseResource = 'lesson' | 'material' | 'assessment' | 'question' |
 /** Central policy for instructor ownership of course-bound resources. */
 @Injectable()
 export class CourseAccessPolicy {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, @Optional() private readonly objectAccess?: ObjectAccessService) {}
 
   isInstructorScoped(user: CourseScopedUser): boolean {
     return isInstructorCourseScoped(user);
@@ -25,15 +26,31 @@ export class CourseAccessPolicy {
     } as const;
   }
 
-  async assertCourseAccess(courseId: string, user: CourseScopedUser): Promise<void> {
-    if (!this.isInstructorScoped(user)) return;
+  /** `need` is `edit` for routes that change the course; the object access of stage 27.15 («Только выбранным») is checked for everybody. */
+  async assertCourseAccess(courseId: string, user: CourseScopedUser, need: 'open' | 'edit' = 'open'): Promise<void> {
+    if (this.isInstructorScoped(user)) {
+      const course = await this.prisma.course.findFirst({
+        where: { id: courseId, ...this.courseWhere(user) },
+        select: { id: true },
+      });
 
-    const course = await this.prisma.course.findFirst({
-      where: { id: courseId, ...this.courseWhere(user) },
-      select: { id: true },
-    });
+      if (!course) throw new NotFoundException('Course not found');
+    }
+    await this.assertObjectAccess(courseId, user, need);
+  }
 
-    if (!course) throw new NotFoundException('Course not found');
+  /** The course behind a lesson: a person who may not open the course may not read its lessons either. */
+  async assertLessonObjectAccess(lessonId: string, user: CourseScopedUser, need: 'open' | 'edit' = 'open'): Promise<void> {
+    if (!this.objectAccess) return;
+    const lesson = await this.prisma.lesson.findFirst({ where: { id: lessonId, organizationId: user.organizationId }, select: { courseId: true } });
+    if (lesson) await this.assertObjectAccess(lesson.courseId, user, need);
+  }
+
+  private async assertObjectAccess(courseId: string, user: CourseScopedUser, need: 'open' | 'edit'): Promise<void> {
+    if (!this.objectAccess) return;
+    const actor = { id: user.id, organizationId: user.organizationId, roles: user.roles };
+    if (need === 'edit') await this.objectAccess.assertEdit(actor, 'course', courseId);
+    else await this.objectAccess.assertOpen(actor, 'course', courseId);
   }
 
   /**

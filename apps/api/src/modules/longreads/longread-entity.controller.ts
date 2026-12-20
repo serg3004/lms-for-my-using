@@ -1,6 +1,6 @@
 import { editorPresenceSchema } from './longread-editor-leases.js';
 import { longreadCompletionInputSchema, longreadMarkInputSchema } from '@lms/shared/longread-progress';
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, ParseUUIDPipe, Patch, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, ParseUUIDPipe, Patch, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 import { z } from 'zod';
 import { assessmentAnswerSchema } from '@lms/shared/assessment-question-types';
 import { finishLongreadTestSchema, writeLongreadQuestionSchema } from '@lms/shared/longread-exercises';
@@ -20,6 +20,7 @@ import { LongreadVersionsService } from './longread-versions.service.js';
 import { LongreadsService } from './longreads.service.js';
 import { previewCheck } from './longread-preview-check.js';
 import { longreadPositionSchema, longreadPreviewQuerySchema, longreadReaderQuerySchema, saveLongreadSchema } from './longreads.schemas.js';
+import { ObjectAccessGuard, ObjectAccessList, ObjectAccessListInterceptor, ObjectAccessScope } from '../object-access/public.js';
 
 const revisionSchema = z.object({ revision: z.number().int().min(1) }).strict();
 const titleSchema = z.object({ title: z.string().trim().min(1).max(200) }).strict();
@@ -60,6 +61,8 @@ export class LongreadEntityController {
 
   @Get()
   @Roles(...rolePolicies.lessonsCreate)
+  @UseInterceptors(ObjectAccessListInterceptor)
+  @ObjectAccessList('longread')
   list(@Query() query: unknown, @Req() req: AuthenticatedRequest) {
     return this.entities.list(req.currentUser!, listQuerySchema.parse(query));
   }
@@ -101,12 +104,16 @@ export class LongreadEntityController {
 
   @Get(':id')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'open')
   get(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
     return this.entities.get(id, req.currentUser!);
   }
 
   @Patch(':id')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   rename(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
     return this.entities.rename(id, req.currentUser!, titleSchema.parse(body).title);
   }
@@ -114,6 +121,8 @@ export class LongreadEntityController {
   /** PR 598: saves the draft of the longread as a template of the organization (no files, tests, results or people). */
   @Post(':id/template')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   saveAsTemplate(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
     return this.templates.save(req.currentUser!, id, saveTemplateSchema.parse(body));
   }
@@ -121,6 +130,8 @@ export class LongreadEntityController {
   /** PR 593: deleting needs the longread to be out of every course first (take it out with «Disconnect from course»). */
   @Delete(':id')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   remove(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
     return this.entities.remove(id, req.currentUser!);
   }
@@ -128,42 +139,56 @@ export class LongreadEntityController {
   /** PR 637: the archive of the library. Nothing is deleted: the longread, its files and what people did stay. */
   @Post(':id/archive')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   archive(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
     return this.entities.setArchived(req.currentUser!, id, true);
   }
 
   @Post(':id/restore')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   restore(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
     return this.entities.setArchived(req.currentUser!, id, false);
   }
 
   @Post(':id/placements')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   attach(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
     return this.entities.attach(id, req.currentUser!, attachSchema.parse(body));
   }
 
   @Delete(':id/placements/:placementId')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   detach(@Param('id', ParseUUIDPipe) id: string, @Param('placementId', ParseUUIDPipe) placementId: string, @Req() req: AuthenticatedRequest) {
     return this.entities.detach(id, placementId, req.currentUser!);
   }
 
   @Post(':id/editor-presence')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   editorPresence(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
     return this.entities.editorPresence(id, req.currentUser!, editorPresenceSchema.parse(body));
   }
 
   @Get(':id/collaborators')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'open')
   collaborators(@Param('id', ParseUUIDPipe) id: string, @Query('search') search: unknown, @Req() req: AuthenticatedRequest) {
     return this.entities.collaborators(id, req.currentUser!, z.string().trim().max(100).optional().parse(search) ?? '');
   }
 
   @Post(':id/collaborators')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   inviteCollaborator(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
     const { userId } = z.object({ userId: z.uuid() }).strict().parse(body);
     return this.entities.inviteCollaborator(id, req.currentUser!, userId);
@@ -171,6 +196,8 @@ export class LongreadEntityController {
 
   @Get(':id/draft')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'open')
   async getDraft(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
     await this.entities.assertAuthor(id, req.currentUser!);
     return this.longreads.getDraft({ longreadId: id }, req.currentUser!.organizationId);
@@ -178,6 +205,8 @@ export class LongreadEntityController {
 
   @Put(':id/draft')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   async saveDraft(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
     const input = saveLongreadSchema.parse(body);
     await this.entities.assertAuthor(id, req.currentUser!);
@@ -186,6 +215,8 @@ export class LongreadEntityController {
 
   @Post(':id/embed/resolve')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   async resolveEmbed(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
     const { input } = z.object({ input: z.string().trim().min(1).max(8192) }).strict().parse(body);
     await this.entities.assertAuthor(id, req.currentUser!);
@@ -194,6 +225,8 @@ export class LongreadEntityController {
 
   @Post(':id/link-preview')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   async linkPreview(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
     const { url } = z.object({ url: z.string().trim().min(1).max(2048) }).strict().parse(body);
     await this.entities.assertAuthor(id, req.currentUser!);
@@ -202,6 +235,8 @@ export class LongreadEntityController {
 
   @Post(':id/chapters/:chapterId/duplicate')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   async duplicateChapter(@Param('id', ParseUUIDPipe) id: string, @Param('chapterId', ParseUUIDPipe) chapterId: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
     const { revision } = revisionSchema.parse(body);
     await this.entities.assertAuthor(id, req.currentUser!);
@@ -210,6 +245,8 @@ export class LongreadEntityController {
 
   @Get(':id/publish-check')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'open')
   async publishCheck(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
     await this.entities.assertAuthor(id, req.currentUser!);
     return this.versions.publishCheck({ longreadId: id }, req.currentUser!.organizationId);
@@ -217,6 +254,8 @@ export class LongreadEntityController {
 
   @Post(':id/publish')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   async publish(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
     const { revision } = revisionSchema.parse(body);
     await this.entities.assertAuthor(id, req.currentUser!);
@@ -225,6 +264,8 @@ export class LongreadEntityController {
 
   @Post(':id/unpublish')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   async unpublish(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
     await this.entities.assertAuthor(id, req.currentUser!);
     return this.versions.unpublish({ longreadId: id }, req.currentUser!.organizationId, req.currentUser!.id);
@@ -232,6 +273,8 @@ export class LongreadEntityController {
 
   @Get(':id/versions')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'open')
   async listVersions(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
     await this.entities.assertAuthor(id, req.currentUser!);
     return this.versions.listVersions({ longreadId: id }, req.currentUser!.organizationId);
@@ -239,6 +282,8 @@ export class LongreadEntityController {
 
   @Post(':id/versions/:number/restore')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   async restoreVersion(@Param('id', ParseUUIDPipe) id: string, @Param('number', ParseIntPipe) number: number, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
     const { revision } = revisionSchema.parse(body);
     await this.entities.assertAuthor(id, req.currentUser!);
@@ -247,6 +292,8 @@ export class LongreadEntityController {
 
   @Get(':id/preview')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'open')
   async preview(@Param('id', ParseUUIDPipe) id: string, @Query() query: unknown, @Req() req: AuthenticatedRequest) {
     await this.entities.assertAuthor(id, req.currentUser!);
     const parsed = longreadPreviewQuerySchema.parse(query);
@@ -261,6 +308,8 @@ export class LongreadEntityController {
   /** Progress is kept per place: the course named by `courseId`, or on its own when it is left out. */
   @Get(':id/published')
   @Roles(...rolePolicies.lessonsRead)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'open')
   async readPublished(@Param('id', ParseUUIDPipe) id: string, @Query() query: unknown, @Req() req: AuthenticatedRequest) {
     const { courseId, chapter, language } = courseQuerySchema.parse(query);
     return this.reader.read(await this.place(id, courseId, req), req.currentUser!, chapter, language);
@@ -268,6 +317,8 @@ export class LongreadEntityController {
 
   @Put(':id/position')
   @Roles(...rolePolicies.lessonsRead)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   async saveReadingPosition(@Param('id', ParseUUIDPipe) id: string, @Query('courseId', new ParseUUIDPipe({ optional: true })) courseId: string | undefined, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
     return this.reader.position(await this.place(id, courseId, req), req.currentUser!, longreadPositionSchema.parse(body));
   }
@@ -275,24 +326,32 @@ export class LongreadEntityController {
   /** PR 593: the reader's own bookmarks, notes and highlights in this place. Always the signed-in person's own. */
   @Get(':id/marks')
   @Roles(...rolePolicies.lessonsRead)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'open')
   async listMarks(@Param('id', ParseUUIDPipe) id: string, @Query('courseId', new ParseUUIDPipe({ optional: true })) courseId: string | undefined, @Req() req: AuthenticatedRequest) {
     return this.marks.list(await this.place(id, courseId, req), req.currentUser!);
   }
 
   @Put(':id/marks/:blockId')
   @Roles(...rolePolicies.lessonsRead)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   async saveMark(@Param('id', ParseUUIDPipe) id: string, @Param('blockId', ParseUUIDPipe) blockId: string, @Query('courseId', new ParseUUIDPipe({ optional: true })) courseId: string | undefined, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
     return { mark: await this.marks.save(await this.place(id, courseId, req), req.currentUser!, blockId, longreadMarkInputSchema.parse(body)) };
   }
 
   @Delete(':id/marks/:blockId')
   @Roles(...rolePolicies.lessonsRead)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   async deleteMark(@Param('id', ParseUUIDPipe) id: string, @Param('blockId', ParseUUIDPipe) blockId: string, @Query('courseId', new ParseUUIDPipe({ optional: true })) courseId: string | undefined, @Req() req: AuthenticatedRequest) {
     await this.marks.remove(await this.place(id, courseId, req), req.currentUser!, blockId);
   }
 
   @Post(':id/completion')
   @Roles(...rolePolicies.lessonsRead)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   async completeChapter(@Param('id', ParseUUIDPipe) id: string, @Query('courseId', new ParseUUIDPipe({ optional: true })) courseId: string | undefined, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
     return this.reader.complete(await this.place(id, courseId, req), req.currentUser!, longreadCompletionInputSchema.parse(body));
   }
@@ -300,6 +359,8 @@ export class LongreadEntityController {
   /** PR 549: the exercise questions of the longread (its own tests), for authors. */
   @Get(':id/questions')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'open')
   async questions(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
     await this.entities.assertAuthor(id, req.currentUser!);
     return this.questionBank.list({ longreadId: id }, req.currentUser!.organizationId);
@@ -307,6 +368,8 @@ export class LongreadEntityController {
 
   @Post(':id/questions')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   async saveQuestion(@Param('id', ParseUUIDPipe) id: string, @Body() raw: unknown, @Req() req: AuthenticatedRequest) {
     const { revision, question } = z.object({ revision: z.number().int().min(1), question: writeLongreadQuestionSchema }).strict().parse(raw);
     await this.entities.assertAuthor(id, req.currentUser!);
@@ -315,6 +378,8 @@ export class LongreadEntityController {
 
   @Post(':id/exercises/:blockId/preview')
   @Roles(...rolePolicies.lessonsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   async previewExercise(@Param('id', ParseUUIDPipe) id: string, @Param('blockId', ParseUUIDPipe) blockId: string, @Body() raw: unknown, @Req() req: AuthenticatedRequest) {
     const { revision, answer } = z.object({ revision: z.number().int().min(1), answer: assessmentAnswerSchema }).strict().parse(raw);
     await this.entities.assertAuthor(id, req.currentUser!);
@@ -324,6 +389,8 @@ export class LongreadEntityController {
   /** The learner's exercise calls: the place is the course named by `courseId`, or reading on one's own. */
   @Get(':id/exercises')
   @Roles(...rolePolicies.lessonsRead)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'open')
   async exerciseStates(@Param('id', ParseUUIDPipe) id: string, @Query() query: unknown, @Req() req: AuthenticatedRequest) {
     const { version, courseId } = z.object({ version: z.coerce.number().int().min(1), courseId: z.string().uuid().optional() }).strict().parse(query);
     return this.exercises.states(await this.place(id, courseId, req), req.currentUser!, version);
@@ -331,6 +398,8 @@ export class LongreadEntityController {
 
   @Post(':id/exercises/finish')
   @Roles(...rolePolicies.assessmentAttemptsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   async finishExercises(@Param('id', ParseUUIDPipe) id: string, @Query('courseId', new ParseUUIDPipe({ optional: true })) courseId: string | undefined, @Body() raw: unknown, @Req() req: AuthenticatedRequest) {
     const { version, assessmentId } = finishLongreadTestSchema.parse(raw);
     return this.exercises.finish(await this.place(id, courseId, req), req.currentUser!, version, assessmentId);
@@ -338,6 +407,8 @@ export class LongreadEntityController {
 
   @Post(':id/exercises/:blockId/attempts')
   @Roles(...rolePolicies.assessmentAttemptsCreate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   async submitExercise(@Param('id', ParseUUIDPipe) id: string, @Param('blockId', ParseUUIDPipe) blockId: string, @Query('courseId', new ParseUUIDPipe({ optional: true })) courseId: string | undefined, @Body() raw: unknown, @Req() req: AuthenticatedRequest) {
     return this.exercises.submit(await this.place(id, courseId, req), blockId, req.currentUser!, raw);
   }
@@ -345,6 +416,8 @@ export class LongreadEntityController {
   /** The administrator, and a manager for their own team: people (or a group, a department) read the longread again. */
   @Post(':id/progress/reset')
   @Roles(...rolePolicies.usersUpdate)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('longread', 'id', 'edit')
   resetProgress(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
     return this.progress.reset(id, req.currentUser!, resetProgressSchema.parse(body));
   }

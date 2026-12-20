@@ -4,13 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { getCourse } from '../../shared/api/courses.js';
 import { listLessons } from '../../shared/api/lessons.js';
 import type { CourseSummary, LessonSummary } from '../../shared/api/types.js';
+import { useObjectDialogs } from '../../shared/objectAccess/ObjectDialogs.js';
 import { plainText } from '../../shared/RichText.js';
 import { SideDrawer } from '../../shared/SideDrawer.js';
 import { Badge, Button, PageState } from '../../shared/ui.js';
 import { CourseCover } from './CourseCover.js';
 import { courseReadiness, groupModules } from './courseModules.js';
 
-/** Stage 27.5: the course opened beside the list: cover, readiness for publication, modules with lessons. Conditions, access and discussion tabs arrive with their data (27.6, 27.15). */
+/** Stage 27.5: the course opened beside the list: cover, readiness for publication, modules with lessons. Access and discussion (27.15) open as windows from the footer. */
 export function CourseDrawer({ courseId, onClose }: { courseId: string | null; onClose: () => void }) {
   const { t } = useTranslation();
   const [data, setData] = useState<{ course: CourseSummary; lessons: LessonSummary[] } | 'error' | null>(null);
@@ -26,8 +27,13 @@ export function CourseDrawer({ courseId, onClose }: { courseId: string | null; o
   }, [courseId]);
 
   const loaded = data && data !== 'error' ? data : null;
-  return <SideDrawer open={courseId !== null} onClose={onClose} title={loaded?.course.title ?? t('common.courseCover.open', 'Quick view')}
-    footer={courseId ? <Button variant="primary" size="sm" type="button" onClick={() => window.location.assign(`/admin/courses/${courseId}`)}>{t('common.courseCover.openEditor', 'Open the editor')}</Button> : undefined}>
+  const objectDialogs = useObjectDialogs();
+  return <><SideDrawer open={courseId !== null} onClose={onClose} title={loaded?.course.title ?? t('common.courseCover.open', 'Quick view')}
+    footer={courseId ? <>
+      <Button variant="primary" size="sm" type="button" onClick={() => window.location.assign(`/admin/courses/${courseId}`)}>{t('common.courseCover.openEditor', 'Open the editor')}</Button>
+      <Button variant="secondary" size="sm" type="button" onClick={() => objectDialogs.open({ kind: 'access', type: 'course', id: courseId, title: loaded?.course.title ?? '' })}>{t('objectDialogs.tab.access', 'Access')}</Button>
+      <Button variant="secondary" size="sm" type="button" onClick={() => objectDialogs.open({ kind: 'comments', type: 'course', id: courseId, title: loaded?.course.title ?? '' })}>{t('objectDialogs.tab.comments', 'Discussion')}</Button>
+    </> : undefined}>
     {data === null && <PageState variant="loading" message={t('admin.courseBuilder.loading', 'Loading course...')} />}
     {data === 'error' && <PageState variant="error" message={t('admin.courseBuilder.saveError', 'Unable to load.')} />}
     {loaded && <div style={{ display: 'grid', gap: 16 }}>
@@ -51,5 +57,5 @@ export function CourseDrawer({ courseId, onClose }: { courseId: string | null; o
         </div>)}
       </section>
     </div>}
-  </SideDrawer>;
+  </SideDrawer>{objectDialogs.node}</>;
 }

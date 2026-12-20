@@ -1177,3 +1177,10 @@ indexes; no existing row is changed. On application rollback keep the table: the
 Apply `20261219180000_material_projects` before deploying the API. It only creates four empty tables (`material_projects`,
 `material_project_members`, `material_project_items`, `material_project_favorites`) with their indexes and foreign keys; no
 existing row is changed. On application rollback keep the tables: the previous API ignores them.
+
+## Object access and comments migration (stage 27.15)
+
+Apply `20261220150000_object_access_and_comments` before deploying the API. It only creates three empty tables (`object_access`,
+`object_access_members`, `object_comments`) with their indexes and foreign keys; no existing row is changed, and with no row in
+`object_access` every object stays open to everybody who may use its section. On application rollback keep the tables: the
+previous API ignores them (and, ignoring them, would open again what was narrowed to chosen people).

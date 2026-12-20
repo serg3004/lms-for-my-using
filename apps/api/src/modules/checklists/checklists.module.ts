@@ -16,8 +16,9 @@ import { ChecklistPublicController } from './checklist-public.controller.js';
 import { ChecklistPublicService } from './checklist-public.service.js';
 import { ChecklistsController } from './checklists.controller.js';
 import { ChecklistsService } from './checklists.service.js';
+import { ObjectAccessModule } from '../object-access/public.js';
 @Module({
-  imports: [AuthModule, DatabaseModule, UploadModule],
+  imports: [ObjectAccessModule, AuthModule, DatabaseModule, UploadModule],
   controllers: [ChecklistsController, ChecklistFoldersController, ChecklistPublicController],
   providers: [
     ChecklistsService,

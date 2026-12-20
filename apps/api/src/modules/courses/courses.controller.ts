@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import { folderFilterOf } from '../../common/folder-filter.schema.js';
 import { paginationQuerySchema } from '../../common/pagination.schema.js';
@@ -9,6 +9,7 @@ import { OrganizationScopeGuard } from '../auth/public.js';
 import { isLearnerOnly, isOrgWideGrant, Roles, rolePolicies } from '../auth/public.js';
 import { RolesGuard } from '../auth/public.js';
 import { CourseAccessPolicy } from '../course-access/public.js';
+import { ObjectAccessList, ObjectAccessListInterceptor } from '../object-access/public.js';
 import {
   assignCourseInstructorSchema,
   createCourseSchema,
@@ -32,6 +33,8 @@ export class CoursesController {
 
   @Get()
   @Roles(...rolePolicies.coursesRead)
+  @UseInterceptors(ObjectAccessListInterceptor)
+  @ObjectAccessList('course')
   listCourses(@Req() request: AuthenticatedRequest, @Query() query: unknown) {
     const { page, pageSize } = paginationQuerySchema.parse(query);
     const user = request.currentUser!;
@@ -41,6 +44,8 @@ export class CoursesController {
 
   @Get('summary')
   @Roles(...rolePolicies.coursesRead)
+  @UseInterceptors(ObjectAccessListInterceptor)
+  @ObjectAccessList('course')
   listCourseSummaries(@Req() request: AuthenticatedRequest, @Query() query: unknown) {
     const { page, pageSize } = paginationQuerySchema.parse(query);
     const user = request.currentUser!;
@@ -68,7 +73,7 @@ export class CoursesController {
   @Roles(...rolePolicies.coursesCreate)
   async setPrerequisites(@Param('id') courseId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
-    await this.courseAccess.assertCourseAccess(courseId, user);
+    await this.courseAccess.assertCourseAccess(courseId, user, 'edit');
     const { courseIds } = setCoursePrerequisitesSchema.parse(body);
     return this.prerequisites.replace(courseId, user.organizationId, courseIds, user.id);
   }
@@ -104,7 +109,7 @@ export class CoursesController {
   @Roles(...rolePolicies.coursesCreate)
   async updateCourse(@Param('id') courseId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     const input: UpdateCourseInput = updateCourseSchema.parse(body);
-    await this.courseAccess.assertCourseAccess(courseId, request.currentUser!);
+    await this.courseAccess.assertCourseAccess(courseId, request.currentUser!, 'edit');
     return this.coursesService.updateCourse(courseId, request.currentUser!.organizationId, input, request.currentUser!.id);
   }
 
@@ -112,14 +117,14 @@ export class CoursesController {
   @Roles(...rolePolicies.coursesCreate)
   async updateCourseStatus(@Param('id') courseId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     const input = updateCourseStatusSchema.parse(body);
-    await this.courseAccess.assertCourseAccess(courseId, request.currentUser!);
+    await this.courseAccess.assertCourseAccess(courseId, request.currentUser!, 'edit');
     return this.coursesService.updateCourseStatus(courseId, request.currentUser!.organizationId, input.status, request.currentUser!.id);
   }
 
   @Delete(':id')
   @Roles(...rolePolicies.coursesCreate)
   async deleteCourse(@Param('id') courseId: string, @Req() request: AuthenticatedRequest) {
-    await this.courseAccess.assertCourseAccess(courseId, request.currentUser!);
+    await this.courseAccess.assertCourseAccess(courseId, request.currentUser!, 'edit');
     return this.coursesService.deleteCourse(courseId, request.currentUser!.organizationId, request.currentUser!.id);
   }
 
@@ -136,7 +141,7 @@ export class CoursesController {
   async addInstructor(@Param('id') courseId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
     const input = assignCourseInstructorSchema.parse(body);
-    await this.courseAccess.assertCourseAccess(courseId, user);
+    await this.courseAccess.assertCourseAccess(courseId, user, 'edit');
     return this.coursesService.addInstructor(courseId, user.organizationId, input);
   }
 
@@ -148,7 +153,7 @@ export class CoursesController {
     @Req() request: AuthenticatedRequest,
   ) {
     const user = request.currentUser!;
-    await this.courseAccess.assertCourseAccess(courseId, user);
+    await this.courseAccess.assertCourseAccess(courseId, user, 'edit');
     return this.coursesService.removeInstructor(courseId, user.organizationId, instructorId);
   }
 }

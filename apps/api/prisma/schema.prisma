@@ -452,6 +452,8 @@ model Organization {
   reportRuns                 ReportRun[]
   biAccessTokens             BiAccessToken[]
   materialProjects           MaterialProject[]
+  objectAccess               ObjectAccess[]
+  objectComments             ObjectComment[]
   assignmentRuleRuns         AssignmentRuleRun[]
   competencyCourses          CompetencyCourse[]
   positionCompetencies       PositionCompetency[]
@@ -531,6 +533,8 @@ model User {
   assignmentRuleGrants AssignmentRuleGrant[] @relation("AssignmentRuleGrantUser")
   materialProjectMemberships MaterialProjectMember[]
   materialProjectFavorites   MaterialProjectFavorite[]
+  objectAccessMemberships    ObjectAccessMember[]
+  objectComments             ObjectComment[]
   id                         String                     @id @default(uuid()) @db.Uuid
   organizationId             String                     @map("organization_id") @db.Uuid
   email                      String
@@ -3467,4 +3471,55 @@ model MaterialProjectFavorite {
 
   @@id([userId, itemId])
   @@map("material_project_favorites")
+}
+
+/// Stage 27.15: who may open and change one object. `targetType`: course, checklist, longread, assessment or department.
+/// `mode`: `all` = everybody who may use the section (the default, and the same as having no row), `selected` = only the listed people (and administrators).
+model ObjectAccess {
+  id             String               @id @default(uuid()) @db.Uuid
+  organizationId String               @map("organization_id") @db.Uuid
+  targetType     String               @map("target_type")
+  targetId       String               @map("target_id") @db.Uuid
+  mode           String               @default("all")
+  updatedById    String?              @map("updated_by_id") @db.Uuid
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime             @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  members        ObjectAccessMember[]
+
+  @@unique([organizationId, targetType, targetId])
+  @@index([organizationId, targetType, mode])
+  @@map("object_access")
+}
+
+/// `level`: `view` (open) or `edit` (open and change).
+model ObjectAccessMember {
+  id        String       @id @default(uuid()) @db.Uuid
+  accessId  String       @map("access_id") @db.Uuid
+  userId    String       @map("user_id") @db.Uuid
+  level     String
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  access    ObjectAccess @relation(fields: [accessId], references: [id], onDelete: Cascade)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([accessId, userId])
+  @@index([userId])
+  @@map("object_access_members")
+}
+
+/// Stage 27.15: a note under a course, a library item or a department (the «Обсуждение» window). Staff only.
+model ObjectComment {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  targetType     String       @map("target_type")
+  targetId       String       @map("target_id") @db.Uuid
+  authorId       String       @map("author_id") @db.Uuid
+  body           String
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  deletedAt      DateTime?    @map("deleted_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  author         User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, targetType, targetId, createdAt])
+  @@map("object_comments")
 }

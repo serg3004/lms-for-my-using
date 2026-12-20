@@ -2988,3 +2988,21 @@ html .rs-help li { padding: 10px 0; border-bottom: 1px solid var(--color-border)
 .shell-search__hint { position: absolute; left: 40px; right: 10px; overflow: hidden; color: var(--color-text-muted); font-size: 14px; white-space: nowrap; text-overflow: ellipsis; pointer-events: none; }
 html .shell-search__input { position: relative; z-index: 1; }
 @media (max-width: 1280px) { .shell-search__hint { display: none; } }
+
+/* Stage 27.15: windows «Доступ к объекту», «Обсуждение», «История изменений». */
+.obj-access { display: grid; gap: 12px; margin-top: 12px; }
+.obj-access__found, .obj-access__list, .obj-comments { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.obj-access__found button { display: grid; width: 100%; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); color: var(--color-text); font: inherit; text-align: left; cursor: pointer; }
+.obj-access__found small, .obj-access__list small { display: block; color: var(--color-text-muted); }
+.obj-access__list li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 10px; }
+.obj-access__list li > span { flex: 1 1 auto; min-width: 0; }
+.obj-access__list button { border: 0; background: transparent; color: var(--color-text-muted); font-size: 20px; cursor: pointer; }
+.obj-comments { max-height: 280px; overflow: auto; margin-bottom: 12px; }
+.obj-comments li { padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 10px; }
+.obj-comments p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.obj-comments__head { display: flex; justify-content: space-between; gap: 12px; color: var(--color-text-muted); font-size: 13px; }
+.obj-comments__delete { margin-top: 4px; border: 0; background: transparent; color: var(--color-text-muted); font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; }
+.obj-history { max-height: 60vh; overflow: auto; }
+.obj-history table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.obj-history th { padding: 8px 12px; text-align: left; color: var(--color-text-muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; background: var(--color-surface-muted); }
+.obj-history td { padding: 10px 12px; border-top: 1px solid var(--color-border); }

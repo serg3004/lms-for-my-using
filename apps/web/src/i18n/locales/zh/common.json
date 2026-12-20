@@ -1,4 +1,61 @@
 {
+  "objectDialogs": {
+    "menu": {
+      "access": "访问权限…",
+      "comments": "讨论",
+      "history": "变更历史"
+    },
+    "tab": {
+      "access": "访问权限",
+      "comments": "讨论"
+    },
+    "access": {
+      "title": "对象的访问权限",
+      "hint": "默认情况下，所有有权使用该栏目的人都可以打开此对象。也可以限定为选定的人员。",
+      "all": "所有有权使用该栏目的人",
+      "selected": "仅限选定的人员",
+      "add": "添加人员",
+      "searchHint": "姓名或电子邮件",
+      "noMembers": "尚未选择任何人：只有管理员能看到此对象。",
+      "view": "可打开",
+      "edit": "可修改",
+      "levelOf": "权限级别：{{name}}",
+      "remove": "移除：{{name}}",
+      "readOnly": "您可以打开此对象，但只有有权修改它的人才能更改访问权限。"
+    },
+    "loading": "加载中…",
+    "loadError": "无法加载。",
+    "saveError": "无法保存，请稍后再试。",
+    "done": "完成",
+    "close": "关闭",
+    "comments": {
+      "title": "讨论",
+      "empty": "暂无评论，来写第一条吧。",
+      "new": "新评论",
+      "placeholder": "需要修改或说明的内容",
+      "send": "发送"
+    },
+    "history": {
+      "title": "变更历史",
+      "empty": "此对象尚无任何记录。",
+      "when": "时间",
+      "who": "操作人",
+      "what": "操作内容",
+      "access": "更改了访问权限",
+      "commentAdded": "发表了评论",
+      "commentDeleted": "删除了评论",
+      "verb": {
+        "created": "创建",
+        "updated": "修改",
+        "deleted": "删除",
+        "archived": "归档",
+        "restored": "恢复",
+        "published": "发布",
+        "attached": "关联",
+        "detached": "取消关联"
+      }
+    }
+  },
   "questionBank": {
     "detach": "为此测验创建副本",
     "title": "题库",
@@ -1211,6 +1268,7 @@
       }
     },
     "courses": {
+      "cardActions": "操作：{{title}}",
       "longreadSettings": "长文设置",
       "tabs": {
         "courses": "课程",

@@ -11,6 +11,7 @@ import { StandaloneAssessmentDialog } from './assessment-builder/StandaloneAsses
 import { AssessmentLibrary, type AssessmentLibraryActions } from './assessment-builder/AssessmentLibrary.js';
 import { FolderCreateMenu } from '../shared/folders/FolderCreateMenu.js';
 import { canAddSubfolder } from '../shared/folders/folderTree.js';
+import { useObjectDialogs } from '../shared/objectAccess/ObjectDialogs.js';
 import { useAssessmentFolders } from './assessment-builder/useAssessmentFolders.js';
 import { useAssessmentBuilder } from './assessment-builder/useAssessmentBuilder.js';
 
@@ -90,6 +91,7 @@ export function AdminAssessmentBuilderPage() {
     window.location.assign(`/admin/assessments/${encodeURIComponent(assessment.id)}/edit?${params}`);
   }
 
+  const objectDialogs = useObjectDialogs();
   function renderActions(assessment: AssessmentListRow, move?: () => void) {
     const standalone = assessment.courseId === null && assessment.status === 'published';
     const manage = () => { setManagedAssessment(assessment); standaloneDialogRef.current?.showModal(); };
@@ -110,6 +112,7 @@ export function AdminAssessmentBuilderPage() {
           ? <button type="button" role="menuitem" onClick={() => window.location.assign(`/admin/assessments/analytics/${encodeURIComponent(assessment.id)}`)}>{t('surveyReport.open')}</button>
           : <button type="button" role="menuitem" onClick={() => setResultsAssessment(assessment)}>{t('admin.results.assessmentResultsTitle')}</button>}
         <button type="button" role="menuitem" onClick={() => void copyAssessment(assessment)}>{t('admin.checklists.copy')}</button>
+        {objectDialogs.menuItems('assessment', assessment.id, assessment.title)}
         {move && <button type="button" role="menuitem" onClick={move}>{t('admin.checklists.folders.moveOpen')}</button>}
         {standalone && <button type="button" role="menuitem" onClick={manage}>{t('assessments.standalone.manage')}</button>}
         {assessment.status !== 'archived' && <button type="button" role="menuitem" onClick={() => void updateStatus(assessment.id, 'archived')}>{t('admin.checklists.action.archive')}</button>}
@@ -216,5 +219,6 @@ export function AdminAssessmentBuilderPage() {
       onConfirm={() => void confirmDelete()}
       onCancel={() => setDeleteTarget(null)}
     />
+    {objectDialogs.node}
   </AdminPageLayout>;
 }

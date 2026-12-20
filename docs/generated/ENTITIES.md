@@ -100,6 +100,9 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `MessageDelivery` |
 | `MultipartUpload` |
 | `Notification` |
+| `ObjectAccess` |
+| `ObjectAccessMember` |
+| `ObjectComment` |
 | `OrgExternalReference` |
 | `OrgStructureEvent` |
 | `OrgStructureImportPreview` |

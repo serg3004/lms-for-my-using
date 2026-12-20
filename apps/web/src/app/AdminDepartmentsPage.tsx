@@ -38,6 +38,7 @@ import { DepartmentPlaceFields } from './admin-departments/DepartmentPlaceFields
 import { AdminPageLayout, AdminSectionCard, ConfirmDialog, FormField, OrgStructurePageHeader, useOrgStructureCounts, type AdminNavItem } from '../shared/adminPage.js';
 import { clearFieldError, hasValidationErrors, type FormValidationErrors } from '../shared/formValidation.js';
 import { Badge, Button, EmptyState, PageState } from '../shared/ui.js';
+import { useObjectDialogs } from '../shared/objectAccess/ObjectDialogs.js';
 import { DepartmentTree } from './admin-departments/DepartmentTree.js';
 import {
   ancestorIdsToExpand,
@@ -696,6 +697,7 @@ export function AdminDepartmentsPage() {
     }
   }
 
+  const objectDialogs = useObjectDialogs();
   if (loadState.status === 'loading') {
     return (
       <main className="admin-state">
@@ -846,6 +848,17 @@ export function AdminDepartmentsPage() {
                 <a className="admin-btn admin-btn--sm admin-btn--secondary" href={`/admin/departments/${encodeURIComponent(selected.id)}/users`}>
                   {t('admin.departments.viewUsers', 'Users')}
                 </a>
+                <button className="admin-btn admin-btn--sm admin-btn--secondary" type="button" onClick={() => objectDialogs.open({ kind: 'access', type: 'department', id: selected.id, title: selected.name })}>
+                  {t('objectDialogs.menu.access', 'Access…')}
+                </button>
+                <button className="admin-btn admin-btn--sm admin-btn--secondary" type="button" onClick={() => objectDialogs.open({ kind: 'comments', type: 'department', id: selected.id, title: selected.name })}>
+                  {t('objectDialogs.menu.comments', 'Discussion')}
+                </button>
+                {currentUser?.roles.includes('admin') ? (
+                  <button className="admin-btn admin-btn--sm admin-btn--secondary" type="button" onClick={() => objectDialogs.open({ kind: 'history', type: 'department', id: selected.id, title: selected.name })}>
+                    {t('objectDialogs.menu.history', 'Change history')}
+                  </button>
+                ) : null}
               </div>
 
               <section className="admin-membership-section">
@@ -1161,6 +1174,7 @@ export function AdminDepartmentsPage() {
         onConfirm={() => void handleArchiveConfirmed()}
         onCancel={() => setArchiveTarget(null)}
       />
+      {objectDialogs.node}
     </AdminPageLayout>
   );
 }

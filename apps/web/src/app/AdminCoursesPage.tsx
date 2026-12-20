@@ -22,6 +22,7 @@ import {
   type CourseInstructor,
 } from '../shared/api/courses.js';
 import { formatUserName, usersAvailableToAdd } from './admin-courses/model.js';
+import { useObjectDialogs } from '../shared/objectAccess/ObjectDialogs.js';
 import { FolderCreateMenu } from '../shared/folders/FolderCreateMenu.js';
 import { FolderLibraryTable, type FolderLibraryActions } from '../shared/folders/FolderLibraryTable.js';
 import { canAddSubfolder } from '../shared/folders/folderTree.js';
@@ -248,6 +249,7 @@ export function AdminCoursesPage() {
     }
   }
 
+  const objectDialogs = useObjectDialogs();
   if (pageState.status === 'loading') {
     return (
       <main className="admin-state">
@@ -304,6 +306,7 @@ export function AdminCoursesPage() {
           <button onClick={() => setDrawerId(course.id)} role="menuitem" type="button">{t('common.courseCover.open', 'Quick view')}</button>
           <button onClick={() => void openInstructorsDialog(course)} role="menuitem" type="button">{t('admin.courses.instructors', 'Instructors')}</button>
           <button onClick={() => window.location.assign(`/admin/courses/${course.id}`)} role="menuitem" type="button">{t('common.edit', 'Edit')}</button>
+          {objectDialogs.menuItems('course', course.id, course.title)}
           <button className="ds-menu__danger" onClick={() => setDeletingId(course.id)} role="menuitem" type="button">{t('common.delete', 'Delete')}</button>
         </MoreMenu>
       </div>
@@ -375,6 +378,7 @@ export function AdminCoursesPage() {
           <Button variant="ghost" size="sm" type="button" onClick={() => void openInstructorsDialog(course)}>
             {t('admin.courses.instructors', 'Instructors')}
           </Button>
+          <MoreMenu label={t('admin.courses.cardActions', 'Actions: {{title}}', { title: course.title })}>{objectDialogs.menuItems('course', course.id, course.title)}</MoreMenu>
           <Button variant="ghost" size="sm" type="button" onClick={() => window.location.assign(`/admin/courses/${course.id}`)}>
             ✏ {t('common.edit', 'Edit')}
           </Button>
@@ -596,6 +600,7 @@ export function AdminCoursesPage() {
         onCancel={() => setDeletingId(null)}
       />
       <CourseDrawer courseId={drawerId} onClose={() => setDrawerId(null)} />
+      {objectDialogs.node}
     </AdminPageLayout>
   );
 }

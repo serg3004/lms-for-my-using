@@ -36,7 +36,7 @@ export type LibraryRow = { kind: 'folder'; key: string; folder: ChecklistFolder 
 
 export function ChecklistTable({ rows, statusLabels, scoringModeLabels, onStatusChange, onEdit, onCopy, onDelete, folders, onMove, selectedKeys, onSelectionChange, batchActions,
   childFolders, allSheets, showFolderPath, onOpenFolder, onRenameFolder, onMoveFolder, onDeleteFolder, onMoveSelection, onDeleteSelection, onCreateFolder, onCreateChecklist, onDropToFolder, canCreateFolder = true,
-  emptyMessage, sort, onSortChange, t }: {
+  emptyMessage, sort, onSortChange, extraMenuItems, t }: {
   rows: ChecklistSummary[];
   statusLabels: Record<ChecklistStatus, string>;
   scoringModeLabels: Record<ChecklistScoringMode, string>;
@@ -69,6 +69,8 @@ export function ChecklistTable({ rows, statusLabels, scoringModeLabels, onStatus
   onDropToFolder?: (checklist: ChecklistSummary, folderId: string) => void;
   onCreateChecklist?: () => void;
   canCreateFolder?: boolean;
+  /** Stage 27.15: more entries of the row menu of a checklist («Доступ…», «Обсуждение», «История изменений»). */
+  extraMenuItems?: (checklist: ChecklistSummary) => ReactNode;
   emptyMessage?: string;
   sort?: DataTableSort;
   onSortChange?: (sort: DataTableSort) => void;
@@ -179,6 +181,7 @@ export function ChecklistTable({ rows, statusLabels, scoringModeLabels, onStatus
           <button onClick={() => void onCopy(checklist)} role="menuitem" type="button">{t('admin.checklists.copy', 'Copy')}</button>
           {checklist.status !== 'archived' && <button onClick={() => void onStatusChange(checklist, 'archived')} role="menuitem" type="button">{t('admin.checklists.action.archive', 'Archive')}</button>}
           {onMove && <button onClick={() => onMove(checklist)} role="menuitem" type="button">{t('admin.checklists.folders.moveOpen', 'Move to folder…')}</button>}
+          {extraMenuItems?.(checklist)}
           <button onClick={() => onDelete(checklist)} role="menuitem" type="button">{t('admin.checklists.delete', 'Delete')}</button>
         </>
       ),
@@ -286,6 +289,7 @@ export function ChecklistTable({ rows, statusLabels, scoringModeLabels, onStatus
                 </button>
               )}
               {onMove && <button onClick={() => onMove(checklist)} role="menuitem" type="button">{t('admin.checklists.folders.moveOpen', 'Move to folder…')}</button>}
+              {extraMenuItems?.(checklist)}
               <button onClick={() => onDelete(checklist)} role="menuitem" type="button">{t('admin.checklists.delete', 'Delete')}</button>
             </Menu>
           </div>
