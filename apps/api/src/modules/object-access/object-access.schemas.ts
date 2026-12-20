@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const objectTypes = ['course', 'checklist', 'longread', 'assessment', 'department'] as const;
+const objectTypes = ['course', 'checklist', 'longread', 'assessment', 'department'] as const;
 export type ObjectType = (typeof objectTypes)[number];
 
 export const objectTypeSchema = z.enum(objectTypes);
