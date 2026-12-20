@@ -13,12 +13,18 @@ const PATHS: Record<CourseIcon, string> = {
 };
 
 /** Stage 27.5: the cover of a course card, a palette colour and an icon (the default look when both are empty). */
-export function CourseCover({ color, icon, height = 56 }: { color?: string | null; icon?: string | null; height?: number }) {
+export function CourseCover({ color, icon, height = 56, large = false }: { color?: string | null; icon?: string | null; height?: number; large?: boolean }) {
   const tone = (COURSE_COLORS as readonly string[]).includes(color ?? '') ? (color as FolderColor) : 'purple';
   const path = PATHS[(COURSE_ICONS as readonly string[]).includes(icon ?? '') ? (icon as CourseIcon) : 'book'];
   return <div aria-hidden="true" className={`folder-glyph--${tone}`} style={{
-    height, display: 'grid', placeItems: 'center', color: 'var(--color-folder)',
-    background: 'color-mix(in srgb, var(--color-folder) 16%, var(--color-surface))',
+    height, display: 'grid', placeItems: 'center',
+    ...(large ? {
+      color: '#fff',
+      background: 'linear-gradient(135deg, color-mix(in srgb, var(--color-folder) 88%, #000), color-mix(in srgb, var(--color-folder) 60%, #fff))',
+    } : {
+      color: 'var(--color-folder)',
+      background: 'color-mix(in srgb, var(--color-folder) 16%, var(--color-surface))',
+    }),
   }}>
     <svg width={Math.round(height * 0.5)} height={Math.round(height * 0.5)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={path} /></svg>
   </div>;

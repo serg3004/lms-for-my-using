@@ -9,7 +9,9 @@ import { filterLessons, parseLessonOrder } from './admin-lessons/model.js';
 import { lessonSlug } from '../shared/lessonSlug.js';
 import { AdminPageHeader, AdminPageLayout, FormField, type AdminNavItem } from '../shared/adminPage.js';
 import { clearFieldError, hasValidationErrors, validateRequiredFields, type FormValidationErrors } from '../shared/formValidation.js';
-import { Badge, Button, EmptyState, PageState, SearchInput, Toolbar } from '../shared/ui.js';
+import { Badge, Button, DataTable, EmptyState, PageState, SearchInput, type Column } from '../shared/ui.js';
+import { IconTile, LineIcon, type LineIconName } from '../shared/lineIcons.js';
+import { PageTabs } from '../shared/libraryChrome.js';
 import type { PaginatedResponse } from '../shared/api/types.js';
 import { OrganizationLongreadSettings, useOrganizationLongreads } from '../features/longread-settings/OrganizationLongreadSettings.js';
 import { useSession } from '../shared/session.js';
@@ -35,6 +37,17 @@ type LessonType = 'video' | 'text' | 'test' | 'checklist' | 'workplace_check' | 
 
 const LESSON_STATUSES: LessonStatus[] = ['draft', 'published', 'archived'];
 const LESSON_TYPES: LessonType[] = ['video', 'text', 'test', 'checklist', 'workplace_check', 'photo', 'practical', 'longread'];
+
+const LESSON_TYPE_ICON: Record<LessonType, { icon: LineIconName; tone: 'violet' | 'blue' | 'green' | 'amber' | 'red' | 'teal' | 'pink' }> = {
+  video: { icon: 'video', tone: 'red' },
+  text: { icon: 'file', tone: 'violet' },
+  test: { icon: 'checkCircle', tone: 'blue' },
+  checklist: { icon: 'clipboard', tone: 'teal' },
+  workplace_check: { icon: 'shield', tone: 'amber' },
+  photo: { icon: 'camera', tone: 'pink' },
+  practical: { icon: 'edit', tone: 'green' },
+  longread: { icon: 'layers', tone: 'teal' },
+};
 
 const LESSON_TYPE_LABEL_KEYS: Record<LessonType, string> = {
   video: 'typeVideo',
@@ -64,6 +77,8 @@ export function AdminLessonsPage() {
   const { currentUser } = useSession();
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<'all' | LessonType>('all');
+  const [courseFilter, setCourseFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | LessonStatus>('all');
 
   const createDialogRef = useRef<HTMLDialogElement>(null);
   const [showCreate, setShowCreate] = useState(false);
@@ -251,7 +266,44 @@ export function AdminLessonsPage() {
     );
   }
 
-  const filteredLessons = filterLessons(loadState.data.lessons, search, typeFilter);
+  const byOther = loadState.data.lessons.filter((lesson) => (courseFilter === 'all' || lesson.courseId === courseFilter) && (statusFilter === 'all' || lesson.status === statusFilter));
+  const typeCounts = new Map<string, number>();
+  for (const lesson of filterLessons(byOther, search, 'all')) typeCounts.set(lesson.type, (typeCounts.get(lesson.type) ?? 0) + 1);
+  const totalCount = [...typeCounts.values()].reduce((sum, value) => sum + value, 0);
+  const filteredLessons = filterLessons(byOther, search, typeFilter);
+  const lessonColumns: Column<Lesson>[] = [
+    {
+      key: 'lesson',
+      priority: 'primary',
+      label: t('admin.lessons.col.lesson', 'Lesson'),
+      render: (lesson) => {
+        const look = LESSON_TYPE_ICON[lesson.type as LessonType] ?? LESSON_TYPE_ICON.text;
+        return (
+          <div className="lesson-cell">
+            <IconTile name={look.icon} size={40} tone={look.tone} />
+            <div>
+              <button className="lesson-cell__title" onClick={() => openEditDialog(lesson)} type="button">{lesson.title}</button>
+              <div className="td-meta">{lesson.slug}</div>
+            </div>
+          </div>
+        );
+      },
+    },
+    { key: 'course', priority: 'primary', label: t('admin.lessons.course', 'Course'), render: (lesson) => lesson.course.title },
+    { key: 'type', priority: 'secondary', label: t('admin.lessons.fieldType', 'Type'), render: (lesson) => <Badge>{lessonTypeLabel(t, lesson.type)}</Badge> },
+    {
+      key: 'status',
+      priority: 'secondary',
+      label: t('admin.lessons.col.status', 'Status'),
+      render: (lesson) => <Badge variant={lesson.status === 'published' ? 'published' : lesson.status === 'archived' ? 'neutral' : 'draft'}>{t(`admin.courses.status.${lesson.status}`, lesson.status)}</Badge>,
+    },
+    {
+      key: 'actions',
+      priority: 'secondary',
+      label: '',
+      render: (lesson) => <Button onClick={() => openEditDialog(lesson)} size="sm" type="button" variant="ghost"><LineIcon name="edit" size={16} /> {t('common.edit', 'Edit')}</Button>,
+    },
+  ];
   const longreadEnabled = longreads.enabled;
 
   const navItems: AdminNavItem[] = [
@@ -265,6 +317,7 @@ export function AdminLessonsPage() {
       sidebarLabel={t('admin.navLink', 'Admin')}
       navItems={navItems}
     >
+      <PageTabs items={[{ href: '/admin/lessons', label: t('admin.lessons.tabs.tasks'), current: true }, { href: '/admin/analytics', label: t('admin.lessons.tabs.analytics') }]} />
       <AdminPageHeader
         eyebrow={t('admin.lessons.eyebrow', 'Learning content')}
         title={t('admin.lessons.title', 'Lessons')}
@@ -276,46 +329,49 @@ export function AdminLessonsPage() {
         }
       />
 
-      <Toolbar
-        left={
-          <SearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder={t('admin.lessons.searchPlaceholder', 'Find lesson')}
-          />
-        }
-        right={
-          <select
-            className="admin-status-select"
-            aria-label={t('admin.lessons.fieldType', 'Type')}
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value as 'all' | LessonType)}
-          >
-            <option value="all">{t('admin.lessons.allTypes', 'All types')}</option>
-            {selectableTypes(longreadEnabled).map((lessonType) => (
-              <option key={lessonType} value={lessonType}>
-                {lessonTypeLabel(t, lessonType)}
-              </option>
-            ))}
-          </select>
-        }
-      />
+      <div className="lib-toolbar">
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder={t('admin.lessons.searchPlaceholder', 'Find lesson')}
+        />
+        <select aria-label={t('admin.lessons.course', 'Course')} className="lib-select" onChange={(e) => setCourseFilter(e.target.value)} value={courseFilter}>
+          <option value="all">{t('admin.lessons.allCourses', 'All courses')}</option>
+          {loadState.data.courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
+        </select>
+        <select aria-label={t('admin.lessons.col.status', 'Status')} className="lib-select" onChange={(e) => setStatusFilter(e.target.value as 'all' | LessonStatus)} value={statusFilter}>
+          <option value="all">{t('admin.courses.allStatuses', 'All statuses')}</option>
+          {LESSON_STATUSES.map((status) => <option key={status} value={status}>{t(`admin.courses.status.${status}`, status)}</option>)}
+        </select>
+      </div>
 
-      <OrganizationLongreadSettings feature={longreads} />
+      <div aria-label={t('admin.lessons.fieldType', 'Type')} className="lib-chips" role="group">
+        <button aria-pressed={typeFilter === 'all'} className="lib-chip" onClick={() => setTypeFilter('all')} type="button">
+          {t('admin.lessons.allTypes', 'All types')} <span>{totalCount}</span>
+        </button>
+        {selectableTypes(longreadEnabled).map((lessonType) => (
+          <button aria-pressed={typeFilter === lessonType} className="lib-chip" key={lessonType} onClick={() => setTypeFilter(lessonType)} type="button">
+            <LineIcon name={LESSON_TYPE_ICON[lessonType].icon} size={16} /> {lessonTypeLabel(t, lessonType)} <span>{typeCounts.get(lessonType) ?? 0}</span>
+          </button>
+        ))}
+      </div>
 
       {filteredLessons.length === 0 ? (
         <EmptyState message={t('admin.lessons.noResults', 'No lessons found.')} />
       ) : (
-        <div className="admin-lesson-grid">
-          {filteredLessons.map((lesson) => (
-            <button key={lesson.id} type="button" className="admin-lesson-card" onClick={() => openEditDialog(lesson)}>
-              <Badge>{lessonTypeLabel(t, lesson.type)}</Badge>
-              <h3>{lesson.title}</h3>
-              <p>{lesson.course.title}</p>
-            </button>
-          ))}
-        </div>
+        <DataTable
+          columns={lessonColumns}
+          keyExtractor={(lesson) => lesson.id}
+          label={t('admin.lessons.title', 'Lessons')}
+          responsiveDetails={{ label: t('courses.details'), expandLabel: (lesson) => `${t('courses.details')}: ${lesson.title}`, collapseLabel: (lesson) => `${t('courses.details')}: ${lesson.title}` }}
+          rows={filteredLessons}
+        />
       )}
+
+      <details className="lib-settings" open>
+        <summary>{t('admin.courses.longreadSettings', 'Longread settings')}</summary>
+        <OrganizationLongreadSettings feature={longreads} />
+      </details>
 
       <dialog ref={createDialogRef} className="admin-dialog" onClose={() => setShowCreate(false)}>
         <header className="admin-dialog__header">

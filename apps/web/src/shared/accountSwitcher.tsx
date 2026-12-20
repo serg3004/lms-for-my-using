@@ -43,7 +43,7 @@ export function getAvailableRoles(roles: UserRole[]): UserRole[] {
   return ROLE_ORDER.filter((role) => role === 'learner' || roles.includes(role));
 }
 
-export function AccountSwitcher() {
+export function AccountSwitcher({ compact = false }: { compact?: boolean } = {}) {
   const { t } = useTranslation();
   const session = useOptionalSession();
   const [fallbackRoles, setFallbackRoles] = useState<UserRole[] | null>(null);
@@ -64,7 +64,15 @@ export function AccountSwitcher() {
   const activeRole = getActiveRole(typeof window !== 'undefined' ? window.location.pathname : '');
 
   return (
-    <Menu buttonClassName="account-switcher__btn" className="account-switcher" label={t('accountSwitcher.button')}>
+    <Menu
+      align={compact ? 'end' : 'start'}
+      ariaLabel={compact ? t('accountSwitcher.button') : undefined}
+      buttonClassName="account-switcher__btn"
+      className="account-switcher"
+      label={compact ? (
+        <svg aria-hidden="true" fill="none" height="20" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="20"><path d="M7 7h13l-3-3M17 17H4l3 3" /></svg>
+      ) : t('accountSwitcher.button')}
+    >
         <div className="account-switcher__menu">
           {available.map((role) => (
             <a

@@ -342,8 +342,6 @@ export function AdminResultsCertificatesPage() {
         }
       />
 
-      <AnalyticsFieldFilter value={fieldFilters} onChange={setFieldFilters} groupBy={groupByField} onGroupBy={setGroupByField} />
-
       {(() => {
         const counts = loadState.data.reportsCounts;
         const avgCompletion =
@@ -361,6 +359,8 @@ export function AdminResultsCertificatesPage() {
           </StatsGrid>
         );
       })()}
+
+      <AnalyticsFieldFilter value={fieldFilters} onChange={setFieldFilters} groupBy={groupByField} onGroupBy={setGroupByField} />
 
       <Tabs
         idPrefix="results"
@@ -385,7 +385,7 @@ export function AdminResultsCertificatesPage() {
                 {buckets.map((count, index) => (
                   <span key={index} title={`${index * 10}–${index === 9 ? 100 : index * 10 + 9}%: ${count}`}>
                     <b>{count}</b>
-                    <i className={index < 7 ? 'rs-hist__low' : undefined} style={{ height: `${Math.max(3, Math.round((count / maxBucket) * 110))}px` }} />
+                    <i className={index < 7 ? 'rs-hist__low' : undefined} style={{ height: `${Math.max(3, Math.round((count / maxBucket) * 140))}px` }} />
                     <em>{index * 10}</em>
                   </span>
                 ))}

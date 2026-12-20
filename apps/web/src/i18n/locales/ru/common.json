@@ -1100,6 +1100,15 @@
     },
     "navLink": "Админ",
     "eyebrow": "Администратор",
+    "shell": {
+      "searchLabel": "Быстрый переход по страницам",
+      "brandSub": "Учебная платформа",
+      "search": "Поиск по всему",
+      "searchEmpty": "Ничего не найдено",
+      "settings": "Настройки",
+      "account": "Профиль",
+      "role": "Администратор"
+    },
     "sidebarLabel": "Навигация администратора",
     "nav": {
       "reviews": "Проверка работ",
@@ -1202,6 +1211,11 @@
       }
     },
     "courses": {
+      "longreadSettings": "Настройки лонгридов",
+      "tabs": {
+        "courses": "Курсы",
+        "analytics": "Аналитика"
+      },
       "createMenu": { "course": "Курс" },
       "eyebrow": "Учебный контент",
       "title": "Курсы",
@@ -1250,6 +1264,10 @@
       "addInstructor": "Добавить"
     },
     "users": {
+      "kpi": {
+        "all": "Всего",
+        "kpiLabel": "Статусы пользователей"
+      },
       "moreActions": "Ещё действия: {{name}}",
       "fieldDepartment": "Подразделение",
       "noDepartmentOption": "— Без подразделения —",
@@ -1370,6 +1388,11 @@
       "close": "Закрыть"
     },
     "lessons": {
+      "allCourses": "Все курсы",
+      "tabs": {
+        "tasks": "Задания",
+        "analytics": "Аналитика"
+      },
       "eyebrow": "Учебный контент",
       "sessionExpired": "Сессия истекла. Войдите снова.",
       "loadError": "Не удалось загрузить задания.",
@@ -1392,6 +1415,7 @@
       "create": "Создать черновик",
       "lessonsTitle": "Уроки",
       "col": {
+        "lesson": "Задание",
         "title": "Название",
         "slug": "Slug",
         "status": "Статус"
@@ -5208,6 +5232,18 @@
     }
   },
   "common": {
+    "edit": "Изменить",
+    "delete": "Удалить",
+    "lib": {
+      "cards": "Карточки",
+      "table": "Таблица",
+      "view": "Вид списка",
+      "sort": "Сортировка",
+      "newest": "Сначала новые",
+      "oldest": "Сначала старые",
+      "byName": "По названию",
+      "tabsLabel": "Разделы"
+    },
     "courseCover": {
       "title": "Обложка",
       "color": {

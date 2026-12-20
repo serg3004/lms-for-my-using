@@ -70,6 +70,6 @@ describe('NotificationBell', () => {
 
     expect(html).toMatch(/aria-label="[^"]+, 9\+"/);
     expect(html).toContain('<span class="notification-bell__badge">9+</span>');
-    expect(html).toContain('<span aria-hidden="true">🔔</span>');
+    expect(html).toContain('<svg aria-hidden="true"');
   });
 });

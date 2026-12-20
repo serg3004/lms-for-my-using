@@ -10,7 +10,8 @@ import { FolderCreateMenu } from '../shared/folders/FolderCreateMenu.js';
 import { FolderLibraryTable, type FolderLibraryActions } from '../shared/folders/FolderLibraryTable.js';
 import { canAddSubfolder } from '../shared/folders/folderTree.js';
 import { useLibraryFolders } from '../shared/folders/useLibraryFolders.js';
-import { Button, ConfirmDialog, DataTable, Dialog, EmptyState, MoreMenu, PageState, StatCard, StatsGrid, type Column } from '../shared/ui.js';
+import { Avatar, Button, ConfirmDialog, DataTable, Dialog, EmptyState, MoreMenu, PageState, type Column } from '../shared/ui.js';
+import { IconTile } from '../shared/lineIcons.js';
 import { deleteAssignment, sendAssignmentReminders, updateAssignmentDue } from '../shared/api/assignmentActions.js';
 import { downloadCsvFile } from '../shared/downloadCsv.js';
 import { toCsv } from '../features/admin-users-import/importFile.js';
@@ -21,7 +22,6 @@ import { AssignmentsCalendar } from './admin-assignments/AssignmentsCalendar.js'
 import { AssignmentsFilterBar, type AssignmentsViewKind } from './admin-assignments/AssignmentsFilters.js';
 import {
   EMPTY_ASSIGNMENT_FILTERS,
-  computeAssignmentStats,
   countByLook,
   dayKey,
   daysToDue,
@@ -52,6 +52,8 @@ type AdminAssignmentCompletionData = {
   assignments: Assignment[];
   progressItems: Progress[];
 };
+
+const COURSE_TONES = ['amber', 'teal', 'red', 'violet', 'blue', 'green'] as const;
 
 export function AdminAssignmentCompletionPage() {
   const { t } = useTranslation();
@@ -313,13 +315,18 @@ export function AdminAssignmentCompletionPage() {
   const visible = filterAssignmentRows(allRows, filters, (row) => `${learnerText(row, data)} ${findCourseTitle(data.courses, row.courseId)}`);
   const folderRows = library.data ? visible.filter((row) => (row.folderId ?? null) === openFolderId || filters.query !== '') : visible;
   const counts = countByLook(allRows);
-  const stats = computeAssignmentStats(data.assignments, now);
   const overdueIds = allRows.filter((row) => row.look === 'overdue').map((row) => row.id);
 
   const lookLabel = (row: AssignmentRow) => t(`admin.assignmentsView.look.${row.look}`, row.look);
   const assignmentColumns: Column<AssignmentRow>[] = [
-    { key: 'learner', label: t('admin.assignments.col.learner', 'Learner'), priority: 'primary', render: (a) => learnerText(a, data) },
-    { key: 'course', label: t('admin.assignments.col.course', 'Course'), priority: 'primary', render: (a) => findCourseTitle(data.courses, a.courseId) },
+    { key: 'learner', label: t('admin.assignments.col.learner', 'Learner'), priority: 'primary', render: (a) => {
+      const name = learnerText(a, data);
+      const [first = '', last = ''] = name.split(/\s+/);
+      return <div className="user-cell">{a.userId ? <Avatar firstName={last ? first : name} lastName={last || undefined} size="md" /> : <IconTile name="users" size={40} tone="blue" />}<div className="user-cell__text"><b>{name}</b></div></div>;
+    } },
+    { key: 'course', label: t('admin.assignments.col.course', 'Course'), priority: 'primary', render: (a) => (
+      <div className="user-cell"><IconTile name="book" size={36} tone={COURSE_TONES[a.courseId.charCodeAt(a.courseId.length - 1) % COURSE_TONES.length]!} /><div className="user-cell__text"><b>{findCourseTitle(data.courses, a.courseId)}</b></div></div>
+    ) },
     { key: 'dueAt', label: t('admin.assignments.col.dueAt', 'Due date'), priority: 'secondary', render: (a) => {
       if (!a.dueAt) return t('admin.assignments.noDueDate', '—');
       const days = daysToDue(a.dueAt, now);
@@ -404,17 +411,10 @@ export function AdminAssignmentCompletionPage() {
         }
       />
 
-      <StatsGrid>
-        <StatCard label={t('admin.assignments.stats.active', 'Active assignments')} value={stats.active} />
-        <StatCard label={t('admin.assignments.stats.dueWeek', 'Due this week')} value={stats.dueThisWeek} />
-        <StatCard label={t('admin.assignments.stats.overdue', 'Overdue')} value={stats.overdue} />
-        <StatCard label={t('admin.assignments.stats.completed', 'Completed total')} value={stats.completed} />
-      </StatsGrid>
-
       {notice && <p className={`as-notice as-notice--${notice.tone}`} role="status">{notice.text}</p>}
 
-      <AdminCard>
-        <h2>{t('admin.assignments.listTitle', 'Assignments')}</h2>
+      <section aria-label={t('admin.assignments.listTitle', 'Assignments')} className="as-block">
+        <h2 className="ui-visually-hidden">{t('admin.assignments.listTitle', 'Assignments')}</h2>
         <AssignmentsFilterBar
           counts={counts}
           courses={data.courses}
@@ -475,7 +475,7 @@ export function AdminAssignmentCompletionPage() {
             rows={visible}
           />
         )}
-      </AdminCard>
+      </section>
 
       <AdminCard>
         <h2>{t('admin.assignments.progressListTitle', 'Course progress')}</h2>

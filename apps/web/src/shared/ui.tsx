@@ -241,7 +241,7 @@ export function SearchInput({ value, onChange, label, placeholder, className }: 
   return (
     <div className={['ds-search', className].filter(Boolean).join(' ')}>
       <span aria-hidden="true" className="ds-search__icon">
-        ⌕
+        <svg fill="none" height="18" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="18"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
       </span>
       <input
         aria-label={label ?? placeholder ?? 'Search'}
@@ -301,8 +301,12 @@ function avatarColor(name: string): string {
   return AVATAR_PALETTE[Math.abs(h) % AVATAR_PALETTE.length];
 }
 
-export function Avatar({ firstName, lastName, size = 'md' }: AvatarProps) {
+export function Avatar({ firstName, lastName, size = 'md', decorative = false }: AvatarProps & { decorative?: boolean }) {
   const initials = `${firstName[0] ?? ''}${lastName?.[0] ?? ''}`.toUpperCase();
+  if (decorative) {
+    // The initials are drawn by CSS, so they are not part of the visible text of a button that holds the avatar.
+    return <span aria-hidden="true" className={`ds-avatar ds-avatar--${size} ds-avatar--drawn`} data-initials={initials} style={{ background: avatarColor(`${firstName}${lastName ?? ''}`) }} />;
+  }
   return (
     <span
       aria-label={[firstName, lastName].filter(Boolean).join(' ')}

@@ -6,6 +6,7 @@ import { getAdminHome, type AdminHome } from '../../shared/api/adminHome.js';
 import { sendAssignmentReminders } from '../../shared/api/assignmentActions.js';
 import { periodBounds, type ReportConfig } from '../../shared/api/reportLibrary.js';
 import { formatDate } from '../../shared/formatDate.js';
+import { IconTile, LineIcon, type LineIconName } from '../../shared/lineIcons.js';
 import { Button, Dialog, PageState, Tabs } from '../../shared/ui.js';
 import { useAsyncData } from '../../shared/useAsyncData.js';
 import { periodProblem } from '../reports/model.js';
@@ -45,9 +46,11 @@ function GettingStarted({ onboarding, onTour }: { onboarding: AdminHome['onboard
       <ol className="hm-steps">
         {STEPS.map((step) => (
           <li className={onboarding[step.key] ? 'is-done' : undefined} key={step.key}>
-            <span aria-hidden="true" className="hm-steps__mark">{onboarding[step.key] ? '✓' : ''}</span>
-            <Link to={step.href}>{t(`admin.home.start.step.${step.key}`, step.key)}</Link>
-            <span className="hm-muted">{onboarding[step.key] ? t('admin.home.start.done', 'Done') : t(`admin.home.start.hint.${step.key}`, '')}</span>
+            <span aria-hidden="true" className="hm-steps__mark">{onboarding[step.key] ? <LineIcon name="check" size={16} /> : null}</span>
+            <span className="hm-steps__text">
+              <Link to={step.href}>{t(`admin.home.start.step.${step.key}`, step.key)}</Link>
+              <span className="hm-muted">{t(`admin.home.start.hint.${step.key}`, '')}</span>
+            </span>
           </li>
         ))}
       </ol>
@@ -61,10 +64,10 @@ function Attention({ data, onReload }: { data: AdminHome['attention']; onReload:
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<string | null>(null);
   const cancel = useRef<HTMLButtonElement>(null);
-  const rows = [
-    { key: 'invited', count: data.invitedUsers, href: '/admin/users' },
-    { key: 'overdue', count: data.overdue, href: '/admin/assignments' },
-    { key: 'drafts', count: data.draftCourses, href: '/admin/courses' },
+  const rows: { key: string; count: number; href: string; icon: LineIconName; tone: 'amber' | 'red' | 'blue' }[] = [
+    { key: 'invited', count: data.invitedUsers, href: '/admin/users', icon: 'mail' as const, tone: 'amber' as const },
+    { key: 'overdue', count: data.overdue, href: '/admin/assignments', icon: 'clock' as const, tone: 'red' as const },
+    { key: 'drafts', count: data.draftCourses, href: '/admin/courses', icon: 'file' as const, tone: 'blue' as const },
   ].filter((row) => row.count > 0);
 
   async function remind() {
@@ -84,13 +87,14 @@ function Attention({ data, onReload }: { data: AdminHome['attention']; onReload:
   return (
     <section aria-labelledby="hm-attention" className="rp-panel">
       <div className="hm-head">
-        <h2 id="hm-attention">{t('admin.home.attention.title', 'Needs attention')}</h2>
+        <h2 id="hm-attention">{t('admin.home.attention.title', 'Needs attention')} {rows.length > 0 && <span className="hm-count">{rows.length}</span>}</h2>
         {data.overdueAssignmentIds.length > 0 && <Button onClick={() => setConfirm(true)} size="sm" type="button" variant="secondary">{t('admin.home.attention.remindAll', 'Remind everyone waiting')}</Button>}
       </div>
       {rows.length === 0 ? <p className="hm-muted">{t('admin.home.attention.empty', 'Nothing needs attention right now.')}</p> : (
         <ul className="hm-attention">
           {rows.map((row) => (
             <li key={row.key}>
+              <IconTile name={row.icon} size={44} tone={row.tone} />
               <b>{row.count}</b>
               <span>{t(`admin.home.attention.${row.key}`, row.key)}</span>
               <Link className="ds-button ds-button--secondary ds-button--sm" to={row.href}>{t('admin.home.attention.open', 'Open')}</Link>
@@ -171,25 +175,25 @@ export function AdminHomeContent() {
         <>
           <div className="hm-kpi">
             <article className="hm-card">
-              <h3>{t('admin.home.kpi.users', 'Users')}</h3>
+              <div className="hm-card__head"><IconTile name="users" tone="violet" /><h3>{t('admin.home.kpi.users', 'Users')}</h3></div>
               <b className="hm-card__value">{data.kpi.users.total}</b>
               <Delta label={t('admin.home.kpi.last30', 'for 30 days')} value={data.kpi.users.last30} />
               <Spark label={t('admin.home.kpi.users', 'Users')} line={data.kpi.users.spark} />
             </article>
             <article className="hm-card">
-              <h3>{t('admin.home.kpi.courses', 'Courses')}</h3>
+              <div className="hm-card__head"><IconTile name="book" tone="blue" /><h3>{t('admin.home.kpi.courses', 'Courses')}</h3></div>
               <b className="hm-card__value">{data.kpi.courses.published}<small>/{data.kpi.courses.total}</small></b>
               <span className="hm-muted">{t('admin.home.kpi.published', 'published')}</span>
               <Ring label={t('admin.home.kpi.courses', 'Courses')} value={percentOf(data.kpi.courses.published, data.kpi.courses.total)} />
             </article>
             <article className="hm-card">
-              <h3>{t('admin.home.kpi.completion', 'Completion')}</h3>
+              <div className="hm-card__head"><IconTile name="activity" tone="teal" /><h3>{t('admin.home.kpi.completion', 'Completion')}</h3></div>
               <b className="hm-card__value">{data.kpi.completion.percent}%</b>
               <Delta label={t('admin.home.kpi.perMonth', 'for the month')} value={data.kpi.completion.deltaMonth} />
               <Ring label={t('admin.home.kpi.completion', 'Completion')} value={data.kpi.completion.percent} />
             </article>
             <article className="hm-card">
-              <h3>{t('admin.home.kpi.certificates', 'Certificates')}</h3>
+              <div className="hm-card__head"><IconTile name="award" tone="amber" /><h3>{t('admin.home.kpi.certificates', 'Certificates')}</h3></div>
               <b className="hm-card__value">{data.kpi.certificates.total}</b>
               <Delta label={t('admin.home.kpi.last30', 'for 30 days')} value={data.kpi.certificates.last30} />
               <Spark label={t('admin.home.kpi.certificates', 'Certificates')} line={data.kpi.certificates.spark} />

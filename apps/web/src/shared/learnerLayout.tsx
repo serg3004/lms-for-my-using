@@ -38,6 +38,7 @@ export function LanguageSwitcher() {
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
+        <svg aria-hidden="true" className="lang-switcher__globe" fill="none" height="18" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="18"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18" /></svg>
         {current}
       </button>
       {open && (
@@ -137,7 +138,7 @@ export function NotificationBell() {
         aria-label={unreadCount > 0 ? `${t('notifications.bell')}, ${badgeText}` : t('notifications.bell')}
         onClick={() => { void toggleOpen(); }}
       >
-        <span aria-hidden="true">🔔</span>
+        <svg aria-hidden="true" fill="none" height="20" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="20"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8" /><path d="M10.3 20a2 2 0 0 0 3.4 0" /></svg>
         {unreadCount > 0 ? <span className="notification-bell__badge">{badgeText}</span> : null}
       </button>
       {open ? (

@@ -53,7 +53,8 @@ const assetDirectory = new URL('../dist/assets/', import.meta.url);
 // Bumped 192 KiB -> 198 KiB in stage 27.12: analytics and reports screens (charts, tables, dialogs, ~4.3 KB).
 // Bumped 198 KiB -> 201 KiB in stage 27.13: the home page (chart, cards, heat map, system state) and the unified dashboard (~2.2 KB over the budget).
 // Bumped 201 KiB -> 205 KiB in stage 27.14: the screen «Учебные материалы» (left panel, project head, folder path, member and picker lists; ~3.3 KB over the budget).
-const maximumCssBytes = 205 * 1024;
+// Bumped 205 KiB -> 225 KiB in stage 27 (shell, cards and lists as in the reference): the top bar, sidebar, icon tiles, library cards and tabs (~18 KB over the budget).
+const maximumCssBytes = 225 * 1024;
 
 const cssAssets = (await readdir(assetDirectory)).filter((file) => file.endsWith('.css'));
 
