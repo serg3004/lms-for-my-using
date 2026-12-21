@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-export const ESCALATION_EVENTS = ['overdue', 'missed', 'viol', 'cert'] as const;
-export const ESCALATION_RECIPIENTS = ['head', 'admin', 'user', 'deputy'] as const;
-export const ESCALATION_CHANNELS = ['app', 'mail', 'tg'] as const;
+const ESCALATION_EVENTS = ['overdue', 'missed', 'viol', 'cert'] as const;
+const ESCALATION_RECIPIENTS = ['head', 'admin', 'user', 'deputy'] as const;
+const ESCALATION_CHANNELS = ['app', 'mail', 'tg'] as const;
 export type EscalationEvent = (typeof ESCALATION_EVENTS)[number];
 export type EscalationRecipient = (typeof ESCALATION_RECIPIENTS)[number];
 export type EscalationChannel = (typeof ESCALATION_CHANNELS)[number];
