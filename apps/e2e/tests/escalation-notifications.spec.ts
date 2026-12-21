@@ -15,16 +15,36 @@ test('escalation: a rule, a check on demand, the journal, the notice and the cha
   const stamp = Date.now();
   const courseTitle = `E2E эскалация ${stamp}`;
   const prisma = new PrismaClient();
+  // A person of its own, outside every team: other specs count the overdue assignments of the demo learners.
+  let organizationId = '';
+  let courseId = '';
+  let personId = '';
   try {
-    const learner = await prisma.user.findFirstOrThrow({ where: { email: 'learner@demo.com' }, select: { id: true, organizationId: true } });
-    await prisma.escalationLog.deleteMany({ where: { organizationId: learner.organizationId } });
-    await prisma.escalationRule.deleteMany({ where: { organizationId: learner.organizationId } });
-    const course = await prisma.course.create({ data: { organizationId: learner.organizationId, title: courseTitle, slug: `e2e-esc-${stamp}` } });
-    await prisma.assignment.create({ data: { organizationId: learner.organizationId, courseId: course.id, userId: learner.id, status: 'assigned', dueAt: new Date(Date.now() - 5 * 86_400_000) } });
+    const admin = await prisma.user.findFirstOrThrow({ where: { email: 'admin@demo.com' }, select: { organizationId: true } });
+    organizationId = admin.organizationId;
+    await prisma.escalationLog.deleteMany({ where: { organizationId } });
+    await prisma.escalationRule.deleteMany({ where: { organizationId } });
+    personId = (await prisma.user.create({ data: { organizationId, email: `esc-${stamp}@example.test`, firstName: 'Эскалация', lastName: `Тест${stamp}`, passwordHash: 'unused' } })).id;
+    courseId = (await prisma.course.create({ data: { organizationId, title: courseTitle, slug: `e2e-esc-${stamp}` } })).id;
+    await prisma.assignment.create({ data: { organizationId, courseId, userId: personId, status: 'assigned', dueAt: new Date(Date.now() - 5 * 86_400_000) } });
   } finally {
     await prisma.$disconnect();
   }
-
+  const cleanup = async () => {
+    const db = new PrismaClient();
+    try {
+      await db.escalationLog.deleteMany({ where: { organizationId } });
+      await db.escalationRule.deleteMany({ where: { organizationId } });
+      await db.notification.deleteMany({ where: { organizationId, type: { startsWith: 'escalation_' } } });
+      await db.assignment.deleteMany({ where: { organizationId, courseId } });
+      await db.course.deleteMany({ where: { id: courseId } });
+      await db.notificationPreference.deleteMany({ where: { organizationId } });
+      await db.user.deleteMany({ where: { id: personId } });
+    } finally {
+      await db.$disconnect();
+    }
+  };
+  try {
   await loginAsDemoAdmin(page);
   await page.goto('/admin/escalation');
   await expect(page.getByRole('heading', { name: 'Уведомления и эскалации', level: 1 })).toBeVisible();
@@ -95,4 +115,7 @@ test('escalation: a rule, a check on demand, the journal, the notice and the cha
   await expect(page.getByRole('dialog', { name: 'Удалить правило?' })).toBeVisible();
   await page.getByRole('dialog', { name: 'Удалить правило?' }).getByRole('button', { name: 'Удалить' }).click();
   await expect(mine).toHaveCount(0);
+  } finally {
+    await cleanup();
+  }
 });
