@@ -113,6 +113,13 @@ export async function captureLocationBestEffort(
 
 export type GeoNotice = { tone: 'warning' | 'error'; message: string } | null;
 
+/** Stage 27.18: the sending of a check is refused until the place or the photo that the organization asks for exists. */
+export function completeBlockMessage(message: string, t: TFunction): string | null {
+  if (message.startsWith('The place of the check is required')) return t('checklistSessions.conduct.geoRequiredBlock', 'The check cannot be sent without the place. Allow the location in the browser and press Complete again, or ask an administrator to record the place.');
+  if (message.startsWith('A photo made on the spot is required')) return t('checklistSessions.conduct.photoRequiredBlock', 'The check cannot be sent without a photo made on the spot. Attach a photo to any criterion and press Complete again.');
+  return null;
+}
+
 /**
  * PR 306: pure message selection for a geolocation capture outcome, factored out of
  * `ConductScreen` so it's unit-testable without an interactive render (jsdom doesn't support
@@ -294,12 +301,29 @@ export function ConductScreen({
     const idempotencyKey = crypto.randomUUID();
     await runMutation(
       async () => {
-        const updatedSession = await transitionChecklistSession(session.id, action, session.version, idempotencyKey);
+        // Stage 27.18: where the place is required, it is taken BEFORE the check is sent and a refusal stops the sending.
+        if (action === 'complete' && session.locationCapturePolicy === 'required') {
+          const outcome = await captureLocationBestEffort(session.id, 'end', session.locationCapturePolicy);
+          setGeoNotice(describeGeoNotice(outcome, session.locationCapturePolicy, t));
+          if (outcome !== 'captured') {
+            setError(t('checklistSessions.conduct.geoRequiredBlock', 'The check cannot be sent without the place. Allow the location in the browser and press Complete again, or ask an administrator to record the place.'));
+            return;
+          }
+        }
+        let updatedSession;
+        try {
+          updatedSession = await transitionChecklistSession(session.id, action, session.version, idempotencyKey);
+        } catch (err) {
+          const known = action === 'complete' && err instanceof ApiClientError ? completeBlockMessage(err.message, t) : null;
+          if (!known) throw err;
+          setError(known);
+          return;
+        }
         if (action === 'start') {
           const outcome = await captureLocationBestEffort(session.id, 'start', session.locationCapturePolicy);
           setGeoNotice(describeGeoNotice(outcome, session.locationCapturePolicy, t));
         }
-        if (action === 'complete') {
+        if (action === 'complete' && session.locationCapturePolicy !== 'required') {
           const outcome = await captureLocationBestEffort(session.id, 'end', session.locationCapturePolicy);
           setGeoNotice(describeGeoNotice(outcome, session.locationCapturePolicy, t));
         }

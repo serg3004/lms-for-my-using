@@ -104,10 +104,11 @@ describe('workplace QR codes and the check map (PostgreSQL, stage 27.18)', () =>
   });
 
   it('keeps the rules of the distance and the policy in the settings of the organization', async () => {
-    expect(await service.getGeoRules(org)).toEqual({ policy: 'off', radiusMeters: 150, lowThreshold: 70 });
+    expect(await service.getGeoRules(org)).toEqual({ policy: 'off', radiusMeters: 150, lowThreshold: 70, requirePhoto: false });
     expect(await service.setGeoRules(org, admin, { radiusMeters: 300 })).toMatchObject({ radiusMeters: 300, policy: 'off' });
     expect(await service.setGeoRules(org, admin, { policy: 'required' })).toMatchObject({ radiusMeters: 300, policy: 'required' });
-    expect(await service.getGeoRules(foreign)).toMatchObject({ radiusMeters: 150, policy: 'off' });
+    expect(await service.setGeoRules(org, admin, { requirePhoto: true })).toMatchObject({ requirePhoto: true, policy: 'required', radiusMeters: 300 });
+    expect(await service.getGeoRules(foreign)).toMatchObject({ radiusMeters: 150, policy: 'off', requirePhoto: false });
   });
 
   it('measures every check against the nearest workplace of its checklist and marks the states', async () => {
@@ -132,6 +133,11 @@ describe('workplace QR codes and the check map (PostgreSQL, stage 27.18)', () =>
     expect(byId.get(other.session)).toMatchObject({ state: 'unknown', workplace: null, distanceMeters: null });
     expect(byId.get(endOnly.session)).toMatchObject({ state: 'ok', capturePoint: 'end', workplace: { name: 'Склад B' } });
     expect(map.rules.radiusMeters).toBe(150);
+    // The home page tile counts the far checks of the period without writing the coordinates to the audit log.
+    const readsBefore = await prisma.auditLog.count({ where: { organizationId: org, action: 'checklist_location.accessed' } });
+    expect(await service.outOfZoneCount(org, 30)).toBe(1);
+    expect(await service.outOfZoneCount(foreign, 30)).toBe(0);
+    expect(await prisma.auditLog.count({ where: { organizationId: org, action: 'checklist_location.accessed' } })).toBe(readsBefore);
 
     // A wider radius turns the far check into a good one; the map of another organization is empty.
     await service.setGeoRules(org, admin, { radiusMeters: 2000 });

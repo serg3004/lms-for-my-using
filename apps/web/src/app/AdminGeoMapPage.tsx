@@ -48,7 +48,7 @@ function Details({ point, lang, onCopied }: { point: GeoPoint | undefined; lang:
   );
 }
 
-function Content() {
+export function GeoMapContent() {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? i18n.language ?? 'en').slice(0, 2);
   const [days, setDays] = useState<number>(30);
@@ -161,7 +161,7 @@ export function AdminGeoMapPage(): ReactNode {
   return (
     <AdminPageLayout brandLabel={t('admin.navLink', 'Admin')} navItems={navItems} sidebarLabel={t('admin.sidebarLabel', 'Admin navigation')}>
       <AdminPageHeader eyebrow={t('admin.geoMap.eyebrow', 'Analytics')} subtitle={t('admin.geoMap.subtitle', 'Where and when the checks were made: the place on the map, the distance from the workplace and the result.')} title={t('admin.geoMap.title', 'Check map')} />
-      <Content />
+      <GeoMapContent />
     </AdminPageLayout>
   );
 }

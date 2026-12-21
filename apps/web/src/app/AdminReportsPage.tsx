@@ -5,14 +5,15 @@ import { useSearchParams } from 'react-router-dom';
 import { AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
 import type { ReportConfig, SavedReport } from '../shared/api/reportLibrary.js';
 import { Tabs } from '../shared/ui.js';
+import { GeoMapContent } from './AdminGeoMapPage.js';
 import { HistoryTab, SavedTab, SchedulesTab } from './reports/LibraryTabs.js';
 import { DEFAULT_PROGRESS_CONFIG } from './reports/model.js';
 import { ProgressTab } from './reports/ProgressTab.js';
 import { TemplatesTab } from './reports/TemplatesTab.js';
 
-const TABS = ['progress', 'templates', 'saved', 'schedules', 'history'] as const;
+const TABS = ['progress', 'templates', 'saved', 'schedules', 'history', 'map'] as const;
 type TabKey = (typeof TABS)[number];
-const FALLBACK: Record<TabKey, string> = { progress: 'Progress', templates: 'Ready reports', saved: 'Saved', schedules: 'Schedule', history: 'History' };
+const FALLBACK: Record<TabKey, string> = { progress: 'Progress', templates: 'Ready reports', saved: 'Saved', schedules: 'Schedule', history: 'History', map: 'On the map' };
 
 export function ReportsContent() {
   const { t } = useTranslation();
@@ -49,6 +50,7 @@ export function ReportsContent() {
         {tab === 'saved' && <SavedTab onOpen={openSaved} />}
         {tab === 'schedules' && <SchedulesTab />}
         {tab === 'history' && <HistoryTab />}
+        {tab === 'map' && <GeoMapContent />}
       </div>
     </div>
   );

@@ -65,6 +65,7 @@ function Attention({ data, onReload }: { data: AdminHome['attention']; onReload:
   const [result, setResult] = useState<string | null>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   const rows: { key: string; count: number; href: string; icon: LineIconName; tone: 'amber' | 'red' | 'blue' }[] = [
+    { key: 'outOfZone', count: data.outOfZone, href: '/admin/geo-map', icon: 'map' as const, tone: 'red' as const },
     { key: 'invited', count: data.invitedUsers, href: '/admin/users', icon: 'mail' as const, tone: 'amber' as const },
     { key: 'overdue', count: data.overdue, href: '/admin/assignments', icon: 'clock' as const, tone: 'red' as const },
     { key: 'drafts', count: data.draftCourses, href: '/admin/courses', icon: 'file' as const, tone: 'blue' as const },

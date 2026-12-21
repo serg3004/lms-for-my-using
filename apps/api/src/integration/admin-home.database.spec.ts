@@ -5,6 +5,7 @@ import { PrismaService } from '../database/prisma.service.js';
 import type { CurrentUser } from '../modules/auth/public.js';
 import { AuditLogService } from '../modules/audit-log/public.js';
 import type { BackgroundJobBackend } from '../modules/background-jobs/public.js';
+import { WorkplacesService } from '../modules/workplaces/public.js';
 import { AdminHomeService } from '../modules/reports/admin-home.service.js';
 import { BiExportService } from '../modules/reports/bi-export.service.js';
 import { CourseAnalyticsService } from '../modules/reports/course-analytics.service.js';
@@ -20,7 +21,7 @@ describe('administrator home and BI export — database (stage 27.13)', () => {
   const progress = new ProgressReportService(prisma, analytics);
   const upload = { checkReadiness: async () => 'disabled' } as unknown as UploadService;
   const jobs = { getOperationalStatus: async () => ({ status: 'ok', waiting: 2, active: 1, delayed: 0, failed: 0, deadLetter: 0 }) } as unknown as BackgroundJobBackend;
-  const home = new AdminHomeService(prisma, analytics, progress, upload, jobs);
+  const home = new AdminHomeService(prisma, analytics, progress, upload, new WorkplacesService(prisma, { record: async () => undefined } as never), jobs);
   const bi = new BiExportService(prisma, progress, new ReportLibraryService(prisma, progress), new AuditLogService(prisma));
   let databaseReady = false;
   let org: string, foreignOrg: string;
@@ -74,7 +75,7 @@ describe('administrator home and BI export — database (stage 27.13)', () => {
     expect(data.kpi.users.spark).toHaveLength(30);
     expect(data.kpi.courses).toEqual({ total: 2, published: 1 });
     expect(data.kpi.completion.percent).toBe(50);
-    expect(data.attention).toMatchObject({ invitedUsers: 1, overdue: 1, draftCourses: 1, overdueAssignmentIds: [assignmentLate] });
+    expect(data.attention).toMatchObject({ invitedUsers: 1, overdue: 1, draftCourses: 1, outOfZone: 0, overdueAssignmentIds: [assignmentLate] });
     expect(data.funnel).toMatchObject({ assigned: 2, passed: 1 });
     expect(data.departments).toEqual([expect.objectContaining({ name: 'Sales', assigned: 2, percent: 50 })]);
     expect(data.deadlines.map((row) => [row.name, row.overdue])).toEqual([['Home Ben', true]]);

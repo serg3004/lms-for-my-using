@@ -46,7 +46,7 @@ test('workplaces: a QR code, its page, the check map and the rules of the distan
       await db.checklistSession.deleteMany({ where: { id: { in: sessionIds } } });
       await db.checklistInstance.deleteMany({ where: { organizationId, userId: personId } });
       await db.checklist.deleteMany({ where: { id: checklistId } });
-      await db.checklistWorkplaceSettings.updateMany({ where: { organizationId }, data: { geoRadiusMeters: 150 } });
+      await db.checklistWorkplaceSettings.updateMany({ where: { organizationId }, data: { geoRadiusMeters: 150, requireSitePhoto: false } });
       await db.user.deleteMany({ where: { id: personId } });
     } finally {
       await db.$disconnect();
@@ -108,15 +108,28 @@ test('workplaces: a QR code, its page, the check map and the rules of the distan
     await expect(page.locator('.gm-dl')).toContainText('От рабочего места');
     await expect(page.getByText('Вне зоны рабочего места').first()).toBeVisible();
 
+    // The home page says how many checks were made outside the zone, and the reports have the same map in a tab.
+    await page.goto('/admin');
+    await expect(page.locator('.hm-attention li', { hasText: 'вне зоны рабочего места' }).locator('b')).not.toHaveText('0');
+    await page.goto('/admin/reports?tab=map');
+    await expect(page.getByRole('tab', { name: 'На карте' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Где проводились проверки' })).toBeVisible();
+    await page.goto('/admin/geo-map');
+    await page.locator('.gm-filters label.rp-field', { hasText: 'Чек-лист' }).locator('select').selectOption({ label: checklistTitle });
+
     // A wider allowed distance turns the far check into a good one, and it stays after a reload.
     await page.getByRole('button', { name: 'Правила геопозиции' }).click();
     const rules = page.getByRole('dialog', { name: 'Правила геопозиции' });
     await rules.getByLabel(/Допустимое расстояние/).fill('3');
     await rules.getByRole('button', { name: 'Сохранить' }).click();
     await expect(rules.getByText('от 10 до 5000')).toBeVisible();
+    await rules.getByLabel('Просить фото на месте').check();
     await rules.getByLabel(/Допустимое расстояние/).fill('2000');
     await rules.getByRole('button', { name: 'Сохранить' }).click();
     await expect(rules).toBeHidden();
+    const saved = new PrismaClient();
+    expect((await saved.checklistWorkplaceSettings.findUniqueOrThrow({ where: { organizationId } })).requireSitePhoto).toBe(true);
+    await saved.$disconnect();
     await page.locator('.gm-filters label.rp-field', { hasText: 'Чек-лист' }).locator('select').selectOption({ label: checklistTitle });
     await expect(page.locator('.gm-dot.gm-far')).toHaveCount(0);
     await page.reload();

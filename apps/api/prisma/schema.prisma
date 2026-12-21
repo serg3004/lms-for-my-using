@@ -2098,6 +2098,8 @@ model ChecklistWorkplaceSettings {
   defaultGeolocationPolicy ChecklistGeolocationPolicy   @default(off) @map("default_geolocation_policy")
   /// Stage 27.18: how far from the workplace a check may be made before the map marks it «out of zone».
   geoRadiusMeters          Int                          @default(150) @map("geo_radius_meters")
+  /// Stage 27.18: a check cannot be completed without at least one photo made during it.
+  requireSitePhoto         Boolean                      @default(false) @map("require_site_photo")
   feedbackVisibility       ChecklistFeedbackVisibility  @default(after_completion) @map("feedback_visibility")
   observerEligibility      ChecklistObserverEligibility @default(selected_roles) @map("observer_eligibility")
   observerRoles            UserRole[]                   @default([instructor, manager, admin]) @map("observer_roles")

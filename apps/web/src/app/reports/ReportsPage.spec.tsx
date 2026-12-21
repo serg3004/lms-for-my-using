@@ -50,6 +50,7 @@ beforeEach(async () => {
     if (path.startsWith('/reports/library/saved')) return { items: [{ id: 's1', name: 'Мой вид', kind: 'progress', config: { period: '30', dimension: 'departments' }, updatedAt: '2026-12-18T10:00:00.000Z' }] };
     if (path.startsWith('/reports/library/schedules')) return { items: [] };
     if (path.startsWith('/reports/library/history')) return { items: [] };
+    if (path.startsWith('/workplaces/geo-map')) return { rules: { policy: 'optional', radiusMeters: 150, lowThreshold: 70, requirePhoto: false }, days: 30, truncated: false, points: [] };
     return {};
   });
 });
@@ -126,6 +127,13 @@ describe('reports and analytics (stage 27.12)', () => {
     act(() => root?.unmount()); host?.remove();
     await show(<ReportsContent />, '/?tab=history');
     expect(host?.textContent).toContain('Отчётов пока нет');
+  });
+
+  it('has the tab «На карте» with the check map inside the reports', async () => {
+    await show(<ReportsContent />, '/?tab=map');
+    expect(host?.textContent).toContain('На карте');
+    expect(host?.textContent).toContain('Где проводились проверки');
+    expect(client.apiRequest.mock.calls.some((call) => String(call[0]).startsWith('/workplaces/geo-map'))).toBe(true);
   });
 
   it('draws the analytics: tiles, chart, donut and the table of courses', async () => {

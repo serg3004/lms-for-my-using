@@ -16,7 +16,7 @@ export type AdminHome = {
     certificates: { total: number; last30: number; spark: number[] };
   };
   series: { completions: Point[]; assignments: Point[] };
-  attention: { invitedUsers: number; overdue: number; overdueAssignmentIds: string[]; draftCourses: number };
+  attention: { invitedUsers: number; overdue: number; overdueAssignmentIds: string[]; draftCourses: number; outOfZone: number };
   funnel: { assigned: number; started: number; passed: number; certificates: number };
   departments: Array<{ id: string; name: string; assigned: number; percent: number }>;
   deadlines: Array<{ userId: string; name: string; courseId: string; course: string; dueAt: string; percent: number; overdue: boolean }>;

@@ -388,14 +388,16 @@
       "rules": {
         "title": "Geolocation rules",
         "policy": "Place of a check",
-        "policyHint": "The place comes from the phone of the person who conducts the check. If they refuse, the check can still be finished and the report says so.",
+        "policyHint": "The place comes from the phone of the person who conducts the check. «Require the place» means the check cannot be sent without it; in the other modes a refusal is only noted in the report.",
         "policies": {
           "off": "Do not remember the place",
           "optional": "Remember the place if the phone allows",
-          "required": "Ask for the place at the start and at the end"
+          "required": "Require the place: the check cannot be sent without it"
         },
         "radius": "Allowed distance from the workplace, m",
         "radiusHint": "A check made farther than this is marked red on the map.",
+        "photoHint": "A check cannot be sent until at least one photo is attached to it.",
+        "photo": "Ask for a photo on the spot",
         "radiusError": "Enter a whole number of metres from 10 to 5000.",
         "saveError": "Unable to save the rules. Try again.",
         "save": "Save"
@@ -703,7 +705,8 @@
         "templates": "Ready reports",
         "saved": "Saved",
         "schedules": "Schedule",
-        "history": "History"
+        "history": "History",
+        "map": "On the map"
       },
       "tabsLabel": "Report sections",
       "templateSearch": "Name of a report",
@@ -822,6 +825,7 @@
         "invited": "people have not signed in yet",
         "overdue": "assignments are overdue",
         "drafts": "courses are still drafts",
+        "outOfZone": "checks made outside the workplace zone",
         "sent": "Reminders sent: {{sent}}, not delivered: {{failed}}",
         "sendError": "Unable to send the reminders. Try again later.",
         "confirmTitle": "Send reminders?",
@@ -5561,6 +5565,8 @@
       "reload": "Reload",
       "saveError": "Unable to save.",
       "geoDenied": "Location access was denied for this session.",
+      "photoRequiredBlock": "The check cannot be sent without a photo made on the spot. Attach a photo to any criterion and press Complete again.",
+      "geoRequiredBlock": "The check cannot be sent without the place. Allow the location in the browser and press Complete again, or ask an administrator to record the place.",
       "geoUnavailable": "Location could not be determined for this session.",
       "geoRequiredHint": "An admin can record it on your behalf.",
       "contextTitle": "General information",

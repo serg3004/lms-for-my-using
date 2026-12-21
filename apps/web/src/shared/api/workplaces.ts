@@ -22,7 +22,7 @@ export type WorkplaceInput = { name: string; departmentId: string | null; kind: 
 export type ResolvedWorkplace = { id: string; name: string; departmentName: string | null; kind: WorkplaceKind; targetId: string; targetTitle: string };
 
 export type GeoPolicy = 'off' | 'optional' | 'required';
-export type GeoRules = { policy: GeoPolicy; radiusMeters: number; lowThreshold: number };
+export type GeoRules = { policy: GeoPolicy; radiusMeters: number; lowThreshold: number; requirePhoto: boolean };
 export type GeoState = 'ok' | 'warn' | 'far' | 'unknown';
 export type GeoPoint = {
   id: string;
@@ -54,4 +54,4 @@ export const updateWorkplace = (id: string, input: Partial<WorkplaceInput>) => a
 export const deleteWorkplace = (id: string) => apiRequest<null>(`/workplaces/${encodeURIComponent(id)}`, { method: 'DELETE' });
 export const resolveWorkplace = (token: string, signal?: AbortSignal) => apiRequest<ResolvedWorkplace>(`/workplaces/resolve/${encodeURIComponent(token)}`, { signal });
 export const getGeoMap = (days: number, signal?: AbortSignal) => apiRequest<GeoMap>(`/workplaces/geo-map?days=${days}`, { signal });
-export const setGeoRules = (input: { policy?: GeoPolicy; radiusMeters?: number }) => apiRequest<GeoRules>('/workplaces/geo-rules', { method: 'PUT', ...json(input) });
+export const setGeoRules = (input: { policy?: GeoPolicy; radiusMeters?: number; requirePhoto?: boolean }) => apiRequest<GeoRules>('/workplaces/geo-rules', { method: 'PUT', ...json(input) });
