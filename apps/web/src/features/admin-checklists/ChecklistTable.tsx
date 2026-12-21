@@ -10,6 +10,9 @@ import { checklistStatusAction } from './domain.js';
 import { ContextMenu, useContextMenu } from '../../shared/ContextMenu.js';
 import { FolderGlyph } from '../../shared/folders/FolderTree.js';
 import { folderDrag } from '../../shared/folders/folderDrag.js';
+import { LibraryItemCard } from '../../shared/libraryCards/LibraryItemCard.js';
+import type { CoverLook } from '../../shared/libraryCards/useObjectCovers.js';
+import { ChecklistCover } from '../../shared/ChecklistCover.js';
 
 const sheetDrag = folderDrag('application/x-lms-checklist');
 
@@ -36,7 +39,7 @@ export type LibraryRow = { kind: 'folder'; key: string; folder: ChecklistFolder 
 
 export function ChecklistTable({ rows, statusLabels, scoringModeLabels, onStatusChange, onEdit, onCopy, onDelete, folders, onMove, selectedKeys, onSelectionChange, batchActions,
   childFolders, allSheets, showFolderPath, onOpenFolder, onRenameFolder, onMoveFolder, onDeleteFolder, onMoveSelection, onDeleteSelection, onCreateFolder, onCreateChecklist, onDropToFolder, canCreateFolder = true,
-  emptyMessage, sort, onSortChange, extraMenuItems, t }: {
+  emptyMessage, sort, onSortChange, extraMenuItems, view = 'table', cover, onCover, t }: {
   rows: ChecklistSummary[];
   statusLabels: Record<ChecklistStatus, string>;
   scoringModeLabels: Record<ChecklistScoringMode, string>;
@@ -71,6 +74,10 @@ export function ChecklistTable({ rows, statusLabels, scoringModeLabels, onStatus
   canCreateFolder?: boolean;
   /** Stage 27.15: more entries of the row menu of a checklist («Доступ…», «Обсуждение», «История изменений»). */
   extraMenuItems?: (checklist: ChecklistSummary) => ReactNode;
+  /** Stage 27.16: `cards` shows folders as tiles and checklists as cards with a cover; `cover` is the colour and icon of a card. */
+  view?: 'table' | 'cards';
+  cover?: (checklist: ChecklistSummary) => CoverLook;
+  onCover?: (checklist: ChecklistSummary) => void;
   emptyMessage?: string;
   sort?: DataTableSort;
   onSortChange?: (sort: DataTableSort) => void;
@@ -297,6 +304,49 @@ export function ChecklistTable({ rows, statusLabels, scoringModeLabels, onStatus
       },
     },
   ] satisfies Column<LibraryRow>[];
+  const cardsView = view === 'cards' && cover;
+  const card = (checklist: ChecklistSummary) => <LibraryItemCard
+    href={`/admin/checklists/${encodeURIComponent(checklist.id)}`} title={plainText(checklist.title)} cover={cover!(checklist)}
+    coverNode={checklist.coverUpdatedAt ? <ChecklistCover checklistId={checklist.id} coverUpdatedAt={checklist.coverUpdatedAt} title={checklist.title} ratio="auto" /> : undefined}
+    status={statusLabels[checklist.status]} text={t('admin.checklists.col.items', 'Items') + ': ' + checklist.items.length}
+    left={creatorName(checklist)} right={formatDate(checklist.createdAt, undefined, { dateStyle: 'medium' })}
+    menu={<Menu align="end" buttonClassName="ds-button ds-button--secondary ds-button--sm"
+      label={<><span aria-hidden="true">⋯</span><span className="ui-visually-hidden">{t('admin.checklists.rowActions', 'Actions')}</span></>}>
+      <button onClick={() => onEdit(checklist)} role="menuitem" type="button">{t('admin.checklists.edit', 'Edit')}</button>
+      <button onClick={() => void onCopy(checklist)} role="menuitem" type="button">{t('admin.checklists.copy', 'Copy')}</button>
+      {checklist.status !== 'archived' && <button onClick={() => void onStatusChange(checklist, 'archived')} role="menuitem" type="button">{statusActionLabels.archived}</button>}
+      {onMove && <button onClick={() => onMove(checklist)} role="menuitem" type="button">{t('admin.checklists.folders.moveOpen', 'Move to folder…')}</button>}
+      {extraMenuItems?.(checklist)}
+      {onCover && <button onClick={() => onCover(checklist)} role="menuitem" type="button">{t('libraryCards.cover.menu', 'Cover…')}</button>}
+      <button onClick={() => onDelete(checklist)} role="menuitem" type="button">{t('admin.checklists.delete', 'Delete')}</button>
+    </Menu>} />;
+  if (cardsView) {
+    return <div {...emptyAreaProps} style={EMPTY_AREA_STYLE}>
+      <div aria-label={t('admin.checklists.title', 'Checklists')} className="lib-cards" role="list">
+        {libraryRows.length === 0 ? <p className="lib-cards__empty">{emptyMessage ?? t('admin.checklists.empty', 'No checklists found.')}</p> : libraryRows.map((row) => row.kind === 'folder' ? (
+          <div className="lib-folder" key={row.key} role="listitem" {...(onDropToFolder ? sheetDrag.drop(row.folder.id, (id, folderId) => { const sheet = rows.find((candidate) => candidate.id === id); if (sheet && folderId) onDropToFolder(sheet, folderId); }) : {})}>
+            <FolderGlyph color={row.folder.color} />
+            <span className="lib-folder__text">
+              <button className="lib-folder__open" onClick={() => onOpenFolder?.(row.folder)} type="button" aria-label={t('admin.checklists.folders.openFolder', 'Open folder: {{name}}', { name: row.folder.name })}>{row.folder.name}</button>
+              <span className="lib-folder__meta">{t('admin.checklists.folders.contents', 'Folders: {{folders}}, checklists: {{sheets}}', folderDirectCounts(folders ?? [], sheetsForCounts, row.folder.id))}</span>
+            </span>
+            <Menu align="end" buttonClassName="ds-button ds-button--secondary ds-button--sm"
+              label={<><span aria-hidden="true">⋮</span><span className="ui-visually-hidden">{t('admin.checklists.folders.actions', 'Folder actions: {{name}}', { name: row.folder.name })}</span></>}>
+              <button onClick={() => onOpenFolder?.(row.folder)} role="menuitem" type="button">{t('admin.checklists.folders.open', 'Open')}</button>
+              {row.folder.canManage && <button onClick={() => onRenameFolder?.(row.folder)} role="menuitem" type="button">{t('admin.checklists.folders.renameFolder', 'Rename folder')}</button>}
+              {row.folder.canManage && onMoveFolder && <button onClick={() => onMoveFolder(row.folder)} role="menuitem" type="button">{t('admin.checklists.folders.moveOpen', 'Move to folder…')}</button>}
+              {row.folder.canManage && <button onClick={() => onDeleteFolder?.(row.folder)} role="menuitem" type="button">{t('admin.checklists.folders.delete', 'Delete')}</button>}
+            </Menu>
+          </div>
+        ) : (
+          <div className="lib-cards__item" key={row.key} role="listitem" {...(onDropToFolder ? { draggable: true, onDragStart: (event: DragEvent) => sheetDrag.start(event, row.checklist.id) } : {})}>
+            {card(row.checklist)}
+          </div>
+        ))}
+      </div>
+      <ContextMenu label={menuContent.label} onClose={menu.close} state={menu.state}>{menuContent.items}</ContextMenu>
+    </div>;
+  }
   return <div {...emptyAreaProps} style={EMPTY_AREA_STYLE}><DataTable label={t('admin.checklists.title', 'Checklists')} columns={columns} rows={libraryRows} rowProps={rowProps}
     selection={selectedKeys && onSelectionChange ? {
       selectedKeys,

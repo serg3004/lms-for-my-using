@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put, Query, 
 
 import { AuthGuard, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
-import { candidatesQuerySchema, commentsQuerySchema, createCommentSchema, historyQuerySchema, objectTypeSchema, setObjectAccessSchema } from './object-access.schemas.js';
+import { candidatesQuerySchema, commentsQuerySchema, coversQuerySchema, coverTypeSchema, createCommentSchema, historyQuerySchema, objectTypeSchema, setCoverSchema, setObjectAccessSchema } from './object-access.schemas.js';
 import { ObjectAccessService, type AccessActor } from './object-access.service.js';
 
 const actorOf = (request: AuthenticatedRequest): AccessActor => {
@@ -35,30 +35,42 @@ export class ObjectAccessController {
   }
 
   @Get('object-comments')
-  @Roles(...rolePolicies.coursesCreate)
+  @Roles(...rolePolicies.courseAnalyticsRead)
   listComments(@Query() query: unknown, @Req() request: AuthenticatedRequest) {
     const { targetType, targetId } = commentsQuerySchema.parse(query);
     return this.access.listComments(actorOf(request), targetType, targetId).then((items) => ({ items }));
   }
 
   @Post('object-comments')
-  @Roles(...rolePolicies.coursesCreate)
+  @Roles(...rolePolicies.courseAnalyticsRead)
   addComment(@Body() body: unknown, @Req() request: AuthenticatedRequest) {
     const { targetType, targetId, body: text } = createCommentSchema.parse(body);
     return this.access.addComment(actorOf(request), targetType, targetId, text);
   }
 
   @Delete('object-comments/:id')
-  @Roles(...rolePolicies.coursesCreate)
+  @Roles(...rolePolicies.courseAnalyticsRead)
   async deleteComment(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {
     await this.access.deleteComment(actorOf(request), id);
     return { ok: true };
   }
 
   @Get('object-history/:type/:id')
-  @Roles(...rolePolicies.auditLogRead)
+  @Roles(...rolePolicies.courseAnalyticsRead)
   history(@Param('type') type: string, @Param('id', ParseUUIDPipe) id: string, @Query() query: unknown, @Req() request: AuthenticatedRequest) {
     const { page, pageSize } = historyQuerySchema.parse(query);
     return this.access.history(actorOf(request), objectTypeSchema.parse(type), id, page, pageSize);
+  }
+
+  @Get('object-covers')
+  @Roles(...rolePolicies.coursesCreate, ...rolePolicies.assessmentAttemptsRead)
+  listCovers(@Query() query: unknown, @Req() request: AuthenticatedRequest) {
+    return this.access.listCovers(actorOf(request), coversQuerySchema.parse(query).type);
+  }
+
+  @Put('object-covers/:type/:id')
+  @Roles(...rolePolicies.coursesCreate)
+  setCover(@Param('type') type: string, @Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
+    return this.access.setCover(actorOf(request), coverTypeSchema.parse(type), id, setCoverSchema.parse(body));
   }
 }

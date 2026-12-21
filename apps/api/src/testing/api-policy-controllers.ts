@@ -37,6 +37,7 @@ import { LongreadEntityController } from '../modules/longreads/longread-entity.c
 import { LongreadEntityFilesController } from '../modules/longreads/longread-entity-files.controller.js';
 import { LongreadExchangeController } from '../modules/longreads/longread-exchange.controller.js';
 import { LongreadInteractionsController } from '../modules/longreads/longread-interactions.controller.js';
+import { LongreadOverviewController } from '../modules/longreads/longread-overview.controller.js';
 import { LongreadsController } from '../modules/longreads/longreads.controller.js';
 import { ManagerController } from '../modules/manager/manager.controller.js';
 import { MaterialMalwareScanController } from '../modules/course-materials/material-malware-scan.controller.js';
@@ -100,6 +101,7 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'longreads/longread-assignments.controller.ts', Controller: LongreadAssignmentsController },
   { file: 'ai/ai.controller.ts', Controller: AiController },
   { file: 'longreads/longread-entity.controller.ts', Controller: LongreadEntityController },
+  { file: 'longreads/longread-overview.controller.ts', Controller: LongreadOverviewController },
   { file: 'longreads/longread-entity-files.controller.ts', Controller: LongreadEntityFilesController },
   { file: 'longreads/longread-exchange.controller.ts', Controller: LongreadExchangeController },
   { file: 'longreads/longread-interactions.controller.ts', Controller: LongreadInteractionsController },

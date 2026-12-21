@@ -1184,3 +1184,7 @@ Apply `20261220150000_object_access_and_comments` before deploying the API. It o
 `object_access_members`, `object_comments`) with their indexes and foreign keys; no existing row is changed, and with no row in
 `object_access` every object stays open to everybody who may use its section. On application rollback keep the tables: the
 previous API ignores them (and, ignoring them, would open again what was narrowed to chosen people).
+
+## Longread analytics dashboards and object covers migrations (stage 27.16)
+
+Apply `20261220200000_longread_analytics_dashboards` and `20261220210000_object_covers` before deploying the API. Each only creates one empty table (`longread_analytics_dashboards`, `object_covers`) with its indexes and foreign keys; no existing row is changed. Without a row every card keeps the default cover and every person gets a main dashboard created on the first open. On application rollback keep the tables: the previous API ignores them and nothing else depends on them.

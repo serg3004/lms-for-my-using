@@ -115,10 +115,10 @@ describe('AdminLongreadsPage (PR 550)', () => {
     const host = await mount();
     const labels = Array.from(host.querySelectorAll('.lr-list-filters > label')).map((label) => label.firstChild?.textContent);
     expect(labels).toEqual(['Поиск лонгридов', 'Состояние', 'Курс', 'Сортировка']);
-    expect(Array.from(host.querySelectorAll('.lr-list-filters button'))).toHaveLength(0);
+    expect(Array.from(host.querySelectorAll('.lr-list-filters > button'))).toHaveLength(0);
     const select = Array.from(host.querySelectorAll('label')).find((label) => label.textContent?.startsWith('Состояние'))!.querySelector('select')!;
     await act(async () => { Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')!.set!.call(select, 'draft'); select.dispatchEvent(new Event('change', { bubbles: true })); });
-    const reset = host.querySelector<HTMLButtonElement>('.lr-list-filters button')!;
+    const reset = host.querySelector<HTMLButtonElement>('.lr-list-filters > button')!;
     expect(reset.textContent).toBe('Сбросить фильтры');
     await act(async () => { reset.click(); });
     expect(api.listLongreads.mock.calls.at(-1)![0]).not.toHaveProperty('status');

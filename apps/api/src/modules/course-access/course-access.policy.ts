@@ -46,6 +46,16 @@ export class CourseAccessPolicy {
     if (lesson) await this.assertObjectAccess(lesson.courseId, user, need);
   }
 
+  /** A test (or an attempt at it) that is narrowed to chosen people cannot be opened or taken by anybody else, learners included. */
+  async assertAssessmentObjectAccess(resource: 'assessment' | 'attempt', id: string, user: CourseScopedUser): Promise<void> {
+    if (!this.objectAccess) return;
+    const actor = { id: user.id, organizationId: user.organizationId, roles: user.roles };
+    const assessmentId = resource === 'assessment'
+      ? id
+      : (await this.prisma.assessmentAttempt.findFirst({ where: { id, organizationId: user.organizationId }, select: { assessmentId: true } }))?.assessmentId;
+    if (assessmentId) await this.objectAccess.assertOpen(actor, 'assessment', assessmentId);
+  }
+
   private async assertObjectAccess(courseId: string, user: CourseScopedUser, need: 'open' | 'edit'): Promise<void> {
     if (!this.objectAccess) return;
     const actor = { id: user.id, organizationId: user.organizationId, roles: user.roles };

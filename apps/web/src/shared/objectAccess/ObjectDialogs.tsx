@@ -155,7 +155,7 @@ function historyText(t: (key: string, fallback: string) => string, row: HistoryR
   return verbs.includes(verb) ? t(`objectDialogs.history.verb.${verb}`, row.summary) : row.summary;
 }
 
-/** «История изменений»: who did what with the object (administrators only). */
+/** «История изменений»: who did what with the object (people who may open the object). */
 export function ObjectHistoryDialog({ type, id, title, onClose }: { type: ObjectType; id: string; title: string; onClose: () => void }) {
   const { t, i18n } = useTranslation();
   const headingId = useId();
@@ -196,13 +196,14 @@ export function ObjectHistoryDialog({ type, id, title, onClose }: { type: Object
 export function useObjectDialogs() {
   const { t } = useTranslation();
   const session = useOptionalSession();
-  const isAdmin = session?.currentUser?.roles.includes('admin') ?? false;
+  const roles = session?.currentUser?.roles ?? [];
+  const staff = roles.some((role) => role === 'admin' || role === 'manager' || role === 'instructor');
   const [target, setTarget] = useState<Target | null>(null);
   const close = useCallback(() => setTarget(null), []);
   const menuItems = (type: ObjectType, id: string, title: string): ReactNode => (<>
     <button onClick={() => setTarget({ kind: 'access', type, id, title })} role="menuitem" type="button">{t('objectDialogs.menu.access', 'Access…')}</button>
     <button onClick={() => setTarget({ kind: 'comments', type, id, title })} role="menuitem" type="button">{t('objectDialogs.menu.comments', 'Discussion')}</button>
-    {isAdmin && <button onClick={() => setTarget({ kind: 'history', type, id, title })} role="menuitem" type="button">{t('objectDialogs.menu.history', 'Change history')}</button>}
+    {staff && <button onClick={() => setTarget({ kind: 'history', type, id, title })} role="menuitem" type="button">{t('objectDialogs.menu.history', 'Change history')}</button>}
   </>);
   const node: ReactNode = !target ? null
     : target.kind === 'access' ? <ObjectAccessDialog id={target.id} onClose={close} title={target.title} type={target.type} />

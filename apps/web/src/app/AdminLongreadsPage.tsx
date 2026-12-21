@@ -18,6 +18,10 @@ import { FolderLibraryTable, type FolderLibraryActions } from '../shared/folders
 import { canAddSubfolder } from '../shared/folders/folderTree.js';
 import { useLibraryFolders } from '../shared/folders/useLibraryFolders.js';
 import { useObjectDialogs } from '../shared/objectAccess/ObjectDialogs.js';
+import { LibraryItemCard } from '../shared/libraryCards/LibraryItemCard.js';
+import { ObjectCoverDialog } from '../shared/libraryCards/ObjectCoverDialog.js';
+import { useObjectCovers } from '../shared/libraryCards/useObjectCovers.js';
+import { PageTabs, useListView, ViewSwitch } from '../shared/libraryChrome.js';
 import { Badge, Button, ConfirmDialog, MoreMenu, Pagination, Tabs, type Column } from '../shared/ui.js';
 
 const PAGE_SIZE = 50;
@@ -38,6 +42,9 @@ export function AdminLongreadsPage() {
   const currentUser = useOptionalSession()?.currentUser;
   const library = useLibraryFolders('longread');
   const libraryActions = useRef<FolderLibraryActions>(null);
+  const [view, setView] = useListView('longreads', 'table');
+  const covers = useObjectCovers('longread');
+  const [coverFor, setCoverFor] = useState<LongreadListItem | null>(null);
   const [list, setList] = useState<LongreadList | null>(null);
   const [failed, setFailed] = useState(false);
   const [search, setSearch] = useState('');
@@ -87,6 +94,27 @@ export function AdminLongreadsPage() {
   const date = (value: string) => new Date(value).toLocaleDateString(i18n.language);
   const owner = (item: LongreadListItem) => item.createdBy === currentUser?.id ? t('admin.longreadList.ownerMine') : t('admin.longreadList.ownerOrg');
   const objectDialogs = useObjectDialogs();
+  const rowMenu = (item: LongreadListItem) => (
+    <MoreMenu label={t('admin.longreadList.moreActions', { title: item.title })}>
+        <a role="menuitem" href={`/admin/longreads/${encodeURIComponent(item.id)}/analytics`}>{t('longreadAnalytics.open')}</a>
+        {item.published && !item.archived && <button type="button" role="menuitem" onClick={() => setAssigning(item)}>{t('admin.longreadAssign.open')}</button>}
+        {!item.archived && <button type="button" role="menuitem" onClick={() => setAttaching(item)}>{t('admin.longreadList.attach', 'Use in course')}</button>}
+        <button type="button" role="menuitem" onClick={() => void copy(item)}>{t('admin.longreadList.copy')}</button>
+        {objectDialogs.menuItems('longread', item.id, item.title)}
+        <button type="button" role="menuitem" onClick={() => setCoverFor(item)}>{t('libraryCards.cover.menu', 'Cover…')}</button>
+        <button type="button" role="menuitem" onClick={() => setSavingTemplate(item)}>{t('longreadTemplates.saveTitle')}</button>
+        {item.archived
+          ? <button type="button" role="menuitem" onClick={() => void toggleArchive(item, false)}>{t('admin.longreadList.restore')}</button>
+          : <button type="button" role="menuitem" onClick={() => setArchiving(item)}>{t('admin.longreadList.archive')}</button>}
+        <button type="button" role="menuitem" aria-label={t('admin.longreadList.deleteItem', { title: item.title })} onClick={() => { setDeleteError(''); setDeleting(item); }}>{t('admin.longreadList.delete')}</button>
+      </MoreMenu>
+  );
+  const renderCard = (item: LongreadListItem) => (
+    <LibraryItemCard href={`/admin/longreads/${encodeURIComponent(item.id)}`} title={item.title} cover={covers.look(item.id)}
+      status={item.archived ? t('admin.longreadList.archived') : item.published ? t('admin.longreadList.published', 'Published') : t('admin.longreadList.draft', 'Draft')}
+      menu={rowMenu(item)} text={item.courses.length ? item.courses.map((course) => course.title).join(', ') : t('admin.longreadList.notUsed', 'Not used in a course')}
+      left={`${t('admin.longreadList.colReaders')}: ${item.readers}`} right={<time dateTime={item.updatedAt}>{date(item.updatedAt)}</time>} />
+  );
   const columns: Column<LongreadListItem>[] = [
     { key: 'title', priority: 'primary', label: t('admin.longreadList.colTitle', 'Title'), render: (item) => <div style={{ minWidth: 0 }}>
       <a href={`/admin/longreads/${encodeURIComponent(item.id)}`}>{item.title}</a>
@@ -104,18 +132,7 @@ export function AdminLongreadsPage() {
     /** The folder rows put their actions menu here; a longread row has «Open» and the «⋯» menu of the mockup. */
     { key: 'actions', priority: 'secondary', label: t('admin.longreadList.colActions'), render: (item) => <div className="td-actions" style={{ display: 'flex', gap: 4, justifyContent: 'flex-end', alignItems: 'center', whiteSpace: 'nowrap' }}>
       <a className="ds-button ds-button--secondary ds-button--sm" href={`/admin/longreads/${encodeURIComponent(item.id)}`}>{t('admin.longreadList.open')}</a>
-      <MoreMenu label={t('admin.longreadList.moreActions', { title: item.title })}>
-        <a role="menuitem" href={`/admin/longreads/${encodeURIComponent(item.id)}/analytics`}>{t('longreadAnalytics.open')}</a>
-        {item.published && !item.archived && <button type="button" role="menuitem" onClick={() => setAssigning(item)}>{t('admin.longreadAssign.open')}</button>}
-        {!item.archived && <button type="button" role="menuitem" onClick={() => setAttaching(item)}>{t('admin.longreadList.attach', 'Use in course')}</button>}
-        <button type="button" role="menuitem" onClick={() => void copy(item)}>{t('admin.longreadList.copy')}</button>
-        {objectDialogs.menuItems('longread', item.id, item.title)}
-        <button type="button" role="menuitem" onClick={() => setSavingTemplate(item)}>{t('longreadTemplates.saveTitle')}</button>
-        {item.archived
-          ? <button type="button" role="menuitem" onClick={() => void toggleArchive(item, false)}>{t('admin.longreadList.restore')}</button>
-          : <button type="button" role="menuitem" onClick={() => setArchiving(item)}>{t('admin.longreadList.archive')}</button>}
-        <button type="button" role="menuitem" aria-label={t('admin.longreadList.deleteItem', { title: item.title })} onClick={() => { setDeleteError(''); setDeleting(item); }}>{t('admin.longreadList.delete')}</button>
-      </MoreMenu>
+      {rowMenu(item)}
     </div> },
   ];
 
@@ -149,6 +166,7 @@ export function AdminLongreadsPage() {
   const option = (value: Status, key: string, fallback: string, count: number | undefined) => <option value={value}>{t(key, { defaultValue: fallback, count: count ?? 0 })}</option>;
   return (
     <AdminPageLayout brandLabel={t('admin.navLink', 'Admin')} sidebarLabel={t('admin.sidebarLabel', 'Admin navigation')} navItems={[{ label: t('admin.longreadList.title', 'Longreads'), href: '/admin/longreads', isCurrent: true }]}>
+      <PageTabs items={[{ href: '/admin/longreads', label: t('admin.longreadList.tabs.library', 'Longreads'), current: true }, { href: '/admin/longreads/analytics', label: t('admin.longreadList.tabs.analytics', 'Analytics') }]} />
       <AdminPageHeader
         eyebrow={t('admin.longreadList.eyebrow', 'Materials')}
         title={t('admin.longreadList.title', 'Longreads')}
@@ -175,8 +193,8 @@ export function AdminLongreadsPage() {
                 {item.canDelete && <Button variant="ghost" size="sm" type="button" onClick={() => void removeTemplate(item.id)}>{t('admin.longreadList.templateDelete')}</Button>}
               </td></tr>)}
           </tbody></table>}
-      </div> : <FolderLibraryTable<LongreadListItem>
-        actionsRef={libraryActions} library={library} items={list?.items ?? []} columns={columns} itemTitle={(item) => item.title}
+      </div> : <div id="lr-library-panel" role="tabpanel" aria-labelledby={`lr-library-tab-${tab}`}><FolderLibraryTable<LongreadListItem>
+        actionsRef={libraryActions} library={library} items={list?.items ?? []} columns={columns} itemTitle={(item) => item.title} view={view} renderCard={renderCard}
         showFolders={!wholeLibrary && status === '' && page === 1} afterChange={() => void load()} label={t('admin.longreadList.title', 'Longreads')}
         toolbar={<>{tabStrip}
         <div className="lr-list-filters" role="search" aria-label={t('admin.longreadList.filters')} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 12, alignItems: 'end', marginBlockEnd: 12 }}>
@@ -204,10 +222,11 @@ export function AdminLongreadsPage() {
             </select>
           </label>
           {filtered && <Button variant="secondary" type="button" onClick={() => { setSearch(''); setTerm(''); setStatus(''); setCourseId(''); setSort('updatedAt'); }}>{t('admin.longreadList.resetFilters')}</Button>}
+          <ViewSwitch onChange={setView} value={view} />
         </div></>}
         footer={<Pagination page={page} pageSize={PAGE_SIZE} total={list?.total ?? 0} onPage={setPage} label={t('admin.longreadList.pagination', 'Longread pages')} prevLabel={t('admin.assessmentBuilder.list.previous')} nextLabel={t('admin.assessmentBuilder.list.next')} />}
         emptyMessage={tab === 'archive' ? t('admin.longreadList.archiveEmpty') : t('admin.longreadList.empty', 'No longreads here yet.')} t={t}
-      />}
+      /></div>}
       {importing && <ImportLongreadDialog onClose={() => setImporting(false)} onImported={({ id }) => {
         setImporting(false); void navigate(`/admin/longreads/${encodeURIComponent(id)}`);
       }} />}
@@ -225,6 +244,7 @@ export function AdminLongreadsPage() {
       {savingTemplate && <SaveTemplateDialog longreadId={savingTemplate.id} defaultName={savingTemplate.title} onClose={() => setSavingTemplate(null)} />}
       <LongreadAssignDialog longread={assigning} onClose={() => setAssigning(null)} canManageAccess={currentUser?.roles.includes('admin')} />
       <AttachToCourseDialog longread={attaching} usedCourseIds={attaching?.courses.map((course) => course.id) ?? []} onClose={() => setAttaching(null)} onAttached={() => { setAttaching(null); void load(); }} />
+      {coverFor && <ObjectCoverDialog title={coverFor.title} current={covers.look(coverFor.id)} onSave={(cover) => covers.save(coverFor.id, cover)} onClose={() => setCoverFor(null)} />}
       {objectDialogs.node}
     </AdminPageLayout>
   );
