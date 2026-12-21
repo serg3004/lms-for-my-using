@@ -18,7 +18,7 @@
 | Пользователи / Users / Пайдаланушылар / 用户 | [HTTP] `GET /users` | [HTTP] `GET /users/:id` | [HTTP] `POST /users`, `PATCH /users/:id` | — | [HTTP] `GET /users/:id/photo` |
 | Отчёты / Reports / Есептер / 报表 | [HTTP] `GET /reports/summary`, `GET /reports/course-analytics` | [HTTP] `GET /reports/course-analytics/courses/:courseId`, `GET /reports/course-analytics/users/:userId` | — | [HTTP] `GET /reports/course-analytics/export` | [HTTP] `GET /reports/course-analytics/export?format=csv` |
 | Папки / Folders / Қалталар / 文件夹 | [HTTP] `GET /library-folders` · [checklist-folders][checklist-folders] | [HTTP] `GET /library-folders/:id/delete-impact` | [HTTP] `PATCH/DELETE /library-folders/:id` · [assessment-folders][assessment-folders] · [checklist-folders][checklist-folders] | — | — |
-| Уведомления / Notifications / Хабарландырулар / 通知 | [HTTP] `GET /notifications`, `GET /notifications/unread-count` | — | [HTTP] `PATCH /notifications/:id/read`, `PATCH /notifications/read-all` | — | — |
+| Уведомления / Notifications / Хабарландырулар / 通知 | [HTTP] `GET /notifications`, `GET /notifications/unread-count`, `GET /notification-preferences`, `GET /escalation/rules`, `GET /escalation/log` | — | [HTTP] `PATCH /notifications/:id/read`, `PATCH /notifications/read-all`, `PUT /notification-preferences`, `POST /escalation/rules`, `PATCH/DELETE /escalation/rules/:id`, `POST /escalation/run` · [escalation][escalation] | — | — |
 
 - **RU** · Прежние тесты уже проверяли чтение курсов и пользователей, отчёты и экспорт тестов, обмен лонгридами, файлы лонгридов и чек-листов и видимость папок. Сценарии [HTTP] добавлены в PR 609. Ссылка на картинку теста формируется в пространстве ключей организации запрашивающего, а чужие байты API не возвращает.
 - **EN** · Existing tests covered course and user reads, assessment reports and exports, longread exchange, longread and checklist files, and folder visibility. PR 609 adds the [HTTP] scenarios. Assessment image links use the caller’s storage namespace, and the API does not return another organization’s bytes.
@@ -104,6 +104,7 @@
 [assessment-folders]: ../../apps/api/src/integration/assessment-folders.database.spec.ts
 [checklist-folders]: ../../apps/api/src/integration/checklist-folders.database.spec.ts
 [transfers]: ../../apps/api/src/integration/checklist-instance-transfer.database.spec.ts
+[escalation]: ../../apps/api/src/integration/escalation.database.spec.ts
 [sessions]: ../../apps/api/src/integration/checklist-session-report.database.spec.ts
 [bulk]: ../../apps/api/src/integration/checklist-bulk-actions.database.spec.ts
 [checklist-export]: ../../apps/api/src/integration/checklist-manager-analytics.database.spec.ts

@@ -72,6 +72,7 @@ Permissions owner: `apps/api/src/modules/auth/roles.ts` (`rolePolicies`). Role e
 | `departmentTypesWrite` | `admin` |
 | `departmentsRead` | `admin` |
 | `departmentsWrite` | `admin` |
+| `escalationManage` | `admin` |
 | `groupManagersWrite` | `admin` |
 | `groupMembersWrite` | `admin`, `manager` |
 | `groupsRead` | `admin`, `manager` |

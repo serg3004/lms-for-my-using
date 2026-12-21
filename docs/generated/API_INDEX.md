@@ -350,6 +350,12 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/employee-card/policy/{organizationId}` | `EmployeeCard` | `bearer` |
 | `PATCH` | `/api/v1/employee-card/policy/{organizationId}` | `EmployeeCard` | `bearer` |
 | `GET` | `/api/v1/employee-card/views` | `EmployeeCard` | `bearer` |
+| `GET` | `/api/v1/escalation/log` | `Escalation` | `bearer` |
+| `GET` | `/api/v1/escalation/rules` | `Escalation` | `bearer` |
+| `POST` | `/api/v1/escalation/rules` | `Escalation` | `bearer` |
+| `PATCH` | `/api/v1/escalation/rules/{id}` | `Escalation` | `bearer` |
+| `DELETE` | `/api/v1/escalation/rules/{id}` | `Escalation` | `bearer` |
+| `POST` | `/api/v1/escalation/run` | `Escalation` | `bearer` |
 | `GET` | `/api/v1/groups` | `Groups` | `bearer` |
 | `POST` | `/api/v1/groups` | `Groups` | `bearer` |
 | `POST` | `/api/v1/groups/rule-preview` | `Groups` | `bearer` |
@@ -541,6 +547,8 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/memberships/{id}` | `Memberships` | `bearer` |
 | `DELETE` | `/api/v1/memberships/{id}` | `Memberships` | `bearer` |
 | `GET` | `/api/v1/metrics` | `Metrics` | `bearer` |
+| `GET` | `/api/v1/notification-preferences` | `Escalation` | `bearer` |
+| `PUT` | `/api/v1/notification-preferences` | `Escalation` | `bearer` |
 | `GET` | `/api/v1/notifications` | `Notifications` | `bearer` |
 | `PATCH` | `/api/v1/notifications/read-all` | `Notifications` | `bearer` |
 | `GET` | `/api/v1/notifications/unread-count` | `Notifications` | `bearer` |

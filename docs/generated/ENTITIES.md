@@ -65,6 +65,8 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `DepartmentManager` |
 | `DepartmentMembership` |
 | `DepartmentType` |
+| `EscalationLog` |
+| `EscalationRule` |
 | `ExternalInspector` |
 | `Group` |
 | `GroupMember` |
@@ -101,6 +103,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `MessageDelivery` |
 | `MultipartUpload` |
 | `Notification` |
+| `NotificationPreference` |
 | `ObjectAccess` |
 | `ObjectAccessMember` |
 | `ObjectComment` |

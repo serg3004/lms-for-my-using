@@ -325,6 +325,125 @@
     "brandSub": "学习平台"
   },
   "admin": {
+    "notifications": {
+      "eyebrow": "管理",
+      "title": "通知",
+      "subtitle": "所有需要关注的事项，以及提醒发送到哪里。",
+      "markAll": "全部标为已读",
+      "tabAll": "全部",
+      "tabUnread": "未读（{{n}}）",
+      "tabsLabel": "显示",
+      "listLabel": "通知",
+      "empty": "暂无通知。",
+      "emptyUnread": "全部已读。",
+      "loading": "加载中…",
+      "channels": "渠道",
+      "channelsLoadError": "无法加载渠道。",
+      "channelsSaveError": "无法保存选择，请重试。",
+      "channelsHint": "系统向您发送通知时会采用您的选择。WhatsApp 和短信会被保存，但暂不发送：网关尚未连接。",
+      "switchLabel": "{{channel}}，{{kind}}",
+      "column": {
+        "assigned": "课程已分配",
+        "due": "截止日期临近",
+        "result": "检查结果"
+      },
+      "channel": {
+        "mail": "邮件",
+        "tg": "Telegram",
+        "wa": "WhatsApp",
+        "sms": "短信",
+        "app": "应用内"
+      }
+    },
+    "escalation": {
+      "eyebrow": "设置",
+      "title": "通知与升级",
+      "subtitle": "截止日期被错过或检查发现严重违规时，提醒谁以及何时提醒。",
+      "rules": "规则",
+      "checkNow": "立即检查",
+      "checking": "检查中…",
+      "newRule": "新规则",
+      "colWhen": "何时",
+      "colAfter": "延迟",
+      "colTo": "发给",
+      "colHow": "方式",
+      "colOn": "启用",
+      "colActions": "操作",
+      "event": {
+        "overdue": "任务已逾期",
+        "missed": "检查清单未按时完成",
+        "viol": "检查中的严重违规",
+        "cert": "证书即将到期"
+      },
+      "recipient": {
+        "head": "部门负责人",
+        "admin": "管理员",
+        "user": "员工本人",
+        "deputy": "副手"
+      },
+      "channel": {
+        "app": "系统内",
+        "mail": "邮件",
+        "tg": "Telegram"
+      },
+      "after": {
+        "now": "立即",
+        "days": "{{n}} 天",
+        "minutes": "{{n}} 分钟",
+        "certDays": "到期前 {{n}} 天"
+      },
+      "delete": "删除",
+      "deleteTitle": "删除规则？",
+      "deleteMessage": "将不再按该规则发送通知。",
+      "deleteRule": "删除规则：{{name}}",
+      "onFor": "规则已启用：{{name}}",
+      "log": "已发送的内容",
+      "logEmpty": "尚未发送任何内容。请点击“立即检查”。",
+      "logWhen": "时间",
+      "logEvent": "事件",
+      "logTo": "发给",
+      "logResult": "结果",
+      "logText": {
+        "overdue": "已逾期：{{name}}，课程“{{title}}”，截止 {{date}}",
+        "missed": "检查未按时进行：{{name}}，“{{title}}”，计划 {{date}}",
+        "viol": "严重违规：{{name}}，“{{title}}”（{{score}}%）",
+        "cert": "证书即将到期：{{name}}，课程“{{title}}”，有效期至 {{date}}"
+      },
+      "status": {
+        "sent": "已发送",
+        "skipped": "已跳过",
+        "failed": "未送达"
+      },
+      "reason": {
+        "channel_off": "该人员已关闭此渠道",
+        "not_linked": "未绑定 Telegram",
+        "recipient_unavailable": "该人员不可用",
+        "mail_not_configured": "邮件未配置",
+        "telegram_not_configured": "Telegram 未配置",
+        "send_failed": "发送失败"
+      },
+      "ranNothing": "无需发送：没有符合已启用规则的情况。",
+      "ranAlready": "找到的内容之前都已发送。",
+      "ranDone": "已检查：{{checked}}。已发送：{{sent}}，已跳过：{{skipped}}，未送达：{{failed}}。",
+      "runError": "无法执行检查。",
+      "loadError": "无法加载规则，请稍后重试。",
+      "logError": "无法加载记录。",
+      "loading": "正在加载规则…",
+      "saveError": "无法保存规则。",
+      "deleteError": "无法删除规则。",
+      "rulesEmpty": "还没有规则。请点击“新规则”。",
+      "newTitle": "新的升级规则",
+      "fieldEvent": "事件",
+      "fieldDelayBefore": "到期前几天",
+      "fieldDelayDays": "延迟（天）",
+      "fieldDelayMinutes": "延迟（分钟）",
+      "delayHint": "0 表示立即。",
+      "fieldTo": "发给",
+      "fieldHow": "方式",
+      "create": "创建",
+      "createError": "无法创建规则，请重试。",
+      "delayError": "请输入不小于 0 的整数。"
+    },
     "reportsPage": {
       "actions": "操作",
       "actionsFor": "操作：{{name}}",
@@ -1242,6 +1361,8 @@
     },
     "sidebarLabel": "管理员导航",
     "nav": {
+      "notifications": "通知",
+      "escalation": "通知与升级",
       "reviews": "作业审核",
       "competencies": "能力",
       "assignmentRules": "自动分配",
@@ -4816,6 +4937,22 @@
     "markAllRead": "全部标记为已读",
     "loadError": "无法加载通知。",
     "types": {
+      "escalation_overdue": {
+        "title": "培训已逾期",
+        "message": "已逾期：{{name}}，课程“{{title}}”，截止 {{date}}。"
+      },
+      "escalation_missed": {
+        "title": "检查未按时完成",
+        "message": "未按时完成：{{name}}，“{{title}}”，计划 {{date}}。"
+      },
+      "escalation_viol": {
+        "title": "检查中发现严重违规",
+        "message": "{{name}}，“{{title}}”：结果 {{score}}%。"
+      },
+      "escalation_cert": {
+        "title": "证书即将到期",
+        "message": "{{name}}：课程“{{title}}”的证书有效期至 {{date}}。"
+      },
       "certificate_expiring": {
         "title": "证书即将到期",
         "message": "课程“{{courseTitle}}”的证书有效期不足 30 天。请重新学习课程。"

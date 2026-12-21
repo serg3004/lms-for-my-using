@@ -91,6 +91,8 @@ export const rolePolicies = {
   changelogRead: ['admin'],
   notificationsRead: ['admin', 'manager', 'instructor', 'learner'],
   notificationsWrite: ['admin', 'manager', 'instructor', 'learner'],
+  // Stage 27.17: rules that tell managers by themselves, their log and a run on demand.
+  escalationManage: ['admin'],
   // PR 349: fixed role grants; custom permission sets are planned under DEC-CHKS-004.
   // A conduct grant still needs observerActionScope(), independently of manager read access.
   // PR 362: the four organization roles of the rights table build and edit checklists (whole organization,

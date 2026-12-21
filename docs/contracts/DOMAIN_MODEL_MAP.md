@@ -134,7 +134,7 @@
 
 ## 11. Уведомления и доставка
 
-Модели: `Notification`, `OutboxEvent`, `MessageDelivery`.
+Модели: `Notification`, `OutboxEvent`, `MessageDelivery`, `NotificationPreference` (каналы человека), `EscalationRule`, `EscalationLog` (правила эскалации и их журнал).
 
 Контракт области: [`areas/notifications-delivery.md`](./areas/notifications-delivery.md).
 

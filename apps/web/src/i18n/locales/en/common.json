@@ -325,6 +325,125 @@
     "brandSub": "Learning Platform"
   },
   "admin": {
+    "notifications": {
+      "eyebrow": "Management",
+      "title": "Notifications",
+      "subtitle": "Everything that needs attention, and where to send reminders.",
+      "markAll": "Mark all read",
+      "tabAll": "All",
+      "tabUnread": "Unread ({{n}})",
+      "tabsLabel": "Show",
+      "listLabel": "Notifications",
+      "empty": "No notifications yet.",
+      "emptyUnread": "Everything is read.",
+      "loading": "Loading…",
+      "channels": "Channels",
+      "channelsLoadError": "Unable to load the channels.",
+      "channelsSaveError": "Unable to save the choice. Try again.",
+      "channelsHint": "Your choice is used when the system sends you a notice. WhatsApp and SMS are saved, but are not sent yet: the gateways are not connected.",
+      "switchLabel": "{{channel}}, {{kind}}",
+      "column": {
+        "assigned": "Course assigned",
+        "due": "Deadline near",
+        "result": "Result of a check"
+      },
+      "channel": {
+        "mail": "Email",
+        "tg": "Telegram",
+        "wa": "WhatsApp",
+        "sms": "SMS",
+        "app": "In the app"
+      }
+    },
+    "escalation": {
+      "eyebrow": "Settings",
+      "title": "Notifications and escalations",
+      "subtitle": "Whom and when to warn if a deadline is missed or a check found a serious violation.",
+      "rules": "Rules",
+      "checkNow": "Check now",
+      "checking": "Checking…",
+      "newRule": "New rule",
+      "colWhen": "When",
+      "colAfter": "After",
+      "colTo": "To",
+      "colHow": "How",
+      "colOn": "On",
+      "colActions": "Actions",
+      "event": {
+        "overdue": "Assignment is overdue",
+        "missed": "Checklist not done in time",
+        "viol": "Critical violation in a check",
+        "cert": "Certificate about to expire"
+      },
+      "recipient": {
+        "head": "Head of the department",
+        "admin": "Administrator",
+        "user": "The employee",
+        "deputy": "Deputy"
+      },
+      "channel": {
+        "app": "In the system",
+        "mail": "By e-mail",
+        "tg": "In Telegram"
+      },
+      "after": {
+        "now": "at once",
+        "days": "{{n}} days",
+        "minutes": "{{n}} minutes",
+        "certDays": "{{n}} days before the end"
+      },
+      "delete": "Delete",
+      "deleteTitle": "Delete the rule?",
+      "deleteMessage": "Notices by it will not be sent.",
+      "deleteRule": "Delete rule: {{name}}",
+      "onFor": "Rule is on: {{name}}",
+      "log": "What was sent",
+      "logEmpty": "Nothing has been sent yet. Press «Check now».",
+      "logWhen": "When",
+      "logEvent": "Event",
+      "logTo": "To",
+      "logResult": "Result",
+      "logText": {
+        "overdue": "Overdue: {{name}}, course «{{title}}», was due {{date}}",
+        "missed": "Check not done in time: {{name}}, «{{title}}», planned for {{date}}",
+        "viol": "Serious violation: {{name}}, «{{title}}» ({{score}}%)",
+        "cert": "Certificate about to expire: {{name}}, course «{{title}}», until {{date}}"
+      },
+      "status": {
+        "sent": "Sent",
+        "skipped": "Skipped",
+        "failed": "Not delivered"
+      },
+      "reason": {
+        "channel_off": "the person turned this channel off",
+        "not_linked": "Telegram is not linked",
+        "recipient_unavailable": "the person is not available",
+        "mail_not_configured": "mail is not set up",
+        "telegram_not_configured": "Telegram is not set up",
+        "send_failed": "the send failed"
+      },
+      "ranNothing": "Nothing to send: no case matches the switched-on rules.",
+      "ranAlready": "Everything found was already sent earlier.",
+      "ranDone": "Checked: {{checked}}. Sent: {{sent}}, skipped: {{skipped}}, not delivered: {{failed}}.",
+      "runError": "Unable to run the check.",
+      "loadError": "Unable to load the rules. Try again later.",
+      "logError": "Unable to load the journal.",
+      "loading": "Loading the rules…",
+      "saveError": "Unable to save the rule.",
+      "deleteError": "Unable to delete the rule.",
+      "rulesEmpty": "There are no rules yet. Press «New rule».",
+      "newTitle": "New escalation rule",
+      "fieldEvent": "Event",
+      "fieldDelayBefore": "Days before the end",
+      "fieldDelayDays": "After (days)",
+      "fieldDelayMinutes": "After (minutes)",
+      "delayHint": "0 means at once.",
+      "fieldTo": "To",
+      "fieldHow": "How",
+      "create": "Create",
+      "createError": "Unable to create the rule. Try again.",
+      "delayError": "Enter a whole number from 0."
+    },
     "reportsPage": {
       "actions": "Actions",
       "actionsFor": "Actions: {{name}}",
@@ -1242,6 +1361,8 @@
     },
     "sidebarLabel": "Admin navigation",
     "nav": {
+      "notifications": "Notifications",
+      "escalation": "Notifications and escalations",
       "reviews": "Review of works",
       "competencies": "Competencies",
       "assignmentRules": "Auto-assignment",
@@ -4816,6 +4937,22 @@
     "markAllRead": "Mark all as read",
     "loadError": "Unable to load notifications.",
     "types": {
+      "escalation_overdue": {
+        "title": "Training is overdue",
+        "message": "Overdue: {{name}}, course \"{{title}}\", was due {{date}}."
+      },
+      "escalation_missed": {
+        "title": "Check not done in time",
+        "message": "Not done in time: {{name}}, \"{{title}}\", planned for {{date}}."
+      },
+      "escalation_viol": {
+        "title": "Serious violation in a check",
+        "message": "{{name}}, \"{{title}}\": result {{score}}%."
+      },
+      "escalation_cert": {
+        "title": "Certificate is about to expire",
+        "message": "{{name}}: the certificate for \"{{title}}\" is valid until {{date}}."
+      },
       "certificate_expiring": {
         "title": "Certificate is about to expire",
         "message": "The certificate for the course \"{{courseTitle}}\" is valid for less than 30 more days. Take the course again."
