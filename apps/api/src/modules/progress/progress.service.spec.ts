@@ -126,6 +126,34 @@ describe('ProgressService getProgressSummary', () => {
   });
 });
 
+describe('ProgressService getProgressSummary — the week starts on Monday whatever day the check runs', () => {
+  const lessonDone = (completedAt: Date) => ({ courseId: courseAId, lessonId: 'lesson-a1', status: 'completed', completedAt, course: { title: 'Course A' } });
+  const summaryAt = async (now: string, completedAt: string) => {
+    jest.useFakeTimers({ now: new Date(now), doNotFake: ['nextTick', 'setImmediate', 'setTimeout', 'setInterval', 'clearTimeout', 'clearInterval', 'queueMicrotask'] });
+    const prisma = {
+      progress: { findMany: async () => [lessonDone(new Date(completedAt))] },
+      assessmentAttempt: { findMany: async () => [] },
+      certificate: { findMany: async () => [] },
+      lesson: { groupBy: async () => [{ courseId: courseAId, _count: { _all: 1 } }] },
+    } as unknown as PrismaService;
+    return new ProgressService(prisma).getProgressSummary({ id: userId, organizationId, roles: ['learner'] }, 30);
+  };
+  afterEach(() => { jest.useRealTimers(); });
+
+  it('on a Sunday the week began six days earlier, so Tuesday still counts', async () => {
+    expect((await summaryAt('2026-12-20T12:00:00.000Z', '2026-12-15T10:00:00.000Z')).weeklyGoal.completed).toBe(1);
+  });
+
+  it('on a Sunday the Sunday before does not count', async () => {
+    expect((await summaryAt('2026-12-20T12:00:00.000Z', '2026-12-13T10:00:00.000Z')).weeklyGoal.completed).toBe(0);
+  });
+
+  it('on a Wednesday the week began on Monday, so Sunday before does not count', async () => {
+    expect((await summaryAt('2026-12-23T12:00:00.000Z', '2026-12-20T10:00:00.000Z')).weeklyGoal.completed).toBe(0);
+    expect((await summaryAt('2026-12-23T12:00:00.000Z', '2026-12-21T10:00:00.000Z')).weeklyGoal.completed).toBe(1);
+  });
+});
+
 describe('Progress validation', () => {
   it('accepts valid progress input without lesson', () => {
     const input = createProgressSchema.parse({
