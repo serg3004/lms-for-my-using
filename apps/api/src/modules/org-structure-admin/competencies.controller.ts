@@ -29,31 +29,31 @@ export class OrgInsightsController {
   @Post('competencies/gaps/:userId/assign')
   @Roles(...rolePolicies.positionsWrite)
   fillGaps(@Param('userId') userId: string, @Req() request: AuthenticatedRequest) {
-    return this.competencies.fillGaps(request.currentUser!.organizationId, userId);
+    return this.competencies.fillGaps(request.currentUser!.organizationId, userId, request.currentUser!.id);
   }
 
   @Post('competencies')
   @Roles(...rolePolicies.positionsWrite)
   createCompetency(@Body() body: unknown, @Req() request: AuthenticatedRequest) {
-    return this.competencies.create(request.currentUser!.organizationId, competencyBodySchema.parse(body));
+    return this.competencies.create(request.currentUser!.organizationId, competencyBodySchema.parse(body), request.currentUser!.id);
   }
 
   @Patch('competencies/:id')
   @Roles(...rolePolicies.positionsWrite)
   updateCompetency(@Param('id') id: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
-    return this.competencies.update(request.currentUser!.organizationId, id, competencyBodySchema.parse(body));
+    return this.competencies.update(request.currentUser!.organizationId, id, competencyBodySchema.parse(body), request.currentUser!.id);
   }
 
   @Delete('competencies/:id')
   @Roles(...rolePolicies.positionsWrite)
   deleteCompetency(@Param('id') id: string, @Req() request: AuthenticatedRequest) {
-    return this.competencies.remove(request.currentUser!.organizationId, id);
+    return this.competencies.remove(request.currentUser!.organizationId, id, request.currentUser!.id);
   }
 
   @Put('competencies/:id/positions/:positionId')
   @Roles(...rolePolicies.positionsWrite)
   setRequirement(@Param('id') id: string, @Param('positionId') positionId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
-    return this.competencies.setRequirement(request.currentUser!.organizationId, id, positionId, competencyLevelSchema.parse(body).level);
+    return this.competencies.setRequirement(request.currentUser!.organizationId, id, positionId, competencyLevelSchema.parse(body).level, request.currentUser!.id);
   }
 
   @Get('org-structure/snapshots')
@@ -78,6 +78,6 @@ export class OrgInsightsController {
   @Delete('org-structure/snapshots/:id')
   @Roles(...rolePolicies.departmentsWrite)
   deleteSnapshot(@Param('id') id: string, @Req() request: AuthenticatedRequest) {
-    return this.snapshots.remove(request.currentUser!.organizationId, id);
+    return this.snapshots.remove(request.currentUser!.organizationId, id, request.currentUser!.id);
   }
 }

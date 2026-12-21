@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { z } from 'zod';
 
 import { PrismaService } from '../../database/prisma.service.js';
+import { AuditLogService } from '../audit-log/public.js';
 import { matchGroupRule } from '../groups/public.js';
 import { applyRulesForUser } from './assignment-rules.engine.js';
 import type { AssignmentRuleBody } from './assignment-rules.schemas.js';
@@ -29,7 +30,10 @@ const ruleSelect = {
 
 @Injectable()
 export class AssignmentRulesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly auditLog: AuditLogService = new AuditLogService(prisma),
+  ) {}
 
   /** The rules with what they reach, and the last runs of the log. */
   async list(organizationId: string) {
@@ -82,11 +86,12 @@ export class AssignmentRulesService {
       },
       select: { id: true },
     });
+    await this.auditLog.record({ organizationId, actorId, action: 'assignment_rule.created', targetType: 'assignment_rule', targetId: created.id, summary: `Assignment rule created: ${body.name}`, metadata: { trigger: body.trigger, courses: body.courseIds.length } });
     return this.getOne(organizationId, created.id);
   }
 
-  async update(organizationId: string, id: string, body: UpdateBody) {
-    const existing = await this.prisma.assignmentRule.findFirst({ where: { id, organizationId }, select: { id: true } });
+  async update(organizationId: string, id: string, body: UpdateBody, actorId: string | null = null) {
+    const existing = await this.prisma.assignmentRule.findFirst({ where: { id, organizationId }, select: { id: true, name: true } });
     if (!existing) throw new NotFoundException('Assignment rule not found');
     await this.ensureReferences(organizationId, body);
     await this.prisma.$transaction(async (tx) => {
@@ -108,14 +113,16 @@ export class AssignmentRulesService {
         await tx.assignmentRuleCourse.createMany({ data: body.courseIds.map((courseId) => ({ ruleId: id, courseId })) });
       }
     });
+    await this.auditLog.record({ organizationId, actorId, action: 'assignment_rule.updated', targetType: 'assignment_rule', targetId: id, summary: `Assignment rule changed: ${body.name ?? existing.name}`, metadata: { fields: Object.keys(body) } });
     return this.getOne(organizationId, id);
   }
 
   /** Deleting a rule keeps the assignments it already made; only the link to the rule goes away. */
-  async remove(organizationId: string, id: string) {
-    const existing = await this.prisma.assignmentRule.findFirst({ where: { id, organizationId }, select: { id: true } });
+  async remove(organizationId: string, id: string, actorId: string | null = null) {
+    const existing = await this.prisma.assignmentRule.findFirst({ where: { id, organizationId }, select: { id: true, name: true } });
     if (!existing) throw new NotFoundException('Assignment rule not found');
     await this.prisma.assignmentRule.delete({ where: { id } });
+    await this.auditLog.record({ organizationId, actorId, action: 'assignment_rule.deleted', targetType: 'assignment_rule', targetId: id, summary: `Assignment rule deleted: ${existing.name}` });
     return { id };
   }
 
@@ -141,6 +148,7 @@ export class AssignmentRulesService {
       removed += result.removed;
     }
     await this.prisma.assignmentRuleRun.create({ data: { organizationId, trigger: 'manual', userId: actorId, assigned, removed } });
+    await this.auditLog.record({ organizationId, actorId, action: 'assignment_rule.run', targetType: 'organization', targetId: organizationId, summary: `Assignment rules applied: ${assigned} assigned, ${removed} removed`, metadata: { assigned, removed, checked: people.length } });
     return { assigned, removed, checked: people.length };
   }
 

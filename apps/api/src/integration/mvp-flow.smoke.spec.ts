@@ -68,6 +68,10 @@ function createPrismaMock() {
     },
     organization: {
       findFirst: createAsyncMock<unknown>(),
+      findUnique: createAsyncMock<unknown>(),
+    },
+    userTwoFactor: {
+      findFirst: createAsyncMock<unknown>(),
     },
     progress: {
       count: createAsyncMock<number>(),

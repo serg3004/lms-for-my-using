@@ -50,6 +50,7 @@ module.exports = {
     '<rootDir>/src/integration/account-lifecycle.database.spec.ts',
     '<rootDir>/src/integration/telegram-delivery.database.spec.ts',
     '<rootDir>/src/integration/password-policy.database.spec.ts',
+    '<rootDir>/src/integration/security-policy.database.spec.ts',
     '<rootDir>/src/integration/temporary-password.database.spec.ts',
     '<rootDir>/src/integration/login-lockout.database.spec.ts',
     '<rootDir>/src/integration/login-journal.database.spec.ts',

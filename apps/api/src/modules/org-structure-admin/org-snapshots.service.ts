@@ -2,6 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { z } from 'zod';
 
 import { PrismaService } from '../../database/prisma.service.js';
+import { AuditLogService } from '../audit-log/public.js';
 import { diffOrgTree } from './org-snapshots.diff.js';
 import type { SnapshotDepartment } from './org-snapshots.diff.js';
 
@@ -12,7 +13,10 @@ const treeSchema = z.array(z.object({ id: z.string(), name: z.string(), parentId
 
 @Injectable()
 export class OrgSnapshotsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly auditLog: AuditLogService = new AuditLogService(prisma),
+  ) {}
 
   list(organizationId: string) {
     return this.prisma.orgStructureSnapshot.findMany({
@@ -28,10 +32,12 @@ export class OrgSnapshotsService {
     if (count >= MAX_ORG_SNAPSHOTS) {
       throw new ConflictException(`At most ${MAX_ORG_SNAPSHOTS} structure snapshots are kept; delete an old one first`);
     }
-    return this.prisma.orgStructureSnapshot.create({
+    const created = await this.prisma.orgStructureSnapshot.create({
       data: { organizationId, name, createdById: actorId, tree: await this.currentTree(organizationId) },
       select: { id: true, name: true, createdAt: true },
     });
+    await this.auditLog.record({ organizationId, actorId, action: 'org_snapshot.created', targetType: 'org_snapshot', targetId: created.id, summary: `Structure snapshot saved: ${name}` });
+    return created;
   }
 
   /** The saved tree and what changed in the live structure since it was saved. */
@@ -48,9 +54,10 @@ export class OrgSnapshotsService {
     };
   }
 
-  async remove(organizationId: string, id: string) {
+  async remove(organizationId: string, id: string, actorId: string | null = null) {
     const result = await this.prisma.orgStructureSnapshot.deleteMany({ where: { id, organizationId } });
     if (result.count === 0) throw new NotFoundException('Snapshot not found');
+    await this.auditLog.record({ organizationId, actorId, action: 'org_snapshot.deleted', targetType: 'org_snapshot', targetId: id, summary: 'Structure snapshot deleted' });
     return { deleted: true };
   }
 

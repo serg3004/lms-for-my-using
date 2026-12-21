@@ -1,3 +1,4 @@
+import { runWithTelemetryContext } from '../../common/telemetry/telemetry-context.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from './audit-log.service.js';
 
@@ -58,9 +59,28 @@ describe('AuditLogService', () => {
             targetId: 'course-1',
             summary: 'Created course Foo',
             metadata: { fields: ['title'] },
+            ipMasked: null,
           },
         },
       }]);
+    });
+
+    it('keeps only the shortened address of the request (stage 27.19)', async () => {
+      const { prisma, calls } = createPrismaSpy();
+      const service = new AuditLogService(prisma);
+
+      await runWithTelemetryContext({ requestId: 'r1', ip: '203.0.113.77' }, () => service.record({
+        organizationId,
+        actorId: 'user-1',
+        action: 'course.created',
+        targetType: 'course',
+        targetId: 'course-1',
+        summary: 'Created course Foo',
+      }));
+
+      const data = (calls[0]?.args as { data: { ipMasked: string | null } }).data;
+      expect(data.ipMasked).toBe('203.0.x.x');
+      expect(JSON.stringify(calls)).not.toContain('203.0.113.77');
     });
 
     it('never throws when the write fails — a logging failure must not fail the mutation it describes', async () => {

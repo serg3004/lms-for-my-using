@@ -20,6 +20,15 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(255),
 });
 
+/** Stage 27.19: the second step of sign-in: the challenge given after the password and the code (or a recovery code). */
+export const twoFactorLoginSchema = z.object({
+  challengeToken: z.string().min(20).max(2000),
+  code: z.string().trim().min(6).max(20),
+}).strict();
+export const twoFactorChallengeSchema = z.object({ challengeToken: z.string().min(20).max(2000) }).strict();
+export const twoFactorCodeSchema = z.object({ code: z.string().trim().min(6).max(20) }).strict();
+export const twoFactorPasswordSchema = z.object({ password: z.string().min(1).max(255) }).strict();
+
 /** PR 501: sign-in without email: the number and the last name select the account, the password decides. */
 export const employeeLoginSchema = z.object({
   organizationId: organizationLoginSchema,

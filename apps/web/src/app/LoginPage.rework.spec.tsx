@@ -87,6 +87,18 @@ describe('sign-in page rework (PR 617)', () => {
     expect(input('lastName').value).toBe('');
   });
 
+  it('asks for the code of the second step when the server answers with a challenge (stage 27.19)', async () => {
+    api.login.mockResolvedValue({ twoFactor: 'verify', challengeToken: 'challenge-1' });
+    await show('/login?org=demo&method=number');
+    type('employeeNumber', '10245');
+    type('lastName', 'Каримова Айгуль');
+    type('password', 'Own-Pass7!');
+    await act(async () => { host!.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); await new Promise((resolve) => setTimeout(resolve, 10)); });
+    expect(input('twoFactorCode')).not.toBeNull();
+    expect(host!.querySelector<HTMLFormElement>('form.login-form[hidden]')).not.toBeNull();
+    expect(host!.textContent).toContain('Введите код');
+  });
+
   it('puts the picture of the organization behind the page', async () => {
     api.fetchPublicStartPages.mockResolvedValue({ all: 'https://files.test/all.png', login: 'https://files.test/login.png', activate: null, badge: null, dim: 30 });
     vi.useFakeTimers();

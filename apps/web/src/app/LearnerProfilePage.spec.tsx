@@ -4,10 +4,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../shared/apiClient.js', () => ({ updateCurrentUserPreferences: vi.fn() }));
-vi.mock('../shared/session.js', () => ({ useSession: () => ({
-  currentUser: { id: 'u1', organizationId: 'o1', email: 'ada@example.com', firstName: 'Ada', lastName: 'Lovelace', middleName: null, position: 'Learner', shift: null, phone: null, status: 'active', locale: 'ru', timezone: 'UTC', roles: ['learner'] },
-  status: 'authenticated', refreshUser: vi.fn(),
-}) }));
+vi.mock('../shared/session.js', () => {
+  const session = {
+    currentUser: { id: 'u1', organizationId: 'o1', email: 'ada@example.com', firstName: 'Ada', lastName: 'Lovelace', middleName: null, position: 'Learner', shift: null, phone: null, status: 'active', locale: 'ru', timezone: 'UTC', roles: ['learner'] },
+    status: 'authenticated', refreshUser: vi.fn(),
+  };
+  return { useSession: () => session, useOptionalSession: () => session };
+});
 
 import { LearnerProfilePage } from './LearnerProfilePage.js';
 

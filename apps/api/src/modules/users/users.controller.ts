@@ -196,6 +196,13 @@ export class UsersController {
     return this.usersService.listLockedUsers(request.currentUser!);
   }
 
+  @Post(':id/two-factor/reset')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(...rolePolicies.usersResetPassword)
+  resetTwoFactor(@Param('id') userId: string, @Req() request: AuthenticatedRequest) {
+    return this.usersService.resetTwoFactor(userId, request.currentUser!);
+  }
+
   @Get(':id/login-history')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(...rolePolicies.usersResetPassword)

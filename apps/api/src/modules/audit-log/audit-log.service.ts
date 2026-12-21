@@ -1,8 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 
+import { maskIp } from '../../common/device-info.js';
+import { getTelemetryContext } from '../../common/telemetry/telemetry-context.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import type { AuditLogQuery } from './audit-log.schemas.js';
+
+const exportLimit = 5000;
 
 export type AuditLogAction =
   | 'user.created'
@@ -48,6 +52,26 @@ export type AuditLogAction =
   | 'user.telegram_awaiting_start'
   | 'organization.login_protection_updated'
   | 'organization.password_policy_updated'
+  | 'organization.security_policy_updated'
+  | 'user.two_factor_enabled'
+  | 'user.two_factor_disabled'
+  | 'user.two_factor_reset'
+  | 'user.two_factor_recovery_used'
+  | 'user.sessions_revoked_all'
+  | 'assignment_rule.created'
+  | 'assignment_rule.updated'
+  | 'assignment_rule.deleted'
+  | 'assignment_rule.run'
+  | 'escalation_rule.created'
+  | 'escalation_rule.updated'
+  | 'escalation_rule.deleted'
+  | 'competency.created'
+  | 'competency.updated'
+  | 'competency.deleted'
+  | 'competency.requirement_set'
+  | 'competency.gaps_filled'
+  | 'org_snapshot.created'
+  | 'org_snapshot.deleted'
   | 'user_field.created'
   | 'user_field.updated'
   | 'user_field.archived'
@@ -221,6 +245,7 @@ export class AuditLogService {
         targetId: input.targetId ?? null,
         summary: input.summary,
         metadata: (input.metadata ?? undefined) as Prisma.InputJsonValue | undefined,
+        ipMasked: maskIp(getTelemetryContext()?.ip),
       },
     });
   }
@@ -232,6 +257,7 @@ export class AuditLogService {
       ...(query.action ? { action: query.action } : {}),
       ...(query.targetType ? { targetType: query.targetType } : {}),
       ...(query.actorId ? { actorId: query.actorId } : {}),
+      ...(query.q ? { OR: [{ summary: { contains: query.q, mode: 'insensitive' as const } }, { action: { contains: query.q, mode: 'insensitive' as const } }] } : {}),
       ...(query.from || query.to
         ? {
             createdAt: {
@@ -269,6 +295,17 @@ export class AuditLogService {
     };
   }
 
+  /** Stage 27.19: the records that match the filters, up to `exportLimit`, for a file the administrator saves. */
+  async export(organizationId: string, query: AuditLogQuery) {
+    const items: Awaited<ReturnType<AuditLogService['list']>>['items'] = [];
+    for (let page = 1; items.length < exportLimit; page += 1) {
+      const chunk = await this.list(organizationId, { ...query, page, pageSize: 100 });
+      items.push(...chunk.items);
+      if (page * 100 >= chunk.total || chunk.items.length === 0) break;
+    }
+    return { items: items.slice(0, exportLimit) };
+  }
+
   /** Distinct actions/target types seen recently, to populate filter dropdowns. */
   async listFilterOptions(organizationId: string) {
     const [actions, targetTypes] = await Promise.all([
@@ -287,9 +324,22 @@ export class AuditLogService {
         take: REVIEW_LIMIT,
       }),
     ]);
+    // Stage 27.19: who made the changes, for the "all employees" filter.
+    const actorRows = await this.prisma.auditLog.findMany({
+      where: { organizationId, actorId: { not: null } },
+      distinct: ['actorId'],
+      select: { actorId: true },
+      orderBy: { actorId: 'asc' },
+      take: REVIEW_LIMIT,
+    });
+    const actorIds = actorRows.map((row) => row.actorId).filter((id): id is string => Boolean(id));
+    const actorUsers = actorIds.length
+      ? await this.prisma.user.findMany({ where: { id: { in: actorIds }, organizationId }, select: { id: true, firstName: true, lastName: true, email: true }, orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }] })
+      : [];
     return {
       actions: actions.map((a) => a.action),
       targetTypes: targetTypes.map((t) => t.targetType),
+      actors: actorUsers.map((user) => ({ id: user.id, name: `${user.lastName} ${user.firstName}`.trim() || user.email })),
     };
   }
 }

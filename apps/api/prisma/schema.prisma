@@ -412,6 +412,24 @@ model Organization {
   loginLockMinutes           Int                         @default(15) @map("login_lock_minutes")
   /// PR 494: how long sign-in events are kept; never below 90 days, an administrator may raise it.
   loginLogRetentionDays      Int                         @default(90) @map("login_log_retention_days")
+  /// Stage 27.19: what a password must contain besides the length (digits, common and personal passwords were always refused before).
+  passwordRequireUpper       Boolean                     @default(false) @map("password_require_upper")
+  passwordRequireLower       Boolean                     @default(false) @map("password_require_lower")
+  passwordRequireDigit       Boolean                     @default(true) @map("password_require_digit")
+  passwordRequireSpecial     Boolean                     @default(false) @map("password_require_special")
+  passwordForbidCommon       Boolean                     @default(true) @map("password_forbid_common")
+  passwordForbidPersonal     Boolean                     @default(true) @map("password_forbid_personal")
+  /// Stage 27.19: a password older than this many days must be changed at the next sign-in; 0 = never.
+  passwordMaxAgeDays         Int                         @default(0) @map("password_max_age_days")
+  /// Stage 27.19: a session that has been idle this many minutes ends; 0 = no idle limit.
+  sessionIdleMinutes         Int                         @default(0) @map("session_idle_minutes")
+  /// Stage 27.19: roles that must sign in with a code from an authenticator app.
+  twoFactorRoles             String[]                    @default([]) @map("two_factor_roles")
+  /// Stage 27.19: addresses or networks (a.b.c.d or a.b.c.d/n) allowed to sign in; empty = any address.
+  allowedIpRanges            String[]                    @default([]) @map("allowed_ip_ranges")
+  /// Stage 27.19: whether people see their own active sessions on the profile.
+  showUserSessions           Boolean                     @default(true) @map("show_user_sessions")
+  userTwoFactors             UserTwoFactor[]
   createdAt                  DateTime                    @default(now()) @map("created_at") @db.Timestamptz
   updatedAt                  DateTime                    @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt                  DateTime?                   @map("deleted_at") @db.Timestamptz
@@ -560,6 +578,9 @@ model User {
   temporaryPasswordUsedAt    DateTime?                  @map("temporary_password_used_at") @db.Timestamptz
   /// PR 493: sign-in is refused until this moment after too many failed attempts; an administrator can lift it earlier.
   loginLockedUntil           DateTime?                  @map("login_locked_until") @db.Timestamptz
+  /// Stage 27.19: when the password was last set; null = since the account was created.
+  passwordChangedAt          DateTime?                  @map("password_changed_at") @db.Timestamptz
+  twoFactor                  UserTwoFactor?
   /// PR 501: an `invited` person without a mailbox may set their own password by confirming the organization, employee number and full name.
   identityActivation         Boolean                    @default(false) @map("identity_activation")
   /// PR 496: the person's own short note and photo; `profileVersion` guards two open tabs against overwriting each other.
@@ -2515,6 +2536,26 @@ model LoginAttempt {
   @@map("login_attempts")
 }
 
+/// Stage 27.19: the authenticator app (TOTP) of a person. The secret is kept encrypted, the recovery codes only as hashes.
+model UserTwoFactor {
+  id              String       @id @default(uuid()) @db.Uuid
+  userId          String       @unique @map("user_id") @db.Uuid
+  organizationId  String       @map("organization_id") @db.Uuid
+  secretEncrypted String       @map("secret_encrypted")
+  /// Null while the person has only scanned the code and not yet proved it with a first code.
+  confirmedAt     DateTime?    @map("confirmed_at") @db.Timestamptz
+  /// The last accepted 30-second step: a code works once.
+  lastUsedStep    Int?         @map("last_used_step")
+  recoveryHashes  String[]     @map("recovery_hashes")
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@map("user_two_factors")
+}
+
 /// PR 494: one sign-in of an existing account (success, wrong password, refused during a lock); kept for the organization's retention period.
 model LoginEvent {
   id             String       @id @default(uuid()) @db.Uuid
@@ -2609,6 +2650,8 @@ model AuditLog {
   targetId       String?      @map("target_id") @db.Uuid
   summary        String
   metadata       Json?
+  /// Stage 27.19: the shortened address of the request that made the change (never the full one).
+  ipMasked       String?      @map("ip_masked")
   createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 

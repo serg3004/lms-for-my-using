@@ -124,8 +124,9 @@ function getAdminNav(t: TFunction): readonly AdminSidebarSection[] {
       items: [
         { label: t('admin.nav.roles', 'Roles'), href: '/admin/roles' },
         { label: t('admin.nav.customRoles', 'Roles and permissions'), href: '/admin/custom-roles' },
-        { label: t('security.navTitle'), href: '/admin/security' },
+        { label: t('passwordPolicy.navTitle'), href: '/admin/password-policy' },
         { label: t('admin.nav.auditLog', 'Audit log'), href: '/admin/audit-log' },
+        { label: t('security.navTitle'), href: '/admin/security' },
       ],
     },
     {

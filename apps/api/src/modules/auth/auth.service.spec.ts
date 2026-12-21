@@ -37,7 +37,7 @@ type PrismaMembershipFindManyArgs = {
 
 type UserRole = 'learner' | 'instructor' | 'manager' | 'admin';
 
-type SessionRecord = { id: string };
+type SessionRecord = { id: string; organizationId?: string; lastActiveAt?: Date };
 
 type PrismaMock = {
   user: {
@@ -50,6 +50,7 @@ type PrismaMock = {
   session: {
     findFirst: (args: { where: Record<string, unknown> }) => Promise<SessionRecord | null>;
   };
+  organization: { findFirst: () => Promise<Record<string, never>> };
   externalInspector: {
     findUnique: () => Promise<{ visibleBlocks: string[]; accessUntil: Date; revokedAt: Date | null } | null>;
   };
@@ -83,9 +84,10 @@ function createAuthService(
       findFirst: async (args) => {
         sessionFindFirstCalls.push(args);
 
-        return sessionResult;
+        return sessionResult && { organizationId: 'org-id', lastActiveAt: new Date(), ...sessionResult };
       },
     },
+    organization: { findFirst: async () => ({}) },
     externalInspector: { findUnique: async () => inspectorResult },
   };
 
@@ -319,6 +321,7 @@ describe('AuthService login', () => {
     return {
       organization: {
         findFirst: async () => options.orgResult ?? orgDefault,
+        findUnique: async () => options.orgResult ?? orgDefault,
       },
       user: {
         findFirst: async () => options.userResult ?? null,
@@ -330,6 +333,7 @@ describe('AuthService login', () => {
       session: {
         create: async () => ({ id: 'session-id' }),
       },
+      userTwoFactor: { findFirst: async () => null },
       loginAttempt: {
         create: async () => ({}),
         count: async () => 1,
@@ -388,7 +392,8 @@ describe('AuthService login', () => {
     const sessionCreateCalls: unknown[] = [];
     const lastLoginCalls: unknown[] = [];
     const prisma = {
-      organization: { findFirst: async () => ({ id: orgId }) },
+      organization: { findFirst: async () => ({ id: orgId }), findUnique: async () => ({ id: orgId }) },
+      userTwoFactor: { findFirst: async () => null },
       user: { findFirst: async () => userWithHash, update: async (args: unknown) => { lastLoginCalls.push(args); return {}; } },
       membership: { findMany: async () => [{ role: 'learner' }] },
       session: {
@@ -456,7 +461,8 @@ describe('AuthService login', () => {
     const userWithHash = { ...currentUser, passwordHash };
     const findFirstCalls: unknown[] = [];
     const prisma = {
-      organization: { findFirst: async () => ({ id: orgId }) },
+      organization: { findFirst: async () => ({ id: orgId }), findUnique: async () => ({ id: orgId }) },
+      userTwoFactor: { findFirst: async () => null },
       user: {
         findFirst: async (args: unknown) => {
           findFirstCalls.push(args);

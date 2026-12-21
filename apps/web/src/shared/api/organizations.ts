@@ -19,7 +19,18 @@ export function saveOrganizationFeatures(organizationId: string, features: Organ
   });
 }
 
-export type OrganizationPasswordPolicy = { minLength: number; historyCount: number };
+export type OrganizationPasswordPolicy = {
+  minLength: number;
+  historyCount: number;
+  requireUpper?: boolean;
+  requireLower?: boolean;
+  requireDigit?: boolean;
+  requireSpecial?: boolean;
+  forbidCommon?: boolean;
+  forbidPersonal?: boolean;
+  /** Days after which a password must be changed; 0 = never. */
+  maxAgeDays?: number;
+};
 
 export function getPasswordPolicy(organizationId: string) {
   return apiRequest<OrganizationPasswordPolicy>(`/organizations/${encodeURIComponent(organizationId)}/password-policy`);

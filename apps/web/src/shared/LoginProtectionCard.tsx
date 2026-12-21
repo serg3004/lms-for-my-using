@@ -8,7 +8,7 @@ import { formatDate } from './formatDate.js';
 type State = 'loading' | 'ready' | 'saving' | 'saved' | 'loadError' | 'saveError';
 
 /** PR 493: thresholds of the sign-in protection and the accounts it has locked, with a manual unlock. */
-export function LoginProtectionCard({ organizationId }: { organizationId: string }) {
+export function LoginProtectionCard({ organizationId, onSaved }: { organizationId: string; onSaved?: () => void }) {
   const { t } = useTranslation();
   const [maxFailures, setMaxFailures] = useState('5');
   const [windowMinutes, setWindowMinutes] = useState('15');
@@ -40,6 +40,7 @@ export function LoginProtectionCard({ organizationId }: { organizationId: string
       setLockMinutes(String(saved.lockMinutes));
       setRetentionDays(String(saved.logRetentionDays));
       setState('saved');
+      onSaved?.();
     } catch {
       setState('saveError');
     }

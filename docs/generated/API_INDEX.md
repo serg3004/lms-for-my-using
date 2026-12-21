@@ -101,6 +101,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/attempts/{id}/report/pdf` | `AssessmentAttempts` | `bearer` |
 | `GET` | `/api/v1/attempts/{id}/result` | `AssessmentAttempts` | `bearer` |
 | `GET` | `/api/v1/audit-log` | `AuditLog` | `bearer` |
+| `GET` | `/api/v1/audit-log/export` | `AuditLog` | `bearer` |
 | `GET` | `/api/v1/audit-log/filter-options` | `AuditLog` | `bearer` |
 | `POST` | `/api/v1/auth/activate` | `Auth` | `public` |
 | `POST` | `/api/v1/auth/activate/qr` | `Auth` | `public` |
@@ -108,6 +109,9 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/auth/change-password` | `Auth` | `bearer` |
 | `POST` | `/api/v1/auth/invitation/accept` | `Auth` | `bearer` |
 | `POST` | `/api/v1/auth/login` | `Auth` | `public` |
+| `POST` | `/api/v1/auth/login/2fa` | `Auth` | `bearer` |
+| `POST` | `/api/v1/auth/login/2fa/confirm` | `Auth` | `bearer` |
+| `POST` | `/api/v1/auth/login/2fa/setup` | `Auth` | `bearer` |
 | `POST` | `/api/v1/auth/logout` | `Auth` | `bearer` |
 | `POST` | `/api/v1/auth/logout-all` | `Auth` | `bearer` |
 | `GET` | `/api/v1/auth/me` | `Auth` | `bearer` |
@@ -121,6 +125,11 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `PATCH` | `/api/v1/auth/me/profile` | `Profile` | `bearer` |
 | `GET` | `/api/v1/auth/me/sessions` | `Auth` | `bearer` |
 | `DELETE` | `/api/v1/auth/me/sessions/{id}` | `Auth` | `bearer` |
+| `GET` | `/api/v1/auth/me/two-factor` | `Auth` | `bearer` |
+| `POST` | `/api/v1/auth/me/two-factor/confirm` | `Auth` | `bearer` |
+| `POST` | `/api/v1/auth/me/two-factor/disable` | `Auth` | `bearer` |
+| `POST` | `/api/v1/auth/me/two-factor/recovery-codes` | `Auth` | `bearer` |
+| `POST` | `/api/v1/auth/me/two-factor/setup` | `Auth` | `bearer` |
 | `POST` | `/api/v1/auth/password-reset/confirm` | `Auth` | `public` |
 | `POST` | `/api/v1/auth/password-reset/request` | `Auth` | `public` |
 | `POST` | `/api/v1/auth/qr/approve` | `Auth` | `bearer` |
@@ -584,6 +593,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `PATCH` | `/api/v1/organizations/{id}/badge` | `Organizations` | `bearer` |
 | `GET` | `/api/v1/organizations/{id}/features` | `Organizations` | `bearer` |
 | `PATCH` | `/api/v1/organizations/{id}/features` | `Organizations` | `bearer` |
+| `GET` | `/api/v1/organizations/{id}/login-events` | `Organizations` | `bearer` |
 | `GET` | `/api/v1/organizations/{id}/login-protection` | `Organizations` | `bearer` |
 | `PATCH` | `/api/v1/organizations/{id}/login-protection` | `Organizations` | `bearer` |
 | `POST` | `/api/v1/organizations/{id}/logo` | `Organizations` | `bearer` |
@@ -591,6 +601,9 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `PATCH` | `/api/v1/organizations/{id}/password-policy` | `Organizations` | `bearer` |
 | `GET` | `/api/v1/organizations/{id}/qr-login` | `Organizations` | `bearer` |
 | `PATCH` | `/api/v1/organizations/{id}/qr-login` | `Organizations` | `bearer` |
+| `GET` | `/api/v1/organizations/{id}/security-policy` | `Organizations` | `bearer` |
+| `PATCH` | `/api/v1/organizations/{id}/security-policy` | `Organizations` | `bearer` |
+| `POST` | `/api/v1/organizations/{id}/sessions/revoke-all` | `Organizations` | `bearer` |
 | `PATCH` | `/api/v1/organizations/{id}/start-backgrounds` | `Organizations` | `bearer` |
 | `POST` | `/api/v1/organizations/{id}/start-backgrounds/{page}` | `Organizations` | `bearer` |
 | `DELETE` | `/api/v1/organizations/{id}/start-backgrounds/{page}` | `Organizations` | `bearer` |
@@ -726,6 +739,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/users/{id}/telegram/invitation` | `Users` | `bearer` |
 | `POST` | `/api/v1/users/{id}/telegram/temporary-password` | `Users` | `bearer` |
 | `POST` | `/api/v1/users/{id}/temporary-password` | `Users` | `bearer` |
+| `POST` | `/api/v1/users/{id}/two-factor/reset` | `Users` | `bearer` |
 | `POST` | `/api/v1/users/{id}/unlock` | `Users` | `bearer` |
 | `GET` | `/api/v1/workplaces` | `Workplaces` | `bearer` |
 | `POST` | `/api/v1/workplaces` | `Workplaces` | `bearer` |

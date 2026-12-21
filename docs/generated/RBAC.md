@@ -108,6 +108,8 @@ Permissions owner: `apps/api/src/modules/auth/roles.ts` (`rolePolicies`). Role e
 | `reportingLinesRead` | `admin` |
 | `reportingLinesWrite` | `admin` |
 | `reportsRead` | `admin`, `manager` |
+| `securityPolicyRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` |
+| `securityPolicyWrite` | `admin` |
 | `themeSettingsRead` | `admin`, `manager`, `instructor`, `learner` |
 | `themeSettingsWrite` | `admin` |
 | `userFieldsManage` | `admin` |
@@ -175,7 +177,7 @@ Owner: `packages/shared/src/permission-catalog.ts`; the route table is `apps/api
 | `user.import` | users | `department`, `organization` | yes | `user.read` | `usersImport` | `admin`, `manager` | 1 |
 | `user.update` | users | `department`, `organization` | yes | `user.read` | `usersUpdate` | `admin`, `manager` | 12 |
 | `user.deactivate` | users | `department`, `organization` | yes | `user.read` | `usersDeactivate` | `admin`, `manager` | 4 |
-| `user.reset-password` | users | `department`, `organization` | yes | `user.read` | `usersResetPassword` | `admin`, `manager` | 8 |
+| `user.reset-password` | users | `department`, `organization` | yes | `user.read` | `usersResetPassword` | `admin`, `manager` | 9 |
 | `user.invitation.manage` | users | `organization` | no | - | `usersCreate` | `admin`, `manager` | 15 |
 | `user.activation-qr.shared` | users | `organization` | no | - | `departmentsWrite` | `admin` | 2 |
 | `checklist.access.settings` | checklists | `organization` | no | - | `checklistAccessSettingsWrite` | `admin` | 2 |

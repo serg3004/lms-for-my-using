@@ -17,6 +17,12 @@ export class AuditLogController {
     return this.auditLogService.list(request.currentUser!.organizationId, parsed);
   }
 
+  @Get('export')
+  @Roles(...rolePolicies.auditLogRead)
+  export(@Req() request: AuthenticatedRequest, @Query() query: unknown) {
+    return this.auditLogService.export(request.currentUser!.organizationId, auditLogQuerySchema.parse(query));
+  }
+
   @Get('filter-options')
   @Roles(...rolePolicies.auditLogRead)
   listFilterOptions(@Req() request: AuthenticatedRequest) {

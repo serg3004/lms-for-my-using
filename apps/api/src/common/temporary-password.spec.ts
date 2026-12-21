@@ -20,4 +20,11 @@ describe('temporary password (PR 489)', () => {
   it('lives seven days', () => {
     expect(temporaryPasswordLifetimeMs).toBe(7 * 24 * 3600 * 1000);
   });
+
+  it('follows the composition rules, including a special character', () => {
+    const policy = { minLength: 12, historyCount: 3, requireUpper: true, requireLower: true, requireSpecial: true };
+    for (let index = 0; index < 100; index += 1) {
+      expect(checkPassword(generateTemporaryPassword(policy), policy)).toEqual([]);
+    }
+  });
 });

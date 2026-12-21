@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 
 import { formatDate } from '../shared/formatDate.js';
-import { getAuditLogFilterOptions, listAuditLog, type AuditLogEntry, type AuditLogFilterOptions } from '../shared/api/auditLog.js';
+import { auditActionKey } from '../i18n/securityPolicyResources.js';
+import { downloadCsvFile } from '../shared/downloadCsv.js';
+import { exportAuditLog, getAuditLogFilterOptions, listAuditLog, type AuditLogEntry, type AuditLogFilterOptions } from '../shared/api/auditLog.js';
 import { AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
 import { DataTable, PageState, Pagination, Toolbar, type Column } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
@@ -23,7 +25,7 @@ function getActorLabel(entry: AuditLogEntry, t: TFunction) {
 }
 
 function getActionLabel(action: string, t: TFunction) {
-  return t(`admin.auditLog.actions.${action}`, action);
+  return t(`admin.auditLog.actions.${action}`, { defaultValue: t(`auditActions.${auditActionKey(action)}`, action) });
 }
 
 export function AdminAuditLogPage() {
@@ -31,6 +33,32 @@ export function AdminAuditLogPage() {
   const [page, setPage] = useState(1);
   const [actionFilter, setActionFilter] = useState('');
   const [targetTypeFilter, setTargetTypeFilter] = useState('');
+  const [actorFilter, setActorFilter] = useState('');
+  const [period, setPeriod] = useState<'7' | '30' | 'all'>('all');
+  const [search, setSearch] = useState('');
+  const [exportState, setExportState] = useState<'idle' | 'busy' | 'error'>('idle');
+
+  const query = () => ({
+    action: actionFilter || undefined,
+    targetType: targetTypeFilter || undefined,
+    actorId: actorFilter || undefined,
+    q: search.trim() || undefined,
+    from: period === 'all' ? undefined : new Date(Date.now() - Number(period) * 86_400_000).toISOString(),
+  });
+
+  async function exportFile() {
+    setExportState('busy');
+    try {
+      const { items } = await exportAuditLog(query());
+      const cell = (value: string) => `"${value.replace(/"/g, '""').replace(/^([=+\-@])/, "'$1")}"`;
+      const header = [t('admin.auditLog.columns.timestamp'), t('auditPage.actor'), t('admin.auditLog.columns.action'), t('auditPage.object'), t('admin.auditLog.columns.summary'), t('auditPage.ip')].map(cell).join(',');
+      const lines = items.map((row) => [row.createdAt, getActorLabel(row, t), getActionLabel(row.action, t), row.targetType, row.summary, row.ipMasked ?? ''].map(cell).join(','));
+      downloadCsvFile('audit-log.csv', `\uFEFF${[header, ...lines].join('\r\n')}`);
+      setExportState('idle');
+    } catch {
+      setExportState('error');
+    }
+  }
 
   const navItems: AdminNavItem[] = [
     { label: t('admin.title', 'Admin dashboard'), href: '/admin' },
@@ -40,17 +68,12 @@ export function AdminAuditLogPage() {
   const { state: loadState } = useAsyncData<AdminAuditLogData>(
     async () => {
       const [result, filterOptions] = await Promise.all([
-        listAuditLog({
-          page,
-          pageSize: 20,
-          action: actionFilter || undefined,
-          targetType: targetTypeFilter || undefined,
-        }),
+        listAuditLog({ page, pageSize: 20, ...query() }),
         getAuditLogFilterOptions(),
       ]);
       return { entries: result.items, total: result.total, pageSize: result.pageSize, filterOptions };
     },
-    [page, actionFilter, targetTypeFilter, t],
+    [page, actionFilter, targetTypeFilter, actorFilter, period, search, t],
     {
       unauthenticated: t('admin.auditLog.sessionExpired', 'Your session expired. Sign in again.'),
       error: t('admin.auditLog.loadError', 'Unable to load the audit log. Try again later.'),
@@ -95,6 +118,12 @@ export function AdminAuditLogPage() {
       priority: 'primary',
     },
     {
+      key: 'ip',
+      label: t('auditPage.ip'),
+      render: (row) => row.ipMasked ?? '—',
+      priority: 'secondary',
+    },
+    {
       key: 'summary',
       label: t('admin.auditLog.columns.summary', 'Details'),
       render: (row) => row.summary,
@@ -116,6 +145,34 @@ export function AdminAuditLogPage() {
 
       <Toolbar
         left={
+          <>
+          <input
+            aria-label={t('auditPage.search')}
+            className="admin-status-select"
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            placeholder={t('auditPage.searchPlaceholder')}
+            type="search"
+            value={search}
+          />
+          <select
+            aria-label={t('auditPage.actor')}
+            className="admin-status-select"
+            onChange={(e) => { setActorFilter(e.target.value); setPage(1); }}
+            value={actorFilter}
+          >
+            <option value="">{t('auditPage.allActors')}</option>
+            {filterOptions.actors.map((actor) => <option key={actor.id} value={actor.id}>{actor.name}</option>)}
+          </select>
+          <select
+            aria-label={t('auditPage.period')}
+            className="admin-status-select"
+            onChange={(e) => { setPeriod(e.target.value as '7' | '30' | 'all'); setPage(1); }}
+            value={period}
+          >
+            <option value="7">{t('auditPage.period7')}</option>
+            <option value="30">{t('auditPage.period30')}</option>
+            <option value="all">{t('auditPage.periodAll')}</option>
+          </select>
           <select
             className="admin-status-select"
             value={actionFilter}
@@ -127,8 +184,11 @@ export function AdminAuditLogPage() {
               <option key={action} value={action}>{getActionLabel(action, t)}</option>
             ))}
           </select>
+          </>
         }
         right={
+          <>
+          <button className="admin-btn admin-btn--secondary" disabled={exportState === 'busy'} onClick={() => void exportFile()} title={t('auditPage.exportNote')} type="button">{exportState === 'busy' ? t('auditPage.exporting') : t('auditPage.export')}</button>
           <select
             className="admin-status-select"
             value={targetTypeFilter}
@@ -140,8 +200,10 @@ export function AdminAuditLogPage() {
               <option key={targetType} value={targetType}>{targetType}</option>
             ))}
           </select>
+          </>
         }
       />
+      {exportState === 'error' ? <p className="rp-note rp-note--error" role="alert">{t('auditPage.exportError')}</p> : null}
 
       <DataTable
         label={t('admin.auditLog.title', 'Audit log')}

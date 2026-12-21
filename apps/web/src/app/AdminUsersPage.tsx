@@ -2,6 +2,7 @@ import { PendingInvitations } from '../features/admin-users/PendingInvitations.j
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { resetUserTwoFactor } from '../shared/api/security.js';
 import { AdminPageHeader, AdminPageLayout, ConfirmDialog, type AdminNavItem } from '../shared/adminPage.js';
 import type { FormValidationErrors } from '../shared/formValidation.js';
 import { hasValidationErrors } from '../shared/formValidation.js';
@@ -71,6 +72,7 @@ export function AdminUsersPage() {
   const [pendingReset, setPendingReset] = useState<AdminUserSummary | null>(null);
   const [resetResult, setResetResult] = useState<PasswordResetResult | null>(null);
   const [inviteResult, setInviteResult] = useState<InvitationResult | null>(null);
+  const [pendingTwoFactor, setPendingTwoFactor] = useState<AdminUserSummary | null>(null);
   const [pendingTemporary, setPendingTemporary] = useState<AdminUserSummary | null>(null);
   const [temporaryResult, setTemporaryResult] = useState<TemporaryPasswordResult | null>(null);
 
@@ -82,6 +84,18 @@ export function AdminUsersPage() {
       setResetResult({ user, ...(await mutations.resetPassword(user)) });
     } catch (error) {
       setResetResult({ user, error: error instanceof ApiClientError ? error.message : t('admin.users.resetPasswordFailed', 'Could not reset the password. Try again.') });
+    }
+  }
+
+  async function confirmTwoFactorReset() {
+    const user = pendingTwoFactor;
+    setPendingTwoFactor(null);
+    if (!user) return;
+    try {
+      await resetUserTwoFactor(user.id);
+      setMessage(t('securityPage.resetTwoFactorDone'));
+    } catch {
+      setMessage(t('securityPage.resetTwoFactorError'));
     }
   }
 
@@ -200,7 +214,7 @@ export function AdminUsersPage() {
       <button className="admin-btn admin-btn--secondary" disabled={exporting} onClick={() => void exportExcel()} type="button">{exporting ? t('userFields.exporting') : t('userFields.exportExcel')}</button>
     </div>
     {message && mode === null ? <p className="admin-form__error" role="alert">{message}</p> : null}
-    <AdminUsersTable extraFields={columnFields} selection={{ selectedKeys: bulk.selectedKeys, onChange: bulk.setSelectedKeys, selectedLabel: (count) => t('common.selectedCount', { count }), selectAllLabel: t('security.bulkSelectAllRows'), rowLabel: (user) => userName(user) }} batchActions={<BulkUserBar badgeUserIds={[...bulk.selectedKeys]} scope={bulk.scope} canArchive={canArchive} canSelectAll={bulk.canSelectAll} matching={bulk.matching} busy={bulk.busy} onAction={(action) => void bulk.start(action)} onSelectAll={bulk.selectAllMatching} onClear={bulk.clear} />} users={usersQuery.users} onEdit={(user) => open('edit', user)} onToggleStatus={(user) => void toggleStatus(user)} onResetPassword={setPendingReset} onTemporaryPassword={setPendingTemporary} onTelegram={setTelegramUser} onLink={setLinkUser} onRights={setRightsUser} onViewAs={canArchive ? (user) => void openViewAs(user.id).catch(() => setMessage(t('viewAs.failed'))) : undefined} onArchive={canArchive ? (user) => void startArchive(user) : undefined} onRestore={canArchive ? setPendingRestore : undefined} />
+    <AdminUsersTable extraFields={columnFields} selection={{ selectedKeys: bulk.selectedKeys, onChange: bulk.setSelectedKeys, selectedLabel: (count) => t('common.selectedCount', { count }), selectAllLabel: t('security.bulkSelectAllRows'), rowLabel: (user) => userName(user) }} batchActions={<BulkUserBar badgeUserIds={[...bulk.selectedKeys]} scope={bulk.scope} canArchive={canArchive} canSelectAll={bulk.canSelectAll} matching={bulk.matching} busy={bulk.busy} onAction={(action) => void bulk.start(action)} onSelectAll={bulk.selectAllMatching} onClear={bulk.clear} />} users={usersQuery.users} onEdit={(user) => open('edit', user)} onToggleStatus={(user) => void toggleStatus(user)} onResetPassword={setPendingReset} onTemporaryPassword={setPendingTemporary} onResetTwoFactor={setPendingTwoFactor} onTelegram={setTelegramUser} onLink={setLinkUser} onRights={setRightsUser} onViewAs={canArchive ? (user) => void openViewAs(user.id).catch(() => setMessage(t('viewAs.failed'))) : undefined} onArchive={canArchive ? (user) => void startArchive(user) : undefined} onRestore={canArchive ? setPendingRestore : undefined} />
     <BulkArchiveDialog pending={bulk.pendingArchive} error={bulk.error} onCancel={bulk.cancelArchive} onConfirm={() => void bulk.confirmArchive()} />
     {bulk.moveOpen ? <BulkMoveDialog open count={bulk.count} busy={bulk.busy} error={bulk.error} onCancel={bulk.cancelMove} onConfirm={(id) => void bulk.confirmMove(id)} /> : null}
     <BulkResultDialog report={bulk.report} names={bulk.names} onClose={bulk.closeReport} />
@@ -212,6 +226,7 @@ export function AdminUsersPage() {
     <TemporaryPasswordDialogs pending={pendingTemporary} result={temporaryResult} onConfirm={() => void confirmTemporary()} onCancel={() => setPendingTemporary(null)} onClose={() => setTemporaryResult(null)} />
     <DeactivateUserDialog pending={pendingDeactivation} onCancel={() => setPendingDeactivation(null)} onConfirm={() => void confirmDeactivation()} />
     <ArchiveUserDialog pending={pendingArchive} error={archiveFailed} onCancel={() => setPendingArchive(null)} onConfirm={() => void confirmArchive()} />
+    <ConfirmDialog open={pendingTwoFactor !== null} title={t('securityPage.resetTwoFactor')} message={pendingTwoFactor ? t('securityPage.resetTwoFactorMessage', { name: userName(pendingTwoFactor) }) : ''} confirmLabel={t('securityPage.resetTwoFactor')} cancelLabel={t('admin.users.cancel', 'Cancel')} onCancel={() => setPendingTwoFactor(null)} onConfirm={() => void confirmTwoFactorReset()} />
     <ConfirmDialog open={pendingRestore !== null} title={t('security.restoreTitle')} message={pendingRestore ? t('security.restoreIntro', { name: userName(pendingRestore) }) : ''} confirmLabel={t('security.restoreAction')} cancelLabel={t('admin.users.cancel', 'Cancel')} onCancel={() => setPendingRestore(null)} onConfirm={() => void confirmRestore()} />
     <Pagination page={usersQuery.page} pageSize={loadedState.pageSize} total={loadedState.total} onPage={usersQuery.setPage} />
     <AdminUserDialog badgeUserId={mode === 'edit' ? usersQuery.users.find((user) => user.id === form.id && user.status === 'active' && user.memberships.length > 0 && user.memberships.every(({ role }) => role === 'learner' || role === 'mentor' || role === 'instructor'))?.id : undefined} activationQrUserId={mode === 'edit' ? usersQuery.users.find((user) => user.id === form.id && user.status === 'invited')?.id : undefined} fields={userFields.fields} open={mode !== null} mode={mode ?? 'create'} form={form} errors={errors} message={message} isSaving={mutations.isSaving} onChange={setForm} onErrorsChange={setErrors} onSubmit={(event) => void submit(event)} onClose={close} />

@@ -31,6 +31,10 @@ import {
   passwordResetConfirmSchema,
   passwordResetRequestSchema,
   updatePreferencesSchema,
+  twoFactorChallengeSchema,
+  twoFactorCodeSchema,
+  twoFactorLoginSchema,
+  twoFactorPasswordSchema,
 } from './auth.schemas.js';
 import type { AuthenticatedRequest } from './auth.guard.js';
 import { viewAsTokenFrom } from './view-as.js';
@@ -56,6 +60,13 @@ export class AuthController {
     const input: LoginInput | EmployeeLoginInput = isEmployeeLogin ? employeeLoginSchema.parse(body) : loginSchema.parse(body);
     const userAgent = request.headers['user-agent'];
     const result = await this.authService.login(input, { userAgent: typeof userAgent === 'string' ? userAgent : undefined, ip: request.ip });
+    // Stage 27.19: with the second step on there is no session yet, only a challenge that the code completes.
+    if ('twoFactor' in result) return result;
+
+    return this.sessionAnswer(result, response);
+  }
+
+  private sessionAnswer(result: { accessToken: string; refreshToken: string; tokenType: string; user: unknown }, response: AuthCookieResponse) {
     const csrfToken = createCsrfToken();
 
     setAuthCookies(response, result.accessToken, csrfToken, result.refreshToken);
@@ -66,6 +77,70 @@ export class AuthController {
       user: result.user,
       csrfToken,
     };
+  }
+
+  private context(request: AuthRequest) {
+    const userAgent = request.headers['user-agent'];
+    return { userAgent: typeof userAgent === 'string' ? userAgent : undefined, ip: request.ip };
+  }
+
+  @Post('login/2fa')
+  @PublicAccess()
+  async loginWithCode(@Body() body: unknown, @Req() request: AuthRequest, @Res({ passthrough: true }) response: AuthCookieResponse) {
+    const input = twoFactorLoginSchema.parse(body);
+    return this.sessionAnswer(await this.authService.loginWithCode(input.challengeToken, input.code, this.context(request)), response);
+  }
+
+  @Post('login/2fa/setup')
+  @PublicAccess()
+  twoFactorSetupStart(@Body() body: unknown) {
+    return this.authService.twoFactorSetupStart(twoFactorChallengeSchema.parse(body).challengeToken);
+  }
+
+  @Post('login/2fa/confirm')
+  @PublicAccess()
+  async twoFactorSetupFinish(@Body() body: unknown, @Req() request: AuthRequest, @Res({ passthrough: true }) response: AuthCookieResponse) {
+    const input = twoFactorLoginSchema.parse(body);
+    const result = await this.authService.twoFactorSetupFinish(input.challengeToken, input.code, this.context(request));
+    return { ...this.sessionAnswer(result, response), recoveryCodes: result.recoveryCodes };
+  }
+
+  @Get('me/two-factor')
+  @AuthenticatedAccess()
+  twoFactorStatus(@Req() request: AuthRequest) {
+    return this.authService.twoFactorStatus(resolveAccessToken(request.headers).token);
+  }
+
+  @Post('me/two-factor/setup')
+  @AuthenticatedAccess()
+  twoFactorEnrollStart(@Req() request: AuthRequest) {
+    const accessToken = resolveAccessToken(request.headers);
+    assertValidCsrf(request.headers, request.method, accessToken.source);
+    return this.authService.twoFactorEnrollStart(accessToken.token);
+  }
+
+  @Post('me/two-factor/confirm')
+  @AuthenticatedAccess()
+  twoFactorEnrollFinish(@Req() request: AuthRequest, @Body() body: unknown) {
+    const accessToken = resolveAccessToken(request.headers);
+    assertValidCsrf(request.headers, request.method, accessToken.source);
+    return this.authService.twoFactorEnrollFinish(accessToken.token, twoFactorCodeSchema.parse(body).code);
+  }
+
+  @Post('me/two-factor/disable')
+  @AuthenticatedAccess()
+  twoFactorDisable(@Req() request: AuthRequest, @Body() body: unknown) {
+    const accessToken = resolveAccessToken(request.headers);
+    assertValidCsrf(request.headers, request.method, accessToken.source);
+    return this.authService.twoFactorDisable(accessToken.token, twoFactorPasswordSchema.parse(body).password);
+  }
+
+  @Post('me/two-factor/recovery-codes')
+  @AuthenticatedAccess()
+  twoFactorNewRecoveryCodes(@Req() request: AuthRequest, @Body() body: unknown) {
+    const accessToken = resolveAccessToken(request.headers);
+    assertValidCsrf(request.headers, request.method, accessToken.source);
+    return this.authService.twoFactorNewRecoveryCodes(accessToken.token, twoFactorPasswordSchema.parse(body).password);
   }
 
   /** PR 505: a device without a password asks for a sign-in and shows the answer as a QR. */

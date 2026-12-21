@@ -3163,3 +3163,49 @@ html .shell-search__input { position: relative; z-index: 1; }
   body:has(.wp-sheet) .admin-layout { display: none; }
   body:has(.wp-sheet) dialog { position: static; max-inline-size: none; border: 0; box-shadow: none; }
 }
+/* Stage 27.19: password policy, sign-in security, two-step sign-in. */
+.pp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: var(--space-4); align-items: start; }
+.pp-col { display: grid; gap: var(--space-4); min-inline-size: 0; }
+.pp-sticky { position: sticky; inset-block-start: var(--space-4); }
+.pp-card { display: grid; gap: var(--space-3); }
+.pp-card h2 { margin: 0; font-size: 16px; }
+.pp-slider { display: grid; gap: var(--space-1); }
+.pp-slider__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(88px, auto); align-items: center; gap: var(--space-3); }
+.pp-slider input[type='range'] { inline-size: 100%; accent-color: var(--color-primary); min-block-size: 44px; }
+.pp-slider output { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.pp-toggles { display: grid; gap: var(--space-2); }
+.pp-toggle { display: flex; align-items: flex-start; gap: var(--space-3); min-block-size: 44px; padding-block: var(--space-1); cursor: pointer; }
+.pp-toggle small { display: block; }
+.pp-strength { display: flex; align-items: center; gap: var(--space-4); }
+.pp-ring { inline-size: 96px; block-size: 96px; flex: none; }
+.pp-ring__track { stroke: var(--color-surface-muted); }
+.pp-ring__value { transition: stroke-dasharray 0.3s ease; }
+.pp-ring__value--weak { stroke: var(--color-danger); }
+.pp-ring__value--medium { stroke: var(--color-warning); }
+.pp-ring__value--strong { stroke: var(--color-success); }
+.pp-ring__text { fill: var(--color-text); font-size: 22px; font-weight: 700; }
+.pp-meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-1); }
+.pp-meter i { block-size: 6px; border-radius: 3px; background: var(--color-border); }
+.pp-meter__on--1 { background: var(--color-danger) !important; }
+.pp-meter__on--2 { background: var(--color-warning) !important; }
+.pp-meter__on--3, .pp-meter__on--4 { background: var(--color-success) !important; }
+.pp-rules { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.pp-rule { display: flex; gap: var(--space-2); }
+.pp-rule > span:first-child { inline-size: 1.2em; text-align: center; }
+.pp-rule--ok { color: var(--color-success); }
+.pp-rule--bad { color: var(--color-danger-text); }
+.pp-savebar { position: sticky; inset-block-end: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-3); margin-block-start: var(--space-4); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-card); }
+.pp-savebar > span { margin-inline-end: auto; }
+.sec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: start; margin-block-end: var(--space-4); }
+.tf-setup { display: grid; gap: var(--space-3); }
+.tf-qr { display: grid; place-items: center; inline-size: 200px; max-inline-size: 100%; padding: var(--space-2); border-radius: var(--radius-md); background: #fff; }
+.tf-qr svg { inline-size: 100%; block-size: auto; }
+.tf-secret { padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--color-surface-muted); font-family: ui-monospace, monospace; letter-spacing: 0.08em; overflow-wrap: anywhere; }
+.tf-codes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1) var(--space-4); margin: 0; padding: var(--space-3); border-radius: var(--radius-sm); background: var(--color-surface-muted); font-family: ui-monospace, monospace; list-style: none; }
+.tf-recovery, .tf-password { display: grid; gap: var(--space-3); }
+.tf-step { display: grid; gap: var(--space-3); }
+@media (max-width: 900px) {
+  .pp-grid, .sec-grid { grid-template-columns: minmax(0, 1fr); }
+  .pp-sticky { position: static; }
+}
+.sec-journal .ui-status-badge--danger { color: var(--color-danger-text); }

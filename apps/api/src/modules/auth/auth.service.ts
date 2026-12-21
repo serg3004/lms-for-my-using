@@ -17,7 +17,12 @@ import { badgeSessionMaxHours, loadBadgePolicy } from '../../common/badge.js';
 import { assertPasswordPolicy, passwordPolicyError } from '../../common/password-policy.js';
 import { generateTemporaryPassword, temporaryPasswordLifetimeMs } from '../../common/temporary-password.js';
 import { isPasswordReused, loadPasswordPolicy, rememberReplacedPassword } from './password-policy.js';
+import { loadSecurityPolicy } from '../../common/security-policy.js';
+import { codedError } from '../../common/coded-error.js';
+import { ipAllowed } from '../../common/ip-allowlist.js';
 import { LoginJournal } from './login-journal.js';
+import { TwoFactor } from './two-factor-login.js';
+import { signChallenge, verifyChallenge } from './two-factor.js';
 import { LoginLockout } from './login-lockout.js';
 import { Badges } from './badge.js';
 import { kioskRestrictedBody } from './kiosk-routes.js';
@@ -51,10 +56,15 @@ const loginUserSelect = {
   temporaryPasswordExpiresAt: true,
   temporaryPasswordUsedAt: true,
   loginLockedUntil: true,
+  passwordChangedAt: true,
+  createdAt: true,
 } as const;
 
 const invitationResendIntervalMs = 60_000;
 const invitationOrder = [{ createdAt: 'desc' }, { sendCount: 'desc' }, { id: 'desc' }] satisfies Prisma.UserInvitationOrderByWithRelationInput[];
+
+type SessionResult = { accessToken: string; refreshToken: string; tokenType: string; user: CurrentUser };
+export type TwoFactorChallenge = { twoFactor: 'verify' | 'setup'; challengeToken: string };
 
 type LoginUserRecord = Prisma.UserGetPayload<{ select: typeof loginUserSelect }>;
 
@@ -90,6 +100,7 @@ export class AuthService {
   private readonly journal: LoginJournal;
   private readonly qr: QrLogin;
   private readonly badges: Badges;
+  private readonly twoFactor: TwoFactor;
   private readonly viewAs: ViewAs;
 
   constructor(
@@ -100,6 +111,7 @@ export class AuthService {
     this.journal = new LoginJournal(prisma);
     this.qr = new QrLogin(prisma);
     this.badges = new Badges(prisma);
+    this.twoFactor = new TwoFactor(prisma);
     this.viewAs = new ViewAs(prisma, async (id, organizationId) => {
       const record = await prisma.user.findFirst({ where: { id, organizationId, deletedAt: null, status: { not: 'archived' } }, select: currentUserSelect });
       return record ? this.withRoles(record) : null;
@@ -147,6 +159,7 @@ export class AuthService {
 
   async validateLogin(input: LoginInput, context?: ClientContext) {
     const organizationId = await this.resolveLoginOrganizationId(input.organizationId);
+    await this.assertIpAllowed(organizationId, context);
 
     const user = await this.prisma.user.findFirst({
       where: {
@@ -172,6 +185,7 @@ export class AuthService {
    */
   async validateEmployeeLogin(input: EmployeeLoginInput, context?: ClientContext) {
     const organizationId = await this.resolveLoginOrganizationId(input.organizationId);
+    await this.assertIpAllowed(organizationId, context);
     const userId = await findUserIdByEmployeeNumber(this.prisma, organizationId, input.employeeNumber);
     const user = userId && await this.prisma.user.findFirst({
       where: { id: userId, organizationId, status: 'active', deletedAt: null },
@@ -206,6 +220,10 @@ export class AuthService {
       await this.prisma.user.update({ where: { id: user.id }, data: { temporaryPasswordUsedAt: new Date() } });
     }
 
+    // Stage 27.19: a password older than the term of the policy has to be changed; the person gets the forced-change screen.
+    const mustChangePassword = user.mustChangePassword || (await this.passwordExpired(user));
+    if (mustChangePassword && !user.mustChangePassword) await this.prisma.user.update({ where: { id: user.id }, data: { mustChangePassword: true } });
+
     return this.withRoles({
       id: user.id,
       organizationId: user.organizationId,
@@ -219,8 +237,23 @@ export class AuthService {
       status: user.status,
       locale: user.locale,
       timezone: user.timezone,
-      mustChangePassword: user.mustChangePassword,
+      mustChangePassword,
     });
+  }
+
+  private async passwordExpired(user: Pick<LoginUserRecord, 'organizationId' | 'passwordChangedAt' | 'createdAt'>) {
+    const { maxAgeDays } = await loadPasswordPolicy(this.prisma, user.organizationId);
+    if (!maxAgeDays) return false;
+    const since = (user.passwordChangedAt ?? user.createdAt).getTime();
+    return Date.now() - since > maxAgeDays * 24 * 60 * 60 * 1000;
+  }
+
+  /** Stage 27.19: an organization may let people sign in only from listed addresses; checked before the account is looked up. */
+  private async assertIpAllowed(organizationId: string, context: ClientContext | undefined) {
+    const { allowedIpRanges } = await loadSecurityPolicy(this.prisma, organizationId);
+    if (ipAllowed(context?.ip, allowedIpRanges)) return;
+    loginProtection.inc({ event: 'blocked' });
+    throw new ForbiddenException(codedError('FORBIDDEN', 'AUTH_IP_NOT_ALLOWED', 'Sign-in from this address is not allowed'));
   }
 
   async requestPasswordReset(input: PasswordResetRequestInput) {
@@ -288,7 +321,7 @@ export class AuthService {
       await rememberReplacedPassword(transaction, user, current.passwordHash);
       await transaction.user.update({
         where: { id: user.id },
-        data: { passwordHash, mustChangePassword: true, temporaryPasswordExpiresAt: expiresAt, temporaryPasswordUsedAt: null, loginLockedUntil: null },
+        data: { passwordHash, passwordChangedAt: new Date(), mustChangePassword: true, temporaryPasswordExpiresAt: expiresAt, temporaryPasswordUsedAt: null, loginLockedUntil: null },
       });
       await transaction.passwordResetToken.updateMany({ where: { userId: user.id, usedAt: null }, data: { usedAt: now } });
       await transaction.session.updateMany({ where: { userId: user.id, organizationId: user.organizationId, revokedAt: null }, data: { revokedAt: now } });
@@ -459,7 +492,7 @@ export class AuthService {
         where: { userId: invitation.userId, organizationId: invitation.organizationId, usedAt: null, revokedAt: null },
         data: { revokedAt: acceptedAt },
       });
-      await transaction.user.update({ where: { id: invitation.userId }, data: { passwordHash, status: 'active', mustChangePassword: false, temporaryPasswordExpiresAt: null, temporaryPasswordUsedAt: null } });
+      await transaction.user.update({ where: { id: invitation.userId }, data: { passwordHash, passwordChangedAt: new Date(), status: 'active', mustChangePassword: false, temporaryPasswordExpiresAt: null, temporaryPasswordUsedAt: null } });
       await transaction.auditLog.create({
         data: {
           organizationId: invitation.organizationId,
@@ -619,7 +652,7 @@ export class AuthService {
       // Only one activation wins; the state is checked again under the row lock.
       const changed = await transaction.user.updateMany({
         where: eligible,
-        data: { passwordHash, status: 'active', identityActivation: false, mustChangePassword: false, temporaryPasswordExpiresAt: null, temporaryPasswordUsedAt: null },
+        data: { passwordHash, passwordChangedAt: new Date(), status: 'active', identityActivation: false, mustChangePassword: false, temporaryPasswordExpiresAt: null, temporaryPasswordUsedAt: null },
       });
       if (changed.count !== 1) throw notFound();
       if (qr) {
@@ -667,7 +700,7 @@ export class AuthService {
       if (consumed.count !== 1) throw new BadRequestException('Invalid or expired password reset token');
 
       await rememberReplacedPassword(transaction, resetUser, resetUser.passwordHash);
-      await transaction.user.update({ where: { id: token.userId }, data: { passwordHash, mustChangePassword: false, temporaryPasswordExpiresAt: null, temporaryPasswordUsedAt: null, loginLockedUntil: null } });
+      await transaction.user.update({ where: { id: token.userId }, data: { passwordHash, passwordChangedAt: new Date(), mustChangePassword: false, temporaryPasswordExpiresAt: null, temporaryPasswordUsedAt: null, loginLockedUntil: null } });
       await transaction.loginAttempt.deleteMany({ where: { userId: token.userId } });
       await transaction.session.updateMany({
         where: { userId: token.userId, organizationId: token.organizationId, revokedAt: null },
@@ -719,7 +752,7 @@ export class AuthService {
 
     await this.prisma.$transaction(async (transaction) => {
       await rememberReplacedPassword(transaction, user, user.passwordHash);
-      await transaction.user.update({ where: { id: user.id }, data: { passwordHash, mustChangePassword: false, temporaryPasswordExpiresAt: null, temporaryPasswordUsedAt: null } });
+      await transaction.user.update({ where: { id: user.id }, data: { passwordHash, passwordChangedAt: new Date(), mustChangePassword: false, temporaryPasswordExpiresAt: null, temporaryPasswordUsedAt: null } });
       await transaction.session.updateMany({
         where: { userId: user.id, organizationId: user.organizationId, revokedAt: null, jti: { not: claims.jti } },
         data: { revokedAt: now },
@@ -758,11 +791,114 @@ export class AuthService {
     return logoutAccepted;
   }
 
-  async login(input: LoginInput | EmployeeLoginInput, context?: ClientContext) {
+  /**
+   * With the second step on, a right password opens no session yet: the answer is a short-lived challenge, and the session
+   * starts only after a right code (or, for the first time, after the app has been enrolled).
+   */
+  async login(input: LoginInput | EmployeeLoginInput, context?: ClientContext): Promise<SessionResult | TwoFactorChallenge> {
     const user = 'employeeNumber' in input ? await this.validateEmployeeLogin(input, context) : await this.validateLogin(input, context);
+    const step = await this.twoFactor.next(user, user.roles);
+    if (step) return { twoFactor: step, challengeToken: await signChallenge(user.id, user.organizationId, step) };
+    return this.openSession(user, context);
+  }
+
+  private async openSession(user: CurrentUser, context: ClientContext | undefined) {
     const session = await this.startSession(user, context);
     await this.journal.record(user, 'success', context);
     return session;
+  }
+
+  /** The person of a challenge: still active, not locked, still in the organization. A bad or old challenge looks like wrong credentials. */
+  private async challengePerson(challengeToken: string, mode: 'verify' | 'setup') {
+    let challenge: Awaited<ReturnType<typeof verifyChallenge>>;
+    try {
+      challenge = await verifyChallenge(challengeToken);
+    } catch {
+      throw invalidCredentialsException();
+    }
+    if (challenge.mode !== mode) throw invalidCredentialsException();
+    const user = await this.prisma.user.findFirst({
+      where: { id: challenge.userId, organizationId: challenge.organizationId, status: 'active', deletedAt: null },
+      select: { ...currentUserSelect, loginLockedUntil: true },
+    });
+    if (!user || this.lockout.isLocked(user)) throw invalidCredentialsException();
+    return user;
+  }
+
+  /** Counts a wrong code like a wrong password, so the code cannot be guessed. */
+  private async twoFactorFailed(user: { id: string; organizationId: string; email: string; firstName: string; locale: string; loginLockedUntil: Date | null }, context: ClientContext | undefined): Promise<never> {
+    const locked = await this.lockout.registerFailure(user);
+    await this.journal.record(user, locked ? 'locked' : 'two_factor_failed', context);
+    throw invalidCredentialsException();
+  }
+
+  async loginWithCode(challengeToken: string, code: string, context?: ClientContext) {
+    const record = await this.challengePerson(challengeToken, 'verify');
+    if (!(await this.twoFactor.verifyCode(record, code))) return this.twoFactorFailed(record, context);
+    await this.lockout.clear(record.id);
+    return this.openSession(await this.withRoles(record), context);
+  }
+
+  /** The first sign-in of a person whose role requires the second step: the secret and the address for the QR code. */
+  async twoFactorSetupStart(challengeToken: string) {
+    const record = await this.challengePerson(challengeToken, 'setup');
+    return this.twoFactor.beginSetup(record, record.email);
+  }
+
+  async twoFactorSetupFinish(challengeToken: string, code: string, context?: ClientContext) {
+    const record = await this.challengePerson(challengeToken, 'setup');
+    const recoveryCodes = await this.twoFactor.confirmSetup(record, code);
+    if (!recoveryCodes) return this.twoFactorFailed(record, context);
+    await this.lockout.clear(record.id);
+    return { ...(await this.openSession(await this.withRoles(record), context)), recoveryCodes };
+  }
+
+  /** The profile: state of the second step of the signed-in person. */
+  async twoFactorStatus(accessToken: string) {
+    const { user } = await this.twoFactorSelf(accessToken);
+    return this.twoFactor.status(user, user.roles);
+  }
+
+  async twoFactorEnrollStart(accessToken: string) {
+    const { user } = await this.twoFactorSelf(accessToken);
+    return this.twoFactor.beginSetup(user, user.email);
+  }
+
+  async twoFactorEnrollFinish(accessToken: string, code: string) {
+    const { user } = await this.twoFactorSelf(accessToken);
+    const recoveryCodes = await this.twoFactor.confirmSetup(user, code);
+    if (!recoveryCodes) throw new BadRequestException(codedError('BAD_REQUEST', 'TWO_FACTOR_CODE_INVALID', 'The code is not right'));
+    return { recoveryCodes };
+  }
+
+  /** Turning it off or asking for new recovery codes needs the password again. */
+  async twoFactorDisable(accessToken: string, password: string) {
+    const { user } = await this.twoFactorSelf(accessToken);
+    await this.assertOwnPassword(user.id, password);
+    await this.twoFactor.disable(user, user.roles);
+    return { enabled: false };
+  }
+
+  async twoFactorNewRecoveryCodes(accessToken: string, password: string) {
+    const { user } = await this.twoFactorSelf(accessToken);
+    await this.assertOwnPassword(user.id, password);
+    return { recoveryCodes: await this.twoFactor.regenerateRecoveryCodes(user) };
+  }
+
+  /** An administrator removes the app of a person who lost the phone. */
+  resetTwoFactor(person: { id: string; organizationId: string }, actorId: string) {
+    return this.twoFactor.reset(person, actorId);
+  }
+
+  private async twoFactorSelf(accessToken: string) {
+    const claims = await this.verifiedClaims(accessToken);
+    const user = await this.findActiveUserByCurrentUserClaims({ sub: claims.sub, organizationId: claims.organizationId, email: claims.email });
+    return { user: await this.withRoles(user) };
+  }
+
+  private async assertOwnPassword(userId: string, password: string) {
+    const record = await this.prisma.user.findUnique({ where: { id: userId }, select: { passwordHash: true } });
+    if (!record || !(await verifyPassword(password, record.passwordHash))) throw new BadRequestException(codedError('BAD_REQUEST', 'PASSWORD_WRONG', 'The password is not right'));
   }
 
   /** Opens a session for a person who has proved who they are. A session by QR is short and is never extended past its term. */
@@ -891,6 +1027,7 @@ export class AuthService {
   /** PR 494: the signed-in person's own open sessions; the one that asks is marked as current. */
   async listOwnSessions(accessToken: string) {
     const claims = await this.verifiedClaims(accessToken);
+    if (!(await loadSecurityPolicy(this.prisma, claims.organizationId)).showUserSessions) return [];
     const now = new Date();
     const sessions = await this.prisma.session.findMany({
       where: { userId: claims.sub, organizationId: claims.organizationId, revokedAt: null, OR: [{ refreshExpiresAt: { gt: now } }, { refreshExpiresAt: null, expiresAt: { gt: now } }] },
@@ -944,7 +1081,14 @@ export class AuthService {
 
     const newRefresh = createRefreshToken();
     // PR 505: a session by QR is never extended past its term.
-    const current = await this.prisma.session.findUnique({ where: { id: sessionId }, select: { maxExpiresAt: true, viaBadge: true } });
+    const current = await this.prisma.session.findUnique({ where: { id: sessionId }, select: { id: true, organizationId: true, lastActiveAt: true, maxExpiresAt: true, viaBadge: true } });
+    if (current) {
+      try {
+        await this.enforceIdleLimit(current);
+      } catch {
+        throw invalidCredentialsException();
+      }
+    }
     // PR 506: a kiosk session is renewed only for its idle time, and never past its own limit.
     const idleMinutes = current?.viaBadge ? (await loadBadgePolicy(this.prisma, organizationId)).idleMinutes : null;
     const wanted = new Date(Date.now() + (idleMinutes === null ? refreshTokenLifetimeMs : idleMinutes * 60_000));
@@ -1020,8 +1164,25 @@ export class AuthService {
     if (!session) {
       throw new Error('Session not found or expired');
     }
+    await this.enforceIdleLimit(session);
 
     return session;
+  }
+
+  /**
+   * Stage 27.19: a session that has been quiet for longer than the organization allows ends for good. Activity is written at
+   * most once a minute so every request does not write to the database.
+   */
+  private async enforceIdleLimit(session: { id: string; organizationId: string; lastActiveAt: Date }) {
+    const { idleMinutes } = await loadSecurityPolicy(this.prisma, session.organizationId);
+    const now = Date.now();
+    if (idleMinutes > 0 && now - session.lastActiveAt.getTime() > idleMinutes * 60_000) {
+      await this.prisma.session.updateMany({ where: { id: session.id, revokedAt: null }, data: { revokedAt: new Date(now) } });
+      throw new Error('Session was idle for too long');
+    }
+    if (now - session.lastActiveAt.getTime() > 60_000) {
+      await this.prisma.session.update({ where: { id: session.id }, data: { lastActiveAt: new Date(now) } }).catch(() => undefined);
+    }
   }
 
   private async resolveLoginOrganizationId(organizationIdOrSlug: string) {
