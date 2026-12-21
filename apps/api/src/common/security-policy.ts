@@ -19,7 +19,7 @@ export type SecurityPolicy = {
   showUserSessions: boolean;
 };
 
-export const defaultSecurityPolicy: SecurityPolicy = { idleMinutes: sessionIdleRange.default, twoFactorRoles: [], allowedIpRanges: [], showUserSessions: true };
+const defaultSecurityPolicy: SecurityPolicy = { idleMinutes: sessionIdleRange.default, twoFactorRoles: [], allowedIpRanges: [], showUserSessions: true };
 
 export function cleanTwoFactorRoles(values: readonly string[]): TwoFactorRole[] {
   return twoFactorRoleValues.filter((role) => values.includes(role));

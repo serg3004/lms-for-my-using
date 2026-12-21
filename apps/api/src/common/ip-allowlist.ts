@@ -18,7 +18,7 @@ function ipv4ToNumber(address: string): number {
 type Rule = { network: number; mask: number } | { exact: string };
 
 /** Null when the text is not an address or an IPv4 network. */
-export function parseIpRule(text: string): Rule | null {
+function parseIpRule(text: string): Rule | null {
   const value = normalizeIp(text);
   const [address, bits, ...rest] = value.split('/');
   if (!address || rest.length > 0) return null;

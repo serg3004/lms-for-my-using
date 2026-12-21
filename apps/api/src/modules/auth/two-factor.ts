@@ -14,7 +14,7 @@ const codeDigits = 6;
 /** One step back and one forward: a phone clock that is a little off still works. */
 const stepWindow = 1;
 export const recoveryCodeCount = 8;
-export const twoFactorChallengeMinutes = 5;
+const twoFactorChallengeMinutes = 5;
 const recoveryAlphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
 
 export function base32Encode(bytes: Uint8Array): string {
