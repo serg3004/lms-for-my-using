@@ -257,6 +257,8 @@ describe('checklist session admin API (PR 292) — database', () => {
     // Can't repeat while the session itself is active.
     await expect(sessionService.repeatSession(session.id, organizationId, observerId, {})).rejects.toBeInstanceOf(BadRequestException);
 
+    // The `required` policy refuses completion until the place of the check exists (stage 27.18).
+    await sessionService.captureLocation(session.id, organizationId, 'end', { status: 'captured', latitude: 43.2, longitude: 76.9 }, observerId, {});
     await sessionService.transition(session.id, organizationId, 'complete', 2, observerId, {});
     // Completing the *session* doesn't complete the underlying *instance* (they're decoupled per
     // the ADR) -- the learner must actually submit the checklist before it can be repeated,
