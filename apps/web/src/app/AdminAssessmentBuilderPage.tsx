@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import { ApiClientError, apiRequest } from '../shared/apiClient.js';
 import { AdminPageHeader, AdminPageLayout, ConfirmDialog, type AdminNavItem } from '../shared/adminPage.js';
 import { Badge, Button, Menu, PageState, SearchInput, Toolbar, type Column } from '../shared/ui.js';
@@ -12,6 +11,10 @@ import { AssessmentLibrary, type AssessmentLibraryActions } from './assessment-b
 import { FolderCreateMenu } from '../shared/folders/FolderCreateMenu.js';
 import { canAddSubfolder } from '../shared/folders/folderTree.js';
 import { useObjectDialogs } from '../shared/objectAccess/ObjectDialogs.js';
+import { LibraryItemCard } from '../shared/libraryCards/LibraryItemCard.js';
+import { ObjectCoverDialog } from '../shared/libraryCards/ObjectCoverDialog.js';
+import { useObjectCovers } from '../shared/libraryCards/useObjectCovers.js';
+import { PageTabs, useListView, ViewSwitch } from '../shared/libraryChrome.js';
 import { useAssessmentFolders } from './assessment-builder/useAssessmentFolders.js';
 import { useAssessmentBuilder } from './assessment-builder/useAssessmentBuilder.js';
 
@@ -26,6 +29,9 @@ export function AdminAssessmentBuilderPage() {
   const [resultsAssessment, setResultsAssessment] = useState<Assessment | null>(null);
   const [managedAssessment, setManagedAssessment] = useState<Assessment | null>(null);
   const libraryActions = useRef<AssessmentLibraryActions | null>(null);
+  const [view, setView] = useListView('assessments', 'table');
+  const covers = useObjectCovers('assessment');
+  const [coverFor, setCoverFor] = useState<AssessmentListRow | null>(null);
   const standaloneDialogRef = useRef<HTMLDialogElement>(null);
   const [statusError, setStatusError] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Assessment | null>(null);
@@ -92,6 +98,34 @@ export function AdminAssessmentBuilderPage() {
   }
 
   const objectDialogs = useObjectDialogs();
+  function assessmentMenu(assessment: AssessmentListRow, move?: () => void) {
+    const standalone = assessment.courseId === null && assessment.status === 'published';
+    const manage = () => { setManagedAssessment(assessment); standaloneDialogRef.current?.showModal(); };
+    return (
+      <Menu align="end" buttonClassName="ds-button ds-button--secondary ds-button--sm"
+        label={<><span aria-hidden="true">⋮</span><span className="ui-visually-hidden">{t('admin.checklists.contextMenu.rowLabel', { name: assessment.title })}</span></>}>
+        <button type="button" role="menuitem" onClick={() => openEditor(assessment)}>{t('admin.assessmentBuilder.edit')}</button>
+        <button type="button" role="menuitem" onClick={() => openEditor(assessment, 'questions')}>{t('admin.assessmentBuilder.questions')}</button>
+        <button type="button" role="menuitem" onClick={() => openEditor(assessment, 'preview')}>{t('admin.assessmentBuilder.preview')}</button>
+        {assessment.mode === 'survey'
+          ? <button type="button" role="menuitem" onClick={() => window.location.assign(`/admin/assessments/analytics/${encodeURIComponent(assessment.id)}`)}>{t('surveyReport.open')}</button>
+          : <button type="button" role="menuitem" onClick={() => setResultsAssessment(assessment)}>{t('admin.results.assessmentResultsTitle')}</button>}
+        <button type="button" role="menuitem" onClick={() => void copyAssessment(assessment)}>{t('admin.checklists.copy')}</button>
+        {objectDialogs.menuItems('assessment', assessment.id, assessment.title)}
+        <button type="button" role="menuitem" onClick={() => setCoverFor(assessment)}>{t('libraryCards.cover.menu', 'Cover…')}</button>
+        {move && <button type="button" role="menuitem" onClick={move}>{t('admin.checklists.folders.moveOpen')}</button>}
+        {standalone && <button type="button" role="menuitem" onClick={manage}>{t('assessments.standalone.manage')}</button>}
+        {assessment.status !== 'archived' && <button type="button" role="menuitem" onClick={() => void updateStatus(assessment.id, 'archived')}>{t('admin.checklists.action.archive')}</button>}
+        <button type="button" role="menuitem" onClick={() => setDeleteTarget(assessment)}>{t('admin.assessmentBuilder.delete')}</button>
+      </Menu>
+    );
+  }
+  function renderCard(assessment: AssessmentListRow, move?: () => void) {
+    const status = statusLabels[assessment.status as AssessmentStatus];
+    return <LibraryItemCard href={`/admin/assessments/${encodeURIComponent(assessment.id)}/edit?tab=questions`} title={assessment.title} cover={covers.look(assessment.id)}
+      status={status} menu={assessmentMenu(assessment, move)} text={usedIn(assessment)}
+      left={`${t('admin.assessmentBuilder.col.questions')}: ${assessment.questionsCount}`} right={assessment.passRate == null ? null : `${t('admin.assessmentBuilder.list.passRate')}: ${assessment.passRate}%`} />;
+  }
   function renderActions(assessment: AssessmentListRow, move?: () => void) {
     const standalone = assessment.courseId === null && assessment.status === 'published';
     const manage = () => { setManagedAssessment(assessment); standaloneDialogRef.current?.showModal(); };
@@ -103,21 +137,7 @@ export function AdminAssessmentBuilderPage() {
         title={!assessment.questionsCount ? t('admin.assessmentBuilder.publishNoQuestions') : undefined}
         onClick={() => openEditor(assessment)}>{t('admin.assessmentBuilder.publish')}</Button>}
       {standalone && <Button size="sm" variant="secondary" type="button" onClick={manage}>{t('admin.assessmentBuilder.list.assign')}</Button>}
-      <Menu align="end" buttonClassName="ds-button ds-button--secondary ds-button--sm"
-        label={<><span aria-hidden="true">⋮</span><span className="ui-visually-hidden">{t('admin.checklists.contextMenu.rowLabel', { name: assessment.title })}</span></>}>
-        <button type="button" role="menuitem" onClick={() => openEditor(assessment)}>{t('admin.assessmentBuilder.edit')}</button>
-        <button type="button" role="menuitem" onClick={() => openEditor(assessment, 'questions')}>{t('admin.assessmentBuilder.questions')}</button>
-        <button type="button" role="menuitem" onClick={() => openEditor(assessment, 'preview')}>{t('admin.assessmentBuilder.preview')}</button>
-        {assessment.mode === 'survey'
-          ? <button type="button" role="menuitem" onClick={() => window.location.assign(`/admin/assessments/analytics/${encodeURIComponent(assessment.id)}`)}>{t('surveyReport.open')}</button>
-          : <button type="button" role="menuitem" onClick={() => setResultsAssessment(assessment)}>{t('admin.results.assessmentResultsTitle')}</button>}
-        <button type="button" role="menuitem" onClick={() => void copyAssessment(assessment)}>{t('admin.checklists.copy')}</button>
-        {objectDialogs.menuItems('assessment', assessment.id, assessment.title)}
-        {move && <button type="button" role="menuitem" onClick={move}>{t('admin.checklists.folders.moveOpen')}</button>}
-        {standalone && <button type="button" role="menuitem" onClick={manage}>{t('assessments.standalone.manage')}</button>}
-        {assessment.status !== 'archived' && <button type="button" role="menuitem" onClick={() => void updateStatus(assessment.id, 'archived')}>{t('admin.checklists.action.archive')}</button>}
-        <button type="button" role="menuitem" onClick={() => setDeleteTarget(assessment)}>{t('admin.assessmentBuilder.delete')}</button>
-      </Menu>
+      {assessmentMenu(assessment, move)}
     </div>;
   }
 
@@ -126,6 +146,7 @@ export function AdminAssessmentBuilderPage() {
   const data = builder.loadState;
   const navItems: AdminNavItem[] = [{ label: t('admin.courseBuilder.title', 'Course builder'), href: '/admin/courses' }, { label: t('admin.lessons.title', 'Lesson editor'), href: '/admin/lessons' }, { label: t('admin.materials.title', 'Materials'), href: '/admin/materials' }, { label: t('admin.assessmentBuilder.title', 'Assessment builder'), href: '/admin/assessments', isCurrent: true }];
   return <AdminPageLayout brandLabel={t('admin.navLink', 'Admin')} sidebarLabel={t('admin.navLink', 'Admin')} navItems={navItems}>
+    <PageTabs items={[{ href: '/admin/assessments', label: t('admin.assessmentBuilder.tabs.library', 'Tests'), current: true }, { href: '/admin/assessments/analytics', label: t('admin.assessmentBuilder.tabs.analytics', 'Analytics') }]} />
     <AdminPageHeader
       eyebrow={t('admin.assessmentBuilder.eyebrow', 'Knowledge control')}
       title={t('admin.assessmentBuilder.title', 'Assessment builder')}
@@ -140,8 +161,6 @@ export function AdminAssessmentBuilderPage() {
         />
       }
     />
-
-    <Link to="/admin/assessments/analytics">{t('assessmentAnalytics.title')}</Link>
 
     {statusError && (
       <div className="ui-state ui-state--error admin-inline-banner" role="alert">
@@ -182,10 +201,11 @@ export function AdminAssessmentBuilderPage() {
         <label className="admin-checkbox-field"><input type="checkbox" checked={list.mine}
           onChange={(event) => list.set({ mine: event.target.checked ? 'true' : '' })} />
           {t('admin.assessmentBuilder.list.mine')}</label>
+        <ViewSwitch onChange={setView} value={view} />
       </>}
     />
 
-    <AssessmentLibrary actionsRef={libraryActions} list={list} library={library} renderActions={renderActions} t={t}
+    <AssessmentLibrary actionsRef={libraryActions} list={list} library={library} renderActions={renderActions} view={view} renderCard={renderCard} t={t}
       columns={[
         { key: 'title', label: t('admin.assessmentBuilder.col.title'), priority: 'primary', sortable: true, render: (a) => <>{a.title}{a.mode === 'survey' && <> <Badge variant="neutral">{t('admin.assessmentBuilder.survey.survey')}</Badge></>}</> },
         { key: 'course', label: t('admin.assessmentBuilder.list.usedIn'), priority: 'secondary', sortable: true, render: (a) => usedIn(a) },
@@ -220,5 +240,6 @@ export function AdminAssessmentBuilderPage() {
       onCancel={() => setDeleteTarget(null)}
     />
     {objectDialogs.node}
+  {coverFor && <ObjectCoverDialog title={coverFor.title} current={covers.look(coverFor.id)} onSave={(cover) => covers.save(coverFor.id, cover)} onClose={() => setCoverFor(null)} />}
   </AdminPageLayout>;
 }

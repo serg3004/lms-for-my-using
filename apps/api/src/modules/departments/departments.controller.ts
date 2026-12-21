@@ -34,6 +34,8 @@ export class DepartmentsController {
 
   @Get('departments/tree')
   @Roles(...rolePolicies.departmentsRead)
+  @UseInterceptors(ObjectAccessListInterceptor)
+  @ObjectAccessList('department')
   getTree(@Query() query: unknown, @Req() request: AuthenticatedRequest) {
     const { status } = departmentStatusFilterQuerySchema.parse(query);
     return this.departmentsService.getTree(request.currentUser!.organizationId, status);

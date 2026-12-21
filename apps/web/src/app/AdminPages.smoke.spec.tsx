@@ -496,10 +496,10 @@ describe('admin page smoke rendering', () => {
   });
 
   it('renders checklists happy path without crashing', () => {
-    // useState call order in AdminChecklistsPage: 1 search, 2 statusFilter, 3 selectedId,
-    // 4 deleteTarget, 5 statusError, then useAsyncData's internal loadState is call 6 (templatesOpen follows it).
+    // useState call order in AdminChecklistsPage: 1 search, 2 list view, 3 covers, 4 coverFor, 5 statusFilter, 6 selectedId,
+    // 7 deleteTarget, 8 statusError, then useAsyncData's internal loadState is call 9 (templatesOpen follows it).
     useStateAtCalls({
-      6: {
+      9: {
         status: 'loaded',
         data: {
           currentUser,
@@ -560,9 +560,9 @@ describe('admin page smoke rendering', () => {
         ],
       },
     };
-    // Call order in AdminChecklistsPage: 1 search, 2 statusFilter, 3 selectedId, 4 deleteTarget,
-    // 5 statusError, 6 useAsyncData's internal loadState.
-    useStateAtCalls({ 3: 'checklist-1', 6: loaded });
+    // Call order in AdminChecklistsPage: 1 search, 2 list view, 3 covers, 4 coverFor, 5 statusFilter, 6 selectedId,
+    // 7 deleteTarget, 8 statusError, 9 useAsyncData's internal loadState.
+    useStateAtCalls({ 6: 'checklist-1', 9: loaded });
 
     const html = renderToStaticMarkup(<MemoryRouter><AdminChecklistsPage /></MemoryRouter>);
 

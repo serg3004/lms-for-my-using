@@ -1,4 +1,74 @@
 {
+  "longreadLibraryAnalytics": {
+    "title": "Longread analytics",
+    "subtitle": "How employees read longreads: views, completion, where they stop.",
+    "loading": "Loading…",
+    "loadError": "Unable to load the analytics.",
+    "dashboardError": "Unable to load the dashboards.",
+    "saveError": "Unable to save the dashboard.",
+    "empty": "No data for this period.",
+    "main": "Main",
+    "customize": "Customize dashboard",
+    "reset": "Reset layout",
+    "filters": "Filters",
+    "dashboards": "Dashboards",
+    "newDashboard": "New dashboard",
+    "dashboardName": "Dashboard name",
+    "deleteDashboard": "Delete dashboard",
+    "deleteMessage": "The dashboard “{{name}}” will be deleted. The numbers stay as they are.",
+    "create": "Create",
+    "moveEarlier": "Move earlier: {{title}}",
+    "moveLater": "Move later: {{title}}",
+    "size": "Size: {{title}}",
+    "hide": "Hide",
+    "noDepartment": "No department",
+    "departmentReaders": "{{count}} readers",
+    "filter": {
+      "period": "Period",
+      "from": "From",
+      "to": "To",
+      "longread": "Longread",
+      "allLongreads": "All ({{count}})",
+      "employee": "Employee",
+      "allEmployees": "All employees"
+    },
+    "period": {
+      "week": "Week",
+      "month": "Month",
+      "quarter": "Quarter",
+      "custom": "Custom period"
+    },
+    "kpi": {
+      "views": "Views",
+      "perPeriod": "for the period",
+      "finished": "Finished reading",
+      "minutes": "{{minutes}} min",
+      "time": "Median time",
+      "answered": "Answered the questions",
+      "notes": "Notes"
+    },
+    "card": {
+      "kpi": "Key numbers",
+      "stops": "Where readers stop",
+      "perDay": "Views by day",
+      "top": "Longreads",
+      "departments": "Finished by department"
+    },
+    "top": {
+      "title": "Longread",
+      "views": "Views",
+      "readers": "Readers",
+      "finished": "Finished"
+    }
+  },
+  "libraryCards": {
+    "cover": {
+      "title": "Cover",
+      "error": "Unable to save the cover. Try again later.",
+      "reset": "Default cover",
+      "menu": "Cover…"
+    }
+  },
   "objectDialogs": {
     "menu": {
       "access": "Access…",
@@ -1026,6 +1096,10 @@
         "error": "Unable to complete the action on the longread."
       },
     "longreadList": {
+      "tabs": {
+        "library": "Longreads",
+        "analytics": "Analytics"
+      },
       "colActions": "Actions",
       "tabsLabel": "Library sections",
       "tab_all": "All",
@@ -1556,6 +1630,10 @@
       }
     },
     "assessmentBuilder": {
+      "tabs": {
+        "library": "Tests",
+        "analytics": "Analytics"
+      },
       "creator": {
         "title": "Creator of the test",
         "hint": "The creator and the administrator open the report of an employee attempt. Older tests have no creator: name one here.",
@@ -5290,6 +5368,7 @@
     }
   },
   "common": {
+    "save": "Save",
     "edit": "Edit",
     "delete": "Delete",
     "lib": {

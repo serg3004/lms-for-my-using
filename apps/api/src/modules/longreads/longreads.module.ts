@@ -13,6 +13,8 @@ import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module.js';
 import { LongreadVersionsService } from './longread-versions.service.js';
 import { LongreadAnalyticsService } from './longread-analytics.service.js';
+import { LongreadOverviewController } from './longread-overview.controller.js';
+import { LongreadOverviewService } from './longread-overview.service.js';
 import { LongreadAccessController } from './longread-access.controller.js';
 import { LongreadAccessService } from './longread-access.service.js';
 import { LongreadAssignmentsController } from './longread-assignments.controller.js';
@@ -32,8 +34,8 @@ import { ObjectAccessModule } from '../object-access/public.js';
 
 @Module({
   imports: [ObjectAccessModule, AuthModule, BackgroundJobsModule, CourseMaterialsModule, UploadModule],
-  controllers: [LongreadInteractionsController, LongreadsController, LongreadAssignmentsController, LongreadAccessController, LongreadEntityController, LongreadExchangeController, LongreadEntityFilesController, LongreadFilesController],
-  providers: [LongreadInteractionsService, LongreadAccessService, LongreadAnalyticsService, LongreadAssignmentsService, LongreadEntityService, LongreadTemplatesService, LongreadExchangeService, LongreadExercisesService, LongreadQuestionBankService, LongreadFilesService, LongreadsService, LongreadVersionsService, LongreadReaderService, LongreadMarksService, LongreadProgressService],
+  controllers: [LongreadOverviewController, LongreadInteractionsController, LongreadsController, LongreadAssignmentsController, LongreadAccessController, LongreadEntityController, LongreadExchangeController, LongreadEntityFilesController, LongreadFilesController],
+  providers: [LongreadOverviewService, LongreadInteractionsService, LongreadAccessService, LongreadAnalyticsService, LongreadAssignmentsService, LongreadEntityService, LongreadTemplatesService, LongreadExchangeService, LongreadExercisesService, LongreadQuestionBankService, LongreadFilesService, LongreadsService, LongreadVersionsService, LongreadReaderService, LongreadMarksService, LongreadProgressService],
   exports: [LongreadsService],
 })
 export class LongreadsModule {}

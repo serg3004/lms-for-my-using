@@ -417,6 +417,11 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `PATCH` | `/api/v1/library-folders/{id}` | `LibraryFolders` | `bearer` |
 | `DELETE` | `/api/v1/library-folders/{id}` | `LibraryFolders` | `bearer` |
 | `GET` | `/api/v1/library-folders/{id}/delete-impact` | `LibraryFolders` | `bearer` |
+| `GET` | `/api/v1/longread-analytics/dashboards` | `LongreadOverview` | `bearer` |
+| `POST` | `/api/v1/longread-analytics/dashboards` | `LongreadOverview` | `bearer` |
+| `PATCH` | `/api/v1/longread-analytics/dashboards/{id}` | `LongreadOverview` | `bearer` |
+| `DELETE` | `/api/v1/longread-analytics/dashboards/{id}` | `LongreadOverview` | `bearer` |
+| `GET` | `/api/v1/longread-analytics/overview` | `LongreadOverview` | `bearer` |
 | `GET` | `/api/v1/longreads` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads` | `LongreadEntity` | `bearer` |
 | `GET` | `/api/v1/longreads/default-theme` | `LongreadEntity` | `bearer` |
@@ -546,6 +551,8 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/object-comments` | `ObjectAccess` | `bearer` |
 | `POST` | `/api/v1/object-comments` | `ObjectAccess` | `bearer` |
 | `DELETE` | `/api/v1/object-comments/{id}` | `ObjectAccess` | `bearer` |
+| `GET` | `/api/v1/object-covers` | `ObjectAccess` | `bearer` |
+| `PUT` | `/api/v1/object-covers/{type}/{id}` | `ObjectAccess` | `bearer` |
 | `GET` | `/api/v1/object-history/{type}/{id}` | `ObjectAccess` | `bearer` |
 | `GET` | `/api/v1/openapi` | `OpenApi` | `public` |
 | `GET` | `/api/v1/org-external-references` | `OrgExternalReferences` | `bearer` |
