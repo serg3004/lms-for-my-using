@@ -169,6 +169,7 @@ describe('rolePolicies', () => {
     changelogRead: ['admin'],
     notificationsRead: ['admin', 'manager', 'instructor', 'learner'],
     notificationsWrite: ['admin', 'manager', 'instructor', 'learner'],
+    escalationManage: ['admin'],
     checklistsRead: ['admin', 'manager', 'instructor', 'mentor'],
     checklistsCreate: ['admin', 'manager', 'instructor', 'mentor'],
     checklistsStartFree: ['admin', 'manager', 'instructor', 'mentor', 'learner'],

@@ -38,6 +38,8 @@ const AdminAssignmentRulesPage = lazy(() => import('../AdminAssignmentRulesPage.
 const AdminCompetenciesPage = lazy(() => import('../AdminCompetenciesPage.js').then((m) => ({ default: m.AdminCompetenciesPage })));
 const AdminPositionsPage = lazy(() => import('../AdminPositionsPage.js').then((m) => ({ default: m.AdminPositionsPage })));
 const AdminAnalyticsPage = lazy(() => import('../AdminAnalyticsPage.js').then((m) => ({ default: m.AdminAnalyticsPage })));
+const AdminNotificationsPage = lazy(() => import('../AdminNotificationsPage.js').then((m) => ({ default: m.AdminNotificationsPage })));
+const AdminEscalationPage = lazy(() => import('../AdminEscalationPage.js').then((m) => ({ default: m.AdminEscalationPage })));
 const AdminBiPage = lazy(() => import('../AdminBiPage.js').then((m) => ({ default: m.AdminBiPage })));
 const AdminReportsPage = lazy(() => import('../AdminReportsPage.js').then((m) => ({ default: m.AdminReportsPage })));
 const AdminReviewsPage = lazy(() => import('../ReviewQueuePage.js').then((m) => ({ default: m.AdminReviewsPage })));
@@ -112,5 +114,7 @@ export function AdminRoutes() {
     <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
     <Route path="/admin/reports" element={<AdminReportsPage />} />
     <Route path="/admin/bi" element={<AdminBiPage />} />
+    <Route path="/admin/notifications" element={<AdminNotificationsPage />} />
+    <Route path="/admin/escalation" element={<AdminEscalationPage />} />
   </>;
 }

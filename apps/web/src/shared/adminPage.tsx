@@ -66,6 +66,7 @@ function getAdminNav(t: TFunction): readonly AdminSidebarSection[] {
       items: [
         { label: t('admin.nav.dashboard', 'Dashboard'), href: '/admin' },
         { label: t('admin.nav.bi', 'Unified dashboard'), href: '/admin/bi' },
+        { label: t('admin.nav.notifications', 'Notifications'), href: '/admin/notifications' },
       ],
     },
     {
@@ -128,6 +129,7 @@ function getAdminNav(t: TFunction): readonly AdminSidebarSection[] {
         { label: t('admin.nav.themeSettings', 'Theme settings'), href: '/admin/appearance' },
         { label: t('ai.navTitle'), href: '/admin/ai' },
         { label: t('learner.profileTitle'), href: '/profile' },
+        { label: t('admin.nav.escalation', 'Notifications and escalations'), href: '/admin/escalation' },
         { label: t('admin.nav.whatsNew', "What's new"), href: '/admin/whats-new' },
       ],
     },

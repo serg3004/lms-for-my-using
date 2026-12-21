@@ -6,6 +6,13 @@
 >
 > **Проверено по `main`:** `bd602622a4647f825cf5f5bc3bf10f663940c0a5` (2026-08-09).
 
+## Escalation and channels migration (stage 27.17)
+
+Apply `20261221120000_escalation_and_channels` before deploying the API. It only creates the empty tables
+`notification_preferences`, `escalation_rules` and `escalation_logs` with their indexes; no existing row is changed. On
+application rollback keep the tables: the previous API ignores them. Rules are applied every ten minutes only where
+`BACKGROUND_JOBS_RUN_WORKER=true`; «Check now» works on any API process.
+
 ## Report library migration (stage 27.12)
 
 Apply `20261218190000_report_library` before deploying the API. It only creates the empty tables `saved_reports`,

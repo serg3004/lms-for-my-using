@@ -449,6 +449,9 @@ model Organization {
   assignmentRules            AssignmentRule[]
   savedReports               SavedReport[]
   reportSchedules            ReportSchedule[]
+  escalationRules            EscalationRule[]
+  escalationLogs             EscalationLog[]
+  notificationPreferences    NotificationPreference[]
   reportRuns                 ReportRun[]
   biAccessTokens             BiAccessToken[]
   materialProjects           MaterialProject[]
@@ -587,6 +590,7 @@ model User {
   badges                     UserBadge[]
   inspector                  ExternalInspector?
   telegramLink               UserTelegramLink?
+  notificationPreference     NotificationPreference?
   telegramLinkCodes          TelegramLinkCode[]
   messageDeliveries          MessageDelivery[]
   passwordHistory            PasswordHistory[]
@@ -3557,4 +3561,61 @@ model ObjectComment {
 
   @@index([organizationId, targetType, targetId, createdAt])
   @@map("object_comments")
+}
+
+/// Stage 27.17: which channels a person wants for each kind of message; `matrix` = {mail|tg|wa|sms|app: [assigned, due, result]} of 0/1.
+model NotificationPreference {
+  userId         String       @id @map("user_id") @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  matrix         Json
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@map("notification_preferences")
+}
+
+/// Stage 27.17: «when this has happened and nothing was done for `delay` (days for overdue and certificate, minutes otherwise), tell `recipient` through `channel`».
+model EscalationRule {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
+  /// `overdue`, `missed`, `viol` or `cert`.
+  event          String
+  delay          Int             @default(0)
+  /// `head`, `admin`, `user` or `deputy`.
+  recipient      String
+  /// `app`, `mail` or `tg`.
+  channel        String
+  enabled        Boolean         @default(true)
+  createdById    String?         @map("created_by_id") @db.Uuid
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  logs           EscalationLog[]
+
+  @@index([organizationId, enabled])
+  @@map("escalation_rules")
+}
+
+/// Stage 27.17: what an escalation did. `subjectKey` + `recipientId` make a repeat run skip what was already sent; the text is made from `data` when it is shown.
+model EscalationLog {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
+  ruleId         String?         @map("rule_id") @db.Uuid
+  event          String
+  channel        String
+  recipientId    String?         @map("recipient_id") @db.Uuid
+  subjectKey     String          @map("subject_key")
+  /// `sent`, `skipped` (nobody to tell, channel off for the person, not linked) or `failed`.
+  status         String
+  reason         String?
+  data           Json
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  rule           EscalationRule? @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+
+  @@unique([ruleId, subjectKey, recipientId])
+  @@index([organizationId, createdAt])
+  @@map("escalation_logs")
 }

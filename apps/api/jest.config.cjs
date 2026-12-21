@@ -54,6 +54,7 @@ module.exports = {
     '/src/integration/library-folders\\.database\\.spec\\.ts$',
     '/src/integration/material-projects\\.database\\.spec\\.ts$',
     '/src/integration/object-access\\.database\\.spec\\.ts$',
+    '/src/integration/escalation\\.database\\.spec\\.ts$',
     '/src/integration/longread-overview\\.database\\.spec\\.ts$',
     '/src/integration/material-library\\.database\\.spec\\.ts$',
     '/src/integration/longread-folders\\.database\\.spec\\.ts$',

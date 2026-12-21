@@ -42,6 +42,7 @@ import { LongreadsController } from '../modules/longreads/longreads.controller.j
 import { ManagerController } from '../modules/manager/manager.controller.js';
 import { MaterialMalwareScanController } from '../modules/course-materials/material-malware-scan.controller.js';
 import { MembershipsController } from '../modules/memberships/memberships.controller.js';
+import { EscalationController } from '../modules/notifications/escalation.controller.js';
 import { NotificationsController } from '../modules/notifications/notifications.controller.js';
 import { OpenApiController } from '../modules/openapi/openapi.controller.js';
 import { OrgExternalReferencesController } from '../modules/org-external-references/org-external-references.controller.js';
@@ -108,6 +109,7 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'manager/manager.controller.ts', Controller: ManagerController },
   { file: 'memberships/memberships.controller.ts', Controller: MembershipsController },
   { file: 'notifications/notifications.controller.ts', Controller: NotificationsController },
+  { file: 'notifications/escalation.controller.ts', Controller: EscalationController },
   { file: 'openapi/openapi.controller.ts', Controller: OpenApiController },
   { file: 'organizations/organizations.controller.ts', Controller: OrganizationsController },
   { file: 'org-external-references/org-external-references.controller.ts', Controller: OrgExternalReferencesController },

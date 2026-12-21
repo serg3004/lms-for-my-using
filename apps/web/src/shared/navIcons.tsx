@@ -148,6 +148,8 @@ const ICON_BY_HREF: Record<string, NavIconName> = {
   '/admin/ai': 'appearance',
   '/admin/audit-log': 'audit',
   '/admin/whats-new': 'notifications',
+  '/admin/notifications': 'notifications',
+  '/admin/escalation': 'notifications',
   '/learn': 'home',
   '/learn/courses': 'courses',
   '/learn/assignments': 'assignments',
