@@ -42,6 +42,7 @@
 | `ObjectAccessController` | Доступ к объекту / Access to an object / Нысанға қолжетімділік / 对象访问权限 |
 | `LongreadEntityController` | Лонгриды / Longreads / Лонгридтер / 长文 |
 | `LongreadOverviewController` | Аналитика лонгридов / Longread analytics / Лонгрид аналитикасы / 长文分析 |
+| `EscalationController` | Эскалации и каналы уведомлений / Escalations and notification channels / Эскалациялар және хабарландыру арналары / 升级与通知渠道 |
 | `LongreadEntityFilesController` | Файлы лонгридов / Longread files / Лонгрид файлдары / 长文文件 |
 | `LongreadExchangeController` | Экспорт лонгридов / Longread export / Лонгрид экспорты / 长文导出 |
 | `LongreadFilesController` | Файлы лонгридов в уроках / Longread files in lessons / Сабақтағы лонгрид файлдары / 课时内的长文文件 |
