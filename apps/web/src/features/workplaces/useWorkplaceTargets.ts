@@ -5,7 +5,7 @@ import { listLongreads } from '../../shared/api/longreads.js';
 import type { WorkplaceKind } from '../../shared/api/workplaces.js';
 import { useAsyncData } from '../../shared/useAsyncData.js';
 
-export type TargetOption = { id: string; title: string };
+type TargetOption = { id: string; title: string };
 export type WorkplaceChoices = { departments: TargetOption[]; targets: Record<WorkplaceKind, TargetOption[]> };
 
 const PAGE = 100;
