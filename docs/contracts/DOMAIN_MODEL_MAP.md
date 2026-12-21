@@ -28,7 +28,7 @@
 
 ## 2. Вход, сессии и связь с мессенджерами
 
-Модели: `PasswordResetToken`, `PasswordHistory`, `Session`, `QrLoginRequest`, `LoginAttempt`, `LoginEvent`, `UserTelegramLink`, `TelegramLinkCode`.
+Модели: `PasswordResetToken`, `PasswordHistory`, `Session`, `QrLoginRequest`, `LoginAttempt`, `LoginEvent`, `UserTwoFactor`, `UserTelegramLink`, `TelegramLinkCode`.
 
 Контракт области: [`AUTH_SESSION_STORE_DESIGN.md`](./AUTH_SESSION_STORE_DESIGN.md), [`AUTH_TOKEN_REVOCATION.md`](./AUTH_TOKEN_REVOCATION.md), [`areas/users-accounts.md`](./areas/users-accounts.md) (Telegram и приглашения).
 
