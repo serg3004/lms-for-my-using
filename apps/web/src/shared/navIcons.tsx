@@ -22,7 +22,9 @@ export type NavIconName =
   | 'profile'
   | 'team'
   | 'overdue'
-  | 'reports';
+  | 'reports'
+  | 'workplaces'
+  | 'map';
 
 const ICON_PATHS: Record<NavIconName, ReactNode> = {
   dashboard: (
@@ -121,6 +123,20 @@ const ICON_PATHS: Record<NavIconName, ReactNode> = {
       <path d="M14 2v6h6M8 13h8M8 17h5" />
     </>
   ),
+  workplaces: (
+    <>
+      <rect x="3" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
+      <path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01" />
+    </>
+  ),
+  map: (
+    <>
+      <path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11Z" />
+      <circle cx="12" cy="10" r="2.5" />
+    </>
+  ),
 };
 
 /** Icon for a sidebar destination, keyed by its route. Unknown routes fall back to `dashboard`. */
@@ -150,6 +166,8 @@ const ICON_BY_HREF: Record<string, NavIconName> = {
   '/admin/whats-new': 'notifications',
   '/admin/notifications': 'notifications',
   '/admin/escalation': 'notifications',
+  '/admin/workplaces': 'workplaces',
+  '/admin/geo-map': 'map',
   '/learn': 'home',
   '/learn/courses': 'courses',
   '/learn/assignments': 'assignments',

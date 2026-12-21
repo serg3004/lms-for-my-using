@@ -4,7 +4,11 @@ import { canAccessPath, protectedPathPrefixes } from './navigationPolicy.js';
 
 describe('navigationPolicy', () => {
   it('keeps every role workspace behind authentication', () => {
-    expect(protectedPathPrefixes).toEqual(['/learn', '/admin', '/manager', '/instructor', '/mentor', '/profile']);
+    expect(protectedPathPrefixes).toEqual(['/learn', '/admin', '/manager', '/instructor', '/mentor', '/profile', '/w']);
+  });
+
+  it('lets every signed-in role open a workplace code', () => {
+    expect(canAccessPath('/w/AAAAAAAAAAAAAAAAAAAAAAAA', { roles: ['learner'] })).toBe(true);
   });
 
   it('allows admins and managers into the admin workspace', () => {

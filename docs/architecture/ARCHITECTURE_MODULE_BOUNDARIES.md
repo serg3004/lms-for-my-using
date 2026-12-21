@@ -36,6 +36,8 @@ Folders of courses and assignments (PR 581) live in one `library-folders` module
 
 Projects of «Учебные материалы» (stage 27.14) live in their own `material-projects` module (imports only `AuthModule` and `DatabaseModule`). A record points at a course, test, checklist or longread by `refType` + `refId` with no foreign key and no import of those modules: the existence and the current title are read from the tables of the same organization.
 
+Workplace QR codes and the check map (stage 27.18) live in the `workplaces` module (imports only `AuthModule` and `DatabaseModule`; the audit service is global). A workplace points at a checklist, course or longread by `kind` + `targetId` with no foreign key and no import of those modules: existence and title are read from the tables of the same organization, and the map reads `ChecklistLocationCapture` rows the same way.
+
 Access to one object, notes and history (stage 27.15) live in the `object-access` module (imports only `AuthModule` and `DatabaseModule`, exports `ObjectAccessService`, `ObjectAccessGuard` and `ObjectAccessListInterceptor`). The modules of courses (through `course-access`), longreads, checklists, assessments and departments import it to check the level of a person on their own routes; it imports none of them: the existence of an object is read from the tables of the same organization.
 
 The `changelog` module (PR 603) only reads `CHANGELOG.md` and serves it to administrators; it owns no table and calls no other domain module.

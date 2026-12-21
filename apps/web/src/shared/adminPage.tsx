@@ -99,7 +99,13 @@ function getAdminNav(t: TFunction): readonly AdminSidebarSection[] {
       items: [
         { label: t('admin.nav.analytics', 'Analytics'), href: '/admin/analytics' },
         { label: t('admin.nav.reportLibrary', 'Reports'), href: '/admin/reports' },
+        { label: t('admin.nav.geoMap', 'Check map'), href: '/admin/geo-map' },
       ],
+    },
+    {
+      id: 'workplaces',
+      label: t('admin.nav.sectionWorkplaces', 'Workplaces'),
+      items: [{ label: t('admin.nav.workplaces', 'Workplace QR codes'), href: '/admin/workplaces' }],
     },
     {
       id: 'organization',

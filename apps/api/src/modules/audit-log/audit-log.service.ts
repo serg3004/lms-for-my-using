@@ -173,7 +173,11 @@ export type AuditLogAction =
   | 'checklist_voice_note.added'
   | 'checklist_voice_note.removed'
   | 'checklist_instance.finished'
-  | 'checklist_instance.transferred';
+  | 'checklist_instance.transferred'
+  | 'workplace.created'
+  | 'workplace.updated'
+  | 'workplace.deleted'
+  | 'workplace.geo_rules_updated';
 
 export type RecordAuditLogInput = {
   organizationId: string;

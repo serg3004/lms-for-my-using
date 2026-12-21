@@ -20,6 +20,7 @@
 | `library-folders` | [`library-folders.md`](./library-folders.md) |
 | `material-projects` | [`material-projects.md`](./material-projects.md) |
 | `object-access` | [`object-access.md`](./object-access.md) |
+| `workplaces` | [`workplaces.md`](./workplaces.md) |
 | `ai` | [`ai-layer.md`](./ai-layer.md) |
 
 ## Модули, у которых контракт уже есть в другом месте
