@@ -727,3 +727,11 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/users/{id}/telegram/temporary-password` | `Users` | `bearer` |
 | `POST` | `/api/v1/users/{id}/temporary-password` | `Users` | `bearer` |
 | `POST` | `/api/v1/users/{id}/unlock` | `Users` | `bearer` |
+| `GET` | `/api/v1/workplaces` | `Workplaces` | `bearer` |
+| `POST` | `/api/v1/workplaces` | `Workplaces` | `bearer` |
+| `GET` | `/api/v1/workplaces/geo-map` | `Workplaces` | `bearer` |
+| `GET` | `/api/v1/workplaces/geo-rules` | `Workplaces` | `bearer` |
+| `PUT` | `/api/v1/workplaces/geo-rules` | `Workplaces` | `bearer` |
+| `GET` | `/api/v1/workplaces/resolve/{token}` | `Workplaces` | `bearer` |
+| `PATCH` | `/api/v1/workplaces/{id}` | `Workplaces` | `bearer` |
+| `DELETE` | `/api/v1/workplaces/{id}` | `Workplaces` | `bearer` |

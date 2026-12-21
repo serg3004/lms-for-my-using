@@ -11,6 +11,7 @@ const LoginPage = lazy(() => import('../LoginPage.js').then((m) => ({ default: m
 const ActivatePage = lazy(() => import('../ActivatePage.js').then((m) => ({ default: m.ActivatePage })));
 const InstallPage = lazy(() => import('../InstallPage.js').then((m) => ({ default: m.InstallPage })));
 const PasswordResetPage = lazy(() => import('../PasswordResetPage.js').then((m) => ({ default: m.PasswordResetPage })));
+const WorkplaceLandingPage = lazy(() => import('../WorkplaceLandingPage.js').then((m) => ({ default: m.WorkplaceLandingPage })));
 const PublicChecklistPage = lazy(() => import('../PublicChecklistPage.js').then((m) => ({ default: m.PublicChecklistPage })));
 const ProfilePage = lazy(() => import('../ProfilePage.js').then((m) => ({ default: m.ProfilePage })));
 const PublicHomePage = lazy(() => import('../PublicHomePage.js').then((m) => ({ default: m.PublicHomePage })));
@@ -27,6 +28,7 @@ export function PublicRoutes() {
     <Route path="/password-reset" element={<PasswordResetPage />} />
     <Route path="/invitation" element={<PasswordResetPage mode="invitation" />} />
     <Route path="/c/:token" element={<PublicChecklistPage />} />
+    <Route path="/w/:token" element={<WorkplaceLandingPage />} />
     <Route path="/" element={<PublicHomePage />} />
     <Route path="/403" element={<ForbiddenPage />} />
     <Route path="*" element={<NotFoundPage />} />

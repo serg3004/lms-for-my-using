@@ -6,6 +6,12 @@
 >
 > **Проверено по `main`:** `bd602622a4647f825cf5f5bc3bf10f663940c0a5` (2026-08-09).
 
+## Workplaces migration (stage 27.18)
+
+Apply `20261222100000_workplaces` before deploying the API. It adds the empty table `workplaces` and one column
+`checklist_workplace_settings.geo_radius_meters` (default 150), so no existing row changes meaning. On application rollback
+keep the table and the column: the previous API ignores them. Printed QR codes keep working only while their rows exist.
+
 ## Escalation and channels migration (stage 27.17)
 
 Apply `20261221120000_escalation_and_channels` before deploying the API. It only creates the empty tables

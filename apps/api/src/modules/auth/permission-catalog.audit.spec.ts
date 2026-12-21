@@ -40,6 +40,7 @@ const outsideCatalog: Record<string, string> = {
   'object-access/': 'access to one object, notes, history and covers: access and covers use the course-editor roles (administrator, instructor), notes and history also open to the manager; the level inside an object is checked by the service',
   'material-projects/': 'projects of «Учебные материалы»: the role inside each project (owner, editor, assigner, viewer) decides, checked by the service; the screen itself lives in the administrator area',
   'memberships/': 'granting roles (including admin) is never delegated',
+  'workplaces/': 'QR codes of workplaces, the check map and its rules stay with the administrator; resolving a code is open to every signed-in role and only reads the caller\'s own organization',
   'notifications/': 'own notifications and own channels of the signed-in user; escalation rules, their log and a run stay with the administrator',
   'org-external-references/': 'organization structure stays with the administrator',
   'org-structure-admin/': 'organization structure stays with the administrator',

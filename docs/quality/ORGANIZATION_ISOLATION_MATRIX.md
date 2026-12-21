@@ -19,6 +19,7 @@
 | Отчёты / Reports / Есептер / 报表 | [HTTP] `GET /reports/summary`, `GET /reports/course-analytics` | [HTTP] `GET /reports/course-analytics/courses/:courseId`, `GET /reports/course-analytics/users/:userId` | — | [HTTP] `GET /reports/course-analytics/export` | [HTTP] `GET /reports/course-analytics/export?format=csv` |
 | Папки / Folders / Қалталар / 文件夹 | [HTTP] `GET /library-folders` · [checklist-folders][checklist-folders] | [HTTP] `GET /library-folders/:id/delete-impact` | [HTTP] `PATCH/DELETE /library-folders/:id` · [assessment-folders][assessment-folders] · [checklist-folders][checklist-folders] | — | — |
 | Уведомления / Notifications / Хабарландырулар / 通知 | [HTTP] `GET /notifications`, `GET /notifications/unread-count`, `GET /notification-preferences`, `GET /escalation/rules`, `GET /escalation/log` | — | [HTTP] `PATCH /notifications/:id/read`, `PATCH /notifications/read-all`, `PUT /notification-preferences`, `POST /escalation/rules`, `PATCH/DELETE /escalation/rules/:id`, `POST /escalation/run` · [escalation][escalation] | — | — |
+| Рабочие места / Workplaces / Жұмыс орындары / 工作场所 | [HTTP] `GET /workplaces` | [HTTP] `GET /workplaces/resolve/:token`, `GET /workplaces/geo-map`, `GET /workplaces/geo-rules` · [workplaces][workplaces] | [HTTP] `POST /workplaces`, `PATCH/DELETE /workplaces/:id`, `PUT /workplaces/geo-rules` · [workplaces][workplaces] | — | — |
 
 - **RU** · Прежние тесты уже проверяли чтение курсов и пользователей, отчёты и экспорт тестов, обмен лонгридами, файлы лонгридов и чек-листов и видимость папок. Сценарии [HTTP] добавлены в PR 609. Ссылка на картинку теста формируется в пространстве ключей организации запрашивающего, а чужие байты API не возвращает.
 - **EN** · Existing tests covered course and user reads, assessment reports and exports, longread exchange, longread and checklist files, and folder visibility. PR 609 adds the [HTTP] scenarios. Assessment image links use the caller’s storage namespace, and the API does not return another organization’s bytes.
@@ -43,6 +44,7 @@
 | `LongreadEntityController` | Лонгриды / Longreads / Лонгридтер / 长文 |
 | `LongreadOverviewController` | Аналитика лонгридов / Longread analytics / Лонгрид аналитикасы / 长文分析 |
 | `EscalationController` | Эскалации и каналы уведомлений / Escalations and notification channels / Эскалациялар және хабарландыру арналары / 升级与通知渠道 |
+| `WorkplacesController` | QR рабочих мест и карта проверок / Workplace QR codes and the check map / Жұмыс орындарының QR кодтары және тексеру картасы / 工作场所二维码与检查地图 |
 | `LongreadEntityFilesController` | Файлы лонгридов / Longread files / Лонгрид файлдары / 长文文件 |
 | `LongreadExchangeController` | Экспорт лонгридов / Longread export / Лонгрид экспорты / 长文导出 |
 | `LongreadFilesController` | Файлы лонгридов в уроках / Longread files in lessons / Сабақтағы лонгрид файлдары / 课时内的长文文件 |
@@ -106,6 +108,7 @@
 [checklist-folders]: ../../apps/api/src/integration/checklist-folders.database.spec.ts
 [transfers]: ../../apps/api/src/integration/checklist-instance-transfer.database.spec.ts
 [escalation]: ../../apps/api/src/integration/escalation.database.spec.ts
+[workplaces]: ../../apps/api/src/integration/workplaces.database.spec.ts
 [sessions]: ../../apps/api/src/integration/checklist-session-report.database.spec.ts
 [bulk]: ../../apps/api/src/integration/checklist-bulk-actions.database.spec.ts
 [checklist-export]: ../../apps/api/src/integration/checklist-manager-analytics.database.spec.ts

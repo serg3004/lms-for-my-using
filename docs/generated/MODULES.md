@@ -56,3 +56,4 @@ Canonical owner: `apps/api/src/app.module.ts`.
 | `UploadModule` |
 | `UserFieldsModule` |
 | `UsersModule` |
+| `WorkplacesModule` |

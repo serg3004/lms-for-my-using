@@ -104,12 +104,13 @@
 
 ## 9. Чек-листы
 
-Модели: `Checklist`, `ChecklistFolder`, `ChecklistItemGroup`, `ChecklistItem`, `ChecklistTemplate`, `ChecklistScale`, `ChecklistScaleLevel`, `ChecklistAnswerSet`, `ChecklistInstance`, `ChecklistInstanceEvent`, `ChecklistItemResult`, `ChecklistPhoto`, `ChecklistVoiceNote`, `ChecklistLocationCapture`, `ChecklistWorkplaceSettings`, `ChecklistSession`, `ChecklistSessionEvent`, `ChecklistScoreRevision`, `ChecklistSessionReminder`, `ChecklistIdempotencyKey`, `ChecklistAnalyticsFilterSet`, `ChecklistAnalyticsDashboardLayout`.
+Модели: `Checklist`, `ChecklistFolder`, `ChecklistItemGroup`, `ChecklistItem`, `ChecklistTemplate`, `ChecklistScale`, `ChecklistScaleLevel`, `ChecklistAnswerSet`, `ChecklistInstance`, `ChecklistInstanceEvent`, `ChecklistItemResult`, `ChecklistPhoto`, `ChecklistVoiceNote`, `ChecklistLocationCapture`, `ChecklistWorkplaceSettings`, `Workplace`, `ChecklistSession`, `ChecklistSessionEvent`, `ChecklistScoreRevision`, `ChecklistSessionReminder`, `ChecklistIdempotencyKey`, `ChecklistAnalyticsFilterSet`, `ChecklistAnalyticsDashboardLayout`.
 
 Контракт области: [`api/checklist-sessions.md`](./api/checklist-sessions.md) и соседние файлы `api/checklist-*.md`.
 
 - Экземпляр и сессия работают по снимку шаблона на момент запуска ([`CHECKLIST_INSTANCE_SNAPSHOTS.md`](./CHECKLIST_INSTANCE_SNAPSHOTS.md), [`CHECKLIST_SESSION_WORKFLOW.md`](./CHECKLIST_SESSION_WORKFLOW.md)); события и пересчёты оценки только дополняются.
 - Ключ идемпотентности защищает повторную отправку с телефона. Фото, голос и место это приложения к результату и подчиняются правилам проверки ([`CHECKLIST_PHOTO_REVIEW_CONTRACT.md`](./CHECKLIST_PHOTO_REVIEW_CONTRACT.md)).
+- Рабочее место (этап 27.18): `Workplace` с названием, подразделением, объектом (чек-лист, курс или лонгрид) и необязательной точкой; в код входит только случайный `token`. Радиус карты проверок лежит в `ChecklistWorkplaceSettings.geoRadiusMeters`, а точки карты читаются из `ChecklistLocationCapture`.
 
 ## 10. Лонгриды
 

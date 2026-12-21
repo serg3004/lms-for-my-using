@@ -20,6 +20,7 @@ module.exports = {
     '<rootDir>/src/integration/material-projects.database.spec.ts',
     '<rootDir>/src/integration/object-access.database.spec.ts',
     '<rootDir>/src/integration/escalation.database.spec.ts',
+    '<rootDir>/src/integration/workplaces.database.spec.ts',
     '<rootDir>/src/integration/longread-overview.database.spec.ts',
     '<rootDir>/src/integration/api.database-smoke.spec.ts',
     '<rootDir>/src/integration/mockup-demo-seed.database.spec.ts',

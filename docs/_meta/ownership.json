@@ -103,6 +103,7 @@
         "docs/contracts/areas/org-structure.md",
         "docs/contracts/areas/reports-analytics.md",
         "docs/contracts/areas/users-accounts.md",
+        "docs/contracts/areas/workplaces.md",
         "docs/contracts/API_RBAC_MATRIX.md"
       ],
       "scope": "HTTP method/path/auth metadata and manually documented API semantics.",

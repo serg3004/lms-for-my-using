@@ -138,6 +138,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `UserFieldValue` |
 | `UserInvitation` |
 | `UserTelegramLink` |
+| `Workplace` |
 
 ## Enums
 

@@ -118,6 +118,8 @@ Permissions owner: `apps/api/src/modules/auth/roles.ts` (`rolePolicies`). Role e
 | `usersResetPassword` | `admin`, `manager` |
 | `usersUpdate` | `admin`, `manager` |
 | `voicePolicy` | `admin` |
+| `workplacesManage` | `admin` |
+| `workplacesResolve` | `admin`, `manager`, `instructor`, `mentor`, `learner` |
 
 ## Permission catalog (custom roles)
 

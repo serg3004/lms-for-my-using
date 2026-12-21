@@ -93,6 +93,9 @@ export const rolePolicies = {
   notificationsWrite: ['admin', 'manager', 'instructor', 'learner'],
   // Stage 27.17: rules that tell managers by themselves, their log and a run on demand.
   escalationManage: ['admin'],
+  // Stage 27.18: the administrator edits workplace QR codes, the check map and its rules; any employee scans a code.
+  workplacesManage: ['admin'],
+  workplacesResolve: ['admin', 'manager', 'instructor', 'mentor', 'learner'],
   // PR 349: fixed role grants; custom permission sets are planned under DEC-CHKS-004.
   // A conduct grant still needs observerActionScope(), independently of manager read access.
   // PR 362: the four organization roles of the rights table build and edit checklists (whole organization,
