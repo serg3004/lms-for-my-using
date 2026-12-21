@@ -42,7 +42,7 @@ function baseSession(overrides: Partial<Record<string, unknown>> = {}) {
  */
 function createPrisma(overrides: {
   checklistSession?: Partial<Record<'findFirst' | 'findUniqueOrThrow' | 'findMany' | 'count' | 'create' | 'updateMany', jest.Mock>>;
-  checklistSessionEvent?: Partial<Record<'create' | 'findMany', jest.Mock>>;
+  checklistSessionEvent?: Partial<Record<'create' | 'findMany' | 'findUnique' | 'delete', jest.Mock>>;
   checklistSessionReminder?: Partial<Record<'upsert' | 'updateMany' | 'findMany', jest.Mock>>;
   checklistLocationCapture?: Partial<Record<'create' | 'findMany', jest.Mock>>;
   checklistInstance?: Partial<Record<'findFirst', jest.Mock>>;
@@ -79,6 +79,8 @@ function createPrisma(overrides: {
     checklistLocationCapture: {
       create: jest.fn(async (args: { data: Record<string, unknown> }) => ({ id: 'capture-1', ...args.data })),
       findMany: jest.fn(async () => []),
+      findUnique: jest.fn(async () => null),
+      delete: jest.fn(async () => ({})),
       ...overrides.checklistLocationCapture,
     },
     checklistInstance: {
@@ -700,6 +702,19 @@ describe('ChecklistSessionService', () => {
       await service.captureLocation(sessionId, organizationId, 'start', { status: 'captured', latitude: 51.1, longitude: 71.4 }, observerId, {});
 
       expect(auditLog.record).not.toHaveBeenCalled();
+    });
+
+    it('replaces an earlier refused or failed capture of the same point by a successful one (stage 27.18)', async () => {
+      const prisma = createPrisma({
+        checklistSession: { findFirst: jest.fn(async () => baseSession({ locationCapturePolicy: 'required' })) },
+        checklistLocationCapture: { findUnique: jest.fn(async () => ({ id: 'old', status: 'denied' })) },
+      });
+      const service = new ChecklistSessionService(prisma, fakeChecklists());
+
+      await service.captureLocation(sessionId, organizationId, 'end', { status: 'captured', latitude: 1, longitude: 1 }, observerId, {});
+
+      expect(prisma.checklistLocationCapture.delete).toHaveBeenCalledWith({ where: { id: 'old' } });
+      expect(prisma.checklistLocationCapture.create).toHaveBeenCalled();
     });
 
     it('maps a duplicate capture-point submission to a 409, not a silent overwrite', async () => {

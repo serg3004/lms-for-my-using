@@ -8,6 +8,7 @@ import { PrismaService } from '../../database/prisma.service.js';
 import { BACKGROUND_JOB_BACKEND, type BackgroundJobBackend } from '../background-jobs/public.js';
 import type { TeamScopeActor } from '../manager-team-scope/public.js';
 import { UploadService } from '../upload/public.js';
+import { WorkplacesService } from '../workplaces/public.js';
 import { CourseAnalyticsService } from './course-analytics.service.js';
 import { ProgressBucket, completionSeries } from './progress-analytics.js';
 import { ProgressReportService } from './progress-report.service.js';
@@ -51,6 +52,7 @@ export class AdminHomeService {
     private readonly analytics: CourseAnalyticsService,
     private readonly progress: ProgressReportService,
     private readonly upload: UploadService,
+    private readonly workplaces: WorkplacesService,
     @Inject(BACKGROUND_JOB_BACKEND) private readonly jobs: BackgroundJobBackend,
   ) {}
 
@@ -68,7 +70,7 @@ export class AdminHomeService {
     const live = { organizationId, deletedAt: null } as const;
 
     const data = await this.analytics.loadRows(actor, courseAnalyticsQuerySchema.parse({}));
-    const [usersTotal, userDates, coursesTotal, coursesPublished, draftCourses, certificatesTotal, certDates, invitedUsers, departments, positions, assignmentsTotal, assignmentDates, overdueAssignments, recentUsers, recentCertificates, recentAssignments] = await Promise.all([
+    const [usersTotal, userDates, coursesTotal, coursesPublished, draftCourses, certificatesTotal, certDates, invitedUsers, departments, positions, assignmentsTotal, assignmentDates, overdueAssignments, recentUsers, recentCertificates, recentAssignments, outOfZone] = await Promise.all([
       this.prisma.user.count({ where: live }),
       this.prisma.user.findMany({ where: { ...live, createdAt: { gte: sparkFrom } }, select: { createdAt: true } }),
       this.prisma.course.count({ where: { ...live, status: { not: 'archived' } } }),
@@ -85,6 +87,7 @@ export class AdminHomeService {
       this.prisma.user.findMany({ where: live, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], take: 6, select: { id: true, firstName: true, lastName: true, email: true, createdAt: true } }),
       this.prisma.certificate.findMany({ where: { ...live, status: 'issued' }, orderBy: [{ issuedAt: 'desc' }, { id: 'asc' }], take: 6, select: { id: true, issuedAt: true, user: { select: { firstName: true, lastName: true, email: true } }, course: { select: { title: true } } } }),
       this.prisma.assignment.findMany({ where: { ...live, status: { not: 'cancelled' } }, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], take: 6, select: { id: true, createdAt: true, course: { select: { title: true } } } }),
+      this.workplaces.outOfZoneCount(organizationId, 30),
     ]);
     const overdueCount = await this.prisma.assignment.count({ where: { ...live, status: 'assigned', dueAt: { lt: now } } });
 
@@ -150,7 +153,7 @@ export class AdminHomeService {
         completions: completionSeries(completedDates, from, to),
         assignments: completionSeries(assignmentDates.map((item) => item.createdAt), from, to),
       },
-      attention: { invitedUsers, overdue: overdueCount, overdueAssignmentIds: overdueAssignments.map((item) => item.id), draftCourses },
+      attention: { invitedUsers, overdue: overdueCount, overdueAssignmentIds: overdueAssignments.map((item) => item.id), draftCourses, outOfZone },
       funnel: { assigned: counts.assigned, started, passed: counts.passed, certificates: rows.filter((row) => row.certificate?.status === 'issued').length },
       departments: departmentRows.slice(0, 8).map((row) => ({ id: row.id, name: row.name, assigned: row.assigned, percent: row.percent })),
       deadlines,

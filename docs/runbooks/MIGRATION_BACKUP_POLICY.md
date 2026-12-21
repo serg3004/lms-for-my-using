@@ -12,6 +12,8 @@ Apply `20261222100000_workplaces` before deploying the API. It adds the empty ta
 `checklist_workplace_settings.geo_radius_meters` (default 150), so no existing row changes meaning. On application rollback
 keep the table and the column: the previous API ignores them. Printed QR codes keep working only while their rows exist.
 
+Apply `20261222110000_workplace_site_photo` the same way: one column `checklist_workplace_settings.require_site_photo` (default false), so nothing changes until an administrator switches «Ask for a photo on the spot» on. The previous API ignores the column.
+
 ## Escalation and channels migration (stage 27.17)
 
 Apply `20261221120000_escalation_and_channels` before deploying the API. It only creates the empty tables

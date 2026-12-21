@@ -38,7 +38,7 @@ beforeEach(async () => {
     if (path.startsWith('/workplaces/geo-map')) {
       days.push(path.split('=')[1]!);
       return {
-        rules: { policy: 'optional', radiusMeters: 150, lowThreshold: 70 }, days: 30, truncated: false,
+        rules: { policy: 'optional', radiusMeters: 150, lowThreshold: 70, requirePhoto: false }, days: 30, truncated: false,
         points: [
           point('p1', {}),
           point('p2', { id: 'p2', percentage: 40, state: 'warn', distanceMeters: 60, latitude: 43.2003 }),
@@ -47,7 +47,7 @@ beforeEach(async () => {
         ],
       };
     }
-    if (path === '/workplaces/geo-rules' && init?.method === 'PUT') return { policy: 'required', radiusMeters: 300, lowThreshold: 70 };
+    if (path === '/workplaces/geo-rules' && init?.method === 'PUT') return { policy: 'required', radiusMeters: 300, lowThreshold: 70, requirePhoto: true };
     return {};
   });
 });
@@ -107,10 +107,11 @@ describe('check map', () => {
     await act(async () => (dialog.querySelector('button[type="submit"]') as HTMLButtonElement).click());
     expect(dialog.textContent).toContain('от 10 до 5000');
     act(() => type(dialog.querySelector('input[type="number"]') as HTMLInputElement, '300'));
+    await act(async () => (dialog.querySelector('input[type="checkbox"]') as HTMLInputElement).click());
     await act(async () => (dialog.querySelector('button[type="submit"]') as HTMLButtonElement).click());
     await flush();
     const put = client.apiRequest.mock.calls.find((call) => (call[1] as { method?: string } | undefined)?.method === 'PUT');
-    expect(JSON.parse(put![1].body)).toEqual({ policy: 'required', radiusMeters: 300 });
+    expect(JSON.parse(put![1].body)).toEqual({ policy: 'required', radiusMeters: 300, requirePhoto: true });
   });
 
   it('hands the shown checks to a CSV file', async () => {

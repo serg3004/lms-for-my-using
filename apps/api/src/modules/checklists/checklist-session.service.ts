@@ -1098,6 +1098,10 @@ export class ChecklistSessionService {
         }
       }
 
+      // Stage 27.18: where the organization asks for it, a check cannot be sent without the place (policy `required`) or
+      // without a photo made during it. These run before anything is written, so a refused completion changes nothing.
+      if (action === 'complete') await this.assertPlaceAndPhoto(tx, session);
+
       // PR 330: on a checklist that allows finishing incomplete, unanswered criteria are recorded as
       // skipped before the session closes. It runs after every check above that can still reject the
       // request, so a refused completion never skips anything; recording a skip is idempotent.
@@ -1147,6 +1151,24 @@ export class ChecklistSessionService {
       await this.recordIdempotentResponse(tx, organizationId, idempotencyScope, idempotencyKey, presented);
       return presented;
     });
+  }
+
+  /** Stage 27.18: the place and the photo that the organization asks for must exist before the check is completed. */
+  private async assertPlaceAndPhoto(
+    tx: Prisma.TransactionClient,
+    session: { id: string; organizationId: string; instanceId: string; locationCapturePolicy: string },
+  ) {
+    if (session.locationCapturePolicy === 'required') {
+      const captured = await tx.checklistLocationCapture.count({ where: { sessionId: session.id, status: 'captured' } });
+      if (captured === 0) {
+        throw new UnprocessableEntityException('The place of the check is required: allow the location and try again, or ask an administrator to record it');
+      }
+    }
+    const settings = await tx.checklistWorkplaceSettings.findUnique({ where: { organizationId: session.organizationId }, select: { requireSitePhoto: true } });
+    if (settings?.requireSitePhoto) {
+      const photos = await tx.checklistItemResult.count({ where: { instanceId: session.instanceId, organizationId: session.organizationId, photoObjectKey: { not: null } } });
+      if (photos === 0) throw new UnprocessableEntityException('A photo made on the spot is required: attach at least one photo to the check');
+    }
   }
 
   /**
@@ -1274,6 +1296,11 @@ export class ChecklistSessionService {
     let capture;
     try {
       capture = await this.prisma.$transaction(async (tx) => {
+        // A refused or failed attempt must not block a later successful one (stage 27.18: a required place can be retried).
+        if (input.status === 'captured') {
+          const earlier = await tx.checklistLocationCapture.findUnique({ where: { sessionId_capturePoint: { sessionId, capturePoint } }, select: { id: true, status: true } });
+          if (earlier && earlier.status !== 'captured') await tx.checklistLocationCapture.delete({ where: { id: earlier.id } });
+        }
         const created = await tx.checklistLocationCapture.create({
           data: {
             organizationId,

@@ -266,3 +266,7 @@ fork that contract.
 - `criticalThreshold`/`lowThreshold` values — left open for `docs/status/OPEN_DECISIONS.md`, not guessed here.
 - Anything about the UI beyond what's already fixed by the plan's routing table (section 0.1) — PR 294 owns
   visual/component decisions.
+
+## Amendment (stage 27.18): the `required` geolocation policy blocks completion
+
+Until stage 27.18 the `required` policy only showed a warning. It now means what it says: `complete` is refused with 422 while the session has no `captured` location capture; the observer's browser takes the place before the call, and a refused or failed earlier capture is replaced by a later successful one. `off` and `optional` still never block. The organization setting `requireSitePhoto` likewise refuses completion until a criterion has a photo. The administrator can still record the place on behalf of the observer with a reason (the audited override of PR 361), which is the way out for a phone that cannot give a place.

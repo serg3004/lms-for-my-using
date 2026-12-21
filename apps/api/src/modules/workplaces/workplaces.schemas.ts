@@ -30,6 +30,7 @@ export const geoMapQuerySchema = z.object({
 export const geoRulesSchema = z.object({
   policy: z.enum(['off', 'optional', 'required']).optional(),
   radiusMeters: z.number().int().min(10).max(5000).optional(),
-}).refine((value) => value.policy !== undefined || value.radiusMeters !== undefined, { message: 'Nothing to change' });
+  requirePhoto: z.boolean().optional(),
+}).refine((value) => value.policy !== undefined || value.radiusMeters !== undefined || value.requirePhoto !== undefined, { message: 'Nothing to change' });
 
 export const resolveParamSchema = z.object({ token: z.string().trim().min(16).max(64).regex(/^[A-Za-z0-9_-]+$/) });

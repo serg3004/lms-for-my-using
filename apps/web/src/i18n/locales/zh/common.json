@@ -388,14 +388,16 @@
       "rules": {
         "title": "定位规则",
         "policy": "检查地点",
-        "policyHint": "位置来自进行检查的人的手机。如果对方拒绝，检查仍可完成，报告会注明。",
+        "policyHint": "位置来自进行检查的人的手机。选择“必须提供位置”时，没有位置就无法提交检查；其他模式下拒绝仅在报告中注明。",
         "policies": {
           "off": "不记录位置",
           "optional": "手机允许时记录位置",
-          "required": "在开始和结束时请求位置"
+          "required": "必须提供位置：没有位置无法提交检查"
         },
         "radius": "距工作场所的允许距离（米）",
         "radiusHint": "超出此距离的检查在地图上标为红色。",
+        "photoHint": "检查至少附上一张照片后才能提交。",
+        "photo": "要求现场拍照",
         "radiusError": "请输入 10 到 5000 之间的整数米数。",
         "saveError": "无法保存规则，请重试。",
         "save": "保存"
@@ -703,7 +705,8 @@
         "templates": "现成报告",
         "saved": "已保存",
         "schedules": "计划",
-        "history": "历史"
+        "history": "历史",
+        "map": "地图"
       },
       "tabsLabel": "报告分区",
       "templateSearch": "报告名称",
@@ -822,6 +825,7 @@
         "invited": "人尚未登录",
         "overdue": "项分配已逾期",
         "drafts": "门课程仍是草稿",
+        "outOfZone": "次检查在工作地点范围之外",
         "sent": "已发送提醒：{{sent}}，未送达：{{failed}}",
         "sendError": "无法发送提醒，请稍后重试。",
         "confirmTitle": "发送提醒？",
@@ -5561,6 +5565,8 @@
       "reload": "刷新",
       "saveError": "无法保存。",
       "geoDenied": "此会话的位置访问被拒绝。",
+      "photoRequiredBlock": "没有现场拍摄的照片无法提交检查。请为任一标准附上照片后再次点击“完成”。",
+      "geoRequiredBlock": "没有位置无法提交检查。请在浏览器中允许定位后再次点击“完成”，或请管理员记录位置。",
       "geoUnavailable": "无法确定此会话的位置。",
       "geoRequiredHint": "管理员可以代您记录。",
       "contextTitle": "基本信息",

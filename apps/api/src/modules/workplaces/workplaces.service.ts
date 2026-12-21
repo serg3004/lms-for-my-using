@@ -124,12 +124,12 @@ export class WorkplacesService {
   }
 
   async getGeoRules(organizationId: string) {
-    const row = await this.prisma.checklistWorkplaceSettings.findUnique({ where: { organizationId }, select: { defaultGeolocationPolicy: true, geoRadiusMeters: true, lowThreshold: true } });
-    return { policy: row?.defaultGeolocationPolicy ?? 'off', radiusMeters: row?.geoRadiusMeters ?? DEFAULT_RADIUS, lowThreshold: row?.lowThreshold ?? DEFAULT_LOW_THRESHOLD };
+    const row = await this.prisma.checklistWorkplaceSettings.findUnique({ where: { organizationId }, select: { defaultGeolocationPolicy: true, geoRadiusMeters: true, lowThreshold: true, requireSitePhoto: true } });
+    return { policy: row?.defaultGeolocationPolicy ?? 'off', radiusMeters: row?.geoRadiusMeters ?? DEFAULT_RADIUS, lowThreshold: row?.lowThreshold ?? DEFAULT_LOW_THRESHOLD, requirePhoto: row?.requireSitePhoto ?? false };
   }
 
   async setGeoRules(organizationId: string, actorId: string, input: z.infer<typeof geoRulesSchema>) {
-    const data = { ...(input.policy !== undefined ? { defaultGeolocationPolicy: input.policy } : {}), ...(input.radiusMeters !== undefined ? { geoRadiusMeters: input.radiusMeters } : {}) };
+    const data = { ...(input.policy !== undefined ? { defaultGeolocationPolicy: input.policy } : {}), ...(input.radiusMeters !== undefined ? { geoRadiusMeters: input.radiusMeters } : {}), ...(input.requirePhoto !== undefined ? { requireSitePhoto: input.requirePhoto } : {}) };
     await this.prisma.checklistWorkplaceSettings.upsert({ where: { organizationId }, create: { organizationId, ...data }, update: data });
     await this.auditLog.record({ organizationId, actorId, action: 'workplace.geo_rules_updated', targetType: 'organization', targetId: organizationId, summary: 'Changed the rules of the checklist geolocation', metadata: { ...input } });
     return this.getGeoRules(organizationId);
@@ -141,6 +141,20 @@ export class WorkplacesService {
    * session, so the map is for the administrator and a read is written to the audit log the way an override read is.
    */
   async geoMap(organizationId: string, actorId: string, days: number) {
+    const { rules, truncated, points } = await this.loadPoints(organizationId, days);
+    if (points.length > 0) {
+      await this.auditLog.record({ organizationId, actorId, action: 'checklist_location.accessed', targetType: 'organization', targetId: organizationId, summary: 'Opened the check map with the exact coordinates of checks', metadata: { days, points: points.length } });
+    }
+    return { rules, days, truncated, points };
+  }
+
+  /** How many checks of the period were made outside the allowed distance. A bare number: no coordinates leave the service, so no audit entry. */
+  async outOfZoneCount(organizationId: string, days = 30): Promise<number> {
+    const { points } = await this.loadPoints(organizationId, days);
+    return points.filter((point) => point.state === 'far').length;
+  }
+
+  private async loadPoints(organizationId: string, days: number) {
     const since = new Date(Date.now() - days * DAY_MS);
     const [rules, captures, workplaces] = await Promise.all([
       this.getGeoRules(organizationId),
@@ -197,9 +211,6 @@ export class WorkplacesService {
       };
     }).sort((a, b) => b.at.getTime() - a.at.getTime() || a.id.localeCompare(b.id));
 
-    if (points.length > 0) {
-      await this.auditLog.record({ organizationId, actorId, action: 'checklist_location.accessed', targetType: 'organization', targetId: organizationId, summary: 'Opened the check map with the exact coordinates of checks', metadata: { days, points: points.length } });
-    }
-    return { rules, days, truncated: captures.length >= MAP_LIMIT, points };
+    return { rules, truncated: captures.length >= MAP_LIMIT, points };
   }
 }

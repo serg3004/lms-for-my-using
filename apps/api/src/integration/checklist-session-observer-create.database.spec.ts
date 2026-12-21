@@ -1,7 +1,7 @@
 import ExcelJS from 'exceljs';
 /// <reference types="jest" />
 import { randomUUID } from 'node:crypto';
-import { BadRequestException, ConflictException, ForbiddenException, NotFoundException, type ExecutionContext } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, NotFoundException, UnprocessableEntityException, type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
 import { PrismaService } from '../database/prisma.service.js';
@@ -582,6 +582,37 @@ describe('observer session creation and conduct access (PR 331/349) — database
     expect(await controller.transitionStart(session.id, { version: 1, idempotencyKey: key }, await request(observer, 'transitionStart'))).toMatchObject({ id: session.id, version: 2 });
     expect(await prisma.checklistSessionEvent.count({ where: { organizationId, sessionId: session.id, eventType: 'started' } })).toBe(1);
   });
+  it('stage 27.18: a required place and a required site photo stop the completion until they exist', async () => {
+    const { actor, session } = await managedSession('in_progress', true);
+    const complete = async () => controller.transitionComplete(session.id, { version: 1 }, await request(actor, 'transitionComplete'));
+    await expect(complete()).rejects.toBeInstanceOf(UnprocessableEntityException);
+    // a refused attempt does not block a later one
+    await controller.captureLocation(session.id, 'end', { status: 'denied' }, await request(actor, 'captureLocation'));
+    await expect(complete()).rejects.toBeInstanceOf(UnprocessableEntityException);
+    await controller.captureLocation(session.id, 'end', { status: 'captured', latitude: 43.2, longitude: 76.9, accuracyMeters: 10 }, await request(actor, 'captureLocation'));
+    expect(await prisma.checklistLocationCapture.count({ where: { sessionId: session.id, capturePoint: 'end' } })).toBe(1);
+    expect(await complete()).toMatchObject({ status: 'completed' });
+
+    await prisma.checklistWorkplaceSettings.upsert({ where: { organizationId }, create: { organizationId, requireSitePhoto: true }, update: { requireSitePhoto: true } });
+    try {
+      const second = await managedSession('in_progress', true);
+      await prisma.checklistLocationCapture.create({ data: { organizationId, sessionId: second.session.id, capturePoint: 'end', status: 'captured', latitude: 1, longitude: 1 } });
+      const completeSecond = async () => controller.transitionComplete(second.session.id, { version: 1 }, await request(second.actor, 'transitionComplete'));
+      await expect(completeSecond()).rejects.toBeInstanceOf(UnprocessableEntityException);
+      const row = await prisma.checklistSession.findUniqueOrThrow({ where: { id: second.session.id }, select: { instanceId: true } });
+      const item = await prisma.checklistItem.create({ data: { organizationId, checklistId, order: 90, text: 'Site photo criterion', points: 1, allowSkip: true, isRequired: false } });
+      await prisma.checklistItemResult.upsert({
+        where: { instanceId_itemId: { instanceId: row.instanceId, itemId: item.id } },
+        create: { organizationId, instanceId: row.instanceId, itemId: item.id, photoObjectKey: 'k', photoFileName: 'p.jpg', photoMimeType: 'image/jpeg' },
+        update: { photoObjectKey: 'k', photoFileName: 'p.jpg', photoMimeType: 'image/jpeg' },
+      });
+      expect(await completeSecond()).toMatchObject({ status: 'completed' });
+    } finally {
+      await prisma.checklistItem.deleteMany({ where: { checklistId, text: 'Site photo criterion' } });
+      await prisma.checklistWorkplaceSettings.update({ where: { organizationId }, data: { requireSitePhoto: false } });
+    }
+  });
+
   it.each(['admin', 'manager', 'instructor', 'mentor', 'learner'] as const)(
     'PR 352: %s conducts only assigned sessions; tenant and object boundaries hold', async (role) => {
       const actor = await user(organizationId, [role]);

@@ -26,7 +26,7 @@ vi.mock('../shared/api/checklists.js', async () => {
   return { ...actual, getChecklistInstance: checklistsApiMocks.getChecklistInstance };
 });
 
-import { canCompleteSession, captureLocationBestEffort, ChecklistSessionConduct, ConductScreen, describeGeoNotice, fetchConductData, formatElapsed, resolveConductStep, runMutation } from './ChecklistSessionConduct.js';
+import { canCompleteSession, captureLocationBestEffort, completeBlockMessage, ChecklistSessionConduct, ConductScreen, describeGeoNotice, fetchConductData, formatElapsed, resolveConductStep, runMutation } from './ChecklistSessionConduct.js';
 import { conductAnswerState, conductCriteria, conductOverviewGroups, nextConductStep } from './checklistConductOverview.js';
 import { ChecklistConductOverview } from './ChecklistConductOverview.js';
 import type { ChecklistInstanceSummary, ChecklistSessionSummary } from '../shared/api/types.js';
@@ -178,6 +178,14 @@ describe('captureLocationBestEffort', () => {
     const outcome = await captureLocationBestEffort('session-1', 'start', 'optional');
     expect(apiMocks.captureChecklistSessionLocation).toHaveBeenCalledWith('session-1', 'start', { status: 'unavailable' });
     expect(outcome).toBe('unavailable');
+  });
+});
+
+describe('completeBlockMessage (stage 27.18)', () => {
+  it('turns the refusals of the server into the texts of the screen and leaves other errors alone', () => {
+    expect(completeBlockMessage('The place of the check is required: allow the location and try again', t)).toContain('without the place');
+    expect(completeBlockMessage('A photo made on the spot is required: attach at least one photo to the check', t)).toContain('without a photo');
+    expect(completeBlockMessage('Feedback is required', t)).toBeNull();
   });
 });
 

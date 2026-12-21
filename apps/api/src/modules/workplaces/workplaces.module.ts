@@ -9,5 +9,6 @@ import { WorkplacesService } from './workplaces.service.js';
   imports: [AuthModule, DatabaseModule],
   controllers: [WorkplacesController],
   providers: [WorkplacesService],
+  exports: [WorkplacesService],
 })
 export class WorkplacesModule {}
