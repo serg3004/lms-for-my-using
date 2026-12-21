@@ -45,6 +45,8 @@ describe('access to an object, notes and history (PostgreSQL, stage 27.15)', () 
     try {
       const where = { organizationId: { in: [organizationId, foreignId].filter(Boolean) } };
       await prisma.objectComment.deleteMany({ where });
+      await prisma.objectCover.deleteMany({ where });
+      await prisma.longread.deleteMany({ where });
       await prisma.objectAccess.deleteMany({ where });
       await prisma.auditLog.deleteMany({ where });
       await prisma.orgStructureEvent.deleteMany({ where });
@@ -116,5 +118,23 @@ describe('access to an object, notes and history (PostgreSQL, stage 27.15)', () 
     const department = await access.history(admin, 'department', departmentId, 1, 50);
     expect(department.items.map((row) => row.action)).toEqual(expect.arrayContaining(['department.updated', 'object_access.updated']));
     expect(department.total).toBe(2);
+  });
+
+  it('keeps the cover of a library card: set, listed, changed, cleared and checked against the object access', async () => {
+    const longread = await prisma.longread.create({ data: { organizationId, title: 'Cover me', slug: randomUUID(), createdBy: author.id } });
+    expect((await access.listCovers(admin, 'longread')).items).toEqual([]);
+    await access.setCover(admin, 'longread', longread.id, { color: 'green', icon: 'shield' });
+    expect((await access.listCovers(author, 'longread')).items).toEqual([{ id: longread.id, color: 'green', icon: 'shield' }]);
+    await access.setCover(admin, 'longread', longread.id, { color: 'blue', icon: null });
+    expect((await access.listCovers(admin, 'longread')).items).toEqual([{ id: longread.id, color: 'blue', icon: null }]);
+    expect((await access.listCovers(admin, 'assessment')).items).toEqual([]);
+    expect((await access.listCovers(foreign, 'longread')).items).toEqual([]);
+    await access.set(admin, 'longread', longread.id, { mode: 'selected', members: [{ userId: reader.id, level: 'view' }] });
+    await expect(access.setCover(reader, 'longread', longread.id, { color: 'red', icon: null })).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(access.setCover(stranger, 'longread', longread.id, { color: 'red', icon: null })).rejects.toBeInstanceOf(NotFoundException);
+    await access.setCover(admin, 'longread', longread.id, { color: null, icon: null });
+    expect((await access.listCovers(admin, 'longread')).items).toEqual([]);
+    await prisma.objectAccess.deleteMany({ where: { organizationId } });
+    await prisma.longread.delete({ where: { id: longread.id } });
   });
 });

@@ -17,6 +17,9 @@ import type { FolderColor } from '@lms/shared/constants/folder-colors';
 import { FolderDialog, MoveToFolderDialog, type FolderDialogTarget } from '../shared/folders/FolderDialogs.js';
 import { canAddSubfolder, deleteImpactMessage, folderErrorMessage, folderPath, libraryContents, resolveSelectedFolder } from '../features/admin-checklists/folders.js';
 import { ChecklistTable } from '../features/admin-checklists/ChecklistTable.js';
+import { ObjectCoverDialog } from '../shared/libraryCards/ObjectCoverDialog.js';
+import { useObjectCovers } from '../shared/libraryCards/useObjectCovers.js';
+import { useListView, ViewSwitch } from '../shared/libraryChrome.js';
 import { CHECKLIST_STATUSES, filterChecklists, isUntouchedDraft } from '../features/admin-checklists/domain.js';
 import { Button, PageState, SearchInput, Toolbar, type DataTableSort } from '../shared/ui.js';
 import { useObjectDialogs } from '../shared/objectAccess/ObjectDialogs.js';
@@ -55,6 +58,9 @@ export function AdminChecklistsPage({ variant = 'admin' }: { variant?: 'admin' |
   // PR 462: the selected checklists open in the analytics tab of the role (admin tab or the observer's one).
   const analyticsBase = variant === 'observer' ? sheetAnalyticsPath(currentUser) : '/admin/checklists/sheet-analytics';
   const [search, setSearch] = useState('');
+  const [view, setView] = useListView('checklists', 'table');
+  const covers = useObjectCovers('checklist');
+  const [coverFor, setCoverFor] = useState<ChecklistSummary | null>(null);
   const [statusFilter, setStatusFilter] = useState<'all' | ChecklistStatus>('all');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ChecklistSummary | null>(null);
@@ -437,6 +443,7 @@ export function AdminChecklistsPage({ variant = 'admin' }: { variant?: 'admin' |
                     <option key={status} value={status}>{statusLabels[status]}</option>
                   ))}
                 </select>
+                <ViewSwitch onChange={setView} value={view} />
               </>
             }
           />
@@ -447,7 +454,7 @@ export function AdminChecklistsPage({ variant = 'admin' }: { variant?: 'admin' |
               <button type="button" className="admin-inline-banner__close" aria-label={t('admin.checklists.close', 'Close')} onClick={() => setBulkResult(null)}>×</button>
             </div>
           )}
-          <ChecklistTable extraMenuItems={(checklist) => objectDialogs.menuItems('checklist', checklist.id, plainText(checklist.title))} rows={sortedSheets} childFolders={shownFolders} allSheets={loadState.data.checklists} showFolderPath={searching} statusLabels={statusLabels} scoringModeLabels={scoringModeLabels} folders={folders}
+          <ChecklistTable view={view} cover={(checklist) => covers.look(checklist.id)} onCover={setCoverFor} extraMenuItems={(checklist) => objectDialogs.menuItems('checklist', checklist.id, plainText(checklist.title))} rows={sortedSheets} childFolders={shownFolders} allSheets={loadState.data.checklists} showFolderPath={searching} statusLabels={statusLabels} scoringModeLabels={scoringModeLabels} folders={folders}
             onStatusChange={updateStatus} onEdit={(checklist) => setSelectedId(checklist.id)} onCopy={copy} onDelete={setDeleteTarget} onMove={(checklist) => setMoveTargets({ sheets: [checklist], folders: [] })} onDropToFolder={(checklist, folderId) => void runMove({ sheets: [checklist], folders: [] }, folderId)}
             selectedKeys={selectedKeys} onSelectionChange={setSelectedKeys}
             onMoveSelection={setMoveTargets} onDeleteSelection={(selection) => void requestSelectionDelete(selection)}
@@ -458,6 +465,7 @@ export function AdminChecklistsPage({ variant = 'admin' }: { variant?: 'admin' |
             t={t} />
         </div>
       </div>
+      {coverFor && <ObjectCoverDialog title={plainText(coverFor.title)} current={covers.look(coverFor.id)} onSave={(cover) => covers.save(coverFor.id, cover)} onClose={() => setCoverFor(null)} />}
       <FolderDialog colorChoice roleOptions={['manager', 'instructor', 'mentor']} onClose={() => setFolderDialog(null)} onSubmit={submitFolder} shareSearch={searchChecklistFolderShareCandidates} t={t} target={folderDialog} />
       <MoveToFolderDialog
         count={(moveTargets?.sheets.length ?? 0) + (moveTargets?.folders.length ?? 0)}

@@ -20,12 +20,15 @@ const rowTitle = (row: Row) => row.kind === 'folder' ? row.item.name : row.item.
 /** What the page header can ask of the library: the "+ Create → Folder" item opens the folder dialog owned here. */
 export type AssessmentLibraryActions = { createFolder: () => void };
 
-export function AssessmentLibrary({ actionsRef, list, columns, library, renderActions, t }: {
+export function AssessmentLibrary({ actionsRef, list, columns, library, renderActions, view = 'table', renderCard, t }: {
   actionsRef?: Ref<AssessmentLibraryActions>;
   list: ReturnType<typeof useAssessmentList>;
   columns: Column<AssessmentListRow>[];
   renderActions: (assessment: AssessmentListRow, move?: () => void) => ReactNode;
   library: ReturnType<typeof useAssessmentFolders>;
+  /** Stage 27.16: `cards` shows folders as tiles and tests as the cards of `renderCard`, as in the reference. */
+  view?: 'table' | 'cards';
+  renderCard?: (assessment: AssessmentListRow, move?: () => void) => ReactNode;
   t: TFunction;
 }) {
   const [selection, setSelection] = useState<{ scope: string; keys: Set<string> } | null>(null);
@@ -235,6 +238,32 @@ export function AssessmentLibrary({ actionsRef, list, columns, library, renderAc
       <PageState variant="error" message={t('admin.assessmentBuilder.loadError')} />
       <Button type="button" variant="secondary" onClick={list.reload}>{t('admin.assessmentBuilder.folders.retry')}</Button>
     </>}
+    {view === 'cards' && renderCard ? (
+      <div aria-label={t('admin.assessmentBuilder.title')} className="lib-cards" role="list">
+        {rows.length === 0 ? <p className="lib-cards__empty">{list.loading || list.error ? '' : list.filtering ? t('admin.checklists.folders.notFound') : t('admin.assessmentBuilder.folders.empty')}</p> : rows.map((row) => row.kind === 'folder' ? (
+          <div className="lib-folder" key={rowKey(row)} role="listitem" {...(library.data && !busy ? assessmentFolderDrop(row.item.id, drop) : {})}>
+            <FolderGlyph color={row.item.color} />
+            <span className="lib-folder__text">
+              <button className="lib-folder__open" type="button" onClick={() => library.select(row.item.id)}
+                aria-label={t('admin.checklists.folders.openFolder', { name: row.item.name })}>{row.item.name}</button>
+              <span className="lib-folder__meta">{t('admin.assessmentBuilder.folders.contents', { folders: row.item.childFolderCount, tests: row.item.assessmentCount })}</span>
+            </span>
+            <Menu align="end" buttonClassName="ds-button ds-button--secondary ds-button--sm"
+              label={<><span aria-hidden="true">⋮</span><span className="ui-visually-hidden">{t('admin.checklists.folders.actions', { name: row.item.name })}</span></>}>
+              <button type="button" role="menuitem" onClick={() => setEdit({ kind: 'edit', folder: row.item })}>{t('admin.assessmentBuilder.folders.settings')}</button>
+              <button type="button" role="menuitem" disabled={!canAddSubfolder(folders, row.item.id)} onClick={() => setEdit({ kind: 'create', parent: row.item })}>{t('admin.checklists.contextMenu.newInside')}</button>
+              <button type="button" role="menuitem" onClick={() => setMove([row])}>{t('admin.checklists.folders.moveOpen')}</button>
+              <button type="button" role="menuitem" onClick={() => void previewDelete([row])}>{t('admin.checklists.folders.delete')}</button>
+            </Menu>
+          </div>
+        ) : (
+          <div className="lib-cards__item" key={rowKey(row)} role="listitem"
+            {...(library.data && !busy && !row.item.isLongreadExercise ? { draggable: true, onDragStart: (event: React.DragEvent) => startAssessmentDrag(event, row.item.id) } : {})}>
+            {renderCard(row.item, library.data && !busy && !row.item.isLongreadExercise ? () => setMove([row]) : undefined)}
+          </div>
+        ))}
+      </div>
+    ) : (
     <DataTable density="dense" label={t('admin.assessmentBuilder.title')} columns={tableColumns} rows={rows} keyExtractor={rowKey}
       sort={list.tableSort}
       onSortChange={({ key, direction }) => list.set({ sort: key, direction: direction === 'ascending' ? 'asc' : 'desc' })}
@@ -268,7 +297,7 @@ export function AssessmentLibrary({ actionsRef, list, columns, library, renderAc
         <FolderBulkMove busy={busy || !selected.some((row) => row.kind === 'folder' || !row.item.isLongreadExercise)} onClick={() => setMove(selected)} t={t} />
         <FolderBulkDelete busy={busy} onClick={() => void previewDelete(selected)} t={t} />
       </>}
-    />
+    />)}
 
     <ContextMenu label={menuContent.label} onClose={menu.close} state={menu.state}>{menuContent.items}</ContextMenu>
 
