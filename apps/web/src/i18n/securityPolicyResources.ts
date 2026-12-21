@@ -126,6 +126,7 @@ const en = {
     resetTwoFactorMessage: 'Remove two-step sign-in for {{name}}? The person will set it up again at the next sign-in if their role requires it. All their sessions end.',
     resetTwoFactorDone: 'Two-step sign-in was reset.',
     resetTwoFactorError: 'Could not reset two-step sign-in. Try again.',
+    ipNotAllowed: 'Sign-in from this address is not allowed by your organization. Use the office network or ask an administrator.',
   },
   twoFactor: {
     title: 'Two-step sign-in',
@@ -496,6 +497,7 @@ const ru = {
     resetTwoFactorMessage: 'Убрать двухэтапный вход у {{name}}? Если роль требует его, человек настроит вход заново при следующем входе. Все его сессии завершатся.',
     resetTwoFactorDone: 'Двухэтапный вход сброшен.',
     resetTwoFactorError: 'Не удалось сбросить двухэтапный вход. Повторите.',
+    ipNotAllowed: 'Вход с этого адреса не разрешён вашей организацией. Подключитесь к сети офиса или обратитесь к администратору.',
   },
   twoFactor: {
     title: 'Двухэтапный вход',
@@ -866,6 +868,7 @@ const kk = {
     resetTwoFactorMessage: '{{name}} үшін екі қадамды кіруді алып тастау керек пе? Рөлі талап етсе, адам келесі кіргенде оны қайта баптайды. Оның барлық сессиясы аяқталады.',
     resetTwoFactorDone: 'Екі қадамды кіру тасталды.',
     resetTwoFactorError: 'Екі қадамды кіруді тастау мүмкін болмады. Қайталаңыз.',
+    ipNotAllowed: 'Бұл мекенжайдан кіруге ұйымыңыз рұқсат бермейді. Кеңсе желісіне қосылыңыз немесе әкімшіге хабарласыңыз.',
   },
   twoFactor: {
     title: 'Екі қадамды кіру',
@@ -1236,6 +1239,7 @@ const zh = {
     resetTwoFactorMessage: '要移除 {{name}} 的两步登录吗？如其角色要求，该用户下次登录时需重新设置。其所有会话将结束。',
     resetTwoFactorDone: '两步登录已重置。',
     resetTwoFactorError: '无法重置两步登录，请重试。',
+    ipNotAllowed: '您的组织不允许从此地址登录。请使用办公网络或联系管理员。',
   },
   twoFactor: {
     title: '两步登录',
