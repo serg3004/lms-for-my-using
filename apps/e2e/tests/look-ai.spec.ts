@@ -55,7 +55,7 @@ test('Stage 27.20: the helper settings dialog changes the mascot and the choice 
   await dialog.getByRole('button', { name: /Сова/ }).click();
   await expect.poll(() => calls.prefs.length).toBeGreaterThan(0);
   expect(calls.prefs.at(-1)).toMatchObject({ helper: { mascot: 'owl' } });
-  expect(calls.prefs.at(-1)?.['helper']).not.toHaveProperty('pos');
+  expect(calls.prefs.at(-1)?.['helper']).not.toHaveProperty('corner');
   await dialog.getByRole('button', { name: 'Закрыть' }).first().click();
   await expect(dialog).toBeHidden();
 });

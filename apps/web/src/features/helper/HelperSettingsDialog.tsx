@@ -3,7 +3,7 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Dialog } from '../../shared/ui.js';
-import { updateHelper, useHelper, useNarrowScreen } from './helperPrefs.js';
+import { HELPER_CORNERS, updateHelper, useHelper, useNarrowScreen } from './helperPrefs.js';
 import { Mascot } from './mascots.js';
 import { playSound } from './sound.js';
 
@@ -38,9 +38,11 @@ export function HelperSettingsDialog({ open, onClose }: { open: boolean; onClose
           <label className="hp-range">{t('helper.size')}
             <input max={Math.round(HELPER_SIZE.max * 100)} min={Math.round(HELPER_SIZE.min * 100)} onChange={(event) => updateHelper({ size: Number(event.target.value) / 100 })} type="range" value={Math.round(helper.size * 100)} />
           </label>
-          <button className="admin-btn admin-btn--secondary" onClick={() => updateHelper({ pos: null, size: 1 })} type="button">{t('helper.resetPlace')}</button>
         </div>
-        <p className="rp-muted">{t('helper.dragHint')}</p>
+        <div className="as-seg" role="group" aria-label={t('helper.place')}>
+          {HELPER_CORNERS.map((corner) => <button aria-pressed={helper.corner === corner} className={helper.corner === corner ? 'as-seg__on' : undefined} key={corner} onClick={() => updateHelper({ corner })} type="button">{t(`helper.corner.${corner}`)}</button>)}
+        </div>
+        <p className="rp-muted">{t('helper.placeHint')}</p>
       </section>
       <section aria-labelledby={`${titleId}-fx`} className="hp-sec">
         <h3 id={`${titleId}-fx`}>{t('helper.fxTitle')}</h3>

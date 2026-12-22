@@ -4,7 +4,9 @@ import { useSyncExternalStore } from 'react';
 import { updateCurrentUserPreferences } from '../../shared/api/auth.js';
 
 /** What stays on the device: where the helper stands and whether motion is wanted (it depends on the screen and the system setting). */
-type HelperDevice = { pos: { x: number; y: number } | null; motion: boolean; phone: boolean };
+export const HELPER_CORNERS = ['br', 'bl', 'tr', 'tl'] as const;
+type Corner = (typeof HELPER_CORNERS)[number];
+type HelperDevice = { corner: Corner; motion: boolean; phone: boolean };
 type HelperState = HelperPrefs & HelperDevice;
 
 const PREFS_KEY = 'lms.helperPrefs';
@@ -20,8 +22,8 @@ function writeJson(key: string, value: unknown) {
 function load(): HelperState {
   const prefs = helperPrefsSchema.safeParse(readJson(PREFS_KEY));
   const device = readJson(DEVICE_KEY) as Partial<HelperDevice> | null;
-  const pos = device?.pos && typeof device.pos.x === 'number' && typeof device.pos.y === 'number' ? { x: Math.min(1, Math.max(0, device.pos.x)), y: Math.min(1, Math.max(0, device.pos.y)) } : null;
-  return { ...(prefs.success ? prefs.data : defaultHelperPrefs), pos, motion: device?.motion !== false, phone: device?.phone === true };
+  const corner = HELPER_CORNERS.find((item) => item === device?.corner) ?? 'br';
+  return { ...(prefs.success ? prefs.data : defaultHelperPrefs), corner, motion: device?.motion !== false, phone: device?.phone === true };
 }
 
 let state: HelperState = load();
@@ -30,8 +32,8 @@ let syncing = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 const split = (value: HelperState): { prefs: HelperPrefs; device: HelperDevice } => {
-  const { pos, motion, phone, ...prefs } = value;
-  return { prefs, device: { pos, motion, phone } };
+  const { corner, motion, phone, ...prefs } = value;
+  return { prefs, device: { corner, motion, phone } };
 };
 
 function commit(next: HelperState, send: boolean) {
@@ -52,7 +54,7 @@ export const useHelper = (): HelperState => useSyncExternalStore((listener) => {
 
 /** Changes the choice; what belongs to the profile is saved there, the position and motion stay on the device. */
 export function updateHelper(patch: Partial<HelperState>) {
-  const profileKeys = Object.keys(patch).some((key) => key !== 'pos' && key !== 'motion' && key !== 'phone');
+  const profileKeys = Object.keys(patch).some((key) => key !== 'corner' && key !== 'motion' && key !== 'phone');
   commit({ ...state, ...patch }, profileKeys);
 }
 
