@@ -7,11 +7,17 @@ const LATIN: Record<string, string> = {
 
 /** An address-safe name for a new space: letters and digits, Cyrillic turned into Latin, and a short random tail so two spaces never clash. */
 export function spaceSlug(name: string): string {
-  const base = [...name.toLowerCase()].map((char) => LATIN[char] ?? char).join('')
-    .replace(/[^a-z0-9]+/gu, '-')
-    .replace(/^-+|-+$/gu, '')
-    .slice(0, 50)
-    .replace(/-+$/u, '');
+  let base = '';
+  for (const char of name.toLowerCase()) {
+    for (const piece of LATIN[char] ?? char) {
+      const isWord = (piece >= 'a' && piece <= 'z') || (piece >= '0' && piece <= '9');
+      if (isWord) base += piece;
+      else if (base !== '' && !base.endsWith('-')) base += '-';
+    }
+    if (base.length >= 50) break;
+  }
+  base = base.slice(0, 50);
+  while (base.endsWith('-')) base = base.slice(0, -1);
   return `${base || 'space'}-${randomBytes(3).toString('hex')}`;
 }
 
