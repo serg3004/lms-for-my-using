@@ -13,6 +13,8 @@ const now = new Date('2026-05-01T10:00:00.000Z');
 const id = {
   // Org
   org: '10000000-0000-4000-8000-000000000001',
+  account: '10000000-0000-4000-8000-0000000000b0',
+  accountOwner: '10000000-0000-4000-8000-0000000000b1',
   // Users
   admin: '10000000-0000-4000-8000-000000000011',
   learner: '10000000-0000-4000-8000-000000000012',
@@ -163,6 +165,12 @@ export async function seedDemo(prisma) {
     ],
     skipDuplicates: true,
   });
+
+  // Stage 27.21: the demo organization is the first space of its own account; the demo administrator is the account owner.
+  await prisma.account.createMany({ data: [{ id: id.account, name: 'Demo Company' }], skipDuplicates: true });
+  await prisma.accountIdentity.createMany({ data: [{ id: id.accountOwner, accountId: id.account, isOwner: true }], skipDuplicates: true });
+  await prisma.organization.updateMany({ where: { id: id.org, accountId: null }, data: { accountId: id.account } });
+  await prisma.user.updateMany({ where: { id: id.admin, accountIdentityId: null }, data: { accountIdentityId: id.accountOwner } });
 
   await prisma.membership.createMany({
     data: [

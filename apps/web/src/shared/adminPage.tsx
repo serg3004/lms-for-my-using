@@ -3,6 +3,7 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
 import { AccountSwitcher } from './accountSwitcher.js';
+import { listSpaces, switchSpace, type Space } from './api/accounts.js';
 import { getOrgStructureCounts, type OrgStructureCounts } from './api/org-structure-admin.js';
 import { getOrganization } from './api/organizations.js';
 import { LanguageSwitcher, NotificationBell } from './learnerLayout.js';
@@ -143,6 +144,11 @@ function getAdminNav(t: TFunction): readonly AdminSidebarSection[] {
         { label: t('admin.nav.whatsNew', "What's new"), href: '/admin/whats-new' },
       ],
     },
+    {
+      id: 'account',
+      label: t('spaces.nav.section'),
+      items: [{ label: t('spaces.nav.title'), href: '/admin/spaces' }],
+    },
   ];
 }
 
@@ -268,19 +274,33 @@ function ShellSearch({ sections }: { sections: readonly AdminSidebarSection[] })
   );
 }
 
+/** The space the person works in. The account owner can switch to another space from here; everyone else just sees the name. */
 function WorkspaceChip({ organizationId }: { organizationId?: string }) {
-  const [name, setName] = useState<string | null>(null);
+  const { t } = useTranslation();
+  const [info, setInfo] = useState<{ name: string; color: string | null; owner: boolean; others: Space[] } | null>(null);
   useEffect(() => {
     if (!organizationId) return;
     let alive = true;
-    void getOrganization(organizationId).then((org) => { if (alive) setName(org.name); }).catch(() => { /* the product name stays */ });
+    void listSpaces().then((list) => {
+      const current = list.spaces.find((space) => space.id === organizationId);
+      if (alive && current) setInfo({ name: current.name, color: current.color, owner: list.isOwner, others: list.spaces.filter((space) => space.id !== organizationId && !space.archived) });
+    }).catch(() => getOrganization(organizationId).then((org) => { if (alive) setInfo({ name: org.name, color: null, owner: false, others: [] }); }).catch(() => { /* the product name stays */ }));
     return () => { alive = false; };
   }, [organizationId]);
+  const dot = <span aria-hidden="true" className="shell-workspace__dot" style={info?.color ? { background: info.color } : undefined} />;
+  const name = <span className="shell-workspace__name">{info?.name ?? BRAND_NAME}</span>;
+  if (!info?.owner) return <span className="shell-workspace">{dot}{name}</span>;
+  async function enter(space: Space) {
+    try {
+      await switchSpace(space.id);
+      window.location.assign('/admin');
+    } catch { /* the menu stays; the Spaces page explains the failure */ }
+  }
   return (
-    <span className="shell-workspace">
-      <span aria-hidden="true" className="shell-workspace__dot" />
-      <span className="shell-workspace__name">{name ?? BRAND_NAME}</span>
-    </span>
+    <Menu align="start" ariaLabel={t('spaces.chip.label', { name: info.name })} buttonClassName="shell-workspace" className="shell-workspace-menu" label={<>{dot}{name}</>}>
+      {info.others.map((space) => <button key={space.id} onClick={() => { void enter(space); }} role="menuitem" type="button">{space.name}</button>)}
+      <a href="/admin/spaces" role="menuitem">{t('spaces.chip.all')}</a>
+    </Menu>
   );
 }
 

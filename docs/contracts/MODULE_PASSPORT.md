@@ -40,6 +40,7 @@
 | `lessons` | 5 | [`areas/courses-lessons.md`](./areas/courses-lessons.md) | Course / Курс, Lesson / Урок | `HTTP` |
 | `library-folders` | 7 | [`areas/library-folders.md`](./areas/library-folders.md) | Library folder / Папка библиотеки | `HTTP` |
 | `workplaces` | 9 | [`areas/workplaces.md`](./areas/workplaces.md) | Workplace / Рабочее место | `HTTP` |
+| `accounts` | 1 | [`areas/users-accounts.md`](./areas/users-accounts.md) | Account space / Пространство аккаунта | `HTTP` |
 | `material-projects` | 7 | [`areas/material-projects.md`](./areas/material-projects.md) | Material project / Проект учебных материалов | `HTTP` |
 | `object-access` | 4 | [`areas/object-access.md`](./areas/object-access.md) | Object access / Доступ к объекту | `HTTP` |
 | `longreads` | 10 | [`api/longreads.md`](./api/longreads.md) | Longread / Лонгрид | `lms_longread_events_total` |

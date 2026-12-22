@@ -17,7 +17,7 @@
 
 ## 1. Организация и люди
 
-Модели: `Organization`, `OrganizationTheme`, `User`, `Membership`, `UserInvitation`, `UserFieldDefinition`, `UserFieldValue`, `UserBadge`, `ExternalInspector`, `BadgeScanLog`.
+Модели: `Organization`, `OrganizationTheme`, `User`, `Membership`, `UserInvitation`, `UserFieldDefinition`, `UserFieldValue`, `UserBadge`, `ExternalInspector`, `BadgeScanLog`, `Account`, `AccountIdentity`.
 
 Контракт области: [`areas/users-accounts.md`](./areas/users-accounts.md).
 

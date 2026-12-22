@@ -14,7 +14,7 @@
 | `assignments`, `assignment-rules`, `learning-targets` | [`assignments-targets.md`](./assignments-targets.md) |
 | `notifications`, `outbox`, `background-jobs` | [`notifications-delivery.md`](./notifications-delivery.md) |
 | `departments`, `department-memberships`, `department-managers`, `positions`, `reporting-lines`, `manager`, `manager-team-scope`, `organization-access-scope`, `org-structure-admin`, `org-external-references`, `groups` | [`org-structure.md`](./org-structure.md) |
-| `users`, `memberships`, `user-fields`, `organizations`, `employee-card` | [`users-accounts.md`](./users-accounts.md) |
+| `users`, `memberships`, `user-fields`, `organizations`, `employee-card`, `accounts` | [`users-accounts.md`](./users-accounts.md) |
 | `custom-roles`, `audit-log` | [`access-audit.md`](./access-audit.md) |
 | `reports` | [`reports-analytics.md`](./reports-analytics.md) |
 | `library-folders` | [`library-folders.md`](./library-folders.md) |

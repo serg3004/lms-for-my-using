@@ -29,3 +29,4 @@ export { customUserScope, isOrgWideGrant, isOwnOnlyGrant } from './access-scope.
 export { EMPLOYEE_NUMBER_KEY } from './employee-identity.js';
 
 export { markRequestScope } from './access-scope.js';
+export { ensureIdentityUser } from './account-switch.js';

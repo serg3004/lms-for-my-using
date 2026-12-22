@@ -60,7 +60,10 @@ describe('Organizations validation', () => {
 describe('OrganizationsService registration', () => {
   it('creates organization, first admin, and admin membership', async () => {
     const createdMemberships: unknown[] = [];
+    const createdUsers: Array<{ accountIdentityId?: string }> = [];
     const prisma = {
+      account: { create: async () => ({ id: 'account-1' }) },
+      accountIdentity: { create: async ({ data }: { data: { accountId: string; isOwner: boolean } }) => (data.accountId === 'account-1' && data.isOwner ? { id: 'identity-1' } : { id: 'wrong' }) },
       organization: {
         findFirst: async () => null,
         create: async ({ data }: { data: { name: string; slug: string } }) => ({
@@ -73,7 +76,7 @@ describe('OrganizationsService registration', () => {
       },
       user: {
         findFirst: async () => null,
-        create: async ({ data }: { data: { organizationId: string; email: string; passwordHash: string } }) => ({
+        create: async ({ data }: { data: { organizationId: string; email: string; passwordHash: string; accountIdentityId?: string } }) => (createdUsers.push(data), {
           id: 'user-1',
           organizationId: data.organizationId,
           email: data.email,
@@ -112,6 +115,8 @@ describe('OrganizationsService registration', () => {
         role: 'admin',
       },
     ]);
+    // Stage 27.21: the first administrator is the owner of the new organization's own account.
+    expect(createdUsers[0]?.accountIdentityId).toBe('identity-1');
   });
 
   it('rejects registration when organization slug already exists', async () => {

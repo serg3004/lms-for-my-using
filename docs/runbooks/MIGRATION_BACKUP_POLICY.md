@@ -18,6 +18,8 @@ Apply `20261224100000_ai_helper_profile` the same way: one nullable column `orga
 
 Apply `20261224100100_user_ui_prefs` with it: one nullable column `users.ui_prefs` (the person's helper, click effect and sound choice). Nothing changes for anyone until they open «Helper, effects and sound». The previous API ignores the column.
 
+Apply `20261224200000_accounts_and_spaces` before deploying the API (stage 27.21). It creates the empty tables `accounts` and `account_identities`, adds `organizations.account_id`, `organizations.space_color` and `users.account_identity_id`, and fills them: every existing organization gets its own account, and the earliest active administrator of each becomes the account owner. Nothing changes for anyone until an owner opens «Account → Spaces». On application rollback keep the tables and columns: the previous API ignores them.
+
 ## Escalation and channels migration (stage 27.17)
 
 Apply `20261221120000_escalation_and_channels` before deploying the API. It only creates the empty tables

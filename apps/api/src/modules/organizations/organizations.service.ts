@@ -156,8 +156,11 @@ export class OrganizationsService {
     const passwordHash = await hashPassword(password);
 
     const [organization, admin] = await this.prisma.$transaction(async (transaction) => {
+      // Stage 27.21: every new organization is the first space of its own account, and its first administrator is the account owner.
+      const account = await transaction.account.create({ data: { name: input.organization.name }, select: { id: true } });
+      const identity = await transaction.accountIdentity.create({ data: { accountId: account.id, isOwner: true }, select: { id: true } });
       const organization = await transaction.organization.create({
-        data: input.organization,
+        data: { ...input.organization, accountId: account.id },
         select: organizationSelect,
       });
 
@@ -166,6 +169,7 @@ export class OrganizationsService {
           ...adminData,
           organizationId: organization.id,
           passwordHash,
+          accountIdentityId: identity.id,
         },
         select: firstAdminSelect,
       });

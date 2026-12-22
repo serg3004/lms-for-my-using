@@ -18,6 +18,8 @@ Permissions owner: `apps/api/src/modules/auth/roles.ts` (`rolePolicies`). Role e
 
 | Policy | Roles |
 |---|---|
+| `accountSpacesManage` | `admin` |
+| `accountSpacesRead` | `admin` |
 | `adminDashboardRead` | `admin` |
 | `aiAsk` | `admin`, `manager`, `instructor`, `mentor`, `learner` |
 | `assessmentAnswerOptionsCreate` | `admin`, `instructor` |

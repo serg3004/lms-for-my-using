@@ -7,6 +7,7 @@ import { type CurrentUser, type ChangePasswordInput, type EmployeeLoginInput, ty
 import { type JwtClaims, signJwt, verifyJwt } from './auth.tokens.js';
 import { createRefreshToken } from './auth.refresh-tokens.js';
 import { refreshTokenLifetimeMs } from './auth.lifecycle.js';
+import { ensureIdentityUser } from './account-switch.js';
 import { hashPassword, verifyPassword } from './passwords.js';
 import { buildPasswordChangedMail } from './password-changed-mail.js';
 import { buildInvitationMail, createInvitationToken, hashInvitationToken, invitationLifetimeDays, invitationLifetimeMs } from './user-invitation.js';
@@ -148,6 +149,7 @@ export class AuthService {
         email: input.email,
         status: 'active',
         deletedAt: null,
+        organization: { status: { not: 'archived' } },
       },
       select: currentUserSelect,
     });
@@ -169,6 +171,7 @@ export class AuthService {
         email: input.email,
         status: 'active',
         deletedAt: null,
+        organization: { status: { not: 'archived' } },
       },
       select: loginUserSelect,
     });
@@ -802,6 +805,25 @@ export class AuthService {
     const step = await this.twoFactor.next(user, user.roles);
     if (step) return { twoFactor: step, challengeToken: await signChallenge(user.id, user.organizationId, step) };
     return this.openSession(user, context);
+  }
+
+  /**
+   * Stage 27.21: the account owner moves into another space of the account. The answer is a new session of their own row in that space
+   * (created on the first visit); the previous session stays valid, so another tab keeps working. Only the owner, never a view-only or kiosk session.
+   */
+  async switchOrganization(actor: CurrentUser, organizationId: string, context: ClientContext | undefined) {
+    if (actor.viewAs || actor.kiosk || actor.inspector) throw new ForbiddenException('This session cannot switch spaces');
+    const identity = await this.prisma.accountIdentity.findFirst({ where: { isOwner: true, users: { some: { id: actor.id, organizationId: actor.organizationId } } }, select: { id: true, accountId: true } });
+    if (!identity) throw new ForbiddenException('Only the account owner can switch spaces');
+    const target = await this.prisma.organization.findFirst({ where: { id: organizationId, accountId: identity.accountId, status: 'active', deletedAt: null }, select: { id: true, name: true } });
+    if (!target) throw new NotFoundException('Space not found');
+    const person = await ensureIdentityUser(this.prisma, identity.id, target.id);
+    const record = await this.prisma.user.findFirst({ where: { id: person.id, organizationId: target.id, status: 'active', deletedAt: null }, select: currentUserSelect });
+    if (!record) throw invalidCredentialsException();
+    const user = await this.withRoles(record);
+    const session = await this.startSession(user, context);
+    await this.prisma.auditLog.create({ data: { organizationId: target.id, actorId: user.id, action: 'account.space_switched', targetType: 'organization', targetId: target.id, summary: `${user.email} (account owner) entered the space ${target.name}` } });
+    return session;
   }
 
   private async openSession(user: CurrentUser, context: ClientContext | undefined) {

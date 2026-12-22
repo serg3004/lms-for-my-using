@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1313 · Added · Пространства аккаунта
+
+- RU · В меню появился раздел «Аккаунт» → «Пространства». Владелец аккаунта создаёт новые пустые пространства (название и цвет), переименовывает и перекрашивает их, приглашает и снимает администраторов, архивирует и возвращает пространства и входит в любое из них. Кружок с названием организации вверху тоже переключает пространства. Данные пространств не пересекаются. «Удалить» значит архивировать: данные остаются, пространство можно вернуть, а вход в него закрывается. Администратор без прав владельца видит только своё пространство. Выкладка применяет миграцию автоматически; у каждой существующей организации появляется свой аккаунт, его владелец это самый ранний активный администратор.
+- EN · The menu has a new section «Account» → «Spaces». The account owner creates new empty spaces (name and colour), renames and recolours them, invites and removes administrators, archives and restores spaces and enters any of them. The organization chip at the top switches spaces too. Spaces never share data. «Delete» means archive: the data stays, the space can be restored and sign-in to it is closed. An administrator who is not the owner sees only their own space. The release applies the migration automatically; every existing organization gets its own account, whose owner is its earliest active administrator.
+- KK · Мәзірде жаңа «Аккаунт» → «Кеңістіктер» бөлімі пайда болды. Аккаунт иесі жаңа бос кеңістіктер жасайды (атауы мен түсі), атын және түсін өзгертеді, әкімшілерді шақырады және алады, кеңістіктерді мұрағаттайды, қайтарады және кез келгеніне кіреді. Жоғарыдағы ұйым белгісі де кеңістіктерді ауыстырады. Кеңістіктердің деректері араласпайды. «Жою» мұрағаттауды білдіреді: деректер қалады, кеңістікті қайтаруға болады, оған кіру жабылады. Иесі емес әкімші тек өз кеңістігін көреді. Шығарылым миграцияны автоматты түрде қолданады; әр ұйымға өз аккаунты беріледі, иесі ең ерте белсенді әкімші болады.
+- ZH · 菜单新增“账号”→“空间”。账号所有者可以创建新的空白空间（名称和颜色），重命名和改色，邀请和移除管理员，归档和恢复空间，并进入任意空间。顶部的组织标签也能切换空间。各空间的数据互不相通。“删除”即归档：数据保留，可以恢复，但无法登录该空间。不是所有者的管理员只能看到自己的空间。发布时会自动应用迁移；每个现有组织都有自己的账号，其所有者是最早的在职管理员。
+
 ## PR 1312 · Fixed · Стабильные автоматические проверки помощника
 
 - RU · В автоматических проверках помощник больше не запускает случайное конфетти при кликах, чтобы снимки экрана не отличались. Для людей ничего не меняется.

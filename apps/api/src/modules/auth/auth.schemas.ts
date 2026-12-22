@@ -45,6 +45,9 @@ export const activationQrSchema = z.object({
 }).strict();
 
 /** PR 505: the code shown as a QR and the secret the device keeps are 32 random bytes in base64url. */
+/** Stage 27.21: the account owner enters another space of the account. */
+export const switchOrganizationSchema = z.object({ organizationId: z.guid() });
+
 export const viewAsStartSchema = z.object({ userId: z.guid() }).strict();
 export const qrCodeSchema = z.object({ code: z.string().regex(/^[A-Za-z0-9_-]{43}$/) }).strict();
 /** PR 506: the token on the badge and the PIN (4 to 6 digits). The PIN is optional on the first scan: the answer says whether one is needed. */

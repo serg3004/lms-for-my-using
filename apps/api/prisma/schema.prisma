@@ -383,6 +383,9 @@ model Organization {
   longreadEnabled            Boolean                     @default(false) @map("longread_enabled")
   /// PR 557: the look (accent, preset fonts) new longreads start with; null = the plain look.
   longreadDefaultTheme       Json?                       @map("longread_default_theme")
+  /// Stage 27.21: the account (several spaces under one owner) this organization belongs to, and the colour of its chip in the header.
+  accountId                  String?                     @map("account_id") @db.Uuid
+  spaceColor                 String?                     @map("space_color")
   /// PR 480: custom roles grant rights only while an administrator has switched them on for the organization; off by default.
   customRolesEnabled         Boolean                     @default(false) @map("custom_roles_enabled")
   /// PR 503: sending invitations and passwords through the Telegram bot is off until an administrator enables it.
@@ -521,6 +524,7 @@ model Organization {
   longreadChapters           LongreadChapter[]
   longreadRevisions          LongreadRevision[]
   longreadBlocks             LongreadBlock[]
+  account                    Account?                    @relation(fields: [accountId], references: [id], onDelete: SetNull)
   customRoles                CustomRole[]
   customRolePermissions      CustomRolePermission[]
   userCustomRoleAssignments  UserCustomRoleAssignment[]
@@ -537,6 +541,7 @@ model Organization {
   checklistAnalyticsFilterSets ChecklistAnalyticsFilterSet[]
   checklistAnalyticsDashboardLayouts ChecklistAnalyticsDashboardLayout[]
 
+  @@index([accountId])
   @@map("organizations")
 }
 
@@ -572,6 +577,9 @@ model User {
   status                     UserStatus                 @default(active)
   /// Stage 27.20: what the person chose in «Помощник, эффекты и звук» (helperPrefsSchema); null = the defaults.
   uiPrefs                    Json?                      @map("ui_prefs")
+  /// Stage 27.21: the same person in the several spaces of one account (one user row per organization, linked here).
+  accountIdentityId          String?                    @map("account_identity_id") @db.Uuid
+  accountIdentity            AccountIdentity?           @relation(fields: [accountIdentityId], references: [id], onDelete: SetNull)
   locale                     String                     @default("ru")
   timezone                   String                     @default("Asia/Almaty")
   lastLoginAt                DateTime?                  @map("last_login_at") @db.Timestamptz
@@ -668,6 +676,7 @@ model User {
   @@index([organizationId, status])
   @@index([organizationId, createdAt, id])
   @@index([lastLoginAt])
+  @@index([accountIdentityId])
   @@map("users")
 }
 
@@ -3694,4 +3703,28 @@ model Workplace {
 
   @@index([organizationId, kind, targetId])
   @@map("workplaces")
+}
+
+/// Stage 27.21: an account groups the spaces (organizations) of one owner. A space is an `Organization`; nothing else crosses its border.
+model Account {
+  id            String            @id @default(uuid()) @db.Uuid
+  name          String
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  organizations Organization[]
+  identities    AccountIdentity[]
+
+  @@map("accounts")
+}
+
+/// Stage 27.21: one person of an account. `isOwner` = the account owner: every right in every space of the account, creates and archives spaces.
+model AccountIdentity {
+  id        String   @id @default(uuid()) @db.Uuid
+  accountId String   @map("account_id") @db.Uuid
+  isOwner   Boolean  @default(false) @map("is_owner")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  users     User[]
+
+  @@index([accountId])
+  @@map("account_identities")
 }

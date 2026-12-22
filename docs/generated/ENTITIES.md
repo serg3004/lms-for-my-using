@@ -8,6 +8,8 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 
 | Model |
 |---|
+| `Account` |
+| `AccountIdentity` |
 | `AiRequestLog` |
 | `Assessment` |
 | `AssessmentAnalyticsLayout` |
