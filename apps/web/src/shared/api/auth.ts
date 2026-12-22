@@ -1,6 +1,7 @@
 import { clearOfflineReading } from '../../features/longread-offline/store.js';
 import type { ActivationQr } from './types.js';
 import { apiRequest } from '../apiClient.js';
+import type { TwoFactorChallenge } from './security.js';
 
 import type {
   CurrentUser,
@@ -14,8 +15,9 @@ import type {
   UserPreferencesInput,
 } from './types.js';
 
+/** With the second step on, the answer is a challenge instead of a session (see `isTwoFactorChallenge`). */
 export function login(input: LoginInput | EmployeeLoginInput) {
-  return apiRequest<LoginResponse>('/auth/login', {
+  return apiRequest<LoginResponse | TwoFactorChallenge>('/auth/login', {
     method: 'POST',
     body: JSON.stringify(input),
   });

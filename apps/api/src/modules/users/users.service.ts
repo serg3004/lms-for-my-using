@@ -976,6 +976,13 @@ export class UsersService {
     return { events, sessions };
   }
 
+  /** Stage 27.19: a person lost the phone with the authenticator; the app is removed and their open sessions end. */
+  async resetTwoFactor(userId: string, actor: TeamScopeActor) {
+    const user = await this.findUserInScope(userId, actor);
+    if (!this.authService) throw new ConflictException('Two-step sign-in is not available');
+    return this.authService.resetTwoFactor({ id: user.id, organizationId: actor.organizationId }, actor.id);
+  }
+
   /** PR 494: ends one session of a user in the caller's scope. */
   async revokeUserSession(userId: string, sessionId: string, actor: TeamScopeActor) {
     const user = await this.findUserInScope(userId, actor);

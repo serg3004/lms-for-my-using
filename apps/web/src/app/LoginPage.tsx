@@ -11,6 +11,8 @@ import { SkipLink } from '../shared/ui.js';
 import { AuthorshipNote } from '../shared/AuthorshipNote.js';
 import { qrSvg } from '../features/admin-checklists/publicQr.js';
 import { startPageStyle, useStartPageBackground } from '../shared/startPages.js';
+import { isTwoFactorChallenge, type TwoFactorChallenge } from '../shared/api/security.js';
+import { LoginTwoFactorStep } from '../features/two-factor/LoginTwoFactorStep.js';
 
 type LoginFormState = {
   organizationId: string;
@@ -143,6 +145,8 @@ export function LoginPage() {
   const fromOrganizationQr = params.get('org') !== null && params.get('method') === 'number';
   const [rememberMe, setRememberMe] = useState(() => fromOrganizationQr || getRememberedLogin() !== null);
   const [byNumber, setByNumber] = useState(() => fromOrganizationQr);
+  /** Stage 27.19: after the password, a code from the authenticator app. */
+  const [challenge, setChallenge] = useState<TwoFactorChallenge | null>(null);
   /** PR 617: the third way shows the QR of the organization's sign-in for a phone. */
   const [byQr, setByQr] = useState(false);
   const background = useStartPageBackground('login', formState.organizationId);
@@ -215,11 +219,15 @@ export function LoginPage() {
         localStorage.removeItem(REMEMBERED_LOGIN_KEY);
       }
 
-      setIsLoggedIn(true);
       setFormState((currentFormState) => ({
         ...currentFormState,
         password: '',
       }));
+      if (isTwoFactorChallenge(loginResult)) {
+        setChallenge(loginResult);
+        return;
+      }
+      setIsLoggedIn(true);
       finishSignIn(loginResult.user);
     } catch (error) {
       setErrorMessage(getLoginErrorMessage(error, t));
@@ -252,7 +260,15 @@ export function LoginPage() {
             <p>{t('login.subtitle')}</p>
           </header>
 
-          <div aria-label={t('identity.loginTabs')} className="login-methods" role="group">
+          {challenge ? (
+            <LoginTwoFactorStep
+              challenge={challenge}
+              onBack={() => setChallenge(null)}
+              onSignedIn={(result) => { setIsLoggedIn(true); finishSignIn(result.user); }}
+            />
+          ) : null}
+
+          <div aria-label={t('identity.loginTabs')} className="login-methods" hidden={challenge !== null} role="group">
             {(['email', 'number', 'qr'] as const).map((method) => (
               <button
                 aria-pressed={active(method)}
@@ -275,7 +291,7 @@ export function LoginPage() {
             </>
           ) : null}
 
-          <form className="login-form" style={byQr ? { display: "none" } : undefined} onSubmit={handleSubmit}>
+          <form className="login-form" hidden={challenge !== null} style={byQr ? { display: "none" } : undefined} onSubmit={handleSubmit}>
             <label htmlFor="organizationId">
               {t('login.organizationId')}
               <input

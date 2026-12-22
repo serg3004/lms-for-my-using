@@ -18,6 +18,8 @@ export const rolePolicies = {
   passwordPolicyRead: ['admin', 'manager', 'instructor', 'mentor', 'learner'],
   passwordPolicyWrite: ['admin'],
   loginProtection: ['admin'],
+  securityPolicyRead: ['admin', 'manager', 'instructor', 'mentor', 'learner'],
+  securityPolicyWrite: ['admin'],
   qrLoginPolicy: ['admin'],
   badgePolicy: ['admin'],
   voicePolicy: ['admin'],

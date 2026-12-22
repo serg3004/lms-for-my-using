@@ -38,14 +38,14 @@ export class EscalationController {
   @Patch('escalation/rules/:id')
   @Roles(...rolePolicies.escalationManage)
   updateRule(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
-    return this.escalation.updateRule(request.currentUser!.organizationId, id, updateEscalationRuleSchema.parse(body));
+    return this.escalation.updateRule(request.currentUser!.organizationId, id, updateEscalationRuleSchema.parse(body), request.currentUser!.id);
   }
 
   @Delete('escalation/rules/:id')
   @HttpCode(204)
   @Roles(...rolePolicies.escalationManage)
   async deleteRule(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {
-    await this.escalation.deleteRule(request.currentUser!.organizationId, id);
+    await this.escalation.deleteRule(request.currentUser!.organizationId, id, request.currentUser!.id);
   }
 
   @Get('escalation/log')

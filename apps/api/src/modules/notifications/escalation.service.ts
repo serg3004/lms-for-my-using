@@ -4,6 +4,7 @@ import { Prisma } from '@prisma/client';
 import { isMailConfigured, sendMail } from '../../common/mail/mailer.js';
 import { isTelegramConfigured, telegramGateway } from '../../common/telegram/telegram.js';
 import { PrismaService } from '../../database/prisma.service.js';
+import { AuditLogService } from '../audit-log/public.js';
 import { dateText, escalationSubject, escalationText, resolveMessageLocale } from './escalation-texts.js';
 import {
   DEFAULT_MATRIX,
@@ -34,7 +35,10 @@ const preferenceColumn = (event: EscalationEvent) => (event === 'viol' ? 2 : 1);
 export class EscalationService {
   private readonly logger = new Logger(EscalationService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly auditLog: AuditLogService = new AuditLogService(prisma),
+  ) {}
 
   listRules(organizationId: string) {
     return this.prisma.escalationRule.findMany({
@@ -48,26 +52,31 @@ export class EscalationService {
     if ((await this.prisma.escalationRule.count({ where: { organizationId } })) >= MAX_RULES) {
       throw new BadRequestException('Too many escalation rules');
     }
-    return this.prisma.escalationRule.create({
+    const created = await this.prisma.escalationRule.create({
       data: { organizationId, createdById: actorId, ...input },
       select: { id: true, event: true, delay: true, recipient: true, channel: true, enabled: true, createdAt: true },
     });
+    await this.auditLog.record({ organizationId, actorId, action: 'escalation_rule.created', targetType: 'escalation_rule', targetId: created.id, summary: `Escalation rule created: ${created.event} after ${created.delay} h to ${created.recipient} by ${created.channel}` });
+    return created;
   }
 
-  async updateRule(organizationId: string, id: string, input: z.infer<typeof updateEscalationRuleSchema>) {
+  async updateRule(organizationId: string, id: string, input: z.infer<typeof updateEscalationRuleSchema>, actorId: string | null = null) {
     const found = await this.prisma.escalationRule.findFirst({ where: { id, organizationId }, select: { id: true } });
     if (!found) throw new NotFoundException('Escalation rule not found');
-    return this.prisma.escalationRule.update({
+    const updated = await this.prisma.escalationRule.update({
       where: { id },
       data: input,
       select: { id: true, event: true, delay: true, recipient: true, channel: true, enabled: true, createdAt: true },
     });
+    await this.auditLog.record({ organizationId, actorId, action: 'escalation_rule.updated', targetType: 'escalation_rule', targetId: id, summary: `Escalation rule changed: ${updated.event}`, metadata: { fields: Object.keys(input) } });
+    return updated;
   }
 
-  async deleteRule(organizationId: string, id: string): Promise<void> {
+  async deleteRule(organizationId: string, id: string, actorId: string | null = null): Promise<void> {
     const found = await this.prisma.escalationRule.findFirst({ where: { id, organizationId }, select: { id: true } });
     if (!found) throw new NotFoundException('Escalation rule not found');
     await this.prisma.escalationRule.delete({ where: { id } });
+    await this.auditLog.record({ organizationId, actorId, action: 'escalation_rule.deleted', targetType: 'escalation_rule', targetId: id, summary: 'Escalation rule deleted' });
   }
 
   async listLog(organizationId: string, limit: number) {

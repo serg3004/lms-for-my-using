@@ -20,6 +20,8 @@ export async function installUserProfileMocks(page: Page, options: { conflictOnc
     if (path.endsWith('/theme')) return route.fulfill({ json: { themeSettings: {} } });
     if (path === '/notifications/unread-count') return route.fulfill({ json: { count: 0 } });
     if (path.endsWith('/password-policy')) return route.fulfill({ json: { minLength: 10, historyCount: 3 } });
+    if (path === '/auth/me/two-factor') return route.fulfill({ json: { enabled: false, required: false, recoveryCodesLeft: 0 } });
+    if (path.endsWith('/security-policy')) return route.fulfill({ json: { idleMinutes: 0, twoFactorRoles: [], allowedIpRanges: [], showUserSessions: true } });
     if (path === '/auth/me/sessions') return route.fulfill({ json: [] });
     if (path === '/auth/me/profile' && method === 'GET') return route.fulfill({ json: { ...profile } });
     if (path === '/auth/me/profile' && method === 'PATCH') {

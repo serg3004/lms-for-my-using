@@ -41,4 +41,19 @@ describe('password policy (PR 488)', () => {
     expect(() => assertPasswordPolicy('Tulip7Garden', defaultPasswordPolicy, subject)).not.toThrow();
     expect(() => assertPasswordPolicy('short1', defaultPasswordPolicy, subject)).toThrow(BadRequestException);
   });
+
+  it('follows the composition rules of the organization (stage 27.19)', () => {
+    const strict = { minLength: 8, historyCount: 3, requireUpper: true, requireLower: true, requireSpecial: true };
+    expect(checkPassword('alllower1!', strict)).toEqual(['no_upper']);
+    expect(checkPassword('ALLUPPER1!', strict)).toEqual(['no_lower']);
+    expect(checkPassword('NoSpecial12', strict)).toEqual(['no_special']);
+    expect(checkPassword('Fine-Pass-12', strict)).toEqual([]);
+  });
+
+  it('lets an organization allow common passwords, names and passwords without a digit', () => {
+    const loose = { minLength: 5, historyCount: 0, requireDigit: false, forbidCommon: false, forbidPersonal: false };
+    expect(checkPassword('qwerty', loose)).toEqual([]);
+    expect(checkPassword('Петровы', loose, subject)).toEqual([]);
+    expect(checkPassword('abcdefgh', loose)).toEqual([]);
+  });
 });

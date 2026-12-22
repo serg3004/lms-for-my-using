@@ -6,6 +6,7 @@ import { MyBadgeCard } from '../features/badge/MyBadgeCard.js';
 import { supportedLocales } from '../i18n/index.js';
 import { updateCurrentUserPreferences } from '../shared/apiClient.js';
 import { ChangePasswordForm } from '../shared/ChangePasswordForm.js';
+import { TwoFactorCard } from '../features/two-factor/TwoFactorCard.js';
 import { MyDevicesCard } from '../shared/MyDevicesCard.js';
 import { OwnProfileCard } from '../shared/OwnProfileCard.js';
 import { useSession } from '../shared/session.js';
@@ -79,6 +80,7 @@ export function LearnerProfilePage() {
       <MyBadgeCard />
       <CardViewsCard />
       <ChangePasswordForm />
+      <TwoFactorCard />
       <MyDevicesCard />
     </section>
   );

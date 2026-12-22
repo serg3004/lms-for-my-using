@@ -75,7 +75,7 @@ describe('password policy — database', () => {
     method, headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body),
   });
 
-  it('lets an administrator read and change the policy, and refuses values outside 5–20', async () => {
+  it('lets an administrator read and change the policy, and refuses values outside 5–32', async () => {
     const admin = await createUser('admin', 'admin');
     const headers = await headersFor(admin.email);
     const path = `/organizations/${organizationId}/password-policy`;
@@ -85,7 +85,7 @@ describe('password policy — database', () => {
     expect(await current.json()).toMatchObject({ minLength: 10, historyCount: 3 });
 
     expect((await send('PATCH', path, { minLength: 4, historyCount: 3 }, headers)).status).toBe(400);
-    expect((await send('PATCH', path, { minLength: 21, historyCount: 3 }, headers)).status).toBe(400);
+    expect((await send('PATCH', path, { minLength: 33, historyCount: 3 }, headers)).status).toBe(400);
     expect((await send('PATCH', path, { minLength: 12, historyCount: 3 }, headers)).status).toBe(200);
     expect((await prisma.organization.findUniqueOrThrow({ where: { id: organizationId } })).passwordMinLength).toBe(12);
     expect((await prisma.auditLog.count({ where: { organizationId, action: 'organization.password_policy_updated' } }))).toBe(1);

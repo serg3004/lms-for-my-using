@@ -39,6 +39,9 @@ const API_CONTENT_SECURITY_POLICY = [
 
 const sensitiveRateLimitedRoutes = new Set([
   '/api/v1/auth/login',
+  '/api/v1/auth/login/2fa',
+  '/api/v1/auth/login/2fa/setup',
+  '/api/v1/auth/login/2fa/confirm',
   '/api/v1/auth/password-reset/request',
   '/api/v1/auth/password-reset/confirm',
   '/api/v1/auth/invitation/accept',

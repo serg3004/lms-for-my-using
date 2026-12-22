@@ -1,18 +1,35 @@
 import { BadRequestException } from '@nestjs/common';
 
 /** PR 488: one password policy for every place that sets a password (create, invitation, reset, change, import). */
-export const passwordMinLengthRange = { min: 5, max: 20, default: 10 } as const;
-export const passwordHistoryRange = { min: 0, max: 10, default: 3 } as const;
+export const passwordMinLengthRange = { min: 5, max: 32, default: 10 } as const;
+export const passwordHistoryRange = { min: 0, max: 12, default: 3 } as const;
+/** Stage 27.19: 0 = a password never expires. */
+export const passwordMaxAgeRange = { min: 0, max: 365, default: 0 } as const;
 export const passwordMaxLength = 255;
 
-export type PasswordPolicy = { minLength: number; historyCount: number };
+/**
+ * Stage 27.19: besides the length, an organization chooses what a password must contain. A rule that is left out keeps the
+ * behaviour before the rules existed: digits, no common password and no name or address were always required.
+ */
+export type PasswordPolicy = {
+  minLength: number;
+  historyCount: number;
+  requireUpper?: boolean;
+  requireLower?: boolean;
+  requireDigit?: boolean;
+  requireSpecial?: boolean;
+  forbidCommon?: boolean;
+  forbidPersonal?: boolean;
+  /** Days after which the password must be changed; 0 or absent = never. */
+  maxAgeDays?: number;
+};
 
 export const defaultPasswordPolicy: PasswordPolicy = {
   minLength: passwordMinLengthRange.default,
   historyCount: passwordHistoryRange.default,
 };
 
-export type PasswordViolation = 'too_short' | 'no_letter' | 'no_digit' | 'too_long' | 'contains_email' | 'contains_name' | 'common' | 'reused';
+export type PasswordViolation = 'too_short' | 'no_letter' | 'no_digit' | 'no_upper' | 'no_lower' | 'no_special' | 'too_long' | 'contains_email' | 'contains_name' | 'common' | 'reused';
 
 export type PasswordSubject = { email?: string | null; firstName?: string | null; lastName?: string | null; middleName?: string | null };
 
@@ -45,14 +62,19 @@ export function checkPassword(password: string, policy: PasswordPolicy, subject:
   if (password.length < policy.minLength) violations.push('too_short');
   if (password.length > passwordMaxLength) violations.push('too_long');
   if (!/\p{L}/u.test(password)) violations.push('no_letter');
-  if (!/\p{N}/u.test(password)) violations.push('no_digit');
+  if (policy.requireDigit !== false && !/\p{N}/u.test(password)) violations.push('no_digit');
+  if (policy.requireUpper && !/\p{Lu}/u.test(password)) violations.push('no_upper');
+  if (policy.requireLower && !/\p{Ll}/u.test(password)) violations.push('no_lower');
+  if (policy.requireSpecial && !/[^\p{L}\p{N}\s]/u.test(password)) violations.push('no_special');
 
   const lower = password.toLowerCase();
-  const email = lowerTrim(subject.email);
-  const local = email.split('@')[0] ?? '';
-  if (email && (lower.includes(email) || matches(lower, local))) violations.push('contains_email');
-  else if ([subject.firstName, subject.lastName, subject.middleName].some((name) => matches(lower, lowerTrim(name)))) violations.push('contains_name');
-  if (commonPasswords.has(lower)) violations.push('common');
+  if (policy.forbidPersonal !== false) {
+    const email = lowerTrim(subject.email);
+    const local = email.split('@')[0] ?? '';
+    if (email && (lower.includes(email) || matches(lower, local))) violations.push('contains_email');
+    else if ([subject.firstName, subject.lastName, subject.middleName].some((name) => matches(lower, lowerTrim(name)))) violations.push('contains_name');
+  }
+  if (policy.forbidCommon !== false && commonPasswords.has(lower)) violations.push('common');
   return violations;
 }
 
@@ -61,6 +83,9 @@ const violationMessages: Record<PasswordViolation, string> = {
   too_long: 'Password is too long',
   no_letter: 'Password must contain a letter',
   no_digit: 'Password must contain a digit',
+  no_upper: 'Password must contain an uppercase letter',
+  no_lower: 'Password must contain a lowercase letter',
+  no_special: 'Password must contain a special character',
   contains_email: 'Password must not contain the email address',
   contains_name: 'Password must not contain the name',
   common: 'Password is too common',

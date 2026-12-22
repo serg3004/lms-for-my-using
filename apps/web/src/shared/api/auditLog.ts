@@ -16,6 +16,7 @@ export type AuditLogEntry = {
   summary: string;
   metadata: Record<string, unknown> | null;
   createdAt: string;
+  ipMasked?: string | null;
   actor: AuditLogActor;
 };
 
@@ -25,17 +26,29 @@ export type AuditLogQuery = {
   action?: string;
   targetType?: string;
   actorId?: string;
+  q?: string;
+  from?: string;
+  to?: string;
 };
 
 export type AuditLogFilterOptions = {
   actions: string[];
   targetTypes: string[];
+  actors: Array<{ id: string; name: string }>;
 };
 
-export function listAuditLog(params?: AuditLogQuery) {
+function queryString(params?: AuditLogQuery) {
   const entries = Object.entries(params ?? {}).filter(([, value]) => value !== undefined && value !== '');
-  const qs = entries.length ? `?${new URLSearchParams(Object.fromEntries(entries.map(([k, v]) => [k, String(v)]))).toString()}` : '';
-  return apiRequest<PaginatedResponse<AuditLogEntry>>(`${auditLogPath}${qs}`);
+  return entries.length ? `?${new URLSearchParams(Object.fromEntries(entries.map(([k, v]) => [k, String(v)]))).toString()}` : '';
+}
+
+export function listAuditLog(params?: AuditLogQuery) {
+  return apiRequest<PaginatedResponse<AuditLogEntry>>(`${auditLogPath}${queryString(params)}`);
+}
+
+/** Stage 27.19: up to 5000 records that match the filters, for a file. */
+export function exportAuditLog(params?: Omit<AuditLogQuery, 'page' | 'pageSize'>) {
+  return apiRequest<{ items: AuditLogEntry[] }>(`${auditLogPath}/export${queryString(params)}`);
 }
 
 export function getAuditLogFilterOptions() {

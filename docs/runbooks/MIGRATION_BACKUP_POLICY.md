@@ -1203,3 +1203,8 @@ previous API ignores them (and, ignoring them, would open again what was narrowe
 ## Longread analytics dashboards and object covers migrations (stage 27.16)
 
 Apply `20261220200000_longread_analytics_dashboards` and `20261220210000_object_covers` before deploying the API. Each only creates one empty table (`longread_analytics_dashboards`, `object_covers`) with its indexes and foreign keys; no existing row is changed. Without a row every card keeps the default cover and every person gets a main dashboard created on the first open. On application rollback keep the tables: the previous API ignores them and nothing else depends on them.
+
+## Security policy migration (stage 27.19)
+
+Apply `20261223100000_security_policy` before deploying the API. It adds columns with defaults to `organizations` (password composition and term, idle logout, roles with two-step sign-in, allowed addresses, whether people see their sessions), `users.password_changed_at`, `users.two_factor`, `audit_logs.ip_masked`, and creates the empty table `user_two_factors`. No existing row is rewritten into a different meaning: the defaults keep today's behaviour (letters and digits, no term, no idle logout, no two-step sign-in, any address). On application rollback keep the columns and the table: the previous API ignores them, and two-step sign-in simply stops being asked for.
+

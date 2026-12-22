@@ -33,3 +33,35 @@ test('PR 505: an administrator switches sign-in by QR on and chooses the roles a
   await expect(page.getByText('Настройки входа по QR сохранены.')).toBeVisible();
   expect(calls.qrSaved).toEqual([{ enabled: true, sessionHours: 4, roles: ['learner', 'mentor', 'instructor'] }]);
 });
+
+test('Stage 27.19: the administrator sets the sign-in rules, sees the journal and ends all sessions', async ({ page }) => {
+  const calls = await installLoginProtectionMocks(page);
+  await page.goto('/admin/security');
+  await expect(page.getByRole('heading', { name: 'Журнал входов' })).toBeVisible();
+  await expect(page.getByText('Сергеева Айгуль')).toBeVisible();
+
+  await page.locator('#sec-2fa').selectOption('admins');
+  await page.getByLabel('Неактивная сессия завершается через (минут, 0 = никогда)').fill('30');
+  await page.getByLabel('Разрешённые IP-адреса').fill('203.0.113.0/24');
+  await page.locator('form', { has: page.getByRole('heading', { name: 'Вход', exact: true }) }).getByRole('button', { name: 'Сохранить' }).click();
+  await expect(page.getByText('Настройки входа сохранены.')).toBeVisible();
+  expect(calls.securitySaved).toEqual([{ idleMinutes: 30, twoFactorRoles: ['admin'], allowedIpRanges: ['203.0.113.0/24'], showUserSessions: true }]);
+
+  await page.getByRole('button', { name: 'Завершить все сессии' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Завершить сессии' }).click();
+  await expect(page.getByText('Завершено сессий: 3.')).toBeVisible();
+  expect(calls.revokedAll).toBe(1);
+});
+
+test('Stage 27.19: the password policy page saves the composition, the term and the roles with two-step sign-in', async ({ page }) => {
+  const calls = await installLoginProtectionMocks(page);
+  await page.goto('/admin/password-policy');
+  await expect(page.getByRole('heading', { name: 'Политика паролей', level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: 'Применить рекомендуемое' }).click();
+  await page.getByRole('switch', { name: 'Администраторы' }).check();
+  await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
+  await expect(page.getByText('Политика сохранена.')).toBeVisible();
+  expect(calls.policySaved[0]).toMatchObject({ minLength: 12, requireUpper: true, requireSpecial: true, maxAgeDays: 90, historyCount: 8 });
+  expect(calls.securitySaved[0]).toMatchObject({ idleMinutes: 30, twoFactorRoles: ['admin'] });
+  expect(calls.saved[0]).toMatchObject({ maxFailures: 5, lockMinutes: 15 });
+});

@@ -15,6 +15,7 @@ export type NavIconName =
   | 'roles'
   | 'appearance'
   | 'audit'
+  | 'lock'
   | 'home'
   | 'progress'
   | 'certificates'
@@ -93,6 +94,12 @@ const ICON_PATHS: Record<NavIconName, ReactNode> = {
       <path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" />
     </>
   ),
+  lock: (
+    <>
+      <rect x="5" y="11" width="14" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </>
+  ),
   audit: <path d="M12 2l8 4v6c0 5-3.4 7.8-8 10-4.6-2.2-8-5-8-10V6l8-4z" />,
   home: <path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3V10.5Z" />,
   progress: <path d="M3 17l6-6 4 4 8-8M15 7h6v6" />,
@@ -160,7 +167,8 @@ const ICON_BY_HREF: Record<string, NavIconName> = {
   '/admin/roles': 'roles',
   '/admin/custom-roles': 'roles',
   '/admin/appearance': 'appearance',
-  '/admin/security': 'audit',
+  '/admin/security': 'lock',
+  '/admin/password-policy': 'lock',
   '/admin/ai': 'appearance',
   '/admin/audit-log': 'audit',
   '/admin/whats-new': 'notifications',

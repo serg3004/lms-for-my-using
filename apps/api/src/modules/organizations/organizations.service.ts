@@ -1,8 +1,11 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
+import { codedError } from '../../common/coded-error.js';
+import { ipAllowed, normalizeIp } from '../../common/ip-allowlist.js';
+import { cleanIpRules, cleanTwoFactorRoles, invalidIpRules, loadSecurityPolicy, type SecurityPolicy } from '../../common/security-policy.js';
 import { loadLoginProtection, type LoginProtection } from '../../common/login-protection.js';
 import { loadBadgePolicy, type BadgePolicy } from '../../common/badge.js';
 import { loadVoicePolicy, type VoicePolicy } from '../../common/voice-policy.js';
@@ -11,7 +14,7 @@ import { assertPasswordPolicy, defaultPasswordPolicy } from '../../common/passwo
 import { hashPassword } from '../auth/public.js';
 import { UploadService } from '../upload/public.js';
 import type { StartBackgroundPage } from './organizations.schemas.js';
-import { BadgePolicyInput, CreateOrganizationInput, LoginProtectionInput, OrganizationFeaturesInput, PasswordPolicyInput, QrLoginPolicyInput, RegisterOrganizationInput, ThemeSettingsInput, VoicePolicyInput } from './organizations.schemas.js';
+import { BadgePolicyInput, CreateOrganizationInput, LoginProtectionInput, OrganizationFeaturesInput, PasswordPolicyInput, QrLoginPolicyInput, RegisterOrganizationInput, SecurityPolicyInput, ThemeSettingsInput, VoicePolicyInput } from './organizations.schemas.js';
 
 type StoredBackground = { objectKey: string; mimeType: string };
 type StoredStartBackgrounds = Partial<Record<StartBackgroundPage, StoredBackground>> & { dim?: number };
@@ -71,6 +74,32 @@ const firstAdminSelect = {
   createdAt: true,
   updatedAt: true,
 } as const;
+
+const passwordPolicySelect = {
+  passwordMinLength: true,
+  passwordHistoryCount: true,
+  passwordRequireUpper: true,
+  passwordRequireLower: true,
+  passwordRequireDigit: true,
+  passwordRequireSpecial: true,
+  passwordForbidCommon: true,
+  passwordForbidPersonal: true,
+  passwordMaxAgeDays: true,
+} as const;
+
+function passwordPolicyView(organization: { passwordMinLength: number; passwordHistoryCount: number; passwordRequireUpper: boolean; passwordRequireLower: boolean; passwordRequireDigit: boolean; passwordRequireSpecial: boolean; passwordForbidCommon: boolean; passwordForbidPersonal: boolean; passwordMaxAgeDays: number }) {
+  return {
+    minLength: organization.passwordMinLength,
+    historyCount: organization.passwordHistoryCount,
+    requireUpper: organization.passwordRequireUpper,
+    requireLower: organization.passwordRequireLower,
+    requireDigit: organization.passwordRequireDigit,
+    requireSpecial: organization.passwordRequireSpecial,
+    forbidCommon: organization.passwordForbidCommon,
+    forbidPersonal: organization.passwordForbidPersonal,
+    maxAgeDays: organization.passwordMaxAgeDays,
+  };
+}
 
 @Injectable()
 export class OrganizationsService {
@@ -222,11 +251,11 @@ export class OrganizationsService {
   async getPasswordPolicy(organizationId: string) {
     const organization = await this.prisma.organization.findFirst({
       where: { id: organizationId },
-      select: { passwordMinLength: true, passwordHistoryCount: true },
+      select: passwordPolicySelect,
     });
     if (!organization) throw new NotFoundException('Organization not found');
 
-    return { minLength: organization.passwordMinLength, historyCount: organization.passwordHistoryCount };
+    return passwordPolicyView(organization);
   }
 
   /** Stricter or looser, the new policy applies to passwords set from now on; existing passwords are not touched. */
@@ -234,23 +263,99 @@ export class OrganizationsService {
     const existing = await this.getPasswordPolicy(organizationId);
     const updated = await this.prisma.organization.update({
       where: { id: organizationId },
-      data: { passwordMinLength: input.minLength, passwordHistoryCount: input.historyCount },
-      select: { passwordMinLength: true, passwordHistoryCount: true },
+      data: {
+        passwordMinLength: input.minLength,
+        passwordHistoryCount: input.historyCount,
+        ...(input.requireUpper === undefined ? {} : { passwordRequireUpper: input.requireUpper }),
+        ...(input.requireLower === undefined ? {} : { passwordRequireLower: input.requireLower }),
+        ...(input.requireDigit === undefined ? {} : { passwordRequireDigit: input.requireDigit }),
+        ...(input.requireSpecial === undefined ? {} : { passwordRequireSpecial: input.requireSpecial }),
+        ...(input.forbidCommon === undefined ? {} : { passwordForbidCommon: input.forbidCommon }),
+        ...(input.forbidPersonal === undefined ? {} : { passwordForbidPersonal: input.forbidPersonal }),
+        ...(input.maxAgeDays === undefined ? {} : { passwordMaxAgeDays: input.maxAgeDays }),
+      },
+      select: passwordPolicySelect,
     });
-    const policy = { minLength: updated.passwordMinLength, historyCount: updated.passwordHistoryCount };
+    const policy = passwordPolicyView(updated);
 
-    if (existing.minLength !== policy.minLength || existing.historyCount !== policy.historyCount) {
+    if (JSON.stringify(existing) !== JSON.stringify(policy)) {
       await this.auditLog.record({
         organizationId,
         actorId,
         action: 'organization.password_policy_updated',
         targetType: 'organization',
         targetId: organizationId,
-        summary: `Password policy: minimum length ${policy.minLength}, remembered passwords ${policy.historyCount}`,
+        summary: `Password policy: minimum length ${policy.minLength}, remembered passwords ${policy.historyCount}, valid for ${policy.maxAgeDays} days`,
         metadata: { before: existing, after: policy },
       });
     }
     return policy;
+  }
+
+  async getSecurityPolicy(organizationId: string) {
+    const organization = await this.prisma.organization.findFirst({ where: { id: organizationId }, select: { id: true } });
+    if (!organization) throw new NotFoundException('Organization not found');
+    return loadSecurityPolicy(this.prisma, organizationId);
+  }
+
+  /**
+   * Stage 27.19: the administrator who saves the allowed addresses must still be able to sign in afterwards, so a list that does
+   * not contain the address of this very request is refused.
+   */
+  async updateSecurityPolicy(organizationId: string, input: SecurityPolicyInput, actorId: string | null = null, actorIp: string | undefined = undefined) {
+    const existing = await this.getSecurityPolicy(organizationId);
+    const ranges = cleanIpRules(input.allowedIpRanges);
+    const invalid = invalidIpRules(ranges);
+    if (invalid.length > 0) throw new BadRequestException(codedError('BAD_REQUEST', 'SECURITY_IP_RULE_INVALID', `Not an IP address or range: ${invalid.join(', ')}`));
+    // A list that did not change is not checked again: saving the idle time must not fail because the administrator works from another address.
+    const listChanged = JSON.stringify(ranges) !== JSON.stringify(existing.allowedIpRanges);
+    if (listChanged && ranges.length > 0 && !ipAllowed(actorIp, ranges)) {
+      throw new BadRequestException(codedError('BAD_REQUEST', 'SECURITY_IP_LOCKOUT', `Your own address (${normalizeIp(actorIp)}) is not in the list: you would lose access`));
+    }
+    const updated: SecurityPolicy = { idleMinutes: input.idleMinutes, twoFactorRoles: cleanTwoFactorRoles(input.twoFactorRoles), allowedIpRanges: ranges, showUserSessions: input.showUserSessions };
+    await this.prisma.organization.update({
+      where: { id: organizationId },
+      data: { sessionIdleMinutes: updated.idleMinutes, twoFactorRoles: updated.twoFactorRoles, allowedIpRanges: updated.allowedIpRanges, showUserSessions: updated.showUserSessions },
+    });
+
+    if (JSON.stringify(existing) !== JSON.stringify(updated)) {
+      await this.auditLog.record({
+        organizationId,
+        actorId,
+        action: 'organization.security_policy_updated',
+        targetType: 'organization',
+        targetId: organizationId,
+        summary: `Sign-in security: idle logout ${updated.idleMinutes} min, two-step roles ${updated.twoFactorRoles.join(', ') || 'none'}, ${updated.allowedIpRanges.length} allowed address rules`,
+        metadata: { before: existing, after: updated },
+      });
+    }
+    return updated;
+  }
+
+  /** Stage 27.19: the sign-in journal of the whole organization, newest first; `outcome` narrows it, `limit` caps it. */
+  async listLoginEvents(organizationId: string, query: { outcome?: string | undefined; limit?: number | undefined }) {
+    const events = await this.prisma.loginEvent.findMany({
+      where: { organizationId, ...(query.outcome ? { outcome: query.outcome } : {}) },
+      select: { id: true, outcome: true, deviceLabel: true, ipMasked: true, createdAt: true, user: { select: { id: true, firstName: true, lastName: true, email: true } } },
+      orderBy: { createdAt: 'desc' },
+      take: Math.min(Math.max(query.limit ?? 50, 1), 200),
+    });
+    return { items: events.map(({ user, ...event }) => ({ ...event, userId: user.id, userName: `${user.lastName} ${user.firstName}`.trim(), userEmail: user.email })) };
+  }
+
+  /** Stage 27.19: ends every session of every other person in the organization; the caller's own sessions stay. */
+  async revokeAllSessions(organizationId: string, actorId: string) {
+    const result = await this.prisma.session.updateMany({ where: { organizationId, revokedAt: null, userId: { not: actorId } }, data: { revokedAt: new Date() } });
+    await this.auditLog.record({
+      organizationId,
+      actorId,
+      action: 'user.sessions_revoked_all',
+      targetType: 'organization',
+      targetId: organizationId,
+      summary: `Ended ${result.count} session(s) of all other users`,
+      metadata: { count: result.count },
+    });
+    return { revoked: result.count };
   }
 
   async getQrLoginPolicy(organizationId: string) {

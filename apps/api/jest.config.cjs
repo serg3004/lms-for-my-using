@@ -83,6 +83,7 @@ module.exports = {
     '/src/integration/account-lifecycle\\.database\\.spec\\.ts$',
     '/src/integration/telegram-delivery\\.database\\.spec\\.ts$',
     '/src/integration/password-policy\\.database\\.spec\\.ts$',
+    '/src/integration/security-policy\\.database\\.spec\\.ts$',
     '/src/integration/temporary-password\\.database\\.spec\\.ts$',
     '/src/integration/login-lockout\\.database\\.spec\\.ts$',
     '/src/integration/login-journal\\.database\\.spec\\.ts$',

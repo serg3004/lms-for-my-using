@@ -20,6 +20,7 @@ import {
   voicePolicySchema,
   PasswordPolicyInput,
   passwordPolicySchema,
+  securityPolicySchema,
   organizationFeaturesSchema,
   ThemeSettingsInput,
   createOrganizationSchema,
@@ -134,6 +135,41 @@ export class OrganizationsController {
     const input: PasswordPolicyInput = passwordPolicySchema.parse(body);
 
     return this.organizationsService.updatePasswordPolicy(organizationId, input, request.currentUser?.id ?? null);
+  }
+
+  @Get(':id/security-policy')
+  @UseGuards(AuthGuard, RolesGuard, OrganizationScopeGuard)
+  @Roles(...rolePolicies.securityPolicyRead)
+  @OrganizationScope('param', 'id')
+  getSecurityPolicy(@Param('id') organizationId: string) {
+    return this.organizationsService.getSecurityPolicy(organizationId);
+  }
+
+  @Patch(':id/security-policy')
+  @UseGuards(AuthGuard, RolesGuard, OrganizationScopeGuard)
+  @Roles(...rolePolicies.securityPolicyWrite)
+  @OrganizationScope('param', 'id')
+  updateSecurityPolicy(@Param('id') organizationId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
+    const input = securityPolicySchema.parse(body);
+
+    return this.organizationsService.updateSecurityPolicy(organizationId, input, request.currentUser?.id ?? null, request.ip);
+  }
+
+  @Get(':id/login-events')
+  @UseGuards(AuthGuard, RolesGuard, OrganizationScopeGuard)
+  @Roles(...rolePolicies.loginProtection)
+  @OrganizationScope('param', 'id')
+  listLoginEvents(@Param('id') organizationId: string, @Query() query: { outcome?: string; limit?: string }) {
+    const limit = Number.parseInt(query.limit ?? '', 10);
+    return this.organizationsService.listLoginEvents(organizationId, { outcome: query.outcome, limit: Number.isFinite(limit) ? limit : undefined });
+  }
+
+  @Post(':id/sessions/revoke-all')
+  @UseGuards(AuthGuard, RolesGuard, OrganizationScopeGuard)
+  @Roles(...rolePolicies.loginProtection)
+  @OrganizationScope('param', 'id')
+  revokeAllSessions(@Param('id') organizationId: string, @Req() request: AuthenticatedRequest) {
+    return this.organizationsService.revokeAllSessions(organizationId, request.currentUser!.id);
   }
 
   @Get(':id/login-protection')

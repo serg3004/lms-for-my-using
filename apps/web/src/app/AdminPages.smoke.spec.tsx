@@ -663,10 +663,10 @@ describe('admin page smoke rendering', () => {
   });
 
   it('renders audit log happy path without crashing', () => {
-    // useState call order in AdminAuditLogPage: 1 page, 2 actionFilter, 3 targetTypeFilter,
-    // then useAsyncData's internal loadState is call 4.
+    // useState call order in AdminAuditLogPage: 1 page, 2 actionFilter, 3 targetTypeFilter, 4 actorFilter, 5 period,
+    // 6 search, 7 exportState, then useAsyncData's internal loadState is call 8.
     useStateAtCalls({
-      4: {
+      8: {
         status: 'loaded',
         data: {
           entries: [
@@ -685,7 +685,7 @@ describe('admin page smoke rendering', () => {
           ],
           total: 1,
           pageSize: 20,
-          filterOptions: { actions: ['course.created'], targetTypes: ['course'] },
+          filterOptions: { actions: ['course.created'], targetTypes: ['course'], actors: [{ id: 'user-1', name: 'Admin User' }] },
         },
       },
     });

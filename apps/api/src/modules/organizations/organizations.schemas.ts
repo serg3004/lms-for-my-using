@@ -4,7 +4,9 @@ import { voicePerCommentRange, voiceSecondsRange } from '../../common/voice-poli
 import { badgeIdleMinutesRange } from '../../common/badge.js';
 import { qrLoginRoleValues, qrLoginSessionHoursRange } from '../../common/qr-login.js';
 import { loginFailureWindowRange, loginLockRange, loginLogRetentionRange, loginMaxFailuresRange } from '../../common/login-protection.js';
-import { passwordHistoryRange, passwordMinLengthRange } from '../../common/password-policy.js';
+import { passwordHistoryRange, passwordMaxAgeRange, passwordMinLengthRange } from '../../common/password-policy.js';
+import { maxAllowedIpRules } from '../../common/ip-allowlist.js';
+import { sessionIdleRange, twoFactorRoleValues } from '../../common/security-policy.js';
 
 export const organizationStatusSchema = z.enum(['active', 'suspended', 'archived']);
 export const organizationPlanSchema = z.enum(['trial', 'standard', 'enterprise']);
@@ -76,6 +78,14 @@ export type StartBackgroundDimInput = z.infer<typeof startBackgroundDimSchema>;
 export const passwordPolicySchema = z.object({
   minLength: z.number().int().min(passwordMinLengthRange.min).max(passwordMinLengthRange.max),
   historyCount: z.number().int().min(passwordHistoryRange.min).max(passwordHistoryRange.max),
+  /** Stage 27.19: what a password must contain and how long it lives; a field that is left out keeps its stored value. */
+  requireUpper: z.boolean().optional(),
+  requireLower: z.boolean().optional(),
+  requireDigit: z.boolean().optional(),
+  requireSpecial: z.boolean().optional(),
+  forbidCommon: z.boolean().optional(),
+  forbidPersonal: z.boolean().optional(),
+  maxAgeDays: z.number().int().min(passwordMaxAgeRange.min).max(passwordMaxAgeRange.max).optional(),
 }).strict();
 export type PasswordPolicyInput = z.infer<typeof passwordPolicySchema>;
 
@@ -120,3 +130,12 @@ export const organizationFeaturesSchema = z.object({
   telegramDeliveryEnabled: z.boolean().optional(),
 }).strict();
 export type OrganizationFeaturesInput = z.infer<typeof organizationFeaturesSchema>;
+
+/** Stage 27.19: idle logout, two-step sign-in by role, allowed addresses and whether users see their sessions. */
+export const securityPolicySchema = z.object({
+  idleMinutes: z.number().int().min(sessionIdleRange.min).max(sessionIdleRange.max),
+  twoFactorRoles: z.array(z.enum(twoFactorRoleValues)).max(twoFactorRoleValues.length),
+  allowedIpRanges: z.array(z.string().trim().min(1).max(64)).max(maxAllowedIpRules),
+  showUserSessions: z.boolean(),
+}).strict();
+export type SecurityPolicyInput = z.infer<typeof securityPolicySchema>;

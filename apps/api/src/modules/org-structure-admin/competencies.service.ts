@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
 import { PrismaService } from '../../database/prisma.service.js';
+import { AuditLogService } from '../audit-log/public.js';
 
 export const competencyBodySchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -20,7 +21,10 @@ export function competencyLevel(completedCourses: number, totalCourses: number):
 
 @Injectable()
 export class CompetenciesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly auditLog: AuditLogService = new AuditLogService(prisma),
+  ) {}
 
   async overview(organizationId: string) {
     const [competencies, requirements] = await Promise.all([
@@ -37,20 +41,21 @@ export class CompetenciesService {
     };
   }
 
-  async create(organizationId: string, input: z.infer<typeof competencyBodySchema>) {
+  async create(organizationId: string, input: z.infer<typeof competencyBodySchema>, actorId: string | null = null) {
     await this.assertCourses(organizationId, input.courseIds);
     try {
       const created = await this.prisma.competency.create({
         data: { organizationId, name: input.name, courses: { create: input.courseIds.map((courseId) => ({ courseId, organizationId })) } },
         select: { id: true },
       });
+      await this.auditLog.record({ organizationId, actorId, action: 'competency.created', targetType: 'competency', targetId: created.id, summary: `Competency created: ${input.name}`, metadata: { courses: input.courseIds.length } });
       return { id: created.id };
     } catch (error) {
       throw this.nameConflict(error);
     }
   }
 
-  async update(organizationId: string, id: string, input: z.infer<typeof competencyBodySchema>) {
+  async update(organizationId: string, id: string, input: z.infer<typeof competencyBodySchema>, actorId: string | null = null) {
     await this.assertExists(organizationId, id);
     await this.assertCourses(organizationId, input.courseIds);
     try {
@@ -64,17 +69,19 @@ export class CompetenciesService {
     } catch (error) {
       throw this.nameConflict(error);
     }
+    await this.auditLog.record({ organizationId, actorId, action: 'competency.updated', targetType: 'competency', targetId: id, summary: `Competency changed: ${input.name}`, metadata: { courses: input.courseIds.length } });
     return { id };
   }
 
-  async remove(organizationId: string, id: string) {
+  async remove(organizationId: string, id: string, actorId: string | null = null) {
     await this.assertExists(organizationId, id);
     await this.prisma.competency.delete({ where: { id } });
+    await this.auditLog.record({ organizationId, actorId, action: 'competency.deleted', targetType: 'competency', targetId: id, summary: 'Competency deleted' });
     return { deleted: true };
   }
 
   /** Required level of a competency for a position; level 0 clears the requirement. */
-  async setRequirement(organizationId: string, competencyId: string, positionId: string, level: number) {
+  async setRequirement(organizationId: string, competencyId: string, positionId: string, level: number, actorId: string | null = null) {
     await this.assertExists(organizationId, competencyId);
     const position = await this.prisma.position.findFirst({ where: { id: positionId, organizationId }, select: { id: true } });
     if (!position) throw new NotFoundException('Position not found');
@@ -87,6 +94,7 @@ export class CompetenciesService {
         update: { level },
       });
     }
+    await this.auditLog.record({ organizationId, actorId, action: 'competency.requirement_set', targetType: 'competency', targetId: competencyId, summary: `Required level ${level} set for a position`, metadata: { positionId, level } });
     return { positionId, competencyId, level };
   }
 
@@ -146,7 +154,7 @@ export class CompetenciesService {
   }
 
   /** Assigns the published courses of the missing competencies the person has not finished and is not already taking. */
-  async fillGaps(organizationId: string, userId: string) {
+  async fillGaps(organizationId: string, userId: string, actorId: string | null = null) {
     const [gap] = await this.gaps(organizationId, userId);
     if (!gap) return { assigned: 0 };
     const missingIds = gap.missing.map((item) => item.competencyId);
@@ -166,6 +174,7 @@ export class CompetenciesService {
         data: toAssign.map((courseId) => ({ organizationId, userId, courseId, source: 'competency' })),
       });
     }
+    await this.auditLog.record({ organizationId, actorId, action: 'competency.gaps_filled', targetType: 'user', targetId: userId, summary: `Courses assigned to close competency gaps: ${toAssign.length}`, metadata: { assigned: toAssign.length } });
     return { assigned: toAssign.length };
   }
 

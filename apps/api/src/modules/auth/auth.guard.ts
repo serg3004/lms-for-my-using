@@ -11,6 +11,7 @@ export type AuthenticatedRequest = {
   body?: Record<string, unknown>;
   headers: AuthHeaders;
   method?: string;
+  ip?: string | undefined;
   originalUrl?: string;
   url?: string;
   params?: Record<string, string | undefined>;

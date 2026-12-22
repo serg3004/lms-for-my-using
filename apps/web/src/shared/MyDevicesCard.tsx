@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useOptionalSession } from './session.js';
+import { getSecurityPolicy } from './api/security.js';
 import { listOwnSessions, logoutEverywhere, revokeOwnSession, type DeviceSession } from './api/auth.js';
 import { DeviceSessionList } from './DeviceSessionList.js';
 
@@ -11,6 +13,14 @@ export function MyDevicesCard({ className = 'learner-profile__card' }: { classNa
   const [error, setError] = useState<'load' | 'end' | 'all' | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
+  const currentUser = useOptionalSession()?.currentUser ?? null;
+  /** Stage 27.19: an administrator may switch the list of sessions off; signing out everywhere stays. */
+  const [listShown, setListShown] = useState(true);
+
+  useEffect(() => {
+    if (!currentUser) return;
+    getSecurityPolicy(currentUser.organizationId).then((policy) => setListShown(policy.showUserSessions)).catch(() => setListShown(true));
+  }, [currentUser]);
 
   const load = useCallback(() => {
     listOwnSessions().then((items) => { setSessions(items); setError(null); }).catch(() => setError('load'));
@@ -44,9 +54,9 @@ export function MyDevicesCard({ className = 'learner-profile__card' }: { classNa
   return (
     <section className={className} aria-labelledby="my-devices-title">
       <h2 id="my-devices-title">{t('security.devicesTitle')}</h2>
-      <p>{t('security.devicesHint')}</p>
+      <p>{listShown ? t('security.devicesHint') : t('securityPage.sessionsHidden')}</p>
       {error ? <p className="admin-form__error" role="alert">{t(error === 'load' ? 'security.devicesLoadError' : error === 'end' ? 'security.endSessionError' : 'security.logoutAllError')}</p> : null}
-      {sessions ? <DeviceSessionList sessions={sessions} busyId={busyId} onRevoke={(session) => void end(session)} /> : null}
+      {listShown && sessions ? <DeviceSessionList sessions={sessions} busyId={busyId} onRevoke={(session) => void end(session)} /> : null}
       <div className="admin-form__actions">
         <button className="admin-btn admin-btn--secondary" disabled={leaving} onClick={() => void leaveEverywhere()} type="button">{leaving ? t('security.leaving') : t('security.logoutAll')}</button>
       </div>

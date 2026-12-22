@@ -16,6 +16,10 @@ export function getLoginErrorMessage(error: unknown, t: Translate) {
     return t(tooManyRequestsLoginErrorKey, 'Too many attempts. Please wait and try again.');
   }
 
+  if (error.details[0]?.code === 'AUTH_IP_NOT_ALLOWED') {
+    return t('securityPage.ipNotAllowed', 'Sign-in from this address is not allowed by your organization.');
+  }
+
   if (error.code === 'AUTH_INVALID_CREDENTIALS') {
     return t(invalidCredentialsLoginErrorKey, 'Invalid organization, email, or password.');
   }

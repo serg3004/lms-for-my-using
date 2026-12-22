@@ -38,12 +38,12 @@ export class AssignmentRulesController {
   @Patch(':id')
   @Roles(...rolePolicies.organizationFeaturesWrite)
   update(@Param('id') id: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
-    return this.rules.update(request.currentUser!.organizationId, id, assignmentRuleUpdateSchema.parse(body));
+    return this.rules.update(request.currentUser!.organizationId, id, assignmentRuleUpdateSchema.parse(body), request.currentUser!.id);
   }
 
   @Delete(':id')
   @Roles(...rolePolicies.organizationFeaturesWrite)
   remove(@Param('id') id: string, @Req() request: AuthenticatedRequest) {
-    return this.rules.remove(request.currentUser!.organizationId, id);
+    return this.rules.remove(request.currentUser!.organizationId, id, request.currentUser!.id);
   }
 }
