@@ -80,7 +80,7 @@ async function learnerApi(page: Page, options: { hasAccess: boolean }) {
 test('PR 552: an employee sees the longread and the test given to them in "My materials", nearest due date first, and reads the longread on its own', async ({ page }) => {
   const server = await learnerApi(page, { hasAccess: true });
   await page.goto('/learn/materials');
-  await expect(page.getByRole('heading', { level: 1, name: 'Мои материалы' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Материалы' })).toBeVisible();
   const rows = page.getByRole('row');
   await expect(rows.nth(1)).toContainText('Тест по пожарной безопасности');
   await expect(rows.nth(2)).toContainText('Безопасная работа');

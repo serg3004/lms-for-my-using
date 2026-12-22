@@ -33,7 +33,7 @@ const en = {
   },
   tests: {
     title: 'My tests', subtitle: 'Tests of your courses. The result appears at once.', best: 'Best: {{n}}%', passing: 'Passing: {{n}}%', notTaken: 'Not taken',
-    take: 'Take', retake: 'Take again', resume: 'Resume', details: 'Details', answered: 'Answered', pending: 'Waiting for review', due: 'Due {{date}}',
+    take: 'Take', retake: 'Take again', resume: 'Resume', details: 'Details', answered: 'Answered', pending: 'Waiting for review', due: 'Due: {{date}}',
   },
   certificates: { title: 'Certificates', subtitle: 'Documents about the training you completed.', number: 'No. {{n}}', open: 'Open', revoked: 'Revoked' },
   materials: {
@@ -78,7 +78,7 @@ const ru: typeof en = {
   },
   tests: {
     title: 'Мои тесты', subtitle: 'Тесты по вашим курсам. Результат появляется сразу.', best: 'Лучший: {{n}}%', passing: 'Проходной: {{n}}%', notTaken: 'Не пройден',
-    take: 'Пройти', retake: 'Пройти снова', resume: 'Продолжить', details: 'Подробнее', answered: 'Отвечено', pending: 'Ждёт проверки', due: 'Срок {{date}}',
+    take: 'Пройти', retake: 'Пройти снова', resume: 'Продолжить', details: 'Подробнее', answered: 'Отвечено', pending: 'Ждёт проверки', due: 'Срок: {{date}}',
   },
   certificates: { title: 'Сертификаты', subtitle: 'Документы о пройденном обучении.', number: '№ {{n}}', open: 'Открыть', revoked: 'Отозван' },
   materials: {
@@ -123,7 +123,7 @@ const kk: typeof en = {
   },
   tests: {
     title: 'Менің тесттерім', subtitle: 'Курстарыңыз бойынша тесттер. Нәтиже бірден шығады.', best: 'Ең жақсысы: {{n}}%', passing: 'Өту балы: {{n}}%', notTaken: 'Өтілмеген',
-    take: 'Өту', retake: 'Қайта өту', resume: 'Жалғастыру', details: 'Толығырақ', answered: 'Жауап берілді', pending: 'Тексеруді күтуде', due: 'Мерзімі {{date}}',
+    take: 'Өту', retake: 'Қайта өту', resume: 'Жалғастыру', details: 'Толығырақ', answered: 'Жауап берілді', pending: 'Тексеруді күтуде', due: 'Мерзімі: {{date}}',
   },
   certificates: { title: 'Сертификаттар', subtitle: 'Өтілген оқу туралы құжаттар.', number: '№ {{n}}', open: 'Ашу', revoked: 'Кері қайтарылды' },
   materials: {
@@ -168,7 +168,7 @@ const zh: typeof en = {
   },
   tests: {
     title: '我的测验', subtitle: '您课程的测验，结果立即显示。', best: '最好成绩：{{n}}%', passing: '及格线：{{n}}%', notTaken: '未参加',
-    take: '参加', retake: '再次参加', resume: '继续', details: '详情', answered: '已回答', pending: '等待审核', due: '截止 {{date}}',
+    take: '参加', retake: '再次参加', resume: '继续', details: '详情', answered: '已回答', pending: '等待审核', due: '截止：{{date}}',
   },
   certificates: { title: '证书', subtitle: '已完成培训的证明文件。', number: '编号 {{n}}', open: '打开', revoked: '已撤销' },
   materials: {
