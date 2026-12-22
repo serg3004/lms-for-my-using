@@ -9,7 +9,6 @@ import type { LearnerDashboardSummary } from '../shared/api/learnerDashboard.js'
 import { useSession } from '../shared/session.js';
 import { getReadableTitle } from '../shared/displayLabels.js';
 import { getCourseLessonsHref } from '../shared/learnerRoutes.js';
-import { AccountSwitcher } from '../shared/accountSwitcher.js';
 import { Avatar, Card, PageState, SectionHeader } from '../shared/ui.js';
 import { Bar, ButtonLink, CARD, CourseCard, GRID, PortalIcon } from '../shared/portalUi.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
@@ -136,7 +135,6 @@ export function LearnerHomePage() {
           <h1 style={{ margin: '2px 0', fontSize: 24, color: '#fff' }}>{[data.firstName, data.lastName].filter(Boolean).join(' ')}</h1>
           <div style={{ fontSize: 13, opacity: 0.85 }}>{t('portal.home.role')}</div>
         </div>
-        <AccountSwitcher />
       </section>
 
       <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginBottom: 26 }}>
