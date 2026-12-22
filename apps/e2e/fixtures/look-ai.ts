@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 
 /** Stage 27.20: the appearance, the AI settings and the helper profile as a small in-memory fake. */
-export const lookOrgId = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+const lookOrgId = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
 
 export type LookCalls = { themeSaved: Array<Record<string, unknown>>; aiSaved: Array<Record<string, unknown>>; asked: Array<Record<string, unknown>>; prefs: Array<Record<string, unknown>> };
 
