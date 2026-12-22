@@ -1,3 +1,4 @@
+import { createElement, type ReactNode } from 'react';
 import type { HelperPrefs } from '@lms/shared/helper';
 
 type MascotId = HelperPrefs['mascot'];
@@ -28,7 +29,47 @@ function drawing(id: MascotId, mood: Mood): string {
   return `<defs><linearGradient id="${gradient}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><ellipse cx="50" cy="104" rx="26" ry="4.5" fill="rgb(0 0 0 / 20%)"/>${shapes.replace(/url\(#G\)/g, `url(#${gradient})`)}${eyes}${MOUTH[mood]}`;
 }
 
+const cache = new Map<string, ReactNode>();
+const camel = (name: string) => name.replace(/-([a-z])/g, (_match, letter: string) => letter.toUpperCase());
+
+type Node = { tag: string; attrs: Array<[string, string]>; children: Node[] };
+
+/** The drawings are fixed strings of this file (tags, attributes, no text): a tiny reader turns them into a tree of React elements, so nothing is injected as HTML. */
+function read(source: string): Node[] {
+  const root: Node = { tag: '', attrs: [], children: [] };
+  const stack: Node[] = [root];
+  for (const match of source.matchAll(/<(\/?)([A-Za-z]+)((?:\s+[\w:-]+="[^"]*")*)\s*(\/?)>/g)) {
+    const [, closing, tag = '', rest = '', selfClosing] = match;
+    if (closing) { stack.pop(); continue; }
+    const node: Node = { tag, attrs: Array.from(rest.matchAll(/([\w:-]+)="([^"]*)"/g), (attr): [string, string] => [attr[1] ?? '', attr[2] ?? '']), children: [] };
+    stack[stack.length - 1]?.children.push(node);
+    if (!selfClosing) stack.push(node);
+  }
+  return root.children;
+}
+
+function toReact(node: Node, key: string): ReactNode {
+  const props: Record<string, unknown> = { key };
+  for (const [name, value] of node.attrs) {
+    if (name === 'class') props['className'] = value;
+    else if (name === 'style') {
+      props['style'] = Object.fromEntries(value.split(';').filter(Boolean).map((rule) => { const [property = '', ...rest] = rule.split(':'); return [camel(property.trim()), rest.join(':').trim()]; }));
+    } else props[camel(name)] = value;
+  }
+  return createElement(node.tag, props, ...node.children.map((child, index) => toReact(child, `${key}.${index}`)));
+}
+
+function parsed(id: MascotId, mood: Mood): ReactNode {
+  const cacheKey = `${id}:${mood}`;
+  let result = cache.get(cacheKey);
+  if (!result) {
+    result = read(drawing(id, mood)).map((child, index) => toReact(child, String(index)));
+    cache.set(cacheKey, result);
+  }
+  return result;
+}
+
 /** One of the six helpers. Decorative: the buttons around it carry the name. */
 export function Mascot({ id, mood = 'happy' }: { id: MascotId; mood?: Mood }) {
-  return <svg aria-hidden="true" dangerouslySetInnerHTML={{ __html: drawing(id, mood) }} focusable="false" style={{ display: 'block', overflow: 'visible', width: '100%' }} viewBox="0 0 100 110" />;
+  return <svg aria-hidden="true" focusable="false" style={{ display: 'block', overflow: 'visible', width: '100%' }} viewBox="0 0 100 110">{parsed(id, mood)}</svg>;
 }
