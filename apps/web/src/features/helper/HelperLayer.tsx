@@ -63,7 +63,8 @@ export function HelperLayer() {
 
   // The helper never takes a click from the page, so it speaks by itself now and then.
   useEffect(() => {
-    if (!present) return undefined;
+    // An automated browser (tests, screenshots) must see the same page every time, so the helper stays quiet there.
+    if (!present || navigator.webdriver) return undefined;
     const speak = () => say(Math.random() < 0.25 ? t('helper.hello', { name: t(`helper.mascot.${getHelperState().mascot}.0`) }) : t(`helper.tips.${Math.floor(Math.random() * TIPS)}`), 'wow');
     const first = setTimeout(speak, 6000);
     const every = setInterval(speak, 90000);
