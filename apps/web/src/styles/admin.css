@@ -2397,6 +2397,7 @@
 .rp-dialog__head h2 { margin: 0; }
 .rp-dialog-actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
 .rp-form { display: grid; gap: var(--space-3); min-width: min(480px, 80vw); }
+.sp-form { display: grid; gap: var(--space-3); min-width: 0; }
 .rp-recipients { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3); }
 .rp-recipients__list { display: grid; gap: var(--space-1); max-height: 180px; overflow: auto; }
 .rp-save { display: inline-flex; gap: var(--space-2); align-items: center; }

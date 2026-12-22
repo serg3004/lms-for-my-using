@@ -42,7 +42,7 @@ export function NewSpaceDialog({ onClose, onCreated, nextColor }: { onClose: () 
 
   return (
     <Dialog labelledBy={`${id}-title`} onClose={onClose} open>
-      <form className="rp-form" noValidate onSubmit={(event) => void submit(event)}>
+      <form className="sp-form" noValidate onSubmit={(event) => void submit(event)}>
         <h2 id={`${id}-title`}>{t('spaces.create.title')}</h2>
         <p className="hm-muted">{t('spaces.create.hint')}</p>
         <label className="rp-field">
@@ -104,9 +104,9 @@ export function EditSpaceDialog({ space, onClose, onChanged }: { space: Space; o
 
   return (
     <Dialog labelledBy={`${id}-title`} onClose={onClose} open>
-      <div className="rp-form">
+      <div className="sp-form">
         <h2 id={`${id}-title`}>{t('spaces.edit.title', { name: space.name })}</h2>
-        <form className="rp-form" noValidate onSubmit={save}>
+        <form className="sp-form" noValidate onSubmit={save}>
           <label className="rp-field">
             <span>{t('spaces.edit.name')}</span>
             <input maxLength={120} onChange={(event) => setName(event.target.value)} type="text" value={name} />
@@ -127,7 +127,7 @@ export function EditSpaceDialog({ space, onClose, onChanged }: { space: Space; o
           </ul>
         )}
 
-        <form className="rp-form" noValidate onSubmit={(event) => void invite(event)}>
+        <form className="sp-form" noValidate onSubmit={(event) => void invite(event)}>
           <h3>{t('spaces.edit.addTitle')}</h3>
           <label className="rp-field"><span>{t('spaces.edit.email')}</span><input autoComplete="off" maxLength={320} onChange={(event) => setEmail(event.target.value)} type="email" value={email} /></label>
           <label className="rp-field"><span>{t('spaces.edit.firstName')}</span><input maxLength={80} onChange={(event) => setFirstName(event.target.value)} type="text" value={firstName} /></label>
