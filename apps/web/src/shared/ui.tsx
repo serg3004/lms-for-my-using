@@ -293,7 +293,7 @@ type AvatarProps = {
   size?: AvatarSize;
 };
 
-const AVATAR_PALETTE = ['#2563eb', '#047857', '#7c3aed', '#c2410c', '#db2777'];
+const AVATAR_PALETTE = ['#2563eb', '#047857', '#7c3aed', '#c2410c', '#be185d'];
 
 function avatarColor(name: string): string {
   let h = 0;

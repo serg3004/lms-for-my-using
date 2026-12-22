@@ -2,7 +2,7 @@ import { lazy, type ComponentType } from 'react';
 import { Navigate, Outlet, Route, useParams, useSearchParams } from 'react-router-dom';
 
 import { NotFoundPage } from '../NotFoundPage.js';
-import { LearnerPageLayout } from '../../shared/learnerLayout.js';
+import { LearnerPageLayout } from '../../shared/learnerPageLayout.js';
 
 const AssessmentReviewQueuePage = lazy(() => import('../AssessmentReviewQueuePage.js').then((m) => ({ default: m.AssessmentReviewQueuePage })));
 const LearnerAssessmentDetailPage = lazy(() => import('../LearnerAssessmentDetailPage.js').then((m) => ({ default: m.LearnerAssessmentDetailPage })));

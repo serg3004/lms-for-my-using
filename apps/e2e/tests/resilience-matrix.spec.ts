@@ -77,12 +77,14 @@ test.describe('critical frontend resilience matrix', () => {
         });
       });
 
+      await page.route('**/api/v1/courses?**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items: [], total: 0, page: 1, pageSize: 100 }) }));
       await page.reload();
-      await expect(page.getByText('Пока нет начатых курсов.')).toBeVisible();
+      await expect(page.getByText('Вам пока не назначено курсов.')).toBeVisible();
       await expect(page.getByText('Нет предстоящих дедлайнов.')).toBeVisible();
       await expect(page.getByText('Активности пока нет.')).toBeVisible();
       expect(pageErrors).toEqual([]);
       await page.unroute('**/api/v1/learner-dashboard');
+      await page.unroute('**/api/v1/courses?**');
     });
 
     for (const status of [404, 429, 500]) {
@@ -96,7 +98,7 @@ test.describe('critical frontend resilience matrix', () => {
         });
 
         await page.reload();
-        await expect(page.getByRole('alert')).toContainText('Unable to load learner profile. Try again later.');
+        await expect(page.getByRole('alert')).toContainText('Не удалось загрузить портал. Попробуйте позже.');
         expect(pageErrors).toEqual([]);
         await page.unroute('**/api/v1/learner-dashboard');
       });
@@ -106,11 +108,11 @@ test.describe('critical frontend resilience matrix', () => {
       await page.route('**/api/v1/learner-dashboard', (route) => route.abort('internetdisconnected'));
 
       await page.reload();
-      await expect(page.getByRole('alert')).toContainText('Unable to load learner profile. Try again later.');
+      await expect(page.getByRole('alert')).toContainText('Не удалось загрузить портал. Попробуйте позже.');
 
       await page.unroute('**/api/v1/learner-dashboard');
       await page.reload();
-      await expect(page.getByRole('heading', { name: 'Главная' })).toBeVisible();
+      await expect(page.getByRole('region', { name: 'Общий прогресс' })).toBeVisible();
       expect(pageErrors).toEqual([]);
     });
 
@@ -123,7 +125,7 @@ test.describe('critical frontend resilience matrix', () => {
       await page.route('**/api/v1/learner-dashboard', () => new Promise(() => undefined));
 
       await page.reload();
-      await expect(page.getByRole('alert')).toContainText('Unable to load learner profile. Try again later.', { timeout: 35_000 });
+      await expect(page.getByRole('alert')).toContainText('Не удалось загрузить портал. Попробуйте позже.', { timeout: 35_000 });
       expect(pageErrors).toEqual([]);
       await page.unroute('**/api/v1/learner-dashboard');
     });

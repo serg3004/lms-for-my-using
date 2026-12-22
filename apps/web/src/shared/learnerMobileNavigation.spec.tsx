@@ -3,7 +3,7 @@ import '../i18n/index.js';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { LearnerPageLayout } from './learnerLayout.js';
+import { LearnerPageLayout } from './learnerPageLayout.js';
 
 describe('LearnerPageLayout mobile navigation', () => {
   it('renders four primary destinations and identifies a nested active route', () => {

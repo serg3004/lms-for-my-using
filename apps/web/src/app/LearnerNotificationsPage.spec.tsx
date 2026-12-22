@@ -47,7 +47,7 @@ describe('LearnerNotificationsPage', () => {
 
     expect(html).toContain('Safety');
     expect(html).toContain('Fire');
-    expect(html).toContain('notification-center__row--unread');
+    expect(html).toContain('data-unread="true"');
     expect(html).toContain('Отметить все как прочитанные');
   });
 });

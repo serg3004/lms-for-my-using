@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { listMyAssessments } from '../shared/api/assessments.js';
 import { listCourses } from '../shared/api/courses.js';
 import type { AssessmentSummary } from '../shared/api/types.js';
+import { AdminPageHeader } from '../shared/adminPage.js';
+import { ButtonLink, CARD, GRID } from '../shared/portalUi.js';
 import { PageState } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 
@@ -102,196 +104,71 @@ export function LearnerAssessmentsPage() {
     );
   }
 
-  const { rows } = loadState.data;
-  const availableCount = rows.filter((r) => !r.completed).length;
-  const completedCount = rows.filter((r) => r.completed).length;
-  const bestScores = rows.map((r) => r.bestPercentage).filter((v): v is number => v !== null);
-  const bestScore = bestScores.length > 0 ? Math.max(...bestScores) : null;
+  const chip = (text: string, tone: 'warn' | 'neutral' | 'ok') => (
+    <span style={{ background: tone === 'warn' ? 'var(--color-warning-bg)' : tone === 'ok' ? 'var(--color-success-bg)' : 'var(--color-surface-muted)', borderRadius: 999, padding: '3px 10px', fontSize: 12, fontWeight: 800 }}>{text}</span>
+  );
+  const field = { border: `1px solid ${COLORS.border}`, background: COLORS.surface, borderRadius: 10, padding: '9px 12px', width: 'auto', color: COLORS.text } as const;
 
   return (
     <>
-      <div style={{ marginBottom: '22px' }}>
-        <div
-          style={{
-            color: COLORS.primary,
-            fontSize: '12px',
-            fontWeight: 800,
-            textTransform: 'uppercase',
-            letterSpacing: '0.1em',
-            marginBottom: '8px',
-          }}
-        >
-          {t('assessments.eyebrow')}
-        </div>
-        <h1 style={{ margin: 0, fontSize: '38px', fontWeight: 800, color: COLORS.text, lineHeight: 1.2 }}>
-          {t('assessments.title')}
-        </h1>
-        <a href="/learn/assessment-reviews">{t('assessmentReview.title')}</a>
-        <p style={{ margin: '10px 0 0', color: COLORS.muted, fontSize: '15px', maxWidth: '760px', lineHeight: 1.6 }}>
-          {t('assessments.subtitle')}
-        </p>
-      </div>
+      <AdminPageHeader
+        eyebrow={t('portal.eyebrow')}
+        subtitle={<>{t('portal.tests.subtitle')} <a href="/learn/assessment-reviews" style={{ textDecoration: 'underline' }}>{t('assessmentReview.title')}</a></>}
+        title={t('portal.tests.title')}
+      />
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '16px', marginBottom: '22px' }}>
-        {[
-          { value: availableCount, label: t('assessments.statsAvailable') },
-          { value: completedCount, label: t('assessments.statsCompleted') },
-          { value: bestScore !== null ? `${bestScore}%` : '—', label: t('assessments.statsBest') },
-        ].map((s, i) => (
-          <div key={i} style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: '14px', padding: '18px' }}>
-            <strong style={{ display: 'block', fontSize: '28px', color: COLORS.text }}>{s.value}</strong>
-            <span style={{ color: COLORS.muted, fontSize: '13px' }}>{s.label}</span>
-          </div>
-        ))}
-      </div>
-
-      <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '18px', alignItems: 'center' }}>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '0 0 16px', alignItems: 'center' }}>
         <input
-          type="search"
-          value={query}
+          aria-label={t('assessments.searchPlaceholder')}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('assessments.searchPlaceholder')}
-          style={{ flex: 1, minWidth: '220px', border: `1px solid ${COLORS.border}`, background: COLORS.soft, borderRadius: '12px', padding: '11px 13px' }}
+          style={{ ...field, flex: 1, minWidth: 220 }}
+          type="search"
+          value={query}
         />
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-          style={{ border: `1px solid ${COLORS.border}`, background: COLORS.surface, borderRadius: '12px', padding: '11px 13px' }}
-        >
+        <select aria-label={t('assessments.filterAll')} onChange={(e) => setStatusFilter(e.target.value as StatusFilter)} style={field} value={statusFilter}>
           <option value="all">{t('assessments.filterAll')}</option>
           <option value="available">{t('assessments.filterAvailable')}</option>
           <option value="inProgress">{t('assessments.attemptsHistoryInProgress')}</option>
           <option value="pendingReview">{t('assessmentReview.pending')}</option>
           <option value="completed">{t('assessments.filterCompleted')}</option>
         </select>
-        <select
-          value={courseFilter}
-          onChange={(e) => setCourseFilter(e.target.value)}
-          style={{ border: `1px solid ${COLORS.border}`, background: COLORS.surface, borderRadius: '12px', padding: '11px 13px' }}
-        >
+        <select aria-label={t('assessments.filterAllCourses')} onChange={(e) => setCourseFilter(e.target.value)} style={field} value={courseFilter}>
           <option value="all">{t('assessments.filterAllCourses')}</option>
           <option value="standalone">{t('assessments.standalone.label')}</option>
-          {courseOptions.map(([id, title]) => (
-            <option key={id} value={id}>
-              {title}
-            </option>
-          ))}
+          {courseOptions.map(([id, title]) => <option key={id} value={id}>{title}</option>)}
         </select>
       </div>
 
       {filteredRows.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '50px', background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: '20px' }}>
-          <strong style={{ display: 'block', fontSize: '22px', margin: '10px 0 6px', color: COLORS.text }}>
-            {t('assessments.empty')}
-          </strong>
-          <span style={{ color: COLORS.muted }}>{t('assessments.emptyHint')}</span>
+        <div style={{ textAlign: 'center', padding: 40, background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 16 }}>
+          <strong>{t('assessments.empty')}</strong>
+          <p style={{ color: COLORS.muted, margin: '8px 0 0' }}>{t('assessments.emptyHint')}</p>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '18px' }}>
+        <div style={GRID}>
           {filteredRows.map((row) => {
             const { assessment } = row;
-            const badgeBg = row.completed ? COLORS.successSoft : COLORS.primarySoft;
-            const badgeColor = row.completed ? COLORS.success : COLORS.primary;
-            const badgeLabel = row.completed ? t('assessments.statusCompleted')
-              : row.inProgress ? t('assessments.attemptsHistoryInProgress')
-                : row.pendingReview ? t('assessmentReview.pending') : t('assessments.statusAvailable');
-            const attemptsRemaining = assessment.maxAttempts == null ? null : Math.max(assessment.maxAttempts - row.attemptsUsed, 0);
-
+            const survey = assessment.mode === 'survey';
+            const taken = row.bestPercentage !== null || row.completed;
+            const actionHref = getAssessmentHref(assessment.id) + (assessment.courseId === null || row.inProgress ? '/take' : '');
+            const detailsHref = assessment.courseId ? getAssessmentHref(assessment.id) : row.lastCompletedAttemptId ? `/learn/attempts/${encodeURIComponent(row.lastCompletedAttemptId)}` : null;
+            const canRetake = !survey && (assessment.maxAttempts == null || row.attemptsUsed < assessment.maxAttempts);
+            const actionLabel = row.inProgress ? t('portal.tests.resume') : taken ? t('portal.tests.retake') : t('portal.tests.take');
             return (
-              <article
-                key={assessment.id}
-                style={{
-                  background: COLORS.surface,
-                  border: `1px solid ${COLORS.border}`,
-                  borderRadius: '20px',
-                  padding: '22px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  boxShadow: '0 10px 28px rgba(23,32,51,.07)',
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-                  <div style={{ width: '44px', height: '44px', borderRadius: '14px', display: 'grid', placeItems: 'center', background: COLORS.primarySoft, color: COLORS.primary, fontWeight: 900 }}>
-                    {row.completed ? '★' : '✓'}
-                  </div>
-                  <span style={{ borderRadius: '999px', padding: '7px 10px', fontSize: '12px', fontWeight: 800, background: badgeBg, color: badgeColor }}>
-                    {badgeLabel}
-                  </span>
+              <article key={assessment.id} style={{ ...CARD, padding: 16, display: 'grid', gap: 10, alignContent: 'start' }}>
+                <h3 style={{ margin: 0, fontSize: 15 }}>{assessment.title}</h3>
+                {row.courseTitle ? <span style={{ color: COLORS.muted, fontSize: 12 }}>{row.courseTitle}</span> : null}
+                {survey ? <span style={{ color: COLORS.muted, fontSize: 12 }}>{t('assessments.survey.label')}</span> : null}
+                {row.dueAt ? <span style={{ fontSize: 12 }}>{t('portal.tests.due', { date: new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short' }).format(new Date(row.dueAt)) })}</span> : null}
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', fontSize: 12 }}>
+                  {row.pendingReview ? chip(t('portal.tests.pending'), 'neutral')
+                    : survey ? chip(row.completed ? t('portal.tests.answered') : t('portal.tests.notTaken'), row.completed ? 'ok' : 'neutral')
+                      : row.bestPercentage !== null ? chip(t('portal.tests.best', { n: row.bestPercentage }), 'warn') : chip(t('portal.tests.notTaken'), 'neutral')}
+                  {survey ? null : <span style={{ color: COLORS.muted }}>{t('portal.tests.passing', { n: assessment.passingScore })}</span>}
                 </div>
-
-                <h2 style={{ fontSize: '19px', margin: '0 0 6px', color: COLORS.text, fontWeight: 800 }}>{assessment.title}</h2>
-                {assessment.mode === 'survey' && <div style={{ color: COLORS.muted, fontSize: '13px' }}>{t('assessments.survey.label')}</div>}
-                {row.dueAt && <div>{t('assessments.standalone.dueLabel', { date: new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(row.dueAt)) })}</div>}
-                {row.courseTitle ? (
-                  <div style={{ color: COLORS.muted, fontSize: '13px', marginBottom: '14px' }}>
-                    {t('assessments.courseLabel', { course: row.courseTitle })}
-                  </div>
-                ) : null}
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '18px' }}>
-                  {row.completed ? (
-                    <>
-                      <div style={{ padding: '11px', background: COLORS.soft, borderRadius: '12px' }}>
-                        <span style={{ display: 'block', color: COLORS.muted, fontSize: '11px', marginBottom: '4px' }}>
-                          {t('assessments.metaResult')}
-                        </span>
-                        <strong style={{ fontSize: '14px', color: COLORS.text }}>{assessment.mode === 'survey' ? t('assessments.survey.answered') : `${row.bestPercentage}%`}</strong>
-                      </div>
-                      <div style={{ padding: '11px', background: COLORS.soft, borderRadius: '12px' }}>
-                        <span style={{ display: 'block', color: COLORS.muted, fontSize: '11px', marginBottom: '4px' }}>
-                          {t('assessments.metaAttempt')}
-                        </span>
-                        <strong style={{ fontSize: '14px', color: COLORS.text }}>
-                          {row.attemptsUsed}{assessment.maxAttempts != null ? ` ${t('assessments.of')} ${assessment.maxAttempts}` : ''}
-                        </strong>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div style={{ padding: '11px', background: COLORS.soft, borderRadius: '12px' }}>
-                        <span style={{ display: 'block', color: COLORS.muted, fontSize: '11px', marginBottom: '4px' }}>
-                          {t('assessments.metaQuestions')}
-                        </span>
-                        <strong style={{ fontSize: '14px', color: COLORS.text }}>{row.questionCount}</strong>
-                      </div>
-                      <div style={{ padding: '11px', background: COLORS.soft, borderRadius: '12px' }}>
-                        <span style={{ display: 'block', color: COLORS.muted, fontSize: '11px', marginBottom: '4px' }}>
-                          {t('assessments.metaAttemptsLeft')}
-                        </span>
-                        <strong style={{ fontSize: '14px', color: COLORS.text }}>{attemptsRemaining ?? '∞'}</strong>
-                      </div>
-                      {assessment.mode === 'survey' ? null : <div style={{ padding: '11px', background: COLORS.soft, borderRadius: '12px' }}>
-                        <span style={{ display: 'block', color: COLORS.muted, fontSize: '11px', marginBottom: '4px' }}>
-                          {t('assessments.metaPassingScore')}
-                        </span>
-                        <strong style={{ fontSize: '14px', color: COLORS.text }}>{assessment.passingScore}%</strong>
-                      </div>}
-                    </>
-                  )}
-                </div>
-
-                {row.completed && row.bestPercentage !== null && assessment.mode !== 'survey' ? (
-                  <div style={{ height: '9px', background: 'var(--color-surface-muted)', borderRadius: '999px', overflow: 'hidden', marginBottom: '18px' }}>
-                    <div style={{ width: `${row.bestPercentage}%`, height: '100%', background: COLORS.success, borderRadius: '999px' }} />
-                  </div>
-                ) : null}
-
-                <div style={{ marginTop: 'auto', display: 'flex', gap: '10px' }}>
-                  {(assessment.courseId || row.lastCompletedAttemptId) && <a
-                    href={assessment.courseId ? getAssessmentHref(assessment.id) : `/learn/attempts/${encodeURIComponent(row.lastCompletedAttemptId!)}`}
-                    style={{ flex: 1, border: `1px solid ${COLORS.border}`, background: COLORS.surface, borderRadius: '12px', padding: '11px 14px', fontWeight: 800, fontSize: '14px', textAlign: 'center', textDecoration: 'none', color: COLORS.text }}
-                  >
-                    {t('assessments.actionDetails')}
-                  </a>}
-                  {!row.completed && (
-                    <a
-                      href={getAssessmentHref(assessment.id) + (assessment.courseId === null || row.inProgress ? '/take' : '')}
-                      style={{ flex: 1, border: `1px solid ${COLORS.primary}`, background: COLORS.primary, borderRadius: '12px', padding: '11px 14px', fontWeight: 800, fontSize: '14px', textAlign: 'center', textDecoration: 'none', color: '#fff' }}
-                    >
-                      {t(row.inProgress ? 'assessments.resumeAttempt' : 'assessments.actionStart')}
-                    </a>
-                  )}
-                </div>
+                {(!row.completed || canRetake) && !row.pendingReview ? <ButtonLink block href={actionHref} primary>{actionLabel}</ButtonLink> : null}
+                {detailsHref ? <a href={detailsHref} style={{ fontSize: 13, textAlign: 'center' }}>{t('portal.tests.details')}</a> : null}
               </article>
             );
           })}

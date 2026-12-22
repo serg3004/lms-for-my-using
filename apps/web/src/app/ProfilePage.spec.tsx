@@ -12,7 +12,7 @@ vi.mock('../shared/adminPage.js', () => ({ AdminPageLayout: ({ children }: { chi
 vi.mock('../shared/managerLayout.js', () => ({ ManagerPageLayout: ({ children }: { children: unknown }) => <div data-frame="manager">{children as never}</div> }));
 vi.mock('../shared/instructorLayout.js', () => ({ InstructorPageLayout: ({ children }: { children: unknown }) => <div data-frame="instructor">{children as never}</div> }));
 vi.mock('../shared/mentorLayout.js', () => ({ MentorPageLayout: ({ children }: { children: unknown }) => <div data-frame="mentor">{children as never}</div> }));
-vi.mock('../shared/learnerLayout.js', () => ({ LearnerPageLayout: ({ children }: { children: unknown }) => <div data-frame="learner">{children as never}</div> }));
+vi.mock('../shared/learnerPageLayout.js', () => ({ LearnerPageLayout: ({ children }: { children: unknown }) => <div data-frame="learner">{children as never}</div> }));
 
 import { ProfilePage } from './ProfilePage.js';
 

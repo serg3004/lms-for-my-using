@@ -13,13 +13,13 @@ test.describe('learner sidebar stays in place while the page scrolls (PR 452)', 
       });
       await page.goto('/learn/checklists');
       await expect(page.getByText('Лист 13').first()).toBeVisible();
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
-      const box = await page.locator('.learner-sidebar').evaluate((el) => { const r = el.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; });
+      // The portal shares the admin shell: the content scrolls inside its own area, the menu never moves.
+      await page.locator('.admin-shell').evaluate((el) => { el.scrollTop = el.scrollHeight; });
+      expect(await page.locator('.admin-shell').evaluate((el) => el.scrollTop)).toBeGreaterThan(200);
+      const box = await page.locator('.admin-sidebar').evaluate((el) => { const r = el.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; });
       expect(box.top).toBe(0);
       expect(box.bottom).toBe(height);
-      // One vertical scrollbar (the window) and no sideways scrolling.
-      expect(await page.evaluate(() => getComputedStyle(document.body).overflowY)).toBe('visible');
+      // No sideways scrolling.
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     });
   }
@@ -39,12 +39,12 @@ test.describe('sidebar collapse and phone frame (PR 568)', () => {
 
   test('on a desktop the menu collapses to icons, keeps names for assistive technology and remembers the choice', async ({ page }) => {
     await open(page, 1280);
-    const sidebar = page.locator('.learner-sidebar');
+    const sidebar = page.locator('.admin-sidebar');
     expect((await sidebar.boundingBox())!.width).toBeGreaterThan(200);
     await page.getByRole('button', { name: 'Свернуть меню' }).click();
     await expect(page.getByRole('button', { name: 'Развернуть меню' })).toHaveAttribute('aria-pressed', 'true');
     expect((await sidebar.boundingBox())!.width).toBeLessThan(100);
-    const link = page.locator('.learner-sidebar__link').first();
+    const link = page.locator('.admin-sidebar .admin-nav-link').first();
     await expect(link).toHaveAttribute('title', /.+/);
     expect(await link.evaluate((element) => element.textContent?.trim().length)).toBeGreaterThan(0);
     await page.reload();

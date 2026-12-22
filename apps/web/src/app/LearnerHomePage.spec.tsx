@@ -3,7 +3,7 @@ import '../i18n/index.js';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../shared/session.js', () => ({ useSession: () => ({
+vi.mock('../shared/session.js', () => ({ useOptionalSession: () => null, useSession: () => ({
   currentUser: { id: 'u1', organizationId: 'o1', email: 'alex@example.com', firstName: 'Alex', lastName: 'Learner', middleName: null, position: null, shift: null, phone: null, status: 'active', locale: 'ru', timezone: 'UTC', roles: ['learner'] },
   status: 'authenticated', refreshUser: vi.fn(),
 }) }));
@@ -12,12 +12,11 @@ const loadedState = {
   status: 'loaded',
   data: {
     firstName: 'Alex',
-    coursesCount: 3,
-    pendingAssignmentsCount: 2,
-    availableAssessmentsCount: 1,
+    lastName: 'Learner',
     certificatesCount: 4,
-    continueLearning: [
-      { courseId: 'course-1', title: 'Основы безопасности', completedLessons: 2, totalLessons: 5 },
+    courses: [
+      { id: 'course-1', title: 'Основы безопасности', description: null, percentage: 40, completedLessons: 2, totalLessons: 5, isCompleted: false, dueAt: null, status: 'progress', colorIndex: 0 },
+      { id: 'course-2', title: 'Курс по этике', description: null, percentage: 100, completedLessons: 3, totalLessons: 3, isCompleted: true, dueAt: null, status: 'done', colorIndex: 1 },
     ],
     upcomingDeadlines: [{ id: 'assignment-1', title: 'Курс по этике', dueAt: '2026-12-01T00:00:00.000Z' }],
     recentActivity: [{ key: 'lesson-1', date: '2026-01-01T00:00:00.000Z', message: 'Завершён урок «Введение»' }],
@@ -28,11 +27,9 @@ const emptyState = {
   status: 'loaded',
   data: {
     firstName: 'Alex',
-    coursesCount: 0,
-    pendingAssignmentsCount: 0,
-    availableAssessmentsCount: 0,
+    lastName: '',
     certificatesCount: 0,
-    continueLearning: [],
+    courses: [],
     upcomingDeadlines: [],
     recentActivity: [],
   },
@@ -100,9 +97,8 @@ describe('LearnerHomePage', () => {
     expect(html).toContain('Основы безопасности');
     expect(html).toContain('Курс по этике');
     expect(html).toContain('Завершён урок «Введение»');
-    expect(html).toContain('>3<');
-    expect(html).toContain('>2<');
-    expect(html.indexOf('Основы безопасности')).toBeLessThan(html.indexOf('>3<'));
+    expect(html).toContain('>4<');
+    expect(html).toContain('href="/learn/courses/course-1"');
   });
 
   it('highlights overdue work and keeps it in the action area', () => {
@@ -121,7 +117,7 @@ describe('LearnerHomePage', () => {
 
     const html = renderToStaticMarkup(<LearnerHomePage />);
 
-    expect(html).toContain('learner-dashboard__deadline--overdue');
+    expect(html).toContain('border-color:var(--color-danger)');
     expect(html).toContain('Просрочено с');
     expect(html).toContain('href="/learn/assignments/assignment-overdue"');
   });
@@ -131,7 +127,7 @@ describe('LearnerHomePage', () => {
 
     const html = renderToStaticMarkup(<LearnerHomePage />);
 
-    expect(html).toContain('Пока нет начатых курсов.');
+    expect(html).toContain('Вам пока не назначено курсов.');
     expect(html).toContain('Нет предстоящих дедлайнов.');
     expect(html).toContain('Активности пока нет.');
   });

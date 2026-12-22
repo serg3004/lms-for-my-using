@@ -416,9 +416,8 @@
    "steps": "«Мои тесты» → пройти",
    "expected": "результат, правильные ответы по правилам теста, попытка сохранена",
    "reference": "есть",
-   "coveredBy": "assessment-learner-screens.spec.ts",
-   "full": false,
-   "pendingPr": "27.22"
+   "coveredBy": "portal-learner.spec.ts",
+   "full": true
   },
   {
    "id": "S-64",
@@ -502,7 +501,8 @@
    "steps": "«Мои курсы» → урок → «Отметить пройденным»",
    "expected": "прогресс растёт, при завершении выдан сертификат, виден в «Сертификаты»",
    "reference": "есть",
-   "pendingPr": "27.22"
+   "coveredBy": "portal-learner.spec.ts",
+   "full": true
   },
   {
    "id": "S-81",
@@ -512,7 +512,8 @@
    "steps": "«Уведомления»",
    "expected": "список из назначений и сроков; прочитанное отмечается",
    "reference": "есть",
-   "pendingPr": "27.22"
+   "coveredBy": "portal-learner.spec.ts",
+   "full": true
   },
   {
    "id": "S-82",
@@ -522,7 +523,8 @@
    "steps": "«Материалы» → открыть положение",
    "expected": "материал открывается, прочтение не нужно отмечать вручную",
    "reference": "есть",
-   "pendingPr": "27.22"
+   "coveredBy": "portal-learner.spec.ts",
+   "full": true
   }
  ]
 }
