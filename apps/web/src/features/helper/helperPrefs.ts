@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
 import { updateCurrentUserPreferences } from '../../shared/api/auth.js';
 
 /** What stays on the device: where the helper stands and whether motion is wanted (it depends on the screen and the system setting). */
-type HelperDevice = { pos: { x: number; y: number } | null; motion: boolean };
+type HelperDevice = { pos: { x: number; y: number } | null; motion: boolean; phone: boolean };
 type HelperState = HelperPrefs & HelperDevice;
 
 const PREFS_KEY = 'lms.helperPrefs';
@@ -21,7 +21,7 @@ function load(): HelperState {
   const prefs = helperPrefsSchema.safeParse(readJson(PREFS_KEY));
   const device = readJson(DEVICE_KEY) as Partial<HelperDevice> | null;
   const pos = device?.pos && typeof device.pos.x === 'number' && typeof device.pos.y === 'number' ? { x: Math.min(1, Math.max(0, device.pos.x)), y: Math.min(1, Math.max(0, device.pos.y)) } : null;
-  return { ...(prefs.success ? prefs.data : defaultHelperPrefs), pos, motion: device?.motion !== false };
+  return { ...(prefs.success ? prefs.data : defaultHelperPrefs), pos, motion: device?.motion !== false, phone: device?.phone === true };
 }
 
 let state: HelperState = load();
@@ -30,8 +30,8 @@ let syncing = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 const split = (value: HelperState): { prefs: HelperPrefs; device: HelperDevice } => {
-  const { pos, motion, ...prefs } = value;
-  return { prefs, device: { pos, motion } };
+  const { pos, motion, phone, ...prefs } = value;
+  return { prefs, device: { pos, motion, phone } };
 };
 
 function commit(next: HelperState, send: boolean) {
@@ -52,7 +52,7 @@ export const useHelper = (): HelperState => useSyncExternalStore((listener) => {
 
 /** Changes the choice; what belongs to the profile is saved there, the position and motion stay on the device. */
 export function updateHelper(patch: Partial<HelperState>) {
-  const profileKeys = Object.keys(patch).some((key) => key !== 'pos' && key !== 'motion');
+  const profileKeys = Object.keys(patch).some((key) => key !== 'pos' && key !== 'motion' && key !== 'phone');
   commit({ ...state, ...patch }, profileKeys);
 }
 
@@ -62,3 +62,13 @@ export function adoptProfileHelper(helper: HelperPrefs | undefined) {
   if (helper) commit({ ...state, ...helper }, false);
 }
 export function stopHelperSync() { syncing = false; clearTimeout(timer); }
+
+const NARROW = '(max-width: 720px)';
+/** On a phone the helper would stand over the buttons of the page, so it is off there until the person turns it on for this device. */
+export function useNarrowScreen(): boolean {
+  return useSyncExternalStore(
+    (listener) => { const query = typeof window.matchMedia === 'function' ? window.matchMedia(NARROW) : null; query?.addEventListener?.('change', listener); return () => query?.removeEventListener?.('change', listener); },
+    () => (typeof window.matchMedia === 'function' ? window.matchMedia(NARROW).matches : false),
+    () => false,
+  );
+}

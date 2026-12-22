@@ -3,7 +3,7 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Dialog } from '../../shared/ui.js';
-import { updateHelper, useHelper } from './helperPrefs.js';
+import { updateHelper, useHelper, useNarrowScreen } from './helperPrefs.js';
 import { Mascot } from './mascots.js';
 import { playSound } from './sound.js';
 
@@ -14,6 +14,7 @@ export function HelperSettingsDialog({ open, onClose }: { open: boolean; onClose
   const { t } = useTranslation();
   const titleId = useId();
   const helper = useHelper();
+  const narrow = useNarrowScreen();
 
   return (
     <Dialog className="hp-dialog hp-dialog--wide" labelledBy={titleId} onClose={onClose} open={open}>
@@ -33,7 +34,7 @@ export function HelperSettingsDialog({ open, onClose }: { open: boolean; onClose
           ))}
         </div>
         <div className="hp-row">
-          <label className="hp-check"><input checked={helper.show} onChange={(event) => updateHelper({ show: event.target.checked })} type="checkbox" />{t('helper.show')}</label>
+          <label className="hp-check"><input checked={narrow ? helper.show && helper.phone : helper.show} onChange={(event) => (narrow ? updateHelper(event.target.checked ? { show: true, phone: true } : { phone: false }) : updateHelper({ show: event.target.checked }))} type="checkbox" />{t('helper.show')}</label>
           <label className="hp-range">{t('helper.size')}
             <input max={Math.round(HELPER_SIZE.max * 100)} min={Math.round(HELPER_SIZE.min * 100)} onChange={(event) => updateHelper({ size: Number(event.target.value) / 100 })} type="range" value={Math.round(helper.size * 100)} />
           </label>

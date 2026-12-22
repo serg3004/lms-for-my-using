@@ -34,8 +34,16 @@ describe('helper choice (stage 27.20)', () => {
     updateHelper({ pos: { x: 0.2, y: 0.3 }, motion: false });
     vi.advanceTimersByTime(1000);
     expect(update).not.toHaveBeenCalled();
-    expect(JSON.parse(localStorage.getItem('lms.helperDevice')!)).toEqual({ pos: { x: 0.2, y: 0.3 }, motion: false });
+    expect(JSON.parse(localStorage.getItem('lms.helperDevice')!)).toEqual({ pos: { x: 0.2, y: 0.3 }, motion: false, phone: false });
     expect(localStorage.getItem('lms.helperPrefs')).not.toContain('pos');
+  });
+
+  it('keeps the phone switch on the device only', () => {
+    adoptProfileHelper(undefined);
+    updateHelper({ phone: true });
+    vi.advanceTimersByTime(1000);
+    expect(update).not.toHaveBeenCalled();
+    expect(JSON.parse(localStorage.getItem('lms.helperDevice')!).phone).toBe(true);
   });
 
   it('lets the profile win over the device and survives a failed save', async () => {

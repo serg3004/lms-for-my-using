@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useOptionalSession } from '../../shared/session.js';
 import { playClickEffect } from './effects.js';
-import { adoptProfileHelper, getHelperState, stopHelperSync, updateHelper, useHelper } from './helperPrefs.js';
+import { adoptProfileHelper, getHelperState, stopHelperSync, updateHelper, useHelper, useNarrowScreen } from './helperPrefs.js';
 import { Mascot, type Mood } from './mascots.js';
 import { playSound, setSoundMix } from './sound.js';
 
@@ -19,6 +19,7 @@ export function HelperLayer() {
   const { t } = useTranslation();
   const session = useOptionalSession();
   const helper = useHelper();
+  const narrow = useNarrowScreen();
   const user = session?.currentUser ?? null;
   const box = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; left: number; top: number; moved: boolean } | null>(null);
@@ -112,7 +113,7 @@ export function HelperLayer() {
     ? { left: `${Math.max(MARGIN, Math.min(window.innerWidth - width - MARGIN, helper.pos.x * window.innerWidth))}px`, top: `${Math.max(MARGIN, Math.min(window.innerHeight - width * 1.1 - MARGIN, helper.pos.y * window.innerHeight))}px` }
     : { right: 'max(12px, env(safe-area-inset-right, 0px))', bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))' };
 
-  return helper.show ? (
+  return helper.show && (!narrow || helper.phone) ? (
     <div className="hp-mascot" ref={box} style={{ position: 'fixed', zIndex: 50, display: 'flex', alignItems: 'flex-end', flexDirection: 'row-reverse', gap: 6, pointerEvents: 'none', ...place }}>
       <button
         aria-label={t('helper.label', { name })}
@@ -128,7 +129,7 @@ export function HelperLayer() {
       >
         <Mascot id={helper.mascot} mood={said?.mood ?? 'happy'} />
       </button>
-      <div aria-live="polite" className={`hp-bubble${said ? ' hp-bubble--on' : ''}`} role="status">{said?.text ?? ''}</div>
+      <div aria-live="polite" className={`hp-bubble${said ? ' hp-bubble--on' : ''}`}>{said?.text ?? ''}</div>
     </div>
   ) : null;
 }
