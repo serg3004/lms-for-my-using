@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { CourseCompletion, CourseSummary } from '../shared/api/types.js';
-import { mergeCourseProgress } from './LearnerCoursesPage.js';
+import { mergeCourseProgress } from './portalCourses.js';
 
 function makeCourse(overrides: Partial<CourseSummary> = {}): CourseSummary {
   return {

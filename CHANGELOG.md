@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1315 · Changed · Портал ученика по новому образцу
+
+- RU · Кабинет ученика переделан: общее меню и верхняя панель, «Мой портал» с кольцом прогресса и кнопкой «Продолжить», карточки в «Моих курсах», «Моих тестах» и «Сертификатах», материалы всех курсов с поиском и понятные «Уведомления».
+- EN · The learner's portal is rebuilt: shared menu and top bar, «My portal» with a progress ring and a «Continue» button, cards in «My courses», «My tests» and «Certificates», materials of all courses with search and clearer «Notifications».
+- KK · Оқушы кабинеті жаңартылды: ортақ мәзір мен жоғарғы панель, прогресс шеңбері және «Жалғастыру» түймесі бар «Менің порталым», «Курстарым», «Тесттерім» және «Сертификаттар» карточкалары, іздеуі бар барлық курс материалдары және түсінікті «Хабарламалар».
+- ZH · 学员门户已重做：统一的菜单和顶栏，带进度环和“继续”按钮的“我的门户”，“我的课程”“我的测验”“证书”卡片，可搜索的全部课程资料，以及更清晰的“通知”。
+
 ## PR 1314 · Fixed · Окна «Новое пространство» и «Управление»
 
 - RU · Окна создания и правки пространства стали по размеру окна: текст больше не прилипает к краю, лишней горизонтальной прокрутки нет.

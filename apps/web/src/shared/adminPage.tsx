@@ -26,17 +26,20 @@ export type AdminNavItem = {
   isCurrent?: boolean;
 };
 
-type AdminSidebarNavItem = {
+export type AdminSidebarNavItem = {
   label: string;
   href: string;
+  /** Active only on exactly this route (the portal home). */
+  exact?: boolean;
   /** Extra path prefixes (besides `href` itself) that should mark this sidebar link as active. */
   activePrefixes?: readonly string[];
 };
 
-type AdminSidebarSection = {
+export type AdminSidebarSection = {
   id: string;
   label: string;
   items: readonly AdminSidebarNavItem[];
+  defaultOpen?: boolean;
 };
 
 /** Routes grouped under the single "Organizational structure" sidebar entry and its in-page tabs. */
@@ -158,7 +161,7 @@ function matchesPath(pathname: string, prefix: string): boolean {
 
 /** Active by route: the item's own route or any route nested under it (the dashboard only exactly). */
 function isAdminItemActive(item: AdminSidebarNavItem, pathname: string): boolean {
-  if (item.href === '/admin') return pathname === '/admin';
+  if (item.href === '/admin' || item.exact) return pathname === item.href;
   return [item.href, ...(item.activePrefixes ?? [])].some((prefix) => matchesPath(pathname, prefix));
 }
 
@@ -200,6 +203,16 @@ export function buildAdminBreadcrumbs(t: TFunction, pathname: string, navItems: 
   return navItems.map((item) => ({ label: item.label, href: item.href }));
 }
 
+/** The portal shows the page name: its menu entry, and for a page opened from it (a course, a test) the entry as a link first. */
+function buildPortalCrumbs(t: TFunction, sections: readonly AdminSidebarSection[], pathname: string, navItems: readonly AdminNavItem[]): AdminBreadcrumb[] {
+  const items = sections.flatMap((section) => section.items).filter((item) => isAdminItemActive(item, pathname));
+  const item = items.sort((a, b) => b.href.length - a.href.length)[0];
+  if (!item) return navItems.map((entry) => ({ label: entry.label, href: entry.href }));
+  if (pathname === item.href) return [{ label: item.label }];
+  const page = navItems[navItems.length - 1];
+  return [{ label: item.label, href: item.href }, { label: page && page.label !== item.label ? page.label : t('portal.shell.details') }];
+}
+
 function fullName(user: { firstName: string; lastName?: string | null }) {
   return [user.firstName, user.lastName].filter(Boolean).join(' ');
 }
@@ -211,7 +224,20 @@ type AdminPageLayoutProps = {
   currentUser?: { firstName: string; lastName?: string; email: string; organizationId?: string };
   /** Route used for active state and breadcrumbs; defaults to `window.location.pathname`. */
   currentPath?: string;
+  /** The learner portal reuses this shell with its own menu, home, role name and kiosk rules. */
+  portal?: PortalShell;
   children: ReactNode;
+};
+
+type PortalShell = {
+  sections: readonly AdminSidebarSection[];
+  homeHref: string;
+  roleLabel: string;
+  settingsHref: string;
+  /** A badge session: no space or role switching, a notice instead, and sign-out returns to the scan. */
+  kiosk?: boolean;
+  /** Extra navigation under the page (the phone bar). */
+  below?: ReactNode;
 };
 
 
@@ -310,6 +336,7 @@ export function AdminPageLayout({
   navItems,
   currentUser: currentUserProp,
   currentPath,
+  portal,
   children,
 }: AdminPageLayoutProps) {
   const { t } = useTranslation();
@@ -326,19 +353,21 @@ export function AdminPageLayout({
     } catch {
       /* ignore */
     }
-    window.location.href = '/login';
+    if (portal) session?.clearSession();
+    window.location.href = portal?.kiosk ? '/badge' : '/login';
   }
 
   const pathname = currentPath ?? (typeof window !== 'undefined' ? window.location.pathname : '');
   const currentHrefs = new Set(navItems.filter((item) => item.isCurrent).map((item) => item.href));
   const isSidebarItemActive = (item: AdminSidebarNavItem) =>
     isAdminItemActive(item, pathname) || currentHrefs.has(item.href);
-  const breadcrumbs = buildAdminBreadcrumbs(t, pathname, navItems);
-  const navSections = getAdminNav(t);
+  const navSections = portal?.sections ?? getAdminNav(t);
+  const breadcrumbs = portal ? buildPortalCrumbs(t, navSections, pathname, navItems) : buildAdminBreadcrumbs(t, pathname, navItems);
+  const roleLabel = portal?.roleLabel ?? t('admin.shell.role');
   const [groupChoice, setGroupChoice] = useState<Record<string, boolean>>(readGroupChoice);
   const sectionHasCurrent = (section: AdminSidebarSection) => section.items.some(isSidebarItemActive);
   // A section the person has not touched is open when it holds the current page (and the first one always).
-  const isGroupOpen = (section: AdminSidebarSection) => groupChoice[section.id] ?? (section.id === 'main' || sectionHasCurrent(section));
+  const isGroupOpen = (section: AdminSidebarSection) => groupChoice[section.id] ?? (section.defaultOpen === true || section.id === 'main' || sectionHasCurrent(section));
   const allOpen = navSections.every(isGroupOpen);
   function saveGroups(next: Record<string, boolean>) {
     setGroupChoice(next);
@@ -382,7 +411,7 @@ export function AdminPageLayout({
         ref={drawer.sidebarRef}
       >
         <div className="admin-sidebar-header">
-          <a className="admin-brand" href="/admin">
+          <a className="admin-brand" href={portal?.homeHref ?? '/admin'}>
             <span className="admin-brand__logo">{look.logoUrl ? <img alt="" height="28" src={look.logoUrl} style={{ borderRadius: 6, objectFit: 'contain' }} width="28" /> : <ShellIcon name={look.icon ?? 'cap'} />}</span>
             <span className="admin-brand__text">
               <span>{brandName}</span>
@@ -445,20 +474,20 @@ export function AdminPageLayout({
               <Avatar firstName={currentUser.firstName} lastName={currentUser.lastName ?? undefined} size="sm" />
               <div className="admin-sidebar-user__info">
                 <div className="admin-sidebar-user__name">{fullName(currentUser)}</div>
-                <div className="admin-sidebar-user__email" title={currentUser.email}>{t('admin.shell.role')}</div>
+                <div className="admin-sidebar-user__email" title={currentUser.email}>{roleLabel}</div>
               </div>
             </div>
           ) : null}
           <div className="admin-sidebar-footer__mobile-actions">
-            <AccountSwitcher />
+            {portal?.kiosk ? null : <AccountSwitcher />}
             <LanguageSwitcher />
-            <HelperButtons className="admin-sidebar-logout" />
+            {portal?.kiosk ? null : <HelperButtons className="admin-sidebar-logout" />}
             <button
               className="admin-sidebar-logout"
               onClick={() => { void handleLogout(); }}
               type="button"
             >
-              {t('nav.logout')}
+              {t(portal?.kiosk ? 'badge.kiosk.finish' : 'nav.logout')}
             </button>
           </div>
         </div>
@@ -493,19 +522,19 @@ export function AdminPageLayout({
           </ol>
         </nav>
         <div className="admin-topheader__actions">
-          <WorkspaceChip organizationId={currentUser?.organizationId} />
-          <ShellSearch sections={navSections} />
+          {portal ? null : <WorkspaceChip organizationId={currentUser?.organizationId} />}
+          {portal?.kiosk ? <span role="status">{t('badge.kiosk.notice')}</span> : <ShellSearch sections={navSections} />}
           {/* PR 302 review fix: was a static, non-interactive bell emoji -- admins (the primary
               recipients of e.g. checklist_session_observer_unavailable) never saw an in-app alert
               for their own notifications unless they happened to visit a /learn route. */}
           <NotificationBell />
-          <AccountSwitcher compact />
+          {portal?.kiosk ? null : <AccountSwitcher compact />}
           <LanguageSwitcher />
-          <HelperButtons />
-          {currentUser ? (
+          {portal?.kiosk ? null : <HelperButtons />}
+          {currentUser && !portal?.kiosk ? (
             <Menu
               align="end"
-              ariaLabel={`${fullName(currentUser)} ${t('admin.shell.role')}`.trim()}
+              ariaLabel={`${fullName(currentUser)} ${roleLabel}`.trim()}
               buttonClassName="shell-profile"
               className="shell-profile-menu"
               label={(
@@ -513,16 +542,16 @@ export function AdminPageLayout({
                   <Avatar decorative firstName={currentUser.firstName} lastName={currentUser.lastName ?? undefined} size="sm" />
                   <span className="shell-profile__text">
                     <span className="shell-profile__name">{fullName(currentUser)}</span>{' '}
-                    <span className="shell-profile__role">{t('admin.shell.role')}</span>
+                    <span className="shell-profile__role">{roleLabel}</span>
                   </span>
                 </>
               )}
             >
-              <a href="/admin/appearance" role="menuitem">{t('admin.shell.settings')}</a>
-              <button onClick={() => { void handleLogout(); }} role="menuitem" type="button">{t('nav.logout')}</button>
+              <a href={portal?.settingsHref ?? '/admin/appearance'} role="menuitem">{portal ? t('learner.profileTitle') : t('admin.shell.settings')}</a>
+              <button onClick={() => { void handleLogout(); }} role="menuitem" type="button">{t(portal?.kiosk ? 'badge.kiosk.finish' : 'nav.logout')}</button>
             </Menu>
           ) : (
-            <button className="admin-topheader__logout" onClick={() => { void handleLogout(); }} type="button">{t('nav.logout')}</button>
+            <button className="admin-topheader__logout" onClick={() => { void handleLogout(); }} style={portal?.kiosk ? { minHeight: 56, fontSize: '1.1rem' } : undefined} type="button">{t(portal?.kiosk ? 'badge.kiosk.finish' : 'nav.logout')}</button>
           )}
         </div>
       </header>
@@ -530,6 +559,7 @@ export function AdminPageLayout({
       <main className="admin-shell" id="main-content" tabIndex={-1}>
         <div className="admin-shell__inner">{children}<AuthorshipNote /></div>
       </main>
+      {portal?.below}
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
 import { InstructorPageLayout } from '../shared/instructorLayout.js';
-import { LearnerPageLayout } from '../shared/learnerLayout.js';
+import { LearnerPageLayout } from '../shared/learnerPageLayout.js';
 import { ManagerPageLayout } from '../shared/managerLayout.js';
 import { MentorPageLayout } from '../shared/mentorLayout.js';
 import { useSession } from '../shared/session.js';

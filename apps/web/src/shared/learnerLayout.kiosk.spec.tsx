@@ -21,7 +21,7 @@ vi.mock('./apiClient.js', async () => ({
 }));
 
 import { SESSION_ENDED_EVENT } from './apiClient';
-import { LearnerPageLayout } from './learnerLayout';
+import { LearnerPageLayout } from './learnerPageLayout';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: ReturnType<typeof createRoot> | undefined;

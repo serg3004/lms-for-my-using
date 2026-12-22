@@ -3,7 +3,7 @@ import { AdminPageLayout } from './adminPage.js';
 import type { ReactNode } from 'react';
 import { useOptionalSession } from './session.js';
 import { InstructorPageLayout } from './instructorLayout.js';
-import { LearnerPageLayout } from './learnerLayout.js';
+import { LearnerPageLayout } from './learnerPageLayout.js';
 import { ManagerPageLayout } from './managerLayout.js';
 import { MentorPageLayout } from './mentorLayout.js';
 

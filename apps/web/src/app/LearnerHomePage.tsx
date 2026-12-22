@@ -9,17 +9,12 @@ import type { LearnerDashboardSummary } from '../shared/api/learnerDashboard.js'
 import { useSession } from '../shared/session.js';
 import { getReadableTitle } from '../shared/displayLabels.js';
 import { getCourseLessonsHref } from '../shared/learnerRoutes.js';
-import { Card, PageState, ProgressBar, SectionHeader, StatCard, StatsGrid } from '../shared/ui.js';
+import { Avatar, Card, PageState, SectionHeader } from '../shared/ui.js';
+import { Bar, ButtonLink, CARD, CourseCard, GRID, PortalIcon } from '../shared/portalUi.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { PinnedChecklistStartButton } from './PinnedChecklistStartButton.js';
 import { PinnedChecklistTiles } from './PinnedChecklistTiles.js';
-
-type ContinueLearningItem = {
-  courseId: string;
-  title: string;
-  completedLessons: number;
-  totalLessons: number;
-};
+import { averageProgress, loadPortalCourses, pickContinueCourse, type PortalCourse } from './portalCourses.js';
 
 type DeadlineItem = {
   id: string;
@@ -36,25 +31,14 @@ type ActivityItem = {
 
 type DashboardData = {
   firstName: string;
-  coursesCount: number;
-  pendingAssignmentsCount: number;
-  availableAssessmentsCount: number;
+  lastName: string;
+  courses: PortalCourse[];
   certificatesCount: number;
-  continueLearning: ContinueLearningItem[];
   upcomingDeadlines: DeadlineItem[];
   recentActivity: ActivityItem[];
   // PR 354: optional so a failed catalog request (or an older payload) just hides the tiles.
   pinnedChecklists?: FreeChecklistSummary[];
 };
-
-function buildContinueLearning(summary: LearnerDashboardSummary): ContinueLearningItem[] {
-  return summary.continueLearning.map((item) => ({
-    courseId: item.courseId,
-    title: getReadableTitle(item.courseTitle, item.courseId),
-    completedLessons: item.completedLessons,
-    totalLessons: item.totalLessons,
-  }));
-}
 
 export function buildPriorityDeadlines(
   deadlines: LearnerDashboardSummary['upcomingDeadlines'],
@@ -89,26 +73,24 @@ export function LearnerHomePage() {
 
   const { state: loadState } = useAsyncData<DashboardData>(
     async () => {
-      const [summary, free] = await Promise.all([getLearnerDashboardSummary(), listFreeChecklists().catch(() => [] as FreeChecklistSummary[])]);
+      const [summary, free, courses] = await Promise.all([getLearnerDashboardSummary(), listFreeChecklists().catch(() => [] as FreeChecklistSummary[]), loadPortalCourses()]);
 
       return {
         firstName: currentUser!.firstName,
-        coursesCount: summary.coursesCount,
-        pendingAssignmentsCount: summary.pendingAssignmentsCount,
-        availableAssessmentsCount: summary.availableAssessmentsCount,
+        lastName: currentUser!.lastName ?? '',
+        courses,
         certificatesCount: summary.certificatesCount,
-        continueLearning: buildContinueLearning(summary),
         upcomingDeadlines: buildPriorityDeadlines(summary.upcomingDeadlines),
         recentActivity: buildRecentActivity(summary, t),
         pinnedChecklists: free.filter((checklist) => checklist.pinned),
       };
     },
     [currentUser, t],
-    { unauthenticated: t('learner.sessionExpired'), error: t('learner.loadError') },
+    { unauthenticated: t('portal.home.sessionExpired'), error: t('portal.home.loadError') },
   );
 
   if (loadState.status === 'loading') {
-    return <PageState message={t('learner.loading')} variant="loading" />;
+    return <PageState message={t('portal.home.loading')} variant="loading" />;
   }
 
   if (loadState.status === 'unauthenticated') {
@@ -126,88 +108,77 @@ export function LearnerHomePage() {
   }
 
   const { data } = loadState;
+  const { courses } = data;
+  const current = pickContinueCourse(courses);
+  const done = courses.filter((course) => course.status === 'done').length;
+  const overdue = courses.filter((course) => course.status === 'overdue').length;
+  const inProgress = courses.length - done - overdue;
+  const average = averageProgress(courses);
+  const tiles = [
+    { icon: 'bell' as const, tone: 'var(--color-primary)', value: inProgress, label: t('portal.status.progress') },
+    { icon: 'bell' as const, tone: 'var(--color-danger)', value: overdue, label: t('portal.status.overdue') },
+    { icon: 'check' as const, tone: 'var(--color-success)', value: done, label: t('portal.status.done') },
+    { icon: 'ribbon' as const, tone: 'var(--color-warning)', value: data.certificatesCount, label: t('portal.home.certificates') },
+  ];
+  const radius = 44;
+  const circumference = 2 * Math.PI * radius;
 
   return (
     <>
-      <div style={{ marginBottom: '24px' }}>
-        <h1 style={{ fontSize: '22px', fontWeight: 800, margin: '0 0 4px', color: 'var(--color-text)' }}>
-          {t('nav.home')}
-        </h1>
-        <p style={{ margin: 0, fontSize: '14px', color: 'var(--color-text-muted)' }}>
-          {t('learner.dashboard.greeting', { name: data.firstName })}
-        </p>
-      </div>
-
-      <section className="learner-dashboard__actions" aria-labelledby="learner-next-action">
-        <h2 id="learner-next-action" className="learner-dashboard__eyebrow">
-          {t('learner.dashboard.nextAction')}
-        </h2>
-        <SectionHeader title={t('learner.dashboard.continueLearning.title')} />
-        {data.continueLearning.length === 0 ? (
-          <p style={{ color: 'var(--color-text-muted)' }}>{t('learner.dashboard.continueLearning.empty')}</p>
-        ) : (
-          <div className="learner-dashboard__continue-list">
-            {data.continueLearning.map((item, index) => (
-              <Card key={item.courseId} className={index === 0 ? 'learner-dashboard__primary-card' : undefined}>
-                <div className="learner-dashboard__continue-row">
-                  <div style={{ flex: 1 }}>
-                    <strong>{item.title}</strong>
-                    <div style={{ marginTop: '8px' }}>
-                      <ProgressBar
-                        value={item.completedLessons}
-                        max={Math.max(item.totalLessons, 1)}
-                        label={t('learner.dashboard.continueLearning.lessonsProgress', {
-                          completed: item.completedLessons,
-                          total: item.totalLessons,
-                        })}
-                      />
-                    </div>
-                    <span style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
-                      {t('learner.dashboard.continueLearning.lessonsProgress', {
-                        completed: item.completedLessons,
-                        total: item.totalLessons,
-                      })}
-                    </span>
-                  </div>
-                  <a className={`ds-button ${index === 0 ? 'ds-button--primary' : 'ds-button--secondary'} ds-button--sm`} href={getCourseLessonsHref(item.courseId)}>
-                    {t('learner.dashboard.continueLearning.action')}
-                  </a>
-                </div>
-              </Card>
-            ))}
-          </div>
-        )}
-        <div className="learner-dashboard__deadlines">
-          <SectionHeader title={t('learner.dashboard.upcomingDeadlines.title')} />
-          {data.upcomingDeadlines.length === 0 ? (
-            <p style={{ color: 'var(--color-text-muted)' }}>{t('learner.dashboard.upcomingDeadlines.empty')}</p>
-          ) : (
-            <div style={{ display: 'grid', gap: '10px' }}>
-              {data.upcomingDeadlines.map((item, index) => {
-                const isPrimary = data.continueLearning.length === 0 && index === 0;
-                return (
-                  <Card
-                    compact
-                    key={item.id}
-                    className={`${item.isOverdue ? 'learner-dashboard__deadline--overdue ' : ''}${isPrimary ? 'learner-dashboard__primary-card' : ''}`.trim()}
-                  >
-                    <a
-                      href={`/learn/assignments/${encodeURIComponent(item.id)}`}
-                    >
-                      {item.title}
-                    </a>
-                    <div className="learner-dashboard__deadline-meta">
-                      {t(item.isOverdue ? 'learner.dashboard.upcomingDeadlines.overdueLabel' : 'learner.dashboard.upcomingDeadlines.dueLabel', {
-                        date: formatDate(item.dueAt),
-                      })}
-                    </div>
-                  </Card>
-                );
-              })}
-            </div>
-          )}
+      <section
+        aria-label={t('portal.home.role')}
+        style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', padding: '22px 24px', borderRadius: 20, color: '#fff', background: 'linear-gradient(120deg, #4f46e5, #7c3aed)', marginBottom: 20 }}
+      >
+        <Avatar decorative firstName={data.firstName} lastName={data.lastName || undefined} size="md" />
+        <div style={{ flex: 1, minWidth: 200 }}>
+          <div style={{ fontSize: 12, opacity: 0.85 }}>{t('portal.home.hello')}</div>
+          <h1 style={{ margin: '2px 0', fontSize: 24, color: '#fff' }}>{[data.firstName, data.lastName].filter(Boolean).join(' ')}</h1>
+          <div style={{ fontSize: 13, opacity: 0.85 }}>{t('portal.home.role')}</div>
         </div>
       </section>
+
+      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginBottom: 26 }}>
+        <section aria-label={t('portal.home.overall')} style={{ ...CARD, flex: '1.6 1 320px', padding: 18, display: 'grid', gap: 14 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <div style={{ position: 'relative', width: 104, height: 104 }}>
+              <svg aria-hidden="true" height="104" viewBox="0 0 104 104" width="104">
+                <circle cx="52" cy="52" fill="none" r={radius} stroke="var(--color-surface-muted)" strokeWidth="9" />
+                <circle cx="52" cy="52" fill="none" r={radius} stroke="var(--color-primary)" strokeDasharray={`${(average / 100) * circumference} ${circumference}`} strokeLinecap="round" strokeWidth="9" transform="rotate(-90 52 52)" />
+              </svg>
+              <strong style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: 18 }}>{average}%</strong>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <strong style={{ display: 'block', fontSize: 15 }}>{t('portal.home.overall')}</strong>
+              <span style={{ color: 'var(--color-text-muted)', fontSize: 12 }}>{t('portal.home.ofCourses', { done, total: courses.length })}</span>
+            </div>
+          </div>
+          <div style={{ background: 'var(--color-accent-soft)', borderRadius: 14, padding: 14, display: 'grid', gap: 8 }}>
+            <span style={{ color: 'color-mix(in srgb, var(--color-text-muted) 60%, var(--color-text))', fontSize: 12 }}>{t('portal.home.continueTitle')}</span>
+            {current ? (
+              <>
+                <strong>{current.title}</strong>
+                <Bar status={current.status} value={current.percentage} />
+                {current.dueAt ? <span style={{ fontSize: 13, color: 'color-mix(in srgb, var(--color-text-muted) 60%, var(--color-text))' }}>{t('portal.due')} <span style={{ color: current.status === 'overdue' ? 'var(--color-danger)' : 'var(--color-text)', fontWeight: 700 }}>{formatDate(current.dueAt, undefined, { dateStyle: 'short' })}</span></span> : null}
+                <ButtonLink block href={getCourseLessonsHref(current.id)} primary>{t('portal.continue')}</ButtonLink>
+              </>
+            ) : <span>{t('portal.home.nothingToContinue')}</span>}
+          </div>
+        </section>
+        <div style={{ flex: '1 1 280px', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
+          {tiles.map((tile) => (
+            <div key={tile.label} style={{ ...CARD, padding: 16, display: 'grid', gap: 6 }}>
+              <span style={{ color: tile.tone }}><PortalIcon name={tile.icon} size={20} /></span>
+              <strong style={{ fontSize: 26 }}>{tile.value}</strong>
+              <span style={{ color: 'var(--color-text-muted)', fontSize: 12 }}>{tile.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <h2 style={{ fontSize: 16, margin: '0 0 12px' }}>{t('portal.home.myCourses')}</h2>
+      {courses.length === 0 ? <p style={{ color: 'var(--color-text-muted)' }}>{t('portal.home.noCourses')}</p> : (
+        <div style={GRID}>{courses.map((course) => <CourseCard course={course} key={course.id} />)}</div>
+      )}
 
       <PinnedChecklistTiles
         items={data.pinnedChecklists ?? []}
@@ -215,7 +186,24 @@ export function LearnerHomePage() {
         action={(item) => <PinnedChecklistStartButton item={item} />}
       />
 
-      <div className="learner-dashboard__details">
+      <div style={{ display: 'grid', gap: 32, marginTop: 32 }}>
+        <div>
+          <SectionHeader title={t('learner.dashboard.upcomingDeadlines.title')} />
+          {data.upcomingDeadlines.length === 0 ? (
+            <p style={{ color: 'var(--color-text-muted)' }}>{t('learner.dashboard.upcomingDeadlines.empty')}</p>
+          ) : (
+            <div style={{ display: 'grid', gap: '10px' }}>
+              {data.upcomingDeadlines.map((item) => (
+                <Card compact key={item.id} style={item.isOverdue ? { borderColor: 'var(--color-danger)', background: 'var(--color-danger-bg)' } : undefined}>
+                  <a href={`/learn/assignments/${encodeURIComponent(item.id)}`}>{item.title}</a>
+                  <div style={{ marginTop: 4, fontSize: 13, color: item.isOverdue ? 'var(--color-danger)' : 'var(--color-text-muted)', fontWeight: item.isOverdue ? 700 : undefined }}>
+                    {t(item.isOverdue ? 'learner.dashboard.upcomingDeadlines.overdueLabel' : 'learner.dashboard.upcomingDeadlines.dueLabel', { date: formatDate(item.dueAt) })}
+                  </div>
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
         <div>
           <SectionHeader title={t('learner.dashboard.recentActivity.title')} />
           {data.recentActivity.length === 0 ? (
@@ -225,24 +213,13 @@ export function LearnerHomePage() {
               {data.recentActivity.map((item) => (
                 <Card compact key={item.key}>
                   <div>{item.message}</div>
-                  <div style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginTop: '4px' }}>
-                    {formatDate(item.date)}
-                  </div>
+                  <div style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginTop: '4px' }}>{formatDate(item.date)}</div>
                 </Card>
               ))}
             </div>
           )}
         </div>
       </div>
-
-      <section className="learner-dashboard__stats" aria-label={t('learner.dashboard.statsLabel')}>
-        <StatsGrid>
-          <StatCard label={t('courses.navLink')} value={data.coursesCount} />
-          <StatCard label={t('assignments.navLink')} value={data.pendingAssignmentsCount} />
-          <StatCard label={t('assessments.navLink')} value={data.availableAssessmentsCount} />
-          <StatCard label={t('certificates.navLink')} value={data.certificatesCount} />
-        </StatsGrid>
-      </section>
     </>
   );
 }

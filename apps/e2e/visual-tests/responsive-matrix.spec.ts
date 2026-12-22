@@ -551,6 +551,20 @@ async function installLearnerMocks(page: Page) {
       recentActivity: [],
     },
   }));
+  // Stage 27.22: the portal shows the courses with their progress, so these answers are fixed too.
+  const stamp = '2026-01-15T12:00:00.000Z';
+  const courses = ['Onboarding basics', 'Fire safety refresher', 'Customer service'].map((title, index) => ({
+    id: `visual-course-${index + 1}`, organizationId: 'visual-org', title, slug: `visual-course-${index + 1}`, description: null, category: null, durationMinutes: null,
+    status: 'published', createdAt: stamp, updatedAt: stamp,
+  }));
+  await page.route('**/api/v1/courses?**', (route) => route.fulfill({ json: { items: courses, total: courses.length, page: 1, pageSize: 100 } }));
+  await page.route(/\/api\/v1\/courses\/visual-course-(\d)\/completion$/, (route) => {
+    const index = Number(/visual-course-(\d)/.exec(route.request().url())![1]);
+    const completed = [2, 5, 4][index - 1]!;
+    return route.fulfill({ json: { courseId: `visual-course-${index}`, userId: 'visual-learner', organizationId: 'visual-org', totalLessons: 5, completedLessons: completed, isCompleted: completed === 5, percentage: completed * 20 } });
+  });
+  await page.route('**/api/v1/assignments?**', (route) => route.fulfill({ json: { items: [], total: 0, page: 1, pageSize: 100 } }));
+  await page.route('**/api/v1/checklists/free', (route) => route.fulfill({ json: [] }));
 }
 
 async function installLearnerChecklistsMocks(page: Page) {
