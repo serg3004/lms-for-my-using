@@ -290,3 +290,25 @@ describe('AuthController sessions (PR 494)', () => {
   });
 });
 
+
+describe('AuthController preferences (stage 27.20)', () => {
+  it('reads the person from the token, not from a guard, and saves the helper choice for them', async () => {
+    const getCurrentUser = jest.fn(async () => currentUser);
+    const updatePreferences = jest.fn(async () => ({ ...currentUser, helper: { mascot: 'owl' } }));
+    const controller = new AuthController({ getCurrentUser, updatePreferences } as unknown as AuthService);
+    const helper = { mascot: 'owl', show: true, size: 1, clickFx: 'confetti', emoji: '🎉', pack: 'soft', sound: true, volume: 0.7 };
+
+    await controller.updatePreferences({ headers: { authorization: 'Bearer access-token' }, method: 'PATCH' }, { helper });
+
+    expect(getCurrentUser).toHaveBeenCalledWith('access-token');
+    expect(updatePreferences).toHaveBeenCalledWith(currentUser.id, currentUser.organizationId, { helper });
+  });
+
+  it('refuses an empty change and does not touch the profile', async () => {
+    const updatePreferences = jest.fn();
+    const controller = new AuthController({ getCurrentUser: async () => currentUser, updatePreferences } as unknown as AuthService);
+
+    await expect(controller.updatePreferences({ headers: { authorization: 'Bearer access-token' }, method: 'PATCH' }, {})).rejects.toThrow();
+    expect(updatePreferences).not.toHaveBeenCalled();
+  });
+});

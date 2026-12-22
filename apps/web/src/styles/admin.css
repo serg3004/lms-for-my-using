@@ -2981,7 +2981,7 @@ html .shell-search__input { position: relative; z-index: 1; }
 .pp-rule > span:first-child { inline-size: 1.2em; text-align: center; }
 .pp-rule--ok { color: var(--color-success); }
 .pp-rule--bad { color: var(--color-danger-text); }
-.pp-savebar { position: sticky; inset-block-end: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-3); margin-block-start: var(--space-4); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-card); }
+.pp-savebar { position: sticky; inset-block-end: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-3); margin-block-start: var(--space-4); padding: var(--space-3) var(--space-4); padding-inline-end: 96px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-card); }
 .pp-savebar > span { margin-inline-end: auto; }
 .sec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: start; margin-block-end: var(--space-4); }
 .tf-setup { display: grid; gap: var(--space-3); }

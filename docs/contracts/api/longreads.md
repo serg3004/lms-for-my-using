@@ -412,11 +412,21 @@ AI requests use the organization's consent, limits and journal. The server invok
   organization switched AI on, agreed to the **current** consent text and allowed at least one function. Editors show an AI
   button only when their function is listed; any error means "show nothing".
 - `GET /ai/settings` and `PUT /ai/settings` (administrator only). Body: `{ enabled, features[] (translate, exercise, image,
-  image_description, image_animation), monthlyLimit (0–100000), dailyUserLimit (0–1000), consent }` (strict). `enabled` without
+  image_description, image_animation, ask, summary, structure, analysis, reminder), monthlyLimit (0–100000), dailyUserLimit (0–1000), consent, profile? }` (strict).
+  Stage 27.20: `profile` = `{ name (1–40), style (friendly|business|brief), model (fast|balanced|advanced), languages[] (ru|en|kk|zh, at least one),
+  instruction (≤2000), sources: { materials, courses }, roles[] (admin|manager|instructor|mentor|learner), noPersonalData }`, stored in
+  `organization_ai_settings.profile` (jsonb, null = defaults). The answer also has `profile` and `sources: { materials, courses }`
+  (how many library materials and courses the helper may name); the audit row holds the length of the instruction, never the text. `enabled` without
   `consent` is 403; `consent: true` records the date, the administrator and the consent text version once per version; `consent: false`
   withdraws it. Defaults: off, no functions, 200 per month, 20 per day per person. Audited as `ai.settings_changed`
   (target `organization`, metadata holds the choices, never text).
-- `GET /ai/usage` (administrator only): this month's used count, limit and count per function, and the last 20 journal rows.
+- `GET /ai/usage` (administrator only): this month's used count, limit and count per function, `days` (the last 14 days, `{ date, count }`, counted requests only) and the last 20 journal rows.
+- `POST /ai/ask` (`aiAsk`: every signed-in role; the organization decides who in `profile.roles`, administrators always) — stage 27.20, the helper chat.
+  Body `{ text (1–2000), history[] (≤6 of { role, text }), language? }`. Answer `{ text }`. Order: no provider 503; AI off, consent not current,
+  the function `ask` not allowed, or the role not in `profile.roles` 403 (journal `refused`); limits 429; otherwise counted like `/ai/draft`.
+  The provider gets the persona (name, style, model, languages, instruction) and, per allowed source, only the **titles** of up to 30 courses and
+  library materials of the caller's organization; never course content, answers or files. With `noPersonalData` the question and history are redacted
+  on the server first: e-mail addresses become `[email]`, phone numbers `[phone]`, the asker's name `[name]`. The journal keeps only sizes and the outcome.
 - `POST /ai/draft` (`lessonsCreate`) supports text and image animation. A text body `{ feature, text (1–20000), language? (ru|en|kk|zh) }` returns `{ draft: true, text }`.
   For `feature: "image_animation"`, send `{ feature, action, image }` with a supported action and a Base64 JPEG (up to 96,000 characters).
   The image request requires consent version 2. It returns `{ draft: true, webp }` with an animated WebP in Base64 and a duration of at most five seconds.

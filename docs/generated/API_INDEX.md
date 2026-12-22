@@ -6,6 +6,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 
 | Method | Path | Tag | Auth |
 |---|---|---|---|
+| `POST` | `/api/v1/ai/ask` | `Ai` | `bearer` |
 | `POST` | `/api/v1/ai/draft` | `Ai` | `bearer` |
 | `GET` | `/api/v1/ai/settings` | `Ai` | `bearer` |
 | `PUT` | `/api/v1/ai/settings` | `Ai` | `bearer` |

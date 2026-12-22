@@ -432,6 +432,7 @@ export function AdminPageLayout({
           <div className="admin-sidebar-footer__mobile-actions">
             <AccountSwitcher />
             <LanguageSwitcher />
+            <HelperButtons className="admin-sidebar-logout" />
             <button
               className="admin-sidebar-logout"
               onClick={() => { void handleLogout(); }}

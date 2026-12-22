@@ -18,7 +18,7 @@ export function FileButton({ accept, disabled, label, fileName, onFile }: { acce
 
   return (
     <span className="file-button">
-      <input ref={input} accept={accept} aria-describedby={statusId} className="file-button__input" data-testid="file-button-input" disabled={disabled} onChange={change} tabIndex={-1} type="file" />
+      <input ref={input} accept={accept} aria-describedby={statusId} aria-label={label} className="file-button__input" data-testid="file-button-input" disabled={disabled} onChange={change} tabIndex={-1} type="file" />
       <button className="admin-btn admin-btn--secondary" disabled={disabled} onClick={() => input.current?.click()} type="button">{label}</button>
       <span className="file-button__name" id={statusId}>{fileName || t('startPages.appearance.noFile')}</span>
     </span>

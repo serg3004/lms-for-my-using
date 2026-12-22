@@ -36,7 +36,6 @@ import {
   twoFactorLoginSchema,
   twoFactorPasswordSchema,
 } from './auth.schemas.js';
-import type { AuthenticatedRequest } from './auth.guard.js';
 import { viewAsTokenFrom } from './view-as.js';
 
 type AuthRequest = {
@@ -367,7 +366,11 @@ export class AuthController {
 
   @Patch('me/preferences')
   @AuthenticatedAccess()
-  updatePreferences(@Req() request: AuthenticatedRequest, @Body() body: unknown) {
-    return this.authService.updatePreferences(request.currentUser!.id, request.currentUser!.organizationId, updatePreferencesSchema.parse(body));
+  async updatePreferences(@Req() request: AuthRequest, @Body() body: unknown) {
+    // The route is self-authenticated like the others here: the person is read from the token, never from a view-as token.
+    const accessToken = resolveAccessToken(request.headers);
+    assertValidCsrf(request.headers, request.method, accessToken.source);
+    const user = await this.authService.getCurrentUser(accessToken.token);
+    return this.authService.updatePreferences(user.id, user.organizationId, updatePreferencesSchema.parse(body));
   }
 }
