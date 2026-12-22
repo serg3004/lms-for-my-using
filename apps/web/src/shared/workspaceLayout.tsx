@@ -1,3 +1,4 @@
+import { useThemeSettings } from './theme.js';
 import type { ReactNode } from 'react';
 
 import { NavIcon, navIconForHref } from './navIcons.js';
@@ -62,6 +63,8 @@ export function WorkspaceLayout({
   mobileNavigation,
 }: WorkspaceLayoutProps) {
   const drawer = useNavigationDrawer('820px');
+  const look = useThemeSettings();
+  const brandName = look.platformName.trim() || WORKSPACE_BRAND_NAME;
   const sidebar = useSidebarCollapsed();
   const current = navigation.find((item) => item.isCurrent);
 
@@ -76,9 +79,9 @@ export function WorkspaceLayout({
       >
         <div className="learner-sidebar__header">
           <a className="learner-sidebar__brand" href={brandHref}>
-            <span className="learner-sidebar__mark">{WORKSPACE_BRAND_NAME[0]}</span>
+            <span className="learner-sidebar__mark">{brandName.charAt(0).toUpperCase()}</span>
             <span>
-              <strong className="learner-sidebar__brand-name">{WORKSPACE_BRAND_NAME}</strong>
+              <strong className="learner-sidebar__brand-name">{brandName}</strong>
               <span className="learner-sidebar__brand-sub">{roleLabel}</span>
             </span>
           </a>

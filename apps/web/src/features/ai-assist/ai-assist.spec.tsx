@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import '../../i18n/index.js';
 
+import { defaultAiProfile } from '@lms/shared/ai';
 import i18n from 'i18next';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const api = vi.hoisted(() => ({ getAiStatus: vi.fn(), getAiSettings: vi.fn(), saveAiSettings: vi.fn(), getAiUsage: vi.fn(), requestAiDraft: vi.fn() }));
+const api = vi.hoisted(() => ({ getAiStatus: vi.fn(), getAiSettings: vi.fn(), saveAiSettings: vi.fn(), getAiUsage: vi.fn(), requestAiDraft: vi.fn(), askAi: vi.fn() }));
 vi.mock('../../shared/api/ai.js', () => api);
 
 import { AiDraftButton } from './AiDraftButton';
@@ -59,38 +60,76 @@ describe('AiDraftButton (PR 560)', () => {
   });
 });
 
-describe('AiSettingsPanel (PR 560)', () => {
+describe('AiSettingsPanel (stage 27.20)', () => {
   const base = {
     enabled: false, features: [], monthlyLimit: 200, dailyUserLimit: 20, providerConfigured: false, consentVersion: 1,
     consent: { accepted: false, current: false, version: null, at: null, by: null },
+    profile: defaultAiProfile, sources: { materials: 12, courses: 4 },
   };
-  const usage = { month: { used: 2, limit: 200, byFeature: { translate: 2 } }, recent: [{ id: 'l1', at: '2026-11-30T10:00:00Z', feature: 'translate', outcome: 'ok', inputChars: 10, outputChars: 12, durationMs: 5, user: { id: 'u1', name: 'Анна Автор' } }] };
+  const days = Array.from({ length: 14 }, (_, index) => ({ date: `2026-12-${String(index + 1).padStart(2, '0')}`, count: index === 13 ? 2 : 0 }));
+  const usage = { month: { used: 2, limit: 200, byFeature: { translate: 2 } }, days, recent: [{ id: 'l1', at: '2026-11-30T10:00:00Z', feature: 'translate', outcome: 'ok', inputChars: 10, outputChars: 12, durationMs: 5, user: { id: 'u1', name: 'Анна Автор' } }] };
+  const save = () => host?.querySelector('.pp-savebar .admin-btn--primary') as HTMLButtonElement;
+  const toggle = (id: string) => host?.querySelector(`#${id}`) as HTMLInputElement;
+  const textArea = (label: string) => host?.querySelector(`textarea[aria-label="${label}"]`) as HTMLTextAreaElement;
 
-  it('is off by default, warns that no provider is connected, and will not save an "on" without the agreement', async () => {
+  it('is off by default, warns that no provider is connected, shows the sources and the journal', async () => {
     api.getAiSettings.mockResolvedValue(base); api.getAiUsage.mockResolvedValue(usage);
     await mount(<AiSettingsPanel />);
-    const boxes = [...(host as HTMLDivElement).querySelectorAll('input[type=checkbox]')] as HTMLInputElement[];
-    expect(boxes.every((box) => !box.checked)).toBe(true);
+    expect(toggle('ai-enabled').checked).toBe(false);
     expect(text()).toContain('AI пока не подключён');
     expect(text()).toContain('Анна Автор');
+    expect(text()).toContain('12 файлов и ссылок');
+    expect(text()).toContain('4 курсов');
+    expect(text()).toContain('2 запросов');
     expect(text()).not.toContain('Секрет');
-    await act(async () => boxes[0].click());
-    expect(host?.querySelector('[role=alert]')?.textContent).toContain('подтвердите согласие');
-    expect((host?.querySelector('button[type=submit]') as HTMLButtonElement).disabled).toBe(true);
+    expect(save().disabled).toBe(true);
   });
 
-  it('saves the agreement, the functions and the limits together', async () => {
+  it('will not save an "on" without the agreement', async () => {
     api.getAiSettings.mockResolvedValue(base); api.getAiUsage.mockResolvedValue(usage);
-    api.saveAiSettings.mockImplementation(async (input: { enabled: boolean }) => ({ ...base, ...input, consent: { accepted: true, current: true, version: 1, at: '2026-11-30T10:00:00Z', by: { id: 'a', name: 'Админ' } } }));
     await mount(<AiSettingsPanel />);
-    const boxes = () => [...(host as HTMLDivElement).querySelectorAll('input[type=checkbox]')] as HTMLInputElement[];
-    await act(async () => boxes()[0].click()); // enabled
-    await act(async () => boxes()[1].click()); // consent
-    await act(async () => boxes()[2].click()); // translate
-    await act(async () => (host?.querySelector('button[type=submit]') as HTMLButtonElement).click());
+    await act(async () => toggle('ai-enabled').click());
+    expect(host?.querySelector('[role=alert]')?.textContent).toContain('подтвердите согласие');
+    expect(save().disabled).toBe(true);
+  });
+
+  it('saves the agreement, the abilities, the profile and the limits together', async () => {
+    api.getAiSettings.mockResolvedValue(base); api.getAiUsage.mockResolvedValue(usage);
+    api.saveAiSettings.mockImplementation(async (input: { enabled: boolean; features: string[]; consent: boolean; profile: typeof defaultAiProfile }) => ({ ...base, ...input, consent: { accepted: true, current: true, version: 1, at: '2026-11-30T10:00:00Z', by: { id: 'a', name: 'Админ' } } }));
+    await mount(<AiSettingsPanel />);
+    await act(async () => toggle('ai-enabled').click());
+    await act(async () => toggle('ai-consent').click());
+    await act(async () => toggle('ai-ability-ask').click());
+    await act(async () => toggle('ai-editor-translate').click());
+    await act(async () => toggle('ai-nopii').click());
+    await act(async () => { const chip = [...host!.querySelectorAll('button.lk-chip')].find((item) => item.textContent === 'Методист') as HTMLButtonElement; chip.click(); });
+    expect(textArea('Текст инструкции').value).toContain('Ты методист');
+    await act(async () => save().click());
     await flush();
-    expect(api.saveAiSettings).toHaveBeenCalledWith({ enabled: true, features: ['translate'], monthlyLimit: 200, dailyUserLimit: 20, consent: true });
-    expect(text()).toContain('Сохранено');
+    const sent = api.saveAiSettings.mock.calls[0]![0];
+    expect(sent).toMatchObject({ enabled: true, consent: true, monthlyLimit: 200, dailyUserLimit: 20 });
+    expect(sent.features).toEqual(expect.arrayContaining(['ask', 'translate']));
+    expect(sent.profile.noPersonalData).toBe(!defaultAiProfile.noPersonalData);
+    expect(sent.profile.instruction).toContain('Ты методист');
+    expect(text()).toContain('Настройки AI сохранены');
     expect(text()).toContain('Согласие дано');
+  });
+
+  it('keeps at least one answer language and the cancel button restores the saved form', async () => {
+    api.getAiSettings.mockResolvedValue(base); api.getAiUsage.mockResolvedValue(usage);
+    await mount(<AiSettingsPanel />);
+    const chips = () => [...host!.querySelectorAll('[aria-label="Языки ответов"] button')] as HTMLButtonElement[];
+    for (const chip of chips()) { if (chip.getAttribute('aria-pressed') === 'true') await act(async () => chip.click()); }
+    expect(chips().filter((chip) => chip.getAttribute('aria-pressed') === 'true')).toHaveLength(1);
+    await act(async () => toggle('ai-ability-summary').click());
+    expect(save().disabled).toBe(false);
+    await act(async () => (host?.querySelector('.pp-savebar .admin-btn--secondary') as HTMLButtonElement).click());
+    expect(save().disabled).toBe(true);
+  });
+
+  it('shows the load error when the settings cannot be read', async () => {
+    api.getAiSettings.mockRejectedValue(new Error('x')); api.getAiUsage.mockResolvedValue(usage);
+    await mount(<AiSettingsPanel />);
+    expect(host?.querySelector('[role=alert]')?.textContent).toContain('Не удалось загрузить');
   });
 });

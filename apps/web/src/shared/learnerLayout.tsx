@@ -9,6 +9,7 @@ import { ThemeToggle } from './ThemeToggle.js';
 import { describeNotification, markAllReadLocally, markReadLocally, NOTIFICATION_COUNT_EVENT } from './notifications.js';
 import { supportedLocales } from '../i18n/index.js';
 import { useOptionalSession } from './session.js';
+import { HelperButtons } from '../features/helper/HelperButtons.js';
 import { WorkspaceLayout } from './workspaceLayout.js';
 
 type LearnerShellProps = {
@@ -291,6 +292,7 @@ export function LearnerPageLayout({ children, currentPath }: LearnerPageLayoutPr
       accountActions={
         <>
           {kiosk ? null : <AccountSwitcher />}
+          {kiosk ? null : <HelperButtons className="learner-topnav__logout" />}
           <LanguageSwitcher />
           <button className="learner-topnav__logout" type="button" style={kiosk ? { minHeight: 56, fontSize: '1.1rem' } : undefined} onClick={() => { void handleLogout(); }}>
             {t(kiosk ? 'badge.kiosk.finish' : 'nav.logout')}

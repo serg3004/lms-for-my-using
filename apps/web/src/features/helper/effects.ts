@@ -5,7 +5,6 @@ type Particle = {
   shape: 'rect' | 'dot' | 'star' | 'ring' | 'line' | 'glyph'; glyph?: string; size?: number;
 };
 
-const pick = <T,>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)] as T;
 const between = (low: number, high: number) => low + Math.random() * (high - low);
 const PALETTE = ['#4f46e5', '#7c3aed', '#9333ea', '#06b6d4', '#34d399', '#fbbf24', '#f472b6', '#ffffff'];
 
@@ -34,6 +33,18 @@ function layer() {
   window.addEventListener('resize', resize);
   resize();
   return context;
+}
+
+/** An open window (native dialog) lives in the top layer and hides everything below it; a popover is shown above it, so the effect is seen over a window too. */
+function onTop(element: HTMLElement) {
+  try {
+    element.setAttribute('popover', 'manual');
+    element.style.cssText += ';margin:0;padding:0;border:0;background:transparent;overflow:visible;color:inherit';
+    if (element.matches(':popover-open')) element.hidePopover();
+    element.showPopover();
+  } catch {
+    // An old browser: the effect is shown below an open window, which is still fine.
+  }
 }
 
 const add = (particle: Partial<Particle> & Pick<Particle, 'x' | 'y'>) => particles.push({ vx: 0, vy: 0, w: 6, h: 4, r: 0, vr: 0, life: 0, max: 90, gravity: 0.28, color: '#fff', shape: 'rect', ...particle });
@@ -86,6 +97,7 @@ function ripple(x: number, y: number) {
   const ring = document.createElement('i');
   ring.style.cssText = `position:fixed;left:${x}px;top:${y}px;width:12px;height:12px;margin:-6px;border-radius:50%;border:2px solid var(--color-primary);pointer-events:none;z-index:95`;
   document.body.appendChild(ring);
+  onTop(ring);
   const animation = ring.animate?.([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(9)', opacity: 0 }], { duration: 700, easing: 'ease-out' });
   if (animation) animation.onfinish = () => ring.remove();
   else ring.remove();
@@ -95,6 +107,7 @@ function ripple(x: number, y: number) {
 export function playClickEffect(kind: HelperPrefs['clickFx'], x: number, y: number, emoji: string, motion = true) {
   if (kind === 'none' || !motion || !motionAllowed()) return;
   layer();
+  if (canvas) onTop(canvas);
   if (kind === 'confetti') {
     for (let index = 0; index < 16; index += 1) {
       const angle = Math.random() * Math.PI * 2; const speed = 6 * (0.35 + Math.random());

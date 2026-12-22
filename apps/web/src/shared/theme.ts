@@ -115,6 +115,8 @@ const themeVariables: Record<CssThemeKey, string> = {
   adminSidebarTextMuted: '--admin-sidebar-text-muted',
 };
 
+export const THEME_CSS_KEYS = Object.keys(themeVariables) as CssThemeKey[];
+
 function normalizeThemeSettings(value: unknown): ThemeSettings {
   if (!value || typeof value !== 'object') {
     return defaultThemeSettings;
@@ -142,7 +144,7 @@ function normalizeThemeSettings(value: unknown): ThemeSettings {
 const oneOf = <T extends string>(list: readonly T[], value: unknown): T | undefined => (list as readonly unknown[]).includes(value) ? (value as T) : undefined;
 
 /** Only the values the page knows; anything else is dropped, so an old or edited document never breaks the app. */
-function pickLook(candidate: Record<string, unknown>): Partial<Pick<ThemeSettings, 'icon' | 'colorMode' | 'sidebarStyle' | 'density' | 'fontSize'>> {
+export function pickLook(candidate: Record<string, unknown>): Partial<Pick<ThemeSettings, 'icon' | 'colorMode' | 'sidebarStyle' | 'density' | 'fontSize'>> {
   const look = {
     icon: oneOf(LOOK_ICONS, candidate['icon']), colorMode: oneOf(LOOK_COLOR_MODES, candidate['colorMode']), sidebarStyle: oneOf(LOOK_SIDEBAR_STYLES, candidate['sidebarStyle']),
     density: oneOf(LOOK_DENSITIES, candidate['density']), fontSize: oneOf(LOOK_FONT_SIZES, candidate['fontSize']),
@@ -263,7 +265,7 @@ export function applyThemeSettings(settings: ThemeSettings) {
   if (settings.fontSize && settings.fontSize !== 'normal') root.dataset['fs'] = settings.fontSize;
   else delete root.dataset['fs'];
   subscribers.forEach((listener) => listener());
-  window.dispatchEvent(new Event('lms-theme-settings'));
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('lms-theme-settings'));
   const theme = root.dataset.theme === 'dark' ? 'dark' : root.dataset.theme === 'contrast' ? 'contrast' : 'light';
 
   themeVariablesFor(settings, theme).forEach(([variable, value]) => {

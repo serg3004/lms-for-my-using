@@ -8,5 +8,6 @@
 @import url('./global.css') layer(base);
 @import url('./ui.css') layer(components);
 @import url('./admin.css') layer(features);
+@import url('./look.css') layer(features);
 @import url('./public-home.css') layer(features);
 @import url('./login-prototype-final-alignment.css') layer(features);

@@ -1,460 +1,255 @@
+import { LOOK_COLOR_MODES, LOOK_DENSITIES, LOOK_FONT_SIZES, LOOK_ICONS, LOOK_SIDEBAR_STYLES, LOOK_SWATCHES } from '@lms/shared/org-look';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useTranslation } from 'react-i18next';
+
 import { ActivationQrSheet } from '../features/admin-users/ActivationQrSheet.js';
 import { FileButton } from '../features/appearance/FileButton.js';
 import { StartPagesSettings } from '../features/appearance/StartPagesSettings.js';
-import { useEffect, useState, type ChangeEvent } from 'react';
-import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
-
+import { AdminPageHeader, AdminPageLayout, ShellIcon, type AdminNavItem } from '../shared/adminPage.js';
+import { exportLook, parseLook } from '../shared/lookDocument.js';
+import { SaveBar, SettingsCard } from '../shared/settingsParts.js';
 import { useSession } from '../shared/session.js';
 import {
-  ThemeSettings,
+  contrastRatio,
+  darken,
+  defaultThemeSettings,
   fetchOrganizationThemeSettings,
   getStoredThemeSettings,
-  resetOrganizationThemeSettings,
+  isHexColor,
   saveOrganizationThemeSettings,
-  saveThemeSettings,
-  themePresets,
+  sidebarColors,
   uploadOrganizationThemeLogo,
+  type ThemeSettings,
 } from '../shared/theme.js';
-import { ColorField } from '../shared/ColorField.js';
-import { AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
 
-type ThemeTab = 'main' | 'colors' | 'presets' | 'start' | 'json';
-const themeTabs: ThemeTab[] = ['main', 'colors', 'presets', 'start', 'json'];
+type Tab = 'main' | 'start' | 'io';
+const TABS: readonly Tab[] = ['main', 'start', 'io'];
 
-type ThemeField = {
-  key: keyof ThemeSettings;
-  label: string;
-  type: 'color' | 'text';
-  fullWidth?: boolean;
-};
+/** What is saved: the sidebar colours always follow the chosen sidebar style and the main colour. */
+const resolved = (settings: ThemeSettings): ThemeSettings => ({ ...settings, ...sidebarColors(settings.sidebarStyle ?? 'dark', settings.colorPrimary) });
+const comparable = (settings: ThemeSettings) => JSON.stringify(resolved({ ...settings, logoUrl: undefined }));
 
-type ThemeFieldGroup = {
-  tab: ThemeTab;
-  title: string;
-  fields: ThemeField[];
-};
-
-function getThemeFieldGroups(t: TFunction): ThemeFieldGroup[] {
-  return [
-    {
-      tab: 'colors',
-      title: t('admin.themeSettings.groups.colors', 'Colors'),
-      fields: [
-        { key: 'colorPrimary', label: t('admin.themeSettings.fields.colorPrimary', 'Primary color'), type: 'color' },
-        { key: 'colorPrimaryHover', label: t('admin.themeSettings.fields.colorPrimaryHover', 'Primary hover'), type: 'color' },
-        { key: 'colorBackground', label: t('admin.themeSettings.fields.colorBackground', 'Background'), type: 'color' },
-        { key: 'colorSurface', label: t('admin.themeSettings.fields.colorSurface', 'Surface'), type: 'color' },
-        { key: 'colorSurfaceMuted', label: t('admin.themeSettings.fields.colorSurfaceMuted', 'Muted surface'), type: 'color' },
-        { key: 'colorBorder', label: t('admin.themeSettings.fields.colorBorder', 'Border'), type: 'color' },
-        { key: 'colorText', label: t('admin.themeSettings.fields.colorText', 'Text'), type: 'color' },
-        { key: 'colorTextMuted', label: t('admin.themeSettings.fields.colorTextMuted', 'Muted text'), type: 'color' },
-      ],
-    },
-    {
-      tab: 'main',
-      title: t('admin.themeSettings.groups.layout', 'Layout'),
-      fields: [
-        { key: 'radiusSm', label: t('admin.themeSettings.fields.radiusSm', 'Small radius'), type: 'text' },
-        { key: 'radiusMd', label: t('admin.themeSettings.fields.radiusMd', 'Medium radius'), type: 'text' },
-        { key: 'radiusLg', label: t('admin.themeSettings.fields.radiusLg', 'Large radius'), type: 'text' },
-        { key: 'spacePage', label: t('admin.themeSettings.fields.spacePage', 'Page spacing'), type: 'text' },
-        { key: 'shadowCard', label: t('admin.themeSettings.fields.shadowCard', 'Card shadow'), type: 'text', fullWidth: true },
-      ],
-    },
-    {
-      tab: 'colors',
-      title: t('admin.themeSettings.groups.sidebar', 'Admin sidebar'),
-      fields: [
-        { key: 'adminSidebarBackground', label: t('admin.themeSettings.fields.adminSidebarBackground', 'Sidebar background'), type: 'color' },
-        { key: 'adminSidebarText', label: t('admin.themeSettings.fields.adminSidebarText', 'Sidebar text'), type: 'color' },
-        { key: 'adminSidebarTextMuted', label: t('admin.themeSettings.fields.adminSidebarTextMuted', 'Sidebar muted text'), type: 'color' },
-      ],
-    },
-  ];
-}
-
-function getMatchingPresetId(settings: ThemeSettings) {
-  const matchingPreset = themePresets.find(
-    (preset) => JSON.stringify({ ...preset.settings, platformName: settings.platformName }) === JSON.stringify(settings),
+function Segments<T extends string>({ label, values, current, name, onPick }: { label: string; values: readonly T[]; current: T; name: (value: T) => string; onPick: (value: T) => void }) {
+  return (
+    <div className="admin-form__field" role="group" aria-label={label}>
+      <span className="lk-label">{label}</span>
+      <div className="as-seg">
+        {values.map((value) => (
+          <button aria-pressed={current === value} className={current === value ? 'as-seg__on' : undefined} key={value} onClick={() => onPick(value)} type="button">{name(value)}</button>
+        ))}
+      </div>
+    </div>
   );
-
-  return matchingPreset?.id ?? 'custom';
 }
 
-function getSettingsJson(settings: ThemeSettings) {
-  return JSON.stringify(settings, null, 2);
+/** A small copy of the app that follows the draft: menu, button, card and link in the chosen colours. */
+function Preview({ settings }: { settings: ThemeSettings }) {
+  const { t } = useTranslation();
+  const look = resolved(settings);
+  const accent = look.colorPrimary;
+  const on = isHexColor(accent) && contrastRatio(accent, '#ffffff') < 4.5 ? '#0b1020' : '#ffffff';
+  const text: CSSProperties = { margin: 0 };
+  return (
+    <section aria-label={t('look.previewTitle')} className="admin-card pp-sticky" style={{ display: 'grid', gap: 12 }}>
+      <div><h2 style={{ margin: 0, fontSize: 16 }}>{t('look.previewTitle')}</h2><small className="rp-muted">{t('look.previewSub')}</small></div>
+      <div aria-hidden="true" style={{ display: 'grid', gridTemplateColumns: '38% 1fr', border: `1px solid ${look.colorBorder}`, borderRadius: 12, overflow: 'hidden', background: look.colorBackground, color: look.colorText, fontSize: 12 }}>
+        <div style={{ background: look.adminSidebarBackground, color: look.adminSidebarText, padding: 10, display: 'grid', gap: 6, alignContent: 'start' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700 }}>
+            <span style={{ background: accent, color: on, borderRadius: 6, padding: 4, display: 'grid' }}>{look.logoUrl ? <img alt="" height="16" src={look.logoUrl} width="16" /> : <ShellIcon name={look.icon ?? 'cap'} />}</span>
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{look.platformName || '…'}</span>
+          </div>
+          {[t('look.previewDash'), t('look.previewCourses'), t('look.previewUsers')].map((item, index) => (
+            <span key={item} style={{ padding: '5px 8px', borderRadius: 6, background: index === 1 ? `color-mix(in srgb, ${accent} 40%, transparent)` : 'transparent', color: index === 1 ? look.adminSidebarText : look.adminSidebarTextMuted }}>{item}</span>
+          ))}
+        </div>
+        <div style={{ padding: 10, display: 'grid', gap: 8 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+            <b>{t('look.previewCourses')}</b>
+            <span style={{ background: accent, color: on, borderRadius: 6, padding: '4px 8px', fontWeight: 700 }}>{t('look.previewButton')}</span>
+          </div>
+          <div style={{ background: look.colorSurface, border: `1px solid ${look.colorBorder}`, borderRadius: 8, padding: 8, display: 'grid', gap: 4 }}>
+            <b>{t('look.previewCourse')}</b>
+            <small style={{ color: look.colorTextMuted }}>{t('look.previewMeta')}</small>
+            <div style={{ height: 6, borderRadius: 3, background: look.colorBorder }}><div style={{ width: '57%', height: '100%', borderRadius: 3, background: accent }} /></div>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              <span style={{ background: `color-mix(in srgb, ${accent} 12%, ${look.colorSurface})`, color: accent, borderRadius: 5, padding: '1px 6px' }}>{t('look.previewTag')}</span>
+              <span style={{ color: look.colorTextMuted }}>{t('look.previewDone')}</span>
+            </div>
+          </div>
+          <p style={text}>{t('look.previewLink')} <u style={{ color: accent }}>{t('look.previewOpen')}</u></p>
+        </div>
+      </div>
+    </section>
+  );
 }
 
+/** Stage 27.20: «Оформление»: name, icon, colour, mode, sidebar, density and text size of the whole organization, with a live preview. */
 export function AdminThemeSettingsPage() {
   const { t } = useTranslation();
   const { currentUser } = useSession();
-  const [themeSettings, setThemeSettings] = useState<ThemeSettings>(() => getStoredThemeSettings());
-  const [statusMessage, setStatusMessage] = useState('');
-  const [settingsJson, setSettingsJson] = useState(() => getSettingsJson(getStoredThemeSettings()));
-  const [isSaving, setIsSaving] = useState(false);
-  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [tab, setTab] = useState<ThemeTab>('main');
-
-  const navItems: AdminNavItem[] = [
-    { label: t('admin.themeSettings.title', 'Theme settings'), href: '/admin/appearance', isCurrent: true },
-  ];
-
-  const selectedPresetId = getMatchingPresetId(themeSettings);
-
-  function syncThemeSettings(settings: ThemeSettings) {
-    setThemeSettings(settings);
-    setSettingsJson(getSettingsJson(settings));
-    setStatusMessage('');
-  }
-
-  function updateThemeSetting(key: keyof ThemeSettings, value: string) {
-    syncThemeSettings({
-      ...themeSettings,
-      [key]: value,
-    });
-  }
-
-  function applyPreset(presetId: string) {
-    const preset = themePresets.find((themePreset) => themePreset.id === presetId);
-
-    if (preset) {
-      syncThemeSettings({ ...preset.settings, platformName: themeSettings.platformName });
-    }
-  }
+  const organizationId = currentUser!.organizationId;
+  const [saved, setSaved] = useState<ThemeSettings>(() => getStoredThemeSettings());
+  const [draft, setDraft] = useState<ThemeSettings>(() => getStoredThemeSettings());
+  const [hexText, setHexText] = useState(() => getStoredThemeSettings().colorPrimary);
+  const [tab, setTab] = useState<Tab>('main');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
+  const [ioText, setIoText] = useState('');
+  const [ioNote, setIoNote] = useState('');
 
   useEffect(() => {
-    let isActive = true;
+    let alive = true;
+    fetchOrganizationThemeSettings(organizationId)
+      .then((loaded) => { if (alive) { setSaved(loaded); setDraft(loaded); setHexText(loaded.colorPrimary); } })
+      .catch(() => { if (alive) setMessage({ tone: 'error', text: t('look.loadError') }); });
+    return () => { alive = false; };
+  }, [organizationId, t]);
 
-    void fetchOrganizationThemeSettings(currentUser!.organizationId)
-      .then((settings) => {
-        if (!isActive) return;
-        saveThemeSettings(settings);
-        setThemeSettings(settings);
-        setSettingsJson(getSettingsJson(settings));
-        setStatusMessage('');
-      })
-      .catch(() => {
-        if (isActive) {
-          setStatusMessage(t('admin.themeSettings.loadError', 'Unable to load saved theme settings. Showing cached settings.'));
-        }
-      })
-      .finally(() => {
-        if (isActive) setIsLoading(false);
-      });
+  const dirty = comparable(draft) !== comparable(saved);
+  const exportText = useMemo(() => exportLook(resolved(draft)), [draft]);
+  const navItems: AdminNavItem[] = [{ label: t('look.navTitle'), href: '/admin/appearance', isCurrent: true }];
+  const patch = (changes: Partial<ThemeSettings>) => { setDraft((current) => ({ ...current, ...changes })); setMessage(null); };
+  const setColor = (hex: string) => { patch({ colorPrimary: hex, colorPrimaryHover: darken(hex, 0.12) }); setHexText(hex); };
 
-    return () => {
-      isActive = false;
-    };
-  }, [currentUser, t]);
-
-  async function saveTheme() {
-    setIsSaving(true);
+  async function save() {
+    if (!draft.platformName.trim()) { setMessage({ tone: 'error', text: t('look.nameEmpty') }); return; }
+    if (!isHexColor(draft.colorPrimary)) { setMessage({ tone: 'error', text: t('look.hexInvalid') }); return; }
+    setBusy(true);
     try {
-      const saved = await saveOrganizationThemeSettings(currentUser!.organizationId, themeSettings);
-
-      syncThemeSettings(saved);
-      setStatusMessage(t('admin.themeSettings.saved', 'Theme settings saved.'));
+      const body: ThemeSettings = resolved({ ...draft, platformName: draft.platformName.trim() });
+      delete body.logoUrl;
+      const next = await saveOrganizationThemeSettings(organizationId, body);
+      setSaved(next); setDraft(next); setHexText(next.colorPrimary);
+      setMessage({ tone: 'ok', text: t('look.saved') });
     } catch {
-      setStatusMessage(t('admin.themeSettings.saveError', 'Unable to save theme settings. Try again.'));
+      setMessage({ tone: 'error', text: t('look.saveError') });
     } finally {
-      setIsSaving(false);
+      setBusy(false);
     }
   }
 
-  async function resetTheme() {
-    setIsSaving(true);
+  async function uploadLogo(file: File) {
+    setBusy(true);
     try {
-      const reset = await resetOrganizationThemeSettings(currentUser!.organizationId);
-
-      syncThemeSettings(reset);
-      setStatusMessage(t('admin.themeSettings.resetDone', 'Theme settings reset.'));
+      const next = await uploadOrganizationThemeLogo(organizationId, file);
+      setSaved((current) => ({ ...current, logoObjectKey: next.logoObjectKey, logoUrl: next.logoUrl }));
+      setDraft((current) => ({ ...current, logoObjectKey: next.logoObjectKey, logoUrl: next.logoUrl }));
+      setMessage({ tone: 'ok', text: t('look.logoUploaded') });
     } catch {
-      setStatusMessage(t('admin.themeSettings.saveError', 'Unable to save theme settings. Try again.'));
+      setMessage({ tone: 'error', text: t('look.logoError') });
     } finally {
-      setIsSaving(false);
+      setBusy(false);
     }
   }
 
-  async function importSettings() {
-    setIsSaving(true);
-    try {
-      const importedSettings = JSON.parse(settingsJson) as ThemeSettings;
-      const saved = await saveOrganizationThemeSettings(currentUser!.organizationId, importedSettings);
-
-      syncThemeSettings(saved);
-      setStatusMessage(t('admin.themeSettings.imported', 'Theme settings imported.'));
-    } catch {
-      setStatusMessage(t('admin.themeSettings.importError', 'Unable to import theme settings.'));
-    } finally {
-      setIsSaving(false);
-    }
+  function standard() {
+    setDraft({ ...defaultThemeSettings, ...(saved.logoObjectKey ? { logoObjectKey: saved.logoObjectKey } : {}), ...(saved.logoUrl ? { logoUrl: saved.logoUrl } : {}) });
+    setHexText(defaultThemeSettings.colorPrimary);
+    setMessage({ tone: 'ok', text: t('look.standardApplied') });
   }
 
-  async function handleLogoChange(file: File) {
-
-    setIsUploadingLogo(true);
-    try {
-      const saved = await uploadOrganizationThemeLogo(currentUser!.organizationId, file);
-
-      syncThemeSettings(saved);
-      setStatusMessage(t('admin.themeSettings.logoUploaded', 'Logo uploaded.'));
-    } catch {
-      setStatusMessage(t('admin.themeSettings.logoUploadError', 'Unable to upload the logo. Try again.'));
-    } finally {
-      setIsUploadingLogo(false);
-    }
+  function applyImport() {
+    const next = parseLook(ioText, draft);
+    if (!next) { setIoNote(t('look.importBad')); return; }
+    setDraft(next); setHexText(next.colorPrimary); setIoNote(t('look.importOk')); setMessage(null);
   }
 
-  const logoInitial = themeSettings.platformName.trim().charAt(0).toUpperCase() || 'L';
+  async function copy() {
+    try { await navigator.clipboard.writeText(exportText); setIoNote(t('look.copied')); } catch { setIoNote(t('look.copyFailed')); }
+  }
+
+  const ratio = isHexColor(draft.colorPrimary) ? contrastRatio(draft.colorPrimary, '#ffffff') : 0;
+  const contrastText = ratio >= 4.5 ? t('look.contrastOk', { ratio: ratio.toFixed(1) }) : t('look.contrastBad', { ratio: ratio.toFixed(1) });
+  const accent = isHexColor(draft.colorPrimary) ? draft.colorPrimary : defaultThemeSettings.colorPrimary;
 
   return (
-    <AdminPageLayout
-      brandLabel={t('admin.navLink', 'Admin')}
-      sidebarLabel={t('admin.sidebarLabel', 'Admin navigation')}
-      navItems={navItems}
-    >
+    <AdminPageLayout brandLabel={t('admin.navLink', 'Admin')} navItems={navItems} sidebarLabel={t('admin.sidebarLabel', 'Admin navigation')}>
       <AdminPageHeader
-        eyebrow={t('admin.themeSettings.eyebrow', 'Platform branding')}
-        title={t('admin.themeSettings.title', 'Theme settings')}
-        subtitle={t(
-          'admin.themeSettings.subtitle',
-          'Tune the admin workspace colors, layout tokens, and sidebar for your organization.',
-        )}
-        action={
+        action={(
           <div className="admin-header-actions">
             {currentUser?.roles.includes('admin') ? <ActivationQrSheet shared /> : null}
-            <button
-              className="admin-btn admin-btn--secondary"
-              disabled={isLoading || isSaving}
-              onClick={() => void resetTheme()}
-              type="button"
-            >
-              {t('admin.themeSettings.reset', 'Reset')}
-            </button>
-            <button
-              className="admin-btn admin-btn--primary"
-              disabled={isLoading || isSaving}
-              onClick={() => void saveTheme()}
-              type="button"
-            >
-              {isSaving ? t('admin.themeSettings.saving', 'Saving...') : t('admin.themeSettings.save', 'Save theme')}
-            </button>
+            <button className="admin-btn admin-btn--secondary" onClick={standard} type="button">{t('look.standard')}</button>
           </div>
-        }
+        )}
+        eyebrow={t('look.eyebrow')}
+        subtitle={t('look.subtitle')}
+        title={t('look.title')}
       />
-
-      {statusMessage ? (
-        <p className="admin-theme-settings__status" role="status">
-          {statusMessage}
-        </p>
-      ) : null}
-
-      <div aria-label={t('admin.themeSettings.title', 'Theme settings')} className="admin-theme-tabs" role="tablist">
-        {themeTabs.map((id) => (
-          <button
-            aria-controls="admin-theme-panel"
-            aria-selected={tab === id}
-            className={tab === id ? 'admin-theme-tabs__tab admin-theme-tabs__tab--active' : 'admin-theme-tabs__tab'}
-            id={`admin-theme-tab-${id}`}
-            key={id}
-            onClick={() => setTab(id)}
-            role="tab"
-            type="button"
-          >
-            {t(`startPages.appearance.tabs.${id}`)}
-          </button>
+      <div aria-label={t('look.title')} className="admin-theme-tabs" role="tablist">
+        {TABS.map((id) => (
+          <button aria-controls="admin-theme-panel" aria-selected={tab === id} className={tab === id ? 'admin-theme-tabs__tab admin-theme-tabs__tab--active' : 'admin-theme-tabs__tab'} id={`admin-theme-tab-${id}`} key={id} onClick={() => setTab(id)} role="tab" type="button">{t(`look.tabs.${id}`)}</button>
         ))}
       </div>
-
-      <section aria-labelledby={`admin-theme-tab-${tab}`} className="admin-theme-settings" id="admin-theme-panel" role="tabpanel">
-        {tab === 'presets' ? (
-          <section className="admin-card">
-            <h2>{t('admin.themeSettings.presetsTitle', 'Presets')}</h2>
-            <p className="admin-theme-settings__hint">
-              {t('admin.themeSettings.presetsHint', 'Quickly apply a ready-made color scheme on top of your current settings.')}
-            </p>
-            <label>
-              {t('admin.themeSettings.presetLabel', 'Theme preset')}
-              <select value={selectedPresetId} onChange={(event) => applyPreset(event.target.value)}>
-                {themePresets.map((preset) => (
-                  <option value={preset.id} key={preset.id}>
-                    {t(`startPages.appearance.presets.${preset.id}`, preset.label)}
-                  </option>
-                ))}
-                <option value="custom">{t('startPages.appearance.presets.custom')}</option>
-              </select>
-            </label>
-          </section>
-        ) : null}
-
-        {tab === 'main' || tab === 'colors' || tab === 'presets' ? <section className="admin-theme-settings__grid">
-          {tab !== 'presets' ? <form className="admin-card admin-theme-settings__form" onSubmit={(event) => event.preventDefault()}>
-            {tab === 'main' ? <fieldset className="admin-theme-settings__fieldset">
-              <legend>{t('admin.themeSettings.brandingTitle', 'Branding')}</legend>
-              <p className="admin-theme-settings__hint">
-                {t('admin.themeSettings.brandingHint', 'Platform name and logo shown in the header and sidebar.')}
-              </p>
-              <label className="admin-theme-settings__field">
-                {t('admin.themeSettings.fields.platformName', 'Platform name')}
-                <input
-                  type="text"
-                  value={themeSettings.platformName}
-                  onChange={(event) => updateThemeSetting('platformName', event.target.value)}
-                />
-              </label>
-              <label className="admin-theme-settings__field">
-                {t('admin.themeSettings.logoLabel', 'Logo')}
-                <span className="admin-theme-settings__logo-row">
-                  <span className="admin-theme-settings__logo-preview">
-                    {themeSettings.logoUrl ? (
-                      <img alt={t('admin.themeSettings.logoAlt', 'Organization logo')} src={themeSettings.logoUrl} />
-                    ) : (
-                      logoInitial
-                    )}
-                  </span>
-                  <FileButton
-                    accept="image/png,image/jpeg,image/webp,image/gif"
-                    disabled={isLoading || isUploadingLogo}
-                    label={t('startPages.appearance.chooseFile')}
-                    onFile={(file) => void handleLogoChange(file)}
-                  />
-                </span>
-                {isUploadingLogo ? (
-                  <span className="admin-theme-settings__hint">
-                    {t('admin.themeSettings.logoUploading', 'Uploading logo...')}
-                  </span>
-                ) : null}
-              </label>
-            </fieldset> : null}
-
-            {getThemeFieldGroups(t).filter((group) => group.tab === tab).map((group) => (
-              <fieldset className="admin-theme-settings__fieldset" key={group.title}>
-                <legend>{group.title}</legend>
-                <div className="admin-theme-settings__field-grid">
-                  {group.fields.map((field) => {
-                    const onFieldChange = (event: ChangeEvent<HTMLInputElement>) =>
-                      updateThemeSetting(field.key, event.target.value);
-                    const wide = field.fullWidth
-                      ? 'admin-theme-settings__field admin-theme-settings__field--full'
-                      : 'admin-theme-settings__field';
-
-                    return field.type === 'color' ? (
-                      <div className={wide} key={field.key}>
-                        <ColorField
-                          fallback={themeSettings[field.key]}
-                          label={field.label}
-                          onChange={(color) => updateThemeSetting(field.key, color)}
-                          showLabel
-                          value={themeSettings[field.key]}
-                        />
-                      </div>
-                    ) : (
-                      <label className={wide} key={field.key}>
-                        {field.label}
-                        <input type="text" value={themeSettings[field.key]} onChange={onFieldChange} />
-                      </label>
-                    );
-                  })}
-                </div>
-              </fieldset>
-            ))}
-          </form> : null}
-
-          <aside className="admin-card admin-theme-preview" aria-label={t('admin.themeSettings.previewTitle', 'Preview')}>
-            <h2>{t('admin.themeSettings.previewTitle', 'Preview')}</h2>
-            <div
-              className="admin-theme-preview__surface"
-              style={{
-                background: themeSettings.colorBackground,
-                borderRadius: themeSettings.radiusLg,
-                padding: themeSettings.spacePage,
-              }}
-            >
-              <div
-                className="admin-theme-preview__hero"
-                style={{
-                  background: `linear-gradient(135deg, ${themeSettings.colorPrimary}, #7c3aed)`,
-                  borderRadius: `${themeSettings.radiusMd} ${themeSettings.radiusMd} 0 0`,
-                }}
-              >
-                <span className="admin-theme-preview__logo-chip">
-                  {themeSettings.logoUrl ? (
-                    <img alt="" src={themeSettings.logoUrl} />
-                  ) : (
-                    logoInitial
-                  )}
-                </span>
-                <strong>{themeSettings.platformName}</strong>
+      <section aria-labelledby={`admin-theme-tab-${tab}`} id="admin-theme-panel" role="tabpanel">
+        {tab === 'main' ? (
+          <>
+            <div className="pp-grid">
+              <div className="pp-col">
+                <SettingsCard title={t('look.orgTitle')}>
+                  <div className="admin-form__field">
+                    <label htmlFor="look-name">{t('look.menuName')}</label>
+                    <input id="look-name" maxLength={28} onChange={(event) => patch({ platformName: event.target.value })} value={draft.platformName} />
+                  </div>
+                  <div className="admin-form__field" role="group" aria-label={t('look.icon')}>
+                    <span className="lk-label">{t('look.icon')}</span>
+                    <div className="lk-row">
+                      {LOOK_ICONS.map((icon) => (
+                        <button aria-label={t(`look.iconName.${icon}`)} aria-pressed={(draft.icon ?? 'cap') === icon} className="lk-pick" key={icon} onClick={() => patch({ icon })} style={(draft.icon ?? 'cap') === icon ? { background: accent, color: '#fff' } : undefined} title={t(`look.iconName.${icon}`)} type="button"><ShellIcon name={icon} /></button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="admin-form__field">
+                    <span className="lk-label">{t('look.logo')}</span>
+                    <FileButton accept="image/png,image/jpeg,image/webp,image/gif" disabled={busy} label={t('startPages.appearance.chooseFile')} onFile={(file) => void uploadLogo(file)} />
+                    <small className="rp-muted">{t('look.logoHint')}</small>
+                  </div>
+                </SettingsCard>
+                <SettingsCard title={t('look.colorTitle')}>
+                  <div className="admin-form__field" role="group" aria-label={t('look.mainColor')}>
+                    <span className="lk-label">{t('look.mainColor')}</span>
+                    <div className="lk-row">
+                      {LOOK_SWATCHES.map((swatch) => (
+                        <button aria-label={t(`look.swatch.${swatch.id}`)} aria-pressed={draft.colorPrimary.toLowerCase() === swatch.hex} className="lk-pick lk-pick--round" key={swatch.id} onClick={() => setColor(swatch.hex)} style={{ background: swatch.hex }} title={t(`look.swatch.${swatch.id}`)} type="button">{draft.colorPrimary.toLowerCase() === swatch.hex ? '✓' : ''}</button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="admin-form__field">
+                    <label htmlFor="look-hex">{t('look.customColor')}</label>
+                    <div className="lk-row">
+                      <input aria-label={t('look.pickColor')} className="lk-color" onChange={(event) => setColor(event.target.value)} type="color" value={accent} />
+                      <input aria-label={t('look.hexLabel')} id="look-hex" maxLength={7} onChange={(event) => { const value = event.target.value; setHexText(value); if (isHexColor(value)) { patch({ colorPrimary: value.toLowerCase(), colorPrimaryHover: darken(value, 0.12) }); } else patch({ colorPrimary: value }); }} style={{ maxWidth: 140 }} value={hexText} />
+                    </div>
+                  </div>
+                  <p className={`rp-note${ratio >= 4.5 ? '' : ' rp-note--error'}`} role="status">{isHexColor(draft.colorPrimary) ? contrastText : t('look.hexInvalid')}</p>
+                </SettingsCard>
+                <SettingsCard title={t('look.viewTitle')}>
+                  <Segments current={draft.colorMode ?? 'system'} label={t('look.defaultTheme')} name={(value) => t(`look.mode.${value}`)} onPick={(colorMode) => patch({ colorMode })} values={LOOK_COLOR_MODES} />
+                  <Segments current={draft.sidebarStyle ?? 'dark'} label={t('look.sidebar')} name={(value) => t(`look.sidebarStyle.${value}`)} onPick={(sidebarStyle) => patch({ sidebarStyle })} values={LOOK_SIDEBAR_STYLES} />
+                  <Segments current={draft.density ?? 'normal'} label={t('look.density')} name={(value) => t(`look.densityName.${value}`)} onPick={(density) => patch({ density })} values={LOOK_DENSITIES} />
+                  <Segments current={draft.fontSize ?? 'normal'} label={t('look.fontSize')} name={(value) => t(`look.fontName.${value}`)} onPick={(fontSize) => patch({ fontSize })} values={LOOK_FONT_SIZES} />
+                </SettingsCard>
               </div>
-
-              <article
-                className="admin-theme-preview__card"
-                style={{
-                  color: themeSettings.colorText,
-                  borderColor: themeSettings.colorBorder,
-                  borderRadius: `0 0 ${themeSettings.radiusMd} ${themeSettings.radiusMd}`,
-                  background: themeSettings.colorSurface,
-                  boxShadow: themeSettings.shadowCard,
-                }}
-              >
-                <span
-                  className="admin-theme-preview__badge"
-                  style={{
-                    color: themeSettings.colorPrimary,
-                    background: themeSettings.colorSurfaceMuted,
-                  }}
-                >
-                  {t('admin.themeSettings.previewBadge', 'Admin')}
-                </span>
-                <h3>{t('admin.themeSettings.previewHeading', 'Workspace preview')}</h3>
-                <p style={{ color: themeSettings.colorTextMuted }}>
-                  {t(
-                    'admin.themeSettings.previewText',
-                    'Cards, controls, layout spacing, and sidebar tokens use the selected settings.',
-                  )}
-                </p>
-                <button
-                  type="button"
-                  style={{
-                    borderRadius: themeSettings.radiusSm,
-                    background: themeSettings.colorPrimary,
-                  }}
-                >
-                  {t('admin.themeSettings.previewAction', 'Primary action')}
-                </button>
-              </article>
-
-              <aside
-                className="admin-theme-preview__sidebar"
-                style={{
-                  color: themeSettings.adminSidebarText,
-                  background: themeSettings.adminSidebarBackground,
-                  borderRadius: themeSettings.radiusMd,
-                }}
-              >
-                <strong>{t('admin.themeSettings.sidebarPreviewTitle', 'Sidebar')}</strong>
-                <span style={{ color: themeSettings.adminSidebarTextMuted }}>
-                  {t('admin.themeSettings.sidebarPreviewText', 'Navigation text')}
-                </span>
-              </aside>
+              <div className="pp-col"><Preview settings={draft} /></div>
             </div>
-          </aside>
-        </section> : null}
-
-        {tab === 'start' ? <StartPagesSettings organizationId={currentUser!.organizationId} /> : null}
-
-        {tab === 'json' ? <section className="admin-card admin-theme-settings__json">
-          <h2>{t('admin.themeSettings.jsonTitle', 'Import / export')}</h2>
-          <label>
-            {t('admin.themeSettings.jsonLabel', 'Theme JSON')}
-            <textarea value={settingsJson} rows={10} onChange={(event) => setSettingsJson(event.target.value)} />
-          </label>
-          <button className="admin-btn admin-btn--secondary" type="button" disabled={isLoading || isSaving} onClick={() => void importSettings()}>
-            {t('admin.themeSettings.import', 'Import JSON')}
-          </button>
-        </section> : null}
+            {message ? <p className={`rp-note${message.tone === 'error' ? ' rp-note--error' : ''}`} role={message.tone === 'error' ? 'alert' : 'status'}>{message.text}</p> : null}
+            <SaveBar busy={busy} dirty={dirty} onCancel={() => { setDraft(saved); setHexText(saved.colorPrimary); setMessage(null); }} onSave={() => void save()} />
+          </>
+        ) : null}
+        {tab === 'start' ? <StartPagesSettings organizationId={organizationId} /> : null}
+        {tab === 'io' ? (
+          <div className="pp-col">
+            <SettingsCard subtitle={t('look.exportHint')} title={t('look.exportTitle')}>
+              <textarea aria-label={t('look.jsonLabel')} readOnly rows={10} value={exportText} />
+              <div><button className="admin-btn admin-btn--secondary" onClick={() => void copy()} type="button">{t('look.copy')}</button></div>
+            </SettingsCard>
+            <SettingsCard subtitle={t('look.importHint')} title={t('look.importTitle')}>
+              <textarea aria-label={t('look.importTitle')} onChange={(event) => { setIoText(event.target.value); setIoNote(''); }} placeholder="{ }" rows={8} value={ioText} />
+              <div><button className="admin-btn admin-btn--primary" disabled={!ioText.trim()} onClick={applyImport} type="button">{t('look.apply')}</button></div>
+            </SettingsCard>
+            {ioNote ? <p className="rp-note" role="status">{ioNote}</p> : null}
+            {dirty ? <SaveBar busy={busy} dirty={dirty} onCancel={() => { setDraft(saved); setMessage(null); setIoNote(''); }} onSave={() => void save()} /> : null}
+          </div>
+        ) : null}
       </section>
     </AdminPageLayout>
   );

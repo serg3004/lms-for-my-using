@@ -9,7 +9,6 @@ export type HelperState = HelperPrefs & HelperDevice;
 
 const PREFS_KEY = 'lms.helperPrefs';
 const DEVICE_KEY = 'lms.helperDevice';
-const defaultDevice: HelperDevice = { pos: null, motion: true };
 
 function readJson(key: string): unknown {
   try { return JSON.parse(localStorage.getItem(key) ?? 'null'); } catch { return null; }

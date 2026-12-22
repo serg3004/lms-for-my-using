@@ -143,4 +143,71 @@ describe('AI layer (PR 560) — database', () => {
     expect(JSON.stringify(warn.mock.calls)).not.toMatch(/sk-live|Секретный/);
     warn.mockRestore();
   });
+
+  // Stage 27.20: the helper profile, the question to the helper, roles, personal data and the usage of the last 14 days.
+  describe('the helper (stage 27.20)', () => {
+    const profile = { name: 'Лумо', style: 'brief' as const, model: 'fast' as const, languages: ['ru' as const, 'kk' as const], instruction: 'Отвечай коротко', sources: { materials: false, courses: true }, roles: ['manager' as const], noPersonalData: true };
+    const asker = (roles: string[]) => ({ id: authorId, organizationId: org, roles, firstName: 'Анна', lastName: 'Иванова' });
+    const spy = () => { const run = jest.fn(async () => ({ text: 'ответ' })); return { run, provider: { id: 'test', configured: true, run } as unknown as AiProvider }; };
+
+    it('keeps the profile with the settings, shows the counts of the sources, and falls back to the defaults', async () => {
+      const ai = service();
+      expect((await ai.settings(org)).profile).toMatchObject({ style: 'friendly', model: 'balanced', noPersonalData: true });
+      await prisma.course.create({ data: { organizationId: org, title: 'Охрана труда', slug: `c-${randomUUID()}` } });
+      const saved = await ai.saveSettings({ id: adminId, organizationId: org }, { ...settings, features: ['ask'], profile });
+      expect(saved.profile).toEqual(profile);
+      expect(saved.sources).toEqual({ materials: 0, courses: 1 });
+      const kept = await ai.saveSettings({ id: adminId, organizationId: org }, { ...settings, features: ['ask'] });
+      expect(kept.profile).toEqual(profile);
+      await expect(ai.saveSettings({ id: adminId, organizationId: org }, { ...settings, profile: { ...profile, languages: [] } })).rejects.toThrow();
+      await expect(ai.saveSettings({ id: adminId, organizationId: org }, { ...settings, profile: { ...profile, instruction: 'x'.repeat(2001) } })).rejects.toThrow();
+    });
+
+    it('answers only the roles the organization chose (an administrator always may) and passes the persona and the titles of the allowed sources', async () => {
+      const { run, provider } = spy();
+      const ai = service(provider);
+      await prisma.course.create({ data: { organizationId: org, title: 'Охрана труда', slug: `c-${randomUUID()}` } });
+      await ai.saveSettings({ id: adminId, organizationId: org }, { ...settings, features: ['ask'], profile });
+      await expect(ai.ask(asker(['learner']), { text: 'Привет' })).rejects.toMatchObject({ status: 403 });
+      expect(run).not.toHaveBeenCalled();
+      expect(await ai.ask(asker(['manager']), { text: 'Что делать?' })).toEqual({ draft: true, text: 'ответ' });
+      expect(await ai.ask(asker(['admin']), { text: 'Ещё вопрос' })).toEqual({ draft: true, text: 'ответ' });
+      expect(run.mock.calls[0]?.[0]).toMatchObject({ feature: 'ask', persona: { name: 'Лумо', style: 'brief', model: 'fast', instruction: 'Отвечай коротко' }, context: 'course: Охрана труда' });
+    });
+
+    it('replaces mail, phones and the name of the asker before anything leaves the server, unless the organization allows it', async () => {
+      const { run, provider } = spy();
+      const ai = service(provider);
+      await ai.saveSettings({ id: adminId, organizationId: org }, { ...settings, features: ['ask'], profile: { ...profile, roles: ['learner'] } });
+      await ai.ask(asker(['learner']), { text: 'Я Анна Иванова, пишите на anna@example.com или +7 701 123 45 67', history: [{ role: 'user', text: 'Анна просила' }] });
+      const sent = JSON.stringify(run.mock.calls[0]?.[0]);
+      expect(sent).toContain('[email]');
+      expect(sent).toContain('[phone]');
+      expect(sent).toContain('[name]');
+      expect(sent).not.toMatch(/anna@example|701 123|Анна|Иванова/);
+      await ai.saveSettings({ id: adminId, organizationId: org }, { ...settings, features: ['ask'], profile: { ...profile, roles: ['learner'], noPersonalData: false } });
+      await ai.ask(asker(['learner']), { text: 'Я Анна Иванова' });
+      expect(JSON.stringify(run.mock.calls[1]?.[0])).toContain('Анна Иванова');
+    });
+
+    it('refuses the question when AI is off or the function is not allowed, and says not connected without a provider', async () => {
+      const ai = service();
+      await expect(ai.ask(asker(['admin']), { text: 'Привет' })).rejects.toMatchObject({ status: 403 });
+      await ai.saveSettings({ id: adminId, organizationId: org }, { ...settings, features: ['translate'] });
+      await expect(ai.ask(asker(['admin']), { text: 'Привет' })).rejects.toMatchObject({ status: 403 });
+      await expect(service(new OffAiProvider()).ask(asker(['admin']), { text: 'Привет' })).rejects.toMatchObject({ status: 503 });
+    });
+
+    it('counts the requests of the last 14 days, one row per day, oldest first, without refused ones', async () => {
+      const ai = service();
+      await ai.saveSettings({ id: adminId, organizationId: org }, { ...settings, features: ['ask'], dailyUserLimit: 20 });
+      await ai.ask(asker(['admin']), { text: 'Один' });
+      await ai.ask(asker(['admin']), { text: 'Два' });
+      await prisma.aiRequestLog.create({ data: { organizationId: org, userId: authorId, feature: 'ask', provider: 'test', outcome: 'refused' } });
+      const usage = await ai.usage(org);
+      expect(usage.days).toHaveLength(14);
+      expect(usage.days.at(-1)).toEqual({ date: new Date().toISOString().slice(0, 10), count: 2 });
+      expect(usage.days.slice(0, 13).every((day) => day.count === 0)).toBe(true);
+    });
+  });
 });
