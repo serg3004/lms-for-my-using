@@ -35,6 +35,14 @@ export class AiController {
     return this.ai.usage(req.currentUser!.organizationId);
   }
 
+  /** Stage 27.20: the helper window and the trial chat. Who may ask is decided by the organization (profile roles). */
+  @Post('ask')
+  @HttpCode(200)
+  @Roles(...rolePolicies.aiAsk)
+  ask(@Body() body: unknown, @Req() req: AuthenticatedRequest) {
+    return this.ai.ask(req.currentUser!, body);
+  }
+
   @Post('draft')
   @HttpCode(200)
   @Roles(...rolePolicies.lessonsCreate)

@@ -15,6 +15,8 @@ export const rolePolicies = {
   themeSettingsWrite: ['admin'],
   organizationFeaturesRead: ['admin', 'manager', 'instructor', 'learner'],
   organizationFeaturesWrite: ['admin'],
+  /** Stage 27.20: every role may open the helper window; the organization narrows it in the AI settings. */
+  aiAsk: ['admin', 'manager', 'instructor', 'mentor', 'learner'],
   passwordPolicyRead: ['admin', 'manager', 'instructor', 'mentor', 'learner'],
   passwordPolicyWrite: ['admin'],
   loginProtection: ['admin'],

@@ -1,10 +1,12 @@
 import { BadGatewayException, ForbiddenException, HttpException, HttpStatus, Inject, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import {
-  AI_CONSENT_VERSION, AI_FEATURES, aiSettingsInputSchema, type AiAnimationDraft, type AiAnimationInput, type AiDraft, type AiDraftInput, type AiFeature, type AiSettings, type AiStatus, type AiUsage,
+  AI_CONSENT_VERSION, AI_FEATURES, aiAskInputSchema, aiProfileSchema, aiSettingsInputSchema, defaultAiProfile,
+  type AiAnimationDraft, type AiAnimationInput, type AiDraft, type AiDraftInput, type AiFeature, type AiProfile, type AiSettings, type AiStatus, type AiUsage,
 } from '@lms/shared/ai';
 
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
+import { redactPersonalData } from './ai-redact.js';
 import { AI_PROVIDER, AiUnavailableError, type AiProvider } from './ai.provider.js';
 
 const PROVIDER_TIMEOUT_MS = 30_000;
@@ -14,6 +16,15 @@ const startOfMonth = (now: Date) => new Date(Date.UTC(now.getUTCFullYear(), now.
 const startOfDay = (now: Date) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 
 type Actor = { id: string; organizationId: string };
+type Asker = Actor & { roles: readonly string[]; firstName?: string; lastName?: string };
+
+const USAGE_DAYS = 14;
+const CONTEXT_TITLES = 30;
+const DEFAULT_INSTRUCTION = 'You help people of one organization with training. Answer briefly and only from the materials and courses of the organization. If the answer is not there, say so.';
+const profileOf = (row: { profile: unknown } | null): AiProfile => {
+  const parsed = aiProfileSchema.safeParse(row?.profile);
+  return parsed.success ? parsed.data : defaultAiProfile;
+};
 
 /**
  * PR 560: the one door to AI. Every request passes the same checks (a provider exists, the organization has agreed and switched
@@ -49,6 +60,10 @@ export class AiService {
   async settings(organizationId: string): Promise<AiSettings> {
     const row = await this.row(organizationId);
     const by = row?.consentBy ? await this.prisma.user.findFirst({ where: { id: row.consentBy, organizationId }, select: { id: true, firstName: true, lastName: true } }) : null;
+    const [materials, courses] = await Promise.all([
+      this.prisma.courseMaterial.count({ where: { organizationId, deletedAt: null } }),
+      this.prisma.course.count({ where: { organizationId, deletedAt: null } }),
+    ]);
     return {
       enabled: row?.enabled ?? false,
       features: features(row?.features ?? []),
@@ -60,6 +75,8 @@ export class AiService {
       },
       providerConfigured: this.provider.configured || Boolean(this.provider.animate),
       consentVersion: AI_CONSENT_VERSION,
+      profile: profileOf(row),
+      sources: { materials, courses },
     };
   }
 
@@ -72,12 +89,12 @@ export class AiService {
     const consent = !input.consent
       ? { consentVersion: null, consentAt: null, consentBy: null }
       : this.consentCurrent(existing) ? {} : { consentVersion: AI_CONSENT_VERSION, consentAt: new Date(), consentBy: actor.id };
-    const data = { enabled: input.enabled, features: input.features, monthlyLimit: input.monthlyLimit, dailyUserLimit: input.dailyUserLimit, ...consent };
+    const data = { enabled: input.enabled, features: input.features, monthlyLimit: input.monthlyLimit, dailyUserLimit: input.dailyUserLimit, ...consent, ...(input.profile ? { profile: input.profile } : {}) };
     await this.prisma.organizationAiSettings.upsert({ where: { organizationId: actor.organizationId }, create: { organizationId: actor.organizationId, ...data }, update: data });
     await this.auditLog.record({
       organizationId: actor.organizationId, actorId: actor.id, action: 'ai.settings_changed', targetType: 'organization', targetId: actor.organizationId,
       summary: input.enabled ? 'Switched AI on' : 'Switched AI off',
-      metadata: { enabled: input.enabled, features: input.features, monthlyLimit: input.monthlyLimit, dailyUserLimit: input.dailyUserLimit, consent: input.consent },
+      metadata: { enabled: input.enabled, features: input.features, monthlyLimit: input.monthlyLimit, dailyUserLimit: input.dailyUserLimit, consent: input.consent, ...(input.profile ? { profile: { name: input.profile.name, style: input.profile.style, model: input.profile.model, languages: input.profile.languages, sources: input.profile.sources, roles: input.profile.roles, noPersonalData: input.profile.noPersonalData, instructionChars: input.profile.instruction.length } } : {}) },
     });
     return this.settings(actor.organizationId);
   }
@@ -85,15 +102,21 @@ export class AiService {
   async usage(organizationId: string, now = new Date()): Promise<AiUsage> {
     const row = await this.row(organizationId);
     const since = startOfMonth(now);
-    const [grouped, recent] = await Promise.all([
+    const from = new Date(startOfDay(now).getTime() - (USAGE_DAYS - 1) * 86_400_000);
+    const [grouped, recent, daily] = await Promise.all([
       this.prisma.aiRequestLog.groupBy({ by: ['feature'], where: { organizationId, createdAt: { gte: since }, outcome: { not: 'refused' } }, _count: { _all: true } }),
       this.prisma.aiRequestLog.findMany({ where: { organizationId }, orderBy: { createdAt: 'desc' }, take: RECENT_LIMIT }),
+      this.prisma.aiRequestLog.findMany({ where: { organizationId, createdAt: { gte: from }, outcome: { not: 'refused' } }, select: { createdAt: true } }),
     ]);
+    const perDay = new Map<string, number>();
+    for (const entry of daily) { const key = entry.createdAt.toISOString().slice(0, 10); perDay.set(key, (perDay.get(key) ?? 0) + 1); }
+    const days = Array.from({ length: USAGE_DAYS }, (_, index) => { const date = new Date(from.getTime() + index * 86_400_000).toISOString().slice(0, 10); return { date, count: perDay.get(date) ?? 0 }; });
     const people = await this.prisma.user.findMany({ where: { organizationId, id: { in: [...new Set(recent.flatMap((entry) => (entry.userId ? [entry.userId] : [])))] } }, select: { id: true, firstName: true, lastName: true } });
     const names = new Map(people.map((person) => [person.id, `${person.firstName} ${person.lastName}`.trim()]));
     const byFeature: Partial<Record<AiFeature, number>> = {};
     for (const group of grouped) if ((AI_FEATURES as readonly string[]).includes(group.feature)) byFeature[group.feature as AiFeature] = group._count._all;
     return {
+      days,
       month: { used: Object.values(byFeature).reduce((sum, count) => sum + count, 0), limit: row?.monthlyLimit ?? 200, byFeature },
       recent: recent.map((entry) => ({
         id: entry.id, at: entry.createdAt.toISOString(), feature: entry.feature as AiFeature, outcome: entry.outcome as 'ok' | 'refused' | 'error',
@@ -123,6 +146,54 @@ export class AiService {
     if ('id' in outcome) return outcome.id;
     await this.prisma.aiRequestLog.create({ data: { organizationId: actor.organizationId, userId: actor.id, feature, provider: this.provider.id, outcome: 'refused', inputChars: inputSize } });
     throw new HttpException(outcome.refusal, outcome.status);
+  }
+
+  /**
+   * Stage 27.20: a question to the helper. The organization decides who may ask (profile roles; an administrator always may),
+   * what the helper may read (titles of courses and materials), and whether names, mail and phones are replaced by labels.
+   * Nothing is saved except the journal row (counts only).
+   */
+  async ask(actor: Asker, body: unknown, now = new Date()): Promise<AiDraft> {
+    const input = aiAskInputSchema.parse(body);
+    if (!this.provider.configured) throw new ServiceUnavailableException('AI is not connected');
+    const row = await this.row(actor.organizationId);
+    const profile = profileOf(row);
+    if (!actor.roles.includes('admin') && !actor.roles.some((role) => (profile.roles as readonly string[]).includes(role))) {
+      throw new ForbiddenException('The helper is not available for your role');
+    }
+    const logId = await this.reserve(actor, 'ask', input.text.length, now);
+    const started = Date.now();
+    try {
+      const names = [actor.firstName ?? '', actor.lastName ?? '', `${actor.firstName ?? ''} ${actor.lastName ?? ''}`];
+      const clean = (text: string) => (profile.noPersonalData ? redactPersonalData(text, names) : text);
+      const context = await this.context(actor.organizationId, profile);
+      const result = await Promise.race([
+        this.provider.run({
+          feature: 'ask', text: clean(input.text), ...(input.language ? { language: input.language } : {}),
+          persona: { name: profile.name, style: profile.style, model: profile.model, instruction: profile.instruction || DEFAULT_INSTRUCTION, languages: profile.languages },
+          ...(context ? { context } : {}),
+          ...(input.history ? { history: input.history.map((turn) => ({ role: turn.role, text: clean(turn.text) })) } : {}),
+        }),
+        new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), PROVIDER_TIMEOUT_MS).unref()),
+      ]);
+      await this.prisma.aiRequestLog.update({ where: { id: logId }, data: { outcome: 'ok', outputChars: result.text.length, durationMs: Date.now() - started } });
+      return { draft: true, text: result.text };
+    } catch (error) {
+      await this.prisma.aiRequestLog.update({ where: { id: logId }, data: { durationMs: Date.now() - started } }).catch(() => undefined);
+      this.logger.warn(`AI request failed (feature=ask, kind=${error instanceof AiUnavailableError ? 'unavailable' : 'error'})`);
+      if (error instanceof AiUnavailableError) throw new ServiceUnavailableException('AI is not connected');
+      throw new BadGatewayException('The AI service did not answer');
+    }
+  }
+
+  /** Titles only: what the organization allows the helper to read, never the content of a material or any personal data. */
+  private async context(organizationId: string, profile: AiProfile): Promise<string> {
+    const [courses, materials] = await Promise.all([
+      profile.sources.courses ? this.prisma.course.findMany({ where: { organizationId, deletedAt: null }, select: { title: true }, orderBy: { title: 'asc' }, take: CONTEXT_TITLES }) : [],
+      profile.sources.materials ? this.prisma.courseMaterial.findMany({ where: { organizationId, deletedAt: null }, select: { title: true }, orderBy: { title: 'asc' }, take: CONTEXT_TITLES }) : [],
+    ]);
+    const lines = [...courses.map((item) => `course: ${item.title}`), ...materials.map((item) => `material: ${item.title}`)];
+    return lines.join('\n');
   }
 
   async animate(actor: Actor, input: AiAnimationInput, now = new Date()): Promise<AiAnimationDraft> {

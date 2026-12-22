@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getLoginProtection, getPasswordPolicy, saveLoginProtection, savePasswordPolicy, type LoginProtection } from '../shared/api/organizations.js';
 import { getSecurityPolicy, saveSecurityPolicy, TWO_FACTOR_ROLES, type SecurityPolicy, type TwoFactorRole } from '../shared/api/security.js';
 import { AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
 import { useSession } from '../shared/session.js';
+import { SaveBar, SettingsCard as Card, SettingsSlider as Slider, SettingsToggle as Toggle } from '../shared/settingsParts.js';
 import { passwordMeter, passwordRules, policyLevel, policyScore, RECOMMENDED, type PolicyForm } from '../features/security/passwordPolicyLogic.js';
 
 type Loaded = { policy: PolicyForm; protection: LoginProtection; security: SecurityPolicy };
@@ -28,38 +29,6 @@ function toForm(passwordPolicy: Awaited<ReturnType<typeof getPasswordPolicy>>, p
     idle: security.idleMinutes,
     mfa,
   };
-}
-
-function Slider({ id, label, min, max, value, unit, hint, never, onChange }: { id: string; label: string; min: number; max: number; value: number; unit?: string; hint?: string; never?: string; onChange: (value: number) => void }) {
-  return (
-    <div className="pp-slider">
-      <label htmlFor={id}>{label}</label>
-      <div className="pp-slider__row">
-        <input id={id} max={max} min={min} onChange={(event) => onChange(Number(event.target.value))} type="range" value={value} />
-        <output htmlFor={id}>{value === 0 && never ? never : `${value}${unit ? ` ${unit}` : ''}`}</output>
-      </div>
-      {hint ? <small className="rp-muted">{hint}</small> : null}
-    </div>
-  );
-}
-
-function Toggle({ id, label, hint, checked, onChange }: { id: string; label: string; hint?: string; checked: boolean; onChange: (value: boolean) => void }) {
-  return (
-    <label className="pp-toggle" htmlFor={id}>
-      <input checked={checked} className="admin-switch" id={id} onChange={(event) => onChange(event.target.checked)} role="switch" type="checkbox" />
-      <span>{label}{hint ? <small className="rp-muted">{hint}</small> : null}</span>
-    </label>
-  );
-}
-
-function Card({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
-  return (
-    <section className="admin-card pp-card">
-      <h2>{title}</h2>
-      {subtitle ? <p className="rp-muted">{subtitle}</p> : null}
-      {children}
-    </section>
-  );
 }
 
 function Strength({ form }: { form: PolicyForm }) {
@@ -214,11 +183,7 @@ export function AdminPasswordPolicyPage() {
               <Checker form={form} />
             </div>
           </div>
-          <div className="pp-savebar" role="group" aria-label={t('passwordPolicy.saveBar')}>
-            <span role="status">{message ? message.text : dirty ? t('passwordPolicy.unsaved') : t('passwordPolicy.allSaved')}</span>
-            <button className="admin-btn admin-btn--secondary" disabled={!dirty || state === 'saving'} onClick={() => { setForm(loaded?.policy ?? form); setMessage(null); }} type="button">{t('passwordPolicy.cancel')}</button>
-            <button className="admin-btn admin-btn--primary" disabled={!dirty || state === 'saving'} onClick={() => void save()} type="button">{state === 'saving' ? t('passwordPolicy.saving') : t('passwordPolicy.save')}</button>
-          </div>
+          <SaveBar busy={state === 'saving'} dirty={dirty} message={message?.text} onCancel={() => { setForm(loaded?.policy ?? form); setMessage(null); }} onSave={() => void save()} />
         </>
       ) : null}
     </AdminPageLayout>

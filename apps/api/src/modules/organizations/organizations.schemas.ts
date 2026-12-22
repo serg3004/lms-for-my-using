@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LOOK_COLOR_MODES, LOOK_DENSITIES, LOOK_FONT_SIZES, LOOK_ICONS, LOOK_SIDEBAR_STYLES } from '@lms/shared/org-look';
 
 import { voicePerCommentRange, voiceSecondsRange } from '../../common/voice-policy.js';
 import { badgeIdleMinutesRange } from '../../common/badge.js';
@@ -61,6 +62,12 @@ export const themeSettingsSchema = z.object({
   adminSidebarTextMuted: z.string().trim().min(1).max(64),
   platformName: z.string().trim().min(1).max(120),
   logoObjectKey: z.string().trim().max(512).optional(),
+  /** Stage 27.20: the rest of the «Оформление» page; absent = the default. */
+  icon: z.enum(LOOK_ICONS).optional(),
+  colorMode: z.enum(LOOK_COLOR_MODES).optional(),
+  sidebarStyle: z.enum(LOOK_SIDEBAR_STYLES).optional(),
+  density: z.enum(LOOK_DENSITIES).optional(),
+  fontSize: z.enum(LOOK_FONT_SIZES).optional(),
 });
 
 export type ThemeSettingsInput = z.infer<typeof themeSettingsSchema>;

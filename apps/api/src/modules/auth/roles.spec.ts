@@ -97,6 +97,7 @@ describe('rolePolicies', () => {
     themeSettingsWrite: ['admin'],
     organizationFeaturesRead: ['admin', 'manager', 'instructor', 'learner'],
     organizationFeaturesWrite: ['admin'],
+    aiAsk: ['admin', 'manager', 'instructor', 'mentor', 'learner'],
     passwordPolicyRead: ['admin', 'manager', 'instructor', 'mentor', 'learner'],
     passwordPolicyWrite: ['admin'],
     loginProtection: ['admin'],

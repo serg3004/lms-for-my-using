@@ -1,4 +1,4 @@
-import type { AiDraft, AiDraftInput, AiSettings, AiSettingsInput, AiStatus, AiUsage } from '@lms/shared/ai';
+import type { AiAskInput, AiDraft, AiDraftInput, AiSettings, AiSettingsInput, AiStatus, AiUsage } from '@lms/shared/ai';
 import { apiRequest } from '../apiClient.js';
 
 /** PR 560: the AI layer. `getAiStatus` is what editors ask; the rest is for the administrator. */
@@ -10,3 +10,6 @@ export const requestAiDraft = (input: AiDraftInput) => apiRequest<AiDraft>('/ai/
 
 export const requestAnimationDraft = (input: import('@lms/shared/ai').AiAnimationInput) =>
   apiRequest<import('@lms/shared/ai').AiAnimationDraft>('/ai/draft', { method: 'POST', body: JSON.stringify(input) });
+
+/** Stage 27.20: a question to the helper (the helper window and the trial chat). */
+export const askAi = (input: AiAskInput) => apiRequest<AiDraft>('/ai/ask', { method: 'POST', body: JSON.stringify(input) });

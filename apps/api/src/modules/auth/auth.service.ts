@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client';
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, HttpStatus, Injectable, Logger, NotFoundException, Optional, UnauthorizedException } from '@nestjs/common';
 
+import { helperPrefsSchema } from '@lms/shared/helper';
 import { PrismaService } from '../../database/prisma.service.js';
 import { type CurrentUser, type ChangePasswordInput, type EmployeeLoginInput, type IdentityActivationInput, type InvitationAcceptInput, type LoginInput, type PasswordResetConfirmInput, type PasswordResetRequestInput, type UpdatePreferencesInput, type UserRole } from './auth.schemas.js';
 import { type JwtClaims, signJwt, verifyJwt } from './auth.tokens.js';
@@ -48,6 +49,7 @@ const currentUserSelect = {
   locale: true,
   timezone: true,
   mustChangePassword: true,
+  uiPrefs: true,
 } as const;
 
 const loginUserSelect = {
@@ -81,7 +83,7 @@ const logoutAccepted = {
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-type CurrentUserRecord = Omit<CurrentUser, 'roles'>;
+type CurrentUserRecord = Omit<CurrentUser, 'roles' | 'helper'> & { uiPrefs?: unknown };
 
 function invalidCredentialsException() {
   return new UnauthorizedException({
@@ -1145,7 +1147,7 @@ export class AuthService {
   async updatePreferences(userId: string, organizationId: string, input: UpdatePreferencesInput) {
     const user = await this.prisma.user.update({
       where: { id: userId, organizationId },
-      data: { locale: input.locale },
+      data: { ...(input.locale ? { locale: input.locale } : {}), ...(input.helper ? { uiPrefs: input.helper } : {}) },
       select: currentUserSelect,
     });
 
@@ -1224,9 +1226,13 @@ export class AuthService {
       },
     });
 
+    const { uiPrefs, ...rest } = user;
+    const helper = helperPrefsSchema.safeParse(uiPrefs);
+
     return {
-      ...user,
+      ...rest,
       roles: memberships.map((membership) => membership.role as UserRole),
+      ...(helper.success ? { helper: helper.data } : {}),
     };
   }
 }

@@ -1,3 +1,6 @@
+import { LOOK_COLOR_MODES, LOOK_DENSITIES, LOOK_FONT_SIZES, LOOK_ICONS, LOOK_SIDEBAR_STYLES, type LookColorMode, type LookDensity, type LookFontSize, type LookIcon, type LookSidebarStyle } from '@lms/shared/org-look';
+import { useSyncExternalStore } from 'react';
+
 import { apiRequest } from './apiClient.js';
 
 export type ThemeSettings = {
@@ -22,9 +25,15 @@ export type ThemeSettings = {
   logoObjectKey?: string;
   /** Server-resolved, short-lived display URL for logoObjectKey; not sent back on save. */
   logoUrl?: string;
+  /** Stage 27.20: the rest of the «Оформление» page. Absent = the default. */
+  icon?: LookIcon;
+  colorMode?: LookColorMode;
+  sidebarStyle?: LookSidebarStyle;
+  density?: LookDensity;
+  fontSize?: LookFontSize;
 };
 
-export type ThemePreset = {
+type ThemePreset = {
   id: string;
   label: string;
   settings: ThemeSettings;
@@ -85,7 +94,7 @@ export const themePresets: ThemePreset[] = [
   },
 ];
 
-type CssThemeKey = Exclude<keyof ThemeSettings, 'platformName' | 'logoObjectKey' | 'logoUrl'>;
+type CssThemeKey = Exclude<keyof ThemeSettings, 'platformName' | 'logoObjectKey' | 'logoUrl' | 'icon' | 'colorMode' | 'sidebarStyle' | 'density' | 'fontSize'>;
 
 const themeVariables: Record<CssThemeKey, string> = {
   colorPrimary: '--color-primary',
@@ -105,6 +114,8 @@ const themeVariables: Record<CssThemeKey, string> = {
   adminSidebarText: '--admin-sidebar-text',
   adminSidebarTextMuted: '--admin-sidebar-text-muted',
 };
+
+export const THEME_CSS_KEYS = Object.keys(themeVariables) as CssThemeKey[];
 
 function normalizeThemeSettings(value: unknown): ThemeSettings {
   if (!value || typeof value !== 'object') {
@@ -126,7 +137,44 @@ function normalizeThemeSettings(value: unknown): ThemeSettings {
     platformName: typeof candidate.platformName === 'string' ? candidate.platformName : defaultThemeSettings.platformName,
     logoObjectKey: typeof candidate.logoObjectKey === 'string' ? candidate.logoObjectKey : undefined,
     logoUrl: typeof candidate.logoUrl === 'string' ? candidate.logoUrl : undefined,
+    ...pickLook(candidate),
   };
+}
+
+const oneOf = <T extends string>(list: readonly T[], value: unknown): T | undefined => (list as readonly unknown[]).includes(value) ? (value as T) : undefined;
+
+/** Only the values the page knows; anything else is dropped, so an old or edited document never breaks the app. */
+export function pickLook(candidate: Record<string, unknown>): Partial<Pick<ThemeSettings, 'icon' | 'colorMode' | 'sidebarStyle' | 'density' | 'fontSize'>> {
+  const look = {
+    icon: oneOf(LOOK_ICONS, candidate['icon']), colorMode: oneOf(LOOK_COLOR_MODES, candidate['colorMode']), sidebarStyle: oneOf(LOOK_SIDEBAR_STYLES, candidate['sidebarStyle']),
+    density: oneOf(LOOK_DENSITIES, candidate['density']), fontSize: oneOf(LOOK_FONT_SIZES, candidate['fontSize']),
+  };
+  return Object.fromEntries(Object.entries(look).filter(([, value]) => value !== undefined));
+}
+
+/** The three sidebar colours of a sidebar style; «brand» is a mix of the main colour and a dark ground, so it follows the colour. */
+export function sidebarColors(style: LookSidebarStyle, primary: string): Pick<ThemeSettings, 'adminSidebarBackground' | 'adminSidebarText' | 'adminSidebarTextMuted'> {
+  if (style === 'brand') return { adminSidebarBackground: `color-mix(in srgb, ${primary} 52%, #0b1020)`, adminSidebarText: '#ffffff', adminSidebarTextMuted: '#e2e8f0' };
+  if (style === 'light') return { adminSidebarBackground: '#ffffff', adminSidebarText: '#172033', adminSidebarTextMuted: '#475467' };
+  return { adminSidebarBackground: defaultThemeSettings.adminSidebarBackground, adminSidebarText: defaultThemeSettings.adminSidebarText, adminSidebarTextMuted: defaultThemeSettings.adminSidebarTextMuted };
+}
+
+const hexParts = (hex: string) => [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
+export const isHexColor = (value: string) => /^#[0-9a-f]{6}$/i.test(value);
+
+/** WCAG contrast ratio of two #rrggbb colours (1 to 21). */
+export function contrastRatio(first: string, second: string): number {
+  const luminance = (hex: string) => {
+    const [r = 0, g = 0, b = 0] = hexParts(hex).map((channel) => channel / 255).map((value) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [high = 0, low = 0] = [luminance(first), luminance(second)].sort((a, b) => b - a);
+  return (high + 0.05) / (low + 0.05);
+}
+
+/** A darker shade of a #rrggbb colour (`amount` 0 to 1), used for the hover colour. */
+export function darken(hex: string, amount: number): string {
+  return `#${hexParts(hex).map((channel) => Math.round(channel * (1 - amount)).toString(16).padStart(2, '0')).join('')}`;
 }
 
 /** Values that were the default before the "C + indigo" refresh (PR 566). A saved theme still holding one of them is treated as "not customised", so it follows the new default look. */
@@ -158,6 +206,18 @@ function isDefaultValue(key: CssThemeKey, value: string) {
 }
 
 let appliedSettings: ThemeSettings = defaultThemeSettings;
+const subscribers = new Set<() => void>();
+const subscribe = (listener: () => void) => { subscribers.add(listener); return () => { subscribers.delete(listener); }; };
+
+/** The organization's settings that are on the page now; the shell reads the name and the icon from it. */
+export function useThemeSettings(): ThemeSettings {
+  return useSyncExternalStore(subscribe, () => appliedSettings, () => defaultThemeSettings);
+}
+
+/** The colour mode the organization chose as the default; a person's own choice (the header menu) wins over it. */
+export function getOrganizationDefaultMode(): LookColorMode {
+  return appliedSettings.colorMode ?? 'system';
+}
 
 /**
  * What the organisation really customised, per CSS variable, for one theme: a value to write, or `null` = leave it to the
@@ -199,6 +259,13 @@ export function applyThemeSettings(settings: ThemeSettings) {
   }
 
   const root = document.documentElement;
+
+  if (settings.density && settings.density !== 'normal') root.dataset['density'] = settings.density;
+  else delete root.dataset['density'];
+  if (settings.fontSize && settings.fontSize !== 'normal') root.dataset['fs'] = settings.fontSize;
+  else delete root.dataset['fs'];
+  subscribers.forEach((listener) => listener());
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('lms-theme-settings'));
   const theme = root.dataset.theme === 'dark' ? 'dark' : root.dataset.theme === 'contrast' ? 'contrast' : 'light';
 
   themeVariablesFor(settings, theme).forEach(([variable, value]) => {

@@ -1,4 +1,5 @@
 import type { FolderColor } from '@lms/shared/constants/folder-colors';
+import type { HelperPrefs } from '@lms/shared/helper';
 import type { AssessmentPresentation } from '@lms/shared/assessment-presentation';
 import type { AssessmentPolicy, EffectiveAssessmentResult } from '@lms/shared/assessment-policy';
 import type { Appearance } from '@lms/shared/checklist-appearance';
@@ -57,9 +58,11 @@ export type CurrentUser = {
   /** Stage 27.7: set while an administrator looks at this person's screens (view only). */
   viewAs?: { actorId: string; actorName: string };
   roles: UserRole[];
+  /** Stage 27.20: what the person chose in «Helper, effects and sound»; absent = the defaults. */
+  helper?: HelperPrefs;
 };
 
-export type UserPreferencesInput = Pick<CurrentUser, 'locale'>;
+export type UserPreferencesInput = { locale?: string; helper?: HelperPrefs };
 
 export type LoginResponse = {
   accessToken: string;

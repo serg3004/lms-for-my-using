@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { UserRole } from '@lms/shared/types/api';
+import { helperPrefsSchema } from '@lms/shared/helper';
 
 /** The password rules (length, letters and digits, name and e-mail, common and recent passwords) live in common/password-policy.ts and are applied by the services. */
 export const newPasswordSchema = z.string().min(1).max(255);
@@ -92,9 +93,11 @@ export const passwordResetAcceptedSchema = z.object({
 });
 
 export const supportedLocaleSchema = z.enum(['ru', 'en', 'kk', 'zh']);
+/** The language and, since stage 27.20, the helper choice of the person; at least one of them. */
 export const updatePreferencesSchema = z.object({
-  locale: supportedLocaleSchema,
-}).strict();
+  locale: supportedLocaleSchema.optional(),
+  helper: helperPrefsSchema.optional(),
+}).strict().refine((value) => value.locale !== undefined || value.helper !== undefined, { message: 'Nothing to change' });
 
 export const currentUserSchema = z.object({
   id: z.guid(),
@@ -118,6 +121,8 @@ export const currentUserSchema = z.object({
   /** Stage 27.7: set only while an administrator looks at this person's screens (view only). */
   viewAs: z.object({ actorId: z.guid(), actorName: z.string() }).optional(),
   roles: z.array(userRoleSchema),
+  /** Stage 27.20: the helper, click effect and sound the person chose; absent = the defaults. */
+  helper: helperPrefsSchema.optional(),
 });
 
 export const loginResponseSchema = z.object({

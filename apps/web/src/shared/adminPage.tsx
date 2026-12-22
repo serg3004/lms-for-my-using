@@ -14,6 +14,9 @@ import { useOptionalSession } from './session.js';
 import { Avatar, Menu, MoreMenu, SkipLink } from './ui.js';
 import { AuthorshipNote } from './AuthorshipNote.js';
 
+import { useThemeSettings } from './theme.js';
+import { HelperButtons } from '../features/helper/HelperButtons.js';
+
 const BRAND_NAME = 'LearnSpace';
 
 export type AdminNavItem = {
@@ -207,7 +210,7 @@ type AdminPageLayoutProps = {
 
 
 /** Stage 27 shell: small line icons of the reference top bar and sidebar. */
-function ShellIcon({ name }: { name: 'menu' | 'search' | 'globe' | 'gear' | 'chevron' | 'cap' }) {
+export function ShellIcon({ name }: { name: 'menu' | 'search' | 'globe' | 'gear' | 'chevron' | 'cap' | 'book' | 'star' | 'layers' | 'bot' | 'shield' }) {
   const paths = {
     menu: <path d="M4 7h16M4 12h16M4 17h16" />,
     search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>,
@@ -215,6 +218,11 @@ function ShellIcon({ name }: { name: 'menu' | 'search' | 'globe' | 'gear' | 'che
     gear: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></>,
     chevron: <path d="m9 6 6 6-6 6" />,
     cap: <><path d="m3 9 9-5 9 5-9 5z" /><path d="M7 11.5V16c0 1.4 2.2 3 5 3s5-1.6 5-3v-4.5M21 9v5" /></>,
+    book: <><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" /><path d="M4 19V5M9 7h6" /></>,
+    star: <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />,
+    layers: <><path d="m12 3 9 5-9 5-9-5z" /><path d="m3 13 9 5 9-5M3 17.5l9 5 9-5" /></>,
+    bot: <><rect x="4" y="8" width="16" height="11" rx="3" /><path d="M12 4v4M9 13h.01M15 13h.01M9 16.5h6" /></>,
+    shield: <><path d="M12 3 4 6v6c0 4.5 3.3 7.6 8 9 4.7-1.4 8-4.5 8-9V6z" /><path d="m9 12 2 2 4-4" /></>,
   } as const;
   return (
     <svg aria-hidden="true" className={`shell-icon shell-icon--${name}`} fill="none" height="20" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="20">
@@ -289,6 +297,8 @@ export function AdminPageLayout({
   const drawer = useNavigationDrawer('860px');
   const sidebar = useSidebarCollapsed();
   const currentUser = currentUserProp ?? session?.currentUser ?? undefined;
+  const look = useThemeSettings();
+  const brandName = look.platformName.trim() || BRAND_NAME;
 
   async function handleLogout() {
     try {
@@ -335,7 +345,7 @@ export function AdminPageLayout({
         >
           ☰
         </button>
-        <span className="admin-mobile-brand">{BRAND_NAME}</span>
+        <span className="admin-mobile-brand">{brandName}</span>
       </div>
 
       {drawer.isOpen && (
@@ -353,9 +363,9 @@ export function AdminPageLayout({
       >
         <div className="admin-sidebar-header">
           <a className="admin-brand" href="/admin">
-            <span className="admin-brand__logo"><ShellIcon name="cap" /></span>
+            <span className="admin-brand__logo">{look.logoUrl ? <img alt="" height="28" src={look.logoUrl} style={{ borderRadius: 6, objectFit: 'contain' }} width="28" /> : <ShellIcon name={look.icon ?? 'cap'} />}</span>
             <span className="admin-brand__text">
-              <span>{BRAND_NAME}</span>
+              <span>{brandName}</span>
               <span className="admin-brand__role" title={brandLabel}>{t('admin.shell.brandSub')}</span>
             </span>
           </a>
@@ -422,6 +432,7 @@ export function AdminPageLayout({
           <div className="admin-sidebar-footer__mobile-actions">
             <AccountSwitcher />
             <LanguageSwitcher />
+            <HelperButtons className="admin-sidebar-logout" />
             <button
               className="admin-sidebar-logout"
               onClick={() => { void handleLogout(); }}
@@ -470,9 +481,7 @@ export function AdminPageLayout({
           <NotificationBell />
           <AccountSwitcher compact />
           <LanguageSwitcher />
-          <a aria-label={t('admin.shell.settings')} className="shell-btn shell-btn--square" href="/admin/appearance" title={t('admin.shell.settings')}>
-            <ShellIcon name="gear" />
-          </a>
+          <HelperButtons />
           {currentUser ? (
             <Menu
               align="end"

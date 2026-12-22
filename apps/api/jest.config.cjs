@@ -17,6 +17,8 @@ module.exports = {
     '^@lms/shared/longread-visual$': '<rootDir>/../../packages/shared/src/longread-visual.ts',
     '^@lms/shared/longread-package$': '<rootDir>/../../packages/shared/src/longread-package.ts',
     '^@lms/shared/ai$': '<rootDir>/../../packages/shared/src/ai.ts',
+    '^@lms/shared/helper$': '<rootDir>/../../packages/shared/src/helper.ts',
+    '^@lms/shared/org-look$': '<rootDir>/../../packages/shared/src/org-look.ts',
     '^@lms/shared/longread-theme$': '<rootDir>/../../packages/shared/src/longread-theme.ts',
     '^@lms/shared/permission-catalog$': '<rootDir>/../../packages/shared/src/permission-catalog.ts',
     '^@lms/shared/constants/course-cover$': '<rootDir>/../../packages/shared/src/constants/course-cover.ts',
