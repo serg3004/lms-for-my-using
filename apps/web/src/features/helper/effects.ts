@@ -13,7 +13,8 @@ let context: CanvasRenderingContext2D | null = null;
 let particles: Particle[] = [];
 let running = false;
 
-const motionAllowed = () => typeof window.matchMedia !== 'function' || !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Random confetti would make every screenshot of an automated browser different, so tests and screenshots get none.
+const motionAllowed = () => !navigator.webdriver && (typeof window.matchMedia !== 'function' || !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 /** One transparent layer over the whole page; it never takes a click. Created on the first effect. */
 function layer() {
