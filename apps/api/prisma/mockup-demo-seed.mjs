@@ -63,6 +63,13 @@ export async function seedMockupDemo(prisma) {
     })),
     skipDuplicates: true,
   });
+  // Stage 27.21: the demo organization is the first space of its own account; the demo administrator is the account owner.
+  const account = demoId('account', 'main');
+  const owner = demoId('account-owner', 'main');
+  await prisma.account.createMany({ data: [{ id: account, name: data.organization.name }], skipDuplicates: true });
+  await prisma.accountIdentity.createMany({ data: [{ id: owner, accountId: account, isOwner: true }], skipDuplicates: true });
+  await prisma.organization.updateMany({ where: { id: org, accountId: null }, data: { accountId: account } });
+  await prisma.user.updateMany({ where: { id: admin, accountIdentityId: null }, data: { accountIdentityId: owner } });
   await prisma.membership.createMany({
     data: data.users.flatMap((u) => (u.roles?.length ? u.roles : [u.role]).map((role) => ({
       id: demoId('membership', `${u.id}:${role}`),

@@ -371,6 +371,13 @@ const en = {
     workplace_deleted: 'Workplace: deleted',
     workplace_geo_rules_updated: 'Workplace: geo rules changed',
     workplace_updated: 'Workplace: updated',
+    account_space_created: 'Space created',
+    account_space_updated: 'Space changed',
+    account_space_archived: 'Space archived',
+    account_space_restored: 'Space restored',
+    account_space_admin_added: 'Space administrator added',
+    account_space_admin_removed: 'Space administrator removed',
+    account_space_switched: 'Switched to another space',
   },
 } as const;
 
@@ -742,6 +749,13 @@ const ru = {
     workplace_deleted: 'Рабочее место: удаление',
     workplace_geo_rules_updated: 'Рабочее место: изменение правил геолокации',
     workplace_updated: 'Рабочее место: изменение',
+    account_space_created: 'Создано пространство',
+    account_space_updated: 'Изменено пространство',
+    account_space_archived: 'Пространство архивировано',
+    account_space_restored: 'Пространство возвращено',
+    account_space_admin_added: 'Добавлен администратор пространства',
+    account_space_admin_removed: 'Снят администратор пространства',
+    account_space_switched: 'Переключение в пространство',
   },
 } as const;
 
@@ -1113,6 +1127,13 @@ const kk = {
     workplace_deleted: 'Жұмыс орны: жою',
     workplace_geo_rules_updated: 'Жұмыс орны: геолокация ережелерін өзгерту',
     workplace_updated: 'Жұмыс орны: өзгерту',
+    account_space_created: 'Кеңістік жасалды',
+    account_space_updated: 'Кеңістік өзгертілді',
+    account_space_archived: 'Кеңістік мұрағатталды',
+    account_space_restored: 'Кеңістік қайтарылды',
+    account_space_admin_added: 'Кеңістік әкімшісі қосылды',
+    account_space_admin_removed: 'Кеңістік әкімшісі алынды',
+    account_space_switched: 'Басқа кеңістікке ауысу',
   },
 } as const;
 
@@ -1484,6 +1505,13 @@ const zh = {
     workplace_deleted: '工位: 删除',
     workplace_geo_rules_updated: '工位: 修改地理规则',
     workplace_updated: '工位: 修改',
+    account_space_created: '已创建空间',
+    account_space_updated: '已修改空间',
+    account_space_archived: '空间已归档',
+    account_space_restored: '空间已恢复',
+    account_space_admin_added: '已添加空间管理员',
+    account_space_admin_removed: '已移除空间管理员',
+    account_space_switched: '已切换空间',
   },
 } as const;
 

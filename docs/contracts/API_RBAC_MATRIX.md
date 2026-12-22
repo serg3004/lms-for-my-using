@@ -539,3 +539,7 @@ Longread library analytics (stage 27.16): `GET /longread-analytics/overview` and
 ## Appearance, AI helper and helper choice (stage 27.20)
 
 `POST /ai/ask` uses the new policy `aiAsk` (administrator, manager, instructor, mentor, learner): the route is open to every signed-in role and the organization narrows it in `AI settings → profile.roles` (administrators always pass); it always works inside the caller's organization and only reads titles of that organization's courses and materials. `GET/PUT /ai/settings` and `GET /ai/usage` stay administrator-only. `PATCH /auth/me/preferences` is authentication-only (the caller's own row, read from the access token). The appearance (`/organizations/:id/theme`) keeps its administrator-only write policy.
+
+## Account spaces (stage 27.21)
+
+`GET /account/spaces` uses `accountSpacesRead` and `POST/PATCH /account/spaces…`, `POST/DELETE /account/spaces/:id/admins…`, `POST /account/spaces/:id/archive|restore` use `accountSpacesManage` (both administrator). Past the policy the service lets only the account owner through and refuses view-as, kiosk and inspector sessions; every query is limited to organizations of the caller's own account. `POST /auth/switch-organization` is an authenticated-access route (the person is read from the token, CSRF is checked) and is covered by [the database spec](../../apps/api/src/integration/account-spaces.database.spec.ts). The routes are listed as outside the permission catalog in `permission-catalog.audit.spec.ts`.

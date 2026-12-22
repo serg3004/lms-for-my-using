@@ -6,6 +6,13 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 
 | Method | Path | Tag | Auth |
 |---|---|---|---|
+| `GET` | `/api/v1/account/spaces` | `Accounts` | `bearer` |
+| `POST` | `/api/v1/account/spaces` | `Accounts` | `bearer` |
+| `PATCH` | `/api/v1/account/spaces/{id}` | `Accounts` | `bearer` |
+| `POST` | `/api/v1/account/spaces/{id}/admins` | `Accounts` | `bearer` |
+| `DELETE` | `/api/v1/account/spaces/{id}/admins/{userId}` | `Accounts` | `bearer` |
+| `POST` | `/api/v1/account/spaces/{id}/archive` | `Accounts` | `bearer` |
+| `POST` | `/api/v1/account/spaces/{id}/restore` | `Accounts` | `bearer` |
 | `POST` | `/api/v1/ai/ask` | `Ai` | `bearer` |
 | `POST` | `/api/v1/ai/draft` | `Ai` | `bearer` |
 | `GET` | `/api/v1/ai/settings` | `Ai` | `bearer` |
@@ -141,6 +148,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/auth/refresh` | `Auth` | `public` |
 | `POST` | `/api/v1/auth/reset-password` | `Auth` | `public` |
 | `POST` | `/api/v1/auth/reset-password-request` | `Auth` | `public` |
+| `POST` | `/api/v1/auth/switch-organization` | `Auth` | `bearer` |
 | `POST` | `/api/v1/auth/view-as/end` | `Auth` | `bearer` |
 | `POST` | `/api/v1/auth/view-as/start` | `Auth` | `bearer` |
 | `GET` | `/api/v1/bi/export/{dataset}` | `BiPublic` | `bearer` |

@@ -11,6 +11,9 @@ export type EndpointAccess = 'public' | 'authenticated';
 export const rolePolicies = {
   organizationsRead: ['admin'],
   organizationsCreate: ['admin'],
+  /** Stage 27.21: every administrator sees the list of spaces (their own, or all for the account owner); only the account owner changes it, which the service checks. */
+  accountSpacesRead: ['admin'],
+  accountSpacesManage: ['admin'],
   themeSettingsRead: ['admin', 'manager', 'instructor', 'learner'],
   themeSettingsWrite: ['admin'],
   organizationFeaturesRead: ['admin', 'manager', 'instructor', 'learner'],

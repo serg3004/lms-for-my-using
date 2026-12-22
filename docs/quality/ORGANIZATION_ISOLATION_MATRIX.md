@@ -91,6 +91,7 @@
 | `AssignmentRulesController` | Правила автоназначения курсов: все запросы по организации из сессии, подразделение, должность и курсы проверяются на принадлежность организации / Course auto-assignment rules: every query is scoped to the session organization, department, position and courses are checked to belong to it / Курстарды автоматты тағайындау ережелері: барлық сұраныс сессиядағы ұйыммен шектеледі / 课程自动分配规则：所有查询都限定在会话组织内 |
 | `OrgStructureAdminController` | Администрирование оргструктуры / Organization structure administration / Ұйым құрылымын басқару / 组织结构管理 |
 | `OrganizationsController` | Регистрация и настройки организаций / Organization registration and settings / Ұйымдарды тіркеу және баптау / 组织注册与配置 |
+| `AccountsController` | Пространства аккаунта: список и действия владельца только в пределах своего аккаунта, чужой аккаунт даёт 404 / Account spaces: the owner works only inside their own account, another account gets 404 / Аккаунт кеңістіктері: иесі тек өз аккаунты ішінде жұмыс істейді / 账号空间：所有者只能在自己的账号内操作 |
 | `PositionCoursesController` | Связи должностей с курсами / Position-to-course mappings / Лауазымдар мен курстар байланысы / 岗位与课程关联 |
 | `PositionsController` | Должности / Positions / Лауазымдар / 岗位 |
 | `ProgressController` | Учёт прохождения / Learning progress tracking / Оқу ілгерілеуін есепке алу / 学习进度跟踪 |

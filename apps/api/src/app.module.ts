@@ -36,6 +36,7 @@ import { ChangelogModule } from './modules/changelog/changelog.module.js';
 import { EmployeeCardModule } from './modules/employee-card/employee-card.module.js';
 import { LearnerDashboardModule } from './modules/learner-dashboard/learner-dashboard.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
+import { AccountsModule } from './modules/accounts/accounts.module.js';
 import { WorkplacesModule } from './modules/workplaces/workplaces.module.js';
 import { OpenApiModule } from './modules/openapi/openapi.module.js';
 import { OutboxModule } from './modules/outbox/public.js';
@@ -120,6 +121,7 @@ import { UserFieldsModule } from './modules/user-fields/public.js';
     ManagerTeamScopeModule,
     NotificationsModule,
     WorkplacesModule,
+    AccountsModule,
     AuditLogModule,
     ChangelogModule,
     EmployeeCardModule,

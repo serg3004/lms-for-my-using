@@ -33,6 +33,7 @@ import {
   updatePreferencesSchema,
   twoFactorChallengeSchema,
   twoFactorCodeSchema,
+  switchOrganizationSchema,
   twoFactorLoginSchema,
   twoFactorPasswordSchema,
 } from './auth.schemas.js';
@@ -362,6 +363,17 @@ export class AuthController {
     const accessToken = resolveAccessToken(request.headers);
     assertValidCsrf(request.headers, request.method, accessToken.source);
     return this.authService.endViewAs(accessToken.token, viewAsTokenFrom(request.headers));
+  }
+
+  /** Stage 27.21: the account owner moves into another space of the account; the answer is a new session there, like a sign-in. */
+  @Post('switch-organization')
+  @AuthenticatedAccess()
+  async switchOrganization(@Req() request: AuthRequest, @Body() body: unknown, @Res({ passthrough: true }) response: AuthCookieResponse) {
+    const accessToken = resolveAccessToken(request.headers);
+    assertValidCsrf(request.headers, request.method, accessToken.source);
+    const user = await this.authService.getCurrentUser(accessToken.token);
+    const result = await this.authService.switchOrganization(user, switchOrganizationSchema.parse(body).organizationId, this.context(request));
+    return this.sessionAnswer(result, response);
   }
 
   @Patch('me/preferences')

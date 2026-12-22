@@ -6,6 +6,7 @@ Canonical owner: `apps/api/src/app.module.ts`.
 
 | Module |
 |---|
+| `AccountsModule` |
 | `AiModule` |
 | `AssessmentAttemptsModule` |
 | `AssessmentQuestionsModule` |

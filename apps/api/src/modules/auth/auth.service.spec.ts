@@ -199,6 +199,8 @@ describe('AuthService current user lookup', () => {
           email: currentUser.email,
           status: 'active',
           deletedAt: null,
+          // Stage 27.21: nobody signs in to an archived space.
+          organization: { status: { not: 'archived' } },
         },
         select: expect.objectContaining({
           id: true,

@@ -40,6 +40,7 @@ const AdminPositionsPage = lazy(() => import('../AdminPositionsPage.js').then((m
 const AdminAnalyticsPage = lazy(() => import('../AdminAnalyticsPage.js').then((m) => ({ default: m.AdminAnalyticsPage })));
 const AdminNotificationsPage = lazy(() => import('../AdminNotificationsPage.js').then((m) => ({ default: m.AdminNotificationsPage })));
 const AdminEscalationPage = lazy(() => import('../AdminEscalationPage.js').then((m) => ({ default: m.AdminEscalationPage })));
+const AdminSpacesPage = lazy(() => import('../AdminSpacesPage.js').then((m) => ({ default: m.AdminSpacesPage })));
 const AdminWorkplacesPage = lazy(() => import('../AdminWorkplacesPage.js').then((m) => ({ default: m.AdminWorkplacesPage })));
 const AdminGeoMapPage = lazy(() => import('../AdminGeoMapPage.js').then((m) => ({ default: m.AdminGeoMapPage })));
 const AdminBiPage = lazy(() => import('../AdminBiPage.js').then((m) => ({ default: m.AdminBiPage })));
@@ -121,6 +122,7 @@ export function AdminRoutes() {
     <Route path="/admin/notifications" element={<AdminNotificationsPage />} />
     <Route path="/admin/escalation" element={<AdminEscalationPage />} />
     <Route path="/admin/workplaces" element={<AdminWorkplacesPage />} />
+    <Route path="/admin/spaces" element={<AdminSpacesPage />} />
     <Route path="/admin/geo-map" element={<AdminGeoMapPage />} />
   </>;
 }

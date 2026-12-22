@@ -93,6 +93,8 @@ describe('rolePolicies', () => {
   const expectedRolePolicies = {
     organizationsRead: ['admin'],
     organizationsCreate: ['admin'],
+    accountSpacesRead: ['admin'],
+    accountSpacesManage: ['admin'],
     themeSettingsRead: ['admin', 'manager', 'instructor', 'learner'],
     themeSettingsWrite: ['admin'],
     organizationFeaturesRead: ['admin', 'manager', 'instructor', 'learner'],

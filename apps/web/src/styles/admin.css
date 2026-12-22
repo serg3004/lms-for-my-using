@@ -2599,6 +2599,8 @@ html .admin-topheader__actions { gap: 10px; }
   font-weight: 700;
   white-space: nowrap;
   max-width: 140px;
+  color: var(--color-text);
+  cursor: pointer;
 }
 .shell-workspace__dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--color-primary); }
 .shell-workspace__name { overflow: hidden; text-overflow: ellipsis; }
