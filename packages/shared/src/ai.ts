@@ -18,15 +18,15 @@ export const AI_ROLES = ['admin', 'manager', 'instructor', 'mentor', 'learner'] 
 export const AI_LANGUAGES = ['ru', 'en', 'kk', 'zh'] as const;
 export const AI_MAX_INSTRUCTION = 2000;
 export const AI_MAX_NAME = 40;
-export const AI_MAX_QUESTION = 2000;
+const AI_MAX_QUESTION = 2000;
 export type AiFeature = (typeof AI_FEATURES)[number];
 
 /** Grows when the consent text changes: an organization that agreed to an older text has to agree again. */
 export const AI_CONSENT_VERSION = 2;
 /** The longest text sent in one request; only the selected text goes out, never a whole material. */
 export const AI_MAX_INPUT_CHARS = 20_000;
-export const AI_MAX_MONTHLY_LIMIT = 100_000;
-export const AI_MAX_DAILY_USER_LIMIT = 1_000;
+const AI_MAX_MONTHLY_LIMIT = 100_000;
+const AI_MAX_DAILY_USER_LIMIT = 1_000;
 export const AI_DEFAULT_MONTHLY_LIMIT = 200;
 export const AI_DEFAULT_DAILY_USER_LIMIT = 20;
 

@@ -4,8 +4,8 @@ import { useSyncExternalStore } from 'react';
 import { updateCurrentUserPreferences } from '../../shared/api/auth.js';
 
 /** What stays on the device: where the helper stands and whether motion is wanted (it depends on the screen and the system setting). */
-export type HelperDevice = { pos: { x: number; y: number } | null; motion: boolean };
-export type HelperState = HelperPrefs & HelperDevice;
+type HelperDevice = { pos: { x: number; y: number } | null; motion: boolean };
+type HelperState = HelperPrefs & HelperDevice;
 
 const PREFS_KEY = 'lms.helperPrefs';
 const DEVICE_KEY = 'lms.helperDevice';

@@ -33,7 +33,7 @@ export type ThemeSettings = {
   fontSize?: LookFontSize;
 };
 
-export type ThemePreset = {
+type ThemePreset = {
   id: string;
   label: string;
   settings: ThemeSettings;
@@ -224,7 +224,7 @@ export function getOrganizationDefaultMode(): LookColorMode {
  * stylesheet (light or dark tokens). In the dark theme the brand colour is lightened so it stays readable; the high-contrast
  * theme owns every colour, so no organisation colour may weaken its contrast (PR 578).
  */
-export function themeVariablesFor(settings: ThemeSettings, theme: 'light' | 'dark' | 'contrast'): Array<[string, string | null]> {
+function themeVariablesFor(settings: ThemeSettings, theme: 'light' | 'dark' | 'contrast'): Array<[string, string | null]> {
   const dark = theme === 'dark';
   const contrast = theme === 'contrast';
 

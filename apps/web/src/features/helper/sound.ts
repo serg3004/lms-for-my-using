@@ -1,4 +1,4 @@
-import { HELPER_SOUND_PACKS, type HelperPrefs } from '@lms/shared/helper';
+import { type HelperPrefs } from '@lms/shared/helper';
 
 type SoundKind = 'click' | 'ok' | 'pop';
 type Pack = Record<SoundKind, () => void>;
@@ -44,7 +44,6 @@ const PACKS: Record<HelperPrefs['pack'], Pack> = {
   drops: { click: () => tone(900, 0.09, 'sine', 0.06, 0, 350), ok: () => { tone(700, 0.12, 'sine', 0.07, 0, 1400); tone(1000, 0.14, 'sine', 0.06, 0.1, 1800); }, pop: () => tone(600, 0.08, 'sine', 0.06, 0, 1100) },
   space: { click: () => tone(300, 0.12, 'sawtooth', 0.03, 0, 900), ok: () => tone(400, 0.28, 'sawtooth', 0.04, 0, 1600), pop: () => tone(240, 0.1, 'triangle', 0.05, 0, 700) },
 };
-export const SOUND_PACKS = HELPER_SOUND_PACKS;
 
 /** `preview` plays even when the sound is switched off: a person who listens to a pack wants to hear it. */
 export function playSound(kind: SoundKind, pack: HelperPrefs['pack'] = mix.pack, preview = false) {
