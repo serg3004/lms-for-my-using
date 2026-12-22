@@ -22,6 +22,16 @@
       "development": "./src/longread-package.ts",
       "import": "./dist/longread-package.js"
     },
+    "./helper": {
+      "types": "./src/helper.ts",
+      "development": "./src/helper.ts",
+      "import": "./dist/helper.js"
+    },
+    "./org-look": {
+      "types": "./src/org-look.ts",
+      "development": "./src/org-look.ts",
+      "import": "./dist/org-look.js"
+    },
     "./ai": {
       "types": "./src/ai.ts",
       "development": "./src/ai.ts",

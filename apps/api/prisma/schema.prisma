@@ -570,6 +570,8 @@ model User {
   shift                      String?
   phone                      String?
   status                     UserStatus                 @default(active)
+  /// Stage 27.20: what the person chose in «Помощник, эффекты и звук» (helperPrefsSchema); null = the defaults.
+  uiPrefs                    Json?                      @map("ui_prefs")
   locale                     String                     @default("ru")
   timezone                   String                     @default("Asia/Almaty")
   lastLoginAt                DateTime?                  @map("last_login_at") @db.Timestamptz
@@ -3154,6 +3156,8 @@ model OrganizationAiSettings {
   consentVersion  Int?         @map("consent_version")
   consentAt       DateTime?    @map("consent_at") @db.Timestamptz
   consentBy       String?      @map("consent_by") @db.Uuid
+  /// Stage 27.20: name, style, model, languages, instruction, knowledge sources, roles (aiProfileSchema); null = the defaults.
+  profile         Json?
   updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz
   organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 

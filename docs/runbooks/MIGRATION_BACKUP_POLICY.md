@@ -14,6 +14,10 @@ keep the table and the column: the previous API ignores them. Printed QR codes k
 
 Apply `20261222110000_workplace_site_photo` the same way: one column `checklist_workplace_settings.require_site_photo` (default false), so nothing changes until an administrator switches «Ask for a photo on the spot» on. The previous API ignores the column.
 
+Apply `20261224100000_ai_helper_profile` the same way: one nullable column `organization_ai_settings.profile` (stage 27.20), so an organization keeps its current AI behaviour until an administrator saves the helper settings. The previous API ignores the column.
+
+Apply `20261224100100_user_ui_prefs` with it: one nullable column `users.ui_prefs` (the person's helper, click effect and sound choice). Nothing changes for anyone until they open «Helper, effects and sound». The previous API ignores the column.
+
 ## Escalation and channels migration (stage 27.17)
 
 Apply `20261221120000_escalation_and_channels` before deploying the API. It only creates the empty tables
