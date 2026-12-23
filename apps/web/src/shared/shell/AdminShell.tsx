@@ -85,7 +85,7 @@ function buildPortalCrumbs(t: TFunction, sections: readonly AdminSidebarSection[
 
 /** «Last name First name», as in the reference and in the «Switch account» window. */
 function fullName(user: { firstName: string; lastName?: string | null }) {
-  return [user.lastName, user.firstName].filter(Boolean).join(' ');
+  return [user.firstName, user.lastName].filter(Boolean).join(' ');
 }
 
 type PortalShell = {
@@ -243,7 +243,7 @@ export function AdminPageLayout({ brandLabel, sidebarLabel, navItems, currentUse
         roleLabel={roleLabel}
         sections={navSections}
         sidebarRef={drawer.sidebarRef}
-        user={currentUser}
+        user={portal?.kiosk ? undefined : currentUser}
       />
       <header className="admin-topheader">
         <button aria-expanded={drawer.isOpen} aria-label={t('a11y.openNav', 'Open navigation')} className="shell-btn shell-btn--square admin-hamburger" onClick={drawer.open} ref={drawer.menuButtonRef} type="button">
