@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1318 · Changed · Снимки образца: роли, тема «Для слабовидящих», все размеры
+
+- RU · К образцу «Управление обучением» добавлены снимки страниц всех ролей, темы «Для слабовидящих» и недостающих размеров окон и студии, а также скрипт съёмки. Для пользователей приложение не меняется.
+- EN · Added reference snapshots for the pages of every role, the high-contrast theme and the missing sizes of dialogs and studio, plus the capture script. The app itself does not change for users.
+- KK · Үлгіге барлық рөлдердің беттерінің, «Нашар көретіндерге» тақырыбының және терезелер мен студияның жетіспейтін өлшемдерінің суреттері қосылды, сондай-ақ түсіру скрипті. Қолданушылар үшін қолданба өзгермейді.
+- ZH · 为样板补充了所有角色页面、“适合视力不佳者”主题以及对话框和工作室缺失尺寸的截图，并添加了截图脚本。应用本身对用户没有变化。
+
 ## PR 1315 · Changed · Портал ученика по новому образцу
 
 - RU · Кабинет ученика переделан: общее меню и верхняя панель, «Мой портал» с кольцом прогресса и кнопкой «Продолжить», карточки в «Моих курсах», «Моих тестах» и «Сертификатах», материалы всех курсов с поиском и понятные «Уведомления».
