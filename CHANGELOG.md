@@ -2,14 +2,7 @@
 
 Entries go newest first. Every entry is one heading and four lines, one per language.
 
-    ## PR 1323 · Fixed · Две отметки подряд в аналитике чек-листа больше не теряются
-
-- RU · В аналитике одного чек-листа при быстром выборе нескольких критериев подряд первая отметка иногда терялась; теперь выбор считается по адресной строке, и обе отметки остаются.
-- EN · In the analytics of one checklist, when several criteria were ticked quickly one after another, the first tick was sometimes lost; the choice is now taken from the address bar and both ticks stay.
-- KK · Бір чек-лист аналитикасында бірнеше өлшемді жылдам қатарынан белгілегенде бірінші белгі кейде жоғалатын; енді таңдау мекенжай жолынан алынады және екі белгі де сақталады.
-- ZH · 在单个检查清单的分析中，快速连续勾选多个标准时，第一个勾选有时会丢失；现在选择以地址栏为准，两个勾选都会保留。
-
-## PR <number or range> · <Added | Changed | Fixed | Security> · <title>
+    ## PR <number or range> · <Added | Changed | Fixed | Security> · <title>
 
     - RU · ...
     - EN · ...
@@ -17,6 +10,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
     - ZH · ...
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
+
+## PR 1323 · Fixed · Две отметки подряд в аналитике чек-листа больше не теряются
+
+- RU · В аналитике одного чек-листа при быстром выборе нескольких критериев подряд первая отметка иногда терялась; теперь выбор считается по адресной строке, и обе отметки остаются.
+- EN · In the analytics of one checklist, when several criteria were ticked quickly one after another, the first tick was sometimes lost; the choice is now taken from the address bar and both ticks stay.
+- KK · Бір чек-лист аналитикасында бірнеше өлшемді жылдам қатарынан белгілегенде бірінші белгі кейде жоғалатын; енді таңдау мекенжай жолынан алынады және екі белгі де сақталады.
+- ZH · 在单个检查清单的分析中，快速连续勾选多个标准时，第一个勾选有时会丢失；现在选择以地址栏为准，两个勾选都会保留。
 
 ## PR 1322 · Changed · Единая оболочка для всех ролей (шаг 28.1)
 
