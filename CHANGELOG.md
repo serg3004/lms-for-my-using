@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1326 · Fixed · Тест завершения урока больше не путает отметку соседнего урока
+
+- RU · Браузерный тест «ученик завершает курс урок за уроком» иногда падал: на странице второго урока в боковом списке уже виден «Урок завершён» для первого, и тест считал, что второй урок уже сохранён. Теперь он ждёт, пока изменится кнопка самого урока. Для пользователей ничего не меняется.
+- EN · The browser test "a learner finishes a course lesson by lesson" sometimes failed: on the second lesson page the side list already shows "Lesson completed" for the first one, so the test assumed the second lesson was already saved. It now waits for the lesson's own button to change. Nothing changes for users.
+- KK · «Оқушы курсты сабақтап аяқтайды» браузерлік тесті кейде құлайтын: екінші сабақ бетінде бүйір тізімде бірінші сабақ үшін «Сабақ аяқталды» көрініп тұрады, тест екінші сабақ сақталды деп ойлайтын. Енді тест сабақтың өз батырмасының өзгеруін күтеді. Пайдаланушылар үшін ештеңе өзгермейді.
+- ZH · “学员逐课完成课程”的浏览器测试有时会失败：第二节课页面的侧边列表已显示第一节课“课程已完成”，测试误以为第二节课已保存。现在测试等待本节课自己的按钮变化。对用户没有变化。
+
 ## PR 1325 · Fixed · Тест снимка структуры больше не зависит от соседних тестов
 
 - RU · Браузерный тест «снимок структуры организации» иногда падал на основной ветке: другие тесты в это же время добавляли подразделения, и «структура не менялась» не выполнялось. Тест теперь проверяет сохранение и сравнение снимка, а не отсутствие чужих изменений. Для пользователей ничего не меняется.

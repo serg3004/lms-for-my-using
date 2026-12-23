@@ -21,7 +21,8 @@ test('portal: a course is finished lesson by lesson and the certificate shows up
     await page.goto(`/learn/lessons/${item.id}`);
     await expect(page.getByRole('heading', { name: item.title, level: 1 })).toBeVisible();
     await page.getByRole('button', { name: 'Завершить урок' }).click();
-    await expect(page.getByText('Урок завершён').first()).toBeVisible();
+    // The side list of a later lesson already shows "Урок завершён" for the earlier one, so wait for THIS lesson's own button to change.
+    await expect(page.getByRole('button', { name: 'Урок завершён' })).toBeVisible();
     expect(fake.completedLessons()).toBe(index + 1);
   }
 
