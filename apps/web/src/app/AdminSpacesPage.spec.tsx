@@ -22,7 +22,7 @@ let root: ReturnType<typeof createRoot> | undefined;
 let host: HTMLDivElement | undefined;
 afterEach(() => { act(() => root?.unmount()); host?.remove(); vi.clearAllMocks(); });
 
-const space = (id: string, name: string, extra: Record<string, unknown> = {}) => ({ id, name, slug: id, color: '#4f46e5', archived: false, current: false, users: 3, courses: 2, admins: [{ id: `${id}-admin`, name: 'Анна Админ', email: 'anna@example.test', owner: false, invited: false }], ...extra });
+const space = (id: string, name: string, extra: Record<string, unknown> = {}) => ({ id, name, slug: id, color: '#4f46e5', archived: false, current: false, users: 3, courses: 2, assignments: 5, admins: [{ id: `${id}-admin`, name: 'Анна Админ', email: 'anna@example.test', owner: false, invited: false }], ...extra });
 let list: Record<string, unknown>;
 
 beforeEach(async () => {
@@ -49,12 +49,12 @@ const calls = (method: string) => client.apiRequest.mock.calls.filter((call) => 
 describe('spaces page', () => {
   it('shows the owner, every space with its numbers and administrators, and the actions of the owner', async () => {
     await show();
-    expect(host?.textContent).toContain('Олег Владелец');
+    expect(host?.textContent).toContain('владелец аккаунта');
     expect(host?.textContent).toContain('Головной офис');
     expect(host?.textContent).toContain('Склад');
     expect(host?.textContent).toContain('Анна Админ');
     expect(button('Новое пространство')).toBeDefined();
-    expect(button('Войти')).toBeDefined();
+    expect(button('Открыть')).toBeDefined();
     expect(button('В архив')).toBeDefined();
   });
 

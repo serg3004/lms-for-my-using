@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
+import { AccountDialog } from './accountDialog.js';
 import { AccountSwitcher } from './accountSwitcher.js';
 import { listSpaces, switchSpace, type Space } from './api/accounts.js';
 import { getOrgStructureCounts, type OrgStructureCounts } from './api/org-structure-admin.js';
@@ -300,7 +301,7 @@ function ShellSearch({ sections }: { sections: readonly AdminSidebarSection[] })
   );
 }
 
-/** The space the person works in. The account owner can switch to another space from here; everyone else just sees the name. */
+/** The space chip of the top bar: dot, name and a drop-down with the current space, the others, «All spaces» and «New space». */
 function WorkspaceChip({ organizationId }: { organizationId?: string }) {
   const { t } = useTranslation();
   const [info, setInfo] = useState<{ name: string; color: string | null; owner: boolean; others: Space[] } | null>(null);
@@ -315,7 +316,6 @@ function WorkspaceChip({ organizationId }: { organizationId?: string }) {
   }, [organizationId]);
   const dot = <span aria-hidden="true" className="shell-workspace__dot" style={info?.color ? { background: info.color } : undefined} />;
   const name = <span className="shell-workspace__name">{info?.name ?? BRAND_NAME}</span>;
-  if (!info?.owner) return <span className="shell-workspace">{dot}{name}</span>;
   async function enter(space: Space) {
     try {
       await switchSpace(space.id);
@@ -323,9 +323,11 @@ function WorkspaceChip({ organizationId }: { organizationId?: string }) {
     } catch { /* the menu stays; the Spaces page explains the failure */ }
   }
   return (
-    <Menu align="start" ariaLabel={t('spaces.chip.label', { name: info.name })} buttonClassName="shell-workspace" className="shell-workspace-menu" label={<>{dot}{name}</>}>
-      {info.others.map((space) => <button key={space.id} onClick={() => { void enter(space); }} role="menuitem" type="button">{space.name}</button>)}
+    <Menu align="start" ariaLabel={t('spaces.chip.label', { name: info?.name ?? BRAND_NAME })} buttonClassName="shell-workspace" className="shell-workspace-menu" label={<>{dot}{name}<ShellIcon name="chevron" /></>}>
+      <button aria-current="true" className="shell-workspace-menu__current" role="menuitem" type="button">{dot}<span>{info?.name ?? BRAND_NAME}</span><span aria-hidden="true">✓</span></button>
+      {info?.others.map((space) => <button key={space.id} onClick={() => { void enter(space); }} role="menuitem" type="button"><span aria-hidden="true" className="shell-workspace__dot" style={{ background: space.color }} /><span>{space.name}</span></button>)}
       <a href="/admin/spaces" role="menuitem">{t('spaces.chip.all')}</a>
+      {info?.owner ? <a href="/admin/spaces?new=1" role="menuitem">{t('spaces.chip.new')}</a> : null}
     </Menu>
   );
 }
@@ -343,6 +345,7 @@ export function AdminPageLayout({
   const session = useOptionalSession();
   const drawer = useNavigationDrawer('860px');
   const sidebar = useSidebarCollapsed();
+  const [accountOpen, setAccountOpen] = useState(false);
   const currentUser = currentUserProp ?? session?.currentUser ?? undefined;
   const look = useThemeSettings();
   const brandName = look.platformName.trim() || BRAND_NAME;
@@ -528,28 +531,19 @@ export function AdminPageLayout({
               recipients of e.g. checklist_session_observer_unavailable) never saw an in-app alert
               for their own notifications unless they happened to visit a /learn route. */}
           <NotificationBell />
-          {portal?.kiosk ? null : <AccountSwitcher compact />}
           <LanguageSwitcher />
           {portal?.kiosk ? null : <HelperButtons />}
           {currentUser && !portal?.kiosk ? (
-            <Menu
-              align="end"
-              ariaLabel={`${fullName(currentUser)} ${roleLabel}`.trim()}
-              buttonClassName="shell-profile"
-              className="shell-profile-menu"
-              label={(
-                <>
-                  <Avatar decorative firstName={currentUser.firstName} lastName={currentUser.lastName ?? undefined} size="sm" />
-                  <span className="shell-profile__text">
-                    <span className="shell-profile__name">{fullName(currentUser)}</span>{' '}
-                    <span className="shell-profile__role">{roleLabel}</span>
-                  </span>
-                </>
-              )}
-            >
-              <a href={portal?.settingsHref ?? '/admin/appearance'} role="menuitem">{portal ? t('learner.profileTitle') : t('admin.shell.settings')}</a>
-              <button onClick={() => { void handleLogout(); }} role="menuitem" type="button">{t(portal?.kiosk ? 'badge.kiosk.finish' : 'nav.logout')}</button>
-            </Menu>
+            <>
+              <button aria-haspopup="dialog" aria-label={`${fullName(currentUser)} ${roleLabel}`.trim()} className="shell-profile" onClick={() => setAccountOpen(true)} type="button">
+                <Avatar decorative firstName={currentUser.firstName} lastName={currentUser.lastName ?? undefined} size="sm" />
+                <span className="shell-profile__text">
+                  <span className="shell-profile__name">{fullName(currentUser)}</span>{' '}
+                  <span className="shell-profile__role">{roleLabel}</span>
+                </span>
+              </button>
+              {accountOpen ? <AccountDialog onClose={() => setAccountOpen(false)} onLogout={() => { void handleLogout(); }} settingsHref={portal?.settingsHref ?? '/admin/appearance'} /> : null}
+            </>
           ) : (
             <button className="admin-topheader__logout" onClick={() => { void handleLogout(); }} style={portal?.kiosk ? { minHeight: 56, fontSize: '1.1rem' } : undefined} type="button">{t(portal?.kiosk ? 'badge.kiosk.finish' : 'nav.logout')}</button>
           )}

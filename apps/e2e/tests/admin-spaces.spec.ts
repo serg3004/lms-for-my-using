@@ -42,14 +42,14 @@ test('spaces: create, enter, switch back from the header and archive', async ({ 
     // A new space is empty and has its own card.
     await page.getByRole('button', { name: 'Новое пространство' }).click();
     const dialog = page.getByRole('dialog');
-    await dialog.locator('input[type="text"]').fill(name);
+    await dialog.getByPlaceholder('Например, Филиал в Астане').fill(name);
     await dialog.getByRole('button', { name: 'Создать' }).click();
-    const card = page.locator('.es-card', { hasText: name });
+    const card = page.locator('.sp-card', { hasText: name });
     await expect(card).toBeVisible();
-    await expect(card).toContainText('Курсов: 0');
+    await expect(card.locator('.sp-stats > div', { hasText: 'Курсы' })).toContainText('0');
 
     // Entering it: a new session, the header shows the new space, and it holds nothing of the old one.
-    await card.getByRole('button', { name: 'Войти' }).click();
+    await card.getByRole('button', { name: 'Открыть' }).click();
     await expect(page).toHaveURL(/\/admin$/);
     await expect(page.getByRole('button', { name: `Пространство: ${name}` })).toBeVisible();
     const inside = await (await page.request.get('/api/v1/auth/me')).json() as { organizationId: string; roles: string[]; data?: { organizationId: string; roles: string[] } };
@@ -69,13 +69,13 @@ test('spaces: create, enter, switch back from the header and archive', async ({ 
 
     // Archive asks first; the archived space can be restored and nobody can enter it meanwhile.
     await page.goto('/admin/spaces');
-    const again = page.locator('.es-card', { hasText: name });
+    const again = page.locator('.sp-card', { hasText: name });
     await again.getByRole('button', { name: 'В архив' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'В архив' }).click();
     await expect(again).toContainText('В архиве');
-    await expect(again.getByRole('button', { name: 'Войти' })).toHaveCount(0);
+    await expect(again.getByRole('button', { name: 'Открыть' })).toHaveCount(0);
     await again.getByRole('button', { name: 'Восстановить' }).click();
-    await expect(again.getByRole('button', { name: 'Войти' })).toBeVisible();
+    await expect(again.getByRole('button', { name: 'Открыть' })).toBeVisible();
   } finally {
     await cleanup();
   }

@@ -1,11 +1,18 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { EditSpaceDialog, NewSpaceDialog } from '../features/spaces/SpaceDialogs.js';
 import { AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
 import { archiveSpace, listSpaces, restoreSpace, SPACE_COLORS, switchSpace, type Space } from '../shared/api/accounts.js';
-import { Button, ConfirmDialog, PageState } from '../shared/ui.js';
+import { LineIcon } from '../shared/lineIcons.js';
+import { Avatar, Button, ConfirmDialog, PageState } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
+
+/** White text on a dark space colour, dark text on a light one, so the head of a card is always readable. */
+function inkFor(color: string): '#fff' | '#172033' {
+  const [r = 0, g = 0, b = 0] = [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3 ? '#172033' : '#fff';
+}
 
 type Modal = { kind: 'new' } | { kind: 'edit'; id: string } | null;
 
@@ -19,6 +26,8 @@ function Content() {
   const [archiving, setArchiving] = useState<Space | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [entering, setEntering] = useState<string | null>(null);
+  const opensNew = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('new') === '1';
+  useEffect(() => { if (opensNew) setModal({ kind: 'new' }); }, [opensNew]);
 
   async function enter(space: Space) {
     setEntering(space.id);
@@ -55,46 +64,50 @@ function Content() {
     }
   }
 
-  if (spaces.state.status === 'loading') return <PageState message={t('spaces.loading')} variant="loading" />;
-  if (spaces.state.status !== 'loaded') return <PageState message={spaces.state.status === 'notFound' ? '' : spaces.state.message} title={t('spaces.title')} variant="error" />;
+  if (spaces.state.status === 'loading') return <><AdminPageHeader eyebrow={t('spaces.eyebrow')} subtitle={t('spaces.subtitle')} title={t('spaces.title')} /><PageState message={t('spaces.loading')} variant="loading" /></>;
+  if (spaces.state.status !== 'loaded') return <><AdminPageHeader eyebrow={t('spaces.eyebrow')} subtitle={t('spaces.subtitle')} title={t('spaces.title')} /><PageState message={spaces.state.status === 'notFound' ? '' : spaces.state.message} title={t('spaces.title')} variant="error" /></>;
   const data = spaces.state.data;
   const editing = modal?.kind === 'edit' ? data.spaces.find((space) => space.id === modal.id) ?? null : null;
 
   return (
     <div className="es-page">
-      <section className="es-card">
-        <div className="es-card__head">
-          <div>
-            <h2>{t('spaces.ownerTitle')}</h2>
-            <p className="hm-muted">{data.owner ? `${data.owner.name} · ${data.owner.email}` : '—'}</p>
-            <p className="hm-muted">{data.isOwner ? t('spaces.ownerText') : t('spaces.onlyYours')}</p>
-          </div>
-          {data.isOwner ? <Button disabled={!data.canCreate} onClick={() => setModal({ kind: 'new' })} type="button">{t('spaces.newButton')}</Button> : null}
-        </div>
-      </section>
+      <AdminPageHeader eyebrow={t('spaces.eyebrow')} primary={data.isOwner ? <Button disabled={!data.canCreate} onClick={() => setModal({ kind: 'new' })} type="button"><LineIcon name="plus" size={16} /> {t('spaces.newButton')}</Button> : undefined} subtitle={t('spaces.subtitle')} title={t('spaces.title')} />
+      <p className="sp-info"><LineIcon name="key" size={16} />{data.isOwner ? t('spaces.ownerLine') : t('spaces.onlyYours')}</p>
       {notice ? <p className="rp-note rp-note--error" role="alert">{notice}</p> : null}
-      <ul className="wp-grid">
+      <ul className="sp-grid">
         {data.spaces.map((space) => (
-          <li className="es-card wp-card" key={space.id}>
-            <h2><span aria-hidden="true" style={{ color: space.color }}>● </span>{space.name}</h2>
-            <small className="hm-muted">{space.current ? t('spaces.current') : space.archived ? t('spaces.archived') : ''}</small>
-            <p className="wp-target">{t('spaces.users')}: <b>{space.users}</b> · {t('spaces.courses')}: <b>{space.courses}</b></p>
-            <p className="wp-target">{t('spaces.admins')}: {space.admins.slice(0, 3).map((admin) => admin.name).join(', ') || '—'}{space.admins.length > 3 ? ` ${t('spaces.more', { n: space.admins.length - 3 })}` : ''}</p>
-            {data.isOwner ? (
-              <div className="hm-actions">
+          <li className={`sp-card${space.current ? ' sp-card--current' : ''}${space.archived ? ' sp-card--archived' : ''}`} key={space.id}>
+            <div className="sp-card__head" style={{ background: space.color, color: inkFor(space.color) }}>
+              <b aria-hidden="true">{space.name.slice(0, 1).toUpperCase()}</b>
+              {space.current ? <span className="sp-card__chip"><LineIcon name="check" size={13} />{t('spaces.here')}</span> : space.archived ? <span className="sp-card__chip">{t('spaces.archived')}</span> : null}
+            </div>
+            <div className="sp-card__body">
+              <h2>{space.name}</h2>
+              <dl className="sp-stats">
+                <div><dd>{space.users}</dd><dt>{t('spaces.users')}</dt></div>
+                <div><dd>{space.courses}</dd><dt>{t('spaces.courses')}</dt></div>
+                <div><dd>{space.assignments}</dd><dt>{t('spaces.assignments')}</dt></div>
+              </dl>
+              <p className="sp-card__label">{t('spaces.admins')}</p>
+              {space.admins.length ? space.admins.slice(0, 2).map((admin) => <p className="sp-admin" key={admin.id}><Avatar decorative firstName={admin.name.split(' ')[0] ?? ''} lastName={admin.name.split(' ')[1]} size="sm" />{admin.name}</p>) : <p className="sp-admin">—</p>}
+              {space.admins.length > 2 ? <p className="hm-muted">{t('spaces.more', { n: space.admins.length - 2 })}</p> : null}
+              <div className="sp-card__actions">
                 {space.archived ? (
-                  <Button onClick={() => void restore(space)} type="button" variant="secondary">{t('spaces.restore')}</Button>
+                  data.isOwner ? <Button onClick={() => void restore(space)} type="button" variant="secondary">{t('spaces.restore')}</Button> : null
                 ) : (
                   <>
-                    {space.current ? null : <Button disabled={entering !== null} onClick={() => void enter(space)} type="button" variant="secondary">{entering === space.id ? t('spaces.entering') : t('spaces.enter')}</Button>}
-                    <Button onClick={() => setModal({ kind: 'edit', id: space.id })} type="button" variant="ghost">{t('spaces.manage')}</Button>
-                    {space.current ? null : <Button onClick={() => setArchiving(space)} type="button" variant="ghost">{t('spaces.archive')}</Button>}
+                    <Button disabled={space.current || entering !== null} onClick={() => void enter(space)} type="button" variant="secondary">{entering === space.id ? t('spaces.entering') : space.current ? t('spaces.opened') : t('spaces.enter')}</Button>
+                    {data.isOwner ? <Button onClick={() => setModal({ kind: 'edit', id: space.id })} type="button" variant="secondary"><LineIcon name="edit" size={15} /> {t('spaces.manage')}</Button> : null}
                   </>
                 )}
               </div>
-            ) : null}
+              {data.isOwner && !space.current && !space.archived ? <button className="sp-card__archive" onClick={() => setArchiving(space)} type="button">{t('spaces.archive')}</button> : null}
+            </div>
           </li>
         ))}
+        {data.isOwner && data.canCreate ? (
+          <li className="sp-tile"><button onClick={() => setModal({ kind: 'new' })} type="button"><LineIcon name="plus" size={24} /><b>{t('spaces.tile.title')}</b><small>{t('spaces.tile.text')}</small></button></li>
+        ) : null}
       </ul>
       {modal?.kind === 'new' ? <NewSpaceDialog nextColor={SPACE_COLORS[data.spaces.length % SPACE_COLORS.length]!} onClose={() => setModal(null)} onCreated={() => { setModal(null); void spaces.refresh(); }} /> : null}
       {editing ? <EditSpaceDialog onChanged={() => { void spaces.refresh(); }} onClose={() => setModal(null)} space={editing} /> : null}
@@ -120,7 +133,6 @@ export function AdminSpacesPage(): ReactNode {
   ];
   return (
     <AdminPageLayout brandLabel={t('admin.navLink', 'Admin')} navItems={navItems} sidebarLabel={t('admin.sidebarLabel', 'Admin navigation')}>
-      <AdminPageHeader eyebrow={t('spaces.eyebrow')} subtitle={t('spaces.subtitle')} title={t('spaces.title')} />
       <Content />
     </AdminPageLayout>
   );
