@@ -50,7 +50,7 @@ export function ThemeToggle() {
       ariaLabel={label}
       buttonClassName="lang-switcher__btn theme-toggle"
       className="theme-menu"
-      label={<Icon mode={mode} />}
+      label={<Icon mode={mode === 'system' ? resolveTheme('system') : mode} />}
     >
       <p className="ds-menu__hint theme-menu__title">{t('theme.menuLabel')}</p>
       {THEME_MODES.map((value) => (

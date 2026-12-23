@@ -25,7 +25,24 @@ export type NavIconName =
   | 'overdue'
   | 'reports'
   | 'workplaces'
-  | 'map';
+  | 'map'
+  | 'task'
+  | 'folder'
+  | 'layers'
+  | 'pie'
+  | 'sheet'
+  | 'key'
+  | 'bot'
+  | 'bell'
+  | 'list'
+  | 'sparkle'
+  | 'upload'
+  | 'star'
+  | 'palette'
+  | 'sitemap'
+  | 'cap'
+  | 'qr'
+  | 'help';
 
 const ICON_PATHS: Record<NavIconName, ReactNode> = {
   dashboard: (
@@ -144,39 +161,128 @@ const ICON_PATHS: Record<NavIconName, ReactNode> = {
       <circle cx="12" cy="10" r="2.5" />
     </>
   ),
+  task: (
+    <>
+      <rect x="4" y="3" width="16" height="18" rx="2" />
+      <path d="m8.5 9 1.5 1.5L13 7.5M8.5 15h7" />
+    </>
+  ),
+  folder: <path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
+  layers: (
+    <>
+      <path d="m12 3 9 5-9 5-9-5z" />
+      <path d="m3 13 9 5 9-5" />
+    </>
+  ),
+  pie: (
+    <>
+      <path d="M21 12A9 9 0 1 1 12 3v9z" />
+      <path d="M15 3.5A9 9 0 0 1 20.5 9H15z" />
+    </>
+  ),
+  sheet: (
+    <>
+      <rect x="4" y="3" width="16" height="18" rx="2" />
+      <path d="M4 9h16M4 15h16M10 9v12" />
+    </>
+  ),
+  key: (
+    <>
+      <circle cx="8" cy="15" r="4" />
+      <path d="m11 12 9-9m-3 3 3 3m-6-6 2 2" />
+    </>
+  ),
+  bot: (
+    <>
+      <rect x="4" y="8" width="16" height="11" rx="3" />
+      <path d="M12 4v4M9 13h.01M15 13h.01M9 16.5h6" />
+    </>
+  ),
+  bell: (
+    <>
+      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8" />
+      <path d="M10.3 20a2 2 0 0 0 3.4 0" />
+    </>
+  ),
+  list: <path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" />,
+  sparkle: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" />,
+  upload: <path d="M12 16V4m0 0L7 9m5-5 5 5M4 20h16" />,
+  star: <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />,
+  palette: (
+    <>
+      <path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.5-2.1-.6-1.3.2-2.4 1.6-2.4H17a4 4 0 0 0 4-4A9 9 0 0 0 12 3z" />
+      <path d="M7.5 11.5h.01M10 7.5h.01M14.5 7.5h.01" />
+    </>
+  ),
+  sitemap: (
+    <>
+      <rect x="9" y="3" width="6" height="5" rx="1" />
+      <rect x="3" y="16" width="6" height="5" rx="1" />
+      <rect x="15" y="16" width="6" height="5" rx="1" />
+      <path d="M12 8v4M6 16v-4h12v4" />
+    </>
+  ),
+  cap: (
+    <>
+      <path d="m3 9 9-5 9 5-9 5z" />
+      <path d="M7 11.5V16c0 1.4 2.2 3 5 3s5-1.6 5-3v-4.5M21 9v5" />
+    </>
+  ),
+  qr: (
+    <>
+      <rect x="3" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
+      <path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01" />
+    </>
+  ),
+  help: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8M12 17h.01" />
+    </>
+  ),
 };
 
 /** Icon for a sidebar destination, keyed by its route. Unknown routes fall back to `dashboard`. */
 const ICON_BY_HREF: Record<string, NavIconName> = {
   '/admin': 'dashboard',
-  '/admin/bi': 'dashboard',
+  '/admin/bi': 'layers',
   '/admin/courses': 'courses',
-  '/admin/lessons': 'lessons',
-  '/admin/longreads': 'lessons',
-  '/admin/materials': 'materials',
-  '/admin/material-projects': 'materials',
+  '/admin/lessons': 'task',
+  '/admin/longreads': 'layers',
+  '/admin/materials': 'folder',
+  '/admin/material-projects': 'layers',
   '/admin/assessments': 'assessments',
   '/admin/checklists': 'checklists',
   '/admin/users': 'users',
   '/admin/assignments': 'assignments',
   '/admin/results': 'results',
-  '/admin/reviews': 'checklists',
-  '/admin/analytics': 'progress',
-  '/admin/reports': 'reports',
-  '/admin/departments': 'orgStructure',
-  '/admin/roles': 'roles',
-  '/admin/custom-roles': 'roles',
-  '/admin/appearance': 'appearance',
+  '/admin/reviews': 'assessments',
+  '/admin/analytics': 'pie',
+  '/admin/reports': 'sheet',
+  '/admin/departments': 'sitemap',
+  '/admin/roles': 'users',
+  '/admin/custom-roles': 'key',
+  '/admin/appearance': 'palette',
   '/admin/security': 'lock',
   '/admin/password-policy': 'lock',
-  '/admin/ai': 'appearance',
-  '/admin/audit-log': 'audit',
-  '/admin/whats-new': 'notifications',
-  '/admin/notifications': 'notifications',
-  '/admin/escalation': 'notifications',
-  '/admin/workplaces': 'workplaces',
-  '/admin/spaces': 'orgStructure',
+  '/admin/ai': 'bot',
+  '/admin/audit-log': 'list',
+  '/admin/whats-new': 'star',
+  '/admin/notifications': 'bell',
+  '/admin/escalation': 'bell',
+  '/admin/workplaces': 'qr',
+  '/admin/spaces': 'cap',
   '/admin/geo-map': 'map',
+  '/admin/positions': 'sitemap',
+  '/admin/assignment-rules': 'sparkle',
+  '/admin/user-fields': 'list',
+  '/admin/users/import': 'upload',
+  '/admin/checklists/sessions': 'checklists',
+  '/admin/certificates': 'certificates',
+  '/manager/assessments': 'assessments',
+  '/manager/longreads': 'layers',
   '/learn': 'home',
   '/learn/courses': 'courses',
   '/learn/assignments': 'assignments',
@@ -186,7 +292,6 @@ const ICON_BY_HREF: Record<string, NavIconName> = {
   '/learn/certificates': 'certificates',
   '/learn/notifications': 'notifications',
   '/learn/profile': 'profile',
-  '/profile': 'profile',
   '/instructor/dashboard': 'dashboard',
   '/instructor/courses': 'courses',
   '/instructor/checklists': 'checklists',
@@ -196,10 +301,9 @@ const ICON_BY_HREF: Record<string, NavIconName> = {
   '/manager/overdue': 'overdue',
   '/manager/reports': 'reports',
   '/manager/checklists': 'checklists',
-  '/manager/assessments': 'checklists',
-  '/manager/longreads': 'checklists',
   '/learn/materials': 'assessments',
-  '/mentor': 'checklists',
+  '/mentor': 'assessments',
+  '/profile': 'profile',
 };
 
 export function navIconForHref(href: string): NavIconName {

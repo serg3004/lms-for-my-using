@@ -1,3 +1,4 @@
+import '../i18n/index.js';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
@@ -41,7 +42,7 @@ describe('ProtectedRoute', () => {
     );
 
     expect(html).toContain('role="status"');
-    expect(html).toContain('Loading...');
+    expect(html).toContain('Страница загружается...');
   });
 
   it('renders children immediately for unprotected paths', () => {

@@ -4,8 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { apiRequest, type CurrentUser } from '../../shared/apiClient.js';
 import type { PaginatedResponse } from '../../shared/api/types.js';
 import { useSession } from '../../shared/session.js';
+import { pageValue, urlPage, urlValue, useUrlParams } from '../../shared/urlState.js';
 import { useAsyncData } from '../../shared/useAsyncData.js';
-import { EMPTY_USER_FILTERS, userName, userRole, type AdminUserSummary, type AdminUsersFilters } from './model.js';
+import { EMPTY_USER_FILTERS, USER_ROLES, USER_STATUSES, userName, userRole, type AdminUserSummary, type AdminUsersFilters } from './model.js';
 
 export type AdminUsersLoadState =
   | { status: 'loading' }
@@ -34,8 +35,14 @@ export function usersUrl(page: number, query: string, filters: AdminUsersFilters
 export function useAdminUsers() {
   const { t } = useTranslation();
   const { currentUser } = useSession();
-  const [page, setPage] = useState(1);
-  const [filters, setFilters] = useState<AdminUsersFilters>(EMPTY_USER_FILTERS);
+  // The page, the status and the role live in the address (no name of a person); the typed search stays on the page.
+  const [params, patch] = useUrlParams();
+  const page = urlPage(params);
+  const status = urlValue<AdminUsersFilters['status']>(params, 'status', '', USER_STATUSES);
+  const role = urlValue<AdminUsersFilters['role']>(params, 'role', '', USER_ROLES);
+  const [typed, setTyped] = useState<Pick<AdminUsersFilters, 'query' | 'fieldKey' | 'fieldValue'>>({ query: EMPTY_USER_FILTERS.query });
+  const filters = useMemo<AdminUsersFilters>(() => ({ ...typed, status, role }), [typed, status, role]);
+  const setPage = (next: number) => patch({ page: pageValue(next) });
 
   // The typed search reaches the server a moment after the last keystroke.
   const [, bump] = useReducer((count: number) => count + 1, 0);
@@ -70,8 +77,8 @@ export function useAdminUsers() {
   const users = useMemo(() => state.status === 'loaded' ? filterAdminUsers(state.users, { ...filters, query: '', status: '' }) : [], [filters, state]);
 
   function updateFilters(next: AdminUsersFilters) {
-    setFilters(next);
-    setPage(1);
+    setTyped({ query: next.query, fieldKey: next.fieldKey, fieldValue: next.fieldValue });
+    patch({ status: next.status, role: next.role, page: null });
   }
 
   return { state, users, page, setPage, filters, setFilters: updateFilters, reload };

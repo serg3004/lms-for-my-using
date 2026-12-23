@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { offerUndo } from '../shared/shell/undo.js';
 import { RichTextField } from '../shared/RichTextField.js';
 import { useTranslation } from 'react-i18next';
 
@@ -143,6 +144,7 @@ export function AdminPositionsPage() {
 
   async function handleArchive(position: Position) {
     await archivePosition(position.id);
+    offerUndo(t('shell.undo.archived'), async () => { await restorePosition(position.id); await load(); });
     await load();
   }
 

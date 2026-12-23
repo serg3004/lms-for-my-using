@@ -269,7 +269,10 @@
 
 .password-reset-secondary {
   margin-top: 18px;
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
   min-height: 46px;
   border-radius: 12px;
   border: 1.5px solid var(--color-primary);
@@ -324,6 +327,16 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0 12px;
+}
+
+.login-form__row .login-form__cell {
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+
+/* A label that wraps to two lines must not push its field below the field next to it. */
+.login-form__row .login-form__cell > label {
+  grid-template-rows: 1fr auto;
 }
 
 .login-card--compact {

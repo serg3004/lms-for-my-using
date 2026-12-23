@@ -9,6 +9,7 @@ import { formatDate } from '../../shared/formatDate.js';
 import { IconTile, LineIcon, type LineIconName } from '../../shared/lineIcons.js';
 import { Button, Dialog, PageState, Tabs } from '../../shared/ui.js';
 import { useAsyncData } from '../../shared/useAsyncData.js';
+import { OPEN_TOUR_EVENT } from '../../shared/shell/AdminShell.js';
 import { periodProblem } from '../reports/model.js';
 import { PeriodSelect } from '../reports/PeriodSelect.js';
 import { AreaChart, HeatTable, Ring, Spark } from './HomeParts.js';
@@ -33,23 +34,24 @@ function GettingStarted({ onboarding, onTour }: { onboarding: AdminHome['onboard
   const { t } = useTranslation();
   const [hidden, setHidden] = useState(readOnboardingHidden);
   const done = STEPS.filter((step) => onboarding[step.key]).length;
-  if (hidden || done === STEPS.length) return null;
+  if (hidden) return null;
   return (
     <section aria-labelledby="hm-start" className="rp-panel">
-      <div className="hm-head">
-        <h2 id="hm-start">{t('admin.home.start.title', 'Getting started')} <span className="hm-muted">{done}/{STEPS.length}</span></h2>
-        <span className="hm-actions">
-          <Button onClick={onTour} size="sm" type="button" variant="secondary">{t('admin.home.start.tour', 'One-minute tour')}</Button>
-          <Button onClick={() => { writeOnboardingHidden(true); setHidden(true); }} size="sm" type="button" variant="secondary">{t('admin.home.start.hide', 'Hide')}</Button>
-        </span>
+      <div className="hm-head hm-head--start">
+        <div>
+          <h2 id="hm-start">{t('shell.onboarding.title')}</h2>
+          <small className="hm-muted">{t('shell.onboarding.progress', { done, total: STEPS.length })}</small>
+        </div>
+        <Button onClick={onTour} size="sm" type="button" variant="secondary">{t('shell.onboarding.tour')}</Button>
+        <button aria-label={t('shell.onboarding.hideLabel')} className="hm-close" onClick={() => { writeOnboardingHidden(true); setHidden(true); }} title={t('shell.onboarding.hide')} type="button">×</button>
       </div>
       <ol className="hm-steps">
         {STEPS.map((step) => (
           <li className={onboarding[step.key] ? 'is-done' : undefined} key={step.key}>
             <span aria-hidden="true" className="hm-steps__mark">{onboarding[step.key] ? <LineIcon name="check" size={16} /> : null}</span>
             <span className="hm-steps__text">
-              <Link to={step.href}>{t(`admin.home.start.step.${step.key}`, step.key)}</Link>
-              <span className="hm-muted">{t(`admin.home.start.hint.${step.key}`, '')}</span>
+              <Link to={step.href}>{t(`shell.onboarding.${step.key}.title`)}</Link>
+              <span className="hm-muted">{t(`shell.onboarding.${step.key}.text`)}</span>
             </span>
           </li>
         ))}
@@ -116,32 +118,12 @@ function Attention({ data, onReload }: { data: AdminHome['attention']; onReload:
   );
 }
 
-function Tour({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <Dialog className="hm-dialog" labelledBy="hm-tour-title" onClose={onClose} open={open}>
-      <h2 id="hm-tour-title">{t('admin.home.tour.title', 'One-minute tour')}</h2>
-      <ol className="hm-tour">
-        {STEPS.map((step) => (
-          <li key={step.key}>
-            <b>{t(`admin.home.start.step.${step.key}`, step.key)}</b>
-            <span>{t(`admin.home.tour.${step.key}`, '')}</span>
-            <Link onClick={onClose} to={step.href}>{t('admin.home.attention.open', 'Open')}</Link>
-          </li>
-        ))}
-      </ol>
-      <div className="hm-actions"><Button onClick={onClose} type="button">{t('admin.home.tour.close', 'Got it')}</Button></div>
-    </Dialog>
-  );
-}
-
 export function AdminHomeContent() {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? i18n.language ?? 'en').slice(0, 2);
   const [period, setPeriod] = useState<ReportConfig>({ period: '30' });
   const [chartTab, setChartTab] = useState<ChartTab>('all');
   const [activityTab, setActivityTab] = useState<ActivityTab>('all');
-  const [tour, setTour] = useState(false);
   const problem = periodProblem(period);
   const bounds = periodBounds(period);
 
@@ -168,8 +150,7 @@ export function AdminHomeContent() {
 
   return (
     <div className="hm-page">
-      {data && <GettingStarted onboarding={data.onboarding} onTour={() => setTour(true)} />}
-      <Tour onClose={() => setTour(false)} open={tour} />
+      {data && <GettingStarted onboarding={data.onboarding} onTour={() => window.dispatchEvent(new Event(OPEN_TOUR_EVENT))} />}
       {data?.truncated && <p className="rp-note" role="status">{t('admin.reportsPage.truncated', 'There is too much data: only the first 5000 records are counted. Narrow the period or add a filter.')}</p>}
 
       {data && (

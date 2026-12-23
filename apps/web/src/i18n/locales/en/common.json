@@ -771,32 +771,6 @@
         "assign": "Assign a course",
         "createUser": "Create a user"
       },
-      "start": {
-        "title": "Getting started",
-        "tour": "One-minute tour",
-        "hide": "Hide",
-        "done": "Done",
-        "step": {
-          "structure": "Set up the structure",
-          "people": "Add people",
-          "course": "Publish a course",
-          "assignment": "Assign the training"
-        },
-        "hint": {
-          "structure": "Departments and positions",
-          "people": "Invite or import employees",
-          "course": "At least one published course",
-          "assignment": "Give a course to people"
-        }
-      },
-      "tour": {
-        "title": "One-minute tour",
-        "structure": "Departments and positions tell the system who works where; courses and rules are assigned by them.",
-        "people": "Add employees one by one, import a file or send an invitation.",
-        "course": "Build a course from lessons, tests and longreads and publish it.",
-        "assignment": "Assign the course to people, groups or a department and set a due date.",
-        "close": "Got it"
-      },
       "kpi": {
         "users": "Users",
         "courses": "Courses",

@@ -113,9 +113,9 @@ describe('admin page smoke rendering', () => {
     expect(renderToStaticMarkup(<MemoryRouter><AdminCoursesPage /></MemoryRouter>)).toContain('role="status"');
 
     // useState call order in AdminCoursesPage: 12 form/dialog states, the 2 of useLibraryFolders (PR 581),
-    // then the instructor dialog states and useAsyncData's internal state as call #19 (Stage 27 added sort and view).
+    // then the instructor dialog states and useAsyncData's internal state as call #15 (the page, search, status and sort live in the address since 28.1).
     useStateAtCalls({
-      19: {
+      15: {
         status: 'loaded',
         data: {
           currentUser, total: 1, pageSize: 20,
@@ -314,15 +314,15 @@ describe('admin page smoke rendering', () => {
   it('renders users loading state without crashing', () => {
     useLoadingState();
 
-    const html = renderToStaticMarkup(<AdminUsersPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><AdminUsersPage /></MemoryRouter>);
 
     expect(html).toContain('role="status"');
   });
 
   it('renders users happy path without crashing', () => {
-    // useState call order in useAdminUsers: 1) page, 2) filters, 3) useAsyncData's internal state.
+    // useState call order in useAdminUsers: 1) the typed search, 2) useAsyncData's internal state (page, status and role live in the address).
     useStateAtCalls({
-      3: {
+      2: {
         status: 'loaded',
         data: {
           currentUser,
@@ -352,7 +352,7 @@ describe('admin page smoke rendering', () => {
       },
     });
 
-    const html = renderToStaticMarkup(<AdminUsersPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><AdminUsersPage /></MemoryRouter>);
 
     expect(html).toContain('admin@demo.com');
   });

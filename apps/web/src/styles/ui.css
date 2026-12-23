@@ -1141,12 +1141,6 @@
 
 /* ── Learner sidebar layout ──────────────────────────────────────────────── */
 
-.learner-app {
-  min-height: 100vh;
-  display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-}
-
 .learner-sidebar {
   background: var(--admin-sidebar-background, #111827);
   color: var(--admin-sidebar-text, #fff);
@@ -1158,84 +1152,6 @@
   display: flex;
   flex-direction: column;
   gap: 0;
-}
-
-.learner-sidebar__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 0 6px 22px;
-}
-
-.learner-sidebar__close {
-  display: none;
-}
-
-.learner-sidebar__brand-name {
-  display: block;
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.learner-sidebar__nav {
-  display: grid;
-  gap: 2px;
-  align-content: start;
-  flex: 1;
-}
-
-.learner-sidebar__footer {
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid rgb(255 255 255 / 10%);
-}
-
-.learner-sidebar__user {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 4px 6px;
-}
-
-.learner-header__menu {
-  display: none;
-}
-
-.learner-header__account {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.workspace-drawer-backdrop {
-  display: none;
-}
-
-.learner-content {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-}
-
-.learner-header {
-  height: 64px;
-  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
-  border-bottom: 1px solid var(--color-border);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 28px;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-
-.learner-header__end {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 
 .learner-mobile-nav {
@@ -1460,9 +1376,6 @@
 }
 
 @media (max-width: 820px) {
-  .learner-app {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .learner-sidebar {
     position: fixed;
     top: 0;
@@ -1476,72 +1389,6 @@
 
   .learner-sidebar--open {
     transform: translateX(0);
-  }
-
-  .learner-sidebar__close {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 44px;
-    height: 44px;
-    border: none;
-    border-radius: var(--radius-sm);
-    background: rgb(255 255 255 / 12%);
-    color: var(--admin-sidebar-text, #fff);
-    cursor: pointer;
-  }
-
-  .learner-sidebar__mobile-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 12px;
-  }
-
-  .learner-sidebar__mobile-actions .learner-topnav__logout {
-    border-color: rgb(255 255 255 / 24%);
-    color: var(--admin-sidebar-text, #fff);
-  }
-
-  .learner-sidebar__mobile-actions .learner-topnav__logout:hover {
-    background: rgb(255 255 255 / 8%);
-    color: var(--admin-sidebar-text, #fff);
-  }
-
-  .workspace-drawer-backdrop {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    background: rgb(0 0 0 / 48%);
-  }
-
-  .learner-header {
-    padding: 0 16px;
-  }
-
-  .learner-header__menu {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    min-width: 44px;
-    min-height: 44px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface);
-    color: var(--color-text);
-    font-size: 1.25rem;
-    cursor: pointer;
-  }
-
-  .learner-header__account {
-    display: none;
-  }
-
-  .learner-content {
-    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   }
 
   .learner-mobile-nav {
@@ -1667,28 +1514,10 @@
 
 /* ── Learner shell (main content area) ───────────────────────────────────── */
 
-.learner-shell,
-.workspace-shell {
+.learner-shell {
   width: min(1120px, calc(100% - var(--space-page) * 2));
   margin: 0 auto;
   padding: 32px 0 48px;
-}
-
-.workspace-shell--readable {
-  max-width: 1120px;
-}
-
-.workspace-shell--dense {
-  width: min(1360px, calc(100% - var(--space-page) * 2));
-}
-
-.workspace-shell--fluid {
-  width: calc(100% - var(--space-page) * 2);
-  max-width: 1600px;
-}
-
-.workspace-shell--compact {
-  padding-top: 24px;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════

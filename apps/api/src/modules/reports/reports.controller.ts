@@ -13,6 +13,7 @@ import {
   reportsSummaryQuerySchema, runReportSchema, saveReportSchema, updateReportScheduleSchema, updateSavedReportSchema,
 } from './reports.schemas.js';
 import { ReportsService } from './reports.service.js';
+import { ShellCountersService } from './shell-counters.service.js';
 
 @Controller('reports')
 @UseGuards(AuthGuard, RolesGuard)
@@ -24,6 +25,7 @@ export class ReportsController {
     private readonly library: ReportLibraryService,
     private readonly home: AdminHomeService,
     private readonly bi: BiExportService,
+    private readonly shellCounters: ShellCountersService,
   ) {}
 
   /** The library of reports shows the whole organization (users, audit log): it is for administrators even when a custom role opens the route. */
@@ -59,6 +61,13 @@ export class ReportsController {
   @Roles(...rolePolicies.adminDashboardRead)
   getAdminHome(@Query() query: unknown, @Req() request: AuthenticatedRequest) {
     return this.home.home(this.admin(request), adminHomeQuerySchema.parse(query));
+  }
+
+  /** Stage 28.1: the red numbers of the sidebar and the storage strip, in one request. */
+  @Get('shell-counters')
+  @Roles(...rolePolicies.adminDashboardRead)
+  getShellCounters(@Req() request: AuthenticatedRequest) {
+    return this.shellCounters.counters(this.admin(request).organizationId);
   }
 
   @Get('system-status')

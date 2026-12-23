@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { offerUndo } from '../shared/shell/undo.js';
 import { useTranslation } from 'react-i18next';
 
 import { AdminCard, AdminPageHeader, AdminPageLayout, ConfirmDialog, type AdminNavItem } from '../shared/adminPage.js';
@@ -95,7 +96,7 @@ export function AdminUserFieldsPage() {
     const current = pending;
     setPending(null);
     if (!current) return;
-    if (current.kind === 'archive') await run(() => archiveUserField(current.field.key), t('userFields.archivedDone'));
+    if (current.kind === 'archive') await run(async () => { await archiveUserField(current.field.key); offerUndo(t('shell.undo.archived'), async () => { await restoreUserField(current.field.key); await load(); }); }, t('userFields.archivedDone'));
     else await run(() => deleteUserField(current.field.key), t('userFields.deletedDone'));
   }
 
