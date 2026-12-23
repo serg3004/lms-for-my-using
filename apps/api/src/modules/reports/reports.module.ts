@@ -6,6 +6,7 @@ import { BackgroundJobsModule } from '../background-jobs/background-jobs.module.
 import { UploadModule } from '../upload/upload.module.js';
 import { WorkplacesModule } from '../workplaces/public.js';
 import { AdminHomeService } from './admin-home.service.js';
+import { ShellCountersService } from './shell-counters.service.js';
 import { BiExportService } from './bi-export.service.js';
 import { BiPublicController } from './bi-public.controller.js';
 import { CourseAnalyticsService } from './course-analytics.service.js';
@@ -18,6 +19,6 @@ import { ReportsService } from './reports.service.js';
 @Module({
   imports: [AuthModule, BackgroundJobsModule, DatabaseModule, UploadModule, WorkplacesModule],
   controllers: [ReportsController, BiPublicController],
-  providers: [ReportsService, CourseAnalyticsService, ProgressReportService, ReportLibraryService, ReportScheduleScheduler, AdminHomeService, BiExportService],
+  providers: [ReportsService, CourseAnalyticsService, ProgressReportService, ReportLibraryService, ReportScheduleScheduler, AdminHomeService, ShellCountersService, BiExportService],
 })
 export class ReportsModule {}

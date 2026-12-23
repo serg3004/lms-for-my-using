@@ -38,7 +38,7 @@ describe('admin page toolkit', () => {
   it('renders mobile hamburger button with aria-expanded false initially', () => {
     const html = renderLayout();
 
-    expect(html).toContain('class="admin-mobile-bar"');
+    expect(html).toContain('admin-hamburger');
     expect(html).toContain('aria-label="Открыть навигацию"');
     expect(html).toContain('aria-expanded="false"');
   });
@@ -90,13 +90,15 @@ describe('admin shell navigation (UI refresh PR 310)', () => {
   it('renders an icon for every sidebar destination', () => {
     const html = renderAt('/admin/users');
 
-    expect(html.match(/class="admin-nav-link"/g)).toHaveLength(31);
-    expect(html.match(/class="nav-icon"/g)).toHaveLength(31);
+    expect(html.match(/class="admin-nav-link"/g)).toHaveLength(35);
+    const links = html.split('class="admin-nav-link"').slice(1).map((chunk) => chunk.slice(0, chunk.indexOf('</a>')));
+    expect(links.every((link) => link.includes('class="nav-icon"'))).toBe(true);
   });
 
-  it('keeps Checklists active on nested session routes', () => {
-    expect(activeSidebarHrefs(renderAt('/admin/checklists/sessions'))).toEqual(['/admin/checklists']);
-    expect(activeSidebarHrefs(renderAt('/admin/checklists/sessions/session-1'))).toEqual(['/admin/checklists']);
+  it('keeps the Sessions entry active on nested session routes, Checklists on its own', () => {
+    expect(activeSidebarHrefs(renderAt('/admin/checklists'))).toEqual(['/admin/checklists']);
+    expect(activeSidebarHrefs(renderAt('/admin/checklists/sessions'))).toEqual(['/admin/checklists/sessions']);
+    expect(activeSidebarHrefs(renderAt('/admin/checklists/sessions/session-1'))).toEqual(['/admin/checklists/sessions']);
   });
 
   it('marks the dashboard active only on its own route', () => {
@@ -111,10 +113,10 @@ describe('admin shell navigation (UI refresh PR 310)', () => {
       { label: 'Checklists', href: '/admin/checklists', isCurrent: true },
     ];
 
-    expect(breadcrumbText(renderAt('/admin/checklists', builderNavItems))).toEqual(['Обучение', 'Чек-листы']);
-    expect(breadcrumbText(renderAt('/admin/checklists/sessions'))).toEqual(['Обучение', 'Чек-листы', 'Сессии']);
-    expect(breadcrumbText(renderAt('/admin/checklists/sessions/session-1'))).toEqual(['Обучение', 'Чек-листы', 'Сессии', 'Отчёт по сессии']);
-    expect(breadcrumbText(renderAt('/admin/positions'))).toEqual(['Организация', 'Организационная структура', 'Должности']);
+    expect(breadcrumbText(renderAt('/admin/checklists', builderNavItems))).toEqual(['Студия', 'Чек-лист']);
+    expect(breadcrumbText(renderAt('/admin/checklists/sessions'))).toEqual(['Студия', 'Сессия проверки']);
+    expect(breadcrumbText(renderAt('/admin/checklists/sessions/session-1'))).toEqual(['Студия', 'Сессия проверки', 'Отчёт по сессии']);
+    expect(breadcrumbText(renderAt('/admin/positions'))).toEqual(['Организация', 'Должности']);
   });
 
   it('groups the sidebar into collapsible sections and opens the one with the current page (PR 27.1)', () => {
@@ -133,7 +135,7 @@ describe('admin shell navigation (UI refresh PR 310)', () => {
     const html = renderAt('/admin/users');
 
     expect(html).toContain('class="admin-sidebar-user__name">Admin Demo');
-    expect(html).toContain('class="admin-sidebar-user__email" title="admin@demo.com">Администратор');
+    expect(html).toContain('class="admin-sidebar-user__email">Администратор');
   });
 
   it('puts the reference tools in the top bar: workspace, search, settings, profile (Stage 27 shell)', () => {

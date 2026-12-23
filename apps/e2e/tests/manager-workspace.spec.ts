@@ -84,7 +84,7 @@ test.describe('manager workspace', () => {
       ],
     });
 
-    await expect(page.getByRole('heading', { name: 'Панель менеджера' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Панель руководителя' })).toBeVisible();
     await expect(page.getByText('Сотрудников').locator('..').getByText('3', { exact: true })).toBeVisible();
     await expect(page.getByText('Завершение').locator('..').getByText('33%', { exact: true })).toBeVisible();
     await expect(page.getByText('Срок на неделе').locator('..').getByText('0', { exact: true })).toBeVisible();
@@ -138,8 +138,8 @@ test.describe('manager workspace', () => {
     });
 
     await page.goto('/manager/dashboard');
-    await expect(page.getByRole('status')).toHaveText('Загрузка панели менеджера...');
-    await expect(page.getByRole('heading', { name: 'Панель менеджера' })).toBeVisible();
+    await expect(page.getByRole('status')).toHaveText('Загрузка панели руководителя...');
+    await expect(page.getByRole('heading', { name: 'Панель руководителя' })).toBeVisible();
 
     await page.unroute('**/api/v1/manager/team-summary');
     await page.route('**/api/v1/manager/team-summary', async (route) => {

@@ -516,7 +516,7 @@ View only as a colleague (stage 27.7): `POST /auth/view-as/start` and `POST /aut
 
 ## Administrator home and BI export (stage 27.13)
 
-`GET /reports/admin-home`, `GET /reports/system-status`, `GET /reports/bi/summary`, `GET /reports/bi/export/:dataset` and `GET`/`POST /reports/bi/access…` are for the administrator only (`adminDashboardRead` plus an explicit role check in the controller).
+`GET /reports/admin-home`, `GET /reports/system-status`, `GET /reports/shell-counters` (stage 28.1: the red numbers and the storage strip of the sidebar; `report.admin.dashboard.read`, the organization of the administrator only), `GET /reports/bi/summary`, `GET /reports/bi/export/:dataset` and `GET`/`POST /reports/bi/access…` are for the administrator only (`adminDashboardRead` plus an explicit role check in the controller).
 
 `GET /bi/export/:dataset` is public for the router (`@PublicAccess()`) and is guarded by the read-only key of the organization (`Authorization: Bearer lmsbi_…`, only its SHA-256 is stored): a missing, wrong or switched-off key gives 401; the key reads the four data sets of its own organization and nothing else.
 

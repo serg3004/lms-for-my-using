@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server';
+import '../i18n/index.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { isStaleChunkError, reloadOnceForStaleChunk, RouteErrorBoundary } from './RouteErrorBoundary.js';
@@ -13,17 +14,20 @@ describe('RouteErrorBoundary', () => {
   });
 
   it('derives the fallback state from a render error', () => {
-    expect(RouteErrorBoundary.getDerivedStateFromError()).toEqual({ hasError: true });
+    expect(RouteErrorBoundary.getDerivedStateFromError()).toEqual({ hasError: true, requestId: expect.stringMatching(/^[0-9A-Z]+-[0-9A-Z]+$/) });
   });
 
   it('renders an accessible fallback after an error', () => {
     const boundary = new RouteErrorBoundary({ children: <p>Route content</p> });
-    boundary.state = { hasError: true };
+    boundary.state = { hasError: true, requestId: 'AB12-CD34' };
 
     const html = renderToStaticMarkup(boundary.render());
 
     expect(html).toContain('id="main-content"');
-    expect(html).toContain('Something went wrong');
+    expect(html).toContain('Страница не открылась');
+    expect(html).toContain('Номер запроса: AB12-CD34');
+    expect(html).toContain('Повторить');
+    expect(html).toContain('Назад');
     expect(html).toContain('role="alert"');
     expect(html).not.toContain('Route content');
   });
@@ -36,7 +40,7 @@ describe('RouteErrorBoundary', () => {
 
     boundary.componentDidCatch(error, errorInfo);
 
-    expect(consoleError).toHaveBeenCalledWith('Route rendering failed', error, errorInfo);
+    expect(consoleError).toHaveBeenCalledWith('Route rendering failed', '', error, errorInfo);
   });
 });
 

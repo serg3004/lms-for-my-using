@@ -26,7 +26,6 @@ export function LanguageSwitcher() {
 
   return (
     <>
-    <ThemeToggle />
     <div className="lang-switcher">
       <button
         className="lang-switcher__btn"
@@ -52,6 +51,7 @@ export function LanguageSwitcher() {
         </div>
       )}
     </div>
+    <ThemeToggle />
     </>
   );
 }

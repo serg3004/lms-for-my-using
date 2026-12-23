@@ -6,6 +6,7 @@ import { ForcedPasswordChange } from './ForcedPasswordChange.js';
 import { ApiClientError } from '../shared/apiClient.js';
 import type { CurrentUser } from '../shared/api/types.js';
 import { SessionProvider, useOptionalSession, useSession } from '../shared/session.js';
+import { RouteLoading } from '../shared/shell/RouteStates.js';
 import { syncOrganizationTheme } from '../shared/theme.js';
 
 type ProtectedRouteProps = {
@@ -75,11 +76,7 @@ function ProtectedRouteContent({ children, canAccess, isProtectedPath, location 
   }
 
   if (authState === 'loading') {
-    return (
-      <main>
-        <p role="status">Loading...</p>
-      </main>
-    );
+    return <RouteLoading />;
   }
 
   if (authState === 'unauthenticated') {

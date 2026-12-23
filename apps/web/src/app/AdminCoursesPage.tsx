@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { pageValue, urlPage, urlValue, useUrlParams } from '../shared/urlState.js';
 import { plainText } from '../shared/RichText.js';
 import { RichTextField } from '../shared/RichTextField.js';
 import { useTranslation } from 'react-i18next';
@@ -83,16 +84,22 @@ function formatRelativeDate(value: string): string {
 export function AdminCoursesPage() {
   const { t } = useTranslation();
   const { currentUser } = useSession();
-  const [page, setPage] = useState(1);
+  // The page, the search, the status and the sort live in the address: «Back» and a reload return to the same list.
+  const [urlParams, patchUrl] = useUrlParams();
+  const page = urlPage(urlParams);
+  const setPage = (next: number) => patchUrl({ page: pageValue(next) });
+  const search = urlParams.get('search') ?? '';
+  const setSearch = (next: string) => patchUrl({ search: next, page: null });
+  const statusFilter = urlValue<'all' | CourseStatus>(urlParams, 'status', 'all', ['all', 'draft', 'published', 'archived']);
+  const setStatusFilter = (next: 'all' | CourseStatus) => patchUrl({ status: next === 'all' ? null : next, page: null });
+  const sort = urlValue<'newest' | 'oldest' | 'name'>(urlParams, 'sort', 'newest', ['newest', 'oldest', 'name']);
+  const setSort = (next: 'newest' | 'oldest' | 'name') => patchUrl({ sort: next === 'newest' ? null : next });
   const [showCreate, setShowCreate] = useState(false);
   const [formTitle, setFormTitle] = useState('');
   const [formDescription, setFormDescription] = useState('');
   const [formState, setFormState] = useState<CreateFormState>({ status: 'idle' });
   const [createErrors, setCreateErrors] = useState<FormValidationErrors<'title'>>({});
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | CourseStatus>('all');
-  const [sort, setSort] = useState<'newest' | 'oldest' | 'name'>('newest');
   const [view, setView] = useListView('courses');
   const dialogRef = useRef<HTMLDialogElement>(null);
   // PR 581: folders of the course list. Without access (or when they fail to load) the plain list stays.
@@ -127,7 +134,11 @@ export function AdminCoursesPage() {
   );
   const longreads = useOrganizationLongreads();
   // Another folder starts from its first page.
-  useEffect(() => { setPage(1); }, [folderFilter]);
+  const firstFolder = useRef(true);
+  useEffect(() => {
+    if (firstFolder.current) { firstFolder.current = false; return; }
+    patchUrl({ page: null });
+  }, [folderFilter]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (showCreate) dialogRef.current?.showModal();

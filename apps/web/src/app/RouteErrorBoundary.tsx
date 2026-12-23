@@ -1,5 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
+import { RouteErrorView } from '../shared/shell/RouteStates.js';
+
 type Props = { children: ReactNode };
 
 const staleChunkPattern = /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed|Loading chunk [\w-]+ failed|ChunkLoadError/i;
@@ -23,17 +25,17 @@ export function reloadOnceForStaleChunk(storage: Pick<Storage, 'getItem' | 'setI
   reload();
   return true;
 }
-type State = { hasError: boolean };
+type State = { hasError: boolean; requestId: string };
 
 export class RouteErrorBoundary extends Component<Props, State> {
-  state: State = { hasError: false };
+  state: State = { hasError: false, requestId: '' };
 
   static getDerivedStateFromError(): State {
-    return { hasError: true };
+    return { hasError: true, requestId: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`.toUpperCase() };
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('Route rendering failed', error, errorInfo);
+    console.error('Route rendering failed', this.state.requestId, error, errorInfo);
     if (isStaleChunkError(error)) {
       let storage: Storage | null;
       try {
@@ -47,12 +49,7 @@ export class RouteErrorBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.hasError) {
-      return (
-        <main id="main-content" tabIndex={-1}>
-          <h1>Something went wrong</h1>
-          <p role="alert">The page could not be loaded. Please refresh and try again.</p>
-        </main>
-      );
+      return <RouteErrorView requestId={this.state.requestId} />;
     }
     return this.props.children;
   }

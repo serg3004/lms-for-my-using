@@ -10,6 +10,8 @@ import { LearnerRoutes } from './routes/LearnerRoutes.js';
 import { ManagerRoutes } from './routes/ManagerRoutes.js';
 import { MentorRoutes } from './routes/MentorRoutes.js';
 import { PublicRoutes } from './routes/PublicRoutes.js';
+import { OfflineStrip, RouteLoading } from '../shared/shell/RouteStates.js';
+import { UndoToast } from '../shared/shell/UndoToast.js';
 import { SessionProvider } from '../shared/session.js';
 import { HelperLayer } from '../features/helper/HelperLayer.js';
 import { ViewAsBanner } from '../features/view-as/ViewAsBanner.js';
@@ -25,9 +27,11 @@ export function App() {
     <SessionProvider authenticated={isAuthenticatedShell}>
     <ViewAsBanner />
     {isAuthenticatedShell ? <HelperLayer /> : null}
+    {isAuthenticatedShell ? <UndoToast /> : null}
+    {isAuthenticatedShell ? <OfflineStrip /> : null}
     <ProtectedRoute protectedPathPrefixes={[...protectedPathPrefixes]} canAccess={canAccess}>
       <RouteErrorBoundary>
-        <Suspense fallback={null}>
+        <Suspense fallback={<RouteLoading />}>
           <Routes>
             {AdminRoutes()}
             {ManagerRoutes()}

@@ -409,8 +409,6 @@
       ["exports", "apps/web/src/shared/FormattingWindow.tsx", "fieldDefaultAlign"],
       ["exports", "apps/web/src/shared/LoginLanguageMenu.tsx", "LANGUAGE_KEY"],
       ["exports", "apps/web/src/shared/PreviewDeviceSwitch.tsx", "PREVIEW_DEVICE_WIDTH"],
-      ["exports", "apps/web/src/shared/adminPage.tsx", "ORG_STRUCTURE_TAB_ROUTES"],
-      ["exports", "apps/web/src/shared/adminPage.tsx", "buildAdminBreadcrumbs"],
       ["types", "apps/web/src/shared/api/auditLog.ts", "AuditLogActor"],
       ["types", "apps/web/src/shared/api/changelog.ts", "ChangelogSection"],
       ["exports", "apps/web/src/shared/api/checklists.ts", "getChecklistCoverUrl"],
@@ -471,14 +469,10 @@
       ["exports", "apps/web/src/shared/startPages.ts", "parseStartBackgrounds"],
       ["exports", "apps/web/src/shared/theme.ts", "themeVariablesFor"],
       ["exports", "apps/web/src/shared/themeMode.ts", "applyThemeMode"],
-      ["exports", "apps/web/src/shared/ui.tsx", "PageSkeleton"],
       ["types", "apps/web/src/shared/ui.tsx", "DataTableExpansion"],
       ["types", "apps/web/src/shared/ui.tsx", "DataTableResponsiveDetails"],
       ["types", "apps/web/src/shared/ui.tsx", "FeedbackTone"],
-      ["types", "apps/web/src/shared/ui.tsx", "TabItem"],
-      ["exports", "apps/web/src/shared/workspaceLayout.tsx", "WORKSPACE_BRAND_NAME"],
-      ["types", "apps/web/src/shared/workspaceLayout.tsx", "WorkspaceContentMode"],
-      ["types", "apps/web/src/shared/workspaceLayout.tsx", "WorkspaceDensity"]
+      ["types", "apps/web/src/shared/ui.tsx", "TabItem"]
     ]
   },
   {

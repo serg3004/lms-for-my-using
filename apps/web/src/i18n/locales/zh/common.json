@@ -771,32 +771,6 @@
         "assign": "分配课程",
         "createUser": "创建用户"
       },
-      "start": {
-        "title": "开始使用",
-        "tour": "一分钟导览",
-        "hide": "隐藏",
-        "done": "已完成",
-        "step": {
-          "structure": "设置组织结构",
-          "people": "添加人员",
-          "course": "发布课程",
-          "assignment": "分配培训"
-        },
-        "hint": {
-          "structure": "部门和职位",
-          "people": "邀请或导入员工",
-          "course": "至少一门已发布课程",
-          "assignment": "把课程分配给员工"
-        }
-      },
-      "tour": {
-        "title": "一分钟导览",
-        "structure": "部门和职位告诉系统谁在哪里工作，课程和规则据此分配。",
-        "people": "逐个添加员工、导入文件或发送邀请。",
-        "course": "用课时、测验和长文组建课程并发布。",
-        "assignment": "把课程分配给人员、小组或部门并设置截止日期。",
-        "close": "明白了"
-      },
       "kpi": {
         "users": "用户",
         "courses": "课程",

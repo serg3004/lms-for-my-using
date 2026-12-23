@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { offerUndo } from '../shared/shell/undo.js';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 
@@ -185,7 +186,7 @@ function ProjectView({ projectId, folderId, onOpenFolder, onChanged, onGone }: {
           onOpenFolder: (id) => { setSearch(''); onOpenFolder(id); },
           onFavorite: (item) => { void act(() => setProjectItemFavorite(projectId, item.id, !item.favorite)); },
           onRename: (item) => setDialog({ type: 'rename', item }),
-          onDelete: (item) => { void act(() => deleteProjectItem(projectId, item.id)); },
+          onDelete: (item) => { void act(async () => { await deleteProjectItem(projectId, item.id); offerUndo(t('shell.undo.done'), async () => { await restoreProjectItem(projectId, item.id); reload(); }); }); },
         }} items={items.items} />
       )}
       <NameDialog label={t('admin.mp.name', 'Name')} onClose={() => setDialog(null)} open={typeof dialog === 'object' && dialog !== null && dialog.type === 'create'}

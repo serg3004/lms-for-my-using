@@ -144,7 +144,8 @@ export function SheetItemAnalytics({ sheetId, title, from, to, departmentId, dep
   const notesPage = Math.max(1, Number.parseInt(searchParams.get('np') ?? '1', 10) || 1);
 
   function update(changes: Record<string, string>) {
-    const next = new URLSearchParams(searchParams);
+    // The address bar itself, not the last render: two quick changes (two ticks in a row) must both stay.
+    const next = new URLSearchParams(window.location.search);
     for (const [key, value] of Object.entries(changes)) {
       if (value) next.set(key, value); else next.delete(key);
     }
