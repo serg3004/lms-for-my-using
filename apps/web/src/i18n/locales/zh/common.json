@@ -758,6 +758,7 @@
       "toReports": "报告与文件"
     },
     "home": {
+      "lead": "这是您的组织此刻的最新情况。",
       "loadError": "无法加载首页，请稍后重试。",
       "greeting": {
         "morning": "早上好，{{name}}",

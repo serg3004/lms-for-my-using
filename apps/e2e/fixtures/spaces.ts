@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 /** Stage 27.21: the list of spaces as a small fake, for the accessibility scan of the Spaces page (the owner's view and an ordinary administrator's). */
 const orgId = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
-const space = (id: string, name: string, color: string, extra: Record<string, unknown> = {}) => ({ id, name, slug: id, color, archived: false, current: false, users: 4, courses: 2, admins: [{ id: `${id}-a`, name: 'Анна Админ', email: 'anna@example.invalid', owner: false, invited: false }, { id: `${id}-o`, name: 'Олег Владелец', email: 'oleg@example.invalid', owner: true, invited: false }], ...extra });
+const space = (id: string, name: string, color: string, extra: Record<string, unknown> = {}) => ({ id, name, slug: id, color, archived: false, current: false, users: 4, courses: 2, assignments: 4, admins: [{ id: `${id}-a`, name: 'Анна Админ', email: 'anna@example.invalid', owner: false, invited: false }, { id: `${id}-o`, name: 'Олег Владелец', email: 'oleg@example.invalid', owner: true, invited: false }], ...extra });
 
 export async function installSpacesMocks(page: Page, options: { owner: boolean } = { owner: true }) {
   await page.route('**/api/v1/**', async (route) => {

@@ -758,6 +758,7 @@
       "toReports": "Reports and files"
     },
     "home": {
+      "lead": "Here is what is happening in your organization right now.",
       "loadError": "Unable to load the home page. Try again later.",
       "greeting": {
         "morning": "Good morning, {{name}}",

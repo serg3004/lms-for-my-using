@@ -5,7 +5,7 @@ export type LineIconName =
   | 'users' | 'book' | 'activity' | 'award' | 'mail' | 'clock' | 'file' | 'search' | 'filter' | 'calendar'
   | 'download' | 'plus' | 'check' | 'alert' | 'folder' | 'grid' | 'list' | 'star' | 'layers' | 'chart'
   | 'building' | 'clipboard' | 'shield' | 'userPlus' | 'upload' | 'trend' | 'target' | 'map' | 'bell' | 'link'
-  | 'video' | 'camera' | 'edit' | 'checkCircle';
+  | 'video' | 'camera' | 'edit' | 'checkCircle' | 'key';
 
 const PATHS: Record<LineIconName, ReactNode> = {
   users: <><circle cx="9" cy="8" r="3.2" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" /><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.4c2 .8 3.5 2.8 3.5 5.6" /></>,
@@ -41,6 +41,7 @@ const PATHS: Record<LineIconName, ReactNode> = {
   camera: <><path d="M4 8h3l1.5-2h7L17 8h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></>,
   edit: <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />,
   checkCircle: <><circle cx="12" cy="12" r="9" /><path d="m8.5 12.5 2.5 2.5 4.5-5" /></>,
+  key: <><circle cx="8" cy="15" r="4" /><path d="m11 12 8-8m-3 3 3 3" /></>,
   link: <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />,
 };
 
