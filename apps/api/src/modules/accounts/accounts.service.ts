@@ -55,9 +55,10 @@ export class AccountsService {
       }),
     ]);
     const ids = rows.map((row) => row.id);
-    const [userCounts, courseCounts, admins] = await Promise.all([
+    const [userCounts, courseCounts, assignmentCounts, admins] = await Promise.all([
       this.prisma.user.groupBy({ by: ['organizationId'], where: { organizationId: { in: ids }, deletedAt: null, status: { in: ['active', 'invited'] } }, _count: { _all: true } }),
       this.prisma.course.groupBy({ by: ['organizationId'], where: { organizationId: { in: ids }, deletedAt: null }, _count: { _all: true } }),
+      this.prisma.assignment.groupBy({ by: ['organizationId'], where: { organizationId: { in: ids } }, _count: { _all: true } }),
       this.prisma.membership.findMany({
         where: { organizationId: { in: ids }, role: 'admin', user: { deletedAt: null, status: { in: ['active', 'invited'] } } },
         select: { organizationId: true, user: { select: { id: true, email: true, firstName: true, lastName: true, status: true, accountIdentity: { select: { isOwner: true } } } } },
@@ -73,6 +74,7 @@ export class AccountsService {
       current: row.id === actor.organizationId,
       users: userCounts.find((item) => item.organizationId === row.id)?._count._all ?? 0,
       courses: courseCounts.find((item) => item.organizationId === row.id)?._count._all ?? 0,
+      assignments: assignmentCounts.find((item) => item.organizationId === row.id)?._count._all ?? 0,
       admins: admins.filter((item) => item.organizationId === row.id).map((item) => ({ id: item.user.id, name: fullName(item.user), email: item.user.email, owner: item.user.accountIdentity?.isOwner === true, invited: item.user.status === 'invited' })),
     }));
     const ownerRow = accountId ? await this.prisma.accountIdentity.findFirst({ where: { accountId, isOwner: true }, select: { users: { where: { deletedAt: null }, orderBy: { createdAt: 'asc' }, take: 1, select: { firstName: true, lastName: true, email: true } } } }) : null;

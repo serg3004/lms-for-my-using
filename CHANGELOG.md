@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1316 · Changed · Верхняя панель, пространства и главная как в образце
+
+- RU · Профиль в верхней панели открывает окно «Сменить аккаунт» (пользователь слева, портал, роли справа), значок настроек — шестерёнка, тема называется «Для слабовидящих», пространство выбирается списком с галочкой. Страница «Пространства» с цветными карточками и окно «Новое пространство» с цветом и первым администратором. На главной дата над заголовком, период кнопками, цветные полосы воронки.
+- EN · The profile button in the top bar opens the «Switch account» window (people on the left, portal and roles on the right), the settings icon is a gear, the theme is called «For low vision», and the space is picked from a list with a check mark. The Spaces page has coloured cards and the «New space» window has a colour and a first administrator. The home page shows the date above the title, the period as buttons and coloured funnel bars.
+- KK · Жоғарғы панельдегі профиль «Аккаунтты ауыстыру» терезесін ашады (сол жақта адамдар, оң жақта портал мен рөлдер), баптау белгісі — тісті доңғалақ, тақырып «Нашар көретіндерге» деп аталады, кеңістік белгісі бар тізімнен таңдалады. «Кеңістіктер» бетінде түрлі-түсті карточкалар, «Жаңа кеңістік» терезесінде түс пен алғашқы әкімші бар. Басты бетте тақырып үстінде күні, кезең батырмалармен, воронка жолақтары түрлі-түсті.
+- ZH · 顶部栏的头像按钮会打开“切换账号”窗口（左侧是人员，右侧是门户和角色），设置图标改为齿轮，主题名称为“适合视力不佳者”，空间可从带对勾的列表中选择。“空间”页面使用彩色卡片，“新建空间”窗口可选颜色并填写第一位管理员。首页标题上方显示日期，周期改为按钮，漏斗条为彩色。
+
 ## PR 1315 · Changed · Портал ученика по новому образцу
 
 - RU · Кабинет ученика переделан: общее меню и верхняя панель, «Мой портал» с кольцом прогресса и кнопкой «Продолжить», карточки в «Моих курсах», «Моих тестах» и «Сертификатах», материалы всех курсов с поиском и понятные «Уведомления».

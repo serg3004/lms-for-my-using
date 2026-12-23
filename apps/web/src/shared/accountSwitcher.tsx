@@ -7,7 +7,7 @@ import { Menu } from './ui.js';
 
 const ROLE_ORDER: readonly UserRole[] = ['admin', 'instructor', 'mentor', 'manager', 'learner'];
 
-const ROLE_HOME: Record<UserRole, string> = {
+export const ROLE_HOME: Record<UserRole, string> = {
   admin: '/admin',
   instructor: '/instructor/dashboard',
   mentor: '/mentor',

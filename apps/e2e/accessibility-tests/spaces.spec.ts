@@ -28,4 +28,14 @@ for (const width of [375, 1440]) {
     await expect(page.getByRole('dialog')).toBeVisible();
     expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
   });
+
+  test(`switch-account window is accessible at ${width}px`, async ({ page }) => {
+    test.skip(width < 1000, 'the profile button is in the top bar of wide screens only; narrow screens use the side menu');
+    await page.setViewportSize({ width, height: 900 });
+    await installSpacesMocks(page);
+    await page.goto('/admin/spaces');
+    await page.locator('.shell-profile').click();
+    await expect(page.getByRole('dialog', { name: 'Сменить аккаунт' })).toBeVisible();
+    expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
+  });
 }

@@ -18,7 +18,7 @@ test('27.13: home page, own period, system check, unified dashboard, files and t
 
   // The chart: a tab and an own period (a wrong one is refused, the numbers stay).
   await page.getByRole('tab', { name: 'Завершения' }).click();
-  await page.getByLabel('Период').selectOption('custom');
+  await page.getByRole('group', { name: 'Период' }).getByRole('button', { name: 'Свой период' }).click();
   await page.getByLabel('С', { exact: true }).fill('2026-02-10');
   await page.getByLabel('По', { exact: true }).fill('2026-02-01');
   await expect(page.getByRole('alert').filter({ hasText: 'Начало позже конца' }).first()).toBeVisible();
