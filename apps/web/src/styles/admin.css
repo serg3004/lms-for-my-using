@@ -2928,6 +2928,7 @@ html .rs-help li { padding: 10px 0; border-bottom: 1px solid var(--color-border)
 .acct-person[aria-pressed="true"], .acct-role--on { border-color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface)); }
 .acct-person__text { display: grid; min-width: 0; flex: 1; }
 .acct-person__text small, .acct-role small, .acct-detail-head small { color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; }
+.acct-person[aria-pressed="true"] small, .acct-role--on small { color: var(--color-text); }
 .acct-chip { padding: 3px 10px; border-radius: 999px; background: var(--color-success-bg); color: var(--color-success); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .acct-dlg__detail { border: 1px solid var(--color-border); border-radius: 14px; padding: 14px; display: grid; gap: 8px; }
 .acct-dlg__detail h3 { margin: 8px 0 0; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--color-text-muted); }
