@@ -22,6 +22,4 @@ Run with `scripts/backup/restore-drill.sh` as described in `docs/runbooks/BACKUP
 
 ## Railway production on 2026-12-23
 
-Before the step: Postgres had one manual backup (13.12.2026), minio and Redis had none, no schedule on any volume. The target schedules are listed in the runbook. State after the change: see the line below, filled in when the schedules were accepted.
-
-Schedules: not yet enabled (waiting for the owner to accept the Railway confirmation).
+Before the step: Postgres had one manual backup (13.12.2026), minio and Redis had none, no schedule on any volume. On 23.12.2026 the owner asked to enable the schedules; Railway answered that backups and schedules are available only for Pro workspaces and the workspace is on the Hobby plan, so nothing was changed in production. Options are in the runbook (switch to Pro, or the encrypted copy outside Railway).
