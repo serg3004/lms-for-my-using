@@ -206,7 +206,7 @@ export function SheetItemAnalytics({ sheetId, title, from, to, departmentId, dep
         <input
           aria-label={`${t('sheetAnalytics.colPick', 'Include')}: ${rowTitle(row) || noneLabel}`}
           checked={livePicked.length === 0 || livePicked.includes(rowKey(row))}
-          onChange={() => update({ pick: togglePicked(livePicked, rowKey(row), ids).join(',') })}
+          onChange={() => update({ pick: togglePicked(parsePicked(new URLSearchParams(window.location.search).get('pick')).filter((id) => ids.includes(id)), rowKey(row), ids).join(',') })}
           style={{ width: 20, height: 20 }}
           type="checkbox"
         />
