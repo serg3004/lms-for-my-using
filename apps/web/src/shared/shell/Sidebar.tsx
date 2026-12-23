@@ -99,7 +99,7 @@ export function Sidebar(props: SidebarProps) {
         })}
       </nav>
       <div className="admin-sidebar-footer">
-        {counters ? <StorageStrip counters={counters} /> : null}
+        {counters && counters.storage.limitBytes > 0 ? <StorageStrip counters={counters} /> : null}
         <SidebarCollapseToggle collapsed={collapsed} onToggle={props.onToggleCollapsed} />
         {props.user ? (
           <a className="admin-sidebar-user" href={props.profileHref}>

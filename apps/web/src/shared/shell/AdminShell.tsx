@@ -217,7 +217,6 @@ export function AdminPageLayout({ brandLabel, sidebarLabel, navItems, currentUse
     <div className="admin-sidebar-footer__mobile-actions">
       {portal?.kiosk ? null : <AccountSwitcher />}
       <LanguageSwitcher />
-      {portal?.kiosk ? null : <HelperButtons className="admin-sidebar-logout" />}
       <button className="admin-sidebar-logout" onClick={() => { void handleLogout(); }} type="button">{t(portal?.kiosk ? 'badge.kiosk.finish' : 'nav.logout')}</button>
     </div>
   );
@@ -267,7 +266,7 @@ export function AdminPageLayout({ brandLabel, sidebarLabel, navItems, currentUse
         <div className="admin-topheader__actions">
           {portal ? null : <WorkspaceChip organizationId={currentUser?.organizationId} />}
           {portal?.kiosk ? <span role="status">{t('badge.kiosk.notice')}</span> : (
-            <button aria-haspopup="dialog" aria-label={t('shell.search.open')} className="shell-search" onClick={() => setPaletteOpen(true)} type="button">
+            <button aria-haspopup="dialog" aria-keyshortcuts="Control+K" className="shell-search" onClick={() => setPaletteOpen(true)} type="button">
               <ShellIcon name="search" />
               <span className="shell-search__hint">{t('admin.shell.search')}</span>
               <kbd className="shell-search__keys">Ctrl K</kbd>

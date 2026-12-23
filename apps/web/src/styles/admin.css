@@ -2684,7 +2684,7 @@ html .rs-hist .rs-hist__low { background: linear-gradient(180deg, #f87171, #dc26
 .rs-hist b { font-size: 12px; }
 html .rs-help li { padding: 10px 0; border-bottom: 1px solid var(--color-border); flex-wrap: nowrap; }
 .rs-help li:last-child { border-bottom: 0; }
-@media (max-width: 1280px) { .shell-search__hint, .shell-search__keys { display: none; } .shell-search { width: 44px; justify-content: center; padding: 0; } }
+@media (max-width: 1280px) { .shell-search__keys { display: none; } .shell-search__hint { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .shell-search { width: 44px; justify-content: center; padding: 0; } }
 
 /* Stage 27.15: windows «Доступ к объекту», «Обсуждение», «История изменений». */
 .obj-access { display: grid; gap: 12px; margin-top: 12px; }

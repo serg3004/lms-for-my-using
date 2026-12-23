@@ -8,6 +8,22 @@ export type ShellCounters = {
   storage: { usedBytes: number; limitBytes: number };
 };
 
-export function getShellCounters(signal?: AbortSignal) {
-  return apiRequest<ShellCounters>('/reports/shell-counters', signal ? { signal } : undefined);
+function count(value: unknown) {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 0;
+}
+
+/** The answer is checked, not trusted: a missing or foreign shape gives zeros and no storage strip (limit 0). */
+export function readShellCounters(raw: unknown): ShellCounters {
+  const data = (typeof raw === 'object' && raw !== null ? raw : {}) as Partial<Record<keyof ShellCounters, unknown>>;
+  const storage = (typeof data.storage === 'object' && data.storage !== null ? data.storage : {}) as Partial<ShellCounters['storage']>;
+  return {
+    invitedUsers: count(data.invitedUsers),
+    overdueAssignments: count(data.overdueAssignments),
+    reviewsPending: count(data.reviewsPending),
+    storage: { usedBytes: count(storage.usedBytes), limitBytes: count(storage.limitBytes) },
+  };
+}
+
+export async function getShellCounters(signal?: AbortSignal) {
+  return readShellCounters(await apiRequest<unknown>('/reports/shell-counters', signal ? { signal } : undefined));
 }
