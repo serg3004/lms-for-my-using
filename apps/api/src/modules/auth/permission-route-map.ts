@@ -389,6 +389,7 @@ export const permissionRouteMap: Readonly<Record<string, readonly PermissionActi
   'ReportsController.getAdminDashboard': ['report.admin.dashboard.read'],
   'ReportsController.getAdminHome': ['report.admin.dashboard.read'],
   'ReportsController.getSystemStatus': ['report.admin.dashboard.read'],
+  'ReportsController.getShellCounters': ['report.admin.dashboard.read'],
   'ReportsController.getBiSummary': ['report.admin.dashboard.read'],
   'ReportsController.exportBi': ['report.admin.dashboard.read'],
   'ReportsController.getBiAccess': ['report.admin.dashboard.read'],
