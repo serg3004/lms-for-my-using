@@ -100,6 +100,8 @@ Open plans (nothing here is a writable backlog; work items live in GitHub Issues
 - quality and security checks plan (stage 22, PR 609–616): [`product/future/APP_QUALITY_PLAN.md`](./product/future/APP_QUALITY_PLAN.md)
 - single mockup reference «Управление обучением», stage 26, PR 643–646 (archive of old references, snapshots, specification, scenarios; PR 643 done, the index of references is `apps/e2e/mockup-reference/INDEX.md`): [`product/future/ADMIN_MOCKUP_PLAN.md`](./product/future/ADMIN_MOCKUP_PLAN.md)
 - stage 28, bring the app to the look and behaviour of the reference (all roles, modules, dialogs, four theme modes): [`product/future/ADMIN_PARITY_PLAN.md`](./product/future/ADMIN_PARITY_PLAN.md)
+- stage 28, part B (steps 28.16–28.29), review of the V9 plan against the repository: [`product/future/V9_REVIEW.md`](./product/future/V9_REVIEW.md)
+- stage 28, code health measurement of 2026-12-23 (per-file table next to it): [`product/future/CODE_HEALTH_2026-12-23.md`](./product/future/CODE_HEALTH_2026-12-23.md)
 - test editor rework plan (stage 23, PR 619–624): [`ASSESSMENTS_EDITOR_REWORK_PLAN.md`](./archive/completed-plans/ASSESSMENTS_EDITOR_REWORK_PLAN.md) (archived)
 - sign-in pages and appearance rework plan (PR 617): [`LOGIN_PAGES_PLAN.md`](./archive/completed-plans/LOGIN_PAGES_PLAN.md) (archived)
 - owner's open verification list: [`product/future/OWNER_CHECKS.md`](./product/future/OWNER_CHECKS.md)

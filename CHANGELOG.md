@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1319 · Changed · План 28: часть Б (план V9 и чистота кода)
+
+- RU · В план «Стадия 28» добавлена часть Б: шаги 28.16–28.29 (защита данных, права и изоляция организаций, архитектура, версии курсов, подключения, продажи, площадки, ИИ, замеры, чистота кода), порядок выполнения, разбор плана V9 и замер качества кода. Приложение не меняется.
+- EN · Added part B to the "Stage 28" plan: steps 28.16–28.29 (data protection, rights and organization isolation, architecture, course versions, integrations, sales, platforms, AI, measurements, code health), the order of work, the review of the V9 plan and the code quality measurement. The app does not change.
+- KK · «28-кезең» жоспарына Б бөлімі қосылды: 28.16–28.29 қадамдары (деректерді қорғау, құқықтар мен ұйымдарды оқшаулау, архитектура, курс нұсқалары, байланыстар, сату, алаңдар, жасанды интеллект, өлшемдер, код тазалығы), орындалу реті, V9 жоспарының талдауы және код сапасын өлшеу. Қолданба өзгермейді.
+- ZH · 在“第28阶段”计划中新增B部分：步骤28.16–28.29（数据保护、权限与组织隔离、架构、课程版本、集成、销售、平台、人工智能、测量、代码整洁），并加入执行顺序、对V9计划的审查和代码质量测量。应用本身不变。
+
 ## PR 1318 · Changed · Снимки образца: роли, тема «Для слабовидящих», все размеры
 
 - RU · К образцу «Управление обучением» добавлены снимки страниц всех ролей, темы «Для слабовидящих» и недостающих размеров окон и студии, а также скрипт съёмки. Для пользователей приложение не меняется.
