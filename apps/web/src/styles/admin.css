@@ -2475,7 +2475,7 @@ html .admin-sidebar-footer { padding: 10px 14px 16px; border-top: 0; }
 .admin-sidebar .nav-collapse { display: none; }
 html .admin-sidebar-user { padding: 8px 6px; gap: 12px; }
 
-html .admin-topheader { gap: 14px; justify-content: flex-start; height: 74px; padding: 0 28px 0 28px; border-bottom: 1px solid var(--color-border); background: color-mix(in srgb, var(--color-background) 86%, transparent); backdrop-filter: blur(14px); }
+html .admin-topheader { position: relative; z-index: 30; gap: 14px; justify-content: flex-start; height: 74px; padding: 0 28px 0 28px; border-bottom: 1px solid var(--color-border); background: color-mix(in srgb, var(--color-background) 86%, transparent); backdrop-filter: blur(14px); }
 .shell-btn {
   display: inline-flex;
   align-items: center;
@@ -3036,9 +3036,10 @@ html .rs-help li { padding: 10px 0; border-bottom: 1px solid var(--color-border)
   html .admin-breadcrumbs { flex: 1 1 0; min-width: 0; overflow: hidden; }
   .admin-breadcrumbs ol { font-size: 18px; }
   .admin-breadcrumbs span, .admin-breadcrumbs a { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .admin-topheader .shell-btn, .admin-topheader .lang-switcher__btn, .admin-topheader .notification-bell__btn, .admin-topheader .account-switcher__btn, .admin-topheader .shell-search, .admin-topheader .theme-toggle { width: 36px; min-width: 36px; height: 36px; padding: 0; border-radius: 10px; }
+  .admin-topheader .shell-btn, .admin-topheader .lang-switcher__btn, .admin-topheader .notification-bell__btn, .admin-topheader .account-switcher__btn, .admin-topheader .shell-search, .admin-topheader .theme-toggle { width: 44px; min-width: 44px; height: 44px; padding: 0; border-radius: 12px; }
+  .admin-topheader .shell-helper { display: none; }
   .admin-topheader .lang-switcher__btn { font-size: 0; gap: 0; }
   .admin-topheader .lang-switcher__globe { width: 18px; height: 18px; }
-  .admin-topheader .shell-profile { width: 36px; height: 36px; padding: 0; justify-content: center; }
+  .admin-topheader .shell-profile { width: 44px; height: 44px; padding: 0; justify-content: center; }
   .shell-workspace { display: none; }
 }

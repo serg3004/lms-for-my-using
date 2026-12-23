@@ -138,7 +138,7 @@ test.describe('manager workspace', () => {
     });
 
     await page.goto('/manager/dashboard');
-    await expect(page.getByRole('status')).toHaveText('Загрузка панели менеджера...');
+    await expect(page.getByRole('status')).toHaveText('Загрузка панели руководителя...');
     await expect(page.getByRole('heading', { name: 'Панель руководителя' })).toBeVisible();
 
     await page.unroute('**/api/v1/manager/team-summary');

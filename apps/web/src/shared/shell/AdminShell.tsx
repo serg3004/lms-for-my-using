@@ -217,6 +217,7 @@ export function AdminPageLayout({ brandLabel, sidebarLabel, navItems, currentUse
     <div className="admin-sidebar-footer__mobile-actions">
       {portal?.kiosk ? null : <AccountSwitcher />}
       <LanguageSwitcher />
+      {portal?.kiosk ? null : <HelperButtons className="admin-sidebar-logout" />}
       <button className="admin-sidebar-logout" onClick={() => { void handleLogout(); }} type="button">{t(portal?.kiosk ? 'badge.kiosk.finish' : 'nav.logout')}</button>
     </div>
   );
@@ -274,7 +275,7 @@ export function AdminPageLayout({ brandLabel, sidebarLabel, navItems, currentUse
           )}
           <NotificationBell />
           <LanguageSwitcher />
-          {portal?.kiosk ? null : <HelperButtons />}
+          {portal?.kiosk ? null : <HelperButtons className="shell-btn shell-btn--square shell-helper" />}
           {currentUser && !portal?.kiosk ? (
             <>
               <button aria-haspopup="dialog" aria-label={`${fullName(currentUser)} ${roleLabel}`.trim()} className="shell-profile" onClick={() => setAccountOpen(true)} type="button">
