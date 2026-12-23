@@ -27,7 +27,7 @@ test('standalone scale creation and editing return to the live list without a do
 test('search, sort, usage and author metadata; used scales show the edit policy and cannot be deleted', async ({ page }) => {
   const server = scaleLibraryServer(); await server.attach(page);
   await page.getByRole('button', { name: /Сортировка по названию/ }).click(); await expect(page.locator('ul.scale-cards > li > a').first()).toContainText('Навыки');
-  await page.getByRole('searchbox').fill('Качество'); await expect(page.getByRole('link', { name: /Анна Автор/ })).toHaveCount(1);
+  await page.getByRole('searchbox').fill('Качество'); await expect(page.getByRole('main').getByRole('link', { name: /Анна Автор/ })).toHaveCount(1);
   await page.getByRole('link', { name: /Качество обслуживания/ }).click();
   await expect(page.getByRole('note').filter({ hasText: 'ещё не начаты' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Открытие смены', exact: true })).toHaveAttribute('href', '/admin/checklists?checklistId=sheet');
