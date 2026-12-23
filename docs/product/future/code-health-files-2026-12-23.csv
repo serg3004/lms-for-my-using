@@ -1,0 +1,1202 @@
+file,stage27_new,lines,longest_function_lines,longest_function,functions_over_60,functions_complexity_over_15,max_complexity,functions_over_5_params,max_nesting,lint_disables,todo,lines_over_160,breaks_rule
+apps/api/src/modules/checklists/checklists.service.ts,no,3536,191,getManagerAnalytics,11,10,49,9,6,0,0,65,file>300 fn>60 complexity>15 params>5 nesting>4
+apps/api/src/modules/checklists/checklist-session.service.ts,no,1641,103,transition,9,7,28,5,4,0,0,21,file>300 fn>60 complexity>15 params>5
+apps/api/src/modules/checklists/checklists.controller.ts,no,1534,46,uploadItemPhoto,0,0,9,0,2,0,0,23,file>300
+apps/web/src/features/admin-checklists/ChecklistBuilder.tsx,no,1379,1275,ChecklistBuilder,7,5,283,0,2,0,0,98,file>300 fn>60 complexity>15
+apps/api/src/modules/auth/auth.service.ts,no,1261,56,activateByIdentity,0,1,21,1,3,0,0,25,file>300 complexity>15 params>5
+apps/api/src/modules/users/users.service.ts,no,1213,200,importUsers,4,6,95,2,3,0,0,27,file>300 fn>60 complexity>15 params>5
+apps/web/src/app/AdminDepartmentsPage.tsx,no,1181,1030,AdminDepartmentsPage,2,2,144,0,3,2,0,34,file>300 fn>60 complexity>15
+apps/web/src/shared/api/types.ts,no,1137,0,,0,0,0,0,0,0,0,6,file>300
+apps/web/src/app/ChecklistSessionConduct.tsx,no,1049,422,ConductScreen,5,5,112,0,2,0,0,42,file>300 fn>60 complexity>15
+apps/web/src/shared/ui.tsx,no,960,188,DataTable,2,4,53,0,5,0,0,15,file>300 fn>60 complexity>15 nesting>4
+apps/api/src/modules/checklists/checklists.schemas.ts,no,869,14,(anon),0,0,5,0,1,0,0,9,file>300
+apps/web/src/shared/adminPage.tsx,no,861,225,AdminPageLayout,3,1,45,0,3,0,0,12,file>300 fn>60 complexity>15
+apps/api/src/modules/assessment-attempts/assessment-attempts.service.ts,no,765,99,startAttemptObserved,3,6,44,5,7,0,0,19,file>300 fn>60 complexity>15 params>5 nesting>4
+apps/web/src/app/LearnerAssessmentTakingPage.tsx,no,734,672,LearnerAssessmentTakingPage,2,6,231,0,3,0,0,23,file>300 fn>60 complexity>15
+apps/api/src/modules/organizations/organizations.service.ts,no,700,49,updateFeatures,0,0,9,0,2,0,0,21,file>300
+apps/web/src/app/LearnerChecklistsPage.tsx,no,690,276,ChecklistTaking,4,5,77,0,1,0,0,24,file>300 fn>60 complexity>15
+apps/web/src/app/AdminAssignmentCompletionPage.tsx,no,679,621,AdminAssignmentCompletionPage,1,2,117,0,1,0,0,28,file>300 fn>60 complexity>15
+apps/web/src/app/AdminMaterialsPage.tsx,no,649,604,AdminMaterialsPage,2,2,84,0,2,0,0,5,file>300 fn>60 complexity>15
+apps/api/src/modules/assessments/assessments.service.ts,no,634,141,saveEditor,2,3,48,0,3,0,0,5,file>300 fn>60 complexity>15
+apps/web/src/app/AdminGroupsPage.tsx,no,633,527,AdminGroupsPage,1,1,49,0,1,0,0,6,file>300 fn>60 complexity>15
+apps/web/src/app/AdminResultsCertificatesPage.tsx,no,624,460,AdminResultsCertificatesPage,1,2,60,0,3,0,0,32,file>300 fn>60 complexity>15
+apps/web/src/app/AdminChecklistSessionReportPage.tsx,no,607,278,SessionReportBody,2,2,57,0,1,0,0,28,file>300 fn>60 complexity>15
+apps/web/src/app/AdminCoursesPage.tsx,no,607,524,AdminCoursesPage,1,1,57,0,1,0,0,9,file>300 fn>60 complexity>15
+apps/web/src/features/admin-checklist-sessions/ChecklistSessionWizard.tsx,no,574,489,ChecklistSessionWizard,1,2,114,0,4,0,0,23,file>300 fn>60 complexity>15
+apps/web/src/app/ManagerChecklistsPage.tsx,no,562,321,ManagerChecklistsPage,2,3,72,0,2,0,0,35,file>300 fn>60 complexity>15
+apps/api/src/scripts/perf-org-structure-bench.ts,no,546,168,seedTenant,3,0,7,0,3,0,0,11,file>300 fn>60
+apps/web/src/app/AdminChecklistsPage.tsx,no,544,487,AdminChecklistsPage,1,1,87,0,2,0,0,25,file>300 fn>60 complexity>15
+apps/web/src/shared/api/checklists.ts,no,533,18,createChecklist,0,0,5,1,2,0,0,19,file>300 params>5
+apps/web/src/app/LongreadEditorPage.tsx,no,532,451,Editor,1,3,238,0,2,0,0,70,file>300 fn>60 complexity>15
+apps/api/src/modules/checklists/checklist-session-report-pdf.ts,no,526,65,criteriaTable,1,5,29,0,5,0,0,11,file>300 fn>60 complexity>15 nesting>4
+apps/web/src/app/AdminChecklistSessionsPage.tsx,no,525,471,AdminChecklistSessionsPage,1,1,84,0,2,0,0,22,file>300 fn>60 complexity>15
+apps/web/src/app/AdminCourseBuilderPage.tsx,no,518,469,AdminCourseBuilderPage,1,1,61,0,2,0,0,19,file>300 fn>60 complexity>15
+apps/api/src/modules/user-fields/user-fields.service.ts,no,518,46,applyTemplate,0,3,21,0,4,0,0,28,file>300 complexity>15
+apps/api/src/modules/assessment-attempts/assessment-results.service.ts,no,498,53,getAssessmentReportObserved,0,3,40,0,2,0,0,14,file>300 complexity>15
+apps/web/src/app/assessment-builder/AssessmentEditorPage.tsx,no,497,350,Editor,2,4,162,0,2,0,0,20,file>300 fn>60 complexity>15
+apps/web/src/app/AdminDepartmentUsersPage.tsx,no,495,376,AdminDepartmentUsersPage,1,1,41,0,2,0,0,7,file>300 fn>60 complexity>15
+apps/web/src/app/InstructorChecklistReviewsPage.tsx,no,489,257,ReviewDetail,3,2,58,1,1,0,0,10,file>300 fn>60 complexity>15 params>5
+apps/api/src/modules/upload/upload.service.ts,no,487,29,uploadChecklistItemPhoto,0,0,8,0,2,0,0,4,file>300
+apps/web/src/app/AdminLessonsPage.tsx,no,482,408,AdminLessonsPage,1,1,42,0,2,0,0,11,file>300 fn>60 complexity>15
+apps/web/src/app/LoginPage.tsx,no,474,346,LoginPage,2,2,39,0,2,0,0,3,file>300 fn>60 complexity>15
+apps/web/src/shared/apiClient.ts,no,467,61,uploadBufferedMaterialFile,1,1,21,0,4,0,0,1,file>300 fn>60 complexity>15
+apps/api/src/modules/auth/permission-route-map.ts,no,453,0,,0,0,0,0,0,0,0,0,file>300
+apps/web/src/app/LearnerLessonMaterialsPage.tsx,no,439,347,LearnerLessonMaterialsPage,2,1,31,0,2,0,0,1,file>300 fn>60 complexity>15
+apps/web/src/app/InstructorCourseFormPage.tsx,no,437,399,InstructorCourseFormPage,1,1,62,0,3,0,0,5,file>300 fn>60 complexity>15
+apps/api/src/modules/longreads/longread-entity.controller.ts,no,425,9,saveDraft,0,0,4,0,0,0,0,13,file>300
+apps/api/src/modules/progress/progress.service.ts,no,415,188,getProgressSummary,1,1,31,0,2,0,0,0,file>300 fn>60 complexity>15
+apps/api/src/modules/courses/courses.service.ts,no,413,53,createCourse,0,0,10,1,2,0,0,0,file>300 params>5
+apps/web/src/features/admin-checklists/domain.ts,no,401,60,buildChecklistSettingsPayload,0,2,20,1,2,0,0,2,file>300 complexity>15 params>5
+apps/api/src/modules/longreads/longread-versions.service.ts,no,400,85,restoreVersion,4,3,21,0,5,0,0,16,file>300 fn>60 complexity>15 nesting>4
+apps/api/src/modules/departments/departments.service.ts,no,398,54,createDepartment,0,0,14,0,3,0,0,0,file>300
+apps/api/src/modules/checklists/checklist-sheet-analytics.ts,no,397,92,overview,1,3,33,0,4,0,0,40,file>300 fn>60 complexity>15
+apps/api/src/modules/longreads/longreads.service.ts,no,394,145,saveDraft,3,2,65,1,4,0,0,7,file>300 fn>60 complexity>15 params>5
+apps/api/src/modules/longreads/longread-entity.service.ts,no,391,57,list,0,1,31,0,3,0,0,28,file>300 complexity>15
+apps/api/src/modules/auth/auth.controller.ts,no,389,24,refresh,0,0,6,0,1,0,0,0,file>300
+apps/api/src/modules/certificates/certificates.service.ts,no,388,61,issueCertificate,1,0,15,0,2,0,0,3,file>300 fn>60
+apps/web/src/shared/theme.ts,no,375,23,normalizeThemeSettings,0,0,10,0,1,0,0,7,file>300
+apps/api/src/common/middleware/api-hardening.ts,no,374,102,createSensitiveRouteRateLimitMiddleware,2,2,28,0,2,0,0,2,file>300 fn>60 complexity>15
+apps/web/src/app/CourseAnalyticsPage.tsx,no,372,69,CoursesView,1,1,18,0,2,0,0,40,file>300 fn>60 complexity>15
+apps/web/src/features/admin-checklists/ChecklistTable.tsx,no,372,332,ChecklistTable,1,2,105,0,3,0,0,39,file>300 fn>60 complexity>15
+apps/web/src/features/admin-checklist-sessions/SessionReportView.tsx,no,371,79,ReportCriteria,1,1,25,0,3,0,0,7,file>300 fn>60 complexity>15
+apps/web/src/app/SheetAnalyticsPage.tsx,no,368,255,SheetAnalyticsContent,1,1,81,0,2,0,0,38,file>300 fn>60 complexity>15
+apps/web/src/app/PublicChecklistPage.tsx,no,367,86,PublicChecklistPage,2,4,27,0,4,0,0,20,file>300 fn>60 complexity>15
+apps/web/src/app/AdminPositionsPage.tsx,no,364,332,AdminPositionsPage,1,1,30,0,1,0,0,3,file>300 fn>60 complexity>15
+apps/web/src/app/SheetAnalyticsDashboard.tsx,no,359,56,DonutBody,0,0,15,0,1,0,0,37,file>300
+apps/api/src/scripts/smoke-test.ts,no,358,242,run,2,2,52,0,2,0,0,0,file>300 fn>60 complexity>15
+scripts/admin-mockup-snapshots.mjs,yes,354,28,cutParts,0,1,22,0,3,0,0,28,file>300 complexity>15
+apps/api/src/modules/audit-log/audit-log.service.ts,no,353,44,list,0,0,12,0,2,0,0,2,file>300
+apps/api/src/modules/checklists/checklist-scale.service.ts,no,347,45,update,0,0,12,0,3,0,0,5,file>300
+apps/api/src/modules/course-materials/course-materials.service.ts,no,346,26,createCourseMaterial,0,0,6,0,2,0,0,7,file>300
+apps/api/src/modules/groups/groups.service.ts,no,341,48,createGroup,0,0,9,0,1,0,0,0,file>300
+apps/api/src/modules/department-memberships/department-memberships.service.ts,no,340,63,bulkTransferCore,2,0,11,0,2,0,0,0,file>300 fn>60
+apps/web/src/shared/folders/FolderLibraryTable.tsx,no,338,302,FolderLibraryTable,1,2,98,0,6,0,0,10,file>300 fn>60 complexity>15 nesting>4
+apps/web/src/app/LearnerChecklistSessions.tsx,no,337,119,LearnerChecklistSessions,2,2,31,0,1,0,0,11,file>300 fn>60 complexity>15
+apps/api/src/modules/assignments/assignments.service.ts,no,335,56,sendReminders,0,0,9,1,2,0,0,2,file>300 params>5
+apps/web/src/app/SheetItemAnalytics.tsx,no,333,201,SheetItemAnalytics,1,1,71,0,4,0,0,28,file>300 fn>60 complexity>15
+apps/api/src/modules/reports/course-analytics.service.ts,no,332,121,load,1,1,45,0,3,0,0,14,file>300 fn>60 complexity>15
+apps/web/src/app/assessment-builder/AssessmentLibrary.tsx,no,331,308,AssessmentLibrary,1,2,123,0,6,0,0,15,file>300 fn>60 complexity>15 nesting>4
+apps/api/src/modules/material-projects/material-projects.service.ts,yes,331,24,items,0,0,11,0,3,0,0,28,file>300
+apps/web/src/app/admin-departments/model.ts,no,325,47,treeReducer,0,0,15,0,2,0,0,1,file>300
+apps/api/src/modules/assessment-questions/assessment-questions.service.ts,no,321,29,listLearnerQuizQuestions,0,0,12,0,1,0,0,5,file>300
+apps/api/src/modules/assessment-questions/question-bank.service.ts,no,318,58,update,0,0,11,0,2,0,0,2,file>300
+apps/web/src/app/assessment-builder/AssessmentEditorQuestions.tsx,no,316,258,AssessmentEditorQuestions,2,2,77,0,2,1,0,16,file>300 fn>60 complexity>15
+apps/web/src/app/LearnerLessonDetailPage.tsx,no,312,275,LearnerLessonDetailPage,1,1,44,0,1,0,0,5,file>300 fn>60 complexity>15
+apps/api/src/modules/users/users.controller.ts,no,310,9,createBulkUsers,0,0,3,0,0,0,0,1,file>300
+apps/web/src/app/AdminMaterialProjectsPage.tsx,yes,309,98,ProjectView,1,2,53,0,4,0,0,29,file>300 fn>60 complexity>15
+apps/web/src/features/longread-reader/LongreadReader.tsx,no,309,283,LongreadReader,1,1,151,0,1,0,0,21,file>300 fn>60 complexity>15
+apps/web/src/app/LearnerAssignmentsPage.tsx,no,306,206,LearnerAssignmentsPage,2,1,28,0,1,0,0,4,file>300 fn>60 complexity>15
+apps/web/src/app/LearnerProgressPage.tsx,no,305,203,LearnerProgressPage,1,1,25,0,1,0,0,10,file>300 fn>60 complexity>15
+scripts/docs-impact.mjs,no,304,74,validateOwnership,1,1,37,0,3,0,0,2,file>300 fn>60 complexity>15
+apps/web/src/app/AdminRolesPage.tsx,no,302,237,AdminRolesPage,1,1,24,0,1,0,0,2,file>300 fn>60 complexity>15
+apps/api/src/modules/reports/report-catalog.ts,yes,301,20,runTemplate,0,0,11,0,2,0,0,19,file>300
+apps/api/src/modules/longreads/longread-exchange.service.ts,no,299,58,source,0,1,17,0,3,0,0,5,complexity>15
+apps/web/src/shared/api/manager.ts,no,298,6,sendManagerOverdueReminders,0,0,3,0,0,0,0,10,
+apps/api/src/modules/custom-roles/custom-roles.service.ts,no,298,38,updateRole,0,0,14,0,3,0,0,4,
+apps/api/src/common/observability/metrics.ts,no,297,19,createHttpMetricsMiddleware,0,0,7,0,1,0,0,0,
+apps/web/src/app/home/AdminHomeContent.tsx,yes,296,158,AdminHomeContent,1,1,26,0,1,0,0,12,fn>60 complexity>15
+apps/web/src/app/AdminPositionCoursesPage.tsx,no,293,266,AdminPositionCoursesPage,1,1,24,0,1,0,0,3,fn>60 complexity>15
+apps/web/src/app/AdminEscalationPage.tsx,yes,291,120,Content,2,1,21,0,1,0,0,12,fn>60 complexity>15
+apps/api/src/modules/openapi/openapi.document.ts,no,291,222,getOpenApiDocument,1,0,2,0,0,0,0,0,fn>60
+apps/api/src/modules/organizations/organizations.controller.ts,no,290,15,uploadStartBackground,0,0,4,0,1,0,0,0,
+apps/api/src/modules/reports/progress-report.service.ts,yes,290,53,overview,0,4,22,0,5,0,0,5,complexity>15 nesting>4
+apps/api/src/modules/checklists/checklist-folders.service.ts,no,285,36,update,0,2,24,0,4,0,0,15,complexity>15
+apps/api/src/modules/longreads/longread-access.service.ts,no,284,40,applyRule,0,0,11,0,2,0,0,1,
+apps/api/src/modules/assessment-attempts/assessment-attempts.controller.ts,no,283,21,createAttempt,0,0,4,1,1,0,0,4,params>5
+apps/api/src/modules/lessons/lessons.service.ts,no,283,40,createLesson,0,0,6,0,2,0,0,1,
+apps/web/src/app/LearnerAssessmentDetailPage.tsx,no,282,241,LearnerAssessmentDetailPage,1,1,43,0,1,0,0,11,fn>60 complexity>15
+apps/web/src/app/ReviewQueuePage.tsx,yes,281,199,ReviewQueueContent,1,2,45,0,2,0,0,12,fn>60 complexity>15
+apps/api/src/modules/longreads/longread-blocks.ts,no,280,43,validateKnown,0,2,21,0,4,0,0,4,complexity>15
+apps/web/src/shared/api/longreads.ts,no,278,7,getLongreadPreview,0,0,8,0,0,0,0,53,
+apps/api/src/modules/checklists/checklist-public.service.ts,no,278,23,start,0,0,7,1,3,1,0,8,params>5
+apps/web/src/app/admin-departments/DepartmentTree.tsx,no,276,159,DepartmentTreeItem,2,3,36,0,8,0,0,3,fn>60 complexity>15 nesting>4
+apps/api/src/modules/assessments/assessments.controller.ts,no,275,17,updateAssessmentStatus,0,0,5,0,2,0,0,1,
+apps/api/src/modules/checklists/checklist-analytics-export.ts,no,275,41,export,0,0,15,0,4,0,0,16,
+packages/shared/src/longread-visual.ts,no,267,11,(anon),0,0,12,0,2,0,0,21,
+apps/api/src/modules/upload/longread-files.validation.ts,no,266,36,validateLottie,0,4,49,0,4,0,0,9,complexity>15
+apps/api/src/modules/longreads/longread-interactions.service.ts,no,263,48,record,0,2,16,0,2,0,0,6,complexity>15
+apps/api/src/modules/org-structure-admin/org-structure-admin.service.ts,no,261,41,commit,0,5,39,2,4,0,0,31,complexity>15 params>5
+apps/web/src/features/admin-checklists/ChecklistPublicAccessCard.tsx,no,260,232,ChecklistPublicAccessCard,1,1,53,0,2,0,0,23,fn>60 complexity>15
+apps/web/src/app/reports/ProgressTab.tsx,yes,259,214,ProgressTab,1,1,54,0,1,0,0,18,fn>60 complexity>15
+apps/web/src/features/longread-analytics/LongreadLibraryAnalytics.tsx,yes,259,179,LongreadLibraryAnalytics,1,1,53,0,1,0,0,25,fn>60 complexity>15
+apps/api/src/modules/users/telegram-delivery.service.ts,no,258,39,deliver,0,0,15,0,4,0,0,7,
+apps/web/src/app/AdminThemeSettingsPage.tsx,no,257,170,AdminThemeSettingsPage,1,1,35,0,1,0,0,24,fn>60 complexity>15
+apps/api/src/modules/notifications/escalation.service.ts,yes,257,44,deliver,0,0,15,1,4,0,0,22,params>5
+apps/web/src/app/LearnerCourseDetailPage.tsx,no,256,220,LearnerCourseDetailPage,1,1,28,0,2,0,0,3,fn>60 complexity>15
+apps/api/src/modules/longreads/longread-analytics.service.ts,no,256,107,analytics,1,3,57,0,4,0,0,38,fn>60 complexity>15
+apps/web/src/app/LearnerAssignmentDetailPage.tsx,no,255,206,LearnerAssignmentDetailPage,1,1,20,0,1,0,0,13,fn>60 complexity>15
+apps/web/src/features/longread-editor/CompositeBlocks.tsx,no,254,53,SectionEditor,0,3,19,0,1,0,0,31,complexity>15
+apps/api/src/modules/assessments/assessment-folders.service.ts,no,254,41,bulk,0,2,19,0,5,0,0,7,complexity>15 nesting>4
+apps/web/src/app/AdminLongreadsPage.tsx,no,252,213,AdminLongreadsPage,1,1,77,0,2,0,0,39,fn>60 complexity>15
+apps/web/src/app/assessment-builder/AssessmentAnalyticsPage.tsx,no,252,132,AssessmentAnalyticsContent,2,2,69,0,2,0,0,28,fn>60 complexity>15
+apps/web/src/app/InstructorCourseStudentsPage.tsx,no,249,130,InstructorCourseStudentsPage,1,1,16,0,3,0,0,1,fn>60 complexity>15
+scripts/longread-smoke.mjs,no,248,117,main,1,1,34,1,3,0,0,18,fn>60 complexity>15 params>5
+apps/web/src/app/AdminAssignmentRulesPage.tsx,yes,247,210,AdminAssignmentRulesPage,1,1,29,0,2,0,0,22,fn>60 complexity>15
+apps/api/src/common/filters/api-exception.filter.ts,no,247,31,normalizeHttpException,0,0,9,0,2,0,0,0,
+apps/api/src/modules/assessment-attempts/assessment-manual-review.service.ts,no,247,49,remind,0,1,18,0,3,0,0,0,complexity>15
+apps/web/src/app/AdminAssessmentBuilderPage.tsx,no,246,222,AdminAssessmentBuilderPage,1,1,38,0,1,0,0,15,fn>60 complexity>15
+apps/web/src/app/LearnerLessonsPage.tsx,no,246,210,LearnerLessonsPage,1,1,23,0,1,0,0,9,fn>60 complexity>15
+apps/api/src/modules/library-folders/library-folders.service.ts,no,246,35,list,0,2,19,0,5,0,0,8,complexity>15 nesting>4
+apps/api/src/modules/longreads/longread-assignments.service.ts,no,246,28,assign,0,0,7,1,2,0,0,8,params>5
+scripts/longread-files-smoke.mjs,no,245,134,main,1,1,50,0,4,0,0,15,fn>60 complexity>15
+apps/web/src/features/admin-checklists/ScaleEditor.tsx,no,244,172,ScaleEditor,2,1,20,0,1,0,0,15,fn>60 complexity>15
+apps/web/src/features/longread-image-motion/AnimateDialog.tsx,no,243,49,StepsPanel,0,2,39,0,3,0,0,57,complexity>15
+apps/api/src/modules/assessments/standalone-assessments.service.ts,no,243,38,listMine,0,0,12,2,2,0,0,2,params>5
+apps/api/src/modules/longreads/longread-publish-check.ts,no,242,44,accessibilityWarnings,0,5,30,0,4,0,0,9,complexity>15
+apps/api/src/modules/longreads/longread-overview.service.ts,yes,241,114,overview,1,1,51,0,3,0,0,18,fn>60 complexity>15
+apps/api/src/modules/reports/report-library.service.ts,yes,241,21,runDue,0,0,10,1,2,0,0,21,params>5
+apps/api/src/config/env.ts,no,239,40,loadLocalEnvFiles,0,0,10,0,3,0,0,0,
+apps/api/src/modules/checklists/checklist-item-analytics.ts,no,239,41,items,0,4,23,3,4,0,0,19,complexity>15 params>5
+apps/web/src/app/AdminNotificationsPage.tsx,yes,237,71,Channels,2,0,13,0,3,0,0,6,fn>60
+apps/api/src/modules/checklists/checklist-session-reminder-delivery.ts,no,237,33,sendChange,0,0,15,0,2,0,0,7,
+apps/api/src/modules/reports/reports.service.ts,no,237,118,getSummary,2,0,11,0,1,0,0,0,fn>60
+apps/web/src/app/reports/LibraryTabs.tsx,yes,236,75,SchedulesTab,2,0,14,0,1,0,0,15,fn>60
+apps/web/src/app/AdminUsersPage.tsx,no,235,190,AdminUsersPage,1,1,59,0,2,0,0,20,fn>60 complexity>15
+apps/api/src/modules/ai/ai.service.ts,no,235,32,ask,0,1,16,0,2,0,0,16,complexity>15
+apps/web/src/features/assessment-feedback/FeedbackFormEditor.tsx,no,234,215,FeedbackFormEditor,1,1,28,0,1,0,0,14,fn>60 complexity>15
+apps/api/src/modules/manager/manager.service.ts,no,234,151,getTeamSummary,1,1,29,0,3,0,0,1,fn>60 complexity>15
+apps/web/src/features/admin-checklist-sessions/domain.ts,no,233,20,buildSessionUpdatePayload,0,0,12,0,2,0,0,0,
+apps/web/src/features/admin-checklists/ChecklistPreviewDialog.tsx,no,233,149,ChecklistPreviewDialog,1,2,59,0,3,0,0,23,fn>60 complexity>15
+apps/api/src/modules/employee-card/employee-card.service.ts,no,231,67,open,1,1,25,0,3,0,0,21,fn>60 complexity>15
+apps/api/src/modules/longreads/longread-reader.service.ts,no,229,100,visit,2,3,67,0,3,0,0,14,fn>60 complexity>15
+apps/web/src/app/ChecklistVoiceNotes.tsx,no,228,152,ChecklistVoiceNotes,1,1,58,0,2,0,0,15,fn>60 complexity>15
+apps/web/src/shared/navIcons.tsx,no,227,18,NavIcon,0,0,2,0,0,0,0,0,
+apps/api/src/modules/longreads/longreads.controller.ts,no,227,12,duplicateChapter,0,0,1,0,0,0,0,3,
+apps/web/src/app/LearnerHomePage.tsx,no,226,156,LearnerHomePage,1,1,18,0,1,0,0,6,fn>60 complexity>15
+apps/web/src/app/ManagerDashboardPage.tsx,no,226,112,ManagerDashboardPage,2,0,14,0,1,0,0,1,fn>60
+apps/api/src/modules/course-materials/course-materials.controller.ts,no,226,20,uploadMaterialFile,0,0,8,0,1,0,0,0,
+apps/api/src/modules/checklists/checklist-session-report.ts,no,225,128,buildSessionReport,1,2,55,0,3,0,0,3,fn>60 complexity>15
+apps/web/src/app/AdminCompetenciesPage.tsx,yes,223,197,AdminCompetenciesPage,1,1,20,0,2,0,0,13,fn>60 complexity>15
+apps/web/src/app/AdminAnalyticsPage.tsx,yes,221,126,AnalyticsContent,1,1,18,0,1,0,0,11,fn>60 complexity>15
+apps/web/src/app/AdminAuditLogPage.tsx,no,221,190,AdminAuditLogPage,1,0,15,0,1,0,0,4,fn>60
+apps/web/src/app/ChecklistSessionsToConduct.tsx,no,221,62,ChecklistSessionsToConduct,1,1,16,0,2,0,0,8,fn>60 complexity>15
+apps/api/src/modules/checklists/checklist-report-pdf-fonts.ts,no,221,48,breakLines,0,1,21,0,3,0,0,2,complexity>15
+apps/api/src/modules/checklists/checklist-session-reminder.worker.ts,no,218,65,processOne,1,0,7,0,2,0,0,0,fn>60
+apps/api/src/modules/reports/course-analytics.ts,no,218,69,buildCourseUserRows,1,1,39,0,4,0,0,3,fn>60 complexity>15
+apps/api/src/modules/reports/reports.controller.ts,no,218,10,getSummary,0,0,4,0,1,0,0,1,
+apps/web/src/features/admin-checklists/ChecklistPhotosField.tsx,no,217,152,ChecklistPhotosField,1,1,25,0,1,0,0,15,fn>60 complexity>15
+apps/api/src/modules/workplaces/workplaces.service.ts,yes,217,59,loadPoints,0,0,14,0,2,0,0,17,
+apps/api/src/scripts/generate-docs.ts,no,217,162,generate,1,0,13,0,3,0,0,1,fn>60
+apps/web/src/app/assessment-builder/AssessmentQuestionBank.tsx,no,214,182,AssessmentQuestionBank,1,1,43,0,1,0,0,3,fn>60 complexity>15
+apps/web/src/shared/objectAccess/ObjectDialogs.tsx,yes,214,82,ObjectAccessDialog,1,1,19,0,1,0,0,16,fn>60 complexity>15
+apps/web/src/app/reports/TemplatesTab.tsx,yes,213,129,TemplateDialog,1,1,24,0,1,1,0,9,fn>60 complexity>15
+apps/api/src/modules/assessment-attempts/assessment-attempt-report-pdf.ts,no,213,125,draw,2,2,51,0,3,0,0,23,fn>60 complexity>15
+apps/web/src/app/SheetAnalyticsMap.tsx,no,212,126,MapCanvas,1,1,32,0,3,0,0,27,fn>60 complexity>15
+apps/web/src/features/ai-assist/AiSettingsPanel.tsx,no,212,187,AiSettingsPanel,1,1,34,0,1,1,0,24,fn>60 complexity>15
+apps/api/src/modules/auth/badge.ts,no,212,41,login,0,1,16,2,2,0,0,9,complexity>15 params>5
+apps/api/src/modules/upload/upload.validation.ts,no,212,50,matchesDeclaredMimeType,0,1,20,0,3,0,0,0,complexity>15
+apps/api/src/modules/checklists/checklist-feedback-layout.ts,no,211,32,normalizeFeedbackPatch,0,1,17,0,4,0,0,3,complexity>15
+apps/web/src/app/SheetAnalyticsFilters.tsx,no,210,49,FilterSetEditor,0,0,13,0,1,0,0,18,
+apps/web/src/shared/SelectPopup.tsx,no,210,152,SelectPopup,2,3,63,0,4,0,0,3,fn>60 complexity>15
+apps/api/src/modules/reports/admin-home.service.ts,yes,209,108,build,1,1,29,0,2,0,0,15,fn>60 complexity>15
+apps/web/src/features/longread-editor/composite.ts,no,208,16,tableValid,0,1,22,0,5,0,0,1,complexity>15 nesting>4
+scripts/assessment-smoke.mjs,no,208,153,main,1,1,28,0,3,0,0,24,fn>60 complexity>15
+apps/web/src/app/materialProjects/projectDialogs.tsx,yes,207,96,ManageDialog,1,1,19,0,1,0,0,15,fn>60 complexity>15
+apps/web/src/app/AdminOrgStructureToolsPage.tsx,no,206,167,AdminOrgStructureToolsPage,1,1,22,0,1,0,0,4,fn>60 complexity>15
+apps/web/src/shared/folders/FolderDialogs.tsx,no,206,122,FolderDialog,2,2,40,0,1,0,0,18,fn>60 complexity>15
+apps/api/src/modules/checklists/checklist-instance-transfer.ts,no,206,44,transfer,0,0,13,0,2,0,0,5,
+apps/web/src/app/AdminCustomRolesPage.tsx,no,205,173,AdminCustomRolesPage,1,1,76,0,2,1,0,25,fn>60 complexity>15
+apps/web/src/features/assessment-materials/ImageEditor.tsx,no,204,162,ImageEditor,1,1,53,0,2,0,0,5,fn>60 complexity>15
+apps/api/src/modules/object-access/object-access.service.ts,yes,204,30,set,0,0,10,0,1,0,0,14,
+apps/web/src/app/admin-assignments/model.ts,no,203,23,describeAssignments,0,3,24,0,3,0,0,2,complexity>15
+apps/web/src/features/longread-visual/VisualEditors.tsx,no,203,31,AnimationEditor,0,0,10,0,1,0,0,46,
+apps/api/src/modules/checklists/checklist-org-templates.ts,no,203,65,createChecklist,1,2,29,0,1,0,0,5,fn>60 complexity>15
+apps/api/src/modules/reporting-lines/reporting-lines.service.ts,no,203,28,closeReportingLine,0,0,6,0,2,0,0,0,
+apps/web/src/features/admin-checklists/ScaleManagerDialog.tsx,no,201,179,ScaleManagerDialog,1,1,37,0,2,0,0,7,fn>60 complexity>15
+apps/api/src/scripts/admin-demo-seed.ts,no,201,38,runAdminDemoSeed,0,0,11,0,2,0,0,0,
+apps/api/src/modules/checklists/checklist-answer-set.service.ts,no,200,23,update,0,0,6,0,2,0,0,1,
+apps/api/src/modules/checklists/checklist-public-access.ts,no,199,36,update,0,1,21,0,3,0,0,12,complexity>15
+apps/api/src/modules/org-structure-admin/competencies.service.ts,yes,199,53,gaps,0,0,10,0,3,0,0,6,
+apps/web/src/offline-reader.tsx,no,198,116,OfflineReader,1,1,42,0,2,0,0,1,fn>60 complexity>15
+apps/api/src/modules/checklists/checklist-voice-notes.ts,no,198,39,add,0,0,7,2,2,0,0,13,params>5
+apps/web/src/features/admin-users-import/importFile.ts,no,197,38,tableToRows,0,1,26,0,6,0,0,6,complexity>15 nesting>4
+apps/web/src/features/assessment-materials/AssessmentMaterial.tsx,no,197,139,AssessmentMaterialField,1,1,47,0,2,0,0,3,fn>60 complexity>15
+apps/api/src/modules/departments/department-tree-queries.ts,no,197,30,getSubtreeHeadcounts,0,0,3,0,1,0,0,0,
+apps/api/src/common/assessment-grading.ts,no,196,36,scoreMultipleChoiceAnswer,0,1,16,0,2,0,0,2,complexity>15
+apps/web/src/app/SheetAnalyticsDashboardGrid.tsx,no,193,88,DashboardGrid,1,2,22,0,2,0,0,28,fn>60 complexity>15
+apps/web/src/features/admin-checklist-sessions/ChecklistWorkplaceSettingsDialog.tsx,no,193,175,ChecklistWorkplaceSettingsDialog,1,1,25,0,1,0,0,6,fn>60 complexity>15
+apps/web/src/app/AdminPasswordPolicyPage.tsx,yes,192,102,AdminPasswordPolicyPage,1,0,13,0,1,0,0,17,fn>60
+apps/api/src/modules/auth/auth.cookies.ts,no,191,33,setAuthCookies,0,0,5,0,1,0,0,0,
+apps/web/src/app/LearnerCertificateDetailPage.tsx,no,188,170,LearnerCertificateDetailPage,1,0,11,0,1,0,0,6,fn>60
+apps/web/src/features/admin-checklists/ChecklistSortable.tsx,no,187,75,useChecklistLayoutDnd,1,1,20,0,2,0,0,7,fn>60 complexity>15
+apps/web/src/shared/api/checklistSessions.ts,no,187,10,captureChecklistSessionLocation,0,0,3,0,0,0,0,0,
+packages/shared/src/longread-media.ts,no,187,37,resolveMaterialAddress,0,1,24,0,5,0,0,6,complexity>15 nesting>4
+apps/web/src/features/admin-checklists/ChecklistBlockSettings.tsx,no,186,89,BlockSettingsWindow,1,1,30,0,2,0,0,33,fn>60 complexity>15
+apps/api/src/modules/longreads/longread-article.ts,no,186,98,convert,1,1,63,0,3,0,0,9,fn>60 complexity>15
+apps/api/src/modules/positions/legacy-position-migration.service.ts,no,186,46,resolveUser,0,0,10,0,1,0,0,0,
+apps/web/src/features/workplaces/WorkplaceDialogs.tsx,yes,185,98,WorkplaceDialog,1,1,26,0,2,0,0,9,fn>60 complexity>15
+apps/web/src/shared/learnerLayout.tsx,no,184,123,NotificationBell,1,1,21,0,2,0,0,2,fn>60 complexity>15
+apps/api/src/modules/assessment-questions/assessment-questions.controller.ts,no,184,10,createQuestion,0,0,2,0,0,0,0,2,
+apps/web/src/app/AdminBiPage.tsx,yes,182,67,ApiAccess,2,1,17,0,2,0,0,6,fn>60 complexity>15
+apps/api/src/modules/users/users-bulk.service.ts,no,182,32,run,0,0,13,0,2,0,0,2,
+apps/web/src/app/EmployeeCardPage.tsx,no,181,94,CardView,1,2,24,0,1,0,0,9,fn>60 complexity>15
+apps/web/src/features/longread-offline/store.ts,no,181,19,putCopy,0,0,7,0,2,0,0,1,
+apps/web/src/app/LearnerAssessmentsPage.tsx,no,180,133,LearnerAssessmentsPage,1,4,52,0,2,0,0,7,fn>60 complexity>15
+apps/web/src/features/admin-checklists/ChecklistModuleSettings.tsx,no,180,140,ChecklistModuleSettingsBlock,1,1,47,0,1,0,0,12,fn>60 complexity>15
+apps/api/src/modules/assessment-attempts/assessment-exports.service.ts,no,180,29,generateObserved,0,0,11,0,3,0,0,0,
+apps/api/src/modules/positions/positions.service.ts,no,180,31,archivePosition,0,0,5,0,1,0,0,0,
+scripts/code-hygiene-dangerous-constructs.mjs,no,180,71,scanDangerousConstructs,1,2,71,0,3,0,0,0,fn>60 complexity>15
+scripts/configure-branch-protection.mjs,no,180,65,configure,1,0,15,0,2,0,0,0,fn>60
+apps/web/src/features/longread-media/MediaPlayback.tsx,no,179,87,MediaPlayer,1,2,66,0,4,0,0,17,fn>60 complexity>15
+apps/api/src/modules/longreads/longread-exercises.service.ts,no,178,38,submit,0,3,22,0,2,0,0,35,complexity>15
+apps/web/src/app/PublicHomePage.tsx,no,177,164,PublicHomePage,1,0,9,0,2,0,0,0,fn>60
+apps/api/src/modules/assignment-rules/assignment-rules.service.ts,yes,177,31,list,0,0,12,0,2,0,0,4,
+apps/api/src/modules/department-managers/department-managers.service.ts,no,177,43,updateManagerModes,0,0,7,0,2,0,0,0,
+apps/api/src/modules/assessment-attempts/assessment-analytics.ts,no,175,94,summarizeAssessment,1,1,44,0,3,0,0,1,fn>60 complexity>15
+packages/shared/src/permission-catalog.ts,no,174,13,validatePermissionGrants,0,0,6,1,4,0,0,37,params>5
+apps/web/src/features/admin-users/PendingInvitations.tsx,no,173,122,PendingInvitationsList,1,1,39,0,3,0,0,10,fn>60 complexity>15
+apps/web/src/app/AdminMaterialLibraryPage.tsx,no,172,154,AdminMaterialLibraryPage,1,1,32,0,2,0,0,10,fn>60 complexity>15
+apps/web/src/app/AdminGeoMapPage.tsx,yes,168,103,GeoMapContent,1,1,27,0,1,0,0,16,fn>60 complexity>15
+apps/web/src/features/longread-reader/useReaderInteractions.ts,no,168,157,useReaderInteractions,2,2,51,0,2,0,0,1,fn>60 complexity>15
+apps/api/src/modules/position-courses/position-courses.service.ts,no,167,29,createPositionCourse,0,0,4,0,1,0,0,0,
+apps/e2e/fixtures/checklist-sheet-analytics.ts,no,167,77,installSheetAnalyticsMocks,2,2,30,1,3,0,0,29,fn>60 complexity>15 params>5
+apps/web/src/shared/workspaceLayout.tsx,no,166,120,WorkspaceLayout,1,0,13,0,0,0,0,0,fn>60
+apps/api/src/modules/org-external-references/org-external-references.service.ts,no,166,31,create,0,0,7,0,1,0,0,1,
+apps/api/src/modules/outbox/outbox.service.ts,no,166,23,publishNext,0,0,4,0,3,0,0,0,
+apps/web/src/features/longread-analytics/LongreadAnalyticsView.tsx,no,164,136,LongreadAnalyticsView,1,1,39,0,1,0,0,20,fn>60 complexity>15
+apps/web/src/features/longread-showcase/ShowcaseView.tsx,no,164,28,GalleryView,0,1,19,0,3,1,0,16,complexity>15
+apps/api/src/modules/checklists/checklist-session-summary.ts,no,164,128,buildSessionSummary,1,1,74,0,5,0,0,19,fn>60 complexity>15 nesting>4
+apps/api/src/modules/course-materials/material-multipart-upload.service.ts,no,164,36,initiate,0,0,7,0,2,0,0,0,
+apps/api/src/modules/longreads/longread-exchange-format.ts,no,164,40,readExchangeFile,0,0,13,0,3,0,0,0,
+apps/web/src/features/longread-exercises/ImageDropQuestion.tsx,no,163,83,ImageDropAuthor,1,2,28,0,2,0,0,16,fn>60 complexity>15
+apps/web/src/features/longread-reader/LongreadContent.tsx,no,163,48,Composite,0,4,57,0,2,0,0,23,complexity>15
+apps/web/src/shared/OwnProfileCard.tsx,no,163,135,OwnProfileCard,1,1,36,0,2,0,0,8,fn>60 complexity>15
+apps/web/src/features/spaces/SpaceDialogs.tsx,yes,162,81,EditSpaceDialog,1,1,16,0,2,0,0,10,fn>60 complexity>15
+apps/api/src/modules/accounts/accounts.service.ts,yes,162,38,list,0,0,12,0,1,0,0,20,
+apps/api/src/modules/users/users.schemas.ts,no,162,15,(anon),0,0,2,0,1,0,0,3,
+packages/shared/src/longread-theme.ts,no,161,7,(anon),0,0,11,0,2,0,0,6,
+apps/api/src/modules/courses/courses.controller.ts,no,160,11,removeInstructor,0,0,3,0,0,0,0,1,
+apps/api/src/modules/memberships/memberships.service.ts,no,160,73,createMembership,1,0,7,0,2,0,0,0,fn>60
+apps/api/src/modules/assessments/assessments.schemas.ts,no,159,4,(anon),0,0,8,0,0,0,0,0,
+apps/web/src/app/InstructorCoursesPage.tsx,no,157,132,InstructorCoursesPage,1,1,16,0,1,0,0,5,fn>60 complexity>15
+apps/web/src/features/assessment-attempt-report/AttemptReportPage.tsx,no,157,96,AttemptReport,1,2,40,0,1,0,0,9,fn>60 complexity>15
+apps/api/src/modules/checklists/checklist-analytics-summary.ts,no,157,78,buildAnalyticsSummary,1,1,40,0,3,0,0,3,fn>60 complexity>15
+apps/api/src/modules/departments/departments.controller.ts,no,157,8,getTree,0,0,2,0,0,0,0,0,
+apps/api/src/modules/reports/report-labels.ts,yes,157,5,reportLang,0,0,3,0,0,0,0,12,
+apps/web/src/features/longread-library/LongreadAccessSettings.tsx,no,156,85,LongreadAccessSettings,1,0,15,0,1,0,0,9,fn>60
+apps/web/src/shared/dictation.ts,no,156,59,useDictation,0,0,9,0,2,0,0,1,
+apps/api/src/modules/longreads/longread-files.service.ts,no,156,18,url,0,1,23,1,2,0,0,15,complexity>15 params>5
+apps/web/src/shared/ContextMenu.tsx,no,154,70,useContextMenu,2,1,22,0,5,0,0,2,fn>60 complexity>15 nesting>4
+apps/api/src/modules/auth/roles.ts,no,154,3,Roles,0,0,4,0,0,0,0,1,
+apps/api/src/modules/checklists/checklist-settings-overrides.ts,no,154,25,overridesToColumns,0,1,17,0,2,0,0,3,complexity>15
+apps/api/src/modules/checklists/checklist-templates.ts,no,154,20,renderTemplate,0,0,4,0,0,0,0,6,
+packages/shared/src/longread-translations.ts,no,154,24,translateContent,0,2,27,1,2,0,0,2,complexity>15 params>5
+apps/web/src/features/admin-checklists/ItemDetailsDialog.tsx,no,153,128,ItemDetailsDialog,1,1,24,0,1,0,0,5,fn>60 complexity>15
+apps/api/src/modules/user-fields/user-field-values.ts,no,152,38,normalizeFieldValue,0,1,27,0,2,0,0,1,complexity>15
+apps/api/src/modules/background-jobs/bullmq-background-job.backend.ts,no,151,26,start,0,0,7,0,1,0,0,0,
+apps/web/src/features/longread-editor/BlockGallery.tsx,no,150,39,BlockGallery,0,0,13,0,2,0,0,12,
+apps/api/src/modules/checklists/checklist-report-csv.ts,no,150,25,viewEmployees,0,1,20,0,1,0,0,1,complexity>15
+apps/web/src/app/InstructorDashboardPage.tsx,no,149,84,InstructorDashboardPage,1,0,9,0,2,0,0,0,fn>60
+apps/web/src/features/longread-editor/model.ts,no,149,24,contentValid,0,3,29,0,2,0,0,21,complexity>15
+apps/api/src/modules/organizations/organizations.schemas.ts,no,149,1,(anon),0,0,1,0,0,0,0,0,
+apps/web/src/app/AdminUserFieldsPage.tsx,no,148,130,AdminUserFieldsPage,1,1,42,0,2,0,0,17,fn>60 complexity>15
+apps/web/src/features/admin-checklists/ChecklistTemplateDialog.tsx,no,148,127,ChecklistTemplateDialog,1,1,17,0,1,0,0,9,fn>60 complexity>15
+apps/web/src/shared/FormattingWindow.tsx,no,148,83,useFormattingWindow,1,1,57,0,3,1,0,18,fn>60 complexity>15
+apps/api/src/modules/auth/auth.schemas.ts,no,148,1,(anon),0,0,2,0,0,0,0,1,
+apps/api/src/modules/learner-dashboard/learner-dashboard.service.ts,no,148,78,getLearnerDashboard,1,0,11,0,2,0,0,0,fn>60
+apps/web/src/app/ActivatePage.tsx,no,147,109,ActivationForm,1,1,29,0,2,0,0,13,fn>60 complexity>15
+apps/web/src/app/LearnerCertificatesPage.tsx,no,147,107,LearnerCertificatesPage,1,0,15,0,1,0,0,4,fn>60
+apps/web/src/features/longread-character/ImageCharacterActions.tsx,no,147,108,ImageCharacterActions,1,1,27,0,3,0,0,4,fn>60 complexity>15
+apps/api/src/app.module.ts,no,145,7,req,0,0,3,0,0,0,0,0,
+apps/web/src/app/SheetAnalyticsLayout.ts,no,144,10,setWidgetOption,0,0,13,0,1,0,0,16,
+apps/web/src/app/assessment-builder/AssessmentTypeEditors.tsx,no,144,102,AssessmentDefinitionFields,1,1,17,0,2,0,0,8,fn>60 complexity>15
+apps/web/src/shared/ChecklistPhotoStrip.tsx,no,144,72,ChecklistPhotoStrip,1,0,14,0,1,0,0,10,fn>60
+packages/shared/src/assessment-question-types.ts,no,144,25,(anon),0,1,33,0,3,0,0,17,complexity>15
+apps/web/src/features/longread-library/LongreadExchangeDialogs.tsx,no,143,71,ShareLongreadDialog,1,1,16,0,2,0,0,4,fn>60 complexity>15
+apps/api/src/modules/longreads/longread-template-content.ts,no,143,30,sanitizeChapters,0,0,9,0,4,0,0,0,
+apps/web/src/app/LearnerAssessmentReviewPage.tsx,no,142,128,LearnerAssessmentReviewPage,1,1,33,0,1,0,0,3,fn>60 complexity>15
+apps/web/src/features/admin-users/BadgeSheet.tsx,no,142,121,BadgeSheet,1,1,31,0,2,0,0,3,fn>60 complexity>15
+apps/web/src/features/longread-files/FileEditors.tsx,no,142,55,UploadPicker,0,2,46,0,3,0,0,34,complexity>15
+apps/web/src/shared/api/departments.ts,no,142,6,listDepartments,0,0,2,0,0,0,0,0,
+apps/api/src/modules/checklists/checklist-workplace-settings.service.ts,no,142,38,updateSettings,0,0,10,0,2,0,0,1,
+apps/api/src/modules/longreads/longread-link-preview.ts,no,142,27,isPublicAddress,0,2,40,0,3,0,0,7,complexity>15
+apps/web/src/app/AdminSpacesPage.tsx,yes,140,108,Content,1,2,36,0,1,0,0,11,fn>60 complexity>15
+apps/api/src/modules/departments/department-types.service.ts,no,140,30,updateDepartmentType,0,0,5,0,1,0,0,0,
+apps/api/src/main.ts,no,139,100,bootstrap,1,0,11,0,1,0,0,0,fn>60
+apps/api/src/modules/auth/two-factor.ts,yes,139,15,base32Encode,0,0,6,0,2,0,0,1,
+packages/shared/src/checklist-description.ts,no,139,29,readHtml,0,4,30,0,3,0,0,7,complexity>15
+apps/web/src/features/admin-users/TelegramSendDialog.tsx,no,138,114,TelegramSendDialog,1,1,47,0,1,0,0,8,fn>60 complexity>15
+apps/api/src/modules/longreads/longread-templates.builtin.ts,no,138,17,builtInContent,0,0,1,0,0,0,0,44,
+apps/web/src/features/admin-checklist-sessions/ObserverEligibilityFields.tsx,no,136,117,ObserverEligibilityFields,1,1,23,0,1,0,0,4,fn>60 complexity>15
+apps/web/src/features/longread-offline/download.ts,no,136,48,downloadChapter,0,1,21,0,4,0,0,1,complexity>15
+apps/api/src/modules/longreads/longread-exchange-content.ts,no,135,36,validateDocument,0,2,20,0,5,0,0,1,complexity>15 nesting>4
+apps/api/src/testing/api-policy-controllers.ts,no,135,0,,0,0,0,0,0,0,0,0,
+apps/web/src/app/assessment-builder/AssessmentPresentationFields.tsx,no,134,122,AssessmentPresentationFields,1,1,35,0,1,0,0,3,fn>60 complexity>15
+apps/api/src/modules/assessment-attempts/assessment-attempt-report.ts,no,134,60,definedRows,0,1,31,0,1,0,0,4,complexity>15
+apps/api/src/modules/users/profile.service.ts,no,134,37,updateOwnProfile,0,1,19,0,1,0,0,7,complexity>15
+apps/web/src/features/helper/effects.ts,yes,133,42,frame,0,1,18,0,7,0,0,10,complexity>15 nesting>4
+apps/web/src/features/longread-visual/VisualBlocks.tsx,no,133,20,MarkedImageView,0,1,20,0,1,0,0,11,complexity>15
+apps/api/src/modules/checklists/checklist-instance-report.ts,no,133,69,get,1,1,17,0,1,0,0,4,fn>60 complexity>15
+apps/api/src/modules/checklists/checklist-public.controller.ts,no,133,10,getVoiceNoteFile,0,0,2,2,1,0,0,9,params>5
+apps/api/src/modules/material-projects/material-projects.controller.ts,yes,133,5,list,0,0,1,0,0,0,0,3,
+apps/web/src/app/ChecklistTransfer.tsx,no,132,85,ChecklistTransferButton,1,1,20,0,1,0,0,9,fn>60 complexity>15
+apps/api/src/modules/checklists/checklist-sheet-photos.ts,no,132,14,add,0,0,4,0,2,0,0,4,
+apps/web/src/app/LearnerMaterialsPage.tsx,no,131,90,LearnerMaterialsPage,1,1,33,0,3,0,0,9,fn>60 complexity>15
+apps/web/src/app/assessment-builder/AssessmentEditorPreview.tsx,no,131,114,AssessmentEditorPreview,2,3,31,0,1,1,0,3,fn>60 complexity>15
+apps/web/src/features/admin-checklists/layout.ts,no,131,17,moveItemAcrossContainers,0,0,8,0,2,0,0,0,
+apps/web/src/shared/api/auth.ts,no,131,7,inspectActivationQr,0,0,2,0,1,0,0,3,
+apps/api/src/modules/auth/custom-role-access.ts,no,131,69,resolveCustomAccess,1,1,30,0,4,0,0,0,fn>60 complexity>15
+apps/web/src/features/longread-character/Character.tsx,no,130,91,Character,1,1,70,0,1,0,0,10,fn>60 complexity>15
+apps/web/src/shared/api/reportLibrary.ts,yes,130,15,progressQueryString,0,0,12,0,2,0,0,6,
+apps/web/src/app/routes/AdminRoutes.tsx,no,129,65,AdminRoutes,1,0,1,0,0,0,0,3,fn>60
+apps/web/src/features/longread-theme/ThemePanel.tsx,no,129,54,ThemePanel,0,1,23,0,1,0,0,12,complexity>15
+apps/api/src/modules/assessment-attempts/assessment-export-file.ts,no,129,73,buildAssessmentExport,1,0,11,0,3,0,0,0,fn>60
+apps/web/src/app/LearnerNotificationsPage.tsx,no,128,109,LearnerNotificationsPage,1,1,25,0,3,0,0,7,fn>60 complexity>15
+apps/web/src/app/PasswordResetPage.tsx,no,128,105,PasswordResetPage,1,1,49,0,3,0,0,10,fn>60 complexity>15
+apps/web/src/features/badge/BadgeSignIn.tsx,no,128,109,BadgeSignIn,1,1,34,0,2,0,0,10,fn>60 complexity>15
+apps/web/src/features/longread-editor/TranslationsDialog.tsx,no,127,85,TranslationsDialog,1,1,20,0,1,0,0,7,fn>60 complexity>15
+apps/api/src/modules/learning-targets/learning-target-resolver.service.ts,no,127,30,resolveForUser,0,0,5,0,2,0,0,0,
+apps/e2e/fixtures/longread-reader.ts,no,127,52,longreadReaderServer,0,5,36,0,3,0,0,22,complexity>15
+packages/shared/src/checklist-appearance.ts,no,127,22,sanitizeAppearance,0,0,12,0,3,0,0,3,
+apps/web/src/features/admin-checklist-sessions/EditSessionDialog.tsx,no,126,100,EditSessionDialog,1,0,14,0,1,0,0,0,fn>60
+apps/web/src/features/longread-library/LongreadAssignDialog.tsx,no,126,101,LongreadAssignDialog,1,1,31,0,1,0,0,6,fn>60 complexity>15
+apps/web/src/shared/RichTextField.tsx,no,126,68,RichTextFieldInner,1,3,38,0,3,0,0,11,fn>60 complexity>15
+apps/api/src/modules/course-materials/material-malware-scan.service.ts,no,125,36,applyVerdict,0,0,13,0,2,0,0,3,
+apps/api/src/modules/auth/two-factor-login.ts,yes,124,23,verifyCode,0,0,6,0,2,0,0,3,
+apps/api/src/modules/longreads/longread-exchange.controller.ts,no,124,19,exportFile,0,0,2,0,1,0,0,0,
+apps/web/src/shared/api/courseAnalytics.ts,no,123,13,queryString,0,0,10,0,1,0,0,1,
+apps/api/src/modules/reports/reports.schemas.ts,no,123,1,(anon),0,0,4,0,0,0,0,2,
+apps/web/src/features/longread-reader/ReadChapter.tsx,no,122,95,ReadChapter,1,2,24,0,4,0,0,0,fn>60 complexity>15
+apps/web/src/features/org-snapshots/OrgSnapshotsCard.tsx,yes,122,90,OrgSnapshotsCard,1,1,17,0,1,0,0,2,fn>60 complexity>15
+apps/api/src/modules/auth/qr-login.ts,no,122,19,claim,0,0,11,0,2,0,0,2,
+apps/api/src/modules/checklists/checklist-session-import.ts,no,122,47,validateWorkbookZip,0,3,42,0,6,0,0,3,complexity>15 nesting>4
+scripts/verify-release-gate.mjs,no,122,57,validateReleaseEvidence,0,1,31,0,3,0,0,0,complexity>15
+apps/web/src/app/assessment-taking/model.ts,no,121,15,buildAssessmentAnswers,0,0,10,0,3,0,0,0,
+apps/api/src/modules/reports/bi-export.service.ts,yes,121,28,summary,0,0,8,0,2,0,0,6,
+apps/api/src/modules/reports/course-analytics-export.ts,no,121,12,formatDateTime,0,0,6,0,1,0,0,18,
+apps/web/src/app/AssessmentReviewQueuePage.tsx,no,120,98,AssessmentReviewQueuePage,1,1,28,0,2,0,0,6,fn>60 complexity>15
+apps/web/src/features/admin-checklist-sessions/ChecklistResultDeletion.tsx,no,120,49,DeletedChecklistResults,0,0,8,0,1,0,0,6,
+apps/web/src/features/admin-checklists/InlineNameField.tsx,no,120,94,InlineNameField,1,1,36,0,2,0,0,6,fn>60 complexity>15
+apps/web/src/features/admin-users/ActivationQrSheet.tsx,no,120,100,ActivationQrSheet,1,1,27,0,4,0,0,5,fn>60 complexity>15
+apps/web/src/features/longread-media/MediaEditors.tsx,no,120,38,TranscriptEditor,0,0,14,0,2,0,0,18,
+apps/api/src/modules/assessment-attempts/assessment-attempt-report.service.ts,no,120,78,report,1,0,13,0,1,0,0,1,fn>60
+apps/web/src/features/admin-checklists/ChecklistBulkBar.tsx,no,119,38,ChecklistBulkBar,0,1,23,0,1,0,0,15,complexity>15
+apps/web/src/features/assessment-feedback/FeedbackReport.tsx,no,119,88,FeedbackReport,1,1,31,0,1,0,0,7,fn>60 complexity>15
+apps/api/src/modules/assessment-attempts/assessment-survey-report.service.ts,no,119,71,report,1,1,20,0,3,0,0,3,fn>60 complexity>15
+apps/web/src/features/longread-reader/SectionBlock.tsx,no,118,44,SectionMedia,0,2,21,0,2,0,0,0,complexity>15
+apps/api/src/common/password-policy.ts,no,118,20,checkPassword,0,1,20,0,3,0,0,8,complexity>15
+apps/api/src/modules/checklists/checklist-result-deletion.ts,no,118,35,restore,0,0,5,0,1,0,0,0,
+apps/e2e/fixtures/longread-editor.ts,no,118,63,longreadEditorServer,1,3,40,0,3,0,0,12,fn>60 complexity>15
+apps/web/src/app/assessment-builder/AssessmentSettingsForm.tsx,no,117,92,AssessmentSettingsForm,1,0,13,0,0,0,0,5,fn>60
+apps/web/src/app/assessment-builder/StandaloneAssessmentDialog.tsx,no,117,93,StandaloneAssessmentDialog,1,0,13,0,1,0,0,1,fn>60
+apps/web/src/features/longread-image-motion/MotionImage.tsx,no,117,84,MotionImage,1,1,55,0,2,1,0,8,fn>60 complexity>15
+apps/api/src/modules/checklists/checklist-review-access.service.ts,no,117,16,assertReviewerCanAccess,0,0,6,0,1,0,0,0,
+apps/api/src/modules/course-access/course-access.policy.ts,no,117,29,assertResourceAccess,0,0,12,0,2,0,0,1,
+scripts/generate-code-hygiene-report.mjs,no,116,44,main,0,0,10,0,4,0,2,0,
+apps/web/src/features/longread-editor/useLongreadEditor.ts,no,115,103,useLongreadEditor,1,2,39,0,2,0,0,1,fn>60 complexity>15
+apps/api/src/modules/assessments/assessment-co-editing.service.ts,no,115,18,touchPresence,0,0,5,0,2,0,0,2,
+apps/e2e/fixtures/session-management.ts,no,115,37,installSessionManagementMocks,0,0,15,0,1,0,0,5,
+apps/web/src/app/admin-reviews/model.ts,yes,114,21,checklistRows,0,0,7,0,1,0,0,0,
+apps/web/src/shared/LoginProtectionCard.tsx,no,114,103,LoginProtectionCard,1,1,17,0,1,0,0,5,fn>60 complexity>15
+apps/api/src/modules/assessments/assessment-feedback.service.ts,no,114,9,saveForm,0,0,3,0,1,0,0,1,
+apps/api/src/modules/assessments/assessment-library.query.ts,no,114,96,queryAssessmentLibrary,1,1,16,1,1,0,0,0,fn>60 complexity>15 params>5
+apps/web/src/features/user-fields/UserFieldDialog.tsx,no,113,98,UserFieldDialog,1,1,33,0,2,0,0,21,fn>60 complexity>15
+packages/shared/src/ai.ts,no,113,1,(anon),0,0,1,0,0,0,0,2,
+apps/web/src/app/ChecklistSessionHistory.tsx,no,112,42,PastSessions,0,0,12,0,0,0,0,0,
+apps/web/src/shared/accountDialog.tsx,yes,112,90,AccountDialog,1,1,32,0,1,0,0,7,fn>60 complexity>15
+apps/api/src/openapi/swagger.ts,no,112,15,finalizeOpenApiDocument,0,0,9,0,3,0,0,0,
+apps/web/src/app/assessment-builder/AssessmentExportControls.tsx,no,111,94,AssessmentExportControls,1,1,20,0,2,0,0,0,fn>60 complexity>15
+apps/web/src/app/checklistVoice.ts,no,111,40,startVoiceRecording,0,1,18,0,1,0,0,3,complexity>15
+apps/web/src/app/reports/ScheduleDialog.tsx,yes,111,87,ScheduleDialog,1,0,15,0,2,0,0,2,fn>60
+apps/web/src/features/assessment-materials/image-editor-render.ts,no,111,57,drawShape,0,1,16,0,8,0,0,1,complexity>15 nesting>4
+apps/api/src/modules/groups/groups.controller.ts,no,111,9,createGroup,0,0,2,0,0,0,0,0,
+apps/api/src/modules/longreads/longread-templates.service.ts,no,111,26,save,0,0,6,0,1,0,0,4,
+packages/shared/src/checklist-feedback.ts,no,111,21,readFeedbackAnswers,0,0,11,0,4,0,0,3,
+apps/api/src/modules/department-managers/effective-managers.ts,no,110,73,computeEffectiveDepartmentManagers,1,1,18,0,3,0,0,0,fn>60 complexity>15
+apps/api/src/modules/organization-access-scope/organization-access-scope.service.ts,no,110,26,user,0,0,5,0,1,0,0,0,
+apps/web/src/app/admin-groups/GroupRuleFields.tsx,yes,109,72,GroupRuleFields,1,0,8,0,1,0,0,0,fn>60
+apps/api/src/modules/checklists/checklist-session-report-pdf-export.ts,no,109,31,exportSessionReportPdf,0,0,11,0,2,0,0,4,
+apps/web/src/app/ChecklistConductFields.tsx,no,108,57,ContextFields,0,0,8,0,1,0,0,6,
+apps/web/src/features/longread-reader/ReaderTools.tsx,no,108,37,ReaderMarksPanel,0,1,17,0,1,0,0,15,complexity>15
+apps/web/src/features/longread-showcase/ShowcaseEditors.tsx,no,108,24,CountersEditor,0,0,6,0,1,0,0,21,
+apps/api/src/modules/assessment-attempts/assessment-feedback-report.ts,no,108,61,buildFeedbackReport,1,2,44,0,5,0,0,0,fn>60 complexity>15 nesting>4
+apps/api/src/modules/checklists/checklist-session-notification-text.ts,no,108,5,sessionChangeText,0,0,3,0,0,0,0,2,
+apps/api/src/modules/longreads/longreads.schemas.ts,no,108,4,(anon),0,0,2,0,1,0,0,1,
+apps/web/src/app/admin-assignments/AssignmentsFilters.tsx,yes,107,76,AssignmentsFilterBar,1,0,15,0,0,0,0,3,fn>60
+apps/web/src/shared/api/courses.ts,no,107,6,createCourse,0,0,2,0,0,0,0,0,
+apps/api/src/modules/reports/progress-analytics.ts,yes,107,21,completionSeries,0,0,8,0,2,0,0,0,
+apps/web/src/app/AdminCertificatesPage.tsx,yes,106,79,AdminCertificatesPage,1,0,15,0,1,0,0,5,fn>60
+apps/api/src/modules/assignment-rules/assignment-rules.engine.ts,yes,106,56,applyRulesForUser,0,1,21,0,3,0,0,3,complexity>15
+apps/api/src/modules/course-prerequisites/course-prerequisites.service.ts,yes,106,19,replace,0,0,5,0,2,0,0,4,
+apps/web/src/features/admin-users/useAdminUserMutations.ts,no,105,93,useAdminUserMutations,1,2,23,0,4,0,0,1,fn>60 complexity>15
+apps/web/src/features/assessment-materials/image-editor-model.ts,no,105,20,wrapText,0,0,12,0,4,0,0,1,
+apps/api/src/modules/auth/password-reset.ts,no,105,45,send,0,0,8,0,2,0,0,3,
+apps/api/src/modules/auth/view-as.ts,yes,105,10,sign,0,0,7,0,2,0,0,5,
+apps/web/src/features/admin-checklists/ChecklistHelpTip.tsx,no,104,70,ChecklistHelpTip,1,0,15,0,1,1,0,0,fn>60
+apps/web/src/features/security/SecuritySignInCard.tsx,yes,104,80,SecuritySignInCard,1,1,19,0,1,0,0,7,fn>60 complexity>15
+apps/web/src/features/admin-custom-roles/model.ts,no,103,20,toggleAction,0,0,11,0,4,0,0,1,
+apps/web/src/features/admin-users/model.ts,no,103,8,toEditUserForm,0,0,5,0,0,0,0,1,
+apps/api/src/modules/auth/effective-permissions.ts,no,103,33,computeEffectivePermissions,0,0,12,0,4,0,0,0,
+apps/web/src/features/longread-progress/CompletionRuntime.tsx,no,102,52,CompletionRuntime,0,4,49,0,4,0,0,18,complexity>15
+apps/api/src/modules/departments/org-structure-event.ts,no,102,20,runSerializableWithRetry,0,0,6,0,3,0,0,1,
+apps/web/src/app/AdminUsersImportPage.tsx,no,101,84,AdminUsersImportPage,1,1,37,0,1,0,0,9,fn>60 complexity>15
+apps/web/src/app/AdminWorkplacesPage.tsx,yes,101,74,Content,1,0,13,0,1,0,0,7,fn>60
+apps/web/src/shared/learnerPageLayout.tsx,yes,101,51,LearnerPageLayout,0,0,14,0,1,0,0,1,
+apps/api/src/modules/auth/auth.tokens.ts,no,101,40,verifyJwt,0,0,12,0,2,0,0,0,
+apps/web/src/app/ManagerTeamPage.tsx,no,100,81,ManagerTeamPage,1,0,13,0,1,0,0,4,fn>60
+apps/api/src/modules/assessment-attempts/assessment-feedback-responses.service.ts,no,100,28,report,0,0,8,0,2,0,0,1,
+apps/web/src/app/ProtectedRoute.tsx,no,99,46,ProtectedRouteContent,0,0,12,0,1,0,0,0,
+apps/web/src/features/helper/HelperLayer.tsx,yes,99,82,HelperLayer,1,1,26,0,1,0,0,2,fn>60 complexity>15
+apps/web/src/features/longread-animation/AnimationView.tsx,no,99,78,AnimationView,1,1,55,0,2,0,0,18,fn>60 complexity>15
+apps/web/src/shared/session.tsx,no,99,66,SessionProvider,1,0,13,0,1,0,0,0,fn>60
+apps/web/src/app/assessment-taking/draft.ts,no,98,75,useAssessmentDraft,1,2,17,1,3,0,0,0,fn>60 complexity>15 params>5
+apps/web/src/features/assessment-feedback/AttemptFeedback.tsx,no,98,71,AttemptFeedback,1,1,33,0,1,0,0,9,fn>60 complexity>15
+apps/web/src/features/longread-editor/RichTextEditor.tsx,no,98,81,RichTextEditor,1,1,49,0,2,0,0,11,fn>60 complexity>15
+apps/api/src/modules/employee-card/employee-card.controller.ts,no,98,8,photo,0,0,2,0,0,0,0,1,
+apps/e2e/fixtures/checklist-public-page.ts,no,98,70,mockPublicChecklist,1,2,30,0,2,0,0,13,fn>60 complexity>15
+packages/shared/src/feedback-form.ts,no,98,33,cleanFeedbackAnswers,0,1,29,0,3,0,0,0,complexity>15
+apps/web/src/features/appearance/StartPagesSettings.tsx,no,97,77,StartPagesSettings,1,1,16,0,1,0,0,3,fn>60 complexity>15
+apps/web/src/app/AdminSecurityPage.tsx,no,96,74,AdminSecurityPage,1,0,12,0,1,0,0,1,fn>60
+apps/web/src/features/longread-editor/richText.ts,no,96,24,textRuns,0,2,19,0,4,0,0,4,complexity>15
+apps/web/src/features/longread-motion/MotionLayer.tsx,no,96,61,MotionLayer,1,2,34,0,3,0,0,4,fn>60 complexity>15
+apps/web/src/features/longread-exercises/CardSortQuestion.tsx,no,95,47,CardSortAuthor,0,0,10,0,1,0,0,11,
+apps/web/src/features/user-fields/model.ts,no,95,17,importCellValue,0,0,10,0,2,0,0,2,
+apps/web/src/shared/InspectorsCard.tsx,no,95,80,InspectorsCard,1,1,19,0,1,0,0,10,fn>60 complexity>15
+apps/api/src/modules/assignments/assignments.controller.ts,no,95,15,updateAssignmentStatus,0,0,3,0,1,0,0,0,
+apps/web/src/features/admin-users/BulkDialogs.tsx,no,94,33,BulkMoveDialog,0,0,15,0,2,0,0,8,
+apps/web/src/features/longread-exercises/QuestionAuthorFields.tsx,no,94,57,QuestionDefinitionFields,0,1,18,0,1,0,0,20,complexity>15
+apps/api/src/modules/checklists/checklist-bulk-actions.ts,no,94,26,runOne,0,0,12,0,3,0,0,1,
+apps/api/src/modules/library-folders/library-item-stores.ts,no,94,4,counts,0,0,1,0,0,0,0,5,
+apps/api/scripts/check-critical-coverage.mjs,no,94,18,buildCriticalPathReport,0,0,4,0,1,0,0,0,
+apps/web/src/app/ChecklistScalesPage.tsx,no,93,76,ChecklistScalesPage,1,1,75,0,3,1,0,13,fn>60 complexity>15
+apps/web/src/features/admin-checklists/ChecklistCoverField.tsx,no,93,81,ChecklistCoverField,1,0,12,0,1,0,0,4,fn>60
+apps/web/src/features/longread-library/CreateLongreadDialog.tsx,no,93,81,CreateLongreadDialog,1,1,20,0,2,0,0,9,fn>60 complexity>15
+apps/web/src/shared/accountSwitcher.tsx,no,93,47,AccountSwitcher,0,0,15,0,1,0,0,1,
+apps/api/src/modules/checklists/checklist-session-reminders.ts,no,93,34,upsertPreStartReminder,0,0,3,0,1,0,0,0,
+apps/api/src/modules/lessons/lessons.controller.ts,no,93,13,createLesson,0,0,4,0,0,0,0,0,
+apps/e2e/fixtures/longread-playback.ts,no,93,65,longreadPlaybackServer,1,1,26,0,1,0,0,21,fn>60 complexity>15
+apps/web/src/features/helper/HelperSettingsDialog.tsx,yes,92,79,HelperSettingsDialog,1,0,7,0,0,0,0,11,fn>60
+apps/api/src/modules/auth/roles.guard.ts,no,92,46,canActivate,0,1,16,0,2,0,0,0,complexity>15
+apps/api/src/modules/background-jobs/background-jobs.service.ts,no,92,19,registerRecurring,0,0,5,0,1,0,0,0,
+apps/e2e/fixtures/custom-roles.ts,no,92,64,installCustomRolesMocks,1,2,42,0,3,0,0,16,fn>60 complexity>15
+scripts/archive/longread-mockup-layout.mjs,no,92,38,run,0,0,15,0,2,0,0,5,
+apps/web/src/app/checklistCompletion.ts,no,91,14,getRequiredChecklistProgress,0,0,5,0,1,0,0,2,
+apps/web/src/features/longread-files/Media.tsx,no,91,42,useLongreadImageUrl,0,2,20,0,4,0,0,7,complexity>15
+apps/web/src/shared/ColorField.tsx,no,91,58,ColorField,0,0,12,0,1,0,0,1,
+apps/web/src/shared/api/assessments.ts,no,91,13,listMyAssessments,0,0,4,0,1,0,0,2,
+apps/web/src/shared/apiValidationMessage.ts,no,91,19,problemText,0,1,18,0,2,0,0,1,complexity>15
+scripts/code-hygiene-exception-policy.mjs,no,91,26,indexExceptions,0,1,17,0,3,0,0,0,complexity>15
+apps/web/src/app/assessment-builder/editorModel.ts,no,90,8,moveEditorItem,0,0,5,0,1,0,0,0,
+apps/web/src/features/two-factor/TwoFactorSetup.tsx,yes,90,44,TwoFactorSetup,0,0,12,0,1,1,0,3,
+apps/web/src/shared/api/security.ts,yes,90,3,getSecurityPolicy,0,0,4,0,0,0,0,1,
+apps/api/src/modules/departments/departments.schemas.ts,no,90,8,(anon),0,0,2,0,1,0,0,0,
+apps/api/src/modules/health/health.controller.ts,no,90,39,getReadiness,0,0,9,0,1,0,0,0,
+apps/api/src/modules/users/user-registrar-access.ts,no,90,12,resolve,0,0,6,0,2,0,0,0,
+apps/web/src/features/admin-users/ResetPasswordDialogs.tsx,no,89,32,ResetPasswordDialogs,0,0,7,0,3,0,0,7,
+apps/api/src/modules/assessments/assessment-sample.ts,no,89,63,buildSampleContent,1,0,4,0,0,0,0,18,fn>60
+apps/web/src/app/LearnerProfilePage.tsx,no,88,72,LearnerProfilePage,1,0,15,0,2,0,0,1,fn>60
+apps/web/src/app/admin-groups/model.ts,no,88,13,buildCreateGroupPayload,0,0,3,0,0,0,0,0,
+apps/web/src/app/home/HomeParts.tsx,yes,88,29,AreaChart,0,0,6,0,1,0,0,3,
+apps/web/src/features/longread-reader/ChapterFeedback.tsx,no,88,65,FeedbackForm,1,0,15,0,1,0,0,4,fn>60
+apps/web/src/features/longread-reader/LongreadLessonReader.tsx,no,88,73,LongreadLessonReader,1,2,61,0,2,0,0,11,fn>60 complexity>15
+apps/web/src/features/two-factor/TwoFactorCard.tsx,yes,88,78,TwoFactorCard,1,1,20,0,2,0,0,5,fn>60 complexity>15
+apps/web/src/shared/api/org-structure-admin.ts,no,88,4,previewOrgStructureImport,0,0,3,0,0,0,0,5,
+apps/web/src/app/assessment-builder/useAssessmentList.ts,no,87,65,useAssessmentList,1,1,38,0,2,0,0,0,fn>60 complexity>15
+apps/web/src/app/portalCourses.ts,yes,87,29,loadPortalCourses,0,0,8,0,2,0,0,1,
+apps/web/src/features/admin-users/UserRightsDialog.tsx,no,87,74,UserRightsDialog,1,1,26,0,2,0,0,13,fn>60 complexity>15
+apps/web/src/features/badge/MyBadgeCard.tsx,no,87,73,MyBadgeCard,1,0,15,0,1,0,0,4,fn>60
+apps/web/src/features/longread-exercises/ExerciseEditor.tsx,no,87,72,ExerciseEditor,1,1,46,0,1,0,0,20,fn>60 complexity>15
+apps/web/src/app/AdminUserLoginsPage.tsx,no,86,75,AdminUserLoginsPage,1,0,13,0,1,0,0,2,fn>60
+apps/api/src/modules/checklists/checklist-public-captcha.ts,no,86,14,verify,0,0,10,0,2,0,0,3,
+apps/api/src/modules/longreads/longread-progress.service.ts,no,86,49,reset,0,0,15,0,2,0,0,4,
+apps/api/src/modules/user-fields/user-fields.controller.ts,no,86,6,list,0,0,2,0,0,0,0,1,
+packages/shared/src/longread-package.ts,no,86,7,(anon),0,0,3,0,1,0,0,1,
+apps/web/src/shared/api/lessons.ts,no,85,10,markLessonComplete,0,0,2,0,0,0,0,0,
+apps/web/src/shared/portalUi.tsx,yes,85,22,CourseCard,0,0,4,0,0,0,0,5,
+apps/api/src/modules/checklists/checklist-analytics-dashboard-layout.ts,no,85,15,save,0,0,12,0,3,0,0,1,
+apps/api/src/modules/longreads/longread-entity-files.controller.ts,no,85,7,upload,0,0,2,0,1,0,0,7,
+apps/web/src/app/ChecklistInstancePreview.tsx,no,84,68,ChecklistInstancePreview,1,1,16,0,1,0,0,7,fn>60 complexity>15
+apps/web/src/app/routes/LearnerRoutes.tsx,no,84,27,LearnerRoutes,0,0,3,0,0,0,0,0,
+apps/web/src/features/admin-checklists/ScaleLibraryList.tsx,no,84,66,ScaleLibraryList,1,1,17,0,1,0,0,9,fn>60 complexity>15
+apps/web/src/features/longread-reader/search.ts,no,84,19,textBlocks,0,3,19,0,6,0,0,2,complexity>15 nesting>4
+apps/api/src/modules/longreads/longread-assignments.controller.ts,no,84,8,exportAnalytics,0,0,1,0,0,0,0,1,
+apps/api/src/modules/org-structure-admin/competencies.controller.ts,yes,84,6,createSnapshot,0,0,1,0,0,0,0,1,
+apps/web/src/features/admin-users/LinkSendDialog.tsx,no,83,70,LinkSendDialog,1,1,35,0,1,0,0,7,fn>60 complexity>15
+apps/web/src/features/admin-users/useBulkUserActions.ts,no,83,75,useBulkUserActions,1,1,18,0,2,0,0,3,fn>60 complexity>15
+apps/web/src/features/checklist-feedback/FeedbackBuilder.tsx,no,83,54,FeedbackBuilder,0,1,32,0,2,0,0,24,complexity>15
+apps/web/src/features/longread-reader/ReadingPreferences.tsx,no,83,29,ReadingPreferences,0,0,10,0,2,0,0,1,
+apps/api/src/modules/checklists/checklist-session-report-pdf-labels.ts,no,83,1,photosOmitted,0,0,2,0,0,0,0,8,
+apps/e2e/fixtures/checklist-preview.ts,no,83,28,openPreviewBuilder,0,0,14,0,4,0,0,0,
+apps/e2e/fixtures/course-analytics.ts,no,83,32,installCourseAnalyticsMocks,0,0,12,0,2,0,0,9,
+apps/web/src/app/LearnerChecklistFilters.tsx,no,82,49,LearnerChecklistFilters,0,0,10,0,1,0,0,2,
+apps/web/src/shared/DictationButton.tsx,no,82,69,DictationButton,1,1,19,0,1,0,0,4,fn>60 complexity>15
+apps/api/src/modules/user-fields/user-fields.schemas.ts,no,82,10,checkShape,0,0,13,0,2,0,0,7,
+apps/e2e/fixtures/longread-progress.ts,no,82,48,progressReaderServer,0,1,38,0,4,0,0,17,complexity>15
+apps/e2e/playwright.config.ts,no,82,0,,0,0,0,0,0,0,0,0,
+apps/web/src/app/assessment-builder/SurveyReport.tsx,no,81,52,SurveyReport,0,0,14,0,1,0,0,1,
+apps/web/src/app/assessment-builder/model.ts,no,81,16,describePreviewAnswerSelection,0,1,20,0,1,0,0,8,complexity>15
+apps/web/src/features/admin-custom-roles/RoleEditor.tsx,no,81,60,RoleEditor,0,1,20,0,0,0,0,8,complexity>15
+apps/web/src/shared/startPages.ts,no,81,20,useStartPageBackground,0,0,6,0,1,0,0,0,
+apps/web/src/app/ChecklistReviewPhotoEvidence.tsx,no,80,65,ChecklistReviewPhotoEvidence,1,0,11,0,1,0,0,0,fn>60
+apps/web/src/app/assessment-builder/AssessmentPolicyFields.tsx,no,80,58,AssessmentPolicyFields,0,1,19,0,1,0,0,1,complexity>15
+apps/web/src/features/admin-checklist-sessions/MessageParticipantDialog.tsx,no,80,56,MessageParticipantDialog,0,0,6,0,1,0,0,0,
+apps/web/src/features/longread-exercises/ExerciseBlock.tsx,no,80,66,ExerciseBlock,1,2,75,0,4,0,0,10,fn>60 complexity>15
+apps/api/src/modules/certificates/certificates.controller.ts,no,80,18,downloadCertificate,0,0,1,0,0,0,0,0,
+apps/web/src/features/admin-users/useAdminUsers.ts,no,79,45,useAdminUsers,0,0,7,0,1,0,0,0,
+apps/api/src/common/telegram/telegram.ts,no,79,18,call,0,0,6,0,1,0,0,0,
+apps/api/src/modules/auth/kiosk-routes.ts,no,79,6,isKioskRoute,0,0,5,0,1,0,0,1,
+apps/api/src/modules/auth/permission-catalog.adapter.ts,no,79,3,builtInRolesFor,0,0,1,0,0,0,0,0,
+apps/api/src/modules/groups/groups.dynamic.ts,yes,79,29,matchGroupRule,0,0,8,0,3,0,0,1,
+apps/api/src/modules/upload/longread-media.validation.ts,no,79,63,inspectLongreadMedia,1,1,61,0,5,0,0,3,fn>60 complexity>15 nesting>4
+apps/e2e/fixtures/checklist-voice.ts,no,79,54,openVoiceConduct,0,2,19,0,2,0,0,11,complexity>15
+apps/web/src/app/SheetAnalyticsMapGeometry.ts,no,78,14,visibleTiles,0,0,5,0,2,0,0,0,
+apps/web/src/features/admin-users/AdminUserForm.tsx,no,78,56,AdminUserForm,0,1,29,0,0,0,0,19,complexity>15
+apps/web/src/features/user-fields/AnalyticsFieldFilter.tsx,no,78,71,AnalyticsFieldFilter,1,1,31,0,2,0,0,3,fn>60 complexity>15
+apps/web/src/features/user-fields/editorModel.ts,no,78,12,validateEditor,0,0,9,0,4,0,0,4,
+apps/web/src/shared/folders/folderTree.ts,no,78,15,folderRows,0,0,10,0,3,0,0,3,
+apps/e2e/fixtures/longread-files.ts,no,78,61,longreadFileServer,1,3,27,0,2,0,0,13,fn>60 complexity>15
+apps/e2e/fixtures/portal-learner.ts,yes,78,56,installPortalMocks,0,2,28,0,2,0,0,11,complexity>15
+apps/web/src/app/WorkplaceLandingPage.tsx,yes,77,59,WorkplaceLandingPage,0,0,14,0,1,0,0,2,
+apps/web/src/features/course-cover/CourseConditions.tsx,yes,77,65,CourseConditions,1,1,19,0,1,0,0,5,fn>60 complexity>15
+apps/web/src/features/helper/helperPrefs.ts,yes,77,12,commit,0,0,3,0,1,0,0,2,
+apps/web/src/features/longread-image-motion/motion.ts,no,77,6,timingOf,0,0,6,0,1,0,0,1,
+apps/web/src/shared/VoicePolicyCard.tsx,no,77,66,VoicePolicyCard,1,0,15,0,1,1,0,9,fn>60
+apps/api/src/modules/assessments/assessment-sample.service.ts,no,77,14,create,0,0,4,0,2,0,0,1,
+apps/api/src/modules/custom-roles/custom-roles.controller.ts,no,77,7,userPermissions,0,0,1,0,0,0,0,0,
+apps/api/src/modules/object-access/object-access.controller.ts,yes,77,6,listComments,0,0,1,0,0,0,0,1,
+apps/e2e/fixtures/checklist-feedback.ts,no,77,26,answerSetServer,0,3,18,0,3,0,0,9,complexity>15
+apps/web/src/app/AdminReportsPage.tsx,yes,76,40,ReportsContent,0,0,11,0,1,0,0,1,
+apps/web/src/app/ChecklistAnswerSetsPage.tsx,no,76,59,ChecklistAnswerSetsPage,0,1,65,0,2,1,0,23,complexity>15
+apps/web/src/features/admin-checklists/publicQr.ts,no,76,20,downloadQrPng,0,0,5,0,1,0,0,3,
+apps/web/src/features/helper/mascots.tsx,yes,76,12,read,0,0,6,0,3,0,0,12,
+apps/web/src/features/longread-exercises/ExerciseRuntime.tsx,no,76,53,ExerciseRuntime,0,1,38,0,2,0,0,10,complexity>15
+apps/web/src/features/longread-files/model.ts,no,76,13,normalizeImageFile,0,1,17,0,2,0,0,6,complexity>15
+apps/web/src/shared/ThemeToggle.tsx,no,76,50,ThemeToggle,0,0,5,0,0,0,0,2,
+apps/web/src/app/assessment-builder/StandaloneAssignGrants.tsx,no,75,60,StandaloneAssignGrants,0,0,10,0,1,0,0,1,
+apps/web/src/features/admin-users/AdminUsersFilters.tsx,no,75,62,AdminUsersFilters,1,1,19,0,2,0,0,5,fn>60 complexity>15
+apps/web/src/features/longread-editor/useLongreadPresence.ts,no,75,71,useLongreadPresence,1,2,22,0,2,0,0,0,fn>60 complexity>15
+apps/web/src/shared/folders/useLibraryFolders.ts,no,74,49,useLibraryFolders,0,0,14,0,2,0,0,0,
+apps/web/src/shared/pwa.ts,no,74,8,runInstall,0,0,5,0,1,0,0,2,
+apps/web/src/app/ManagerOverduePage.tsx,no,73,61,ManagerOverduePage,1,1,18,0,1,0,0,4,fn>60 complexity>15
+apps/web/src/features/longread-offline/DownloadChapter.tsx,no,73,64,DownloadChapter,1,1,27,0,2,0,0,2,fn>60 complexity>15
+apps/api/src/modules/certificates/certificate-pdf.ts,no,73,48,renderCertificatePdf,0,0,8,0,1,0,0,1,
+apps/api/src/modules/checklists/checklist-colors.ts,no,73,9,highlightStyle,0,0,4,0,1,0,0,1,
+apps/api/src/modules/checklists/checklist-role-permissions.table.ts,no,73,6,row,0,0,1,0,0,0,0,1,
+apps/api/src/modules/longreads/longread-exercise-snapshot.ts,no,73,50,captureExerciseQuestions,0,3,25,0,2,0,0,10,complexity>15
+apps/api/src/modules/org-structure-admin/org-snapshots.service.ts,yes,73,12,create,0,0,2,0,1,0,0,2,
+apps/api/src/scripts/mockup-demo-seed.ts,yes,73,32,runMockupDemoSeed,0,0,7,0,2,0,0,0,
+packages/shared/src/types/api.ts,no,73,10,paginatedResponseSchema,0,0,1,0,0,0,0,0,
+apps/web/src/app/AdminWhatsNewPage.tsx,no,72,63,AdminWhatsNewPage,1,0,5,0,3,0,0,1,fn>60
+apps/web/src/app/ChecklistItemNote.tsx,no,72,25,ChecklistNoteField,0,0,6,0,1,0,0,1,
+apps/web/src/app/QrConfirmPage.tsx,no,72,54,QrConfirmPage,0,1,23,0,1,0,0,4,complexity>15
+apps/web/src/features/admin-users-import/useUsersImport.ts,no,72,57,useUsersImport,0,1,22,0,6,0,0,2,complexity>15 nesting>4
+apps/web/src/shared/api/department-memberships.ts,no,72,6,paginationQuery,0,0,3,0,0,0,0,0,
+apps/api/src/modules/auth/login-lockout.ts,no,72,39,registerFailure,0,0,4,0,1,0,0,0,
+apps/api/src/modules/certificates/certificate-expiry-notice.ts,yes,72,31,notifyExpiringCertificates,0,0,7,0,2,0,0,6,
+apps/api/src/modules/manager-team-scope/manager-team-scope.ts,no,72,23,user,0,0,2,0,1,0,0,0,
+apps/e2e/fixtures/login-protection.ts,no,72,64,installLoginProtectionMocks,1,2,26,0,2,0,0,7,fn>60 complexity>15
+apps/web/src/app/assessment-builder/useAssessmentFolders.ts,no,71,50,useAssessmentFolders,0,0,15,0,2,0,0,0,
+apps/web/src/app/materials/ConnectLibraryMaterial.tsx,no,71,61,ConnectLibraryMaterial,1,0,13,0,1,0,0,2,fn>60
+apps/web/src/features/admin-users/AdminUserDialog.tsx,no,71,49,AdminUserDialog,0,1,22,0,2,0,0,3,complexity>15
+apps/web/src/features/longread-analytics/LongreadFeedbackInbox.tsx,no,71,37,FeedbackItem,0,0,11,0,1,0,0,3,
+apps/web/src/features/security/passwordPolicyLogic.ts,yes,71,14,passwordRules,0,1,16,0,1,0,0,1,complexity>15
+apps/api/src/modules/longreads/longread-marks.service.ts,no,71,27,saveObserved,0,1,17,0,2,0,0,2,complexity>15
+apps/api/src/modules/longreads/longread-question-bank.service.ts,no,71,50,save,0,2,43,0,2,0,0,15,complexity>15
+apps/api/scripts/check-module-boundaries.mjs,no,71,8,findCycle,0,0,5,0,2,0,0,0,
+scripts/changelog.mjs,no,71,48,parseChangelog,0,0,15,0,4,0,0,0,
+apps/web/src/app/ObserverSessionsNav.tsx,no,70,24,ObserverSessionsNav,0,0,8,0,1,0,0,1,
+apps/web/src/shared/QrLoginPolicyCard.tsx,no,70,59,QrLoginPolicyCard,0,0,11,0,1,0,0,4,
+apps/web/src/shared/libraryChrome.tsx,yes,70,18,KpiFilters,0,0,5,0,1,0,0,0,
+apps/web/src/shared/ChangePasswordForm.tsx,no,69,57,ChangePasswordForm,0,0,14,0,3,0,0,2,
+apps/web/src/shared/filterChips.tsx,yes,69,36,FilterChips,0,0,8,0,1,0,0,3,
+apps/api/src/modules/checklists/checklist-deadlines.ts,no,69,40,expireDueChecklistBatch,0,0,4,0,1,0,0,0,
+apps/e2e/fixtures/criterion-scales.ts,no,69,56,installCriterionScaleMocks,0,2,17,0,2,0,0,6,complexity>15
+apps/web/src/features/longread-progress/ResetProgress.tsx,no,68,56,ResetProgress,0,0,11,0,1,0,0,6,
+apps/web/src/shared/api/organizations.ts,no,68,6,saveOrganizationFeatures,0,0,1,0,0,0,0,0,
+apps/web/src/shared/savedViews.tsx,yes,68,20,useSavedViews,0,0,7,0,2,0,0,2,
+apps/api/src/modules/users/profile.controller.ts,no,68,17,getPhoto,0,0,5,0,1,0,0,2,
+apps/web/src/app/assessment-builder/EditorCoAuthors.tsx,no,67,54,EditorCoAuthors,0,0,10,0,1,0,0,2,
+apps/web/src/features/assessment-feedback/feedbackModel.ts,no,67,10,starterForm,0,0,4,0,1,0,0,0,
+apps/web/src/features/helper/ChatPanel.tsx,yes,67,57,ChatPanel,0,1,17,0,1,0,0,2,complexity>15
+apps/web/src/features/longread-reader/LongreadPreview.tsx,no,67,52,LongreadPreview,0,1,34,0,1,0,0,6,complexity>15
+apps/web/src/features/longread-reader/model.ts,no,67,27,safeBlock,0,1,42,0,3,0,0,5,complexity>15
+apps/web/src/shared/managerLayout.tsx,no,67,41,ManagerPageLayout,0,0,5,0,1,0,0,0,
+apps/api/src/modules/department-memberships/department-memberships.controller.ts,no,67,8,createMembership,0,0,2,0,0,0,0,0,
+apps/e2e/fixtures/checklist-manager-report.ts,no,67,29,managerReportFixture,0,1,20,0,2,0,0,10,complexity>15
+apps/e2e/fixtures/longread-exercises.ts,no,67,26,exerciseReaderServer,0,3,22,0,1,0,0,15,complexity>15
+scripts/check-playwright-image.mjs,no,67,30,checkPlaywrightImage,0,0,11,0,3,0,0,0,
+apps/web/src/app/LearnerCoursesPage.tsx,no,66,54,LearnerCoursesPage,0,0,6,0,1,0,0,1,
+apps/web/src/app/materials/MaterialTable.tsx,no,66,42,MaterialTable,0,0,5,0,1,0,0,5,
+apps/web/src/features/admin-checklists/ChecklistBuilderTabs.tsx,no,66,53,ChecklistBuilderTabs,0,0,8,0,4,0,0,1,
+apps/web/src/features/longread-library/AttachToCourseDialog.tsx,no,66,53,AttachToCourseDialog,0,1,18,0,1,0,0,4,complexity>15
+apps/web/src/features/workplaces/GeoRulesDialog.tsx,yes,66,56,GeoRulesDialog,0,0,8,0,1,0,0,3,
+apps/web/src/shared/MyDevicesCard.tsx,no,66,56,MyDevicesCard,0,0,13,0,1,0,0,2,
+apps/web/src/shared/instructorLayout.tsx,no,66,50,InstructorPageLayout,0,0,6,0,1,0,0,0,
+apps/web/src/shared/themeMode.ts,no,66,16,initThemeMode,0,0,4,0,2,0,0,0,
+apps/api/src/modules/users/telegram-messages.ts,no,66,4,resolveMessageLocale,0,0,5,0,0,0,0,9,
+apps/e2e/fixtures/session-report.ts,no,66,47,sessionReportFixture,0,0,10,0,0,0,0,3,
+apps/web/src/app/assessment-builder/EditorCreator.tsx,no,65,52,EditorCreator,0,0,13,0,1,0,0,3,
+apps/web/src/app/assessment-taking/AttemptSummary.tsx,no,65,27,AttemptSummary,0,1,16,0,0,0,0,1,complexity>15
+apps/web/src/features/admin-users/AdminUsersTable.tsx,no,65,43,AdminUsersTable,0,2,24,0,1,0,0,11,complexity>15
+apps/e2e/fixtures/longread-acceptance.ts,no,65,47,acceptanceFixture,0,0,11,0,2,0,0,9,
+apps/web/src/app/InstallPage.tsx,no,64,51,InstallPage,0,0,10,0,4,0,0,3,
+apps/web/src/app/admin-assignments/AssignmentsCalendar.tsx,yes,64,49,AssignmentsCalendar,0,0,8,0,0,0,0,4,
+apps/api/src/modules/assessments/assessment-description.ts,no,64,16,describeAssessment,0,0,3,0,1,0,0,0,
+apps/api/src/modules/notifications/escalation.controller.ts,yes,64,6,deleteRule,0,0,1,0,0,0,0,0,
+apps/web/src/features/two-factor/LoginTwoFactorStep.tsx,yes,63,54,LoginTwoFactorStep,0,0,9,0,1,0,0,1,
+apps/web/src/shared/api/department-managers.ts,no,63,6,updateDepartmentManagerModes,0,0,1,0,0,0,0,0,
+apps/web/src/shared/checklistStatus.ts,no,63,13,describeChecklistSessionResult,0,0,5,0,1,0,0,0,
+apps/api/src/modules/assessments/standalone-assessments.controller.ts,no,63,7,access,0,0,1,0,0,0,0,0,
+apps/api/src/modules/object-access/object-access.guard.ts,yes,63,18,intercept,0,1,16,0,1,0,0,0,complexity>15
+apps/api/src/modules/workplaces/workplaces.controller.ts,yes,63,6,remove,0,0,1,0,0,0,0,0,
+apps/e2e/fixtures/checklist-review-voice.ts,no,63,40,openReviewVoice,0,2,16,0,1,0,0,11,complexity>15
+scripts/agent-preflight.mjs,no,63,17,evaluatePreflight,0,0,4,0,1,0,0,0,
+apps/web/src/app/reports/model.ts,yes,62,8,activeFilters,0,0,5,0,1,0,0,0,
+apps/web/src/app/routes/InstructorRoutes.tsx,no,62,30,InstructorRoutes,0,0,2,0,0,0,0,6,
+apps/web/src/features/course-cover/CourseDrawer.tsx,yes,62,47,CourseDrawer,0,1,19,0,1,0,0,6,complexity>15
+apps/web/src/features/longread-settings/OrganizationLongreadSettings.tsx,no,62,29,useOrganizationLongreads,0,0,12,0,1,0,0,4,
+apps/api/src/modules/assessments/assessment-folders.controller.ts,no,62,6,list,0,0,2,0,0,0,0,1,
+apps/api/src/modules/groups/groups.schemas.ts,no,62,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/library-folders/library-folders.controller.ts,no,62,6,shareCandidates,0,0,1,0,0,0,0,1,
+apps/api/src/modules/progress/progress.controller.ts,no,62,12,createProgress,0,0,3,0,1,0,0,0,
+apps/web/src/features/longread-exercises/QuestionResponseFields.tsx,no,61,37,QuestionResponseFields,0,2,39,0,1,0,0,17,complexity>15
+apps/web/src/features/longread-library/AttachFromLibrary.tsx,no,61,48,AttachFromLibrary,0,1,16,0,1,0,0,4,complexity>15
+apps/web/src/features/longread-library/SaveTemplateDialog.tsx,no,61,51,SaveTemplateDialog,0,0,9,0,1,0,0,6,
+apps/web/src/shared/ChecklistCover.tsx,no,61,46,ChecklistCover,0,0,10,0,1,0,0,1,
+apps/web/src/shared/rootNavigation.ts,no,61,19,getRootNavigationItems,0,0,6,0,1,0,0,0,
+apps/api/src/common/assessment-question-definition.ts,no,61,42,gradeDefinedQuestion,0,1,38,0,8,0,0,9,complexity>15 nesting>4
+apps/api/src/modules/position-courses/position-courses.controller.ts,no,61,8,createPositionCourse,0,0,2,0,0,0,0,0,
+apps/api/src/modules/positions/positions.controller.ts,no,61,8,createPosition,0,0,2,0,0,0,0,0,
+apps/e2e/fixtures/session-summary-export.ts,no,61,44,openSummaryReport,0,1,19,0,1,0,0,5,complexity>15
+apps/web/src/app/RouteErrorBoundary.tsx,no,60,12,componentDidCatch,0,0,5,0,2,0,0,1,
+apps/web/src/features/longread-library/LongreadCollaborators.tsx,no,60,53,LongreadCollaborators,0,0,12,0,1,0,0,3,
+apps/web/src/shared/lineIcons.tsx,yes,60,7,LineIcon,0,0,1,0,0,0,0,4,
+apps/api/src/modules/assessments/assessment-images.controller.ts,no,60,10,content,0,0,3,0,1,0,0,2,
+apps/api/src/modules/learning-targets/learning-target-resolver.types.ts,no,60,25,buildResolution,0,0,6,0,2,0,0,0,
+apps/api/src/modules/longreads/longread-access.controller.ts,no,60,6,catalog,0,0,1,0,0,0,0,2,
+apps/web/src/shared/LoginLanguageMenu.tsx,no,59,47,LoginLanguageMenu,0,0,10,0,1,0,0,2,
+apps/web/src/shared/api/libraryFolders.ts,no,59,5,saveLibraryFolder,0,0,4,0,0,0,0,2,
+apps/web/src/shared/api/position-courses.ts,no,59,6,listQuery,0,0,3,0,0,0,0,0,
+apps/api/src/modules/accounts/accounts.controller.ts,yes,59,6,removeAdmin,0,0,1,0,0,0,0,0,
+apps/api/src/modules/assessment-questions/assessment-questions.schemas.ts,no,59,1,(anon),0,0,3,0,0,0,0,0,
+apps/api/src/modules/reporting-lines/reporting-line-queries.ts,no,59,23,getTransitiveDirectReportIds,0,0,1,0,0,0,0,0,
+apps/e2e/fixtures/checklist-formatting.ts,no,59,17,openFormattedReport,0,0,5,0,1,0,0,2,
+scripts/check-dependency-audit.mjs,no,59,18,activeExceptions,0,0,9,0,3,0,0,0,
+apps/web/src/app/ManagerReportsPage.tsx,no,58,41,ManagerReportsPage,0,0,3,0,1,0,0,7,
+apps/web/src/app/assessment-builder/previewModel.ts,no,58,23,previewProblems,0,0,13,0,3,0,0,0,
+apps/web/src/features/course-cover/CourseCover.tsx,yes,58,24,CourseCoverPicker,0,0,6,0,0,0,0,6,
+apps/web/src/shared/api/workplaces.ts,yes,58,1,json,0,0,1,0,0,0,0,4,
+apps/api/src/modules/auth/auth.guard.ts,no,58,32,canActivate,0,0,10,0,2,0,0,0,
+apps/api/src/modules/longreads/longread-completion.ts,no,58,28,completionState,0,2,19,1,1,0,0,12,complexity>15 params>5
+apps/e2e/fixtures/checklist-instance-report.ts,no,58,24,installReportMocks,0,0,12,0,2,0,0,10,
+apps/web/src/shared/BadgePolicyCard.tsx,no,57,47,BadgePolicyCard,0,0,8,0,1,0,0,2,
+apps/web/src/shared/api/auditLog.ts,no,57,4,queryString,0,0,4,0,0,0,0,0,
+apps/web/src/shared/checklistPhoto.ts,no,57,8,checklistUploadErrorMessage,0,0,4,0,1,0,0,0,
+apps/web/src/shared/mentorLayout.tsx,no,57,41,MentorPageLayout,0,0,7,0,1,0,0,1,
+apps/api/src/modules/auth/auth.session-store.ts,no,57,17,consumeRefreshSession,0,0,5,0,2,0,0,0,
+apps/api/src/modules/course-materials/course-materials.schemas.ts,no,57,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/longreads/longread-file-references.ts,no,57,52,checkLongreadFiles,0,3,79,0,4,0,0,12,complexity>15
+apps/api/src/modules/longreads/longread-reader.ts,no,57,17,readerView,0,2,18,0,1,0,0,5,complexity>15
+apps/web/src/app/ChecklistFinishBar.tsx,no,56,37,ChecklistFinishBar,0,0,5,0,1,0,0,1,
+apps/web/src/features/admin-checklist-sessions/EmployeeObservationsSummary.tsx,no,56,45,EmployeeObservationsSummary,0,0,14,0,1,0,0,0,
+apps/web/src/features/longread-reader/marks.ts,no,56,27,useReaderMarks,0,1,18,0,2,0,0,4,complexity>15
+apps/web/src/shared/api/assessmentFolders.ts,no,56,5,saveAssessmentFolder,0,0,3,0,0,0,0,2,
+apps/api/src/common/folder-tree.ts,no,56,15,subtreeIds,0,0,7,0,2,0,0,0,
+apps/api/src/modules/ai/ai.controller.ts,no,56,9,draft,0,0,5,0,1,0,0,0,
+apps/api/src/modules/auth/user-invitation.ts,no,56,4,createInvitationToken,0,0,5,0,0,0,0,3,
+apps/api/src/modules/checklists/checklist-analytics-filter-set.ts,no,56,16,employees,0,0,5,0,1,0,0,2,
+apps/api/src/modules/courses/courses.schemas.ts,no,56,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/notifications/notifications.service.ts,no,56,16,markAsRead,0,0,2,0,1,0,0,0,
+scripts/check-generated-docs.mjs,no,56,5,snapshot,0,0,3,0,1,0,0,0,
+apps/web/src/features/longread-reader/ReaderSettings.tsx,no,55,49,ReaderSettings,0,0,13,0,1,0,0,12,
+apps/web/src/features/workplaces/GeoMapSvg.tsx,yes,55,45,GeoMapSvg,0,0,10,0,1,0,0,2,
+apps/web/src/shared/PreviewDeviceSwitch.tsx,no,55,18,PreviewDeviceSwitch,0,0,4,0,1,0,0,3,
+apps/web/src/shared/api/checklistPublic.ts,no,55,7,uploadPublicVoiceNote,0,0,2,1,1,0,0,7,params>5
+apps/api/src/modules/auth/organization-scope.guard.ts,no,55,24,canActivate,0,0,5,0,1,0,0,0,
+apps/api/src/modules/checklists/checklist-folders.controller.ts,no,55,5,list,0,0,1,0,0,0,0,1,
+apps/api/src/modules/checklists/checklist-session-notifications.ts,no,55,40,notifySessionChange,0,0,9,0,2,0,0,1,
+apps/e2e/fixtures/session-employee-import.ts,no,55,25,installSessionImportMocks,0,0,12,0,1,0,0,6,
+scripts/check-mockup-rules.mjs,no,55,1,(anon),0,0,1,0,0,0,0,2,
+apps/web/src/app/ChecklistPhotoProof.tsx,no,54,31,ChecklistPhotoProof,0,0,8,0,0,0,0,3,
+apps/web/src/app/home/model.ts,yes,54,8,heatLevel,0,0,7,0,2,0,0,0,
+apps/web/src/features/security/LoginJournalCard.tsx,yes,54,41,LoginJournalCard,0,0,13,0,0,0,0,3,
+apps/api/src/common/folder-rules.ts,no,54,11,assertFolderNameFree,0,0,7,0,1,0,0,0,
+apps/api/src/modules/org-structure-admin/csv.ts,no,54,34,parseCsv,0,1,20,0,6,0,0,0,complexity>15 nesting>4
+apps/api/src/modules/reporting-lines/reporting-lines.controller.ts,no,54,8,createReportingLine,0,0,2,0,0,0,0,0,
+apps/web/src/features/helper/sound.ts,yes,53,25,tone,0,0,10,1,2,0,0,5,params>5
+apps/web/src/features/longread-editor/mergeDraft.ts,no,53,13,mergeDraft,0,0,13,0,2,0,0,0,
+apps/web/src/shared/api/materialProjects.ts,yes,53,6,listProjectItems,0,0,4,0,2,0,0,7,
+apps/api/src/modules/ai/ai-animation-provider.ts,no,53,46,createAnimationAdapter,0,2,22,0,3,0,0,0,complexity>15
+packages/shared/src/longread-exercises.ts,no,53,1,(anon),0,0,2,0,0,0,0,7,
+scripts/docs-drift-report.mjs,no,53,14,buildReport,0,0,7,0,2,0,0,1,
+apps/web/src/features/longread-editor/BlockSettingsFields.tsx,no,52,44,BlockSettingsFields,0,1,17,0,0,0,0,5,complexity>15
+apps/web/src/shared/api/adminHome.ts,yes,52,6,getAdminHome,0,0,3,0,1,0,0,1,
+apps/web/src/shared/api/positions.ts,no,52,6,listQuery,0,0,3,0,0,0,0,0,
+apps/api/src/common/observability/org-observability.ts,no,52,17,orgFailureReason,0,1,16,0,2,0,0,0,complexity>15
+apps/api/src/modules/positions/legacy-position-migration.types.ts,no,52,23,buildMappingIndex,0,0,7,0,2,0,0,0,
+apps/api/src/modules/users/link-messages.ts,no,52,3,linkTexts,0,0,1,0,0,0,0,6,
+apps/api/scripts/storage-minio-check.mjs,no,52,1,(anon),0,0,3,0,1,0,0,1,
+apps/web/src/app/assessment-builder/useAssessmentBuilder.ts,no,51,41,useAssessmentBuilder,0,0,9,0,2,0,0,0,
+apps/web/src/features/longread-editor/EditorSort.tsx,no,51,17,EditorSort,0,0,13,0,1,0,0,3,
+apps/web/src/shared/api/assignment-rules.ts,yes,51,3,getAssignmentRules,0,0,3,0,0,0,0,1,
+apps/web/src/shared/navigationDrawer.ts,no,51,43,useNavigationDrawer,0,0,5,0,1,0,0,0,
+apps/api/src/common/assessment-recording.ts,no,51,21,recordCompletedAssessment,0,0,15,2,2,0,0,2,params>5
+apps/api/src/common/folder-share.ts,no,51,16,folderShareCandidates,0,0,3,0,1,0,0,2,
+apps/e2e/fixtures/login-journal.ts,no,51,42,installLoginJournalMocks,0,2,19,0,1,0,0,6,complexity>15
+apps/web/src/app/BadgePage.tsx,no,50,38,BadgePage,0,0,6,0,1,0,0,0,
+apps/web/src/features/longread-analytics/LongreadEngagement.tsx,no,50,15,LongreadDelays,0,0,2,0,1,0,0,3,
+apps/web/src/shared/CriterionOptions.tsx,no,50,25,CriterionOptions,0,0,11,0,1,0,0,2,
+apps/api/src/common/folder-access.ts,no,50,20,visibleFolderIds,0,0,14,0,1,0,0,1,
+apps/api/src/modules/assignment-rules/assignment-rules.controller.ts,yes,50,5,list,0,0,1,0,0,0,0,0,
+apps/api/src/modules/auth/employee-identity.ts,no,50,10,findUserIdByEmployeeNumber,0,0,4,0,2,0,0,0,
+apps/api/src/modules/lessons/lessons.schemas.ts,no,50,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/memberships/memberships.controller.ts,no,50,9,createMembership,0,0,1,0,0,0,0,0,
+apps/api/src/modules/notifications/escalation-texts.ts,yes,50,4,resolveMessageLocale,0,0,5,0,0,0,0,0,
+apps/e2e/playwright.local.config.ts,no,50,0,,0,0,0,0,0,0,0,0,
+apps/e2e/playwright.visual.config.ts,no,50,0,,0,0,0,0,0,0,0,0,
+apps/web/src/app/InstructorChecklistSessionsPage.tsx,no,49,32,InstructorChecklistSessionsPage,0,0,3,0,0,0,0,0,
+apps/web/src/app/SheetAnalyticsSlice.tsx,no,49,33,SheetAnalyticsSlice,0,1,18,0,0,0,0,8,complexity>15
+apps/web/src/features/admin-checklists/checklistErrorTargets.ts,no,49,12,feedbackPrecheck,0,0,9,0,3,0,0,2,
+apps/web/src/shared/EmployeeCardPolicyCard.tsx,no,49,38,EmployeeCardPolicyCard,0,0,9,0,1,0,0,2,
+apps/web/src/shared/settingsParts.tsx,yes,49,12,SettingsSlider,0,0,7,0,0,0,0,4,
+apps/api/src/common/ip-allowlist.ts,yes,49,12,parseIpRule,0,0,9,0,1,0,0,0,
+apps/api/src/common/security-policy.ts,yes,49,13,loadSecurityPolicy,0,0,6,0,1,0,0,0,
+apps/api/src/modules/assessments/assessment-feedback-templates.controller.ts,no,49,6,create,0,0,1,0,0,0,0,0,
+apps/api/src/modules/longreads/longread-interactions.controller.ts,no,49,6,record,0,0,2,0,0,0,0,4,
+apps/e2e/fixtures/qr-login.ts,no,49,32,installQrMocks,0,2,18,0,3,0,0,4,complexity>15
+apps/e2e/fixtures/user-bulk-actions.ts,no,49,38,installUserBulkMocks,0,2,16,0,2,0,0,8,complexity>15
+apps/web/src/app/home/SystemCard.tsx,yes,48,33,SystemCard,0,0,8,0,0,0,0,2,
+apps/web/src/app/materials/model.ts,no,48,9,uploadReducer,0,0,6,0,1,0,0,0,
+apps/api/src/common/assessment-result-events.ts,no,48,19,attemptToEvents,0,0,6,0,1,0,0,0,
+apps/api/src/modules/department-managers/department-managers.controller.ts,no,48,8,createManager,0,0,2,0,0,0,0,0,
+apps/api/src/modules/longreads/refresh-assessment-exercises.ts,no,48,38,refreshPublishedAssessmentExercises,0,0,14,1,2,0,0,1,params>5
+apps/api/src/modules/reports/report-config.ts,yes,48,19,progressQueryFromConfig,0,0,6,0,1,0,0,0,
+apps/web/src/features/admin-checklist-sessions/ReportVoice.tsx,no,47,13,ReportVoiceProvider,0,0,6,1,1,0,0,2,params>5
+apps/web/src/features/admin-custom-roles/CustomRolesSwitch.tsx,no,47,38,CustomRolesSwitch,0,0,12,0,1,0,0,4,
+apps/web/src/shared/useAsyncData.ts,no,47,42,useAsyncData,0,0,7,0,2,1,0,0,
+apps/api/src/common/device-info.ts,no,47,11,maskIp,0,0,6,0,1,0,0,0,
+apps/api/src/common/startup.ts,no,47,14,toStartupErrorDetails,0,0,3,0,1,0,0,0,
+apps/api/src/modules/auth/password-policy.ts,no,47,18,loadPasswordPolicy,0,0,10,0,2,0,0,0,
+apps/api/src/modules/changelog/changelog.parser.ts,no,47,27,parseChangelog,0,0,9,0,3,0,0,0,
+apps/e2e/fixtures/checklist-transfer.ts,no,47,24,installTransferMocks,0,2,17,0,2,0,0,10,complexity>15
+apps/web/src/app/ManagerAssessmentsPage.tsx,no,46,34,ManagerAssessmentsPage,0,0,7,0,1,0,0,3,
+apps/web/src/features/longread-theme/BlockAppearance.tsx,no,46,26,BlockLook,0,1,20,0,1,0,0,1,complexity>15
+apps/web/src/features/longread-theme/templates.ts,no,46,33,buildTemplate,0,1,20,0,1,0,0,3,complexity>15
+apps/web/src/shared/downloadSummaryXlsx.ts,no,46,31,buildSummaryWorkbook,0,0,11,0,2,0,0,2,
+apps/web/src/shared/folders/FolderTree.tsx,no,46,21,FolderBreadcrumbs,0,0,4,0,0,0,0,2,
+apps/api/src/integration/database-test-safety.ts,no,46,37,assertSafeTestDatabase,0,0,9,0,1,0,0,0,
+apps/api/src/modules/course-materials/material-storage-lifecycle.service.ts,no,46,24,cleanup,0,0,8,0,2,0,0,0,
+apps/api/src/modules/longreads/longread-files.controller.ts,no,46,5,upload,0,0,2,0,1,0,0,13,
+apps/e2e/fixtures/user-profile.ts,no,46,35,installUserProfileMocks,0,2,21,0,2,0,0,5,complexity>15
+scripts/check-knip.mjs,no,46,4,(anon),0,0,1,0,0,0,0,0,
+apps/web/src/app/App.tsx,no,45,26,App,0,0,3,0,0,0,0,0,
+apps/web/src/app/SheetAnalyticsExport.tsx,no,45,32,SheetAnalyticsExport,0,0,7,0,3,0,0,1,
+apps/web/src/app/assessment-builder/EditorPresence.tsx,no,45,31,EditorPresence,0,0,5,0,1,0,0,1,
+apps/web/src/app/reports/PeriodSelect.tsx,yes,45,32,PeriodSelect,0,0,12,0,0,0,0,4,
+apps/web/src/features/admin-custom-roles/RoleAssignments.tsx,no,45,33,RoleAssignments,0,0,9,0,1,0,0,5,
+apps/web/src/features/longread-files/ImagePick.tsx,no,45,25,UploadedPicker,0,0,12,0,1,0,0,8,
+apps/web/src/shared/downloadCsv.ts,no,45,27,downloadXlsxFile,0,0,3,0,1,0,0,0,
+apps/api/src/modules/assignments/assignments.schemas.ts,no,45,1,(anon),0,0,2,0,0,0,0,0,
+apps/api/src/modules/background-jobs/background-job.backend.ts,no,45,9,toBackgroundJob,0,0,3,0,0,0,0,0,
+apps/api/src/modules/checklists/checklist-deadline.worker.ts,no,45,15,onModuleInit,0,0,3,0,2,0,0,0,
+apps/api/src/modules/longreads/longread-overview.controller.ts,yes,45,6,getOverview,0,0,1,0,0,0,0,0,
+apps/api/src/modules/notifications/notifications.controller.ts,no,45,11,listNotifications,0,0,1,0,0,0,0,0,
+apps/api/src/modules/org-structure-admin/org-structure-admin.controller.ts,no,45,9,preview,0,0,2,0,1,0,0,0,
+apps/e2e/fixtures/employee-card.ts,no,45,24,installEmployeeCardMocks,0,2,16,0,2,0,0,4,complexity>15
+packages/shared/src/longread-progress.ts,no,45,7,publicLongreadProgress,0,0,3,0,0,0,0,5,
+apps/web/src/app/admin-departments/DepartmentPlaceFields.tsx,yes,44,20,DepartmentPlaceFields,0,0,3,0,1,0,0,1,
+apps/web/src/features/admin-checklist-sessions/ChecklistSummaryExport.tsx,no,44,36,ChecklistSummaryExport,0,1,20,0,2,0,0,2,complexity>15
+apps/web/src/features/longread-library/LongreadCatalog.tsx,no,44,36,LongreadCatalog,0,0,9,0,1,0,0,1,
+apps/web/src/features/user-fields/CustomFieldInputs.tsx,no,44,30,CustomFieldInputs,0,0,11,0,2,0,0,2,
+apps/web/src/shared/api/certificates.ts,no,44,15,issueCertificate,0,0,2,0,1,0,0,0,
+apps/api/src/common/voice-policy.ts,no,44,13,loadVoicePolicy,0,0,6,0,0,0,0,1,
+apps/api/src/modules/auth/effective-permissions.loader.ts,no,44,15,loadEffectivePermissions,0,0,2,0,1,0,0,0,
+apps/api/src/modules/org-external-references/org-external-references.controller.ts,no,44,8,create,0,0,2,0,0,0,0,0,
+apps/api/src/modules/users/user-import.ts,no,44,9,lookupImportDepartment,0,0,5,0,1,0,0,0,
+packages/shared/src/assessment-presentation.ts,no,44,10,assessmentAccentContrast,0,0,3,0,0,0,0,0,
+apps/web/src/app/assessment-builder/AssessmentListResults.tsx,no,43,33,AssessmentListResults,0,0,12,0,1,0,0,4,
+apps/web/src/app/assessment-builder/StandaloneAssessmentResults.tsx,no,43,34,StandaloneAssessmentResults,0,1,19,0,0,0,0,1,complexity>15
+apps/web/src/features/longread-reader/PreviewToolbar.tsx,no,43,28,PreviewToolbar,0,0,9,0,1,0,0,6,
+apps/web/src/shared/levelPaint.ts,no,43,7,luminance,0,0,3,0,1,0,0,0,
+apps/api/src/modules/ai/ai.providers.ts,no,43,17,createAiProvider,0,0,7,0,2,0,0,0,
+apps/api/src/modules/org-external-references/org-external-references.schemas.ts,no,43,1,(anon),0,0,1,0,0,0,0,0,
+apps/e2e/fixtures/assessment-typed-compat.ts,no,43,38,openTypedAssessment,0,2,27,0,1,0,0,9,complexity>15
+apps/web/src/app/PinnedChecklistTiles.tsx,no,42,27,PinnedChecklistTiles,0,0,2,0,1,0,0,1,
+apps/web/src/app/checklistConductOverview.ts,no,42,8,conductAnswerState,0,0,11,0,1,0,0,2,
+apps/web/src/features/longread-reader/previewPrefs.ts,no,42,11,usePreviewPrefs,0,0,5,0,1,0,0,0,
+apps/web/src/shared/api/customRoles.ts,no,42,2,createCustomRole,0,0,1,0,0,0,0,0,
+apps/web/src/shared/useProtectedImage.ts,no,42,31,useProtectedImage,0,0,7,0,1,1,0,0,
+apps/api/src/common/mail/brevo.ts,no,42,18,sendBrevoEmail,0,0,4,0,1,0,0,0,
+apps/api/src/common/mail/smtp.ts,no,42,24,sendSmtpEmail,0,0,11,0,2,0,0,0,
+apps/api/src/modules/background-jobs/disabled-background-job.backend.ts,no,42,10,enqueue,0,0,1,0,0,0,0,0,
+apps/api/src/modules/checklists/checklist-observer-deactivation.ts,no,42,21,notifyObserverDeactivated,0,0,3,0,2,0,0,0,
+apps/api/src/modules/longreads/longread-document-ref.ts,no,42,11,documentWhere,0,0,3,0,1,0,0,0,
+apps/api/src/modules/longreads/longreads.module.ts,no,42,0,,0,0,0,0,0,0,0,2,
+apps/web/src/app/AdminDashboardPage.tsx,no,41,31,AdminDashboardPage,0,0,5,0,0,0,0,1,
+apps/web/src/app/admin-results/model.ts,yes,41,12,needHelp,0,0,9,0,2,0,0,1,
+apps/web/src/features/admin-checklists/folders.ts,no,41,11,folderErrorMessage,0,0,9,0,2,0,0,5,
+apps/web/src/features/ai-assist/AiDraftButton.tsx,no,41,27,AiDraftButton,0,0,9,0,1,0,0,0,
+apps/web/src/features/checklist-feedback/FeedbackFields.tsx,no,41,21,FeedbackFields,0,2,20,0,0,0,0,10,complexity>15
+apps/web/src/shared/api/escalation.ts,yes,41,1,json,0,0,1,0,0,0,0,6,
+apps/api/src/modules/users/profile.schemas.ts,no,41,8,isTimeZone,0,0,2,0,1,1,0,0,
+apps/e2e/fixtures/scale-library.ts,no,41,33,scaleLibraryServer,0,3,26,0,2,0,0,7,complexity>15
+apps/web/src/features/admin-users/BulkUserBar.tsx,no,40,28,BulkUserBar,0,0,10,0,0,0,0,2,
+apps/web/src/features/longread-editor/PublishDialog.tsx,no,40,32,PublishDialog,0,1,16,0,1,0,0,6,complexity>15
+apps/api/src/modules/auth/account-switch.ts,yes,40,26,ensureIdentityUser,0,0,5,0,2,0,0,0,
+apps/api/src/modules/changelog/changelog.service.ts,no,40,12,list,0,0,4,0,2,0,0,0,
+apps/api/src/modules/employee-card/employee-card.ts,no,40,5,visibleBlocks,0,0,4,0,1,0,0,1,
+apps/e2e/fixtures/longread-entrypoints.ts,no,40,35,openLongreadEntrypoints,0,3,18,0,3,0,0,4,complexity>15
+apps/web/src/app/ManagerLongreadsPage.tsx,no,39,25,ManagerLongreadsPage,0,0,3,0,1,0,0,3,
+apps/web/src/app/PinnedChecklistStartButton.tsx,no,39,26,PinnedChecklistStartButton,0,0,6,0,1,0,0,0,
+apps/web/src/shared/api/userFields.ts,no,39,1,listUserFields,0,0,1,0,0,0,0,2,
+apps/api/src/modules/auth/login-journal.ts,no,39,11,purgeLoginEvents,0,0,3,0,1,0,0,0,
+apps/api/src/modules/checklists/checklist-item-note.ts,no,39,9,isNoteOffered,0,0,10,0,2,0,0,0,
+apps/e2e/fixtures/look-ai.ts,yes,39,31,installLookAiMocks,0,0,14,0,2,0,0,6,
+scripts/docs-staleness.mjs,no,39,13,staleDocuments,0,0,4,0,2,0,0,0,
+scripts/validate-security-waivers.mjs,no,39,1,(anon),0,0,1,0,0,0,0,0,
+apps/web/src/app/ChecklistConductOverview.tsx,no,38,31,ChecklistConductOverview,0,0,9,0,0,0,0,4,
+apps/web/src/app/CourseAnalyticsPages.tsx,no,38,7,AdminLayout,0,0,1,0,0,0,0,0,
+apps/web/src/app/admin-assignments/AssignmentsByCourse.tsx,yes,38,25,AssignmentsByCourse,0,0,2,0,1,0,0,4,
+apps/web/src/shared/api/employeeCard.ts,no,38,4,loadEmployeeCardPhoto,0,0,2,0,0,0,0,4,
+apps/web/src/shared/api/materialLibrary.ts,no,38,3,listMaterialLibrary,0,0,2,0,0,0,0,0,
+apps/web/src/shared/checklistAccess.tsx,no,38,9,ChecklistAccessBadge,0,0,3,0,1,0,0,1,
+apps/api/src/common/seeded-shuffle.ts,no,38,11,seededShuffle,0,0,2,0,1,0,0,0,
+apps/api/src/common/telemetry/telemetry-context.ts,no,38,7,createTelemetryContextMiddleware,0,0,4,0,0,0,0,0,
+apps/api/src/modules/certificates/certificate-expiry.scheduler.ts,yes,38,8,run,0,0,4,0,2,0,0,1,
+apps/api/src/modules/checklists/checklists.module.ts,no,38,0,,0,0,0,0,0,0,0,0,
+apps/e2e/fixtures/isolated-test.ts,no,38,8,isolatedUser,0,0,1,0,0,0,0,0,
+apps/e2e/fixtures/user-archive.ts,no,38,28,installUserArchiveMocks,0,0,10,0,1,0,0,4,
+apps/web/src/app/routes/PublicRoutes.tsx,no,37,18,PublicRoutes,0,0,1,0,0,0,0,0,
+apps/web/src/features/longread-exercises/answer-text.ts,no,37,14,ownAnswerText,0,1,21,0,2,0,0,8,complexity>15
+apps/api/src/modules/workplaces/workplaces.schemas.ts,yes,37,1,pointIsWhole,0,0,3,0,0,0,0,1,
+apps/e2e/fixtures/user-fields.ts,no,37,26,installUserFieldsMocks,0,0,10,0,1,0,0,4,
+apps/web/src/app/LogoutButton.tsx,no,36,29,LogoutButton,0,0,4,0,1,0,0,0,
+apps/web/src/app/routes/ManagerRoutes.tsx,no,36,20,ManagerRoutes,0,0,1,0,0,0,0,1,
+apps/web/src/features/admin-users/mappers.ts,no,36,18,toCreateUserPayload,0,0,9,0,0,0,0,0,
+apps/web/src/features/longread-visual/editorParts.tsx,no,36,12,Row,0,0,3,0,0,0,0,4,
+apps/web/src/shared/SideDrawer.tsx,yes,36,15,SideDrawer,0,0,3,0,0,0,0,0,
+apps/web/src/shared/api/assignments.ts,no,36,6,createAssignment,0,0,2,0,0,0,0,0,
+apps/web/src/shared/libraryCards/ObjectCoverDialog.tsx,yes,36,27,ObjectCoverDialog,0,0,3,0,1,0,0,1,
+apps/web/src/shared/libraryCards/useObjectCovers.ts,yes,36,19,useObjectCovers,0,0,5,0,1,0,0,1,
+apps/api/src/common/logger/redact-paths.ts,no,36,9,redactAnalyticsFilters,0,0,4,0,1,0,0,0,
+apps/api/src/modules/background-jobs/background-jobs.types.ts,no,36,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/course-access/course-access.guard.ts,no,36,18,canActivate,0,0,13,0,3,0,0,0,
+apps/api/src/modules/longreads/longread-interactions.schemas.ts,no,36,0,,0,0,0,0,0,0,0,0,
+apps/e2e/fixtures/badge.ts,no,36,22,installBadgeMocks,0,0,15,0,2,0,0,1,
+apps/web/src/app/checklistDeadline.ts,no,35,14,getChecklistDeadlineState,0,0,8,0,1,0,0,0,
+apps/web/src/features/admin-checklist-sessions/SessionEmployeeImport.tsx,no,35,12,SessionEmployeeImport,0,0,6,0,2,0,0,4,
+apps/web/src/features/admin-users/ArchiveUserDialog.tsx,no,35,26,ArchiveUserDialog,0,0,14,0,2,0,0,3,
+apps/web/src/features/admin-users/exportUsers.ts,no,35,10,exportRows,0,0,5,0,2,0,0,1,
+apps/web/src/features/longread-offline/sync.ts,no,35,28,syncOfflineProgress,0,0,12,0,3,0,0,0,
+apps/web/src/features/longread-visual/model.ts,no,35,16,newVisualContent,0,0,13,0,1,0,0,5,
+apps/api/src/common/observability/metrics.controller.ts,no,35,11,scrape,0,0,3,0,1,0,0,0,
+apps/api/src/common/temporary-password.ts,no,35,16,generateTemporaryPassword,0,0,7,0,2,0,0,1,
+apps/api/src/modules/auth/access-scope.ts,no,35,3,markRequestScope,0,0,1,0,0,0,0,0,
+apps/api/src/modules/notifications/escalation.scheduler.ts,yes,35,8,run,0,0,3,0,2,0,0,0,
+apps/api/src/modules/reports/report-schedule.scheduler.ts,yes,35,8,run,0,0,3,0,2,0,0,0,
+apps/web/src/app/ProfilePage.tsx,no,34,19,ProfilePage,0,0,6,0,1,0,0,2,
+apps/web/src/app/materials/MaterialMetadataForm.tsx,no,34,28,MaterialMetadataForm,0,0,2,0,0,0,0,0,
+apps/web/src/features/workplaces/geoProject.ts,yes,34,20,project,0,0,3,0,0,0,0,0,
+apps/web/src/shared/InstallHint.tsx,no,34,27,InstallHint,0,0,8,0,1,0,0,1,
+apps/web/src/shared/folders/FolderCreateMenu.tsx,no,34,23,FolderCreateMenu,0,0,3,0,0,0,0,1,
+apps/web/src/shared/formValidation.ts,no,34,11,validateRequiredFields,0,0,3,0,2,0,0,0,
+apps/api/src/common/assessment-policy.ts,no,34,11,effectiveAssessmentResult,0,0,6,0,1,0,0,0,
+apps/api/src/modules/ai/ai.provider.ts,no,34,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/library-folders/library-folders.schemas.ts,no,34,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/material-projects/material-projects.schemas.ts,yes,34,1,(anon),0,0,2,0,0,0,0,0,
+apps/api/src/modules/org-structure-admin/org-snapshots.diff.ts,yes,34,29,diffOrgTree,0,0,14,0,2,0,0,0,
+apps/api/src/modules/positions/positions.schemas.ts,no,34,0,,0,0,0,0,0,0,0,0,
+apps/web/src/features/longread-files/problem.ts,no,33,14,rejectionProblem,0,0,11,0,1,0,0,2,
+apps/web/src/features/longread-theme/model.ts,no,33,10,themeProps,0,0,9,0,1,0,0,2,
+apps/web/src/shared/api/learnerDashboard.ts,no,33,3,getLearnerDashboardSummary,0,0,1,0,0,0,0,0,
+apps/web/src/shared/asyncData.ts,no,33,9,toAsyncDataErrorState,0,0,6,0,1,0,0,0,
+apps/api/src/common/api-response.ts,no,33,19,createApiErrorResponse,0,0,2,0,0,0,0,0,
+apps/api/src/modules/auth/kiosk-finish.interceptor.ts,no,33,13,intercept,0,0,5,0,1,0,0,0,
+apps/api/src/modules/auth/public.ts,no,33,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/department-memberships/department-memberships.schemas.ts,no,33,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/health/redis-health.service.ts,no,33,6,checkReadiness,0,0,4,0,1,0,0,0,
+apps/web/src/app/routes/MentorRoutes.tsx,no,32,17,MentorRoutes,0,0,1,0,0,0,0,2,
+apps/web/src/shared/api/accounts.ts,yes,32,1,json,0,0,1,0,0,0,0,5,
+apps/web/src/shared/sidebarCollapse.tsx,no,32,10,useSidebarCollapsed,0,0,4,0,1,0,0,0,
+apps/api/src/common/assessment-frozen.ts,no,32,5,publicAttemptContext,0,0,2,0,0,0,0,5,
+apps/api/src/common/observability/tracing.ts,no,32,17,startTracing,0,0,4,0,1,0,0,0,
+apps/api/src/modules/audit-log/audit-log.controller.ts,no,32,6,list,0,0,1,0,0,0,0,0,
+apps/api/src/modules/auth/passwords.ts,no,32,16,verifyPassword,0,0,5,0,1,0,0,0,
+apps/api/src/modules/object-access/object-access.schemas.ts,yes,32,0,,0,0,0,0,0,0,0,1,
+apps/e2e/fixtures/identity-activation.ts,no,32,23,installIdentityMocks,0,0,11,0,2,0,0,2,
+apps/web/src/app/SheetAnalyticsParts.tsx,no,31,23,ScaleLevelBars,0,0,11,0,0,0,0,5,
+apps/web/src/app/checklistItemNote.ts,no,31,9,isNoteOffered,0,0,11,0,1,0,0,0,
+apps/web/src/features/admin-users/DeactivateUserDialog.tsx,no,31,22,DeactivateUserDialog,0,0,5,0,0,0,0,2,
+apps/web/src/features/longread-editor/BlockPreview.tsx,no,31,14,ListPreview,0,0,12,0,1,0,0,1,
+apps/web/src/shared/api/longreadOverview.ts,yes,31,4,getLongreadOverview,0,0,1,0,0,0,0,2,
+apps/web/src/shared/folders/folderDrag.ts,no,31,24,folderDrag,0,0,3,0,1,0,0,0,
+apps/api/src/integration/longread-files.fixtures.ts,no,31,13,mediaContainer,0,0,5,0,1,0,0,5,
+apps/api/src/modules/notifications/escalation.schemas.ts,yes,31,1,(anon),0,0,1,0,0,0,0,1,
+apps/api/src/modules/position-courses/position-courses.schemas.ts,no,31,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/reports/bi-public.controller.ts,yes,31,17,exportDataset,0,0,2,0,1,0,0,0,
+apps/e2e/fixtures/users-import.ts,no,31,21,installUsersImportMocks,0,0,11,0,1,0,0,4,
+apps/web/src/app/ChecklistDeadlineMeta.tsx,no,30,26,ChecklistDeadlineMeta,0,0,8,0,1,0,0,0,
+apps/web/src/app/ForbiddenPage.tsx,no,30,26,ForbiddenPage,0,0,1,0,0,0,0,0,
+apps/web/src/app/NotFoundPage.tsx,no,30,26,NotFoundPage,0,0,1,0,0,0,0,0,
+apps/web/src/features/longread-media/posterFrame.ts,no,30,25,uploadPosterFrame,0,0,6,0,2,0,0,0,
+apps/web/src/features/longread-motion/MotionFields.tsx,no,30,23,MotionFields,0,0,3,0,0,0,0,1,
+apps/web/src/features/longread-motion/model.ts,no,30,7,motionBlocked,0,0,7,0,2,0,0,0,
+apps/web/src/shared/lookDocument.ts,yes,30,18,parseLook,0,0,13,0,2,0,0,0,
+apps/api/src/modules/accounts/accounts.slug.ts,yes,30,14,spaceSlug,0,0,13,0,4,0,0,1,
+apps/api/src/modules/auth/password-changed-mail.ts,no,30,5,buildPasswordChangedMail,0,0,1,0,0,0,0,3,
+apps/api/src/modules/longreads/longread-file-cleanup.service.ts,no,30,22,cleanup,0,0,10,0,2,0,0,3,
+apps/api/src/modules/longreads/longread-image-animation.ts,no,30,27,isAnimatedLongreadImage,0,1,16,0,3,0,0,0,complexity>15
+apps/web/src/app/materials/useMaterialMutations.ts,no,29,13,useMaterialMutations,0,0,1,0,0,0,0,0,
+apps/web/src/features/badge/CardViewsCard.tsx,no,29,21,CardViewsCard,0,0,9,0,1,0,0,1,
+apps/web/src/features/workplaces/useWorkplaceTargets.ts,yes,29,15,useWorkplaceChoices,0,0,3,0,0,0,0,0,
+apps/web/src/shared/api/assignmentActions.ts,yes,29,13,sendAssignmentReminders,0,0,2,0,1,0,0,0,
+apps/web/src/shared/api/objectAccess.ts,yes,29,2,setObjectAccess,0,0,2,0,0,0,0,2,
+apps/web/src/shared/apiErrorFeedback.ts,no,29,19,getLoginErrorMessage,0,0,6,0,1,0,0,0,
+apps/api/src/common/mail/mailer.ts,no,29,16,sendMail,0,0,5,0,3,0,0,0,
+apps/api/src/modules/assessments/assessments.module.ts,no,29,0,,0,0,0,0,0,0,0,2,
+apps/api/src/modules/auth/login-locked-mail.ts,no,29,4,buildLoginLockedMail,0,0,1,0,0,0,0,3,
+apps/api/src/modules/auth/qr-login-mail.ts,no,29,4,buildQrLoginMail,0,0,1,0,0,0,0,3,
+apps/api/src/modules/longreads/longread-editor-leases.ts,no,29,5,assertNoForeignLeases,0,0,2,0,1,0,0,0,
+apps/e2e/fixtures/checklist-numbering.ts,no,29,13,openNumberingEditor,0,0,3,0,1,0,0,0,
+apps/web/src/features/admin-users/bulkActions.ts,no,28,6,countMatching,0,0,3,0,1,0,0,1,
+apps/web/src/features/helper/HelperButtons.tsx,yes,28,14,HelperButtons,0,0,3,0,0,0,0,4,
+apps/web/src/shared/notifications.ts,no,28,6,describeNotification,0,0,3,0,0,0,0,0,
+apps/web/src/shared/viewAs.ts,yes,28,10,readViewAs,0,0,8,0,2,0,0,0,
+apps/api/src/common/login-protection.ts,no,28,8,loadLoginProtection,0,0,2,0,1,0,0,1,
+apps/api/src/common/mail/resend.ts,no,28,12,sendResendEmail,0,0,2,0,1,0,0,0,
+apps/api/src/modules/ai/ai-redact.ts,yes,28,11,redactPhones,0,0,6,0,1,0,0,1,
+apps/api/src/modules/manager/manager.controller.ts,no,28,6,sendOverdueReminders,0,0,1,0,0,0,0,0,
+apps/api/src/modules/users/profile-photo.ts,no,28,12,processProfilePhoto,0,0,2,0,1,0,0,0,
+apps/web/src/app/LearnerLongreadPage.tsx,no,27,13,LearnerLongreadPage,0,0,4,0,1,0,0,2,
+apps/web/src/features/appearance/FileButton.tsx,no,27,19,FileButton,0,0,3,0,1,0,0,2,
+apps/web/src/features/badge/badgeToken.ts,no,27,9,createQrDetector,0,0,3,0,1,0,0,0,
+apps/web/src/features/checklist-feedback/OrderedList.tsx,no,27,20,OrderedList,0,0,6,0,1,0,0,5,
+apps/web/src/main.tsx,no,27,0,,0,0,0,0,0,0,0,0,
+apps/web/src/shared/api/badge.ts,no,27,2,saveBadgePolicy,0,0,2,0,0,0,0,3,
+apps/api/src/modules/checklists/checklist-learner-result.ts,no,27,10,presentLearnerInstance,0,0,9,0,1,0,0,0,
+apps/e2e/fixtures/checklist-learner-result.ts,no,27,11,finishResultPreview,0,0,2,0,1,0,0,0,
+apps/web/src/app/assessment-builder/AssessmentFolderNavigation.tsx,no,26,14,AssessmentFolderNavigation,0,0,2,0,1,0,0,1,
+apps/web/src/app/manager-reports/model.ts,no,26,11,buildManagerReport,0,0,4,0,0,0,0,0,
+apps/web/src/app/materials/fileValidation.ts,no,26,8,validateMaterialFile,0,0,4,0,1,0,0,0,
+apps/web/src/features/course-cover/courseModules.ts,yes,26,10,groupModules,0,0,5,0,2,0,0,0,
+apps/web/src/features/longread-progress/ContinueEditor.tsx,no,26,22,ContinueEditor,0,0,9,0,1,0,0,6,
+apps/web/src/shared/AdminStatusSelect.tsx,no,26,17,AdminStatusSelect,0,0,2,0,0,0,0,0,
+apps/web/src/shared/DeviceSessionList.tsx,no,26,17,DeviceSessionList,0,0,6,0,0,0,0,2,
+apps/web/src/shared/formatDate.ts,no,26,12,formatNullableDate,0,0,2,0,1,0,0,0,
+apps/api/src/modules/assignment-rules/assignment-rules.schemas.ts,yes,26,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/checklists/checklist-pdf-align.ts,no,26,15,alignLine,0,1,17,0,1,0,0,0,complexity>15
+apps/api/src/modules/custom-roles/custom-roles.schemas.ts,no,26,0,,0,0,0,0,0,0,0,1,
+apps/api/src/modules/department-managers/department-managers.schemas.ts,no,26,1,(anon),0,0,2,0,0,0,0,0,
+apps/api/src/modules/reporting-lines/reporting-lines.schemas.ts,no,26,1,(anon),0,0,1,0,0,0,0,0,
+apps/web/src/app/navigationPolicy.ts,no,25,18,canAccessPath,0,0,12,0,1,0,0,0,
+apps/web/src/features/longread-exercises/question-author-model.ts,no,25,15,emptyQuestionDefinition,0,0,3,0,1,0,0,3,
+apps/web/src/features/longread-theme/FontFaces.tsx,no,25,8,ThemeFontFaces,0,0,5,0,1,0,0,0,
+packages/shared/src/assessment-policy.ts,no,25,3,requiresLockedAnswers,0,0,3,0,0,0,0,0,
+packages/shared/src/org-look.ts,yes,25,0,,0,0,0,0,0,0,0,0,
+apps/web/src/app/InstructorChecklistSessionConductPage.tsx,no,24,12,InstructorChecklistSessionConductPage,0,0,1,0,0,0,0,0,
+apps/web/src/features/helper/AskHelperDialog.tsx,yes,24,16,AskHelperDialog,0,0,4,0,0,0,0,1,
+apps/web/src/shared/api/notifications.ts,no,24,5,markNotificationAsRead,0,0,1,0,0,0,0,0,
+apps/api/src/common/employee-card.ts,no,24,5,loadEmployeeCardBlocks,0,0,2,0,0,0,0,0,
+apps/api/src/modules/assessment-attempts/assessment-attempts.module.ts,no,24,0,,0,0,0,0,0,0,0,1,
+apps/api/src/modules/course-materials/material-malware-scan.controller.ts,no,24,7,applyResult,0,0,1,0,0,0,0,0,
+apps/api/src/modules/progress/progress.schemas.ts,no,24,1,(anon),0,0,1,0,0,0,0,0,
+apps/api/src/modules/reports/reports.module.ts,no,24,0,,0,0,0,0,0,0,0,0,
+apps/web/src/app/ForcedPasswordChange.tsx,no,23,15,ForcedPasswordChange,0,0,1,0,0,0,0,0,
+apps/web/src/app/course-builder/model.ts,no,23,6,validateLessonForm,0,0,3,0,1,0,0,0,
+apps/web/src/shared/libraryCards/LibraryItemCard.tsx,yes,23,16,LibraryItemCard,0,0,6,0,0,0,0,1,
+apps/api/src/modules/workplaces/geo-distance.ts,yes,23,6,distanceMeters,0,0,4,0,1,0,0,0,
+apps/e2e/fixtures/admin-login.ts,yes,23,16,loginAsDemoAdmin,0,0,4,0,3,0,0,0,
+packages/shared/src/helper.ts,yes,23,0,,0,0,0,0,0,0,0,1,
+apps/web/src/app/AdminLongreadsAnalyticsPage.tsx,yes,22,14,AdminLongreadsAnalyticsPage,0,0,1,0,0,0,0,2,
+apps/web/src/features/longread-editor/PublishWarnings.tsx,no,22,15,PublishWarnings,0,0,7,0,1,0,0,1,
+apps/web/src/shared/api/changelog.ts,no,22,4,changelogLanguage,0,0,5,0,0,0,0,0,
+apps/api/src/modules/assessment-attempts/attempt-scope.ts,no,22,11,attemptScope,0,0,3,0,0,0,0,0,
+apps/api/src/modules/background-jobs/background-jobs.module.ts,no,22,3,useFactory,0,0,2,0,0,0,0,0,
+apps/api/src/modules/course-materials/builtin-malware-check.ts,no,22,3,executableContent,0,0,3,0,0,0,0,1,
+apps/api/src/scripts/session-cleanup.ts,no,22,0,,0,0,0,0,0,0,0,0,
+apps/web/src/features/admin-users/useUserCounts.ts,yes,21,12,useUserCounts,0,0,3,0,1,0,0,1,
+apps/web/src/features/ai-assist/useAiFeature.ts,no,21,9,useAiFeature,0,0,4,0,1,0,0,0,
+apps/web/src/shared/useOrgDictation.ts,no,21,12,useOrgDictation,0,0,4,0,1,0,0,0,
+apps/api/src/modules/course-materials/course-materials.module.ts,no,21,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/employee-card/employee-card.schemas.ts,no,21,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/longreads/longread-access.schemas.ts,no,21,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/users/telegram-webhook.controller.ts,no,21,8,receive,0,0,2,0,1,0,0,0,
+apps/api/src/modules/users/users.module.ts,no,21,0,,0,0,0,0,0,0,0,0,
+apps/web/src/app/LongreadAnalyticsPage.tsx,no,20,10,LongreadAnalyticsPage,0,0,6,0,1,0,0,2,
+apps/web/src/features/user-fields/useUserFieldViews.ts,no,20,11,useUserFieldViews,0,0,4,0,1,0,0,0,
+apps/web/src/features/view-as/ViewAsBanner.tsx,yes,20,13,ViewAsBanner,0,0,3,0,1,0,0,0,
+apps/api/src/common/badge.ts,no,20,4,loadBadgePolicy,0,0,3,0,0,0,0,0,
+apps/api/src/modules/auth/auth.module.ts,no,20,0,,0,0,0,0,0,0,0,1,
+apps/api/src/modules/auth/inspector-routes.ts,no,20,5,isInspectorRoute,0,0,3,0,0,0,0,1,
+apps/api/src/modules/checklists/checklist-default-scale.ts,no,20,10,defaultScaleDefinition,0,0,4,0,0,0,0,0,
+apps/api/src/modules/checklists/checklist-observer-eligibility.ts,no,20,9,eligibleObserverScope,0,0,3,0,0,0,0,1,
+apps/api/src/modules/custom-roles/me-permissions.controller.ts,no,20,6,permissions,0,0,1,0,0,0,0,0,
+apps/api/src/modules/longreads/longread-metric-block.ts,no,20,6,metricBlockId,0,0,4,0,1,0,0,0,
+apps/e2e/fixtures/spaces.ts,yes,20,13,installSpacesMocks,0,0,6,0,1,0,0,4,
+packages/shared/src/checklist-numbering.ts,no,20,13,checklistNumbers,0,0,6,0,1,0,0,1,
+apps/web/src/app/AdminAiPage.tsx,no,19,12,AdminAiPage,0,0,1,0,0,0,0,0,
+apps/web/src/app/AdminChecklistAnalyticsPage.tsx,no,19,9,AnalyticsLayout,0,0,1,0,0,0,0,0,
+apps/web/src/shared/AppearanceBlock.tsx,no,19,5,AppearanceBlock,0,0,3,0,1,0,0,1,
+apps/web/src/shared/api/viewAsApi.ts,yes,19,5,openViewAs,0,0,2,0,1,0,0,1,
+apps/web/src/shared/observerLayout.tsx,no,19,9,ObserverPageLayout,0,0,6,0,1,0,0,1,
+apps/api/src/common/qr-login.ts,no,19,8,loadQrLoginPolicy,0,0,2,0,1,0,0,0,
+apps/api/src/modules/assessment-attempts/assessment-attempts.schemas.ts,no,19,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/org-structure-admin/org-structure-admin.schemas.ts,no,19,0,,0,0,0,0,0,0,0,0,
+apps/web/src/app/ObserverChecklistAnalyticsPage.tsx,no,18,3,ObserverAnalyticsLayout,0,0,1,0,0,0,0,0,
+apps/web/src/app/admin-lessons/model.ts,no,18,12,filterLessons,0,0,3,0,0,0,0,0,
+apps/web/src/shared/api/materials.ts,no,18,5,getMaterialDownloadUrl,0,0,1,0,0,0,0,0,
+apps/api/src/modules/changelog/changelog.controller.ts,no,18,5,list,0,0,1,0,0,0,0,0,
+apps/api/src/modules/course-materials/multipart-upload.schemas.ts,no,18,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/employee-card/employee-card.module.ts,no,18,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/learner-dashboard/learner-dashboard.controller.ts,no,18,5,getLearnerDashboard,0,0,1,0,0,0,0,0,
+apps/web/src/features/admin-users/validation.ts,no,17,9,validateUserForm,0,0,6,0,2,0,0,0,
+apps/web/src/shared/guestLabel.ts,no,17,4,guestLabel,0,0,2,0,0,0,0,0,
+apps/api/src/common/no-email.ts,no,17,3,noEmailAddress,0,0,1,0,0,0,0,0,
+apps/api/src/common/soft-delete-slug.ts,no,17,3,releaseSlugOnDelete,0,0,1,0,0,0,0,0,
+apps/api/src/modules/accounts/accounts.schemas.ts,yes,17,1,(anon),0,0,2,0,0,0,0,1,
+apps/api/src/modules/assessment-questions/assessment-questions.module.ts,no,17,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/auth/auth.refresh-tokens.ts,no,17,8,createRefreshToken,0,0,1,0,0,0,0,0,
+apps/api/src/modules/longreads/longread-preview-check.ts,no,17,10,previewCheck,0,0,8,0,2,0,0,1,
+apps/api/src/modules/notifications/notifications.module.ts,no,17,0,,0,0,0,0,0,0,0,0,
+apps/api/src/scripts/material-storage-cleanup.ts,no,17,0,,0,0,0,0,0,0,0,0,
+apps/e2e/fixtures/longread-panel.ts,no,17,5,publishVersion,0,0,2,0,1,0,0,0,
+apps/web/src/features/admin-checklist-sessions/ChecklistSummarySelection.tsx,no,16,7,ChecklistSummarySelection,0,0,2,0,1,0,0,0,
+apps/web/src/shared/PasswordInput.tsx,no,16,11,PasswordInput,0,0,4,0,0,0,0,3,
+apps/web/src/shared/api/ai.ts,no,16,2,requestAnimationDraft,0,0,1,0,0,0,0,0,
+apps/web/src/shared/api/qrLogin.ts,no,16,2,saveQrLoginPolicy,0,0,1,0,0,0,0,0,
+apps/api/src/modules/accounts/accounts.module.ts,yes,16,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/ai/ai.module.ts,no,16,1,useFactory,0,0,1,0,0,0,0,0,
+apps/api/src/modules/audit-log/audit-log.module.ts,no,16,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/audit-log/audit-log.schemas.ts,no,16,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/object-access/object-access.module.ts,yes,16,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/openapi/openapi.controller.ts,no,16,6,getOpenApi,0,0,1,0,0,0,0,0,
+apps/api/src/scripts/migrate-legacy-positions.mapping.ts,no,16,0,,0,0,0,0,0,0,0,0,
+apps/api/src/scripts/migrate-legacy-positions.ts,no,16,1,(anon),0,0,1,0,0,0,0,0,
+apps/web/src/app/admin-department-users/model.ts,no,15,4,membershipCandidatesAvailableToAdd,0,0,2,0,0,0,0,0,
+apps/web/src/shared/AuthorshipNote.tsx,no,15,6,AuthorshipNote,0,0,4,0,1,0,0,0,
+apps/web/src/shared/api/progress.ts,no,15,4,listProgress,0,0,2,0,0,0,0,0,
+apps/web/src/shared/passwordPolicyErrors.ts,no,15,9,passwordViolationMessages,0,0,5,0,1,0,0,1,
+apps/api/src/modules/certificates/certificates.module.ts,no,15,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/courses/courses.module.ts,no,15,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/custom-roles/custom-roles.module.ts,no,15,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/departments/departments.module.ts,no,15,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/health/database-health.service.ts,no,15,4,checkReadiness,0,0,1,0,0,0,0,0,
+apps/api/src/modules/health/health.module.ts,no,15,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/learning-targets/learning-targets.module.ts,no,15,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/org-structure-admin/org-structure-admin.module.ts,no,15,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/positions/positions.module.ts,no,15,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/progress/progress.module.ts,no,15,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/reporting-lines/reporting-lines.module.ts,no,15,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/workplaces/workplaces.module.ts,yes,15,0,,0,0,0,0,0,0,0,0,
+apps/api/src/scripts/positions-legacy-inventory.ts,no,15,1,(anon),0,0,1,0,0,0,0,0,
+apps/api/src/testing/no-user-fields.ts,no,15,1,readValues,0,0,1,0,0,0,0,0,
+apps/e2e/fixtures/checklist-settings-tab.ts,no,15,5,openSettingsTab,0,0,1,0,0,0,0,0,
+apps/web/src/app/ManagerViewSwitch.tsx,no,14,9,ManagerViewSwitch,0,0,3,0,0,0,0,2,
+apps/web/src/app/admin-courses/model.ts,no,14,6,usersAvailableToAdd,0,0,2,0,0,0,0,0,
+apps/web/src/features/admin-checklists/ChecklistCreateMenu.tsx,no,14,8,ChecklistCreateMenu,0,0,1,0,0,0,0,1,
+apps/api/src/database/prisma.service.ts,no,14,3,onModuleInit,0,0,1,0,0,0,0,0,
+apps/api/src/modules/assessments/assessment-folder-access.ts,no,14,5,hiddenFolderIds,0,0,1,0,0,0,0,0,
+apps/api/src/modules/assignments/assignments.module.ts,no,14,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/checklists/checklist-performance-band.ts,no,14,5,performanceBand,0,0,4,0,1,0,0,0,
+apps/api/src/modules/course-access/course-access.module.ts,no,14,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/course-materials/standalone-material.guard.ts,no,14,5,canActivate,0,0,2,0,1,0,0,0,
+apps/api/src/modules/learner-dashboard/learner-dashboard.module.ts,no,14,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/lessons/lessons.module.ts,no,14,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/library-folders/library-folders.module.ts,no,14,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/manager/manager.module.ts,no,14,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/material-projects/material-projects.module.ts,yes,14,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/organizations/organizations.module.ts,no,14,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/position-courses/position-courses.module.ts,no,14,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/user-fields/user-fields.module.ts,no,14,0,,0,0,0,0,0,0,0,0,
+apps/web/src/features/longread-theme/templateBlocks.ts,no,13,7,templateBlocks,0,0,1,0,0,0,0,0,
+apps/web/src/shared/api/voicePolicy.ts,no,13,2,saveVoicePolicy,0,0,1,0,0,0,0,0,
+apps/api/src/common/folder-filter.schema.ts,no,13,4,folderFilterOf,0,0,3,0,0,0,0,0,
+apps/api/src/common/library-folder-check.ts,no,13,5,assertLibraryFolder,0,0,3,0,1,0,0,1,
+apps/api/src/common/pagination.schema.ts,no,13,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/assignment-rules/assignment-rules.module.ts,yes,13,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/auth/organization-scope.ts,no,13,3,OrganizationScope,0,0,1,0,0,0,0,0,
+apps/api/src/modules/changelog/changelog.module.ts,no,13,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/department-managers/department-managers.module.ts,no,13,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/department-memberships/department-memberships.module.ts,no,13,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/departments/public.ts,no,13,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/groups/groups.module.ts,no,13,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/memberships/memberships.module.ts,no,13,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/memberships/memberships.schemas.ts,no,13,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/org-external-references/org-external-references.module.ts,no,13,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/outbox/outbox.types.ts,no,13,0,,0,0,0,0,0,0,0,0,
+apps/api/src/scripts/multipart-upload-cleanup.ts,no,13,0,,0,0,0,0,0,0,0,0,
+apps/e2e/fixtures/analytics-user-fields.ts,no,13,10,installAnalyticsUserFieldMocks,0,0,1,0,0,0,0,0,
+packages/shared/src/schemas/pagination.schema.ts,no,13,0,,0,0,0,0,0,0,0,0,
+apps/web/src/app/course-builder/useCourseBuilderMutations.ts,no,12,8,useCourseBuilderMutations,0,0,1,0,0,0,0,0,
+apps/web/src/shared/learnerRoutes.ts,no,12,3,getCourseHref,0,0,1,0,0,0,0,0,
+apps/api/src/common/assessment-answer-key.ts,no,12,9,publicAnswerKey,0,0,2,0,0,0,0,0,
+apps/api/src/modules/background-jobs/public.ts,no,12,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/course-prerequisites/course-prerequisites.module.ts,yes,12,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/upload/public.ts,no,12,0,,0,0,0,0,0,0,0,1,
+apps/api/src/modules/upload/upload.module.ts,no,12,0,,0,0,0,0,0,0,0,0,
+apps/e2e/fixtures/rich-fill.ts,no,12,5,fillRich,0,0,2,0,0,0,0,0,
+apps/web/src/app/ObserverSessionsBlock.tsx,no,11,5,ObserverSessionsBlock,0,0,1,0,0,0,0,0,
+apps/web/src/features/checklist-feedback/LibrarySwitch.tsx,no,11,7,LibrarySwitch,0,0,3,0,0,0,0,2,
+apps/web/src/features/longread-visual/Picture.tsx,no,11,6,Picture,0,0,8,0,1,0,0,2,
+apps/web/src/features/workplaces/WorkplaceQr.tsx,yes,11,4,WorkplaceQr,0,0,1,0,0,0,0,0,
+apps/web/src/shared/RichText.tsx,no,11,5,RichText,0,0,10,0,0,0,0,2,
+apps/web/src/shared/api/objectCovers.ts,yes,11,2,listObjectCovers,0,0,1,0,0,0,0,0,
+apps/web/src/shared/api/users.ts,no,11,6,listUsers,0,0,2,0,0,0,0,0,
+apps/web/src/shared/folders/FolderBulkActions.tsx,no,11,3,FolderBulkMove,0,0,1,0,0,0,0,1,
+apps/api/src/database/database.module.ts,no,11,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/certificates/certificates.schemas.ts,no,11,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/checklists/public.ts,no,11,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/longreads/longread-embed.ts,no,11,6,resolveLongreadEmbed,0,0,3,0,1,0,0,0,
+apps/web/src/shared/checkField.ts,no,10,0,,0,0,0,0,0,0,0,1,
+apps/web/src/shared/displayLabels.ts,no,10,5,getReadableTitle,0,0,2,0,0,0,0,0,
+apps/api/src/modules/manager/manager.schemas.ts,no,10,0,,0,0,0,0,0,0,0,0,
+apps/api/src/scripts/background-worker.ts,no,10,0,,0,0,0,0,0,0,0,0,
+packages/shared/src/rich-text.ts,no,10,4,richTextSchema,0,0,3,0,0,0,0,0,
+apps/web/src/app/MentorChecklistReviewsPage.tsx,no,9,3,MentorChecklistReviewsPage,0,0,1,0,0,0,0,1,
+apps/web/src/app/reports/download.ts,yes,9,4,saveReportFile,0,0,2,0,1,0,0,0,
+apps/web/src/shared/checklistResultText.ts,no,9,6,checklistResultText,0,0,5,0,1,0,0,0,
+apps/web/src/shared/slugify.ts,no,9,8,slugify,0,0,1,0,0,0,0,0,
+apps/api/src/modules/checklists/checklist-appearance.ts,no,9,4,kindAppearance,0,0,2,0,0,0,0,0,
+apps/api/src/modules/checklists/checklist-observer-defaults.ts,no,9,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/openapi/openapi.module.ts,no,9,0,,0,0,0,0,0,0,0,0,
+apps/web/src/features/longread-library/templateLanguage.ts,no,8,4,templateLanguage,0,0,4,0,0,0,0,0,
+apps/web/src/features/longread-reader/readerInteractionEvent.ts,no,8,3,reportReaderInteraction,0,0,1,0,0,0,0,0,
+apps/web/src/shared/api/memberships.ts,no,8,3,listMemberships,0,0,1,0,0,0,0,0,
+apps/web/src/shared/lessonSlug.ts,no,8,4,lessonSlug,0,0,2,0,0,0,0,0,
+apps/web/src/shared/logout.ts,no,8,4,logout,0,0,1,0,0,0,0,0,
+apps/api/src/common/coded-error.ts,yes,8,3,codedError,0,0,1,0,0,0,0,0,
+apps/api/src/common/observability/observability.module.ts,no,8,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/assessments/assessment-author-scope.ts,no,8,5,assessmentCourseScope,0,0,2,0,0,0,0,0,
+apps/api/src/modules/learning-targets/public.ts,no,8,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/manager-team-scope/public.ts,no,8,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/organization-access-scope/organization-access-scope.module.ts,no,8,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/outbox/outbox.module.ts,no,8,0,,0,0,0,0,0,0,0,0,
+packages/shared/src/constants/roles.ts,no,8,0,,0,0,0,0,0,0,0,0,
+apps/web/src/shared/richTextTest.ts,no,7,3,setRichText,0,0,1,0,0,0,0,0,
+apps/api/src/common/stable-json.ts,no,7,5,stableJson,0,0,5,0,1,0,0,1,
+apps/api/src/modules/assessments/assessment-folder-lock.ts,no,7,3,lockAssessmentFolders,0,0,1,0,0,0,0,0,
+apps/api/src/modules/checklists/checklist-folder-tree.ts,no,7,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/checklists/checklist-session-message.ts,no,7,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/manager-team-scope/manager-team-scope.module.ts,no,7,0,,0,0,0,0,0,0,0,0,
+apps/e2e/playwright.accessibility.config.ts,no,7,0,,0,0,0,0,0,0,0,0,
+packages/shared/src/constants/course-cover.ts,yes,7,0,,0,0,0,0,0,0,0,0,
+apps/web/src/app/checklistPhotoEvidence.ts,no,6,3,hasChecklistPhotoEvidence,0,0,1,0,0,0,0,0,
+apps/web/src/features/admin-checklists/ChecklistItemsEditor.tsx,no,6,3,ChecklistItemsEditor,0,0,1,0,0,0,0,0,
+apps/web/src/features/admin-checklists/ChecklistSettingsForm.tsx,no,6,3,ChecklistSettingsForm,0,0,1,0,0,0,0,0,
+packages/shared/src/constants/locales.ts,no,6,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/auth/auth.lifecycle.ts,no,5,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/longreads/public.ts,no,5,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/user-fields/public.ts,no,5,0,,0,0,0,0,0,0,0,2,
+packages/shared/src/index.ts,no,5,0,,0,0,0,0,0,0,0,0,
+apps/web/src/shared/sortLessons.ts,no,4,3,sortLessons,0,0,2,0,0,0,0,0,
+apps/api/src/modules/assessments/public.ts,no,4,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/course-access/public.ts,no,4,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/course-materials/public.ts,no,4,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/object-access/public.ts,yes,4,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/outbox/public.ts,no,4,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/reporting-lines/public.ts,no,4,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/users/public.ts,no,4,0,,0,0,0,0,0,0,0,0,
+apps/web/src/features/longread-offline/display.ts,no,3,1,formatMiB,0,0,2,0,0,0,0,1,
+apps/web/src/shared/RichDescriptionEditor.tsx,no,3,0,,0,0,0,0,0,0,0,0,
+apps/api/src/common/query-limits.ts,no,3,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/audit-log/public.ts,no,3,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/course-prerequisites/public.ts,yes,3,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/custom-roles/public.ts,no,3,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/department-managers/public.ts,no,3,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/workplaces/public.ts,yes,3,0,,0,0,0,0,0,0,0,0,
+packages/shared/src/constants/folder-colors.ts,no,3,0,,0,0,0,0,0,0,0,0,
+apps/web/src/shared/RichDescription.tsx,no,2,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/ai/public.ts,no,2,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/assignment-rules/public.ts,yes,2,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/groups/public.ts,yes,2,0,,0,0,0,0,0,0,0,0,
+apps/api/src/modules/organization-access-scope/public.ts,no,2,0,,0,0,0,0,0,0,0,0,
