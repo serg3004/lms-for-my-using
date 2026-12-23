@@ -29,5 +29,9 @@ test('organization: dynamic group, competency and structure snapshot', async ({ 
   await page.goto('/admin/org-structure-tools');
   await page.getByLabel('Название снимка').fill(`До изменений ${stamp}`);
   await page.getByRole('button', { name: 'Сохранить снимок' }).click();
-  await expect(page.getByText('Структура не менялась.')).toBeVisible();
+  // Other specs create and move departments of the same organization at the same time, so "nothing changed" is not guaranteed:
+  // what this spec proves is that the snapshot is saved, chosen and compared with the live structure.
+  await expect(page.getByRole('option', { name: new RegExp(`До изменений ${stamp}`) })).toBeAttached();
+  await expect(page.getByRole('heading', { name: 'Что изменилось с тех пор' })).toBeVisible();
+  await expect(page.getByText('Структура не менялась.').or(page.locator('.admin-snapshot-changes'))).toBeVisible();
 });
