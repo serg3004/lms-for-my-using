@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1321 · Changed · План 28: убраны шаги с платными сервисами и чужими аккаунтами
+
+- RU · Из плана 28 по слову владельца убраны шаги 28.16 (копии Railway), 28.18 (выкладка и наблюдение), 28.23 (HRIS, SSO, SCORM), 28.24 (продажи), 28.25 (другие площадки) и 28.26 (ИИ); порядок выполнения обновлён.
+- EN · By the owner's decision, steps 28.16 (Railway backups), 28.18 (release and monitoring), 28.23 (HRIS, SSO, SCORM), 28.24 (sales), 28.25 (other platforms) and 28.26 (AI) were removed from plan 28; the execution order was updated.
+- KK · Иесінің шешімімен 28-жоспардан 28.16 (Railway көшірмелері), 28.18 (шығарылым және бақылау), 28.23 (HRIS, SSO, SCORM), 28.24 (сатылым), 28.25 (басқа алаңдар) және 28.26 (ЖИ) қадамдары алынды; орындау реті жаңартылды.
+- ZH · 根据所有者的决定，从计划28中移除了步骤28.16（Railway备份）、28.18（发布与监控）、28.23（HRIS、SSO、SCORM）、28.24（销售）、28.25（其他平台）和28.26（AI）；执行顺序已更新。
+
 ## PR 1319 · Changed · План 28: часть Б (план V9 и чистота кода)
 
 - RU · В план «Стадия 28» добавлена часть Б: шаги 28.16–28.29 (защита данных, права и изоляция организаций, архитектура, версии курсов, подключения, продажи, площадки, ИИ, замеры, чистота кода), порядок выполнения, разбор плана V9 и замер качества кода. Приложение не меняется.
