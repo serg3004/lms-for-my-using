@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1317 · Changed · План приведения приложения к виду артефакта
+
+- RU · Добавлен план «Стадия 28»: пошаговая сверка всех страниц, ролей, окон и тем с артефактом «Управление обучением». Для пользователей ничего не меняется, изменения придут по шагам плана.
+- EN · Added the "Stage 28" plan: a step-by-step comparison of all pages, roles, dialogs and themes with the "Learning management" reference. Nothing changes for users yet; changes arrive step by step.
+- KK · «28-кезең» жоспары қосылды: барлық беттерді, рөлдерді, терезелер мен тақырыптарды «Оқуды басқару» үлгісімен қадам-қадаммен салыстыру. Қолданушылар үшін әзірге ештеңе өзгермейді.
+- ZH · 新增“第28阶段”计划：将所有页面、角色、对话框和主题与“学习管理”样板逐步对照。目前对用户没有变化，改动将按步骤陆续上线。
+
 ## PR 1315 · Changed · Портал ученика по новому образцу
 
 - RU · Кабинет ученика переделан: общее меню и верхняя панель, «Мой портал» с кольцом прогресса и кнопкой «Продолжить», карточки в «Моих курсах», «Моих тестах» и «Сертификатах», материалы всех курсов с поиском и понятные «Уведомления».
