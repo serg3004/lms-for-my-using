@@ -5,18 +5,22 @@ const INDEX_KEY = 'lms.scroll.index';
 const MAX_SAVED = 60;
 const TRIES = 25;
 
-function read(): Record<string, number> {
+// A Map keeps the address as a key (never as a property name of an object), so a crafted address cannot write a property.
+function read(): Map<string, number> {
   try {
-    const raw = JSON.parse(sessionStorage.getItem(POSITIONS_KEY) ?? '{}') as unknown;
-    return raw && typeof raw === 'object' ? (raw as Record<string, number>) : {};
+    const raw = JSON.parse(sessionStorage.getItem(POSITIONS_KEY) ?? '[]') as unknown;
+    if (!Array.isArray(raw)) return new Map();
+    return new Map(raw.filter((entry): entry is [string, number] => Array.isArray(entry) && typeof entry[0] === 'string' && typeof entry[1] === 'number'));
   } catch {
-    return {};
+    return new Map();
   }
 }
 
-function write(positions: Record<string, number>) {
-  const keys = Object.keys(positions);
-  const kept = keys.length > MAX_SAVED ? Object.fromEntries(keys.slice(-MAX_SAVED).map((key) => [key, positions[key]!])) : positions;
+function remember(address: string, top: number) {
+  const positions = read();
+  positions.delete(address);
+  positions.set(address, top);
+  const kept = [...positions.entries()].slice(-MAX_SAVED);
   try { sessionStorage.setItem(POSITIONS_KEY, JSON.stringify(kept)); } catch { /* the position is just not remembered */ }
 }
 
@@ -43,7 +47,7 @@ export function useScrollRestore(ref: RefObject<HTMLElement | null>, address: st
     const last = readLastIndex();
     if (index !== null) { try { sessionStorage.setItem(INDEX_KEY, String(index)); } catch { /* ignore */ } }
     const wentBack = index !== null && last !== null && index <= last;
-    const wanted = wentBack ? read()[address] ?? 0 : 0;
+    const wanted = wentBack ? read().get(address) ?? 0 : 0;
 
     let tries = 0;
     let timer: number | undefined;
@@ -58,22 +62,14 @@ export function useScrollRestore(ref: RefObject<HTMLElement | null>, address: st
     let pending: number | undefined;
     function save() {
       window.clearTimeout(pending);
-      pending = window.setTimeout(() => {
-        const positions = read();
-        delete positions[address];
-        positions[address] = element!.scrollTop;
-        write(positions);
-      }, 150);
+      pending = window.setTimeout(() => remember(address, element!.scrollTop), 150);
     }
     element.addEventListener('scroll', save, { passive: true });
     return () => {
       window.clearTimeout(timer);
       window.clearTimeout(pending);
       element.removeEventListener('scroll', save);
-      const positions = read();
-      delete positions[address];
-      positions[address] = element.scrollTop;
-      write(positions);
+      remember(address, element.scrollTop);
     };
   }, [ref, address]);
 }
