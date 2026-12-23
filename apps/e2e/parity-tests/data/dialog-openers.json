@@ -1,0 +1,391 @@
+{
+ "acct": {
+  "view": "dashboard",
+  "steps": [
+   "Сменить аккаунт"
+  ]
+ },
+ "acl": {
+  "view": "courses",
+  "steps": [
+   "Действия",
+   "Доступ…"
+  ]
+ },
+ "arule": {
+  "view": "arules",
+  "steps": [
+   "Новое правило"
+  ]
+ },
+ "askai": {
+  "view": "dashboard",
+  "steps": [
+   "Помощник"
+  ]
+ },
+ "assign": {
+  "view": "dashboard",
+  "steps": [
+   "Назначить курс"
+  ]
+ },
+ "cert": {
+  "view": "results",
+  "steps": [
+   "Выдать сертификат"
+  ]
+ },
+ "certv": {
+  "view": "ptcerts",
+  "steps": [
+   "Открыть"
+  ]
+ },
+ "certview": {
+  "view": "results",
+  "steps": [
+   "Сертификаты",
+   "Открыть"
+  ]
+ },
+ "chglog": {
+  "view": "courses",
+  "steps": [
+   "Действия",
+   "История изменений"
+  ]
+ },
+ "cmts": {
+  "view": "courses",
+  "steps": [
+   "Действия",
+   "Комментарии"
+  ]
+ },
+ "comp": {
+  "view": "org",
+  "steps": [
+   "Компетенции",
+   "Новая компетенция"
+  ]
+ },
+ "confirm": {
+  "view": "courses",
+  "steps": [
+   "Действия с папкой",
+   "Удалить папку"
+  ]
+ },
+ "course": {
+  "view": "courses",
+  "steps": [
+   "Создать",
+   "Курс"
+  ]
+ },
+ "cover": {
+  "view": "courses",
+  "steps": [
+   "Действия",
+   "Обложка и иконка"
+  ]
+ },
+ "csv": {
+  "view": "users",
+  "steps": [
+   "Экспорт"
+  ]
+ },
+ "dbname": {
+  "view": "analytics",
+  "steps": [
+   "Новый дашборд"
+  ]
+ },
+ "dep": {
+  "view": "org",
+  "steps": [
+   "Подразделение верхнего уровня"
+  ]
+ },
+ "due": {
+  "view": "assignments",
+  "steps": [
+   "Действия",
+   "Перенести срок"
+  ]
+ },
+ "esnew": {
+  "view": "escal",
+  "steps": [
+   "Новое правило"
+  ]
+ },
+ "ffolder": {
+  "view": "courses",
+  "steps": [
+   "Создать",
+   "Папку…"
+  ]
+ },
+ "fld": {
+  "view": "ufl",
+  "steps": [
+   "Новое поле"
+  ]
+ },
+ "fmove": {
+  "view": "courses",
+  "steps": [
+   "Действия",
+   "Переместить в папку"
+  ]
+ },
+ "folder": {
+  "view": "materials",
+  "steps": [
+   "Создать",
+   "Папку…"
+  ],
+  "note": "В эталоне окно «Новая папка» для материалов открывается только из пустого списка; в демо-данных материалов много, поэтому сверяем по входу «Создать → Папку…»."
+ },
+ "fparent": {
+  "view": "courses",
+  "steps": [
+   "Действия с папкой",
+   "Переместить в папку"
+  ]
+ },
+ "fxset": {
+  "view": "dashboard",
+  "steps": [
+   "Помощник, эффекты и звук"
+  ]
+ },
+ "geoset": {
+  "view": "geomap",
+  "steps": [
+   "Правила геопозиции"
+  ]
+ },
+ "group": {
+  "view": "org",
+  "steps": [
+   "Группы",
+   "Изменить"
+  ]
+ },
+ "import": {
+  "view": "users",
+  "steps": [
+   "Импорт"
+  ]
+ },
+ "keys": {
+  "view": "dashboard",
+  "steps": [
+   {
+    "key": "?"
+   }
+  ]
+ },
+ "lmadd": {
+  "view": "lm",
+  "steps": [
+   "Добавить существующее"
+  ]
+ },
+ "lmitem": {
+  "view": "lm",
+  "steps": [
+   "Создать",
+   "Папка"
+  ]
+ },
+ "lmmem": {
+  "view": "lm",
+  "steps": [
+   "Добавить участников"
+  ]
+ },
+ "lmname": {
+  "view": "lm",
+  "steps": [
+   "Новый проект"
+  ]
+ },
+ "lren": {
+  "view": "st-longread",
+  "steps": [
+   "Создать",
+   "Лонгрид"
+  ]
+ },
+ "material": {
+  "view": "materials",
+  "steps": [
+   "Создать",
+   "Материал"
+  ]
+ },
+ "mmove": {
+  "view": "materials",
+  "steps": [
+   "Список",
+   "Касса",
+   "Действия",
+   "Переместить"
+  ]
+ },
+ "pos": {
+  "view": "pos",
+  "steps": [
+   "Новая должность"
+  ]
+ },
+ "prelock": {
+  "view": "ptcourses",
+  "steps": null,
+  "note": "Окно открывается только когда у курса задано строгое условие «сначала пройти…» и ученик его не выполнил; в демо-данных такого курса нет, вход описывается в шаге 28.3."
+ },
+ "progress": {
+  "view": "assignments",
+  "steps": [
+   "Прогресс"
+  ]
+ },
+ "ptmv": {
+  "view": "ptmats",
+  "steps": [
+   "Положение о безопасности"
+  ]
+ },
+ "rbuild": {
+  "view": "reports",
+  "steps": [
+   "Готовые отчёты",
+   "Сформировать"
+  ]
+ },
+ "report": {
+  "view": "dashboard",
+  "steps": [
+   "Отчёт"
+  ]
+ },
+ "role": {
+  "view": "roles",
+  "steps": [
+   "Создать роль"
+  ]
+ },
+ "rpcols": {
+  "view": "reports",
+  "steps": [
+   "Колонки"
+  ]
+ },
+ "rpname": {
+  "view": "reports",
+  "steps": [
+   "Сохранить вид"
+  ]
+ },
+ "rptsv": {
+  "view": "analytics",
+  "steps": [
+   "Конструктор отчётов",
+   "Сохранить отчёт"
+  ]
+ },
+ "rres": {
+  "view": "reports",
+  "steps": [
+   "Готовые отчёты",
+   "Сформировать",
+   "Сформировать"
+  ]
+ },
+ "rsname": {
+  "view": "reports",
+  "steps": [
+   "Готовые отчёты",
+   "Сформировать",
+   "Сохранить отчёт"
+  ]
+ },
+ "rsnew": {
+  "view": "reports",
+  "steps": [
+   "Новое расписание"
+  ]
+ },
+ "rvw": {
+  "view": "review",
+  "steps": [
+   "Проверить"
+  ]
+ },
+ "spedit": {
+  "view": "spaces",
+  "steps": [
+   "Управление"
+  ]
+ },
+ "spnew": {
+  "view": "spaces",
+  "steps": [
+   "Новое пространство"
+  ]
+ },
+ "svnew": {
+  "view": "users",
+  "steps": [
+   "Сохранить текущий вид"
+  ]
+ },
+ "task": {
+  "view": "tasks",
+  "steps": [
+   "Создать",
+   "Задание"
+  ]
+ },
+ "tour": {
+  "view": "dashboard",
+  "steps": [
+   "Тур за минуту"
+  ]
+ },
+ "user": {
+  "view": "users",
+  "steps": [
+   "Добавить пользователя"
+  ]
+ },
+ "wedit": {
+  "view": "wqr",
+  "steps": [
+   "Новый QR"
+  ]
+ },
+ "wprint": {
+  "view": "wqr",
+  "steps": [
+   "Лист для печати"
+  ]
+ },
+ "wscan": {
+  "view": "wqr",
+  "steps": [
+   "Проверить скан"
+  ]
+ },
+ "xfer": {
+  "view": "org",
+  "steps": [
+   "Перенести сотрудников"
+  ]
+ }
+}

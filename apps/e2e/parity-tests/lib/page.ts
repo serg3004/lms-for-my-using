@@ -1,0 +1,141 @@
+import { readFileSync } from 'node:fs';
+import type { Page } from '@playwright/test';
+import { catalog, measureSource, type Mode, type OpenerStep } from './reference.js';
+
+export const viewportOf = (size: number) => ({ width: size, height: size === 1920 ? 1080 : size === 390 ? 844 : 900 });
+const guarded = new WeakSet<Page>();
+const calm = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';
+
+/** Opens a page of the app the way the reference was shot: fixed clock, no animation, nothing still loading. */
+export async function openApp(page: Page, route: string) {
+  await page.clock.setFixedTime(new Date(catalog.fixedTime));
+  if (!guarded.has(page)) {
+    guarded.add(page);
+    page.on('dialog', (dialog) => void dialog.dismiss());
+  }
+  await page.goto(route);
+  await page.waitForLoadState('networkidle').catch(() => undefined);
+  await page.addStyleTag({ content: calm });
+  await page.locator('main').first().waitFor({ state: 'attached', timeout: 15_000 }).catch(() => undefined);
+  // The page is ready when it shows a 403 or 404 page, or a main part that is no longer a loading placeholder (twice in a row: a placeholder can give way to another).
+  await page
+    .waitForFunction(() => {
+      const done = Boolean(document.querySelector('.forbidden-page, .not-found-page')) || (Boolean(document.querySelector('main')) && !document.querySelector('[aria-busy="true"], .ui-state--loading'));
+      const w = window as unknown as { __parityReady?: number };
+      w.__parityReady = done ? (w.__parityReady ?? 0) + 1 : 0;
+      return w.__parityReady >= 2;
+    }, undefined, { timeout: 10_000, polling: 200 })
+    .catch(() => undefined);
+  await page.waitForTimeout(350);
+}
+
+/** Text of a part of the page: what a person reads plus the names behind icons, hints, placeholders and options. */
+function pageText(page: Page, scope: string): Promise<string> {
+  return page.evaluate((selector) => {
+    const root = document.querySelector(selector) ?? document.body;
+    const parts: string[] = [(root as HTMLElement).innerText];
+    root.querySelectorAll('[aria-label],[title],[placeholder],[alt]').forEach((element) => {
+      for (const name of ['aria-label', 'title', 'placeholder', 'alt']) parts.push(element.getAttribute(name) ?? '');
+    });
+    root.querySelectorAll('option,th,[role=tab],[role=columnheader]').forEach((element) => parts.push(element.textContent ?? ''));
+    return parts.join('\n');
+  }, scope);
+}
+
+export const mainText = (page: Page) => pageText(page, 'main, [role=main]');
+export const dialogText = (page: Page) => pageText(page, '[role=dialog], dialog[open]');
+
+/** The state of a route: found, not found (404 page) or forbidden (403 page). */
+export function routeState(page: Page): Promise<'ok' | 'notFound' | 'forbidden'> {
+  return page.evaluate(() => (document.querySelector('.not-found-page') ? 'notFound' : document.querySelector('.forbidden-page') ? 'forbidden' : 'ok'));
+}
+
+/** Clicks the first visible button, link or menu item whose name is (or starts with) the text. Looks inside an open window or menu first. */
+export async function clickLabel(page: Page, step: OpenerStep): Promise<boolean> {
+  if (typeof step !== 'string') {
+    await page.keyboard.press(step.key);
+    await page.waitForTimeout(150);
+    return true;
+  }
+  const found = await page.evaluate((text) => {
+    const norm = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase().replace(/[….]+$/, '');
+    const scope = document.querySelector('[role=dialog]') ?? document.querySelector('[role=menu]') ?? document;
+    const visible = (element: Element) => { const rect = element.getBoundingClientRect(); return rect.width > 1 && rect.height > 1; };
+    const all = [...scope.querySelectorAll('button,a,[role=button],[role=menuitem],[role=tab],[role=option],summary')].filter(visible);
+    const label = (element: Element) => norm(element.getAttribute('aria-label') ?? (element as HTMLElement).innerText ?? '');
+    const wanted = norm(text);
+    const element = all.find((item) => label(item) === wanted) ?? all.find((item) => label(item).startsWith(wanted));
+    document.querySelectorAll('[data-parity-hit]').forEach((old) => old.removeAttribute('data-parity-hit'));
+    element?.setAttribute('data-parity-hit', '1');
+    return Boolean(element);
+  }, step);
+  if (!found) return false;
+  await page.locator('[data-parity-hit]').first().click({ timeout: 4000 }).catch(() => undefined);
+  await page.waitForTimeout(250);
+  return true;
+}
+
+export const measure = (page: Page) =>
+  page.evaluate(`(${measureSource})()`) as Promise<{ overflowX: boolean; minFont: number; lowContrast: number }>;
+
+/** Sets a chosen theme on the page the way the theme menu does (the attribute the styles read). */
+export async function applyTheme(page: Page, mode: Exclude<Mode, 'auto'>) {
+  await page.evaluate((chosen) => document.documentElement.setAttribute('data-theme', chosen), mode);
+  await page.waitForTimeout(100);
+}
+
+/** «Как на компьютере»: the person's choice is "system", then the computer switches its own theme and the page has to follow. */
+export async function followSystem(page: Page, scheme: 'light' | 'dark') {
+  await page.evaluate(() => localStorage.setItem('lms.themeMode', 'system'));
+  await page.emulateMedia({ colorScheme: scheme });
+  // The page answers the change of the computer's theme within a moment; a page that never follows is the finding, so the wait is short and its end is not an error.
+  await page.waitForFunction((wanted) => document.documentElement.getAttribute('data-theme') === wanted, scheme, { timeout: 1500 }).catch(() => undefined);
+  await page.waitForTimeout(150);
+}
+
+export const appliedTheme = (page: Page) => page.evaluate(() => document.documentElement.getAttribute('data-theme') ?? '');
+export const pageBackground = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+
+/** Share of 16 px squares whose brightness differs between the reference picture and the app picture (0 = same, 1 = nothing in common). */
+export async function pictureDistance(gridPage: Page, referenceFile: string, appPicture: Buffer): Promise<number> {
+  const reference = readFileSync(referenceFile).toString('base64');
+
+  return gridPage.evaluate(async ([a, b]) => {
+    const load = (data: string) => new Promise<HTMLImageElement>((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = reject;
+      image.src = `data:image/png;base64,${data}`;
+    });
+    const cells = (image: HTMLImageElement, width: number, height: number) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext('2d', { willReadFrequently: true })!;
+      context.fillStyle = '#808080';
+      context.fillRect(0, 0, width, height);
+      context.drawImage(image, 0, 0);
+      const data = context.getImageData(0, 0, width, height).data;
+      const out: number[] = [];
+      for (let y = 0; y < height; y += 16) {
+        for (let x = 0; x < width; x += 16) {
+          let sum = 0;
+          let count = 0;
+          for (let j = y; j < Math.min(y + 16, height); j += 2) {
+            for (let i = x; i < Math.min(x + 16, width); i += 2) { const p = (j * width + i) * 4; sum += 0.2126 * data[p]! + 0.7152 * data[p + 1]! + 0.0722 * data[p + 2]!; count += 1; }
+          }
+          out.push(sum / count / 255);
+        }
+      }
+      return out;
+    };
+    const [one, two] = await Promise.all([load(a!), load(b!)]);
+    const width = Math.max(one.width, two.width);
+    const height = Math.max(one.height, two.height);
+    const first = cells(one, width, height);
+    const second = cells(two, width, height);
+    const differing = first.filter((value, index) => Math.abs(value - second[index]!) > 0.06).length;
+
+    return Math.round((differing / first.length) * 1000) / 1000;
+  }, [reference, appPicture.toString('base64')] as const);
+}
