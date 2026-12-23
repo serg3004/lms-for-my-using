@@ -17,11 +17,19 @@ function ColorPicker({ value, onChange, label }: { value: string; onChange: (col
   );
 }
 
+/** Splits «First Last» into the two names the invitation needs; one word is used for both. */
+function splitName(text: string): { firstName: string; lastName: string } {
+  const [first = '', ...rest] = text.trim().split(/\s+/);
+  return { firstName: first, lastName: rest.join(' ') || first };
+}
+
 export function NewSpaceDialog({ onClose, onCreated, nextColor }: { onClose: () => void; onCreated: () => void; nextColor: string }) {
   const { t } = useTranslation();
   const id = useId();
   const [name, setName] = useState('');
   const [color, setColor] = useState(nextColor);
+  const [adminName, setAdminName] = useState('');
+  const [adminEmail, setAdminEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -32,7 +40,8 @@ export function NewSpaceDialog({ onClose, onCreated, nextColor }: { onClose: () 
     setBusy(true);
     setError(null);
     try {
-      await createSpace({ name: name.trim(), color });
+      const created = await createSpace({ name: name.trim(), color });
+      if (adminEmail.trim() !== '' && adminName.trim() !== '') await addSpaceAdmin(created.id, { email: adminEmail.trim(), ...splitName(adminName) });
       onCreated();
     } catch {
       setError(t('spaces.create.error'));
@@ -41,20 +50,28 @@ export function NewSpaceDialog({ onClose, onCreated, nextColor }: { onClose: () 
   }
 
   return (
-    <Dialog labelledBy={`${id}-title`} onClose={onClose} open>
-      <form className="sp-form" noValidate onSubmit={(event) => void submit(event)}>
-        <h2 id={`${id}-title`}>{t('spaces.create.title')}</h2>
-        <p className="hm-muted">{t('spaces.create.hint')}</p>
-        <label className="rp-field">
-          <span>{t('spaces.create.name')}</span>
-          <input maxLength={120} onChange={(event) => setName(event.target.value)} type="text" value={name} />
-        </label>
-        <ColorPicker label={t('spaces.create.color')} onChange={setColor} value={color} />
-        {error ? <p className="rp-note rp-note--error" role="alert">{error}</p> : null}
-        <div className="hm-actions">
-          <Button onClick={onClose} type="button" variant="ghost">{t('common.cancel', 'Cancel')}</Button>
-          <Button disabled={busy} type="submit">{t('spaces.create.submit')}</Button>
+    <Dialog className="sp-dlg" labelledBy={`${id}-title`} onClose={onClose} open>
+      <form noValidate onSubmit={(event) => void submit(event)}>
+        <header className="acct-dlg__head"><h2 id={`${id}-title`}>{t('spaces.create.title')}</h2></header>
+        <div className="sp-form sp-dlg__body">
+          <p className="hm-muted">{t('spaces.create.intro')}</p>
+          <label className="rp-field">
+            <span>{t('spaces.create.name')}</span>
+            <input maxLength={120} onChange={(event) => setName(event.target.value)} placeholder={t('spaces.create.namePh')} type="text" value={name} />
+          </label>
+          <ColorPicker label={t('spaces.create.color')} onChange={setColor} value={color} />
+          <h3>{t('spaces.create.admin')}</h3>
+          <div className="sp-dlg__pair">
+            <label className="rp-field"><span>{t('spaces.create.adminName')}</span><input maxLength={160} onChange={(event) => setAdminName(event.target.value)} placeholder={t('spaces.create.adminNamePh')} type="text" value={adminName} /></label>
+            <label className="rp-field"><span>{t('spaces.create.adminEmail')}</span><input autoComplete="off" maxLength={320} onChange={(event) => setAdminEmail(event.target.value)} placeholder={t('spaces.create.adminEmailPh')} type="email" value={adminEmail} /></label>
+          </div>
+          <p className="hm-muted">{t('spaces.create.hint')}</p>
+          {error ? <p className="rp-note rp-note--error" role="alert">{error}</p> : null}
         </div>
+        <footer className="acct-dlg__foot acct-dlg__foot--end">
+          <Button onClick={onClose} type="button" variant="secondary">{t('spaces.create.cancel')}</Button>
+          <Button disabled={busy} type="submit">{t('spaces.create.submit')}</Button>
+        </footer>
       </form>
     </Dialog>
   );

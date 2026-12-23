@@ -5,21 +5,27 @@ import { PERIODS, periodProblem, withPeriod } from './model.js';
 
 const FALLBACK: Record<ReportPeriod, string> = { all: 'All time', '7': '7 days', '30': '30 days', '90': '90 days', '365': 'Year', custom: 'Own period' };
 
-type Props = { config: ReportConfig; onChange: (config: ReportConfig) => void; label?: string; periods?: readonly ReportPeriod[] };
+type Props = {
+  /** Shown as a row of chips (the home page) instead of a list. */
+  chips?: boolean; config: ReportConfig; onChange: (config: ReportConfig) => void; label?: string; periods?: readonly ReportPeriod[] };
 
 /** The period of a report: a preset counted back from today, or two days chosen by hand («Свой период»). */
-export function PeriodSelect({ config, onChange, label, periods = PERIODS }: Props) {
+export function PeriodSelect({ config, onChange, label, periods = PERIODS, chips = false }: Props) {
   const { t } = useTranslation();
   const problem = periodProblem(config);
   const name = label ?? t('admin.reportsPage.periodLabel', 'Period');
   return (
     <span className="rp-period">
-      <label className="rp-field">
+      {chips ? (
+        <span aria-label={name} className="hm-chips" role="group">
+          {periods.map((period) => <button aria-pressed={config.period === period} key={period} onClick={() => onChange(withPeriod(config, period))} type="button">{t(`admin.reportsPage.period.${period}`, FALLBACK[period])}</button>)}
+        </span>
+      ) : <label className="rp-field">
         <span>{name}</span>
         <select onChange={(event) => onChange(withPeriod(config, event.target.value as ReportPeriod))} value={config.period}>
           {periods.map((period) => <option key={period} value={period}>{t(`admin.reportsPage.period.${period}`, FALLBACK[period])}</option>)}
         </select>
-      </label>
+      </label>}
       {config.period === 'custom' && (
         <>
           <label className="rp-field">

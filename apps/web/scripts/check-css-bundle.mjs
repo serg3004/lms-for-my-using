@@ -56,7 +56,8 @@ const assetDirectory = new URL('../dist/assets/', import.meta.url);
 // Bumped 205 KiB -> 225 KiB in stage 27 (shell, cards and lists as in the reference): the top bar, sidebar, icon tiles, library cards and tabs (~18 KB over the budget).
 // Bumped 225 KiB -> 230 KiB in stage 27.16: the analytics page of longreads and the covers of library cards (~0.6 KB over the budget, 5 KiB left for the next stages).
 // Bumped 230 KiB -> 240 KiB in stage 27.18: the check map, the workplace QR cards and the code page (~4.5 KB over the budget, ~5.5 KiB left for the next stages).
-const maximumCssBytes = 240 * 1024;
+// Bumped 240 KiB -> 250 KiB in the look-fix PR: top bar menus, «Switch account» window, space cards and the dashboard as in the reference (owner approved).
+const maximumCssBytes = 250 * 1024;
 
 const cssAssets = (await readdir(assetDirectory)).filter((file) => file.endsWith('.css'));
 

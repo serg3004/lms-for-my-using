@@ -205,10 +205,10 @@ export function AdminHomeContent() {
             <section aria-labelledby="hm-chart" className="rp-panel">
               <div className="hm-head">
                 <h2 id="hm-chart">{t('admin.home.chart.title', 'Learning progress')}</h2>
-                <PeriodSelect config={period} label={t('admin.home.chart.period', 'Period')} onChange={setPeriod} periods={CHART_PERIODS} />
+                <Tabs idPrefix="hm-chart" label={t('admin.home.chart.tabs', 'Chart data')} onChange={(key) => setChartTab(key as ChartTab)} tabs={CHART_TABS.map((key) => ({ key, label: t(`admin.home.chart.tab.${key}`, key) }))} value={chartTab} />
               </div>
+              <PeriodSelect chips config={period} label={t('admin.home.chart.period', 'Period')} onChange={setPeriod} periods={CHART_PERIODS} />
               {problem && <p className="rp-note rp-note--error" role="alert">{problem === 'order' ? t('admin.reportsPage.periodOrder', 'The start day is after the end day.') : t('admin.reportsPage.periodIncomplete', 'Choose both days.')}</p>}
-              <Tabs idPrefix="hm-chart" label={t('admin.home.chart.tabs', 'Chart data')} onChange={(key) => setChartTab(key as ChartTab)} tabs={CHART_TABS.map((key) => ({ key, label: t(`admin.home.chart.tab.${key}`, key) }))} value={chartTab} />
               <div aria-labelledby={`hm-chart-tab-${chartTab}`} id="hm-chart-panel" role="tabpanel">
                 <AreaChart label={t('admin.home.chart.title', 'Learning progress')} lang={lang} lines={lines} names={names} />
               </div>
@@ -223,7 +223,7 @@ export function AdminHomeContent() {
                 {([['assigned', data.funnel.assigned], ['started', data.funnel.started], ['passed', data.funnel.passed], ['certificates', data.funnel.certificates]] as const).map(([key, value]) => (
                   <li key={key}>
                     <span>{t(`admin.home.funnel.${key}`, key)}</span>
-                    <span aria-hidden="true" className="rp-bars__track"><span className="rp-bars__fill" style={{ width: `${percentOf(value, data.funnel.assigned)}%` }} /></span>
+                    <span aria-hidden="true" className="rp-bars__track"><span className={`rp-bars__fill rp-bars__fill--${key}`} style={{ width: `${percentOf(value, data.funnel.assigned)}%` }} /></span>
                     <b>{value} · {percentOf(value, data.funnel.assigned)}%</b>
                   </li>
                 ))}

@@ -5,7 +5,7 @@ import { apiRequest } from '../apiClient.js';
 export const SPACE_COLORS = ['#4f46e5', '#0ea5e9', '#14b8a6', '#22c55e', '#eab308', '#f97316', '#ef4444', '#ec4899', '#a855f7', '#64748b', '#0f766e', '#b45309'] as const;
 
 type SpaceAdmin = { id: string; name: string; email: string; owner: boolean; invited: boolean };
-export type Space = { id: string; name: string; slug: string; color: string; archived: boolean; current: boolean; users: number; courses: number; admins: SpaceAdmin[] };
+export type Space = { id: string; name: string; slug: string; color: string; archived: boolean; current: boolean; users: number; courses: number; assignments: number; admins: SpaceAdmin[] };
 export type SpacesList = {
   accountName: string | null;
   isOwner: boolean;

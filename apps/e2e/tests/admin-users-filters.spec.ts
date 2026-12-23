@@ -64,12 +64,13 @@ test('people: filter chips and saved view, blocking, switching the area', async 
   await expect(row.getByText('Активен')).toBeVisible();
 
   // Stage 27.7: scenario S-03 (switching the view: every signed-in person can open the learner area and come back).
-  await page.getByRole('button', { name: 'Сменить аккаунт' }).click();
-  await expect(page.getByRole('menuitem', { name: 'Админ' })).toHaveAttribute('aria-current', 'page');
-  await page.getByRole('menuitem', { name: 'Кабинет ученика' }).click();
+  const account = page.getByRole('dialog', { name: 'Сменить аккаунт' });
+  await page.getByRole('button', { name: /Admin Demo/ }).click();
+  await expect(account.getByText('Сейчас').first()).toBeVisible();
+  await account.getByRole('button', { name: 'Войти' }).first().click();
   await expect(page).toHaveURL(/\/learn/);
-  await page.getByRole('button', { name: 'Сменить аккаунт' }).click();
-  await expect(page.getByRole('menuitem', { name: 'Кабинет ученика' })).toHaveAttribute('aria-current', 'page');
-  await page.getByRole('menuitem', { name: 'Админ' }).click();
+  await page.getByRole('button', { name: /Admin Demo/ }).click();
+  await expect(account.getByText('Сейчас').first()).toBeVisible();
+  await account.getByRole('button', { name: 'Войти' }).first().click();
   await expect(page).toHaveURL(/\/admin/);
 });
