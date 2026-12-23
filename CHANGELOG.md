@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1320 · Changed · Резервные копии: проверка снимка, защита восстановления, оповещение о старой копии
+
+- RU · Скрипт копии теперь отказывается создавать снимок, если база ссылается на файл, которого в снимке нет, и записывает в него версию выпуска, последнюю миграцию и версию PostgreSQL. Восстановление не запустится на действующей базе или хранилище (нужно ввести имя целевой базы, цель должна быть пустой, а версия сервера не ниже). Добавлены проверка возраста копии и сверка числа строк во всех таблицах. Администратору: расписание копий Railway и копию вне Railway настраивает владелец по инструкции.
+- EN · The backup script now refuses to create a snapshot when the database points to a file that the snapshot does not hold, and records the release version, the last migration and the PostgreSQL version in it. A restore will not run against a live database or storage (the target database name must be typed, the target must be empty and the server version not lower). Added a backup age check and a row count comparison of all tables. For administrators: the owner sets up the Railway backup schedule and the copy outside Railway following the instructions.
+- KK · Көшірме скрипті енді дерекқор снимокта жоқ файлға сілтесе, снимок жасаудан бас тартады және оған шығарылым нұсқасын, соңғы миграцияны және PostgreSQL нұсқасын жазады. Қалпына келтіру жұмыс істеп тұрған дерекқорда немесе қоймада іске қосылмайды (мақсатты дерекқор атын теру керек, мақсат бос болуы және сервер нұсқасы төмен болмауы тиіс). Көшірме жасын тексеру және барлық кестелердегі жолдар санын салыстыру қосылды. Әкімшіге: Railway көшірме кестесін және Railway-дан тыс көшірмені нұсқаулыққа сай иесі баптайды.
+- ZH · 备份脚本现在会在数据库指向快照中不存在的文件时拒绝创建快照，并在快照中记录发布版本、最后一次迁移和PostgreSQL版本。恢复不会在正在使用的数据库或存储上运行（必须输入目标数据库名称，目标必须为空，服务器版本不得更低）。新增备份时效检查和所有表的行数比对。管理员注意：Railway备份计划和Railway之外的备份副本由所有者按说明配置。
+
 ## PR 1319 · Changed · План 28: часть Б (план V9 и чистота кода)
 
 - RU · В план «Стадия 28» добавлена часть Б: шаги 28.16–28.29 (защита данных, права и изоляция организаций, архитектура, версии курсов, подключения, продажи, площадки, ИИ, замеры, чистота кода), порядок выполнения, разбор плана V9 и замер качества кода. Приложение не меняется.

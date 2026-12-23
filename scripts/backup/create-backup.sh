@@ -11,7 +11,7 @@ for name in "${required[@]}"; do
   fi
 done
 
-for command in pg_dump gpg tar sha256sum; do
+for command in pg_dump psql gpg tar sha256sum; do
   command -v "$command" >/dev/null || { echo "error: $command is required" >&2; exit 2; }
 done
 
@@ -39,10 +39,27 @@ elif [[ -n "${BACKUP_S3_URI:-}" ]]; then
 fi
 
 find "$workdir/payload/objects" -type f -printf '%P\n' | LC_ALL=C sort > "$workdir/payload/object-inventory.txt"
+
+# The database and the objects are one recovery unit: refuse a snapshot in which
+# the database points to an object that the snapshot does not hold.
+here="$(dirname "$0")"
+psql "$DATABASE_URL" -At -f "$here/object-references.sql" > "$workdir/references.txt"
+missing="$(grep -Fvxf "$workdir/payload/object-inventory.txt" "$workdir/references.txt" | head -5 || true)"
+if [[ -n "$missing" && "$storage_mode" != none ]]; then
+  echo "error: database references objects that are not in the snapshot:" >&2
+  echo "$missing" >&2
+  exit 1
+fi
+
 cat > "$workdir/payload/metadata.env" <<EOF
-BACKUP_FORMAT_VERSION=1
+BACKUP_FORMAT_VERSION=2
 CREATED_AT=$started_at
 STORAGE_MODE=$storage_mode
+RELEASE_SHA=${BACKUP_RELEASE_SHA:-unknown}
+SOURCE_PG_VERSION_NUM=$(psql "$DATABASE_URL" -At -c 'SHOW server_version_num')
+MIGRATION_HEAD=$(psql "$DATABASE_URL" -At -c 'SELECT migration_name FROM _prisma_migrations WHERE finished_at IS NOT NULL ORDER BY finished_at DESC, migration_name DESC LIMIT 1')
+OBJECT_COUNT=$(wc -l < "$workdir/payload/object-inventory.txt")
+REFERENCED_OBJECT_COUNT=$(wc -l < "$workdir/references.txt")
 EOF
 
 (cd "$workdir/payload" && find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS)

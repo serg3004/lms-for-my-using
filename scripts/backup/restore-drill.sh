@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-for name in SOURCE_DATABASE_URL RESTORE_DATABASE_URL SOURCE_OBJECTS_DIR RESTORE_OBJECTS_DIR BACKUP_PASSPHRASE_FILE; do
+for name in SOURCE_DATABASE_URL RESTORE_DATABASE_URL RESTORE_TARGET_NAME SOURCE_OBJECTS_DIR RESTORE_OBJECTS_DIR BACKUP_PASSPHRASE_FILE; do
   if [[ -z "${!name:-}" ]]; then echo "error: $name is required" >&2; exit 2; fi
 done
 
@@ -20,7 +20,7 @@ RESTORE_OBJECTS_DIR="$RESTORE_OBJECTS_DIR" \
 BACKUP_PASSPHRASE_FILE="$BACKUP_PASSPHRASE_FILE" \
 BACKUP_INPUT="$artifact" \
 CONFIRM_DISASTER_RECOVERY=RESTORE \
-RESTORE_HEALTHCHECK_COMMAND="${RESTORE_HEALTHCHECK_COMMAND:-}" \
+RESTORE_HEALTHCHECK_COMMAND="${RESTORE_HEALTHCHECK_COMMAND:-$(dirname "$0")/compare-databases.sh}" \
   "$(dirname "$0")/restore-backup.sh"
 
 drill_seconds=$(( $(date +%s) - drill_started ))

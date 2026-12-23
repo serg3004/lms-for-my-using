@@ -39,6 +39,42 @@ The script creates a PostgreSQL custom-format dump, copies objects, records a
 sorted object inventory and SHA-256 manifest, then encrypts the complete archive
 with GPG AES-256. Never upload the unencrypted working data.
 
+## Railway production state (read on 2026-12-23)
+
+Project `reasonable-reprieve`, environment `production`, region `us-west2`, one replica per service. Three volumes of 5000 MB each:
+
+| Service | Holds | Backups before 23.12.2026 |
+| --- | --- | --- |
+| Postgres (`postgres-ssl:18`) | the database | one manual copy of 13.12.2026 (234 MB), no schedule |
+| minio | uploaded files (materials, photos, voice notes, logos) | none, no schedule |
+| Redis (`redis:8.2`) | rate-limit counters and background-job queue | none, no schedule |
+
+Target schedules (Railway volume backups, same provider and region, so they cover a mistake or a bad migration but **not** the loss of the Railway account or region): Postgres daily, weekly and monthly; minio and Redis daily and weekly. Railway keeps daily copies for about a week, weekly for about a month and monthly for about three months. Check them with the service backup list in the Railway project; the state after the change is recorded in `docs/status/RESTORE_DRILL_2026-12-23.md`.
+
+A copy outside Railway (separate account and region, encrypted with `create-backup.sh`) is required by the policy above. It needs an S3-compatible bucket that is not on Railway; set `BACKUP_S3_URI` for it and run `create-backup.sh` from a worker with read access to the database and the material bucket.
+
+## What is in the snapshot
+
+`create-backup.sh` writes one encrypted archive that holds: the PostgreSQL dump, a copy of every object, the object inventory, `SHA256SUMS` and `metadata.env` (format version, creation time, release SHA from `BACKUP_RELEASE_SHA`, last applied Prisma migration, PostgreSQL version, object counts). The backup is refused when the database points to an object that the snapshot does not hold. The list of columns that point to objects lives in one place, `scripts/backup/object-references.sql` (materials and their quarantine copies, profile photos and thumbnails, organization logo, checklist covers, checklist photos, answer photos, voice notes). Add every new storage-key column there.
+
+## Redis and the job queue
+
+Redis holds two things. Rate-limit counters are rebuilt by themselves within a minute. The queue holds background jobs; most of them come from `outbox_events` in the database. After a Redis loss, events with `published_at IS NULL` are sent again by themselves, and events that were already passed to the queue but not processed must be checked by `published_at` and, if needed, reset to `NULL` (the idempotency key `outbox:<id>` prevents duplicates). One-off assessment exports in the queue are lost and are simply requested again. Restoring a Redis copy older than the database is not needed; start Redis empty after a restore and reset the unprocessed outbox events.
+
+## Restore guard
+
+`restore-backup.sh` refuses to run when any of these is true, before it changes anything:
+
+- `RESTORE_TARGET_NAME` is missing or differs from the target database name (type the name of the database you mean to overwrite);
+- the target is the same as `DATABASE_URL`, `SOURCE_DATABASE_URL` or `PRODUCTION_DATABASE_URL`, or its host matches `BACKUP_PROTECTED_HOSTS` (default `*.railway.internal,*.rlwy.net,*.proxy.rlwy.net`);
+- the target bucket or folder equals the source bucket or folder;
+- the target database is not empty (a drill may set `RESTORE_ALLOW_NONEMPTY=1`);
+- the backup comes from a newer PostgreSQL major version than the target server.
+
+## Backup age alert
+
+`scripts/backup/check-backup-age.sh` (set `BACKUP_DIR` or `BACKUP_S3_URI`) prints one JSON line and fails when no artifact named `lms-YYYYMMDDTHHMMSSZ.tar.gpg` exists or the newest one is older than `BACKUP_MAX_AGE_HOURS` (default 26). Run it every hour from a monitor and alert on failure.
+
 ## Quarterly restore drill
 
 Use isolated, empty non-production targets. The target credentials must not be
@@ -48,10 +84,11 @@ able to access production. Restore is destructive and requires the literal
 ```bash
 SOURCE_DATABASE_URL="$SOURCE_DATABASE_URL" \
 RESTORE_DATABASE_URL="$RESTORE_DATABASE_URL" \
+RESTORE_TARGET_NAME=<name of the isolated database> \
 SOURCE_OBJECTS_DIR=/mnt/source-bucket \
 RESTORE_OBJECTS_DIR=/mnt/isolated-restore-bucket \
 BACKUP_PASSPHRASE_FILE=/run/secrets/lms-backup-passphrase \
-RESTORE_HEALTHCHECK_COMMAND='DATABASE_URL="$RESTORE_DATABASE_URL" pnpm --filter @lms/api smoke-test' \
+RESTORE_HEALTHCHECK_COMMAND=scripts/backup/compare-databases.sh \
 scripts/backup/restore-drill.sh | tee restore-drill.jsonl
 ```
 
@@ -60,8 +97,9 @@ For S3-compatible targets, run `create-backup.sh` with `BACKUP_S3_URI` and
 credentials using the provider-supported secret mechanism.
 
 The restore verifies archive checksums, makes `pg_restore` stop on the first
-error, checks every active `object_key`/`quarantine_key` against the snapshot,
-and runs the supplied application health check. The final JSON event measures
+error, checks every storage key listed in `object-references.sql` against the
+snapshot, and runs the health check (by default `compare-databases.sh`, which
+compares the row count of every table with the source). The final JSON event measures
 RTO. `snapshotRpoSeconds=0` describes the controlled drill snapshot only; in an
 incident, calculate RPO as `incident data cutoff - backup CREATED_AT`.
 
