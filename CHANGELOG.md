@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1325 · Fixed · Тест снимка структуры больше не зависит от соседних тестов
+
+- RU · Браузерный тест «снимок структуры организации» иногда падал на основной ветке: другие тесты в это же время добавляли подразделения, и «структура не менялась» не выполнялось. Тест теперь проверяет сохранение и сравнение снимка, а не отсутствие чужих изменений. Для пользователей ничего не меняется.
+- EN · The browser test for the organization structure snapshot sometimes failed on the main branch: other tests were adding departments at the same time, so "the structure has not changed" did not hold. The test now checks that the snapshot is saved and compared, not that nobody else changed anything. Nothing changes for users.
+- KK · Ұйым құрылымының снимогы туралы браузерлік тест кейде негізгі тармақта құлап қалатын: сол уақытта басқа тесттер бөлімдер қосатын, сондықтан «құрылым өзгермеді» орындалмайтын. Енді тест снимоктың сақталуы мен салыстырылуын тексереді. Пайдаланушылар үшін ештеңе өзгермейді.
+- ZH · 组织结构快照的浏览器测试在主分支上有时会失败：其他测试同时在添加部门，“结构未变化”不成立。现在测试检查快照是否保存并与现状比较，而不是检查是否没有别人改动。对用户没有变化。
+
 ## PR 1323 · Fixed · Две отметки подряд в аналитике чек-листа больше не теряются
 
 - RU · В аналитике одного чек-листа при быстром выборе нескольких критериев подряд первая отметка иногда терялась; теперь выбор считается по адресной строке, и обе отметки остаются.
