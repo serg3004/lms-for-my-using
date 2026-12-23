@@ -32,7 +32,7 @@ for (const file of files) {
   console.log(`${file} is not weaker than in ${baseRef} (${(base.rules ?? []).length} -> ${(now.rules ?? []).length} rules).`);
 }
 // The mockup reference folder is closed for new files: a pull request may add only the kinds of files below
-// (the folder is deleted after stage 27, see apps/e2e/mockup-reference/admin-app/STAGE27_ORDER.md).
+// (the folder stays: stage 28 compares the app with it, stage 28 plan).
 const allowedNew = [
   /^apps\/e2e\/mockup-reference\/INDEX\.md$/,
   /^apps\/e2e\/mockup-reference\/admin-rules\.json$/,

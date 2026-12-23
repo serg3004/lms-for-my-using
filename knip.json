@@ -7,7 +7,8 @@
       "entry": [
         "scripts/**/*.test.mjs",
         "scripts/archive/longread-mockup-layout.mjs",
-        "scripts/admin-mockup-snapshots.mjs"
+        "scripts/admin-mockup-snapshots.mjs",
+        "scripts/admin-mockup-matrix.mjs"
       ],
       "project": ["*.{js,mjs,cjs,ts}", "scripts/**/*.{js,mjs,cjs,ts}"]
     },
