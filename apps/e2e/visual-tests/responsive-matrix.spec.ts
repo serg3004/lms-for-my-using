@@ -1475,6 +1475,9 @@ for (const width of widths) {
       expect(dialogFits).toBe(true);
       await expectNoPageOverflow(page);
       if (width <= 375) await expectTouchTargets(page);
+      // Playwright scrolls the page a little when a click lands under the sticky bar, and the window sits over whatever the page shows then: the same run on another machine got the window 13 px higher. The picture is taken from the top.
+      console.log(`[прокрутка] ${width} #${run}: ${await page.evaluate(() => window.scrollY)}`);
+      await page.evaluate(() => window.scrollTo(0, 0));
       await expectVisualMatch(page, `admin-checklist-scale-editor-${width}`);
     });
 
