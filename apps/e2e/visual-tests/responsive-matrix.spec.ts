@@ -420,6 +420,8 @@ async function expectNoPageOverflow(page: Page) {
 }
 
 async function expectTouchTargets(page: Page) {
+  // A size that is still changing (a button on its way to its height) is not measured: the end of every running transition (not of endless animations) is awaited.
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((animation) => animation instanceof CSSTransition).map((animation) => animation.finished.catch(() => undefined))));
   const undersized = await page.locator('button:visible, a[role="button"]:visible').evaluateAll((elements) =>
     elements
       .map((element) => {

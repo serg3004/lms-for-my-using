@@ -108,7 +108,7 @@ html .admin-topbar h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.
 html .admin-topbar > div:first-child > p:not(.admin-topbar__eyebrow) { margin: 2px 0 0; color: var(--color-text-muted); font-size: 0.875rem; font-weight: 500; line-height: 1.5; }
 html .admin-header-actions, html .hm-actions { gap: 8px; }
 
-.admin-layout .ds-button { gap: 8px; padding: 9px 16px; border: 1px solid var(--color-border-strong); border-radius: 12px; box-shadow: none; font-size: 0.88rem; font-weight: 700; line-height: 1.5; transition: 0.15s; }
+.admin-layout .ds-button { gap: 8px; padding: 9px 16px; border: 1px solid var(--color-border-strong); border-radius: 12px; box-shadow: none; font-size: 0.88rem; font-weight: 700; line-height: 1.5; transition: border-color 0.15s, background-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.15s, filter 0.15s; }
 .admin-layout .ds-button:hover:not(:disabled) { border-color: var(--color-primary); color: var(--color-primary); transform: translateY(-1px); }
 .admin-layout .ds-button--primary { border-color: transparent; background: linear-gradient(135deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 70%, #9333ea)); box-shadow: 0 8px 18px -8px var(--color-primary); color: var(--color-on-primary); }
 .admin-layout .ds-button--primary:hover:not(:disabled) { background: linear-gradient(135deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 70%, #9333ea)); color: var(--color-on-primary); filter: brightness(1.08); }
