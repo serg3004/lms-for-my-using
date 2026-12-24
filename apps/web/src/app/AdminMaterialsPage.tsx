@@ -14,7 +14,8 @@ import { disconnectMaterial } from '../shared/api/materialLibrary.js';
 import { MaterialMetadataForm } from './materials/MaterialMetadataForm.js';
 import { useMaterialMutations } from './materials/useMaterialMutations.js';
 import { AdminCard, AdminPageHeader, AdminPageLayout, FormField, type AdminNavItem } from '../shared/adminPage.js';
-import { EmptyState, PageState, SearchInput, Toolbar } from '../shared/ui.js';
+import { ModalDialog, renderLoadGate } from '../shared/listPage.js';
+import { EmptyState, SearchInput, Toolbar } from '../shared/ui.js';
 import type { PaginatedResponse } from '../shared/api/types.js';
 import { ACCEPTED_MATERIAL_FILE_TYPES, validateMaterialFile } from './materials/fileValidation.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
@@ -72,7 +73,6 @@ export function AdminMaterialsPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Edit dialog
-  const editDialogRef = useRef<HTMLDialogElement>(null);
   const editFileInputRef = useRef<HTMLInputElement>(null);
   const [editMaterial, setEditMaterial] = useState<Material | null>(null);
   const [editTitle, setEditTitle] = useState('');
@@ -276,7 +276,6 @@ export function AdminMaterialsPage() {
     dispatchEditUpload({ type: 'reset' });
     setEditState({ status: 'idle' });
     setEditErrors({});
-    editDialogRef.current?.showModal();
   }
 
   async function handleUpdateMaterial(event: FormEvent<HTMLFormElement>) {
@@ -316,7 +315,7 @@ export function AdminMaterialsPage() {
         );
         dispatchEditUpload({ type: 'success' });
       }
-      editDialogRef.current?.close();
+      setEditMaterial(null);
       mutate((data) => ({ ...data, materials: data.materials.map((m) => (m.id === editMaterial.id ? updated : m)) }));
     } catch {
       setEditState({
@@ -326,20 +325,8 @@ export function AdminMaterialsPage() {
     }
   }
 
-  if (loadState.status === 'loading') {
-    return (
-      <main className="admin-state">
-        <PageState message={t('admin.materials.loading', 'Loading materials...')} variant="loading" />
-      </main>
-    );
-  }
-
-  if (loadState.status === 'unauthenticated' || loadState.status === 'notFound' || loadState.status === 'error') {
-    return (
-      <main className="admin-state">
-        <PageState title={t('admin.materials.title', 'Materials')} message={loadState.message} variant="error" />
-      </main>
-    );
+  if (loadState.status !== 'loaded') {
+    return renderLoadGate(loadState, t, { title: t('admin.materials.title', 'Materials'), loadingMessage: t('admin.materials.loading', 'Loading materials...'), loginLink: false });
   }
 
   const navItems: AdminNavItem[] = [
@@ -533,18 +520,7 @@ export function AdminMaterialsPage() {
         ) : null}
       </section>
 
-      <dialog ref={editDialogRef} className="admin-dialog">
-        <header className="admin-dialog__header">
-          <h2>{t('admin.materials.editTitle', 'Edit material')}</h2>
-          <button
-            className="admin-dialog__close"
-            type="button"
-            aria-label={t('admin.materials.close', 'Close')}
-            onClick={() => editDialogRef.current?.close()}
-          >
-            ×
-          </button>
-        </header>
+      <ModalDialog open={editMaterial !== null} onClose={() => setEditMaterial(null)} title={t('admin.materials.editTitle', 'Edit material')} closeLabel={t('admin.materials.close', 'Close')}>
         <form className="admin-form" onSubmit={handleUpdateMaterial}>
           <FormField id="material-edit-title" label={t('admin.materials.materialTitle', 'Title')} required error={editErrors.title}>
             <input id="material-edit-title" aria-describedby={editErrors.title ? 'material-edit-title-error' : undefined} aria-invalid={Boolean(editErrors.title)} value={editTitle} onChange={(event) => { setEditTitle(event.target.value); setEditErrors((prev) => clearFieldError(prev, 'title')); }} maxLength={160} />
@@ -636,13 +612,13 @@ export function AdminMaterialsPage() {
             <button
               className="admin-btn admin-btn--secondary"
               type="button"
-              onClick={() => editDialogRef.current?.close()}
+              onClick={() => setEditMaterial(null)}
             >
               {t('admin.materials.cancel', 'Cancel')}
             </button>
           </div>
         </form>
-      </dialog>
+      </ModalDialog>
     </AdminPageLayout>
   );
 }

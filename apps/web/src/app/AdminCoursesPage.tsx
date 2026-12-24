@@ -9,7 +9,8 @@ import { ApiClientError } from '../shared/apiClient.js';
 import { useSession } from '../shared/session.js';
 import { clearFieldError, hasValidationErrors, validateRequiredFields, type FormValidationErrors } from '../shared/formValidation.js';
 import { AdminPageHeader, AdminPageLayout, ConfirmDialog, FormField, type AdminNavItem } from '../shared/adminPage.js';
-import { Badge, Button, DataTable, MoreMenu, Pagination, PageState, SearchInput, type Column } from '../shared/ui.js';
+import { FormActions, ModalDialog, renderLoadGate } from '../shared/listPage.js';
+import { Badge, Button, DataTable, MoreMenu, Pagination, SearchInput, type Column } from '../shared/ui.js';
 import type { PaginatedResponse, UserSummary } from '../shared/api/types.js';
 import { apiRequest } from '../shared/apiClient.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
@@ -101,13 +102,11 @@ export function AdminCoursesPage() {
   const [createErrors, setCreateErrors] = useState<FormValidationErrors<'title'>>({});
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [view, setView] = useListView('courses');
-  const dialogRef = useRef<HTMLDialogElement>(null);
   // PR 581: folders of the course list. Without access (or when they fail to load) the plain list stays.
   const library = useLibraryFolders('course');
   const libraryActions = useRef<FolderLibraryActions>(null);
   const folderFilter = library.status === 'loaded' ? library.id ?? 'root' : library.status === 'loading' ? 'root' : undefined;
 
-  const instructorsDialogRef = useRef<HTMLDialogElement>(null);
   const [instructorsCourse, setInstructorsCourse] = useState<AdminCourseSummary | null>(null);
   const [orgUsers, setOrgUsers] = useState<UserSummary[]>([]);
   const [courseInstructors, setCourseInstructors] = useState<CourseInstructor[]>([]);
@@ -139,11 +138,6 @@ export function AdminCoursesPage() {
     if (firstFolder.current) { firstFolder.current = false; return; }
     patchUrl({ page: null });
   }, [folderFilter]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (showCreate) dialogRef.current?.showModal();
-    else dialogRef.current?.close();
-  }, [showCreate]);
 
   function openCreate() {
     setFormTitle('');
@@ -216,7 +210,6 @@ export function AdminCoursesPage() {
     setInstructorsCourse(course);
     setAddInstructorId('');
     setInstructorsState({ status: 'loading' });
-    instructorsDialogRef.current?.showModal();
 
     try {
       const [users, instructors] = await Promise.all([
@@ -235,7 +228,6 @@ export function AdminCoursesPage() {
   }
 
   function closeInstructorsDialog() {
-    instructorsDialogRef.current?.close();
     setInstructorsCourse(null);
   }
 
@@ -261,33 +253,8 @@ export function AdminCoursesPage() {
   }
 
   const objectDialogs = useObjectDialogs();
-  if (pageState.status === 'loading') {
-    return (
-      <main className="admin-state">
-        <PageState message={t('admin.courses.loading', 'Loading courses...')} variant="loading" />
-      </main>
-    );
-  }
-
-  if (pageState.status === 'unauthenticated') {
-    return (
-      <main className="admin-state">
-        <PageState
-          title={t('admin.courses.title', 'Courses')}
-          message={pageState.message}
-          variant="error"
-          action={<a href="/login">{t('login.navLink')}</a>}
-        />
-      </main>
-    );
-  }
-
-  if (pageState.status === 'error' || pageState.status === 'notFound') {
-    return (
-      <main className="admin-state">
-        <PageState title={t('admin.courses.title', 'Courses')} message={pageState.message} variant="error" />
-      </main>
-    );
+  if (pageState.status !== 'loaded') {
+    return renderLoadGate(pageState, t, { title: t('admin.courses.title', 'Courses'), loadingMessage: t('admin.courses.loading', 'Loading courses...') });
   }
 
   const { courses } = pageState.data;
@@ -479,19 +446,7 @@ export function AdminCoursesPage() {
       </details>
 
       {/* Create course dialog */}
-      <dialog className="admin-dialog" ref={dialogRef} onClose={() => setShowCreate(false)}>
-        <div className="admin-dialog__header">
-          <h2>{t('admin.courses.create', 'Create course')}</h2>
-          <button
-            className="admin-dialog__close"
-            onClick={() => setShowCreate(false)}
-            type="button"
-            aria-label={t('common.close', 'Close')}
-          >
-            ✕
-          </button>
-        </div>
-
+      <ModalDialog open={showCreate} onClose={() => setShowCreate(false)} title={t('admin.courses.create', 'Create course')} closeLabel={t('common.close', 'Close')} closeGlyph="✕">
         <form className="admin-form" onSubmit={(e) => void handleCreate(e)}>
           <FormField
             id="course-title"
@@ -522,32 +477,23 @@ export function AdminCoursesPage() {
             <p className="admin-form__error" role="alert">{formState.message}</p>
           ) : null}
 
-          <div className="admin-form__actions">
-            <button className="admin-btn admin-btn--secondary" onClick={() => setShowCreate(false)} type="button">
-              {t('common.cancel', 'Cancel')}
-            </button>
-            <button
-              className="admin-btn admin-btn--primary"
-              disabled={formState.status === 'submitting'}
-              type="submit"
-            >
-              {formState.status === 'submitting' ? t('common.saving', 'Saving...') : t('admin.courses.create', 'Create course')}
-            </button>
-          </div>
+          <FormActions
+            cancelLabel={t('common.cancel', 'Cancel')}
+            submitLabel={t('admin.courses.create', 'Create course')}
+            savingLabel={t('common.saving', 'Saving...')}
+            saving={formState.status === 'submitting'}
+            onCancel={() => setShowCreate(false)}
+          />
         </form>
-      </dialog>
+      </ModalDialog>
 
-      <dialog ref={instructorsDialogRef} className="admin-dialog" onClose={closeInstructorsDialog}>
-        <div className="admin-dialog__header">
-          <h2>
-            {instructorsCourse
-              ? t('admin.courses.instructorsDialogTitle', 'Instructors: {{title}}', { title: instructorsCourse.title })
-              : ''}
-          </h2>
-          <button className="admin-dialog__close" type="button" aria-label={t('common.close', 'Close')} onClick={closeInstructorsDialog}>
-            ✕
-          </button>
-        </div>
+      <ModalDialog
+        open={instructorsCourse !== null}
+        onClose={closeInstructorsDialog}
+        title={instructorsCourse ? t('admin.courses.instructorsDialogTitle', 'Instructors: {{title}}', { title: instructorsCourse.title }) : ''}
+        closeLabel={t('common.close', 'Close')}
+        closeGlyph="✕"
+      >
         <div className="admin-form">
           {instructorsState.status === 'error' ? (
             <p className="admin-form__error" role="alert">{instructorsState.message}</p>
@@ -596,7 +542,7 @@ export function AdminCoursesPage() {
             </button>
           </div>
         </div>
-      </dialog>
+      </ModalDialog>
 
       <ConfirmDialog
         open={deletingId !== null}

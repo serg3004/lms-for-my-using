@@ -6,7 +6,7 @@ import { listCourses } from '../shared/api/courses.js';
 import type { AssessmentSummary } from '../shared/api/types.js';
 import { AdminPageHeader } from '../shared/adminPage.js';
 import { ButtonLink, CARD, GRID } from '../shared/portalUi.js';
-import { PageState } from '../shared/ui.js';
+import { renderLoadGate } from '../shared/listPage.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 
 type AssessmentRow = {
@@ -88,20 +88,8 @@ export function LearnerAssessmentsPage() {
     });
   }, [loadState, query, statusFilter, courseFilter]);
 
-  if (loadState.status === 'loading') {
-    return <PageState message={t('assessments.loading')} variant="loading" />;
-  }
-
-  if (loadState.status === 'unauthenticated') {
-    return (
-      <PageState title={t('assessments.title')} message={loadState.message} variant="error" action={loginAction} />
-    );
-  }
-
-  if (loadState.status === 'notFound' || loadState.status === 'error') {
-    return (
-      <PageState title={t('assessments.title')} message={loadState.message} variant="error" action={learnerAction} />
-    );
+  if (loadState.status !== 'loaded') {
+    return renderLoadGate(loadState, t, { title: t('assessments.title'), loadingMessage: t('assessments.loading'), frame: 'plain', loginLink: loginAction, errorAction: learnerAction });
   }
 
   const chip = (text: string, tone: 'warn' | 'neutral' | 'ok') => (

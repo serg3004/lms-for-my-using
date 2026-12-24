@@ -7,6 +7,7 @@ import { archiveCustomRole, createCustomRole, listCustomRoles, listRoleAssignmen
 import { AdminPageHeader, AdminPageLayout, AdminSectionCard, ConfirmDialog, type AdminNavItem } from '../shared/adminPage.js';
 import { useSession } from '../shared/session.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
+import { renderLoadGate } from '../shared/listPage.js';
 import { EmptyState, PageState, StatusBadge } from '../shared/ui.js';
 import { CustomRolesSwitch } from '../features/admin-custom-roles/CustomRolesSwitch.js';
 import { RoleAssignments, type PickableUser } from '../features/admin-custom-roles/RoleAssignments.js';
@@ -133,8 +134,7 @@ export function AdminCustomRolesPage() {
 
   const users = useMemo(() => (state.status === 'loaded' ? state.data.users : []), [state]);
 
-  if (state.status === 'loading') return <main className="admin-state"><PageState message={t('customRoles.loading', 'Loading roles...')} variant="loading" /></main>;
-  if (state.status !== 'loaded') return <main className="admin-state"><PageState title={t('customRoles.title', 'Roles and permissions')} message={state.message} variant="error" /></main>;
+  if (state.status !== 'loaded') return renderLoadGate(state, t, { title: t('customRoles.title', 'Roles and permissions'), loadingMessage: t('customRoles.loading', 'Loading roles...'), loginLink: false });
   if (state.data.forbidden) return <main className="admin-state"><PageState title={t('customRoles.title', 'Roles and permissions')} message={t('customRoles.forbidden', 'Only an administrator can manage roles.')} variant="error" /></main>;
 
   return <AdminPageLayout brandLabel={t('admin.navLink', 'Admin')} sidebarLabel={t('admin.sidebarLabel', 'Admin navigation')} navItems={navItems}>

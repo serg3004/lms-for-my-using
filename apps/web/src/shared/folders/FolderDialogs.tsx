@@ -8,7 +8,7 @@ import { MAX_FOLDER_DEPTH, folderAndDescendantIds, type FolderNode } from './fol
 import { FolderGlyph, FolderTreeRows } from './FolderTree.js';
 
 export type FolderShareUser = { id: string; name: string };
-type DialogFolder = FolderNode & { visibleToStaff?: boolean; accessRoles?: string[]; color?: FolderColor; canManage?: boolean; sharedUsers?: FolderShareUser[] };
+export type DialogFolder = FolderNode & { visibleToStaff?: boolean; accessRoles?: string[]; color?: FolderColor; canManage?: boolean; sharedUsers?: FolderShareUser[] };
 export type FolderDialogTarget<F extends DialogFolder = DialogFolder> =
   | { kind: 'create'; parent: F | null }
   | { kind: 'edit'; folder: F };

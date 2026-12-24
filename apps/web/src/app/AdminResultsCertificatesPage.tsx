@@ -8,7 +8,8 @@ import type { TFunction } from 'i18next';
 import { ApiClientError, apiRequest } from '../shared/apiClient.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { AdminCard, AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
-import { Button, DataTable, Dialog, EmptyState, PageState, StatCard, StatsGrid, StatusBadge, Tabs, type Column } from '../shared/ui.js';
+import { renderLoadGate } from '../shared/listPage.js';
+import { Button, DataTable, Dialog, EmptyState, StatCard, StatsGrid, StatusBadge, Tabs, type Column } from '../shared/ui.js';
 import { sendAssignmentReminders } from '../shared/api/assignmentActions.js';
 import { needHelp, scoreBuckets, testStats } from './admin-results/model.js';
 import { formatNullableDate } from '../shared/formatDate.js';
@@ -267,33 +268,8 @@ export function AdminResultsCertificatesPage() {
     }
   }
 
-  if (loadState.status === 'loading') {
-    return (
-      <main className="admin-state">
-        <PageState message={t('admin.results.loading', 'Loading results dashboard...')} variant="loading" />
-      </main>
-    );
-  }
-
-  if (loadState.status === 'unauthenticated') {
-    return (
-      <main className="admin-state">
-        <PageState
-          title={t('admin.results.title', 'Results')}
-          message={loadState.message}
-          variant="error"
-          action={<a href="/login">{t('login.navLink')}</a>}
-        />
-      </main>
-    );
-  }
-
-  if (loadState.status === 'error' || loadState.status === 'notFound') {
-    return (
-      <main className="admin-state">
-        <PageState title={t('admin.results.title', 'Results')} message={loadState.message} variant="error" />
-      </main>
-    );
+  if (loadState.status !== 'loaded') {
+    return renderLoadGate(loadState, t, { title: t('admin.results.title', 'Results'), loadingMessage: t('admin.results.loading', 'Loading results dashboard...') });
   }
 
   const selectedResults = loadState.data.allResults.filter((result) => result.assessmentId === assessmentId);

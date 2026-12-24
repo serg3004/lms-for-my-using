@@ -4,7 +4,8 @@ import { formatDate } from '../shared/formatDate.js';
 
 import { listAssignments } from '../shared/api/assignments.js';
 import type { AssignmentSummary } from '../shared/api/types.js';
-import { Pagination, PageState } from '../shared/ui.js';
+import { renderLoadGate } from '../shared/listPage.js';
+import { Pagination } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 
 type ExtendedAssignment = AssignmentSummary & {
@@ -125,16 +126,11 @@ export function LearnerAssignmentsPage() {
     });
   }, [loadState, search, statusFilter, typeFilter]);
 
-  if (loadState.status === 'loading') {
-    return <PageState message={t('assignments.loading')} variant="loading" />;
-  }
-
-  if (loadState.status === 'unauthenticated') {
-    return <PageState title={t('assignments.title')} message={loadState.message} variant="error" action={<a href="/login">{t('login.navLink')}</a>} />;
-  }
-
-  if (loadState.status === 'error' || loadState.status === 'notFound') {
-    return <PageState title={t('assignments.title')} message={loadState.message} variant="error" action={<a href="/learn">{t('learner.navLink')}</a>} />;
+  if (loadState.status !== 'loaded') {
+    return renderLoadGate(loadState, t, {
+      title: t('assignments.title'), loadingMessage: t('assignments.loading'), frame: 'plain',
+      errorAction: <a href="/learn">{t('learner.navLink')}</a>,
+    });
   }
 
   const { assignments, total, pageSize } = loadState.data;

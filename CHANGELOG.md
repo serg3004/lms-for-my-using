@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1328 · Changed · Общий каркас страниц списков (шаг 28.29.2)
+
+- RU · Страницы «Группы», «Должности», «Уроки», «Роли», «Результаты», «Курсы», «Материалы», «Роли и права» и четыре страницы ученика («Назначения», «Тесты», «Курсы», «Уроки») теперь используют общий код экрана загрузки, окон и кнопок «Отмена / Сохранить»; таблицы папок у курсов, назначений, материалов, лонгридов и у тестов сведены в одну. Для пользователей ничего не меняется: внешний вид и поведение те же, код стал короче и его проще менять.
+- EN · The pages Groups, Positions, Lessons, Roles, Results, Courses, Materials, Roles and permissions and the four learner pages (Assignments, Tests, Courses, Lessons) now share one piece of code for the loading screen, the windows and the Cancel / Save buttons; the folder tables of courses, assignments, materials, longreads and tests are merged into one. Nothing changes for users: the look and behaviour stay the same, the code is shorter and easier to change.
+- KK · «Топтар», «Лауазымдар», «Сабақтар», «Рөлдер», «Нәтижелер», «Курстар», «Материалдар», «Рөлдер мен құқықтар» беттері және оқушының төрт беті («Тапсырмалар», «Тестілер», «Курстар», «Сабақтар») енді жүктеу экранына, терезелерге және «Бас тарту / Сақтау» түймелеріне ортақ кодты пайдаланады; курстар, тапсырмалар, материалдар, лонгридтер және тесттер қалталарының кестелері біреуге біріктірілді. Пайдаланушылар үшін ештеңе өзгермейді: сыртқы түрі мен әрекеті бұрынғыдай, код қысқарды және өзгертуге оңай.
+- ZH · “小组”“岗位”“课程内容”“角色”“结果”“课程”“资料”“角色与权限”页面以及学员的四个页面（“任务”“测验”“课程”“课时”）现在共用加载界面、弹窗和“取消/保存”按钮的同一段代码；课程、任务、资料、长文和测验的文件夹表格合并为一个。对用户没有变化：外观和行为保持不变，代码更短、更易修改。
+
 ## PR 1327 · Added · Ограждение против роста кода (шаг 28.29.1)
 
 - RU · В проверки каждого PR добавлено «ограждение размера кода»: новый файл не может быть длиннее 300 строк, функция длиннее 60 строк, иметь больше 15 ветвлений, 5 параметров и вложенность глубже 4. Старые файлы, которые уже нарушают правила, записаны в список и могут только уменьшаться. Повторяющийся код тоже не может расти. Для пользователей ничего не меняется, это защита от раздувания кода.

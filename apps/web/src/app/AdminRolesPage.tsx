@@ -6,7 +6,8 @@ import { formatDate as formatLocaleDate } from '../shared/formatDate.js';
 import { ApiClientError, apiRequest } from '../shared/apiClient.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { AdminCard, AdminPageHeader, AdminPageLayout, ConfirmDialog, type AdminNavItem } from '../shared/adminPage.js';
-import { EmptyState, PageState, StatusBadge } from '../shared/ui.js';
+import { renderLoadGate } from '../shared/listPage.js';
+import { EmptyState, StatusBadge } from '../shared/ui.js';
 import type { PaginatedResponse } from '../shared/api/types.js';
 
 type AdminUserSummary = {
@@ -155,33 +156,8 @@ export function AdminRolesPage() {
     }
   }
 
-  if (loadState.status === 'loading') {
-    return (
-      <main className="admin-state">
-        <PageState message={t('admin.roles.loading', 'Loading role assignments...')} variant="loading" />
-      </main>
-    );
-  }
-
-  if (loadState.status === 'unauthenticated') {
-    return (
-      <main className="admin-state">
-        <PageState
-          title={t('admin.roles.title', 'Roles')}
-          message={loadState.message}
-          variant="error"
-          action={<a href="/login">{t('login.navLink')}</a>}
-        />
-      </main>
-    );
-  }
-
-  if (loadState.status === 'error' || loadState.status === 'notFound') {
-    return (
-      <main className="admin-state">
-        <PageState title={t('admin.roles.title', 'Roles')} message={loadState.message} variant="error" />
-      </main>
-    );
+  if (loadState.status !== 'loaded') {
+    return renderLoadGate(loadState, t, { title: t('admin.roles.title', 'Roles'), loadingMessage: t('admin.roles.loading', 'Loading role assignments...') });
   }
 
   return (
