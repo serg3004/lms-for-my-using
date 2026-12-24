@@ -8,7 +8,8 @@
 .bi-tile > span { display: block; width: 20px; height: 20px; }
 .bi-tile > span svg { display: block; }
 .bi-tile > b { font-size: 1.6rem; }
-.bi-tile > small { color: var(--color-text-muted); }
+/* The reference breaks «Вне зоны рабочего места» in two lines at 390 px: the text is 143.1 px in a 143 px box, so a font that draws a hair narrower would keep it in one line and move the page below up by a line. The box is a little narrower to keep the break everywhere. */
+.bi-tile > small { padding-right: 1.5px; color: var(--color-text-muted); }
 .bi-tile--info > span { color: var(--color-primary); }
 .bi-tile--bad > span { color: #b42318; }
 .bi-tile--ok > span { color: #067647; }
