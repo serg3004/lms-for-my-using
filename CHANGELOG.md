@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1324 · Added · Сверка с эталоном (шаг 28.0)
+
+- RU · Появилась автоматическая сверка приложения с эталоном «Управление обучением»: для каждого экрана и окна проверяются состав, вид в трёх размерах и четырёх режимах темы, четыре языка, пункты меню и доступ по ролям. Таблица со всеми расхождениями и шагом плана, который каждое закроет, лежит в apps/e2e/parity-tests/PARITY_REPORT.md. Проверка входит в обязательные проверки GitHub (job «Сверка с эталоном»); для пользователей ничего не меняется.
+- EN · An automatic comparison of the app with the reference «Управление обучением» was added: for every screen and window it checks the composition, the look in three sizes and four theme modes, the four languages, the menu items and the access by role. The table of all gaps with the plan step that closes each one is in apps/e2e/parity-tests/PARITY_REPORT.md. The check is one of the required GitHub checks (job «Сверка с эталоном»); nothing changes for users.
+- KK · Қосымшаны «Управление обучением» эталонымен автоматты түрде салыстыру қосылды: әр экран мен терезе үшін құрамы, үш өлшемдегі және төрт тақырып режиміндегі көрінісі, төрт тіл, мәзір тармақтары және рөлдер бойынша қолжетімділік тексеріледі. Барлық айырмашылықтар мен әрқайсысын жабатын жоспар қадамы бар кесте apps/e2e/parity-tests/PARITY_REPORT.md файлында. Тексеру GitHub-тың міндетті тексерулеріне кіреді («Сверка с эталоном» job); пайдаланушылар үшін ештеңе өзгермейді.
+- ZH · 新增应用与样板“Управление обучением”的自动比对：对每个界面和窗口检查构成、三种尺寸与四种主题模式下的外观、四种语言、菜单项以及按角色的访问权限。包含所有差异及对应计划步骤的表格位于 apps/e2e/parity-tests/PARITY_REPORT.md。该检查属于 GitHub 的必需检查（任务“Сверка с эталоном”）；对用户没有变化。
+
 ## PR 1326 · Fixed · Тест завершения урока больше не путает отметку соседнего урока
 
 - RU · Браузерный тест «ученик завершает курс урок за уроком» иногда падал: на странице второго урока в боковом списке уже виден «Урок завершён» для первого, и тест считал, что второй урок уже сохранён. Теперь он ждёт, пока изменится кнопка самого урока. Для пользователей ничего не меняется.

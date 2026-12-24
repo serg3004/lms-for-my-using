@@ -99,7 +99,7 @@ Open plans (nothing here is a writable backlog; work items live in GitHub Issues
 - documentation plan for all modules (stage 21, PR 603–608): [`DOCUMENTATION_PLAN.md`](./archive/completed-plans/DOCUMENTATION_PLAN.md) (archived)
 - quality and security checks plan (stage 22, PR 609–616): [`product/future/APP_QUALITY_PLAN.md`](./product/future/APP_QUALITY_PLAN.md)
 - single mockup reference «Управление обучением», stage 26, PR 643–646 (archive of old references, snapshots, specification, scenarios; PR 643 done, the index of references is `apps/e2e/mockup-reference/INDEX.md`): [`product/future/ADMIN_MOCKUP_PLAN.md`](./product/future/ADMIN_MOCKUP_PLAN.md)
-- stage 28, bring the app to the look and behaviour of the reference (all roles, modules, dialogs, four theme modes): [`product/future/ADMIN_PARITY_PLAN.md`](./product/future/ADMIN_PARITY_PLAN.md)
+- stage 28, bring the app to the reference (all roles, modules, dialogs, theme modes): [`product/future/ADMIN_PARITY_PLAN.md`](./product/future/ADMIN_PARITY_PLAN.md); acceptance table of the automatic comparison: [`PARITY_REPORT.md`](../apps/e2e/parity-tests/PARITY_REPORT.md)
 - stage 28, part B (steps 28.17–28.29 without the removed 28.16, 28.18, 28.23–28.26), review of the V9 plan against the repository: [`product/future/V9_REVIEW.md`](./product/future/V9_REVIEW.md)
 - stage 28, code health measurement of 2026-12-23 (per-file table next to it): [`product/future/CODE_HEALTH_2026-12-23.md`](./product/future/CODE_HEALTH_2026-12-23.md)
 - test editor rework plan (stage 23, PR 619–624): [`ASSESSMENTS_EDITOR_REWORK_PLAN.md`](./archive/completed-plans/ASSESSMENTS_EDITOR_REWORK_PLAN.md) (archived)

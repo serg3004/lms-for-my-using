@@ -696,6 +696,100 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  parity:
+    name: Сверка с эталоном
+    runs-on: ubuntu-latest
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
+    timeout-minutes: 45
+    # Same pinned Playwright image as Browser E2E (scripts/check-playwright-image.mjs keeps the tag equal to @playwright/test).
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: lms_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d lms_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/lms_test?schema=public
+      NODE_ENV: test
+      JWT_SECRET: e2e-only-jwt-secret-at-least-32-characters
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        run: pnpm --filter @lms/api prisma:generate
+
+      - name: Apply database migrations
+        run: pnpm --filter @lms/api prisma:migrate:deploy
+
+      # The report page must be exactly what the list of known gaps gives, so nobody edits one without the other.
+      - name: Check the report page
+        run: pnpm parity:report:check
+
+      # The API is started by the Playwright config after `admin:mockup-seed` loaded the demo data of the reference (organization learnspace-demo).
+      - name: Compare the app with the reference
+        shell: bash
+        run: |
+          set -o pipefail
+          pnpm test:parity 2>&1 | tee "$RUNNER_TEMP/parity.log"
+
+      - name: Write the result of this run to the summary
+        if: always()
+        shell: bash
+        run: |
+          node scripts/parity-report.mjs --live > "$RUNNER_TEMP/parity-live.md" || exit 0
+          cat "$RUNNER_TEMP/parity-live.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report parity failure details
+        if: failure()
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { existsSync, readFileSync, appendFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          const path = join(process.env.RUNNER_TEMP, 'parity.log');
+          if (!existsSync(path)) process.exit(0);
+          const tail = readFileSync(path, 'utf8').replace(/\u001b\[[0-9;]*m/g, '').slice(-24000);
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n## Сверка с эталоном: что изменилось\n\n\`\`\`text\n${tail}\n\`\`\`\n`);
+          NODE
+
+      - name: Upload the result of this run
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: parity-result-${{ github.run_id }}-${{ github.run_attempt }}
+          path: apps/e2e/parity-tests/.results/
+          if-no-files-found: ignore
+          retention-days: 7
+
   containers:
     name: Container security
     runs-on: ubuntu-latest
@@ -760,6 +854,7 @@ jobs:
       - e2e
       - accessibility
       - visual
+      - parity
       - containers
 
     steps:
@@ -775,6 +870,7 @@ jobs:
           E2E_RESULT: ${{ needs.e2e.result }}
           ACCESSIBILITY_RESULT: ${{ needs.accessibility.result }}
           VISUAL_RESULT: ${{ needs.visual.result }}
+          PARITY_RESULT: ${{ needs.parity.result }}
           CONTAINERS_RESULT: ${{ needs.containers.result }}
         run: |
           set -euo pipefail
@@ -801,6 +897,7 @@ jobs:
             "e2e=$E2E_RESULT" \
             "accessibility=$ACCESSIBILITY_RESULT" \
             "visual=$VISUAL_RESULT" \
+            "parity=$PARITY_RESULT" \
             "containers=$CONTAINERS_RESULT"; do
             job="${entry%%=*}"
             result="${entry#*=}"
