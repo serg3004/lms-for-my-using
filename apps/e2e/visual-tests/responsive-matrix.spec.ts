@@ -445,8 +445,14 @@ async function expectVisualMatch(page: Page, name: string, soft = false, options
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(300);
   const assertion = soft ? expect.soft(page) : expect(page);
-  await assertion.toHaveScreenshot(`${name}.png`, { fullPage: true, ...options });
+  try {
+    await assertion.toHaveScreenshot(`${name}.png`, { fullPage: true, ...options });
+  } catch (error) {
+    if (process.env.CI && dumped++ < 3) console.log(`[снимок] ${name}: ${(await page.screenshot({ fullPage: true, type: 'jpeg', quality: 40, animations: 'disabled', caret: 'hide' })).toString('base64')}`);
+    throw error;
+  }
 }
+let dumped = 0;
 
 async function installAdminMocks(page: Page) {
   await page.route('**/api/v1/user-fields/for-users', (route) => route.fulfill({ json: { items: [] } }));
@@ -1451,7 +1457,7 @@ for (const width of widths) {
       await expectVisualMatch(page, `admin-checklist-builder-${width}`);
     });
 
-    test('keeps the evaluation scale editor responsive', async ({ page }) => {
+    for (const run of width === 320 ? Array.from({ length: 40 }, (_, i) => i) : [0]) test(`keeps the evaluation scale editor responsive${run ? ` #${run}` : ''}`, async ({ page }) => {
       await installChecklistBuilderMocks(page);
       await page.goto('/admin/checklists');
       await expect(page.getByRole('heading', { name: 'Чек-листы' })).toBeVisible();
