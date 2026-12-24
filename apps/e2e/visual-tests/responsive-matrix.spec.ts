@@ -445,14 +445,8 @@ async function expectVisualMatch(page: Page, name: string, soft = false, options
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(300);
   const assertion = soft ? expect.soft(page) : expect(page);
-  try {
-    await assertion.toHaveScreenshot(`${name}.png`, { fullPage: true, ...options });
-  } catch (error) {
-    if (process.env.CI && dumped++ < 3) console.log(`[снимок] ${name}: ${(await page.screenshot({ fullPage: true, type: 'jpeg', quality: 40, animations: 'disabled', caret: 'hide' })).toString('base64')}`);
-    throw error;
-  }
+  await assertion.toHaveScreenshot(`${name}.png`, { fullPage: true, ...options });
 }
-let dumped = 0;
 
 async function installAdminMocks(page: Page) {
   await page.route('**/api/v1/user-fields/for-users', (route) => route.fulfill({ json: { items: [] } }));
@@ -1457,7 +1451,7 @@ for (const width of widths) {
       await expectVisualMatch(page, `admin-checklist-builder-${width}`);
     });
 
-    for (const run of width === 320 ? Array.from({ length: 40 }, (_, i) => i) : [0]) test(`keeps the evaluation scale editor responsive${run ? ` #${run}` : ''}`, async ({ page }) => {
+    test('keeps the evaluation scale editor responsive', async ({ page }) => {
       await installChecklistBuilderMocks(page);
       await page.goto('/admin/checklists');
       await expect(page.getByRole('heading', { name: 'Чек-листы' })).toBeVisible();
@@ -1475,8 +1469,7 @@ for (const width of widths) {
       expect(dialogFits).toBe(true);
       await expectNoPageOverflow(page);
       if (width <= 375) await expectTouchTargets(page);
-      // Playwright scrolls the page a little when a click lands under the sticky bar, and the window sits over whatever the page shows then: the same run on another machine got the window 13 px higher. The picture is taken from the top.
-      console.log(`[прокрутка] ${width} #${run}: ${await page.evaluate(() => window.scrollY)}`);
+      // The clicks above scroll the page behind the window by a few pixels (13 px on the narrow phones) in most runs and not at all in some, and the window is fixed to the screen, so it stood 13 px higher in those runs. The picture is taken from the top, every time.
       await page.evaluate(() => window.scrollTo(0, 0));
       await expectVisualMatch(page, `admin-checklist-scale-editor-${width}`);
     });
