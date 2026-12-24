@@ -110,7 +110,7 @@ test('workplaces: a QR code, its page, the check map and the rules of the distan
 
     // The home page says how many checks were made outside the zone, and the reports have the same map in a tab.
     await page.goto('/admin');
-    await expect(page.locator('.hm-attention li', { hasText: 'вне зоны рабочего места' }).locator('b')).not.toHaveText('0');
+    await expect(page.locator('.hd-attn__row', { hasText: 'вне зоны рабочего места' }).locator('b')).toHaveText(/^[1-9]\d* отмет/);
     await page.goto('/admin/reports?tab=map');
     await expect(page.getByRole('tab', { name: 'На карте' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Где проводились проверки' })).toBeVisible();

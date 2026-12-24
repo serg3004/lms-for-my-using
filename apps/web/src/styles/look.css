@@ -37,6 +37,7 @@ html[data-fs=large]{font-size:18px}
 .hp-card__art{inline-size:76px;display:block}
 .hp-card b{font-size:.9rem}
 .hp-card small{font-size:.7rem;font-weight:600;color:var(--color-text-muted);text-align:center}
+.hp-card[aria-pressed=true] small{color:var(--color-text)}
 .hp-cards--fx{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
 .hp-card--fx{gap:4px;border-radius:14px;font-size:.8rem;transition:all .15s}
 .hp-card--fx:hover{transform:translateY(-2px)}

@@ -27,8 +27,8 @@ for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await installLookAiMocks(page);
     await page.goto('/admin/appearance');
-    if (width < 860) await page.locator('.admin-hamburger').click();
-    await page.getByRole('button', { name: 'Помощник, эффекты и звук' }).click();
+    // The top bar has the button on every width (on a phone too, as in the reference), the menu has its own copy.
+    await page.getByRole('banner').getByRole('button', { name: 'Помощник, эффекты и звук' }).click();
     await expect(page.getByRole('dialog').getByRole('heading', { name: 'Помощник, эффекты и звук' })).toBeVisible();
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
     expect(result.violations).toEqual([]);
