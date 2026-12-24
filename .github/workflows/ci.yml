@@ -157,6 +157,11 @@ jobs:
           KNIP_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: pnpm knip:check
 
+      - name: Code size ratchet (stage 28.29.1)
+        run: |
+          pnpm code-health:test
+          pnpm code-health:check
+
       - name: Typecheck
         run: pnpm --recursive typecheck
 

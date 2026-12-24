@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1327 · Added · Ограждение против роста кода (шаг 28.29.1)
+
+- RU · В проверки каждого PR добавлено «ограждение размера кода»: новый файл не может быть длиннее 300 строк, функция длиннее 60 строк, иметь больше 15 ветвлений, 5 параметров и вложенность глубже 4. Старые файлы, которые уже нарушают правила, записаны в список и могут только уменьшаться. Повторяющийся код тоже не может расти. Для пользователей ничего не меняется, это защита от раздувания кода.
+- EN · Every pull request now runs a "code size ratchet": a new file may not exceed 300 lines, a function 60 lines, 15 branches, 5 parameters or nesting deeper than 4. Old files that already break the rules are listed and may only get smaller. Repeated code may not grow either. Nothing changes for users; it protects the code from bloating.
+- KK · Әр PR тексерісіне «код көлемін шектеу» қосылды: жаңа файл 300 жолдан, функция 60 жолдан, 15 тармақтан, 5 параметрден және 4 деңгейден артық ұялаудан аспауы керек. Ережені бұзатын ескі файлдар тізімге жазылған және тек кішірейе алады. Қайталанатын код та өспейді. Пайдаланушылар үшін ештеңе өзгермейді, бұл кодтың ісінуінен қорғайды.
+- ZH · 每个拉取请求现在都会运行“代码体量棘轮”：新文件不得超过 300 行，函数不得超过 60 行、15 个分支、5 个参数，嵌套不得超过 4 层。已违反规则的旧文件被列入清单，只能变小。重复代码也不能增加。对用户没有变化，这是防止代码膨胀的保护。
+
 ## PR 1324 · Added · Сверка с эталоном (шаг 28.0)
 
 - RU · Появилась автоматическая сверка приложения с эталоном «Управление обучением»: для каждого экрана и окна проверяются состав, вид в трёх размерах и четырёх режимах темы, четыре языка, пункты меню и доступ по ролям. Таблица со всеми расхождениями и шагом плана, который каждое закроет, лежит в apps/e2e/parity-tests/PARITY_REPORT.md. Проверка входит в обязательные проверки GitHub (job «Сверка с эталоном»); для пользователей ничего не меняется.
