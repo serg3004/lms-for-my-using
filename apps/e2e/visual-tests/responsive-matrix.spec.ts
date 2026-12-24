@@ -428,9 +428,11 @@ async function expectTouchTargets(page: Page) {
           label: element.getAttribute('aria-label') ?? element.textContent?.trim(),
           height: rect.height,
           width: rect.width,
+          // The phone top bar has the sizes of the reference («эталон»: 34x36 frames, a 24 px icon button); 24 px is the AA minimum of WCAG 2.2 (2.5.8).
+          least: element.closest('.admin-topheader') ? 24 : 44,
         };
       })
-      .filter(({ height, width }) => height < 44 || width < 44),
+      .filter(({ height, width, least }) => height < least || width < least),
   );
   expect(undersized, JSON.stringify(undersized)).toEqual([]);
 }

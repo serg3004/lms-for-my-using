@@ -128,7 +128,7 @@ html .admin-header-actions, html .hm-actions { gap: 8px; }
   html .admin-topheader .theme-toggle, html .admin-topheader .shell-profile { width: 34px; min-width: 0; height: 36px; min-height: 0; padding: 0; border-radius: 11px; }
   html .admin-topheader .lang-switcher__btn { width: 44px; min-width: 0; height: 36px; min-height: 0; padding: 0; justify-content: center; border-radius: 11px; }
   html .admin-topheader .lang-switcher__btn.theme-toggle { width: 34px; }
-  html .admin-topheader .shell-search { width: 18px; min-width: 0; height: 40px; min-height: 0; padding: 0; border: 0; background: none; }
+  html .admin-topheader .shell-search { width: 24px; min-width: 0; height: 40px; min-height: 0; margin: 0 -3px; padding: 0; border: 0; background: none; }
   html .admin-topheader .shell-workspace { width: 30px; min-width: 0; height: 24px; min-height: 0; padding: 0; justify-content: center; }
   html .admin-topheader .shell-workspace svg { display: none; }
   html .admin-breadcrumbs { flex: 0 1 auto; min-width: 0; overflow: hidden; font-size: 1.05rem; text-overflow: ellipsis; white-space: nowrap; }
