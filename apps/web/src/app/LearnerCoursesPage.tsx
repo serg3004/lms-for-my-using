@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { AdminPageHeader } from '../shared/adminPage.js';
 import { CourseCard, GRID } from '../shared/portalUi.js';
-import { PageState } from '../shared/ui.js';
+import { renderLoadGate } from '../shared/listPage.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { loadPortalCourses, type PortalCourseStatus } from './portalCourses.js';
 
@@ -18,19 +18,8 @@ export function LearnerCoursesPage() {
   );
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
 
-  if (loadState.status === 'loading') {
-    return <PageState message={t('portal.courses.loading')} variant="loading" />;
-  }
-
   if (loadState.status !== 'loaded') {
-    return (
-      <PageState
-        title={t('portal.courses.title')}
-        message={loadState.message}
-        variant="error"
-        action={loadState.status === 'unauthenticated' ? <a href="/login">{t('login.navLink')}</a> : undefined}
-      />
-    );
+    return renderLoadGate(loadState, t, { title: t('portal.courses.title'), loadingMessage: t('portal.courses.loading'), frame: 'plain' });
   }
 
   const courses = loadState.data;

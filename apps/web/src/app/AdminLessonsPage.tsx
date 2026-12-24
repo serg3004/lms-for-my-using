@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { RichTextField } from '../shared/RichTextField.js';
-import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
@@ -9,11 +9,12 @@ import { filterLessons, parseLessonOrder } from './admin-lessons/model.js';
 import { lessonSlug } from '../shared/lessonSlug.js';
 import { AdminPageHeader, AdminPageLayout, FormField, type AdminNavItem } from '../shared/adminPage.js';
 import { clearFieldError, hasValidationErrors, validateRequiredFields, type FormValidationErrors } from '../shared/formValidation.js';
-import { Badge, Button, DataTable, EmptyState, PageState, SearchInput, type Column } from '../shared/ui.js';
+import { Badge, Button, DataTable, EmptyState, SearchInput, type Column } from '../shared/ui.js';
 import { IconTile, LineIcon, type LineIconName } from '../shared/lineIcons.js';
 import { PageTabs } from '../shared/libraryChrome.js';
 import type { PaginatedResponse } from '../shared/api/types.js';
 import { OrganizationLongreadSettings, useOrganizationLongreads } from '../features/longread-settings/OrganizationLongreadSettings.js';
+import { FormActions, ModalDialog, renderLoadGate } from '../shared/listPage.js';
 import { useSession } from '../shared/session.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 
@@ -80,7 +81,6 @@ export function AdminLessonsPage() {
   const [courseFilter, setCourseFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState<'all' | LessonStatus>('all');
 
-  const createDialogRef = useRef<HTMLDialogElement>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [createCourseId, setCreateCourseId] = useState('');
   const [title, setTitle] = useState('');
@@ -92,7 +92,6 @@ export function AdminLessonsPage() {
   });
   const [createErrors, setCreateErrors] = useState<FormValidationErrors<'title'>>({});
 
-  const editDialogRef = useRef<HTMLDialogElement>(null);
   const [editLesson, setEditLesson] = useState<Lesson | null>(null);
   const [editTitle, setEditTitle] = useState('');
   const [editType, setEditType] = useState<LessonType>('text');
@@ -125,11 +124,6 @@ export function AdminLessonsPage() {
       setCreateCourseId((prev) => prev || loadState.data.courses[0]?.id || '');
     }
   }, [loadState]);
-
-  useEffect(() => {
-    if (showCreate) createDialogRef.current?.showModal();
-    else createDialogRef.current?.close();
-  }, [showCreate]);
 
   function openCreateDialog() {
     setTitle('');
@@ -197,7 +191,6 @@ export function AdminLessonsPage() {
     setEditStatus(lesson.status as LessonStatus);
     setEditState({ status: 'idle' });
     setEditErrors({});
-    editDialogRef.current?.showModal();
   }
 
   async function handleUpdateLesson(event: FormEvent<HTMLFormElement>) {
@@ -229,7 +222,6 @@ export function AdminLessonsPage() {
           status: editStatus,
         }),
       });
-      editDialogRef.current?.close();
       setEditLesson(null);
       await load();
     } catch {
@@ -237,33 +229,8 @@ export function AdminLessonsPage() {
     }
   }
 
-  if (loadState.status === 'loading') {
-    return (
-      <main className="admin-state">
-        <PageState message={t('admin.lessons.loading', 'Loading lesson editor...')} variant="loading" />
-      </main>
-    );
-  }
-
-  if (loadState.status === 'unauthenticated') {
-    return (
-      <main className="admin-state">
-        <PageState
-          title={t('admin.lessons.title', 'Lessons')}
-          message={loadState.message}
-          variant="error"
-          action={<a href="/login">{t('login.navLink')}</a>}
-        />
-      </main>
-    );
-  }
-
-  if (loadState.status === 'error' || loadState.status === 'notFound') {
-    return (
-      <main className="admin-state">
-        <PageState title={t('admin.lessons.title', 'Lessons')} message={loadState.message} variant="error" />
-      </main>
-    );
+  if (loadState.status !== 'loaded') {
+    return renderLoadGate(loadState, t, { title: t('admin.lessons.title', 'Lessons'), loadingMessage: t('admin.lessons.loading', 'Loading lesson editor...') });
   }
 
   const byOther = loadState.data.lessons.filter((lesson) => (courseFilter === 'all' || lesson.courseId === courseFilter) && (statusFilter === 'all' || lesson.status === statusFilter));
@@ -373,13 +340,7 @@ export function AdminLessonsPage() {
         <OrganizationLongreadSettings feature={longreads} />
       </details>
 
-      <dialog ref={createDialogRef} className="admin-dialog" onClose={() => setShowCreate(false)}>
-        <header className="admin-dialog__header">
-          <h2>{t('admin.lessons.createTitle', 'Create lesson')}</h2>
-          <button className="admin-dialog__close" type="button" aria-label={t('admin.lessons.close', 'Close')} onClick={() => setShowCreate(false)}>
-            ×
-          </button>
-        </header>
+      <ModalDialog open={showCreate} onClose={() => setShowCreate(false)} title={t('admin.lessons.createTitle', 'Create lesson')} closeLabel={t('admin.lessons.close', 'Close')}>
         {loadState.data.courses.length === 0 ? (
           <EmptyState message={t('admin.lessons.noCourses', 'Create a course before adding lessons.')} />
         ) : (
@@ -412,30 +373,18 @@ export function AdminLessonsPage() {
             {submitState.status === 'error' ? (
               <p className="admin-form__error" role="alert">{submitState.message}</p>
             ) : null}
-            <div className="admin-form__actions">
-              <button className="admin-btn admin-btn--secondary" type="button" onClick={() => setShowCreate(false)}>
-                {t('admin.lessons.cancel', 'Cancel')}
-              </button>
-              <button className="admin-btn admin-btn--primary" type="submit" disabled={submitState.status === 'saving'}>
-                {submitState.status === 'saving' ? t('admin.lessons.saving', 'Creating...') : t('admin.lessons.create', 'Create draft')}
-              </button>
-            </div>
+            <FormActions
+              cancelLabel={t('admin.lessons.cancel', 'Cancel')}
+              submitLabel={t('admin.lessons.create', 'Create draft')}
+              savingLabel={t('admin.lessons.saving', 'Creating...')}
+              saving={submitState.status === 'saving'}
+              onCancel={() => setShowCreate(false)}
+            />
           </form>
         )}
-      </dialog>
+      </ModalDialog>
 
-      <dialog ref={editDialogRef} className="admin-dialog" onClose={() => setEditLesson(null)}>
-        <header className="admin-dialog__header">
-          <h2>{t('admin.lessons.editTitle', 'Edit lesson')}</h2>
-          <button
-            className="admin-dialog__close"
-            type="button"
-            aria-label={t('admin.lessons.close', 'Close')}
-            onClick={() => editDialogRef.current?.close()}
-          >
-            ×
-          </button>
-        </header>
+      <ModalDialog open={editLesson !== null} onClose={() => setEditLesson(null)} title={t('admin.lessons.editTitle', 'Edit lesson')} closeLabel={t('admin.lessons.close', 'Close')}>
         {editLesson?.type === 'longread' && <Link className="admin-btn admin-btn--primary" to={`/admin/lessons/${editLesson.id}/longread`}>{t('longread.openEditor')}</Link>}
         <form className="admin-form" onSubmit={handleUpdateLesson}>
           <FormField id="lesson-edit-title" label={t('admin.lessons.lessonTitle', 'Lesson title')} required error={editErrors.title}>
@@ -466,16 +415,15 @@ export function AdminLessonsPage() {
           {editState.status === 'error' ? (
             <p className="admin-form__error" role="alert">{editState.message}</p>
           ) : null}
-          <div className="admin-form__actions">
-            <button className="admin-btn admin-btn--secondary" type="button" onClick={() => editDialogRef.current?.close()}>
-              {t('admin.lessons.cancel', 'Cancel')}
-            </button>
-            <button className="admin-btn admin-btn--primary" type="submit" disabled={editState.status === 'saving'}>
-              {editState.status === 'saving' ? t('admin.lessons.updating', 'Saving...') : t('admin.lessons.update', 'Save changes')}
-            </button>
-          </div>
+          <FormActions
+            cancelLabel={t('admin.lessons.cancel', 'Cancel')}
+            submitLabel={t('admin.lessons.update', 'Save changes')}
+            savingLabel={t('admin.lessons.updating', 'Saving...')}
+            saving={editState.status === 'saving'}
+            onCancel={() => setEditLesson(null)}
+          />
         </form>
-      </dialog>
+      </ModalDialog>
     </AdminPageLayout>
   );
 }

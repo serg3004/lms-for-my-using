@@ -14,7 +14,8 @@ import { useAsyncData } from '../shared/useAsyncData.js';
 function getLessonMaterialsHref(lessonId: string) {
   return `/learn/lessons/${encodeURIComponent(lessonId)}/materials`;
 }
-import { EmptyState, PageState } from '../shared/ui.js';
+import { renderLoadGate } from '../shared/listPage.js';
+import { EmptyState } from '../shared/ui.js';
 
 type LearnerLessonsData = {
   lessons: LessonSummary[];
@@ -74,28 +75,8 @@ export function LearnerLessonsPage({ courseId }: { courseId: string }) {
   const loginAction = <a href="/login">{t('login.navLink')}</a>;
   const courseAction = <a href={getCourseHref(courseId)}>{t('courseDetail.title')}</a>;
 
-  if (loadState.status === 'loading') {
-    return (
-      <>
-        <PageState message={t('lessons.loading')} variant="loading" />
-      </>
-    );
-  }
-
-  if (loadState.status === 'unauthenticated') {
-    return (
-      <>
-        <PageState title={t('lessons.title')} message={loadState.message} variant="error" action={loginAction} />
-      </>
-    );
-  }
-
-  if (loadState.status === 'error' || loadState.status === 'notFound') {
-    return (
-      <>
-        <PageState title={t('lessons.title')} message={loadState.message} variant="error" action={courseAction} />
-      </>
-    );
+  if (loadState.status !== 'loaded') {
+    return renderLoadGate(loadState, t, { title: t('lessons.title'), loadingMessage: t('lessons.loading'), frame: 'plain', loginLink: loginAction, errorAction: courseAction });
   }
 
   const { lessons, completedIds } = loadState.data;

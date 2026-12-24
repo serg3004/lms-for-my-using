@@ -130,11 +130,10 @@ describe('admin page smoke rendering', () => {
     useLoadingState();
     expect(renderToStaticMarkup(<AdminGroupsPage />)).toContain('role="status"');
 
-    // useState call order in AdminGroupsPage: 23 form/dialog states (21 declared directly,
-    // plus the memberSearch/managerSearch useUserSearch() internal states), then
-    // useAsyncData's internal state as call #24 (stage 27.8 added two rule-form states).
+    // useState call order in AdminGroupsPage: showCreate, the 4 states of the create form, editGroup, the 4 states of
+    // the edit form (useGroupForm) and membersGroup, then useAsyncData's internal state as call #12.
     useStateAtCalls({
-      24: {
+      12: {
         status: 'loaded',
         data: {
           organizationId: 'org-1',
