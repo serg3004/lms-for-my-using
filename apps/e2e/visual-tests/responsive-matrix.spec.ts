@@ -444,6 +444,8 @@ async function expectTouchTargets(page: Page) {
 async function expectVisualMatch(page: Page, name: string, soft = false, options: { fullPage?: boolean; maxDiffPixels?: number; mask?: Locator[] } = {}) {
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(300);
+  // The clicks of a test scroll the page by a few pixels, in most runs and not in some, and whatever is fixed to the screen (the bottom bar of a phone, a window) is drawn where the screen is at that moment. A whole-page picture is taken from the top, every time.
+  if (options.fullPage !== false) await page.evaluate(() => window.scrollTo(0, 0));
   const assertion = soft ? expect.soft(page) : expect(page);
   await assertion.toHaveScreenshot(`${name}.png`, { fullPage: true, ...options });
 }
