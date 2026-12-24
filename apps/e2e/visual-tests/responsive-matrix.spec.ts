@@ -444,6 +444,8 @@ async function expectTouchTargets(page: Page) {
 async function expectVisualMatch(page: Page, name: string, soft = false, options: { fullPage?: boolean; maxDiffPixels?: number; mask?: Locator[] } = {}) {
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(300);
+  // The clicks of a test scroll the page by a few pixels, in most runs and not in some, and whatever is fixed to the screen (the bottom bar of a phone, a window) is drawn where the screen is at that moment. A whole-page picture is taken from the top, every time.
+  if (options.fullPage !== false) await page.evaluate(() => window.scrollTo(0, 0));
   const assertion = soft ? expect.soft(page) : expect(page);
   await assertion.toHaveScreenshot(`${name}.png`, { fullPage: true, ...options });
 }
@@ -1469,8 +1471,6 @@ for (const width of widths) {
       expect(dialogFits).toBe(true);
       await expectNoPageOverflow(page);
       if (width <= 375) await expectTouchTargets(page);
-      // The clicks above scroll the page behind the window by a few pixels (13 px on the narrow phones) in most runs and not at all in some, and the window is fixed to the screen, so it stood 13 px higher in those runs. The picture is taken from the top, every time.
-      await page.evaluate(() => window.scrollTo(0, 0));
       await expectVisualMatch(page, `admin-checklist-scale-editor-${width}`);
     });
 
