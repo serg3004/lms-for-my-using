@@ -54,6 +54,8 @@ export default defineConfig({
         NODE_ENV: nodeEnvironment,
         DATABASE_URL: databaseUrl,
         JWT_SECRET: process.env.JWT_SECRET ?? 'local-e2e-jwt-secret-at-least-32-characters',
+        // The browser clock of the run is fixed (`parity-tests/lib/page.ts`); the API follows it, so «overdue», «last 30 days» and «in N days» give the numbers of the reference.
+        LMS_FIXED_NOW: '2026-12-15T09:00:00Z',
       },
     },
     {

@@ -22,7 +22,7 @@ describe('administrator home and BI export — database (stage 27.13)', () => {
   const upload = { checkReadiness: async () => 'disabled' } as unknown as UploadService;
   const jobs = { getOperationalStatus: async () => ({ status: 'ok', waiting: 2, active: 1, delayed: 0, failed: 0, deadLetter: 0 }) } as unknown as BackgroundJobBackend;
   const home = new AdminHomeService(prisma, analytics, progress, upload, new WorkplacesService(prisma, { record: async () => undefined } as never), jobs);
-  const bi = new BiExportService(prisma, progress, new ReportLibraryService(prisma, progress), new AuditLogService(prisma));
+  const bi = new BiExportService(prisma, home, new ReportLibraryService(prisma, progress), new AuditLogService(prisma));
   let databaseReady = false;
   let org: string, foreignOrg: string;
   let admin: CurrentUser, ann: CurrentUser, ben: CurrentUser, foreignAdmin: CurrentUser;
@@ -98,14 +98,14 @@ describe('administrator home and BI export — database (stage 27.13)', () => {
 
   it('counts the tiles and builds the four data sets', async () => {
     const summary = await bi.summary(admin);
-    expect(summary.tiles).toMatchObject({ completion: 50, overdue: 1, checksClean: null, checksViolations: 0, readings: 0, certificates: 0, employees: 3 });
+    expect(summary.tiles).toMatchObject({ completion: 50, overdue: 1, checksClean: null, checksViolations: 0, outOfZone: 0, readings: 0, certificates: 0, employees: 4 });
     for (const dataset of ['learning', 'checks', 'structure', 'summary'] as const) {
       const set = await bi.dataset(admin, dataset, 'ru');
       expect(set.csv.split('\n')[0]).toContain(set.head[0]!);
       expect(set.filename).toMatch(new RegExp(`^bi-${dataset}-`));
     }
     expect((await bi.dataset(admin, 'learning', 'en')).rows.map((row) => row[0])).toEqual(['Home Ann', 'Home Ben']);
-    expect((await bi.dataset(admin, 'summary', 'en')).rows).toHaveLength(7);
+    expect((await bi.dataset(admin, 'summary', 'en')).rows).toHaveLength(8);
   });
 
   it('makes a key once, reads with it, and stops after a new key or switching off', async () => {

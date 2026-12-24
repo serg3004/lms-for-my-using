@@ -42,6 +42,8 @@ const apiEnvSchema = z
     ALLOW_IN_MEMORY_RATE_LIMIT: z.enum(['true']).optional(),
     // Browser tests sign the same demo account in from many specs; only NODE_ENV=test may raise the per-account sign-in budget.
     E2E_ACCOUNT_RATE_LIMIT_FACTOR: z.coerce.number().int().min(1).max(10).optional(),
+    // The parity run pins «now» of the home page to the clock the reference was shot with; only NODE_ENV=test may set it (see common/clock.ts).
+    LMS_FIXED_NOW: z.string().datetime().optional(),
     SENTRY_DSN: z.string().url().optional(),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
     METRICS_BEARER_TOKEN: z.string().min(32).optional(),
@@ -54,6 +56,13 @@ const apiEnvSchema = z
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['E2E_ACCOUNT_RATE_LIMIT_FACTOR'],
+        message: 'is allowed only when NODE_ENV=test',
+      });
+    }
+    if (env.LMS_FIXED_NOW !== undefined && env.NODE_ENV !== 'test') {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['LMS_FIXED_NOW'],
         message: 'is allowed only when NODE_ENV=test',
       });
     }

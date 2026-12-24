@@ -1,6 +1,8 @@
 import { createHash, scryptSync } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
+import { adminNotifications, joinDates, progressRows } from './mockup-demo-learning.mjs';
+
 // Demo dataset that repeats the data of the admin mockup (stage 26, PR 646).
 // It lives in its OWN organization so it never touches the working data or the
 // `demo-company` seed. It runs only through scripts/mockup-demo-seed.ts, which
@@ -37,6 +39,7 @@ export async function seedMockupDemo(prisma) {
   const org = demoId('org', 'main');
   const hash = `scrypt:${passwordSalt}:${scryptSync(demoPassword, passwordSalt, 64).toString('hex')}`;
   const at = (v) => (v ? new Date(v) : undefined);
+  const joined = joinDates(data);
 
   await prisma.organization.createMany({
     data: [{ id: org, name: data.organization.name, slug: data.organization.slug, status: 'active', plan: 'enterprise' }],
@@ -59,7 +62,7 @@ export async function seedMockupDemo(prisma) {
       phone: u.phone ?? null,
       status: USER_STATUS[u.status] ?? 'active',
       lastLoginAt: at(u.lastLoginAt),
-      createdAt: at(u.createdAt),
+      createdAt: joined.get(u.id),
     })),
     skipDuplicates: true,
   });
@@ -200,6 +203,8 @@ export async function seedMockupDemo(prisma) {
     })),
     skipDuplicates: true,
   });
+  await prisma.progress.createMany({ data: progressRows(data, demoId, org), skipDuplicates: true });
+  await prisma.notification.createMany({ data: adminNotifications(data, demoId, org, admin), skipDuplicates: true });
 
   // Tests: one single-choice question each, then attempts
   await prisma.assessment.createMany({

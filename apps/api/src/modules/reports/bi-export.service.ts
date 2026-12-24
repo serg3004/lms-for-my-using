@@ -2,12 +2,13 @@ import { createHash, randomBytes } from 'node:crypto';
 
 import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 
+import { currentTime } from '../../common/clock.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
 import { MAX_EXPORT_ROWS, serializeReportCsv } from '../checklists/public.js';
 import type { TeamScopeActor } from '../manager-team-scope/public.js';
 import { unrestrictedActor } from '../manager-team-scope/public.js';
-import { ProgressReportService } from './progress-report.service.js';
+import { AdminHomeService } from './admin-home.service.js';
 import { ReportLibraryService } from './report-library.service.js';
 import { label, type ReportLang } from './report-labels.js';
 import { reportConfigSchema } from './reports.schemas.js';
@@ -27,7 +28,7 @@ const digest = (key: string) => createHash('sha256').update(key).digest('hex');
 export class BiExportService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly progress: ProgressReportService,
+    private readonly home: AdminHomeService,
     private readonly library: ReportLibraryService,
     private readonly auditLog: AuditLogService,
   ) {}
@@ -35,11 +36,11 @@ export class BiExportService {
   async summary(actor: TeamScopeActor) {
     const organizationId = actor.organizationId;
     const live = { organizationId, deletedAt: null } as const;
-    const now = new Date();
-    const overview = await this.progress.overview(actor, {});
+    const now = currentTime();
+    const learning = await this.home.learningSummary(actor);
     const [overdue, employees, certificates, readings, checks] = await Promise.all([
       this.prisma.assignment.count({ where: { ...live, status: 'assigned', dueAt: { lt: now } } }),
-      this.prisma.user.count({ where: { ...live, status: 'active' } }),
+      this.prisma.user.count({ where: live }),
       this.prisma.certificate.count({ where: { ...live, status: 'issued' } }),
       this.prisma.longreadReading.count({ where: { organizationId } }),
       this.prisma.checklistInstance.groupBy({ by: ['passed'], where: { ...live, completedAt: { not: null }, scored: true }, _count: { _all: true } }),
@@ -47,17 +48,18 @@ export class BiExportService {
     const clean = checks.find((entry) => entry.passed)?._count._all ?? 0;
     const bad = checks.find((entry) => !entry.passed)?._count._all ?? 0;
     return {
-      truncated: overview.truncated,
+      truncated: learning.truncated,
       tiles: {
-        completion: overview.kpi.percent,
+        completion: learning.completion,
         overdue,
         checksClean: clean + bad === 0 ? null : Math.round((clean / (clean + bad)) * 100),
         checksViolations: bad,
+        outOfZone: learning.outOfZone,
         readings,
         certificates,
         employees,
       },
-      departments: overview.byDepartment.map((row) => ({ id: row.id, name: row.name, assigned: row.assigned, percent: row.percent })),
+      departments: learning.departments.map((row) => ({ id: row.id, name: row.name, assigned: row.assigned, percent: row.percent })),
     };
   }
 
@@ -71,7 +73,7 @@ export class BiExportService {
       rows = [
         [label('bi_completion', lang), tiles.completion], [label('bi_overdue', lang), tiles.overdue],
         [label('bi_checks_clean', lang), tiles.checksClean ?? ''], [label('bi_violations', lang), tiles.checksViolations],
-        [label('bi_readings', lang), tiles.readings], [label('bi_certificates', lang), tiles.certificates], [label('bi_employees', lang), tiles.employees],
+        [label('bi_out_of_zone', lang), tiles.outOfZone], [label('bi_readings', lang), tiles.readings], [label('bi_certificates', lang), tiles.certificates], [label('bi_employees', lang), tiles.employees],
       ];
     } else {
       const kind = dataset === 'learning' ? 'progress' : dataset === 'checks' ? 'chk' : 'dep';

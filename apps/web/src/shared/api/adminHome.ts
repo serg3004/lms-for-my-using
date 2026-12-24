@@ -29,7 +29,7 @@ export type SystemStatus = { checkedAt: string; checks: Array<{ key: SystemCheck
 
 export type BiSummary = {
   truncated: boolean;
-  tiles: { completion: number; overdue: number; checksClean: number | null; checksViolations: number; readings: number; certificates: number; employees: number };
+  tiles: { completion: number; overdue: number; checksClean: number | null; checksViolations: number; outOfZone: number; readings: number; certificates: number; employees: number };
   departments: Array<{ id: string; name: string; assigned: number; percent: number }>;
 };
 export type BiDatasetKey = 'learning' | 'checks' | 'structure' | 'summary';

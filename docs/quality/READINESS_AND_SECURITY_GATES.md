@@ -43,6 +43,8 @@ The step `Code size ratchet` in the `quality` job (stage 28.29.1, `scripts/code-
 
 Browser E2E starts the API with `E2E_ACCOUNT_RATE_LIMIT_FACTOR=5` (stage 27.9): the per-account sign-in budgets (5 a minute, 10 per 15 minutes, 20 per hour) are multiplied for the demo administrator who signs in from many specs of one shard; the address and global limits are unchanged, and `env.ts` refuses the variable unless `NODE_ENV=test`, so it cannot be set in production. Rollback: remove the variable from the `e2e` job in `ci.yml`.
 
+The parity run «Сверка с эталоном» starts the API with `LMS_FIXED_NOW=2026-12-15T09:00:00Z` (stage 28.2): the home page and the analytics rows then use the clock the reference was shot with; `env.ts` refuses the variable unless `NODE_ENV=test`, so production always uses the real clock. Rollback: remove the variable from `playwright.parity.config.ts`.
+
 Each Browser E2E shard has a 25-minute overall budget, including dependency installation and Playwright browser setup. This job budget does not change individual test timeouts, retries or the test set; an incomplete browser run does not satisfy the gate.
 
 CI runs unit tests (with coverage and script checks) and database tests (migrations plus API database integration tests) as two parallel jobs; the aggregate `Checks` job requires both, so the executed test set is unchanged. The container build and Trivy scan depend only on the application build and run in parallel with the other jobs; `Checks` still requires them. Jobs that run Playwright cache the downloaded browser by operating system, architecture and Playwright version; system packages are still installed on every run, and a cache miss installs the browser as before.

@@ -46,8 +46,10 @@ describe('page frame (PR 568)', () => {
     expect(root.querySelector('[role="menu"]')?.textContent).toBe('Export');
   });
 
-  it('page header: without primary and more nothing extra is rendered', async () => {
+  it('page header: without primary and more the row of actions stays empty and hidden (the reference keeps its place on a phone)', async () => {
     const root = await render(<AdminPageHeader title="Users" />);
-    expect(root.querySelector('.admin-header-actions')).toBeNull();
+    const row = root.querySelector('.admin-header-actions');
+    expect(row?.getAttribute('aria-hidden')).toBe('true');
+    expect(row?.childElementCount).toBe(0);
   });
 });

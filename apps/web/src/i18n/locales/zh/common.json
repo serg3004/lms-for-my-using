@@ -790,46 +790,70 @@
           "assignments": "分配"
         },
         "completions": "已完成",
-        "assignments": "已分配"
+        "assignments": "已分配",
+        "total": "本期合计：{{total}}",
+        "legend": {
+          "completions": "完成",
+          "assignments": "新分配"
+        }
       },
       "attention": {
         "title": "需要关注",
         "remindAll": "提醒所有待办人员",
         "empty": "目前没有需要关注的事项。",
         "open": "打开",
-        "invited": "人尚未登录",
-        "overdue": "项分配已逾期",
-        "drafts": "门课程仍是草稿",
-        "outOfZone": "次检查在工作地点范围之外",
         "sent": "已发送提醒：{{sent}}，未送达：{{failed}}",
         "sendError": "无法发送提醒，请稍后重试。",
         "confirmTitle": "发送提醒？",
         "confirmText": "逾期学员将收到通知，最多处理 {{limit}} 项分配。",
-        "send": "发送"
+        "send": "发送",
+        "invited_one": "{{count}} 位用户等待登录",
+        "invited_few": "{{count}} 位用户等待登录",
+        "invited_many": "{{count}} 位用户等待登录",
+        "invited_other": "{{count}} 位用户等待登录",
+        "invitedHint": "邀请已发送，尚未登录",
+        "overdue_one": "{{count}} 个逾期分配",
+        "overdue_few": "{{count}} 个逾期分配",
+        "overdue_many": "{{count}} 个逾期分配",
+        "overdue_other": "{{count}} 个逾期分配",
+        "overdueHint": "已超过期限，课程未完成",
+        "drafts_one": "{{count}} 门课程为草稿",
+        "drafts_few": "{{count}} 门课程为草稿",
+        "drafts_many": "{{count}} 门课程为草稿",
+        "drafts_other": "{{count}} 门课程为草稿",
+        "draftsHint": "尚未发布，学员看不到",
+        "outOfZone_one": "{{count}} 次打卡在工作区之外",
+        "outOfZone_few": "{{count}} 次打卡在工作区之外",
+        "outOfZone_many": "{{count}} 次打卡在工作区之外",
+        "outOfZone_other": "{{count}} 次打卡在工作区之外",
+        "outOfZoneHint": "请查看员工在哪里打卡",
+        "allGood": "一切正常"
       },
       "funnel": {
         "title": "培训漏斗",
         "assigned": "已分配",
         "started": "已开始",
         "passed": "已完成",
-        "certificates": "证书"
+        "certificates": "证书",
+        "hint": "从分配到证书"
       },
       "departments": {
         "title": "部门",
-        "empty": "暂无有分配的部门。"
+        "empty": "暂无有分配的部门。",
+        "hint": "已完成分配的占比"
       },
       "system": {
         "title": "系统状态",
         "check": "检查",
         "checking": "正在检查…",
         "error": "无法检查系统。",
-        "checkedAt": "检查时间：{{time}}",
+        "checkedAt": "检查于 {{time}}",
         "name": {
-          "api": "API",
-          "database": "PostgreSQL",
+          "api": "服务器 API",
+          "database": "PostgreSQL 数据库",
           "storage": "文件存储",
           "mail": "邮件",
-          "antivirus": "杀毒",
+          "antivirus": "文件杀毒",
           "jobs": "后台任务"
         },
         "state": {
@@ -837,13 +861,21 @@
           "warn": "有问题",
           "error": "无响应",
           "off": "未连接"
-        }
+        },
+        "ms": "毫秒"
       },
       "deadlines": {
         "title": "近期截止",
         "all": "全部",
         "empty": "未来 14 天没有截止日期。",
-        "overdue": "已逾期"
+        "overdue": "已逾期",
+        "hint": "未来 14 天的分配和已逾期的分配",
+        "today": "今天",
+        "tomorrow": "明天",
+        "inDays_one": "{{count}} 天后",
+        "inDays_few": "{{count}} 天后",
+        "inDays_many": "{{count}} 天后",
+        "inDays_other": "{{count}} 天后"
       },
       "activity": {
         "title": "最近活动",
@@ -855,21 +887,26 @@
           "certificates": "证书"
         },
         "empty": "暂无活动。",
-        "user_added": "新用户：{{name}}",
-        "certificate_issued": "证书：{{name}}，{{course}}",
-        "assignment_created": "已分配课程：{{course}}",
-        "course_completed": "课程完成：{{name}}，{{course}}"
+        "user_added": "新增用户：<b>{{name}}</b>",
+        "certificate_issued": "<b>{{name}}</b> 获得了课程「{{course}}」的证书",
+        "assignment_created": "<b>{{name}}</b>：已分配课程「{{course}}」",
+        "course_completed": "<b>{{name}}</b> 完成了课程「{{course}}」",
+        "justNow": "刚刚",
+        "minutesAgo": "{{count}} 分钟前",
+        "hoursAgo": "{{count}} 小时前",
+        "yesterday": "昨天",
+        "daysAgo": "{{count}} 天前"
       },
       "heat": {
         "title": "培训地图",
-        "hint": "员工平均进度：按部门和课程。",
+        "hint": "平均进度：部门 × 课程。颜色越深越好。",
         "empty": "给员工分配课程后将显示地图。"
       }
     },
     "bi": {
       "title": "统一仪表盘",
-      "eyebrow": "主要",
-      "subtitle": "培训和检查的主要数据集中在一页，并提供 BI 工具使用的文件。",
+      "eyebrow": "管理",
+      "subtitle": "培训、检查、阅读和组织结构集中在一处。数据可导出供 BI 使用。",
       "loading": "正在生成仪表盘…",
       "loadError": "无法生成仪表盘，请稍后重试。",
       "tile": {
@@ -877,6 +914,7 @@
         "overdue": "逾期分配",
         "checksClean": "无问题检查",
         "violations": "检查中的违规",
+        "outOfZone": "不在工作场所范围内",
         "readings": "长文阅读次数",
         "certificates": "证书",
         "employees": "员工"
@@ -885,7 +923,7 @@
       "noDepartments": "暂无数据。",
       "export": {
         "title": "BI 导出",
-        "hint": "四个 CSV 文件：可用 Excel 打开或接入 BI 工具。",
+        "hint": "CSV 表格可在 Excel、Power BI 和 Looker Studio 中打开。如需长期连接，请开启 API 访问。",
         "learning": "培训",
         "checks": "检查",
         "structure": "结构",
@@ -895,7 +933,7 @@
       "exportError": "无法生成文件，请稍后重试。",
       "access": {
         "switch": "通过 API 访问",
-        "hint": "用于 Power BI、Excel 或 Metabase 的只读密钥，仅能读取贵组织的这四组数据。",
+        "hint": "开启时生成密钥。令牌仅可读取。",
         "loadError": "无法读取密钥状态。",
         "error": "无法更改访问，请稍后重试。",
         "once": "请立即复制密钥：它只显示一次。",

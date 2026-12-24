@@ -95,6 +95,13 @@ describe('API environment validation', () => {
     expect(() => loadApiEnv({ ...base, NODE_ENV: 'development' })).toThrow(/E2E_ACCOUNT_RATE_LIMIT_FACTOR.*only when NODE_ENV=test/);
   });
 
+  it('pins the clock of the home page only under NODE_ENV=test', () => {
+    const base = { DATABASE_URL: validDatabaseUrl, JWT_SECRET: validJwtSecret, LMS_FIXED_NOW: '2026-12-15T09:00:00Z' };
+    expect(loadApiEnv({ ...base, NODE_ENV: 'test' }).LMS_FIXED_NOW).toBe('2026-12-15T09:00:00Z');
+    expect(() => loadApiEnv({ ...base, NODE_ENV: 'development' })).toThrow(/LMS_FIXED_NOW.*only when NODE_ENV=test/);
+    expect(() => loadApiEnv({ ...base, NODE_ENV: 'test', LMS_FIXED_NOW: 'yesterday' })).toThrow(/LMS_FIXED_NOW/);
+  });
+
   it('requires an explicit trusted proxy policy in production', () => {
     expect(() =>
       loadApiEnv({

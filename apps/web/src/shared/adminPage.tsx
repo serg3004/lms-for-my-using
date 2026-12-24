@@ -11,7 +11,6 @@ export { ShellIcon } from './shell/ShellIcon.js';
 
 // ── OrgStructureTabs ─────────────────────────────────────────────────────────
 
-
 /** In-page tab strip shared by the five pages that make up the "Organizational structure" section. */
 export function OrgStructureTabs({ current, counts }: { current: OrgStructureTabKey; counts?: OrgStructureCounts }) {
   const { t } = useTranslation();
@@ -147,7 +146,8 @@ export function AdminPageHeader({ eyebrow, title, subtitle, action, primary, mor
         {subtitle ? <p>{subtitle}</p> : null}
       </div>
       {action}
-      {primary || more ? <div className="admin-header-actions">{primary}{more ? <MoreMenu label={more.label}>{more.children}</MoreMenu> : null}</div> : null}
+      {/* The reference keeps an empty row of actions on pages without any: on a phone it still takes its place under the title. */}
+      {primary || more ? <div className="admin-header-actions">{primary}{more ? <MoreMenu label={more.label}>{more.children}</MoreMenu> : null}</div> : action ? null : <div aria-hidden="true" className="admin-header-actions" />}
     </header>
   );
 }

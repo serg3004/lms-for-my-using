@@ -790,46 +790,70 @@
           "assignments": "Assignments"
         },
         "completions": "Completed",
-        "assignments": "Assigned"
+        "assignments": "Assigned",
+        "total": "Total for the period: {{total}}",
+        "legend": {
+          "completions": "Completions",
+          "assignments": "New assignments"
+        }
       },
       "attention": {
         "title": "Needs attention",
         "remindAll": "Remind everyone waiting",
         "empty": "Nothing needs attention right now.",
         "open": "Open",
-        "invited": "people have not signed in yet",
-        "overdue": "assignments are overdue",
-        "drafts": "courses are still drafts",
-        "outOfZone": "checks made outside the workplace zone",
         "sent": "Reminders sent: {{sent}}, not delivered: {{failed}}",
         "sendError": "Unable to send the reminders. Try again later.",
         "confirmTitle": "Send reminders?",
         "confirmText": "Learners with overdue assignments will get a notification. Up to {{limit}} assignments are taken.",
-        "send": "Send"
+        "send": "Send",
+        "invited_one": "{{count}} user is waiting to sign in",
+        "invited_few": "{{count}} users are waiting to sign in",
+        "invited_many": "{{count}} users are waiting to sign in",
+        "invited_other": "{{count}} users are waiting to sign in",
+        "invitedHint": "Invitations are sent, nobody has signed in yet",
+        "overdue_one": "{{count}} overdue assignment",
+        "overdue_few": "{{count}} overdue assignments",
+        "overdue_many": "{{count}} overdue assignments",
+        "overdue_other": "{{count}} overdue assignments",
+        "overdueHint": "The deadline has passed, the course is not finished",
+        "drafts_one": "{{count}} course in drafts",
+        "drafts_few": "{{count}} courses in drafts",
+        "drafts_many": "{{count}} courses in drafts",
+        "drafts_other": "{{count}} courses in drafts",
+        "draftsHint": "Not published and not visible to learners",
+        "outOfZone_one": "{{count}} mark outside the workplace zone",
+        "outOfZone_few": "{{count}} marks outside the workplace zone",
+        "outOfZone_many": "{{count}} marks outside the workplace zone",
+        "outOfZone_other": "{{count}} marks outside the workplace zone",
+        "outOfZoneHint": "Check where people marked in",
+        "allGood": "all good"
       },
       "funnel": {
         "title": "Learning funnel",
         "assigned": "Assigned",
         "started": "Started",
         "passed": "Finished",
-        "certificates": "Certificate"
+        "certificates": "Certificate",
+        "hint": "From an assignment to a certificate"
       },
       "departments": {
         "title": "Departments",
-        "empty": "No departments with assignments yet."
+        "empty": "No departments with assignments yet.",
+        "hint": "Share of finished assignments"
       },
       "system": {
         "title": "System state",
         "check": "Check",
         "checking": "Checking...",
         "error": "Unable to check the system.",
-        "checkedAt": "Checked at {{time}}",
+        "checkedAt": "Checked {{time}}",
         "name": {
-          "api": "API",
-          "database": "PostgreSQL",
+          "api": "Server API",
+          "database": "PostgreSQL database",
           "storage": "File storage",
           "mail": "Mail",
-          "antivirus": "Antivirus",
+          "antivirus": "File antivirus",
           "jobs": "Background jobs"
         },
         "state": {
@@ -837,13 +861,21 @@
           "warn": "Has problems",
           "error": "Does not answer",
           "off": "Not connected"
-        }
+        },
+        "ms": "ms"
       },
       "deadlines": {
         "title": "Upcoming deadlines",
         "all": "All",
         "empty": "No deadlines in the next 14 days.",
-        "overdue": "Overdue"
+        "overdue": "Overdue",
+        "hint": "Assignments for the next 14 days and overdue ones",
+        "today": "today",
+        "tomorrow": "tomorrow",
+        "inDays_one": "in {{count}} day",
+        "inDays_few": "in {{count}} days",
+        "inDays_many": "in {{count}} days",
+        "inDays_other": "in {{count}} days"
       },
       "activity": {
         "title": "Recent activity",
@@ -855,21 +887,26 @@
           "certificates": "Certificates"
         },
         "empty": "No recent activity.",
-        "user_added": "New user: {{name}}",
-        "certificate_issued": "Certificate: {{name}}, {{course}}",
-        "assignment_created": "Course assigned: {{course}}",
-        "course_completed": "Course finished: {{name}}, {{course}}"
+        "user_added": "New user added: <b>{{name}}</b>",
+        "certificate_issued": "<b>{{name}}</b> received a certificate for “{{course}}”",
+        "assignment_created": "<b>{{name}}</b>: course “{{course}}” assigned",
+        "course_completed": "<b>{{name}}</b> completed the course “{{course}}”",
+        "justNow": "just now",
+        "minutesAgo": "{{count}} min ago",
+        "hoursAgo": "{{count}} h ago",
+        "yesterday": "yesterday",
+        "daysAgo": "{{count}} d ago"
       },
       "heat": {
         "title": "Learning map",
-        "hint": "Average progress of employees: departments by courses.",
+        "hint": "Average progress: department × course. The darker, the better.",
         "empty": "The map appears when courses are assigned to employees."
       }
     },
     "bi": {
       "title": "Unified dashboard",
-      "eyebrow": "Main",
-      "subtitle": "The main numbers of learning and checks on one page, and the files for BI tools.",
+      "eyebrow": "Management",
+      "subtitle": "Learning, checks, reading and structure in one place. The data can be exported for BI.",
       "loading": "Building the dashboard...",
       "loadError": "Unable to build the dashboard. Try again later.",
       "tile": {
@@ -877,6 +914,7 @@
         "overdue": "Overdue assignments",
         "checksClean": "Checks without remarks",
         "violations": "Violations in checks",
+        "outOfZone": "Outside the workplace zone",
         "readings": "Longread readings",
         "certificates": "Certificates",
         "employees": "Employees"
@@ -885,7 +923,7 @@
       "noDepartments": "No data yet.",
       "export": {
         "title": "Export for BI",
-        "hint": "Four files in CSV: open them in Excel or connect them to a BI tool.",
+        "hint": "CSV tables open in Excel, Power BI and Looker Studio. Turn on API access for a permanent connection.",
         "learning": "Learning",
         "checks": "Checks",
         "structure": "Structure",
@@ -895,7 +933,7 @@
       "exportError": "Unable to make the file. Try again later.",
       "access": {
         "switch": "Access by API",
-        "hint": "A read-only key for Power BI, Excel or Metabase. The key opens only these four data sets of your organization.",
+        "hint": "The key is made when you turn it on. The token is read-only.",
         "loadError": "Unable to read the state of the key.",
         "error": "Unable to change the access. Try again later.",
         "once": "Copy the key now: it is shown only once.",

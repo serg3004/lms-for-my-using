@@ -2,8 +2,10 @@ import { HELPER_CLICK_EFFECTS, HELPER_EMOJIS, HELPER_MASCOTS, HELPER_SIZE, HELPE
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Dialog } from '../../shared/ui.js';
-import { HELPER_CORNERS, updateHelper, useHelper, useNarrowScreen } from './helperPrefs.js';
+import { LineIcon } from '../../shared/lineIcons.js';
+import { Button } from '../../shared/ui.js';
+import { WindowFrame } from '../../shared/windowFrame.js';
+import { updateHelper, useHelper, useNarrowScreen } from './helperPrefs.js';
 import { Mascot } from './mascots.js';
 import { playSound } from './sound.js';
 
@@ -17,11 +19,7 @@ export function HelperSettingsDialog({ open, onClose }: { open: boolean; onClose
   const narrow = useNarrowScreen();
 
   return (
-    <Dialog className="hp-dialog hp-dialog--wide" labelledBy={titleId} onClose={onClose} open={open}>
-      <div className="hp-dialog__head">
-        <h2 id={titleId}>{t('helper.title')}</h2>
-        <button aria-label={t('helper.close')} className="admin-btn admin-btn--secondary" onClick={onClose} type="button">✕</button>
-      </div>
+    <WindowFrame footer={<Button onClick={onClose}>{t('helper.done')}</Button>} onClose={onClose} open={open} title={t('helper.title')} wide>
       <section aria-labelledby={`${titleId}-who`} className="hp-sec">
         <h3 id={`${titleId}-who`}>{t('helper.who')}</h3>
         <div className="hp-cards">
@@ -38,11 +36,9 @@ export function HelperSettingsDialog({ open, onClose }: { open: boolean; onClose
           <label className="hp-range">{t('helper.size')}
             <input max={Math.round(HELPER_SIZE.max * 100)} min={Math.round(HELPER_SIZE.min * 100)} onChange={(event) => updateHelper({ size: Number(event.target.value) / 100 })} type="range" value={Math.round(helper.size * 100)} />
           </label>
+          <Button className="hp-reset" onClick={() => updateHelper({ pos: null, corner: 'br' })} size="sm" type="button" variant="ghost">{t('helper.reset')}</Button>
         </div>
-        <div className="as-seg" role="group" aria-label={t('helper.place')}>
-          {HELPER_CORNERS.map((corner) => <button aria-pressed={helper.corner === corner} className={helper.corner === corner ? 'as-seg__on' : undefined} key={corner} onClick={() => updateHelper({ corner })} type="button">{t(`helper.corner.${corner}`)}</button>)}
-        </div>
-        <p className="rp-muted">{t('helper.placeHint')}</p>
+        <p className="hp-note">{t('helper.placeHint')}</p>
       </section>
       <section aria-labelledby={`${titleId}-fx`} className="hp-sec">
         <h3 id={`${titleId}-fx`}>{t('helper.fxTitle')}</h3>
@@ -55,9 +51,9 @@ export function HelperSettingsDialog({ open, onClose }: { open: boolean; onClose
           ))}
         </div>
         {helper.clickFx === 'emoji' ? (
-          <div className="hp-chips">
+          <div className="hp-emojis">
             {HELPER_EMOJIS.map((emoji) => (
-              <button aria-label={t('helper.emojiLabel', { emoji })} aria-pressed={helper.emoji === emoji} className="hp-chip" key={emoji} onClick={() => updateHelper({ emoji })} type="button">{emoji}</button>
+              <button aria-label={t('helper.emojiLabel', { emoji })} aria-pressed={helper.emoji === emoji} key={emoji} onClick={() => updateHelper({ emoji })} type="button">{emoji}</button>
             ))}
           </div>
         ) : null}
@@ -67,11 +63,11 @@ export function HelperSettingsDialog({ open, onClose }: { open: boolean; onClose
         <h3 id={`${titleId}-snd`}>{t('helper.soundTitle')}</h3>
         <div className="hp-packs">
           {HELPER_SOUND_PACKS.map((id) => (
-            <div className="hp-pack" key={id}>
+            <div className="hp-pack" data-on={helper.pack === id} key={id}>
               <button aria-pressed={helper.pack === id} className="hp-pack__main" onClick={() => { updateHelper({ pack: id }); playSound('ok', id, true); }} type="button">
                 <b>{t(`helper.pack.${id}.0`)}</b><small>{t(`helper.pack.${id}.1`)}</small>
               </button>
-              <button aria-label={t('helper.listen', { name: t(`helper.pack.${id}.0`) })} className="admin-btn admin-btn--secondary" onClick={() => playSound('ok', id, true)} type="button">▶</button>
+              <Button aria-label={t('helper.listen', { name: t(`helper.pack.${id}.0`) })} onClick={() => playSound('ok', id, true)} size="sm" type="button" variant="secondary"><LineIcon name="play" size={16} /></Button>
             </div>
           ))}
         </div>
@@ -83,9 +79,6 @@ export function HelperSettingsDialog({ open, onClose }: { open: boolean; onClose
           <label className="hp-check"><input checked={helper.motion} onChange={(event) => updateHelper({ motion: event.target.checked })} type="checkbox" />{t('helper.motion')}</label>
         </div>
       </section>
-      <div className="ds-dialog__actions">
-        <button className="admin-btn admin-btn--primary" onClick={onClose} type="button">{t('helper.done')}</button>
-      </div>
-    </Dialog>
+    </WindowFrame>
   );
 }

@@ -30,6 +30,8 @@ describe('mockup demo seed (database)', () => {
   afterAll(async () => {
     if (orgId) {
       const where = { organizationId: orgId };
+      await prisma.notification.deleteMany({ where });
+      await prisma.progress.deleteMany({ where });
       await prisma.certificate.deleteMany({ where });
       await prisma.assessmentAttempt.deleteMany({ where });
       await prisma.assessment.deleteMany({ where });
@@ -74,6 +76,9 @@ describe('mockup demo seed (database)', () => {
       attempts: await prisma.assessmentAttempt.count({ where }),
       certificates: await prisma.certificate.count({ where }),
     }).toEqual(want);
+    // The learning picture of the demo: lesson progress behind every started course and unread notices for the administrator.
+    expect(await prisma.progress.count({ where })).toBeGreaterThan(0);
+    expect(await prisma.notification.count({ where: { ...where, readAt: null } })).toBe(3);
     expect(want).toMatchObject({ users: 48, courses: 9, lessons: 34, assignments: 102, attempts: 69, certificates: 42 });
   });
 });
