@@ -137,6 +137,7 @@ const TEXT = {
   bi_overdue: ['Просрочено назначений', 'Overdue assignments', 'Мерзімі өткен тағайындаулар', '逾期分配'],
   bi_checks_clean: ['Проверки без замечаний, %', 'Checks without remarks, %', 'Ескертусіз тексерулер, %', '无问题检查，%'],
   bi_violations: ['Нарушений в проверках', 'Violations in checks', 'Тексерулердегі бұзушылықтар', '检查中的违规'],
+  bi_out_of_zone: ['Вне зоны рабочего места', 'Outside the workplace zone', 'Жұмыс орны аймағынан тыс', '不在工作场所范围内'],
   bi_readings: ['Чтений лонгридов', 'Longread readings', 'Лонгрид оқулары', '长文阅读次数'],
   bi_certificates: ['Сертификатов', 'Certificates', 'Сертификаттар', '证书'],
   bi_employees: ['Сотрудников', 'Employees', 'Қызметкерлер', '员工'],

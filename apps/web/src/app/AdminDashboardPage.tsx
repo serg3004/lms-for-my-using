@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import { AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
+import { LineIcon } from '../shared/lineIcons.js';
 import { useSession } from '../shared/session.js';
 import { AdminHomeContent } from './home/AdminHomeContent.js';
 import { greetingFor } from './home/model.js';
@@ -22,19 +23,22 @@ export function AdminDashboardPage() {
       navItems={navItems}
       sidebarLabel={t('admin.sidebarLabel', 'Admin navigation')}
     >
-      <AdminPageHeader
-        eyebrow={today}
-        primary={
-          <span className="hm-actions">
-            <Link className="ds-button ds-button--secondary ds-button--md" to="/admin/reports">{t('admin.home.actions.report', 'Report')}</Link>
-            <Link className="ds-button ds-button--secondary ds-button--md" to="/admin/assignments">{t('admin.home.actions.assign', 'Assign a course')}</Link>
-            <Link className="ds-button ds-button--primary ds-button--md" to="/admin/users">{t('admin.home.actions.createUser', 'Create a user')}</Link>
-          </span>
+      <AdminHomeContent
+        header={
+          <AdminPageHeader
+            eyebrow={today}
+            primary={
+              <span className="hm-actions">
+                <Link className="ds-button ds-button--secondary ds-button--md" to="/admin/reports"><LineIcon name="download" size={16} />{t('admin.home.actions.report', 'Report')}</Link>
+                <Link className="ds-button ds-button--secondary ds-button--md" to="/admin/assignments"><LineIcon name="calendar" size={16} />{t('admin.home.actions.assign', 'Assign a course')}</Link>
+                <Link className="ds-button ds-button--primary ds-button--md" to="/admin/users"><LineIcon name="userPlus" size={16} />{t('admin.home.actions.createUser', 'Create a user')}</Link>
+              </span>
+            }
+            subtitle={t('admin.home.lead')}
+            title={t(`admin.home.greeting.${greetingFor(new Date().getHours())}`, 'Hello, {{name}}', { name })}
+          />
         }
-        subtitle={t('admin.home.lead')}
-        title={t(`admin.home.greeting.${greetingFor(new Date().getHours())}`, 'Hello, {{name}}', { name })}
       />
-      <AdminHomeContent />
     </AdminPageLayout>
   );
 }

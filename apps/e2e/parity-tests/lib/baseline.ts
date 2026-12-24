@@ -11,6 +11,9 @@ const known = (JSON.parse(readFileSync(`${dir}data/known-gaps.json`, 'utf8')) as
 /** How much worse the picture may get before the run fails (the reference picture is compared as a coarse grid, fonts differ a little between machines). */
 const distanceSlack = 0.06;
 
+/** The picture distance written in the list for a check (a check without one counts as the worst). */
+export const knownDistance = (key: string) => known[key]?.distance ?? 1;
+
 /**
  * The run writes what it found next to the tests (`.results/`) and compares it with the committed list of gaps.
  * A new gap fails the run, and so does a gap that is gone but still listed: the list must go down together with the work.

@@ -1,0 +1,13 @@
+/* The frame of a window of the reference (plan 28): blurred backdrop, title row, scrolling body, tinted row of buttons. */
+.ds-window { width: min(560px, calc(100vw - 40px)); max-width: none; max-height: calc(100dvh - 40px); padding: 0; overflow: hidden; border: 0; border-radius: 22px; background: var(--color-surface); color: var(--color-text); font-size: 0.875rem; font-weight: 500; line-height: 1.5; box-shadow: 0 40px 80px -20px rgb(0 0 0 / 50%); }
+.ds-window[open] { display: flex; flex-direction: column; }
+.ds-window--wide { width: min(860px, calc(100vw - 40px)); }
+.ds-window::backdrop { background: rgb(15 18 30 / 55%); backdrop-filter: blur(5px); }
+.ds-window__head { display: flex; align-items: center; gap: 12px; padding: 18px 22px; border-bottom: 1px solid var(--color-border); }
+.ds-window__head h2 { flex: 1; margin: 0; font-size: 1.15rem; letter-spacing: -0.02em; line-height: 1.5; }
+.ds-window__close { display: inline-grid; flex: none; place-items: center; width: 38px; min-width: 0; height: 38px; min-height: 0; padding: 0; border: 1px solid var(--color-border); border-radius: 11px; background: var(--color-surface); color: var(--color-text); cursor: pointer; }
+.ds-window__close:hover { border-color: var(--color-primary); color: var(--color-primary); }
+.ds-window__body { min-height: 0; padding: 20px 22px; overflow: auto; font-size: 0.875rem; font-weight: 500; line-height: 1.5; }
+.ds-window__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 14px 22px; border-top: 1px solid var(--color-border); background: var(--color-surface-muted); }
+html .ds-window .ds-button { min-height: 0; padding: 9px 16px; border-radius: 12px; font-size: 0.88rem; font-weight: 700; line-height: 1.5; }
+html .ds-window .ds-button--sm { padding: 6px 12px; border-radius: 10px; font-size: 0.8rem; }

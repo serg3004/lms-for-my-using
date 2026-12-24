@@ -2,14 +2,14 @@ import { analyticsFieldFilter, analyticsFieldPresentation } from '../user-fields
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 
+import { currentTime } from '../../common/clock.js';
 import { observeReport } from '../../common/observability/metrics.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
 import { isOrgWideGrant } from '../auth/public.js';
 import { MAX_EXPORT_ROWS, serializeReportCsv } from '../checklists/public.js';
 import { getSubtreeDepartmentIds } from '../departments/public.js';
-import { ManagerTeamScope } from '../manager-team-scope/public.js';
-import type { TeamScopeActor } from '../manager-team-scope/public.js';
+import { ManagerTeamScope, type TeamScopeActor } from '../manager-team-scope/public.js';
 import { OrganizationAccessScopeService } from '../organization-access-scope/public.js';
 import {
   buildCourseUserRows,
@@ -312,7 +312,7 @@ export class CourseAnalyticsService {
       }),
     ]);
 
-    const rows = buildCourseUserRows({ now: new Date(), assignments: limited, lessons, progress,
+    const rows = buildCourseUserRows({ now: currentTime(), assignments: limited, lessons, progress,
       assessments: assessments.flatMap(({ assessmentId, courseId }) => courseId ? [{ id: assessmentId, courseId }] : []),
       attempts, certificates });
     rows.sort((a, b) => `${users.get(a.userId)?.lastName ?? ''}${users.get(a.userId)?.firstName ?? ''}`.localeCompare(`${users.get(b.userId)?.lastName ?? ''}${users.get(b.userId)?.firstName ?? ''}`, 'ru') || a.courseId.localeCompare(b.courseId));

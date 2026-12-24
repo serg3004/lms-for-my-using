@@ -13,9 +13,9 @@ const en = {
     pages: 'Pages', actions: 'Actions', courses: 'Courses', people: 'People', loading: 'Searching...', close: 'Close',
     actionCourse: 'Create a course', actionAssign: 'Assign a course', actionUser: 'Add a user', actionImport: 'Import users', actionReport: 'Open a report', actionKeys: 'Hotkeys', actionTour: 'Tour of the platform',
   },
-  keys: { title: 'Hotkeys', search: 'Search and quick actions', help: 'This window', close: 'Close a window or a menu', tab: 'Go to the next element' },
+  keys: { title: 'Hotkeys', search: 'Search and quick actions', help: 'This window', close: 'Close a window or a menu', tab: 'Go to the next element', ok: 'Got it' },
   tour: {
-    step: 'Step {{n}} of {{total}}', next: 'Next', back: 'Back', finish: 'Finish', skip: 'Skip',
+    title: 'Tour of the platform · {{n}} of {{total}}', next: 'Next', back: 'Back', finish: 'Finish', skip: 'Skip',
     steps: [
       { title: 'Sections on the left', text: 'Dashboard, courses, assignments and results. The items depend on your role.' },
       { title: 'Search on Ctrl K', text: 'Finds any section, course or person and runs an action: create a course, assign, open a report.' },
@@ -50,9 +50,9 @@ const ru = {
     pages: 'Страницы', actions: 'Действия', courses: 'Курсы', people: 'Люди', loading: 'Ищу...', close: 'Закрыть',
     actionCourse: 'Создать курс', actionAssign: 'Назначить курс', actionUser: 'Добавить пользователя', actionImport: 'Импортировать пользователей', actionReport: 'Открыть отчёт', actionKeys: 'Горячие клавиши', actionTour: 'Тур по платформе',
   },
-  keys: { title: 'Горячие клавиши', search: 'Поиск и быстрые действия', help: 'Это окно', close: 'Закрыть окно или меню', tab: 'Перейти к следующему элементу' },
+  keys: { title: 'Горячие клавиши', search: 'Поиск и быстрые действия', help: 'Это окно', close: 'Закрыть окно или меню', tab: 'Перейти к следующему элементу', ok: 'Понятно' },
   tour: {
-    step: 'Шаг {{n}} из {{total}}', next: 'Дальше', back: 'Назад', finish: 'Готово', skip: 'Пропустить',
+    title: 'Тур по платформе · {{n}} из {{total}}', next: 'Далее', back: 'Назад', finish: 'Готово', skip: 'Пропустить',
     steps: [
       { title: 'Слева — разделы', text: 'Дашборд, курсы, назначения и результаты. Пункты в меню зависят от вашей роли.' },
       { title: 'Поиск на Ctrl K', text: 'Найдёт любой раздел, курс или человека и выполнит действие: создать курс, назначить, открыть отчёт.' },
@@ -87,9 +87,9 @@ const kk = {
     pages: 'Беттер', actions: 'Әрекеттер', courses: 'Курстар', people: 'Адамдар', loading: 'Ізделуде...', close: 'Жабу',
     actionCourse: 'Курс жасау', actionAssign: 'Курсты тағайындау', actionUser: 'Пайдаланушы қосу', actionImport: 'Пайдаланушыларды импорттау', actionReport: 'Есепті ашу', actionKeys: 'Жылдам пернелер', actionTour: 'Платформа бойынша тур',
   },
-  keys: { title: 'Жылдам пернелер', search: 'Іздеу және жылдам әрекеттер', help: 'Осы терезе', close: 'Терезені немесе мәзірді жабу', tab: 'Келесі элементке өту' },
+  keys: { title: 'Жылдам пернелер', search: 'Іздеу және жылдам әрекеттер', help: 'Осы терезе', close: 'Терезені немесе мәзірді жабу', tab: 'Келесі элементке өту', ok: 'Түсінікті' },
   tour: {
-    step: '{{n}}-қадам, барлығы {{total}}', next: 'Әрі қарай', back: 'Артқа', finish: 'Дайын', skip: 'Өткізіп жіберу',
+    title: 'Платформа туры · {{n}} / {{total}}', next: 'Әрі қарай', back: 'Артқа', finish: 'Дайын', skip: 'Өткізіп жіберу',
     steps: [
       { title: 'Сол жақта — бөлімдер', text: 'Басқару тақтасы, курстар, тағайындаулар және нәтижелер. Мәзір тармақтары рөліңізге байланысты.' },
       { title: 'Ctrl K іздеуі', text: 'Кез келген бөлімді, курсты немесе адамды тауып, әрекетті орындайды: курс жасау, тағайындау, есепті ашу.' },
@@ -124,9 +124,9 @@ const zh = {
     pages: '页面', actions: '操作', courses: '课程', people: '人员', loading: '搜索中...', close: '关闭',
     actionCourse: '创建课程', actionAssign: '分配课程', actionUser: '添加用户', actionImport: '导入用户', actionReport: '打开报告', actionKeys: '快捷键', actionTour: '平台导览',
   },
-  keys: { title: '快捷键', search: '搜索和快捷操作', help: '此窗口', close: '关闭窗口或菜单', tab: '跳到下一个元素' },
+  keys: { title: '快捷键', search: '搜索和快捷操作', help: '此窗口', close: '关闭窗口或菜单', tab: '跳到下一个元素', ok: '明白了' },
   tour: {
-    step: '第 {{n}} 步，共 {{total}} 步', next: '下一步', back: '上一步', finish: '完成', skip: '跳过',
+    title: '平台导览 · 第 {{n}} 步，共 {{total}} 步', next: '下一步', back: '上一步', finish: '完成', skip: '跳过',
     steps: [
       { title: '左侧是栏目', text: '仪表盘、课程、任务和结果。菜单项取决于您的角色。' },
       { title: 'Ctrl K 搜索', text: '可找到任何栏目、课程或人员，并执行操作：创建课程、分配、打开报告。' },

@@ -7,7 +7,7 @@ vi.mock('../../shared/api/auth.js', () => ({ updateCurrentUserPreferences: updat
 
 import { adoptProfileHelper, getHelperState, stopHelperSync, updateHelper } from './helperPrefs.js';
 
-beforeEach(() => { vi.useFakeTimers(); update.mockReset().mockResolvedValue({}); updateHelper({ ...defaultHelperPrefs, corner: 'br' as const, motion: true }); stopHelperSync(); update.mockClear(); });
+beforeEach(() => { vi.useFakeTimers(); update.mockReset().mockResolvedValue({}); updateHelper({ ...defaultHelperPrefs, corner: 'br' as const, motion: true, phone: false, pos: null }); stopHelperSync(); update.mockClear(); });
 afterEach(() => { stopHelperSync(); vi.useRealTimers(); });
 
 describe('helper choice (stage 27.20)', () => {
@@ -36,6 +36,17 @@ describe('helper choice (stage 27.20)', () => {
     expect(update).not.toHaveBeenCalled();
     expect(JSON.parse(localStorage.getItem('lms.helperDevice')!)).toEqual({ corner: 'tl', motion: false, phone: false });
     expect(localStorage.getItem('lms.helperPrefs')).not.toContain('corner');
+  });
+
+  it('keeps the place the helper was dragged to on the device, and forgets it on reset', () => {
+    adoptProfileHelper(undefined);
+    updateHelper({ pos: { x: 0.25, y: 0.75 } });
+    vi.advanceTimersByTime(1000);
+    expect(update).not.toHaveBeenCalled();
+    expect(JSON.parse(localStorage.getItem('lms.helperDevice')!).pos).toEqual({ x: 0.25, y: 0.75 });
+    expect(localStorage.getItem('lms.helperPrefs')).not.toContain('pos');
+    updateHelper({ pos: null, corner: 'br' });
+    expect(JSON.parse(localStorage.getItem('lms.helperDevice')!)).toEqual({ corner: 'br', motion: true, phone: false });
   });
 
   it('keeps the phone switch on the device only', () => {

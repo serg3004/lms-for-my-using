@@ -126,6 +126,8 @@ If Redis was configured and later becomes unavailable at runtime, sensitive rout
 
 `E2E_ACCOUNT_RATE_LIMIT_FACTOR` (1–10) multiplies only the per-account sign-in budgets and exists for the browser tests of CI. The API refuses to start with it unless `NODE_ENV=test`, so never set it on a stand or in production.
 
+`LMS_FIXED_NOW` (ISO date and time, for example `2026-12-15T09:00:00Z`) pins «now» of the administrator's home page and of the course analytics rows for the parity run «Сверка с эталоном», so the demo data dated around the clock of the reference gives the same numbers on every run. The API refuses to start with it unless `NODE_ENV=test`; never set it on a stand or in production.
+
 ---
 
 ## 8. Staging model

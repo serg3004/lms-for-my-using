@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import { currentTime } from '../../common/clock.js';
 import { isBrevoConfigured } from '../../common/mail/brevo.js';
 import { isResendConfigured } from '../../common/mail/resend.js';
 import { isSmtpConfigured } from '../../common/mail/smtp.js';
@@ -10,7 +11,8 @@ import type { TeamScopeActor } from '../manager-team-scope/public.js';
 import { UploadService } from '../upload/public.js';
 import { WorkplacesService } from '../workplaces/public.js';
 import { CourseAnalyticsService } from './course-analytics.service.js';
-import { ProgressBucket, completionSeries } from './progress-analytics.js';
+import { completionByDepartment, departmentShares, learningNumbers, runningTotal } from './admin-home-metrics.js';
+import { completionSeries } from './progress-analytics.js';
 import { ProgressReportService } from './progress-report.service.js';
 import { courseAnalyticsQuerySchema } from './reports.schemas.js';
 
@@ -62,18 +64,19 @@ export class AdminHomeService {
 
   private async build(actor: Actor, query: AdminHomeQuery) {
     const organizationId = actor.organizationId;
-    const now = new Date();
+    const now = currentTime();
     const to = query.to ?? now;
     const from = query.from ?? new Date(to.getTime() - 29 * DAY_MS);
     const monthAgo = new Date(now.getTime() - 30 * DAY_MS);
-    const sparkFrom = new Date(now.getTime() - (SPARK_DAYS - 1) * DAY_MS);
+    const sparkFrom = new Date(Math.floor((now.getTime() - (SPARK_DAYS - 1) * DAY_MS) / DAY_MS) * DAY_MS);
     const live = { organizationId, deletedAt: null } as const;
 
     const data = await this.analytics.loadRows(actor, courseAnalyticsQuerySchema.parse({}));
-    const [usersTotal, userDates, coursesTotal, coursesPublished, draftCourses, certificatesTotal, certDates, invitedUsers, departments, positions, assignmentsTotal, assignmentDates, overdueAssignments, recentUsers, recentCertificates, recentAssignments, outOfZone] = await Promise.all([
+    const [usersTotal, usersBefore, userDates, coursesTotal, coursesPublished, draftCourses, certificatesTotal, certDates, invitedUsers, departments, positions, assignmentsTotal, assignmentDates, overdueAssignments, recentUsers, recentCertificates, recentAssignments, outOfZone] = await Promise.all([
       this.prisma.user.count({ where: live }),
+      this.prisma.user.count({ where: { ...live, createdAt: { lt: sparkFrom } } }),
       this.prisma.user.findMany({ where: { ...live, createdAt: { gte: sparkFrom } }, select: { createdAt: true } }),
-      this.prisma.course.count({ where: { ...live, status: { not: 'archived' } } }),
+      this.prisma.course.count({ where: live }),
       this.prisma.course.count({ where: { ...live, status: 'published' } }),
       this.prisma.course.count({ where: { ...live, status: 'draft' } }),
       this.prisma.certificate.count({ where: { ...live, status: 'issued' } }),
@@ -86,29 +89,25 @@ export class AdminHomeService {
       this.prisma.assignment.findMany({ where: { ...live, status: 'assigned', dueAt: { lt: now } }, select: { id: true }, orderBy: [{ dueAt: 'asc' }, { id: 'asc' }], take: REMINDER_LIMIT }),
       this.prisma.user.findMany({ where: live, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], take: 6, select: { id: true, firstName: true, lastName: true, email: true, createdAt: true } }),
       this.prisma.certificate.findMany({ where: { ...live, status: 'issued' }, orderBy: [{ issuedAt: 'desc' }, { id: 'asc' }], take: 6, select: { id: true, issuedAt: true, user: { select: { firstName: true, lastName: true, email: true } }, course: { select: { title: true } } } }),
-      this.prisma.assignment.findMany({ where: { ...live, status: { not: 'cancelled' } }, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], take: 6, select: { id: true, createdAt: true, course: { select: { title: true } } } }),
+      this.prisma.assignment.findMany({ where: { ...live, status: { not: 'cancelled' } }, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], take: 6, select: { id: true, createdAt: true, user: { select: { firstName: true, lastName: true, email: true } }, course: { select: { title: true } } } }),
       this.workplaces.outOfZoneCount(organizationId, 30),
     ]);
     const overdueCount = await this.prisma.assignment.count({ where: { ...live, status: 'assigned', dueAt: { lt: now } } });
 
     const rows = data.rows;
     const titles = new Map(data.courses.map((course) => [course.id, course.title]));
-    const total = new ProgressBucket();
-    for (const row of rows) total.addRow(row);
-    const counts = total.counts();
-    const completedDates = rows.flatMap((row) => (row.status === 'completed' && row.completedAt ? [row.completedAt] : []));
-    const completedMonth = completedDates.filter((date) => date >= monthAgo).length;
-    const started = rows.filter((row) => row.status !== 'not_started').length;
+    const numbers = learningNumbers(rows, monthAgo);
 
     const meta = await this.progress.userMeta(organizationId, [...new Set(rows.map((row) => row.userId))], { department: true, groups: false, position: false });
-    const byDepartment = new Map<string, { name: string; bucket: ProgressBucket }>();
+    const byDepartment = new Map<string, { id: string; name: string; assigned: number; completed: number }>();
     const heat = new Map<string, Map<string, { sum: number; count: number }>>();
     const courseWeight = new Map<string, number>();
     for (const row of rows) {
       const department = meta.department.get(row.userId);
       const key = department?.id ?? 'none';
-      const entry = byDepartment.get(key) ?? { name: department?.name ?? '—', bucket: new ProgressBucket() };
-      entry.bucket.addRow(row);
+      const entry = byDepartment.get(key) ?? { id: key, name: department?.name ?? '—', assigned: 0, completed: 0 };
+      entry.assigned += 1;
+      if (row.status === 'completed') entry.completed += 1;
       byDepartment.set(key, entry);
       const cells = heat.get(key) ?? new Map<string, { sum: number; count: number }>();
       const cell = cells.get(row.courseId) ?? { sum: 0, count: 0 };
@@ -118,9 +117,8 @@ export class AdminHomeService {
       heat.set(key, cells);
       courseWeight.set(row.courseId, (courseWeight.get(row.courseId) ?? 0) + 1);
     }
-    const departmentRows = [...byDepartment].map(([id, entry]) => ({ id, name: entry.name, ...entry.bucket.counts() }))
-      .sort((a, b) => b.assigned - a.assigned || a.name.localeCompare(b.name, 'ru'));
-    const heatDepartments = departmentRows.slice(0, HEAT);
+    const departmentRows = departmentShares(byDepartment.values());
+    const heatDepartments = [...departmentRows].sort((a, b) => b.assigned - a.assigned || a.name.localeCompare(b.name, 'ru')).slice(0, HEAT);
     const heatCourses = [...courseWeight].sort((a, b) => b[1] - a[1] || (titles.get(a[0]) ?? '').localeCompare(titles.get(b[0]) ?? '', 'ru')).slice(0, HEAT).map(([id]) => id);
 
     const horizon = now.getTime() + DEADLINE_DAYS * DAY_MS;
@@ -132,8 +130,8 @@ export class AdminHomeService {
 
     const activity = [
       ...recentUsers.map((user) => ({ type: 'user_added' as const, group: 'people' as const, id: user.id, date: user.createdAt, name: personName(user), course: null as string | null })),
-      ...recentCertificates.map((item) => ({ type: 'certificate_issued' as const, group: 'certificates' as const, id: item.id, date: item.issuedAt, name: personName(item.user), course: item.course.title })),
-      ...recentAssignments.map((item) => ({ type: 'assignment_created' as const, group: 'learning' as const, id: item.id, date: item.createdAt, name: '', course: item.course.title })),
+      ...recentCertificates.map((item) => ({ type: 'certificate_issued' as const, group: 'certificates' as const, id: item.id, date: item.issuedAt, name: personName(item.user ?? undefined), course: item.course.title })),
+      ...recentAssignments.map((item) => ({ type: 'assignment_created' as const, group: 'learning' as const, id: item.id, date: item.createdAt, name: personName(item.user ?? undefined), course: item.course.title })),
       ...rows.filter((row) => row.status === 'completed' && row.completedAt).sort((a, b) => b.completedAt!.getTime() - a.completedAt!.getTime()).slice(0, 6)
         .map((row) => ({ type: 'course_completed' as const, group: 'learning' as const, id: `${row.courseId}:${row.userId}`, date: row.completedAt!, name: personName(data.users.get(row.userId)), course: titles.get(row.courseId) ?? '' })),
     ].sort((a, b) => b.date.getTime() - a.date.getTime() || a.id.localeCompare(b.id)).slice(0, 12);
@@ -144,17 +142,17 @@ export class AdminHomeService {
       period: { from: from.toISOString(), to: to.toISOString() },
       onboarding: { structure: departments > 0 && positions > 0, people: usersTotal > 1, course: coursesPublished > 0, assignment: assignmentsTotal > 0 },
       kpi: {
-        users: { total: usersTotal, last30: userDates.length, spark: sparkline(userDates.map((user) => user.createdAt), now) },
+        users: { total: usersTotal, last30: userDates.length, spark: runningTotal(usersBefore, sparkline(userDates.map((user) => user.createdAt), now)) },
         courses: { total: coursesTotal, published: coursesPublished },
-        completion: { percent: counts.percent, deltaMonth: counts.assigned === 0 ? 0 : Math.round((completedMonth / counts.assigned) * 100) },
+        completion: { percent: numbers.percent, deltaMonth: numbers.deltaMonth },
         certificates: { total: certificatesTotal, last30: certDates.length, spark: sparkline(certDates.map((item) => item.issuedAt), now) },
       },
       series: {
-        completions: completionSeries(completedDates, from, to),
+        completions: completionSeries(numbers.completedDates, from, to),
         assignments: completionSeries(assignmentDates.map((item) => item.createdAt), from, to),
       },
       attention: { invitedUsers, overdue: overdueCount, overdueAssignmentIds: overdueAssignments.map((item) => item.id), draftCourses, outOfZone },
-      funnel: { assigned: counts.assigned, started, passed: counts.passed, certificates: rows.filter((row) => row.certificate?.status === 'issued').length },
+      funnel: { assigned: numbers.assigned, started: numbers.started, passed: numbers.completed, certificates: rows.filter((row) => row.certificate?.status === 'issued').length },
       departments: departmentRows.slice(0, 8).map((row) => ({ id: row.id, name: row.name, assigned: row.assigned, percent: row.percent })),
       deadlines,
       activity,
@@ -166,6 +164,22 @@ export class AdminHomeService {
           return cell && cell.count > 0 ? Math.round(cell.sum / cell.count) : null;
         })),
       },
+    };
+  }
+
+  /** The learning part of «Единый дашборд»: the same numbers as the home page (completion, by department) and the people outside the zone of their workplace. */
+  async learningSummary(actor: Actor) {
+    const data = await this.analytics.loadRows(actor, courseAnalyticsQuerySchema.parse({}));
+    const meta = await this.progress.userMeta(actor.organizationId, [...new Set(data.rows.map((row) => row.userId))], { department: true, groups: false, position: false });
+    // «Выполнение по подразделениям» shows the units inside the structure; a flat structure shows all of its departments.
+    const children = new Set((await this.prisma.department.findMany({ where: { organizationId: actor.organizationId, parentId: { not: null } }, select: { id: true } })).map((row) => row.id));
+    const shares = completionByDepartment(data.rows, (userId) => meta.department.get(userId));
+    const inner = shares.filter((share) => children.has(share.id));
+    return {
+      truncated: data.truncated,
+      completion: learningNumbers(data.rows, currentTime()).percent,
+      departments: inner.length > 0 ? inner : shares,
+      outOfZone: await this.workplaces.outOfZoneCount(actor.organizationId, 30),
     };
   }
 
@@ -194,7 +208,7 @@ export class AdminHomeService {
     const mail: SystemCheckState = isResendConfigured() || isBrevoConfigured() || isSmtpConfigured() ? 'ok' : 'off';
     const antivirus: SystemCheckState = (process.env['MALWARE_SCANNER_URL'] && process.env['MALWARE_SCANNER_CALLBACK_SECRET']) || process.env['MALWARE_SCANNER_MODE'] === 'builtin' ? 'ok' : 'off';
     return {
-      checkedAt: new Date().toISOString(),
+      checkedAt: currentTime().toISOString(),
       checks: [
         { key: 'api', state: 'ok', ms: 0 },
         { key: 'database', ...database },

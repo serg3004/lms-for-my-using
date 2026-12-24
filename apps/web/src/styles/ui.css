@@ -1022,9 +1022,7 @@
 .ds-search__input {
   width: 100%;
   border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
   padding: 0.5rem 0.75rem 0.5rem 2.25rem;
-  font-size: var(--text-sm);
   color: var(--color-text);
   background: var(--color-surface);
   transition: border-color 0.15s;
@@ -2344,7 +2342,6 @@ input:focus-visible + .image-drop {
 .filter-chips__remove { min-width: 28px; border-radius: var(--radius-md); }
 .filter-chips__clear { border: 0; background: none; padding: 6px 8px; color: var(--color-primary); font: inherit; font-size: 13px; cursor: pointer; }
 .saved-views__item { border-radius: 999px; padding-left: 12px; }
-.saved-views__form { display: inline-flex; gap: 6px; }
 .saved-views__form :is(input, button) { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 4px 8px; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 13px; }
 .saved-views__form button { cursor: pointer; }
 .saved-views__form button:disabled { opacity: 0.5; cursor: not-allowed; }

@@ -420,6 +420,8 @@ async function expectNoPageOverflow(page: Page) {
 }
 
 async function expectTouchTargets(page: Page) {
+  // A size that is still changing (a button on its way to its height) is not measured: the end of every running transition (not of endless animations) is awaited.
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((animation) => animation instanceof CSSTransition).map((animation) => animation.finished.catch(() => undefined))));
   const undersized = await page.locator('button:visible, a[role="button"]:visible').evaluateAll((elements) =>
     elements
       .map((element) => {
@@ -428,9 +430,11 @@ async function expectTouchTargets(page: Page) {
           label: element.getAttribute('aria-label') ?? element.textContent?.trim(),
           height: rect.height,
           width: rect.width,
+          // The phone top bar has the sizes of the reference («эталон»: 34x36 frames, a 24 px icon button); 24 px is the AA minimum of WCAG 2.2 (2.5.8).
+          least: element.closest('.admin-topheader') ? 24 : 44,
         };
       })
-      .filter(({ height, width }) => height < 44 || width < 44),
+      .filter(({ height, width, least }) => height < least || width < least),
   );
   expect(undersized, JSON.stringify(undersized)).toEqual([]);
 }

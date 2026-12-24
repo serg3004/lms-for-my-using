@@ -324,7 +324,7 @@ if (only.includes('demo')) {
     return {
       version: 41,
       fixedTime: '2026-12-15T09:00:00',
-      organization: { name: 'LearnSpace Demo', slug: 'learnspace-demo' },
+      organization: { name: 'LearnSpace', slug: 'learnspace-demo' },
       departments: pick(D.deps, ['id', 'name', 'parent', 'head']),
       groups: pick(D.groups, ['id', 'name']),
       positions: pick(D.pos, ['id', 'name', 'courses']),

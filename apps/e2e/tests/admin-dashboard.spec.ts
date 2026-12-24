@@ -30,7 +30,7 @@ test('27.13: home page, own period, system check, unified dashboard, files and t
   const system = page.getByRole('region', { name: 'Состояние системы' });
   await expect(system.getByText('PostgreSQL')).toBeVisible();
   await system.getByRole('button', { name: 'Проверить' }).click();
-  await expect(system.getByText(/Проверено в/)).toBeVisible();
+  await expect(system.getByText(/Проверено/)).toBeVisible();
 
   // Activity tabs.
   await page.getByRole('tab', { name: 'Люди' }).click();
@@ -61,7 +61,7 @@ test('27.13: home page, own period, system check, unified dashboard, files and t
   const client = await playwrightRequest.newContext();
   const ok = await client.get(`${origin}/api/v1/bi/export/summary?format=json`, { headers: { Authorization: `Bearer ${key}` } });
   expect(ok.status()).toBe(200);
-  expect((await ok.json()).rows.length).toBe(7);
+  expect((await ok.json()).rows.length).toBe(8);
   const other = await client.get(`${origin}/api/v1/reports/summary`, { headers: { Authorization: `Bearer ${key}` } });
   expect([401, 403]).toContain(other.status());
   await toggle.uncheck();

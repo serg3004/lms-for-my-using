@@ -96,11 +96,21 @@ export async function followSystem(page: Page, scheme: 'light' | 'dark') {
 export const appliedTheme = (page: Page) => page.evaluate(() => document.documentElement.getAttribute('data-theme') ?? '');
 export const pageBackground = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
-/** Share of 16 px squares whose brightness differs between the reference picture and the app picture (0 = same, 1 = nothing in common). */
-export async function pictureDistance(gridPage: Page, referenceFile: string, appPicture: Buffer): Promise<number> {
+export type Area = { x: number; y: number; width: number; height: number };
+
+/** Boxes (in screen pixels) of the parts of the page that the picture check leaves out, see `syntheticAreas` in look.ts. */
+export function areasOf(page: Page, selectors: string[]): Promise<Area[]> {
+  return page.evaluate((list) => list.flatMap((selector) => [...document.querySelectorAll(selector)].map((element) => {
+    const box = element.getBoundingClientRect();
+    return { x: box.x, y: box.y, width: box.width, height: box.height };
+  })), selectors);
+}
+
+/** Share of 16 px squares whose brightness differs between the reference picture and the app picture (0 = same, 1 = nothing in common). Squares that touch a left-out area are not counted. */
+export async function pictureDistance(gridPage: Page, referenceFile: string, appPicture: Buffer, leftOut: Area[] = []): Promise<{ distance: number; where: string }> {
   const reference = readFileSync(referenceFile).toString('base64');
 
-  return gridPage.evaluate(async ([a, b]) => {
+  return gridPage.evaluate(async ([a, b, skip]) => {
     const load = (data: string) => new Promise<HTMLImageElement>((resolve, reject) => {
       const image = new Image();
       image.onload = () => resolve(image);
@@ -134,8 +144,19 @@ export async function pictureDistance(gridPage: Page, referenceFile: string, app
     const height = Math.max(one.height, two.height);
     const first = cells(one, width, height);
     const second = cells(two, width, height);
-    const differing = first.filter((value, index) => Math.abs(value - second[index]!) > 0.06).length;
+    const columns = Math.ceil(width / 16);
+    const counted = first.map((_, index) => {
+      const x = (index % columns) * 16;
+      const y = Math.floor(index / columns) * 16;
+      return !skip.some((box) => x < box.x + box.width && x + 16 > box.x && y < box.y + box.height && y + 16 > box.y);
+    });
+    const total = counted.filter(Boolean).length;
+    const different = first.map((value, index) => counted[index] && Math.abs(value - second[index]!) > 0.06);
+    const differing = different.filter(Boolean).length;
+    // Where the squares differ: strips of 64 px from the top with the number of differing squares in each (a failing run on another machine says what moved).
+    const strips: string[] = [];
+    different.forEach((flag, index) => { if (flag) { const strip = Math.floor(index / columns / 4) * 64; const last = strips[strips.length - 1]; if (last?.startsWith(`${strip}:`)) strips[strips.length - 1] = `${strip}:${Number(last.split(':')[1]) + 1}`; else strips.push(`${strip}:1`); } });
 
-    return Math.round((differing / first.length) * 1000) / 1000;
-  }, [reference, appPicture.toString('base64')] as const);
+    return { distance: Math.round((differing / total) * 1000) / 1000, where: strips.join(' ') };
+  }, [reference, appPicture.toString('base64'), leftOut] as const);
 }
