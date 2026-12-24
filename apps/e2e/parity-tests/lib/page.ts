@@ -107,7 +107,7 @@ export function areasOf(page: Page, selectors: string[]): Promise<Area[]> {
 }
 
 /** Share of 16 px squares whose brightness differs between the reference picture and the app picture (0 = same, 1 = nothing in common). Squares that touch a left-out area are not counted. */
-export async function pictureDistance(gridPage: Page, referenceFile: string, appPicture: Buffer, leftOut: Area[] = []): Promise<number> {
+export async function pictureDistance(gridPage: Page, referenceFile: string, appPicture: Buffer, leftOut: Area[] = []): Promise<{ distance: number; where: string }> {
   const reference = readFileSync(referenceFile).toString('base64');
 
   return gridPage.evaluate(async ([a, b, skip]) => {
@@ -151,8 +151,12 @@ export async function pictureDistance(gridPage: Page, referenceFile: string, app
       return !skip.some((box) => x < box.x + box.width && x + 16 > box.x && y < box.y + box.height && y + 16 > box.y);
     });
     const total = counted.filter(Boolean).length;
-    const differing = first.filter((value, index) => counted[index] && Math.abs(value - second[index]!) > 0.06).length;
+    const different = first.map((value, index) => counted[index] && Math.abs(value - second[index]!) > 0.06);
+    const differing = different.filter(Boolean).length;
+    // Where the squares differ: strips of 64 px from the top with the number of differing squares in each (a failing run on another machine says what moved).
+    const strips: string[] = [];
+    different.forEach((flag, index) => { if (flag) { const strip = Math.floor(index / columns / 4) * 64; const last = strips[strips.length - 1]; if (last?.startsWith(`${strip}:`)) strips[strips.length - 1] = `${strip}:${Number(last.split(':')[1]) + 1}`; else strips.push(`${strip}:1`); } });
 
-    return Math.round((differing / total) * 1000) / 1000;
+    return { distance: Math.round((differing / total) * 1000) / 1000, where: strips.join(' ') };
   }, [reference, appPicture.toString('base64'), leftOut] as const);
 }

@@ -1,5 +1,5 @@
 import type { BrowserContext, Page } from '@playwright/test';
-import { settle, type Result } from './baseline.js';
+import { knownDistance, settle, type Result } from './baseline.js';
 import { appliedTheme, applyTheme, areasOf, followSystem, measure, pageBackground, pictureDistance } from './page.js';
 import { layout, layoutSize, modes, snapshotOf, type Mode, type RefScreen } from './reference.js';
 
@@ -11,7 +11,7 @@ const tolerance = (screen: RefScreen) => (charts.has(screen.id) ? 0.05 : 0.03);
 // which no data of this size can give, so the squares of such a chart are not counted; the frame, the axes' place and everything else around it still are.
 const syntheticAreas: Record<string, string[]> = { dashboard: ['.hd-chart__svg'] };
 
-async function lookAt(page: Page, grid: Page, screen: RefScreen, size: number, mode: Exclude<Mode, 'auto'>): Promise<Result> {
+async function lookAt(page: Page, grid: Page, screen: RefScreen, size: number, mode: Exclude<Mode, 'auto'>): Promise<Result & { where?: string }> {
   await applyTheme(page, mode);
   const gaps: string[] = [];
   if ((await appliedTheme(page)) !== mode) gaps.push('тема не применилась');
@@ -24,10 +24,10 @@ async function lookAt(page: Page, grid: Page, screen: RefScreen, size: number, m
   if (!file) return { gaps };
   await page.evaluate(() => document.fonts.ready);
   const leftOut = await areasOf(page, syntheticAreas[screen.id] ?? []);
-  const distance = await pictureDistance(grid, file, await page.screenshot({ animations: 'disabled', caret: 'hide' }), leftOut);
+  const { distance, where } = await pictureDistance(grid, file, await page.screenshot({ animations: 'disabled', caret: 'hide' }), leftOut);
   if (distance > tolerance(screen)) gaps.push('картинка расходится с эталоном');
 
-  return { gaps, distance };
+  return { gaps, distance, where };
 }
 
 /** All four theme modes of the open page: light, dark, «Для слабовидящих» and «Как на компьютере» (the page has to follow the theme of the computer). */
@@ -36,7 +36,12 @@ export async function lookAtAllModes(page: Page, context: BrowserContext, screen
   await grid.goto('about:blank');
   const background: Record<string, string> = {};
   for (const mode of modes.filter((item): item is Exclude<Mode, 'auto'> => item !== 'auto')) {
-    settle(`${prefix}/${size}/${mode}`, await lookAt(page, grid, screen, size, mode));
+    const { where, ...found } = await lookAt(page, grid, screen, size, mode);
+    // A run on another machine (CI) has no picture to look at: when a picture is clearly worse than the list says, the strips (top:squares) and the first words of the page tell what moved.
+    if (found.distance !== undefined && where !== undefined && found.distance > knownDistance(`${prefix}/${size}/${mode}`) + 0.03) {
+      console.log(`[картинка] ${screen.id} ${size} ${mode}: ${found.distance}; полосы ${where}; текст: ${(await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').slice(0, 260)}`);
+    }
+    settle(`${prefix}/${size}/${mode}`, found);
     background[mode] = await pageBackground(page);
   }
   const gaps: string[] = [];
