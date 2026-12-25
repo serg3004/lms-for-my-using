@@ -90,7 +90,7 @@ export type CourseSummary = {
   status: string;
   /** Stage 27.5: cover of the course card. */
   color?: string | null;
-  coverIcon?: string | null;
+  coverIcon?: string | null; coverUpdatedAt?: string | null; // Stage 28.4: coverUpdatedAt is when the course's own picture was set (null: none)
   strictOrder?: boolean;
   certValidMonths?: number | null;
   createdAt: string;

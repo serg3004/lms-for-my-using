@@ -263,7 +263,7 @@ test.describe('WCAG AA browser baseline', () => {
       page: 1, pageSize: 20, total: 1,
     } }));
     await page.goto('/admin/users');
-    await page.getByRole('button', { name: 'Ожидают входа' }).click();
+    await page.getByRole('tab', { name: /^Приглашения/ }).click();
     const table = page.getByRole('table', { name: 'Ожидают входа' });
     await table.getByRole('checkbox', { name: 'Выбрать: Иванова Анна' }).check();
     await table.getByRole('button', { name: /Иванова Анна/ }).click();

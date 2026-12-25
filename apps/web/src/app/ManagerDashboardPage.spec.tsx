@@ -25,7 +25,7 @@ const loadedState = {
       ],
       overdueAssignments: [],
       members: [
-        { userId: 'user-1', firstName: 'Алексей', lastName: 'Смирнов', email: 'a@demo.com', activeCoursesCount: 2, completionPercent: 84, status: 'good' },
+        { userId: 'user-1', firstName: 'Алексей', lastName: 'Смирнов', email: 'a@demo.com', activeCoursesCount: 2, overdueCount: 0, completionPercent: 84, status: 'good' },
       ],
     },
   },

@@ -255,7 +255,7 @@ const ICON_BY_HREF: Record<string, NavIconName> = {
   '/admin/material-projects': 'layers',
   '/admin/assessments': 'assessments',
   '/admin/checklists': 'checklists',
-  '/admin/users': 'users',
+  '/admin/users': 'users', '/admin/employee-card': 'profile', '/admin/team': 'team', '/admin/badge': 'qr',
   '/admin/assignments': 'assignments',
   '/admin/results': 'results',
   '/admin/reviews': 'assessments',

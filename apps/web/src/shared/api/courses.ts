@@ -1,4 +1,4 @@
-import { apiRequest } from '../apiClient.js';
+import { apiDownloadRequest, apiRequest } from '../apiClient.js';
 
 import type { CourseCompletion, CourseSummary, InstructorCourseSummary, PaginatedResponse } from './types.js';
 
@@ -58,6 +58,21 @@ export function createCourse(input: CreateCourseInput) {
     method: 'POST',
     body: JSON.stringify(input),
   });
+}
+
+/** Stage 28.4: the course's own picture (the server keeps it private; the page shows it through `getCourseCoverBlob`). */
+export function uploadCourseCover(courseId: string, file: File) {
+  const body = new FormData();
+  body.append('file', file);
+  return apiRequest<{ id: string; coverUpdatedAt: string | null }>(`${getCoursePath(courseId)}/cover`, { method: 'POST', body });
+}
+
+export function deleteCourseCover(courseId: string) {
+  return apiRequest<{ id: string; coverUpdatedAt: string | null }>(`${getCoursePath(courseId)}/cover`, { method: 'DELETE' });
+}
+
+export async function getCourseCoverBlob(courseId: string) {
+  return (await apiDownloadRequest(`${getCoursePath(courseId)}/cover/file`)).blob;
 }
 
 export function updateCourse(courseId: string, input: UpdateCourseInput) {

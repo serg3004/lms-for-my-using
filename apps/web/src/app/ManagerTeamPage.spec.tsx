@@ -16,8 +16,8 @@ const loadedState = {
       upcomingDeadlines: [],
       overdueAssignments: [],
       members: [
-        { userId: 'user-1', firstName: 'Алексей', lastName: 'Смирнов', email: 'a@demo.com', activeCoursesCount: 2, completionPercent: 84, status: 'good' },
-        { userId: 'user-2', firstName: 'Мария', lastName: 'Иванова', email: 'm@demo.com', activeCoursesCount: 3, completionPercent: 46, status: 'risk' },
+        { userId: 'user-1', firstName: 'Алексей', lastName: 'Смирнов', email: 'a@demo.com', activeCoursesCount: 2, overdueCount: 0, completionPercent: 84, status: 'good' },
+        { userId: 'user-2', firstName: 'Мария', lastName: 'Иванова', email: 'm@demo.com', activeCoursesCount: 3, overdueCount: 0, completionPercent: 46, status: 'risk' },
       ],
     },
   },

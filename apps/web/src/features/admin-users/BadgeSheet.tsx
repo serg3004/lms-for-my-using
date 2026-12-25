@@ -10,7 +10,7 @@ import { badgeLink } from '../badge/badgeToken.js';
 import './activationQrSheet.css';
 
 type Status = 'idle' | 'busy' | 'failed';
-type Props = { userIds: string[]; single?: boolean };
+type Props = { userIds: string[]; single?: boolean; /** Stage 28.4: the page «Бейдж и QR» shows the code of the badge just issued on its own card. */ onIssued?: (cards: IssuedBadge[]) => void };
 
 const nameOf = (card: Pick<IssuedBadge, 'firstName' | 'lastName' | 'middleName'>) => [card.lastName, card.firstName, card.middleName].filter(Boolean).join(' ');
 
@@ -18,7 +18,7 @@ const nameOf = (card: Pick<IssuedBadge, 'firstName' | 'lastName' | 'middleName'>
  * PR 506: the administrator issues badges, prints the QR cards and hands each PIN over separately. The token and the PIN are
  * shown this once and are not stored anywhere readable. For one person the sheet can also revoke the badge and reset the PIN.
  */
-export function BadgeSheet({ userIds, single = false }: Props) {
+export function BadgeSheet({ userIds, single = false, onIssued }: Props) {
   const { t } = useTranslation();
   const titleId = useId();
   const [cards, setCards] = useState<IssuedBadge[]>([]);
@@ -51,7 +51,7 @@ export function BadgeSheet({ userIds, single = false }: Props) {
         setCards([...items]);
         setSkipped(skippedCount);
       }
-      setStatus('idle');
+      onIssued?.(items); setStatus('idle');
     } catch {
       setStatus('failed');
     }

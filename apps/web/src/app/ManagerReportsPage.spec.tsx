@@ -11,8 +11,8 @@ const loadedState = {
     upcomingDeadlines: [],
     overdueAssignments: [{ assignmentId: 'a1', courseTitle: 'Safety', userId: 'user-2', groupId: null, groupName: null, dueAt: '2026-08-01' }],
     members: [
-      { userId: 'user-1', firstName: 'Alex', lastName: 'Kim', email: 'alex@example.com', activeCoursesCount: 2, completionPercent: 84, status: 'good' },
-      { userId: 'user-2', firstName: 'Mira', lastName: 'Lee', email: 'mira@example.com', activeCoursesCount: 1, completionPercent: 36, status: 'risk' },
+      { userId: 'user-1', firstName: 'Alex', lastName: 'Kim', email: 'alex@example.com', activeCoursesCount: 2, overdueCount: 0, completionPercent: 84, status: 'good' },
+      { userId: 'user-2', firstName: 'Mira', lastName: 'Lee', email: 'mira@example.com', activeCoursesCount: 1, overdueCount: 0, completionPercent: 36, status: 'risk' },
     ],
   },
 };

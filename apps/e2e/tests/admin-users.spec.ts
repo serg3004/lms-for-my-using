@@ -6,12 +6,12 @@ import { loginAsDemoAdmin } from '../fixtures/admin-login.js';
 const loginAsAdmin = loginAsDemoAdmin;
 
 async function fillCreateForm(page: Page, email: string, password: string) {
-  const dialog = page.getByRole('dialog', { name: 'Создать пользователя' });
+  const dialog = page.getByRole('dialog', { name: 'Новый пользователь' });
   await dialog.getByLabel('Фамилия').fill('Automation');
   await dialog.getByLabel('Имя').fill('Admin user');
   await dialog.getByLabel('Email').fill(email);
   await dialog.getByLabel('Пароль (необязательно)').fill(password);
-  await dialog.getByLabel('Роль', { exact: true }).selectOption('learner');
+  await dialog.getByRole('radio', { name: /^Ученик/ }).click();
 }
 
 test('admin manages users and pending invitations', async ({ page, isolatedUser }) => {
@@ -30,10 +30,10 @@ test('admin manages users and pending invitations', async ({ page, isolatedUser 
   await page.goto('/admin/users');
   await expect(page.getByRole('heading', { name: 'Пользователи' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Создать пользователя' }).click();
+  await page.getByRole('button', { name: 'Добавить пользователя' }).click();
   await page.getByLabel('Пароль (необязательно)').fill('CloseMustClear123!');
-  await page.getByRole('dialog', { name: 'Создать пользователя' }).getByRole('button', { name: 'Отмена' }).click();
-  await page.getByRole('button', { name: 'Создать пользователя' }).click();
+  await page.getByRole('dialog', { name: 'Новый пользователь' }).getByRole('button', { name: 'Отмена' }).click();
+  await page.getByRole('button', { name: 'Добавить пользователя' }).click();
   await expect(page.getByLabel('Пароль (необязательно)')).toHaveValue('');
   // The eye button shows and hides the typed password.
   await page.getByLabel('Пароль (необязательно)').fill('EyeCheck123!');
@@ -43,11 +43,11 @@ test('admin manages users and pending invitations', async ({ page, isolatedUser 
   await page.getByRole('button', { name: 'Скрыть пароль' }).click();
   await expect(page.getByLabel('Пароль (необязательно)')).toHaveAttribute('type', 'password');
   await fillCreateForm(page, 'admin@demo.com', 'Temporary123!');
-  await page.getByRole('dialog', { name: 'Создать пользователя' }).getByRole('button', { name: 'Сохранить' }).click();
+  await page.getByRole('dialog', { name: 'Новый пользователь' }).getByRole('button', { name: 'Добавить', exact: true }).click();
   await expect(page.getByText('Пользователь с таким email уже существует')).toBeVisible();
   await expect(page.getByLabel('Пароль (необязательно)')).toHaveValue('');
 
-  const department = page.getByLabel('Подразделение', { exact: true });
+  const department = page.getByRole('dialog', { name: 'Новый пользователь' }).getByLabel('Подразделение', { exact: true });
   await expect(department).toBeEnabled();
   const departmentId = await department.locator('option').evaluateAll((options) => (options as HTMLOptionElement[]).find((option) => option.value)?.value);
   expect(departmentId).toBeTruthy();
@@ -58,19 +58,19 @@ test('admin manages users and pending invitations', async ({ page, isolatedUser 
   });
   await page.getByLabel('Email').fill(isolatedUser.email);
   await page.getByLabel('Пароль (необязательно)').fill('Temporary123!');
-  await page.getByRole('dialog', { name: 'Создать пользователя' }).getByRole('button', { name: 'Сохранить' }).click();
-  await expect(page.getByRole('dialog', { name: 'Создать пользователя' })).not.toBeVisible();
+  await page.getByRole('dialog', { name: 'Новый пользователь' }).getByRole('button', { name: 'Добавить', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Новый пользователь' })).not.toBeVisible();
   expect(creationRequests).toHaveLength(1);
   expect(creationRequests[0]?.body).toMatchObject({ role: 'learner', departmentId });
-  await page.getByRole('button', { name: 'Создать пользователя' }).click();
+  await page.getByRole('button', { name: 'Добавить пользователя' }).click();
   await expect(page.getByLabel('Пароль (необязательно)')).toHaveValue('');
-  await page.getByRole('dialog', { name: 'Создать пользователя' }).getByRole('button', { name: 'Отмена' }).click();
+  await page.getByRole('dialog', { name: 'Новый пользователь' }).getByRole('button', { name: 'Отмена' }).click();
 
   await page.getByLabel('Поиск пользователей').fill(isolatedUser.email);
   const row = page.getByRole('row').filter({ hasText: isolatedUser.email });
   await expect(row).toBeVisible();
-  await row.getByRole('button', { name: 'Редактировать' }).click();
-  const editDialog = page.getByRole('dialog', { name: 'Редактировать пользователя' });
+  await row.getByRole('button', { name: /^Изменить/ }).click();
+  const editDialog = page.getByRole('dialog', { name: 'Изменить пользователя' });
   await editDialog.getByLabel('Имя').fill('Updated admin user');
   await editDialog.getByRole('button', { name: 'Сохранить' }).click();
   await expect(editDialog).not.toBeVisible();
@@ -88,14 +88,14 @@ test('admin manages users and pending invitations', async ({ page, isolatedUser 
 
   await test.step('extend, resend and revoke a pending invitation', async () => {
     const inviteEmail = isolatedUser.email.replace('@', '-invite@');
-    await page.getByRole('button', { name: 'Создать пользователя' }).click();
+    await page.getByRole('button', { name: 'Добавить пользователя' }).click();
     await fillCreateForm(page, inviteEmail, '');
-    await page.getByRole('dialog', { name: 'Создать пользователя' }).getByRole('button', { name: 'Сохранить' }).click();
+    await page.getByRole('dialog', { name: 'Новый пользователь' }).getByRole('button', { name: 'Добавить', exact: true }).click();
 
     const result = page.getByRole('dialog', { name: 'Приглашение' });
     await expect(result).toBeVisible();
     await result.getByRole('button', { name: 'Закрыть' }).first().click();
-    await page.getByRole('button', { name: 'Ожидают входа' }).click();
+    await page.getByRole('tab', { name: /^Приглашения/ }).click();
     const table = page.getByRole('table', { name: 'Ожидают входа' });
     const row = table.getByRole('row').filter({ hasText: inviteEmail });
     await expect(row.getByText('Ожидает', { exact: true })).toBeVisible();

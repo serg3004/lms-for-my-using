@@ -38,7 +38,7 @@ export function TasksByCourse({ items, courses, menu, onEdit, t }: { items: Task
         return (
           <section className="lr-card" key={group.id}>
             <div className="lr-ch">
-              <span className="lr-cover"><CourseCover color={course?.color} icon={course?.coverIcon} height={44} large /></span>
+              <span className="lr-cover"><CourseCover color={course?.color} icon={course?.coverIcon} height={44} large picture={course ? { courseId: course.id, updatedAt: course.coverUpdatedAt } : undefined} /></span>
               <div><h3>{group.title}</h3><small>{t('learn.task.count', { count: group.tasks.length })}</small></div>
               <span className="lr-sp" />
               {course ? <TaskStatusBadge status={course.status} t={t} /> : null}

@@ -13,6 +13,7 @@ export type AdminCourseSummary = {
   folderId?: string | null;
   color?: string | null;
   coverIcon?: string | null;
+  coverUpdatedAt?: string | null;
   _count: { lessons: number };
   /** Stage 28.3: how many people the course is assigned to and how far they got (the card's footer). */
   stats?: { assigned: number; completionPercent: number };

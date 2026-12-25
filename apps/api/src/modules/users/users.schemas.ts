@@ -13,6 +13,12 @@ export const listUsersQuerySchema = paginationQuerySchema.extend({
   /** PR 499: show only people whose custom field `fieldKey` equals `fieldValue`. */
   fieldKey: z.string().trim().min(1).max(40).optional(),
   fieldValue: z.string().trim().min(1).max(500).optional(),
+  /** Stage 28.4: only people with this role, in this department (and the ones below it) or in this group. */
+  role: initialUserRoleSchema.optional(),
+  departmentId: z.guid().optional(),
+  groupId: z.guid().optional(),
+  /** The people who joined first come first (the account window lists them so); by default the newest come first. */
+  order: z.enum(['newest', 'oldest']).optional(),
 }).refine((query) => (query.fieldKey === undefined) === (query.fieldValue === undefined), { message: 'fieldKey and fieldValue go together', path: ['fieldKey'] });
 export type ListUsersQuery = z.infer<typeof listUsersQuerySchema>;
 
@@ -134,7 +140,7 @@ export const bulkActionExplicitMaxUsers = 200;
 const bulkTargetSchema = z.object({
   /** Chosen rows; or `filter` for "everyone matching the current list filter". Exactly one of the two. */
   userIds: z.array(invitationUserIdSchema).min(1).max(bulkActionExplicitMaxUsers).transform((ids) => [...new Set(ids)]).optional(),
-  filter: z.object({ search: listUsersQuerySchema.shape.search, status: userStatusSchema.optional() }).strict().optional(),
+  filter: z.object({ search: listUsersQuerySchema.shape.search, status: userStatusSchema.optional(), role: initialUserRoleSchema.optional(), departmentId: z.guid().optional(), groupId: z.guid().optional() }).strict().optional(),
 });
 
 const oneTarget = (input: { userIds?: unknown; filter?: unknown }) => (input.userIds === undefined) !== (input.filter === undefined);

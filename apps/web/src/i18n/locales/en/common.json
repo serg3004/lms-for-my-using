@@ -8203,6 +8203,13 @@
     "cover": {
       "title": "Cover and icon",
       "icon": "Icon",
+      "image": "Image",
+      "file": "Image file",
+      "choose": "Choose an image",
+      "replace": "Replace the image",
+      "remove": "Remove the image",
+      "hint": "JPG or PNG. Landscape works best, 16:9.",
+      "pickFirst": "Choose an image first.",
       "auto": "Auto",
       "autoText": "The cover is chosen automatically: the standard icon and colour.",
       "failed": "Unable to save. Try again."

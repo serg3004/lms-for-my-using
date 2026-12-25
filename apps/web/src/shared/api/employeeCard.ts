@@ -35,3 +35,12 @@ export const saveCardPolicy = (organizationId: string, blocks: CardBlock[]) => a
 export const listInspectors = () => apiRequest<{ items: InspectorItem[] }>('/employee-card/inspectors');
 export const createInspector = (input: { email: string; firstName: string; lastName: string; visible: InspectorVisible[]; accessUntil: string }) => apiRequest<unknown>('/employee-card/inspectors', send('POST', input));
 export const revokeInspector = (userId: string) => apiRequest<{ revoked: true }>(`/employee-card/inspectors/${encodeURIComponent(userId)}`, send('DELETE'));
+
+/** Stage 28.4: the card of a chosen person inside the administrator's shell. */
+export type EmployeeOverview = {
+  subject: { id: string; firstName: string; lastName: string | null; middleName: string | null; email: string | null; phone: string | null; position: string | null; status: string; roles: string[]; department: string | null; lastLoginAt: string | null };
+  counts: { assigned: number; completed: number; overdue: number; averageScore: number | null };
+  courses: Array<{ assignmentId: string; title: string; status: DatedStatus; progress: number; dueAt: string | null }>;
+  history: Array<{ kind: 'assigned' | 'completed' | 'certificate' | 'test'; title: string; at: string; score?: number }>;
+};
+export const getEmployeeOverview = (userId: string) => apiRequest<EmployeeOverview>(`/employee-card/people/${encodeURIComponent(userId)}`);

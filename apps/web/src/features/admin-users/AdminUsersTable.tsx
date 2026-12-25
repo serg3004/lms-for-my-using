@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 
-import { formatDate } from '../../shared/formatDate.js';
+import { LineIcon } from '../../shared/lineIcons.js';
+import { formatAgo } from '../../shared/relativeTime.js';
 
 import type { ReactNode } from 'react';
 import { Avatar, DataTable, MoreMenu, StatusBadge, type Column, type DataTableSelection } from '../../shared/ui.js';
+
 import type { UserFieldView } from '../../shared/api/userFields.js';
 import { displayValue, fieldLabel, languageOf } from '../user-fields/model.js';
 import { isNoEmail, userName, type AdminUserSummary, type UserStatus } from './model.js';
@@ -24,7 +26,7 @@ export function AdminUsersTable({ extraFields = [], selection, batchActions, use
   const language = languageOf(i18n.language);
   const fieldColumns: Column<AdminUserSummary>[] = extraFields.map((field) => ({ key: `field:${field.key}`, label: fieldLabel(field, language), priority: 'secondary' as const, render: (u: AdminUserSummary) => displayValue(field, u.customFields?.[field.key], language, t('userFields.yes'), t('userFields.no')) || '—' }));
   const columns: Column<AdminUserSummary>[] = [
-    { key: 'name', label: t('admin.users.col.name', 'Name'), priority: 'primary', render: (u) => (
+    { key: 'name', label: t('people.users.colUser'), priority: 'primary', render: (u) => (
       <div className="user-cell">
         <Avatar firstName={u.firstName} lastName={u.lastName} size="md" />
         <div className="user-cell__text">
@@ -34,16 +36,18 @@ export function AdminUsersTable({ extraFields = [], selection, batchActions, use
       </div>
     ) },
     { key: 'role', label: t('admin.users.col.role', 'Role'), priority: 'secondary', render: (u) => u.memberships.length ? <span className="role-chips">{u.memberships.map((m) => <span className="role-chip" key={m.role}>{roleLabel(t, m.role)}</span>)}</span> : '—' },
+    { key: 'department', label: t('people.users.colDepartment'), priority: 'secondary', render: (u) => <span className="dept-cell">{u.department?.name ?? '—'}{u.position ? <small>{u.position}</small> : null}</span> },
+    { key: 'lastLogin', label: t('people.users.colLogin'), priority: 'tertiary', render: (u) => u.lastLoginAt ? formatAgo(u.lastLoginAt, i18n.language) : t('admin.users.never', 'Never') },
     { key: 'status', label: t('admin.users.col.status', 'Status'), priority: 'primary', render: (u) => <StatusBadge tone={statusTone(u.status)}>{t(`admin.users.status.${u.status}`, u.status)}</StatusBadge> },
-    { key: 'lastLogin', label: t('admin.users.col.lastLogin', 'Last login'), priority: 'tertiary', render: (u) => u.lastLoginAt ? formatDate(u.lastLoginAt, undefined, { dateStyle: 'medium', timeStyle: 'short' }) : t('admin.users.never', 'Never') },
     ...fieldColumns,
     { key: 'actions', label: t('admin.users.col.actions', 'Actions'), priority: 'secondary', render: (u) => {
       const live = u.status === 'active', reachable = live || u.status === 'invited';
       // Visual rule 2: the two everyday actions stay on the row, the rest sits in the "⋯" menu, so the row fits at any width and zoom.
       return <div className="td-actions">
-        <button className="admin-btn admin-btn--sm admin-btn--secondary" onClick={() => onEdit(u)} type="button">{t('admin.users.edit', 'Edit')}</button>
-        {onRights ? <button className="admin-btn admin-btn--sm admin-btn--secondary" onClick={() => onRights(u)} type="button">{t('admin.users.rights', 'Rights')}</button> : null}
+        <button aria-label={`${t('people.users.change')}: ${userName(u)}`} className="ds-button ds-button--ghost ds-button--sm" onClick={() => onEdit(u)} type="button"><LineIcon name="pen" size={16} /> {t('people.users.change')}</button>
         <MoreMenu label={t('admin.users.moreActions', { name: userName(u), defaultValue: 'More actions: {{name}}' })}>
+          <a href={`/admin/employee-card?user=${u.id}`} role="menuitem">{t('people.users.openCard')}</a>
+          {onRights ? <button onClick={() => onRights(u)} role="menuitem" type="button">{t('admin.users.rights', 'Rights')}</button> : null}
           {live ? <button onClick={() => onResetPassword(u)} role="menuitem" type="button">{t('admin.users.resetPassword', 'Reset password')}</button> : null}
           {reachable && onTelegram ? <button onClick={() => onTelegram(u)} role="menuitem" type="button">{t('telegram.action')}</button> : null}
           {reachable && onLink ? <button onClick={() => onLink(u)} role="menuitem" type="button">{t('pwa.send.action')}</button> : null}

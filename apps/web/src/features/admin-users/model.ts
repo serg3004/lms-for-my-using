@@ -23,6 +23,9 @@ export type AdminUserSummary = {
   createdAt: string;
   updatedAt: string;
   memberships: Array<{ role: UserRole }>;
+  /** Stage 28.4: the main department of the person (the list shows it next to the position). */
+  department?: { id: string; name: string } | null;
+  groups?: Array<{ id: string; name: string }>;
   /** PR 500: custom field values the caller may see. */
   customFields?: CustomFieldValues;
 };
@@ -33,6 +36,10 @@ export const isNoEmail = (email: string) => email.trim().toLowerCase().endsWith(
 export type UserForm = {
   id?: string;
   departmentId?: string;
+  /** Stage 28.4: the department the person was in when the form opened (a change moves them) and the groups chosen / the ones at the start. */
+  departmentOriginal?: string;
+  groupIds?: string[];
+  groupIdsOriginal?: string[];
   email: string;
   password: string;
   /** PR 489: create with a server-made temporary password instead of an invitation or a chosen password. */
@@ -60,7 +67,7 @@ export type UserFormField = 'firstName' | 'lastName' | 'email' | 'password';
 export const EMPLOYEE_NUMBER_KEY = 'employee_number';
 export type UserFormMode = 'create' | 'edit';
 
-export type AdminUsersFilters = { query: string; role: UserRole | ''; status: UserStatus | ''; /** PR 500: show only people whose custom field `fieldKey` equals `fieldValue`. */ fieldKey?: string; fieldValue?: string };
+export type AdminUsersFilters = { query: string; role: UserRole | ''; status: UserStatus | ''; /** Stage 28.4: a department (with the ones below it) and a group, chosen in the list. */ departmentId?: string; groupId?: string; /** PR 500: show only people whose custom field `fieldKey` equals `fieldValue`. */ fieldKey?: string; fieldValue?: string };
 
 export const EMPTY_USER_FORM: UserForm = {
   email: '', password: '', firstName: '', lastName: '', middleName: '', position: '', shift: '', phone: '',
@@ -81,7 +88,7 @@ export function userRole(user: AdminUserSummary): UserRole | '' {
 
 export function toEditUserForm(user: AdminUserSummary): UserForm {
   return {
-    id: user.id, email: user.email, password: '', firstName: user.firstName, lastName: user.lastName,
+    id: user.id, departmentId: user.department?.id ?? '', departmentOriginal: user.department?.id ?? '', groupIds: (user.groups ?? []).map((group) => group.id), groupIdsOriginal: (user.groups ?? []).map((group) => group.id), email: user.email, password: '', firstName: user.firstName, lastName: user.lastName,
     middleName: user.middleName ?? '', position: user.position ?? '', shift: user.shift ?? '', phone: user.phone ?? '',
     status: user.status, locale: user.locale, timezone: user.timezone, role: userRole(user),
     customFields: toFormValues(user.customFields), customFieldsOriginal: toFormValues(user.customFields),

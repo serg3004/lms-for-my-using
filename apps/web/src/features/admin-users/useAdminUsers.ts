@@ -23,11 +23,14 @@ export function filterAdminUsers(users: AdminUserSummary[], filters: AdminUsersF
   });
 }
 
-/** PR 500: search, status and the custom field filter are the server's (a search also finds values of searchable fields); the role filter stays on the page. */
+/** PR 500: search, status and the custom field filter are the server's (a search also finds values of searchable fields). Stage 28.4: so are the role, the department and the group. */
 export function usersUrl(page: number, query: string, filters: AdminUsersFilters) {
   const params = new URLSearchParams({ page: String(page), pageSize: '20' });
   if (query.trim()) params.set('search', query.trim());
   if (filters.status) params.set('status', filters.status);
+  if (filters.role) params.set('role', filters.role);
+  if (filters.departmentId) params.set('departmentId', filters.departmentId);
+  if (filters.groupId) params.set('groupId', filters.groupId);
   if (filters.fieldKey && filters.fieldValue) { params.set('fieldKey', filters.fieldKey); params.set('fieldValue', filters.fieldValue); }
   return `/users?${params.toString()}`;
 }
@@ -40,8 +43,10 @@ export function useAdminUsers() {
   const page = urlPage(params);
   const status = urlValue<AdminUsersFilters['status']>(params, 'status', '', USER_STATUSES);
   const role = urlValue<AdminUsersFilters['role']>(params, 'role', '', USER_ROLES);
+  const departmentId = params.get('department') ?? '';
+  const groupId = params.get('group') ?? '';
   const [typed, setTyped] = useState<Pick<AdminUsersFilters, 'query' | 'fieldKey' | 'fieldValue'>>({ query: EMPTY_USER_FILTERS.query });
-  const filters = useMemo<AdminUsersFilters>(() => ({ ...typed, status, role }), [typed, status, role]);
+  const filters = useMemo<AdminUsersFilters>(() => ({ ...typed, status, role, departmentId, groupId }), [typed, status, role, departmentId, groupId]);
   const setPage = (next: number) => patch({ page: pageValue(next) });
 
   // The typed search reaches the server a moment after the last keystroke.
@@ -57,7 +62,7 @@ export function useAdminUsers() {
       const result = await apiRequest<PaginatedResponse<AdminUserSummary>>(usersUrl(page, settledQuery.current, filters));
       return { users: result.items, total: result.total, pageSize: result.pageSize };
     },
-    [page, t, settledQuery.current, filters.status, filters.fieldKey, filters.fieldValue],
+    [page, t, settledQuery.current, filters.status, filters.role, filters.departmentId, filters.groupId, filters.fieldKey, filters.fieldValue],
     {
       unauthenticated: t('admin.users.sessionExpired', 'Your session expired. Sign in again.'),
       error: t('admin.users.loadError', 'Unable to load users. Try again later.'),
@@ -74,11 +79,11 @@ export function useAdminUsers() {
     return asyncState;
   }, [asyncState, currentUser]);
 
-  const users = useMemo(() => state.status === 'loaded' ? filterAdminUsers(state.users, { ...filters, query: '', status: '' }) : [], [filters, state]);
+  const users = useMemo(() => state.status === 'loaded' ? filterAdminUsers(state.users, { ...filters, query: '', status: '', role: '' }) : [], [filters, state]);
 
   function updateFilters(next: AdminUsersFilters) {
     setTyped({ query: next.query, fieldKey: next.fieldKey, fieldValue: next.fieldValue });
-    patch({ status: next.status, role: next.role, page: null });
+    patch({ status: next.status, role: next.role, department: next.departmentId || null, group: next.groupId || null, page: null });
   }
 
   return { state, users, page, setPage, filters, setFilters: updateFilters, reload };

@@ -52,7 +52,7 @@ for (const width of [390, 1280]) test(`pending invitations are responsive at ${w
     },
   }));
   await page.goto('/admin/users');
-  await page.getByRole('button', { name: 'Ожидают входа' }).click();
+  await page.getByRole('tab', { name: /^Приглашения/ }).click();
   const table = page.getByRole('table', { name: 'Ожидают входа' });
   await table.getByRole('checkbox', { name: 'Выбрать: Каримова Айгуль' }).check();
   if (width === 390) await table.getByRole('button', { name: /Каримова Айгуль/ }).click();
@@ -183,7 +183,7 @@ for (const width of [390, 1280]) {
     }));
     await page.route('**/api/v1/users/activation-qr/personal', (route) => route.fulfill({ json: { items: users, skipped: 0 } }));
     await page.goto('/admin/users');
-    await page.getByRole('button', { name: 'Ожидают входа' }).click();
+    await page.getByRole('tab', { name: /^Приглашения/ }).click();
     await page.getByRole('checkbox', { name: 'Выбрать: Каримова Айгуль Ахметовна' }).check();
     await page.getByRole('checkbox', { name: 'Выбрать: Новиков Иван' }).check();
     await page.getByRole('button', { name: 'Личный QR для активации' }).click();
@@ -229,7 +229,7 @@ for (const width of [390, 1280]) test(`user field editor is responsive at ${widt
 for (const width of [390, 1280]) test(`users bulk bar and report are responsive at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height }); await installUserBulkMocks(page);
   await page.goto('/admin/users');
-  await page.getByRole('checkbox', { name: 'Выбрать все строки на странице' }).check();
+  await page.getByRole('checkbox', { name: 'Выбрать всех на странице' }).check();
   await page.getByRole('button', { name: 'Выбрать всех, подходящих под фильтр: 45' }).waitFor();
   await page.getByRole('button', { name: 'Заблокировать' }).click();
   await page.getByRole('dialog', { name: 'Результат' }).getByText('Запрошено').waitFor();
@@ -242,7 +242,8 @@ for (const width of [390, 1280]) test(`user rights dialog is responsive at ${wid
   await page.setViewportSize({ width, height }); await installCustomRolesMocks(page, freshRolesState({ enabled: true }));
   await page.goto('/admin/users');
   if (width < 768) await page.getByRole('button', { name: /Подробнее: Петров/ }).click();
-  await page.getByRole('button', { name: 'Права', exact: true }).last().click();
+  await page.getByRole('button', { name: /Ещё действия: Петров/ }).first().click();
+  await page.getByRole('menuitem', { name: 'Права', exact: true }).click();
   await page.getByRole('dialog').getByText('Итоговые права').waitFor();
   // Clicking a button below the fold scrolls the page, and a button inside the wide users table scrolls that table sideways;
   // whether either happened depends on timing, so the baseline is the page and every scroll container at their start.
@@ -1040,8 +1041,8 @@ for (const width of widths) {
       await installAdminMocks(page);
       await page.goto('/admin/users');
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      await page.locator('.admin-topbar .admin-btn--primary').click();
-      const dialog = page.locator('dialog.admin-user-dialog');
+      await page.getByRole('button', { name: 'Добавить пользователя' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Новый пользователь' });
       await expect(dialog).toBeVisible();
       await expect(dialog.getByRole('heading', { level: 2 })).toBeVisible();
       await expect(dialog.getByLabel('Подразделение', { exact: true })).toBeEnabled();
@@ -1050,7 +1051,7 @@ for (const width of widths) {
       if (width <= 375) await expectTouchTargets(page);
 
       const dialogFits = await page.evaluate(() => {
-        const dialog = document.querySelector('dialog.admin-user-dialog');
+        const dialog = document.querySelector('dialog.ds-window[open]');
         if (!dialog) return false;
         const rect = dialog.getBoundingClientRect();
         return rect.left >= 0 && rect.top >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight;

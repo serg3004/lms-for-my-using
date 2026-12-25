@@ -5,8 +5,8 @@ const API = 'http://127.0.0.1:3000/api/v1';
 
 const loginAsAdmin = loginAsDemoAdmin;
 
-// Stage 27.7: scenario S-37 of the reference (filters as chips, a saved view of the people list).
-test('people: filter chips and saved view, blocking, switching the area', async ({ page, isolatedUser: base }) => {
+// Stage 28.4: scenario S-37 of the reference (the role filter, a saved view of the people list).
+test('people: role filter and saved view, blocking, switching the area', async ({ page, isolatedUser: base }) => {
   test.setTimeout(150_000);
   const isolatedUser = { ...base, email: base.email.replace('@', `-${Date.now()}@`) };
   // One sign-in for the whole scenario: the demo administrator may sign in only 5 times a minute.
@@ -14,35 +14,35 @@ test('people: filter chips and saved view, blocking, switching the area', async 
   await page.goto('/admin/users');
   await expect(page.getByRole('heading', { name: 'Пользователи' })).toBeVisible();
 
-  const filters = page.getByRole('group', { name: 'Фильтры' });
-  await filters.getByRole('button', { name: /Добавить фильтр/ }).click();
-  await page.getByRole('menuitem', { name: 'Роль', exact: true }).click();
-  await filters.getByLabel('Роль', { exact: true }).selectOption('admin');
-  await expect(filters.getByLabel('Роль', { exact: true })).toHaveValue('admin');
+  const role = page.getByRole('combobox', { name: 'Роль', exact: true });
+  await role.selectOption('admin');
+  await expect(role).toHaveValue('admin');
   const rows = page.getByRole('row').filter({ hasText: 'admin@demo.com' });
   await expect(rows.first()).toBeVisible();
 
+  await page.getByRole('button', { name: 'Сохранить текущий вид' }).click();
+  const saveView = page.getByRole('dialog', { name: 'Сохранить вид' });
+  await saveView.getByLabel('Название').fill('Только администраторы');
+  await saveView.getByRole('button', { name: 'Сохранить', exact: true }).click();
   const views = page.getByRole('group', { name: 'Сохранённые виды' });
-  await views.getByPlaceholder('Название вида').fill('Только администраторы');
-  await views.getByRole('button', { name: 'Сохранить вид' }).click();
   await expect(views.getByRole('button', { name: 'Только администраторы', exact: true })).toBeVisible();
 
-  await page.reload();
-  await expect(filters.getByLabel('Роль', { exact: true })).toHaveCount(0);
-  await page.getByRole('group', { name: 'Сохранённые виды' }).getByRole('button', { name: 'Только администраторы', exact: true }).click();
-  await expect(filters.getByLabel('Роль', { exact: false }).first()).toHaveValue('admin');
-  await filters.getByRole('button', { name: 'Сбросить фильтры' }).click();
-  await expect(filters.getByLabel('Роль', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Сбросить' }).click();
+  await expect(role).toHaveValue('');
+  await views.getByRole('button', { name: 'Только администраторы', exact: true }).click();
+  await expect(role).toHaveValue('admin');
+  await page.getByRole('button', { name: 'Сбросить' }).click();
+  await expect(role).toHaveValue('');
 
   // Stage 27.7: scenario S-32 (a blocked person cannot sign in, the change is in the audit log).
-  await page.getByRole('button', { name: 'Создать пользователя' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Создать пользователя' });
+  await page.getByRole('button', { name: 'Добавить пользователя' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Новый пользователь' });
   await dialog.getByLabel('Фамилия').fill('Blocked');
   await dialog.getByLabel('Имя').fill('Person');
   await dialog.getByLabel('Email').fill(isolatedUser.email);
   await dialog.getByLabel('Пароль (необязательно)').fill('Temporary123!');
-  await dialog.getByLabel('Роль', { exact: true }).selectOption('learner');
-  await dialog.getByRole('button', { name: 'Сохранить' }).click();
+  await dialog.getByRole('radio', { name: /^Ученик/ }).click();
+  await dialog.getByRole('button', { name: 'Добавить', exact: true }).click();
   await expect(dialog).not.toBeVisible();
 
   await page.getByLabel('Поиск пользователей').fill(isolatedUser.email);

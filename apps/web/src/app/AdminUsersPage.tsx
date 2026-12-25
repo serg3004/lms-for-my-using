@@ -1,22 +1,18 @@
-import { PendingInvitations } from '../features/admin-users/PendingInvitations.js';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { resetUserTwoFactor } from '../shared/api/security.js';
-import { AdminPageHeader, AdminPageLayout, ConfirmDialog, type AdminNavItem } from '../shared/adminPage.js';
+import { AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
 import type { FormValidationErrors } from '../shared/formValidation.js';
 import { hasValidationErrors } from '../shared/formValidation.js';
-import { ApiClientError } from '../shared/apiClient.js';
-import { PageState, Pagination } from '../shared/ui.js';
-import { DeactivateUserDialog, type PendingDeactivation } from '../features/admin-users/DeactivateUserDialog.js';
-import { ArchiveUserDialog, type PendingArchive } from '../features/admin-users/ArchiveUserDialog.js';
+import { LineIcon } from '../shared/lineIcons.js';
+import { SavedViewsRow } from '../shared/savedViewsRow.js';
+import { Button, PageState, Pagination } from '../shared/ui.js';
+import { useUrlParams } from '../shared/urlState.js';
+import { PendingInvitations } from '../features/admin-users/PendingInvitations.js';
 import { BulkArchiveDialog, BulkMoveDialog, BulkResultDialog } from '../features/admin-users/BulkDialogs.js';
 import { BulkUserBar } from '../features/admin-users/BulkUserBar.js';
 import { useBulkUserActions } from '../features/admin-users/useBulkUserActions.js';
-import { LinkSendDialog } from '../features/admin-users/LinkSendDialog.js';
-import { TelegramSendDialog } from '../features/admin-users/TelegramSendDialog.js';
-import { UserRightsDialog } from '../features/admin-users/UserRightsDialog.js';
-import { InvitationResultDialog, ResetPasswordDialogs, TemporaryPasswordDialogs, type InvitationResult, type PasswordResetResult, type TemporaryPasswordResult } from '../features/admin-users/ResetPasswordDialogs.js';
+import { InvitationResultDialog, type InvitationResult } from '../features/admin-users/ResetPasswordDialogs.js';
 import { AdminUserDialog } from '../features/admin-users/AdminUserDialog.js';
 import { AdminUsersFilters } from '../features/admin-users/AdminUsersFilters.js';
 import { AdminUsersTable } from '../features/admin-users/AdminUsersTable.js';
@@ -25,12 +21,15 @@ import { useAdminUserMutations } from '../features/admin-users/useAdminUserMutat
 import { useAdminUsers } from '../features/admin-users/useAdminUsers.js';
 import { validateUserForm } from '../features/admin-users/validation.js';
 import { openViewAs } from '../shared/api/viewAsApi.js';
-import { downloadXlsxFile } from '../shared/downloadCsv.js';
-import { exportRows, loadAllUsers } from '../features/admin-users/exportUsers.js';
-import { fieldLabel, languageOf, missingRequired } from '../features/user-fields/model.js';
+import { languageOf, missingRequired } from '../features/user-fields/model.js';
 import { useUserFieldViews } from '../features/user-fields/useUserFieldViews.js';
 import { useUserCounts } from '../features/admin-users/useUserCounts.js';
-import { KpiFilters } from '../shared/libraryChrome.js';
+import { ExportWindow } from '../features/admin-users/ExportWindow.js';
+import { useUserFilterOptions } from '../features/admin-users/useUserFilterOptions.js';
+import { useUserRowActions } from '../features/admin-users/useUserRowActions.js';
+import { UsersTabs, type UsersTab } from '../features/admin-users/UsersTabs.js';
+import { ImportWindow } from '../features/admin-users-import/ImportWindow.js';
+import { FieldColumnPicker, UserStatusTiles } from '../features/admin-users/UserListParts.js';
 
 const SHOWN_FIELDS_KEY = 'admin.users.shownFields';
 function readShownFields(): string[] {
@@ -45,102 +44,32 @@ function readShownFields(): string[] {
 export function AdminUsersPage() {
   const { t, i18n } = useTranslation();
   const language = languageOf(i18n.language);
-  const navItems: AdminNavItem[] = [
-    { label: t('admin.title', 'Admin dashboard'), href: '/admin' },
-    { label: t('admin.users.title', 'Users'), href: '/admin/users', isCurrent: true },
-  ];
+  const navItems: AdminNavItem[] = [{ label: t('admin.title', 'Admin dashboard'), href: '/admin' }, { label: t('admin.users.title', 'Users'), href: '/admin/users', isCurrent: true }];
   const usersQuery = useAdminUsers();
   const mutations = useAdminUserMutations(usersQuery.reload);
   const userFields = useUserFieldViews('users');
   const counts = useUserCounts(usersQuery.state.status === 'loaded' ? usersQuery.state.total : null);
+  const options = useUserFilterOptions(usersQuery.state.status === 'loaded');
+  const [params, patchParams] = useUrlParams();
+  const tab: UsersTab = params.get('tab') === 'invitations' ? 'invitations' : 'users';
   const [shownFields, setShownFields] = useState<string[]>(readShownFields);
-  const [exporting, setExporting] = useState(false);
-  const bulk = useBulkUserActions({ users: usersQuery.users, filters: usersQuery.filters, resetKey: `${usersQuery.page}|${usersQuery.filters.query}|${usersQuery.filters.role}|${usersQuery.filters.status}|${usersQuery.filters.fieldKey}|${usersQuery.filters.fieldValue}`, reload: usersQuery.reload });
+  const [popup, setPopup] = useState<'export' | 'import' | null>(null);
+  const bulk = useBulkUserActions({ users: usersQuery.users, filters: usersQuery.filters, resetKey: `${usersQuery.page}|${usersQuery.filters.query}|${usersQuery.filters.role}|${usersQuery.filters.status}|${usersQuery.filters.departmentId}|${usersQuery.filters.groupId}|${usersQuery.filters.fieldKey}|${usersQuery.filters.fieldValue}`, reload: usersQuery.reload });
   const [form, setForm] = useState<UserForm>(EMPTY_USER_FORM);
   const [mode, setMode] = useState<UserFormMode | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [errors, setErrors] = useState<FormValidationErrors<UserFormField>>({});
-  const [pendingDeactivation, setPendingDeactivation] = useState<PendingDeactivation | null>(null);
-
-  const [pendingArchive, setPendingArchive] = useState<PendingArchive | null>(null);
-  const [pendingRestore, setPendingRestore] = useState<AdminUserSummary | null>(null);
-  const [archiveFailed, setArchiveFailed] = useState(false);
-
-  const [telegramUser, setTelegramUser] = useState<AdminUserSummary | null>(null);
-  const [linkUser, setLinkUser] = useState<AdminUserSummary | null>(null);
-  const [rightsUser, setRightsUser] = useState<AdminUserSummary | null>(null);
-  const [pendingReset, setPendingReset] = useState<AdminUserSummary | null>(null);
-  const [resetResult, setResetResult] = useState<PasswordResetResult | null>(null);
   const [inviteResult, setInviteResult] = useState<InvitationResult | null>(null);
-  const [pendingTwoFactor, setPendingTwoFactor] = useState<AdminUserSummary | null>(null);
-  const [pendingTemporary, setPendingTemporary] = useState<AdminUserSummary | null>(null);
-  const [temporaryResult, setTemporaryResult] = useState<TemporaryPasswordResult | null>(null);
+  const canArchive = usersQuery.state.status === 'loaded' && usersQuery.state.currentUser.roles.includes('admin');
+  const rows = useUserRowActions({ mutations, organizationId: usersQuery.state.status === 'loaded' ? usersQuery.state.currentUser.organizationId : null, canArchive, say: setMessage });
 
-  async function confirmReset() {
-    const user = pendingReset;
-    setPendingReset(null);
-    if (!user) return;
-    try {
-      setResetResult({ user, ...(await mutations.resetPassword(user)) });
-    } catch (error) {
-      setResetResult({ user, error: error instanceof ApiClientError ? error.message : t('admin.users.resetPasswordFailed', 'Could not reset the password. Try again.') });
-    }
-  }
-
-  async function confirmTwoFactorReset() {
-    const user = pendingTwoFactor;
-    setPendingTwoFactor(null);
-    if (!user) return;
-    try {
-      await resetUserTwoFactor(user.id);
-      setMessage(t('securityPage.resetTwoFactorDone'));
-    } catch {
-      setMessage(t('securityPage.resetTwoFactorError'));
-    }
-  }
-
-  async function confirmTemporary() {
-    const user = pendingTemporary;
-    setPendingTemporary(null);
-    if (!user) return;
-    try {
-      setTemporaryResult({ user, ...(await mutations.issueTemporaryPassword(user)) });
-    } catch {
-      setTemporaryResult({ user, error: t('security.tempError') });
-    }
-  }
-
-  function open(mode: UserFormMode, user?: AdminUserSummary) {
+  function open(next: UserFormMode, user?: AdminUserSummary) {
     setForm(user ? toEditUserForm(user) : { ...EMPTY_USER_FORM });
-    setErrors({}); setMessage(null); setMode(mode);
+    setErrors({}); setMessage(null); setMode(next);
   }
   function close() {
     setForm({ ...EMPTY_USER_FORM });
     setErrors({}); setMessage(null); setMode(null);
-  }
-  async function toggleStatus(user: AdminUserSummary) {
-    if (user.status !== 'active') return mutations.toggleStatus(user);
-    setPendingDeactivation({ user, observerSessions: await mutations.loadObserverSessions(user) });
-  }
-  async function confirmDeactivation() {
-    const pending = pendingDeactivation;
-    setPendingDeactivation(null);
-    if (pending) await mutations.toggleStatus(pending.user);
-  }
-  async function startArchive(user: AdminUserSummary) {
-    setArchiveFailed(false);
-    setPendingArchive({ user, impact: await mutations.loadImpact(user) });
-  }
-  async function confirmArchive() {
-    const pending = pendingArchive;
-    if (!pending) return;
-    if (await mutations.setStatus(pending.user, 'archived')) setPendingArchive(null);
-    else setArchiveFailed(true);
-  }
-  async function confirmRestore() {
-    const user = pendingRestore;
-    setPendingRestore(null);
-    if (user && !(await mutations.setStatus(user, 'active'))) setMessage(t('security.restoreError'));
   }
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -154,7 +83,7 @@ export function AdminUsersPage() {
     setMessage(null);
     const result = await mutations.saveUser(form, mode, usersQuery.state.currentUser.organizationId, userFields.fields);
     setForm((current) => withoutPassword(current));
-    if (result.ok) { close(); setInviteResult(result.invitation ?? null); setTemporaryResult(result.temporary ?? null); }
+    if (result.ok) { close(); setInviteResult(result.invitation ?? null); rows.showTemporary(result.temporary ?? null); }
     else {
       if (result.formErrors) setErrors(result.formErrors);
       setMessage(result.message ?? null);
@@ -165,70 +94,41 @@ export function AdminUsersPage() {
   if (usersQuery.state.status === 'unauthenticated' || usersQuery.state.status === 'error') return <main className="admin-state"><PageState title={t('admin.users.title', 'Users')} message={usersQuery.state.message} variant="error" /></main>;
   if (usersQuery.state.status !== 'loaded') return null;
   const loadedState = usersQuery.state;
-  const canArchive = loadedState.currentUser.roles.includes('admin');
   const columnFields = userFields.fields.filter((field) => shownFields.includes(field.key));
   function toggleField(key: string) {
     const next = shownFields.includes(key) ? shownFields.filter((item) => item !== key) : [...shownFields, key];
     setShownFields(next);
     try { localStorage.setItem(SHOWN_FIELDS_KEY, JSON.stringify(next)); } catch { /* a remembered choice is a convenience only */ }
   }
-  async function exportExcel() {
-    setExporting(true);
-    setMessage(null);
-    try {
-      const users = await loadAllUsers(usersQuery.filters);
-      const rows = exportRows(users, columnFields, language, {
-        name: t('admin.users.col.name', 'Name'), email: t('admin.users.col.email', 'Email'), role: t('admin.users.col.role', 'Role'), status: t('admin.users.col.status', 'Status'),
-        yes: t('userFields.yes'), no: t('userFields.no'), roleLabel: (role) => t(`admin.roles.options.${role}`, role), statusLabel: (status) => t(`admin.users.status.${status}`, status),
-      });
-      await downloadXlsxFile(`${t('userFields.exportFile')}.xlsx`, rows, t('userFields.exportFile'), { styled: true });
-    } catch {
-      setMessage(t('userFields.exportFailed'));
-    } finally {
-      setExporting(false);
-    }
-  }
 
   return <AdminPageLayout brandLabel={t('admin.navLink', 'Admin')} sidebarLabel={t('admin.sidebarLabel', 'Admin navigation')} navItems={navItems}>
+    <div className="hd-page lr-page">
     <AdminPageHeader
-      eyebrow={t('admin.users.eyebrow', 'Access management')}
+      eyebrow={t('people.users.eyebrow')}
       title={t('admin.users.title', 'Users')}
-      subtitle={t('admin.users.subtitle', 'Manage organization users and their roles.')}
-      action={<div className="td-actions"><a className="admin-btn admin-btn--secondary" href="/admin/user-fields">{t('userFields.settingsLink')}</a><a className="admin-btn admin-btn--secondary" href="/admin/users/import">{t('usersImport.button')}</a><button className="admin-btn admin-btn--primary" onClick={() => open('create')} type="button">{t('admin.users.createButton', 'Create user')}</button></div>}
+      subtitle={t('people.users.subtitle', { count: counts?.all ?? loadedState.total })}
+      action={<div className="td-actions"><Button onClick={() => setPopup('export')} type="button" variant="secondary"><LineIcon name="download" size={16} /> {t('people.users.export')}</Button><Button onClick={() => setPopup('import')} type="button" variant="secondary"><LineIcon name="upload" size={16} /> {t('people.users.import')}</Button><Button onClick={() => open('create')} type="button"><LineIcon name="userPlus" size={16} /> {t('people.users.add')}</Button></div>}
     />
-    <PendingInvitations organizationId={usersQuery.state.currentUser.organizationId} canEnableTelegram={canArchive} />
-    {counts ? <KpiFilters
-      items={[
-        { key: 'all', value: counts.all, label: t('admin.users.kpi.all') },
-        { key: 'active', value: counts.active, label: t('admin.users.status.active', 'Active') },
-        { key: 'invited', value: counts.invited, label: t('admin.users.status.invited', 'Invited') },
-        { key: 'suspended', value: counts.suspended, label: t('admin.users.status.suspended', 'Suspended') },
-      ]}
-      label={t('admin.users.kpi.kpiLabel')}
-      onChange={(key) => usersQuery.setFilters({ ...usersQuery.filters, status: key === 'all' ? '' : key as typeof usersQuery.filters.status })}
-      value={usersQuery.filters.status || 'all'}
-    /> : null}
-    <AdminUsersFilters filters={usersQuery.filters} onChange={usersQuery.setFilters} fields={userFields.fields} />
-    <div className="td-actions">
-      {userFields.fields.length > 0 ? <details><summary>{t('userFields.columns')}</summary><div style={{ display: 'grid', gap: '0.25rem', padding: '0.5rem 0' }}>{userFields.fields.map((field) => <label key={field.key}><input type="checkbox" checked={shownFields.includes(field.key)} onChange={() => toggleField(field.key)} /> {fieldLabel(field, language)}</label>)}</div></details> : null}
-      <button className="admin-btn admin-btn--secondary" disabled={exporting} onClick={() => void exportExcel()} type="button">{exporting ? t('userFields.exporting') : t('userFields.exportExcel')}</button>
-    </div>
+    <UsersTabs counts={{ users: counts?.all ?? null, invitations: counts?.invited ?? null }} onChange={(next) => patchParams({ tab: next === 'users' ? null : next })} value={tab} />
+    <div aria-labelledby={`users-tabs-tab-${tab}`} className="hd-page" id="users-tabs-panel" role="tabpanel">
+    {tab === 'invitations' ? <PendingInvitations canEnableTelegram={canArchive} inline organizationId={loadedState.currentUser.organizationId} /> : <>
+    <UserStatusTiles counts={counts} filters={usersQuery.filters} onChange={usersQuery.setFilters} />
+    <SavedViewsRow onApply={usersQuery.setFilters} scope="admin.users" section={t('admin.users.title')} state={usersQuery.filters} />
+    <AdminUsersFilters departments={options.departments} fields={userFields.fields} filters={usersQuery.filters} groups={options.groups} onChange={usersQuery.setFilters} />
+    <FieldColumnPicker fields={userFields.fields} onToggle={toggleField} shown={shownFields} />
     {message && mode === null ? <p className="admin-form__error" role="alert">{message}</p> : null}
-    <AdminUsersTable extraFields={columnFields} selection={{ selectedKeys: bulk.selectedKeys, onChange: bulk.setSelectedKeys, selectedLabel: (count) => t('common.selectedCount', { count }), selectAllLabel: t('security.bulkSelectAllRows'), rowLabel: (user) => userName(user) }} batchActions={<BulkUserBar badgeUserIds={[...bulk.selectedKeys]} scope={bulk.scope} canArchive={canArchive} canSelectAll={bulk.canSelectAll} matching={bulk.matching} busy={bulk.busy} onAction={(action) => void bulk.start(action)} onSelectAll={bulk.selectAllMatching} onClear={bulk.clear} />} users={usersQuery.users} onEdit={(user) => open('edit', user)} onToggleStatus={(user) => void toggleStatus(user)} onResetPassword={setPendingReset} onTemporaryPassword={setPendingTemporary} onResetTwoFactor={setPendingTwoFactor} onTelegram={setTelegramUser} onLink={setLinkUser} onRights={setRightsUser} onViewAs={canArchive ? (user) => void openViewAs(user.id).catch(() => setMessage(t('viewAs.failed'))) : undefined} onArchive={canArchive ? (user) => void startArchive(user) : undefined} onRestore={canArchive ? setPendingRestore : undefined} />
+    <AdminUsersTable extraFields={columnFields} selection={{ selectedKeys: bulk.selectedKeys, onChange: bulk.setSelectedKeys, selectedLabel: (count) => t('common.selectedCount', { count }), selectAllLabel: t('people.users.selectAll'), rowLabel: (user) => t('people.users.selectRow', { name: userName(user) }) }} batchActions={<BulkUserBar badgeUserIds={[...bulk.selectedKeys]} scope={bulk.scope} canArchive={canArchive} canSelectAll={bulk.canSelectAll} matching={bulk.matching} busy={bulk.busy} onAction={(action) => void bulk.start(action)} onSelectAll={bulk.selectAllMatching} onClear={bulk.clear} />} users={usersQuery.users} onEdit={(user) => open('edit', user)} onViewAs={canArchive ? (user) => void openViewAs(user.id).catch(() => setMessage(t('viewAs.failed'))) : undefined} {...rows.rowProps} />
+    <Pagination label={t('people.users.pagination')} nextLabel={t('people.users.next')} prevLabel={t('people.users.prev')} page={usersQuery.page} pageSize={loadedState.pageSize} total={loadedState.total} onPage={usersQuery.setPage} />
+    </>}
+    </div>
+    </div>
     <BulkArchiveDialog pending={bulk.pendingArchive} error={bulk.error} onCancel={bulk.cancelArchive} onConfirm={() => void bulk.confirmArchive()} />
     {bulk.moveOpen ? <BulkMoveDialog open count={bulk.count} busy={bulk.busy} error={bulk.error} onCancel={bulk.cancelMove} onConfirm={(id) => void bulk.confirmMove(id)} /> : null}
     <BulkResultDialog report={bulk.report} names={bulk.names} onClose={bulk.closeReport} />
-    <LinkSendDialog user={linkUser} onClose={() => setLinkUser(null)} />
-    <TelegramSendDialog user={telegramUser} organizationId={usersQuery.state.currentUser.organizationId} canEnable={canArchive} onClose={() => setTelegramUser(null)} />
-    {rightsUser ? <UserRightsDialog user={rightsUser} onClose={() => setRightsUser(null)} /> : null}
     <InvitationResultDialog result={inviteResult} onClose={() => setInviteResult(null)} />
-    <ResetPasswordDialogs pending={pendingReset} result={resetResult} onConfirm={() => void confirmReset()} onCancel={() => setPendingReset(null)} onClose={() => setResetResult(null)} />
-    <TemporaryPasswordDialogs pending={pendingTemporary} result={temporaryResult} onConfirm={() => void confirmTemporary()} onCancel={() => setPendingTemporary(null)} onClose={() => setTemporaryResult(null)} />
-    <DeactivateUserDialog pending={pendingDeactivation} onCancel={() => setPendingDeactivation(null)} onConfirm={() => void confirmDeactivation()} />
-    <ArchiveUserDialog pending={pendingArchive} error={archiveFailed} onCancel={() => setPendingArchive(null)} onConfirm={() => void confirmArchive()} />
-    <ConfirmDialog open={pendingTwoFactor !== null} title={t('securityPage.resetTwoFactor')} message={pendingTwoFactor ? t('securityPage.resetTwoFactorMessage', { name: userName(pendingTwoFactor) }) : ''} confirmLabel={t('securityPage.resetTwoFactor')} cancelLabel={t('admin.users.cancel', 'Cancel')} onCancel={() => setPendingTwoFactor(null)} onConfirm={() => void confirmTwoFactorReset()} />
-    <ConfirmDialog open={pendingRestore !== null} title={t('security.restoreTitle')} message={pendingRestore ? t('security.restoreIntro', { name: userName(pendingRestore) }) : ''} confirmLabel={t('security.restoreAction')} cancelLabel={t('admin.users.cancel', 'Cancel')} onCancel={() => setPendingRestore(null)} onConfirm={() => void confirmRestore()} />
-    <Pagination page={usersQuery.page} pageSize={loadedState.pageSize} total={loadedState.total} onPage={usersQuery.setPage} />
+    {rows.dialogs}
+    {popup === 'export' ? <ExportWindow fields={columnFields} filters={usersQuery.filters} onClose={() => setPopup(null)} /> : null}
+    {popup === 'import' ? <ImportWindow onClose={() => setPopup(null)} onDone={() => { setPopup(null); void usersQuery.reload(); patchParams({ tab: 'invitations' }); }} organizationId={loadedState.currentUser.organizationId} /> : null}
     <AdminUserDialog badgeUserId={mode === 'edit' ? usersQuery.users.find((user) => user.id === form.id && user.status === 'active' && user.memberships.length > 0 && user.memberships.every(({ role }) => role === 'learner' || role === 'mentor' || role === 'instructor'))?.id : undefined} activationQrUserId={mode === 'edit' ? usersQuery.users.find((user) => user.id === form.id && user.status === 'invited')?.id : undefined} fields={userFields.fields} open={mode !== null} mode={mode ?? 'create'} form={form} errors={errors} message={message} isSaving={mutations.isSaving} onChange={setForm} onErrorsChange={setErrors} onSubmit={(event) => void submit(event)} onClose={close} />
   </AdminPageLayout>;
 }

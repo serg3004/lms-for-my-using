@@ -7,11 +7,12 @@ import { ManagerTeamScopeModule } from '../manager-team-scope/manager-team-scope
 import { UploadModule } from '../upload/upload.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { EmployeeCardController } from './employee-card.controller.js';
+import { EmployeeCardOverviewService } from './employee-card-overview.service.js';
 import { EmployeeCardService } from './employee-card.service.js';
 
 @Module({
   imports: [AuthModule, DatabaseModule, AuditLogModule, ManagerTeamScopeModule, UploadModule, UsersModule],
   controllers: [EmployeeCardController],
-  providers: [EmployeeCardService],
+  providers: [EmployeeCardService, EmployeeCardOverviewService],
 })
 export class EmployeeCardModule {}

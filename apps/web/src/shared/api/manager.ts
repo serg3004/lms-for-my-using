@@ -6,6 +6,7 @@ export type ManagerTeamMember = {
   lastName: string | null;
   email: string;
   activeCoursesCount: number;
+  overdueCount: number;
   completionPercent: number;
   status: 'good' | 'risk';
 };
