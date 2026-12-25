@@ -124,7 +124,7 @@ html .admin-header-actions, html .hm-actions { gap: 8px; }
 
 /* ── Phone: the top bar of the reference (everything in one row, the title takes what is left) ─────────────────── */
 @media (max-width: 600px) {
-  html .admin-topheader { gap: 6px; padding: 10px 14px; }
+  html .admin-topheader { gap: 6px; padding: 10px 4px 10px 14px; }
   html .admin-topheader__actions { flex: none; gap: 6px; }
   html .admin-hamburger { flex: none; }
   html .admin-hamburger, html .admin-topheader .shell-btn, html .admin-topheader .notification-bell__btn, html .admin-topheader .account-switcher__btn,
@@ -134,9 +134,21 @@ html .admin-header-actions, html .hm-actions { gap: 8px; }
   html .admin-topheader .shell-search { width: 24px; min-width: 0; height: 40px; min-height: 0; margin: 0 -3px; padding: 0; border: 0; background: none; }
   html .admin-topheader .shell-workspace { width: 30px; min-width: 0; height: 24px; min-height: 0; padding: 0; justify-content: center; }
   html .admin-topheader .shell-workspace svg { display: none; }
-  html .admin-breadcrumbs { flex: 0 1 auto; min-width: 35px; overflow: hidden; font-size: 1.05rem; text-overflow: ellipsis; white-space: nowrap; }
+  /* The account is the avatar alone: with a 34 px frame the bar is wider than a 390 px screen. */
+  html .admin-topheader .shell-profile { width: 24px; margin-inline-start: -4px; border: 0; background: none; }
+  html .admin-breadcrumbs { flex: 1 1 0; min-width: 0; overflow: hidden; font-size: 1.05rem; text-overflow: ellipsis; white-space: nowrap; }
   html .admin-breadcrumbs ol { overflow: hidden; font-size: inherit; text-overflow: ellipsis; }
   html .admin-breadcrumbs li { display: inline; }
+}
+/* The narrowest phones: everything still has to fit, otherwise the whole page can be shifted sideways and its left edge is cut off. */
+@media (max-width: 360px) {
+  html .admin-topheader { gap: 4px; padding-inline: 6px 4px; }
+  html .admin-topheader__actions { gap: 4px; }
+  html .admin-hamburger, html .admin-topheader .shell-btn, html .admin-topheader .notification-bell__btn, html .admin-topheader .account-switcher__btn,
+  html .admin-topheader .theme-toggle, html .admin-topheader .lang-switcher__btn.theme-toggle { width: 30px; }
+  html .admin-topheader .shell-search { width: 24px; }
+  html .admin-topheader .lang-switcher__btn { width: 36px; }
+  html .admin-topheader .shell-workspace { width: 24px; }
 }
 @media (max-width: 600px) {
   html .admin-topbar > div:first-child { flex: 1 0 100%; min-width: 0; }

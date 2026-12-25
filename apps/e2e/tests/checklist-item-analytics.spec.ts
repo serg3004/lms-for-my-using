@@ -110,6 +110,8 @@ test.describe('export of the current view (PR 463)', () => {
     await expect(page).toHaveURL(/pick=c2(,|%2C)c3/);
     await detail.getByRole('checkbox', { name: 'Учитывать: Проход свободен' }).click();
     await expect(page).toHaveURL(/pick=c3/);
+    // The address changes before the screen is redrawn, and the download takes what the screen shows: wait for the screen too.
+    await expect(detail.getByRole('checkbox', { name: 'Учитывать: Проход свободен' })).not.toBeChecked();
     await detail.getByLabel('Сортировка').selectOption('completion');
     const [xlsx] = await Promise.all([page.waitForEvent('download'), detail.getByRole('button', { name: 'Скачать Excel' }).click()]);
     expect(xlsx.suggestedFilename()).toBe('checklist-analytics-criteria-2026-11-11.xlsx');
