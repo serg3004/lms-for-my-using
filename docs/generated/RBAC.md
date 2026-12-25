@@ -155,10 +155,10 @@ Owner: `packages/shared/src/permission-catalog.ts`; the route table is `apps/api
 | `course.read` | courses | `own`, `organization` | yes | - | `coursesRead` | `admin`, `manager`, `instructor`, `learner` | 7 |
 | `course.edit` | courses | `own`, `organization` | yes | `course.read` | `coursesCreate` | `admin`, `instructor` | 7 |
 | `lesson.read` | courses | `own`, `organization` | yes | - | `lessonsRead` | `admin`, `manager`, `instructor`, `learner` | 2 |
-| `lesson.read.all` | courses | `organization` | yes | `lesson.read` | `lessonsReadAll` | `admin` | 1 |
+| `lesson.read.all` | courses | `organization` | yes | `lesson.read` | `lessonsReadAll` | `admin` | 2 |
 | `lesson.edit` | courses | `own`, `organization` | yes | `lesson.read` | `lessonsCreate` | `admin`, `instructor` | 5 |
 | `material.read` | courses | `own`, `organization` | yes | - | `courseMaterialsRead` | `admin`, `manager`, `instructor`, `learner` | 3 |
-| `material.edit` | courses | `own`, `organization` | yes | `material.read` | `courseMaterialsCreate` | `admin`, `instructor` | 14 |
+| `material.edit` | courses | `own`, `organization` | yes | `material.read` | `courseMaterialsCreate` | `admin`, `instructor` | 15 |
 | `longread.read` | longreads | `own`, `organization` | yes | - | `lessonsRead` | `admin`, `manager`, `instructor`, `learner` | 26 |
 | `longread.edit` | longreads | `own`, `organization` | yes | `longread.read` | `lessonsCreate` | `admin`, `instructor` | 80 |
 | `longread.rules.manage` | longreads | `team`, `department`, `organization` | no | `longread.read` | `longreadRulesManage` | `admin`, `manager` | 4 |

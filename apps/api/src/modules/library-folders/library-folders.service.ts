@@ -20,6 +20,7 @@ const MANAGER_ROLES: Record<LibraryFolderScope, readonly string[]> = {
   assignment: ['admin', 'manager'],
   material: ['admin'],
   longread: ['admin'],
+  lesson: ['admin'],
 };
 
 const folderSelect = { id: true, scope: true, name: true, color: true, parentId: true, visibleToStaff: true, accessRoles: true, sharedUserIds: true, createdBy: true, createdAt: true, updatedAt: true } as const;

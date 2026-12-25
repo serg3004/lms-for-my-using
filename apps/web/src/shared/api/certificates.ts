@@ -2,6 +2,9 @@ import { ApiClientError, apiRequest } from '../apiClient.js';
 
 import type { CertificateSummary, PaginatedResponse } from './types.js';
 
+/** Plan 28.3: the certificates list with the number of certificates of each tab. */
+export type CertificateListResponse = PaginatedResponse<CertificateSummary> & { counts?: { all: number; valid: number; soon: number; expired: number } };
+
 const certificatesPath = '/certificates';
 
 export function getCertificatePath(certificateId: string) {
@@ -12,14 +15,27 @@ export function getCertificatePdfPath(certificateId: string) {
   return `/api/v1${getCertificatePath(certificateId)}/pdf`;
 }
 
-export function listCertificates(params?: { page?: number; pageSize?: number }) {
-  const qs = params ? `?${new URLSearchParams(Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)]))).toString()}` : '';
-  return apiRequest<PaginatedResponse<CertificateSummary>>(`${certificatesPath}${qs}`);
+export type CertificateListParams = { page?: number; pageSize?: number; standing?: 'valid' | 'soon' | 'expired'; q?: string };
+
+export function listCertificates(params?: CertificateListParams) {
+  const entries = Object.entries(params ?? {}).filter(([, value]) => value !== undefined && value !== '');
+  const qs = entries.length ? `?${new URLSearchParams(entries.map(([key, value]) => [key, String(value)])).toString()}` : '';
+  return apiRequest<CertificateListResponse>(`${certificatesPath}${qs}`);
 }
 
-/** Stage 27.6: marks lapsed certificates as expired and opens the repeat-pass assignments. */
-export function sweepCertificateExpiry() {
-  return apiRequest<{ expired: number; assignments: number; notified: number }>(`${certificatesPath}/expiry-sweep`, { method: 'POST' });
+/** Plan 28.3: reminds everyone whose certificate ends within 30 days or has ended. */
+export function remindExpiringCertificates() {
+  return apiRequest<{ notified: number; candidates: number }>(`${certificatesPath}/expiry-reminders`, { method: 'POST' });
+}
+
+/** Plan 28.3: «Отозвать» in the window of a certificate. */
+export function revokeCertificate(certificateId: string) {
+  return apiRequest<{ revoked: boolean }>(`${getCertificatePath(certificateId)}/revoke`, { method: 'POST' });
+}
+
+/** Plan 28.3: «Назначить повторно»: a repeat pass of the course for the holder (`created: false` when it is already assigned). */
+export function reassignCertificate(certificateId: string) {
+  return apiRequest<{ created: boolean }>(`${getCertificatePath(certificateId)}/reassign`, { method: 'POST' });
 }
 
 export function getCertificate(certificateId: string) {

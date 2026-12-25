@@ -11,6 +11,7 @@
 @import url('./shell.css') layer(features);
 @import url('./home.css') layer(features);
 @import url('./bi.css') layer(features);
+@import url('./learning.css') layer(features);
 @import url('./windows.css') layer(features);
 @import url('./look.css') layer(features);
 @import url('./public-home.css') layer(features);

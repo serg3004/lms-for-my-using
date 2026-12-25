@@ -20,6 +20,7 @@ const FOLDER_ROLE_OPTIONS: Record<LibraryFolderScope, readonly string[]> = {
   assignment: ['manager', 'instructor'],
   material: ['instructor'],
   longread: ['instructor'],
+  lesson: ['instructor'],
 };
 
 /** The folder tree of a section, described for the shared library (its API, texts and rules). */
@@ -49,7 +50,7 @@ function libraryAdapter<Item extends Selectable>(
  * the items already filtered by the open folder and its own columns; this component owns everything about folders.
  * Items are moved between folders but never deleted from here. Stage 28.29.2: the logic is shared with the test library.
  */
-export function FolderLibraryTable<Item extends Selectable>({ actionsRef, library, items, columns, itemTitle, showFolders, afterChange, toolbar, footer, emptyMessage, label, itemBatchActions, view = 'table', renderCard, t }: {
+export function FolderLibraryTable<Item extends Selectable>({ actionsRef, library, items, columns, itemTitle, showFolders, afterChange, toolbar, footer, emptyMessage, label, itemBatchActions, view = 'table', renderCard, plainFolders, t }: {
   actionsRef?: Ref<FolderLibraryActions>;
   library: LibraryFolders;
   items: Item[];
@@ -68,13 +69,15 @@ export function FolderLibraryTable<Item extends Selectable>({ actionsRef, librar
   itemBatchActions?: (items: Item[], clear: () => void) => ReactNode;
   /** Stage 27: `cards` shows folders as tiles and items as the cards of `renderCard`, as in the reference. */
   view?: 'table' | 'cards';
-  renderCard?: (item: Item) => ReactNode;
+  renderCard?: (item: Item, move?: () => void) => ReactNode;
+  /** Stage 28.3: the reference shows no path at the top level and says «N элементов» on a folder. */
+  plainFolders?: boolean;
   t: TFunction;
 }) {
   const scope = library.scope;
   const folders = useMemo(() => library.data?.folders ?? [], [library.data]);
   const adapter = libraryAdapter(library, folders, itemTitle, afterChange, t);
-  const lib = useFolderLibrary(adapter, items, showFolders, actionsRef, t);
+  const lib = useFolderLibrary(adapter, items, showFolders, { actionsRef, plain: plainFolders ? { colors: scope !== 'material', moveNote: scope === 'material' ? (count) => t('learn.materialsCount', { count }) : undefined } : undefined }, t);
 
   return <div className="checklist-library">
     {library.status === 'loading' && <PageState variant="loading" message={t('libraryFolders.loading')} />}
@@ -83,14 +86,15 @@ export function FolderLibraryTable<Item extends Selectable>({ actionsRef, librar
       <Button variant="secondary" type="button" onClick={() => void library.reload()}>{t('libraryFolders.retry')}</Button>
     </>}
     {library.stale && <p role="status">{t('admin.checklists.folders.staleFolder')}</p>}
-    {library.data && <>
+    {library.data && !(plainFolders && !library.id) && <>
       <FolderBreadcrumbs folders={folderPath(folders, library.id)} label={t('admin.checklists.folders.crumbs')} rootLabel={adapter.rootLabel} onSelect={library.select} dropProps={(id) => adapter.drag.drop(id, lib.drop)} />
     </>}
     <FolderNotices lib={lib} t={t} />
     {toolbar}
     <FolderList a={adapter} lib={lib} t={t} options={{
       label, emptyMessage, columns, nameColumnKey: columns[0]?.key ?? '', view, renderCard, itemBatchActions, cardsContextMenu: true,
-      folderContents: (folder) => t(`libraryFolders.${scope}.contents`, { folders: folder.childFolderCount, items: folder.itemCount }),
+      folderContents: (folder) => plainFolders ? t('learn.folderItems', { count: folder.childFolderCount + folder.itemCount }) : t(`libraryFolders.${scope}.contents`, { folders: folder.childFolderCount, items: folder.itemCount }),
+      folderRowContents: plainFolders ? (folder) => t('learn.folderRow', { count: folder.childFolderCount + folder.itemCount }) : undefined,
       selectAllLabel: t(`libraryFolders.${scope}.selectAll`),
       itemRowLabel: (item) => t(`libraryFolders.${scope}.selectItem`, { title: itemTitle(item) }),
     }} />

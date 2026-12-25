@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { richTextSchema } from '@lms/shared/rich-text';
-import { COURSE_COLORS, COURSE_ICONS } from '@lms/shared/constants/course-cover';
+import { COVER_COLORS, COURSE_ICONS } from '@lms/shared/constants/course-cover';
 
 export const courseStatusSchema = z.enum(['draft', 'published', 'archived']);
 
@@ -23,7 +23,7 @@ export const createCourseSchema = z.object({
   status: courseStatusSchema.default('draft'),
   selfEnrollmentEnabled: z.boolean().default(false),
   /** Stage 27.5: cover colour and icon of the course card. */
-  color: z.enum(COURSE_COLORS).nullable().optional(),
+  color: z.enum(COVER_COLORS).nullable().optional(),
   coverIcon: z.enum(COURSE_ICONS).nullable().optional(),
   /** Stage 27.6: lessons open one after another; certificate validity in months (null = unlimited). */
   strictOrder: z.boolean().default(false),

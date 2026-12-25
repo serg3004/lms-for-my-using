@@ -43,16 +43,17 @@ describe('Учебные материалы', () => {
   it('shows an empty project with «Создать» and «Добавить существующее» to the owner', async () => {
     await show('owner');
     expect(host?.textContent).toContain('Здесь пока пусто');
-    const labels = Array.from(host?.querySelectorAll('.mp-main button') ?? []).map((button) => button.getAttribute('aria-label') ?? button.textContent);
+    const labels = Array.from(host?.querySelectorAll('.lm-main button') ?? []).filter((button) => !button.closest('dialog')).map((button) => button.getAttribute('aria-label') ?? button.textContent);
     expect(labels.some((label) => label?.includes('Создать'))).toBe(true);
     expect(labels).toContain('Добавить существующее');
-    expect(labels).toContain('Управление проектом');
+    expect(labels).toContain('Добавить участников');
+    expect(labels).toContain('Действия проекта');
   });
 
   it('does not offer «Создать» to a reader', async () => {
     await show('viewer');
     expect(host?.textContent).toContain('В этом проекте пока ничего нет.');
-    const labels = Array.from(host?.querySelectorAll('.mp-main button') ?? []).map((button) => button.getAttribute('aria-label') ?? button.textContent);
+    const labels = Array.from(host?.querySelectorAll('.lm-main button') ?? []).filter((button) => !button.closest('dialog')).map((button) => button.getAttribute('aria-label') ?? button.textContent);
     expect(labels.some((label) => label?.includes('Создать'))).toBe(false);
     expect(labels).not.toContain('Добавить существующее');
   });

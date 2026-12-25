@@ -89,8 +89,8 @@ test('S-40..S-42: assignments list, calendar, due date, reminder, delete; result
   await page.getByRole('button', { name: 'Выдать сертификат' }).first().click();
   const issue = page.locator('dialog[open]');
   await expect(issue).toBeVisible();
-  await issue.locator('select').nth(0).selectOption(published.id);
-  await issue.locator('select').nth(1).selectOption(user.id);
+  await issue.getByLabel('Курс').selectOption(published.id);
+  await issue.getByLabel('Ученик').selectOption(user.id);
   await issue.locator('button[type="submit"]').click();
   // The learner has not finished the course yet, so the server refuses and the dialog says so.
   await expect(issue.getByRole('alert')).toBeVisible();
@@ -108,8 +108,8 @@ test('S-40..S-42: assignments list, calendar, due date, reminder, delete; result
   await page.goto('/admin/results');
   await page.getByRole('button', { name: 'Выдать сертификат' }).first().click();
   const done = page.locator('dialog[open]');
-  await done.locator('select').nth(0).selectOption(published.id);
-  await done.locator('select').nth(1).selectOption(finisher.id);
+  await done.getByLabel('Курс').selectOption(published.id);
+  await done.getByLabel('Ученик').selectOption(finisher.id);
   await done.locator('button[type="submit"]').click();
   await expect(done).not.toBeVisible();
   const certificates = await (await request.get(`${API}/certificates?userId=${finisher.id}&pageSize=10`, { headers })).json();

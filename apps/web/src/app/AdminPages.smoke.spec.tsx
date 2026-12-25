@@ -112,10 +112,10 @@ describe('admin page smoke rendering', () => {
     useLoadingState();
     expect(renderToStaticMarkup(<MemoryRouter><AdminCoursesPage /></MemoryRouter>)).toContain('role="status"');
 
-    // useState call order in AdminCoursesPage: 12 form/dialog states, the 2 of useLibraryFolders (PR 581),
-    // then the instructor dialog states and useAsyncData's internal state as call #15 (the page, search, status and sort live in the address since 28.1).
+    // useState call order in AdminCoursesPage: showCreate, deletingId, the view switch, the 2 of useLibraryFolders (PR 581), the course of the instructors window,
+    // then useAsyncData's internal state as call #7 (the page, search, status and sort live in the address since 28.1).
     useStateAtCalls({
-      15: {
+      7: {
         status: 'loaded',
         data: {
           currentUser, total: 1, pageSize: 20,
@@ -402,16 +402,9 @@ describe('admin page smoke rendering', () => {
   });
 
   it('renders lessons page happy path without crashing', () => {
-    // useState call order in AdminLessonsPage: 20 form/dialog states (Stage 27 added course and status filters), then
-    // useAsyncData's internal state as call #21.
+    // useState call order in AdminLessonsPage (stage 28.3): the folder hook and the view switch come first, the loaded list is call #10.
     useStateAtCalls({
-      21: {
-        status: 'loaded',
-        data: {
-          courses: [course],
-          lessons: [{ ...lesson, course: { title: course.title } }],
-        },
-      },
+      10: { items: [{ ...lesson, course: { title: course.title }, type: 'text' }], page: 1, pageSize: 20, total: 1, typeCounts: {} },
     });
 
     const html = renderToStaticMarkup(<MemoryRouter><AdminLessonsPage /></MemoryRouter>);
@@ -579,10 +572,10 @@ describe('admin page smoke rendering', () => {
   });
 
   it('renders results and certificates happy path without crashing', () => {
-    // Two analytics filter states precede the five certificate form states and the three of stage 27.10 (tab, dialog, notice).
-    // The loaded report is useAsyncData's internal state, call #11.
+    // Two analytics filter states precede the four certificate form states and the three of stage 27.10 (tab, dialog, notice).
+    // The loaded report is useAsyncData's internal state, call #10.
     useStateAtCalls({
-      11: {
+      10: {
         status: 'loaded',
         data: {
           courses: [{ id: 'course-1', organizationId: 'org-1', title: 'Workplace Safety' }],

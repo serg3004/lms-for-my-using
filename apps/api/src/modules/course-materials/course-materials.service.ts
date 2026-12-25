@@ -3,16 +3,11 @@ import { randomBytes } from 'node:crypto';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 
 import { assertLibraryFolder } from '../../common/library-folder-check.js';
-
 import { releaseSlugOnDelete } from '../../common/soft-delete-slug.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { LEGACY_LIST_LIMIT } from '../../common/query-limits.js';
-import {
-  CreateCourseMaterialInput,
-  CreateLibraryMaterialInput,
-  UpdateCourseMaterialInput,
-  UpdateCourseMaterialStatusInput,
-} from './course-materials.schemas.js';
+import { materialTypeOf, summarizeLibrary } from './material-types.js';
+import { CreateCourseMaterialInput, CreateLibraryMaterialInput, UpdateCourseMaterialInput, UpdateCourseMaterialStatusInput } from './course-materials.schemas.js';
 
 const courseMaterialSelect = {
   id: true,
@@ -89,12 +84,16 @@ export class CourseMaterialsService {
     });
     return rows.map(({ course, links, ...material }) => ({
       ...material,
+      type: materialTypeOf(material),
       usedIn: [
         ...(material.courseId && course ? [{ courseId: material.courseId, courseTitle: course.title }] : []),
         ...links.map((link) => ({ courseId: link.courseId, courseTitle: link.course.title })),
       ],
     }));
   }
+
+  /** Stage 28.3: how many materials of each kind the library holds (the chips «PDF 4 · Документ 2 …») and how many are archived. */
+  librarySummary(organizationId: string) { return summarizeLibrary(this.prisma, organizationId); }
 
   /** PR 582: a material that belongs to no course. Only an administrator creates it. */
   async createLibraryMaterial(organizationId: string, roles: readonly string[], input: CreateLibraryMaterialInput) {

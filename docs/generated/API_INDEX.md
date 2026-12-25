@@ -154,9 +154,12 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/bi/export/{dataset}` | `BiPublic` | `bearer` |
 | `GET` | `/api/v1/certificates` | `Certificates` | `bearer` |
 | `POST` | `/api/v1/certificates` | `Certificates` | `bearer` |
+| `POST` | `/api/v1/certificates/expiry-reminders` | `Certificates` | `bearer` |
 | `POST` | `/api/v1/certificates/expiry-sweep` | `Certificates` | `bearer` |
 | `GET` | `/api/v1/certificates/{id}` | `Certificates` | `bearer` |
 | `GET` | `/api/v1/certificates/{id}/pdf` | `Certificates` | `bearer` |
+| `POST` | `/api/v1/certificates/{id}/reassign` | `Certificates` | `bearer` |
+| `POST` | `/api/v1/certificates/{id}/revoke` | `Certificates` | `bearer` |
 | `GET` | `/api/v1/changelog` | `Changelog` | `bearer` |
 | `GET` | `/api/v1/checklist-answer-sets` | `Checklists` | `bearer` |
 | `POST` | `/api/v1/checklist-answer-sets` | `Checklists` | `bearer` |
@@ -393,6 +396,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/internal/material-scans/{id}/result` | `MaterialMalwareScan` | `bearer` |
 | `GET` | `/api/v1/learner-dashboard` | `LearnerDashboard` | `bearer` |
 | `GET` | `/api/v1/lessons` | `Lessons` | `bearer` |
+| `GET` | `/api/v1/lessons/board` | `Lessons` | `bearer` |
 | `GET` | `/api/v1/lessons/{id}` | `Lessons` | `bearer` |
 | `PATCH` | `/api/v1/lessons/{id}` | `Lessons` | `bearer` |
 | `DELETE` | `/api/v1/lessons/{id}` | `Lessons` | `bearer` |
@@ -529,6 +533,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/manager/team-summary` | `Manager` | `bearer` |
 | `GET` | `/api/v1/material-library` | `CourseMaterials` | `bearer` |
 | `POST` | `/api/v1/material-library` | `CourseMaterials` | `bearer` |
+| `GET` | `/api/v1/material-library/summary` | `CourseMaterials` | `bearer` |
 | `GET` | `/api/v1/material-projects` | `MaterialProjects` | `bearer` |
 | `POST` | `/api/v1/material-projects` | `MaterialProjects` | `bearer` |
 | `GET` | `/api/v1/material-projects/candidates` | `MaterialProjects` | `bearer` |

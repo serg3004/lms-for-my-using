@@ -49,23 +49,37 @@ export async function notifyExpiringCertificates(prisma: PrismaService, orgFilte
     const claimed = await prisma.certificate.updateMany({ where: { id: certificate.id, expiryNoticeAt: null }, data: { expiryNoticeAt: now } });
     if (claimed.count !== 1 || !certificate.validUntil) continue;
     announced += 1;
-    const path = `/learn/courses/${certificate.courseId}`;
-    await prisma.notification.create({
-      data: {
-        organizationId: certificate.organizationId, userId: certificate.userId, type: CERTIFICATE_EXPIRING_TYPE, link: path,
-        data: { courseId: certificate.courseId, courseTitle: certificate.course.title, validUntil: certificate.validUntil.toISOString() },
-      },
-    });
-    if (!isMailConfigured()) continue;
-    const text = texts[resolveMessageLocale(certificate.user.locale)];
-    try {
-      await sendMail({
-        to: certificate.user.email, subject: text.subject,
-        text: text.body({ firstName: certificate.user.firstName, course: certificate.course.title, date: certificate.validUntil.toISOString().slice(0, 10), link: `${(process.env['FRONTEND_URL'] ?? '').replace(/\/+$/, '')}${path}` }),
-      });
-    } catch {
-      logger.warn('Certificate expiry e-mail was not delivered; the in-app notice is saved');
-    }
+    await announceExpiry(prisma, { ...certificate, validUntil: certificate.validUntil });
   }
   return announced;
+}
+
+export type ExpiringCertificate = {
+  organizationId: string;
+  courseId: string;
+  userId: string;
+  validUntil: Date;
+  course: { title: string };
+  user: { email: string; firstName: string; locale: string | null };
+};
+
+/** The notice itself: an in-app notification (always) and an e-mail (best effort, only when mail is configured). */
+export async function announceExpiry(prisma: PrismaService, certificate: ExpiringCertificate): Promise<void> {
+  const path = `/learn/courses/${certificate.courseId}`;
+  await prisma.notification.create({
+    data: {
+      organizationId: certificate.organizationId, userId: certificate.userId, type: CERTIFICATE_EXPIRING_TYPE, link: path,
+      data: { courseId: certificate.courseId, courseTitle: certificate.course.title, validUntil: certificate.validUntil.toISOString() },
+    },
+  });
+  if (!isMailConfigured()) return;
+  const text = texts[resolveMessageLocale(certificate.user.locale)];
+  try {
+    await sendMail({
+      to: certificate.user.email, subject: text.subject,
+      text: text.body({ firstName: certificate.user.firstName, course: certificate.course.title, date: certificate.validUntil.toISOString().slice(0, 10), link: `${(process.env['FRONTEND_URL'] ?? '').replace(/\/+$/, '')}${path}` }),
+    });
+  } catch {
+    logger.warn('Certificate expiry e-mail was not delivered; the in-app notice is saved');
+  }
 }

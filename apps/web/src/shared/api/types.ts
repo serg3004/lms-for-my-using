@@ -121,8 +121,8 @@ export type LessonSummary = {
   description: string | null;
   type: string;
   order: number;
-  /** Stage 27.5: the module of the lesson. */
-  sectionTitle?: string | null;
+  /** Stage 27.5: the module of the lesson; stage 28.3: the minutes the task takes and the folder of the task list. */
+  sectionTitle?: string | null; durationMinutes?: number | null; folderId?: string | null;
   status: string;
   createdAt: string;
   updatedAt: string;
@@ -253,7 +253,7 @@ export type CertificateSummary = {
   status: string;
   issuedAt: string;
   /** Stage 27.6: end of validity, null = unlimited. */
-  validUntil?: string | null;
+  validUntil?: string | null; verificationCode?: string; // the number printed on the certificate
   revokedAt: string | null;
   createdAt: string;
   updatedAt: string;

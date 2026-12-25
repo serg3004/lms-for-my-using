@@ -1,4 +1,4 @@
-import { type ReactNode, type RefObject, useId } from 'react';
+import { type ReactNode, type RefObject, useId, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { LineIcon } from './lineIcons.js';
@@ -24,14 +24,17 @@ type WindowFrameProps = {
 export function WindowFrame({ open, onClose, title, footer, wide, className, initialFocusRef, children }: WindowFrameProps) {
   const { t } = useTranslation();
   const titleId = useId();
+  const footRef = useRef<HTMLElement>(null);
+  // Without a field to start in, the reference leaves the focus on the main button of the bottom row (not on the close cross).
+  const footFocus = useMemo<RefObject<HTMLElement | null>>(() => ({ current: { focus: () => footRef.current?.querySelector<HTMLElement>('.ds-button--primary:not(:disabled), .ds-button--danger:not(:disabled)')?.focus() } as HTMLElement }), []);
   return (
-    <Dialog className={['ds-window', wide ? 'ds-window--wide' : '', className].filter(Boolean).join(' ')} {...(initialFocusRef ? { initialFocusRef } : {})} labelledBy={titleId} onClose={onClose} open={open}>
+    <Dialog className={['ds-window', wide ? 'ds-window--wide' : '', className].filter(Boolean).join(' ')} initialFocusRef={initialFocusRef ?? footFocus} labelledBy={titleId} onClose={onClose} open={open}>
       <header className="ds-window__head">
         <h2 id={titleId}>{title}</h2>
         <button aria-label={t('common.close', 'Close')} className="ds-window__close" onClick={onClose} type="button"><LineIcon name="x" size={18} /></button>
       </header>
       <div className="ds-window__body">{children}</div>
-      {footer ? <footer className="ds-window__foot">{footer}</footer> : null}
+      {footer ? <footer className="ds-window__foot" ref={footRef}>{footer}</footer> : null}
     </Dialog>
   );
 }

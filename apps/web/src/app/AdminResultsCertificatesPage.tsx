@@ -9,14 +9,16 @@ import { ApiClientError, apiRequest } from '../shared/apiClient.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { AdminCard, AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
 import { renderLoadGate } from '../shared/listPage.js';
-import { Button, DataTable, Dialog, EmptyState, StatCard, StatsGrid, StatusBadge, Tabs, type Column } from '../shared/ui.js';
+import { Button, DataTable, EmptyState, StatCard, StatsGrid, StatusBadge, Tabs, type Column } from '../shared/ui.js';
 import { sendAssignmentReminders } from '../shared/api/assignmentActions.js';
 import { needHelp, scoreBuckets, testStats } from './admin-results/model.js';
 import { formatNullableDate } from '../shared/formatDate.js';
+import { IssueCertificateWindow, userLabel } from './certificates/IssueCertificateWindow.js';
 import type { PaginatedResponse } from '../shared/api/types.js';
 
 type Course = { id: string; organizationId: string; title: string };
-type User = { id: string; email: string; name: string | null };
+type User = { id: string; email: string; name?: string | null; firstName?: string; lastName?: string };
+
 type Assessment = { id: string; courseId: string; title: string; passingScore: number; status: string };
 type Progress = { fieldLabel?: string; lesson?: { id: string; title: string } | null; longread?: LongreadCompletion; id: string; courseId: string; userId: string; status: string; score: number | null; completedAt: string | null };
 type Certificate = { fieldLabel?: string; id: string; courseId: string; userId: string; issuedAt: string; status: string; validUntil?: string | null };
@@ -56,7 +58,7 @@ export function findCourseTitle(courses: Course[], courseId: string) {
 
 export function findUserLabel(users: User[], userId: string) {
   const user = users.find((item) => item.id === userId);
-  return user?.name || user?.email || userId;
+  return user ? userLabel(user) : userId;
 }
 
 export function findUserEmail(users: User[], userId: string) {
@@ -169,7 +171,6 @@ export function AdminResultsCertificatesPage() {
   const [courseId, setCourseId] = useState('');
   const [userId, setUserId] = useState('');
   const [assessmentId, setAssessmentId] = useState('');
-  const [assessmentAttemptId, setAssessmentAttemptId] = useState('');
   const [submitState, setSubmitState] = useState<{ status: 'idle' | 'saving' | 'error'; message?: string }>({ status: 'idle' });
   const [tab, setTab] = useState<'overview' | 'attempts' | 'courses' | 'certificates'>('overview');
   const [issueOpen, setIssueOpen] = useState(false);
@@ -200,7 +201,7 @@ export function AdminResultsCertificatesPage() {
 
       return {
         courses,
-        users,
+        users: [...users].sort((a, b) => userLabel(a).localeCompare(userLabel(b), 'ru')),
         assessments,
         progressItems,
         certificates,
@@ -252,10 +253,8 @@ export function AdminResultsCertificatesPage() {
           organizationId: selectedCourse.organizationId,
           courseId: selectedCourse.id,
           userId,
-          assessmentAttemptId: assessmentAttemptId.trim() || undefined,
         }),
       });
-      setAssessmentAttemptId('');
       setSubmitState({ status: 'idle' });
       setIssueOpen(false);
       await loadData();
@@ -555,45 +554,10 @@ export function AdminResultsCertificatesPage() {
         )}
       </div>
 
-      <Dialog labelledBy="results-issue-title" onClose={() => setIssueOpen(false)} open={issueOpen}>
-        <h2 id="results-issue-title">{t('admin.results.issueCertTitle', 'Issue certificate')}</h2>
-        {loadState.data.courses.length === 0 || loadState.data.users.length === 0 ? (
-          <EmptyState message={t('admin.results.noData', 'Create at least one course and user before issuing certificates.')} />
-        ) : (
-            <form onSubmit={issueCertificate}>
-              <label>
-                {t('admin.results.course', 'Course')}
-                <select value={courseId} onChange={(event) => setCourseId(event.target.value)}>
-                  {loadState.data.courses.map((course) => (
-                    <option key={course.id} value={course.id}>
-                      {course.title}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                {t('admin.results.learner', 'Learner')}
-                <select value={userId} onChange={(event) => setUserId(event.target.value)}>
-                  {loadState.data.users.map((user) => (
-                    <option key={user.id} value={user.id}>
-                      {user.name || user.email}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                {t('admin.results.attemptId', 'Assessment attempt ID')}
-                <input value={assessmentAttemptId} onChange={(event) => setAssessmentAttemptId(event.target.value)} />
-              </label>
-              {submitState.status === 'error' ? <p role="alert">{submitState.message}</p> : null}
-              <button type="submit" disabled={submitState.status === 'saving'}>
-                {submitState.status === 'saving'
-                  ? t('admin.results.issuing', 'Issuing...')
-                  : t('admin.results.issue', 'Issue certificate')}
-              </button>
-            </form>
-        )}
-      </Dialog>
+      <IssueCertificateWindow
+        courseId={courseId} courses={loadState.data.courses} onClose={() => setIssueOpen(false)} onCourse={setCourseId} onSubmit={issueCertificate}
+        onUser={setUserId} open={issueOpen} progressItems={loadState.data.progressItems} state={submitState} userId={userId} users={loadState.data.users}
+      />
     </AdminPageLayout>
   );
 }

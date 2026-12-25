@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { certificateStanding } from './AdminCertificatesPage.js';
+import { certificateStanding } from './certificates/standing.js';
 
 const now = new Date('2026-12-17T00:00:00.000Z');
 

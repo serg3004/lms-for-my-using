@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -6,15 +6,35 @@ import {
   type AccessCandidate, type AccessLevel, type AccessMember, type HistoryRow, type ObjectComment, type ObjectType,
 } from '../api/objectAccess.js';
 import { useOptionalSession } from '../session.js';
-import { Button, Dialog } from '../ui.js';
+import { Button } from '../ui.js';
+import { Segmented } from '../learning.js';
+import { WindowFrame } from '../windowFrame.js';
+import { LineIcon } from '../lineIcons.js';
 
 type Kind = 'access' | 'comments' | 'history';
 export type Target = { kind: Kind; type: ObjectType; id: string; title: string };
 
-/** «Доступ к объекту»: by default everybody who may use the section; or only chosen people, each at «view» or «edit». */
-export function ObjectAccessDialog({ type, id, title, onClose }: { type: ObjectType; id: string; title: string; onClose: () => void }) {
+/** The chosen people with the level of each («Can open» / «Can change») and a button to take one out. */
+function AccessMembers({ members, onChange, readOnly }: { members: AccessMember[]; onChange: (next: AccessMember[]) => void; readOnly: boolean }) {
   const { t } = useTranslation();
-  const headingId = useId();
+  if (members.length === 0) return <p className="td-meta">{t('objectDialogs.access.noMembers', 'Nobody is chosen yet: only administrators will see the object.')}</p>;
+  return (
+    <ul className="obj-access__list">
+      {members.map((member) => <li key={member.userId}>
+        <span>{member.name}<small>{member.email}</small></span>
+        <select aria-label={t('objectDialogs.access.levelOf', 'Level: {{name}}', { name: member.name })} disabled={readOnly} onChange={(event) => { const level = event.target.value as AccessLevel; onChange(members.map((row) => row.userId === member.userId ? { ...row, level } : row)); }} value={member.level}>
+          <option value="view">{t('objectDialogs.access.view', 'Can open')}</option>
+          <option value="edit">{t('objectDialogs.access.edit', 'Can change')}</option>
+        </select>
+        <button aria-label={t('objectDialogs.access.remove', 'Remove: {{name}}', { name: member.name })} disabled={readOnly} onClick={() => onChange(members.filter((row) => row.userId !== member.userId))} type="button">×</button>
+      </li>)}
+    </ul>
+  );
+}
+
+/** «Доступ к объекту»: by default everybody who may use the section; or only chosen people, each at «view» or «edit». */
+export function ObjectAccessDialog({ type, id, onClose }: { type: ObjectType; id: string; title?: string; onClose: () => void }) {
+  const { t } = useTranslation();
   const [mode, setMode] = useState<'all' | 'selected'>('all');
   const [members, setMembers] = useState<AccessMember[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -55,17 +75,23 @@ export function ObjectAccessDialog({ type, id, title, onClose }: { type: ObjectT
   }
 
   return (
-    <Dialog labelledBy={headingId} onClose={onClose} open>
-      <h2 id={headingId}>{t('objectDialogs.access.title', 'Access to the object')}</h2>
-      <p className="td-meta">{title}</p>
-      {state === 'loading' && <p role="status">{t('objectDialogs.loading', 'Loading…')}</p>}
-      {state === 'error' && <p role="alert">{t('objectDialogs.loadError', 'Unable to load.')}</p>}
+    <WindowFrame
+      footer={<Button disabled={saving || state !== 'ready' || readOnly} onClick={() => { void save(); }} type="button">{t('objectDialogs.done', 'Done')}</Button>}
+      onClose={onClose}
+      open
+      title={t('objectDialogs.access.title', 'Access to the object')}
+      wide
+    >
+      {state === 'loading' && <p className="lr-msg" role="status">{t('objectDialogs.loading', 'Loading…')}</p>}
+      {state === 'error' && <p className="lr-msg" role="alert">{t('objectDialogs.loadError', 'Unable to load.')}</p>}
       {state === 'ready' && <>
-        <p>{t('objectDialogs.access.hint', 'By default the object is open to everybody who may use this section. You can limit it to chosen people.')}</p>
-        <div aria-label={t('objectDialogs.access.title', 'Access to the object')} className="lib-switch" role="group">
-          <button aria-pressed={mode === 'all'} disabled={readOnly} onClick={() => setMode('all')} type="button">{t('objectDialogs.access.all', 'Everybody who may use the section')}</button>
-          <button aria-pressed={mode === 'selected'} disabled={readOnly} onClick={() => setMode('selected')} type="button">{t('objectDialogs.access.selected', 'Only chosen people')}</button>
-        </div>
+        <p className="lr-msg">{t('objectDialogs.access.hint', 'By default the object is open to everybody who may use this section. You can limit it to chosen people.')}</p>
+        <Segmented
+          label={t('objectDialogs.access.title', 'Access to the object')}
+          onChange={(next) => { if (!readOnly) setMode(next); }}
+          options={[{ value: 'all', label: t('objectDialogs.access.all', 'Everybody who may use the section') }, { value: 'selected', label: t('objectDialogs.access.selected', 'Only chosen people') }]}
+          value={mode}
+        />
         {mode === 'selected' && <div className="obj-access">
           <label className="rp-field">{t('objectDialogs.access.add', 'Add a person')}
             <input disabled={readOnly} onChange={(event) => setSearch(event.target.value)} placeholder={t('objectDialogs.access.searchHint', 'Name or e-mail')} type="text" value={search} />
@@ -73,32 +99,18 @@ export function ObjectAccessDialog({ type, id, title, onClose }: { type: ObjectT
           {found.length > 0 && <ul className="obj-access__found">
             {found.map((row) => <li key={row.id}><button onClick={() => { setMembers((current) => [...current, { userId: row.id, name: row.name, email: row.email, level: 'view' }]); setSearch(''); }} type="button">{row.name}<small>{row.email}</small></button></li>)}
           </ul>}
-          {members.length === 0 ? <p className="td-meta">{t('objectDialogs.access.noMembers', 'Nobody is chosen yet: only administrators will see the object.')}</p> : <ul className="obj-access__list">
-            {members.map((member) => <li key={member.userId}>
-              <span>{member.name}<small>{member.email}</small></span>
-              <select aria-label={t('objectDialogs.access.levelOf', 'Level: {{name}}', { name: member.name })} disabled={readOnly} onChange={(event) => { const level = event.target.value as AccessLevel; setMembers((current) => current.map((row) => row.userId === member.userId ? { ...row, level } : row)); }} value={member.level}>
-                <option value="view">{t('objectDialogs.access.view', 'Can open')}</option>
-                <option value="edit">{t('objectDialogs.access.edit', 'Can change')}</option>
-              </select>
-              <button aria-label={t('objectDialogs.access.remove', 'Remove: {{name}}', { name: member.name })} disabled={readOnly} onClick={() => setMembers((current) => current.filter((row) => row.userId !== member.userId))} type="button">×</button>
-            </li>)}
-          </ul>}
+          <AccessMembers members={members} onChange={setMembers} readOnly={readOnly} />
         </div>}
         {readOnly && <p className="td-meta">{t('objectDialogs.access.readOnly', 'You may open this object, but only people with the right to change it can change the access.')}</p>}
         {problem && <p role="alert">{problem}</p>}
       </>}
-      <div className="ds-dialog__actions">
-        <button className="ds-button ds-button--secondary ds-button--md" onClick={onClose} type="button">{t('common.cancel', 'Cancel')}</button>
-        <Button disabled={saving || state !== 'ready' || readOnly} onClick={() => { void save(); }} type="button">{t('objectDialogs.done', 'Done')}</Button>
-      </div>
-    </Dialog>
+    </WindowFrame>
   );
 }
 
 /** «Обсуждение»: notes under an object, for the people who work on it. */
-export function ObjectCommentsDialog({ type, id, title, onClose }: { type: ObjectType; id: string; title: string; onClose: () => void }) {
+export function ObjectCommentsDialog({ type, id, onClose }: { type: ObjectType; id: string; title?: string; onClose: () => void }) {
   const { t, i18n } = useTranslation();
-  const headingId = useId();
   const field = useRef<HTMLTextAreaElement>(null);
   const [rows, setRows] = useState<ObjectComment[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -118,12 +130,17 @@ export function ObjectCommentsDialog({ type, id, title, onClose }: { type: Objec
   }
 
   return (
-    <Dialog initialFocusRef={field} labelledBy={headingId} onClose={onClose} open>
-      <h2 id={headingId}>{t('objectDialogs.comments.title', 'Discussion')}</h2>
-      <p className="td-meta">{title}</p>
-      {failed && <p role="alert">{t('objectDialogs.loadError', 'Unable to load.')}</p>}
-      {rows === null && !failed && <p role="status">{t('objectDialogs.loading', 'Loading…')}</p>}
-      {rows !== null && rows.length === 0 && <p className="td-meta">{t('objectDialogs.comments.empty', 'No comments yet. Write the first one.')}</p>}
+    <WindowFrame
+      footer={<Button onClick={onClose} type="button" variant="secondary">{t('objectDialogs.close', 'Close')}</Button>}
+      initialFocusRef={field}
+      onClose={onClose}
+      open
+      title={t('objectDialogs.comments.title', 'Comments')}
+      wide
+    >
+      {failed && <p className="lr-msg" role="alert">{t('objectDialogs.loadError', 'Unable to load.')}</p>}
+      {rows === null && !failed && <p className="lr-msg" role="status">{t('objectDialogs.loading', 'Loading…')}</p>}
+      {rows !== null && rows.length === 0 && <p className="lr-empty-s">{t('objectDialogs.comments.empty', 'No comments yet. Write the first one.')}</p>}
       {rows !== null && rows.length > 0 && <ul className="obj-comments">
         {rows.map((row) => <li key={row.id}>
           <div className="obj-comments__head"><strong>{row.author}</strong><time dateTime={row.createdAt}>{new Date(row.createdAt).toLocaleString(i18n.language)}</time></div>
@@ -132,16 +149,14 @@ export function ObjectCommentsDialog({ type, id, title, onClose }: { type: Objec
         </li>)}
       </ul>}
       <form onSubmit={(event) => { void send(event); }}>
-        <label className="rp-field">{t('objectDialogs.comments.new', 'New comment')}
-          <textarea maxLength={2000} onChange={(event) => setText(event.target.value)} placeholder={t('objectDialogs.comments.placeholder', 'What needs fixing or clarifying')} ref={field} rows={3} value={text} />
-        </label>
-        {problem && <p role="alert">{problem}</p>}
-        <div className="ds-dialog__actions">
-          <button className="ds-button ds-button--secondary ds-button--md" onClick={onClose} type="button">{t('objectDialogs.close', 'Close')}</button>
-          <Button disabled={busy || !text.trim()} type="submit">{t('objectDialogs.comments.send', 'Send')}</Button>
+        <div className="lr-field" style={{ marginTop: 12 }}>
+          <label htmlFor="obj-comment-text">{t('objectDialogs.comments.new', 'New comment')}</label>
+          <textarea className="lr-input" id="obj-comment-text" maxLength={2000} onChange={(event) => setText(event.target.value)} placeholder={t('objectDialogs.comments.placeholder', 'What needs fixing or clarifying')} ref={field} rows={3} value={text} />
         </div>
+        {problem && <p role="alert">{problem}</p>}
+        <Button disabled={busy || !text.trim()} type="submit"><LineIcon name="send" size={16} />{t('objectDialogs.comments.send', 'Send')}</Button>
       </form>
-    </Dialog>
+    </WindowFrame>
   );
 }
 
@@ -158,7 +173,6 @@ function historyText(t: (key: string, fallback: string) => string, row: HistoryR
 /** «История изменений»: who did what with the object (people who may open the object). */
 export function ObjectHistoryDialog({ type, id, title, onClose }: { type: ObjectType; id: string; title: string; onClose: () => void }) {
   const { t, i18n } = useTranslation();
-  const headingId = useId();
   const [rows, setRows] = useState<HistoryRow[] | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -168,24 +182,25 @@ export function ObjectHistoryDialog({ type, id, title, onClose }: { type: Object
   }, [type, id]);
 
   return (
-    <Dialog labelledBy={headingId} onClose={onClose} open>
-      <h2 id={headingId}>{t('objectDialogs.history.title', 'Change history')}</h2>
-      <p className="td-meta">{title}</p>
-      {failed && <p role="alert">{t('objectDialogs.loadError', 'Unable to load.')}</p>}
-      {rows === null && !failed && <p role="status">{t('objectDialogs.loading', 'Loading…')}</p>}
-      {rows !== null && rows.length === 0 && <p className="td-meta">{t('objectDialogs.history.empty', 'Nothing has been recorded for this object yet.')}</p>}
+    <WindowFrame
+      footer={<Button onClick={onClose} type="button">{t('objectDialogs.close', 'Close')}</Button>}
+      onClose={onClose}
+      open
+      title={t('objectDialogs.history.title', 'Change history')}
+      wide
+    >
+      {failed && <p className="lr-msg" role="alert">{t('objectDialogs.loadError', 'Unable to load.')}</p>}
+      {rows === null && !failed && <p className="lr-msg" role="status">{t('objectDialogs.loading', 'Loading…')}</p>}
+      {rows !== null && rows.length === 0 && <><p className="lr-msg">{title}</p><p className="lr-empty-s">{t('objectDialogs.history.empty', 'Nothing has been recorded for this object yet.')}</p></>}
       {rows !== null && rows.length > 0 && <div className="obj-history">
         <table>
           <thead><tr><th scope="col">{t('objectDialogs.history.when', 'When')}</th><th scope="col">{t('objectDialogs.history.who', 'Who')}</th><th scope="col">{t('objectDialogs.history.what', 'What was done')}</th></tr></thead>
           <tbody>{rows.map((row) => <tr key={row.id}>
-            <td>{new Date(row.at).toLocaleString(i18n.language)}</td><td>{row.actor ?? '—'}</td><td>{historyText((key, fallback) => t(key, fallback), row)}</td>
+            <td>{new Date(row.at).toLocaleString(i18n.language, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(',', '')}</td><td>{row.actor ?? '—'}</td><td>{historyText((key, fallback) => t(key, fallback), row)}</td>
           </tr>)}</tbody>
         </table>
       </div>}
-      <div className="ds-dialog__actions">
-        <Button onClick={onClose} type="button">{t('objectDialogs.close', 'Close')}</Button>
-      </div>
-    </Dialog>
+    </WindowFrame>
   );
 }
 

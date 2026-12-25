@@ -3907,7 +3907,7 @@
   {
    "id": "mt12",
    "title": "Видео: пожарная безопасность",
-   "fileName": "Видео: пожарная безопасность",
+   "fileName": "Видео: пожарная безопасность.mp4",
    "kind": "file",
    "mime": "video",
    "size": 212,
@@ -4029,5 +4029,55 @@
    "Безопасность",
    "Продажи и сервис"
   ]
- }
+ },
+ "materialProjects": [
+  {
+   "id": "lp1",
+   "name": "Онбординг и адаптация",
+   "orgAccess": "none",
+   "members": [
+    {
+     "user": "u1",
+     "role": "owner"
+    },
+    {
+     "user": "u2",
+     "role": "editor"
+    },
+    {
+     "user": "u4",
+     "role": "assigner"
+    }
+   ],
+   "at": "2026-12-15T09:00:00.000Z"
+  },
+  {
+   "id": "lp2",
+   "name": "Охрана труда и безопасность",
+   "orgAccess": "none",
+   "members": [
+    {
+     "user": "u1",
+     "role": "owner"
+    },
+    {
+     "user": "u3",
+     "role": "editor"
+    }
+   ],
+   "at": "2026-12-14T09:00:00.000Z"
+  },
+  {
+   "id": "lp3",
+   "name": "Мой проект",
+   "orgAccess": "none",
+   "members": [
+    {
+     "user": "u1",
+     "role": "owner"
+    }
+   ],
+   "at": "2026-12-13T09:00:00.000Z"
+  }
+ ]
 }

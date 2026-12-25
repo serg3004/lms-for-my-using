@@ -33,35 +33,35 @@ test('projects of «Учебные материалы»: empty project, folders,
   await page.getByRole('button', { name: 'Новый проект' }).click();
   const made = page.getByRole('dialog', { name: 'Новый проект' });
   await made.getByLabel('Название проекта').fill(name);
-  await made.getByRole('button', { name: 'Сохранить' }).click();
+  await made.getByRole('button', { name: 'Создать' }).click();
   await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible();
   await expect(page.getByText('Здесь пока пусто')).toBeVisible();
   await expect(page.getByRole('row')).toHaveCount(0);
-  await page.getByRole('button', { name: /^＋ Создать/ }).first().click();
+  await page.getByRole('button', { name: /^Создать$/ }).first().click();
   for (const kind of ['Папка', 'Курс', 'Траектория обучения', 'Лонгрид', 'Чек-лист', 'Тест', 'Задание', 'Ссылка']) {
     await expect(page.getByRole('menuitem', { name: kind, exact: true })).toBeVisible();
   }
   await page.getByRole('menuitem', { name: 'Папка', exact: true }).click();
-  const folderDialog = page.getByRole('dialog', { name: 'Папка', exact: true });
+  const folderDialog = page.getByRole('dialog', { name: 'Создать: Папка', exact: true });
   await folderDialog.getByLabel('Название').fill('Охрана труда');
-  await folderDialog.getByRole('button', { name: 'Сохранить' }).click();
-  await expect(page.getByRole('button', { name: '📁 Охрана труда' })).toBeVisible();
+  await folderDialog.getByRole('button', { name: 'Создать' }).click();
+  await expect(page.getByRole('button', { name: 'Охрана труда', exact: true })).toBeVisible();
 
   // Inside the folder: a link and a task; the path shows the folder.
-  await page.getByRole('button', { name: '📁 Охрана труда' }).click();
+  await page.getByRole('button', { name: 'Охрана труда', exact: true }).click();
   await expect(page.getByRole('navigation', { name: 'Путь по папкам' })).toContainText('Охрана труда');
-  await page.getByRole('button', { name: /^＋ Создать/ }).first().click();
+  await page.getByRole('button', { name: /^Создать$/ }).first().click();
   await page.getByRole('menuitem', { name: 'Ссылка', exact: true }).click();
-  const linkDialog = page.getByRole('dialog', { name: 'Ссылка', exact: true });
+  const linkDialog = page.getByRole('dialog', { name: 'Создать: Ссылка', exact: true });
   await linkDialog.getByLabel('Название').fill('Памятка');
-  await linkDialog.getByLabel('Адрес ссылки').fill('https://example.com/memo');
-  await linkDialog.getByRole('button', { name: 'Сохранить' }).click();
+  await linkDialog.getByLabel('Ссылка', { exact: true }).fill('https://example.com/memo');
+  await linkDialog.getByRole('button', { name: 'Создать' }).click();
   await expect(page.getByRole('link', { name: 'Памятка' })).toHaveAttribute('href', 'https://example.com/memo');
-  await page.getByRole('button', { name: /^＋ Создать/ }).first().click();
+  await page.getByRole('button', { name: /^Создать$/ }).first().click();
   await page.getByRole('menuitem', { name: 'Задание', exact: true }).click();
-  const taskDialog = page.getByRole('dialog', { name: 'Задание', exact: true });
+  const taskDialog = page.getByRole('dialog', { name: 'Создать: Задание', exact: true });
   await taskDialog.getByLabel('Название').fill('Пройти инструктаж');
-  await taskDialog.getByRole('button', { name: 'Сохранить' }).click();
+  await taskDialog.getByRole('button', { name: 'Создать' }).click();
   await expect(page.getByRole('cell', { name: 'Пройти инструктаж', exact: true })).toBeVisible();
 
   // S-22: delete → «Корзина» → «Восстановить» → back in the same folder.
@@ -74,26 +74,27 @@ test('projects of «Учебные материалы»: empty project, folders,
   await trashRow.getByRole('button', { name: 'Восстановить' }).click();
   await expect(page.getByRole('row', { name: /Пройти инструктаж/ }).filter({ hasText: name })).toHaveCount(0);
   await panel.getByRole('button', { name, exact: true }).click();
-  await page.getByRole('button', { name: '📁 Охрана труда' }).click();
+  await page.getByRole('button', { name: 'Охрана труда', exact: true }).click();
   await expect(page.getByRole('cell', { name: 'Пройти инструктаж', exact: true })).toBeVisible();
 
   // S-23: «Добавить существующее» → the project holds a link to a course of the library.
   await panel.getByRole('button', { name, exact: true }).click();
   await page.getByRole('button', { name: 'Добавить существующее' }).click();
   const picker = page.getByRole('dialog', { name: 'Добавить существующее' });
-  const firstCourse = picker.locator('li button').filter({ hasText: 'Курс' }).first();
+  const firstCourse = picker.getByRole('checkbox').first();
   await expect(firstCourse).toBeVisible();
-  const courseTitle = (await firstCourse.locator('span').first().textContent()) ?? '';
-  await firstCourse.click();
+  const courseTitle = (await picker.locator('label.lr-ck span').first().innerText()).trim();
+  await firstCourse.check();
+  await picker.getByRole('button', { name: 'Добавить выбранное' }).click();
   const courseLink = page.getByRole('link', { name: courseTitle });
   await expect(courseLink).toBeVisible();
   await expect(courseLink).toHaveAttribute('href', /\/admin\/courses\/.+/);
 
   // S-21: members, roles and access for the organization; then delete the project.
-  await page.getByRole('button', { name: 'Управление проектом' }).click();
+  await page.getByRole('button', { name: 'Действия проекта' }).click();
   const manage = page.getByRole('dialog', { name: 'Управление проектом' });
   await expect(manage.getByText('Владелец проекта').first()).toBeVisible();
-  await expect(manage.getByText('Читатель только просмотр')).toBeVisible();
+  await expect(manage.getByText('только просмотр')).toBeVisible();
   const employee = manage.getByRole('combobox').first();
   await employee.selectOption({ label: `${second.lastName} ${second.firstName}` });
   await manage.getByRole('combobox').nth(1).selectOption('viewer');
@@ -113,14 +114,14 @@ test('projects of «Учебные материалы»: empty project, folders,
   await otherPage.getByRole('navigation', { name: 'Учебные материалы' }).getByRole('button', { name: 'Доступные мне' }).click();
   await otherPage.getByRole('button', { name, exact: true }).click();
   await expect(otherPage.getByRole('heading', { name, level: 2 })).toBeVisible();
-  await expect(otherPage.getByRole('button', { name: /^＋ Создать/ }).first()).toHaveCount(0);
+  await expect(otherPage.getByRole('button', { name: /^Создать$/ }).first()).toHaveCount(0);
   await expect(otherPage.getByRole('button', { name: 'Добавить существующее' })).toHaveCount(0);
   await manage.getByLabel(`Роль: ${second.lastName} ${second.firstName}`).selectOption('editor');
   await otherPage.reload();
-  await expect(otherPage.getByRole('button', { name: /^＋ Создать/ }).first()).toBeVisible();
+  await expect(otherPage.getByRole('button', { name: /^Создать$/ }).first()).toBeVisible();
   await other.close();
-  await manage.getByLabel('Для всей организации').selectOption('view');
-  await expect(manage.getByLabel('Для всей организации')).toHaveValue('view');
+  await manage.getByRole('tab', { name: 'Просмотр всем' }).click();
+  await expect(manage.getByRole('tab', { name: 'Просмотр всем' })).toHaveAttribute('aria-selected', 'true');
   await manage.getByRole('button', { name: 'Удалить проект', exact: true }).click();
   const confirm = page.getByRole('dialog', { name: 'Удалить проект?' });
   await confirm.getByRole('button', { name: 'Удалить проект', exact: true }).click();

@@ -332,7 +332,7 @@ export function AdminMaterialsPage() {
   const navItems: AdminNavItem[] = [
     { label: t('admin.courseBuilder.title', 'Course builder'), href: '/admin/courses' },
     { label: t('admin.lessons.title', 'Lesson editor'), href: '/admin/lessons' },
-    { label: t('admin.materials.title', 'Materials'), href: '/admin/materials', isCurrent: true },
+    { label: t('admin.materials.title', 'Materials'), href: '/admin/course-materials', isCurrent: true },
   ];
 
   return (
@@ -345,7 +345,7 @@ export function AdminMaterialsPage() {
         eyebrow={t('admin.materials.eyebrow', 'Files and resources')}
         title={t('admin.materials.title', 'Materials')}
         subtitle={t('admin.materials.subtitle', 'Upload files or add URL links as course materials.')}
-        action={<><a href="/admin/material-library">{t('admin.materialLibrary.title', 'Material library')}</a> <a href="/admin">{t('admin.materials.backToDashboard', 'Back to dashboard')}</a></>}
+        action={<><a href="/admin/materials">{t('admin.materialLibrary.title', 'Material library')}</a> <a href="/admin">{t('admin.materials.backToDashboard', 'Back to dashboard')}</a></>}
       />
 
       <section className="admin-content-grid">

@@ -4,27 +4,9 @@ import { releaseSlugOnDelete } from '../../common/soft-delete-slug.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
 import { LongreadsService } from '../longreads/public.js';
-import { CreateLessonInput, UpdateLessonInput, UpdateLessonStatusInput } from './lessons.schemas.js';
-
-const lessonSelect = {
-  id: true,
-  organizationId: true,
-  courseId: true,
-  title: true,
-  slug: true,
-  description: true,
-  type: true,
-  order: true,
-  sectionTitle: true,
-  status: true,
-  createdAt: true,
-  updatedAt: true,
-} as const;
-
-const lessonWithCourseSelect = {
-  ...lessonSelect,
-  course: { select: { title: true } },
-} as const;
+import { lessonSelect } from './lesson-select.js';
+import { lessonBoardColumns, listLessonPage } from './lesson-queries.js';
+import { CreateLessonInput, LessonListQuery, UpdateLessonInput, UpdateLessonStatusInput } from './lessons.schemas.js';
 
 @Injectable()
 export class LessonsService {
@@ -58,14 +40,13 @@ export class LessonsService {
     });
   }
 
-  async listAllLessons(organizationId: string, page: number, pageSize: number) {
-    const skip = (page - 1) * pageSize;
-    const where = { organizationId, deletedAt: null, ...(await this.hiddenTypes(organizationId)) };
-    const [items, total] = await Promise.all([
-      this.prisma.lesson.findMany({ where, orderBy: { createdAt: 'desc' }, skip, take: pageSize, select: lessonWithCourseSelect }),
-      this.prisma.lesson.count({ where }),
-    ]);
-    return { items, page, pageSize, total };
+  async listAllLessons(organizationId: string, query: LessonListQuery) {
+    return listLessonPage(this.prisma, organizationId, await this.hiddenTypes(organizationId), query);
+  }
+
+  /** The board of tasks: one column per status, the newest twelve tasks of each, with the real size of the column. */
+  async lessonBoard(organizationId: string, query: Omit<LessonListQuery, 'page' | 'pageSize'>) {
+    return lessonBoardColumns(this.prisma, organizationId, await this.hiddenTypes(organizationId), query);
   }
 
   async getLesson(lessonId: string, organizationId: string) {
@@ -102,6 +83,8 @@ export class LessonsService {
     if (existingLesson) {
       throw new ConflictException('Lesson slug already exists in course');
     }
+
+    if (input.folderId) await this.ensureFolder(input.folderId, input.organizationId);
 
     if (input.type === 'longread') {
       await this.longreads.ensureEnabled(input.organizationId);
@@ -177,6 +160,8 @@ export class LessonsService {
     if (input.type !== undefined && input.type !== lesson.type && (input.type === 'longread' || lesson.type === 'longread')) {
       throw new BadRequestException('The longread lesson type cannot be changed');
     }
+
+    if (input.folderId) await this.ensureFolder(input.folderId, organizationId);
 
     const updated = await this.prisma.lesson.update({
       where: { id: lessonId, organizationId },
@@ -263,6 +248,11 @@ export class LessonsService {
       targetId: lessonId,
       summary: `Deleted lesson ${lesson.slug}`,
     });
+  }
+
+  private async ensureFolder(folderId: string, organizationId: string) {
+    const folder = await this.prisma.libraryFolder.findFirst({ where: { id: folderId, organizationId, scope: 'lesson', deletedAt: null }, select: { id: true } });
+    if (!folder) throw new BadRequestException('The folder is not found');
   }
 
   private async ensureCourseExists(courseId: string, organizationId: string) {

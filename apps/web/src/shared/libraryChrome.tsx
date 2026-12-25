@@ -30,11 +30,11 @@ export function useListView(key: string, fallback: ListView = 'cards') {
   return [view, change] as const;
 }
 
-export function ViewSwitch({ value, onChange }: { value: ListView; onChange: (next: ListView) => void }) {
+export function ViewSwitch({ value, onChange, labels }: { value: ListView; onChange: (next: ListView) => void; /** Stage 28.3: the materials call the views «Плитки / Список». */ labels?: { cards: string; table: string } }) {
   const { t } = useTranslation();
   const options: { key: ListView; icon: LineIconName; label: string }[] = [
-    { key: 'cards', icon: 'grid', label: t('common.lib.cards') },
-    { key: 'table', icon: 'list', label: t('common.lib.table') },
+    { key: 'cards', icon: 'grid', label: labels?.cards ?? t('common.lib.cards') },
+    { key: 'table', icon: 'list', label: labels?.table ?? t('common.lib.table') },
   ];
   return (
     <div aria-label={t('common.lib.view')} className="lib-switch" role="group">

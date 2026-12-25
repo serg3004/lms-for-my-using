@@ -1,4 +1,4 @@
-import { COURSE_COLORS, COURSE_ICONS } from '@lms/shared/constants/course-cover';
+import { COVER_COLORS, COURSE_ICONS } from '@lms/shared/constants/course-cover';
 import { z } from 'zod';
 
 const objectTypes = ['course', 'checklist', 'longread', 'assessment', 'department'] as const;
@@ -27,5 +27,5 @@ export const historyQuerySchema = z.object({ page: z.coerce.number().int().posit
 /** Stage 27.16: the cover of a card in the library of longreads, tests and checklists (courses keep theirs on the course). */
 export const coverTypeSchema = z.enum(['longread', 'assessment', 'checklist']);
 export const coversQuerySchema = z.object({ type: coverTypeSchema });
-export const setCoverSchema = z.object({ color: z.enum(COURSE_COLORS).nullable(), icon: z.enum(COURSE_ICONS).nullable() }).strict();
+export const setCoverSchema = z.object({ color: z.enum(COVER_COLORS).nullable(), icon: z.enum(COURSE_ICONS).nullable() }).strict();
 export type SetCoverInput = z.infer<typeof setCoverSchema>;

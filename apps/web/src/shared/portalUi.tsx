@@ -68,7 +68,7 @@ export function CourseCard({ course }: { course: PortalCourse }) {
         <PortalIcon name="book" size={26} />
       </div>
       <div style={{ padding: '14px 16px 16px', display: 'grid', gap: 10 }}>
-        <h3 style={{ margin: 0, fontSize: 15 }}>{course.title}</h3>
+        <h3 style={{ margin: 0, fontSize: 15 }}><a href={`/learn/courses/${encodeURIComponent(course.id)}`} style={{ color: 'inherit', textDecoration: 'none' }}>{course.title}</a></h3>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 13 }}>
           <StatusChip status={course.status} />
           {course.dueAt ? <span style={{ color: 'var(--color-text-muted)' }}>{t('portal.due')} <span style={{ color: course.status === 'overdue' ? 'var(--color-danger)' : 'var(--color-text)' }}>{formatDate(course.dueAt, undefined, { dateStyle: 'short' })}</span></span> : null}

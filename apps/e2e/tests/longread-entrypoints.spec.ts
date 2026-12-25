@@ -10,8 +10,9 @@ test('Activity stays visible in the sidebar and opens the lesson form', async ({
   await expect(page).toHaveURL(/\/admin\/lessons$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Задание', exact: true })).toBeVisible();
   await page.getByRole('checkbox', { name: setting }).check();
-  await page.getByRole('button', { name: 'Создать задание', exact: false }).click();
-  await page.getByRole('dialog').getByLabel('Тип', { exact: true }).selectOption('longread');
+  await page.getByRole('button', { name: 'Создать', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Задание', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Лонгрид', exact: true }).click();
 });
 
 test('Courses enables longreads for the organization and creates a draft inside a course', async ({ page }) => {

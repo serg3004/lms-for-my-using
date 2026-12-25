@@ -1,7 +1,6 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { COURSE_COLORS, COURSE_ICONS, type CourseIcon } from '@lms/shared/constants/course-cover';
-import type { FolderColor } from '@lms/shared/constants/folder-colors';
+import { COURSE_ICONS, COVER_COLORS, type CourseIcon, type CoverColor } from '@lms/shared/constants/course-cover';
 
 const PATHS: Record<CourseIcon, string> = {
   book: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3Zm3 13h8',
@@ -14,14 +13,11 @@ const PATHS: Record<CourseIcon, string> = {
 
 /** Stage 27.5: the cover of a course card, a palette colour and an icon (the default look when both are empty). */
 export function CourseCover({ color, icon, height = 56, large = false }: { color?: string | null; icon?: string | null; height?: number; large?: boolean }) {
-  const tone = (COURSE_COLORS as readonly string[]).includes(color ?? '') ? (color as FolderColor) : 'purple';
+  const tone = (COVER_COLORS as readonly string[]).includes(color ?? '') ? (color as CoverColor) : 'purple';
   const path = PATHS[(COURSE_ICONS as readonly string[]).includes(icon ?? '') ? (icon as CourseIcon) : 'book'];
-  return <div aria-hidden="true" className={`folder-glyph--${tone}`} style={{
+  return <div aria-hidden="true" className={`folder-glyph--${tone}${large ? ` cover--${tone}` : ''}`} style={{
     height, display: 'grid', placeItems: 'center',
-    ...(large ? {
-      color: '#fff',
-      background: 'linear-gradient(135deg, color-mix(in srgb, var(--color-folder) 88%, #000), color-mix(in srgb, var(--color-folder) 60%, #fff))',
-    } : {
+    ...(large ? { color: '#fff' } : {
       color: 'var(--color-folder)',
       background: 'color-mix(in srgb, var(--color-folder) 16%, var(--color-surface))',
     }),
@@ -39,7 +35,7 @@ export function CourseCoverPicker({ color, icon, onChange }: {
   return <fieldset className="folder-colors" style={{ border: 0, padding: 0, margin: '0 0 12px' }}>
     <legend style={{ fontSize: 'var(--text-sm)', marginBottom: 6 }}>{t('common.courseCover.title', 'Cover')}</legend>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
-      {COURSE_COLORS.map((value) => <label key={value} style={{ position: 'relative', display: 'inline-flex' }}>
+      {COVER_COLORS.map((value) => <label key={value} style={{ position: 'relative', display: 'inline-flex' }}>
         <input type="radio" name={`${name}-color`} checked={(color ?? 'purple') === value} onChange={() => onChange({ color: value, coverIcon: icon })} aria-label={t(`common.courseCover.color.${value}`, value)} />
         <span className={`folder-glyph folder-glyph--${value}`} aria-hidden="true" style={{ width: 28, height: 28, borderRadius: 999, background: 'var(--color-folder)' }} />
       </label>)}

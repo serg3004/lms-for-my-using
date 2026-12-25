@@ -8,7 +8,7 @@ export function getCoursePath(courseId: string) {
   return `${coursesPath}/${encodeURIComponent(courseId)}`;
 }
 
-export function listCourses(params?: { page?: number; pageSize?: number; folderId?: string }) {
+export function listCourses(params?: { page?: number; pageSize?: number; folderId?: string; stats?: '1' }) {
   const qs = params ? `?${new URLSearchParams(Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)]))).toString()}` : '';
   return apiRequest<PaginatedResponse<CourseSummary>>(`${coursesPath}${qs}`);
 }
@@ -103,4 +103,8 @@ export function removeCourseInstructor(courseId: string, instructorId: string) {
   return apiRequest<CourseInstructor[]>(`${getCoursePath(courseId)}/instructors/${encodeURIComponent(instructorId)}`, {
     method: 'DELETE',
   });
+}
+
+export function setCourseStatus(courseId: string, status: 'draft' | 'published' | 'archived') {
+  return apiRequest<CourseSummary>(`${getCoursePath(courseId)}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
 }

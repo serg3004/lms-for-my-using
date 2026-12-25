@@ -512,6 +512,8 @@ Longread file delete: `DELETE /lessons/:id/longread/files/:fileId` and `DELETE /
 
 Stage 27.6: `GET /courses/:id/prerequisites`, `GET /courses/:id/lock` use `course.read`, `PUT /courses/:id/prerequisites` uses `course.edit` (same course scope as editing a course); `POST /certificates/expiry-sweep` is admin and manager only.
 
+Stage 28.3: `GET /lessons/board` uses `lesson.read.all` like `GET /lessons` (the list now takes `q`, `courseId`, `status`, `type`, `folderId`); `GET /material-library/summary` uses `material.edit` like the library list; `GET /courses?stats=1` keeps the course read policy and only adds the counters. `POST /certificates/expiry-reminders`, `POST /certificates/:id/reassign` and `POST /certificates/:id/revoke` are admin and manager only (the last two with the course scope of the certificate); `GET /certificates` is open to the roles that already read certificates, and a learner sees only their own. A project record of a material (`refType = material`) and the folder colour use the existing project roles (`editor`, `owner`).
+
 View only as a colleague (stage 27.7): `POST /auth/view-as/start` and `POST /auth/view-as/end` need an authenticated session; the service itself allows only the built-in `admin` role (a custom role, kiosk, inspector or view-only session gets 403). With `x-view-as` the guard replaces the current user by the person and lets only `GET`/`HEAD` through, so every role check sees the colleague's rights, not the administrator's.
 
 ## Administrator home and BI export (stage 27.13)

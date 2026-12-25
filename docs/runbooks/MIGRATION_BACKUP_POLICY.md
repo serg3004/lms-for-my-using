@@ -6,6 +6,10 @@
 >
 > **Проверено по `main`:** `bd602622a4647f825cf5f5bc3bf10f663940c0a5` (2026-08-09).
 
+## Tasks, folder colours and project folders migrations (stage 28.3)
+
+Apply `20261225100000_lesson_folders_and_time`, `20261225110000_folder_palette` and `20261225120000_project_folder_color` before deploying the API, in this order. The first adds the nullable columns `lessons.duration_minutes` and `lessons.folder_id` (a foreign key to `library_folders`, with an index) and widens the check of `library_folders.scope` with the value `lesson`. The second widens the colour check of `assessment_folders` and `checklist_folders` from six to thirteen names; no stored colour changes. The third adds the nullable column `material_project_items.color` (only a folder record uses it). No existing row is rewritten, so a task stays unfiled and a folder keeps its colour until a person changes it. On application rollback keep the columns and the wider checks: the previous API ignores the columns and never writes the new names.
+
 ## Workplaces migration (stage 27.18)
 
 Apply `20261222100000_workplaces` before deploying the API. It adds the empty table `workplaces` and one column

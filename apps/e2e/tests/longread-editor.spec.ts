@@ -6,16 +6,18 @@ import { addLongreadBlock, longreadGallery, longreadCompositeFixture, longreadCo
 
 test('creating a longread from the lesson form opens its draft editor', async ({ page }) => {
   const server = longreadEditorServer(); await server.attach(page);
-  await page.route('**/api/v1/courses?pageSize=200', (route) => route.fulfill({ json: { items: [{ id: longreadCourseId, organizationId: 'org', title: 'Безопасность', slug: 'safety', status: 'draft' }], total: 1 } }));
-  await page.route('**/api/v1/lessons?pageSize=200', (route) => route.fulfill({ json: { items: [], total: 0 } }));
+  await page.route('**/api/v1/courses?*', (route) => route.fulfill({ json: { items: [{ id: longreadCourseId, organizationId: 'org', title: 'Безопасность', slug: 'safety', status: 'draft' }], total: 1 } }));
+  await page.route('**/api/v1/lessons?*', (route) => route.fulfill({ json: { items: [], page: 1, pageSize: 20, total: 0, typeCounts: { all: 0 } } }));
+  await page.route('**/api/v1/library-folders?*', (route) => route.fulfill({ json: { folders: [], rootItemCount: 0, itemCount: 0 } }));
   let input: Record<string, unknown> | null = null;
   await page.route(`**/api/v1/courses/${longreadCourseId}/lessons`, (route) => { input = route.request().postDataJSON(); return route.fulfill({ json: { id: longreadLessonId } }); });
   await page.goto('/admin/lessons');
-  await page.getByRole('button', { name: /Создать задание/ }).click();
+  await page.getByRole('button', { name: 'Создать', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Задание', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel(/^Название задания/).fill('Безопасная работа');
-  await dialog.getByLabel('Тип', { exact: true }).selectOption('longread');
-  await dialog.getByRole('button', { name: 'Создать черновик', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Лонгрид', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Создать задание', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/admin/lessons/${longreadLessonId}/longread$`));
   await expect(page.locator('.tiptap:not(.admin-textarea)')).toBeVisible(); expect(input).toMatchObject({ type: 'longread', status: 'draft' });
 });

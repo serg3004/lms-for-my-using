@@ -268,7 +268,7 @@ describe('ConfirmDialog', () => {
       />,
     );
 
-    expect(html).toContain('admin-btn--danger');
+    expect(html).toContain('ds-button--danger');
     expect(html).toContain('Yes, delete');
     expect(html).toContain('No');
   });

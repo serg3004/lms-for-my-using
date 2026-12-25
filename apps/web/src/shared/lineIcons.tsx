@@ -5,7 +5,8 @@ export type LineIconName =
   | 'users' | 'book' | 'activity' | 'award' | 'mail' | 'clock' | 'file' | 'search' | 'filter' | 'calendar'
   | 'download' | 'plus' | 'check' | 'alert' | 'folder' | 'grid' | 'list' | 'star' | 'layers' | 'chart'
   | 'building' | 'clipboard' | 'shield' | 'userPlus' | 'upload' | 'trend' | 'target' | 'map' | 'bell' | 'link'
-  | 'video' | 'camera' | 'edit' | 'checkCircle' | 'key' | 'x' | 'send' | 'bot' | 'refresh' | 'chevronRight' | 'flag' | 'gear' | 'play';
+  | 'video' | 'camera' | 'edit' | 'checkCircle' | 'key' | 'x' | 'send' | 'bot' | 'refresh' | 'chevronRight' | 'flag' | 'gear' | 'play' | 'eye' | 'copy' | 'trash'
+  | 'more' | 'chevronDown' | 'chevronUp' | 'pen' | 'text' | 'task' | 'sheet' | 'slides' | 'image' | 'zip' | 'lock' | 'save';
 
 const PATHS: Record<LineIconName, ReactNode> = {
   users: <><circle cx="9" cy="8" r="3.2" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" /><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.4c2 .8 3.5 2.8 3.5 5.6" /></>,
@@ -50,6 +51,21 @@ const PATHS: Record<LineIconName, ReactNode> = {
   bot: <><rect x="4" y="8" width="16" height="11" rx="3" /><path d="M12 4v4M9 13.5h.01M15 13.5h.01M2 13v3M22 13v3" /></>,
   refresh: <path d="M21 4v6h-6M3 20v-6h6M20 10a8 8 0 0 0-14-3L3 10m1 4a8 8 0 0 0 14 3l3-3" />,
   chevronRight: <path d="m9 6 6 6-6 6" />,
+  copy: <><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h8" /></>,
+  more: <path d="M12 12h.01M19 12h.01M5 12h.01" />,
+  chevronDown: <path d="m6 9 6 6 6-6" />,
+  chevronUp: <path d="m18 15-6-6-6 6" />,
+  save: <path d="M5 3h11l3 3v15H5zM8 3v6h7V3M8 21v-7h8v7" />,
+  pen: <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" />,
+  text: <path d="M4 7V4h16v3M9 20h6M12 4v16" />,
+  task: <path d="m9 11 3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9" />,
+  sheet: <path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18" />,
+  slides: <path d="M2 3h20v14H2zM8 21h8M12 17v4" />,
+  image: <path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M9 9h.01" />,
+  zip: <path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4" />,
+  lock: <path d="M19 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2zM7 11V7a5 5 0 0 1 10 0v4" />,
+  trash: <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />,
+  eye: <><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>,
   link: <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />,
 };
 

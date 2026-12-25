@@ -471,7 +471,6 @@
       ["exports", "apps/web/src/shared/themeMode.ts", "applyThemeMode"],
       ["types", "apps/web/src/shared/ui.tsx", "DataTableExpansion"],
       ["types", "apps/web/src/shared/ui.tsx", "DataTableResponsiveDetails"],
-      ["types", "apps/web/src/shared/ui.tsx", "FeedbackTone"],
       ["types", "apps/web/src/shared/ui.tsx", "TabItem"]
     ]
   },

@@ -9,6 +9,9 @@ import { adminNotifications, joinDates, progressRows } from './mockup-demo-learn
 // needs explicit flags. Source of the data: prisma/mockup-demo-data.json,
 // exported from the mockup by scripts/admin-mockup-snapshots.mjs (section demo).
 
+const TRANSLIT = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya' };
+const titleSlug = (title) => [...String(title).toLowerCase()].map((ch) => TRANSLIT[ch] ?? ch).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+
 const dataUrl = new URL('./mockup-demo-data.json', import.meta.url);
 const demoPassword = 'Demo1234!';
 const passwordSalt = 'mockup-demo-salt-2026';
@@ -27,7 +30,11 @@ export function loadMockupDemoData() {
 
 const USER_STATUS = { active: 'active', pending: 'invited', inactive: 'suspended' };
 const ASSIGNMENT_STATUS = { done: 'completed', cancelled: 'cancelled' };
-const COLORS = ['purple', 'blue', 'green', 'orange', 'red', 'teal'];
+const MIME_OF_TYPE = {
+  pdf: 'application/pdf', doc: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xls: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  ppt: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', img: 'image/png', video: 'video/mp4', zip: 'application/zip',
+};
+const COVER_BY_INDEX = ['purple', 'blue', 'green', 'orange', 'pink', 'violet', 'teal', 'red'];
 
 function slugOf(text, fallback) {
   const s = String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -42,7 +49,7 @@ export async function seedMockupDemo(prisma) {
   const joined = joinDates(data);
 
   await prisma.organization.createMany({
-    data: [{ id: org, name: data.organization.name, slug: data.organization.slug, status: 'active', plan: 'enterprise' }],
+    data: [{ id: org, name: data.organization.name, slug: data.organization.slug, status: 'active', plan: 'enterprise', spaceColor: '#4f46e5', longreadEnabled: true }],
     skipDuplicates: true,
   });
 
@@ -135,7 +142,7 @@ export async function seedMockupDemo(prisma) {
   const folderId = (name) => demoId('folder', `course:${name}`);
   await prisma.libraryFolder.createMany({
     data: (data.folders.courses ?? []).map((name, i) => ({
-      id: folderId(name), organizationId: org, scope: 'course', name, color: COLORS[i % COLORS.length], createdBy: admin,
+      id: folderId(name), organizationId: org, scope: 'course', name, color: 'orange', createdBy: admin, createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, i)),
     })),
     skipDuplicates: true,
   });
@@ -148,8 +155,25 @@ export async function seedMockupDemo(prisma) {
       description: c.description ?? null,
       status: c.status,
       folderId: c.folder && data.folders.courses.includes(c.folder) ? folderId(c.folder) : null,
+      color: COVER_BY_INDEX[c.color % COVER_BY_INDEX.length],
+      certValidMonths: certMonthsOf(c) || null,
       updatedAt: at(c.updatedAt),
     })),
+    skipDuplicates: true,
+  });
+  // A short change history for the first courses (the «История изменений» window): who did what and when.
+  const HISTORY_VERBS = ['created', 'updated', 'attached', 'updated', 'published', 'updated', 'attached', 'updated', 'created', 'updated', 'published', 'updated', 'archived', 'restored', 'updated'];
+  await prisma.auditLog.createMany({
+    data: data.courses.flatMap((c, ci) => HISTORY_VERBS.map((verb, i) => ({
+      id: demoId('audit', `course-${c.id}-${i}`), organizationId: org, actorId: demoId('user', data.users[(i + ci) % Math.min(data.users.length, 6)].id),
+      action: `course.${verb}`, targetType: 'course', targetId: demoId('course', c.id), summary: `Course ${verb}`,
+      createdAt: new Date(Date.UTC(2026, 11, 14, 10, 22) - i * 31 * 3600 * 1000 - ci * 3600 * 1000),
+    }))),
+    skipDuplicates: true,
+  });
+  // «Основы лидерства для смены» opens only after «Сервис и общение с клиентом»: the window «Курс пока закрыт» of the reference has something to show.
+  await prisma.coursePrerequisite.createMany({
+    data: [{ id: demoId('prerequisite', 'c6-c4'), organizationId: org, courseId: demoId('course', 'c6'), requiredCourseId: demoId('course', 'c4') }],
     skipDuplicates: true,
   });
   await prisma.courseInstructor.createMany({
@@ -158,16 +182,34 @@ export async function seedMockupDemo(prisma) {
     }))),
     skipDuplicates: true,
   });
+  // Task folders (the task list keeps its own tree) and material folders
+  const taskFolderId = (name) => demoId('folder', `lesson:${name}`);
+  await prisma.libraryFolder.createMany({
+    data: (data.folders.tasks ?? []).map((name, i) => ({
+      id: taskFolderId(name), organizationId: org, scope: 'lesson', name, color: 'orange', createdBy: admin, createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, i)),
+    })),
+    skipDuplicates: true,
+  });
+  const materialFolderId = (name) => demoId('folder', `material:${name}`);
+  await prisma.libraryFolder.createMany({
+    data: (data.folders.materials ?? []).map((name, i) => ({
+      id: materialFolderId(name), organizationId: org, scope: 'material', name, color: 'orange', createdBy: admin, createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, i)),
+    })),
+    skipDuplicates: true,
+  });
   await prisma.lesson.createMany({
-    data: data.lessons.map((l) => ({
+    data: data.lessons.map((l, i) => ({
       id: demoId('lesson', l.id),
+      createdAt: new Date(Date.UTC(2026, 0, 1, 12, 0, 0) - i * 1000),
       organizationId: org,
       courseId: demoId('course', l.course),
       title: l.title,
-      slug: `lesson-${l.id}`,
+      slug: titleSlug(l.title) || `lesson-${l.id}`,
       description: l.desc || null,
-      type: l.type,
+      type: l.type === 'work' ? 'workplace_check' : l.type,
       order: l.order,
+      durationMinutes: l.dur ?? null,
+      folderId: l.folder && data.folders.tasks.includes(l.folder) ? taskFolderId(l.folder) : null,
       status: l.status,
     })),
     skipDuplicates: true,
@@ -184,6 +226,9 @@ export async function seedMockupDemo(prisma) {
       kind: m.kind === 'link' ? 'link' : 'file',
       fileName: m.kind === 'link' ? null : m.fileName,
       fileUrl: m.kind === 'link' ? m.url : null,
+      folderId: m.folder && (data.folders.materials ?? []).includes(m.folder) ? materialFolderId(m.folder) : null,
+      mimeType: m.kind === 'link' ? null : MIME_OF_TYPE[m.mime] ?? null,
+      sizeBytes: m.kind === 'link' ? null : Math.round(m.size * 1024 * 1024),
       status: m.status === 'archived' ? 'archived' : 'active',
       createdAt: at(m.addedAt),
     })),
@@ -258,19 +303,41 @@ export async function seedMockupDemo(prisma) {
     skipDuplicates: true,
   });
 
-  // Certificates
-  await prisma.certificate.createMany({
-    data: data.certificates.map((c) => ({
-      id: demoId('certificate', c.id),
-      organizationId: org,
-      courseId: demoId('course', c.course),
-      userId: demoId('user', c.user),
-      status: 'issued',
-      issuedAt: at(c.at),
+  // Projects of «Учебные материалы»: the owner, an editor and an assigner as in the reference
+  await prisma.materialProject.createMany({
+    data: (data.materialProjects ?? []).map((p, i) => ({
+      id: demoId('material-project', p.id), organizationId: org, name: p.name, orgAccess: p.orgAccess, createdById: demoId('user', p.members.find((m) => m.role === 'owner')?.user ?? data.users[0].id),
+      createdAt: new Date(Date.UTC(2026, 11, 10, 9, i)), updatedAt: at(p.at),
     })),
     skipDuplicates: true,
   });
+  await prisma.materialProjectMember.createMany({
+    data: (data.materialProjects ?? []).flatMap((p) => p.members.map((m) => ({
+      id: demoId('material-project-member', `${p.id}:${m.user}`), projectId: demoId('material-project', p.id), userId: demoId('user', m.user), role: m.role,
+    }))),
+    skipDuplicates: true,
+  });
+
+  // Certificates: valid for the months of the course (12 when the course names none; the reference counts a month as 30 days)
+  const monthsOfCourse = new Map(data.courses.map((c) => [c.id, certMonthsOf(c)]));
+  await prisma.certificate.createMany({
+    data: data.certificates.map((c) => {
+      const months = monthsOfCourse.get(c.course) ?? 12;
+      return {
+        id: demoId('certificate', c.id),
+        organizationId: org,
+        courseId: demoId('course', c.course),
+        userId: demoId('user', c.user),
+        status: 'issued',
+        issuedAt: at(c.at),
+        validUntil: months ? new Date(at(c.at).getTime() + months * 30 * 86_400_000) : null,
+      };
+    }),
+    skipDuplicates: true,
+  });
 }
+
+const certMonthsOf = (course) => (course.certMonths === undefined || course.certMonths === null ? 12 : course.certMonths);
 
 /** Expected sizes, used by the CLI check and the database test. */
 export function mockupDemoCounts() {

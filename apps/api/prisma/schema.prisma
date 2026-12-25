@@ -1183,11 +1183,16 @@ model Lesson {
   order          Int               @default(0)
   /// Stage 27.5: the module (section) the lesson belongs to; lessons with the same title form one module, null = no module.
   sectionTitle   String?           @map("section_title")
+  /// Stage 28.3: how long the task takes, in minutes (the «Время» column of the task list).
+  durationMinutes Int?             @map("duration_minutes")
+  /// Stage 28.3: the folder of the task list the lesson lies in (null = the root level).
+  folderId       String?           @map("folder_id") @db.Uuid
   status         LessonStatus      @default(draft)
   createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime          @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt      DateTime?         @map("deleted_at") @db.Timestamptz
   course         Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  folder         LibraryFolder?    @relation("LessonFolder", fields: [organizationId, folderId], references: [organizationId, id], onDelete: Restrict)
   materialLinks  CourseMaterialLink[] @relation("CourseMaterialLinkLesson")
   materials      CourseMaterial[]
   progress       Progress[]
@@ -1200,6 +1205,7 @@ model Lesson {
   @@unique([courseId, slug])
   @@index([organizationId, courseId, status])
   @@index([organizationId, createdAt, id])
+  @@index([organizationId, folderId])
   @@map("lessons")
 }
 
@@ -1478,6 +1484,7 @@ model LibraryFolder {
   assignments    Assignment[]    @relation("AssignmentFolder")
   materials      CourseMaterial[] @relation("MaterialFolder")
   longreads      Longread[]       @relation("LongreadFolder")
+  lessons        Lesson[]         @relation("LessonFolder")
 
   @@unique([organizationId, id])
   @@index([organizationId, scope, parentId])
@@ -3534,6 +3541,7 @@ model MaterialProjectItem {
   refType      String?                    @map("ref_type")
   refId        String?                    @map("ref_id") @db.Uuid
   url          String?
+  color        String?
   createdById  String?                    @map("created_by_id") @db.Uuid
   createdAt    DateTime                   @default(now()) @map("created_at") @db.Timestamptz
   updatedAt    DateTime                   @updatedAt @map("updated_at") @db.Timestamptz

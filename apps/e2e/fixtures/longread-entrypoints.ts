@@ -28,7 +28,8 @@ export async function openLongreadEntrypoints(page: Page, options: { enabled?: b
         if (method === 'POST') { writes.push(route.request().postDataJSON()); return route.fulfill({ json: lesson }); }
         return route.fulfill({ json: enabled ? [lesson] : [] });
       }
-      if (path === '/lessons') return route.fulfill({ json: { items: enabled ? [lesson] : [], total: enabled ? 1 : 0 } });
+      if (path === '/lessons') return route.fulfill({ json: { items: enabled ? [lesson] : [], page: 1, pageSize: 20, total: enabled ? 1 : 0, typeCounts: { all: enabled ? 1 : 0 } } });
+      if (path === '/library-folders') return route.fulfill({ json: { folders: [], rootItemCount: 0, itemCount: 0 } });
       return route.fallback();
     });
   } });

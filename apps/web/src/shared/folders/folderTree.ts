@@ -3,17 +3,17 @@ export const MAX_FOLDER_DEPTH = 5;
 
 export type FolderRow<F extends FolderNode> = { folder: F; level: number; hasChildren: boolean };
 
-export function childrenByParent<F extends FolderNode>(folders: readonly F[]) {
+export function childrenByParent<F extends FolderNode>(folders: readonly F[], keepOrder = false) {
   const map = new Map<string | null, F[]>();
   for (const folder of folders) map.set(folder.parentId, [...(map.get(folder.parentId) ?? []), folder]);
-  for (const list of map.values()) list.sort((a, b) => a.name.localeCompare(b.name));
+  if (!keepOrder) for (const list of map.values()) list.sort((a, b) => a.name.localeCompare(b.name));
   return map;
 }
 
 /** Folders in tree order with their level (1 = top level). A folder whose parent is not in the list is shown at the top. */
-export function folderRows<F extends FolderNode>(folders: readonly F[], expanded: ReadonlySet<string> | 'all' = 'all'): FolderRow<F>[] {
+export function folderRows<F extends FolderNode>(folders: readonly F[], expanded: ReadonlySet<string> | 'all' = 'all', keepOrder = false): FolderRow<F>[] {
   const ids = new Set(folders.map((folder) => folder.id));
-  const children = childrenByParent(folders.map((folder) => (folder.parentId !== null && !ids.has(folder.parentId) ? { ...folder, parentId: null } : folder)));
+  const children = childrenByParent(folders.map((folder) => (folder.parentId !== null && !ids.has(folder.parentId) ? { ...folder, parentId: null } : folder)), keepOrder);
   const rows: FolderRow<F>[] = [];
   const walk = (parentId: string | null, level: number, trail: ReadonlySet<string>) => {
     for (const folder of children.get(parentId) ?? []) {
