@@ -76,6 +76,16 @@ export async function readWorkbook(buffer: ArrayBuffer): Promise<Table> {
 
 const formulaLike = /^[=@]|^[+-](?!\d)/;
 
+/**
+ * Stage 28.4: lines pasted into the window or the page («Фамилия; Имя; Почта; Роль; <последняя колонка>»).
+ * A first line that already names the columns is kept; without it the five standard columns are assumed.
+ */
+export function pasteTable(text: string, lastColumn: 'department' | 'position'): Table {
+  const rows = parseCsv(text).filter((row) => row.some((cell) => cell.trim() !== ''));
+  const named = (rows[0] ?? []).some((cell) => headerAliases.get(cell.trim().toLowerCase()) === 'email');
+  return { rows: named ? rows : [['lastName', 'firstName', 'email', 'role', lastColumn], ...rows], formulaCells: new Set() };
+}
+
 /** Rows of people from a table: the header row is found by names in any language; empty rows are skipped. */
 export function tableToRows(table: Table, fields: UserFieldView[] = []): { rows: ImportRow[] } | { failure: FileFailure } {
   const headerIndex = table.rows.findIndex((row) => row.some((cell) => cell.trim() !== ''));

@@ -55,21 +55,34 @@ const AdminPasswordPolicyPage = lazy(() => import('../AdminPasswordPolicyPage.js
 const AdminSecurityPage = lazy(() => import('../AdminSecurityPage.js').then((m) => ({ default: m.AdminSecurityPage })));
 const AdminRolesPage = lazy(() => import('../AdminRolesPage.js').then((m) => ({ default: m.AdminRolesPage })));
 const AdminThemeSettingsPage = lazy(() => import('../AdminThemeSettingsPage.js').then((m) => ({ default: m.AdminThemeSettingsPage })));
+const AdminEmployeeCardPage = lazy(() => import('../AdminEmployeeCardPage.js').then((m) => ({ default: m.AdminEmployeeCardPage })));
+const AdminTeamPage = lazy(() => import('../AdminTeamPage.js').then((m) => ({ default: m.AdminTeamPage })));
+const AdminBadgePage = lazy(() => import('../AdminBadgePage.js').then((m) => ({ default: m.AdminBadgePage })));
 const AdminUsersPage = lazy(() => import('../AdminUsersPage.js').then((m) => ({ default: m.AdminUsersPage })));
 
 const AdminSheetAnalyticsPage = lazy(() => import('../SheetAnalyticsPage.js').then((m) => ({ default: m.AdminSheetAnalyticsPage })));
 const AdminCourseAnalyticsPage = lazy(() => import('../CourseAnalyticsPages.js').then((m) => ({ default: m.AdminCourseAnalyticsPage })));
 const AdminChecklistAnalyticsPage = lazy(() => import('../AdminChecklistAnalyticsPage.js').then((m) => ({ default: m.AdminChecklistAnalyticsPage })));
 
+/** Stage 28.4: the people of the organization: the list, the card, the team, the badge and the import. */
+function peopleRoutes() {
+  return <>
+    <Route path="/admin/users" element={<AdminUsersPage />} />
+    <Route path="/admin/employee-card" element={<AdminEmployeeCardPage />} />
+    <Route path="/admin/team" element={<AdminTeamPage />} />
+    <Route path="/admin/badge" element={<AdminBadgePage />} />
+    <Route path="/admin/users/import" element={<AdminUsersImportPage />} />
+  </>;
+}
+
 export function AdminRoutes() {
   return <>
+    {peopleRoutes()}
     <Route path="/admin/checklists/answer-sets" element={<ChecklistAnswerSetsPage />} />
     <Route path="/admin/checklists/answer-sets/:setId" element={<ChecklistAnswerSetsPage />} />
     <Route path="/admin/checklists/scales" element={<ChecklistScalesPage />} />
     <Route path="/admin/checklists/scales/:scaleId" element={<ChecklistScalesPage />} />
     <Route path="/admin" element={<AdminDashboardPage />} />
-    <Route path="/admin/users" element={<AdminUsersPage />} />
-    <Route path="/admin/users/import" element={<AdminUsersImportPage />} />
     <Route path="/admin/user-fields" element={<AdminUserFieldsPage />} />
     <Route path="/admin/users/:userId/logins" element={<AdminUserLoginsPage />} />
     <Route path="/admin/roles" element={<AdminRolesPage />} />

@@ -1102,6 +1102,10 @@ model Course {
   /// Stage 27.5: cover of the course card, a palette colour and an icon (null = the default look).
   color                 String?
   coverIcon             String?            @map("cover_icon")
+  /// Stage 28.4: own picture of the course card. The storage key and MIME type are private (never in an API select); the API exposes only `coverUpdatedAt`, which is the "has a picture" flag and a cache-buster.
+  coverObjectKey        String?            @map("cover_object_key")
+  coverMimeType         String?            @map("cover_mime_type")
+  coverUpdatedAt        DateTime?          @map("cover_updated_at") @db.Timestamptz
   /// Stage 27.6: lessons must be passed in their order.
   strictOrder           Boolean            @default(false) @map("strict_order")
   /// Stage 27.6: months a certificate of this course stays valid (null = unlimited).

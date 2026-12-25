@@ -22,7 +22,7 @@ const user: AdminUserSummary = {
 
 describe('custom fields in the user form and list (PR 500)', () => {
   it('shows an input per field, the read-only one disabled, and the required marker', () => {
-    const html = renderToStaticMarkup(<AdminUserForm fields={fields} form={{ ...EMPTY_USER_FORM, customFields: { work_schedule: '5-2' } }} mode="create" errors={{}} message={null} isSaving={false} onChange={() => undefined} onErrorsChange={() => undefined} onSubmit={() => undefined} onCancel={() => undefined} />);
+    const html = renderToStaticMarkup(<AdminUserForm fields={fields} form={{ ...EMPTY_USER_FORM, customFields: { work_schedule: '5-2' } }} mode="create" errors={{}} message={null} isSaving={false} onChange={() => undefined} onErrorsChange={() => undefined} onSubmit={() => undefined} />);
     expect(html).toContain('Табельный номер *');
     expect(html).toContain('id="user-field-work_schedule"');
     expect(html).toContain('<option value="5-2" selected="">5/2</option>');
@@ -38,8 +38,9 @@ describe('custom fields in the user form and list (PR 500)', () => {
     expect(changed.customFields).toEqual({ work_schedule: null });
   });
 
-  it('asks the server for search, status and the field filter, but not for the role', () => {
-    expect(usersUrl(2, ' T-1 ', { query: '', role: 'learner', status: 'active', fieldKey: 'work_schedule', fieldValue: '5-2' })).toBe('/users?page=2&pageSize=20&search=T-1&status=active&fieldKey=work_schedule&fieldValue=5-2');
+  it('asks the server for search, role, status, department, group and the field filter', () => {
+    expect(usersUrl(2, ' T-1 ', { query: '', role: 'learner', status: 'active', fieldKey: 'work_schedule', fieldValue: '5-2' })).toBe('/users?page=2&pageSize=20&search=T-1&status=active&role=learner&fieldKey=work_schedule&fieldValue=5-2');
+    expect(usersUrl(1, 'x', { query: '', role: '', status: '', departmentId: 'd1', groupId: 'g1' })).toBe('/users?page=1&pageSize=20&search=x&departmentId=d1&groupId=g1');
     expect(usersUrl(1, '', { query: '', role: '', status: '' })).toBe('/users?page=1&pageSize=20');
   });
 

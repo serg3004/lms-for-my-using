@@ -6,16 +6,19 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { AdminUsersFilters } from './AdminUsersFilters.js';
+import type { FilterOption } from './useUserFilterOptions.js';
 import { EMPTY_USER_FILTERS, type AdminUsersFilters as Filters } from './model.js';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let container: HTMLDivElement | undefined;
 beforeEach(() => { localStorage.clear(); });
+const departments: FilterOption[] = [{ id: 'd1', name: 'Продажи', child: false }, { id: 'd2', name: 'Колл-центр', child: true }];
+const groups: FilterOption[] = [{ id: 'g1', name: 'Новички', child: false }];
 afterEach(() => { container?.remove(); container = undefined; });
 
 function Harness() {
   const [filters, setFilters] = useState<Filters>(EMPTY_USER_FILTERS);
-  return <><AdminUsersFilters filters={filters} onChange={setFilters} /><output>{JSON.stringify(filters)}</output></>;
+  return <><AdminUsersFilters departments={departments} filters={filters} groups={groups} onChange={setFilters} /><output>{JSON.stringify(filters)}</output></>;
 }
 
 async function render() {
@@ -25,37 +28,30 @@ async function render() {
   return container;
 }
 const click = (element: Element | null | undefined) => act(async () => { (element as HTMLElement).click(); });
+const choose = (select: HTMLSelectElement, value: string) => act(async () => { select.value = value; select.dispatchEvent(new Event('change', { bubbles: true })); });
 
-describe('AdminUsersFilters (stage 27.7)', () => {
-  it('adds the role filter as a chip, narrows the list and clears it', async () => {
+describe('AdminUsersFilters (stage 28.4)', () => {
+  it('offers the search «Имя, почта или должность» and the selects role, department and group', async () => {
     const root = await render();
-    await click(root.querySelector('.ds-menu > button'));
-    const items = Array.from(root.querySelectorAll('[role="menuitem"]'));
-    expect(items.map((item) => item.textContent)).toEqual(['Роль', 'Статус']);
-    await click(items[0]);
-    const select = root.querySelector<HTMLSelectElement>('.filter-chips__chip select')!;
-    await act(async () => { select.value = 'manager'; select.dispatchEvent(new Event('change', { bubbles: true })); });
-    expect(root.querySelector('output')!.textContent).toContain('"role":"manager"');
-    await click(root.querySelector('.filter-chips__clear'));
-    expect(root.querySelector('output')!.textContent).toContain('"role":""');
-    expect(root.querySelector('.filter-chips__chip')).toBeNull();
+    expect(root.querySelector<HTMLInputElement>('input[type="search"], input')!.placeholder).toBe('Имя, почта или должность');
+    const selects = Array.from(root.querySelectorAll('select'));
+    expect(selects.map((select) => select.options[0]!.textContent)).toEqual(['Все роли', 'Все подразделения', 'Все группы']);
+    expect(Array.from(selects[1]!.options).map((option) => option.textContent)).toEqual(['Все подразделения', 'Продажи', '— Колл-центр']);
   });
 
-  it('saves the current filters as a named view and applies it again', async () => {
+  it('narrows the list by role, department and group and resets all of them with one button', async () => {
     const root = await render();
-    await click(root.querySelector('.ds-menu > button'));
-    await click(root.querySelectorAll('[role="menuitem"]')[1]);
-    const select = root.querySelector<HTMLSelectElement>('.filter-chips__chip select')!;
-    await act(async () => { select.value = 'invited'; select.dispatchEvent(new Event('change', { bubbles: true })); });
-    const input = root.querySelector<HTMLInputElement>('.saved-views__form input')!;
-    await act(async () => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'Приглашённые');
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    await act(async () => { root.querySelector('.saved-views__form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
-    await click(root.querySelector('.filter-chips__clear'));
-    expect(root.querySelector('output')!.textContent).toContain('"status":""');
-    await click(root.querySelector('.saved-views__item button'));
-    expect(root.querySelector('output')!.textContent).toContain('"status":"invited"');
+    expect(root.querySelector('button[type="button"]')).toBeNull();
+    const [role, department, group] = Array.from(root.querySelectorAll('select'));
+    await choose(role!, 'manager');
+    await choose(department!, 'd2');
+    await choose(group!, 'g1');
+    const out = root.querySelector('output')!.textContent!;
+    expect(out).toContain('"role":"manager"');
+    expect(out).toContain('"departmentId":"d2"');
+    expect(out).toContain('"groupId":"g1"');
+    await click(Array.from(root.querySelectorAll('button')).find((button) => button.textContent?.includes('Сбросить')));
+    expect(root.querySelector('output')!.textContent).toContain('"role":""');
+    expect(root.querySelector('button[type="button"]')).toBeNull();
   });
 });

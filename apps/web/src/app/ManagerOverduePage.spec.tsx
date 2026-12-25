@@ -13,7 +13,7 @@ describe('ManagerOverduePage', () => {
     reactMocks.useState.mockReturnValueOnce([{ status: 'loaded', data: { summary: {
       membersCount: 1, completionRate: 50, dueThisWeekCount: 0, overdueCount: 1, avgTeamScore: null, upcomingDeadlines: [],
       overdueAssignments: [{ assignmentId: 'a1', userId: 'u1', groupId: null, groupName: null, courseTitle: 'Safety', dueAt: '2026-08-20T00:00:00.000Z' }],
-      members: [{ userId: 'u1', firstName: 'Alex', lastName: 'Smith', email: 'a@example.com', activeCoursesCount: 1, completionPercent: 50, status: 'risk' }],
+      members: [{ userId: 'u1', firstName: 'Alex', lastName: 'Smith', email: 'a@example.com', activeCoursesCount: 1, overdueCount: 0, completionPercent: 50, status: 'risk' }],
     } } }, vi.fn()]).mockImplementation((initial: unknown) => [initial, vi.fn()]);
     const html = renderToStaticMarkup(<ManagerOverduePage />);
     expect(html).toContain('Alex Smith'); expect(html).toContain('Safety'); expect(html).toContain('Просрочено');

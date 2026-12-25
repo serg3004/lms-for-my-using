@@ -34,7 +34,7 @@ test('PR 497: the administrator blocks chosen people and reads the report, then 
 test('PR 497: everyone matching the filter can be chosen, and people are moved to a department', async ({ page }) => {
   const calls = await installUserBulkMocks(page);
   await page.goto('/admin/users');
-  await page.getByRole('checkbox', { name: 'Выбрать все строки на странице' }).check();
+  await page.getByRole('checkbox', { name: 'Выбрать всех на странице' }).check();
   await page.getByRole('button', { name: 'Выбрать всех, подходящих под фильтр: 45' }).click();
   await expect(page.getByText('Выбраны все подходящие под фильтр: 45.')).toBeVisible();
 

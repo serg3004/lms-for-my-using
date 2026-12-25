@@ -1,12 +1,15 @@
 import { ActivationQrSheet } from './ActivationQrSheet.js';
 import { BadgeSheet } from './BadgeSheet.js';
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { listDepartments } from '../../shared/api/departments.js';
 import type { UserFieldView } from '../../shared/api/userFields.js';
 import type { FormValidationErrors } from '../../shared/formValidation.js';
+import { Button } from '../../shared/ui.js';
+import { WindowFrame } from '../../shared/windowFrame.js';
 import { AdminUserForm } from './AdminUserForm.js';
+import { useUserFilterOptions } from './useUserFilterOptions.js';
 import type { UserForm, UserFormField, UserFormMode } from './model.js';
 
 type Props = {
@@ -21,22 +24,15 @@ type Props = {
 
 export function AdminUserDialog(props: Props) {
   const { t } = useTranslation();
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
-  const titleId = useId();
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (props.open && dialog && !dialog.open) {
-      returnFocusRef.current = document.activeElement as HTMLElement | null;
-      dialog.showModal();
-    } else if (!props.open && dialog?.open) dialog.close();
-  }, [props.open]);
+  useEffect(() => { if (props.open) returnFocusRef.current = document.activeElement as HTMLElement | null; }, [props.open]);
 
   const [departments, setDepartments] = useState<Array<{ id: string; name: string }>>([]);
   const [departmentsLoading, setDepartmentsLoading] = useState(false);
   const [departmentsError, setDepartmentsError] = useState<string | null>(null);
+  const groups = useUserFilterOptions(props.open).groups;
   useEffect(() => {
-    if (!props.open || props.mode !== 'create') return;
+    if (!props.open) return;
     let active = true;
     setDepartments([]);
     setDepartmentsLoading(true);
@@ -54,17 +50,25 @@ export function AdminUserDialog(props: Props) {
       if (active) setDepartmentsError(t('admin.users.departmentsLoadError', 'Unable to load departments. Close and reopen the dialog to retry.'));
     }).finally(() => { if (active) setDepartmentsLoading(false); });
     return () => { active = false; };
-  }, [props.open, props.mode, t]);
+  }, [props.open, t]);
 
   function close() {
     props.onClose();
     requestAnimationFrame(() => returnFocusRef.current?.focus());
   }
-
-  return <dialog aria-labelledby={titleId} className="admin-dialog admin-user-dialog" ref={dialogRef} onCancel={(e) => { e.preventDefault(); close(); }} onClose={() => { if (props.open) close(); }}>
-    <div className="admin-dialog__header"><h2 id={titleId}>{props.mode === 'create' ? t('admin.users.createDialogTitle', 'Create user') : t('admin.users.editDialogTitle', 'Edit user')}</h2><button aria-label={t('admin.users.closeDialog', 'Close user dialog')} className="admin-dialog__close" onClick={close} type="button">✕</button></div>
+  const title = props.mode === 'create' ? t('people.user.createTitle') : t('people.user.editTitle');
+  return <WindowFrame
+    footer={<>
+      <Button onClick={close} type="button" variant="secondary">{t('admin.users.cancel', 'Cancel')}</Button>
+      <Button disabled={props.isSaving} form="admin-user-form" type="submit">{props.isSaving ? t('admin.users.saving', 'Saving...') : props.mode === 'create' ? t('people.user.add') : t('admin.users.save', 'Save')}</Button>
+    </>}
+    onClose={close}
+    open={props.open}
+    title={title}
+    wide
+  >
     {props.open && props.activationQrUserId ? <ActivationQrSheet key={props.activationQrUserId} userIds={[props.activationQrUserId]} canRevoke /> : null}
     {props.open && props.badgeUserId ? <BadgeSheet key={props.badgeUserId} userIds={[props.badgeUserId]} single /> : null}
-    <AdminUserForm fields={props.fields ?? []} departments={departments} departmentsLoading={departmentsLoading} departmentsError={departmentsError} form={props.form} mode={props.mode} errors={props.errors} message={props.message} isSaving={props.isSaving} onChange={props.onChange} onErrorsChange={props.onErrorsChange} onSubmit={props.onSubmit} onCancel={close} />
-  </dialog>;
+    <AdminUserForm fields={props.fields ?? []} departments={departments} departmentsLoading={departmentsLoading} departmentsError={departmentsError} groups={groups} form={props.form} mode={props.mode} errors={props.errors} message={props.message} isSaving={props.isSaving} onChange={props.onChange} onErrorsChange={props.onErrorsChange} onSubmit={props.onSubmit} />
+  </WindowFrame>;
 }

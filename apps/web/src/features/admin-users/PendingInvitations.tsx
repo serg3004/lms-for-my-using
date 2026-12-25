@@ -33,11 +33,12 @@ function nameOf(user: Invitation) {
   return [user.lastName, user.firstName, user.middleName].filter(Boolean).join(' ');
 }
 
-export function PendingInvitations({ organizationId = null, canEnableTelegram = false }: { organizationId?: string | null; canEnableTelegram?: boolean } = {}) {
+export function PendingInvitations({ organizationId = null, canEnableTelegram = false, inline = false }: { organizationId?: string | null; canEnableTelegram?: boolean; /** Stage 28.4: the list is the content of the «Приглашения» tab, so it is shown at once. */ inline?: boolean } = {}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const contentId = useId();
+  if (inline) return <PendingInvitationsList busy={busy} setBusy={setBusy} organizationId={organizationId} canEnableTelegram={canEnableTelegram} />;
   return <section className="admin-pending-invitations" style={{ marginBlockEnd: 16 }}>
     <button className="admin-btn admin-btn--secondary" type="button" disabled={busy} aria-expanded={open} aria-controls={contentId} onClick={() => setOpen(!open)}>
       {t(`${keys}.title`)}

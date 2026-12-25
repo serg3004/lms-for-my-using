@@ -1218,3 +1218,7 @@ Apply `20261220200000_longread_analytics_dashboards` and `20261220210000_object_
 
 Apply `20261223100000_security_policy` before deploying the API. It adds columns with defaults to `organizations` (password composition and term, idle logout, roles with two-step sign-in, allowed addresses, whether people see their sessions), `users.password_changed_at`, `users.two_factor`, `audit_logs.ip_masked`, and creates the empty table `user_two_factors`. No existing row is rewritten into a different meaning: the defaults keep today's behaviour (letters and digits, no term, no idle logout, no two-step sign-in, any address). On application rollback keep the columns and the table: the previous API ignores them, and two-step sign-in simply stops being asked for.
 
+
+## Course cover picture migration (stage 28.4)
+
+Apply `20261225130000_course_cover_image` before deploying the API. It only adds three nullable columns to `courses` (`cover_object_key`, `cover_mime_type`, `cover_updated_at`); no row is rewritten. On application rollback keep the columns: the previous API ignores them, and the pictures stay in object storage under `course-covers/` and show again after the next deploy.

@@ -19,7 +19,7 @@ export function CourseCard({ course, menu, t }: { course: AdminCourseSummary; me
   return (
     <article className="course-card">
       <a aria-hidden="true" className="course-card__cover-link" tabIndex={-1} href={`/admin/courses/${course.id}`}>
-        <CourseCover color={course.color} icon={course.coverIcon} height={110} large />
+        <CourseCover color={course.color} icon={course.coverIcon} height={110} large picture={{ courseId: course.id, updatedAt: course.coverUpdatedAt }} />
       </a>
       <span className={`course-card__status course-card__status--${course.status}`}>{courseStatusLabel(t, course.status)}</span>
       <div className="course-card__menu">{menu}</div>
@@ -52,7 +52,7 @@ export function courseColumns(t: TFunction, handlers: RowHandlers): Column<Admin
       key: 'course', priority: 'primary', label: t('admin.courses.col.course', 'Course'),
       render: (course) => (
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          <div style={{ flex: 'none', width: 40, borderRadius: 8, overflow: 'hidden' }}><CourseCover color={course.color} icon={course.coverIcon} height={40} /></div>
+          <div style={{ flex: 'none', width: 40, borderRadius: 8, overflow: 'hidden' }}><CourseCover color={course.color} icon={course.coverIcon} height={40} picture={{ courseId: course.id, updatedAt: course.coverUpdatedAt }} /></div>
           <div style={{ minWidth: 0 }}>
             <a className="td-title" href={`/admin/courses/${course.id}`}>{course.title}</a>
             {course.description ? <div className="td-meta">{plainText(course.description).slice(0, 80)}{plainText(course.description).length > 80 ? '…' : ''}</div> : null}

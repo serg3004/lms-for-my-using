@@ -33,7 +33,8 @@ for (const width of [390, 1280]) test(`admin creates a role, assigns it, sees th
   await page.goto('/admin/users');
   // On a phone the actions sit in the expandable details of the row.
   if (width < 768) await page.getByRole('button', { name: /Подробнее: Иванова/ }).click();
-  await page.getByRole('button', { name: 'Права', exact: true }).first().click();
+  await page.getByRole('button', { name: /Ещё действия: Иванова/ }).first().click();
+  await page.getByRole('menuitem', { name: 'Права', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('Регистратор отдела')).toBeVisible();
   await expect(dialog.getByText('Регистрировать пользователей')).toBeVisible();

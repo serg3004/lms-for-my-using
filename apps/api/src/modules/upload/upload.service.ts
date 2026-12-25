@@ -175,28 +175,18 @@ export class UploadService {
     organizationId: string,
     checklistId: string,
   ): Promise<UploadResult> {
-    if (!this.s3 || !this.bucket) {
-      throw new ServiceUnavailableException('File storage is not configured');
-    }
-
+    const { s3, bucket } = this.requireStorage();
     const key = `organizations/${organizationId}/checklist-covers/${checklistId}/${randomUUID()}`;
+    await s3.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: file.buffer, ContentType: file.mimetype, ContentLength: file.size }));
+    return { objectKey: key, fileName: file.originalname, mimeType: file.mimetype, sizeBytes: file.size };
+  }
 
-    await this.s3.send(
-      new PutObjectCommand({
-        Bucket: this.bucket,
-        Key: key,
-        Body: file.buffer,
-        ContentType: file.mimetype,
-        ContentLength: file.size,
-      }),
-    );
-
-    return {
-      objectKey: key,
-      fileName: file.originalname,
-      mimeType: file.mimetype,
-      sizeBytes: file.size,
-    };
+  /** Stage 28.4: the own picture of a course card (tenant/course-scoped key `course-covers/`). */
+  async uploadCourseCover(file: Express.Multer.File, organizationId: string, courseId: string): Promise<UploadResult> {
+    const { s3, bucket } = this.requireStorage();
+    const key = `organizations/${organizationId}/course-covers/${courseId}/${randomUUID()}`;
+    await s3.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: file.buffer, ContentType: file.mimetype, ContentLength: file.size }));
+    return { objectKey: key, fileName: file.originalname, mimeType: file.mimetype, sizeBytes: file.size };
   }
 
   /** PR 421: an extra picture of a checklist (tenant/checklist-scoped key `checklist-photos/`). */

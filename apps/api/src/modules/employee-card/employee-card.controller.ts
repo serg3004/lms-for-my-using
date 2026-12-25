@@ -1,8 +1,9 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Req, Res, UseGuards } from '@nestjs/common';
 
-import { AuthGuard, AuthenticatedAccess, OrganizationScope, OrganizationScopeGuard, PublicAccess, Roles, RolesGuard } from '../auth/public.js';
+import { AuthGuard, AuthenticatedAccess, OrganizationScope, OrganizationScopeGuard, PublicAccess, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { cardPolicySchema, cardTokenSchema, createInspectorSchema } from './employee-card.schemas.js';
+import { EmployeeCardOverviewService } from './employee-card-overview.service.js';
 import { EmployeeCardService } from './employee-card.service.js';
 
 type ImageResponse = { set(headers: Record<string, string>): ImageResponse; send(body: Buffer): void };
@@ -14,7 +15,7 @@ type ScanRequest = { ip?: string | undefined; headers: { 'user-agent'?: string |
  */
 @Controller('employee-card')
 export class EmployeeCardController {
-  constructor(private readonly card: EmployeeCardService) {}
+  constructor(private readonly card: EmployeeCardService, private readonly overview: EmployeeCardOverviewService) {}
 
   @Post('open')
   @HttpCode(200)
@@ -56,6 +57,14 @@ export class EmployeeCardController {
   @AuthenticatedAccess()
   views(@Req() request: AuthenticatedRequest) {
     return this.card.views(request.currentUser!);
+  }
+
+  /** Stage 28.4: the card of a chosen person in the administrator's shell (an administrator: anyone; a manager: their team). */
+  @Get('people/:userId')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(...rolePolicies.managerTeamSummaryRead)
+  person(@Param('userId', new ParseUUIDPipe()) userId: string, @Req() request: AuthenticatedRequest) {
+    return this.overview.overview(request.currentUser!, userId);
   }
 
   @Get('policy/:organizationId')

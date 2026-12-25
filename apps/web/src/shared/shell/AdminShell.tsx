@@ -278,7 +278,7 @@ export function AdminPageLayout({ brandLabel, sidebarLabel, navItems, currentUse
           {portal?.kiosk ? null : <HelperButtons className="shell-btn shell-btn--square shell-helper" />}
           {currentUser && !portal?.kiosk ? (
             <>
-              <button aria-haspopup="dialog" aria-label={`${fullName(currentUser)} ${roleLabel}`.trim()} className="shell-profile" onClick={() => setAccountOpen(true)} type="button">
+              <button aria-haspopup="dialog" aria-label={`${t('account.title')}: ${fullName(currentUser)} ${roleLabel}`.trim()} className="shell-profile" onClick={() => setAccountOpen(true)} type="button">
                 <Avatar decorative firstName={currentUser.firstName} lastName={currentUser.lastName ?? undefined} size="sm" />
                 <span className="shell-profile__text">
                   <span className="shell-profile__name">{fullName(currentUser)}</span>{' '}

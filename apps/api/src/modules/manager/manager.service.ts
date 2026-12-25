@@ -142,15 +142,15 @@ export class ManagerService {
       teamTotalLessons += totalLessons;
 
       const completionPercent = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
-      const hasOverdue = (overdueByUser.get(user.id) ?? 0) > 0;
-      const status: 'good' | 'risk' = completionPercent < RISK_COMPLETION_THRESHOLD || hasOverdue ? 'risk' : 'good';
+      const overdueCount = overdueByUser.get(user.id) ?? 0;
+      const status: 'good' | 'risk' = completionPercent < RISK_COMPLETION_THRESHOLD || overdueCount > 0 ? 'risk' : 'good';
 
       return {
         userId: user.id,
         firstName: user.firstName,
         lastName: user.lastName,
         email: user.email,
-        activeCoursesCount: startedCourseIds.length,
+        activeCoursesCount: startedCourseIds.length, overdueCount,
         completionPercent,
         status,
       };

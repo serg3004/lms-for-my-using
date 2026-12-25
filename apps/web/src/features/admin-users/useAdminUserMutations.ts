@@ -6,6 +6,7 @@ import { passwordViolationMessages } from '../../shared/passwordPolicyErrors.js'
 import type { FormValidationErrors } from '../../shared/formValidation.js';
 import type { UserFieldView } from '../../shared/api/userFields.js';
 import { toCreateUserPayload, toUpdateUserPayload } from './mappers.js';
+import { applyPlacement } from './placement.js';
 import type { InvitationResult, TemporaryPasswordResult } from './ResetPasswordDialogs.js';
 import type { AdminUserSummary, UserForm, UserFormField, UserFormMode, UserStatusImpact } from './model.js';
 
@@ -28,10 +29,10 @@ export function useAdminUserMutations(reload: () => Promise<void>) {
         // PR 501: no mailbox and no password: the person activates themselves, so the administrator is told what to pass on.
         else if (form.noEmail && (form.noEmailAccess ?? 'identity') === 'identity') invited = { user: created, delivered: false, identity: true };
         if (created.temporaryPassword) temporary = { user: created, ...created.temporaryPassword };
+        await applyPlacement(created.id, form, mode);
       } else if (form.id) {
-        await apiRequest<AdminUserSummary>(`/users/${form.id}`, {
-          method: 'PATCH', body: JSON.stringify(toUpdateUserPayload(form, fields)),
-        });
+        await apiRequest<AdminUserSummary>(`/users/${form.id}`, { method: 'PATCH', body: JSON.stringify(toUpdateUserPayload(form, fields)) });
+        await applyPlacement(form.id, form, mode);
       }
       await reload();
       return { ok: true, ...(invited ? { invitation: invited } : {}), ...(temporary ? { temporary } : {}) };

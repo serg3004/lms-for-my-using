@@ -3,7 +3,7 @@ import type { PaginatedResponse } from '../../shared/api/types.js';
 
 /** PR 497: bulk actions over users: the same shapes as `POST /users/bulk-actions`. */
 export type BulkActionName = 'suspend' | 'activate' | 'archive' | 'move' | 'resend';
-export type BulkFilter = { search?: string; status?: string };
+export type BulkFilter = { search?: string; status?: string; role?: string; departmentId?: string; groupId?: string };
 export type BulkTarget = { userIds: string[] } | { filter: BulkFilter };
 export type BulkItemStatus = 'done' | 'unchanged' | 'notFound' | 'forbidden' | 'conflict' | 'rateLimited' | 'failed';
 export type BulkItem = { userId: string; status: BulkItemStatus; reason?: string };
@@ -22,6 +22,6 @@ export function loadBulkImpact(target: BulkTarget) {
 export async function countMatching(filter: BulkFilter): Promise<number> {
   const query = new URLSearchParams({ page: '1', pageSize: '1' });
   if (filter.search) query.set('search', filter.search);
-  if (filter.status) query.set('status', filter.status);
+  for (const key of ['status', 'role', 'departmentId', 'groupId'] as const) if (filter[key]) query.set(key, filter[key]);
   return (await apiRequest<PaginatedResponse<unknown>>(`/users?${query.toString()}`)).total;
 }
