@@ -37,6 +37,17 @@ export function useOrganizationLongreads(onChanged?: () => Promise<void>) {
   return { state, theme: theme.state.status === 'loaded' ? theme.state.data.theme !== null : null, enabled, checked: pending ?? enabled, canManage, saving: pending !== null, error, change, reload };
 }
 
+/** The collapsible «Longread settings» block under the lists of courses and tasks. */
+export function LongreadSettingsPanel({ feature }: { feature: ReturnType<typeof useOrganizationLongreads> }) {
+  const { t } = useTranslation();
+  return (
+    <details className="lib-settings" open>
+      <summary>{t('admin.courses.longreadSettings', 'Longread settings')}</summary>
+      <OrganizationLongreadSettings feature={feature} />
+    </details>
+  );
+}
+
 export function OrganizationLongreadSettings({ feature }: { feature: ReturnType<typeof useOrganizationLongreads> }) {
   const { t } = useTranslation();
   const id = useId();

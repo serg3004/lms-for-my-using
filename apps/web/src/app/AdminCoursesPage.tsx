@@ -4,8 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { CoverWindow } from '../features/course-cover/CoverWindow.js';
 import { CourseDrawer } from '../features/course-cover/CourseDrawer.js';
 import { AdminPageHeader, AdminPageLayout, ConfirmDialog, type AdminNavItem } from '../shared/adminPage.js';
-import { createCourse, deleteCourse, listCourses, setCourseStatus } from '../shared/api/courses.js';
-import { createLesson, listLessons } from '../shared/api/lessons.js';
+import { deleteCourse, listCourses, setCourseStatus } from '../shared/api/courses.js';
 import type { PaginatedResponse } from '../shared/api/types.js';
 import { FolderCreateMenu } from '../shared/folders/FolderCreateMenu.js';
 import { FolderLibraryTable, type FolderLibraryActions } from '../shared/folders/FolderLibraryTable.js';
@@ -21,8 +20,8 @@ import { pageValue, urlPage, urlValue, useUrlParams } from '../shared/urlState.j
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { CourseCreateWindow } from './admin-courses/CourseCreateWindow.js';
 import { CourseCard, courseColumns } from './admin-courses/CourseViews.js';
-import { slugifyTitle } from './admin-courses/helpers.js';
-import { OrganizationLongreadSettings, useOrganizationLongreads } from '../features/longread-settings/OrganizationLongreadSettings.js';
+import { copyCourse } from './admin-courses/copyCourse.js';
+import { LongreadSettingsPanel, useOrganizationLongreads } from '../features/longread-settings/OrganizationLongreadSettings.js';
 import { InstructorsDialog } from './admin-courses/InstructorsDialog.js';
 import type { AdminCourseSummary, CourseSort, CourseStatus } from './admin-courses/types.js';
 
@@ -100,19 +99,7 @@ export function AdminCoursesPage() {
 
   async function duplicateCourse(course: AdminCourseSummary) {
     try {
-      const slug = `${slugifyTitle(course.title) || 'course'}-copy-${Math.random().toString(36).slice(2, 6)}`;
-      const copy = await createCourse({
-        organizationId: currentUser!.organizationId, title: `${course.title}${t('learn.courses.copySuffix')}`.slice(0, 200), slug,
-        ...(course.description ? { description: course.description } : {}), status: 'draft', color: course.color ?? null, coverIcon: course.coverIcon ?? null,
-        ...(course.folderId ? { folderId: course.folderId } : {}),
-      });
-      const lessons = await listLessons(course.id);
-      for (const lesson of lessons) {
-        await createLesson(copy.id, {
-          organizationId: currentUser!.organizationId, title: lesson.title, slug: lesson.slug, type: lesson.type, status: 'draft', order: lesson.order,
-          ...(lesson.description ? { description: lesson.description } : {}), ...(lesson.durationMinutes ? { durationMinutes: lesson.durationMinutes } : {}),
-        });
-      }
+      await copyCourse(course, currentUser!.organizationId, t('learn.courses.copySuffix'));
       toast.show(t('learn.courses.duplicated'));
       void loadData();
       void library.reload();
@@ -233,10 +220,7 @@ export function AdminCoursesPage() {
         </>
       )}
 
-      <details className="lib-settings" open>
-        <summary>{t('admin.courses.longreadSettings', 'Longread settings')}</summary>
-        <OrganizationLongreadSettings feature={longreads} />
-      </details>
+      <LongreadSettingsPanel feature={longreads} />
       </div>
 
       <CourseCreateWindow

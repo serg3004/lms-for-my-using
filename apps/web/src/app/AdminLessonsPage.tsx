@@ -6,9 +6,9 @@ import { TaskWindow } from '../features/task-library/TaskWindow.js';
 import { TaskBoard, TaskStatusBadge, TaskToolbar, TaskTypeChips, TasksByCourse, taskMinutes } from '../features/task-library/TaskViews.js';
 import { TASK_TYPES, TypeTile, typeLabel, type Task, type TaskStatus } from '../features/task-library/taskTypes.js';
 import { TASK_PAGE_SIZE, useTaskList, useTaskView } from '../features/task-library/useTaskList.js';
-import { OrganizationLongreadSettings, useOrganizationLongreads } from '../features/longread-settings/OrganizationLongreadSettings.js';
+import { LongreadSettingsPanel, useOrganizationLongreads } from '../features/longread-settings/OrganizationLongreadSettings.js';
 import { AdminPageHeader, AdminPageLayout, ConfirmDialog, type AdminNavItem } from '../shared/adminPage.js';
-import { createLesson, deleteLesson, updateLesson } from '../shared/api/lessons.js';
+import { deleteLesson, updateLesson } from '../shared/api/lessons.js';
 import { FolderCreateMenu } from '../shared/folders/FolderCreateMenu.js';
 import { FolderLibraryTable, type FolderLibraryActions } from '../shared/folders/FolderLibraryTable.js';
 import { canAddSubfolder } from '../shared/folders/folderTree.js';
@@ -17,7 +17,7 @@ import { PageTabs } from '../shared/libraryChrome.js';
 import { useToast } from '../shared/learning.js';
 import { LineIcon } from '../shared/lineIcons.js';
 import { Button, Menu, Pagination, type Column } from '../shared/ui.js';
-import { lessonSlug } from '../shared/lessonSlug.js';
+import { copyTask } from './admin-lessons/copyTask.js';
 
 /** Stage 28.3: the tasks («Задание»): a list with folders, the same by courses, and a board by status, as in the reference. */
 export function AdminLessonsPage() {
@@ -41,9 +41,7 @@ export function AdminLessonsPage() {
   }
   async function duplicate(task: Task) {
     try {
-      const copy = { organizationId: task.organizationId, title: `${task.title}${t('learn.task.copySuffix')}`.slice(0, 160), type: task.type, status: 'draft', order: task.order, ...(task.description ? { description: task.description } : {}), ...(task.durationMinutes ? { durationMinutes: task.durationMinutes } : {}), ...(task.folderId ? { folderId: task.folderId } : {}) };
-      const slug = lessonSlug(`${task.slug}-copy`);
-      try { await createLesson(task.courseId, { ...copy, slug }); } catch { await createLesson(task.courseId, { ...copy, slug: `${slug}-${Math.random().toString(36).slice(2, 6)}` }); }
+      await copyTask(task, t('learn.task.copySuffix'));
       toast.show(t('learn.task.duplicated'));
       await Promise.all([load(), library.reload()]);
     } catch { list.setFailed(true); }
@@ -113,10 +111,7 @@ export function AdminLessonsPage() {
         {view === 'courses' ? <TasksByCourse courses={courses} items={items} menu={menu} onEdit={(task) => setEditing({ task })} t={t} /> : null}
         {view === 'board' ? <TaskBoard board={list.board} menu={menu} t={t} /> : null}
 
-        <details className="lib-settings" open>
-          <summary>{t('admin.courses.longreadSettings', 'Longread settings')}</summary>
-          <OrganizationLongreadSettings feature={longreads} />
-        </details>
+        <LongreadSettingsPanel feature={longreads} />
       </div>
 
       {editing ? (
