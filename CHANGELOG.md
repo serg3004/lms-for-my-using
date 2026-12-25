@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1334 · Fixed · Верхняя панель помещается на узком телефоне
+
+- RU · На телефонах шириной до 600 пикселей верхняя панель теперь помещается в экран целиком: страница больше не съезжает вбок, левый край и кнопка профиля не обрезаются.
+- EN · On phones up to 600 pixels wide the top bar now fits the screen: the page no longer shifts sideways, and neither its left edge nor the profile button is cut off.
+- KK · Ені 600 пиксельге дейінгі телефондарда жоғарғы панель енді экранға толық сыяды: бет бүйірге жылжымайды, сол жақ шеті мен профиль батырмасы кесілмейді.
+- ZH · 在宽度不超过 600 像素的手机上，顶部栏现在能完整显示：页面不再向侧面偏移，左边缘和个人资料按钮也不会被截掉。
+
 ## PR 1333 · Changed · Люди как в эталоне и своя картинка для курса
 
 - RU · «Пользователи», «Карточка сотрудника», «Моя команда», «Импорт пользователей» и «Бейдж и QR» выглядят и работают как в эталоне: окно «Новый пользователь», вкладки «Пользователи» и «Приглашения», фильтры по роли, подразделению и группе, сохранённые виды, экспорт. У курса можно выбрать обложкой свою картинку. Администратору: после выкладки обновите страницу (Ctrl+Shift+R).

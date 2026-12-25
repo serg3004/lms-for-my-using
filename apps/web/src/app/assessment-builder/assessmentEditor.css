@@ -332,69 +332,6 @@
   min-inline-size: 0;
 }
 
-.assessment-editor-sample {
-  min-inline-size: 0;
-  padding: 0.75rem;
-  border: 1px dashed var(--color-border);
-  border-radius: 0.75rem;
-  overflow-wrap: anywhere;
-}
-
-.assessment-editor-sample h4 {
-  margin: 0 0 0.5rem;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.assessment-editor-sample__list {
-  display: grid;
-  gap: 0.375rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.assessment-editor-sample__row {
-  display: flex;
-  gap: 0.5rem;
-  padding: 0.375rem 0.5rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
-}
-
-.assessment-editor-sample__field {
-  display: block;
-  min-inline-size: 2.5rem;
-  padding: 0.5rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
-  color: var(--color-text-muted, inherit);
-}
-
-.assessment-editor-sample__blanks,
-.assessment-editor-sample__chips,
-.assessment-editor-sample__groups {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.assessment-editor-sample__chips li {
-  padding: 0.25rem 0.5rem;
-  border: 1px solid var(--color-border);
-  border-radius: 99px;
-}
-
-.assessment-editor-sample__pairs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-}
-
 .assessment-editor-material {
   display: grid;
   gap: 0.5rem;
@@ -420,10 +357,6 @@
   display: grid;
   gap: 0.75rem;
   margin-block-start: 0.75rem;
-}
-
-.assessment-editor-sample__row > span:first-child {
-  flex: none;
 }
 
 /* PR 621: rows of the typed-question editors: pairs, order, blanks. */

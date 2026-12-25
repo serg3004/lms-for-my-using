@@ -416,8 +416,11 @@ async function expectNoPageOverflow(page: Page) {
   const dimensions = await page.evaluate(() => ({
     clientWidth: document.documentElement.clientWidth,
     scrollWidth: document.documentElement.scrollWidth,
+    // The frame of the app hides what sticks out instead of widening the document, so the top bar is measured on its own: if it does not fit, a click can shift the whole page sideways.
+    topBarOverflow: Array.from(document.querySelectorAll('.admin-topheader')).reduce((most, bar) => Math.max(most, bar.scrollWidth - bar.clientWidth), 0),
   }));
   expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth);
+  expect(dimensions.topBarOverflow).toBeLessThanOrEqual(0);
 }
 
 async function expectTouchTargets(page: Page) {
@@ -1299,6 +1302,8 @@ for (const width of widths) {
       await expect(page.getByLabel('Новая запись, ещё не отправлена')).toBeVisible();
       await expectNoPageOverflow(page);
       if (width <= 375) await expectTouchTargets(page);
+      // On a wide screen the page scrolls inside the shell, where the clicks leave it at a different place from run to run: the recording is put in the middle first.
+      await page.getByLabel('Новая запись, ещё не отправлена').evaluate((node) => node.scrollIntoView({ block: 'center' }));
       await expectVisualMatch(page, `voice-recording-${width}`, false, { mask: [page.locator('audio')] });
     });
 
