@@ -2326,6 +2326,7 @@ html .hm-attention span { font-weight: 600; }
 .lib-switch { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface-secondary); }
 .lib-switch button { display: inline-flex; align-items: center; gap: 6px; min-height: 0; padding: 7px 14px; border: 0; border-radius: 9px; background: transparent; color: var(--color-text-muted); font: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
 .lib-switch button[aria-pressed="true"] { background: var(--color-surface); color: var(--color-primary); box-shadow: var(--shadow-button); }
+@media (max-width: 600px) { .lib-switch button { min-height: 44px; } }
 
 .lib-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
 .lib-cards__empty { grid-column: 1 / -1; color: var(--color-text-muted); }
