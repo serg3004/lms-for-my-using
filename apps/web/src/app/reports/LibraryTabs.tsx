@@ -19,6 +19,7 @@ import {
 import { formatDate } from '../../shared/formatDate.js';
 import { Button, EmptyState, MoreMenu, PageState, TableWrap } from '../../shared/ui.js';
 import { useAsyncData } from '../../shared/useAsyncData.js';
+import { useSaveThenRefresh } from '../../shared/useSaveThenRefresh.js';
 import { saveReportFile } from './download.js';
 import { ScheduleDialog } from './ScheduleDialog.js';
 
@@ -111,6 +112,7 @@ export function SchedulesTab() {
   const { state, reload, refresh, mutate } = useAsyncData(() => listSchedules(), [], messages(t));
   const [editing, setEditing] = useState<ReportScheduleItem | null>(null);
   const [notice, setNotice] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
+  const saveSwitch = useSaveThenRefresh(refresh);
 
   if (state.status === 'loading') return <PageState message={t('admin.reportsPage.loading', 'Building the report...')} variant="loading" />;
   if (state.status !== 'loaded') return <PageState message={state.message} title={t('admin.reportsPage.title', 'Reports')} variant="error" />;
@@ -120,13 +122,7 @@ export function SchedulesTab() {
   async function toggle(item: ReportScheduleItem) {
     const enabled = !item.enabled;
     mutate((items) => items.map((entry) => (entry.id === item.id ? { ...entry, enabled } : entry)));
-    try {
-      await updateSchedule(item.id, { enabled });
-      await refresh();
-    } catch {
-      setNotice({ tone: 'error', text: t('admin.reportsPage.scheduleError', 'Unable to save the schedule.') });
-      await refresh();
-    }
+    await saveSwitch(() => updateSchedule(item.id, { enabled }), () => setNotice({ tone: 'error', text: t('admin.reportsPage.scheduleError', 'Unable to save the schedule.') }));
   }
 
   async function runNow(item: ReportScheduleItem) {

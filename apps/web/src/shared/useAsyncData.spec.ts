@@ -171,4 +171,18 @@ describe('useAsyncData', () => {
     expect(updater({ status: 'loaded', data: { items: [1] } })).toEqual({ status: 'loaded', data: { items: [1, 2] } });
     expect(updater({ status: 'loading' })).toEqual({ status: 'loading' });
   });
+
+  it('drops a background answer asked for before a change made with mutate()', async () => {
+    const { setState } = setup();
+    let answer: (value: { on: boolean }) => void = () => {};
+    const load = vi.fn(() => new Promise<{ on: boolean }>((resolve) => { answer = resolve; }));
+
+    const { refresh, mutate } = useAsyncData<{ on: boolean }>(load, [], messages);
+    const late = refresh();
+    mutate(() => ({ on: true }));
+    answer({ on: false });
+    await late;
+
+    expect(setState).toHaveBeenCalledTimes(1); // only the change itself
+  });
 });

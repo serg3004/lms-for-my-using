@@ -21,6 +21,7 @@ import {
 import { formatDate } from '../shared/formatDate.js';
 import { Button, ConfirmDialog, Dialog, PageState } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
+import { useSaveThenRefresh } from '../shared/useSaveThenRefresh.js';
 
 const EVENT_FALLBACK: Record<EscalationEvent, string> = { overdue: 'Assignment is overdue', missed: 'Checklist not done in time', viol: 'Critical violation in a check', cert: 'Certificate about to expire' };
 const RECIPIENT_FALLBACK: Record<EscalationRecipient, string> = { head: 'Head of the department', admin: 'Administrator', user: 'The employee', deputy: 'Deputy' };
@@ -164,15 +165,11 @@ function Content() {
   const [removing, setRemoving] = useState<EscalationRule | null>(null);
   const [running, setRunning] = useState(false);
   const [notice, setNotice] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
+  const saveSwitch = useSaveThenRefresh(rules.refresh);
 
   async function toggle(rule: EscalationRule) {
     rules.mutate((items) => items.map((item) => (item.id === rule.id ? { ...item, enabled: !rule.enabled } : item)));
-    try {
-      await updateEscalationRule(rule.id, { enabled: !rule.enabled });
-    } catch {
-      setNotice({ tone: 'error', text: t('admin.escalation.saveError', 'Unable to save the rule.') });
-    }
-    await rules.refresh();
+    await saveSwitch(() => updateEscalationRule(rule.id, { enabled: !rule.enabled }), () => setNotice({ tone: 'error', text: t('admin.escalation.saveError', 'Unable to save the rule.') }));
   }
 
   async function remove() {
