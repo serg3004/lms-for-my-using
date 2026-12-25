@@ -49,6 +49,7 @@ Current storage architecture — S3-compatible и provider-neutral.
 | `createMaterialObjectKey` | `implemented` | Создаёт opaque tenant/material-scoped normal key. |
 | `uploadChecklistItemPhoto` | `implemented` | Загружает validated photo в tenant/instance/item-scoped key через `PutObject`. |
 | `uploadChecklistCover` | `implemented` | Загружает validated cover листа в tenant/checklist-scoped key `checklist-covers/` через `PutObject`; ключ наружу не отдаётся, чтение через `getInlinePresignedUrl`. |
+| `uploadCourseCover` | `implemented` | Этап 28.4: загружает validated картинку-обложку курса в tenant/course-scoped key `course-covers/` через `PutObject`; ключ наружу не отдаётся, чтение через `GET /courses/:id/cover/file` с теми же правами, что чтение курса. |
 | `copyChecklistCover` | `implemented` | Копирует cover листа в новый key целевого листа (`CopyObject`) при копировании листа; общий ключ у двух листов не используется. |
 | `uploadChecklistSheetPhoto` | `implemented` | PR 421: загружает validated дополнительное фото листа (до 6 на лист) в tenant/checklist-scoped key `checklist-photos/` через `PutObject`; ключ наружу не отдаётся, чтение через `GET /checklists/:id/photos/:photoId/file` с правами как у обложки. |
 | `copyChecklistSheetPhoto` | `implemented` | PR 421: копирует дополнительное фото в новый key целевого листа (`CopyObject`) при копировании листа; общий ключ у двух листов не используется. |

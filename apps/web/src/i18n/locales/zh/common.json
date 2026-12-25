@@ -8203,6 +8203,13 @@
     "cover": {
       "title": "封面和图标",
       "icon": "图标",
+      "image": "图片",
+      "file": "图片文件",
+      "choose": "选择图片",
+      "replace": "替换图片",
+      "remove": "移除图片",
+      "hint": "JPG 或 PNG。横向 16:9 效果最佳。",
+      "pickFirst": "请先选择图片。",
       "auto": "自动",
       "autoText": "封面将自动选择：标准图标和颜色。",
       "failed": "无法保存，请重试。"

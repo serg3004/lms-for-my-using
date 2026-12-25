@@ -30,28 +30,7 @@ import {
   UpdateUserInput,
   UpdateUserStatusInput,
 } from './users.schemas.js';
-
-const userSelect = {
-  id: true,
-  organizationId: true,
-  email: true,
-  firstName: true,
-  lastName: true,
-  middleName: true,
-  position: true,
-  shift: true,
-  phone: true,
-  status: true,
-  locale: true,
-  timezone: true,
-  lastLoginAt: true,
-  createdAt: true,
-  updatedAt: true,
-  memberships: {
-    select: { role: true },
-    orderBy: { createdAt: 'asc' as const },
-  },
-} as const;
+import { departmentWithChildren, listSelect, userSelect, withDepartment, type UserListExtra } from './user-list.js';
 
 /** PR 499: what a person may see of custom fields on others: an administrator everything, any other reader the manager view. */
 function viewerOf(actor: TeamScopeActor): FieldViewer {
@@ -116,17 +95,22 @@ export class UsersService {
   }
 
   /** The users a list request (and a bulk action on "everyone matching the filter") reaches: the actor's scope plus search and status. */
-  async listWhere(actor: TeamScopeActor, search?: string, status?: ListUsersQuery['status'], field?: { key: string; value: string }) {
+  async listWhere(actor: TeamScopeActor, search?: string, status?: ListUsersQuery['status'], extra: UserListExtra = {}) {
+    const { field } = extra;
     const registrar = await this.registrars.resolve(actor);
     const viewer = viewerOf(actor);
     const fieldSearch = search ? this.fields.searchClause(actor.organizationId, viewer, search) : null;
     const fieldFilter = field ? await this.fields.filterClause(actor.organizationId, viewer, field.key, field.value) : null;
+    const departmentIds = extra.departmentId ? await departmentWithChildren(this.prisma, actor.organizationId, extra.departmentId) : null;
     return {
       organizationId: actor.organizationId,
       ...this.teamScope.user(actor),
       ...this.registrars.readWhere(registrar, actor.organizationId),
       deletedAt: null,
       ...(status ? { status } : {}),
+      ...(extra.role ? { memberships: { some: { role: extra.role } } } : {}),
+      ...(departmentIds ? { departmentMemberships: { some: { departmentId: { in: departmentIds }, effectiveTo: null } } } : {}),
+      ...(extra.groupId ? { groupMemberships: { some: { groupId: extra.groupId, deletedAt: null } } } : {}),
       ...(fieldFilter ? { AND: [fieldFilter] } : {}),
       ...(search
         ? {
@@ -147,14 +131,14 @@ export class UsersService {
     return users.map((user) => ({ ...user, customFields: values.get(user.id) ?? {} }));
   }
 
-  async listUsers(actor: TeamScopeActor, page: number, pageSize: number, search?: string, status?: ListUsersQuery['status'], field?: { key: string; value: string }) {
+  async listUsers(actor: TeamScopeActor, page: number, pageSize: number, search?: string, status?: ListUsersQuery['status'], extra: UserListExtra = {}) {
     const skip = (page - 1) * pageSize;
-    const where = await this.listWhere(actor, search, status, field);
+    const where = await this.listWhere(actor, search, status, extra);
     const [items, total] = await Promise.all([
-      this.prisma.user.findMany({ where, orderBy: { createdAt: 'desc' }, skip, take: pageSize, select: userSelect }),
+      this.prisma.user.findMany({ where, orderBy: [{ createdAt: extra.oldestFirst ? 'asc' : 'desc' }, { id: 'asc' }], skip, take: pageSize, select: listSelect }),
       this.prisma.user.count({ where }),
     ]);
-    return { items: await this.withCustomFields(actor.organizationId, viewerOf(actor), items), page, pageSize, total };
+    return { items: await this.withCustomFields(actor.organizationId, viewerOf(actor), items.map(withDepartment)), page, pageSize, total };
   }
 
   async listInvitations(actor: TeamScopeActor, page: number, pageSize: number) {

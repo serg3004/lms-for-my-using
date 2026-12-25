@@ -5,7 +5,8 @@ import { Link } from 'react-router-dom';
 import { badgeLogin } from '../../shared/api/badge.js';
 import type { CurrentUser } from '../../shared/api/types.js';
 import { ApiClientError } from '../../shared/apiClient.js';
-import { badgeTokenFrom, createQrDetector } from './badgeToken.js';
+import { badgeTokenFrom } from './badgeToken.js';
+import { useQrCamera } from './useQrCamera.js';
 
 type Step = 'scan' | 'checking' | 'pin';
 type Problem = 'invalid' | 'error' | 'camera' | 'unsupported' | null;
@@ -24,7 +25,6 @@ export function BadgeSignIn({ onSignedIn, initialToken = null, scanMs = 300 }: {
   const [pin, setPin] = useState('');
   const [typed, setTyped] = useState('');
   const [cameraOn, setCameraOn] = useState(false);
-  const video = useRef<HTMLVideoElement | null>(null);
   const done = useRef(onSignedIn);
   done.current = onSignedIn;
 
@@ -59,27 +59,7 @@ export function BadgeSignIn({ onSignedIn, initialToken = null, scanMs = 300 }: {
     take(initialToken);
   }, [initialToken, take]);
 
-  useEffect(() => {
-    if (!cameraOn || step !== 'scan') return;
-    const detector = createQrDetector();
-    if (!detector || !navigator.mediaDevices?.getUserMedia) { setProblem('unsupported'); setCameraOn(false); return; }
-    let stream: MediaStream | null = null;
-    let timer: ReturnType<typeof setInterval> | undefined;
-    let stopped = false;
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(async (opened) => {
-      if (stopped) { opened.getTracks().forEach((track) => track.stop()); return; }
-      stream = opened;
-      if (video.current) { video.current.srcObject = opened; await video.current.play().catch(() => undefined); }
-      timer = setInterval(() => {
-        if (!video.current) return;
-        void detector.detect(video.current).then((codes) => {
-          const found = codes.map((code) => badgeTokenFrom(code.rawValue)).find(Boolean);
-          if (found && !stopped) take(found);
-        }).catch(() => undefined);
-      }, scanMs);
-    }).catch(() => { if (!stopped) { setProblem('camera'); setCameraOn(false); } });
-    return () => { stopped = true; if (timer) clearInterval(timer); stream?.getTracks().forEach((track) => track.stop()); };
-  }, [cameraOn, step, scanMs, take]);
+  const video = useQrCamera(cameraOn && step === 'scan', take, (reason) => { setProblem(reason); setCameraOn(false); }, scanMs);
 
   function press(digit: string) {
     setPin((current) => (current.length < 6 ? current + digit : current));

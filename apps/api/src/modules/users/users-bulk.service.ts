@@ -50,7 +50,7 @@ export class UsersBulkService {
   /** The ids the request names, or everyone matching the filter inside the actor's scope (refused above the ceiling). */
   async resolveTargets(actor: TeamScopeActor, target: Pick<BulkImpactInput, 'userIds' | 'filter'>): Promise<string[]> {
     if (target.userIds) return target.userIds;
-    const where = await this.users.listWhere(actor, target.filter?.search, target.filter?.status);
+    const where = await this.users.listWhere(actor, target.filter?.search, target.filter?.status, target.filter);
     const rows = await this.prisma.user.findMany({ where, select: { id: true }, orderBy: { createdAt: 'desc' }, take: bulkActionMaxUsers + 1 });
     if (rows.length > bulkActionMaxUsers) {
       throw new BadRequestException(`More than ${bulkActionMaxUsers} users match the filter; narrow it down`);

@@ -322,6 +322,9 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `PATCH` | `/api/v1/courses/{id}` | `Courses` | `bearer` |
 | `DELETE` | `/api/v1/courses/{id}` | `Courses` | `bearer` |
 | `GET` | `/api/v1/courses/{id}/completion` | `Courses` | `bearer` |
+| `POST` | `/api/v1/courses/{id}/cover` | `CourseCover` | `bearer` |
+| `DELETE` | `/api/v1/courses/{id}/cover` | `CourseCover` | `bearer` |
+| `GET` | `/api/v1/courses/{id}/cover/file` | `CourseCover` | `bearer` |
 | `GET` | `/api/v1/courses/{id}/instructors` | `Courses` | `bearer` |
 | `POST` | `/api/v1/courses/{id}/instructors` | `Courses` | `bearer` |
 | `DELETE` | `/api/v1/courses/{id}/instructors/{instructorId}` | `Courses` | `bearer` |
@@ -367,6 +370,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/employee-card/inspectors` | `EmployeeCard` | `bearer` |
 | `DELETE` | `/api/v1/employee-card/inspectors/{userId}` | `EmployeeCard` | `bearer` |
 | `POST` | `/api/v1/employee-card/open` | `EmployeeCard` | `bearer` |
+| `GET` | `/api/v1/employee-card/people/{userId}` | `EmployeeCard` | `bearer` |
 | `POST` | `/api/v1/employee-card/photo` | `EmployeeCard` | `bearer` |
 | `GET` | `/api/v1/employee-card/policy/{organizationId}` | `EmployeeCard` | `bearer` |
 | `PATCH` | `/api/v1/employee-card/policy/{organizationId}` | `EmployeeCard` | `bearer` |

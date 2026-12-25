@@ -11,8 +11,8 @@ const summary: ManagerTeamSummary = {
     { assignmentId: 'a2', courseTitle: 'Policy', userId: 'u2', groupId: null, groupName: null, dueAt: '2026-08-02' },
   ],
   members: [
-    { userId: 'u1', firstName: 'Ada', lastName: null, email: 'ada@example.com', activeCoursesCount: 2, completionPercent: 75, status: 'good' },
-    { userId: 'u2', firstName: 'Lin', lastName: null, email: 'lin@example.com', activeCoursesCount: 1, completionPercent: 25, status: 'risk' },
+    { userId: 'u1', firstName: 'Ada', lastName: null, email: 'ada@example.com', activeCoursesCount: 2, overdueCount: 0, completionPercent: 75, status: 'good' },
+    { userId: 'u2', firstName: 'Lin', lastName: null, email: 'lin@example.com', activeCoursesCount: 1, overdueCount: 0, completionPercent: 25, status: 'risk' },
   ],
 };
 

@@ -26,7 +26,7 @@ const courseSelect = {
   status: true,
   selfEnrollmentEnabled: true,
   color: true,
-  coverIcon: true,
+  coverIcon: true, coverUpdatedAt: true,
   strictOrder: true,
   certValidMonths: true,
   folderId: true,

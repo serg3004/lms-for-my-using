@@ -90,7 +90,7 @@ describe('admin shell navigation (UI refresh PR 310)', () => {
   it('renders an icon for every sidebar destination', () => {
     const html = renderAt('/admin/users');
 
-    expect(html.match(/class="admin-nav-link"/g)).toHaveLength(35);
+    expect(html.match(/class="admin-nav-link"/g)).toHaveLength(38);
     const links = html.split('class="admin-nav-link"').slice(1).map((chunk) => chunk.slice(0, chunk.indexOf('</a>')));
     expect(links.every((link) => link.includes('class="nav-icon"'))).toBe(true);
   });

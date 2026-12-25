@@ -12,9 +12,9 @@ for (const width of [375, 1440]) {
       page: 1, pageSize: 100, total: 1,
     } }));
     await page.goto('/admin/users');
-    await page.getByRole('button', { name: 'Создать пользователя' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Создать пользователя' });
-    await expect(dialog.getByLabel('Роль', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Добавить пользователя' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Новый пользователь' });
+    await expect(dialog.getByRole('radiogroup', { name: 'Роль' })).toBeVisible();
     const department = dialog.getByLabel('Подразделение', { exact: true });
     await expect(department).toBeEnabled();
     await expect(department.getByRole('option', { name: 'Учебный отдел' })).toHaveCount(1);

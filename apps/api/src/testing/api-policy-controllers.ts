@@ -16,6 +16,7 @@ import { ChecklistFoldersController } from '../modules/checklists/checklist-fold
 import { ChecklistPublicController } from '../modules/checklists/checklist-public.controller.js';
 import { ChecklistsController } from '../modules/checklists/checklists.controller.js';
 import { CourseMaterialsController } from '../modules/course-materials/course-materials.controller.js';
+import { CourseCoverController } from '../modules/courses/course-cover.controller.js';
 import { CoursesController } from '../modules/courses/courses.controller.js';
 import { CustomRolesController } from '../modules/custom-roles/custom-roles.controller.js';
 import { MePermissionsController } from '../modules/custom-roles/me-permissions.controller.js';
@@ -87,6 +88,7 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'checklists/checklists.controller.ts', Controller: ChecklistsController },
   { file: 'course-materials/course-materials.controller.ts', Controller: CourseMaterialsController },
   { file: 'course-materials/material-malware-scan.controller.ts', Controller: MaterialMalwareScanController },
+  { file: 'courses/course-cover.controller.ts', Controller: CourseCoverController },
   { file: 'courses/courses.controller.ts', Controller: CoursesController },
   { file: 'custom-roles/custom-roles.controller.ts', Controller: CustomRolesController },
   { file: 'custom-roles/me-permissions.controller.ts', Controller: MePermissionsController },

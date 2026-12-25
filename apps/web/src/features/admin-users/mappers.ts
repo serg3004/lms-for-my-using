@@ -20,6 +20,8 @@ export function toCreateUserPayload(form: UserForm, organizationId: string, fiel
     firstName: form.firstName.trim(),
     lastName: form.lastName.trim(),
     middleName: optional(form.middleName),
+    ...(optional(form.position) ? { position: optional(form.position) } : {}),
+    ...(optional(form.phone) ? { phone: optional(form.phone) } : {}),
   };
 }
 

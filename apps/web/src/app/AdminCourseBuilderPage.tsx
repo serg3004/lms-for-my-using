@@ -378,7 +378,7 @@ export function AdminCourseBuilderPage() {
         {/* Right: sidebar */}
         <div>
           <Card style={{ marginBottom: '16px', padding: 0, overflow: 'hidden' }}>
-            <CourseCover color={cover.color} icon={cover.coverIcon} height={160} />
+            <CourseCover color={cover.color} icon={cover.coverIcon} height={160} picture={{ courseId: course.id, updatedAt: course.coverUpdatedAt }} />
             <div style={{ padding: '18px' }}>
               <Badge variant={statusVariant}>{statusLabel}</Badge>
               <h2 style={{ margin: '10px 0 6px', fontSize: 'var(--text-lg)' }}>{course.title}</h2>
