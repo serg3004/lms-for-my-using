@@ -32,8 +32,7 @@ export class LessonsController {
   @Get('lessons/board')
   @Roles(...rolePolicies.lessonsReadAll)
   lessonBoard(@Query() query: unknown, @Req() request: AuthenticatedRequest) {
-    const { page: _page, pageSize: _pageSize, ...filters } = lessonListQuerySchema.parse(query);
-    return this.lessonsService.lessonBoard(request.currentUser!.organizationId, filters);
+    return this.lessonsService.lessonBoard(request.currentUser!.organizationId, lessonListQuerySchema.parse(query));
   }
 
   @Get('courses/:courseId/lessons')

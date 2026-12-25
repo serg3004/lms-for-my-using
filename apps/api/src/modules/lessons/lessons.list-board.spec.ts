@@ -8,9 +8,9 @@ const organizationId = '11111111-1111-1111-1111-111111111111';
 const courseId = '22222222-2222-2222-2222-222222222222';
 
 function build(longreadsOn = true) {
-  const findMany = jest.fn<any>().mockResolvedValue([]);
-  const count = jest.fn<any>().mockResolvedValue(0);
-  const groupBy = jest.fn<any>().mockResolvedValue([{ type: 'text', _count: { _all: 3 } }, { type: 'video', _count: { _all: 2 } }]);
+  const findMany = jest.fn<(...args: unknown[]) => Promise<unknown>>().mockResolvedValue([]);
+  const count = jest.fn<(...args: unknown[]) => Promise<unknown>>().mockResolvedValue(0);
+  const groupBy = jest.fn<(...args: unknown[]) => Promise<unknown>>().mockResolvedValue([{ type: 'text', _count: { _all: 3 } }, { type: 'video', _count: { _all: 2 } }]);
   const prisma = { lesson: { findMany, count, groupBy } } as unknown as PrismaService;
   const service = new LessonsService(prisma, undefined, { isEnabled: async () => longreadsOn } as never);
   return { service, findMany, count, groupBy };

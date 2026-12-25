@@ -1,8 +1,7 @@
 import type { PrismaService } from '../../database/prisma.service.js';
 
 /** Stage 28.3: the kinds of the library counters (the reference sorts a material by the ending of its file name; a link is a kind of its own). */
-const MATERIAL_TYPES = ['pdf', 'doc', 'xls', 'ppt', 'img', 'video', 'zip', 'link'] as const;
-export type MaterialType = (typeof MATERIAL_TYPES)[number];
+export type MaterialType = 'pdf' | 'doc' | 'xls' | 'ppt' | 'img' | 'video' | 'zip' | 'link';
 const TYPE_OF_EXTENSION: Record<string, MaterialType> = {
   pdf: 'pdf', doc: 'doc', docx: 'doc', txt: 'doc', rtf: 'doc', odt: 'doc', xls: 'xls', xlsx: 'xls', csv: 'xls', ppt: 'ppt', pptx: 'ppt',
   png: 'img', jpg: 'img', jpeg: 'img', gif: 'img', webp: 'img', svg: 'img', mp4: 'video', mov: 'video', webm: 'video', avi: 'video', mp3: 'video',

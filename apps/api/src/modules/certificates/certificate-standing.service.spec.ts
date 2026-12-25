@@ -7,14 +7,14 @@ const actor = { id: '99999999-9999-9999-9999-999999999999', organizationId, role
 
 function build(overrides: Record<string, unknown> = {}) {
   const prisma = {
-    certificate: { findMany: jest.fn<any>().mockResolvedValue([]), count: jest.fn<any>().mockResolvedValue(0), update: jest.fn<any>().mockResolvedValue({}) },
-    notification: { findFirst: jest.fn<any>().mockResolvedValue(null) },
-    assignment: { findFirst: jest.fn<any>().mockResolvedValue(null), create: jest.fn<any>().mockResolvedValue({}) },
-    progress: { updateMany: jest.fn<any>().mockResolvedValue({ count: 1 }) },
+    certificate: { findMany: jest.fn<(...args: unknown[]) => Promise<unknown>>().mockResolvedValue([]), count: jest.fn<(...args: unknown[]) => Promise<unknown>>().mockResolvedValue(0), update: jest.fn<(...args: unknown[]) => Promise<unknown>>().mockResolvedValue({}) },
+    notification: { findFirst: jest.fn<(...args: unknown[]) => Promise<unknown>>().mockResolvedValue(null) },
+    assignment: { findFirst: jest.fn<(...args: unknown[]) => Promise<unknown>>().mockResolvedValue(null), create: jest.fn<(...args: unknown[]) => Promise<unknown>>().mockResolvedValue({}) },
+    progress: { updateMany: jest.fn<(...args: unknown[]) => Promise<unknown>>().mockResolvedValue({ count: 1 }) },
     ...overrides,
   };
-  const certificates = { getCertificate: jest.fn<any>() };
-  const auditLog = { record: jest.fn<any>().mockResolvedValue(undefined) };
+  const certificates = { getCertificate: jest.fn<(...args: unknown[]) => Promise<unknown>>() };
+  const auditLog = { record: jest.fn<(...args: unknown[]) => Promise<unknown>>().mockResolvedValue(undefined) };
   const service = new CertificateStandingService(prisma as never, certificates as never, undefined, auditLog as never);
   return { service, prisma, certificates, auditLog };
 }

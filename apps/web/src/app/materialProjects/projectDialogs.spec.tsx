@@ -40,7 +40,7 @@ describe('windows of a learning-materials project', () => {
   it('creates a folder with the chosen colour', async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     await render(<NameDialog label="Название" onClose={vi.fn()} onSubmit={onSubmit} open submitLabel="Создать" title="Создать: Папка" withColor />);
-    await type(host?.querySelector('#mp-name-field') as HTMLInputElement, 'Касса');
+    await type(host?.querySelector('input.lr-input') as HTMLInputElement, 'Касса');
     await act(async () => button('Индиго')?.click());
     expect(host?.querySelectorAll('.lr-fcb')).toHaveLength(12);
     await act(async () => { host?.querySelector('form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
@@ -49,7 +49,7 @@ describe('windows of a learning-materials project', () => {
 
   it('asks the address only for a link', async () => {
     await render(<NameDialog label="Название" onClose={vi.fn()} onSubmit={vi.fn()} open submitLabel="Создать" title="Создать: Ссылка" withUrl />);
-    expect(host?.querySelector('#mp-url-field')).not.toBeNull();
+    expect(host?.querySelector('input[type="url"]')).not.toBeNull();
     expect(host?.querySelector('.lr-fcb')).toBeNull();
   });
 
