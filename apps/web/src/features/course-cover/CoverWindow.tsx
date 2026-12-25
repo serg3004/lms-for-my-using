@@ -14,16 +14,24 @@ import { CourseCover, CourseCoverPicker } from './CourseCover.js';
 type Mode = 'icon' | 'image' | 'auto';
 type CoverCourse = { id: string; title: string; color?: string | null; coverIcon?: string | null; coverUpdatedAt?: string | null };
 
-/** The preview of a file the person has just chosen (it is not uploaded until «Сохранить»). */
-function useChosenPreview(file: File | null) {
-  const [url, setUrl] = useState<string | null>(null);
+/** The preview of a file the person has just chosen (it is not uploaded until «Сохранить»); it is drawn on a canvas, so the file never becomes page markup. */
+function ChosenPreview({ file }: { file: File }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    if (!file) { setUrl(null); return undefined; }
-    const next = URL.createObjectURL(file);
-    setUrl(next);
-    return () => URL.revokeObjectURL(next);
+    const target = canvas.current;
+    if (!target || typeof createImageBitmap !== 'function') return undefined;
+    let active = true;
+    void createImageBitmap(file).then((bitmap) => {
+      const context = target.getContext('2d');
+      if (active && context) {
+        const scale = Math.max(target.width / bitmap.width, target.height / bitmap.height);
+        context.drawImage(bitmap, (target.width - bitmap.width * scale) / 2, (target.height - bitmap.height * scale) / 2, bitmap.width * scale, bitmap.height * scale);
+      }
+      bitmap.close();
+    }).catch(() => undefined);
+    return () => { active = false; };
   }, [file]);
-  return url;
+  return <canvas aria-hidden="true" height={150} ref={canvas} style={{ width: '100%', height: 150, display: 'block' }} width={600} />;
 }
 
 /** What «Сохранить» does for each choice: upload the file, or take the picture away and set (or clear) the icon and the colour. */
@@ -37,9 +45,9 @@ async function saveCover(course: CoverCourse, mode: Mode, file: File | null, pic
 }
 
 /** The big preview of the window: the chosen file, the stored picture, or the icon on its colour. */
-function CoverPreview({ course, mode, pick, chosenUrl, showStored }: { course: CoverCourse; mode: Mode; pick: { color: string | null; coverIcon: string | null }; chosenUrl: string | null; showStored: boolean }) {
+function CoverPreview({ course, mode, pick, chosen, showStored }: { course: CoverCourse; mode: Mode; pick: { color: string | null; coverIcon: string | null }; chosen: File | null; showStored: boolean }) {
   const shown = mode === 'auto' ? { color: course.color ?? null, coverIcon: null } : pick;
-  if (mode === 'image' && chosenUrl) return <img alt="" src={chosenUrl} style={{ width: '100%', height: 150, objectFit: 'cover', display: 'block' }} />;
+  if (mode === 'image' && chosen) return <ChosenPreview file={chosen} />;
   return <CourseCover color={shown.color} height={150} icon={shown.coverIcon} large picture={mode === 'image' && showStored ? { courseId: course.id, updatedAt: course.coverUpdatedAt } : undefined} />;
 }
 
@@ -79,7 +87,6 @@ export function CoverWindow({ course, onClose, onSaved }: { course: CoverCourse;
   const [dropped, setDropped] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const chosenUrl = useChosenPreview(file);
   const hasPicture = Boolean(course.coverUpdatedAt) && !dropped;
 
   function choose(next: File) {
@@ -111,7 +118,7 @@ export function CoverWindow({ course, onClose, onSaved }: { course: CoverCourse;
       title={t('learn.cover.title')}
       wide
     >
-      <div className="lr-covpv"><CoverPreview chosenUrl={chosenUrl} course={course} mode={mode} pick={pick} showStored={hasPicture} /></div>
+      <div className="lr-covpv"><CoverPreview chosen={file} course={course} mode={mode} pick={pick} showStored={hasPicture} /></div>
       <div style={{ margin: '14px 0' }}>
         <Segmented
           label={t('learn.cover.title')}

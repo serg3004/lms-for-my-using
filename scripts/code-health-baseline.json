@@ -34,7 +34,7 @@
     "apps/api/src/modules/auth/auth.service.ts": {"lines":1260,"params":6},
     "apps/api/src/modules/auth/badge.ts": {"complexity":16,"params":6},
     "apps/api/src/modules/auth/custom-role-access.ts": {"fnLines":69,"complexity":27},
-    "apps/api/src/modules/auth/permission-route-map.ts": {"lines":451},
+    "apps/api/src/modules/auth/permission-route-map.ts": {"lines":388},
     "apps/api/src/modules/auth/roles.guard.ts": {"complexity":16},
     "apps/api/src/modules/certificates/certificates.service.ts": {"lines":387,"fnLines":61},
     "apps/api/src/modules/checklists/checklist-analytics-summary.ts": {"fnLines":78,"complexity":28},

@@ -14,7 +14,7 @@ test('people: role filter and saved view, blocking, switching the area', async (
   await page.goto('/admin/users');
   await expect(page.getByRole('heading', { name: 'Пользователи' })).toBeVisible();
 
-  const role = page.getByLabel('Роль', { exact: true });
+  const role = page.getByRole('combobox', { name: 'Роль', exact: true });
   await role.selectOption('admin');
   await expect(role).toHaveValue('admin');
   const rows = page.getByRole('row').filter({ hasText: 'admin@demo.com' });

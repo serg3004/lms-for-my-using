@@ -101,6 +101,7 @@ describe('ManagerService getTeamSummary', () => {
       lastName: 'A',
       email: 'a@demo.com',
       activeCoursesCount: 1,
+      overdueCount: 1,
       completionPercent: 100,
       status: 'risk',
     });
@@ -110,6 +111,7 @@ describe('ManagerService getTeamSummary', () => {
       lastName: 'B',
       email: 'b@demo.com',
       activeCoursesCount: 1,
+      overdueCount: 0,
       completionPercent: 25,
       status: 'risk',
     });

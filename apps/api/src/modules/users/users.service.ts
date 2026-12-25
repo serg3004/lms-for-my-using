@@ -135,7 +135,7 @@ export class UsersService {
     const skip = (page - 1) * pageSize;
     const where = await this.listWhere(actor, search, status, extra);
     const [items, total] = await Promise.all([
-      this.prisma.user.findMany({ where, orderBy: { createdAt: 'desc' }, skip, take: pageSize, select: listSelect }),
+      this.prisma.user.findMany({ where, orderBy: [{ createdAt: extra.oldestFirst ? 'asc' : 'desc' }, { id: 'asc' }], skip, take: pageSize, select: listSelect }),
       this.prisma.user.count({ where }),
     ]);
     return { items: await this.withCustomFields(actor.organizationId, viewerOf(actor), items.map(withDepartment)), page, pageSize, total };

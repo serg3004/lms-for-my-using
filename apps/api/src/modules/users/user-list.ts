@@ -37,7 +37,7 @@ export const listSelect = {
 };
 
 /** Stage 28.4: the filters of the people list that need the database: role, department (with its sub-departments) and group; `field` is the custom-field filter. */
-export type UserListExtra = { role?: ListUsersQuery['role'] | undefined; departmentId?: string | undefined; groupId?: string | undefined; field?: { key: string; value: string } | undefined };
+export type UserListExtra = { role?: ListUsersQuery['role'] | undefined; departmentId?: string | undefined; groupId?: string | undefined; field?: { key: string; value: string } | undefined; oldestFirst?: boolean | undefined };
 
 /** The department and the departments below it (the tree is small: a plain walk over `parentId`). */
 export async function departmentWithChildren(prisma: PrismaService, organizationId: string, departmentId: string): Promise<string[]> {

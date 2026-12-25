@@ -34,10 +34,10 @@ export function AccountDialog({ onClose, onLogout, settingsHref }: { onClose: ()
     if (!isAdmin) return;
     let alive = true;
     const timer = setTimeout(() => {
-      void apiRequest<{ items: Row[] }>(`/users?page=1&pageSize=40${query ? `&search=${encodeURIComponent(query)}` : ''}`)
+      void apiRequest<{ items: Row[] }>(`/users?page=1&pageSize=40&order=oldest${query ? `&search=${encodeURIComponent(query)}` : ''}`)
         .then((page) => { if (alive) setPeople(page.items.map((row) => ({ id: row.id, email: row.email, firstName: row.firstName, lastName: row.lastName, roles: (row.memberships ?? []).map((member) => member.role) }))); })
         .catch(() => { if (alive) setPeople([]); });
-    }, 250);
+    }, query ? 250 : 0);
     return () => { alive = false; clearTimeout(timer); };
   }, [isAdmin, query]);
 

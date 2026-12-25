@@ -17,6 +17,8 @@ export const listUsersQuerySchema = paginationQuerySchema.extend({
   role: initialUserRoleSchema.optional(),
   departmentId: z.guid().optional(),
   groupId: z.guid().optional(),
+  /** The people who joined first come first (the account window lists them so); by default the newest come first. */
+  order: z.enum(['newest', 'oldest']).optional(),
 }).refine((query) => (query.fieldKey === undefined) === (query.fieldValue === undefined), { message: 'fieldKey and fieldValue go together', path: ['fieldKey'] });
 export type ListUsersQuery = z.infer<typeof listUsersQuerySchema>;
 

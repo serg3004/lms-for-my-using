@@ -36,6 +36,7 @@
 | `AssessmentsController` | Тесты / Assessments / Тесттер / 测验 |
 | `ChecklistFoldersController` | Папки чек-листов / Checklist folders / Чек-парақ қалталары / 检查表文件夹 |
 | `ChecklistsController` | Чек-листы и отчёты / Checklists and reports / Чек-парақтар мен есептер / 检查表与报表 |
+| `CourseCoverController` | Картинка-обложка курса / Course cover picture / Курс мұқабасының суреті / 课程封面图片 |
 | `CourseMaterialsController` | Материалы курсов / Course materials / Курс материалдары / 课程资料 |
 | `CoursesController` | Курсы / Courses / Курстар / 课程 |
 | `LibraryFoldersController` | Папки библиотеки / Library folders / Кітапхана қалталары / 资料库文件夹 |
