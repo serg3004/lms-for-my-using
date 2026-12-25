@@ -3,10 +3,10 @@ import type { Prisma } from '@prisma/client';
 
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
+import { itemAuthorsAndAssignments, refTitles, type RefType } from './project-item-lookups.js';
 
 export type ProjectActor = { id: string; organizationId: string; roles: string[] };
 type Role = 'owner' | 'editor' | 'assigner' | 'viewer';
-type RefType = 'course' | 'assessment' | 'checklist' | 'longread';
 
 const TRASH_LIMIT = 200;
 const RECENT_LIMIT = 30;
@@ -147,32 +147,19 @@ export class MaterialProjectsService {
 
   // ---- records ----
 
-  private async refTitles(organizationId: string, items: Array<{ refType: string | null; refId: string | null }>) {
-    const ids = (type: RefType) => [...new Set(items.filter((item) => item.refType === type && item.refId).map((item) => item.refId!))];
-    const where = (list: string[]) => ({ id: { in: list }, organizationId });
-    const [courses, assessments, checklists, longreads] = await Promise.all([
-      ids('course').length ? this.prisma.course.findMany({ where: { ...where(ids('course')), deletedAt: null }, select: { id: true, title: true } }) : [],
-      ids('assessment').length ? this.prisma.assessment.findMany({ where: { ...where(ids('assessment')), deletedAt: null }, select: { id: true, title: true } }) : [],
-      ids('checklist').length ? this.prisma.checklist.findMany({ where: { ...where(ids('checklist')), deletedAt: null }, select: { id: true, title: true } }) : [],
-      ids('longread').length ? this.prisma.longread.findMany({ where: { ...where(ids('longread')), deletedAt: null }, select: { id: true, title: true } }) : [],
-    ]);
-    const titles = new Map<string, string>();
-    for (const [type, rows] of [['course', courses], ['assessment', assessments], ['checklist', checklists], ['longread', longreads]] as const) {
-      for (const row of rows) titles.set(`${type}:${row.id}`, row.title);
-    }
-    return titles;
-  }
-
-  private async shape(actor: ProjectActor, rows: Array<{ id: string; projectId: string; parentId: string | null; kind: string; title: string; refType: string | null; refId: string | null; url: string | null; updatedAt: Date; deletedAt: Date | null }>, extra: Map<string, { projectName: string }> = new Map()) {
-    const titles = await this.refTitles(actor.organizationId, rows);
+  private async shape(actor: ProjectActor, rows: Array<{ id: string; projectId: string; parentId: string | null; kind: string; title: string; refType: string | null; refId: string | null; url: string | null; color: string | null; createdById: string | null; updatedAt: Date; deletedAt: Date | null }>, extra: Map<string, { projectName: string }> = new Map()) {
+    const titles = await refTitles(this.prisma, actor.organizationId, rows);
     const favorites = rows.length ? await this.prisma.materialProjectFavorite.findMany({ where: { userId: actor.id, itemId: { in: rows.map((row) => row.id) } }, select: { itemId: true } }) : [];
     const starred = new Set(favorites.map((row) => row.itemId));
+    const { authorName, assignedTo } = await itemAuthorsAndAssignments(this.prisma, actor.organizationId, rows);
     return rows.map((row) => ({
       id: row.id, projectId: row.projectId, projectName: extra.get(row.projectId)?.projectName ?? null, parentId: row.parentId, kind: row.kind,
       // The record shows the current title of the object it points at, so a renamed course is renamed here too.
       title: row.refType && row.refId ? (titles.get(`${row.refType}:${row.refId}`) ?? row.title) : row.title,
       refType: row.refType, refId: row.refId, missing: Boolean(row.refType && row.refId && !titles.has(`${row.refType}:${row.refId}`)),
-      url: row.url, updatedAt: row.updatedAt, deletedAt: row.deletedAt, favorite: starred.has(row.id),
+      url: row.url, color: row.color, updatedAt: row.updatedAt, deletedAt: row.deletedAt, favorite: starred.has(row.id),
+      author: row.createdById ? (authorName.get(row.createdById) ?? null) : null, authorId: row.createdById,
+      assignments: row.refType === 'course' && row.refId ? (assignedTo.get(row.refId) ?? 0) : null,
     }));
   }
 
@@ -206,12 +193,13 @@ export class MaterialProjectsService {
     const found = refType === 'course' ? await this.prisma.course.findFirst({ where, select: { title: true } })
       : refType === 'assessment' ? await this.prisma.assessment.findFirst({ where, select: { title: true } })
         : refType === 'checklist' ? await this.prisma.checklist.findFirst({ where, select: { title: true } })
-          : await this.prisma.longread.findFirst({ where, select: { title: true } });
+          : refType === 'material' ? await this.prisma.courseMaterial.findFirst({ where, select: { title: true } })
+            : await this.prisma.longread.findFirst({ where, select: { title: true } });
     if (!found) throw new BadRequestException('The object is not found in the library');
     return found.title;
   }
 
-  async createItem(actor: ProjectActor, projectId: string, input: { kind: string; title: string; parentId?: string | null; refType?: RefType; refId?: string; url?: string }) {
+  async createItem(actor: ProjectActor, projectId: string, input: { kind: string; title: string; parentId?: string | null; refType?: RefType; refId?: string; url?: string; color?: string }) {
     const { role } = await this.load(actor, projectId);
     this.needEditor(role);
     if (input.parentId) {
@@ -220,7 +208,7 @@ export class MaterialProjectsService {
     }
     const linked = input.refType && input.refId ? await this.checkRef(actor.organizationId, input.refType, input.refId) : null;
     const created = await this.prisma.materialProjectItem.create({
-      data: { projectId, parentId: input.parentId ?? null, kind: input.kind, title: linked ?? input.title, refType: input.refType ?? null, refId: input.refId ?? null, url: input.url ?? null, createdById: actor.id },
+      data: { projectId, parentId: input.parentId ?? null, kind: input.kind, title: linked ?? input.title, refType: input.refType ?? null, refId: input.refId ?? null, url: input.url ?? null, color: input.kind === 'folder' ? (input.color ?? null) : null, createdById: actor.id },
     });
     return (await this.shape(actor, [created]))[0]!;
   }

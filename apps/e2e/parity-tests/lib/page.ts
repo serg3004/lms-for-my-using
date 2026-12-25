@@ -106,6 +106,27 @@ export function areasOf(page: Page, selectors: string[]): Promise<Area[]> {
   })), selectors);
 }
 
+/**
+ * The page around an open window: four boxes that cover the screen except the window (a few pixels around it stay, for the shadow).
+ * The reference pictures of the windows were all taken over the dashboard, so what is blurred behind a window says nothing about the window itself.
+ */
+export function aroundWindow(page: Page): Promise<Area[]> {
+  return page.evaluate(() => {
+    const element = [...document.querySelectorAll('[role=dialog], dialog[open]')].find((item) => item.getBoundingClientRect().width > 1);
+    if (!element) return [];
+    const box = element.getBoundingClientRect();
+    const [width, height] = [window.innerWidth, window.innerHeight];
+    const pad = 6;
+    const [left, top, right, bottom] = [Math.max(0, box.x - pad), Math.max(0, box.y - pad), Math.min(width, box.right + pad), Math.min(height, box.bottom + pad)];
+    return [
+      { x: 0, y: 0, width, height: top },
+      { x: 0, y: bottom, width, height: height - bottom },
+      { x: 0, y: top, width: left, height: bottom - top },
+      { x: right, y: top, width: width - right, height: bottom - top },
+    ];
+  });
+}
+
 /** Share of 16 px squares whose brightness differs between the reference picture and the app picture (0 = same, 1 = nothing in common). Squares that touch a left-out area are not counted. */
 export async function pictureDistance(gridPage: Page, referenceFile: string, appPicture: Buffer, leftOut: Area[] = []): Promise<{ distance: number; where: string }> {
   const reference = readFileSync(referenceFile).toString('base64');

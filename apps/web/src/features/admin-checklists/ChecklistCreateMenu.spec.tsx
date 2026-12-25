@@ -25,7 +25,7 @@ describe('ChecklistCreateMenu (PR 409)', () => {
 
   it('has a "+" button named "Create" that opens a menu of a folder and a checklist', () => {
     const host = mount({ canCreateFolder: true });
-    expect(trigger(host).textContent).toBe('+Create');
+    expect(trigger(host).textContent).toBe('Create');
     expect(trigger(host).getAttribute('aria-expanded')).toBe('false');
     expect(items(host)).toHaveLength(0);
     act(() => trigger(host).click());

@@ -11,7 +11,7 @@ describe('course cover and lesson module (stage 27.5)', () => {
   });
 
   it('refuses a colour or an icon outside the lists', () => {
-    expect(() => createCourseSchema.parse({ ...base, color: 'red' })).toThrow();
+    expect(() => createCourseSchema.parse({ ...base, color: 'magenta' })).toThrow();
     expect(() => updateCourseSchema.parse({ coverIcon: 'rocket' })).toThrow();
   });
 

@@ -90,4 +90,22 @@ const longreadStore: LibraryItemStore = {
   },
 };
 
-export const LIBRARY_ITEM_STORES: Record<LibraryFolderScope, LibraryItemStore> = { course: courseStore, assignment: assignmentStore, material: materialStore, longread: longreadStore };
+/** Stage 28.3: the tasks (lessons) of the task list. */
+const lessonStore: LibraryItemStore = {
+  async counts(tx, organizationId) {
+    const rows = await tx.lesson.groupBy({ by: ['folderId'], where: { organizationId, deletedAt: null }, _count: { _all: true } });
+    return rows.map((row) => ({ folderId: row.folderId, count: row._count._all }));
+  },
+  find: (tx, organizationId, id) => tx.lesson.findFirst({ where: { id, organizationId, deletedAt: null }, select: { id: true, folderId: true } }),
+  async titlesIn(tx, organizationId, folderIds) {
+    return tx.lesson.findMany({ where: { organizationId, deletedAt: null, folderId: { in: folderIds } }, select: { id: true, title: true }, orderBy: { id: 'asc' } });
+  },
+  async setFolder(tx, organizationId, id, folderId) {
+    await tx.lesson.updateMany({ where: { id, organizationId, deletedAt: null }, data: { folderId } });
+  },
+  async unfile(tx, organizationId, folderIds) {
+    await tx.lesson.updateMany({ where: { organizationId, folderId: { in: folderIds } }, data: { folderId: null } });
+  },
+};
+
+export const LIBRARY_ITEM_STORES: Record<LibraryFolderScope, LibraryItemStore> = { course: courseStore, assignment: assignmentStore, material: materialStore, longread: longreadStore, lesson: lessonStore };

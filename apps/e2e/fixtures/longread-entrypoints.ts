@@ -13,6 +13,7 @@ export async function openLongreadEntrypoints(page: Page, options: { enabled?: b
     await page.route('**/api/v1/**', async (route) => {
       const path = new URL(route.request().url()).pathname.replace('/api/v1', '');
       const method = route.request().method();
+      const lessons = enabled ? [lesson] : [];
       if (options.role === 'manager' && path === '/auth/me') return route.fulfill({ json: { id: 'manager', organizationId: 'org', email: 'manager@example.invalid', firstName: 'Manager', roles: ['manager'], locale: options.locale ?? 'ru', timezone: 'UTC', status: 'active' } });
       if (path.endsWith('/features')) {
         if (method === 'PATCH') {
@@ -26,9 +27,10 @@ export async function openLongreadEntrypoints(page: Page, options: { enabled?: b
       if (path === `/courses/${longreadCourseId}`) return route.fulfill({ json: course });
       if (path === `/courses/${longreadCourseId}/lessons`) {
         if (method === 'POST') { writes.push(route.request().postDataJSON()); return route.fulfill({ json: lesson }); }
-        return route.fulfill({ json: enabled ? [lesson] : [] });
+        return route.fulfill({ json: lessons });
       }
-      if (path === '/lessons') return route.fulfill({ json: { items: enabled ? [lesson] : [], total: enabled ? 1 : 0 } });
+      if (path === '/lessons') return route.fulfill({ json: { items: lessons, page: 1, pageSize: 20, total: lessons.length, typeCounts: { all: lessons.length } } });
+      if (path === '/library-folders') return route.fulfill({ json: { folders: [], rootItemCount: 0, itemCount: 0 } });
       return route.fallback();
     });
   } });

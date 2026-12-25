@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { LineIcon } from './lineIcons.js';
 import { useTranslation } from 'react-i18next';
 
 import { getOrgStructureCounts, type OrgStructureCounts } from './api/org-structure-admin.js';
@@ -262,39 +263,21 @@ export function ConfirmDialog({
   }
 
   return (
-    <dialog aria-labelledby={titleId} className="admin-dialog" ref={ref} onClose={handleClose}>
-      <div className="admin-dialog__header">
+    <dialog aria-labelledby={titleId} className="ds-dialog ds-window" ref={ref} onClick={(event) => { if (event.target === event.currentTarget) onCancel(); }} onClose={handleClose}>
+      <header className="ds-window__head">
         <h2 id={titleId}>{title}</h2>
-        <button
-          aria-label={cancelLabel}
-          className="admin-dialog__close"
-          onClick={onCancel}
-          type="button"
-        >
-          ✕
-        </button>
+        <button aria-label={cancelLabel} className="ds-window__close" onClick={onCancel} type="button"><LineIcon name="x" size={18} /></button>
+      </header>
+      <div className="ds-window__body">
+        <p className="lr-msg">{message}</p>
       </div>
-      <div className="admin-form">
-        <p style={{ margin: 0, color: 'var(--color-text)' }}>{message}</p>
-        <div className="admin-form__actions">
-          <button className="admin-btn admin-btn--secondary" onClick={onCancel} type="button">
-            {cancelLabel}
-          </button>
-          {secondaryLabel && onSecondary && (
-            <button className="admin-btn admin-btn--secondary" onClick={onSecondary} type="button">
-              {secondaryLabel}
-            </button>
-          )}
-          <button
-            className={`admin-btn ${variant === 'danger' ? 'admin-btn--danger' : 'admin-btn--primary'}`}
-            onClick={onConfirm}
-            ref={confirmRef}
-            type="button"
-          >
-            {confirmLabel}
-          </button>
-        </div>
-      </div>
+      <footer className="ds-window__foot">
+        <button className="ds-button ds-button--secondary ds-button--md" onClick={onCancel} type="button">{cancelLabel}</button>
+        {secondaryLabel && onSecondary && (
+          <button className="ds-button ds-button--secondary ds-button--md" onClick={onSecondary} type="button">{secondaryLabel}</button>
+        )}
+        <button className={`ds-button ds-button--md ${variant === 'danger' ? 'ds-button--danger' : 'ds-button--primary'}`} onClick={onConfirm} ref={confirmRef} type="button">{confirmLabel}</button>
+      </footer>
     </dialog>
   );
 }

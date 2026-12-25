@@ -1,6 +1,6 @@
 import type { BrowserContext, Page } from '@playwright/test';
 import { knownDistance, settle, type Result } from './baseline.js';
-import { appliedTheme, applyTheme, areasOf, followSystem, measure, pageBackground, pictureDistance } from './page.js';
+import { appliedTheme, applyTheme, areasOf, aroundWindow, followSystem, measure, pageBackground, pictureDistance } from './page.js';
 import { layout, layoutSize, modes, snapshotOf, type Mode, type RefScreen } from './reference.js';
 
 // Check 2, appearance. For a page (or a window) that is open: no sideways scroll, the theme is applied, text not smaller than in the reference,
@@ -23,7 +23,7 @@ async function lookAt(page: Page, grid: Page, screen: RefScreen, size: number, m
   const file = snapshotOf(screen, size, mode);
   if (!file) return { gaps };
   await page.evaluate(() => document.fonts.ready);
-  const leftOut = await areasOf(page, syntheticAreas[screen.id] ?? []);
+  const leftOut = [...(await areasOf(page, syntheticAreas[screen.id] ?? [])), ...(screen.kind === 'dialog' ? await aroundWindow(page) : [])];
   const { distance, where } = await pictureDistance(grid, file, await page.screenshot({ animations: 'disabled', caret: 'hide' }), leftOut);
   if (distance > tolerance(screen)) gaps.push('картинка расходится с эталоном');
 

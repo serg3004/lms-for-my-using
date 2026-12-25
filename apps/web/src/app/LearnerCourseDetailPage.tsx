@@ -9,6 +9,7 @@ import { listProgress } from '../shared/api/progress.js';
 import type { CourseSummary, LessonSummary } from '../shared/api/types.js';
 import { useSession } from '../shared/session.js';
 import { PageState } from '../shared/ui.js';
+import { CourseLockWindow } from './learner-course/CourseLockWindow.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 
 type LearnerCourseDetailData = {
@@ -136,11 +137,7 @@ export function LearnerCourseDetailPage({ courseId }: { courseId: string }) {
         <span>{course.title}</span>
       </nav>
 
-      {closed ? <section className="ds-card" role="alert" style={{ padding: '20px 24px', marginBottom: 16 }}>
-        <h3 className="lcd-section-title">{t('courseDetail.lockedTitle', 'The course is closed for now')}</h3>
-        <p style={{ margin: '0 0 8px' }}>{t('courseDetail.lockedText', 'Pass these courses first:')}</p>
-        <ul style={{ margin: 0 }}>{lock.missing.map((item) => <li key={item.id}><a href={`/learn/courses/${encodeURIComponent(item.id)}`}>{item.title}</a></li>)}</ul>
-      </section> : null}
+      {closed ? <CourseLockWindow courseTitle={course.title} missing={lock.missing} /> : null}
 
       <section className="lcd-hero">
         <div className="lcd-hero__text">

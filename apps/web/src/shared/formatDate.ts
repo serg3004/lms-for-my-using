@@ -23,3 +23,8 @@ export function formatNullableDate(
 
   return formatDate(value, locale, options);
 }
+
+/** «04.11.2026»: the short numeric date of the lists (the order of day, month and year follows the language). */
+export function formatShortDate(value: string | Date, locale: string | undefined = i18next.resolvedLanguage ?? i18next.language ?? 'ru'): string {
+  return formatDate(value, locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
+}

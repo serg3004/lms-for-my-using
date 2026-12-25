@@ -78,6 +78,12 @@ export class CourseMaterialsController {
     return this.courseMaterialsService.listLibrary(request.currentUser!.organizationId, folderFilterOf(query));
   }
 
+  @Get('material-library/summary')
+  @Roles(...rolePolicies.courseMaterialsCreate)
+  materialLibrarySummary(@Req() request: AuthenticatedRequest) {
+    return this.courseMaterialsService.librarySummary(request.currentUser!.organizationId);
+  }
+
   @Post('material-library')
   @Roles(...rolePolicies.courseMaterialsCreate)
   createLibraryMaterial(@Body() body: unknown, @Req() request: AuthenticatedRequest) {

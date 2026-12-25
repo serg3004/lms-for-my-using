@@ -1,9 +1,11 @@
+import { LineIcon } from '../lineIcons.js';
 import type { ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 
 import { ContextMenu } from '../ContextMenu.js';
 import { ConfirmDialog, Menu } from '../ui.js';
 import { FolderDialog, MoveToFolderDialog } from './FolderDialogs.js';
+import { PlainDeleteWindow } from './PlainFolderWindows.js';
 import type { FolderLibrary } from './useFolderLibrary.js';
 import type { FolderLibraryAdapter, LibraryFolderLike, LibraryRow, Selectable } from './folderLibraryTypes.js';
 import { canAddSubfolder } from './folderTree.js';
@@ -18,11 +20,11 @@ type Props<Item extends Selectable, Folder extends LibraryFolderLike> = {
 export function FolderMenu<Item extends Selectable, Folder extends LibraryFolderLike>({ a, lib, t, row }: Props<Item, Folder> & { row: LibraryRow<Item, Folder> & { kind: 'folder' } }) {
   const folder = row.item;
   return <Menu align="end" buttonClassName="ds-button ds-button--secondary ds-button--sm"
-    label={<><span aria-hidden="true">⋮</span><span className="ui-visually-hidden">{t('admin.checklists.folders.actions', { name: folder.name })}</span></>}>
+    label={<><LineIcon name="more" size={20} /><span className="ui-visually-hidden">{lib.plain ? `${t('learn.folderActions')}: ${folder.name}` : t('admin.checklists.folders.actions', { name: folder.name })}</span></>}>
     <button type="button" role="menuitem" onClick={() => lib.setEdit({ kind: 'edit', folder })}>{t(a.text.settings)}</button>
-    <button type="button" role="menuitem" disabled={!canAddSubfolder(a.folders, folder.id)} onClick={() => lib.setEdit({ kind: 'create', parent: folder })}>{t('admin.checklists.contextMenu.newInside')}</button>
-    <button type="button" role="menuitem" onClick={() => lib.setMove([row])}>{t('admin.checklists.folders.moveOpen')}</button>
-    <button type="button" role="menuitem" onClick={() => void lib.previewDelete([row])}>{t('admin.checklists.folders.delete')}</button>
+    <button type="button" role="menuitem" disabled={!canAddSubfolder(a.folders, folder.id)} onClick={() => lib.setEdit({ kind: 'create', parent: folder })}>{t(lib.plain ? 'learn.menuNewInside' : 'admin.checklists.contextMenu.newInside')}</button>
+    <button type="button" role="menuitem" onClick={() => lib.setMove([row])}>{t(lib.plain ? 'learn.menuMoveFolder' : 'admin.checklists.folders.moveOpen')}</button>
+    <button type="button" role="menuitem" onClick={() => void lib.previewDelete([row])}>{t(lib.plain ? 'learn.menuDeleteFolder' : 'admin.checklists.folders.delete')}</button>
   </Menu>;
 }
 
@@ -81,13 +83,27 @@ export function FolderNotices<Item extends Selectable, Folder extends LibraryFol
   </>;
 }
 
+type MoveRows<Item extends Selectable, Folder extends LibraryFolderLike> = Array<LibraryRow<Item, Folder>> | null;
+
+/** The folder all the moved rows already lie in, or null (the top level) when they differ. */
+function sharedParent<Item extends Selectable, Folder extends LibraryFolderLike>(move: MoveRows<Item, Folder>): string | null {
+  const parents = (move ?? []).map((row) => row.kind === 'folder' ? row.item.parentId : row.item.folderId ?? null);
+  return parents.every((id) => id === parents[0]) ? parents[0] ?? null : null;
+}
+
+/** Stage 28.3: the words of the «Переместить» window of the reference (moving folders and moving items read differently). */
+function plainMoveTexts<Item extends Selectable, Folder extends LibraryFolderLike>(plain: FolderLibrary<Item, Folder>['plain'], move: MoveRows<Item, Folder>, t: TFunction) {
+  if (plain === undefined) return undefined;
+  if (move?.every((row) => row.kind === 'folder')) return { title: t('learn.moveFolderTitle'), label: t('learn.moveWhere'), noneLabel: t('learn.rootAll') };
+  return { title: t('learn.moveToFolderTitle'), label: t('learn.folderLabel'), noneLabel: t('learn.noFolder'), note: plain.moveNote?.(move?.length ?? 0) ?? null };
+}
+
 /** The folder window (create, rename, colour, who may see it), the "move to" window and the "delete?" question. */
 export function FolderLibraryDialogs<Item extends Selectable, Folder extends LibraryFolderLike>({ a, lib, t }: Props<Item, Folder>) {
   const { edit, move, deletion, busy } = lib;
-  const parents = move?.map((row) => row.kind === 'folder' ? row.item.parentId : row.item.folderId ?? null) ?? [];
   const everyFolder = deletion?.rows.every((row) => row.kind === 'folder');
   return <>
-    <FolderDialog target={edit} onClose={() => lib.setEdit(null)} colors access roleOptions={a.roleOptions} shareSearch={a.shareSearch} rootLabel={a.rootLabel} t={t}
+    <FolderDialog target={edit} onClose={() => lib.setEdit(null)} colors access plain={lib.plain !== undefined} plainColors={lib.plain?.colors !== false} roleOptions={a.roleOptions} shareSearch={a.shareSearch} rootLabel={a.rootLabel} t={t}
       onSubmit={async ({ name, color, visibleToStaff, accessRoles, sharedUsers }) => {
         if (!edit) return;
         try {
@@ -99,11 +115,14 @@ export function FolderLibraryDialogs<Item extends Selectable, Folder extends Lib
         } catch (failure) { throw new Error(lib.actionError(failure), { cause: failure }); }
       }} />
     <MoveToFolderDialog open={move !== null} count={move?.length ?? 0}
+      plain={plainMoveTexts(lib.plain, move, t)}
       title={t('admin.checklists.folders.moveOpen')} folders={a.folders}
-      currentFolderId={parents.every((id) => id === parents[0]) ? parents[0] ?? null : null}
+      currentFolderId={sharedParent(move)}
       excludeFolderIds={move?.flatMap((row) => row.kind === 'folder' ? [row.item.id] : []) ?? []} rootLabel={a.rootLabel} busy={busy}
       onMove={(parentId) => { if (move) void lib.run(move, { action: 'move', parentId }); }} onClose={() => { if (!busy) lib.setMove(null); }} t={t} />
-    <ConfirmDialog open={deletion !== null} title={t(a.canDeleteItems && !everyFolder ? 'admin.checklists.folders.delete' : 'admin.checklists.folders.deleteTitle')}
+    {lib.plain !== undefined && deletion !== null ? <PlainDeleteWindow busy={busy} message={deletion.message} onClose={() => lib.setDeletion(null)} onDelete={() => void lib.run(deletion.rows, { action: 'delete' })} t={t}
+      title={t(a.canDeleteItems && !everyFolder ? 'admin.checklists.folders.delete' : 'learn.deleteFolderTitle')} /> : null}
+    <ConfirmDialog open={deletion !== null && lib.plain === undefined} title={t(a.canDeleteItems && !everyFolder ? 'admin.checklists.folders.delete' : 'admin.checklists.folders.deleteTitle')}
       message={deletion?.message ?? ''} danger busy={busy}
       confirmLabel={t('admin.checklists.folders.delete')} cancelLabel={t('admin.checklists.cancel')}
       onConfirm={() => { if (deletion) void lib.run(deletion.rows, { action: 'delete' }); }} onCancel={() => { if (!busy) lib.setDeletion(null); }} />

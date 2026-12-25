@@ -31,6 +31,8 @@ export type CreateLessonInput = {
   type?: string;
   order?: number;
   sectionTitle?: string | null;
+  durationMinutes?: number | null;
+  folderId?: string | null;
   status?: string;
 };
 
@@ -40,6 +42,8 @@ export type UpdateLessonInput = {
   type?: string;
   order?: number;
   sectionTitle?: string | null;
+  durationMinutes?: number | null;
+  folderId?: string | null;
   status?: string;
 };
 
@@ -82,3 +86,21 @@ export function markLessonComplete(input: CreateLessonCompletionInput) {
 }
 
 export const markLessonCompleted = markLessonComplete;
+
+export type LessonQuery = { page?: number; pageSize?: number; q?: string; courseId?: string; status?: string; type?: string; folderId?: string };
+export type LessonList = PaginatedResponse<LessonWithCourseSummary> & { typeCounts: Record<string, number> };
+export type LessonBoard = { columns: { status: 'draft' | 'published' | 'archived'; total: number; items: LessonWithCourseSummary[] }[] };
+
+function queryOf(params: LessonQuery) {
+  const entries = Object.entries(params).filter(([, value]) => value !== undefined && value !== '').map(([key, value]) => [key, String(value)] as [string, string]);
+  return entries.length > 0 ? `?${new URLSearchParams(entries).toString()}` : '';
+}
+
+/** Stage 28.3: the task list with the server-side filters and the counters of the types. */
+export function listLessonPage(params: LessonQuery) {
+  return apiRequest<LessonList>(`/lessons${queryOf(params)}`);
+}
+
+export function getLessonBoard(params: Omit<LessonQuery, 'page' | 'pageSize'>) {
+  return apiRequest<LessonBoard>(`/lessons/board${queryOf(params)}`);
+}

@@ -38,7 +38,7 @@ describe('windows of an object', () => {
     const onClose = vi.fn();
     await render(<ObjectAccessDialog id="c1" onClose={onClose} title="Курс" type="course" />);
     expect(host?.textContent).toContain('Доступ к объекту');
-    expect(button('Всем с правом на раздел')?.getAttribute('aria-pressed')).toBe('true');
+    expect(button('Всем с правом на раздел')?.getAttribute('aria-selected')).toBe('true');
     await act(async () => button('Только выбранным')?.click());
     const search = host?.querySelector('input[type="text"]') as HTMLInputElement;
     await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(search, 'Ива'); search.dispatchEvent(new Event('input', { bubbles: true })); });

@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import { Route } from 'react-router-dom';
+import { Navigate, Route } from 'react-router-dom';
 
 const AdminAssessmentAnalyticsPage = lazy(() => import('../assessment-builder/AssessmentAnalyticsPage.js').then((m) => ({ default: m.AdminAssessmentAnalyticsPage })));
 const AdminAttemptReportPage = lazy(() => import('../../features/assessment-attempt-report/AttemptReportPage.js').then((m) => ({ default: m.AdminAttemptReportPage })));
@@ -97,9 +97,9 @@ export function AdminRoutes() {
     <Route path="/admin/longreads/:id" element={<LongreadEditorPage />} />
     <Route path="/admin/longreads/:id/analytics" element={<LongreadAnalyticsPage />} />
     <Route path="/admin/lessons" element={<AdminLessonsPage />} />
-    <Route path="/admin/materials" element={<AdminMaterialsPage />} />
+    <Route path="/admin/materials" element={<AdminMaterialLibraryPage />} /><Route path="/admin/course-materials" element={<AdminMaterialsPage />} />
     <Route path="/admin/material-projects" element={<AdminMaterialProjectsPage />} />
-    <Route path="/admin/material-library" element={<AdminMaterialLibraryPage />} />
+    <Route path="/admin/material-library" element={<Navigate replace to="/admin/materials" />} />
     <Route path="/admin/assessments/analytics" element={<AdminAssessmentAnalyticsPage />} />
     <Route path="/admin/assessments/analytics/:assessmentId" element={<AdminAssessmentAnalyticsPage />} />
     <Route path="/admin/assessments/attempts/:attemptId" element={<AdminAttemptReportPage />} />

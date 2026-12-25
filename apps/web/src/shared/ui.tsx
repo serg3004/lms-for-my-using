@@ -448,6 +448,8 @@ export type DataTableProps<T> = {
    * (e.g. a link in the primary cell) that does the same thing.
    */
   onRowClick?: (row: T) => void;
+  /** Stage 28.3: a row that shows one cell over the whole width (a folder row of the tasks list); it has no checkbox. */
+  fullRow?: (row: T) => ReactNode | undefined;
   /** PR 411: extra attributes and handlers of a row (focus, context menu, keys); they never replace the table's own. */
   rowProps?: (row: T) => HTMLAttributes<HTMLTableRowElement> & { [attribute: `data-${string}`]: string | undefined };
   /**
@@ -456,6 +458,33 @@ export type DataTableProps<T> = {
    */
   responsiveDetails: DataTableResponsiveDetails<T>;
 };
+
+type ExpandedRowProps<T> = {
+  row: T; columnSpan: number; expansion?: { render: (row: T) => ReactNode };
+  /** The columns shown as details on a narrow screen; null when there are none. */
+  responsiveColumns: Array<{ key: string; label: string; render: (row: T) => ReactNode }> | null;
+};
+
+/** The row under a table row: what the page puts there and, on a narrow screen, the columns that did not fit. */
+function ExpandedRow<T>({ row, columnSpan, expansion, responsiveColumns }: ExpandedRowProps<T>) {
+  return (
+    <tr className={`ds-data-table__expanded${expansion ? '' : ' ds-data-table__expanded--responsive'}`}>
+      <td colSpan={columnSpan}>
+        {expansion?.render(row)}
+        {responsiveColumns ? (
+          <dl className="ds-data-table__responsive-details">
+            {responsiveColumns.map((column) => (
+              <div key={column.key}>
+                <dt>{column.label}</dt>
+                <dd>{column.render(row)}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+      </td>
+    </tr>
+  );
+}
 
 export function DataTable<T>({
   label,
@@ -473,6 +502,7 @@ export function DataTable<T>({
   expansion,
   onRowClick,
   rowProps,
+  fullRow,
   responsiveDetails,
 }: DataTableProps<T>) {
   const [responsiveExpandedKeys, setResponsiveExpandedKeys] = useState<Set<string>>(new Set());
@@ -582,6 +612,10 @@ export function DataTable<T>({
               const key = keyExtractor(row);
               const selectable = selection?.isRowSelectable?.(row) !== false;
               const expanded = expansion?.expandedKeys.has(key) ?? responsiveExpandedKeys.has(key);
+              const whole = fullRow?.(row);
+              if (whole !== undefined) {
+                return [<tr {...rowProps?.(row)} className="ds-data-table__full" key={key}><td colSpan={columnSpan}>{whole}</td></tr>];
+              }
               return [
                 <tr
                   {...rowProps?.(row)}
@@ -620,23 +654,7 @@ export function DataTable<T>({
                   ) : null}
                   {columns.map((col) => <td data-align={col.align} data-priority={col.priority} key={col.key}>{col.render(row)}</td>)}
                 </tr>,
-                expanded ? (
-                  <tr className={`ds-data-table__expanded${expansion ? '' : ' ds-data-table__expanded--responsive'}`} key={`${key}-expanded`}>
-                    <td colSpan={columnSpan}>
-                      {expansion?.render(row)}
-                      {hasResponsiveDetails ? (
-                        <dl className="ds-data-table__responsive-details">
-                          {responsiveColumns.map((column) => (
-                            <div key={column.key}>
-                              <dt>{column.label}</dt>
-                              <dd>{column.render(row)}</dd>
-                            </div>
-                          ))}
-                        </dl>
-                      ) : null}
-                    </td>
-                  </tr>
-                ) : null,
+                expanded ? <ExpandedRow columnSpan={columnSpan} expansion={expansion} key={`${key}-expanded`} responsiveColumns={hasResponsiveDetails ? responsiveColumns : null} row={row} /> : null,
               ];
             })}
           </tbody>
@@ -725,25 +743,7 @@ export function Dialog({ open, onClose, labelledBy, describedBy, className, init
   </dialog>;
 }
 
-type ConfirmDialogProps = {
-  open: boolean; title: string; message: ReactNode; onConfirm: () => void; onCancel: () => void;
-  confirmLabel?: string; cancelLabel?: string; danger?: boolean; busy?: boolean;
-};
-
-export function ConfirmDialog({ open, title, message, onConfirm, onCancel, confirmLabel = 'Confirm', cancelLabel = 'Cancel', danger, busy }: ConfirmDialogProps) {
-  const cancelRef = useRef<HTMLButtonElement>(null);
-  const titleId = useId();
-  const messageId = useId();
-
-  return <Dialog describedBy={messageId} initialFocusRef={cancelRef} labelledBy={titleId} onClose={onCancel} open={open}>
-    <h2 id={titleId}>{title}</h2>
-    <div id={messageId}>{message}</div>
-    <div className="ds-dialog__actions">
-      <button className="ds-button ds-button--secondary ds-button--md" disabled={busy} onClick={onCancel} ref={cancelRef} type="button">{cancelLabel}</button>
-      <Button aria-busy={busy || undefined} disabled={busy} onClick={onConfirm} variant={danger ? 'danger' : 'primary'}>{confirmLabel}</Button>
-    </div>
-  </Dialog>;
-}
+export { ConfirmDialog } from './ConfirmDialog.js';
 
 // ── WizardDialog (multi-step modal shell, PR 295) ──────────────────────────────
 //

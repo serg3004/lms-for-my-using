@@ -1,10 +1,6 @@
 import type { PermissionActionKey } from '@lms/shared/permission-catalog';
 
-/**
- * PR 479: which catalog action(s) each role-protected endpoint of the seven areas needs. A route with two actions is open
- * to a holder of either one. The audit test (`permission-catalog.audit.spec.ts`) fails when a controller route is missing
- * here, when an action has no route, and when this table and `rolePolicies` disagree for any of the five built-in roles.
- */
+/** PR 479: the catalog action(s) each role-protected endpoint needs (two actions: a holder of either is let in); `permission-catalog.audit.spec.ts` checks the table. */
 export const permissionRouteMap: Readonly<Record<string, readonly PermissionActionKey[]>> = {
   'AssessmentAttemptsController.createAttempt': ['assessment.attempt.start'],
   'AssessmentAttemptsController.downloadAnalyticsExport': ['assessment.attempt.read'],
@@ -235,6 +231,7 @@ export const permissionRouteMap: Readonly<Record<string, readonly PermissionActi
   'CourseMaterialsController.disconnectMaterial': ['material.edit'],
   'CourseMaterialsController.getMaterialUsage': ['material.edit'],
   'CourseMaterialsController.listMaterialLibrary': ['material.edit'],
+  'CourseMaterialsController.materialLibrarySummary': ['material.edit'],
   'CourseMaterialsController.deleteCourseMaterial': ['material.edit'],
   'CourseMaterialsController.deleteMaterialFile': ['material.edit'],
   'CourseMaterialsController.getCourseMaterial': ['material.read'],
@@ -261,6 +258,7 @@ export const permissionRouteMap: Readonly<Record<string, readonly PermissionActi
   'LessonsController.createLesson': ['lesson.edit'],
   'LessonsController.deleteLesson': ['lesson.edit'],
   'LessonsController.getLesson': ['lesson.read'],
+  'LessonsController.lessonBoard': ['lesson.read.all'],
   'LessonsController.listAllLessons': ['lesson.read.all'],
   'LessonsController.listLessons': ['lesson.read'],
   'LessonsController.reorderLessons': ['lesson.edit'],

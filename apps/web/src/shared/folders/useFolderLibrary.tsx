@@ -8,7 +8,8 @@ import type { BulkOperation, BulkReport, FolderLibraryAdapter, LibraryFolderLike
 import { canAddSubfolder, childrenByParent, folderPath } from './folderTree.js';
 
 /** What the page header can ask of the library: the "+ Create → Folder" item opens the folder dialog owned here. */
-export type FolderLibraryActions = { createFolder: () => void };
+/** What a section can ask of its library from outside: a new folder, the «move» window for items of its own menus. */
+export type FolderLibraryActions = { createFolder: () => void; moveItems: (ids: string[]) => void };
 
 /** What the library keeps while it is open: the selection, the windows, the running action and its outcome. */
 function useLibraryState<Row, Folder extends LibraryFolderLike>() {
@@ -87,9 +88,10 @@ function useBulkActions<Item extends Selectable, Folder extends LibraryFolderLik
  * here once; each section describes its API, texts and rules in a `FolderLibraryAdapter`.
  */
 export function useFolderLibrary<Item extends Selectable, Folder extends LibraryFolderLike>(
-  a: FolderLibraryAdapter<Item, Folder>, items: Item[], showFolders: boolean, actionsRef: Ref<FolderLibraryActions> | undefined, t: TFunction,
+  a: FolderLibraryAdapter<Item, Folder>, items: Item[], showFolders: boolean, extras: { actionsRef?: Ref<FolderLibraryActions>; plain?: { moveNote?: (count: number) => string | null; colors?: boolean } }, t: TFunction,
 ) {
   type Row = LibraryRow<Item, Folder>;
+  const { actionsRef, plain } = extras;
   const state = useLibraryState<Row, Folder>();
   const actions = useBulkActions(a, items, t, state);
   const [selection, setSelection] = state.selection;
@@ -99,10 +101,14 @@ export function useFolderLibrary<Item extends Selectable, Folder extends Library
   const active = folders.find((folder) => folder.id === folderId) ?? null;
   useImperativeHandle(actionsRef, () => ({
     createFolder: () => { if (a.ready && !busy && canAddSubfolder(folders, folderId)) setEdit({ kind: 'create', parent: active }); },
-  }), [a.ready, busy, folders, folderId, active, setEdit]);
+    moveItems: (ids) => {
+      const picked = items.filter((item) => ids.includes(item.id) && a.movable(item));
+      if (a.ready && !busy && picked.length > 0) state.move[1](picked.map((item): Row => ({ kind: 'item', item })));
+    },
+  }), [a, busy, folders, folderId, active, setEdit, items, state.move]);
 
   const rows: Row[] = [
-    ...(showFolders ? (childrenByParent(folders).get(folderId) ?? []).map((item): Row => ({ kind: 'folder', item })) : []),
+    ...(showFolders ? (childrenByParent(folders, plain !== undefined).get(folderId) ?? []).map((item): Row => ({ kind: 'folder', item })) : []),
     ...items.map((item): Row => ({ kind: 'item', item })),
   ];
   const keyOf = (row: Row) => rowKey(a, row);
@@ -131,7 +137,7 @@ export function useFolderLibrary<Item extends Selectable, Folder extends Library
   }
 
   return {
-    ...actions, rows, keyOf, selectedKeys, actingRows, rowTrigger, rowProps, busy, menu: state.menu,
+    ...actions, plain, rows, keyOf, selectedKeys, actingRows, rowTrigger, rowProps, busy, menu: state.menu,
     error: state.error[0], report: state.report[0], edit: state.edit[0], move: state.move[0], deletion: state.deletion[0],
     setSelection: (keys: Set<string>) => setSelection({ scope: a.scopeKey, keys }),
     clearSelection: () => setSelection(null),

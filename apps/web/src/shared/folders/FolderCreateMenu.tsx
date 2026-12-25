@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { TFunction } from 'i18next';
 
+import { LineIcon } from '../lineIcons.js';
 import { Menu } from '../ui.js';
 
 /**
@@ -21,7 +22,7 @@ export function FolderCreateMenu({ canCreateFolder, onCreateFolder, onCreateItem
     <Menu
       align="end"
       buttonClassName="ds-button ds-button--primary ds-button--md checklist-create-button"
-      label={<><span aria-hidden="true">+</span><span style={{ marginInlineStart: 6 }}>{t('admin.checklists.createMenu.label', 'Create')}</span></>}
+      label={<><LineIcon name="plus" size={18} /><span>{t('admin.checklists.createMenu.label', 'Create')}</span><LineIcon name="chevronDown" size={16} /></>}
     >
       <button aria-describedby={canCreateFolder ? undefined : hintId} disabled={!canCreateFolder} onClick={onCreateFolder} role="menuitem" type="button">
         {t('admin.checklists.createMenu.folder', 'Folder…')}

@@ -21,6 +21,9 @@ export const createLessonSchema = z.object({
   order: z.number().int().min(0).default(0),
   /** Stage 27.5: the module of the lesson. */
   sectionTitle: z.string().trim().min(1).max(120).nullable().optional(),
+  /** Stage 28.3: minutes the task takes, and the folder of the task list it lies in. */
+  durationMinutes: z.number().int().min(1).max(600).nullable().optional(),
+  folderId: z.guid().nullable().optional(),
   status: lessonStatusSchema.default('draft'),
 });
 
@@ -38,6 +41,8 @@ export const updateLessonSchema = z
     type: lessonTypeSchema,
     order: z.number().int().min(0),
     sectionTitle: z.string().trim().min(1).max(120).nullable(),
+    durationMinutes: z.number().int().min(1).max(600).nullable(),
+    folderId: z.guid().nullable(),
     status: lessonStatusSchema,
   })
   .partial();
@@ -47,3 +52,15 @@ export const reorderLessonsSchema = z.object({
   lessonIds: z.array(z.guid()).min(1),
 });
 export type ReorderLessonsInput = z.infer<typeof reorderLessonsSchema>;
+
+/** Stage 28.3: the filters of the task list (search, course, status, type and the folder: `root` or an id). */
+export const lessonListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+  q: z.string().trim().max(120).optional(),
+  courseId: z.guid().optional(),
+  status: lessonStatusSchema.optional(),
+  type: lessonTypeSchema.optional(),
+  folderId: z.union([z.literal('root'), z.guid()]).optional(),
+});
+export type LessonListQuery = z.infer<typeof lessonListQuerySchema>;

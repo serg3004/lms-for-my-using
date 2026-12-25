@@ -8,7 +8,7 @@ html .admin-layout { grid-template-columns: 264px minmax(0, 1fr); }
 
 /* ── Sidebar ─────────────────────────────────────────────────────────────── */
 
-html .admin-sidebar { gap: 6px; padding: 18px 14px; font-size: 0.875rem; }
+html .admin-sidebar { gap: 6px; padding: 18px 14px; overflow-y: auto; font-size: 0.875rem; }
 html .admin-sidebar-header { gap: 12px; padding: 4px 8px 16px; border-bottom: 0; }
 html .admin-brand { gap: 12px; }
 html .admin-brand__logo { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #4f46e5, #9333ea); box-shadow: 0 8px 20px -8px #7c3aed; }
@@ -16,7 +16,8 @@ html .admin-brand__logo .shell-icon { width: 22px; height: 22px; }
 html .admin-brand__text { gap: 0; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.5; }
 html .admin-brand__role { color: var(--admin-sidebar-text-muted); font-size: 0.74rem; font-weight: 500; letter-spacing: 0; line-height: 1.5; }
 
-html .admin-nav { gap: 6px; margin: 0 -14px; padding: 0 14px; }
+/* As in the reference the whole sidebar scrolls (menu, storage and the account row together), not the menu alone. */
+html .admin-nav { flex: none; gap: 6px; margin: 0 -14px; padding: 0 14px; overflow: visible; }
 html .admin-nav-all { padding: 2px 10px 6px; color: var(--admin-sidebar-text-muted); font-size: 0.72rem; font-weight: 700; text-align: left; }
 html .admin-nav-all:hover { color: #fff; }
 html .admin-nav-section { margin: 0; }
@@ -57,6 +58,8 @@ html .admin-topheader { position: sticky; top: 0; z-index: 30; gap: 10px; justif
 .shell-btn:hover { border-color: var(--color-primary); background: var(--color-surface); color: var(--color-primary); text-decoration: none; }
 html .admin-breadcrumbs { flex: 0 1 auto; min-width: 0; color: var(--color-text); font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.5; }
 .admin-breadcrumbs li:not(:last-child) { display: none; }
+/* The reference title of a screen is 20 px (the generic breadcrumb rule makes the current page 24 px). */
+html .admin-breadcrumbs [aria-current="page"] { font-size: inherit; letter-spacing: inherit; }
 html .admin-topheader__actions { gap: 10px; margin-left: auto; }
 .admin-breadcrumbs ol { display: block; }
 .admin-topheader .lang-switcher__btn,
@@ -131,8 +134,9 @@ html .admin-header-actions, html .hm-actions { gap: 8px; }
   html .admin-topheader .shell-search { width: 24px; min-width: 0; height: 40px; min-height: 0; margin: 0 -3px; padding: 0; border: 0; background: none; }
   html .admin-topheader .shell-workspace { width: 30px; min-width: 0; height: 24px; min-height: 0; padding: 0; justify-content: center; }
   html .admin-topheader .shell-workspace svg { display: none; }
-  html .admin-breadcrumbs { flex: 0 1 auto; min-width: 0; overflow: hidden; font-size: 1.05rem; text-overflow: ellipsis; white-space: nowrap; }
-  html .admin-breadcrumbs ol { font-size: inherit; }
+  html .admin-breadcrumbs { flex: 0 1 auto; min-width: 35px; overflow: hidden; font-size: 1.05rem; text-overflow: ellipsis; white-space: nowrap; }
+  html .admin-breadcrumbs ol { overflow: hidden; font-size: inherit; text-overflow: ellipsis; }
+  html .admin-breadcrumbs li { display: inline; }
 }
 @media (max-width: 600px) {
   html .admin-topbar > div:first-child { flex: 1 0 100%; min-width: 0; }

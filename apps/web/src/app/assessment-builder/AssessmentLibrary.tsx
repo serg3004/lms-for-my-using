@@ -57,7 +57,7 @@ export function AssessmentLibrary({ actionsRef, list, columns, library, renderAc
   const folders = useMemo(() => library.data?.folders ?? [], [library.data]);
   const adapter = assessmentAdapter(list, library, folders);
   const showFolders = !list.filtering && list.folder !== 'all' && list.page.page === 1;
-  const lib = useFolderLibrary(adapter, list.page.items, showFolders, actionsRef, t);
+  const lib = useFolderLibrary(adapter, list.page.items, showFolders, { actionsRef }, t);
   const moveOf = (item: AssessmentListRow) => library.data && !lib.busy && !item.isLongreadExercise ? () => lib.setMove([{ kind: 'item', item }]) : undefined;
   const emptyMessage = list.loading || list.error ? '' : list.filtering ? t('admin.checklists.folders.notFound') : t('admin.assessmentBuilder.folders.empty');
 

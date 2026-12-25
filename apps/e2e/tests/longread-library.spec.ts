@@ -56,7 +56,7 @@ test('PR 637: the «⋯» menu copies, archives with a confirmation and restores
   await page.goto('/admin/longreads');
   const menu = () => page.locator('tr', { has: page.getByRole('link', { name: 'Охрана труда', exact: true }) }).getByRole('button', { name: /^Действия с лонгридом/ });
   await menu().click();
-  await expect(page.getByRole('menuitem')).toHaveText(['Аналитика', 'Назначить и ссылка', 'Подключить в курс', 'Копия', 'Доступ…', 'Обсуждение', 'История изменений', 'Обложка…', 'Сохранить как шаблон', 'В архив', 'Удалить']);
+  await expect(page.getByRole('menuitem')).toHaveText(['Аналитика', 'Назначить и ссылка', 'Подключить в курс', 'Копия', 'Доступ…', 'Комментарии', 'История изменений', 'Обложка…', 'Сохранить как шаблон', 'В архив', 'Удалить']);
   await page.getByRole('menuitem', { name: 'Копия' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'создана' })).toBeVisible();
   expect(calls.find((call) => call.path.endsWith('/copy'))?.body).toEqual({ title: 'Копия: Охрана труда' });

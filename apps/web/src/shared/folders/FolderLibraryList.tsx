@@ -17,6 +17,8 @@ type FolderListOptions<Item extends Selectable, Folder extends LibraryFolderLike
   /** The column that holds the name: a folder row shows its name and what is inside there. */
   nameColumnKey: string;
   folderContents: (folder: Folder) => string;
+  /** Stage 28.3: a folder row that keeps its name and what is inside on one line, as in the reference («Онбординг 4 элемента · Папка»). */
+  folderRowContents?: (folder: Folder) => string;
   selectAllLabel: string;
   itemRowLabel: (item: Item) => string;
   /** Stage 27: `cards` shows folders as tiles and items as the cards of `renderCard`, as in the reference. */
@@ -96,7 +98,17 @@ function Table<Item extends Selectable, Folder extends LibraryFolderLike>(props:
         collapseLabel: (row) => `${t('courses.details')}: ${rowTitle(a, row)}`,
       }}
       rowProps={lib.rowProps}
+      fullRow={options.folderRowContents ? (row) => row.kind === 'folder' ? (
+        <div className="lr-frow" onClick={(event) => { if (!(event.target as HTMLElement).closest('button, [role^="menuitem"]')) a.select(row.item.id); }}>
+          <FolderGlyph color={row.item.color} />
+          <button className="checklist-library__open" type="button" onClick={() => a.select(row.item.id)}>{row.item.name}</button>
+          <small className="lr-fmeta">{options.folderRowContents?.(row.item)}</small>
+          <span className="lr-sp" />
+          {a.ready ? <FolderMenu a={a} lib={lib} t={t} row={row} /> : null}
+        </div>
+      ) : undefined : undefined}
       selection={a.ready ? {
+        isRowSelectable: options.folderRowContents ? (row) => row.kind !== 'folder' : undefined,
         selectedKeys: lib.selectedKeys,
         onChange: lib.setSelection,
         selectedLabel: (count) => t('common.selectedCount', { count }),

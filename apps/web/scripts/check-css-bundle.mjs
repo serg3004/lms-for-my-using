@@ -59,7 +59,8 @@ const assetDirectory = new URL('../dist/assets/', import.meta.url);
 // Bumped 240 KiB -> 250 KiB in the look-fix PR: top bar menus, «Switch account» window, space cards and the dashboard as in the reference (owner approved).
 // Bumped 250 KiB -> 266 KiB in stage 28.2 (owner approved 2026-12-24): the dashboard, the unified dashboard, the shell as in the reference and the window frame (~8.6 KB over the budget
 // after the replaced dashboard rules and the repeated shell declarations were removed).
-const maximumCssBytes = 266 * 1024;
+// Bumped 266 KiB -> 288000 B in stage 28.3 (owner approved 2026-12-25): courses, tasks, materials, projects, certificates and their 20 windows as in the reference (~12.5 KB over the budget).
+const maximumCssBytes = 288_000;
 
 const cssAssets = (await readdir(assetDirectory)).filter((file) => file.endsWith('.css'));
 

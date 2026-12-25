@@ -1,6 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 
-import { paginationQuerySchema } from '../../common/pagination.schema.js';
 import { AuthGuard } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { OrganizationScope } from '../auth/public.js';
@@ -10,6 +9,7 @@ import { RolesGuard } from '../auth/public.js';
 import { CourseAccessGuard, CourseScope } from '../course-access/public.js';
 import {
   createLessonSchema,
+  lessonListQuerySchema,
   CreateLessonInput,
   reorderLessonsSchema,
   ReorderLessonsInput,
@@ -26,8 +26,13 @@ export class LessonsController {
   @Get('lessons')
   @Roles(...rolePolicies.lessonsReadAll)
   listAllLessons(@Query() query: unknown, @Req() request: AuthenticatedRequest) {
-    const { page, pageSize } = paginationQuerySchema.parse(query);
-    return this.lessonsService.listAllLessons(request.currentUser!.organizationId, page, pageSize);
+    return this.lessonsService.listAllLessons(request.currentUser!.organizationId, lessonListQuerySchema.parse(query));
+  }
+
+  @Get('lessons/board')
+  @Roles(...rolePolicies.lessonsReadAll)
+  lessonBoard(@Query() query: unknown, @Req() request: AuthenticatedRequest) {
+    return this.lessonsService.lessonBoard(request.currentUser!.organizationId, lessonListQuerySchema.parse(query));
   }
 
   @Get('courses/:courseId/lessons')

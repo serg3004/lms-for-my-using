@@ -46,7 +46,7 @@ export function ConnectLibraryMaterial({ courseId, lessons, connectedIds, onConn
     <section className="admin-form" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>{t('admin.materials.connect.title', 'Connect a material from the library')}</h2>
       {state === 'failed' ? <p className="admin-form__error" role="alert">{t('admin.materialLibrary.loadError', 'Unable to load the material library.')}</p>
-        : offered.length === 0 && library ? <p className="admin-form__hint">{t('admin.materials.connect.none', 'There are no library materials to connect.')} <a href="/admin/material-library">{t('admin.materialLibrary.title', 'Material library')}</a></p>
+        : offered.length === 0 && library ? <p className="admin-form__hint">{t('admin.materials.connect.none', 'There are no library materials to connect.')} <a href="/admin/materials">{t('admin.materialLibrary.title', 'Material library')}</a></p>
         : (
           <>
             <label htmlFor={`${id}-material`}>{t('admin.materials.connect.material', 'Material')}</label>

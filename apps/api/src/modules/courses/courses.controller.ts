@@ -20,6 +20,7 @@ import {
   setCoursePrerequisitesSchema,
 } from './courses.schemas.js';
 import { CoursePrerequisitesService } from '../course-prerequisites/public.js';
+import { CourseAssignmentStatsService } from './course-assignment-stats.service.js';
 import { CoursesService } from './courses.service.js';
 
 @Controller('courses')
@@ -29,17 +30,20 @@ export class CoursesController {
     private readonly coursesService: CoursesService,
     private readonly courseAccess: CourseAccessPolicy,
     private readonly prerequisites: CoursePrerequisitesService,
+    private readonly assignmentStats: CourseAssignmentStatsService,
   ) {}
 
   @Get()
   @Roles(...rolePolicies.coursesRead)
   @UseInterceptors(ObjectAccessListInterceptor)
   @ObjectAccessList('course')
-  listCourses(@Req() request: AuthenticatedRequest, @Query() query: unknown) {
+  async listCourses(@Req() request: AuthenticatedRequest, @Query() query: unknown) {
     const { page, pageSize } = paginationQuerySchema.parse(query);
     const user = request.currentUser!;
     const instructorId = this.courseAccess.isInstructorScoped(user) ? user.id : undefined;
-    return this.coursesService.listCourses(user.organizationId, page, pageSize, instructorId, isLearnerOnly(user.roles) && !isOrgWideGrant(user), folderFilterOf(query));
+    const wantsStats = typeof query === 'object' && query !== null && (query as Record<string, unknown>).stats === '1';
+    const listed = await this.coursesService.listCourses(user.organizationId, page, pageSize, instructorId, isLearnerOnly(user.roles) && !isOrgWideGrant(user), folderFilterOf(query));
+    return wantsStats ? { ...listed, items: await this.assignmentStats.attach(user.organizationId, listed.items) } : listed;
   }
 
   @Get('summary')

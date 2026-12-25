@@ -4,8 +4,8 @@ import { apiRequest } from '../apiClient.js';
 
 type ProjectRole = 'owner' | 'editor' | 'assigner' | 'viewer';
 export type MemberRole = Exclude<ProjectRole, 'owner'>;
-export type ItemKind = 'folder' | 'course' | 'path' | 'longread' | 'checklist' | 'test' | 'task' | 'link';
-export type RefType = 'course' | 'assessment' | 'checklist' | 'longread';
+export type ItemKind = 'folder' | 'course' | 'path' | 'longread' | 'checklist' | 'test' | 'task' | 'link' | 'material';
+export type RefType = 'course' | 'assessment' | 'checklist' | 'longread' | 'material';
 
 export type ProjectListItem = {
   id: string; name: string; orgAccess: 'none' | 'view'; role: ProjectRole;
@@ -15,7 +15,9 @@ type ProjectMember = { userId: string; name: string; email: string; role: Projec
 export type ProjectDetail = { id: string; name: string; orgAccess: 'none' | 'view'; role: ProjectRole; members: ProjectMember[] };
 export type ProjectItem = {
   id: string; projectId: string; projectName: string | null; parentId: string | null; kind: ItemKind; title: string;
-  refType: RefType | null; refId: string | null; missing: boolean; url: string | null; updatedAt: string; deletedAt: string | null; favorite: boolean;
+  refType: RefType | null; refId: string | null; missing: boolean; url: string | null; color: string | null; updatedAt: string; deletedAt: string | null; favorite: boolean;
+  /** Stage 28.3: who made the record and, for a course, to how many people it is assigned. */
+  author: string | null; authorId: string | null; assignments: number | null;
 };
 type ProjectItems = { items: ProjectItem[]; path: Array<{ id: string; title: string }> };
 export type MemberCandidate = { id: string; name: string; email: string };
@@ -40,7 +42,7 @@ export function listProjectItems(id: string, query: { parentId?: string | null; 
   else if (query.parentId) params.set('parentId', query.parentId);
   return apiRequest<ProjectItems>(`${base}/${encodeURIComponent(id)}/items${params.size ? `?${params}` : ''}`, { signal });
 }
-export type NewItem = { kind: ItemKind; title: string; parentId?: string | null; refType?: RefType; refId?: string; url?: string };
+export type NewItem = { kind: ItemKind; title: string; parentId?: string | null; refType?: RefType; refId?: string; url?: string; color?: string };
 export const createProjectItem = (id: string, input: NewItem) => apiRequest<ProjectItem>(`${base}/${encodeURIComponent(id)}/items`, json('POST', input));
 export const renameProjectItem = (id: string, itemId: string, title: string) => apiRequest<ProjectItem>(item(id, itemId), json('PATCH', { title }));
 export const deleteProjectItem = (id: string, itemId: string) => apiRequest<{ id: string }>(item(id, itemId), { method: 'DELETE' });

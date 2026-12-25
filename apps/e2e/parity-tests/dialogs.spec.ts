@@ -20,6 +20,7 @@ async function open(page: Page, opener: Opener): Promise<string | null> {
   for (const step of opener.steps) {
     if (!(await clickLabel(page, step))) return `нет кнопки «${typeof step === 'string' ? step : step.key}»`;
   }
+  await dialogOpen(page).waitFor({ state: 'visible', timeout: 3000 }).catch(() => undefined);
   if (!(await dialogOpen(page).isVisible().catch(() => false))) return 'окно не открылось';
 
   return null;
