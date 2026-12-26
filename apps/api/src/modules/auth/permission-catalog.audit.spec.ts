@@ -41,7 +41,7 @@ const outsideCatalog: Record<string, string> = {
   'material-projects/': 'projects of «Учебные материалы»: the role inside each project (owner, editor, assigner, viewer) decides, checked by the service; the screen itself lives in the administrator area',
   'memberships/': 'granting roles (including admin) is never delegated',
   'accounts/': 'spaces of the account stay with the administrator who is the account owner: the policy lets administrators in and the service lets only the owner act, and only inside their own account',
-  'workplaces/': 'QR codes of workplaces, the check map and its rules stay with the administrator; resolving a code is open to every signed-in role and only reads the caller\'s own organization',
+  'workplaces/': 'QR codes of workplaces and the rules of the check map stay with the administrator; reading the map follows the system roles of the checklist analytics; resolving a code is open to every signed-in role and only reads the caller\'s own organization',
   'notifications/': 'own notifications and own channels of the signed-in user; escalation rules, their log and a run stay with the administrator',
   'org-external-references/': 'organization structure stays with the administrator',
   'org-structure-admin/': 'organization structure stays with the administrator',

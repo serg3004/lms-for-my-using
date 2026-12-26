@@ -67,19 +67,38 @@ export class ProgressBucket {
   }
 }
 
-export const SORT_KEYS = ['name', 'assigned', 'passed', 'failed', 'inProgress', 'notStarted', 'overdue', 'percent', 'avgScore'] as const;
+export const SORT_KEYS = ['name', 'department', 'position', 'group', 'courseStatus', 'course', 'people', 'attempts', 'assigned', 'passed', 'failed', 'inProgress', 'notStarted', 'overdue', 'percent', 'avgScore'] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
 
-export type ProgressRow = ProgressCounts & { id: string; name: string; department?: string; position?: string; group?: string };
+/** `people` for departments and groups; `courseStatus` for courses; `course` and `attempts` for tests. */
+export type ProgressRow = ProgressCounts & {
+  id: string; name: string; department?: string; position?: string; group?: string;
+  people?: number; courseStatus?: string; course?: string; attempts?: number;
+};
 
 export function sortProgressRows(rows: ProgressRow[], key: SortKey, direction: 'asc' | 'desc'): ProgressRow[] {
   const sign = direction === 'asc' ? 1 : -1;
   return [...rows].sort((a, b) => {
-    if (key === 'name') return sign * a.name.localeCompare(b.name, 'ru') || a.id.localeCompare(b.id);
     const left = a[key] ?? -1;
     const right = b[key] ?? -1;
-    return sign * (left - right) || a.name.localeCompare(b.name, 'ru') || a.id.localeCompare(b.id);
+    const order = typeof left === 'number' && typeof right === 'number' ? left - right : String(left).localeCompare(String(right), 'ru');
+    return sign * order || a.name.localeCompare(b.name, 'ru') || a.id.localeCompare(b.id);
   });
+}
+
+type TestAttempt = { assessmentId: string; courseId: string | null; passed: boolean; percentage: number; assessment: { title: string } };
+
+/** «Тесты»: attempts, passed and failed ones, the share of passed and the average score of each test. */
+export function testSlice(attempts: TestAttempt[], courses: Map<string, string>, state?: ProgressState): ProgressRow[] {
+  const tests = new Map<string, { name: string; course: string; bucket: ProgressBucket }>();
+  for (const attempt of attempts) {
+    const test = tests.get(attempt.assessmentId) ?? { name: attempt.assessment.title, course: courses.get(attempt.courseId ?? '') ?? '—', bucket: new ProgressBucket() };
+    test.bucket.add(attempt.passed ? 'passed' : 'failed', attempt.percentage);
+    tests.set(attempt.assessmentId, test);
+  }
+  return [...tests]
+    .map(([id, test]) => ({ id, name: test.name, course: test.course, ...test.bucket.counts(), attempts: test.bucket.assigned }))
+    .filter((row) => !state || row[state] > 0);
 }
 
 /** Completed courses per day (up to 45 days) or per week (Monday) for the line of the dashboard. */

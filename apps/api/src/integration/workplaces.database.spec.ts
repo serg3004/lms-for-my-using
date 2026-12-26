@@ -60,6 +60,7 @@ describe('workplace QR codes and the check map (PostgreSQL, stage 27.18)', () =>
       await prisma.checklistInstance.deleteMany({ where });
       await prisma.checklistWorkplaceSettings.deleteMany({ where });
       await prisma.checklist.deleteMany({ where });
+      await prisma.checklistFolder.deleteMany({ where });
       await prisma.course.deleteMany({ where });
       await prisma.department.deleteMany({ where });
       await prisma.user.deleteMany({ where });
@@ -152,5 +153,20 @@ describe('workplace QR codes and the check map (PostgreSQL, stage 27.18)', () =>
     expect((await service.geoMap(org, admin, 30)).points.some((point) => point.sessionId === old.session)).toBe(false);
     expect((await service.geoMap(org, admin, 90)).points.some((point) => point.sessionId === old.session)).toBe(true);
     expect(await prisma.auditLog.count({ where: { organizationId: org, action: 'checklist_location.accessed' } })).toBe(before + 2);
+  });
+
+  it('shows a viewer other than the administrator only their part of the map (stage 28.6)', async () => {
+    const own = await check('Свой обход', 90, 43.2, 76.9);
+    const stranger = await user(org, 'Чужая команда');
+    const sessionsOf = async (viewer: { id: string; roles: ('manager' | 'mentor' | 'admin')[] }) =>
+      (await service.geoMap(org, viewer.id, 30, { ...viewer, organizationId: org })).points.map((point) => point.sessionId);
+    expect(await sessionsOf({ id: admin, roles: ['admin'] })).toContain(own.session);
+    // A manager without a team sees nothing; the person who ran the check sees its sheet.
+    expect(await sessionsOf({ id: stranger, roles: ['manager'] })).toEqual([]);
+    // The rule of the checklist analytics: a sheet of a closed folder is not for every mentor, but stays for who ran a check.
+    const folder = await prisma.checklistFolder.create({ data: { organizationId: org, name: 'Закрытая', createdBy: admin, visibleToStaff: false } });
+    await prisma.checklist.update({ where: { id: own.checklist }, data: { folderId: folder.id } });
+    expect(await sessionsOf({ id: stranger, roles: ['mentor'] })).not.toContain(own.session);
+    expect(await sessionsOf({ id: observer, roles: ['mentor'] })).toContain(own.session);
   });
 });

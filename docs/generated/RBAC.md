@@ -22,6 +22,7 @@ Permissions owner: `apps/api/src/modules/auth/roles.ts` (`rolePolicies`). Role e
 | `accountSpacesRead` | `admin` |
 | `adminDashboardRead` | `admin` |
 | `aiAsk` | `admin`, `manager`, `instructor`, `mentor`, `learner` |
+| `analyticsRead` | `admin`, `manager`, `instructor`, `mentor` |
 | `assessmentAnswerOptionsCreate` | `admin`, `instructor` |
 | `assessmentAnswerOptionsRead` | `admin`, `manager`, `instructor` |
 | `assessmentAnswerReview` | `admin`, `instructor`, `manager`, `mentor`, `learner` |
@@ -181,12 +182,13 @@ Owner: `packages/shared/src/permission-catalog.ts`; the route table is `apps/api
 | `assessment.option.edit` | tests | `own`, `organization` | yes | `assessment.option.read` | `assessmentAnswerOptionsCreate` | `admin`, `instructor` | 3 |
 | `assessment.answer.review` | tests | `organization` | yes | - | `assessmentAnswerReview` | `admin`, `instructor`, `manager`, `mentor`, `learner` | 3 |
 | `assessment.attempt.start` | tests | `own` | yes | - | `assessmentAttemptsCreate` | `admin`, `manager`, `instructor`, `learner` | 7 |
-| `report.summary.read` | reports | `team`, `department`, `organization` | yes | - | `reportsRead` | `admin`, `manager` | 1 |
+| `report.summary.read` | reports | `team`, `department`, `organization` | yes | - | `reportsRead` | `admin`, `manager` | 2 |
 | `report.team.read` | reports | `team`, `department` | yes | - | `managerTeamSummaryRead` | `admin`, `manager` | 2 |
 | `report.team.view` | reports | `team`, `department`, `organization` | yes | - | `teamSummaryView` | `admin`, `manager`, `instructor`, `mentor` | 1 |
-| `report.course.read` | reports | `team`, `department`, `organization` | yes | - | `courseAnalyticsRead` | `admin`, `manager`, `instructor` | 6 |
+| `report.course.read` | reports | `team`, `department`, `organization` | yes | - | `courseAnalyticsRead` | `admin`, `manager`, `instructor` | 12 |
 | `report.admin.dashboard.read` | reports | `organization` | yes | - | `adminDashboardRead` | `admin` | 22 |
 | `report.bi.read` | reports | `organization` | yes | - | `biSummaryRead` | `admin`, `manager`, `instructor`, `mentor` | 1 |
+| `report.analytics.read` | reports | `organization` | yes | - | `analyticsRead` | `admin`, `manager`, `instructor`, `mentor` | 4 |
 | `user.read` | users | `team`, `department`, `organization` | yes | - | `usersRead` | `admin`, `manager`, `instructor`, `mentor` | 2 |
 | `user.create` | users | `department`, `organization` | yes | `user.read` | `usersCreate` | `admin`, `manager` | 2 |
 | `user.import` | users | `department`, `organization` | yes | `user.read` | `usersImport` | `admin`, `manager` | 1 |

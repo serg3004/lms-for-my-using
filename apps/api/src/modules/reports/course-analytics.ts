@@ -11,6 +11,8 @@
  * - time is calendar time from the first action to completion, in minutes (not active reading time).
  */
 
+import type { Prisma, UserRole } from '@prisma/client';
+
 export type TestResult = 'passed' | 'failed' | 'pending' | 'no_test';
 
 export type AnalyticsAssignment = {
@@ -214,4 +216,13 @@ export function summarizeUser(rows: readonly CourseUserRow[]): UserSummary {
     avgPercent: average(rows.flatMap((row) => (row.testPercent === null ? [] : [row.testPercent]))),
     certificates: rows.filter((row) => row.certificate?.status === 'issued').length,
   };
+}
+
+/** The simple narrowings of the people of a read: one person, a role, a group. */
+export function personFilters(organizationId: string, query: { role?: UserRole; groupId?: string }, userId: string | undefined): Prisma.UserWhereInput[] {
+  return [
+    ...(userId ? [{ id: userId }] : []),
+    ...(query.role ? [{ memberships: { some: { organizationId, role: query.role } } }] : []),
+    ...(query.groupId ? [{ groupMemberships: { some: { organizationId, groupId: query.groupId, deletedAt: null } } }] : []),
+  ];
 }

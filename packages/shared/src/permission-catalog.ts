@@ -101,6 +101,7 @@ export const PERMISSION_ACTIONS = [
   action('report.course.read', 'reports', TEAM_UP, l('Видеть аналитику по курсам и пользователям', 'See course and user analytics', 'Курстар мен пайдаланушылар талдауын көру', '查看课程和用户分析')),
   action('report.admin.dashboard.read', 'reports', ORG, l('Видеть панель администратора', 'See the administrator dashboard', 'Әкімші тақтасын көру', '查看管理员面板')),
   action('report.bi.read', 'reports', ORG, l('Видеть общие цифры единого дашборда', 'See the totals of the unified dashboard', 'Бірыңғай тақтаның жалпы сандарын көру', '查看统一看板的总数')),
+  action('report.analytics.read', 'reports', ORG, l('Видеть аналитику обучения', 'See the learning analytics', 'Оқыту аналитикасын көру', '查看学习分析')),
   // Users
   action('user.read', 'users', TEAM_UP, l('Видеть пользователей', 'See users', 'Пайдаланушыларды көру', '查看用户')),
   action('user.create', 'users', ['department', 'organization'], l('Регистрировать пользователей', 'Register users', 'Пайдаланушыларды тіркеу', '注册用户'), ['user.read']),

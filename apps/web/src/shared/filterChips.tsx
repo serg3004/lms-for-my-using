@@ -23,6 +23,8 @@ type FilterChipsProps = {
   onClear?: () => void;
   /** Always-present controls placed in the same row (period, export…). */
   extra?: ReactNode;
+  /** The face of the «Add filter» button when it differs from the plain «+» one. */
+  addLabel?: ReactNode;
 };
 
 /**
@@ -30,12 +32,12 @@ type FilterChipsProps = {
  * filter is a chip with its own control and a remove button. The state lives with the caller (so a list can keep it in
  * the URL or in a saved view); this component only draws it and reports changes.
  */
-export function FilterChips({ filters, active, values, onAdd, onRemove, onChange, onClear, extra }: FilterChipsProps) {
+export function FilterChips({ filters, active, values, onAdd, onRemove, onChange, onClear, extra, addLabel }: FilterChipsProps) {
   const { t } = useTranslation();
   const available = filters.filter((filter) => !active.includes(filter.key));
   return (
     <div aria-label={t('common.filters.label', 'Filters')} className="filter-chips" role="group">
-      <Menu label={`+ ${t('common.filters.add', 'Add filter')}`}>
+      <Menu label={addLabel ?? `+ ${t('common.filters.add', 'Add filter')}`}>
         {available.length === 0
           ? <div className="filter-chips__none" role="presentation">{t('common.filters.none', 'All filters are in use')}</div>
           : available.map((filter) => (

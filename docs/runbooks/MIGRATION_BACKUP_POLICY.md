@@ -1226,3 +1226,7 @@ Apply `20261225130000_course_cover_image` before deploying the API. It only adds
 ## Practical work and hand-recorded progress migrations (stage 28.5)
 
 Apply `20261226100000_work_submissions` and `20261226100100_assignment_progress_percent` before deploying the API, in this order. The first creates the empty table `work_submissions` with its indexes and foreign keys, the second adds one nullable column `assignments.progress_percent`; no existing row is rewritten. On application rollback keep the table and the column: the previous API ignores them, and attached files stay in object storage under `work-submissions/`.
+
+## Dashboards and scheduled report mail migration (stage 28.6)
+
+Apply `20261227100000_analytics_boards` before deploying the API. It creates the empty table `analytics_boards` (one row per person of an organization, removed with the organization) and adds one nullable column `report_schedules.mail_to_id`; no existing row is rewritten. On application rollback keep the table and the column: the previous API ignores them.

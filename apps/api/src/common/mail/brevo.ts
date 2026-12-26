@@ -34,6 +34,7 @@ export async function sendBrevoEmail(email: ResendEmail): Promise<void> {
       to: [{ email: email.to }],
       subject: email.subject,
       textContent: email.text,
+      ...(email.attachments ? { attachment: email.attachments.map((file) => ({ name: file.filename, content: file.content.toString('base64') })) } : {}),
     }),
     signal: AbortSignal.timeout(5_000),
   });

@@ -327,8 +327,8 @@
   "admin": {
     "geoMap": {
       "title": "Check map",
-      "eyebrow": "Analytics",
-      "subtitle": "Where and when the checks were made: the place on the map, the distance from the workplace and the result.",
+      "eyebrow": "Management",
+      "subtitle": "Where and when people completed checklists: points on the map, the distance from the workplace and the result.",
       "loading": "Loading the map…",
       "loadError": "Unable to load the map. Try again later.",
       "empty": "No checks with a place for the chosen period and filters.",
@@ -369,20 +369,20 @@
       },
       "truncated": "Only the latest checks are shown. Narrow the period.",
       "mapTitle": "Where the checks were made",
-      "mapHint": "The ring around a workplace is the allowed distance ({{m}} m).",
+      "mapHint": "A sketch by coordinates. The ring around a workplace is the allowed zone ({{m}} m)",
       "legend": "Colours",
       "detailTitle": "Check",
       "pick": "Press a dot on the map or a row in the list to see where and when the check was made.",
-      "observer": "Conducted by",
+      "observer": "Checked by",
       "subject": "Employee",
       "when": "When",
       "result": "Result",
-      "place": "Place",
+      "place": "Location mark",
       "metres": "m",
       "distance": "From the workplace",
       "openBig": "Open on a big map",
-      "copy": "Copy the place",
-      "copied": "The place is copied.",
+      "copy": "Copy coordinates",
+      "copied": "Coordinates copied",
       "copyError": "Unable to copy.",
       "nothing": "Nothing found.",
       "rules": {
@@ -395,12 +395,31 @@
           "required": "Require the place: the check cannot be sent without it"
         },
         "radius": "Allowed distance from the workplace, m",
-        "radiusHint": "A check made farther than this is marked red on the map.",
-        "photoHint": "A check cannot be sent until at least one photo is attached to it.",
+        "radiusHint": "Checks farther than this are marked red and go into the “Out of the zone” report.",
+        "photoHint": "A time-stamped photo is attached to the check.",
         "photo": "Ask for a photo on the spot",
         "radiusError": "Enter a whole number of metres from 10 to 5000.",
         "saveError": "Unable to save the rules. Try again.",
-        "save": "Save"
+        "save": "Save",
+        "done": "Done",
+        "record": "Record the location when a checklist is sent",
+        "recordHint": "Coordinates come from the phone of the person. Without permission the checklist cannot be sent."
+      },
+      "accuracy": "accuracy ±{{m}} m",
+      "csvTitle": "Checks on the map",
+      "cityLabel": "City",
+      "allCities": "All cities",
+      "city": {
+        "almaty": "Almaty",
+        "astana": "Astana",
+        "shymkent": "Shymkent",
+        "karaganda": "Karaganda",
+        "aktau": "Aktau",
+        "atyrau": "Atyrau",
+        "pavlodar": "Pavlodar",
+        "kostanay": "Kostanay",
+        "aktobe": "Aktobe",
+        "semey": "Semey"
       }
     },
     "workplaces": {
@@ -599,7 +618,7 @@
       "actionsFor": "Actions: {{name}}",
       "allDepartments": "All departments",
       "by": "Who",
-      "bySchedule": "On schedule",
+      "bySchedule": "Schedule",
       "column": {
         "assigned": "Assigned"
       },
@@ -610,29 +629,30 @@
       "downloadCsv": "Download CSV",
       "downloadXlsx": "Download Excel",
       "edit": "Edit",
-      "emptyMessage": "Change the period or the filters.",
-      "emptyTitle": "No data for this view",
+      "emptyMessage": "Try changing the filters or choosing another period.",
+      "emptyTitle": "Nothing found",
       "enabled": "The schedule is on",
       "enabledFor": "Schedule is on: {{name}}",
       "export": "Export",
       "exportError": "Unable to make the file. Narrow the period or the filters and try again.",
       "exported": "The file is ready: {{count}} rows.",
-      "eyebrow": "Analytics",
+      "eyebrow": "Management",
       "filter": {
         "course": "Course",
         "department": "Department",
         "group": "Group",
-        "state": "Result"
+        "state": "Completion status",
+        "role": "Role"
       },
-      "format": "File",
+      "format": "Format",
       "frequency": "How often",
       "frequencyOption": {
         "daily": "Every day",
         "weekly": "Every Monday",
         "monthly": "On the 1st of the month"
       },
-      "historyEmpty": "No reports yet",
-      "historyEmptyMessage": "Made and scheduled reports will appear here.",
+      "historyEmpty": "The history is empty",
+      "historyEmptyMessage": "Generated reports will appear here.",
       "how": "How",
       "kind": "Report",
       "kindProgress": "Progress analysis",
@@ -660,11 +680,16 @@
         "30": "30 days",
         "90": "90 days",
         "365": "Year",
-        "custom": "Own period"
+        "custom": "Own period",
+        "week": "This week",
+        "pweek": "Last week",
+        "month": "This month",
+        "pmonth": "Last month",
+        "year": "This year"
       },
       "prev": "← Prev",
       "previewTruncated": "Only the first rows are shown. The file holds all of them (up to 5000).",
-      "ranNow": "Done: {{count}} rows. The notification is sent; see the «History» tab.",
+      "ranNow": "Sent: {{count}} rows.",
       "recipients": "Who gets the notification",
       "recipientsHint": "You always get it too.",
       "rename": "Rename",
@@ -679,16 +704,16 @@
       "saveViewTitle": "Save this view",
       "saved": "The view is saved. Find it on the «Saved» tab.",
       "savedEmpty": "Nothing saved yet",
-      "savedEmptyMessage": "Save a view on the «Progress» tab or a ready report: it will appear here.",
+      "savedEmptyMessage": "Make a report and press “Save report” to return to it later.",
       "schedule": "Send on schedule",
       "scheduleEdit": "Edit schedule",
       "scheduleError": "Unable to save the schedule.",
       "scheduleHint": "On schedule the report is made and the chosen people get a notification with a link to the history, where the file can be downloaded.",
       "scheduleNameRequired": "Give the schedule a name.",
       "scheduleNew": "New schedule",
-      "scheduled": "The schedule is created. See it on the «Schedule» tab.",
+      "scheduled": "Schedule created",
       "schedulesEmpty": "No schedules yet",
-      "schedulesEmptyMessage": "Open a report and press «Send on schedule».",
+      "schedulesEmptyMessage": "Press “New schedule” to get a report by email.",
       "search": "Search",
       "searchPlaceholder": "Name",
       "sessionExpired": "Your session expired. Sign in again.",
@@ -699,17 +724,17 @@
         "notStarted": "Not started",
         "overdue": "Overdue"
       },
-      "subtitle": "Progress by slices, ready reports, saved views, schedule and history of files.",
+      "subtitle": "Make reports on users, courses, tests, materials and the whole organisation. Download them and set up sending on a schedule.",
       "tab": {
-        "progress": "Progress",
+        "progress": "Progress analysis",
         "templates": "Ready reports",
         "saved": "Saved",
         "schedules": "Schedule",
-        "history": "History",
+        "history": "Export history",
         "map": "On the map"
       },
       "tabsLabel": "Report sections",
-      "templateSearch": "Name of a report",
+      "templateSearch": "Find a report",
       "templatesEmpty": "No such report",
       "templatesEmptyMessage": "Try another word.",
       "templatesError": "Unable to load the report templates.",
@@ -719,12 +744,96 @@
       "updated": "Changed",
       "when": "When",
       "dimension": {
-        "users": "Employees",
+        "users": "Learners",
         "departments": "Departments",
         "groups": "Groups",
         "courses": "Courses",
         "tests": "Tests"
-      }
+      },
+      "startDate": "Start date",
+      "startPeriod": {
+        "30": "Last 30 days",
+        "90": "Last 90 days",
+        "week": "This week",
+        "pweek": "Last week",
+        "month": "This month",
+        "pmonth": "Last month",
+        "year": "This year",
+        "custom": "Custom period",
+        "all": "All time"
+      },
+      "status": {
+        "passed": "Passed",
+        "failed": "Failed",
+        "inProgress": "In progress",
+        "notStarted": "Not started",
+        "overdue": "Overdue"
+      },
+      "exportCsv": "Export to CSV",
+      "exportXlsx": "Export to Excel",
+      "reset": "Reset",
+      "filtersReset": "Filters reset",
+      "savedViews": "Saved views:",
+      "deleteView": "Delete view: {{name}}",
+      "viewHint": "The slice, the period and all filters are saved.",
+      "viewNameRequired": "Enter a name for the view",
+      "viewSaved": "View saved",
+      "range": "{{from}}–{{to}} of {{total}}",
+      "rowsPerPage": "Rows per page",
+      "perPage": "{{n}} per page",
+      "prevPage": "Previous",
+      "nextPage": "Next",
+      "columnsTitle": "Table columns",
+      "done": "Done",
+      "make": "Generate",
+      "saveReport": "Save report",
+      "reportName": "Report name",
+      "reportNameRequired": "Enter a report name",
+      "reportSaved": "Report saved",
+      "willHold": "The report will hold {{rows}} and {{columns}}.",
+      "noColumns": "Choose at least one column and the dates of the period.",
+      "copyTable": "Copy table",
+      "copied": "Table copied",
+      "copyFailed": "Could not copy",
+      "downloadAs": "Download {{format}}",
+      "madeAt": "Generated {{at}}",
+      "noData": "No data for the report",
+      "noDataHint": "Change the period or the filter.",
+      "colWhen": "When",
+      "colTo": "To",
+      "colOn": "On",
+      "sendNow": "Send now",
+      "sendTime": {
+        "daily": "Every day, 09:00",
+        "weekly": "Mondays, 09:00",
+        "monthly": "On the 1st, 09:00"
+      },
+      "sendWhen": "When to send",
+      "toEmail": "To (email)",
+      "create": "Create",
+      "badEmail": "Enter a valid email",
+      "noUser": "There is no active person with this email in the organisation.",
+      "scheduleOn": "Schedule turned on",
+      "scheduleOff": "Schedule turned off",
+      "deleted": "Deleted",
+      "alsoNotify": "Who else gets a notification",
+      "repeat": "Repeat",
+      "assignmentCount_one": "{{count}} assignment",
+      "assignmentCount_other": "{{count}} assignments",
+      "columnCount_one": "{{count}} column",
+      "columnCount_other": "{{count}} columns",
+      "rowCount_one": "{{count}} row",
+      "rowCount_other": "{{count}} rows",
+      "firstRows_one": "The first 15 of {{count}} rows are shown. The file holds all of them.",
+      "firstRows_other": "The first 15 of {{count}} rows are shown. The file holds all of them.",
+      "assignmentCount_few": "{{count}} assignments",
+      "assignmentCount_many": "{{count}} assignments",
+      "columnCount_few": "{{count}} columns",
+      "columnCount_many": "{{count}} columns",
+      "rowCount_few": "{{count}} rows",
+      "rowCount_many": "{{count}} rows",
+      "firstRows_few": "The first 15 of {{count}} rows are shown. The file holds all of them.",
+      "firstRows_many": "The first 15 of {{count}} rows are shown. The file holds all of them."
     },
     "analyticsPage": {
       "allCourses": "All courses",
@@ -901,6 +1010,26 @@
         "title": "Learning map",
         "hint": "Average progress: department × course. The darker, the better.",
         "empty": "The map appears when courses are assigned to employees."
+      },
+      "summary": {
+        "title": "Learning report",
+        "lead": "Summary as of {{date}}. Copy the table and paste it into Excel or Google Sheets.",
+        "metric": "Measure",
+        "value": "Value",
+        "users": "Users",
+        "published": "Courses published",
+        "ofTotal": "{{published}} of {{total}}",
+        "completion": "Learning completion",
+        "certificates": "Certificates issued",
+        "course": "Course",
+        "assigned": "Assigned",
+        "finished": "Completed",
+        "score": "Average score",
+        "copy": "Copy table",
+        "copied": "Table copied",
+        "copyFailed": "Could not copy",
+        "loading": "Loading…",
+        "error": "Could not collect the summary."
       }
     },
     "bi": {
@@ -1045,8 +1174,18 @@
       "pickerEmpty": "Nothing found in the library."
     },
     "reviews": {
-      "tab": { "pending": "Waiting for review", "reviewed": "Reviewed" },
-      "source": { "all": "All sources", "assessment": "Test answer", "checklist": "Checklist", "assessmentPlural": "Test answers", "checklistPlural": "Checklists", "workPlural": "Practical works" },
+      "tab": {
+        "pending": "Waiting for review",
+        "reviewed": "Reviewed"
+      },
+      "source": {
+        "all": "All sources",
+        "assessment": "Test answer",
+        "checklist": "Checklist",
+        "assessmentPlural": "Test answers",
+        "checklistPlural": "Checklists",
+        "workPlural": "Practical works"
+      },
       "eyebrow": "Management",
       "title": "Review of works",
       "subtitle": "Practical tasks, photos and workplace checks that wait for your decision.",
@@ -1473,37 +1612,37 @@
       "loadError": "Unable to load the conditions.",
       "saveError": "Unable to save the conditions."
     },
-      "longreadAssign": {
-        "open": "Assign and link",
-        "title": "Assign: {{title}}",
-        "target": "Assign to",
-        "user": "Employee",
-        "group": "Group",
-        "department": "Department with sub-departments",
-        "recipient": "Recipient",
-        "choose": "Choose",
-        "due": "Due",
-        "dueLabel": "due {{date}}",
-        "assign": "Assign",
-        "assigned": "Assigned to employees: {{count}}",
-        "who": "Assigned to",
-        "nobody": "Nobody has it yet.",
-        "status": {
-          "not_started": "not started",
-          "in_progress": "reading",
-          "completed": "finished"
-        },
-        "linkTitle": "Link and QR code",
-        "linkHint": "An employee opens the link after signing in and reads the longread on their own. A new link revokes the old one.",
-        "linkActive": "A link is active now.",
-        "rotate": "Create a new link",
-        "revoke": "Revoke the link",
-        "link": "Longread link",
-        "qr": "Download QR code",
-        "linkReady": "The new link is ready. Earlier links are revoked.",
-        "linkRevoked": "The link is revoked.",
-        "error": "Unable to complete the action on the longread."
+    "longreadAssign": {
+      "open": "Assign and link",
+      "title": "Assign: {{title}}",
+      "target": "Assign to",
+      "user": "Employee",
+      "group": "Group",
+      "department": "Department with sub-departments",
+      "recipient": "Recipient",
+      "choose": "Choose",
+      "due": "Due",
+      "dueLabel": "due {{date}}",
+      "assign": "Assign",
+      "assigned": "Assigned to employees: {{count}}",
+      "who": "Assigned to",
+      "nobody": "Nobody has it yet.",
+      "status": {
+        "not_started": "not started",
+        "in_progress": "reading",
+        "completed": "finished"
       },
+      "linkTitle": "Link and QR code",
+      "linkHint": "An employee opens the link after signing in and reads the longread on their own. A new link revokes the old one.",
+      "linkActive": "A link is active now.",
+      "rotate": "Create a new link",
+      "revoke": "Revoke the link",
+      "link": "Longread link",
+      "qr": "Download QR code",
+      "linkReady": "The new link is ready. Earlier links are revoked.",
+      "linkRevoked": "The link is revoked.",
+      "error": "Unable to complete the action on the longread."
+    },
     "longreadList": {
       "tabs": {
         "library": "Longreads",
@@ -1762,7 +1901,9 @@
         "courses": "Courses",
         "analytics": "Analytics"
       },
-      "createMenu": { "course": "Course" },
+      "createMenu": {
+        "course": "Course"
+      },
       "eyebrow": "Learning content",
       "title": "Courses",
       "builder": "Builder",
@@ -2116,12 +2257,15 @@
         "moveDown": "Move item {{number}} down",
         "copyQuestion": "Duplicate question",
         "fromQuestion": "From this question",
-        "marker": { "manual": "manual grading", "material": "material" },
+        "marker": {
+          "manual": "manual grading",
+          "material": "material"
+        },
         "questionMaterial": "Question material",
         "settingsMain": "Main",
         "duplicate": "Duplicate",
-          "moreActions": "More actions",
-          "cardGeneral": "General",
+        "moreActions": "More actions",
+        "cardGeneral": "General",
         "cardParams": "Parameters",
         "settingsRun": "Taking the test",
         "settingsExtra": "Additional",
@@ -2156,8 +2300,18 @@
         "deleteRow": "Delete row",
         "byLink": "Insert by link",
         "extras": "More: points and feedback",
-        "hints": {"points": "How many points the employee gets for a fully correct answer.", "scoring": "\"All or nothing\": points only for a fully correct answer. \"Proportional\": part of the points for each correct choice.", "correctFeedback": "Shown after a correct answer when feedback is on in the test settings.", "incorrectFeedback": "Shown after a wrong answer, for example with a hint where to find the right one."},
-        "sample": {"title": "What the employee sees", "picture": "Picture", "yourAnswer": "Your answer", "zones": "Areas on the picture: {{zones}}, objects: {{objects}}"},
+        "hints": {
+          "points": "How many points the employee gets for a fully correct answer.",
+          "scoring": "\"All or nothing\": points only for a fully correct answer. \"Proportional\": part of the points for each correct choice.",
+          "correctFeedback": "Shown after a correct answer when feedback is on in the test settings.",
+          "incorrectFeedback": "Shown after a wrong answer, for example with a hint where to find the right one."
+        },
+        "sample": {
+          "title": "What the employee sees",
+          "picture": "Picture",
+          "yourAnswer": "Your answer",
+          "zones": "Areas on the picture: {{zones}}, objects: {{objects}}"
+        },
         "questionNumber": "Question {{number}}",
         "emptyText": "Enter the text of question {{number}}.",
         "emptyTextShort": "The question has no text",
@@ -2165,7 +2319,20 @@
         "optionExtras": "Image and material",
         "optionShort": "Option",
         "newQuestion": "New question",
-        "typeHint": {"single_choice": "Pick one correct option", "multiple_choice": "Mark all correct options", "true_false": "A statement answered with true or false", "matching": "Connect pairs: a term and its description", "ordering": "Put the steps in the right order", "fill_blank": "Type words into the gaps of a text", "short_answer": "Type a word or a number, can be checked by a person", "image_drop": "Drag markers to the right places on a picture", "card_sort": "Sort cards into groups", "survey_text": "The employee answers in their own words", "likert": "Five options from \"strongly disagree\" to \"strongly agree\"", "bank": "Pick a ready question from the bank"},
+        "typeHint": {
+          "single_choice": "Pick one correct option",
+          "multiple_choice": "Mark all correct options",
+          "true_false": "A statement answered with true or false",
+          "matching": "Connect pairs: a term and its description",
+          "ordering": "Put the steps in the right order",
+          "fill_blank": "Type words into the gaps of a text",
+          "short_answer": "Type a word or a number, can be checked by a person",
+          "image_drop": "Drag markers to the right places on a picture",
+          "card_sort": "Sort cards into groups",
+          "survey_text": "The employee answers in their own words",
+          "likert": "Five options from \"strongly disagree\" to \"strongly agree\"",
+          "bank": "Pick a ready question from the bank"
+        },
         "invalidQuestions": "Check the points of every question and fill in all options.",
         "more": "More",
         "savedAt": "last saved at {{time}}",
@@ -2366,7 +2533,9 @@
       }
     },
     "assignments": {
-      "createMenu": { "assignment": "Assignment" },
+      "createMenu": {
+        "assignment": "Assignment"
+      },
       "eyebrow": "Learning",
       "sessionExpired": "Your session expired. Sign in again.",
       "loadError": "Unable to load assignment management data.",
@@ -2981,7 +3150,11 @@
         "shareAdd": "Add: {{name}}",
         "rolesTitle": "Or only these roles",
         "rolesBadge": "Opened to roles: {{roles}}",
-        "roles": { "manager": "Manager", "instructor": "Instructor", "mentor": "Mentor" },
+        "roles": {
+          "manager": "Manager",
+          "instructor": "Instructor",
+          "mentor": "Mentor"
+        },
         "sharedBadge": "Opened to employees: {{count}}",
         "save": "Save",
         "moveTitle": "Move {{count}} checklist(s) to a folder",
@@ -3125,7 +3298,11 @@
       "dictationModeHint": "The microphone button that turns speech into text. Applies to sessions already assigned too.",
       "voiceModeHint": "The reviewer can listen to the recording. Applies to sessions already assigned too.",
       "inputOffInOrg": "Turned off for the whole organization by an administrator.",
-      "inputMode": { "inherit": "As in the organization", "on": "On", "off": "Off" },
+      "inputMode": {
+        "inherit": "As in the organization",
+        "on": "On",
+        "off": "Off"
+      },
       "saveError": "Unable to save checklist.",
       "saving": "Saving...",
       "save": "Save",
@@ -3661,8 +3838,18 @@
         "done": "The result was deleted. You can restore it from the sessions page within 30 days.",
         "backToSessions": "Back to sessions"
       },
-      "tab": { "main": "Main", "settings": "Settings", "label": "Sections of the checklist", "hasError": "has an error", "goToError": "Go to the field" },
-      "settingsTab": { "taking": "Taking the checklist", "learner": "What the employee sees", "locationModule": "Location and module" },
+      "tab": {
+        "main": "Main",
+        "settings": "Settings",
+        "label": "Sections of the checklist",
+        "hasError": "has an error",
+        "goToError": "Go to the field"
+      },
+      "settingsTab": {
+        "taking": "Taking the checklist",
+        "learner": "What the employee sees",
+        "locationModule": "Location and module"
+      },
       "publicAccess": {
         "title": "Access by link and QR code",
         "notFree": "Only a checklist with free access can be opened by a link. Save the free access mode first.",
@@ -4312,35 +4499,30 @@
     }
   },
   "materials": {
-    "navLink": "Materials",
-    "eyebrow": "Lesson materials",
-    "title": "Lesson materials",
-    "subtitleFor": "Additional documents and files for the “{{lesson}}” lesson.",
-    "loading": "Loading lesson materials...",
-    "authRequired": "Sign in to view lesson materials.",
-    "sessionExpired": "Your session expired. Sign in again.",
-    "loadError": "Unable to load lesson materials. Try again later.",
-    "notFound": "Lesson or materials not found.",
-    "empty": "No materials found. Change the search or filter.",
-    "availableTitle": "Available materials",
-    "searchPlaceholder": "Find material",
-    "filterAll": "All types",
-    "filterPdf": "PDF",
-    "filterVideo": "Video",
-    "filterLink": "Links",
-    "filterFile": "File",
-    "downloadable": "Downloadable",
-    "online": "Online",
-    "actionDownload": "Download",
-    "downloading": "Downloading...",
-    "downloadError": "Couldn't get a download link. Please try again later.",
-    "actionOpen": "Open",
-    "actionBack": "Back to lesson",
-    "summaryTitle": "Summary",
-    "summaryTotal": "Total materials",
-    "summaryDownloadable": "Available to download",
-    "summaryOnline": "Online resources",
-    "note": "These materials supplement the lesson but do not replace the required main content."
+    "navLink": "My materials",
+    "title": "My materials",
+    "subtitle": "Longreads and tests given to you directly, with due dates and status.",
+    "empty": "Nothing has been given to you yet.",
+    "loading": "Loading materials…",
+    "loadError": "Unable to load materials.",
+    "sessionExpired": "Your session has expired. Sign in again.",
+    "colTitle": "Material",
+    "colKind": "Type",
+    "colDue": "Due",
+    "colStatus": "Status",
+    "kind": {
+      "longread": "Longread",
+      "assessment": "Test"
+    },
+    "status": {
+      "notStarted": "Not started",
+      "inProgress": "In progress",
+      "completed": "Done",
+      "pendingReview": "Under review",
+      "overdue": "Overdue"
+    },
+    "longreadUnavailable": "This longread is not available to you: it is not assigned, the link was revoked or it is not published.",
+    "back": "My materials"
   },
   "progress": {
     "navLink": "Progress",
@@ -4609,7 +4791,18 @@
     "standalone": {
       "label": "Standalone assessment",
       "manage": "Assignments and link",
-      "grants": { "title": "Who else can assign", "hint": "By default the administrator, the author and managers (their own team) assign the test. The author can allow others to assign and manage the link.", "role": { "manager": "Managers (link too)", "instructor": "Instructors" }, "find": "Find an employee", "remove": "Remove: {{name}}", "save": "Save", "saved": "Saved" },
+      "grants": {
+        "title": "Who else can assign",
+        "hint": "By default the administrator, the author and managers (their own team) assign the test. The author can allow others to assign and manage the link.",
+        "role": {
+          "manager": "Managers (link too)",
+          "instructor": "Instructors"
+        },
+        "find": "Find an employee",
+        "remove": "Remove: {{name}}",
+        "save": "Save",
+        "saved": "Saved"
+      },
       "target": "Assign to",
       "user": "Employee",
       "group": "Group",
@@ -4724,7 +4917,11 @@
     "resultCorrectAnswer": "Correct answer",
     "retryBtn": "Try again",
     "backToAssessment": "Back to assessment",
-    "verdict": { "pending": "Pending review", "passed": "Test passed", "failed": "Test not passed" },
+    "verdict": {
+      "pending": "Pending review",
+      "passed": "Test passed",
+      "failed": "Test not passed"
+    },
     "scoreOutOf": "{{score}} of {{maxScore}}",
     "pendingLead_one": "Counted automatically: {{score}} of {{maxScore}}. The final result appears after a reviewer checks {{count}} answer.",
     "pendingLead_other": "Counted automatically: {{score}} of {{maxScore}}. The final result appears after a reviewer checks {{count}} answers.",
@@ -4743,7 +4940,11 @@
     "minutesShort": "{{count}} min",
     "answersWaiting": "Waiting for a reviewer: {{count}}. The rest was checked automatically.",
     "answersAllChecked": "All answers were checked automatically.",
-    "answerStatus": { "ok": "checked automatically · correct", "bad": "checked automatically · incorrect", "wait": "waiting for review" },
+    "answerStatus": {
+      "ok": "checked automatically · correct",
+      "bad": "checked automatically · incorrect",
+      "wait": "waiting for review"
+    },
     "toTestList": "Back to the list of tests",
     "pointsCount_one": "{{count}} point",
     "pointsCount_other": "{{count}} points",
@@ -4935,16 +5136,16 @@
       "columnAction": "Action",
       "assign": "Assign"
     },
-      "longreads": {
-        "title": "Longreads for the team",
-        "subtitle": "Give published longreads to employees and groups of your team.",
-        "empty": "There are no published longreads.",
-        "loading": "Loading longreads…",
-        "loadError": "Unable to load longreads.",
-        "columnTitle": "Longread",
-        "columnAction": "Action",
-        "assign": "Assign"
-      },
+    "longreads": {
+      "title": "Longreads for the team",
+      "subtitle": "Give published longreads to employees and groups of your team.",
+      "empty": "There are no published longreads.",
+      "loading": "Loading longreads…",
+      "loadError": "Unable to load longreads.",
+      "columnTitle": "Longread",
+      "columnAction": "Action",
+      "assign": "Assign"
+    },
     "navChecklists": "Checklists",
     "checklists": {
       "eyebrow": "Workplace training",
@@ -5149,32 +5350,6 @@
   "accountSwitcher": {
     "button": "Switch account"
   },
-    "materials": {
-      "navLink": "My materials",
-      "title": "My materials",
-      "subtitle": "Longreads and tests given to you directly, with due dates and status.",
-      "empty": "Nothing has been given to you yet.",
-      "loading": "Loading materials…",
-      "loadError": "Unable to load materials.",
-      "sessionExpired": "Your session has expired. Sign in again.",
-      "colTitle": "Material",
-      "colKind": "Type",
-      "colDue": "Due",
-      "colStatus": "Status",
-      "kind": {
-        "longread": "Longread",
-        "assessment": "Test"
-      },
-      "status": {
-        "notStarted": "Not started",
-        "inProgress": "In progress",
-        "completed": "Done",
-        "pendingReview": "Under review",
-        "overdue": "Overdue"
-      },
-      "longreadUnavailable": "This longread is not available to you: it is not assigned, the link was revoked or it is not published.",
-      "back": "My materials"
-    },
   "longreadEngagement": {
     "readerFeedback": "Chapter feedback",
     "rating": "How clear was this chapter?",
@@ -5287,22 +5462,22 @@
         "title": "Certificate is about to expire",
         "message": "The certificate for the course \"{{courseTitle}}\" is valid for less than 30 more days. Take the course again."
       },
-        "longread_feedback_question": {
-          "title": "Question about a longread",
-          "message": "A question about “{{longreadTitle}}” — {{question}}"
-        },
-        "longread_feedback_reply": {
-          "title": "Reply from the longread author",
-          "message": "A reply to your question about “{{longreadTitle}}” — {{reply}}"
-        },
-        "longread_assigned": {
-          "title": "Longread assigned",
-          "message": "You have been given the longread “{{longreadTitle}}”."
-        },
-        "longread_due_soon": {
-          "title": "Longread due soon",
-          "message": "Read the longread “{{longreadTitle}}” before the due date."
-        },
+      "longread_feedback_question": {
+        "title": "Question about a longread",
+        "message": "A question about “{{longreadTitle}}” — {{question}}"
+      },
+      "longread_feedback_reply": {
+        "title": "Reply from the longread author",
+        "message": "A reply to your question about “{{longreadTitle}}” — {{reply}}"
+      },
+      "longread_assigned": {
+        "title": "Longread assigned",
+        "message": "You have been given the longread “{{longreadTitle}}”."
+      },
+      "longread_due_soon": {
+        "title": "Longread due soon",
+        "message": "Read the longread “{{longreadTitle}}” before the due date."
+      },
       "longread_reset": {
         "title": "Read the longread again",
         "message": "You are asked to go through the longread “{{longreadTitle}}” again."
@@ -5520,7 +5695,6 @@
     "photoCameraOnlyHint": "The photo can only be taken with the camera. This is an interface restriction, not a server check.",
     "photoTooLarge": "The file is larger than {{max}} MB. Choose a smaller photo.",
     "photoUploadTimeout": "The image was not uploaded in time. Check the network and try again.",
-    "photoRetry": "Retry",
     "photoEmpty": "The file is empty. Choose another photo.",
     "photoUnsupportedType": "Only JPEG, PNG, GIF and WEBP photos can be attached.",
     "free": {
@@ -5548,8 +5722,15 @@
     "all": {
       "title": "All my checklists",
       "hint": "Assigned checklists and free ones in one list.",
-      "tabs": { "assigned": "Assigned", "completed": "Completed", "label": "My checklists" },
-      "search": { "label": "Search checklists", "placeholder": "Search…" },
+      "tabs": {
+        "assigned": "Assigned",
+        "completed": "Completed",
+        "label": "My checklists"
+      },
+      "search": {
+        "label": "Search checklists",
+        "placeholder": "Search…"
+      },
       "notFound": "Nothing found",
       "emptyAssigned": "No assigned checklists",
       "emptyCompleted": "No completed checklists yet"
@@ -6575,7 +6756,14 @@
   },
   "longreadTheme": {
     "presetsLabel": "Ready-made longread themes",
-    "presets": {"indigo": "Indigo", "blue": "Blue", "green": "Green", "warm": "Warm", "berry": "Berry", "strict": "Strict"},
+    "presets": {
+      "indigo": "Indigo",
+      "blue": "Blue",
+      "green": "Green",
+      "warm": "Warm",
+      "berry": "Berry",
+      "strict": "Strict"
+    },
     "title": "Appearance",
     "help": "The colour and fonts apply in reading and in preview. A colour that is hard to read is not applied.",
     "accent": "Accent colour",
@@ -8374,6 +8562,283 @@
       "auto": "Auto",
       "autoText": "The cover is chosen automatically: the standard icon and colour.",
       "failed": "Unable to save. Try again."
+    }
+  },
+  "csvWindow": {
+    "excel": "Download Excel",
+    "copied": "Table copied",
+    "copy": "Copy",
+    "text": "The table is shown as text: {{rows}}. Copy it and paste it into Excel or Google Sheets.",
+    "area": "Table in CSV format",
+    "rows_one": "{{count}} row",
+    "rows_other": "{{count}} rows",
+    "rows_few": "{{count}} rows",
+    "rows_many": "{{count}} rows"
+  },
+  "analytics": {
+    "eyebrow": "Management",
+    "title": "Learning analytics",
+    "subtitle": "Completion, scores and overdue work across the organisation. Build your own dashboard or open the report builder.",
+    "viewsLabel": "Analytics section",
+    "noData": "No data",
+    "total": "total",
+    "sessionExpired": "Your session has expired. Sign in again.",
+    "loadError": "Could not load analytics.",
+    "loading": "Loading…",
+    "truncated": "There is a lot of data: only part of it is shown. Narrow the period or course.",
+    "export": "Export",
+    "completions": "Completions",
+    "views": {
+      "dashboard": "Dashboard",
+      "builder": "Report builder"
+    },
+    "filters": {
+      "period": "Period",
+      "course": "Course",
+      "user": "Employee",
+      "all": "All ({{count}})",
+      "allUsers": "All employees"
+    },
+    "period": {
+      "week": "Week",
+      "month": "Month",
+      "quarter": "Quarter",
+      "year": "Year"
+    },
+    "boards": {
+      "main": "Main",
+      "label": "Dashboards",
+      "new": "New dashboard",
+      "rename": "Rename",
+      "renameTitle": "Rename dashboard",
+      "delete": "Delete dashboard",
+      "deleteTitle": "Delete dashboard?",
+      "deleteText": "“{{name}}” will be deleted.",
+      "remove": "Delete",
+      "name": "Name",
+      "placeholder": "For example, For managers",
+      "nameRequired": "Enter a name",
+      "create": "Create",
+      "save": "Save",
+      "saved": "Dashboard saved",
+      "cancelled": "Changes cancelled",
+      "deleted": "Dashboard deleted",
+      "saveError": "Could not save the dashboard.",
+      "edit": "Customize dashboard"
+    },
+    "edit": {
+      "title": "Customizing the dashboard.",
+      "text": "Turn cards on and off, move them by the handle or with the arrows, change size with S, M, L. Save to keep the changes.",
+      "reset": "Reset to default",
+      "earlier": "Move earlier",
+      "later": "Move later",
+      "size": "Size {{size}}",
+      "show": "Show",
+      "hide": "Hide",
+      "drag": "Drag",
+      "hidden": "The card is hidden."
+    },
+    "panel": {
+      "kpi": "Key numbers",
+      "dyn": "Completions over time",
+      "status": "By status",
+      "dep": "Completion by department",
+      "over": "Overdue by course",
+      "score": "Score distribution",
+      "heat": "When people study: day and hour",
+      "rank": "Employee ranking",
+      "types": "Materials by type"
+    },
+    "kpi": {
+      "done": "Completion",
+      "doneNote": "of assignments completed",
+      "score": "Average score",
+      "overdue": "Overdue",
+      "overdueNote": "assignments",
+      "active": "Active",
+      "activeNote": "users",
+      "courses": "Courses",
+      "coursesNote": "published",
+      "certificates": "Certificates"
+    },
+    "status": {
+      "passed": "Completed",
+      "inProgress": "In progress",
+      "overdue": "Overdue",
+      "notStarted": "Assigned"
+    },
+    "day": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat"
+    },
+    "material": {
+      "pdf": "PDF",
+      "doc": "Document",
+      "xls": "Spreadsheet",
+      "ppt": "Presentation",
+      "img": "Image",
+      "video": "Video",
+      "zip": "Archive",
+      "link": "Link",
+      "other": "File"
+    },
+    "table": {
+      "title": "Course figures",
+      "course": "Course",
+      "assigned": "Assignments",
+      "done": "Completion",
+      "score": "Average score",
+      "csv": "Download CSV"
+    },
+    "builder": {
+      "eyebrow": "Analytics",
+      "title": "Analytics",
+      "subtitle": "Build your own report: choose the data, the measure and how to show them.",
+      "data": "Data",
+      "measure": "Measure",
+      "dim": "Group by",
+      "dim2": "Split further by",
+      "noSplit": "— do not split —",
+      "only": "Show only",
+      "everything": "— everything —",
+      "choose": "choose…",
+      "value": "Filter value",
+      "from": "From date",
+      "to": "To date",
+      "period": {
+        "0": "All time",
+        "30": "30 days",
+        "90": "90 days",
+        "180": "180 days",
+        "365": "Year",
+        "custom": "Custom period"
+      },
+      "caption": {
+        "0": "all time",
+        "30": "last 30 days",
+        "90": "last 90 days",
+        "180": "last 180 days",
+        "365": "last year",
+        "custom": "custom period"
+      },
+      "chart": "Chart type",
+      "show": "Show",
+      "top": {
+        "5": "Top 5",
+        "10": "Top 10",
+        "20": "20",
+        "0": "All"
+      },
+      "sort": "Order",
+      "sortBy": {
+        "desc": "Descending",
+        "asc": "Ascending",
+        "name": "By name"
+      },
+      "total": "{{measure}}, total",
+      "previous": "{{value}} vs the previous period",
+      "recordsTile": "Records in the report",
+      "records": "Records",
+      "highest": "Highest",
+      "lowest": "Lowest",
+      "noData": "No data for the report",
+      "noDataHint": "Change the period or the filter.",
+      "reset": "Reset the report",
+      "heatHint": "The darker the cell, the higher the value. A dot means no data.",
+      "lineNeedsTwo": "A line needs at least two values. Group by month.",
+      "built": "Report “{{name}}” built",
+      "defaultName": "{{measure}} by {{dim}}",
+      "exportTitle": "Report export"
+    },
+    "saved": {
+      "title": "Saved reports",
+      "count": "{{count}} in total",
+      "none": "none yet",
+      "empty": "Set up a report and press “Save report” — it will appear here.",
+      "open": "Open",
+      "delete": "Delete report",
+      "deleteTitle": "Delete report?",
+      "deleteText": "“{{name}}” will be deleted.",
+      "save": "Save report",
+      "name": "Report name",
+      "nameRequired": "Enter a name",
+      "hint": "The data, measure, grouping, period, filter and chart type are saved.",
+      "done": "Report saved",
+      "error": "Could not save the changes."
+    },
+    "ds": {
+      "assign": "Assignments",
+      "results": "Test results",
+      "users": "Users",
+      "mats": "Materials"
+    },
+    "measure": {
+      "assign": {
+        "count": "Number of assignments",
+        "done": "Completed",
+        "over": "Overdue",
+        "prog": "Average progress",
+        "score": "Average score"
+      },
+      "results": {
+        "count": "Number of attempts",
+        "score": "Average score",
+        "pass": "Pass rate",
+        "time": "Average time"
+      },
+      "users": {
+        "count": "Number of people",
+        "act": "Share of active"
+      },
+      "mats": {
+        "count": "Number",
+        "size": "Total size",
+        "uses": "Average number of uses"
+      }
+    },
+    "dim": {
+      "course": "Course",
+      "dep": "Department",
+      "group": "Group",
+      "role": "Role",
+      "status": "Status",
+      "user": "Employee",
+      "test": "Test",
+      "result": "Outcome",
+      "pos": "Position",
+      "kind": "Type",
+      "folder": "Folder",
+      "month_assign": "Due month",
+      "month_results": "Month",
+      "month_users": "Month created",
+      "month_mats": "Month added"
+    },
+    "chart": {
+      "hbar": "Bars",
+      "bar": "Columns",
+      "line": "Line",
+      "donut": "Donut",
+      "table": "Table",
+      "heat": "Heat map"
+    },
+    "preset": {
+      "doneByDep": "Completion by department",
+      "overByCourse": "Overdue by course",
+      "scoreByTest": "Average score by test",
+      "passByMonth": "Test pass rate by month",
+      "depByCourse": "Departments × courses: completion",
+      "roles": "People by role",
+      "materials": "Materials by type"
+    },
+    "unit": {
+      "pcs": "pcs",
+      "people": "people",
+      "min": "min",
+      "mb": "MB"
     }
   }
 }

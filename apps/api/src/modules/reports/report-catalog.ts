@@ -91,7 +91,7 @@ const TEMPLATES: Template[] = [
     id: 'uact', area: 'area_people', title: 't_uact', description: 'd_uact',
     columns: (lang) => progressColumns('users', lang),
     async rows(context) {
-      const result = await context.progress.slice(context.actor, progressQueryFromConfig({ ...context.config, dimension: 'users' }));
+      const result = await context.progress.slice(context.actor, progressQueryFromConfig({ ...context.config, dimension: 'users' }), context.lang);
       return cut(result.rows.map((row) => ({ ...row, avgScore: row.avgScore ?? MISSING })));
     },
   },
@@ -115,7 +115,7 @@ const TEMPLATES: Template[] = [
     id: 'crs', area: 'area_learning', title: 't_crs', description: 'd_crs',
     columns: (lang) => progressColumns('courses', lang),
     async rows(context) {
-      const result = await context.progress.slice(context.actor, progressQueryFromConfig({ ...context.config, dimension: 'courses' }));
+      const result = await context.progress.slice(context.actor, progressQueryFromConfig({ ...context.config, dimension: 'courses' }), context.lang);
       return cut(result.rows.map((row) => ({ ...row, avgScore: row.avgScore ?? MISSING })));
     },
   },
@@ -250,7 +250,7 @@ const TEMPLATES: Template[] = [
     id: 'dep', area: 'area_organization', title: 't_dep', description: 'd_dep',
     columns: (lang) => progressColumns('departments', lang),
     async rows(context) {
-      const result = await context.progress.slice(context.actor, progressQueryFromConfig({ ...context.config, dimension: 'departments' }));
+      const result = await context.progress.slice(context.actor, progressQueryFromConfig({ ...context.config, dimension: 'departments' }), context.lang);
       return cut(result.rows.map((row) => ({ ...row, avgScore: row.avgScore ?? MISSING })));
     },
   },

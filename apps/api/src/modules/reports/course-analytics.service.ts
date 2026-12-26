@@ -13,6 +13,7 @@ import { ManagerTeamScope, type TeamScopeActor } from '../manager-team-scope/pub
 import { OrganizationAccessScopeService } from '../organization-access-scope/public.js';
 import {
   buildCourseUserRows,
+  personFilters,
   summarizeCourses,
   summarizeUser,
   type CourseAnalyticsInput,
@@ -215,7 +216,7 @@ export class CourseAnalyticsService {
       ...(query.courseIds?.length ? { id: scope.courseId ?? { in: query.courseIds } } : {}),
       ...(instructorOnly ? { instructors: { some: { instructorId: actor.id, organizationId, deletedAt: null } } } : {}),
     };
-    const courses = await this.prisma.course.findMany({ where: courseWhere, select: { id: true, title: true }, orderBy: [{ title: 'asc' }, { id: 'asc' }] });
+    const courses = await this.prisma.course.findMany({ where: courseWhere, select: { id: true, title: true, status: true }, orderBy: [{ title: 'asc' }, { id: 'asc' }] });
     const empty = { courses, rows: [] as CourseUserRow[], users: new Map<string, UserInfo>(), truncated: false, field: presentation ? { label: presentation.label, values: await presentation.values([]) } : undefined };
     if (courses.length === 0) return empty;
     const courseIds = courses.map((course) => course.id);
@@ -224,9 +225,8 @@ export class CourseAnalyticsService {
     const userAnd: Prisma.UserWhereInput[] = [{ organizationId, deletedAt: null }];
     if (query.fieldFilters) userAnd.push(fieldScope);
     if (isManager) userAnd.push(await this.orgAccessScope.user(actor));
-    if (scope.userId) userAnd.push({ id: scope.userId });
+    userAnd.push(...personFilters(organizationId, query, scope.userId));
     if (query.departmentId) userAnd.push(await this.departmentPopulation(organizationId, query.departmentId, query.includeDescendants));
-    if (query.groupId) userAnd.push({ groupMemberships: { some: { organizationId, groupId: query.groupId, deletedAt: null } } });
     if (query.managerId) {
       userAnd.push({
         groupMemberships: {
