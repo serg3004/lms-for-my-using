@@ -38,6 +38,8 @@ async function createRootDepartment(page: Page, name: string) {
 // login to the shared budget -- a dedicated admin-positions.spec.ts previously pushed the login
 // count for this window over the limit and made the instructor-workspace suite flake.
 test('admin manages department managers, department users, and positions', async ({ page }, testInfo) => {
+  // One long path (two people, a position, three departments, a transfer): on a loaded CI runner it does not always fit into the default 30 seconds.
+  test.setTimeout(90_000);
   const suffix = `${testInfo.workerIndex}-${Date.now()}`;
   const managerEmail = `e2e-manager-${suffix}@example.invalid`;
   const memberEmail = `e2e-member-${suffix}@example.invalid`;

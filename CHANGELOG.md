@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1335 · Fixed · Переключатели расписаний и правил не отскакивают назад
+
+- RU · Переключатели «Расписание включено» в отчётах и правил эскалации больше не возвращаются на мгновение в прежнее положение, если нажать их дважды подряд.
+- EN · The on/off switches of report schedules and escalation rules no longer jump back for a moment when pressed twice in a row.
+- KK · Есеп кестелері мен эскалация ережелерінің қосқыштары қатарынан екі рет басылғанда бір сәтке бұрынғы күйіне қайтпайды.
+- ZH · 报告定时任务和升级规则的开关在连续点击两次时，不再短暂跳回原来的状态。
+
 ## PR 1334 · Fixed · Верхняя панель помещается на узком телефоне
 
 - RU · На телефонах шириной до 600 пикселей верхняя панель теперь помещается в экран целиком: страница больше не съезжает вбок, левый край и кнопка профиля не обрезаются.
