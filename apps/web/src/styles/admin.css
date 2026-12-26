@@ -2671,7 +2671,7 @@ html .rs-help li { padding: 10px 0; border-bottom: 1px solid var(--color-border)
 .sp-dlg__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .sp-dlg h3 { margin: 4px 0 0; font-size: 15px; }
 .sp-info { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--color-text-muted); }
-.sp-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 340px)); gap: 20px; }
+.sp-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
 .sp-card { border: 1px solid var(--color-border); border-radius: 18px; overflow: hidden; background: var(--color-surface); box-shadow: 0 1px 2px rgb(23 32 51 / 4%), 0 8px 24px rgb(23 32 51 / 5%); }
 .sp-card--current { border: 2px solid var(--color-primary); }
 .sp-card--archived .sp-card__head { filter: grayscale(1); }
