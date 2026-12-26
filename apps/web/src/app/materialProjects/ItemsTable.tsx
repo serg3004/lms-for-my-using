@@ -50,7 +50,7 @@ function ItemName({ item, onOpenFolder }: { item: ProjectItem; onOpenFolder?: (i
 export type SortKey = 'title' | 'kind' | 'assignments' | 'updatedAt';
 type Sort = { key: SortKey; dir: 1 | -1 };
 export type RowActions = {
-  canEdit: boolean; canAssign: boolean; onOpenFolder?: (id: string) => void; onFavorite: (item: ProjectItem) => void;
+  canEdit: boolean; canAssign: boolean; onOpenFolder?: (id: string) => void; onFavorite?: (item: ProjectItem) => void;
   onRename: (item: ProjectItem) => void; onDelete: (item: ProjectItem) => void; showProject?: boolean;
   selected?: ReadonlySet<string>; onSelect?: (ids: string[], on: boolean) => void;
 };
@@ -86,8 +86,8 @@ function RowButtons({ item, actions, trash, onRestore }: { item: ProjectItem; ac
   return (
     <>
       {trash && onRestore ? <Button onClick={() => onRestore(item)} size="sm" type="button" variant="secondary">{t('admin.mp.restore', 'Restore')}</Button> : null}
-      {actions && item.kind !== 'folder' ? (
-        <button aria-label={t('learn.lm.favorite')} aria-pressed={item.favorite} className={`lr-iconbtn lm-fav${item.favorite ? ' is-on' : ''}`} onClick={() => actions.onFavorite(item)} type="button"><LineIcon name="star" size={18} /></button>
+      {actions?.onFavorite && item.kind !== 'folder' ? (
+        <button aria-label={t('learn.lm.favorite')} aria-pressed={item.favorite} className={`lr-iconbtn lm-fav${item.favorite ? ' is-on' : ''}`} onClick={() => actions.onFavorite?.(item)} type="button"><LineIcon name="star" size={18} /></button>
       ) : null}
       {actions?.canEdit ? (
         <Menu align="end" ariaLabel={t('admin.mp.rowMenu', 'Actions for {{name}}', { name: item.title })} buttonClassName="lr-iconbtn" label={<LineIcon name="more" size={18} />}>

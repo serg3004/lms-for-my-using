@@ -60,7 +60,7 @@ type SidebarProps = {
 export function Sidebar(props: SidebarProps) {
   const { t, i18n } = useTranslation();
   const { sections, activeItem, counters, collapsed } = props;
-  const name = props.user ? [props.user.firstName, props.user.lastName].filter(Boolean).join(' ') : '';
+  const name = props.user ? [props.user.lastName, props.user.firstName].filter(Boolean).join(' ') : '';
   const counterText = (item: AdminSidebarNavItem, count: number) => (item.counter === 'invitedUsers' ? t('shell.counter.invited', { n: count }) : item.counter === 'overdueAssignments' ? t('shell.counter.overdue', { n: count }) : t('shell.counter.reviews', { n: count }));
   return (
     <aside aria-label={props.navLabel} className={`admin-sidebar${props.open ? ' admin-sidebar--open' : ''}`} ref={props.sidebarRef}>

@@ -29,14 +29,14 @@ const folderOf = (id) => dirname(byId.get(id).snapshots[0]);
 const PORTAL = new Set(['portal', 'ptcourses', 'pttests', 'ptcerts', 'ptmats', 'ptnotif']);
 // dialogs: the same openers as in admin-mockup-snapshots.mjs (key -> source of arguments)
 const DIALOGS = {
-  report: null, course: null, task: null, csv: null, import: null, user: null, assign: null, progress: 'assign', due: 'assign', cert: null,
+  report: null, course: null, task: null, csv: '!ACT.uexp()', import: null, user: null, assign: null, progress: 'assign', due: 'assign', cert: null,
   certview: 'certs', material: null, folder: null, dep: null, group: null, role: null, rptsv: null, ffolder: null, acct: null, lren: null,
   dbname: null, rsnew: null, rpname: null, rpcols: null, fxset: null, lmname: null, lmmem: 'lmp', lmadd: 'lmp', rvw: 'rq', pos: null,
   fld: null, tour: null, keys: null, askai: null, certv: 'certs', ptmv: 'mats', spnew: null, spedit: null, acl: null, cmts: null,
-  prelock: null, wedit: null, wscan: 'wp', wprint: null, arule: null, xfer: null, comp: null, geoset: null, esnew: null, chglog: null, svnew: null,
+  prelock: "!(() => { D.courses[5].pre = ['c4']; openDlg('prelock', { id: D.courses[5].id }); })()", wedit: null, wscan: 'wp', wprint: null, arule: null, xfer: null, comp: null, geoset: null, esnew: null, chglog: '=({ o: D.courses[0].title })', svnew: "=({ ns: 'users' })",
   mmove: '=({ ids: [D.mats[0].id, D.mats[1].id] })', fparent: "=({ ns: 'courses', n: D.fold.courses[0] })", fmove: "=({ ns: 'courses', cur: '' })",
-  cover: "=({ ns: 'courses', id: D.courses[0].id })", rbuild: '=({ rid: RS[0][0] })', rres: '!rrun(rdef(RS[0][0]))', rsname: '=({ cfg: rdef(RS[0][0]) })', lmitem: "=({ kind: 'link' })",
-  confirm: "!confirmDlg('Удалить курс «Работа с кассой»?', 'Это действие нельзя отменить.', () => {})",
+  cover: "=({ ns: 'courses', id: D.courses[5].id })", rbuild: '=({ rid: RS[0][0] })', rres: '!rrun(rdef(RS[0][0]))', rsname: '=({ cfg: rdef(RS[0][0]) })', lmitem: "=({ kind: 'link' })",
+  confirm: '!ACT.cdel({ dataset: { id: D.courses[5].id } })',
 };
 const STUDIO = [['longread', 'lr3'], ['checklist', 'cl1'], ['test', null]];
 const ROLES = ['admin', 'manager', 'instructor', 'mentor', 'learner'];
@@ -44,7 +44,7 @@ const sizes = { 1366: [1366, 900], 1920: [1920, 1080], 390: [390, 844] };
 
 const browser = await chromium.launch();
 const seedScript = `(() => { let s = 20261215; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const st = document.createElement('style'); st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';
+  const st = document.createElement('style'); st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}.dlg{min-width:0}';
   document.addEventListener('DOMContentLoaded', () => document.head.appendChild(st)); })();`;
 
 // theme: 'light' | 'dark' | 'contrast' | 'auto-light' | 'auto-dark' (auto = no theme chosen, the system decides)
@@ -78,7 +78,7 @@ const written = [];
 async function snap(target, rel, opts = {}) {
   mkdirSync(dirname(dir + rel), { recursive: true });
   const buffer = await target.screenshot({ ...opts });
-  writeFileSync(dir + rel, await sharp(buffer).png({ compressionLevel: 9, effort: 10 }).toBuffer());
+  writeFileSync(dir + rel, await sharp(buffer).png({ compressionLevel: 9, adaptiveFiltering: true }).toBuffer());
   written.push(rel);
   return buffer;
 }

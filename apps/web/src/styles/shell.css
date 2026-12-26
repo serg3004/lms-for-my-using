@@ -13,6 +13,7 @@ html .admin-sidebar-header { gap: 12px; padding: 4px 8px 16px; border-bottom: 0;
 html .admin-brand { gap: 12px; }
 html .admin-brand__logo { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #4f46e5, #9333ea); box-shadow: 0 8px 20px -8px #7c3aed; }
 html .admin-brand__logo .shell-icon { width: 22px; height: 22px; }
+:root[data-theme='contrast'] .admin-brand__logo { background: #0000b3; }
 html .admin-brand__text { gap: 0; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.5; }
 html .admin-brand__role { color: var(--admin-sidebar-text-muted); font-size: 0.74rem; font-weight: 500; letter-spacing: 0; line-height: 1.5; }
 
@@ -60,6 +61,7 @@ html .admin-breadcrumbs { flex: 0 1 auto; min-width: 0; color: var(--color-text)
 .admin-breadcrumbs li:not(:last-child) { display: none; }
 /* The reference title of a screen is 20 px (the generic breadcrumb rule makes the current page 24 px). */
 html .admin-breadcrumbs [aria-current="page"] { font-size: inherit; letter-spacing: inherit; }
+@media (min-width: 861px) { html .admin-breadcrumbs [aria-current="page"] { white-space: normal; } .admin-topheader__menu { flex: none; } }
 html .admin-topheader__actions { gap: 10px; margin-left: auto; }
 .admin-breadcrumbs ol { display: block; }
 .admin-topheader .lang-switcher__btn,
@@ -115,6 +117,7 @@ html .admin-header-actions, html .hm-actions { gap: 8px; }
 .admin-layout .ds-button:hover:not(:disabled) { border-color: var(--color-primary); color: var(--color-primary); transform: translateY(-1px); }
 .admin-layout .ds-button--primary { border-color: transparent; background: linear-gradient(135deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 70%, #9333ea)); box-shadow: 0 8px 18px -8px var(--color-primary); color: var(--color-on-primary); }
 .admin-layout .ds-button--primary:hover:not(:disabled) { background: linear-gradient(135deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 70%, #9333ea)); color: var(--color-on-primary); filter: brightness(1.08); }
+:root[data-theme='contrast'] .admin-layout .ds-button--primary { background: #0000b3; }
 .admin-layout .ds-button--secondary { background: var(--color-surface); color: var(--color-text); }
 .admin-layout .ds-button--ghost { border-color: transparent; background: transparent; color: var(--color-text-muted); }
 .admin-layout .ds-button--ghost:hover:not(:disabled) { background: var(--color-accent-soft); border-color: transparent; }

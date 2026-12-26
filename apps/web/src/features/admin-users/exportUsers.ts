@@ -33,6 +33,8 @@ export function exportRows(users: AdminUserSummary[], fields: UserFieldView[], l
   ];
 }
 
+const mainRole = (user: AdminUserSummary) => [...user.memberships.map((member) => member.role)].sort((a, b) => Number(b === 'admin' || b === 'manager') - Number(a === 'admin' || a === 'manager'))[0] ?? '';
+
 /** Stage 28.4: the table of the «Экспорт пользователей» window (reference columns); plain text that can be pasted into a spreadsheet. */
 export type ExportWindowWords = { headers: string[]; roleLabel: (role: string) => string; statusLabel: (status: string) => string; never: string };
 
@@ -40,13 +42,13 @@ export function windowRows(users: AdminUserSummary[], words: ExportWindowWords, 
   return [
     words.headers,
     ...users.map((user) => [
-      user.lastName, user.firstName, user.email, user.memberships.map((member) => words.roleLabel(member.role)).join(', '),
+      user.lastName, user.firstName, user.email, words.roleLabel(mainRole(user)),
       user.department?.name ?? '', user.position ?? '', words.statusLabel(user.status), user.lastLoginAt ? formatDate(user.lastLoginAt) : words.never,
     ].map(formulaSafe)),
   ];
 }
 
-/** Rows as lines of comma separated text (a value with a comma, a quote or a line break is quoted). */
+/** Rows as lines of text the way the reference writes them: every value quoted, semicolons between (what a spreadsheet of the RU locale reads). */
 export function rowsToText(rows: string[][]): string {
-  return rows.map((row) => row.map((cell) => (/[",\r\n]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell)).join(',')).join('\n');
+  return rows.map((row) => row.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(';')).join('\n');
 }

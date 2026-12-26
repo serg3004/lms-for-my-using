@@ -58,13 +58,18 @@ export async function clickLabel(page: Page, step: OpenerStep): Promise<boolean>
     return true;
   }
   const found = await page.evaluate((text) => {
-    const norm = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase().replace(/[….]+$/, '');
+    // A folder card of the app is named «Открыть папку: X», of the reference just «X».
+    const norm = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase().replace(/[….]+$/, '').replace(/^открыть папку: /, '');
     const scope = document.querySelector('[role=dialog]') ?? document.querySelector('[role=menu]') ?? document;
-    const visible = (element: Element) => { const rect = element.getBoundingClientRect(); return rect.width > 1 && rect.height > 1; };
-    const all = [...scope.querySelectorAll('button,a,[role=button],[role=menuitem],[role=tab],[role=option],summary')].filter(visible);
+    const sized = (element: Element) => { const rect = element.getBoundingClientRect(); return rect.width > 1 && rect.height > 1; };
+    // A control of a closed side drawer has a size but stands off the screen, so a control on the screen wins; one that only has to be
+    // scrolled to (a row of a wide table on a phone) is taken when there is no other.
+    const onScreen = (element: Element) => { const rect = element.getBoundingClientRect(); return rect.right > 0 && rect.left < window.innerWidth; };
+    const all = [...scope.querySelectorAll('button,a,[role=button],[role=menuitem],[role=tab],[role=option],summary')].filter(sized);
     const label = (element: Element) => norm(element.getAttribute('aria-label') ?? (element as HTMLElement).innerText ?? '');
     const wanted = norm(text);
-    const element = all.find((item) => label(item) === wanted) ?? all.find((item) => label(item).startsWith(wanted));
+    const pick = (items: Element[]) => items.find((item) => label(item) === wanted) ?? items.find((item) => label(item).startsWith(wanted));
+    const element = pick(all.filter(onScreen)) ?? pick(all);
     document.querySelectorAll('[data-parity-hit]').forEach((old) => old.removeAttribute('data-parity-hit'));
     element?.setAttribute('data-parity-hit', '1');
     return Boolean(element);
@@ -80,13 +85,23 @@ export const measure = (page: Page) =>
 
 /** Sets a chosen theme on the page the way the theme menu does (the attribute the styles read). */
 export async function applyTheme(page: Page, mode: Exclude<Mode, 'auto'>) {
-  await page.evaluate((chosen) => document.documentElement.setAttribute('data-theme', chosen), mode);
+  await page.evaluate((chosen) => {
+    document.documentElement.setAttribute('data-theme', chosen);
+    // The button of the theme menu shows the chosen theme, as it does when the person picks one.
+    localStorage.setItem('lms.themeMode', chosen);
+    window.dispatchEvent(new Event('lms-theme-mode'));
+  }, mode);
   await page.waitForTimeout(100);
 }
 
 /** «Как на компьютере»: the person's choice is "system", then the computer switches its own theme and the page has to follow. */
 export async function followSystem(page: Page, scheme: 'light' | 'dark') {
-  await page.evaluate(() => localStorage.setItem('lms.themeMode', 'system'));
+  await page.evaluate(() => {
+    localStorage.setItem('lms.themeMode', 'system');
+    window.dispatchEvent(new Event('lms-theme-mode'));
+  });
+  // The picture check keeps a second page open; a page in the background hears of the change of the computer's theme late.
+  await page.bringToFront();
   await page.emulateMedia({ colorScheme: scheme });
   // The page answers the change of the computer's theme within a moment; a page that never follows is the finding, so the wait is short and its end is not an error.
   await page.waitForFunction((wanted) => document.documentElement.getAttribute('data-theme') === wanted, scheme, { timeout: 1500 }).catch(() => undefined);

@@ -17,6 +17,7 @@ function setup(person: unknown) {
       findMany: jest.fn(async () => [
         { id: 'a1', courseId: 'c1', status: 'in_progress', dueAt: past, createdAt: new Date('2026-12-01T00:00:00Z'), updatedAt: new Date('2026-12-02T00:00:00Z'), course: { title: 'Касса' } },
         { id: 'a2', courseId: 'c2', status: 'completed', dueAt: null, createdAt: new Date('2026-11-01T00:00:00Z'), updatedAt: new Date('2026-11-10T00:00:00Z'), course: { title: 'Сервис' } },
+        { id: 'a3', courseId: 'c3', status: 'cancelled', dueAt: past, createdAt: new Date('2026-10-01T00:00:00Z'), updatedAt: new Date('2026-10-02T00:00:00Z'), course: { title: 'Старый курс' } },
       ]),
     },
     progress: { findMany: jest.fn(async () => [{ courseId: 'c1' }]) },
@@ -38,9 +39,9 @@ describe('EmployeeCardOverviewService (stage 28.4)', () => {
     const { service } = setup(person);
     const result = await service.overview({ id: 'admin', organizationId, roles: ['admin'] } as never, userId);
     expect(result.subject).toMatchObject({ firstName: 'Бек', department: 'Продажи', roles: ['learner'], email: 'bek@x.kz' });
-    expect(result.counts).toEqual({ assigned: 2, completed: 1, overdue: 1, averageScore: 80 });
-    expect(result.courses.map((course) => [course.title, course.status, course.progress])).toEqual([['Касса', 'overdue', 25], ['Сервис', 'done', 100]]);
-    expect(result.history.map((event) => event.kind)).toEqual(['test', 'assigned', 'completed', 'assigned']);
+    expect(result.counts).toEqual({ assigned: 3, completed: 1, overdue: 1, averageScore: 80 });
+    expect(result.courses.map((course) => [course.title, course.status, course.progress])).toEqual([['Касса', 'overdue', 25], ['Сервис', 'done', 100], ['Старый курс', 'cancelled', 0]]);
+    expect(result.history.map((event) => event.kind)).toEqual(['test', 'assigned', 'completed', 'assigned', 'assigned']);
     expect(result.history[0]).toMatchObject({ title: 'Тест', score: 80 });
   });
 

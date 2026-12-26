@@ -147,8 +147,10 @@ export async function seedMockupDemo(prisma) {
     skipDuplicates: true,
   });
   await prisma.course.createMany({
-    data: data.courses.map((c) => ({
+    data: data.courses.map((c, index) => ({
       id: demoId('course', c.id),
+      // The app lists courses newest first: this keeps the order of the mockup data.
+      createdAt: new Date(Date.UTC(2026, 0, 2) - index * 60_000),
       organizationId: org,
       title: c.title,
       slug: `course-${c.id}`,
@@ -163,11 +165,24 @@ export async function seedMockupDemo(prisma) {
   });
   // A short change history for the first courses (the «История изменений» window): who did what and when.
   const HISTORY_VERBS = ['created', 'updated', 'attached', 'updated', 'published', 'updated', 'attached', 'updated', 'created', 'updated', 'published', 'updated', 'archived', 'restored', 'updated'];
+  // The first course has the five entries the reference shows for it, word for word: an action the history window has no
+  // words of its own for shows the stored text, and the audit log still has a label for it.
+  const FIRST_COURSE_HISTORY = [
+    ['u1', 'Добавил пользователя', 1796756486834], ['u1', 'Назначил курс', 1796621940323], ['u5', 'Изменил настройки', 1796586721036],
+    ['u2', 'Вход в систему', 1796220466247], ['u1', 'Изменил роль пользователя', 1796157280364],
+  ];
   await prisma.auditLog.createMany({
-    data: data.courses.flatMap((c, ci) => HISTORY_VERBS.map((verb, i) => ({
+    data: FIRST_COURSE_HISTORY.map(([who, summary, time], i) => ({
+      id: demoId('audit', `course-${data.courses[0].id}-${i}`), organizationId: org, actorId: demoId('user', who),
+      action: 'membership.assigned', targetType: 'course', targetId: demoId('course', data.courses[0].id), summary, createdAt: new Date(time),
+    })),
+    skipDuplicates: true,
+  });
+  await prisma.auditLog.createMany({
+    data: data.courses.slice(1).flatMap((c, ci) => HISTORY_VERBS.map((verb, i) => ({
       id: demoId('audit', `course-${c.id}-${i}`), organizationId: org, actorId: demoId('user', data.users[(i + ci) % Math.min(data.users.length, 6)].id),
       action: `course.${verb}`, targetType: 'course', targetId: demoId('course', c.id), summary: `Course ${verb}`,
-      createdAt: new Date(Date.UTC(2026, 11, 14, 10, 22) - i * 31 * 3600 * 1000 - ci * 3600 * 1000),
+      createdAt: new Date(Date.UTC(2026, 11, 14, 10, 22) - i * 31 * 3600 * 1000 - (ci + 1) * 3600 * 1000),
     }))),
     skipDuplicates: true,
   });

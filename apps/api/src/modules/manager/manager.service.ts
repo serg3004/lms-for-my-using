@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { currentTime } from '../../common/clock.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { ManagerTeamScope, normalizeActor } from '../manager-team-scope/public.js';
 import type { TeamScopeActor } from '../manager-team-scope/public.js';
@@ -9,6 +10,9 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const RISK_COMPLETION_THRESHOLD = 50;
 const DUE_SOON_WINDOW_DAYS = 7;
 const UPCOMING_DEADLINES_LIMIT = 5;
+
+/** «Моя команда» of the administrator lists the people who study: active accounts with no other role. */
+const studies = (user: { status: string; memberships?: Array<{ role: string }> }) => user.status === 'active' && (user.memberships ?? []).every((membership) => membership.role === 'learner');
 
 @Injectable()
 export class ManagerService {
@@ -23,12 +27,12 @@ export class ManagerService {
   async getTeamSummary(actorInput: TeamScopeActor | string) {
     const actor = normalizeActor(actorInput);
     const organizationId = actor.organizationId;
-    const now = new Date();
+    const now = currentTime();
     const dueSoonAt = new Date(now.getTime() + DUE_SOON_WINDOW_DAYS * MS_PER_DAY);
 
     const teamUsers = await this.prisma.user.findMany({
       where: { organizationId, ...(await this.orgAccessScope.user(actor)), deletedAt: null },
-      select: { id: true, firstName: true, lastName: true, email: true },
+      select: { id: true, firstName: true, lastName: true, email: true, status: true, memberships: { select: { role: true } } },
       orderBy: { firstName: 'asc' },
     });
     const memberIds = teamUsers.map((user) => user.id);
@@ -149,7 +153,7 @@ export class ManagerService {
         userId: user.id,
         firstName: user.firstName,
         lastName: user.lastName,
-        email: user.email,
+        email: user.email, learner: studies(user),
         activeCoursesCount: startedCourseIds.length, overdueCount,
         completionPercent,
         status,
@@ -174,7 +178,7 @@ export class ManagerService {
 
   async sendOverdueReminders(actorInput: TeamScopeActor | string, assignmentIds: string[]) {
     const actor = normalizeActor(actorInput);
-    const now = new Date();
+    const now = currentTime();
     const assignments = await this.prisma.assignment.findMany({
       where: {
         id: { in: assignmentIds },

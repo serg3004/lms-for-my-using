@@ -4893,6 +4893,7 @@
     "navLink": "Instructor",
     "navDashboard": "Dashboard",
     "navCourses": "Courses",
+    "navMyCourses": "My courses",
     "dashboard": {
       "loading": "Loading...",
       "loadError": "Unable to load data. Try again later.",
@@ -7989,8 +7990,8 @@
       "completion": "Completed",
       "byCompletion": "By completion",
       "byStudents": "By number of learners",
-      "deleteTitle": "Delete the course \"{{title}}\"?",
-      "deleteText": "This action cannot be undone.",
+      "deleteTitle": "Delete course",
+      "deleteText": "Delete “{{title}}”? Deleted together with the course: tasks: <b>{{lessons}}</b>, assignments: <b>{{assigned}}</b>. This cannot be undone.",
       "menuOpen": "Open",
       "menuAssign": "Assign the course",
       "menuDuplicate": "Duplicate",

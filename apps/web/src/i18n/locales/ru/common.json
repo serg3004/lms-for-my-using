@@ -4893,6 +4893,7 @@
     "navLink": "Инструктор",
     "navDashboard": "Дашборд",
     "navCourses": "Курсы",
+    "navMyCourses": "Мои курсы",
     "dashboard": {
       "loading": "Загрузка...",
       "loadError": "Не удалось загрузить данные. Попробуйте позже.",
@@ -7989,8 +7990,8 @@
       "completion": "Завершили",
       "byCompletion": "По завершению",
       "byStudents": "По числу учеников",
-      "deleteTitle": "Удалить курс «{{title}}»?",
-      "deleteText": "Это действие нельзя отменить.",
+      "deleteTitle": "Удалить курс",
+      "deleteText": "Удалить «{{title}}»? Вместе с курсом удалятся заданий: <b>{{lessons}}</b> и назначений: <b>{{assigned}}</b>. Это действие необратимо.",
       "menuOpen": "Открыть",
       "menuAssign": "Назначить курс",
       "menuDuplicate": "Дублировать",

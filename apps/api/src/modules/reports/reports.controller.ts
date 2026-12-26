@@ -77,9 +77,9 @@ export class ReportsController {
   }
 
   @Get('bi/summary')
-  @Roles(...rolePolicies.adminDashboardRead)
+  @Roles(...rolePolicies.biSummaryRead)
   getBiSummary(@Req() request: AuthenticatedRequest) {
-    return this.bi.summary(this.admin(request));
+    return this.bi.summary(request.currentUser!);
   }
 
   @Get('bi/export/:dataset')

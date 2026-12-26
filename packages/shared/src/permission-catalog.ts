@@ -75,9 +75,11 @@ export const PERMISSION_ACTIONS = [
   action('course.edit', 'courses', OWN_ORG, l('Создавать и редактировать курсы', 'Create and edit courses', 'Курстарды жасау және өңдеу', '创建和编辑课程'), ['course.read']),
   action('lesson.read', 'courses', OWN_ORG, l('Видеть уроки', 'See lessons', 'Сабақтарды көру', '查看课时')),
   action('lesson.read.all', 'courses', ORG, l('Видеть все уроки организации', 'See all lessons of the organization', 'Ұйымның барлық сабақтарын көру', '查看组织的所有课时'), ['lesson.read']),
+  action('lesson.board.read', 'courses', ['organization', 'assigned'], l('Видеть список заданий', 'See the list of tasks', 'Тапсырмалар тізімін көру', '查看任务列表'), ['lesson.read']),
   action('lesson.edit', 'courses', OWN_ORG, l('Создавать и редактировать уроки', 'Create and edit lessons', 'Сабақтарды жасау және өңдеу', '创建和编辑课时'), ['lesson.read']),
   action('material.read', 'courses', OWN_ORG, l('Видеть материалы курса', 'See course materials', 'Курс материалдарын көру', '查看课程资料')),
   action('material.edit', 'courses', OWN_ORG, l('Загружать и менять материалы курса', 'Upload and change course materials', 'Курс материалдарын жүктеу және өзгерту', '上传和更改课程资料'), ['material.read']),
+  action('material.library.read', 'courses', ['organization'], l('Смотреть библиотеку материалов', 'Look through the material library', 'Материалдар кітапханасын қарау', '浏览资料库'), ['material.read']),
   // Longreads
   action('longread.read', 'longreads', OWN_ORG, l('Видеть лонгриды', 'See longreads', 'Лонгридтерді көру', '查看长文')),
   action('longread.edit', 'longreads', OWN_ORG, l('Создавать и редактировать лонгриды', 'Create and edit longreads', 'Лонгридтерді жасау және өңдеу', '创建和编辑长文'), ['longread.read']),
@@ -95,8 +97,10 @@ export const PERMISSION_ACTIONS = [
   // Reports
   action('report.summary.read', 'reports', TEAM_UP, l('Видеть сводный отчёт', 'See the summary report', 'Жиынтық есепті көру', '查看汇总报告')),
   action('report.team.read', 'reports', ['team', 'department'], l('Видеть сводку по команде', 'See the team summary', 'Команда бойынша жиынтықты көру', '查看团队汇总')),
+  action('report.team.view', 'reports', ['team', 'department', 'organization'], l('Смотреть команду без напоминаний', 'View the team without reminders', 'Команданы еске салусыз көру', '查看团队（不含提醒）')),
   action('report.course.read', 'reports', TEAM_UP, l('Видеть аналитику по курсам и пользователям', 'See course and user analytics', 'Курстар мен пайдаланушылар талдауын көру', '查看课程和用户分析')),
   action('report.admin.dashboard.read', 'reports', ORG, l('Видеть панель администратора', 'See the administrator dashboard', 'Әкімші тақтасын көру', '查看管理员面板')),
+  action('report.bi.read', 'reports', ORG, l('Видеть общие цифры единого дашборда', 'See the totals of the unified dashboard', 'Бірыңғай тақтаның жалпы сандарын көру', '查看统一看板的总数')),
   // Users
   action('user.read', 'users', TEAM_UP, l('Видеть пользователей', 'See users', 'Пайдаланушыларды көру', '查看用户')),
   action('user.create', 'users', ['department', 'organization'], l('Регистрировать пользователей', 'Register users', 'Пайдаланушыларды тіркеу', '注册用户'), ['user.read']),

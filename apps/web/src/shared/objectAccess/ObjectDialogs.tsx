@@ -154,7 +154,7 @@ export function ObjectCommentsDialog({ type, id, onClose }: { type: ObjectType; 
           <textarea className="lr-input" id="obj-comment-text" maxLength={2000} onChange={(event) => setText(event.target.value)} placeholder={t('objectDialogs.comments.placeholder', 'What needs fixing or clarifying')} ref={field} rows={3} value={text} />
         </div>
         {problem && <p role="alert">{problem}</p>}
-        <Button disabled={busy || !text.trim()} type="submit"><LineIcon name="send" size={16} />{t('objectDialogs.comments.send', 'Send')}</Button>
+        <Button disabled={busy} type="submit"><LineIcon name="send" size={16} />{t('objectDialogs.comments.send', 'Send')}</Button>
       </form>
     </WindowFrame>
   );
@@ -191,7 +191,8 @@ export function ObjectHistoryDialog({ type, id, title, onClose }: { type: Object
     >
       {failed && <p className="lr-msg" role="alert">{t('objectDialogs.loadError', 'Unable to load.')}</p>}
       {rows === null && !failed && <p className="lr-msg" role="status">{t('objectDialogs.loading', 'Loading…')}</p>}
-      {rows !== null && rows.length === 0 && <><p className="lr-msg">{title}</p><p className="lr-empty-s">{t('objectDialogs.history.empty', 'Nothing has been recorded for this object yet.')}</p></>}
+      {rows !== null && <p className="lr-msg">{title}</p>}
+      {rows !== null && rows.length === 0 && <p className="lr-empty-s">{t('objectDialogs.history.empty', 'Nothing has been recorded for this object yet.')}</p>}
       {rows !== null && rows.length > 0 && <div className="obj-history">
         <table>
           <thead><tr><th scope="col">{t('objectDialogs.history.when', 'When')}</th><th scope="col">{t('objectDialogs.history.who', 'Who')}</th><th scope="col">{t('objectDialogs.history.what', 'What was done')}</th></tr></thead>

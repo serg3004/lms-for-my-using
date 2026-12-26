@@ -9,6 +9,8 @@ test('PR 492: the template downloads, the file is checked row by row and the val
   await page.goto('/admin/users/import');
   await expect(page.getByRole('heading', { name: 'Импорт пользователей', level: 1 })).toBeVisible();
 
+  // The other way in is folded: the page of the reference shows the pasted list only.
+  await page.getByText('Загрузить из файла', { exact: true }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Скачать шаблон (.csv)' }).click();
   const template = readFileSync(await (await download).path(), 'utf8');

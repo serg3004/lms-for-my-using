@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CoverWindow } from '../features/course-cover/CoverWindow.js';
+import { DeleteCourseText } from '../features/course-cover/DeleteCourseText.js';
 import { CourseDrawer } from '../features/course-cover/CourseDrawer.js';
 import { AdminPageHeader, AdminPageLayout, ConfirmDialog, type AdminNavItem } from '../shared/adminPage.js';
 import { deleteCourse, listCourses, setCourseStatus } from '../shared/api/courses.js';
@@ -14,6 +15,7 @@ import { KpiFilters, PageTabs, useListView, ViewSwitch } from '../shared/library
 import { useToast } from '../shared/learning.js';
 import { renderLoadGate } from '../shared/listPage.js';
 import { useObjectDialogs } from '../shared/objectAccess/ObjectDialogs.js';
+import { useRights } from '../shared/rights.js';
 import { useSession } from '../shared/session.js';
 import { Button, DataTable, MoreMenu, Pagination, SearchInput } from '../shared/ui.js';
 import { pageValue, urlPage, urlValue, useUrlParams } from '../shared/urlState.js';
@@ -22,6 +24,7 @@ import { CourseCreateWindow } from './admin-courses/CourseCreateWindow.js';
 import { CourseCard, courseColumns } from './admin-courses/CourseViews.js';
 import { copyCourse } from './admin-courses/copyCourse.js';
 import { LongreadSettingsPanel, useOrganizationLongreads } from '../features/longread-settings/OrganizationLongreadSettings.js';
+import { CourseStatusItems } from './admin-courses/CourseStatusItems.js';
 import { InstructorsDialog } from './admin-courses/InstructorsDialog.js';
 import type { AdminCourseSummary, CourseSort, CourseStatus } from './admin-courses/types.js';
 
@@ -30,6 +33,7 @@ type AdminCoursesData = { courses: AdminCourseSummary[]; total: number; pageSize
 export function AdminCoursesPage() {
   const { t } = useTranslation();
   const { currentUser } = useSession();
+  const rights = useRights();
   // The page, the search, the status and the sort live in the address: «Back» and a reload return to the same list.
   const [urlParams, patchUrl] = useUrlParams();
   const page = urlPage(urlParams);
@@ -130,21 +134,20 @@ export function AdminCoursesPage() {
   const courseMenu = (course: AdminCourseSummary) => (
     <MoreMenu label={t('admin.courses.cardActions', 'Actions: {{title}}', { title: course.title })}>
       <button onClick={() => setDrawerId(course.id)} role="menuitem" type="button">{t('learn.courses.menuOpen')}</button>
+      {rights.assign ? <button onClick={() => window.location.assign('/admin/assignments')} role="menuitem" type="button">{t('learn.courses.menuAssign')}</button> : null}
+      {rights.author ? <>
       <button onClick={() => window.location.assign(`/admin/courses/${course.id}`)} role="menuitem" type="button">{t('common.edit', 'Edit')}</button>
       <button onClick={() => setInstructorsCourse(course)} role="menuitem" type="button">{t('admin.courses.instructors', 'Instructors')}</button>
-      <button onClick={() => window.location.assign('/admin/assignments')} role="menuitem" type="button">{t('learn.courses.menuAssign')}</button>
       <button onClick={() => void duplicateCourse(course)} role="menuitem" type="button">{t('learn.courses.menuDuplicate')}</button>
       <button onClick={() => libraryActions.current?.moveItems([course.id])} role="menuitem" type="button">{t('learn.menuMoveFolder')}</button>
       <button onClick={() => setCoverCourse(course)} role="menuitem" type="button">{t('learn.courses.menuCover')}</button>
       {objectDialogs.menuItems('course', course.id, course.title)}
-      {course.status === 'published'
-        ? <button onClick={() => void changeStatus(course, 'draft')} role="menuitem" type="button">{t('learn.courses.menuDraft')}</button>
-        : <button onClick={() => void changeStatus(course, 'published')} role="menuitem" type="button">{t('learn.courses.menuPublish')}</button>}
-      {course.status !== 'archived' ? <button onClick={() => void changeStatus(course, 'archived')} role="menuitem" type="button">{t('learn.courses.menuArchive')}</button> : null}
+      <CourseStatusItems course={course} onStatus={(status) => void changeStatus(course, status)} />
       <button className="ds-menu__danger" onClick={() => setDeletingId(course.id)} role="menuitem" type="button">{t('learn.courses.menuDelete')}</button>
+      </> : null}
     </MoreMenu>
   );
-  const columns = courseColumns(t, { menu: courseMenu, onQuickView: (course) => setDrawerId(course.id), onInstructors: setInstructorsCourse, onDelete: (course) => setDeletingId(course.id) });
+  const columns = courseColumns(t, { author: rights.author, menu: courseMenu, onQuickView: (course) => setDrawerId(course.id), onInstructors: setInstructorsCourse, onDelete: (course) => setDeletingId(course.id) });
 
   return (
     <AdminPageLayout
@@ -158,7 +161,7 @@ export function AdminCoursesPage() {
         eyebrow={t('admin.courses.eyebrow', 'Learning content')}
         title={t('admin.courses.title', 'Courses')}
         subtitle={t('admin.courses.subtitle', 'Create and manage courses for your organization.')}
-        action={library.data
+        action={!rights.author ? undefined : library.data
           ? <FolderCreateMenu canCreateFolder={canAddSubfolder(library.data.folders, library.id)} itemLabel={t('admin.courses.createMenu.course', 'Course')} onCreateFolder={() => libraryActions.current?.createFolder()} onCreateItem={() => setShowCreate(true)} t={t} />
           : <Button variant="primary" onClick={() => setShowCreate(true)} type="button">
             + {t('admin.courses.create', 'Create course')}
@@ -234,8 +237,8 @@ export function AdminCoursesPage() {
 
       <ConfirmDialog
         open={deletingId !== null}
-        title={t('learn.courses.deleteTitle', { title: deletingCourse?.title ?? '' })}
-        message={t('learn.courses.deleteText')}
+        title={t('learn.courses.deleteTitle')}
+        message={<DeleteCourseText course={deletingCourse} />}
         confirmLabel={t('common.delete', 'Delete')}
         cancelLabel={t('common.cancel', 'Cancel')}
         variant="danger"

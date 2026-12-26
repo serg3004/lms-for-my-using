@@ -4,10 +4,24 @@ export { getRootNavigationItems } from '../shared/rootNavigation.js';
 
 export const protectedPathPrefixes = ['/learn', '/admin', '/manager', '/instructor', '/mentor', '/profile', '/w'] as const;
 
+/** Pages the reference gives to the administrator only. */
+const ADMINISTRATOR_ONLY = ['/admin/departments', '/admin/positions', '/admin/org-structure-tools', '/admin/user-fields', '/admin/users/import', '/admin/roles', '/admin/custom-roles', '/admin/password-policy', '/admin/security', '/admin/audit-log', '/admin/appearance', '/admin/ai', '/admin/escalation', '/admin/spaces'];
+/** Stages 28.2–28.4: the pages of «Главное», «Обучение», «Люди» and «Бейдж и QR» for the instructor and the mentor. */
+const STAFF_PAGES = ['/admin', '/admin/bi', '/admin/courses', '/admin/lessons', '/admin/certificates', '/admin/materials', '/admin/material-projects', '/admin/users', '/admin/employee-card', '/admin/team', '/admin/badge'];
+/** The instructor also works inside these (the builder of a course, a lesson, a project of materials). */
+const INSTRUCTOR_SECTIONS = ['/admin/courses', '/admin/lessons', '/admin/materials', '/admin/material-projects'];
+
+const under = (pathname: string, page: string) => pathname === page || pathname.startsWith(`${page}/`);
+
+function canOpenStaffPage(pathname: string, roles: CurrentUser['roles']) {
+  if (roles.includes('admin')) return true;
+  if (roles.includes('manager')) return !ADMINISTRATOR_ONLY.some((page) => under(pathname, page));
+  if (roles.includes('instructor')) return STAFF_PAGES.includes(pathname) || INSTRUCTOR_SECTIONS.some((page) => under(pathname, page));
+  return roles.includes('mentor') && STAFF_PAGES.includes(pathname);
+}
+
 export function canAccessPath(pathname: string, user: Pick<CurrentUser, 'roles'>) {
-  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
-    return user.roles.includes('admin') || user.roles.includes('manager');
-  }
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) return canOpenStaffPage(pathname.replace(/\/+$/, ''), user.roles);
   if (pathname === '/manager' || pathname.startsWith('/manager/')) {
     return user.roles.includes('manager');
   }

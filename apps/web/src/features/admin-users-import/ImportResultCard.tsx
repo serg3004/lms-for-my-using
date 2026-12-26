@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { ActivationQrSheet } from '../admin-users/ActivationQrSheet.js';
+import { LineIcon } from '../../shared/lineIcons.js';
 import { DataTable, type Column } from '../../shared/ui.js';
 import type { ImportProblem } from './importFile.js';
 import { ImportCounters } from './PasteRows.js';
@@ -51,7 +52,7 @@ export function ImportResultCard({ flow, text, onReport }: { flow: Flow; text: (
     <section className="lr-card">
       <div className="lr-ch"><h3>{t('people.import.resultTitle')}</h3></div>
       <div className="lr-cb">
-      {flow.phase === 'empty' ? <p className="lr-empty-s">{t('people.import.pageHint')}</p> : <>
+      {flow.phase === 'empty' ? <p className="hnt"><LineIcon name="bot" size={16} /><span>{t('people.import.pageHint')}</span></p> : <>
         <ImportCounters rows={flow.rows} />
         {flow.phase === 'checking' ? null : <p role="status">{summary}</p>}
         {unsent > 0 ? <p role="status">{t('usersImport.notDelivered', { count: unsent })}</p> : null}

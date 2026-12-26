@@ -39,6 +39,8 @@ export function CourseCard({ course, menu, t }: { course: AdminCourseSummary; me
 }
 
 type RowHandlers = {
+  /** False for a person who may only read the courses. */
+  author?: boolean;
   menu: (course: AdminCourseSummary) => React.ReactNode;
   onQuickView: (course: AdminCourseSummary) => void;
   onInstructors: (course: AdminCourseSummary) => void;
@@ -54,7 +56,9 @@ export function courseColumns(t: TFunction, handlers: RowHandlers): Column<Admin
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
           <div style={{ flex: 'none', width: 40, borderRadius: 8, overflow: 'hidden' }}><CourseCover color={course.color} icon={course.coverIcon} height={40} picture={{ courseId: course.id, updatedAt: course.coverUpdatedAt }} /></div>
           <div style={{ minWidth: 0 }}>
-            <a className="td-title" href={`/admin/courses/${course.id}`}>{course.title}</a>
+            {handlers.author === false
+              ? <button className="td-title" onClick={() => handlers.onQuickView(course)} type="button">{course.title}</button>
+              : <a className="td-title" href={`/admin/courses/${course.id}`}>{course.title}</a>}
             {course.description ? <div className="td-meta">{plainText(course.description).slice(0, 80)}{plainText(course.description).length > 80 ? '…' : ''}</div> : null}
           </div>
         </div>
@@ -71,10 +75,12 @@ export function courseColumns(t: TFunction, handlers: RowHandlers): Column<Admin
       render: (course) => (
         <div className="td-actions">
           <Button variant="ghost" size="sm" type="button" onClick={() => handlers.onQuickView(course)}>{t('common.courseCover.open', 'Quick view')}</Button>
-          <Button variant="ghost" size="sm" type="button" onClick={() => handlers.onInstructors(course)}>{t('admin.courses.instructors', 'Instructors')}</Button>
-          {handlers.menu(course)}
-          <Button variant="ghost" size="sm" type="button" onClick={() => window.location.assign(`/admin/courses/${course.id}`)}>✏ {t('common.edit', 'Edit')}</Button>
-          <Button variant="ghost" size="sm" type="button" style={{ color: 'var(--color-danger)' }} onClick={() => handlers.onDelete(course)}>✕</Button>
+          {handlers.author === false ? handlers.menu(course) : <>
+            <Button variant="ghost" size="sm" type="button" onClick={() => handlers.onInstructors(course)}>{t('admin.courses.instructors', 'Instructors')}</Button>
+            {handlers.menu(course)}
+            <Button variant="ghost" size="sm" type="button" onClick={() => window.location.assign(`/admin/courses/${course.id}`)}>✏ {t('common.edit', 'Edit')}</Button>
+            <Button variant="ghost" size="sm" type="button" style={{ color: 'var(--color-danger)' }} onClick={() => handlers.onDelete(course)}>✕</Button>
+          </>}
         </div>
       ),
     },

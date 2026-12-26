@@ -20,10 +20,19 @@ function DrawerTitle({ material, t }: { material: LibraryMaterial; t: TFunction 
   );
 }
 
+function DrawerTabs({ tab, onTab, places, t }: { tab: 'info' | 'use'; onTab: (tab: 'info' | 'use') => void; places: number; t: TFunction }) {
+  return (
+    <div className="lr-dtabs" role="tablist">
+      <button aria-selected={tab === 'info'} onClick={() => onTab('info')} role="tab" type="button">{t('learn.mat.tabInfo')}</button>
+      <button aria-selected={tab === 'use'} onClick={() => onTab('use')} role="tab" type="button">{t('learn.mat.tabUse')}<em>{places}</em></button>
+    </div>
+  );
+}
+
 const EMPTY: InfoDraft = { title: '', url: '', description: '', folderId: '' };
 
 /** Stage 28.3: the material opened beside the list (reference `drawer material`): details to edit and where the material is used. */
-export function MaterialDrawer({ material, folders, onClose, onChanged, onMore, notify }: {
+export function MaterialDrawer({ material, folders, onClose, onChanged, onMore, notify, readOnly = false }: {
   material: LibraryMaterial | null;
   folders: readonly LibraryFolder[];
   onClose: () => void;
@@ -31,6 +40,8 @@ export function MaterialDrawer({ material, folders, onClose, onChanged, onMore, 
   /** The «Ещё» menu of the footer (archive, delete…), drawn by the page. */
   onMore: (material: LibraryMaterial) => React.ReactNode;
   notify: (text: string, tone?: 'success' | 'error') => void;
+  /** A person who may only read the library: nothing in the panel can be changed. */
+  readOnly?: boolean;
 }) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<'info' | 'use'>('info');
@@ -66,18 +77,17 @@ export function MaterialDrawer({ material, folders, onClose, onChanged, onMore, 
       open
       onClose={onClose}
       title={<DrawerTitle material={material} t={t} />}
-      header={<div className="lr-dtabs" role="tablist">
-        <button aria-selected={tab === 'info'} onClick={() => setTab('info')} role="tab" type="button">{t('learn.mat.tabInfo')}</button>
-        <button aria-selected={tab === 'use'} onClick={() => setTab('use')} role="tab" type="button">{t('learn.mat.tabUse')}<em>{places.length}</em></button>
-      </div>}
-      footer={<>
+      header={<DrawerTabs onTab={setTab} places={places.length} t={t} tab={tab} />}
+      footer={readOnly ? undefined : <>
         {onMore(material)}
         {tab === 'info' ? <Button type="button" onClick={() => void save()}>{t('learn.mat.save')}</Button> : null}
       </>}
     >
+      <fieldset disabled={readOnly} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
       {tab === 'info'
         ? <MaterialInfoTab draft={draft} folders={folders} material={material} patch={patch} t={t} />
         : <MaterialUseTab courseId={where.courseId} courses={where.courses} lessonId={where.lessonId} lessons={where.lessons} onAttach={attach} onCourse={where.setCourseId} onDetach={detach} onLesson={where.setLessonId} places={places} t={t} />}
+      </fieldset>
     </SideDrawer>
   );
 }

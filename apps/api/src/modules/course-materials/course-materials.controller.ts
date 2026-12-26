@@ -17,13 +17,13 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 
-import { AuthGuard } from '../auth/public.js';
+import { AuthGuard, isOrgWideGrant } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { OrganizationScope } from '../auth/public.js';
 import { OrganizationScopeGuard } from '../auth/public.js';
 import { Roles, rolePolicies } from '../auth/public.js';
 import { RolesGuard } from '../auth/public.js';
-import { CourseAccessGuard, CourseScope } from '../course-access/public.js';
+import { CourseAccessGuard, CourseAccessPolicy, CourseScope } from '../course-access/public.js';
 import {
   connectMaterialSchema,
   createCourseMaterialSchema,
@@ -49,7 +49,12 @@ export class CourseMaterialsController {
     private readonly uploadService: UploadService,
     private readonly malwareScans: MaterialMalwareScanService,
     private readonly multipartUploads: MaterialMultipartUploadService,
+    private readonly courseAccess: CourseAccessPolicy,
   ) {}
+
+  private async hiddenFrom(user: NonNullable<AuthenticatedRequest['currentUser']>) {
+    return isOrgWideGrant(user) ? [] : this.courseAccess.hiddenCourseIds(user);
+  }
 
   @Post('materials/:id/file/multipart')
   @Roles(...rolePolicies.courseMaterialsCreate)
@@ -73,15 +78,17 @@ export class CourseMaterialsController {
   }
 
   @Get('material-library')
-  @Roles(...rolePolicies.courseMaterialsCreate)
-  listMaterialLibrary(@Query() query: Record<string, unknown>, @Req() request: AuthenticatedRequest) {
-    return this.courseMaterialsService.listLibrary(request.currentUser!.organizationId, folderFilterOf(query));
+  @Roles(...rolePolicies.materialLibraryRead)
+  async listMaterialLibrary(@Query() query: Record<string, unknown>, @Req() request: AuthenticatedRequest) {
+    const user = request.currentUser!;
+    return this.courseMaterialsService.listLibrary(user.organizationId, folderFilterOf(query), await this.hiddenFrom(user));
   }
 
   @Get('material-library/summary')
-  @Roles(...rolePolicies.courseMaterialsCreate)
-  materialLibrarySummary(@Req() request: AuthenticatedRequest) {
-    return this.courseMaterialsService.librarySummary(request.currentUser!.organizationId);
+  @Roles(...rolePolicies.materialLibraryRead)
+  async materialLibrarySummary(@Req() request: AuthenticatedRequest) {
+    const user = request.currentUser!;
+    return this.courseMaterialsService.librarySummary(user.organizationId, await this.hiddenFrom(user));
   }
 
   @Post('material-library')
@@ -92,7 +99,7 @@ export class CourseMaterialsController {
   }
 
   @Get('materials/:id/usage')
-  @Roles(...rolePolicies.courseMaterialsCreate)
+  @Roles(...rolePolicies.materialLibraryRead)
   @CourseScope('param', 'id', 'material')
   getMaterialUsage(@Param('id') materialId: string, @Req() request: AuthenticatedRequest) {
     return this.courseMaterialsService.materialUsage(materialId, request.currentUser!.organizationId);

@@ -62,7 +62,7 @@ export class EmployeeCardController {
   /** Stage 28.4: the card of a chosen person in the administrator's shell (an administrator: anyone; a manager: their team). */
   @Get('people/:userId')
   @UseGuards(AuthGuard, RolesGuard)
-  @Roles(...rolePolicies.managerTeamSummaryRead)
+  @Roles(...rolePolicies.employeeCardRead)
   person(@Param('userId', new ParseUUIDPipe()) userId: string, @Req() request: AuthenticatedRequest) {
     return this.overview.overview(request.currentUser!, userId);
   }

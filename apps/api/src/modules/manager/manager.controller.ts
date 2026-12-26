@@ -13,7 +13,7 @@ export class ManagerController {
   constructor(private readonly managerService: ManagerService) {}
 
   @Get('team-summary')
-  @Roles(...rolePolicies.managerTeamSummaryRead)
+  @Roles(...rolePolicies.teamSummaryView)
   getTeamSummary(@Req() request: AuthenticatedRequest) {
     return this.managerService.getTeamSummary(request.currentUser!);
   }

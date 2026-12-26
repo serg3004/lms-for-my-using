@@ -45,7 +45,7 @@ describe('AdminBadgePage (stage 28.4)', () => {
     expect(text).toContain('Ахметова Айгерим');
     expect(text).toContain('Бейдж ещё не выпущен.');
     expect(text).toContain('Отметок пока нет.');
-    await act(async () => { Array.from(container!.querySelectorAll('button')).find((button) => button.textContent === 'Сканировать QR')!.click(); });
+    await act(async () => { Array.from(container!.querySelectorAll('button')).find((button) => button.textContent?.trim() === 'Сканировать QR')!.click(); });
     const dialog = document.querySelector('dialog[open]')!;
     const input = dialog.querySelector<HTMLInputElement>('input')!;
     const submit = () => act(async () => { Array.from(dialog.querySelectorAll('button')).find((button) => button.textContent === 'Отметить')!.click(); });

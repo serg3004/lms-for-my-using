@@ -32,7 +32,7 @@ export function ExportWindow({ filters, fields, onClose }: { filters: AdminUsers
 
   const roleLabel = (role: string) => t(`admin.roles.options.${role}`, role);
   const statusLabel = (status: string) => t(`admin.users.status.${status}`, status);
-  const text = users ? rowsToText(windowRows(users, { headers: (['lastName', 'firstName', 'email', 'role', 'department', 'position', 'status', 'lastLogin'] as const).map((key) => t(`people.export.h.${key}`)), roleLabel, statusLabel, never: t('admin.users.never') }, (iso) => formatDate(iso))) : '';
+  const text = users ? rowsToText(windowRows(users, { headers: (['lastName', 'firstName', 'email', 'role', 'department', 'position', 'status', 'lastLogin'] as const).map((key) => t(`people.export.h.${key}`)), roleLabel, statusLabel, never: t('admin.users.never') }, (iso) => formatDate(iso, undefined, { day: '2-digit', month: '2-digit', year: 'numeric' }))) : '';
 
   async function copy() {
     try { await navigator.clipboard.writeText(text); setCopied(true); } catch { area.current?.select(); }
@@ -48,8 +48,8 @@ export function ExportWindow({ filters, fields, onClose }: { filters: AdminUsers
   return (
     <WindowFrame
       footer={<>
+        <Button className="export-excel" disabled={!users} onClick={() => void excel()} type="button" variant="ghost"><LineIcon name="download" size={16} /> <span>{t('people.export.excel')}</span></Button>
         <Button onClick={onClose} type="button" variant="secondary">{t('common.close', 'Close')}</Button>
-        <Button disabled={!users} onClick={() => void excel()} type="button" variant="secondary"><LineIcon name="download" size={16} /> {t('people.export.excel')}</Button>
         <Button disabled={!users} onClick={() => void copy()} type="button"><LineIcon name="copy" size={16} /> {copied ? t('people.export.copied') : t('people.export.copy')}</Button>
       </>}
       onClose={onClose}
@@ -58,7 +58,7 @@ export function ExportWindow({ filters, fields, onClose }: { filters: AdminUsers
       wide
     >
       {failed ? <p className="lr-msg" role="alert">{t('userFields.exportFailed')}</p> : <>
-        <p className="lr-msg">{users ? t('people.export.text', { count: users.length }) : t('people.export.loading')}</p>
+        <p className="lr-msg">{users ? t('people.export.text', { rows: t('people.export.rows', { count: users.length }) }) : t('people.export.loading')}</p>
         <textarea aria-label={t('people.export.area')} className="ds-input ds-textarea import-t" readOnly ref={area} rows={12} value={text} />
       </>}
     </WindowFrame>

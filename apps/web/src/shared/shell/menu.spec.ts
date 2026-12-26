@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import '../../i18n/index.js';
 import { activeSidebarItem, matchesPath } from './active.js';
-import { buildShellSections, shellAreaForPath } from './menu.js';
+import { buildShellSections, shellAreaForPath, staffAreaOf } from './menu.js';
 
 const SECTION_ORDER = ['Аккаунт', 'Главное', 'Обучение', 'Люди', 'Аналитика', 'Рабочие места', 'Студия', 'Организация', 'Доступ и безопасность', 'Система', 'Помощь'];
 
@@ -36,12 +36,19 @@ describe('the menu of the common shell', () => {
     }
   });
 
-  it('only lists routes of its own area, the profile and the news', () => {
-    const shared = ['/profile', '/admin/whats-new'];
+  it('only lists routes of its own area, the shared pages of the staff, the profile and the news', () => {
+    const shared = ['/profile', '/admin/whats-new', '/admin', '/admin/bi', '/admin/courses', '/admin/lessons', '/admin/certificates', '/admin/materials', '/admin/material-projects', '/admin/users', '/admin/employee-card', '/admin/team', '/admin/badge'];
     for (const area of ['manager', 'instructor', 'mentor'] as const) {
       const items = buildShellSections(i18n.t.bind(i18n), area, { isOwner: false }).flatMap((section) => section.items);
       expect(items.every((item) => item.href.startsWith(`/${area}`) || shared.includes(item.href))).toBe(true);
     }
+  });
+
+  it('gives a shared page the menu of the person\'s own role', () => {
+    expect(staffAreaOf(['admin', 'manager'])).toBe('admin');
+    expect(staffAreaOf(['instructor', 'manager'])).toBe('manager');
+    expect(staffAreaOf(['mentor'])).toBe('mentor');
+    expect(staffAreaOf(undefined)).toBe('admin');
   });
 
   it('takes the area from the route', () => {

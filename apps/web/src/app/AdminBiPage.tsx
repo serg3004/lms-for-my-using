@@ -5,6 +5,7 @@ import { AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/a
 import { getBiFile, getBiSummary, type BiDatasetKey, type BiSummary } from '../shared/api/adminHome.js';
 import { downloadCsvFile } from '../shared/downloadCsv.js';
 import { LineIcon } from '../shared/lineIcons.js';
+import { useRights } from '../shared/rights.js';
 import { Button, PageState } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { BiApiAccess } from './bi/BiApiAccess.js';
@@ -14,6 +15,7 @@ const DATASETS: readonly BiDatasetKey[] = ['learning', 'checks', 'structure', 's
 
 function BiContent() {
   const { t, i18n } = useTranslation();
+  const rights = useRights();
   const lang = (i18n.resolvedLanguage ?? i18n.language ?? 'en').slice(0, 2);
   const { state } = useAsyncData<BiSummary>((signal) => getBiSummary(signal), [], {
     unauthenticated: t('admin.sessionExpired', 'Your session expired. Sign in again.'),
@@ -45,7 +47,7 @@ function BiContent() {
       <BiTiles tiles={tiles} />
       <div className="bi-split">
         <BiDepartments departments={departments} />
-        <section aria-labelledby="bi-export" className="hd-card">
+        {rights.biExport ? <section aria-labelledby="bi-export" className="hd-card">
           <div className="hd-card__head"><h2 className="hd-card__title" id="bi-export">{t('admin.bi.export.title', 'Export for BI')}</h2></div>
           <div className="hd-card__body">
             <p className="bi-hint">{t('admin.bi.export.hint', 'CSV tables open in Excel, Power BI and Looker Studio. Turn on API access for a permanent connection.')}</p>
@@ -60,7 +62,7 @@ function BiContent() {
             {problem && <p role="alert">{problem}</p>}
             <BiApiAccess />
           </div>
-        </section>
+        </section> : null}
       </div>
     </div>
   );

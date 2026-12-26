@@ -69,22 +69,22 @@ function adminEntries(t: TFunction, isOwner: boolean): Entry[] {
   return [
     ...(isOwner ? [{ section: 'account' as const, id: 'spaces', label: t('spaces.nav.title'), href: '/admin/spaces', icon: 'cap' as const }] : []),
     { section: 'main', id: 'dashboard', label: t('admin.nav.dashboard', 'Dashboard'), href: '/admin', icon: 'dashboard' },
-    { section: 'main', id: 'bi', label: t('admin.nav.bi', 'Unified dashboard'), href: '/admin/bi', icon: 'layers' },
+    { section: 'main', id: 'bi', label: t('admin.nav.bi', 'Unified dashboard'), href: '/admin/bi', icon: 'dashboard' },
     { section: 'learning', id: 'courses', label: t('admin.nav.courses', 'Courses'), href: '/admin/courses', icon: 'courses' },
     { section: 'learning', id: 'lessons', label: t('admin.nav.lessons', 'Lessons'), href: '/admin/lessons', icon: 'task' },
     { section: 'learning', id: 'certificates', label: t('admin.nav.certificates', 'Certificates'), href: '/admin/certificates', icon: 'certificates' },
     { section: 'learning', id: 'materials', label: t('admin.nav.materials', 'Materials'), href: '/admin/materials', icon: 'folder' },
     { section: 'learning', id: 'materialProjects', label: t('admin.nav.materialProjects', 'Learning materials'), href: '/admin/material-projects', icon: 'layers' },
     { section: 'people', id: 'users', label: t('admin.nav.users', 'Users'), href: '/admin/users', icon: 'users', counter: 'invitedUsers' },
+    { section: 'people', id: 'assignments', label: t('admin.nav.assignments', 'Assignments'), href: '/admin/assignments', icon: 'assignments', counter: 'overdueAssignments', tone: 'bad' },
+    { section: 'people', id: 'results', label: t('admin.nav.results', 'Results'), href: '/admin/results', icon: 'results' },
+    { section: 'people', id: 'reviews', label: t('admin.nav.reviews', 'Review of works'), href: '/admin/reviews', icon: 'checklists', counter: 'reviewsPending' },
     { section: 'people', id: 'employeeCard', label: t('people.nav.employeeCard'), href: '/admin/employee-card', icon: 'profile' },
     { section: 'people', id: 'team', label: t('people.nav.team'), href: '/admin/team', icon: 'team' },
-    { section: 'people', id: 'assignments', label: t('admin.nav.assignments', 'Assignments'), href: '/admin/assignments', icon: 'assignments', counter: 'overdueAssignments', tone: 'bad' },
-    { section: 'people', id: 'reviews', label: t('admin.nav.reviews', 'Review of works'), href: '/admin/reviews', icon: 'assessments', counter: 'reviewsPending' },
-    { section: 'people', id: 'results', label: t('admin.nav.results', 'Results'), href: '/admin/results', icon: 'results' },
+    { section: 'analytics', id: 'geoMap', label: t('admin.nav.geoMap', 'Check map'), href: '/admin/geo-map', icon: 'map' },
     { section: 'analytics', id: 'analytics', label: t('admin.nav.analytics', 'Analytics'), href: '/admin/analytics', icon: 'pie' },
     { section: 'analytics', id: 'reports', label: t('admin.nav.reportLibrary', 'Reports'), href: '/admin/reports', icon: 'sheet' },
-    { section: 'analytics', id: 'geoMap', label: t('admin.nav.geoMap', 'Check map'), href: '/admin/geo-map', icon: 'map' },
-    { section: 'workplaces', id: 'badge', label: t('people.nav.badge'), href: '/admin/badge', icon: 'qr' },
+    { section: 'workplaces', id: 'badge', label: t('people.nav.badge'), href: '/admin/badge', icon: 'shield' },
     { section: 'workplaces', id: 'workplaces', label: t('admin.nav.workplaces', 'Workplace QR codes'), href: '/admin/workplaces', icon: 'qr' },
     { section: 'workplaces', id: 'notifications', label: t('admin.nav.notifications', 'Notifications'), href: '/admin/notifications', icon: 'bell' },
     { section: 'studio', id: 'longreads', label: t('shell.entry.longread'), href: '/admin/longreads', icon: 'layers' },
@@ -109,11 +109,23 @@ function adminEntries(t: TFunction, isOwner: boolean): Entry[] {
   ];
 }
 
-/** The cabinet of a manager: the team, the overdue, the reports and the results the manager is allowed to read. */
+/** Stages 28.2–28.4: the pages of «Главное», «Обучение», «Люди» and «Бейдж и QR» every member of the staff has, as in the reference. */
+const STAFF_ENTRY_IDS: readonly string[] = ['dashboard', 'bi', 'courses', 'lessons', 'certificates', 'materials', 'materialProjects', 'users', 'employeeCard', 'team', 'badge'];
+
+/** The shared entries; the start page of the role keeps the dashboard lit, and so does the team of the manager's old address. */
+function staffEntries(t: TFunction, area: Exclude<ShellArea, 'admin'>): Entry[] {
+  const prefixes: Record<string, readonly string[]> = { dashboard: [`/${area}/dashboard`], team: area === 'manager' ? ['/manager/team'] : [] };
+  return adminEntries(t, false).filter((entry) => STAFF_ENTRY_IDS.includes(entry.id!)).map(({ counter, tone, ...entry }) => {
+    void counter;
+    void tone;
+    return { ...entry, ...(prefixes[entry.id!]?.length ? { activePrefixes: prefixes[entry.id!] } : {}) };
+  });
+}
+
+/** The cabinet of a manager: the shared pages, then the overdue, the reports and the studio the manager is allowed to read. */
 function managerEntries(t: TFunction): Entry[] {
   return [
-    { section: 'main', id: 'dashboard', label: t('manager.navDashboard'), href: '/manager/dashboard', icon: 'dashboard' },
-    { section: 'people', id: 'team', label: t('manager.navTeam'), href: '/manager/team', icon: 'team' },
+    ...staffEntries(t, 'manager'),
     { section: 'people', id: 'overdue', label: t('manager.navOverdue'), href: '/manager/overdue', icon: 'overdue' },
     { section: 'analytics', id: 'reports', label: t('manager.navReports'), href: '/manager/reports', icon: 'sheet' },
     { section: 'studio', id: 'checklists', label: t('manager.navChecklists'), href: '/manager/checklists', icon: 'checklists' },
@@ -126,8 +138,8 @@ function managerEntries(t: TFunction): Entry[] {
 
 function instructorEntries(t: TFunction): Entry[] {
   return [
-    { section: 'main', id: 'dashboard', label: t('instructor.navDashboard'), href: '/instructor/dashboard', icon: 'dashboard' },
-    { section: 'learning', id: 'courses', label: t('instructor.navCourses'), href: '/instructor/courses', icon: 'courses' },
+    ...staffEntries(t, 'instructor'),
+    { section: 'learning', id: 'myCourses', label: t('instructor.navMyCourses'), href: '/instructor/courses', icon: 'courses' },
     { section: 'people', id: 'reviews', label: t('admin.nav.reviews', 'Review of works'), href: '/instructor/reviews', icon: 'assessments' },
     { section: 'studio', id: 'checklists', label: t('instructor.navChecklists'), href: '/instructor/checklists', icon: 'checklists' },
     { section: 'system', id: 'profile', label: t('learner.profileTitle'), href: '/profile', icon: 'profile' },
@@ -136,6 +148,7 @@ function instructorEntries(t: TFunction): Entry[] {
 
 function mentorEntries(t: TFunction): Entry[] {
   return [
+    ...staffEntries(t, 'mentor'),
     { section: 'people', id: 'checklistReview', label: t('checklistReview.title', 'Checklist review'), href: '/mentor', icon: 'assessments', exact: true },
     { section: 'system', id: 'profile', label: t('learner.profileTitle'), href: '/profile', icon: 'profile' },
   ];
@@ -147,6 +160,12 @@ export function buildShellSections(t: TFunction, area: ShellArea, options: { isO
   if (area === 'instructor') return group(t, instructorEntries(t));
   if (area === 'mentor') return group(t, mentorEntries(t));
   return group(t, adminEntries(t, options.isOwner === true));
+}
+
+/** The cabinet of a person on a page shared by the staff (`/admin/…`): an administrator's, otherwise that of their own role. */
+export function staffAreaOf(roles: readonly string[] | undefined): ShellArea {
+  if (!roles || roles.includes('admin')) return 'admin';
+  return (['manager', 'instructor', 'mentor'] as const).find((role) => roles.includes(role)) ?? 'admin';
 }
 
 /** The cabinet a route belongs to. */

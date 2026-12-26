@@ -27,7 +27,7 @@ function load(): HelperState {
   const corner = HELPER_CORNERS.find((item) => item === device?.corner) ?? 'br';
   const at = device?.pos;
   const pos = at && Number.isFinite(at.x) && Number.isFinite(at.y) ? { x: Math.min(1, Math.max(0, at.x)), y: Math.min(1, Math.max(0, at.y)) } : null;
-  return { ...(prefs.success ? prefs.data : defaultHelperPrefs), corner, motion: device?.motion !== false, phone: device?.phone === true, pos };
+  return { ...(prefs.success ? prefs.data : defaultHelperPrefs), corner, motion: device?.motion !== false, phone: device?.phone !== false, pos };
 }
 
 let state: HelperState = load();
@@ -70,7 +70,7 @@ export function adoptProfileHelper(helper: HelperPrefs | undefined) {
 export function stopHelperSync() { syncing = false; clearTimeout(timer); }
 
 const NARROW = '(max-width: 720px)';
-/** On a phone the helper would stand over the buttons of the page, so it is off there until the person turns it on for this device. */
+/** Phone screens: the helper is there, as in the reference, smaller and above the bottom bar; the person can turn it off for this device. */
 export function useNarrowScreen(): boolean {
   return useSyncExternalStore(
     (listener) => { const query = typeof window.matchMedia === 'function' ? window.matchMedia(NARROW) : null; query?.addEventListener?.('change', listener); return () => query?.removeEventListener?.('change', listener); },

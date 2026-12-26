@@ -518,13 +518,13 @@ View only as a colleague (stage 27.7): `POST /auth/view-as/start` and `POST /aut
 
 ## Administrator home and BI export (stage 27.13)
 
-`GET /reports/admin-home`, `GET /reports/system-status`, `GET /reports/shell-counters` (stage 28.1: the red numbers and the storage strip of the sidebar; `report.admin.dashboard.read`, the organization of the administrator only), `GET /reports/bi/summary`, `GET /reports/bi/export/:dataset` and `GET`/`POST /reports/bi/access…` are for the administrator only (`adminDashboardRead` plus an explicit role check in the controller).
+`GET /reports/admin-home`, `GET /reports/system-status`, `GET /reports/shell-counters` (stage 28.1: the red numbers and the storage strip of the sidebar; `report.admin.dashboard.read`, the organization of the administrator only), `GET /reports/bi/export/:dataset` and `GET`/`POST /reports/bi/access…` are for the administrator only (`adminDashboardRead` plus an explicit role check in the controller). `GET /reports/bi/summary` uses `biSummaryRead` (see «Menus of the other roles» below).
 
 `GET /bi/export/:dataset` is public for the router (`@PublicAccess()`) and is guarded by the read-only key of the organization (`Authorization: Bearer lmsbi_…`, only its SHA-256 is stored): a missing, wrong or switched-off key gives 401; the key reads the four data sets of its own organization and nothing else.
 
 ## Projects of «Учебные материалы» (stage 27.14)
 
-All `/material-projects…` routes use `coursesCreate` (administrator and instructor) and are not in the permission catalog (they are listed as outside it in `permission-catalog.audit.spec.ts`): the role inside a project decides, and the service checks it. `owner` manages members, access for the organization, the name and deleting; `editor` adds, renames, moves and deletes records; `assigner` and `viewer` only read; a person who is not a member sees nothing unless the project is open to the organization («просмотр»), and an administrator who is not a member sees such a project as a reader. Another organization gets 404.
+The routes of `/material-projects…` that change something (and `trash`, `candidates`) use `coursesCreate` (administrator and instructor); the reads (the lists, one project and its records) use `materialProjectsRead` (administrator, manager, instructor, mentor). They are not in the permission catalog (they are listed as outside it in `permission-catalog.audit.spec.ts`): the role inside a project decides, and the service checks it. `owner` manages members, access for the organization, the name and deleting; `editor` adds, renames, moves and deletes records; `assigner` and `viewer` only read; a person who is not a member sees nothing unless the project is open to the organization («просмотр»), and an administrator who is not a member sees such a project as a reader. Another organization gets 404.
 
 ## Workplace QR codes and the check map (stage 27.18)
 
@@ -546,4 +546,18 @@ Longread library analytics (stage 27.16): `GET /longread-analytics/overview` and
 
 `GET /account/spaces` uses `accountSpacesRead` and `POST/PATCH /account/spaces…`, `POST/DELETE /account/spaces/:id/admins…`, `POST /account/spaces/:id/archive|restore` use `accountSpacesManage` (both administrator). Past the policy the service lets only the account owner through and refuses view-as, kiosk and inspector sessions; every query is limited to organizations of the caller's own account. `POST /auth/switch-organization` is an authenticated-access route (the person is read from the token, CSRF is checked) and is covered by [the database spec](../../apps/api/src/integration/account-spaces.database.spec.ts). The routes are listed as outside the permission catalog in `permission-catalog.audit.spec.ts`.
 
-People and course covers (stage 28.4): `GET /employee-card/people/:userId` uses `managerTeamSummaryRead` (admin and manager; the manager's reach is cut to their own zone by the service). `POST` and `DELETE /courses/:id/cover` use `coursesCreate`, `GET /courses/:id/cover/file` uses `coursesRead`; an instructor changes only a course they own. `GET /users` and the bulk filter accept `role`, `departmentId` and `groupId` under the existing `usersRead` policy.
+People and course covers (stage 28.4): `GET /employee-card/people/:userId` uses `employeeCardRead` (admin, manager, instructor, mentor; the manager's reach is cut to their own zone by the service). `POST` and `DELETE /courses/:id/cover` use `coursesCreate`, `GET /courses/:id/cover/file` uses `coursesRead`; an instructor changes only a course they own. `GET /users` and the bulk filter accept `role`, `departmentId` and `groupId` under the existing `usersRead` policy.
+
+## Menus of the other roles (stages 28.2–28.4, owner decision 2026-12-26)
+
+The manager, the instructor and the mentor have the pages of «Главное», «Обучение», «Люди» (dashboard, unified dashboard, courses, lessons, materials, material projects, certificates, users, employee card, team) and «Бейдж и QR», as in the reference. The instructor and the mentor see other people's names, e-mail addresses and phones; they add, change and remove nobody.
+
+- `usersRead` (`GET /users`, `GET /users/:id`, `GET /user-fields/for-users`, the photo of a person): admin, manager, instructor, mentor.
+- `employeeCardRead` (`GET /employee-card/people/:userId`) and `teamSummaryView` (`GET /manager/team-summary`, catalog action `report.team.view`): admin, manager, instructor, mentor. `POST /manager/overdue-reminders` stays with `managerTeamSummaryRead` (admin, manager).
+- `biSummaryRead` (`GET /reports/bi/summary`, catalog action `report.bi.read`): admin, manager, instructor, mentor. It returns totals and completion by department, no people; a manager counts their own team. The files and the key of a BI tool stay with the administrator.
+- `lessonsBoardRead` (`GET /lessons`, `GET /lessons/board`, catalog action `lesson.board.read`): admin, manager, instructor, mentor. An instructor gets the lessons of their own courses; a course narrowed to chosen people stays hidden from the others. `lessonsReadAll` is unchanged (admin).
+- `coursesRead`, `lessonsRead`, `courseMaterialsRead`, `certificatesRead` now include the mentor. A mentor and an instructor still get only their own certificates from `GET /certificates`.
+- `materialLibraryRead` (`GET /material-library`, its summary, `GET /materials/:id/usage`, catalog action `material.library.read`): admin, manager, instructor, mentor. Materials of a course narrowed to chosen people are left out of the list for the others.
+- `materialProjectsRead`: the reads of the material projects; the role inside a project still decides what is seen.
+
+The start page `/admin` shows a manager, an instructor and a mentor their own start page; their other `/admin/…` pages are limited to the list above (a manager also keeps the pages they had, except those the reference gives only to the administrator).

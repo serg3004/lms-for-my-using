@@ -9,7 +9,12 @@ const charts = new Set(['dashboard', 'bi', 'analytics', 'reports', 'geomap', 're
 const tolerance = (screen: RefScreen) => (charts.has(screen.id) ? 0.05 : 0.03);
 // The curves of the reference are random numbers made by the mockup (about 50 completions a day for 48 people, 128 certificates in a month out of 42),
 // which no data of this size can give, so the squares of such a chart are not counted; the frame, the axes' place and everything else around it still are.
-const syntheticAreas: Record<string, string[]> = { dashboard: ['.hd-chart__svg'] };
+// The QR code of the reference badge is random squares too (a real code exists only after the badge is issued), so it is not counted either.
+// «Моя команда» of the reference is cut to the first 24 people of the mockup's list; the app shows the whole team, so the rows are not counted.
+// The colour of a person's circle follows their id, which the reference and the app make differently; in the account window the circles are large enough to count.
+const syntheticAreas: Record<string, string[]> = { dashboard: ['.hd-chart__svg'], badge: ['.badge-preview__qr'], team: ['.tw tbody'], 'dlg-acct': ['.ds-avatar'] };
+// The app keeps its high-contrast theme's solid avatars (white letters at the strongest contrast); the reference keeps the colours there.
+const highContrastAreas: Record<string, string[]> = { users: ['.ds-avatar'], badge: ['.badge-preview .ds-avatar'], ucard: ['.person-banner .ds-avatar'] };
 
 async function lookAt(page: Page, grid: Page, screen: RefScreen, size: number, mode: Exclude<Mode, 'auto'>): Promise<Result & { where?: string }> {
   await applyTheme(page, mode);
@@ -23,8 +28,11 @@ async function lookAt(page: Page, grid: Page, screen: RefScreen, size: number, m
   const file = snapshotOf(screen, size, mode);
   if (!file) return { gaps };
   await page.evaluate(() => document.fonts.ready);
-  const leftOut = [...(await areasOf(page, syntheticAreas[screen.id] ?? [])), ...(screen.kind === 'dialog' ? await aroundWindow(page) : [])];
-  const { distance, where } = await pictureDistance(grid, file, await page.screenshot({ animations: 'disabled', caret: 'hide' }), leftOut);
+  const leftOut = [...(await areasOf(page, [...(syntheticAreas[screen.id] ?? []), ...(mode === 'contrast' ? (highContrastAreas[screen.id] ?? []) : [])])), ...(screen.kind === 'dialog' ? await aroundWindow(page) : [])];
+  // The pictures of the reference are taken without a pointer over the page.
+  await page.mouse.move(0, 0);
+  const shot = await page.screenshot({ animations: 'disabled', caret: 'hide' });
+  const { distance, where } = await pictureDistance(grid, file, shot, leftOut);
   if (distance > tolerance(screen)) gaps.push('картинка расходится с эталоном');
 
   return { gaps, distance, where };

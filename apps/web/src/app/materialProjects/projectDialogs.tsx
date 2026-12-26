@@ -17,7 +17,8 @@ import { LineIcon } from '../../shared/lineIcons.js';
 import { Button, ConfirmDialog } from '../../shared/ui.js';
 import { WindowFrame } from '../../shared/windowFrame.js';
 
-export const initialsOf = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.slice(0, 1).toUpperCase()).join('');
+/** Names are written «Surname Name»; the letters of the circle go «name, surname», as in the reference. */
+export const initialsOf = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).reverse().map((part) => part.slice(0, 1).toUpperCase()).join('');
 
 const MEMBER_ROLES: readonly MemberRole[] = ['viewer', 'editor', 'assigner'];
 
@@ -36,7 +37,7 @@ function MemberList({ project, owner, busy, onRole, onRemove }: { project: Proje
               <select aria-label={t('admin.mp.roleOf', 'Role of {{name}}', { name: member.name })} className="lr-input" disabled={busy} onChange={(event) => onRole(member.userId, event.target.value as MemberRole)} value={member.role}>
                 {MEMBER_ROLES.map((value) => <option key={value} value={value}>{roleName(value)}</option>)}
               </select>
-              <button aria-label={t('admin.mp.removeMember', 'Remove {{name}}', { name: member.name })} className="ds-window__close" disabled={busy} onClick={() => onRemove(member.userId)} type="button"><LineIcon name="x" size={16} /></button>
+              <button aria-label={t('admin.mp.removeMember', 'Remove {{name}}', { name: member.name })} className="ds-window__close" disabled={busy} onClick={() => onRemove(member.userId)} type="button"><LineIcon name="x" size={18} /></button>
             </>
           )}
         </div>
@@ -131,7 +132,8 @@ export function PickerDialog({ open, onClose, onPick }: { open: boolean; onClose
   const toggle = (row: Pick, on: boolean) => setChosen((current) => { const next = new Set(current); if (on) next.add(key(row)); else next.delete(key(row)); return next; });
 
   async function add() {
-    if (!rows || chosen.size === 0 || busy) return;
+    if (!rows || busy) return;
+    if (chosen.size === 0) { onClose(); return; }
     setBusy(true);
     try { await onPick(rows.filter((row) => chosen.has(key(row))).map((row) => ({ kind: KIND_OF[row.refType], title: row.title, refType: row.refType, refId: row.id }))); } finally { setBusy(false); }
   }
@@ -140,7 +142,7 @@ export function PickerDialog({ open, onClose, onPick }: { open: boolean; onClose
     <WindowFrame
       footer={<>
         <Button onClick={onClose} type="button" variant="secondary">{t('learn.cancel')}</Button>
-        <Button disabled={busy || chosen.size === 0} onClick={() => { void add(); }} type="button" variant="primary"><LineIcon name="plus" size={16} /> {t('learn.lm.addChosen')}</Button>
+        <Button disabled={busy} onClick={() => { void add(); }} type="button" variant="primary"><LineIcon name="plus" size={16} /> {t('learn.lm.addChosen')}</Button>
       </>}
       onClose={onClose} open={open} title={t('admin.mp.addExisting', 'Add existing')} wide
     >
@@ -206,7 +208,6 @@ export function ManageDialog({ open, project, onClose, onChanged, onDeleted }: {
     <WindowFrame
       footer={<>
         {owner && <Button disabled={busy} onClick={() => setConfirm(true)} type="button" variant="danger"><LineIcon name="trash" size={16} /> {t('admin.mp.deleteProject', 'Delete project')}</Button>}
-        <span className="lr-sp" />
         <Button onClick={onClose} type="button" variant="primary">{t('admin.mp.done', 'Done')}</Button>
       </>}
       {...(owner ? { initialFocusRef: employeeRef } : {})} onClose={onClose} open={open} title={t('admin.mp.manage', 'Project management')} wide
@@ -232,7 +233,7 @@ export function ManageDialog({ open, project, onClose, onChanged, onDeleted }: {
           <select aria-label={t('admin.mp.roleLabel', 'Role')} className="lr-input" onChange={(event) => setRole(event.target.value as MemberRole)} value={role}>
             {MEMBER_ROLES.map((value) => <option key={value} value={value}>{roleName(value)}</option>)}
           </select>
-          <Button disabled={busy} type="submit" variant="secondary">{t('admin.mp.add', 'Add')}</Button>
+          <Button disabled={busy} type="submit" variant="secondary"><LineIcon name="plus" size={16} /> {t('admin.mp.add', 'Add')}</Button>
         </form>
       )}
       <MemberList busy={busy} onRemove={(userId) => { void run(() => removeProjectMember(project.id, userId)); }} onRole={(userId, next) => { void run(() => setProjectMemberRole(project.id, userId, next)); }} owner={owner} project={project} />

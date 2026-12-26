@@ -1,12 +1,12 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 
-import { AuthGuard } from '../auth/public.js';
+import { AuthGuard, isOrgWideGrant } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { OrganizationScope } from '../auth/public.js';
 import { OrganizationScopeGuard } from '../auth/public.js';
 import { Roles, rolePolicies } from '../auth/public.js';
 import { RolesGuard } from '../auth/public.js';
-import { CourseAccessGuard, CourseScope } from '../course-access/public.js';
+import { CourseAccessGuard, CourseAccessPolicy, CourseScope } from '../course-access/public.js';
 import {
   createLessonSchema,
   lessonListQuerySchema,
@@ -21,18 +21,23 @@ import { LessonsService } from './lessons.service.js';
 @Controller()
 @UseGuards(AuthGuard, RolesGuard, CourseAccessGuard)
 export class LessonsController {
-  constructor(private readonly lessonsService: LessonsService) {}
+  constructor(private readonly lessonsService: LessonsService, private readonly courseAccess: CourseAccessPolicy) {}
+
+  private async listed(request: AuthenticatedRequest) {
+    const user = request.currentUser!;
+    return isOrgWideGrant(user) ? {} : this.courseAccess.lessonListScope(user);
+  }
 
   @Get('lessons')
-  @Roles(...rolePolicies.lessonsReadAll)
-  listAllLessons(@Query() query: unknown, @Req() request: AuthenticatedRequest) {
-    return this.lessonsService.listAllLessons(request.currentUser!.organizationId, lessonListQuerySchema.parse(query));
+  @Roles(...rolePolicies.lessonsBoardRead)
+  async listAllLessons(@Query() query: unknown, @Req() request: AuthenticatedRequest) {
+    return this.lessonsService.listAllLessons(request.currentUser!.organizationId, lessonListQuerySchema.parse(query), await this.listed(request));
   }
 
   @Get('lessons/board')
-  @Roles(...rolePolicies.lessonsReadAll)
-  lessonBoard(@Query() query: unknown, @Req() request: AuthenticatedRequest) {
-    return this.lessonsService.lessonBoard(request.currentUser!.organizationId, lessonListQuerySchema.parse(query));
+  @Roles(...rolePolicies.lessonsBoardRead)
+  async lessonBoard(@Query() query: unknown, @Req() request: AuthenticatedRequest) {
+    return this.lessonsService.lessonBoard(request.currentUser!.organizationId, lessonListQuerySchema.parse(query), await this.listed(request));
   }
 
   @Get('courses/:courseId/lessons')

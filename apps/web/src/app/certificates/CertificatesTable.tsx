@@ -11,7 +11,7 @@ const TONE: Record<Standing, Tone | 'mute'> = { valid: 'ok', soon: 'warn', expir
 
 const holderName = (item: CertificateSummary) => [item.user?.lastName, item.user?.firstName].filter(Boolean).join(' ') || item.user?.email || '—';
 
-function CertificateRow({ item, locale, onOpen, onReassign, t }: { item: CertificateSummary; locale: string; onOpen: (item: CertificateSummary) => void; onReassign: (item: CertificateSummary) => void; t: TFunction }) {
+function CertificateRow({ item, locale, onOpen, onReassign, t }: { item: CertificateSummary; locale: string; onOpen: (item: CertificateSummary) => void; onReassign?: (item: CertificateSummary) => void; t: TFunction }) {
   const standing = certificateStanding(item);
   const forever = !item.validUntil && standing === 'valid';
   const needsRenewal = standing === 'soon' || standing === 'expired';
@@ -24,14 +24,14 @@ function CertificateRow({ item, locale, onOpen, onReassign, t }: { item: Certifi
       <td><StatusBadge tone={forever ? 'mute' : TONE[standing]}>{forever ? t('learn.certs.standing.forever') : t(`learn.certs.standing.${standing}`)}</StatusBadge></td>
       <td className="lr-end">
         <button aria-label={t('learn.certs.open')} className="lr-iconbtn" onClick={() => onOpen(item)} type="button"><LineIcon name="eye" size={18} /></button>
-        {needsRenewal ? <Button size="sm" type="button" onClick={() => onReassign(item)}>{t('learn.certs.reassign')}</Button> : null}
+        {needsRenewal && onReassign ? <Button size="sm" type="button" onClick={() => onReassign(item)}>{t('learn.certs.reassign')}</Button> : null}
       </td>
     </tr>
   );
 }
 
 /** The table of the certificates: who, which course, when issued, until when, the standing today. */
-export function CertificatesTable({ items, locale, onOpen, onReassign, t }: { items: CertificateSummary[]; locale: string; onOpen: (item: CertificateSummary) => void; onReassign: (item: CertificateSummary) => void; t: TFunction }) {
+export function CertificatesTable({ items, locale, onOpen, onReassign, t }: { items: CertificateSummary[]; locale: string; onOpen: (item: CertificateSummary) => void; onReassign?: (item: CertificateSummary) => void; t: TFunction }) {
   return (
     <div className="lr-card">
       <table aria-label={t('admin.certificates.title', 'Certificates')} className="lr-table">

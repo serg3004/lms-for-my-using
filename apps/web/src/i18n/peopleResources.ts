@@ -1,6 +1,7 @@
 /** Stage 28.4 «Люди»: texts of the users list, the windows of a person, the employee card, the team and the badge page. */
 const en = {
   nav: { employeeCard: 'Employee card', team: 'My team', badge: 'Badge and QR' },
+  manageEyebrow: 'Management',
   person: { label: 'User' },
   views: {
     label: 'Saved views:', none: 'none yet', save: 'Save current view', windowTitle: 'Save view', windowText: 'We will remember the search and filters of «{{section}}» so you can return to them in one tap.',
@@ -14,25 +15,25 @@ const en = {
     colDepartment: 'Department', colUser: 'User', colLogin: 'Sign-in', change: 'Edit', openCard: 'Open the card',
   },
   user: {
-    createTitle: 'New user', editTitle: 'Edit user', add: 'Add', phLast: 'Ivanova', phFirst: 'Maria', phEmail: 'name@company.example', phPosition: 'Sales consultant', sectionRole: 'Role and access',
+    createTitle: 'Add user', editTitle: 'Edit user', email: 'Email', roleInSystem: 'Role in the system', invite: 'Send an invitation by email', sectionMore: 'More', more: 'More', groups: 'Groups', add: 'Add', phLast: 'Ivanova', phFirst: 'Maria', phEmail: 'name@company.example', phPosition: 'Sales consultant', sectionRole: 'Role and access',
     roleHint: { admin: 'Full access to everything', manager: 'Sees the results of their team', instructor: 'Leads courses and reviews work', mentor: 'Guides newcomers', learner: 'Takes the assigned training' },
   },
   export: {
-    title: 'Export users', text: '{{count}} people. Copy the table or download it as an Excel file.', loading: 'Preparing the list…', area: 'Table in CSV format', excel: 'Download Excel', copy: 'Copy', copied: 'Copied',
+    title: 'Export users', text: 'The button below downloads an Excel file; here the table is shown as text: {{rows}}. Copy and paste it into Excel or Google Sheets. The current filters are applied.', rows_one: '{{count}} row', rows_few: '{{count}} rows', rows_many: '{{count}} rows', rows_other: '{{count}} rows', loading: 'Preparing the list…', area: 'Table in CSV format', excel: 'Download Excel', copy: 'Copy', copied: 'Copied',
     h: { lastName: 'Last name', firstName: 'First name', email: 'Email', role: 'Role', department: 'Department', position: 'Position', status: 'Status', lastLogin: 'Last sign-in' },
   },
   import: {
-    title: 'Import users', text: 'Paste rows from Excel or a CSV file. Columns: Last name; First name; Email; Role; Department. Everyone loaded gets an invitation by email.', data: 'Data',
+    title: 'Import users', text: 'Paste rows from Excel or a CSV file. Columns: <b>Last name; First name; Email; Role; Department</b>. Everyone loaded gets an invitation by email.', data: 'Data',
     placeholder: 'Ivanov;Peter;petr@company.example;Learner;Call centre', sample: 'Ivanov;Peter;petr@company.example;Learner;Call centre\nPetrova;Anna;anna@company.example;Manager;Sales', pasteSample: 'Paste an example', chooseFile: 'Choose a CSV file',
     load: 'Load', empty: 'No data to check yet.', rows: 'Rows', ready: 'Ready to load', withErrors: 'With errors', person: 'User', check: 'Check', created: 'Created', done: 'Done', list: 'List', listLabel: 'List of people',
-    pagePlaceholder: 'Ivanov;Peter;petr@company.example;Learner;Cashier', pageHint: 'Last name; first name; email; role; position — one person per line.', pageSample: 'Ivanov;Peter;petr@company.example;Learner;Cashier\nPetrova;Anna;anna@company.example;Manager;Senior cashier',
-    resultTitle: 'Check result', pageSubtitle: 'Add many people at once: paste a list or upload a file, check it and create the invitations.',
+    pagePlaceholder: 'Ivanov;Peter;petr@company.example;Learner;Cashier', pageHint: 'Press “Check” and the result appears here.', pageSample: 'Ivanov;Peter;petr@company.example;Learner;Cashier\nPetrova;Anna;anna@company.example;Manager;Senior cashier',
+    resultTitle: 'Check result', pageSubtitle: 'Paste a list: last name; first name; email; role; position. We check it before the import.', fromFile: 'Load from a file',
   },
   card: {
     subtitle: 'Everything about a person on one screen: data, courses, results and history.', assign: 'Assign a course', badge: 'Badge and QR', loading: 'Loading the card…', error: 'Could not load the card of this person.', noPlace: 'No position or department',
     kpiLabel: 'Numbers of the person', kpiAssigned: 'Courses assigned', kpiDone: 'Completed', kpiOverdue: 'Overdue', kpiScore: 'Average score',
     courses: 'Courses', noCourses: 'No courses assigned yet.', history: 'History', noHistory: 'Nothing has happened yet.', due: 'Due {{date}}',
-    status: { done: 'Completed', overdue: 'Overdue', open: 'In progress' },
+    status: { assigned: 'Assigned', progress: 'In progress', done: 'Completed', overdue: 'Overdue', cancelled: 'Cancelled' },
     event: { assigned: 'Course «{{title}}» assigned', completed: 'Course «{{title}}» completed', certificate: 'Certificate for «{{title}}»', test: 'Test «{{title}}»: {{score}}%' },
   },
   assign: {
@@ -40,10 +41,10 @@ const en = {
     pickCourse: 'Choose a course.', loadFailed: 'Could not load the courses.', failed: 'Could not assign the course. Try again.',
   },
   team: {
-    subtitle: 'Your people, their progress and what is overdue.', loading: 'Loading the team…', error: 'Could not load the team.', empty: 'There are no people in the team yet.',
+    subtitle: 'People of your department: who is overdue and who needs help.', loading: 'Loading the team…', error: 'Could not load the team.', empty: 'There are no people in the team yet.',
     kpiLabel: 'Numbers of the team', kpiPeople: 'People', kpiLate: 'With overdue', kpiProgress: 'Average progress',
     tableLabel: 'Team', colPerson: 'Person', colCourses: 'Courses', colProgress: 'Progress', colOverdue: 'Overdue', colActions: 'Actions', remind: 'Remind', remindFor: 'Remind {{name}} about overdue courses',
-    reminded: 'The reminder was sent to {{name}}.', notSent: 'Could not send the reminder to {{name}}.', details: 'Details', expand: 'Show details of {{name}}', collapse: 'Hide details of {{name}}',
+    reminded: 'The reminder was sent to {{name}}.', notSent: 'Could not send the reminder to {{name}}.',
   },
   badge: {
     subtitle: 'A printed badge with a QR code. Scanning marks a person as present at a training.', brand: 'LearnSpace', cardLabel: 'Badge', notIssued: 'The badge has not been issued yet.', cannotIssue: 'A badge is issued to active learners, mentors and instructors.',
@@ -54,6 +55,7 @@ const en = {
 
 const ru: typeof en = {
   nav: { employeeCard: 'Карточка сотрудника', team: 'Моя команда', badge: 'Бейдж и QR' },
+  manageEyebrow: 'Управление',
   person: { label: 'Пользователь' },
   views: {
     label: 'Сохранённые виды:', none: 'пока нет', save: 'Сохранить текущий вид', windowTitle: 'Сохранить вид', windowText: 'Запомним поиск и фильтры раздела «{{section}}», чтобы вернуться к ним одним нажатием.',
@@ -67,25 +69,25 @@ const ru: typeof en = {
     colDepartment: 'Подразделение', colUser: 'Пользователь', colLogin: 'Вход', change: 'Изменить', openCard: 'Открыть карточку',
   },
   user: {
-    createTitle: 'Новый пользователь', editTitle: 'Изменить пользователя', add: 'Добавить', phLast: 'Иванова', phFirst: 'Мария', phEmail: 'name@company.example', phPosition: 'Продавец-консультант', sectionRole: 'Роль и доступ',
+    createTitle: 'Добавить пользователя', editTitle: 'Редактировать пользователя', email: 'Почта', roleInSystem: 'Роль в системе', invite: 'Отправить приглашение на почту', sectionMore: 'Дополнительно', more: 'Ещё', groups: 'Группы', add: 'Добавить', phLast: 'Иванова', phFirst: 'Мария', phEmail: 'name@company.example', phPosition: 'Продавец-консультант', sectionRole: 'Роль и доступ',
     roleHint: { admin: 'Полный доступ ко всему', manager: 'Видит результаты своей команды', instructor: 'Ведёт курсы и проверяет', mentor: 'Сопровождает новичков', learner: 'Проходит назначенное обучение' },
   },
   export: {
-    title: 'Экспорт пользователей', text: '{{count}} человек. Скопируйте таблицу или скачайте её файлом Excel.', loading: 'Готовим список…', area: 'Таблица в формате CSV', excel: 'Скачать Excel', copy: 'Скопировать', copied: 'Скопировано',
+    title: 'Экспорт пользователей', text: 'Файл Excel скачивается кнопкой внизу, а здесь таблица показана текстом: {{rows}}. Скопируйте и вставьте в Excel или Google Таблицы. Выгружено с учётом текущих фильтров.', rows_one: '{{count}} строка', rows_few: '{{count}} строки', rows_many: '{{count}} строк', rows_other: '{{count}} строк', loading: 'Готовим список…', area: 'Таблица в формате CSV', excel: 'Скачать Excel', copy: 'Скопировать', copied: 'Скопировано',
     h: { lastName: 'Фамилия', firstName: 'Имя', email: 'Почта', role: 'Роль', department: 'Подразделение', position: 'Должность', status: 'Статус', lastLogin: 'Последний вход' },
   },
   import: {
-    title: 'Импорт пользователей', text: 'Вставьте строки из Excel или файла CSV. Колонки: Фамилия; Имя; Почта; Роль; Подразделение. Каждый загруженный получит приглашение на почту.', data: 'Данные',
+    title: 'Импорт пользователей', text: 'Вставьте строки из Excel или файла CSV. Колонки: <b>Фамилия; Имя; Почта; Роль; Подразделение</b>. Каждый загруженный получит приглашение на почту.', data: 'Данные',
     placeholder: 'Иванов;Пётр;petr@company.example;Ученик;Колл-центр', sample: 'Иванов;Пётр;petr@company.example;Ученик;Колл-центр\nПетрова;Анна;anna@company.example;Менеджер;Продажи', pasteSample: 'Вставить пример', chooseFile: 'Выбрать файл CSV',
     load: 'Загрузить', empty: 'Пока нет данных для проверки.', rows: 'Строк', ready: 'Готовы к загрузке', withErrors: 'С ошибками', person: 'Пользователь', check: 'Проверить', created: 'Создано', done: 'Готово', list: 'Список', listLabel: 'Список людей',
-    pagePlaceholder: 'Иванов;Пётр;petr@company.example;Ученик;Кассир', pageHint: 'Фамилия; имя; почта; роль; должность — по одному человеку в строке.', pageSample: 'Иванов;Пётр;petr@company.example;Ученик;Кассир\nПетрова;Анна;anna@company.example;Менеджер;Старший кассир',
-    resultTitle: 'Результат проверки', pageSubtitle: 'Добавьте много людей сразу: вставьте список или загрузите файл, проверьте и создайте приглашения.',
+    pagePlaceholder: 'Иванов;Пётр;petr@company.example;Ученик;Кассир', pageHint: 'Нажмите «Проверить», и здесь появится результат.', pageSample: 'Иванов;Пётр;petr@company.example;Ученик;Кассир\nПетрова;Анна;anna@company.example;Менеджер;Старший кассир',
+    resultTitle: 'Результат проверки', pageSubtitle: 'Вставьте список: фамилия; имя; почта; роль; должность. Мы проверим его до импорта.', fromFile: 'Загрузить из файла',
   },
   card: {
     subtitle: 'Всё о человеке на одном экране: данные, курсы, результаты и история.', assign: 'Назначить курс', badge: 'Бейдж и QR', loading: 'Загружаем карточку…', error: 'Не удалось загрузить карточку этого человека.', noPlace: 'Должность и подразделение не указаны',
     kpiLabel: 'Цифры человека', kpiAssigned: 'Назначено курсов', kpiDone: 'Завершено', kpiOverdue: 'Просрочено', kpiScore: 'Средний балл',
     courses: 'Курсы', noCourses: 'Курсы ещё не назначены.', history: 'История', noHistory: 'Пока ничего не происходило.', due: 'Срок {{date}}',
-    status: { done: 'Завершён', overdue: 'Просрочено', open: 'В процессе' },
+    status: { assigned: 'Назначено', progress: 'В процессе', done: 'Завершено', overdue: 'Просрочено', cancelled: 'Отменено' },
     event: { assigned: 'Назначен курс «{{title}}»', completed: 'Завершён курс «{{title}}»', certificate: 'Сертификат за «{{title}}»', test: 'Тест «{{title}}»: {{score}}%' },
   },
   assign: {
@@ -93,10 +95,10 @@ const ru: typeof en = {
     pickCourse: 'Выберите курс.', loadFailed: 'Не удалось загрузить курсы.', failed: 'Не удалось назначить курс. Попробуйте ещё раз.',
   },
   team: {
-    subtitle: 'Ваши люди, их прогресс и то, что просрочено.', loading: 'Загружаем команду…', error: 'Не удалось загрузить команду.', empty: 'В команде пока никого нет.',
+    subtitle: 'Сотрудники вашего подразделения: у кого просрочки и кому нужна помощь.', loading: 'Загружаем команду…', error: 'Не удалось загрузить команду.', empty: 'В команде пока никого нет.',
     kpiLabel: 'Цифры команды', kpiPeople: 'Сотрудников', kpiLate: 'С просрочками', kpiProgress: 'Средний прогресс',
     tableLabel: 'Команда', colPerson: 'Сотрудник', colCourses: 'Курсов', colProgress: 'Прогресс', colOverdue: 'Просрочено', colActions: 'Действия', remind: 'Напомнить', remindFor: 'Напомнить {{name}} о просроченных курсах',
-    reminded: 'Напоминание отправлено: {{name}}.', notSent: 'Не удалось отправить напоминание: {{name}}.', details: 'Подробности', expand: 'Показать подробности: {{name}}', collapse: 'Скрыть подробности: {{name}}',
+    reminded: 'Напоминание отправлено: {{name}}.', notSent: 'Не удалось отправить напоминание: {{name}}.',
   },
   badge: {
     subtitle: 'Печатный бейдж с QR-кодом. Сканирование отмечает человека на очном обучении.', brand: 'LearnSpace', cardLabel: 'Бейдж', notIssued: 'Бейдж ещё не выпущен.', cannotIssue: 'Бейдж выпускают активным ученикам, наставникам и преподавателям.',
@@ -107,6 +109,7 @@ const ru: typeof en = {
 
 const kk: typeof en = {
   nav: { employeeCard: 'Қызметкер карточкасы', team: 'Менің командам', badge: 'Бейдж және QR' },
+  manageEyebrow: 'Басқару',
   person: { label: 'Пайдаланушы' },
   views: {
     label: 'Сақталған көріністер:', none: 'әзірге жоқ', save: 'Ағымдағы көріністі сақтау', windowTitle: 'Көріністі сақтау', windowText: '«{{section}}» бөлімінің іздеуі мен сүзгілерін есте сақтаймыз, бір басумен оралуға болады.',
@@ -120,25 +123,25 @@ const kk: typeof en = {
     colDepartment: 'Бөлімше', colUser: 'Пайдаланушы', colLogin: 'Кіру', change: 'Өзгерту', openCard: 'Карточканы ашу',
   },
   user: {
-    createTitle: 'Жаңа пайдаланушы', editTitle: 'Пайдаланушыны өзгерту', add: 'Қосу', phLast: 'Иванова', phFirst: 'Мария', phEmail: 'name@company.example', phPosition: 'Сатушы-кеңесші', sectionRole: 'Рөл және қолжетімділік',
+    createTitle: 'Пайдаланушы қосу', editTitle: 'Пайдаланушыны өңдеу', email: 'Пошта', roleInSystem: 'Жүйедегі рөлі', invite: 'Поштаға шақыру жіберу', sectionMore: 'Қосымша', more: 'Тағы', groups: 'Топтар', add: 'Қосу', phLast: 'Иванова', phFirst: 'Мария', phEmail: 'name@company.example', phPosition: 'Сатушы-кеңесші', sectionRole: 'Рөл және қолжетімділік',
     roleHint: { admin: 'Барлығына толық қолжетімділік', manager: 'Өз командасының нәтижелерін көреді', instructor: 'Курстарды жүргізеді және тексереді', mentor: 'Жаңадан келгендерді сүйемелдейді', learner: 'Тағайындалған оқудан өтеді' },
   },
   export: {
-    title: 'Пайдаланушыларды экспорттау', text: '{{count}} адам. Кестені көшіріңіз немесе Excel файлымен жүктеңіз.', loading: 'Тізімді дайындаудамыз…', area: 'CSV пішіміндегі кесте', excel: 'Excel жүктеу', copy: 'Көшіру', copied: 'Көшірілді',
+    title: 'Пайдаланушыларды экспорттау', text: 'Excel файлы төмендегі батырмамен жүктеледі, ал мұнда кесте мәтін түрінде көрсетілген: {{rows}}. Көшіріп, Excel немесе Google Sheets-ке қойыңыз. Ағымдағы сүзгілер ескерілді.', rows_one: '{{count}} жол', rows_few: '{{count}} жол', rows_many: '{{count}} жол', rows_other: '{{count}} жол', loading: 'Тізімді дайындаудамыз…', area: 'CSV пішіміндегі кесте', excel: 'Excel жүктеу', copy: 'Көшіру', copied: 'Көшірілді',
     h: { lastName: 'Тегі', firstName: 'Аты', email: 'Пошта', role: 'Рөл', department: 'Бөлімше', position: 'Лауазым', status: 'Мәртебе', lastLogin: 'Соңғы кіру' },
   },
   import: {
-    title: 'Пайдаланушыларды импорттау', text: 'Excel немесе CSV файлынан жолдарды қойыңыз. Бағандар: Тегі; Аты; Пошта; Рөл; Бөлімше. Жүктелген әркім поштаға шақыру алады.', data: 'Деректер',
+    title: 'Пайдаланушыларды импорттау', text: 'Excel немесе CSV файлынан жолдарды қойыңыз. Бағандар: <b>Тегі; Аты; Пошта; Рөл; Бөлімше</b>. Жүктелген әркім поштаға шақыру алады.', data: 'Деректер',
     placeholder: 'Иванов;Пётр;petr@company.example;Оқушы;Колл-орталық', sample: 'Иванов;Пётр;petr@company.example;Оқушы;Колл-орталық\nПетрова;Анна;anna@company.example;Менеджер;Сатылым', pasteSample: 'Мысалды қою', chooseFile: 'CSV файлын таңдау',
     load: 'Жүктеу', empty: 'Тексеретін деректер әзірге жоқ.', rows: 'Жолдар', ready: 'Жүктеуге дайын', withErrors: 'Қателермен', person: 'Пайдаланушы', check: 'Тексеру', created: 'Жасалды', done: 'Дайын', list: 'Тізім', listLabel: 'Адамдар тізімі',
-    pagePlaceholder: 'Иванов;Пётр;petr@company.example;Оқушы;Кассир', pageHint: 'Тегі; аты; пошта; рөл; лауазым — әр жолда бір адамнан.', pageSample: 'Иванов;Пётр;petr@company.example;Оқушы;Кассир\nПетрова;Анна;anna@company.example;Менеджер;Аға кассир',
-    resultTitle: 'Тексеру нәтижесі', pageSubtitle: 'Көп адамды бірден қосыңыз: тізімді қойыңыз немесе файл жүктеңіз, тексеріп, шақыруларды жасаңыз.',
+    pagePlaceholder: 'Иванов;Пётр;petr@company.example;Оқушы;Кассир', pageHint: '«Тексеру» түймесін басыңыз, нәтиже осында шығады.', pageSample: 'Иванов;Пётр;petr@company.example;Оқушы;Кассир\nПетрова;Анна;anna@company.example;Менеджер;Аға кассир',
+    resultTitle: 'Тексеру нәтижесі', pageSubtitle: 'Тізімді қойыңыз: тегі; аты; пошта; рөл; лауазым. Импорт алдында тексереміз.', fromFile: 'Файлдан жүктеу',
   },
   card: {
     subtitle: 'Адам туралы бәрі бір экранда: деректер, курстар, нәтижелер және тарих.', assign: 'Курс тағайындау', badge: 'Бейдж және QR', loading: 'Карточка жүктелуде…', error: 'Бұл адамның карточкасын жүктеу мүмкін болмады.', noPlace: 'Лауазым мен бөлімше көрсетілмеген',
     kpiLabel: 'Адамның көрсеткіштері', kpiAssigned: 'Тағайындалған курстар', kpiDone: 'Аяқталған', kpiOverdue: 'Мерзімі өткен', kpiScore: 'Орташа балл',
     courses: 'Курстар', noCourses: 'Курстар әлі тағайындалмаған.', history: 'Тарих', noHistory: 'Әзірге ештеңе болған жоқ.', due: 'Мерзімі {{date}}',
-    status: { done: 'Аяқталды', overdue: 'Мерзімі өтті', open: 'Орындалуда' },
+    status: { assigned: 'Тағайындалды', progress: 'Орындалуда', done: 'Аяқталды', overdue: 'Мерзімі өтті', cancelled: 'Болдырылмады' },
     event: { assigned: '«{{title}}» курсы тағайындалды', completed: '«{{title}}» курсы аяқталды', certificate: '«{{title}}» үшін сертификат', test: '«{{title}}» тесті: {{score}}%' },
   },
   assign: {
@@ -146,10 +149,10 @@ const kk: typeof en = {
     pickCourse: 'Курсты таңдаңыз.', loadFailed: 'Курстарды жүктеу мүмкін болмады.', failed: 'Курсты тағайындау мүмкін болмады. Қайталап көріңіз.',
   },
   team: {
-    subtitle: 'Сіздің адамдарыңыз, олардың прогресі және мерзімі өткендер.', loading: 'Команда жүктелуде…', error: 'Команданы жүктеу мүмкін болмады.', empty: 'Командада әзірге ешкім жоқ.',
+    subtitle: 'Бөлімшеңіздің қызметкерлері: кімде мерзімі өткені бар және кімге көмек керек.', loading: 'Команда жүктелуде…', error: 'Команданы жүктеу мүмкін болмады.', empty: 'Командада әзірге ешкім жоқ.',
     kpiLabel: 'Команда көрсеткіштері', kpiPeople: 'Қызметкерлер', kpiLate: 'Мерзімі өткендермен', kpiProgress: 'Орташа прогресс',
     tableLabel: 'Команда', colPerson: 'Қызметкер', colCourses: 'Курстар', colProgress: 'Прогресс', colOverdue: 'Мерзімі өткен', colActions: 'Әрекеттер', remind: 'Еске салу', remindFor: '{{name}} адамына мерзімі өткен курстар туралы еске салу',
-    reminded: 'Еске салу жіберілді: {{name}}.', notSent: 'Еске салуды жіберу мүмкін болмады: {{name}}.', details: 'Толығырақ', expand: 'Толығырақ көрсету: {{name}}', collapse: 'Толығырақты жасыру: {{name}}',
+    reminded: 'Еске салу жіберілді: {{name}}.', notSent: 'Еске салуды жіберу мүмкін болмады: {{name}}.',
   },
   badge: {
     subtitle: 'QR-кодты баспа бейдж. Сканерлеу адамды күндізгі оқуда қатысушы деп белгілейді.', brand: 'LearnSpace', cardLabel: 'QR-бейдж', notIssued: 'Бейдж әлі шығарылмаған.', cannotIssue: 'Бейдж белсенді оқушыларға, тәлімгерлерге және оқытушыларға шығарылады.',
@@ -160,6 +163,7 @@ const kk: typeof en = {
 
 const zh: typeof en = {
   nav: { employeeCard: '员工档案', team: '我的团队', badge: '工牌与二维码' },
+  manageEyebrow: '管理',
   person: { label: '用户' },
   views: {
     label: '已保存的视图：', none: '暂无', save: '保存当前视图', windowTitle: '保存视图', windowText: '我们会记住“{{section}}”的搜索和筛选，方便一键返回。',
@@ -173,25 +177,25 @@ const zh: typeof en = {
     colDepartment: '部门', colUser: '用户', colLogin: '登录', change: '编辑', openCard: '打开档案',
   },
   user: {
-    createTitle: '新用户', editTitle: '编辑用户', add: '添加', phLast: '伊万诺娃', phFirst: '玛丽亚', phEmail: 'name@company.example', phPosition: '销售顾问', sectionRole: '角色与权限',
+    createTitle: '添加用户', editTitle: '编辑用户', email: '邮箱', roleInSystem: '系统角色', invite: '发送邮件邀请', sectionMore: '其他', more: '更多', groups: '用户组', add: '添加', phLast: '伊万诺娃', phFirst: '玛丽亚', phEmail: 'name@company.example', phPosition: '销售顾问', sectionRole: '角色与权限',
     roleHint: { admin: '拥有全部权限', manager: '查看本团队成绩', instructor: '授课并批改作业', mentor: '带教新人', learner: '完成分配的培训' },
   },
   export: {
-    title: '导出用户', text: '共 {{count}} 人。复制表格或下载为 Excel 文件。', loading: '正在准备列表…', area: 'CSV 格式的表格', excel: '下载 Excel', copy: '复制', copied: '已复制',
+    title: '导出用户', text: 'Excel 文件用下方按钮下载，这里以文本显示表格：{{rows}}。复制后粘贴到 Excel 或 Google 表格。已按当前筛选条件导出。', rows_one: '{{count}} 行', rows_few: '{{count}} 行', rows_many: '{{count}} 行', rows_other: '{{count}} 行', loading: '正在准备列表…', area: 'CSV 格式的表格', excel: '下载 Excel', copy: '复制', copied: '已复制',
     h: { lastName: '姓', firstName: '名', email: '邮箱', role: '角色', department: '部门', position: '职位', status: '状态', lastLogin: '最近登录' },
   },
   import: {
-    title: '导入用户', text: '粘贴来自 Excel 或 CSV 文件的行。列：姓；名；邮箱；角色；部门。每位导入的用户都会收到邮件邀请。', data: '数据',
+    title: '导入用户', text: '粘贴来自 Excel 或 CSV 文件的行。列：<b>姓；名；邮箱；角色；部门</b>。每位导入的用户都会收到邮件邀请。', data: '数据',
     placeholder: '伊万诺夫;彼得;petr@company.example;学员;客服中心', sample: '伊万诺夫;彼得;petr@company.example;学员;客服中心\n彼得罗娃;安娜;anna@company.example;经理;销售', pasteSample: '粘贴示例', chooseFile: '选择 CSV 文件',
     load: '导入', empty: '暂无可检查的数据。', rows: '行数', ready: '可导入', withErrors: '有错误', person: '用户', check: '检查', created: '已创建', done: '完成', list: '列表', listLabel: '人员列表',
-    pagePlaceholder: '伊万诺夫;彼得;petr@company.example;学员;收银员', pageHint: '姓；名；邮箱；角色；职位——每行一人。', pageSample: '伊万诺夫;彼得;petr@company.example;学员;收银员\n彼得罗娃;安娜;anna@company.example;经理;高级收银员',
-    resultTitle: '检查结果', pageSubtitle: '一次添加多人：粘贴列表或上传文件，检查后创建邀请。',
+    pagePlaceholder: '伊万诺夫;彼得;petr@company.example;学员;收银员', pageHint: '点击“检查”，结果将显示在这里。', pageSample: '伊万诺夫;彼得;petr@company.example;学员;收银员\n彼得罗娃;安娜;anna@company.example;经理;高级收银员',
+    resultTitle: '检查结果', pageSubtitle: '粘贴列表：姓；名；邮箱；角色；职位。导入前我们会先检查。', fromFile: '从文件加载',
   },
   card: {
     subtitle: '一个屏幕了解一个人：资料、课程、成绩和历史。', assign: '分配课程', badge: '工牌与二维码', loading: '正在加载档案…', error: '无法加载此人的档案。', noPlace: '未填写职位和部门',
     kpiLabel: '个人数据', kpiAssigned: '已分配课程', kpiDone: '已完成', kpiOverdue: '已逾期', kpiScore: '平均分',
     courses: '课程', noCourses: '尚未分配课程。', history: '历史', noHistory: '暂无记录。', due: '截止 {{date}}',
-    status: { done: '已完成', overdue: '已逾期', open: '进行中' },
+    status: { assigned: '已分配', progress: '进行中', done: '已完成', overdue: '已逾期', cancelled: '已取消' },
     event: { assigned: '已分配课程“{{title}}”', completed: '已完成课程“{{title}}”', certificate: '“{{title}}”证书', test: '测验“{{title}}”：{{score}}%' },
   },
   assign: {
@@ -199,10 +203,10 @@ const zh: typeof en = {
     pickCourse: '请选择课程。', loadFailed: '无法加载课程。', failed: '无法分配课程，请重试。',
   },
   team: {
-    subtitle: '您的团队成员、进度和逾期情况。', loading: '正在加载团队…', error: '无法加载团队。', empty: '团队中还没有人。',
+    subtitle: '您部门的员工：谁有逾期任务，谁需要帮助。', loading: '正在加载团队…', error: '无法加载团队。', empty: '团队中还没有人。',
     kpiLabel: '团队数据', kpiPeople: '员工', kpiLate: '有逾期', kpiProgress: '平均进度',
     tableLabel: '团队', colPerson: '员工', colCourses: '课程数', colProgress: '进度', colOverdue: '逾期', colActions: '操作', remind: '提醒', remindFor: '提醒 {{name}} 完成逾期课程',
-    reminded: '已向 {{name}} 发送提醒。', notSent: '无法向 {{name}} 发送提醒。', details: '详情', expand: '展开 {{name}} 的详情', collapse: '收起 {{name}} 的详情',
+    reminded: '已向 {{name}} 发送提醒。', notSent: '无法向 {{name}} 发送提醒。',
   },
   badge: {
     subtitle: '带二维码的印刷工牌。扫码即可标记此人已到场参加线下培训。', brand: 'LearnSpace', cardLabel: '工牌', notIssued: '工牌尚未发放。', cannotIssue: '工牌发放给活跃的学员、导师和讲师。',

@@ -21,7 +21,16 @@ function roleLabel(t: TFunction, role: string) {
   return t(`admin.roles.options.${role}`, role);
 }
 
-export function AdminUsersTable({ extraFields = [], selection, batchActions, users, onEdit, onToggleStatus, onResetPassword, onTemporaryPassword, onResetTwoFactor, onTelegram, onLink, onRights, onArchive, onRestore, onViewAs }: { /** Stage 27.7: an administrator opens a view-only look at this person's screens. */ onViewAs?: (u: AdminUserSummary) => void; /** PR 500: custom fields shown as extra columns. */ extraFields?: UserFieldView[]; selection?: DataTableSelection<AdminUserSummary>; batchActions?: ReactNode; users: AdminUserSummary[]; onArchive?: (u: AdminUserSummary) => void; onRestore?: (u: AdminUserSummary) => void; onEdit: (u: AdminUserSummary) => void; onToggleStatus: (u: AdminUserSummary) => void; onResetPassword: (u: AdminUserSummary) => void; onTemporaryPassword?: (u: AdminUserSummary) => void; onResetTwoFactor?: (u: AdminUserSummary) => void; onTelegram?: (u: AdminUserSummary) => void; /** PR 572: the install link by e-mail or Telegram. */ onLink?: (u: AdminUserSummary) => void; onRights?: (u: AdminUserSummary) => void }) {
+/** The list names the main role only, as the reference does; the others are in the tooltip and are read out after it. */
+function RoleCell({ roles }: { roles: string[] }) {
+  const { t } = useTranslation();
+  const [main, ...others] = [...roles].sort((a, b) => Number(b === 'admin' || b === 'manager') - Number(a === 'admin' || a === 'manager'));
+  if (!main) return <>—</>;
+  const rest = others.map((role) => roleLabel(t, role)).join(', ');
+  return <span className="role-chip" title={rest ? [roleLabel(t, main), rest].join(', ') : undefined}>{roleLabel(t, main)}{rest ? <span className="ui-visually-hidden">, {rest}</span> : null}</span>;
+}
+
+export function AdminUsersTable({ readOnly = false, extraFields = [], selection, batchActions, users, onEdit, onToggleStatus, onResetPassword, onTemporaryPassword, onResetTwoFactor, onTelegram, onLink, onRights, onArchive, onRestore, onViewAs }: { /** A person who may only look: a row opens the card, nothing is changed. */ readOnly?: boolean; /** Stage 27.7: an administrator opens a view-only look at this person's screens. */ onViewAs?: (u: AdminUserSummary) => void; /** PR 500: custom fields shown as extra columns. */ extraFields?: UserFieldView[]; selection?: DataTableSelection<AdminUserSummary>; batchActions?: ReactNode; users: AdminUserSummary[]; onArchive?: (u: AdminUserSummary) => void; onRestore?: (u: AdminUserSummary) => void; onEdit: (u: AdminUserSummary) => void; onToggleStatus: (u: AdminUserSummary) => void; onResetPassword: (u: AdminUserSummary) => void; onTemporaryPassword?: (u: AdminUserSummary) => void; onResetTwoFactor?: (u: AdminUserSummary) => void; onTelegram?: (u: AdminUserSummary) => void; /** PR 572: the install link by e-mail or Telegram. */ onLink?: (u: AdminUserSummary) => void; onRights?: (u: AdminUserSummary) => void }) {
   const { t, i18n } = useTranslation();
   const language = languageOf(i18n.language);
   const fieldColumns: Column<AdminUserSummary>[] = extraFields.map((field) => ({ key: `field:${field.key}`, label: fieldLabel(field, language), priority: 'secondary' as const, render: (u: AdminUserSummary) => displayValue(field, u.customFields?.[field.key], language, t('userFields.yes'), t('userFields.no')) || '—' }));
@@ -35,12 +44,12 @@ export function AdminUsersTable({ extraFields = [], selection, batchActions, use
         </div>
       </div>
     ) },
-    { key: 'role', label: t('admin.users.col.role', 'Role'), priority: 'secondary', render: (u) => u.memberships.length ? <span className="role-chips">{u.memberships.map((m) => <span className="role-chip" key={m.role}>{roleLabel(t, m.role)}</span>)}</span> : '—' },
+    { key: 'role', label: t('admin.users.col.role', 'Role'), priority: 'secondary', render: (u) => <RoleCell roles={u.memberships.map((m) => m.role)} /> },
     { key: 'department', label: t('people.users.colDepartment'), priority: 'secondary', render: (u) => <span className="dept-cell">{u.department?.name ?? '—'}{u.position ? <small>{u.position}</small> : null}</span> },
     { key: 'lastLogin', label: t('people.users.colLogin'), priority: 'tertiary', render: (u) => u.lastLoginAt ? formatAgo(u.lastLoginAt, i18n.language) : t('admin.users.never', 'Never') },
     { key: 'status', label: t('admin.users.col.status', 'Status'), priority: 'primary', render: (u) => <StatusBadge tone={statusTone(u.status)}>{t(`admin.users.status.${u.status}`, u.status)}</StatusBadge> },
     ...fieldColumns,
-    { key: 'actions', label: t('admin.users.col.actions', 'Actions'), priority: 'secondary', render: (u) => {
+    { key: 'actions', label: t('admin.users.col.actions', 'Actions'), priority: 'secondary', render: readOnly ? (u) => <div className="td-actions"><a className="ds-button ds-button--ghost ds-button--sm" href={`/admin/employee-card?user=${u.id}`}>{t('people.users.openCard')}</a></div> : (u) => {
       const live = u.status === 'active', reachable = live || u.status === 'invited';
       // Visual rule 2: the two everyday actions stay on the row, the rest sits in the "⋯" menu, so the row fits at any width and zoom.
       return <div className="td-actions">

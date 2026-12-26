@@ -36,10 +36,11 @@ test('people: role filter and saved view, blocking, switching the area', async (
 
   // Stage 27.7: scenario S-32 (a blocked person cannot sign in, the change is in the audit log).
   await page.getByRole('button', { name: 'Добавить пользователя' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Новый пользователь' });
+  const dialog = page.getByRole('dialog', { name: 'Добавить пользователя' });
   await dialog.getByLabel('Фамилия').fill('Blocked');
   await dialog.getByLabel('Имя').fill('Person');
-  await dialog.getByLabel('Email').fill(isolatedUser.email);
+  await dialog.getByLabel('Почта', { exact: true }).fill(isolatedUser.email);
+  await dialog.getByRole('button', { name: 'Ещё', exact: true }).click();
   await dialog.getByLabel('Пароль (необязательно)').fill('Temporary123!');
   await dialog.getByRole('radio', { name: /^Ученик/ }).click();
   await dialog.getByRole('button', { name: 'Добавить', exact: true }).click();
@@ -65,11 +66,11 @@ test('people: role filter and saved view, blocking, switching the area', async (
 
   // Stage 27.7: scenario S-03 (switching the view: every signed-in person can open the learner area and come back).
   const account = page.getByRole('dialog', { name: 'Сменить аккаунт' });
-  await page.getByRole('button', { name: /Admin Demo/ }).click();
+  await page.getByRole('button', { name: /Demo Admin/ }).click();
   await expect(account.getByText('Сейчас').first()).toBeVisible();
   await account.getByRole('button', { name: 'Войти' }).first().click();
   await expect(page).toHaveURL(/\/learn/);
-  await page.getByRole('button', { name: /Admin Demo/ }).click();
+  await page.getByRole('button', { name: /Demo Admin/ }).click();
   await expect(account.getByText('Сейчас').first()).toBeVisible();
   await account.getByRole('button', { name: 'Войти' }).first().click();
   await expect(page).toHaveURL(/\/admin/);

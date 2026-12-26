@@ -15,7 +15,7 @@ describe('AdminUserDialog', () => {
     const html = renderToStaticMarkup(<AdminUserDialog open mode="create" form={{ ...EMPTY_USER_FORM, password: 'Secret123!' }} errors={{}} message={null} isSaving={false} onChange={vi.fn()} onErrorsChange={vi.fn()} onSubmit={vi.fn()} onClose={vi.fn()} />);
     expect(html).toContain('<dialog aria-labelledby=');
     expect(html).toContain('aria-label="Закрыть"');
-    expect(html).toContain('Новый пользователь');
+    expect(html).toContain('Добавить пользователя');
     expect(html).toContain('role="radiogroup"');
     expect(html).toContain('autoComplete="new-password"');
     expect(html).toContain('value="Secret123!"');
@@ -28,7 +28,7 @@ describe('AdminUserDialog', () => {
   });
   it('keeps the API error visible and disables actions during save', () => {
     const html = renderToStaticMarkup(<AdminUserDialog open mode="edit" form={EMPTY_USER_FORM} errors={{}} message="Unable to save user" isSaving onChange={vi.fn()} onErrorsChange={vi.fn()} onSubmit={vi.fn()} onClose={vi.fn()} />);
-    expect(html).toContain('Изменить пользователя');
+    expect(html).toContain('Редактировать пользователя');
     expect(html).toContain('Unable to save user');
     expect(html).toContain('role="alert"');
     expect(html).toContain('disabled=""');

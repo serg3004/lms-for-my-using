@@ -1,8 +1,11 @@
+import type { Prisma } from '@prisma/client';
+
 import { PrismaService } from '../../database/prisma.service.js';
 import { lessonWithCourseSelect } from './lesson-select.js';
 import type { LessonListQuery } from './lessons.schemas.js';
 
-type Hidden = { type?: { not: 'longread' } };
+/** What a list leaves out: a switched-off type and the lessons the person may not see. */
+type Hidden = Prisma.LessonWhereInput;
 
 /** The conditions of the task list; the type is left out of `base` so that the counters of types can be counted over it. */
 function listFilters(organizationId: string, hidden: Hidden, query: Pick<LessonListQuery, 'q' | 'courseId' | 'status' | 'folderId'>) {

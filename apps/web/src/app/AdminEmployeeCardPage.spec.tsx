@@ -58,7 +58,7 @@ describe('AdminEmployeeCardPage (stage 28.4)', () => {
 
   it('assigns a published course to the person from the window «Назначить курс»', async () => {
     const root = await render('/admin/employee-card?user=u2');
-    await act(async () => { Array.from(root.querySelectorAll('button')).find((button) => button.textContent === 'Назначить курс')!.click(); });
+    await act(async () => { Array.from(root.querySelectorAll('button')).find((button) => button.textContent?.trim() === 'Назначить курс')!.click(); });
     const select = document.querySelector<HTMLSelectElement>('#people-assign-course')!;
     expect(Array.from(select.options).map((option) => option.textContent)).toEqual(['Выберите курс', 'Новый курс']);
     await act(async () => { select.value = 'c1'; select.dispatchEvent(new Event('change', { bubbles: true })); });

@@ -10,13 +10,13 @@ function demoNow(data) {
   return Date.parse(`${data.fixedTime}Z`);
 }
 
-/** The newest dozen of people joined during the last month (the mockup shows «+13 за 30 дней»); the others keep their dates. */
+/**
+ * The app lists people newest first, the mockup lists them as they are written in the data: the join dates follow that order.
+ * The first thirteen joined during the last month (the mockup shows «+13 за 30 дней»), the others earlier.
+ */
 export function joinDates(data) {
   const now = demoNow(data);
-  const dates = new Map(data.users.map((u) => [u.id, new Date(u.createdAt)]));
-  const newest = data.users.filter((u) => u.role !== 'admin').sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 12);
-  newest.forEach((user, index) => dates.set(user.id, new Date(now - (index * 2.4 + 1) * DAY)));
-  return dates;
+  return new Map(data.users.map((user, index) => [user.id, new Date(now - (index < 13 ? index * 2.2 + 1 : index + 20) * DAY)]));
 }
 
 function lessonsByCourse(data) {

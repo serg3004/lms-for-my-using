@@ -36,7 +36,7 @@
 | Политика | Роли |
 | --- | --- |
 | `progressRead`, `progressCreate` | admin, manager, instructor, learner |
-| `certificatesRead` | admin, manager, instructor, learner |
+| `certificatesRead` | admin, manager, instructor, mentor, learner |
 | `certificatesCreate` | admin, manager, instructor |
 | `learnerDashboardRead` | admin, manager, instructor, learner |
 

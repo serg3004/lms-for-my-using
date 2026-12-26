@@ -219,7 +219,7 @@ export function FormField({ id, label, required, hint, error, children }: FormFi
 type ConfirmDialogProps = {
   open: boolean;
   title: string;
-  message: string;
+  message: ReactNode;
   onConfirm: () => void;
   onCancel: () => void;
   confirmLabel?: string;

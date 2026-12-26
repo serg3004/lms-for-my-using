@@ -20,6 +20,8 @@ html[data-fs=small]{font-size:14px}
 html[data-fs=large]{font-size:18px}
 .hp-mascot__btn{pointer-events:auto;cursor:grab;touch-action:none;filter:drop-shadow(0 8px 14px rgb(79 70 229/35%))}
 .hp-mascot__btn:active{cursor:grabbing}
+/* On a phone the helper stands over the bottom of the page: the page gets room to scroll its last buttons above it. */
+@media (max-width:720px){body:has(.hp-mascot) .admin-shell{padding-bottom:164px}}
 .hp-bob{animation:hp-bob 3.6s ease-in-out infinite}
 .hp-eyes{transform-origin:50px 60px;animation:hp-blink 5s infinite}
 .hp-bubble{align-self:center;max-inline-size:220px;margin-block-end:34px;padding:8px 12px;border:1px solid var(--color-border);border-radius:14px 14px 4px 14px;background:var(--color-surface);color:var(--color-text);box-shadow:var(--shadow-card);font-size:.82rem;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none}
