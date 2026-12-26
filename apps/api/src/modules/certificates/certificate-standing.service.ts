@@ -8,6 +8,7 @@ import { AuditLogService } from '../audit-log/public.js';
 import type { UserRole } from '../auth/public.js';
 import { ManagerTeamScope } from '../manager-team-scope/public.js';
 import type { TeamScopeActor } from '../manager-team-scope/public.js';
+import { isInstructorCourseScoped } from '../course-access/public.js';
 import { announceExpiry } from './certificate-expiry-notice.js';
 import { certificateVerificationCode } from './certificate-pdf.js';
 import { CertificatesService } from './certificates.service.js';
@@ -20,6 +21,8 @@ const REMINDER_PAUSE_MS = DAY_MS;
 export const certificateListQuerySchema = paginationQuerySchema.extend({
   standing: z.enum(['valid', 'soon', 'expired']).optional(),
   q: z.string().trim().max(120).optional(),
+  /** Stage 28.5: the results page. The instructor gets the certificates of the courses they teach, the mentor all of them. */
+  view: z.enum(['staff']).optional(),
 });
 
 export type CertificateListQuery = z.infer<typeof certificateListQuerySchema>;
@@ -45,6 +48,13 @@ function standingWhere(standing: Standing, now: Date) {
  * Plan 28.3, screen «Сертификаты»: the list with a search, the three tabs «Действуют / Скоро истекают / Истекли» and their counts,
  * the reminder for everyone whose certificate ends, and «Назначить повторно» for one certificate.
  */
+/** Whose certificates a person who is neither administrator nor manager gets. */
+function ownOrStaff(actor: TeamScopeActor, query: CertificateListQuery) {
+  const staff = query.view === 'staff' && actor.roles.some((role: UserRole) => role === 'instructor' || role === 'mentor');
+  if (!staff) return { userId: actor.id };
+  return isInstructorCourseScoped(actor) ? { course: { instructors: { some: { instructorId: actor.id, organizationId: actor.organizationId, deletedAt: null } } } } : {};
+}
+
 @Injectable()
 export class CertificateStandingService {
   constructor(
@@ -57,7 +67,7 @@ export class CertificateStandingService {
   async list(actor: TeamScopeActor, query: CertificateListQuery) {
     const now = currentTime();
     const wide = actor.roles.some((role: UserRole) => role === 'admin' || role === 'manager');
-    const base = { organizationId: actor.organizationId, ...(!wide ? { userId: actor.id } : {}), ...this.teamScope.userOwnedResource(actor), deletedAt: null };
+    const base = { organizationId: actor.organizationId, ...(!wide ? ownOrStaff(actor, query) : {}), ...this.teamScope.userOwnedResource(actor), deletedAt: null };
     const text = query.q?.toLowerCase();
     const search = text ? { OR: [
       { user: { firstName: { contains: text, mode: 'insensitive' as const } } },

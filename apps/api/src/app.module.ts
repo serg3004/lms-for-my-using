@@ -38,6 +38,7 @@ import { LearnerDashboardModule } from './modules/learner-dashboard/learner-dash
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { AccountsModule } from './modules/accounts/accounts.module.js';
 import { WorkplacesModule } from './modules/workplaces/workplaces.module.js';
+import { WorkSubmissionsModule } from './modules/work-submissions/work-submissions.module.js';
 import { OpenApiModule } from './modules/openapi/openapi.module.js';
 import { OutboxModule } from './modules/outbox/public.js';
 import { OrganizationsModule } from './modules/organizations/organizations.module.js';
@@ -121,6 +122,7 @@ import { UserFieldsModule } from './modules/user-fields/public.js';
     ManagerTeamScopeModule,
     NotificationsModule,
     WorkplacesModule,
+    WorkSubmissionsModule,
     AccountsModule,
     AuditLogModule,
     ChangelogModule,

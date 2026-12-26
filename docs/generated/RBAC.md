@@ -27,13 +27,13 @@ Permissions owner: `apps/api/src/modules/auth/roles.ts` (`rolePolicies`). Role e
 | `assessmentAnswerReview` | `admin`, `instructor`, `manager`, `mentor`, `learner` |
 | `assessmentAttemptResultsRead` | `admin`, `manager`, `instructor`, `learner` |
 | `assessmentAttemptsCreate` | `admin`, `manager`, `instructor`, `learner` |
-| `assessmentAttemptsRead` | `admin`, `manager`, `instructor` |
+| `assessmentAttemptsRead` | `admin`, `manager`, `instructor`, `mentor` |
 | `assessmentQuestionsCreate` | `admin`, `instructor` |
 | `assessmentQuestionsRead` | `admin`, `manager`, `instructor` |
 | `assessmentsCreate` | `admin`, `instructor` |
-| `assessmentsRead` | `admin`, `manager`, `instructor`, `learner` |
+| `assessmentsRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` |
 | `assignmentsCreate` | `admin`, `manager`, `instructor` |
-| `assignmentsRead` | `admin`, `manager`, `instructor`, `learner` |
+| `assignmentsRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` |
 | `auditLogRead` | `admin` |
 | `badgePolicy` | `admin` |
 | `badgesManage` | `admin`, `manager` |
@@ -111,7 +111,7 @@ Permissions owner: `apps/api/src/modules/auth/roles.ts` (`rolePolicies`). Role e
 | `positionsRead` | `admin` |
 | `positionsWrite` | `admin` |
 | `progressCreate` | `admin`, `manager`, `instructor`, `learner` |
-| `progressRead` | `admin`, `manager`, `instructor`, `learner` |
+| `progressRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` |
 | `qrLoginPolicy` | `admin` |
 | `reportingLinesRead` | `admin` |
 | `reportingLinesWrite` | `admin` |
@@ -129,6 +129,8 @@ Permissions owner: `apps/api/src/modules/auth/roles.ts` (`rolePolicies`). Role e
 | `usersResetPassword` | `admin`, `manager` |
 | `usersUpdate` | `admin`, `manager` |
 | `voicePolicy` | `admin` |
+| `workReview` | `admin`, `manager`, `instructor`, `mentor` |
+| `workSubmit` | `admin`, `manager`, `instructor`, `mentor`, `learner` |
 | `workplacesManage` | `admin` |
 | `workplacesResolve` | `admin`, `manager`, `instructor`, `mentor`, `learner` |
 
@@ -156,7 +158,7 @@ Owner: `packages/shared/src/permission-catalog.ts`; the route table is `apps/api
 | `checklist.results.delete` | checklists | `organization` | yes | `checklist.instance.read` | `checklistResultsDelete` | `admin` | 3 |
 | `checklist.review.write` | reviews | `team`, `department`, `organization` | yes | `checklist.instance.read` | `checklistReviewWrite` | `admin`, `manager`, `instructor`, `mentor` | 7 |
 | `checklist.score.recalculate` | reviews | `team`, `department`, `organization` | yes | `checklist.instance.read` | `checklistScoreRecalculate` | `admin`, `manager`, `instructor`, `mentor` | 1 |
-| `assessment.attempt.read` | reviews | `own`, `team`, `department`, `organization` | yes | - | `assessmentAttemptsRead` | `admin`, `manager`, `instructor` | 13 |
+| `assessment.attempt.read` | reviews | `own`, `team`, `department`, `organization` | yes | - | `assessmentAttemptsRead` | `admin`, `manager`, `instructor`, `mentor` | 13 |
 | `assessment.attempt.result.read` | reviews | `own`, `team`, `department`, `organization` | yes | - | `assessmentAttemptResultsRead` | `admin`, `manager`, `instructor`, `learner` | 3 |
 | `course.read` | courses | `own`, `organization` | yes | - | `coursesRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` | 8 |
 | `course.edit` | courses | `own`, `organization` | yes | `course.read` | `coursesCreate` | `admin`, `instructor` | 9 |
@@ -171,7 +173,7 @@ Owner: `packages/shared/src/permission-catalog.ts`; the route table is `apps/api
 | `longread.edit` | longreads | `own`, `organization` | yes | `longread.read` | `lessonsCreate` | `admin`, `instructor` | 80 |
 | `longread.rules.manage` | longreads | `team`, `department`, `organization` | no | `longread.read` | `longreadRulesManage` | `admin`, `manager` | 4 |
 | `longread.catalog.manage` | longreads | `organization` | no | `longread.read` | `longreadCatalogManage` | `admin` | 1 |
-| `assessment.read` | tests | `own`, `organization` | yes | - | `assessmentsRead` | `admin`, `manager`, `instructor`, `learner` | 4 |
+| `assessment.read` | tests | `own`, `organization` | yes | - | `assessmentsRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` | 4 |
 | `assessment.author` | tests | `own`, `organization` | yes | `assessment.read` | `assessmentsCreate` | `admin`, `instructor` | 35 |
 | `assessment.question.read` | tests | `own`, `organization` | yes | - | `assessmentQuestionsRead` | `admin`, `manager`, `instructor` | 2 |
 | `assessment.question.edit` | tests | `own`, `organization` | yes | `assessment.question.read` | `assessmentQuestionsCreate` | `admin`, `instructor` | 13 |

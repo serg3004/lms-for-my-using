@@ -37,7 +37,7 @@ describe('the menu of the common shell', () => {
   });
 
   it('only lists routes of its own area, the shared pages of the staff, the profile and the news', () => {
-    const shared = ['/profile', '/admin/whats-new', '/admin', '/admin/bi', '/admin/courses', '/admin/lessons', '/admin/certificates', '/admin/materials', '/admin/material-projects', '/admin/users', '/admin/employee-card', '/admin/team', '/admin/badge'];
+    const shared = ['/profile', '/admin/whats-new', '/admin', '/admin/bi', '/admin/courses', '/admin/lessons', '/admin/certificates', '/admin/materials', '/admin/material-projects', '/admin/users', '/admin/assignments', '/admin/results', '/admin/reviews', '/admin/employee-card', '/admin/team', '/admin/badge'];
     for (const area of ['manager', 'instructor', 'mentor'] as const) {
       const items = buildShellSections(i18n.t.bind(i18n), area, { isOwner: false }).flatMap((section) => section.items);
       expect(items.every((item) => item.href.startsWith(`/${area}`) || shared.includes(item.href))).toBe(true);

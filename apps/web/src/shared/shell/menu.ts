@@ -109,12 +109,16 @@ function adminEntries(t: TFunction, isOwner: boolean): Entry[] {
   ];
 }
 
-/** Stages 28.2–28.4: the pages of «Главное», «Обучение», «Люди» and «Бейдж и QR» every member of the staff has, as in the reference. */
-const STAFF_ENTRY_IDS: readonly string[] = ['dashboard', 'bi', 'courses', 'lessons', 'certificates', 'materials', 'materialProjects', 'users', 'employeeCard', 'team', 'badge'];
+/** Stages 28.2–28.5: the pages of «Главное», «Обучение», «Люди» and «Бейдж и QR» every member of the staff has, as in the reference. */
+const STAFF_ENTRY_IDS: readonly string[] = ['dashboard', 'bi', 'courses', 'lessons', 'certificates', 'materials', 'materialProjects', 'users', 'assignments', 'results', 'reviews', 'employeeCard', 'team', 'badge'];
 
 /** The shared entries; the start page of the role keeps the dashboard lit, and so does the team of the manager's old address. */
 function staffEntries(t: TFunction, area: Exclude<ShellArea, 'admin'>): Entry[] {
-  const prefixes: Record<string, readonly string[]> = { dashboard: [`/${area}/dashboard`], team: area === 'manager' ? ['/manager/team'] : [] };
+  const prefixes: Record<string, readonly string[]> = {
+    dashboard: [`/${area}/dashboard`],
+    team: area === 'manager' ? ['/manager/team'] : [],
+    reviews: area === 'instructor' ? ['/instructor/reviews'] : [],
+  };
   return adminEntries(t, false).filter((entry) => STAFF_ENTRY_IDS.includes(entry.id!)).map(({ counter, tone, ...entry }) => {
     void counter;
     void tone;
@@ -140,7 +144,6 @@ function instructorEntries(t: TFunction): Entry[] {
   return [
     ...staffEntries(t, 'instructor'),
     { section: 'learning', id: 'myCourses', label: t('instructor.navMyCourses'), href: '/instructor/courses', icon: 'courses' },
-    { section: 'people', id: 'reviews', label: t('admin.nav.reviews', 'Review of works'), href: '/instructor/reviews', icon: 'assessments' },
     { section: 'studio', id: 'checklists', label: t('instructor.navChecklists'), href: '/instructor/checklists', icon: 'checklists' },
     { section: 'system', id: 'profile', label: t('learner.profileTitle'), href: '/profile', icon: 'profile' },
   ];

@@ -1003,7 +1003,7 @@ P_.admin=only('*');ALL_PERMS.forEach(p=>P_.admin[p]=true);
 /* v41: starting rights = what the application enforces today (stage 27.2, rolePolicies) */
 P_.manager=only('course.view','task.view','user.view','user.edit','user.status','user.delete','user.import','assign.view','assign.edit','assign.cancel','res.view','res.export','res.cert','an.build','mat.view');
 P_.instructor=only('course.*','task.*','user.view','assign.view','assign.edit','assign.cancel','res.view','res.cert','mat.*','studio.*','an.build');
-P_.mentor=only('course.view','task.view','user.view','mat.view');
+P_.mentor=only('course.view','task.view','user.view','assign.view','res.view','mat.view');
 P_.learner=only();['course.view','task.view','assign.view','mat.view'].forEach(k=>P_.learner[k]=true);return P_}
 function defAI(){return{on:true,name:'Лумо',tone:'friendly',model:'balanced',langs:['ru','en','kk','zh'],caps:{ask:true,quiz:true,sum:true,struct:false,analyze:true,mail:false},roles:{admin:true,manager:true,instructor:true,mentor:false,learner:false},src:{mats:true,courses:true,results:false},noPers:true,limit:50,prompt:'Ты помощник по обучению в компании. Отвечай коротко и по делу, опирайся только на материалы и курсы организации. Если ответа нет в материалах, так и скажи.',usage:[]}}
 function defPwd(){return{min:10,up:true,low:true,dig:true,spec:false,common:true,pers:true,exp:90,hist:5,fails:5,lock:15,idle:30,mfa:{admin:true,manager:true,instructor:false,mentor:false,learner:false}}}

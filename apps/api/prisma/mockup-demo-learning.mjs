@@ -91,3 +91,45 @@ export function adminNotifications(data, demoId, organizationId, adminId) {
       createdAt: new Date(now - (index * 9 + 3) * HOUR),
     }));
 }
+
+const SIGNED = 'Провёл инструктаж смены, лист подписан.';
+const DONE = 'Выполнил по инструкции, фото приложено.';
+const COUNTED = 'Провёл инвентаризацию стеллажа B, расхождений нет.';
+
+// The works of «Проверка работ» of the reference: learner, course, kind, when sent, text, decision and score.
+const WORKS = [
+  ['u10', 'c3', 'photo', '2026-12-10T04:50:21.561Z', SIGNED, 'new', null],
+  ['u11', 'c6', 'practical', '2026-12-12T12:15:10.216Z', DONE, 'new', null],
+  ['u12', 'c3', 'practical', '2026-12-12T06:57:50.974Z', SIGNED, 'new', null],
+  ['u13', 'c6', 'practical', '2026-12-14T16:06:29.394Z', DONE, 'new', null],
+  ['u14', 'c7', 'workplace_check', '2026-12-12T05:25:36.008Z', COUNTED, 'new', null],
+  ['u15', 'c2', 'practical', '2026-12-10T23:48:10.778Z', COUNTED, 'new', null],
+  ['u16', 'c7', 'practical', '2026-12-13T22:02:41.105Z', SIGNED, 'new', null],
+  ['u17', 'c4', 'practical', '2026-12-13T17:00:04.307Z', DONE, 'accepted', 80],
+  ['u18', 'c4', 'practical', '2026-12-15T08:46:39.619Z', DONE, 'accepted', 80],
+  ['u19', 'c3', 'photo', '2026-12-14T05:02:43.435Z', DONE, 'returned', 80],
+];
+
+export function workRows(data, demoId, organizationId, reviewerId) {
+  const lessonOf = (course, kind) => data.lessons.find((l) => l.course === course && (l.type === 'work' ? 'workplace_check' : l.type) === kind);
+  return WORKS.map(([user, course, kind, at, text, status, score], index) => {
+    const lesson = lessonOf(course, kind);
+    const decided = status !== 'new';
+    return {
+      id: demoId('work', `q${index}`),
+      organizationId,
+      courseId: demoId('course', course),
+      lessonId: lesson ? demoId('lesson', lesson.id) : null,
+      userId: demoId('user', user),
+      kind,
+      text,
+      status,
+      score,
+      submittedAt: new Date(at),
+      // The queue is shown in the order the works were added.
+      createdAt: new Date(Date.UTC(2026, 11, 10, 0, 0, index)),
+      reviewedById: decided ? reviewerId : null,
+      reviewedAt: decided ? new Date(Date.parse(at) + 3_600_000) : null,
+    };
+  });
+}

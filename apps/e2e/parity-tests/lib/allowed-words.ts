@@ -12,6 +12,8 @@ const walk = (value: unknown) => {
   else if (value && typeof value === 'object') Object.values(value).forEach(walk);
 };
 walk(JSON.parse(readFileSync(demoFile, 'utf8')));
+// The texts of the demo practical works (stage 28.5): what learners wrote, so data too.
+walk(['Выполнил по инструкции, фото приложено.', 'Провёл инвентаризацию стеллажа B, расхождений нет.', 'Провёл инструктаж смены, лист подписан.']);
 walk(['Русский', 'English', 'Қазақша', '中文', 'Идея и разработка: Сергей Афанасов', 'LearnSpace']);
 
 export const allowedWords = new Set(words(strings.join(' ')));

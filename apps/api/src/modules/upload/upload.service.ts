@@ -170,29 +170,27 @@ export class UploadService {
     };
   }
 
-  async uploadChecklistCover(
-    file: Express.Multer.File,
-    organizationId: string,
-    checklistId: string,
-  ): Promise<UploadResult> {
-    const { s3, bucket } = this.requireStorage();
-    const key = `organizations/${organizationId}/checklist-covers/${checklistId}/${randomUUID()}`;
-    await s3.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: file.buffer, ContentType: file.mimetype, ContentLength: file.size }));
-    return { objectKey: key, fileName: file.originalname, mimeType: file.mimetype, sizeBytes: file.size };
+  async uploadChecklistCover(file: Express.Multer.File, organizationId: string, checklistId: string): Promise<UploadResult> {
+    return this.storeFile(file, `organizations/${organizationId}/checklist-covers/${checklistId}/${randomUUID()}`);
   }
 
   /** Stage 28.4: the own picture of a course card (tenant/course-scoped key `course-covers/`). */
   async uploadCourseCover(file: Express.Multer.File, organizationId: string, courseId: string): Promise<UploadResult> {
-    const { s3, bucket } = this.requireStorage();
-    const key = `organizations/${organizationId}/course-covers/${courseId}/${randomUUID()}`;
-    await s3.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: file.buffer, ContentType: file.mimetype, ContentLength: file.size }));
-    return { objectKey: key, fileName: file.originalname, mimeType: file.mimetype, sizeBytes: file.size };
+    return this.storeFile(file, `organizations/${organizationId}/course-covers/${courseId}/${randomUUID()}`);
+  }
+
+  /** Stage 28.5: the file a person attaches to their practical work (tenant/person-scoped key `work-submissions/`). */
+  async uploadWorkFile(file: Express.Multer.File, organizationId: string, userId: string): Promise<UploadResult> {
+    return this.storeFile(file, `organizations/${organizationId}/work-submissions/${userId}/${randomUUID()}`);
   }
 
   /** PR 421: an extra picture of a checklist (tenant/checklist-scoped key `checklist-photos/`). */
   async uploadChecklistSheetPhoto(file: Express.Multer.File, organizationId: string, checklistId: string): Promise<UploadResult> {
+    return this.storeFile(file, `organizations/${organizationId}/checklist-photos/${checklistId}/${randomUUID()}`);
+  }
+
+  private async storeFile(file: Express.Multer.File, key: string): Promise<UploadResult> {
     const { s3, bucket } = this.requireStorage();
-    const key = `organizations/${organizationId}/checklist-photos/${checklistId}/${randomUUID()}`;
     await s3.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: file.buffer, ContentType: file.mimetype, ContentLength: file.size }));
     return { objectKey: key, fileName: file.originalname, mimeType: file.mimetype, sizeBytes: file.size };
   }

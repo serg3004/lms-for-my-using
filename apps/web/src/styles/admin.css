@@ -2124,55 +2124,7 @@ html .admin-hamburger {
 .admin-snapshot-tree { margin-bottom: 12px; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface-muted); }
 
 /* Stage 27.11: review of works (one list of test answers and checklists). */
-.rv-page { display: grid; gap: var(--space-4); }
-.rv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-.rv-bar select, .rv-search input { min-height: 40px; padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text); }
-.rv-search { flex: 1 1 220px; min-width: 0; }
-.rv-search input { width: 100%; }
-.rv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.rv-note { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--color-surface-muted); color: var(--color-text); }
-.rv-note--ok { background: var(--color-success-bg); }
-.rv-note--error { background: var(--color-danger-bg, var(--color-surface-muted)); }
-.rv-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
-.rv-card { display: grid; align-content: start; gap: var(--space-2); min-width: 0; padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); overflow-wrap: anywhere; }
-.rv-card__head, .rv-card__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.rv-card__meta { color: var(--color-text-muted); }
-.rv-card__text { margin: 0; }
-.rv-card__foot { margin-top: auto; padding-top: var(--space-2); color: var(--color-text-muted); }
-.rv-dialog { display: grid; gap: var(--space-3); padding: var(--space-5); }
-.rv-dialog label { display: grid; gap: var(--space-1); font-weight: 600; }
-.rv-dialog input, .rv-dialog textarea { padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text); font: inherit; }
-.rv-answer { margin: 0; padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface-muted); white-space: pre-wrap; overflow-wrap: anywhere; }
-.rv-dialog__foot { display: flex; justify-content: flex-end; gap: var(--space-2); }
 /* ── Stage 27.10: assignments (tiles, calendar, by course) and results (histogram, needs help) ─────────────────── */
-.as-bar, .as-row { display: grid; gap: 12px; margin-bottom: 12px; }
-.as-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-.as-tiles { display: grid; }
-.as-tile { display: grid; gap: 2px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); text-align: left; font: inherit; cursor: pointer; }
-.as-tile span { font-size: 13px; color: var(--color-text-muted); }
-.as-tile--on { border-color: var(--color-primary); }
-.as-search input { width: 100%; min-height: 40px; border: 1px solid var(--color-border); padding: 0 12px; color: var(--color-text); font: inherit; }
-.as-seg { display: inline-flex; border: 1px solid var(--color-border); overflow: hidden; }
-.as-seg button { border: 0; padding: 0 14px; font: inherit; cursor: pointer; }
-.as-due { display: block; font-size: 12px; color: var(--color-text-muted); }
-.as-due--bad { color: var(--color-danger-text); }
-.as-source, .as-badge { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; white-space: nowrap; background: var(--color-surface-secondary); color: var(--color-text); }
-.as-source--rule, .as-source--competency { background: var(--color-info-soft); color: var(--color-info-text); }
-.as-source--recert { background: var(--color-warning-bg); color: var(--color-warning-text); }
-.as-badge--done { background: var(--color-success-soft); color: var(--color-success); }
-.as-badge--overdue { background: var(--color-danger-soft); color: var(--color-danger-text); }
-.as-badge--progress { background: var(--color-info-soft); color: var(--color-info-text); }
-.as-badge--cancelled { color: var(--color-text-muted); }
-.as-progress { display: inline-flex; align-items: center; gap: 8px; min-width: 110px; }
-.as-progress i { flex: 1; height: 6px; border-radius: 3px; background: var(--color-surface-secondary); overflow: hidden; }
-.as-progress b { display: block; height: 100%; }
-.as-look--done { background: var(--color-success); }
-.as-look--overdue { background: var(--color-danger); }
-.as-look--progress { background: var(--color-info); }
-.as-look--assigned { background: var(--color-primary); }
-.as-look--cancelled { background: var(--color-border-strong); }
-.as-notice { margin: 0 0 12px; padding: 8px 12px; border-radius: var(--radius-md); background: var(--color-success-soft); }
-.as-notice--warn { background: var(--color-warning-bg); color: var(--color-warning-text); }
 .as-cal__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .as-cal__nav { display: inline-flex; gap: 6px; }
 .as-cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
@@ -2182,6 +2134,12 @@ html .admin-hamburger {
 .as-cal__day i { font-style: normal; color: var(--color-text-muted); }
 .as-cal__day--today { border-color: var(--color-primary); }
 .as-cal__day--on { background: var(--color-info-soft); }
+/* Segmented buttons of the appearance page and the AI settings. */
+.as-seg { display: inline-flex; border: 1px solid var(--color-border); overflow: hidden; }
+.as-seg button { border: 0; padding: 0 14px; font: inherit; cursor: pointer; }
+html .as-seg { padding: 4px; gap: 4px; border-radius: 12px; background: var(--color-surface-muted); }
+html .as-seg button { min-height: 36px; border-radius: 9px; background: transparent; color: var(--color-text-muted); font-weight: 700; }
+html .as-seg .as-seg__on { background: var(--color-surface); color: var(--color-primary); box-shadow: 0 1px 3px rgb(23 32 51 / 12%); }
 .as-cal__bad { color: var(--color-danger-text) !important; }
 .as-cal__ok { color: var(--color-success) !important; }
 .as-cal__hint { margin: 8px 0 0; font-size: 13px; color: var(--color-text-muted); }
@@ -2192,14 +2150,7 @@ html .admin-hamburger {
 .as-course__legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; list-style: none; font-size: 12px; }
 .as-course__legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
 .as-course__actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.rs-overview { display: grid; gap: 16px; }
-.rs-hist { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); align-items: end; }
-.rs-hist span { display: grid; justify-items: center; align-content: end; gap: 2px; font-size: 12px; }
-.rs-hist i { width: 100%; }
-.rs-hist em { font-style: normal; color: var(--color-text-muted); }
-.rs-help { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.rs-help li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-@media (max-width: 640px) { .as-row { grid-template-columns: 1fr; } .as-cal__day { min-height: 52px; } }
+@media (max-width: 640px) { .as-cal__day { min-height: 52px; } }
 
 .rv-returned { margin: 0 0 16px; padding: 12px 16px; border-radius: 10px; border: 1px solid var(--color-warning-text); background: var(--color-surface); color: var(--color-text); }
 .rv-returned p { margin: 6px 0 0; overflow-wrap: anywhere; }
@@ -2379,18 +2330,7 @@ html .hm-attention span { font-weight: 600; }
 .ui-status-badge { white-space: nowrap; }
 
 /* ── Stage 27: assignments list as in the reference ──────────────────────── */
-html .as-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
-html .as-tile { padding: 16px 18px; border-radius: 16px; box-shadow: 0 1px 2px rgb(23 32 51 / 4%); }
-html .as-tile b { font-size: 28px; line-height: 1.1; }
-html .as-tile--on { border-width: 2px; padding: 15px 17px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 14%, transparent); }
-html .as-tile--bad b { color: #dc2626; }
-.as-search { position: relative; }
-html .as-search input { height: 44px; padding-left: 40px; border-radius: 12px; background: var(--color-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center; }
-html .as-seg { padding: 4px; gap: 4px; border-radius: 12px; background: var(--color-surface-muted); }
-html .as-seg button { min-height: 36px; border-radius: 9px; background: transparent; color: var(--color-text-muted); font-weight: 700; }
-html .as-seg .as-seg__on { background: var(--color-surface); color: var(--color-primary); box-shadow: 0 1px 3px rgb(23 32 51 / 12%); }
-.as-badge { padding: 4px 12px; font-weight: 700; }
-.as-block { display: grid; gap: 12px; margin-bottom: 20px; }
+.as-block { display: grid; gap: 12px; }
 @media (max-width: 900px) { .as-tiles { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); } }
 
 /* ── Stage 27: page tabs are a segmented pill strip, as in the reference ──── */
@@ -2401,16 +2341,6 @@ html .admin-org-tabs__tab[aria-current='page'],
 html .admin-builder-tabbar .admin-org-tabs { margin: 0 0 8px; }
 
 /* ── Stage 27: results overview ──────────────────────────────────────────── */
-html .rs-overview { grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); align-items: start; }
-.rs-overview > .admin-card:nth-child(2) { grid-column: 1 / -1; order: 3; }
-.rs-overview > .admin-card:nth-child(3) { order: 2; }
-@media (max-width: 900px) { .rs-overview { grid-template-columns: minmax(0, 1fr); } }
-html .rs-hist { min-height: 190px; gap: 10px; padding-top: 12px; }
-html .rs-hist i { max-width: 58px; border-radius: 8px 8px 2px 2px; background: linear-gradient(180deg, #7c5cff, #5b3fe0); }
-html .rs-hist .rs-hist__low { background: linear-gradient(180deg, #f87171, #dc2626); }
-.rs-hist b { font-size: 12px; }
-html .rs-help li { padding: 10px 0; border-bottom: 1px solid var(--color-border); flex-wrap: nowrap; }
-.rs-help li:last-child { border-bottom: 0; }
 @media (max-width: 1280px) { .shell-search__keys { display: none; } .shell-search__hint { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .shell-search { width: 44px; justify-content: center; padding: 0; } }
 
 /* Stage 27.15: windows «Доступ к объекту», «Обсуждение», «История изменений». */

@@ -75,6 +75,7 @@ describe('mockup demo seed (database)', () => {
       assessments: await prisma.assessment.count({ where }),
       attempts: await prisma.assessmentAttempt.count({ where }),
       certificates: await prisma.certificate.count({ where }),
+      workSubmissions: await prisma.workSubmission.count({ where }),
     }).toEqual(want);
     // The learning picture of the demo: lesson progress behind every started course and unread notices for the administrator.
     expect(await prisma.progress.count({ where })).toBeGreaterThan(0);

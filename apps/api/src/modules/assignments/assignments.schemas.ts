@@ -14,6 +14,8 @@ export const createAssignmentSchema = z
     dueAt: z.coerce.date().optional(),
     /** PR 581: the folder of the assignment list the assignment is created in. */
     folderId: z.guid().nullable().optional(),
+    /** Stage 28.5: tell the people of the assignment (in the app and, when mail is set up, by e-mail). */
+    notify: z.boolean().optional(),
   })
   .refine((input) => [input.userId, input.groupId, input.departmentId].filter(Boolean).length === 1, {
     message: 'Assignment must target exactly one of userId, groupId, or departmentId',
@@ -42,3 +44,10 @@ const assignmentReminderMaxItems = 50;
 export const sendAssignmentRemindersSchema = z.object({
   assignmentIds: z.array(z.guid()).min(1).max(assignmentReminderMaxItems),
 });
+
+/** Stage 28.5: «Записать прогресс»: the share of the course, and the final score when it is 100. */
+export const recordAssignmentProgressSchema = z.object({
+  percent: z.number().int().min(0).max(100),
+  score: z.number().int().min(0).max(100).optional(),
+}).strict();
+export type RecordAssignmentProgressInput = z.infer<typeof recordAssignmentProgressSchema>;

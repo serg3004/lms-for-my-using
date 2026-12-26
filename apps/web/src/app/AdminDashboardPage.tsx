@@ -30,7 +30,7 @@ export function AdminDashboardPage() {
             primary={
               <span className="hm-actions">
                 <Link className="ds-button ds-button--secondary ds-button--md" to="/admin/reports"><LineIcon name="download" size={16} />{t('admin.home.actions.report', 'Report')}</Link>
-                <Link className="ds-button ds-button--secondary ds-button--md" to="/admin/assignments"><LineIcon name="calendar" size={16} />{t('admin.home.actions.assign', 'Assign a course')}</Link>
+                <Link className="ds-button ds-button--secondary ds-button--md" to="/admin/assignments?new=1"><LineIcon name="calendar" size={16} />{t('admin.home.actions.assign', 'Assign a course')}</Link>
                 <Link className="ds-button ds-button--primary ds-button--md" to="/admin/users"><LineIcon name="userPlus" size={16} />{t('admin.home.actions.createUser', 'Create a user')}</Link>
               </span>
             }

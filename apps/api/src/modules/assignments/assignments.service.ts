@@ -5,9 +5,10 @@ import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
 import { ManagerTeamScope, normalizeActor, unrestrictedActor } from '../manager-team-scope/public.js';
 import type { TeamScopeActor } from '../manager-team-scope/public.js';
+import { announceAssignment } from './assignment-notice.js';
 import { CreateAssignmentInput, UpdateAssignmentStatusInput } from './assignments.schemas.js';
 
-const assignmentSelect = {
+export const assignmentSelect = {
   id: true,
   organizationId: true,
   courseId: true,
@@ -18,7 +19,7 @@ const assignmentSelect = {
   folderId: true,
   status: true,
   dueAt: true,
-  source: true,
+  source: true, progressPercent: true,
   createdAt: true,
   updatedAt: true,
   course: { select: { title: true } },
@@ -91,10 +92,8 @@ export class AssignmentsService {
       await this.ensureDepartmentExists(input.departmentId, input.organizationId);
     }
 
-    const created = await this.prisma.assignment.create({
-      data: input,
-      select: assignmentSelect,
-    });
+    const { notify, ...data } = input;
+    const created = await this.prisma.assignment.create({ data, select: assignmentSelect });
 
     await this.auditLog.record({
       organizationId: input.organizationId,
@@ -112,6 +111,7 @@ export class AssignmentsService {
       },
     });
 
+    if (notify) await announceAssignment(this.prisma, created);
     return created;
   }
 

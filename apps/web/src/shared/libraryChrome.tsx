@@ -50,7 +50,7 @@ export function ViewSwitch({ value, onChange, labels }: { value: ListView; onCha
 
 /** The number cards of a list that also filter it (the selected one has an accent frame). */
 export function KpiFilters<K extends string>({ items, value, onChange, label }: {
-  items: readonly { key: K; value: number; label: string; hint?: ReactNode }[];
+  items: readonly { key: K; value: number; label: string; hint?: ReactNode; /** Stage 28.5: a red number (overdue). */ bad?: boolean }[];
   value: K;
   onChange: (next: K) => void;
   label: string;
@@ -58,7 +58,7 @@ export function KpiFilters<K extends string>({ items, value, onChange, label }: 
   return (
     <div aria-label={label} className="lib-kpis" role="group">
       {items.map((item) => (
-        <button aria-pressed={value === item.key} className="lib-kpi" key={item.key} onClick={() => onChange(item.key)} type="button">
+        <button aria-pressed={value === item.key} className={item.bad ? 'lib-kpi lib-kpi--bad' : 'lib-kpi'} key={item.key} onClick={() => onChange(item.key)} type="button">
           <b>{item.value}</b>
           <span>{item.label}</span>
           {item.hint ? <small>{item.hint}</small> : null}

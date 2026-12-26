@@ -540,6 +540,7 @@ model Organization {
 
   checklistAnalyticsFilterSets ChecklistAnalyticsFilterSet[]
   checklistAnalyticsDashboardLayouts ChecklistAnalyticsDashboardLayout[]
+  workSubmissions             WorkSubmission[]
 
   @@index([accountId])
   @@map("organizations")
@@ -670,6 +671,7 @@ model User {
   longreadRuleRuns      LongreadAssignmentRuleRun[]
   longreadLinkAccess    LongreadLinkAccess[]
   longreadReaderMarks   LongreadReaderMark[]
+  workSubmissions            WorkSubmission[]
 
   @@unique([organizationId, email])
   @@unique([id, organizationId])
@@ -1135,6 +1137,7 @@ model Course {
   /// PR 581: the folder of the course list (scope `course`); null = the root level.
   folderId String?        @map("folder_id") @db.Uuid
   folder   LibraryFolder? @relation("CourseFolder", fields: [organizationId, folderId], references: [organizationId, id], onDelete: Restrict)
+  workSubmissions WorkSubmission[]
 
   @@unique([organizationId, slug])
   @@index([organizationId, status])
@@ -1205,6 +1208,7 @@ model Lesson {
   longreadPlacement LongreadPlacement?
 
   assessmentPlacements AssessmentPlacement[]
+  workSubmissions WorkSubmission[]
 
   @@unique([courseId, slug])
   @@index([organizationId, courseId, status])
@@ -1314,6 +1318,8 @@ model Assignment {
   dueAt              DateTime?        @map("due_at") @db.Timestamptz
   /// Stage 27.6: where the assignment came from: `manual`, `rule` (auto-assignment, stage 27.9) or `recert` (certificate renewal).
   source             String           @default("manual")
+  /// Stage 28.5: the share of the course recorded by hand for one person (0-100); null = only the lessons count.
+  progressPercent    Int?             @map("progress_percent")
   createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz
   updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt          DateTime?        @map("deleted_at") @db.Timestamptz
@@ -2682,6 +2688,41 @@ model AuditLog {
   @@index([organizationId, targetType, targetId])
   @@index([organizationId, actorId])
   @@map("audit_logs")
+}
+
+/// Stage 28.5: practical work of a lesson (a photo, a report, a check at the workplace) that waits for a reviewer.
+model WorkSubmission {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  courseId       String    @map("course_id") @db.Uuid
+  lessonId       String?   @map("lesson_id") @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  /// `practical`, `photo` or `workplace_check`: the type of the lesson when the work was sent.
+  kind           String
+  text           String?
+  /// The storage key and MIME type are private; the API shows only the file name.
+  fileKey        String?   @map("file_key")
+  fileName       String?   @map("file_name")
+  fileMimeType   String?   @map("file_mime_type")
+  /// `new`, `accepted` or `returned`.
+  status         String    @default("new")
+  score          Int?
+  comment        String?
+  reviewedById   String?   @map("reviewed_by_id") @db.Uuid
+  reviewedAt     DateTime? @map("reviewed_at") @db.Timestamptz
+  submittedAt    DateTime  @default(now()) @map("submitted_at") @db.Timestamptz
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  course         Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lesson         Lesson?      @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, userId, lessonId])
+  @@index([courseId])
+  @@index([lessonId])
+  @@map("work_submissions")
 }
 
 model Notification {

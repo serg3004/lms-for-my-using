@@ -1046,16 +1046,16 @@
     },
     "reviews": {
       "tab": { "pending": "等待审核", "reviewed": "已审核" },
-      "source": { "all": "所有来源", "assessment": "测验答案", "checklist": "清单", "assessmentPlural": "测验答案", "checklistPlural": "清单" },
+      "source": { "all": "所有来源", "assessment": "测验答案", "checklist": "清单", "assessmentPlural": "测验答案", "checklistPlural": "清单", "workPlural": "实践作业" },
       "eyebrow": "管理",
       "title": "作业审核",
-      "subtitle": "等待您决定的自由文本测验答案和已提交的清单。",
+      "subtitle": "等待您处理的实践任务、照片和现场检查。",
       "loading": "正在加载待审核的作业…",
       "sessionExpired": "会话已过期，请重新登录。",
       "loadError": "无法加载待审核的作业。",
       "tabsLabel": "待审核作业",
       "searchLabel": "搜索作业",
-      "searchPlaceholder": "学员、测验或答案",
+      "searchPlaceholder": "学员、课程或文字",
       "sourceLabel": "来源",
       "partial": "部分作业未显示：您的角色无法查看其中一个来源。",
       "saved": "分数已保存，学员将看到。",
@@ -1080,7 +1080,23 @@
       "commentLabel": "给学员的评语",
       "commentPlaceholder": "哪些做得好，哪些需要改进",
       "cancel": "取消",
-      "save": "保存分数"
+      "save": "保存分数",
+      "kind": {
+        "photo": "照片",
+        "practical": "实践任务",
+        "workplace_check": "现场检查",
+        "answer": "测试答案",
+        "checklist": "检查清单"
+      },
+      "workTitle": "批改作业",
+      "accept": "通过",
+      "accepted": "已通过",
+      "returnedMark": "待修改",
+      "workAccepted": "作业已通过,学员已收到通知。",
+      "workReturned": "作业已退回修改,学员已收到通知。",
+      "workError": "无法保存结果,请重试。",
+      "openFile": "打开文件“{{name}}”",
+      "noText": "学员未填写文字。"
     },
     "assignmentsView": {
       "actionError": "操作失败，请重试。",
@@ -1154,7 +1170,74 @@
         "course": "按课程",
         "list": "列表"
       },
-      "viewLabel": "视图"
+      "viewLabel": "视图",
+      "allCourses": "全部课程",
+      "reset": "重置",
+      "progressButton": "进度",
+      "selectPage": "选择本页全部",
+      "selectRow": "选择：{{name}}",
+      "clearSelection": "取消选择",
+      "newFolder": "新建文件夹",
+      "emptyHint": "给学员指派第一门课程。",
+      "progressWindow": {
+        "title": "记录进度",
+        "course": "{{course}} · 截止 {{date}}",
+        "share": "课程完成度，%",
+        "hint": "达到 100% 时课程标记为已完成。",
+        "score": "最终得分",
+        "certificate": "颁发证书",
+        "saved": "进度已记录",
+        "certified": "课程已完成，证书已颁发",
+        "certFailed": "进度已记录，但证书颁发失败",
+        "scoreRange": "得分为 0 到 100 的数字"
+      },
+      "dueWindow": {
+        "title": "调整截止日期",
+        "now": "{{course}} · 当前 {{date}}",
+        "noDue": "{{course}} · 无截止日期",
+        "quickLabel": "增加天数",
+        "move": "调整",
+        "quick_other": "+{{count}} 天",
+        "quick_one": "+{{count}} 天",
+        "quick_few": "+{{count}} 天",
+        "quick_many": "+{{count}} 天"
+      },
+      "assignWindow": {
+        "title": "指派课程",
+        "course": "课程",
+        "publishedOnly": "只能指派已发布的课程。",
+        "noCourses": "请先发布至少一门课程。",
+        "target": "指派对象",
+        "toUsers": "学员",
+        "toGroup": "小组",
+        "toDepartment": "部门",
+        "learners": "学员",
+        "search": "按姓名或邮箱搜索",
+        "nobody": "未找到任何人。",
+        "pickShown": "选择显示的",
+        "clear": "取消选择",
+        "group": "小组",
+        "department": "部门",
+        "nested": "包含下级部门",
+        "due": "完成期限",
+        "notify": "邮件通知学员",
+        "summary": "将指派：{{n}}。",
+        "skipped": "此前已指派，将跳过：{{n}}",
+        "summaryEmpty": "尚未选择任何人。",
+        "assign": "指派",
+        "assignN": "指派 · {{n}}",
+        "done": "已指派：{{n}}",
+        "failed": "指派失败，可能已指派过。",
+        "duePast": "截止日期不能早于今天"
+      },
+      "overdueDays_other": "逾期 {{count}} 天",
+      "inDays_other": "还有 {{count}} 天",
+      "overdueDays_one": "逾期 {{count}} 天",
+      "overdueDays_few": "逾期 {{count}} 天",
+      "overdueDays_many": "逾期 {{count}} 天",
+      "inDays_one": "还有 {{count}} 天",
+      "inDays_few": "还有 {{count}} 天",
+      "inDays_many": "还有 {{count}} 天"
     },
     "resultsView": {
       "assessmentReport": "测验结果",
@@ -1170,25 +1253,29 @@
         "test": "测验",
         "validUntil": "有效期至"
       },
-      "histogramHint": "所有测验的全部尝试。红色：低于70%的及格线。",
+      "histogramHint": "所有测试的全部作答",
       "histogramTitle": "分数分布",
       "needHelpEmpty": "所有最近一次尝试均已通过。",
-      "needHelpHint": "最近一次尝试未通过。",
-      "needHelpLine": "未通过次数：{{failed}}，最近得分 {{score}}%",
+      "needHelpHint": "最近一次作答未通过",
+      "needHelpLine": "未通过次数:{{failed}} · 最近得分 {{score}}%",
       "needHelpTitle": "需要帮助",
       "noCertificates": "尚未颁发证书。",
       "noExpiry": "长期有效",
       "noOpenAssignment": "该学员没有此课程的未完成分配，无需提醒。",
       "noOverdue": "没有逾期的分配。",
       "overdueReport": "逾期的分配",
-      "passingScore": "及格分 {{score}}%",
+      "passingScore": "及格线 {{score}}%",
       "progressReport": "学员进度",
       "remind": "提醒",
       "remindError": "无法发送提醒。",
       "reminded": "提醒已发送。",
       "showAttempts": "尝试",
       "stats": {
-        "overdue": "逾期分配"
+        "overdue": "逾期分配",
+        "attempts": "测试次数",
+        "average": "平均分",
+        "firstTry": "首次通过",
+        "certificates": "已颁发证书"
       },
       "tab": {
         "attempts": "尝试",
@@ -1197,7 +1284,44 @@
         "overview": "概览"
       },
       "tabsLabel": "结果分区",
-      "testsTitle": "测验"
+      "testsTitle": "测验",
+      "histogramNote": "低于 70% 的分数以红色标出。",
+      "trendTitle": "90 天平均分",
+      "trendSeries": "平均分",
+      "attempts": {
+        "search": "查找学员",
+        "allTests": "全部测试",
+        "all": "全部",
+        "passed": "已通过",
+        "failed": "未通过",
+        "resultLabel": "结果",
+        "reset": "重置",
+        "time": "用时",
+        "minutes": "{{count}} 分钟",
+        "empty": "未找到作答记录",
+        "emptyHint": "请调整筛选条件。"
+      },
+      "courses": {
+        "assigned": "已分配",
+        "done": "已完成",
+        "overdue": "已逾期",
+        "average": "平均分",
+        "open": "打开课程",
+        "empty": "尚未分配任何课程。"
+      },
+      "certs": {
+        "search": "学员、课程或编号",
+        "searchLabel": "搜索证书",
+        "number": "编号",
+        "open": "打开",
+        "copy": "复制编号",
+        "copied": "编号已复制",
+        "copyFailed": "无法复制编号。",
+        "revoke": "撤销证书",
+        "revokeTitle": "要撤销证书吗?",
+        "revokeMessage": "“{{name}}”的证书 {{number}} 将失效。"
+      },
+      "trendEmpty": "暂无已完成的作答。"
     },
     "assignmentRules": {
       "title": "自动分配",
@@ -2243,12 +2367,12 @@
     },
     "assignments": {
       "createMenu": { "assignment": "任务" },
-      "eyebrow": "必修学习",
+      "eyebrow": "学习",
       "sessionExpired": "会话已过期。请重新登录。",
       "loadError": "无法加载任务管理数据。",
       "loading": "正在加载任务管理...",
       "title": "任务",
-      "subtitle": "为学员分配课程并跟踪完成情况。",
+      "subtitle": "谁被指派了哪门课程、截止日期以及学习进度。",
       "stats": {
         "active": "进行中的任务",
         "dueWeek": "本周到期",
@@ -2309,7 +2433,7 @@
       "loadError": "无法加载结果面板。",
       "loading": "正在加载结果面板...",
       "title": "结果",
-      "subtitle": "查看学员进度、测试结果并颁发证书。",
+      "subtitle": "学员如何通过测试、学习课程并获得证书。",
       "stats": {
         "avgCompletion": "平均完成率",
         "avgScore": "平均分",
@@ -2325,7 +2449,7 @@
       "issueError": "颁发证书失败。",
       "issuing": "颁发中...",
       "issue": "颁发证书",
-      "export": "导出 CSV",
+      "export": "导出",
       "exportCsv": "导出 CSV",
       "exportXlsx": "导出 Excel",
       "assessmentResultsTitle": "测试结果",
@@ -2340,7 +2464,7 @@
         "progress": "进度",
         "date": "日期"
       },
-      "passed": "已通过",
+      "passed": "通过",
       "failed": "未通过",
       "noResults": "未找到测试结果。",
       "noProgress": "未找到进度记录。"
@@ -4140,7 +4264,22 @@
     "videoSubtitles": "提供字幕",
     "progressTitle": "课程进度",
     "contentsTitle": "内容",
-    "previousLesson": "← 上一课"
+    "previousLesson": "← 上一课",
+    "work": {
+      "title": "实践作业",
+      "hint": "请附上照片或报告以提交作业",
+      "textLabel": "完成内容(选填)",
+      "attach": "添加文件",
+      "sendText": "不带文件提交",
+      "waiting": "作业已提交,等待批改。",
+      "accepted": "作业已通过。",
+      "returned": "作业已退回修改,请重新提交。",
+      "score": "得分:{{score}}",
+      "fileSent": "文件已添加并提交批改",
+      "textSent": "作业已提交批改",
+      "failed": "无法提交作业,请检查文件后重试。",
+      "loadError": "无法加载您的作业。"
+    }
   },
   "longreadAccess": {
     "title": "管理访问权限",
@@ -5255,6 +5394,22 @@
       "checklist_instance_transferred": {
         "title": "有一项检查已转交给您",
         "message": "同事把一项未完成的检查转交给了您。请打开它继续完成。"
+      },
+      "assignment_new": {
+        "title": "您有新课程",
+        "message": "您被指派了课程“{{courseTitle}}”。"
+      },
+      "work_submitted": {
+        "title": "待审核作业",
+        "message": "{{learnerName}}：课程“{{courseTitle}}”的作业等待审核。"
+      },
+      "work_accepted": {
+        "title": "作业已通过",
+        "message": "您在课程“{{courseTitle}}”的作业已通过。"
+      },
+      "work_returned": {
+        "title": "作业被退回",
+        "message": "您在课程“{{courseTitle}}”的作业已退回修改。"
       }
     },
     "centerTitle": "通知中心",
@@ -5767,7 +5922,12 @@
     "cancel": "取消",
     "saving": "正在保存…",
     "requiredMark": "*",
-    "selectedCount": "已选择：{{count}}"
+    "selectedCount": "已选择：{{count}}",
+    "pager": {
+      "range": "第 {{from}}–{{to}} 项，共 {{total}} 项",
+      "prev": "上一页",
+      "next": "下一页"
+    }
   },
   "longreadMotion": {
     "title": "动画",
@@ -7837,7 +7997,7 @@
       "tree": "任务文件夹",
       "contents": "文件夹：{{folders}}，任务：{{items}}",
       "unfile": "任务不会被删除，而是移到根目录：{{count}} 个（{{names}}）。",
-      "selectAll": "选择所有任务和文件夹",
+      "selectAll": "选择本页全部",
       "selectItem": "选择任务“{{title}}”"
     },
     "lesson": {

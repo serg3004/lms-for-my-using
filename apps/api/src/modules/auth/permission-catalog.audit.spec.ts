@@ -51,6 +51,7 @@ const outsideCatalog: Record<string, string> = {
   'progress/': 'own progress of the learner',
   'reporting-lines/': 'organization structure stays with the administrator',
   'user-fields/': 'custom user field definitions stay with the administrator, like roles',
+  'work-submissions/': 'practical work of lessons: a person sends their own, reviewing follows the system roles in this version',
 };
 
 const inCatalog = (file: string) => catalogFiles.some((prefix) => file.startsWith(prefix));
