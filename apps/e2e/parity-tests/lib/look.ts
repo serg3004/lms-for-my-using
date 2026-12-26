@@ -38,7 +38,6 @@ async function lookAt(page: Page, grid: Page, screen: RefScreen, size: number, m
   return { gaps, distance, where, shot };
 }
 
-/** All four theme modes of the open page: light, dark, «Для слабовидящих» and «Как на компьютере» (the page has to follow the theme of the computer). */
 /** A small copy of a picture for the log: a run on another machine (CI) leaves nothing else to look at. */
 const smallPicture = (grid: Page, picture: Buffer) =>
   grid.evaluate(async (data) => {
@@ -53,6 +52,7 @@ const smallPicture = (grid: Page, picture: Buffer) =>
     return canvas.toDataURL('image/jpeg', 0.6);
   }, picture.toString('base64'));
 
+/** All four theme modes of the open page: light, dark, «Для слабовидящих» and «Как на компьютере» (the page has to follow the theme of the computer). */
 export async function lookAtAllModes(page: Page, context: BrowserContext, screen: RefScreen, size: number, prefix: string) {
   const grid = await context.newPage();
   await grid.goto('about:blank');
