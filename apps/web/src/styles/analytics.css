@@ -163,10 +163,9 @@
 .an-framed .admin-table-wrap { border: 0; border-radius: 0; }
 .ds-window .an-framed .ds-data-table { font-size: inherit; }
 .ds-window .an-field { color: var(--color-text); }
-.ds-window .an-geo .an-field { color: var(--color-text-muted); font-size: 0.85rem; font-weight: 600; }
+.ds-window .an-geo .an-field { gap: 6px; margin-top: 4px; color: var(--color-text-muted); font-size: 0.85rem; font-weight: 600; }
 .ds-window .an-geo > p { color: var(--color-text); line-height: 1.6; }
 .ds-window .an-geo { gap: 10px; padding-top: 4px; }
-.ds-window .an-geo .an-field { gap: 6px; margin-top: 4px; }
 .ds-window .an-geo input[type='number'] { font-weight: 600; }
 .an-tabs .lr-seg { display: flex; flex-wrap: wrap; }
 .an-toolbar .filter-chips__chip { min-height: 34px; background: var(--color-surface-secondary); }
