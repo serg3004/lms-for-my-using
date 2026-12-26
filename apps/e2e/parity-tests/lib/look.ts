@@ -16,7 +16,7 @@ const syntheticAreas: Record<string, string[]> = { dashboard: ['.hd-chart__svg']
 // The app keeps its high-contrast theme's solid avatars (white letters at the strongest contrast); the reference keeps the colours there.
 const highContrastAreas: Record<string, string[]> = { users: ['.ds-avatar'], badge: ['.badge-preview .ds-avatar'], ucard: ['.person-banner .ds-avatar'] };
 
-async function lookAt(page: Page, grid: Page, screen: RefScreen, size: number, mode: Exclude<Mode, 'auto'>): Promise<Result & { where?: string }> {
+async function lookAt(page: Page, grid: Page, screen: RefScreen, size: number, mode: Exclude<Mode, 'auto'>): Promise<Result & { where?: string; shot?: Buffer }> {
   await applyTheme(page, mode);
   const gaps: string[] = [];
   if ((await appliedTheme(page)) !== mode) gaps.push('тема не применилась');
@@ -35,16 +35,30 @@ async function lookAt(page: Page, grid: Page, screen: RefScreen, size: number, m
   const { distance, where } = await pictureDistance(grid, file, shot, leftOut);
   if (distance > tolerance(screen)) gaps.push('картинка расходится с эталоном');
 
-  return { gaps, distance, where };
+  return { gaps, distance, where, shot };
 }
 
 /** All four theme modes of the open page: light, dark, «Для слабовидящих» and «Как на компьютере» (the page has to follow the theme of the computer). */
+/** A small copy of a picture for the log: a run on another machine (CI) leaves nothing else to look at. */
+const smallPicture = (grid: Page, picture: Buffer) =>
+  grid.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = 683;
+    canvas.height = Math.round((image.height * canvas.width) / image.width);
+    canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+    return canvas.toDataURL('image/jpeg', 0.6);
+  }, picture.toString('base64'));
+
 export async function lookAtAllModes(page: Page, context: BrowserContext, screen: RefScreen, size: number, prefix: string) {
   const grid = await context.newPage();
   await grid.goto('about:blank');
   const background: Record<string, string> = {};
   for (const mode of modes.filter((item): item is Exclude<Mode, 'auto'> => item !== 'auto')) {
-    const { where, ...found } = await lookAt(page, grid, screen, size, mode);
+    const { where, shot, ...found } = await lookAt(page, grid, screen, size, mode);
     // A run on another machine (CI) has no picture to look at: when a picture is clearly worse than the list says, the strips (top:squares) and the first words of the page tell what moved.
     if (found.distance !== undefined && where !== undefined && found.distance > knownDistance(`${prefix}/${size}/${mode}`) + 0.03) {
       const seen = await page.evaluate(() => {
@@ -53,6 +67,7 @@ export async function lookAtAllModes(page: Page, context: BrowserContext, screen
         return `шрифт: ${fonts.join(',')}; окно: ${box ? `${Math.round(box.width)}×${Math.round(box.height)}` : 'нет'}; текст: ${document.body.innerText.replace(/\s+/g, ' ').slice(0, 260)}`;
       });
       console.log(`[картинка] ${screen.id} ${size} ${mode}: ${found.distance}; полосы ${where}; ${seen}`);
+      if (mode === 'light' && shot) console.log(`[снимок] ${screen.id} ${size}: ${await smallPicture(grid, shot)}`);
     }
     settle(`${prefix}/${size}/${mode}`, found);
     background[mode] = await pageBackground(page);
