@@ -1,65 +1,62 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { setGeoRules, type GeoPolicy, type GeoRules } from '../../shared/api/workplaces.js';
-import { Button, Dialog } from '../../shared/ui.js';
+import { setGeoRules, type GeoRules } from '../../shared/api/workplaces.js';
+import { Button } from '../../shared/ui.js';
+import { WindowFrame } from '../../shared/windowFrame.js';
 
-const POLICIES: GeoPolicy[] = ['off', 'optional', 'required'];
-const POLICY_FALLBACK: Record<GeoPolicy, string> = { off: 'Do not remember the place', optional: 'Remember the place if the phone allows', required: 'Require the place: the check cannot be sent without it' };
+function Toggle({ on, title, hint, disabled, onChange }: { on: boolean; title: string; hint: string; disabled: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <label className="an-toggle">
+      <span className="an-switch">
+        <input aria-label={title} checked={on} disabled={disabled} onChange={(event) => onChange(event.target.checked)} role="switch" type="checkbox" />
+        <i aria-hidden="true" />
+      </span>
+      <span><b>{title}</b><small>{hint}</small></span>
+    </label>
+  );
+}
 
-export function GeoRulesDialog({ rules, onClose, onSaved }: { rules: GeoRules; onClose: () => void; onSaved: () => void }) {
+type Props = { rules: GeoRules; readOnly?: boolean; onClose: () => void; onSaved: () => void };
+
+/** «Правила геопозиции» (reference `dlg-geoset`); only an administrator changes them. */
+export function GeoRulesDialog({ rules, readOnly = false, onClose, onSaved }: Props) {
   const { t } = useTranslation();
-  const id = useId();
-  const [policy, setPolicy] = useState<GeoPolicy>(rules.policy);
-  const [radius, setRadius] = useState(String(rules.radiusMeters));
+  const [record, setRecord] = useState(rules.policy !== 'off');
   const [photo, setPhoto] = useState(rules.requirePhoto);
+  const [radius, setRadius] = useState(String(rules.radiusMeters));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    if (busy) return;
+  async function done() {
+    if (readOnly) { onClose(); return; }
     const meters = Number(radius);
-    if (!Number.isInteger(meters) || meters < 10 || meters > 5000) { setError(t('admin.geoMap.rules.radiusError', 'Enter a whole number of metres from 10 to 5000.')); return; }
+    if (!Number.isInteger(meters) || meters < 10 || meters > 5000) { setError(t('admin.geoMap.rules.radiusError')); return; }
     setBusy(true);
     setError(null);
+    // «Remember if the phone allows» stays as it was; switching the place on asks for it.
+    const policy = !record ? 'off' : rules.policy === 'off' ? 'required' : rules.policy;
     try {
       await setGeoRules({ policy, radiusMeters: meters, requirePhoto: photo });
       onSaved();
     } catch {
-      setError(t('admin.geoMap.rules.saveError', 'Unable to save the rules. Try again.'));
-    } finally {
+      setError(t('admin.geoMap.rules.saveError'));
       setBusy(false);
     }
   }
 
   return (
-    <Dialog labelledBy={`${id}-title`} onClose={onClose} open>
-      <form className="rp-form" noValidate onSubmit={(event) => void submit(event)}>
-        <h2 id={`${id}-title`}>{t('admin.geoMap.rules.title', 'Geolocation rules')}</h2>
-        <label className="rp-field">
-          <span>{t('admin.geoMap.rules.policy', 'Place of a check')}</span>
-          <select onChange={(event) => setPolicy(event.target.value as GeoPolicy)} value={policy}>
-            {POLICIES.map((item) => <option key={item} value={item}>{t(`admin.geoMap.rules.policies.${item}`, POLICY_FALLBACK[item])}</option>)}
-          </select>
-          <span className="rp-muted">{t('admin.geoMap.rules.policyHint', 'The place comes from the phone of the person who conducts the check. «Require the place» means the check cannot be sent without it; in the other modes a refusal is only noted in the report.')}</span>
+    <WindowFrame footer={<Button disabled={busy} onClick={() => void done()} type="button">{t('admin.geoMap.rules.done')}</Button>} onClose={onClose} open title={t('admin.geoMap.rules.title')}>
+      <div className="an-stack">
+        <Toggle disabled={readOnly} hint={t('admin.geoMap.rules.recordHint')} on={record} onChange={setRecord} title={t('admin.geoMap.rules.record')} />
+        <Toggle disabled={readOnly} hint={t('admin.geoMap.rules.photoHint')} on={photo} onChange={setPhoto} title={t('admin.geoMap.rules.photo')} />
+        <label className="an-field">
+          <span>{t('admin.geoMap.rules.radius')}</span>
+          <input disabled={readOnly} inputMode="numeric" max={5000} min={10} onChange={(event) => setRadius(event.target.value)} type="number" value={radius} />
         </label>
-        <label className="rp-field">
-          <span>{t('admin.geoMap.rules.radius', 'Allowed distance from the workplace, m')}</span>
-          <input inputMode="numeric" max={5000} min={10} onChange={(event) => setRadius(event.target.value)} type="number" value={radius} />
-          <span className="rp-muted">{t('admin.geoMap.rules.radiusHint', 'A check made farther than this is marked red on the map.')}</span>
-        </label>
-        <label className="rp-check">
-          <input checked={photo} onChange={(event) => setPhoto(event.target.checked)} type="checkbox" />
-          <span>{t('admin.geoMap.rules.photo', 'Ask for a photo on the spot')}</span>
-        </label>
-        <span className="rp-muted">{t('admin.geoMap.rules.photoHint', 'A check cannot be sent until at least one photo is attached to it.')}</span>
-        {error ? <p className="rp-note rp-note--error" role="alert">{error}</p> : null}
-        <div className="rp-dialog-actions">
-          <Button onClick={onClose} type="button" variant="ghost">{t('common.cancel', 'Cancel')}</Button>
-          <Button aria-busy={busy || undefined} disabled={busy} type="submit">{t('admin.geoMap.rules.save', 'Save')}</Button>
-        </div>
-      </form>
-    </Dialog>
+        <p>{t('admin.geoMap.rules.radiusHint')}</p>
+        {error && <p className="an-error" role="alert">{error}</p>}
+      </div>
+    </WindowFrame>
   );
 }

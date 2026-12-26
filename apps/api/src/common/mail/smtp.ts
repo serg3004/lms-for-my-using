@@ -27,7 +27,7 @@ export async function sendSmtpEmail(email: ResendEmail): Promise<void> {
     socketTimeout: 15_000,
   });
   try {
-    await transport.sendMail({ from: process.env['MAIL_FROM'] ?? process.env['SMTP_USER'], to: email.to, subject: email.subject, text: email.text });
+    await transport.sendMail({ from: process.env['MAIL_FROM'] ?? process.env['SMTP_USER'], to: email.to, subject: email.subject, text: email.text, ...(email.attachments ? { attachments: email.attachments } : {}) });
   } catch (error) {
     const code = (error as { code?: string }).code ?? 'UNKNOWN';
     if (code === 'ETIMEDOUT' || (code === 'ESOCKET' && /timeout/i.test(String((error as Error).message)))) {

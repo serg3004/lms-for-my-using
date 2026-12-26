@@ -103,6 +103,8 @@ export const rolePolicies = {
   // Stage 28.2: the numbers of «Единый дашборд» (no people in them); the files and the key of a BI tool stay with the administrator.
   biSummaryRead: ['admin', 'manager', 'instructor', 'mentor'],
   reportsRead: ['admin', 'manager'],
+  // Stage 28.6: reading the analytics dashboard and the analysis of progress; the rows stay inside the viewer's own scope.
+  analyticsRead: ['admin', 'manager', 'instructor', 'mentor'],
   // PR 479: the two reports that used literal role lists; named so that the permission catalog can map them.
   adminDashboardRead: ['admin'],
   // Stage 28.3: reading «Учебные материалы»; the role inside a project still decides what is seen.

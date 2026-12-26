@@ -174,6 +174,7 @@ describe('rolePolicies', () => {
     employeeCardRead: ['admin', 'manager', 'instructor', 'mentor'],
     biSummaryRead: ['admin', 'manager', 'instructor', 'mentor'],
     reportsRead: ['admin', 'manager'],
+    analyticsRead: ['admin', 'manager', 'instructor', 'mentor'],
     adminDashboardRead: ['admin'],
     materialProjectsRead: ['admin', 'manager', 'instructor', 'mentor'],
     courseAnalyticsRead: ['admin', 'manager', 'instructor'],

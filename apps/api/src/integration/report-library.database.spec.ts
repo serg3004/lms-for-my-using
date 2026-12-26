@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service.js';
 import type { CurrentUser } from '../modules/auth/public.js';
+import { AnalyticsOverviewService } from '../modules/reports/analytics-overview.service.js';
 import { CourseAnalyticsService } from '../modules/reports/course-analytics.service.js';
 import { ProgressReportService } from '../modules/reports/progress-report.service.js';
 import { REPORT_TEMPLATE_IDS } from '../modules/reports/report-catalog.js';
@@ -14,6 +15,7 @@ import { assertSafeTestDatabase } from './database-test-safety.js';
 describe('report library — database (stage 27.12)', () => {
   const prisma = new PrismaService();
   const progress = new ProgressReportService(prisma, new CourseAnalyticsService(prisma));
+  const analytics = new AnalyticsOverviewService(prisma, new CourseAnalyticsService(prisma), progress);
   const library = new ReportLibraryService(prisma, progress);
   let databaseReady = false;
   let org: string, foreignOrg: string;
@@ -115,14 +117,14 @@ describe('report library — database (stage 27.12)', () => {
   });
 
   it('gives the numbers and lists of the analytics page', async () => {
-    const overview = await progress.overview(admin, analyticsOverviewQuerySchema.parse({}));
-    expect(overview.kpi).toMatchObject({ assigned: 3, passed: 1, activeUsers: 3, courses: 2 });
+    const overview = await analytics.overview(admin, analyticsOverviewQuerySchema.parse({}));
+    expect(overview.kpi).toMatchObject({ assigned: 3, passed: 1, activeUsers: 4, courses: 2 });
     expect(overview.byDepartment.map((row) => row.name)).toEqual(['Sales', 'Support']);
     expect(overview.overdueByCourse.map((row) => [row.name, row.overdue])).toEqual([['Safety', 1]]);
     expect(overview.ranking[0]?.name).toBe('Report Ann');
     expect(overview.options.users).toHaveLength(3);
     expect(overview.series.length).toBeGreaterThan(20);
-    const one = await progress.overview(admin, analyticsOverviewQuerySchema.parse({ userId: ben.id }));
+    const one = await analytics.overview(admin, analyticsOverviewQuerySchema.parse({ userId: ben.id }));
     expect(one.kpi).toMatchObject({ assigned: 1, overdue: 1, activeUsers: 1 });
   });
 

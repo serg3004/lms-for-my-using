@@ -9,7 +9,7 @@ import { ProgressReportService } from './progress-report.service.js';
 import { ReportLibraryService } from './report-library.service.js';
 import { reportLang } from './report-labels.js';
 import {
-  adminHomeQuerySchema, analyticsOverviewQuerySchema, biDatasetSchema, courseAnalyticsExportQuerySchema, courseAnalyticsQuerySchema, exportReportSchema, progressQuerySchema, reportScheduleSchema,
+  adminHomeQuerySchema, biDatasetSchema, courseAnalyticsExportQuerySchema, courseAnalyticsQuerySchema, exportReportSchema, progressQuerySchema, reportScheduleSchema,
   reportsSummaryQuerySchema, runReportSchema, saveReportSchema, updateReportScheduleSchema, updateSavedReportSchema,
 } from './reports.schemas.js';
 import { ReportsService } from './reports.service.js';
@@ -133,16 +133,10 @@ export class ReportsController {
   }
   /** Stage 27.12: the analysis of progress by learners, departments, groups, courses or tests. */
   @Get('progress')
-  @Roles(...rolePolicies.courseAnalyticsRead)
+  @Roles(...rolePolicies.analyticsRead)
   getProgress(@Query() query: Record<string, unknown>, @Req() request: AuthenticatedRequest) {
     const { lang, ...rest } = query;
     return this.progress.getProgress(request.currentUser!, progressQuerySchema.parse(rest), this.lang(request, lang));
-  }
-
-  @Get('analytics-overview')
-  @Roles(...rolePolicies.courseAnalyticsRead)
-  getAnalyticsOverview(@Query() query: unknown, @Req() request: AuthenticatedRequest) {
-    return this.progress.overview(request.currentUser!, analyticsOverviewQuerySchema.parse(query));
   }
 
   @Get('library/templates')
@@ -158,10 +152,13 @@ export class ReportsController {
     return this.library.run(this.admin(request), runReportSchema.parse(body), this.lang(request, lang));
   }
 
+  /** «res.export»: the manager may download the analysis of progress (team scope); the other reports stay with the administrator. */
   @Post('library/export')
-  @Roles(...rolePolicies.adminDashboardRead)
+  @Roles(...rolePolicies.reportsRead)
   exportReport(@Body() body: unknown, @Query('lang') lang: unknown, @Req() request: AuthenticatedRequest) {
-    return this.library.exportReport(this.admin(request), exportReportSchema.parse(body), this.lang(request, lang));
+    const input = exportReportSchema.parse(body);
+    const actor = input.kind === 'progress' ? request.currentUser! : this.admin(request);
+    return this.library.exportReport(actor, input, this.lang(request, lang));
   }
 
   @Get('library/saved')

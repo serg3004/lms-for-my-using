@@ -1,4 +1,4 @@
-import type { Frequency, ProgressDimension, ReportConfig, ReportPeriod } from '../../shared/api/reportLibrary.js';
+import type { Frequency, ProgressDimension, ReportConfig, ReportFormat, ReportPeriod } from '../../shared/api/reportLibrary.js';
 
 /** A copy of a config without the given keys. */
 function omit(config: ReportConfig, keys: readonly (keyof ReportConfig)[]): ReportConfig {
@@ -28,7 +28,8 @@ export function withDimension(config: ReportConfig, dimension: ProgressDimension
   return { ...omit(config, ['columns', 'sort', 'direction']), dimension };
 }
 
-export type FilterKey = 'departmentId' | 'groupId' | 'courseId' | 'state';
+export type FilterKey = 'departmentId' | 'groupId' | 'courseId' | 'role' | 'state';
+export const FILTER_KEYS: readonly FilterKey[] = ['departmentId', 'groupId', 'courseId', 'role', 'state'];
 
 /** The filters of a config that have a value, in the order the chips are shown. */
 export function activeFilters(config: ReportConfig): FilterKey[] {
@@ -36,6 +37,7 @@ export function activeFilters(config: ReportConfig): FilterKey[] {
     ...(config.departmentId ? ['departmentId' as const] : []),
     ...(config.groupId ? ['groupId' as const] : []),
     ...(config.courseIds?.length ? ['courseId' as const] : []),
+    ...(config.role ? ['role' as const] : []),
     ...(config.state ? ['state' as const] : []),
   ];
 }
@@ -46,7 +48,7 @@ export function setFilter(config: ReportConfig, key: FilterKey, value: string): 
 }
 
 export function clearFilters(config: ReportConfig): ReportConfig {
-  return omit(config, ['departmentId', 'groupId', 'managerId', 'courseIds', 'state', 'search']);
+  return omit(config, ['departmentId', 'groupId', 'managerId', 'courseIds', 'role', 'state', 'search']);
 }
 
 export function filterValue(config: ReportConfig, key: FilterKey): string {
@@ -54,6 +56,9 @@ export function filterValue(config: ReportConfig, key: FilterKey): string {
 }
 
 export const FREQUENCIES: readonly Frequency[] = ['daily', 'weekly', 'monthly'];
+
+export const FORMAT_LABELS: Record<ReportFormat, string> = { csv: 'CSV', xlsx: 'Excel', pdf: 'PDF' };
+export const REPORT_FORMATS = Object.keys(FORMAT_LABELS) as ReportFormat[];
 
 /** Percent of `part` in `whole` rounded to a whole number; 0 for an empty whole. */
 export function share(part: number, whole: number): number {

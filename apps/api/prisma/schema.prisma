@@ -475,6 +475,7 @@ model Organization {
   escalationLogs             EscalationLog[]
   notificationPreferences    NotificationPreference[]
   reportRuns                 ReportRun[]
+  analyticsBoards            AnalyticsBoards[]
   biAccessTokens             BiAccessToken[]
   materialProjects           MaterialProject[]
   objectAccess               ObjectAccess[]
@@ -3480,6 +3481,7 @@ model SavedReport {
 }
 
 /// Stage 27.12: a report that is made again on a timetable; the people in `recipientIds` get a notification with a link to the history.
+/// Stage 28.6: the one person in `mailToId` also gets the file by email.
 model ReportSchedule {
   id             String       @id @default(uuid()) @db.Uuid
   organizationId String       @map("organization_id") @db.Uuid
@@ -3489,9 +3491,10 @@ model ReportSchedule {
   config         Json
   /// `daily`, `weekly` (Monday) or `monthly` (the 1st); always at 09:00 UTC.
   frequency      String
-  /// `csv` or `xlsx`: the format the file has when it is downloaded from the history.
+  /// `csv`, `xlsx` or `pdf`: the format of the file.
   format         String       @default("xlsx")
   recipientIds   String[]     @default([]) @map("recipient_ids") @db.Uuid
+  mailToId       String?      @map("mail_to_id") @db.Uuid
   enabled        Boolean      @default(true)
   nextRunAt      DateTime     @map("next_run_at") @db.Timestamptz
   lastRunAt      DateTime?    @map("last_run_at") @db.Timestamptz
@@ -3521,6 +3524,19 @@ model ReportRun {
 
   @@index([organizationId, createdAt])
   @@map("report_runs")
+}
+
+/// Stage 28.6: the dashboards a person arranged on the analytics page: names, order, sizes and hidden cards.
+model AnalyticsBoards {
+  organizationId String       @map("organization_id") @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  /// `{ activeId, boards: [{ id, name, order, sizes, hidden }] }`, checked by the API on write and on read.
+  data           Json
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, userId])
+  @@map("analytics_boards")
 }
 
 /// Stage 27.13: the read-only key of the «Доступ по API» switch of the unified dashboard: BI tools read the datasets with it.

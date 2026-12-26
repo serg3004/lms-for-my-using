@@ -5,7 +5,7 @@ import type { AuthenticatedRequest } from '../auth/public.js';
 import { createWorkplaceSchema, geoMapQuerySchema, geoRulesSchema, resolveParamSchema, updateWorkplaceSchema } from './workplaces.schemas.js';
 import { WorkplacesService } from './workplaces.service.js';
 
-/** Stage 27.18: QR codes of workplaces (the administrator edits, any signed-in employee scans), the check map and its rules. */
+/** Stage 27.18: QR codes of workplaces (the administrator edits, any signed-in employee scans), the check map and its rules (the administrator edits them). */
 @Controller()
 @UseGuards(AuthGuard, RolesGuard)
 export class WorkplacesController {
@@ -23,14 +23,16 @@ export class WorkplacesController {
     return this.workplaces.create(request.currentUser!.organizationId, request.currentUser!.id, createWorkplaceSchema.parse(body));
   }
 
+  /** Stage 28.6: «Карта проверок» is read by everyone who reads the checklist analytics, each within their own scope. */
   @Get('workplaces/geo-map')
-  @Roles(...rolePolicies.workplacesManage)
+  @Roles(...rolePolicies.checklistManagerAnalyticsRead)
   geoMap(@Query() query: unknown, @Req() request: AuthenticatedRequest) {
-    return this.workplaces.geoMap(request.currentUser!.organizationId, request.currentUser!.id, geoMapQuerySchema.parse(query).days);
+    const user = request.currentUser!;
+    return this.workplaces.geoMap(user.organizationId, user.id, geoMapQuerySchema.parse(query).days, user);
   }
 
   @Get('workplaces/geo-rules')
-  @Roles(...rolePolicies.workplacesManage)
+  @Roles(...rolePolicies.checklistManagerAnalyticsRead)
   getGeoRules(@Req() request: AuthenticatedRequest) {
     return this.workplaces.getGeoRules(request.currentUser!.organizationId);
   }

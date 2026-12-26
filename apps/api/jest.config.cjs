@@ -31,6 +31,7 @@ module.exports = {
   testPathIgnorePatterns: [
     '/src/integration/org-insights\\.database\\.spec\\.ts$',
     '/src/integration/report-library\\.database\\.spec\\.ts$',
+    '/src/integration/analytics\\.database\\.spec\\.ts$',
     '/src/integration/admin-home\\.database\\.spec\\.ts$',
     '/src/integration/ai-layer\\.database\\.spec\\.ts$',
     '/src/integration/longread-exchange\\.database\\.spec\\.ts$',

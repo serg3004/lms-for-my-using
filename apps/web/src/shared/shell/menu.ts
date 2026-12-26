@@ -110,7 +110,7 @@ function adminEntries(t: TFunction, isOwner: boolean): Entry[] {
 }
 
 /** Stages 28.2–28.5: the pages of «Главное», «Обучение», «Люди» and «Бейдж и QR» every member of the staff has, as in the reference. */
-const STAFF_ENTRY_IDS: readonly string[] = ['dashboard', 'bi', 'courses', 'lessons', 'certificates', 'materials', 'materialProjects', 'users', 'assignments', 'results', 'reviews', 'employeeCard', 'team', 'badge'];
+const STAFF_ENTRY_IDS: readonly string[] = ['dashboard', 'bi', 'courses', 'lessons', 'certificates', 'materials', 'materialProjects', 'users', 'assignments', 'results', 'reviews', 'employeeCard', 'team', 'badge', 'geoMap', 'analytics', 'reports'];
 
 /** The shared entries; the start page of the role keeps the dashboard lit, and so does the team of the manager's old address. */
 function staffEntries(t: TFunction, area: Exclude<ShellArea, 'admin'>): Entry[] {
@@ -131,7 +131,6 @@ function managerEntries(t: TFunction): Entry[] {
   return [
     ...staffEntries(t, 'manager'),
     { section: 'people', id: 'overdue', label: t('manager.navOverdue'), href: '/manager/overdue', icon: 'overdue' },
-    { section: 'analytics', id: 'reports', label: t('manager.navReports'), href: '/manager/reports', icon: 'sheet' },
     { section: 'studio', id: 'checklists', label: t('manager.navChecklists'), href: '/manager/checklists', icon: 'checklists' },
     { section: 'studio', id: 'assessments', label: t('manager.navAssessments'), href: '/manager/assessments', icon: 'assessments' },
     { section: 'studio', id: 'longreads', label: t('manager.navLongreads'), href: '/manager/longreads', icon: 'layers' },

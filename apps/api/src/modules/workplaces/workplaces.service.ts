@@ -1,10 +1,15 @@
 import { randomBytes } from 'node:crypto';
 
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
 import type { z } from 'zod';
 
+import { currentTime } from '../../common/clock.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
+import { ChecklistSheetAnalytics } from '../checklists/public.js';
+import { isManagerTeamScoped, type TeamScopeActor } from '../manager-team-scope/public.js';
+import { OrganizationAccessScopeService } from '../organization-access-scope/public.js';
 import { distanceMeters, geoState } from './geo-distance.js';
 import type { createWorkplaceSchema, geoRulesSchema, updateWorkplaceSchema, WorkplaceKind } from './workplaces.schemas.js';
 
@@ -21,7 +26,11 @@ type Row = { id: string; name: string; departmentId: string | null; kind: string
 /** Stage 27.18: workplaces with QR codes, the map of the places checks were made at, and the rules of the allowed distance. */
 @Injectable()
 export class WorkplacesService {
-  constructor(private readonly prisma: PrismaService, private readonly auditLog: AuditLogService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly auditLog: AuditLogService,
+    private readonly orgAccessScope: OrganizationAccessScopeService = new OrganizationAccessScopeService(prisma),
+  ) {}
 
   /** What a workplace opens, by kind: the title of the checklist, course or longread, or null when it no longer exists. */
   private async titles(organizationId: string, rows: Pick<Row, 'kind' | 'targetId'>[]): Promise<Map<string, string>> {
@@ -140,8 +149,10 @@ export class WorkplacesService {
    * against the nearest workplace that opens the same checklist and has a point. Raw coordinates are the sensitive part of a
    * session, so the map is for the administrator and a read is written to the audit log the way an override read is.
    */
-  async geoMap(organizationId: string, actorId: string, days: number) {
-    const { rules, truncated, points } = await this.loadPoints(organizationId, days);
+  /** Stage 28.6: without a viewer the whole organization; a viewer who is not the administrator sees their part only. */
+  async geoMap(organizationId: string, actorId: string, days: number, viewer?: TeamScopeActor) {
+    const visible = viewer && !viewer.roles.includes('admin') ? await this.viewerScope(viewer) : {};
+    const { rules, truncated, points } = await this.loadPoints(organizationId, days, visible);
     if (points.length > 0) {
       await this.auditLog.record({ organizationId, actorId, action: 'checklist_location.accessed', targetType: 'organization', targetId: organizationId, summary: 'Opened the check map with the exact coordinates of checks', metadata: { days, points: points.length } });
     }
@@ -154,12 +165,18 @@ export class WorkplacesService {
     return points.filter((point) => point.state === 'far').length;
   }
 
-  private async loadPoints(organizationId: string, days: number) {
-    const since = new Date(Date.now() - days * DAY_MS);
+  /** The rule of the checklist analytics: the sheets the viewer may open there; a manager also only their team. */
+  private async viewerScope(viewer: TeamScopeActor): Promise<Prisma.ChecklistInstanceWhereInput> {
+    const sheets = await new ChecklistSheetAnalytics(this.prisma).accessible(viewer.organizationId, viewer);
+    return { checklistId: { in: sheets.map((sheet) => sheet.id) }, ...(isManagerTeamScoped(viewer) ? { user: await this.orgAccessScope.user(viewer) } : {}) };
+  }
+
+  private async loadPoints(organizationId: string, days: number, visible: Prisma.ChecklistInstanceWhereInput = {}) {
+    const since = new Date(currentTime().getTime() - days * DAY_MS);
     const [rules, captures, workplaces] = await Promise.all([
       this.getGeoRules(organizationId),
       this.prisma.checklistLocationCapture.findMany({
-        where: { organizationId, status: 'captured', latitude: { not: null }, longitude: { not: null }, capturedAt: { gte: since }, session: { deletedAt: null, instance: { deletedAt: null } } },
+        where: { organizationId, status: 'captured', latitude: { not: null }, longitude: { not: null }, capturedAt: { gte: since }, session: { deletedAt: null, instance: { deletedAt: null, ...visible } } },
         orderBy: [{ capturedAt: 'desc' }, { id: 'asc' }],
         take: MAP_LIMIT,
         select: {

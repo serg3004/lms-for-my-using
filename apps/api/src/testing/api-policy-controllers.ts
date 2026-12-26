@@ -58,6 +58,7 @@ import { PositionCoursesController } from '../modules/position-courses/position-
 import { PositionsController } from '../modules/positions/positions.controller.js';
 import { ProgressController } from '../modules/progress/progress.controller.js';
 import { ReportingLinesController } from '../modules/reporting-lines/reporting-lines.controller.js';
+import { AnalyticsController } from '../modules/reports/analytics.controller.js';
 import { BiPublicController } from '../modules/reports/bi-public.controller.js';
 import { ReportsController } from '../modules/reports/reports.controller.js';
 import { ProfileController } from '../modules/users/profile.controller.js';
@@ -130,6 +131,7 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'positions/positions.controller.ts', Controller: PositionsController },
   { file: 'progress/progress.controller.ts', Controller: ProgressController },
   { file: 'reporting-lines/reporting-lines.controller.ts', Controller: ReportingLinesController },
+  { file: 'reports/analytics.controller.ts', Controller: AnalyticsController },
   { file: 'reports/bi-public.controller.ts', Controller: BiPublicController },
   { file: 'reports/reports.controller.ts', Controller: ReportsController },
   { file: 'users/profile.controller.ts', Controller: ProfileController },

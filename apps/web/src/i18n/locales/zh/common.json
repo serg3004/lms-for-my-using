@@ -327,8 +327,8 @@
   "admin": {
     "geoMap": {
       "title": "检查地图",
-      "eyebrow": "分析",
-      "subtitle": "检查在何时何地进行：地图上的位置、与工作场所的距离和结果。",
+      "eyebrow": "管理",
+      "subtitle": "员工在何时何地完成检查表：地图上的点、与工位的偏差及结果。",
       "loading": "正在加载地图…",
       "loadError": "无法加载地图，请稍后再试。",
       "empty": "所选时间段和筛选条件下没有带位置的检查。",
@@ -369,7 +369,7 @@
       },
       "truncated": "仅显示最近的检查。请缩小时间段。",
       "mapTitle": "检查地点",
-      "mapHint": "工作场所周围的圆圈是允许的距离（{{m}} 米）。",
+      "mapHint": "按坐标绘制的示意图。工位周围的圆圈为允许范围（{{m}} 米）",
       "legend": "颜色",
       "detailTitle": "检查",
       "pick": "点击地图上的点或列表中的行，查看检查的时间和地点。",
@@ -377,12 +377,12 @@
       "subject": "员工",
       "when": "时间",
       "result": "结果",
-      "place": "位置",
+      "place": "位置记录",
       "metres": "米",
       "distance": "距工作场所",
       "openBig": "在大地图上打开",
-      "copy": "复制位置",
-      "copied": "位置已复制。",
+      "copy": "复制坐标",
+      "copied": "坐标已复制",
       "copyError": "无法复制。",
       "nothing": "未找到任何内容。",
       "rules": {
@@ -395,12 +395,31 @@
           "required": "必须提供位置：没有位置无法提交检查"
         },
         "radius": "距工作场所的允许距离（米）",
-        "radiusHint": "超出此距离的检查在地图上标为红色。",
-        "photoHint": "检查至少附上一张照片后才能提交。",
+        "radiusHint": "超出此距离的检查将标红，并计入“区域外”报表。",
+        "photoHint": "带时间戳的照片会附加到检查中。",
         "photo": "要求现场拍照",
         "radiusError": "请输入 10 到 5000 之间的整数米数。",
         "saveError": "无法保存规则，请重试。",
-        "save": "保存"
+        "save": "保存",
+        "done": "完成",
+        "record": "提交检查表时记录位置",
+        "recordHint": "坐标取自员工手机。未授权则无法提交检查表。"
+      },
+      "accuracy": "精度 ±{{m}} 米",
+      "csvTitle": "地图上的检查",
+      "cityLabel": "城市",
+      "allCities": "全部城市",
+      "city": {
+        "almaty": "阿拉木图",
+        "astana": "阿斯塔纳",
+        "shymkent": "奇姆肯特",
+        "karaganda": "卡拉干达",
+        "aktau": "阿克套",
+        "atyrau": "阿特劳",
+        "pavlodar": "巴甫洛达尔",
+        "kostanay": "科斯塔奈",
+        "aktobe": "阿克托别",
+        "semey": "塞梅伊"
       }
     },
     "workplaces": {
@@ -599,7 +618,7 @@
       "actionsFor": "操作：{{name}}",
       "allDepartments": "所有部门",
       "by": "操作人",
-      "bySchedule": "按计划",
+      "bySchedule": "定时任务",
       "column": {
         "assigned": "已分配"
       },
@@ -610,29 +629,30 @@
       "downloadCsv": "下载 CSV",
       "downloadXlsx": "下载 Excel",
       "edit": "编辑",
-      "emptyMessage": "请更改时间段或筛选条件。",
-      "emptyTitle": "此视图没有数据",
+      "emptyMessage": "请尝试调整筛选条件或选择其他时间段。",
+      "emptyTitle": "未找到结果",
       "enabled": "计划已启用",
       "enabledFor": "计划已启用：{{name}}",
       "export": "导出",
       "exportError": "无法生成文件。请缩小时间段或筛选条件后重试。",
       "exported": "文件已生成：共 {{count}} 行。",
-      "eyebrow": "分析",
+      "eyebrow": "管理",
       "filter": {
         "course": "课程",
         "department": "部门",
         "group": "小组",
-        "state": "结果"
+        "state": "完成状态",
+        "role": "角色"
       },
-      "format": "文件",
+      "format": "格式",
       "frequency": "频率",
       "frequencyOption": {
         "daily": "每天",
         "weekly": "每周一",
         "monthly": "每月 1 日"
       },
-      "historyEmpty": "暂无报告",
-      "historyEmptyMessage": "手动生成和按计划生成的报告将显示在这里。",
+      "historyEmpty": "暂无记录",
+      "historyEmptyMessage": "生成的报表会显示在这里。",
       "how": "方式",
       "kind": "报告",
       "kindProgress": "进度分析",
@@ -660,11 +680,16 @@
         "30": "30 天",
         "90": "90 天",
         "365": "一年",
-        "custom": "自定义时间段"
+        "custom": "自定义时间段",
+        "week": "本周",
+        "pweek": "上周",
+        "month": "本月",
+        "pmonth": "上月",
+        "year": "今年"
       },
       "prev": "← 上一页",
       "previewTruncated": "仅显示前几行。文件包含全部行（最多 5000 行）。",
-      "ranNow": "完成：共 {{count}} 行。通知已发送，请查看“历史”标签。",
+      "ranNow": "已发送：{{count}} 行。",
       "recipients": "通知接收人",
       "recipientsHint": "您也始终会收到。",
       "rename": "重命名",
@@ -678,17 +703,17 @@
       "saveViewHint": "将记住维度、筛选条件、时间段和列。之后可在“已保存”标签中打开。",
       "saveViewTitle": "保存此视图",
       "saved": "视图已保存，可在“已保存”标签中找到。",
-      "savedEmpty": "暂无已保存内容",
-      "savedEmptyMessage": "在“进度”标签或现成报告中保存视图，它会显示在这里。",
+      "savedEmpty": "暂无已保存报表",
+      "savedEmptyMessage": "生成报表后点击“保存报表”，以便日后查看。",
       "schedule": "按计划发送",
       "scheduleEdit": "编辑计划",
       "scheduleError": "无法保存计划。",
       "scheduleHint": "报告将按计划自动生成，所选人员会收到带有历史记录链接的通知，可在其中下载文件。",
       "scheduleNameRequired": "请为计划命名。",
       "scheduleNew": "新建计划",
-      "scheduled": "计划已创建，可在“计划”标签中查看。",
+      "scheduled": "定时任务已创建",
       "schedulesEmpty": "暂无计划",
-      "schedulesEmptyMessage": "打开报告并点击“按计划发送”。",
+      "schedulesEmptyMessage": "点击“新建定时任务”即可通过邮件接收报表。",
       "search": "搜索",
       "searchPlaceholder": "名称或姓名",
       "sessionExpired": "会话已过期，请重新登录。",
@@ -699,17 +724,17 @@
         "notStarted": "未开始",
         "overdue": "已逾期"
       },
-      "subtitle": "按维度查看进度、现成报告、已保存视图、计划和文件历史。",
+      "subtitle": "生成用户、课程、测验、资料及全组织的报表，可下载并设置定时发送。",
       "tab": {
-        "progress": "进度",
+        "progress": "进度分析",
         "templates": "现成报告",
         "saved": "已保存",
         "schedules": "计划",
-        "history": "历史",
+        "history": "导出记录",
         "map": "地图"
       },
       "tabsLabel": "报告分区",
-      "templateSearch": "报告名称",
+      "templateSearch": "查找报表",
       "templatesEmpty": "没有此报告",
       "templatesEmptyMessage": "请换个词试试。",
       "templatesError": "无法加载现成报告。",
@@ -719,12 +744,96 @@
       "updated": "更新时间",
       "when": "时间",
       "dimension": {
-        "users": "员工",
+        "users": "学员",
         "departments": "部门",
         "groups": "小组",
         "courses": "课程",
         "tests": "测试"
-      }
+      },
+      "startDate": "开始日期",
+      "startPeriod": {
+        "30": "近 30 天",
+        "90": "近 90 天",
+        "week": "本周",
+        "pweek": "上周",
+        "month": "本月",
+        "pmonth": "上月",
+        "year": "今年",
+        "custom": "自定义时间段",
+        "all": "全部时间"
+      },
+      "status": {
+        "passed": "已通过",
+        "failed": "未通过",
+        "inProgress": "进行中",
+        "notStarted": "未开始",
+        "overdue": "已逾期"
+      },
+      "exportCsv": "导出为 CSV",
+      "exportXlsx": "导出为 Excel",
+      "reset": "重置",
+      "filtersReset": "筛选已重置",
+      "savedViews": "已保存的视图：",
+      "deleteView": "删除视图：{{name}}",
+      "viewHint": "将保存分类、时间段和全部筛选条件。",
+      "viewNameRequired": "请填写视图名称",
+      "viewSaved": "视图已保存",
+      "range": "第 {{from}}–{{to}} 条，共 {{total}} 条",
+      "rowsPerPage": "每页行数",
+      "perPage": "每页 {{n}} 条",
+      "prevPage": "上一页",
+      "nextPage": "下一页",
+      "columnsTitle": "表格列",
+      "done": "完成",
+      "make": "生成",
+      "saveReport": "保存报表",
+      "reportName": "报表名称",
+      "reportNameRequired": "请填写报表名称",
+      "reportSaved": "报表已保存",
+      "willHold": "报表将包含 {{rows}}、{{columns}}。",
+      "noColumns": "请至少选择一列并填写时间段日期。",
+      "copyTable": "复制表格",
+      "copied": "表格已复制",
+      "copyFailed": "复制失败",
+      "downloadAs": "下载 {{format}}",
+      "madeAt": "生成时间 {{at}}",
+      "noData": "报表暂无数据",
+      "noDataHint": "请更改时间段或筛选条件。",
+      "colWhen": "时间",
+      "colTo": "收件人",
+      "colOn": "启用",
+      "sendNow": "立即发送",
+      "sendTime": {
+        "daily": "每天 09:00",
+        "weekly": "每周一 09:00",
+        "monthly": "每月 1 日 09:00"
+      },
+      "sendWhen": "发送时间",
+      "toEmail": "收件邮箱",
+      "create": "创建",
+      "badEmail": "请填写正确的邮箱",
+      "noUser": "组织中没有使用该邮箱的在职员工。",
+      "scheduleOn": "定时任务已启用",
+      "scheduleOff": "定时任务已停用",
+      "deleted": "已删除",
+      "alsoNotify": "另外通知谁",
+      "repeat": "重复生成",
+      "assignmentCount_other": "{{count}} 项任务",
+      "columnCount_other": "{{count}} 列",
+      "rowCount_other": "{{count}} 行",
+      "firstRows_other": "仅显示前 15 行，共 {{count}} 行。导出文件包含全部。",
+      "assignmentCount_one": "{{count}} 项任务",
+      "assignmentCount_few": "{{count}} 项任务",
+      "assignmentCount_many": "{{count}} 项任务",
+      "columnCount_one": "{{count}} 列",
+      "columnCount_few": "{{count}} 列",
+      "columnCount_many": "{{count}} 列",
+      "rowCount_one": "{{count}} 行",
+      "rowCount_few": "{{count}} 行",
+      "rowCount_many": "{{count}} 行",
+      "firstRows_one": "仅显示前 15 行，共 {{count}} 行。导出文件包含全部。",
+      "firstRows_few": "仅显示前 15 行，共 {{count}} 行。导出文件包含全部。",
+      "firstRows_many": "仅显示前 15 行，共 {{count}} 行。导出文件包含全部。"
     },
     "analyticsPage": {
       "allCourses": "所有课程",
@@ -901,6 +1010,26 @@
         "title": "培训地图",
         "hint": "平均进度：部门 × 课程。颜色越深越好。",
         "empty": "给员工分配课程后将显示地图。"
+      },
+      "summary": {
+        "title": "学习报告",
+        "lead": "截至 {{date}} 的汇总。复制表格并粘贴到 Excel 或 Google 表格。",
+        "metric": "指标",
+        "value": "数值",
+        "users": "用户数",
+        "published": "已发布课程",
+        "ofTotal": "{{published}} / {{total}}",
+        "completion": "学习完成率",
+        "certificates": "已颁发证书",
+        "course": "课程",
+        "assigned": "已分配",
+        "finished": "已完成",
+        "score": "平均分",
+        "copy": "复制表格",
+        "copied": "表格已复制",
+        "copyFailed": "复制失败",
+        "loading": "加载中…",
+        "error": "无法生成汇总。"
       }
     },
     "bi": {
@@ -1045,8 +1174,18 @@
       "pickerEmpty": "资料库中未找到内容。"
     },
     "reviews": {
-      "tab": { "pending": "等待审核", "reviewed": "已审核" },
-      "source": { "all": "所有来源", "assessment": "测验答案", "checklist": "清单", "assessmentPlural": "测验答案", "checklistPlural": "清单", "workPlural": "实践作业" },
+      "tab": {
+        "pending": "等待审核",
+        "reviewed": "已审核"
+      },
+      "source": {
+        "all": "所有来源",
+        "assessment": "测验答案",
+        "checklist": "清单",
+        "assessmentPlural": "测验答案",
+        "checklistPlural": "清单",
+        "workPlural": "实践作业"
+      },
       "eyebrow": "管理",
       "title": "作业审核",
       "subtitle": "等待您处理的实践任务、照片和现场检查。",
@@ -1473,37 +1612,37 @@
       "loadError": "无法加载条件。",
       "saveError": "无法保存条件。"
     },
-      "longreadAssign": {
-        "open": "分配与链接",
-        "title": "分配：{{title}}",
-        "target": "分配给",
-        "user": "员工",
-        "group": "小组",
-        "department": "部门（含下级部门）",
-        "recipient": "接收人",
-        "choose": "请选择",
-        "due": "截止时间",
-        "dueLabel": "截止 {{date}}",
-        "assign": "分配",
-        "assigned": "已分配给员工：{{count}}",
-        "who": "已分配给",
-        "nobody": "尚未分配给任何人。",
-        "status": {
-          "not_started": "未开始",
-          "in_progress": "阅读中",
-          "completed": "已读完"
-        },
-        "linkTitle": "链接和二维码",
-        "linkHint": "员工登录后打开链接，自行阅读长文。新链接会使旧链接失效。",
-        "linkActive": "当前有一个有效链接。",
-        "rotate": "创建新链接",
-        "revoke": "撤销链接",
-        "link": "长文链接",
-        "qr": "下载二维码",
-        "linkReady": "新链接已就绪，之前的链接已撤销。",
-        "linkRevoked": "链接已撤销。",
-        "error": "无法对长文执行该操作。"
+    "longreadAssign": {
+      "open": "分配与链接",
+      "title": "分配：{{title}}",
+      "target": "分配给",
+      "user": "员工",
+      "group": "小组",
+      "department": "部门（含下级部门）",
+      "recipient": "接收人",
+      "choose": "请选择",
+      "due": "截止时间",
+      "dueLabel": "截止 {{date}}",
+      "assign": "分配",
+      "assigned": "已分配给员工：{{count}}",
+      "who": "已分配给",
+      "nobody": "尚未分配给任何人。",
+      "status": {
+        "not_started": "未开始",
+        "in_progress": "阅读中",
+        "completed": "已读完"
       },
+      "linkTitle": "链接和二维码",
+      "linkHint": "员工登录后打开链接，自行阅读长文。新链接会使旧链接失效。",
+      "linkActive": "当前有一个有效链接。",
+      "rotate": "创建新链接",
+      "revoke": "撤销链接",
+      "link": "长文链接",
+      "qr": "下载二维码",
+      "linkReady": "新链接已就绪，之前的链接已撤销。",
+      "linkRevoked": "链接已撤销。",
+      "error": "无法对长文执行该操作。"
+    },
     "longreadList": {
       "tabs": {
         "library": "长文",
@@ -1762,7 +1901,9 @@
         "courses": "课程",
         "analytics": "分析"
       },
-      "createMenu": { "course": "课程" },
+      "createMenu": {
+        "course": "课程"
+      },
       "eyebrow": "学习内容",
       "title": "课程",
       "builder": "构建器",
@@ -2116,12 +2257,15 @@
         "moveDown": "向下移动第 {{number}} 项",
         "copyQuestion": "复制题目",
         "fromQuestion": "从此题开始",
-        "marker": { "manual": "人工评分", "material": "素材" },
+        "marker": {
+          "manual": "人工评分",
+          "material": "素材"
+        },
         "questionMaterial": "题目素材",
         "settingsMain": "基本",
         "duplicate": "复制",
-          "moreActions": "更多操作",
-          "cardGeneral": "常规",
+        "moreActions": "更多操作",
+        "cardGeneral": "常规",
         "cardParams": "参数",
         "settingsRun": "作答方式",
         "settingsExtra": "附加",
@@ -2156,8 +2300,18 @@
         "deleteRow": "删除此行",
         "byLink": "通过链接插入",
         "extras": "更多：分值与反馈",
-        "hints": {"points": "员工完全答对可获得的分数。", "scoring": "“全对才得分”：只有完全答对才得分。“按比例”：每个正确选择得部分分数。", "correctFeedback": "测试设置中开启反馈时，在答对后显示。", "incorrectFeedback": "答错后显示，例如提示去哪里找到正确答案。"},
-        "sample": {"title": "员工看到的样子", "picture": "图片", "yourAnswer": "您的答案", "zones": "图片上的区域：{{zones}}，对象：{{objects}}"},
+        "hints": {
+          "points": "员工完全答对可获得的分数。",
+          "scoring": "“全对才得分”：只有完全答对才得分。“按比例”：每个正确选择得部分分数。",
+          "correctFeedback": "测试设置中开启反馈时，在答对后显示。",
+          "incorrectFeedback": "答错后显示，例如提示去哪里找到正确答案。"
+        },
+        "sample": {
+          "title": "员工看到的样子",
+          "picture": "图片",
+          "yourAnswer": "您的答案",
+          "zones": "图片上的区域：{{zones}}，对象：{{objects}}"
+        },
         "questionNumber": "问题 {{number}}",
         "emptyText": "请输入问题 {{number}} 的文字。",
         "emptyTextShort": "问题没有文字",
@@ -2165,7 +2319,20 @@
         "optionExtras": "图片和资料",
         "optionShort": "选项",
         "newQuestion": "新问题",
-        "typeHint": {"single_choice": "选择一个正确选项", "multiple_choice": "勾选所有正确选项", "true_false": "回答“对”或“错”的陈述", "matching": "连接配对：概念与其说明", "ordering": "把步骤排成正确顺序", "fill_blank": "在文字的空白处填入词语", "short_answer": "输入词语或数字，可由人工检查", "image_drop": "把标记拖到图片上的正确位置", "card_sort": "把卡片分到各组", "survey_text": "员工用自己的话回答", "likert": "从“非常不同意”到“非常同意”的五个选项", "bank": "从题库选择现成的问题"},
+        "typeHint": {
+          "single_choice": "选择一个正确选项",
+          "multiple_choice": "勾选所有正确选项",
+          "true_false": "回答“对”或“错”的陈述",
+          "matching": "连接配对：概念与其说明",
+          "ordering": "把步骤排成正确顺序",
+          "fill_blank": "在文字的空白处填入词语",
+          "short_answer": "输入词语或数字，可由人工检查",
+          "image_drop": "把标记拖到图片上的正确位置",
+          "card_sort": "把卡片分到各组",
+          "survey_text": "员工用自己的话回答",
+          "likert": "从“非常不同意”到“非常同意”的五个选项",
+          "bank": "从题库选择现成的问题"
+        },
         "invalidQuestions": "请检查每个问题的分值并填写所有选项。",
         "more": "更多",
         "savedAt": "上次保存于 {{time}}",
@@ -2366,7 +2533,9 @@
       }
     },
     "assignments": {
-      "createMenu": { "assignment": "任务" },
+      "createMenu": {
+        "assignment": "任务"
+      },
       "eyebrow": "学习",
       "sessionExpired": "会话已过期。请重新登录。",
       "loadError": "无法加载任务管理数据。",
@@ -2981,7 +3150,11 @@
         "shareAdd": "添加：{{name}}",
         "rolesTitle": "或仅限这些角色",
         "rolesBadge": "已向角色开放：{{roles}}",
-        "roles": { "manager": "经理", "instructor": "讲师", "mentor": "导师" },
+        "roles": {
+          "manager": "经理",
+          "instructor": "讲师",
+          "mentor": "导师"
+        },
         "sharedBadge": "已向员工开放：{{count}}",
         "save": "保存",
         "moveTitle": "将 {{count}} 个检查清单移到文件夹",
@@ -3125,7 +3298,11 @@
       "dictationModeHint": "把语音转成文字的麦克风按钮。对已分配的检查同样有效。",
       "voiceModeHint": "审核人可以收听录音。对已分配的检查同样有效。",
       "inputOffInOrg": "管理员已为整个组织关闭此功能。",
-      "inputMode": { "inherit": "与组织一致", "on": "开启", "off": "关闭" },
+      "inputMode": {
+        "inherit": "与组织一致",
+        "on": "开启",
+        "off": "关闭"
+      },
       "saveError": "无法保存检查清单。",
       "saving": "保存中...",
       "save": "保存",
@@ -3661,8 +3838,18 @@
         "done": "结果已删除。30天内可在会话页面恢复。",
         "backToSessions": "返回会话"
       },
-      "tab": { "main": "基本信息", "settings": "设置", "label": "检查表分区", "hasError": "有错误", "goToError": "转到该字段" },
-      "settingsTab": { "taking": "检查表的填写方式", "learner": "员工看到的内容", "locationModule": "定位与模块" },
+      "tab": {
+        "main": "基本信息",
+        "settings": "设置",
+        "label": "检查表分区",
+        "hasError": "有错误",
+        "goToError": "转到该字段"
+      },
+      "settingsTab": {
+        "taking": "检查表的填写方式",
+        "learner": "员工看到的内容",
+        "locationModule": "定位与模块"
+      },
       "publicAccess": {
         "title": "通过链接和二维码访问",
         "notFree": "只有自由填写模式的检查清单才能通过链接打开。请先保存“自由填写”模式。",
@@ -4312,35 +4499,30 @@
     }
   },
   "materials": {
-    "navLink": "资料",
-    "eyebrow": "课时资料",
-    "title": "课时资料",
-    "subtitleFor": "“{{lesson}}”课时的附加文件和资料。",
-    "loading": "正在加载课时资料...",
-    "authRequired": "请登录以查看课时资料。",
-    "sessionExpired": "会话已过期。请重新登录。",
-    "loadError": "无法加载课时资料。请稍后重试。",
-    "notFound": "未找到课时或资料。",
-    "empty": "未找到资料。请更改搜索内容或筛选条件。",
-    "availableTitle": "可用资料",
-    "searchPlaceholder": "搜索资料",
-    "filterAll": "所有类型",
-    "filterPdf": "PDF",
-    "filterVideo": "视频",
-    "filterLink": "链接",
-    "filterFile": "文件",
-    "downloadable": "可下载",
-    "online": "在线",
-    "actionDownload": "下载",
-    "downloading": "下载中...",
-    "downloadError": "无法获取下载链接，请稍后重试。",
-    "actionOpen": "打开",
-    "actionBack": "返回课时",
-    "summaryTitle": "摘要",
-    "summaryTotal": "资料总数",
-    "summaryDownloadable": "可下载",
-    "summaryOnline": "在线资源",
-    "note": "这些资料用于补充课时，但不能替代必修的主要内容。"
+    "navLink": "我的材料",
+    "title": "我的材料",
+    "subtitle": "直接分配给您的长文和测试，含截止时间和状态。",
+    "empty": "目前没有分配给您的内容。",
+    "loading": "正在加载材料…",
+    "loadError": "无法加载材料。",
+    "sessionExpired": "会话已过期，请重新登录。",
+    "colTitle": "材料",
+    "colKind": "类型",
+    "colDue": "截止时间",
+    "colStatus": "状态",
+    "kind": {
+      "longread": "长文",
+      "assessment": "测试"
+    },
+    "status": {
+      "notStarted": "未开始",
+      "inProgress": "进行中",
+      "completed": "已完成",
+      "pendingReview": "待审核",
+      "overdue": "已逾期"
+    },
+    "longreadUnavailable": "您无法访问此长文：它未分配给您、链接已撤销或尚未发布。",
+    "back": "我的材料"
   },
   "progress": {
     "navLink": "进度",
@@ -4609,7 +4791,18 @@
     "standalone": {
       "label": "独立测验",
       "manage": "分配与链接",
-      "grants": { "title": "还有谁可以分配", "hint": "默认由管理员、作者和经理（仅限本团队）分配测验。作者可以允许其他人分配并管理链接。", "role": { "manager": "经理（也可管理链接）", "instructor": "讲师" }, "find": "查找员工", "remove": "移除：{{name}}", "save": "保存", "saved": "已保存" },
+      "grants": {
+        "title": "还有谁可以分配",
+        "hint": "默认由管理员、作者和经理（仅限本团队）分配测验。作者可以允许其他人分配并管理链接。",
+        "role": {
+          "manager": "经理（也可管理链接）",
+          "instructor": "讲师"
+        },
+        "find": "查找员工",
+        "remove": "移除：{{name}}",
+        "save": "保存",
+        "saved": "已保存"
+      },
       "target": "分配对象类型",
       "user": "员工",
       "group": "小组",
@@ -4719,7 +4912,11 @@
     "resultCorrectAnswer": "正确答案",
     "retryBtn": "再次尝试",
     "backToAssessment": "返回测验",
-    "verdict": { "pending": "等待审核", "passed": "测试已通过", "failed": "测试未通过" },
+    "verdict": {
+      "pending": "等待审核",
+      "passed": "测试已通过",
+      "failed": "测试未通过"
+    },
     "scoreOutOf": "{{score}} / {{maxScore}}",
     "pendingLead_other": "自动计分：{{score}} / {{maxScore}}。讲师审核 {{count}} 个答案后将给出最终结果。",
     "pendingLead_one": "自动计分：{{score}} / {{maxScore}}。讲师审核 {{count}} 个答案后将给出最终结果。",
@@ -4738,7 +4935,11 @@
     "minutesShort": "{{count}} 分钟",
     "answersWaiting": "等待讲师审核：{{count}}。其余已自动评分。",
     "answersAllChecked": "所有答案均已自动评分。",
-    "answerStatus": { "ok": "自动评分 · 正确", "bad": "自动评分 · 错误", "wait": "等待审核" },
+    "answerStatus": {
+      "ok": "自动评分 · 正确",
+      "bad": "自动评分 · 错误",
+      "wait": "等待审核"
+    },
     "toTestList": "返回测试列表",
     "pointsCount_other": "{{count}} 分",
     "pointsCount_one": "{{count}} 分",
@@ -4935,16 +5136,16 @@
       "columnAction": "操作",
       "assign": "分配"
     },
-      "longreads": {
-        "title": "团队长文",
-        "subtitle": "将已发布的长文分配给您团队的员工和小组。",
-        "empty": "没有已发布的长文。",
-        "loading": "正在加载长文…",
-        "loadError": "无法加载长文。",
-        "columnTitle": "长文",
-        "columnAction": "操作",
-        "assign": "分配"
-      },
+    "longreads": {
+      "title": "团队长文",
+      "subtitle": "将已发布的长文分配给您团队的员工和小组。",
+      "empty": "没有已发布的长文。",
+      "loading": "正在加载长文…",
+      "loadError": "无法加载长文。",
+      "columnTitle": "长文",
+      "columnAction": "操作",
+      "assign": "分配"
+    },
     "navChecklists": "检查表",
     "checklists": {
       "eyebrow": "在岗培训",
@@ -5149,32 +5350,6 @@
   "accountSwitcher": {
     "button": "切换账户"
   },
-    "materials": {
-      "navLink": "我的材料",
-      "title": "我的材料",
-      "subtitle": "直接分配给您的长文和测试，含截止时间和状态。",
-      "empty": "目前没有分配给您的内容。",
-      "loading": "正在加载材料…",
-      "loadError": "无法加载材料。",
-      "sessionExpired": "会话已过期，请重新登录。",
-      "colTitle": "材料",
-      "colKind": "类型",
-      "colDue": "截止时间",
-      "colStatus": "状态",
-      "kind": {
-        "longread": "长文",
-        "assessment": "测试"
-      },
-      "status": {
-        "notStarted": "未开始",
-        "inProgress": "进行中",
-        "completed": "已完成",
-        "pendingReview": "待审核",
-        "overdue": "已逾期"
-      },
-      "longreadUnavailable": "您无法访问此长文：它未分配给您、链接已撤销或尚未发布。",
-      "back": "我的材料"
-    },
   "longreadEngagement": {
     "readerFeedback": "章节反馈",
     "rating": "这一章讲得清楚吗？",
@@ -5287,22 +5462,22 @@
         "title": "证书即将到期",
         "message": "课程“{{courseTitle}}”的证书有效期不足 30 天。请重新学习课程。"
       },
-        "longread_feedback_question": {
-          "title": "关于长文的问题",
-          "message": "关于《{{longreadTitle}}》的问题 — {{question}}"
-        },
-        "longread_feedback_reply": {
-          "title": "长文作者的回复",
-          "message": "你对《{{longreadTitle}}》提出的问题有了回复 — {{reply}}"
-        },
-        "longread_assigned": {
-          "title": "已分配长文",
-          "message": "您已被分配长文“{{longreadTitle}}”。"
-        },
-        "longread_due_soon": {
-          "title": "长文即将到期",
-          "message": "请在截止时间前阅读长文“{{longreadTitle}}”。"
-        },
+      "longread_feedback_question": {
+        "title": "关于长文的问题",
+        "message": "关于《{{longreadTitle}}》的问题 — {{question}}"
+      },
+      "longread_feedback_reply": {
+        "title": "长文作者的回复",
+        "message": "你对《{{longreadTitle}}》提出的问题有了回复 — {{reply}}"
+      },
+      "longread_assigned": {
+        "title": "已分配长文",
+        "message": "您已被分配长文“{{longreadTitle}}”。"
+      },
+      "longread_due_soon": {
+        "title": "长文即将到期",
+        "message": "请在截止时间前阅读长文“{{longreadTitle}}”。"
+      },
       "longread_reset": {
         "title": "请重新阅读长文",
         "message": "请您重新学习长文“{{longreadTitle}}”。"
@@ -5520,7 +5695,6 @@
     "photoCameraOnlyHint": "只能用相机拍摄照片。这是界面限制，不是服务器检查。",
     "photoTooLarge": "文件超过 {{max}} MB。请选择更小的照片。",
     "photoUploadTimeout": "图片未能在规定时间内上传。请检查网络后重试。",
-    "photoRetry": "重试",
     "photoEmpty": "文件为空。请选择其他照片。",
     "photoUnsupportedType": "只能附加 JPEG、PNG、GIF 和 WEBP 照片。",
     "free": {
@@ -5548,8 +5722,15 @@
     "all": {
       "title": "我的全部清单",
       "hint": "已分配的清单和自由清单在同一列表中。",
-      "tabs": { "assigned": "已分配", "completed": "已完成", "label": "我的清单" },
-      "search": { "label": "搜索清单", "placeholder": "搜索…" },
+      "tabs": {
+        "assigned": "已分配",
+        "completed": "已完成",
+        "label": "我的清单"
+      },
+      "search": {
+        "label": "搜索清单",
+        "placeholder": "搜索…"
+      },
       "notFound": "未找到结果",
       "emptyAssigned": "没有已分配的清单",
       "emptyCompleted": "没有已完成的清单"
@@ -6575,7 +6756,14 @@
   },
   "longreadTheme": {
     "presetsLabel": "长文阅读现成主题",
-    "presets": {"indigo": "靛蓝", "blue": "蓝色", "green": "绿色", "warm": "暖色", "berry": "莓红", "strict": "严谨"},
+    "presets": {
+      "indigo": "靛蓝",
+      "blue": "蓝色",
+      "green": "绿色",
+      "warm": "暖色",
+      "berry": "莓红",
+      "strict": "严谨"
+    },
     "title": "外观",
     "help": "颜色和字体在阅读和预览中生效。可读性差的颜色不会被应用。",
     "accent": "强调色",
@@ -8374,6 +8562,283 @@
       "auto": "自动",
       "autoText": "封面将自动选择：标准图标和颜色。",
       "failed": "无法保存，请重试。"
+    }
+  },
+  "csvWindow": {
+    "excel": "下载 Excel",
+    "copied": "表格已复制",
+    "copy": "复制",
+    "text": "表格以文本显示：{{rows}}。请复制并粘贴到 Excel 或 Google 表格。",
+    "area": "CSV 格式表格",
+    "rows_other": "{{count}} 行",
+    "rows_one": "{{count}} 行",
+    "rows_few": "{{count}} 行",
+    "rows_many": "{{count}} 行"
+  },
+  "analytics": {
+    "eyebrow": "管理",
+    "title": "学习分析",
+    "subtitle": "全组织的完成情况、分数和逾期。搭建自己的看板或打开报表构建器。",
+    "viewsLabel": "分析版块",
+    "noData": "暂无数据",
+    "total": "合计",
+    "sessionExpired": "会话已过期，请重新登录。",
+    "loadError": "无法加载分析数据。",
+    "loading": "加载中…",
+    "truncated": "数据量很大，仅显示部分。请缩小时间段或课程范围。",
+    "export": "导出",
+    "completions": "完成数",
+    "views": {
+      "dashboard": "看板",
+      "builder": "报表构建器"
+    },
+    "filters": {
+      "period": "时间段",
+      "course": "课程",
+      "user": "员工",
+      "all": "全部（{{count}}）",
+      "allUsers": "全部员工"
+    },
+    "period": {
+      "week": "周",
+      "month": "月",
+      "quarter": "季度",
+      "year": "年"
+    },
+    "boards": {
+      "main": "主看板",
+      "label": "看板列表",
+      "new": "新建看板",
+      "rename": "重命名",
+      "renameTitle": "重命名看板",
+      "delete": "删除看板",
+      "deleteTitle": "删除看板？",
+      "deleteText": "“{{name}}”将被删除。",
+      "remove": "删除",
+      "name": "名称",
+      "placeholder": "例如：管理者专用",
+      "nameRequired": "请填写名称",
+      "create": "创建",
+      "save": "保存",
+      "saved": "看板已保存",
+      "cancelled": "已取消更改",
+      "deleted": "看板已删除",
+      "saveError": "无法保存看板。",
+      "edit": "自定义看板"
+    },
+    "edit": {
+      "title": "正在自定义看板。",
+      "text": "可开关卡片、拖动把手或用箭头移动、用 S、M、L 调整大小。保存后更改才会保留。",
+      "reset": "恢复默认",
+      "earlier": "前移",
+      "later": "后移",
+      "size": "尺寸 {{size}}",
+      "show": "显示",
+      "hide": "隐藏",
+      "drag": "拖动",
+      "hidden": "卡片已隐藏。"
+    },
+    "panel": {
+      "kpi": "关键数字",
+      "dyn": "完成趋势",
+      "status": "状态分布",
+      "dep": "各部门完成率",
+      "over": "各课程逾期",
+      "score": "分数分布",
+      "heat": "学习时间：星期与时刻",
+      "rank": "员工排行",
+      "types": "资料类型"
+    },
+    "kpi": {
+      "done": "完成率",
+      "doneNote": "任务已完成",
+      "score": "平均分",
+      "overdue": "逾期",
+      "overdueNote": "项任务",
+      "active": "活跃",
+      "activeNote": "名用户",
+      "courses": "课程数",
+      "coursesNote": "已发布",
+      "certificates": "证书数"
+    },
+    "status": {
+      "passed": "已完成",
+      "inProgress": "进行中",
+      "overdue": "逾期",
+      "notStarted": "已分配"
+    },
+    "day": {
+      "mon": "周一",
+      "tue": "周二",
+      "wed": "周三",
+      "thu": "周四",
+      "fri": "周五",
+      "sat": "周六"
+    },
+    "material": {
+      "pdf": "PDF",
+      "doc": "文档",
+      "xls": "表格",
+      "ppt": "演示文稿",
+      "img": "图片",
+      "video": "视频",
+      "zip": "压缩包",
+      "link": "链接",
+      "other": "文件"
+    },
+    "table": {
+      "title": "课程指标",
+      "course": "课程",
+      "assigned": "任务数",
+      "done": "完成情况",
+      "score": "平均分",
+      "csv": "下载 CSV"
+    },
+    "builder": {
+      "eyebrow": "分析",
+      "title": "分析",
+      "subtitle": "搭建自己的报表：选择数据、指标和展示方式。",
+      "data": "数据",
+      "measure": "指标",
+      "dim": "分组依据",
+      "dim2": "再按此拆分",
+      "noSplit": "— 不拆分 —",
+      "only": "仅显示",
+      "everything": "— 全部 —",
+      "choose": "请选择…",
+      "value": "筛选值",
+      "from": "开始日期",
+      "to": "结束日期",
+      "period": {
+        "0": "全部时间",
+        "30": "30 天",
+        "90": "90 天",
+        "180": "180 天",
+        "365": "一年",
+        "custom": "自定义时间段"
+      },
+      "caption": {
+        "0": "全部时间",
+        "30": "近 30 天",
+        "90": "近 90 天",
+        "180": "近 180 天",
+        "365": "近一年",
+        "custom": "自定义时间段"
+      },
+      "chart": "图表类型",
+      "show": "显示数量",
+      "top": {
+        "5": "前 5 项",
+        "10": "前 10 项",
+        "20": "20",
+        "0": "全部"
+      },
+      "sort": "排序",
+      "sortBy": {
+        "desc": "降序",
+        "asc": "升序",
+        "name": "按名称"
+      },
+      "total": "{{measure}}，合计",
+      "previous": "较上一时段 {{value}}",
+      "recordsTile": "报表记录数",
+      "records": "记录数",
+      "highest": "最高",
+      "lowest": "最低",
+      "noData": "报表暂无数据",
+      "noDataHint": "请更改时间段或筛选条件。",
+      "reset": "重置报表",
+      "heatHint": "颜色越深数值越高。圆点表示无数据。",
+      "lineNeedsTwo": "折线图至少需要两个值。请按月分组。",
+      "built": "已生成报表“{{name}}”",
+      "defaultName": "按{{dim}}的{{measure}}",
+      "exportTitle": "导出报表"
+    },
+    "saved": {
+      "title": "已保存的报表",
+      "count": "共 {{count}} 个",
+      "none": "暂无",
+      "empty": "设置报表后点击“保存报表”，它会显示在这里。",
+      "open": "打开",
+      "delete": "删除报表",
+      "deleteTitle": "删除报表？",
+      "deleteText": "“{{name}}”将被删除。",
+      "save": "保存报表",
+      "name": "名称",
+      "nameRequired": "请填写名称",
+      "hint": "将保存数据、指标、分组、时间段、筛选和图表类型。",
+      "done": "报表已保存",
+      "error": "无法保存更改。"
+    },
+    "ds": {
+      "assign": "任务",
+      "results": "测验结果",
+      "users": "用户",
+      "mats": "资料"
+    },
+    "measure": {
+      "assign": {
+        "count": "任务数量",
+        "done": "已完成",
+        "over": "已逾期",
+        "prog": "平均进度",
+        "score": "平均分"
+      },
+      "results": {
+        "count": "作答次数",
+        "score": "平均分",
+        "pass": "通过率",
+        "time": "平均用时"
+      },
+      "users": {
+        "count": "人数",
+        "act": "活跃占比"
+      },
+      "mats": {
+        "count": "数量",
+        "size": "总大小",
+        "uses": "平均引用次数"
+      }
+    },
+    "dim": {
+      "course": "课程",
+      "dep": "部门",
+      "group": "小组",
+      "role": "角色",
+      "status": "状态",
+      "user": "员工",
+      "test": "测验",
+      "result": "结果",
+      "pos": "职位",
+      "kind": "类型",
+      "folder": "文件夹",
+      "month_assign": "到期月份",
+      "month_results": "月份",
+      "month_users": "创建月份",
+      "month_mats": "添加月份"
+    },
+    "chart": {
+      "hbar": "条形图",
+      "bar": "柱状图",
+      "line": "折线图",
+      "donut": "环形图",
+      "table": "表格",
+      "heat": "热力图"
+    },
+    "preset": {
+      "doneByDep": "各部门完成率",
+      "overByCourse": "各课程逾期",
+      "scoreByTest": "各测验平均分",
+      "passByMonth": "每月测验通过率",
+      "depByCourse": "部门 × 课程：完成率",
+      "roles": "角色构成",
+      "materials": "资料类型"
+    },
+    "unit": {
+      "pcs": "项",
+      "people": "人",
+      "min": "分钟",
+      "mb": "MB"
     }
   }
 }

@@ -1,7 +1,7 @@
 import type { GeoPoint } from '../../shared/api/workplaces.js';
 
 export const MAP_WIDTH = 800;
-export const MAP_HEIGHT = 520;
+export const MAP_HEIGHT = 542;
 const METERS_PER_DEGREE = 111_000;
 
 export type Projection = { x: (longitude: number) => number; y: (latitude: number) => number; radius: (meters: number) => number };
