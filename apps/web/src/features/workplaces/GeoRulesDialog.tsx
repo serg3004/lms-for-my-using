@@ -1,15 +1,15 @@
-import { useState } from 'react';
+import { useRef, useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { setGeoRules, type GeoRules } from '../../shared/api/workplaces.js';
 import { Button } from '../../shared/ui.js';
 import { WindowFrame } from '../../shared/windowFrame.js';
 
-function Toggle({ on, title, hint, disabled, onChange }: { on: boolean; title: string; hint: string; disabled: boolean; onChange: (on: boolean) => void }) {
+function Toggle({ on, title, hint, disabled, onChange, inputRef }: { on: boolean; title: string; hint: string; disabled: boolean; onChange: (on: boolean) => void; inputRef?: Ref<HTMLInputElement> }) {
   return (
     <label className="an-toggle">
       <span className="an-switch">
-        <input aria-label={title} checked={on} disabled={disabled} onChange={(event) => onChange(event.target.checked)} role="switch" type="checkbox" />
+        <input aria-label={title} checked={on} disabled={disabled} onChange={(event) => onChange(event.target.checked)} role="switch" ref={inputRef} type="checkbox" />
         <i aria-hidden="true" />
       </span>
       <span><b>{title}</b><small>{hint}</small></span>
@@ -27,6 +27,8 @@ export function GeoRulesDialog({ rules, readOnly = false, onClose, onSaved }: Pr
   const [radius, setRadius] = useState(String(rules.radiusMeters));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // As in the reference, the window starts on the first switch, not in the number field.
+  const first = useRef<HTMLInputElement>(null);
 
   async function done() {
     if (readOnly) { onClose(); return; }
@@ -46,9 +48,9 @@ export function GeoRulesDialog({ rules, readOnly = false, onClose, onSaved }: Pr
   }
 
   return (
-    <WindowFrame footer={<Button disabled={busy} onClick={() => void done()} type="button">{t('admin.geoMap.rules.done')}</Button>} onClose={onClose} open title={t('admin.geoMap.rules.title')}>
-      <div className="an-stack">
-        <Toggle disabled={readOnly} hint={t('admin.geoMap.rules.recordHint')} on={record} onChange={setRecord} title={t('admin.geoMap.rules.record')} />
+    <WindowFrame footer={<Button disabled={busy} onClick={() => void done()} type="button">{t('admin.geoMap.rules.done')}</Button>} initialFocusRef={first} onClose={onClose} open title={t('admin.geoMap.rules.title')}>
+      <div className="an-stack an-geo">
+        <Toggle disabled={readOnly} hint={t('admin.geoMap.rules.recordHint')} inputRef={first} on={record} onChange={setRecord} title={t('admin.geoMap.rules.record')} />
         <Toggle disabled={readOnly} hint={t('admin.geoMap.rules.photoHint')} on={photo} onChange={setPhoto} title={t('admin.geoMap.rules.photo')} />
         <label className="an-field">
           <span>{t('admin.geoMap.rules.radius')}</span>
