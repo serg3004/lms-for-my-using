@@ -11,8 +11,9 @@ const tolerance = (screen: RefScreen) => (charts.has(screen.id) ? 0.05 : 0.03);
 // which no data of this size can give, so the squares of such a chart are not counted; the frame, the axes' place and everything else around it still are.
 // The QR code of the reference badge is random squares too (a real code exists only after the badge is issued), so it is not counted either.
 // «Моя команда» of the reference is cut to the first 24 people of the mockup's list; the app shows the whole team, so the rows are not counted.
+// The text of the export window is the people of the database (who is there depends on what ran before), so it is not counted.
 // The colour of a person's circle follows their id, which the reference and the app make differently; in the account window the circles are large enough to count.
-const syntheticAreas: Record<string, string[]> = { dashboard: ['.hd-chart__svg'], badge: ['.badge-preview__qr'], team: ['.tw tbody'], 'dlg-acct': ['.ds-avatar'] };
+const syntheticAreas: Record<string, string[]> = { dashboard: ['.hd-chart__svg'], badge: ['.badge-preview__qr'], team: ['.tw tbody'], 'dlg-acct': ['.ds-avatar'], 'dlg-csv': ['.import-t'] };
 // The app keeps its high-contrast theme's solid avatars (white letters at the strongest contrast); the reference keeps the colours there.
 const highContrastAreas: Record<string, string[]> = { users: ['.ds-avatar'], badge: ['.badge-preview .ds-avatar'], ucard: ['.person-banner .ds-avatar'] };
 
@@ -60,7 +61,8 @@ export async function lookAtAllModes(page: Page, context: BrowserContext, screen
   for (const mode of modes.filter((item): item is Exclude<Mode, 'auto'> => item !== 'auto')) {
     const { where, shot, ...found } = await lookAt(page, grid, screen, size, mode);
     // A run on another machine (CI) has no picture to look at: when a picture is clearly worse than the list says, the strips (top:squares) and the first words of the page tell what moved.
-    if (found.distance !== undefined && where !== undefined && found.distance > knownDistance(`${prefix}/${size}/${mode}`) + 0.03) {
+    const known = knownDistance(`${prefix}/${size}/${mode}`);
+    if (found.distance !== undefined && where !== undefined && (found.distance > known + 0.03 || (found.distance > tolerance(screen) && known <= tolerance(screen)))) {
       const seen = await page.evaluate(() => {
         const box = document.querySelector('[role=dialog], dialog[open]')?.getBoundingClientRect();
         const fonts = [...document.fonts].filter((face) => face.family.includes('Manrope')).map((face) => face.status);
