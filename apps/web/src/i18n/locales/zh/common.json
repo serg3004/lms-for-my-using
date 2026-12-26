@@ -8764,7 +8764,7 @@
       "deleteTitle": "删除报表？",
       "deleteText": "“{{name}}”将被删除。",
       "save": "保存报表",
-      "name": "名称",
+      "name": "报表名称",
       "nameRequired": "请填写名称",
       "hint": "将保存数据、指标、分组、时间段、筛选和图表类型。",
       "done": "报表已保存",

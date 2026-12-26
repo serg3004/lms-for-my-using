@@ -8764,7 +8764,7 @@
       "deleteTitle": "Delete report?",
       "deleteText": "“{{name}}” will be deleted.",
       "save": "Save report",
-      "name": "Name",
+      "name": "Report name",
       "nameRequired": "Enter a name",
       "hint": "The data, measure, grouping, period, filter and chart type are saved.",
       "done": "Report saved",

@@ -162,6 +162,7 @@
 .an-framed td { overflow-wrap: normal; word-break: normal; }
 .an-framed .admin-table-wrap { border: 0; border-radius: 0; }
 .ds-window .an-framed .ds-data-table { font-size: inherit; }
+.ds-window .an-field { color: var(--color-text); }
 .an-tabs .lr-seg { display: flex; flex-wrap: wrap; }
 .an-toolbar .filter-chips__chip { min-height: 34px; background: var(--color-surface-secondary); }
 .an-ok { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 12px; border-radius: var(--radius-md); background: var(--color-success-bg); color: var(--color-text); font-weight: 600; }

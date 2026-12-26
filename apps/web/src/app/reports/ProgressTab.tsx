@@ -102,6 +102,7 @@ export function ProgressTab({ config, onConfig, onExport, views, onReset }: Prop
       {dialog === 'columns' && data && <ColumnsWindow columns={data.columns} onChange={(next) => onConfig({ ...config, columns: next })} onClose={() => setDialog(null)} picked={picked} />}
       {dialog === 'view' && views && (
         <NameWindow
+          saveIcon="save"
           hint={t('admin.reportsPage.viewHint')}
           label={t('admin.reportsPage.name')}
           onClose={() => setDialog(null)}
