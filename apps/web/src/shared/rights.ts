@@ -4,7 +4,7 @@ import { useOptionalSession } from './session.js';
  * What the signed-in person may do on the pages shared by the staff. It mirrors `rolePolicies` of the API, which is the one that enforces it:
  * a control nobody may use is not shown. Without a session (a test of a single page) nothing is hidden.
  */
-export function rightsOf(roles: readonly string[] | undefined) {
+function rightsOf(roles: readonly string[] | undefined) {
   const any = (...wanted: string[]) => !roles || wanted.some((role) => roles.includes(role));
   return {
     /** Courses, tasks, materials and projects: create, change, publish, delete. */
