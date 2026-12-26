@@ -3111,11 +3111,11 @@
     {
       "id": "dlg-csv",
       "kind": "dialog",
-      "title": "undefined",
+      "title": "Экспорт пользователей",
       "group": "Окна",
       "role": "owner",
       "composition": {
-        "title": "undefined",
+        "title": "Экспорт пользователей",
         "buttons": [
           "Закрыть",
           "Скопировать"
@@ -5071,11 +5071,11 @@
     {
       "id": "dlg-confirm",
       "kind": "dialog",
-      "title": "Удалить курс «Работа с кассой»?",
+      "title": "Удалить курс",
       "group": "Окна",
       "role": "owner",
       "composition": {
-        "title": "Удалить курс «Работа с кассой»?",
+        "title": "Удалить курс",
         "buttons": [
           "Отмена",
           "Удалить"

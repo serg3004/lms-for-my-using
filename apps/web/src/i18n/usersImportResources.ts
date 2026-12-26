@@ -1,6 +1,6 @@
 /** PR 492: texts of the user import page. The column names also drive the template and the header recognition of an uploaded file. */
 const en = {
-  button: 'Import from file', eyebrow: 'Access management', title: 'Import users', subtitle: 'Add many people from an Excel or CSV file. Each person gets an invitation by email.',
+  button: 'Import from file', eyebrow: 'Settings', title: 'Import users', subtitle: 'Add many people from an Excel or CSV file. Each person gets an invitation by email.',
   templateTitle: 'Step 1. Template', templateHint: 'Fill in the template. A row without a password creates an invitation: the person gets an email and sets their own password. Write the department by its title and the role by its name; leave them empty to use the defaults.',
   templateXlsx: 'Download template (.xlsx)', templateCsv: 'Download template (.csv)', limits: 'Up to {{rows}} rows, a file up to {{mb}} MB, formats .xlsx and .csv. Large files are sent in parts of {{batch}} rows.',
   fileTitle: 'Step 2. File', chooseFile: 'Choose a file', rowsInFile: 'Rows in the file: {{count}}.',
@@ -25,7 +25,7 @@ const en = {
 export const usersImportResources = {
   en,
   ru: {
-    button: 'Импорт из файла', eyebrow: 'Управление доступом', title: 'Импорт пользователей', subtitle: 'Добавьте много людей из файла Excel или CSV. Каждый получит приглашение по почте.',
+    button: 'Импорт из файла', eyebrow: 'Настройки', title: 'Импорт пользователей', subtitle: 'Добавьте много людей из файла Excel или CSV. Каждый получит приглашение по почте.',
     templateTitle: 'Шаг 1. Шаблон', templateHint: 'Заполните шаблон. Строка без пароля создаёт приглашение: человек получает письмо и сам задаёт пароль. Подразделение пишите по названию, роль по имени; если оставить пустыми, возьмутся значения по умолчанию.',
     templateXlsx: 'Скачать шаблон (.xlsx)', templateCsv: 'Скачать шаблон (.csv)', limits: 'До {{rows}} строк, файл до {{mb}} МБ, форматы .xlsx и .csv. Большие файлы отправляются частями по {{batch}} строк.',
     fileTitle: 'Шаг 2. Файл', chooseFile: 'Выберите файл', rowsInFile: 'Строк в файле: {{count}}.',
@@ -47,7 +47,7 @@ export const usersImportResources = {
     templateFile: 'шаблон-пользователей',
   },
   kk: {
-    button: 'Файлдан импорттау', eyebrow: 'Қолжетімділікті басқару', title: 'Пайдаланушыларды импорттау', subtitle: 'Excel немесе CSV файлынан көп адамды қосыңыз. Әрқайсысы пошта арқылы шақыру алады.',
+    button: 'Файлдан импорттау', eyebrow: 'Баптаулар', title: 'Пайдаланушыларды импорттау', subtitle: 'Excel немесе CSV файлынан көп адамды қосыңыз. Әрқайсысы пошта арқылы шақыру алады.',
     templateTitle: '1-қадам. Үлгі', templateHint: 'Үлгіні толтырыңыз. Құпиясөзсіз жол шақыру жасайды: адам хат алып, құпиясөзін өзі орнатады. Бөлімді атауымен, рөлді атымен жазыңыз; бос қалдырсаңыз, әдепкі мәндер алынады.',
     templateXlsx: 'Үлгіні жүктеу (.xlsx)', templateCsv: 'Үлгіні жүктеу (.csv)', limits: '{{rows}} жолға дейін, файл {{mb}} МБ-қа дейін, пішімдері .xlsx және .csv. Үлкен файлдар {{batch}} жолдық бөліктермен жіберіледі.',
     fileTitle: '2-қадам. Файл', chooseFile: 'Файлды таңдаңыз', rowsInFile: 'Файлдағы жолдар: {{count}}.',
@@ -69,7 +69,7 @@ export const usersImportResources = {
     templateFile: 'пайдаланушылар-үлгісі',
   },
   zh: {
-    button: '从文件导入', eyebrow: '访问管理', title: '导入用户', subtitle: '从 Excel 或 CSV 文件批量添加人员，每人都会收到邮件邀请。',
+    button: '从文件导入', eyebrow: '设置', title: '导入用户', subtitle: '从 Excel 或 CSV 文件批量添加人员，每人都会收到邮件邀请。',
     templateTitle: '第 1 步：模板', templateHint: '填写模板。没有密码的行会生成邀请：对方收到邮件后自行设置密码。部门按名称填写，角色按名称填写；留空则使用默认值。',
     templateXlsx: '下载模板（.xlsx）', templateCsv: '下载模板（.csv）', limits: '最多 {{rows}} 行，文件不超过 {{mb}} MB，格式为 .xlsx 和 .csv。大文件按每批 {{batch}} 行发送。',
     fileTitle: '第 2 步：文件', chooseFile: '选择文件', rowsInFile: '文件中的行数：{{count}}。',

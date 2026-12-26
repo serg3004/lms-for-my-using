@@ -24,7 +24,7 @@ const AdminCourseBuilderPage = lazy(() => import('../AdminCourseBuilderPage.js')
 const AdminCertificatesPage = lazy(() => import('../AdminCertificatesPage.js').then((m) => ({ default: m.AdminCertificatesPage })));
 const AdminCoursesPage = lazy(() => import('../AdminCoursesPage.js').then((m) => ({ default: m.AdminCoursesPage })));
 const AdminCustomRolesPage = lazy(() => import('../AdminCustomRolesPage.js').then((m) => ({ default: m.AdminCustomRolesPage })));
-const AdminDashboardPage = lazy(() => import('../AdminDashboardPage.js').then((m) => ({ default: m.AdminDashboardPage })));
+const StaffHomePage = lazy(() => import('../StaffHomePage.js').then((m) => ({ default: m.StaffHomePage })));
 const AdminDepartmentsPage = lazy(() => import('../AdminDepartmentsPage.js').then((m) => ({ default: m.AdminDepartmentsPage })));
 const AdminOrgStructureToolsPage = lazy(() => import('../AdminOrgStructureToolsPage.js').then((m) => ({ default: m.AdminOrgStructureToolsPage })));
 const AdminDepartmentUsersPage = lazy(() => import('../AdminDepartmentUsersPage.js').then((m) => ({ default: m.AdminDepartmentUsersPage })));
@@ -82,7 +82,7 @@ export function AdminRoutes() {
     <Route path="/admin/checklists/answer-sets/:setId" element={<ChecklistAnswerSetsPage />} />
     <Route path="/admin/checklists/scales" element={<ChecklistScalesPage />} />
     <Route path="/admin/checklists/scales/:scaleId" element={<ChecklistScalesPage />} />
-    <Route path="/admin" element={<AdminDashboardPage />} />
+    <Route path="/admin" element={<StaffHomePage />} />
     <Route path="/admin/user-fields" element={<AdminUserFieldsPage />} />
     <Route path="/admin/users/:userId/logins" element={<AdminUserLoginsPage />} />
     <Route path="/admin/roles" element={<AdminRolesPage />} />

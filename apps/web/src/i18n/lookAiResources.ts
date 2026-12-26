@@ -134,7 +134,7 @@ const en = {
   helper: {
     title: 'Helper, effects and sound',
     open: 'Helper, effects and sound',
-    askOpen: 'Ask the helper',
+    askOpen: 'Assistant',
     who: 'Who will help',
     mascot: {
       lumo: ['Lumo', 'Clever ball in a cap'],
@@ -323,7 +323,7 @@ const ru: typeof en = {
   helper: {
     title: 'Помощник, эффекты и звук',
     open: 'Помощник, эффекты и звук',
-    askOpen: 'Спросить помощника',
+    askOpen: 'Помощник',
     who: 'Кто будет помогать',
     mascot: {
       lumo: ['Лумо', 'Умный шарик в шапочке'],
@@ -512,7 +512,7 @@ const kk: typeof en = {
   helper: {
     title: 'Көмекші, әсерлер және дыбыс',
     open: 'Көмекші, әсерлер және дыбыс',
-    askOpen: 'Көмекшіден сұрау',
+    askOpen: 'Көмекші',
     who: 'Кім көмектеседі',
     mascot: {
       lumo: ['Лумо', 'Бөріктегі ақылды шар'],
@@ -701,7 +701,7 @@ const zh: typeof en = {
   helper: {
     title: '助手、特效和声音',
     open: '助手、特效和声音',
-    askOpen: '向助手提问',
+    askOpen: '助手',
     who: '谁来帮忙',
     mascot: {
       lumo: ['Lumo', '戴学位帽的聪明小球'],

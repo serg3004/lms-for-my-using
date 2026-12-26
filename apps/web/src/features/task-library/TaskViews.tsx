@@ -20,7 +20,7 @@ export const taskMinutes = (t: TFunction, task: Task) => (task.durationMinutes ?
 type RowMenu = (task: Task) => React.ReactNode;
 
 /** «По курсам»: the tasks that are on the page, grouped by the course they belong to. */
-export function TasksByCourse({ items, courses, menu, onEdit, t }: { items: Task[]; courses: CourseSummary[]; menu: RowMenu; onEdit: (task: Task) => void; t: TFunction }) {
+export function TasksByCourse({ items, courses, menu, onEdit, t }: { items: Task[]; courses: CourseSummary[]; menu: RowMenu; onEdit?: (task: Task) => void; t: TFunction }) {
   const groups = useMemo(() => {
     const byId = new Map<string, { id: string; title: string; tasks: Task[] }>();
     for (const task of items) {
@@ -49,7 +49,7 @@ export function TasksByCourse({ items, courses, menu, onEdit, t }: { items: Task
                   <TypeTile size={34} type={task.type} />
                   <div><b>{task.title}</b><small>{typeLabel(t, task.type)} · {taskMinutes(t, task)}</small></div>
                   <TaskStatusBadge status={task.status} t={t} />
-                  <button aria-label={t('learn.task.edit')} className="lr-gh" onClick={() => onEdit(task)} type="button"><LineIcon name="pen" size={16} /></button>
+                  {onEdit ? <button aria-label={t('learn.task.edit')} className="lr-gh" onClick={() => onEdit(task)} type="button"><LineIcon name="pen" size={16} /></button> : null}
                   {menu(task)}
                 </div>
               ))}

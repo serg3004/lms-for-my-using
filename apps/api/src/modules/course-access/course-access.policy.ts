@@ -26,6 +26,20 @@ export class CourseAccessPolicy {
     } as const;
   }
 
+  /** Courses narrowed to chosen people that this person is not one of (none for an administrator). */
+  async hiddenCourseIds(user: CourseScopedUser) {
+    const actor = { id: user.id, organizationId: user.organizationId, roles: user.roles };
+    return [...((await this.objectAccess?.hiddenIds(actor, 'course')) ?? [])];
+  }
+
+  /** The lessons a member of the staff may see in the list of tasks: an instructor those of their own courses, nobody those of a course narrowed away from them. */
+  async lessonListScope(user: CourseScopedUser) {
+    const hidden = await this.hiddenCourseIds(user);
+    const own = this.isInstructorScoped(user) ? [{ course: { instructors: { some: { instructorId: user.id, organizationId: user.organizationId, deletedAt: null } } } }] : [];
+    const all = [...own, ...(hidden.length > 0 ? [{ courseId: { notIn: hidden } }] : [])];
+    return all.length > 0 ? { AND: all } : {};
+  }
+
   /** `need` is `edit` for routes that change the course; the object access of stage 27.15 («Только выбранным») is checked for everybody. */
   async assertCourseAccess(courseId: string, user: CourseScopedUser, need: 'open' | 'edit' = 'open'): Promise<void> {
     if (this.isInstructorScoped(user)) {

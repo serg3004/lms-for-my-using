@@ -60,7 +60,8 @@ const assetDirectory = new URL('../dist/assets/', import.meta.url);
 // Bumped 250 KiB -> 266 KiB in stage 28.2 (owner approved 2026-12-24): the dashboard, the unified dashboard, the shell as in the reference and the window frame (~8.6 KB over the budget
 // after the replaced dashboard rules and the repeated shell declarations were removed).
 // Bumped 266 KiB -> 288000 B in stage 28.3 (owner approved 2026-12-25): courses, tasks, materials, projects, certificates and their 20 windows as in the reference (~12.5 KB over the budget).
-const maximumCssBytes = 288_000;
+// Bumped 288000 -> 304000 B for the unfinished parts of stages 28.2-28.4 (owner approved 2026-12-26): the windows and lists of those stages as in the reference (~6 KB over), with room for the next stage.
+const maximumCssBytes = 304_000;
 
 const cssAssets = (await readdir(assetDirectory)).filter((file) => file.endsWith('.css'));
 

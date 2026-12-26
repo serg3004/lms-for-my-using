@@ -47,7 +47,8 @@
 
 | Политика | Роли |
 | --- | --- |
-| `usersRead`, `usersCreate`, `usersImport`, `usersUpdate`, `usersDeactivate`, `usersResetPassword` | admin, manager |
+| `usersRead` (смотреть людей; инструктор и наставник только смотрят, решение владельца 2026-12-26) | admin, manager, instructor, mentor |
+| `usersCreate`, `usersImport`, `usersUpdate`, `usersDeactivate`, `usersResetPassword` | admin, manager |
 | `badgesManage` | admin, manager |
 | `membershipsRead` | admin, manager |
 | `membershipsCreate`, `membershipsDelete` | admin |

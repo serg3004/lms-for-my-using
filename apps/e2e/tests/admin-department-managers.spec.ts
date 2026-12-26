@@ -14,10 +14,11 @@ async function loginAsAdmin(page: Page) {
 async function createLearner(page: Page, email: string) {
   await page.goto('/admin/users');
   await page.getByRole('button', { name: 'Добавить пользователя' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Новый пользователь' });
+  const dialog = page.getByRole('dialog', { name: 'Добавить пользователя' });
   await dialog.getByLabel('Фамилия').fill('Manager');
   await dialog.getByLabel('Имя').fill('Candidate');
-  await dialog.getByLabel('Email').fill(email);
+  await dialog.getByLabel('Почта', { exact: true }).fill(email);
+  await dialog.getByRole('button', { name: 'Ещё', exact: true }).click();
   await dialog.getByLabel('Пароль (необязательно)').fill('Temporary123!');
   await dialog.getByRole('radio', { name: /^Ученик/ }).click();
   await dialog.getByRole('button', { name: 'Добавить', exact: true }).click();

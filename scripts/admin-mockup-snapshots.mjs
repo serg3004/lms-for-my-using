@@ -72,14 +72,14 @@ const place = (id) => (id.startsWith('dlg-') ? `13-okna/${id}` : id.startsWith('
 const PORTAL = new Set(['portal', 'ptcourses', 'pttests', 'ptcerts', 'ptmats', 'ptnotif']);
 // dialogs that open from the demo data: key -> array of D that supplies {id} (or null)
 const DIALOGS = {
-  report: null, course: null, task: null, csv: null, import: null, user: null, assign: null, progress: 'assign', due: 'assign', cert: null,
+  report: null, course: null, task: null, csv: '!ACT.uexp()', import: null, user: null, assign: null, progress: 'assign', due: 'assign', cert: null,
   certview: 'certs', material: null, folder: null, dep: null, group: null, role: null, rptsv: null, ffolder: null, acct: null, lren: null,
   dbname: null, rsnew: null, rpname: null, rpcols: null, fxset: null, lmname: null, lmmem: 'lmp', lmadd: 'lmp', rvw: 'rq', pos: null,
   fld: null, tour: null, keys: null, askai: null, certv: 'certs', ptmv: 'mats', spnew: null, spedit: null, acl: null, cmts: null,
-  prelock: null, wedit: null, wscan: 'wp', wprint: null, arule: null, xfer: null, comp: null, geoset: null, esnew: null, chglog: null, svnew: null,
+  prelock: "!(() => { D.courses[5].pre = ['c4']; openDlg('prelock', { id: D.courses[5].id }); })()", wedit: null, wscan: 'wp', wprint: null, arule: null, xfer: null, comp: null, geoset: null, esnew: null, chglog: '=({ o: D.courses[0].title })', svnew: "=({ ns: 'users' })",
   mmove: '=({ ids: [D.mats[0].id, D.mats[1].id] })', fparent: "=({ ns: 'courses', n: D.fold.courses[0] })", fmove: "=({ ns: 'courses', cur: '' })",
-  cover: "=({ ns: 'courses', id: D.courses[0].id })", rbuild: '=({ rid: RS[0][0] })', rres: '!rrun(rdef(RS[0][0]))', rsname: '=({ cfg: rdef(RS[0][0]) })', lmitem: "=({ kind: 'link' })",
-  confirm: "!confirmDlg('Удалить курс «Работа с кассой»?', 'Это действие нельзя отменить.', () => {})",
+  cover: "=({ ns: 'courses', id: D.courses[5].id })", rbuild: '=({ rid: RS[0][0] })', rres: '!rrun(rdef(RS[0][0]))', rsname: '=({ cfg: rdef(RS[0][0]) })', lmitem: "=({ kind: 'link' })",
+  confirm: '!ACT.cdel({ dataset: { id: D.courses[5].id } })',
 };
 const SIZES = [[1366, 900], [1920, 1080], [390, 844]];
 const WIDTHS_MEASURE = [360, 768, 1366, 1536, 1920];
@@ -88,7 +88,7 @@ const WIDTHS_MEASURE = [360, 768, 1366, 1536, 1920];
 const only = (process.env.ADMIN_SNAP_ONLY ?? 'views,measure,compose,dialogs,studio,states,demo').split(',');
 const browser = await chromium.launch();
 const seedScript = `(() => { let s = 20261215; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const st = document.createElement('style'); st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';
+  const st = document.createElement('style'); st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}.dlg{min-width:0}';
   document.addEventListener('DOMContentLoaded', () => document.head.appendChild(st)); })();`;
 
 async function open(width, height, theme) {

@@ -6,7 +6,7 @@ import { assertLibraryFolder } from '../../common/library-folder-check.js';
 import { releaseSlugOnDelete } from '../../common/soft-delete-slug.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { LEGACY_LIST_LIMIT } from '../../common/query-limits.js';
-import { materialTypeOf, summarizeLibrary } from './material-types.js';
+import { materialTypeOf, openTo, summarizeLibrary } from './material-types.js';
 import { CreateCourseMaterialInput, CreateLibraryMaterialInput, UpdateCourseMaterialInput, UpdateCourseMaterialStatusInput } from './course-materials.schemas.js';
 
 const courseMaterialSelect = {
@@ -75,9 +75,9 @@ export class CourseMaterialsService {
   }
 
   /** PR 582: the library of the organization: every standalone material with the places it is used in. */
-  async listLibrary(organizationId: string, folderId: string | null | undefined) {
+  async listLibrary(organizationId: string, folderId: string | null | undefined, hiddenCourseIds: string[] = []) {
     const rows = await this.prisma.courseMaterial.findMany({
-      where: { organizationId, longreadDocumentId: null, deletedAt: null, ...(folderId === undefined ? {} : { folderId }) },
+      where: { organizationId, longreadDocumentId: null, deletedAt: null, ...openTo(hiddenCourseIds), ...(folderId === undefined ? {} : { folderId }) },
       orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
       take: LIBRARY_LIST_LIMIT,
       select: { ...courseMaterialSelect, course: { select: { title: true } }, links: { select: { courseId: true, lessonId: true, course: { select: { title: true } } } } },
@@ -93,7 +93,7 @@ export class CourseMaterialsService {
   }
 
   /** Stage 28.3: how many materials of each kind the library holds (the chips «PDF 4 · Документ 2 …») and how many are archived. */
-  librarySummary(organizationId: string) { return summarizeLibrary(this.prisma, organizationId); }
+  librarySummary(organizationId: string, hiddenCourseIds: string[] = []) { return summarizeLibrary(this.prisma, organizationId, hiddenCourseIds); }
 
   /** PR 582: a material that belongs to no course. Only an administrator creates it. */
   async createLibraryMaterial(organizationId: string, roles: readonly string[], input: CreateLibraryMaterialInput) {

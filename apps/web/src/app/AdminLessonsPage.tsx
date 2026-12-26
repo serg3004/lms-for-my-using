@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 import { TaskWindow } from '../features/task-library/TaskWindow.js';
-import { TaskBoard, TaskStatusBadge, TaskToolbar, TaskTypeChips, TasksByCourse, taskMinutes } from '../features/task-library/TaskViews.js';
-import { TASK_TYPES, TypeTile, typeLabel, type Task, type TaskStatus } from '../features/task-library/taskTypes.js';
+import { taskColumns } from '../features/task-library/taskColumns.js';
+import { TaskBoard, TaskToolbar, TaskTypeChips, TasksByCourse } from '../features/task-library/TaskViews.js';
+import { TASK_TYPES, type Task, type TaskStatus } from '../features/task-library/taskTypes.js';
 import { TASK_PAGE_SIZE, useTaskList, useTaskView } from '../features/task-library/useTaskList.js';
 import { LongreadSettingsPanel, useOrganizationLongreads } from '../features/longread-settings/OrganizationLongreadSettings.js';
 import { AdminPageHeader, AdminPageLayout, ConfirmDialog, type AdminNavItem } from '../shared/adminPage.js';
@@ -16,7 +17,8 @@ import { useLibraryFolders } from '../shared/folders/useLibraryFolders.js';
 import { PageTabs } from '../shared/libraryChrome.js';
 import { useToast } from '../shared/learning.js';
 import { LineIcon } from '../shared/lineIcons.js';
-import { Button, Menu, Pagination, type Column } from '../shared/ui.js';
+import { Button, Menu, Pagination } from '../shared/ui.js';
+import { useRights, when } from '../shared/rights.js';
 import { copyTask } from './admin-lessons/copyTask.js';
 
 /** Stage 28.3: the tasks («Задание»): a list with folders, the same by courses, and a board by status, as in the reference. */
@@ -31,6 +33,7 @@ export function AdminLessonsPage() {
   const openFolderId = library.status === 'loaded' ? library.id : null;
   const list = useTaskList(view, folderFilter);
   const { items, load, courses, courseId } = list;
+  const rights = useRights();
   const [editing, setEditing] = useState<{ task: Task | null } | null>(null);
   const [deleting, setDeleting] = useState<Task | null>(null);
   const longreads = useOrganizationLongreads();
@@ -51,7 +54,7 @@ export function AdminLessonsPage() {
     try { await deleteLesson(deleting.id); setDeleting(null); toast.show(t('learn.task.deleted')); await Promise.all([load(), library.reload()]); } catch { setDeleting(null); list.setFailed(true); }
   }
 
-  const menu = (task: Task) => (
+  const menu = (task: Task) => when(rights.author, (
     <Menu align="end" ariaLabel={`${t('learn.task.actions')}: ${task.title}`} buttonClassName="ds-button ds-button--text ds-button--icon" label={<LineIcon name="more" size={18} />}>
       <button onClick={() => setEditing({ task })} role="menuitem" type="button">{t('learn.task.menuEdit')}</button>
       <button onClick={() => void duplicate(task)} role="menuitem" type="button">{t('learn.task.menuDup')}</button>
@@ -62,22 +65,8 @@ export function AdminLessonsPage() {
       {libraryActions.current ? <button onClick={() => libraryActions.current?.moveItems([task.id])} role="menuitem" type="button">{t('learn.mat.move')}</button> : null}
       <button className="ds-menu__danger" onClick={() => setDeleting(task)} role="menuitem" type="button">{t('learn.task.menuDelete')}</button>
     </Menu>
-  );
-  const columns: Column<Task>[] = [
-    { key: 'task', priority: 'primary', label: t('learn.task.colTask'), render: (task) => (
-      <div className="lr-person"><TypeTile type={task.type} /><div><button className="lesson-cell__title" onClick={() => setEditing({ task })} type="button">{task.title}</button><small>{task.slug}</small></div></div>
-    ) },
-    { key: 'course', priority: 'primary', label: t('learn.task.colCourse'), render: (task) => task.course.title },
-    { key: 'type', priority: 'secondary', label: t('learn.task.colType'), render: (task) => <span className="lr-badge lr-badge--pri">{typeLabel(t, task.type)}</span> },
-    { key: 'time', priority: 'secondary', label: t('learn.task.colTime'), render: (task) => taskMinutes(t, task) },
-    { key: 'status', priority: 'secondary', label: t('learn.task.colStatus'), render: (task) => <TaskStatusBadge status={task.status} t={t} /> },
-    { key: 'actions', priority: 'primary', label: '', render: (task) => (
-      <div className="td-actions">
-        <button className="lr-gh" onClick={() => setEditing({ task })} type="button"><LineIcon name="pen" size={16} />{t('learn.task.edit')}</button>
-        {menu(task)}
-      </div>
-    ) },
-  ];
+  ));
+  const columns = taskColumns(t, { menu, onEdit: when(rights.author, (task: Task) => setEditing({ task })) });
 
   const shownTypes = TASK_TYPES.filter((item) => item !== 'longread' || longreads.enabled);
   const navItems: AdminNavItem[] = [{ label: t('admin.lessons.title', 'Lessons'), href: '/admin/lessons', isCurrent: true }];
@@ -91,9 +80,9 @@ export function AdminLessonsPage() {
           eyebrow={t('admin.lessons.eyebrow', 'Learning content')}
           title={t('admin.lessons.title', 'Lessons')}
           subtitle={t('learn.task.subtitle')}
-          action={library.data
+          action={when(rights.author, library.data
             ? <FolderCreateMenu canCreateFolder={canAddSubfolder(library.data.folders, library.id)} itemLabel={t('learn.task.colTask')} onCreateFolder={() => libraryActions.current?.createFolder()} onCreateItem={() => { if (!createDisabled) setEditing({ task: null }); }} t={t} />
-            : <Button disabled={createDisabled} type="button" onClick={() => setEditing({ task: null })}>+ {t('learn.task.winNew')}</Button>}
+            : <Button disabled={createDisabled} type="button" onClick={() => setEditing({ task: null })}>+ {t('learn.task.winNew')}</Button>)}
         />
         {list.failed && <p className="admin-form__error" role="alert">{t('admin.lessons.loadError', 'Unable to load lesson editor.')}</p>}
         <TaskToolbar courses={courses} list={list} onView={setView} t={t} view={view} />
@@ -108,7 +97,7 @@ export function AdminLessonsPage() {
             footer={<Pagination page={list.page} pageSize={TASK_PAGE_SIZE} total={list.list?.total ?? 0} onPage={list.setPage} />}
           />
         ) : null}
-        {view === 'courses' ? <TasksByCourse courses={courses} items={items} menu={menu} onEdit={(task) => setEditing({ task })} t={t} /> : null}
+        {view === 'courses' ? <TasksByCourse courses={courses} items={items} menu={menu} onEdit={when(rights.author, (task: Task) => setEditing({ task }))} t={t} /> : null}
         {view === 'board' ? <TaskBoard board={list.board} menu={menu} t={t} /> : null}
 
         <LongreadSettingsPanel feature={longreads} />

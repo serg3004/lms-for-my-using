@@ -17,7 +17,7 @@ export class MaterialProjectsController {
   constructor(private readonly projects: MaterialProjectsService) {}
 
   @Get()
-  @Roles(...rolePolicies.coursesCreate)
+  @Roles(...rolePolicies.materialProjectsRead)
   list(@Req() request: AuthenticatedRequest) {
     return this.projects.list(actorOf(request)).then((items) => ({ items }));
   }
@@ -29,13 +29,13 @@ export class MaterialProjectsController {
   }
 
   @Get('recent')
-  @Roles(...rolePolicies.coursesCreate)
+  @Roles(...rolePolicies.materialProjectsRead)
   recent(@Req() request: AuthenticatedRequest) {
     return this.projects.recent(actorOf(request)).then((items) => ({ items }));
   }
 
   @Get('favorites')
-  @Roles(...rolePolicies.coursesCreate)
+  @Roles(...rolePolicies.materialProjectsRead)
   favorites(@Req() request: AuthenticatedRequest) {
     return this.projects.favorites(actorOf(request)).then((items) => ({ items }));
   }
@@ -53,7 +53,7 @@ export class MaterialProjectsController {
   }
 
   @Get(':id')
-  @Roles(...rolePolicies.coursesCreate)
+  @Roles(...rolePolicies.materialProjectsRead)
   get(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {
     return this.projects.get(actorOf(request), id);
   }
@@ -89,7 +89,7 @@ export class MaterialProjectsController {
   }
 
   @Get(':id/items')
-  @Roles(...rolePolicies.coursesCreate)
+  @Roles(...rolePolicies.materialProjectsRead)
   items(@Param('id', ParseUUIDPipe) id: string, @Query() query: unknown, @Req() request: AuthenticatedRequest) {
     return this.projects.items(actorOf(request), id, itemsQuerySchema.parse(query));
   }

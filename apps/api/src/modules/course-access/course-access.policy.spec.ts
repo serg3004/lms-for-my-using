@@ -221,4 +221,20 @@ describe('CourseAccessPolicy', () => {
 
     await expect(new CourseAccessPolicy({} as PrismaService).assertAssessmentObjectAccess('assessment', 'a-3', learner)).resolves.toBeUndefined();
   });
+
+  it('limits the list of tasks to the own courses of an instructor and leaves out courses narrowed to other people', async () => {
+    const hiddenIds = jest.fn(async () => new Set([courseId]));
+    const policy = new CourseAccessPolicy({} as PrismaService, { hiddenIds } as never);
+    const own = { course: { instructors: { some: { instructorId, organizationId, deletedAt: null } } } };
+
+    await expect(policy.lessonListScope(user(['instructor']))).resolves.toEqual({ AND: [own, { courseId: { notIn: [courseId] } }] });
+    await expect(policy.lessonListScope(user(['mentor']))).resolves.toEqual({ AND: [{ courseId: { notIn: [courseId] } }] });
+    await expect(policy.hiddenCourseIds(user(['mentor']))).resolves.toEqual([courseId]);
+    expect(hiddenIds).toHaveBeenCalledWith({ id: instructorId, organizationId, roles: ['mentor'] }, 'course');
+  });
+
+  it('puts no limit on the list of tasks where nothing is narrowed', async () => {
+    await expect(new CourseAccessPolicy({} as PrismaService).lessonListScope(user(['mentor']))).resolves.toEqual({});
+    await expect(new CourseAccessPolicy({} as PrismaService).hiddenCourseIds(user(['mentor']))).resolves.toEqual([]);
+  });
 });

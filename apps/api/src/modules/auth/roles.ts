@@ -29,7 +29,8 @@ export const rolePolicies = {
   badgePolicy: ['admin'],
   voicePolicy: ['admin'],
   badgesManage: ['admin', 'manager'],
-  usersRead: ['admin', 'manager'],
+  // Stage 28.4 (owner decision 2026-12-26): the instructor and the mentor see the people, as in the reference. They change nothing.
+  usersRead: ['admin', 'manager', 'instructor', 'mentor'],
   usersCreate: ['admin', 'manager'],
   usersImport: ['admin', 'manager'],
   usersUpdate: ['admin', 'manager'],
@@ -62,15 +63,19 @@ export const rolePolicies = {
   positionCoursesWrite: ['admin'],
   orgExternalReferencesRead: ['admin'],
   orgExternalReferencesWrite: ['admin'],
-  coursesRead: ['admin', 'manager', 'instructor', 'learner'],
+  coursesRead: ['admin', 'manager', 'instructor', 'mentor', 'learner'],
   coursesCreate: ['admin', 'instructor'],
   longreadRulesManage: ['admin', 'manager'],
   longreadCatalogManage: ['admin'],
-  lessonsRead: ['admin', 'manager', 'instructor', 'learner'],
+  lessonsRead: ['admin', 'manager', 'instructor', 'mentor', 'learner'],
   lessonsReadAll: ['admin'],
+  // Stage 28.3: the list and the board of tasks; an instructor gets the lessons of their own courses there.
+  lessonsBoardRead: ['admin', 'manager', 'instructor', 'mentor'],
   lessonsCreate: ['admin', 'instructor'],
-  courseMaterialsRead: ['admin', 'manager', 'instructor', 'learner'],
+  courseMaterialsRead: ['admin', 'manager', 'instructor', 'mentor', 'learner'],
   courseMaterialsCreate: ['admin', 'instructor'],
+  // Stage 28.3: looking through the library of materials; adding and changing stays with `courseMaterialsCreate`.
+  materialLibraryRead: ['admin', 'manager', 'instructor', 'mentor'],
   assignmentsRead: ['admin', 'manager', 'instructor', 'learner'],
   assignmentsCreate: ['admin', 'manager', 'instructor'],
   progressRead: ['admin', 'manager', 'instructor', 'learner'],
@@ -85,12 +90,20 @@ export const rolePolicies = {
   assessmentAnswerReview: ['admin', 'instructor', 'manager', 'mentor', 'learner'],
   assessmentAttemptResultsRead: ['admin', 'manager', 'instructor', 'learner'],
   assessmentAttemptsCreate: ['admin', 'manager', 'instructor', 'learner'],
-  certificatesRead: ['admin', 'manager', 'instructor', 'learner'],
+  certificatesRead: ['admin', 'manager', 'instructor', 'mentor', 'learner'],
   certificatesCreate: ['admin', 'manager', 'instructor'],
+  /** Reminding the overdue people of the team. */
   managerTeamSummaryRead: ['admin', 'manager'],
+  // Stage 28.4: reading «Моя команда» and the card of a person.
+  teamSummaryView: ['admin', 'manager', 'instructor', 'mentor'],
+  employeeCardRead: ['admin', 'manager', 'instructor', 'mentor'],
+  // Stage 28.2: the numbers of «Единый дашборд» (no people in them); the files and the key of a BI tool stay with the administrator.
+  biSummaryRead: ['admin', 'manager', 'instructor', 'mentor'],
   reportsRead: ['admin', 'manager'],
   // PR 479: the two reports that used literal role lists; named so that the permission catalog can map them.
   adminDashboardRead: ['admin'],
+  // Stage 28.3: reading «Учебные материалы»; the role inside a project still decides what is seen.
+  materialProjectsRead: ['admin', 'manager', 'instructor', 'mentor'],
   courseAnalyticsRead: ['admin', 'manager', 'instructor'],
   learnerDashboardRead: ['admin', 'manager', 'instructor', 'learner'],
   auditLogRead: ['admin'],

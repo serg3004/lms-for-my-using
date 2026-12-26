@@ -201,7 +201,7 @@ export function AdminResultsCertificatesPage() {
 
       return {
         courses,
-        users: [...users].sort((a, b) => userLabel(a).localeCompare(userLabel(b), 'ru')),
+        users,
         assessments,
         progressItems,
         certificates,

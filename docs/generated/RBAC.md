@@ -37,8 +37,9 @@ Permissions owner: `apps/api/src/modules/auth/roles.ts` (`rolePolicies`). Role e
 | `auditLogRead` | `admin` |
 | `badgePolicy` | `admin` |
 | `badgesManage` | `admin`, `manager` |
+| `biSummaryRead` | `admin`, `manager`, `instructor`, `mentor` |
 | `certificatesCreate` | `admin`, `manager`, `instructor` |
-| `certificatesRead` | `admin`, `manager`, `instructor`, `learner` |
+| `certificatesRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` |
 | `changelogRead` | `admin` |
 | `checklistAccessSettingsWrite` | `admin` |
 | `checklistFreeAccessCreate` | `admin` |
@@ -63,9 +64,9 @@ Permissions owner: `apps/api/src/modules/auth/roles.ts` (`rolePolicies`). Role e
 | `checklistsStartFree` | `admin`, `manager`, `instructor`, `mentor`, `learner` |
 | `courseAnalyticsRead` | `admin`, `manager`, `instructor` |
 | `courseMaterialsCreate` | `admin`, `instructor` |
-| `courseMaterialsRead` | `admin`, `manager`, `instructor`, `learner` |
+| `courseMaterialsRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` |
 | `coursesCreate` | `admin`, `instructor` |
-| `coursesRead` | `admin`, `manager`, `instructor`, `learner` |
+| `coursesRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` |
 | `customRolesManage` | `admin` |
 | `departmentManagersRead` | `admin` |
 | `departmentManagersWrite` | `admin` |
@@ -75,19 +76,23 @@ Permissions owner: `apps/api/src/modules/auth/roles.ts` (`rolePolicies`). Role e
 | `departmentTypesWrite` | `admin` |
 | `departmentsRead` | `admin` |
 | `departmentsWrite` | `admin` |
+| `employeeCardRead` | `admin`, `manager`, `instructor`, `mentor` |
 | `escalationManage` | `admin` |
 | `groupManagersWrite` | `admin` |
 | `groupMembersWrite` | `admin`, `manager` |
 | `groupsRead` | `admin`, `manager` |
 | `groupsWrite` | `admin` |
 | `learnerDashboardRead` | `admin`, `manager`, `instructor`, `learner` |
+| `lessonsBoardRead` | `admin`, `manager`, `instructor`, `mentor` |
 | `lessonsCreate` | `admin`, `instructor` |
-| `lessonsRead` | `admin`, `manager`, `instructor`, `learner` |
+| `lessonsRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` |
 | `lessonsReadAll` | `admin` |
 | `loginProtection` | `admin` |
 | `longreadCatalogManage` | `admin` |
 | `longreadRulesManage` | `admin`, `manager` |
 | `managerTeamSummaryRead` | `admin`, `manager` |
+| `materialLibraryRead` | `admin`, `manager`, `instructor`, `mentor` |
+| `materialProjectsRead` | `admin`, `manager`, `instructor`, `mentor` |
 | `membershipsCreate` | `admin` |
 | `membershipsDelete` | `admin` |
 | `membershipsRead` | `admin`, `manager` |
@@ -113,13 +118,14 @@ Permissions owner: `apps/api/src/modules/auth/roles.ts` (`rolePolicies`). Role e
 | `reportsRead` | `admin`, `manager` |
 | `securityPolicyRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` |
 | `securityPolicyWrite` | `admin` |
+| `teamSummaryView` | `admin`, `manager`, `instructor`, `mentor` |
 | `themeSettingsRead` | `admin`, `manager`, `instructor`, `learner` |
 | `themeSettingsWrite` | `admin` |
 | `userFieldsManage` | `admin` |
 | `usersCreate` | `admin`, `manager` |
 | `usersDeactivate` | `admin`, `manager` |
 | `usersImport` | `admin`, `manager` |
-| `usersRead` | `admin`, `manager` |
+| `usersRead` | `admin`, `manager`, `instructor`, `mentor` |
 | `usersResetPassword` | `admin`, `manager` |
 | `usersUpdate` | `admin`, `manager` |
 | `voicePolicy` | `admin` |
@@ -152,14 +158,16 @@ Owner: `packages/shared/src/permission-catalog.ts`; the route table is `apps/api
 | `checklist.score.recalculate` | reviews | `team`, `department`, `organization` | yes | `checklist.instance.read` | `checklistScoreRecalculate` | `admin`, `manager`, `instructor`, `mentor` | 1 |
 | `assessment.attempt.read` | reviews | `own`, `team`, `department`, `organization` | yes | - | `assessmentAttemptsRead` | `admin`, `manager`, `instructor` | 13 |
 | `assessment.attempt.result.read` | reviews | `own`, `team`, `department`, `organization` | yes | - | `assessmentAttemptResultsRead` | `admin`, `manager`, `instructor`, `learner` | 3 |
-| `course.read` | courses | `own`, `organization` | yes | - | `coursesRead` | `admin`, `manager`, `instructor`, `learner` | 8 |
+| `course.read` | courses | `own`, `organization` | yes | - | `coursesRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` | 8 |
 | `course.edit` | courses | `own`, `organization` | yes | `course.read` | `coursesCreate` | `admin`, `instructor` | 9 |
-| `lesson.read` | courses | `own`, `organization` | yes | - | `lessonsRead` | `admin`, `manager`, `instructor`, `learner` | 2 |
+| `lesson.read` | courses | `own`, `organization` | yes | - | `lessonsRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` | 2 |
 | `lesson.read.all` | courses | `organization` | yes | `lesson.read` | `lessonsReadAll` | `admin` | 2 |
+| `lesson.board.read` | courses | `organization`, `assigned` | yes | `lesson.read` | `lessonsBoardRead` | `admin`, `manager`, `instructor`, `mentor` | 2 |
 | `lesson.edit` | courses | `own`, `organization` | yes | `lesson.read` | `lessonsCreate` | `admin`, `instructor` | 5 |
-| `material.read` | courses | `own`, `organization` | yes | - | `courseMaterialsRead` | `admin`, `manager`, `instructor`, `learner` | 3 |
+| `material.read` | courses | `own`, `organization` | yes | - | `courseMaterialsRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` | 3 |
 | `material.edit` | courses | `own`, `organization` | yes | `material.read` | `courseMaterialsCreate` | `admin`, `instructor` | 15 |
-| `longread.read` | longreads | `own`, `organization` | yes | - | `lessonsRead` | `admin`, `manager`, `instructor`, `learner` | 26 |
+| `material.library.read` | courses | `organization` | yes | `material.read` | `materialLibraryRead` | `admin`, `manager`, `instructor`, `mentor` | 3 |
+| `longread.read` | longreads | `own`, `organization` | yes | - | `lessonsRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` | 26 |
 | `longread.edit` | longreads | `own`, `organization` | yes | `longread.read` | `lessonsCreate` | `admin`, `instructor` | 80 |
 | `longread.rules.manage` | longreads | `team`, `department`, `organization` | no | `longread.read` | `longreadRulesManage` | `admin`, `manager` | 4 |
 | `longread.catalog.manage` | longreads | `organization` | no | `longread.read` | `longreadCatalogManage` | `admin` | 1 |
@@ -173,9 +181,11 @@ Owner: `packages/shared/src/permission-catalog.ts`; the route table is `apps/api
 | `assessment.attempt.start` | tests | `own` | yes | - | `assessmentAttemptsCreate` | `admin`, `manager`, `instructor`, `learner` | 7 |
 | `report.summary.read` | reports | `team`, `department`, `organization` | yes | - | `reportsRead` | `admin`, `manager` | 1 |
 | `report.team.read` | reports | `team`, `department` | yes | - | `managerTeamSummaryRead` | `admin`, `manager` | 2 |
+| `report.team.view` | reports | `team`, `department`, `organization` | yes | - | `teamSummaryView` | `admin`, `manager`, `instructor`, `mentor` | 1 |
 | `report.course.read` | reports | `team`, `department`, `organization` | yes | - | `courseAnalyticsRead` | `admin`, `manager`, `instructor` | 6 |
 | `report.admin.dashboard.read` | reports | `organization` | yes | - | `adminDashboardRead` | `admin` | 22 |
-| `user.read` | users | `team`, `department`, `organization` | yes | - | `usersRead` | `admin`, `manager` | 2 |
+| `report.bi.read` | reports | `organization` | yes | - | `biSummaryRead` | `admin`, `manager`, `instructor`, `mentor` | 1 |
+| `user.read` | users | `team`, `department`, `organization` | yes | - | `usersRead` | `admin`, `manager`, `instructor`, `mentor` | 2 |
 | `user.create` | users | `department`, `organization` | yes | `user.read` | `usersCreate` | `admin`, `manager` | 2 |
 | `user.import` | users | `department`, `organization` | yes | `user.read` | `usersImport` | `admin`, `manager` | 1 |
 | `user.update` | users | `department`, `organization` | yes | `user.read` | `usersUpdate` | `admin`, `manager` | 12 |

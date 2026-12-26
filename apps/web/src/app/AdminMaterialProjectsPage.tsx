@@ -16,6 +16,7 @@ import {
   type ItemKind, type ProjectDetail, type ProjectItem, type ProjectListItem,
 } from '../shared/api/materialProjects.js';
 import { LineIcon } from '../shared/lineIcons.js';
+import { useRights, when } from '../shared/rights.js';
 import { useSession } from '../shared/session.js';
 import { Button, EmptyState, PageState } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
@@ -29,6 +30,7 @@ const authError = (t: (key: string, fallback: string) => string) => ({ unauthent
 function ProjectView({ projectId, folderId, onOpenFolder, onChanged, onGone }: { projectId: string; folderId: string | null; onOpenFolder: (id: string | null) => void; onChanged: () => void; onGone: () => void }) {
   const { t } = useTranslation();
   const { currentUser } = useSession();
+  const rights = useRights();
   const [stamp, setStamp] = useState(0);
   const [search, setSearch] = useState('');
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
@@ -59,8 +61,7 @@ function ProjectView({ projectId, folderId, onOpenFolder, onChanged, onGone }: {
   const items = list.state.status === 'loaded' ? list.state.data : null;
   const select = (ids: string[], on: boolean) => setPicked((current) => { const next = new Set(current); for (const id of ids) { if (on) next.add(id); else next.delete(id); } return next; });
   const chosen = items ? items.items.filter((item) => picked.has(item.id)) : [];
-  const searching = search.trim() !== '';
-  const closeDialog = () => setDialog(null);
+  const searching = search.trim() !== ''; const closeDialog = () => setDialog(null);
 
   return (
     <section aria-labelledby="mp-project-title" className="lm-project">
@@ -81,9 +82,9 @@ function ProjectView({ projectId, folderId, onOpenFolder, onChanged, onGone }: {
       {items && items.items.length > 0 ? (
         <ItemsTable actions={{
           canEdit, canAssign: project.role === 'assigner' || canEdit, showProject: searching,
-          selected: picked, onSelect: select,
+          selected: picked, onSelect: when(rights.author, select),
           onOpenFolder: (id) => { setSearch(''); onOpenFolder(id); },
-          onFavorite: (item) => { void act(() => setProjectItemFavorite(projectId, item.id, !item.favorite)); },
+          onFavorite: when(rights.author, (item: ProjectItem) => { void act(() => setProjectItemFavorite(projectId, item.id, !item.favorite)); }),
           onRename: (item) => setDialog({ type: 'rename', item }),
           onDelete: (item) => { void act(async () => { await deleteProjectItem(projectId, item.id); offerUndo(t('shell.undo.done'), async () => { await restoreProjectItem(projectId, item.id); reload(); }); }); },
         }} items={items.items} />
@@ -99,6 +100,7 @@ function ProjectView({ projectId, folderId, onOpenFolder, onChanged, onGone }: {
 }
 
 function ListView({ view, projects, onChanged }: { view: View; projects: ProjectListItem[]; onChanged: () => void }) {
+  const rights = useRights();
   const { t } = useTranslation();
   const [stamp, setStamp] = useState(0);
   const [, setParams] = useSearchParams();
@@ -124,7 +126,7 @@ function ListView({ view, projects, onChanged }: { view: View; projects: Project
     <section aria-labelledby="mp-view-title"><div className="lm-head"><div><h2 id="mp-view-title">{title}</h2></div></div>
       {rows.length === 0 ? <div className="lm-empty" role="status"><LineIcon name="folder" size={44} /><b>{t(`admin.mp.${view}Empty`, 'Nothing here yet.')}</b></div> : (
         <ItemsTable
-          actions={view === 'trash' ? undefined : { canEdit: false, canAssign: false, showProject: true, onFavorite: (item) => { void setProjectItemFavorite(item.projectId, item.id, !item.favorite).then(refresh); }, onRename: () => undefined, onDelete: () => undefined }}
+          actions={view === 'trash' ? undefined : { canEdit: false, canAssign: false, showProject: true, onFavorite: when(rights.author, (item: ProjectItem) => { void setProjectItemFavorite(item.projectId, item.id, !item.favorite).then(refresh); }), onRename: () => undefined, onDelete: () => undefined }}
           items={rows} onRestore={(item) => { void restoreProjectItem(item.projectId, item.id).then(refresh); }} trash={view === 'trash'} />
       )}
     </section>
@@ -133,6 +135,7 @@ function ListView({ view, projects, onChanged }: { view: View; projects: Project
 
 function Workspace() {
   const { t } = useTranslation();
+  const rights = useRights();
   const [params, setParams] = useSearchParams();
   const [stamp, setStamp] = useState(0);
   const [creating, setCreating] = useState(false);
@@ -150,13 +153,13 @@ function Workspace() {
         <h1>{t('admin.mp.title', 'Learning materials')}</h1>
         <Link className="lm-item" to="/admin/courses"><LineIcon name="book" size={18} /> {t('admin.mp.view.library', 'Course library')}</Link>
         <div className="lm-nav">
-          {VIEWS.map((value) => (
+          {VIEWS.filter((value) => rights.author || value !== 'trash').map((value) => (
             <button aria-current={!projectId && view === value ? 'page' : undefined} className="lm-item" key={value} onClick={() => setParams({ v: value })} type="button">{t(`admin.mp.view.${value}`, value)}</button>
           ))}
         </div>
         <div className="lm-ph">
           <span>{t('admin.mp.projects', 'Projects')}</span>
-          <button aria-label={t('admin.mp.newProject', 'New project')} className="lm-plus" onClick={() => setCreating(true)} type="button"><LineIcon name="plus" size={18} /></button>
+          {rights.author ? <button aria-label={t('admin.mp.newProject', 'New project')} className="lm-plus" onClick={() => setCreating(true)} type="button"><LineIcon name="plus" size={18} /></button> : null}
         </div>
         {projects.state.status === 'error' && <p role="alert">{projects.state.message}</p>}
         <div className="lm-projects">

@@ -24,9 +24,12 @@ function summarizeMaterials(rows: ReadonlyArray<{ kind: string; fileName: string
   return { total: rows.length - archived, archived, types };
 }
 
-export async function summarizeLibrary(prisma: PrismaService, organizationId: string) {
+/** Leaves out the materials of courses narrowed to other people. */
+export const openTo = (hidden: string[]) => (hidden.length > 0 ? { OR: [{ courseId: null }, { courseId: { notIn: hidden } }] } : {});
+
+export async function summarizeLibrary(prisma: PrismaService, organizationId: string, hiddenCourseIds: string[] = []) {
   const rows = await prisma.courseMaterial.findMany({
-    where: { organizationId, longreadDocumentId: null, deletedAt: null },
+    where: { organizationId, longreadDocumentId: null, deletedAt: null, ...openTo(hiddenCourseIds) },
     select: { kind: true, fileName: true, status: true },
     take: 10_000,
   });

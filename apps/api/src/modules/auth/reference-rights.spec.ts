@@ -4,23 +4,24 @@ import { rolePolicies, type UserRole } from './roles.js';
  * Stage 27.2: the 30 rights of the admin reference («Управление обучением», admin-app/PERMISSIONS.md) against the
  * policies the API enforces. `policy` is the existing decision that carries the right; `reference` is who holds it in
  * the reference; `app` is who holds it here today. Where the two differ, the difference is listed on purpose with the
- * reason: the application's rights stay as they are (owner decision of 27.2), so this test fails when someone changes
- * a policy without updating this table and the matrix in PERMISSIONS.md.
+ * reason: the application's rights stay as they are (owner decision of 27.2; on 2026-12-26 the owner opened the view
+ * rights of the mentor and the view of people for the instructor, as in the reference), so this test fails when someone
+ * changes a policy without updating this table and the matrix in PERMISSIONS.md.
  */
 type Row = { policy: keyof typeof rolePolicies; reference: readonly UserRole[]; app?: readonly UserRole[]; why?: string };
 
 const R = (roles: string): UserRole[] => roles.split(' ') as UserRole[];
 
 const rights: Record<string, Row> = {
-  'dash.view': { policy: 'adminDashboardRead', reference: R('admin manager instructor mentor'), app: R('admin'), why: 'the administrator dashboard is for the administrator; other roles have their own start pages' },
-  'course.view': { policy: 'coursesRead', reference: R('admin manager instructor mentor learner'), app: R('admin manager instructor learner'), why: 'mentor works with checklists, not with the course list' },
+  'dash.view': { policy: 'adminDashboardRead', reference: R('admin manager instructor mentor'), app: R('admin'), why: 'the figures of the administrator stay with the administrator; other roles see their own start page at the same address' },
+  'course.view': { policy: 'coursesRead', reference: R('admin manager instructor mentor learner') },
   'course.edit': { policy: 'coursesCreate', reference: R('admin instructor') },
   'course.publish': { policy: 'coursesCreate', reference: R('admin instructor') },
   'course.delete': { policy: 'coursesCreate', reference: R('admin instructor') },
-  'task.view': { policy: 'lessonsRead', reference: R('admin manager instructor mentor'), app: R('admin manager instructor learner'), why: 'the learner opens lessons to study; mentor has no lesson list' },
+  'task.view': { policy: 'lessonsRead', reference: R('admin manager instructor mentor'), app: R('admin manager instructor mentor learner'), why: 'the learner opens lessons to study' },
   'task.edit': { policy: 'lessonsCreate', reference: R('admin instructor') },
   'task.delete': { policy: 'lessonsCreate', reference: R('admin instructor') },
-  'user.view': { policy: 'usersRead', reference: R('admin manager instructor mentor'), app: R('admin manager'), why: 'the user list holds personal data; instructor and mentor see their own people through assignments and checklists' },
+  'user.view': { policy: 'usersRead', reference: R('admin manager instructor mentor') },
   'user.edit': { policy: 'usersUpdate', reference: R('admin manager') },
   'user.status': { policy: 'usersDeactivate', reference: R('admin'), app: R('admin manager'), why: 'the manager blocks and returns people of the team' },
   'user.delete': { policy: 'usersDeactivate', reference: R('admin'), app: R('admin manager'), why: 'archiving a person uses the same policy as blocking' },
@@ -32,7 +33,7 @@ const rights: Record<string, Row> = {
   'res.export': { policy: 'reportsRead', reference: R('admin manager') },
   'res.cert': { policy: 'certificatesCreate', reference: R('admin manager'), app: R('admin manager instructor'), why: 'the instructor issues certificates for own courses' },
   'an.build': { policy: 'courseAnalyticsRead', reference: R('admin manager instructor') },
-  'mat.view': { policy: 'courseMaterialsRead', reference: R('admin manager instructor mentor learner'), app: R('admin manager instructor learner'), why: 'mentor has no material library' },
+  'mat.view': { policy: 'courseMaterialsRead', reference: R('admin manager instructor mentor learner') },
   'mat.upload': { policy: 'courseMaterialsCreate', reference: R('admin instructor') },
   'mat.delete': { policy: 'courseMaterialsCreate', reference: R('admin instructor') },
   'studio.use': { policy: 'lessonsCreate', reference: R('admin instructor') },
@@ -56,7 +57,7 @@ describe('rights of the admin reference against API policies (27.2)', () => {
 
   it('every difference from the reference has a reason', () => {
     const differences = Object.entries(rights).filter(([, row]) => row.app);
-    expect(differences).toHaveLength(13);
+    expect(differences).toHaveLength(10);
     for (const [, row] of differences) {
       expect(row.why).toBeTruthy();
       expect([...row.app!].sort()).not.toEqual([...row.reference].sort());

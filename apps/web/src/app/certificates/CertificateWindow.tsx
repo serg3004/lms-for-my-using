@@ -7,7 +7,7 @@ import { Button } from '../../shared/ui.js';
 import { WindowFrame } from '../../shared/windowFrame.js';
 
 /** The window «Сертификат» (reference `dlg-certview`): the certificate as the holder sees it, with «Закрыть», «Номер» (copy) and «Отозвать». */
-export function CertificateWindow({ certificate, locale, onClose, onRevoke }: { certificate: CertificateSummary; locale: string; onClose: () => void; onRevoke: () => void }) {
+export function CertificateWindow({ certificate, locale, onClose, onRevoke }: { certificate: CertificateSummary; locale: string; onClose: () => void; onRevoke?: () => void }) {
   const { t } = useTranslation();
   const holder = [certificate.user?.lastName, certificate.user?.firstName].filter(Boolean).join(' ') || certificate.user?.email || '—';
   const code = certificate.verificationCode ?? '';
@@ -20,7 +20,7 @@ export function CertificateWindow({ certificate, locale, onClose, onRevoke }: { 
       footer={<>
         <Button type="button" variant="secondary" onClick={onClose}>{t('learn.close')}</Button>
         <Button type="button" variant="secondary" onClick={() => void navigator.clipboard?.writeText(code).catch(() => undefined)}><LineIcon name="copy" size={16} />{t('learn.certs.number')}</Button>
-        {certificate.status === 'revoked' ? null : <Button type="button" onClick={onRevoke}><LineIcon name="trash" size={16} />{t('learn.certs.revoke')}</Button>}
+        {certificate.status === 'revoked' || !onRevoke ? null : <Button type="button" onClick={onRevoke}><LineIcon name="trash" size={16} />{t('learn.certs.revoke')}</Button>}
       </>}
     >
       <div className="lr-cert">

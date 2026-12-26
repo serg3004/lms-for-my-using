@@ -11,6 +11,7 @@ import { ensureIdentityUser } from './account-switch.js';
 import { hashPassword, verifyPassword } from './passwords.js';
 import { buildPasswordChangedMail } from './password-changed-mail.js';
 import { buildInvitationMail, createInvitationToken, hashInvitationToken, invitationLifetimeDays, invitationLifetimeMs } from './user-invitation.js';
+import { currentTime } from '../../common/clock.js';
 import { isMailConfigured, sendMail } from '../../common/mail/mailer.js';
 import type { ClientContext } from '../../common/device-info.js';
 import { loginProtection } from '../../common/observability/metrics.js';
@@ -950,8 +951,7 @@ export class AuthService {
         ...this.journal.device(context),
       },
     });
-    // PR 498: `lastLoginAt` tells "never signed in" from "signed in before"; restoring an archived account depends on it.
-    await this.prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+    await this.prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: currentTime() } }); // PR 498: tells "never signed in" (restoring an archived account depends on it).
 
     return {
       accessToken: token,

@@ -16,7 +16,7 @@ import { useThemeSettings } from '../theme.js';
 import { Avatar, SkipLink } from '../ui.js';
 import { activeSidebarItem, matchesPath } from './active.js';
 import { CommandPalette } from './CommandPalette.js';
-import { buildShellSections, ORG_STRUCTURE_TABS, shellAreaForPath, type AdminSidebarNavItem, type AdminSidebarSection, type ShellArea } from './menu.js';
+import { buildShellSections, ORG_STRUCTURE_TABS, shellAreaForPath, staffAreaOf, type AdminSidebarNavItem, type AdminSidebarSection, type ShellArea } from './menu.js';
 import { KeysDialog, TourDialog } from './ShellDialogs.js';
 import { useScrollRestore } from './useScrollRestore.js';
 import { ShellIcon } from './ShellIcon.js';
@@ -85,7 +85,7 @@ function buildPortalCrumbs(t: TFunction, sections: readonly AdminSidebarSection[
 
 /** «Last name First name», as in the reference and in the «Switch account» window. */
 function fullName(user: { firstName: string; lastName?: string | null }) {
-  return [user.firstName, user.lastName].filter(Boolean).join(' ');
+  return [user.lastName, user.firstName].filter(Boolean).join(' ');
 }
 
 type PortalShell = {
@@ -160,7 +160,8 @@ export function AdminPageLayout({ brandLabel, sidebarLabel, navItems, currentUse
   const pathname = currentPath ?? (typeof window !== 'undefined' ? window.location.pathname : '');
   const mainRef = useRef<HTMLElement>(null);
   useScrollRestore(mainRef, `${pathname}${typeof window !== 'undefined' ? window.location.search : ''}`);
-  const area: ShellArea = areaProp ?? shellAreaForPath(pathname) ?? 'admin';
+  const routeArea = shellAreaForPath(pathname) ?? 'admin';
+  const area: ShellArea = areaProp ?? (routeArea === 'admin' ? staffAreaOf(session?.currentUser?.roles) : routeArea);
   const isAdmin = !portal && area === 'admin' && (session?.currentUser?.roles.includes('admin') ?? false);
   const owner = useAccountOwner(!portal && !portal);
   const counters = useShellCounters(isAdmin);
@@ -217,7 +218,6 @@ export function AdminPageLayout({ brandLabel, sidebarLabel, navItems, currentUse
     <div className="admin-sidebar-footer__mobile-actions">
       {portal?.kiosk ? null : <AccountSwitcher />}
       <LanguageSwitcher />
-      {portal?.kiosk ? null : <HelperButtons className="admin-sidebar-logout" />}
       <button className="admin-sidebar-logout" onClick={() => { void handleLogout(); }} type="button">{t(portal?.kiosk ? 'badge.kiosk.finish' : 'nav.logout')}</button>
     </div>
   );

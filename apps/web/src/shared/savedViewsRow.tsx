@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { LineIcon } from './lineIcons.js';
 import { useSavedViews } from './savedViews.js';
-import { Button, Input } from './ui.js';
+import { Button } from './ui.js';
 import { WindowFrame } from './windowFrame.js';
 
 /** The window «Сохранить вид» (reference `dlg-svnew`): the name under which the current search and filters are remembered. */
@@ -24,7 +24,10 @@ function SaveViewWindow({ section, onClose, onSave }: { section: string; onClose
     >
       <p className="lr-msg">{t('people.views.windowText', { section })}</p>
       <form onSubmit={(event) => { event.preventDefault(); save(); }}>
-        <Input autoFocus error={missing ? t('people.views.nameRequired') : undefined} label={t('people.views.name')} onChange={(event) => { setName(event.target.value); setMissing(false); }} placeholder={t('people.views.namePlaceholder')} value={name} />
+        <label className="lr-lbl">{t('people.views.name')}
+          <input aria-describedby={missing ? 'view-name-error' : undefined} aria-invalid={missing} autoFocus className="lr-input" onChange={(event) => { setName(event.target.value); setMissing(false); }} placeholder={t('people.views.namePlaceholder')} value={name} />
+        </label>
+        {missing ? <p className="lr-msg" id="view-name-error" role="alert">{t('people.views.nameRequired')}</p> : null}
       </form>
     </WindowFrame>
   );

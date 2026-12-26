@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { LineIcon } from '../../shared/lineIcons.js';
 import { Button } from '../../shared/ui.js';
 import { WindowFrame } from '../../shared/windowFrame.js';
 
@@ -16,7 +17,7 @@ export function CourseLockWindow({ courseTitle, missing }: { courseTitle: string
       title={t('courseDetail.lockedTitle', 'The course is closed for now')}
     >
       <p className="lr-msg">{t('courseDetail.lockedIntro', { title: courseTitle })}</p>
-      <ul className="lr-msg">{missing.map((item) => <li key={item.id}><a href={`/learn/courses/${encodeURIComponent(item.id)}`}>{item.title}</a></li>)}</ul>
+      <ul className="lr-locks">{missing.map((item) => <li key={item.id}><span aria-hidden="true"><LineIcon name="lock" size={18} /></span><a href={`/learn/courses/${encodeURIComponent(item.id)}`}>{item.title}</a></li>)}</ul>
     </WindowFrame>
   );
 }

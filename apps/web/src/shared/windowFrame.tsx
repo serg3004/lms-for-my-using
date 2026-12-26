@@ -4,6 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { LineIcon } from './lineIcons.js';
 import { Dialog } from './ui.js';
 
+const FIRST_FIELD = 'input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not(:disabled):not([readonly]), textarea:not(:disabled):not([readonly]), select:not(:disabled)';
+const MAIN_BUTTON = '.ds-button--primary:not(:disabled), .ds-button--danger:not(:disabled)';
+
 type WindowFrameProps = {
   open: boolean;
   onClose: () => void;
@@ -25,15 +28,16 @@ export function WindowFrame({ open, onClose, title, footer, wide, className, ini
   const { t } = useTranslation();
   const titleId = useId();
   const footRef = useRef<HTMLElement>(null);
-  // Without a field to start in, the reference leaves the focus on the main button of the bottom row (not on the close cross).
-  const footFocus = useMemo<RefObject<HTMLElement | null>>(() => ({ current: { focus: () => footRef.current?.querySelector<HTMLElement>('.ds-button--primary:not(:disabled), .ds-button--danger:not(:disabled)')?.focus() } as HTMLElement }), []);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  // The reference starts in the first field of the window; without one the focus stays on the main button of the bottom row (not on the close cross).
+  const startFocus = useMemo<RefObject<HTMLElement | null>>(() => ({ current: { focus: () => (bodyRef.current?.querySelector<HTMLElement>(FIRST_FIELD) ?? footRef.current?.querySelector<HTMLElement>(MAIN_BUTTON))?.focus() } as HTMLElement }), []);
   return (
-    <Dialog className={['ds-window', wide ? 'ds-window--wide' : '', className].filter(Boolean).join(' ')} initialFocusRef={initialFocusRef ?? footFocus} labelledBy={titleId} onClose={onClose} open={open}>
+    <Dialog className={['ds-window', wide ? 'ds-window--wide' : '', className].filter(Boolean).join(' ')} initialFocusRef={initialFocusRef ?? startFocus} labelledBy={titleId} onClose={onClose} open={open}>
       <header className="ds-window__head">
         <h2 id={titleId}>{title}</h2>
         <button aria-label={t('common.close', 'Close')} className="ds-window__close" onClick={onClose} type="button"><LineIcon name="x" size={18} /></button>
       </header>
-      <div className="ds-window__body">{children}</div>
+      <div className="ds-window__body" ref={bodyRef}>{children}</div>
       {footer ? <footer className="ds-window__foot" ref={footRef}>{footer}</footer> : null}
     </Dialog>
   );

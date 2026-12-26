@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1336 · Changed · Дашборды, обучение и люди как в эталоне, меню для руководителя, инструктора и наставника
+
+- RU · Экраны и окна дашбордов, обучения и людей доведены до эталона, названия на казахском исправлены. Руководитель, инструктор и наставник получили меню и страницы как в эталоне. Инструктор и наставник видят список людей с почтой и телефонами, но добавить или изменить их не могут; кнопки без права не показываются. Страницы снова растягиваются на всю ширину большого монитора, без пустого места справа. Наставник видит задания, материалы и сертификаты только на просмотр. Администратору: проверьте, кому выданы роли инструктора и наставника, и после выкладки обновите страницу (Ctrl+Shift+R).
+- EN · The dashboard, learning and people screens and windows now match the reference, and Kazakh names are corrected. Managers, instructors and mentors get the menu and pages of the reference. Instructors and mentors see the list of people with e-mail and phone but cannot add or change them; controls a role may not use are not shown. Pages fill the whole width of a large monitor again, with no empty space on the right. Mentors see tasks, materials and certificates read-only. For administrators: check who holds the instructor and mentor roles, and reload the page after the release (Ctrl+Shift+R).
+- KK · Дашборд, оқыту және адамдар экрандары мен терезелері эталонға келтірілді, қазақша атаулар түзетілді. Басшы, нұсқаушы және тәлімгер эталондағыдай мәзір мен беттерге ие болды. Нұсқаушы мен тәлімгер адамдардың тізімін поштасы және телефонымен көреді, бірақ оларды қоса да, өзгерте де алмайды; құқығы жоқ батырмалар көрсетілмейді. Беттер үлкен мониторда қайтадан бүкіл енге жайылады, оң жақта бос орын қалмайды. Тәлімгер тапсырмаларды, материалдарды және сертификаттарды тек қарай алады. Әкімшіге: нұсқаушы мен тәлімгер рөлдері кімге берілгенін тексеріңіз және шығарылымнан кейін бетті жаңартыңыз (Ctrl+Shift+R).
+- ZH · 仪表板、学习和人员相关页面与窗口现在与参考样例一致，哈萨克语名称已修正。经理、讲师和导师获得与参考样例相同的菜单和页面。讲师和导师可以看到带邮箱和电话的人员列表，但不能添加或修改人员；没有权限的按钮不显示。页面在大屏幕上重新铺满整个宽度，右侧不再留白。导师只能查看任务、资料和证书。管理员请注意：请核对哪些人拥有讲师和导师角色，发布后请刷新页面（Ctrl+Shift+R）。
+
 ## PR 1335 · Fixed · Переключатели расписаний и правил не отскакивают назад
 
 - RU · Переключатели «Расписание включено» в отчётах и правил эскалации больше не возвращаются на мгновение в прежнее положение, если нажать их дважды подряд.

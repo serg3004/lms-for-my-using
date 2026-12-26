@@ -14,7 +14,23 @@ describe('navigationPolicy', () => {
   it('allows admins and managers into the admin workspace', () => {
     expect(canAccessPath('/admin/users', { roles: ['admin'] })).toBe(true);
     expect(canAccessPath('/admin/courses', { roles: ['manager'] })).toBe(true);
-    expect(canAccessPath('/admin', { roles: ['instructor'] })).toBe(false);
+    expect(canAccessPath('/admin', { roles: ['learner'] })).toBe(false);
+  });
+
+  it('28.2–28.4: opens the shared pages to the instructor and the mentor, and keeps the pages of the administrator closed', () => {
+    for (const role of ['instructor', 'mentor'] as const) {
+      for (const page of ['/admin', '/admin/bi', '/admin/courses', '/admin/users', '/admin/employee-card', '/admin/team', '/admin/badge']) {
+        expect(canAccessPath(page, { roles: [role] })).toBe(true);
+      }
+      expect(canAccessPath('/admin/users/import', { roles: [role] })).toBe(false);
+      expect(canAccessPath('/admin/security', { roles: [role] })).toBe(false);
+    }
+    expect(canAccessPath('/admin/courses/c1', { roles: ['instructor'] })).toBe(true);
+    expect(canAccessPath('/admin/courses/c1', { roles: ['mentor'] })).toBe(false);
+    for (const page of ['/admin/users/import', '/admin/departments', '/admin/custom-roles', '/admin/ai']) {
+      expect(canAccessPath(page, { roles: ['manager'] })).toBe(false);
+    }
+    expect(canAccessPath('/admin/groups', { roles: ['manager'] })).toBe(true);
   });
 
   it('limits manager and instructor workspaces to their matching roles', () => {

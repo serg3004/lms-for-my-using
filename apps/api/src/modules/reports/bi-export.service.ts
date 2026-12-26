@@ -6,8 +6,9 @@ import { currentTime } from '../../common/clock.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
 import { MAX_EXPORT_ROWS, serializeReportCsv } from '../checklists/public.js';
+import { ManagerTeamScope, unrestrictedActor } from '../manager-team-scope/public.js';
 import type { TeamScopeActor } from '../manager-team-scope/public.js';
-import { unrestrictedActor } from '../manager-team-scope/public.js';
+import { OrganizationAccessScopeService } from '../organization-access-scope/public.js';
 import { AdminHomeService } from './admin-home.service.js';
 import { ReportLibraryService } from './report-library.service.js';
 import { label, type ReportLang } from './report-labels.js';
@@ -31,6 +32,7 @@ export class BiExportService {
     private readonly home: AdminHomeService,
     private readonly library: ReportLibraryService,
     private readonly auditLog: AuditLogService,
+    private readonly orgScope: OrganizationAccessScopeService = new OrganizationAccessScopeService(prisma, new ManagerTeamScope()),
   ) {}
 
   async summary(actor: TeamScopeActor) {
@@ -38,12 +40,16 @@ export class BiExportService {
     const live = { organizationId, deletedAt: null } as const;
     const now = currentTime();
     const learning = await this.home.learningSummary(actor);
+    // A manager counts their own team only; the scope of every other role is the whole organization (an empty filter).
+    const people = await this.orgScope.user(actor);
+    const owned = Object.keys(people).length > 0 ? { user: people } : {};
+    const assigned = await this.orgScope.assignment(actor);
     const [overdue, employees, certificates, readings, checks] = await Promise.all([
-      this.prisma.assignment.count({ where: { ...live, status: 'assigned', dueAt: { lt: now } } }),
-      this.prisma.user.count({ where: live }),
-      this.prisma.certificate.count({ where: { ...live, status: 'issued' } }),
-      this.prisma.longreadReading.count({ where: { organizationId } }),
-      this.prisma.checklistInstance.groupBy({ by: ['passed'], where: { ...live, completedAt: { not: null }, scored: true }, _count: { _all: true } }),
+      this.prisma.assignment.count({ where: { ...live, ...assigned, status: 'assigned', dueAt: { lt: now } } }),
+      this.prisma.user.count({ where: { ...live, ...people } }),
+      this.prisma.certificate.count({ where: { ...live, ...owned, status: 'issued' } }),
+      this.prisma.longreadReading.count({ where: { organizationId, ...owned } }),
+      this.prisma.checklistInstance.groupBy({ by: ['passed'], where: { ...live, ...owned, completedAt: { not: null }, scored: true }, _count: { _all: true } }),
     ]);
     const clean = checks.find((entry) => entry.passed)?._count._all ?? 0;
     const bad = checks.find((entry) => !entry.passed)?._count._all ?? 0;

@@ -1042,7 +1042,7 @@ for (const width of widths) {
       await page.goto('/admin/users');
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await page.getByRole('button', { name: 'Добавить пользователя' }).click();
-      const dialog = page.getByRole('dialog', { name: 'Новый пользователь' });
+      const dialog = page.getByRole('dialog', { name: 'Добавить пользователя' });
       await expect(dialog).toBeVisible();
       await expect(dialog.getByRole('heading', { level: 2 })).toBeVisible();
       await expect(dialog.getByLabel('Подразделение', { exact: true })).toBeEnabled();

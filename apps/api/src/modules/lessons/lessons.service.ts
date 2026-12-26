@@ -1,5 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
+import type { Prisma } from '@prisma/client';
+
 import { releaseSlugOnDelete } from '../../common/soft-delete-slug.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
@@ -40,13 +42,13 @@ export class LessonsService {
     });
   }
 
-  async listAllLessons(organizationId: string, query: LessonListQuery) {
-    return listLessonPage(this.prisma, organizationId, await this.hiddenTypes(organizationId), query);
+  async listAllLessons(organizationId: string, query: LessonListQuery, scope: Prisma.LessonWhereInput = {}) {
+    return listLessonPage(this.prisma, organizationId, { ...(await this.hiddenTypes(organizationId)), ...scope }, query);
   }
 
   /** The board of tasks: one column per status, the newest twelve tasks of each, with the real size of the column. */
-  async lessonBoard(organizationId: string, query: Omit<LessonListQuery, 'page' | 'pageSize'>) {
-    return lessonBoardColumns(this.prisma, organizationId, await this.hiddenTypes(organizationId), query);
+  async lessonBoard(organizationId: string, query: Omit<LessonListQuery, 'page' | 'pageSize'>, scope: Prisma.LessonWhereInput = {}) {
+    return lessonBoardColumns(this.prisma, organizationId, { ...(await this.hiddenTypes(organizationId)), ...scope }, query);
   }
 
   async getLesson(lessonId: string, organizationId: string) {

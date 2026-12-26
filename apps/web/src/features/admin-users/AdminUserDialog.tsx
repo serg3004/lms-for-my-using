@@ -25,9 +25,14 @@ type Props = {
 export function AdminUserDialog(props: Props) {
   const { t } = useTranslation();
   const returnFocusRef = useRef<HTMLElement | null>(null);
-  useEffect(() => { if (props.open) returnFocusRef.current = document.activeElement as HTMLElement | null; }, [props.open]);
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    if (!props.open) return;
+    returnFocusRef.current = document.activeElement as HTMLElement | null;
+    setMore(false);
+  }, [props.open]);
 
-  const [departments, setDepartments] = useState<Array<{ id: string; name: string }>>([]);
+  const [departments, setDepartments] = useState<Array<{ id: string; name: string; parentId?: string | null }>>([]);
   const [departmentsLoading, setDepartmentsLoading] = useState(false);
   const [departmentsError, setDepartmentsError] = useState<string | null>(null);
   const groups = useUserFilterOptions(props.open).groups;
@@ -38,7 +43,7 @@ export function AdminUserDialog(props: Props) {
     setDepartmentsLoading(true);
     setDepartmentsError(null);
     void (async () => {
-      const items: Array<{ id: string; name: string }> = [];
+      const items: Array<{ id: string; name: string; parentId?: string | null }> = [];
       for (let page = 1; ; page++) {
         const result = await listDepartments({ page, pageSize: 200, status: 'active' });
         if (!active) return;
@@ -59,6 +64,7 @@ export function AdminUserDialog(props: Props) {
   const title = props.mode === 'create' ? t('people.user.createTitle') : t('people.user.editTitle');
   return <WindowFrame
     footer={<>
+      {props.mode === 'create' && <><Button aria-expanded={more} onClick={() => setMore(!more)} type="button" variant="ghost">{t('people.user.more')}</Button><span className="lr-sp" /></>}
       <Button onClick={close} type="button" variant="secondary">{t('admin.users.cancel', 'Cancel')}</Button>
       <Button disabled={props.isSaving} form="admin-user-form" type="submit">{props.isSaving ? t('admin.users.saving', 'Saving...') : props.mode === 'create' ? t('people.user.add') : t('admin.users.save', 'Save')}</Button>
     </>}
@@ -69,6 +75,6 @@ export function AdminUserDialog(props: Props) {
   >
     {props.open && props.activationQrUserId ? <ActivationQrSheet key={props.activationQrUserId} userIds={[props.activationQrUserId]} canRevoke /> : null}
     {props.open && props.badgeUserId ? <BadgeSheet key={props.badgeUserId} userIds={[props.badgeUserId]} single /> : null}
-    <AdminUserForm fields={props.fields ?? []} departments={departments} departmentsLoading={departmentsLoading} departmentsError={departmentsError} groups={groups} form={props.form} mode={props.mode} errors={props.errors} message={props.message} isSaving={props.isSaving} onChange={props.onChange} onErrorsChange={props.onErrorsChange} onSubmit={props.onSubmit} />
+    <AdminUserForm more={more} fields={props.fields ?? []} departments={departments} departmentsLoading={departmentsLoading} departmentsError={departmentsError} groups={groups ?? undefined} form={props.form} mode={props.mode} errors={props.errors} message={props.message} isSaving={props.isSaving} onChange={props.onChange} onErrorsChange={props.onErrorsChange} onSubmit={props.onSubmit} />
   </WindowFrame>;
 }

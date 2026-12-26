@@ -8,6 +8,7 @@ import { Mascot, type Mood } from './mascots.js';
 import { playSound, setSoundMix } from './sound.js';
 
 const BASE_WIDTH = 84;
+const widthOn = (narrow: boolean) => (narrow ? 62 : BASE_WIDTH);
 const TIPS = 5;
 const MOVED = 5;
 const share = (value: number, whole: number) => Math.min(1, Math.max(0, value / Math.max(1, whole)));
@@ -105,13 +106,14 @@ function useDrag(onTap: () => void) {
 }
 
 /** Where the helper stands: a corner until the person drags it; then the centre of the helper as a share of the window. */
-function standingPlace(at: HelperPos | null, corner: string, width: number): CSSProperties {
+function standingPlace(at: HelperPos | null, corner: string, width: number, narrow: boolean): CSSProperties {
   if (at) {
     return { left: `clamp(8px, calc(${(at.x * 100).toFixed(2)}vw - ${width / 2}px), calc(100vw - ${width + 8}px))`, top: `clamp(8px, calc(${(at.y * 100).toFixed(2)}vh - ${(width * 1.1) / 2}px), calc(100vh - ${width * 1.1 + 8}px))` };
   }
   return {
     ...(corner.endsWith('r') ? { right: 'max(12px, env(safe-area-inset-right, 0px))' } : { left: 'max(12px, env(safe-area-inset-right, 0px))' }),
-    ...(corner.startsWith('b') ? { bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))' } : { top: '72px' }),
+    // On a phone the bottom bar of the app is under it.
+    ...(corner.startsWith('b') ? { bottom: `calc(${narrow ? 84 : 12}px + env(safe-area-inset-bottom, 0px))` } : { top: '72px' }),
   };
 }
 
@@ -140,11 +142,11 @@ export function HelperLayer() {
 
   if (!present || !helper.show || (narrow && !helper.phone)) return null;
 
-  const width = BASE_WIDTH * helper.size;
+  const width = widthOn(narrow) * helper.size;
   const at = drag.live ?? helper.pos;
   const onRight = at ? at.x >= 0.5 : helper.corner.endsWith('r');
   return (
-    <div className="hp-mascot" ref={box} style={{ position: 'fixed', zIndex: 50, display: 'flex', alignItems: 'flex-end', flexDirection: onRight ? 'row-reverse' : 'row', gap: 6, pointerEvents: 'none', ...standingPlace(at, helper.corner, width) }}>
+    <div className="hp-mascot" ref={box} style={{ position: 'fixed', zIndex: 50, display: 'flex', alignItems: 'flex-end', flexDirection: onRight ? 'row' : 'row-reverse', gap: 6, pointerEvents: 'none', ...standingPlace(at, helper.corner, width, narrow) }}>
       <div className={`hp-mascot__btn${helper.motion ? ' hp-bob' : ''}`} data-helper-mascot="" {...drag.handlers} style={{ width }}>
         <Mascot id={helper.mascot} mood={said?.mood ?? 'happy'} />
       </div>

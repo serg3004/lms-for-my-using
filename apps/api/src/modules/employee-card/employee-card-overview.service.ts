@@ -46,7 +46,7 @@ export class EmployeeCardOverviewService {
 
     const where = { organizationId, userId, deletedAt: null } as const;
     const [assignments, progress, attempts, certificates] = await Promise.all([
-      this.prisma.assignment.findMany({ where: { ...where, status: { not: 'cancelled' } }, orderBy: [{ dueAt: 'asc' }, { id: 'asc' }], take: 200, select: { id: true, courseId: true, status: true, dueAt: true, createdAt: true, updatedAt: true, course: { select: { title: true } } } }),
+      this.prisma.assignment.findMany({ where, orderBy: [{ dueAt: 'asc' }, { id: 'asc' }], take: 200, select: { id: true, courseId: true, status: true, dueAt: true, createdAt: true, updatedAt: true, course: { select: { title: true } } } }),
       this.prisma.progress.findMany({ where: { ...where, lessonId: { not: null }, status: 'completed', lesson: { status: 'published', deletedAt: null } }, select: { courseId: true } }),
       this.prisma.assessmentAttempt.findMany({ where: { ...where, countsTowardResults: true, completedAt: { not: null } }, orderBy: { completedAt: 'desc' }, take: historyLimit, select: { percentage: true, completedAt: true, assessment: { select: { title: true, mode: true } } } }),
       this.prisma.certificate.findMany({ where: { ...where, status: { not: 'revoked' } }, orderBy: { issuedAt: 'desc' }, take: historyLimit, select: { issuedAt: true, course: { select: { title: true } } } }),
@@ -81,7 +81,7 @@ export class EmployeeCardOverviewService {
     };
   }
 
-  /** One row per assignment: the status, and the share of published lessons done (a completed assignment counts as 100). */
+  /** One row per assignment, a cancelled one too (it is part of the history of the person): the status, and the share of published lessons done (a completed assignment counts as 100). */
   private async courseRows(organizationId: string, assignments: AssignmentRow[], progress: Array<{ courseId: string }>) {
     const now = new Date();
     const courseIds = [...new Set(assignments.map((row) => row.courseId))];
@@ -91,11 +91,12 @@ export class EmployeeCardOverviewService {
     for (const row of progress) doneByCourse.set(row.courseId, (doneByCourse.get(row.courseId) ?? 0) + 1);
     return assignments.map((row) => {
       const done = row.status === 'completed';
-      const overdue = !done && row.dueAt !== null && row.dueAt < now;
+      const cancelled = row.status === 'cancelled';
+      const overdue = !done && !cancelled && row.dueAt !== null && row.dueAt < now;
       return {
         assignmentId: row.id,
         title: row.course.title,
-        status: done ? 'done' : overdue ? 'overdue' : 'open',
+        status: cancelled ? 'cancelled' : done ? 'done' : overdue ? 'overdue' : 'open',
         progress: done ? 100 : percent(doneByCourse.get(row.courseId) ?? 0, totals.get(row.courseId) ?? 0),
         dueAt: row.dueAt?.toISOString() ?? null,
       };

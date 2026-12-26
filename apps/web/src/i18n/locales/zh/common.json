@@ -4893,6 +4893,7 @@
     "navLink": "讲师",
     "navDashboard": "仪表盘",
     "navCourses": "课程",
+    "navMyCourses": "我的课程",
     "dashboard": {
       "loading": "加载中...",
       "loadError": "无法加载数据。请稍后重试。",
@@ -7989,8 +7990,8 @@
       "completion": "完成率",
       "byCompletion": "按完成率",
       "byStudents": "按学员数",
-      "deleteTitle": "删除课程“{{title}}”？",
-      "deleteText": "此操作无法撤销。",
+      "deleteTitle": "删除课程",
+      "deleteText": "要删除“{{title}}”吗？课程的任务（<b>{{lessons}}</b> 个）和指派（<b>{{assigned}}</b> 条）会一并删除。此操作无法撤销。",
       "menuOpen": "打开",
       "menuAssign": "分配课程",
       "menuDuplicate": "复制",

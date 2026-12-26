@@ -134,7 +134,7 @@ describe('admin shell navigation (UI refresh PR 310)', () => {
   it('shows the signed-in admin in the sidebar footer', () => {
     const html = renderAt('/admin/users');
 
-    expect(html).toContain('class="admin-sidebar-user__name">Admin Demo');
+    expect(html).toContain('class="admin-sidebar-user__name">Demo Admin');
     expect(html).toContain('class="admin-sidebar-user__email">Администратор');
   });
 

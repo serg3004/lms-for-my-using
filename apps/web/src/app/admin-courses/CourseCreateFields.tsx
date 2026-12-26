@@ -31,7 +31,7 @@ export function CourseCreateFields({ title, description, color, error, onTitle, 
 
       <div className="lr-field">
         <span>{t('learn.courses.coverColor')}</span>
-        <div className="lr-fcols">
+        <div className="lr-fcols lr-fcols--chips">
           {COVER_COLORS.slice(0, 8).map((value, index) => (
             <button aria-label={t('learn.courses.coverColorN', { n: index + 1 })} aria-pressed={(color ?? 'purple') === value} className={`lr-ccb cover--${value}`} key={value} onClick={() => onColor(value)} type="button" />
           ))}

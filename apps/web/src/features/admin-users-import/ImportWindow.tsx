@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
+import { downloadCsvFile } from '../../shared/downloadCsv.js';
 import { LineIcon } from '../../shared/lineIcons.js';
-import { Button, Textarea } from '../../shared/ui.js';
+import { useOptionalSession } from '../../shared/session.js';
+import { Button } from '../../shared/ui.js';
 import { WindowFrame } from '../../shared/windowFrame.js';
+import { languageOf } from '../user-fields/model.js';
 import { useUserFieldViews } from '../user-fields/useUserFieldViews.js';
-import { importLimits, type ImportColumn } from './importFile.js';
+import { importLimits, templateRows, toCsv, type ImportColumn } from './importFile.js';
 import { ImportCounters, ImportRowsTable } from './PasteRows.js';
 import { useProblemText } from './useProblemText.js';
 import { useUsersImport } from './useUsersImport.js';
@@ -15,7 +18,9 @@ import { useUsersImport } from './useUsersImport.js';
  * and «Загрузить N». The same flow as the import page: the server checks and creates, each person gets an invitation.
  */
 export function ImportWindow({ organizationId, onClose, onDone }: { organizationId: string; onClose: () => void; onDone: (created: number) => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // The import page with the templates is the administrator's; the others take the template here.
+  const isAdmin = useOptionalSession()?.currentUser?.roles.includes('admin') ?? true;
   const [text, setText] = useState('');
   const file = useRef<HTMLInputElement>(null);
   const userFields = useUserFieldViews('users');
@@ -39,11 +44,15 @@ export function ImportWindow({ organizationId, onClose, onDone }: { organization
       title={t('people.import.title')}
       wide
     >
-      <p className="lr-msg">{t('people.import.text')}</p>
-      <Textarea label={t('people.import.data')} onChange={(event) => change(event.target.value)} placeholder={t('people.import.placeholder')} rows={6} value={text} />
+      <p className="lr-msg"><Trans components={{ b: <b /> }} i18nKey="people.import.text" /></p>
+      <div className="lr-field">
+        <label htmlFor="users-import-paste">{t('people.import.data')}</label>
+        <textarea className="lr-input import-t" id="users-import-paste" onChange={(event) => change(event.target.value)} placeholder={t('people.import.placeholder')} rows={6} value={text} />
+      </div>
       <div className="import-actions">
         <Button onClick={() => change(t('people.import.sample'))} size="sm" type="button" variant="secondary"><LineIcon name="layers" size={16} /> {t('people.import.pasteSample')}</Button>
         <Button onClick={() => file.current?.click()} size="sm" type="button" variant="secondary"><LineIcon name="upload" size={16} /> {t('people.import.chooseFile')}</Button>
+        {isAdmin ? null : <Button onClick={() => downloadCsvFile(`${t('usersImport.templateFile')}.csv`, toCsv(templateRows(languageOf(i18n.language), userFields.fields)))} size="sm" type="button" variant="secondary"><LineIcon name="download" size={16} /> {t('usersImport.templateCsv')}</Button>}
         <input accept=".xlsx,.csv" aria-label={t('people.import.chooseFile')} hidden onChange={(event) => { const chosen = event.target.files?.[0]; event.target.value = ''; if (chosen) { setText(''); void flow.readFile(chosen); } }} ref={file} type="file" />
       </div>
       {flow.failure ? <p className="lr-msg" role="alert"><LineIcon name="flag" size={16} /> {t(`usersImport.${flow.failure}`, { mb: importLimits.maxFileBytes / 1024 / 1024, rows: importLimits.maxRows })}</p> : null}

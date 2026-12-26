@@ -9,9 +9,9 @@ const en = {
   main: 'Main',
   portalTitle: 'User portal',
   portalName: 'My portal',
-  portalText: 'Personal area: my courses, progress, deadlines and certificates.',
+  portalText: 'Personal area: my courses, progress, deadlines and certificates',
   ownerTitle: 'Account owner',
-  ownerText: 'Has every right in every space, creates spaces and appoints their administrators.',
+  ownerText: 'Has every right in every space, creates spaces and appoints their administrators',
   rolesTitle: 'Assigned roles',
   rolesNote: 'Roles are assigned in the «Users» section.',
   noRoles: 'No roles are assigned.',
@@ -21,6 +21,7 @@ const en = {
   close: 'Close',
   viewOnly: 'Opens a read-only view of this person.',
   failed: 'Could not open it. Try again.',
+  roleText: { admin: 'Full control of the platform, settings and roles', manager: 'Reports and assignments for their departments', instructor: 'Courses, tasks and checking learners\' work', mentor: 'Support and feedback for new employees', learner: '' },
 };
 
 const ru: typeof en = {
@@ -33,9 +34,9 @@ const ru: typeof en = {
   main: 'Главная',
   portalTitle: 'Портал пользователя',
   portalName: 'Мой портал',
-  portalText: 'Личный кабинет: мои курсы, прогресс, сроки и сертификаты.',
+  portalText: 'Личный кабинет: мои курсы, прогресс, сроки и сертификаты',
   ownerTitle: 'Владелец аккаунта',
-  ownerText: 'Все права во всех пространствах. Создаёт пространства и назначает им администраторов.',
+  ownerText: 'Все права во всех пространствах. Создаёт пространства и назначает им администраторов',
   rolesTitle: 'Назначенные роли',
   rolesNote: 'Роли назначаются в разделе «Пользователи».',
   noRoles: 'Роли не назначены.',
@@ -45,6 +46,7 @@ const ru: typeof en = {
   close: 'Закрыть',
   viewOnly: 'Откроется просмотр глазами этого человека, только чтение.',
   failed: 'Не удалось открыть. Попробуйте ещё раз.',
+  roleText: { admin: 'Полное управление платформой, настройки и роли', manager: 'Отчёты и назначения по своим подразделениям', instructor: 'Курсы, задания и проверка работ учеников', mentor: 'Сопровождение и обратная связь новым сотрудникам', learner: '' },
 };
 
 const kk: typeof en = {
@@ -57,9 +59,9 @@ const kk: typeof en = {
   main: 'Басты',
   portalTitle: 'Пайдаланушы порталы',
   portalName: 'Менің порталым',
-  portalText: 'Жеке кабинет: курстарым, үлгерімім, мерзімдер және сертификаттар.',
+  portalText: 'Жеке кабинет: курстарым, үлгерімім, мерзімдер және сертификаттар',
   ownerTitle: 'Аккаунт иесі',
-  ownerText: 'Барлық кеңістіктегі барлық құқық. Кеңістіктерді құрады және әкімшілерін тағайындайды.',
+  ownerText: 'Барлық кеңістіктегі барлық құқық. Кеңістіктерді құрады және әкімшілерін тағайындайды',
   rolesTitle: 'Тағайындалған рөлдер',
   rolesNote: 'Рөлдер «Пайдаланушылар» бөлімінде тағайындалады.',
   noRoles: 'Рөлдер тағайындалмаған.',
@@ -69,6 +71,7 @@ const kk: typeof en = {
   close: 'Жабу',
   viewOnly: 'Осы адамның көзімен тек оқуға арналған көрініс ашылады.',
   failed: 'Ашу мүмкін болмады. Қайталап көріңіз.',
+  roleText: { admin: 'Платформаны, баптауларды және рөлдерді толық басқару', manager: 'Өз бөлімшелері бойынша есептер мен тағайындаулар', instructor: 'Курстар, тапсырмалар және оқушылардың жұмысын тексеру', mentor: 'Жаңа қызметкерлерді қолдау және кері байланыс', learner: '' },
 };
 
 const zh: typeof en = {
@@ -81,9 +84,9 @@ const zh: typeof en = {
   main: '主页',
   portalTitle: '用户门户',
   portalName: '我的门户',
-  portalText: '个人中心：我的课程、进度、期限和证书。',
+  portalText: '个人中心：我的课程、进度、期限和证书',
   ownerTitle: '账号所有者',
-  ownerText: '拥有所有空间的全部权限，可创建空间并指定管理员。',
+  ownerText: '拥有所有空间的全部权限，可创建空间并指定管理员',
   rolesTitle: '已分配的角色',
   rolesNote: '角色在“用户”栏目中分配。',
   noRoles: '尚未分配角色。',
@@ -93,6 +96,7 @@ const zh: typeof en = {
   close: '关闭',
   viewOnly: '将以只读方式打开此人的视图。',
   failed: '无法打开，请重试。',
+  roleText: { admin: '全面管理平台、设置和角色', manager: '本部门的报表和指派', instructor: '课程、任务和学员作业批改', mentor: '为新员工提供辅导和反馈', learner: '' },
 };
 
 export const accountResources = { en, ru, kk, zh };
