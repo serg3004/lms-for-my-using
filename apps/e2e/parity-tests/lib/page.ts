@@ -13,6 +13,15 @@ export async function openApp(page: Page, route: string) {
     guarded.add(page);
     page.on('dialog', (dialog) => void dialog.dismiss());
   }
+  await load(page, route);
+  // A screen drawn in a stand-in font is not the screen: when the font of the app did not arrive, the page is loaded once more.
+  if (!(await ownFontArrived(page))) await load(page, route);
+}
+
+const ownFontArrived = (page: Page) =>
+  page.evaluate(() => document.fonts.load('16px "Manrope Variable"', 'AaЖжӘқ').then((faces) => faces.length > 0, () => false));
+
+async function load(page: Page, route: string) {
   await page.goto(route);
   await page.waitForLoadState('networkidle').catch(() => undefined);
   await page.addStyleTag({ content: calm });

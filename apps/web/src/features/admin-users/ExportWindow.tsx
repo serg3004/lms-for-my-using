@@ -59,7 +59,7 @@ export function ExportWindow({ filters, fields, onClose }: { filters: AdminUsers
     >
       {failed ? <p className="lr-msg" role="alert">{t('userFields.exportFailed')}</p> : <>
         <p className="lr-msg">{users ? t('people.export.text', { rows: t('people.export.rows', { count: users.length }) }) : t('people.export.loading')}</p>
-        <textarea aria-label={t('people.export.area')} className="ds-input ds-textarea import-t" readOnly ref={area} rows={12} value={text} />
+        <textarea aria-busy={users === null} aria-label={t('people.export.area')} className="ds-input ds-textarea import-t" readOnly ref={area} rows={12} value={text} />
       </>}
     </WindowFrame>
   );

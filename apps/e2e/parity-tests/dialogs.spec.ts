@@ -22,6 +22,8 @@ async function open(page: Page, opener: Opener): Promise<string | null> {
   }
   await dialogOpen(page).waitFor({ state: 'visible', timeout: 3000 }).catch(() => undefined);
   if (!(await dialogOpen(page).isVisible().catch(() => false))) return 'окно не открылось';
+  // A window that reads its data after it opens marks itself busy: it is looked at only when the data is there.
+  await page.waitForFunction(() => !document.querySelector(':is([role=dialog], dialog[open]) :is([aria-busy="true"], .ui-state--loading)'), undefined, { timeout: 10_000 }).catch(() => undefined);
 
   return null;
 }

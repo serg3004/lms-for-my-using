@@ -47,7 +47,12 @@ export async function lookAtAllModes(page: Page, context: BrowserContext, screen
     const { where, ...found } = await lookAt(page, grid, screen, size, mode);
     // A run on another machine (CI) has no picture to look at: when a picture is clearly worse than the list says, the strips (top:squares) and the first words of the page tell what moved.
     if (found.distance !== undefined && where !== undefined && found.distance > knownDistance(`${prefix}/${size}/${mode}`) + 0.03) {
-      console.log(`[картинка] ${screen.id} ${size} ${mode}: ${found.distance}; полосы ${where}; текст: ${(await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').slice(0, 260)}`);
+      const seen = await page.evaluate(() => {
+        const box = document.querySelector('[role=dialog], dialog[open]')?.getBoundingClientRect();
+        const fonts = [...document.fonts].filter((face) => face.family.includes('Manrope')).map((face) => face.status);
+        return `шрифт: ${fonts.join(',')}; окно: ${box ? `${Math.round(box.width)}×${Math.round(box.height)}` : 'нет'}; текст: ${document.body.innerText.replace(/\s+/g, ' ').slice(0, 260)}`;
+      });
+      console.log(`[картинка] ${screen.id} ${size} ${mode}: ${found.distance}; полосы ${where}; ${seen}`);
     }
     settle(`${prefix}/${size}/${mode}`, found);
     background[mode] = await pageBackground(page);
