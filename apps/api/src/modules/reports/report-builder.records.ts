@@ -142,9 +142,12 @@ async function materialRecords(context: RecordContext): Promise<BuilderRecord[]>
   }));
 }
 
-export const RECORD_LOADERS: Record<BuilderDataset, (context: RecordContext) => Promise<BuilderRecord[]>> = {
-  assign: assignmentRecords,
-  results: resultRecords,
-  users: userRecords,
-  mats: materialRecords,
-};
+/** The records of the chosen data set. A switch, so that the name sent by a caller never picks what gets called. */
+export function loadRecords(dataset: BuilderDataset, context: RecordContext): Promise<BuilderRecord[]> {
+  switch (dataset) {
+    case 'assign': return assignmentRecords(context);
+    case 'results': return resultRecords(context);
+    case 'users': return userRecords(context);
+    case 'mats': return materialRecords(context);
+  }
+}

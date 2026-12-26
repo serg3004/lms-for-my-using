@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 
 import { currentTime } from '../../common/clock.js';
@@ -9,7 +9,7 @@ import { ManagerTeamScope } from '../manager-team-scope/public.js';
 import { OrganizationAccessScopeService } from '../organization-access-scope/public.js';
 import { builderConfigSchema, dashboardsSchema, type BuilderConfig, type Dashboards } from './analytics.schemas.js';
 import { CourseAnalyticsService } from './course-analytics.service.js';
-import { RECORD_LOADERS } from './report-builder.records.js';
+import { loadRecords } from './report-builder.records.js';
 import { buildReport } from './report-builder.js';
 import type { ReportLang } from './report-labels.js';
 
@@ -17,8 +17,6 @@ const DAY_MS = 86_400_000;
 /** The kind of a report saved in the builder; the library of ready reports never shows these. */
 export const BUILDER_KIND = 'builder';
 const EMPTY_BOARDS: Dashboards = { activeId: 'main', boards: [] };
-// A Map, so that the name of the data set sent by a caller can only ever pick one of the loaders.
-const LOADERS = new Map(Object.entries(RECORD_LOADERS));
 
 type Window = { from?: Date; to?: Date };
 
@@ -42,10 +40,8 @@ export class AnalyticsService {
   ) {}
 
   async build(actor: TeamScopeActor, config: BuilderConfig, lang: ReportLang) {
-    const loader = LOADERS.get(config.ds);
-    if (!loader) throw new BadRequestException('Unknown data set');
     return observeReport('report_builder', async () => {
-      const load = (window: Window) => loader({ prisma: this.prisma, analytics: this.analytics, orgAccessScope: this.orgAccessScope, actor, lang, ...window });
+      const load = (window: Window) => loadRecords(config.ds, { prisma: this.prisma, analytics: this.analytics, orgAccessScope: this.orgAccessScope, actor, lang, ...window });
       const input = { ds: config.ds, measure: config.measure, dim: config.dim, dim2: config.dim2, filterDim: config.filterDim, filterValue: config.filterValue };
       const windows = builderWindows(config);
       const report = buildReport(await load(windows.current), input);
