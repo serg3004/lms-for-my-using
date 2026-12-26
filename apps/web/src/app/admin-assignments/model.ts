@@ -60,7 +60,7 @@ export function findGroupLabel(groups: Group[], groupId: string | null, fallback
   return group ? group.name : groupId;
 }
 
-export function findDepartmentLabel(departments: Department[], departmentId: string | null, fallback: string): string {
+function findDepartmentLabel(departments: Department[], departmentId: string | null, fallback: string): string {
   if (!departmentId) return fallback;
   const department = departments.find((d) => d.id === departmentId);
   return department ? department.name : departmentId;

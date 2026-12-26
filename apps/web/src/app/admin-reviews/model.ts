@@ -2,7 +2,7 @@
 import type { ChecklistInstanceSummary } from '../../shared/api/types.js';
 
 type ReviewSource = 'work' | 'assessment' | 'checklist';
-export type ReviewKind = 'photo' | 'practical' | 'workplace_check' | 'answer' | 'checklist';
+type ReviewKind = 'photo' | 'practical' | 'workplace_check' | 'answer' | 'checklist';
 export type ReviewState = 'pending' | 'reviewed';
 
 export type AssessmentReviewAnswer = {

@@ -2237,17 +2237,9 @@ html .as-seg .as-seg__on { background: var(--color-surface); color: var(--color-
 .bi-key__field { flex: 1; min-width: 200px; font-family: monospace; }
 @media (max-width: 720px) { .hm-deadlines li { grid-template-columns: auto minmax(0, 1fr); } .hm-deadlines .rp-bars__track { display: none; } }
 
-/* ── Stage 27: icon tiles and the home page cards as in the reference ───── */
+/* ── Stage 27: icons and the home page cards as in the reference ─────────── */
 
 .line-icon { flex: none; }
-.icon-tile { display: inline-grid; place-items: center; flex: none; border-radius: 12px; }
-.icon-tile--violet { background: color-mix(in srgb, #7c5cff 14%, var(--color-surface)); color: #6d4df0; }
-.icon-tile--blue { background: color-mix(in srgb, #3b82f6 14%, var(--color-surface)); color: #2563eb; }
-.icon-tile--green { background: color-mix(in srgb, #22c55e 15%, var(--color-surface)); color: #16a34a; }
-.icon-tile--teal { background: color-mix(in srgb, #14b8a6 15%, var(--color-surface)); color: #0d9488; }
-.icon-tile--amber { background: color-mix(in srgb, #f59e0b 16%, var(--color-surface)); color: #d97706; }
-.icon-tile--red { background: color-mix(in srgb, #ef4444 14%, var(--color-surface)); color: #dc2626; }
-.icon-tile--pink { background: color-mix(in srgb, #ec4899 14%, var(--color-surface)); color: #db2777; }
 
 .hm-card, .rp-panel { border-radius: 18px; box-shadow: 0 1px 2px rgb(23 32 51 / 4%), 0 8px 24px rgb(23 32 51 / 4%); }
 .hm-attention li { padding: 12px 14px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface); }

@@ -2,7 +2,6 @@ import { z } from 'zod';
 
 /** Lesson types whose work a person sends for review. */
 export const WORK_KINDS = ['practical', 'photo', 'workplace_check'] as const;
-export type WorkKind = (typeof WORK_KINDS)[number];
 
 const safeText = z.string().trim().max(4000).refine((text) =>
   [...text].every((character) => {

@@ -11,7 +11,7 @@
 | `courses`, `lessons`, `course-materials`, `course-access`, `course-prerequisites`, `position-courses` | [`courses-lessons.md`](./courses-lessons.md) |
 | `progress`, `certificates`, `learner-dashboard` | [`learning-progress.md`](./learning-progress.md) |
 | `assessments`, `assessment-questions`, `assessment-attempts` | [`assessments.md`](./assessments.md) |
-| `assignments`, `assignment-rules`, `learning-targets` | [`assignments-targets.md`](./assignments-targets.md) |
+| `assignments`, `assignment-rules`, `learning-targets`, `work-submissions` | [`assignments-targets.md`](./assignments-targets.md) |
 | `notifications`, `outbox`, `background-jobs` | [`notifications-delivery.md`](./notifications-delivery.md) |
 | `departments`, `department-memberships`, `department-managers`, `positions`, `reporting-lines`, `manager`, `manager-team-scope`, `organization-access-scope`, `org-structure-admin`, `org-external-references`, `groups` | [`org-structure.md`](./org-structure.md) |
 | `users`, `memberships`, `user-fields`, `organizations`, `employee-card`, `accounts` | [`users-accounts.md`](./users-accounts.md) |

@@ -2,7 +2,7 @@
 
 > **Статус:** `CURRENT`. Короткий контракт: состояния, правила, ошибки, права. Маршруты и схемы: рантайм OpenAPI и контроллеры; поля: `apps/api/prisma/schema.prisma`. Карта моделей: [`DOMAIN_MODEL_MAP.md`](../DOMAIN_MODEL_MAP.md), раздел 6.
 
-**Модули:** `assignments`, `learning-targets`.
+**Модули:** `assignments`, `learning-targets`, `work-submissions`.
 **Код:** `assignments/assignments.controller.ts`, `learning-targets/learning-target-resolver.service.ts` (модуль без маршрутов: считает цели для других модулей).
 
 ## Состояния
@@ -10,6 +10,7 @@
 | Сущность | Состояния | Как меняются |
 | --- | --- | --- |
 | Назначение (`AssignmentStatus`) | `assigned`, `completed`, `cancelled` | создаётся `POST /assignments`; `PATCH /assignments/:id/status` ставит любое из трёх, порядка переходов нет |
+| Практическая работа (`WorkSubmissionStatus`) | `new`, `accepted`, `returned` | ученик отправляет (`new`); проверяющий засчитывает (`accepted`) или возвращает (`returned`) |
 
 ## Правила
 
@@ -32,8 +33,10 @@
 
 | Политика | Роли |
 | --- | --- |
-| `assignmentsRead` | admin, manager, instructor, learner |
+| `assignmentsRead` | admin, manager, instructor, mentor, learner |
 | `assignmentsCreate` (создание, смена статуса) | admin, manager, instructor |
+| `workSubmit` (отправка своей работы) | admin, manager, instructor, mentor, learner |
+| `workReview` (очередь, засчитать, вернуть) | admin, manager, instructor, mentor |
 
 Полная таблица: [`API_RBAC_MATRIX.md`](../API_RBAC_MATRIX.md).
 

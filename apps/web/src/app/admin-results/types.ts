@@ -11,7 +11,7 @@ export type Assignment = { id: string; userId: string | null; courseId: string; 
 export type Certificate = CertificateSummary;
 
 type ReportUser = { id: string; firstName: string; lastName: string; email: string };
-export type ReportProgress = Omit<Progress, 'courseId' | 'userId'> & { course: { id: string; title: string }; user: ReportUser };
+type ReportProgress = Omit<Progress, 'courseId' | 'userId'> & { course: { id: string; title: string }; user: ReportUser };
 export type OverdueAssignment = { fieldLabel?: string; id: string; dueAt: string; course: { id: string; title: string }; user: ReportUser | null; group: { id: string; name: string } | null };
 /** The report of the organization; only the administrator and the manager may read it. */
 export type ReportsSummary = { fieldColumn?: string; progress: ReportProgress[]; overdueAssignments: OverdueAssignment[] };

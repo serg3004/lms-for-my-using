@@ -7,7 +7,7 @@ export type AssignChoice = { courseId: string; target: AssignTarget; picked: Rea
 export const isActiveUser = (user: User) => user.status !== 'inactive' && user.status !== 'deactivated';
 
 /** The department and, with `nested`, everything under it. */
-export function departmentTree(departments: Department[], rootId: string, nested: boolean): Set<string> {
+function departmentTree(departments: Department[], rootId: string, nested: boolean): Set<string> {
   const ids = new Set([rootId]);
   if (!nested) return ids;
   for (let grown = true; grown;) {

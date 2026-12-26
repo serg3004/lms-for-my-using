@@ -78,8 +78,3 @@ export function LineIcon({ name, size = 20 }: { name: LineIconName; size?: numbe
     </svg>
   );
 }
-
-/** A soft coloured tile with an icon, as in the KPI cards and lists of the reference. */
-export function IconTile({ name, tone = 'violet', size = 40 }: { name: LineIconName; tone?: 'violet' | 'blue' | 'green' | 'amber' | 'red' | 'teal' | 'pink'; size?: number }) {
-  return <span aria-hidden="true" className={`icon-tile icon-tile--${tone}`} style={{ width: size, height: size }}><LineIcon name={name} size={Math.round(size * 0.5)} /></span>;
-}

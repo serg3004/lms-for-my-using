@@ -325,9 +325,6 @@
     },
     "issues": [
       ["exports", "apps/web/src/app/AdminChecklistSessionReportPage.tsx", "describeScoreFormula"],
-      ["exports", "apps/web/src/app/AdminResultsCertificatesPage.tsx", "downloadAssessmentResultsCsv"],
-      ["exports", "apps/web/src/app/AdminResultsCertificatesPage.tsx", "downloadAssessmentResultsXlsx"],
-      ["exports", "apps/web/src/app/AdminResultsCertificatesPage.tsx", "downloadResultsCsv"],
       ["exports", "apps/web/src/app/ChecklistTransfer.tsx", "TRANSFER_NOTE_MAX"],
       ["exports", "apps/web/src/app/CourseAnalyticsPages.tsx", "ADMIN_COURSE_ANALYTICS_PATH"],
       ["exports", "apps/web/src/app/CourseAnalyticsPages.tsx", "INSTRUCTOR_COURSE_ANALYTICS_PATH"],

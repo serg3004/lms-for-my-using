@@ -14,7 +14,7 @@ const tolerance = (screen: RefScreen) => (charts.has(screen.id) ? 0.05 : 0.03);
 // The text of the export window is the people of the database (who is there depends on what ran before), so it is not counted.
 // The colour of a person's circle follows their id, which the reference and the app make differently; in the account window the circles are large enough to count,
 // and in the windows of «Назначения» (28.5) there is little else in the window, so their circles count too.
-const syntheticAreas: Record<string, string[]> = { dashboard: ['.hd-chart__svg'], results: ['.hd-chart__svg'], badge: ['.badge-preview__qr'], team: ['.tw tbody'], 'dlg-acct': ['.ds-avatar'], 'dlg-assign': ['.ds-avatar'], 'dlg-due': ['.ds-avatar'], 'dlg-progress': ['.ds-avatar'], 'dlg-csv': ['.import-t'] };
+const syntheticAreas: Record<string, string[]> = { dashboard: ['.hd-chart__svg'], results: ['.hd-chart__svg'], badge: ['.badge-preview__qr'], team: ['.tw tbody'], 'dlg-acct': ['.ds-avatar'], 'dlg-assign': ['.ds-avatar'], 'dlg-due': ['.ds-avatar'], 'dlg-progress': ['.ds-avatar'], 'dlg-rvw': ['.rv-av'], 'dlg-csv': ['.import-t'] };
 // The app keeps its high-contrast theme's solid avatars (white letters at the strongest contrast); the reference keeps the colours there.
 const highContrastAreas: Record<string, string[]> = { assignments: ['.ds-avatar'], review: ['.rv-av'], users: ['.ds-avatar'], badge: ['.badge-preview .ds-avatar'], ucard: ['.person-banner .ds-avatar'] };
 
