@@ -13,7 +13,7 @@ for (const width of [375, 1440]) {
     } }));
     await page.goto('/admin/users');
     await page.getByRole('button', { name: 'Добавить пользователя' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Новый пользователь' });
+    const dialog = page.getByRole('dialog', { name: 'Добавить пользователя' });
     await expect(dialog.getByRole('radiogroup', { name: 'Роль' })).toBeVisible();
     const department = dialog.getByLabel('Подразделение', { exact: true });
     await expect(department).toBeEnabled();

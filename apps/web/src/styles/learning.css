@@ -346,9 +346,14 @@ select.lr-input { height: auto; min-height: 0; padding-right: 34px; appearance: 
   .lr-page .admin-topbar > .lib-select { width: 100%; }
   .lr-page--tasks .lib-toolbar > .lr-seg { width: 100%; margin-left: 0; }
   .split2 .lr-cb > .ds-button { width: 100%; }
-  /* The reference's buttons are lower than a finger: the look follows it, the area that answers a touch stays 44 px. */
+  /* The reference's buttons are lower than a finger: the look follows it, the area that answers a touch is at least 44 px. */
   .lr-page .admin-topbar > .td-actions > *, .lr-page > .admin-org-tabs > button, .lr-page .saved-views > button, .split2 .lr-cb > .ds-button { position: relative; min-height: 0; }
-  .lr-page .admin-topbar > .td-actions > *::after, .lr-page > .admin-org-tabs > button::after, .lr-page .saved-views > button::after, .split2 .lr-cb > .ds-button::after { content: ''; position: absolute; inset: -5px 0; }
+  .lr-page .admin-topbar > .td-actions > *::after, .lr-page > .admin-org-tabs > button::after, .lr-page .saved-views > button::after, .split2 .lr-cb > .ds-button::after { content: ''; position: absolute; inset: -6px 0; }
+}
+/* On the narrowest phones (narrower than the 390 px of the reference) the buttons themselves are 44 px high. */
+@media (max-width: 380px) {
+  .lr-page .admin-topbar > .td-actions > *, .lr-page > .admin-org-tabs > button, .lr-page .saved-views > button, .split2 .lr-cb > .ds-button { min-height: 44px; }
+  .lr-page .admin-topbar > .td-actions > *::after, .lr-page > .admin-org-tabs > button::after, .lr-page .saved-views > button::after, .split2 .lr-cb > .ds-button::after { content: none; }
 }
 .dept-cell { display: grid; line-height: 1.3; }
 .dept-cell small { color: var(--color-text-muted); font-size: 0.82rem; }
@@ -363,6 +368,7 @@ select.lr-input { height: auto; min-height: 0; padding-right: 34px; appearance: 
 .rolec b { font-weight: 700; }
 .rolec small { color: var(--color-text-muted); font-size: 0.76rem; line-height: 1.35; }
 .rolec.on { border-color: var(--color-primary); background: var(--color-accent-soft); box-shadow: 0 0 0 1px var(--color-primary); }
+.rolec.on small { color: color-mix(in srgb, var(--color-text-muted) 80%, var(--color-text)); }
 .rolec--admin { --rolec: #4f46e5; } .rolec--manager { --rolec: #0369a1; } .rolec--instructor { --rolec: #6d28d9; } .rolec--mentor { --rolec: #d97706; } .rolec--learner { --rolec: #067647; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { position: relative; min-height: 0; padding: 6px 13px; border: 1px solid var(--color-border-strong); border-radius: 999px; background: var(--color-surface); color: inherit; font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
