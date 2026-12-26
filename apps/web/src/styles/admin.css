@@ -2177,6 +2177,8 @@ html .as-seg .as-seg__on { background: var(--color-surface); color: var(--color-
 .sp-form { display: grid; gap: var(--space-3); min-width: 0; }
 @media (max-width: 720px) { .rp-kpi { grid-template-columns: 1fr; } .rp-dialog { padding: var(--space-3); } }
 .hm-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+/* «Отчёт» opens a window, so it is a button: it keeps the height of the links beside it. */
+.hm-actions > button.ds-button { min-height: 0; }
 .hm-muted { margin: 0; color: var(--color-text-muted); font-size: 13px; }
 .hm-steps, .hm-attention, .hm-deadlines, .hm-activity, .hm-system { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .hm-attention li, .hm-system li, .hm-activity li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
