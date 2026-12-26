@@ -62,7 +62,7 @@ html .admin-breadcrumbs { flex: 0 1 auto; min-width: 0; color: var(--color-text)
 /* The reference title of a screen is 20 px (the generic breadcrumb rule makes the current page 24 px). */
 html .admin-breadcrumbs [aria-current="page"] { font-size: inherit; letter-spacing: inherit; }
 /* One flex row as in the reference: the title, the workspace and the search share the lack of room; a long title goes to a second line. */
-@media (min-width: 861px) { html .admin-breadcrumbs { margin-right: auto; padding-right: 10px; } html .admin-breadcrumbs [aria-current="page"] { white-space: normal; } html .admin-topheader__actions { display: contents; } .admin-topheader__menu, html .admin-topheader .shell-profile { flex: none; } html .admin-topheader .lang-switcher__btn.theme-toggle { width: 38px; padding: 0; justify-content: center; } html .admin-topheader .shell-search svg { flex: none; width: 18px; height: 18px; } }
+@media (min-width: 861px) { html .admin-breadcrumbs { margin-right: auto; padding-right: 4px; } html .admin-breadcrumbs [aria-current="page"] { white-space: normal; } html .admin-topheader__actions { display: contents; } .admin-topheader__menu, html .admin-topheader .shell-profile { flex: none; } html .admin-topheader .lang-switcher__btn.theme-toggle { width: 38px; padding: 0; justify-content: center; } html .admin-topheader .shell-search svg { flex: none; width: 18px; height: 18px; } }
 html .admin-topheader__actions { gap: 10px; margin-left: auto; }
 .admin-breadcrumbs ol { display: block; }
 .admin-topheader .lang-switcher__btn,
