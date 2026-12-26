@@ -7,6 +7,7 @@ import { AssessmentFeedbackTemplatesController } from '../modules/assessments/as
 import { AssessmentImagesController } from '../modules/assessments/assessment-images.controller.js';
 import { StandaloneAssessmentsController } from '../modules/assessments/standalone-assessments.controller.js';
 import { AssessmentsController } from '../modules/assessments/assessments.controller.js';
+import { AssignmentProgressController } from '../modules/assignments/assignment-progress.controller.js';
 import { AssignmentsController } from '../modules/assignments/assignments.controller.js';
 import { AuditLogController } from '../modules/audit-log/audit-log.controller.js';
 import { ChangelogController } from '../modules/changelog/changelog.controller.js';
@@ -17,6 +18,7 @@ import { ChecklistPublicController } from '../modules/checklists/checklist-publi
 import { ChecklistsController } from '../modules/checklists/checklists.controller.js';
 import { CourseMaterialsController } from '../modules/course-materials/course-materials.controller.js';
 import { CourseCoverController } from '../modules/courses/course-cover.controller.js';
+import { WorkSubmissionsController } from '../modules/work-submissions/work-submissions.controller.js';
 import { CoursesController } from '../modules/courses/courses.controller.js';
 import { CustomRolesController } from '../modules/custom-roles/custom-roles.controller.js';
 import { MePermissionsController } from '../modules/custom-roles/me-permissions.controller.js';
@@ -78,6 +80,7 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'assessments/assessment-images.controller.ts', Controller: AssessmentImagesController },
   { file: 'assessments/assessments.controller.ts', Controller: AssessmentsController },
   { file: 'assessments/standalone-assessments.controller.ts', Controller: StandaloneAssessmentsController },
+  { file: 'assignments/assignment-progress.controller.ts', Controller: AssignmentProgressController },
   { file: 'assignments/assignments.controller.ts', Controller: AssignmentsController },
   { file: 'audit-log/audit-log.controller.ts', Controller: AuditLogController },
   { file: 'changelog/changelog.controller.ts', Controller: ChangelogController },
@@ -89,6 +92,7 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'course-materials/course-materials.controller.ts', Controller: CourseMaterialsController },
   { file: 'course-materials/material-malware-scan.controller.ts', Controller: MaterialMalwareScanController },
   { file: 'courses/course-cover.controller.ts', Controller: CourseCoverController },
+  { file: 'work-submissions/work-submissions.controller.ts', Controller: WorkSubmissionsController },
   { file: 'courses/courses.controller.ts', Controller: CoursesController },
   { file: 'custom-roles/custom-roles.controller.ts', Controller: CustomRolesController },
   { file: 'custom-roles/me-permissions.controller.ts', Controller: MePermissionsController },

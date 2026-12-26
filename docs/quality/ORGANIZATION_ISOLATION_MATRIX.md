@@ -89,6 +89,8 @@
 | `OpenApiController` | Описание API / API description / API сипаттамасы / API 说明 |
 | `OrgExternalReferencesController` | Внешние идентификаторы оргструктуры / Organization structure external references / Ұйым құрылымының сыртқы идентификаторлары / 组织结构外部引用 |
 | `OrgInsightsController` | Компетенции и снимки оргструктуры / Competencies and structure snapshots / Құзыреттер және құрылым көшірмелері / 能力与结构快照 |
+| `AssignmentProgressController` | Ручной ход назначения: назначение ищется только в организации из сессии / Manual assignment progress: the assignment is looked up only in the session organization / Тағайындау барысын қолмен енгізу: тағайындау тек сессиядағы ұйымнан ізделеді / 手动记录进度：只在会话组织内查找指派 |
+| `WorkSubmissionsController` | Практические работы: урок, работа и файл ищутся только в организации из сессии / Practical work: the lesson, submission and file are looked up only in the session organization / Практикалық жұмыстар: сабақ, жұмыс және файл тек сессиядағы ұйымнан ізделеді / 实践作业：课程、作业和文件只在会话组织内查找 |
 | `AssignmentRulesController` | Правила автоназначения курсов: все запросы по организации из сессии, подразделение, должность и курсы проверяются на принадлежность организации / Course auto-assignment rules: every query is scoped to the session organization, department, position and courses are checked to belong to it / Курстарды автоматты тағайындау ережелері: барлық сұраныс сессиядағы ұйыммен шектеледі / 课程自动分配规则：所有查询都限定在会话组织内 |
 | `OrgStructureAdminController` | Администрирование оргструктуры / Organization structure administration / Ұйым құрылымын басқару / 组织结构管理 |
 | `OrganizationsController` | Регистрация и настройки организаций / Organization registration and settings / Ұйымдарды тіркеу және баптау / 组织注册与配置 |

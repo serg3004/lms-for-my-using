@@ -17,9 +17,9 @@ describe('navigationPolicy', () => {
     expect(canAccessPath('/admin', { roles: ['learner'] })).toBe(false);
   });
 
-  it('28.2–28.4: opens the shared pages to the instructor and the mentor, and keeps the pages of the administrator closed', () => {
+  it('28.2–28.5: opens the shared pages to the instructor and the mentor, and keeps the pages of the administrator closed', () => {
     for (const role of ['instructor', 'mentor'] as const) {
-      for (const page of ['/admin', '/admin/bi', '/admin/courses', '/admin/users', '/admin/employee-card', '/admin/team', '/admin/badge']) {
+      for (const page of ['/admin', '/admin/bi', '/admin/courses', '/admin/users', '/admin/assignments', '/admin/results', '/admin/reviews', '/admin/employee-card', '/admin/team', '/admin/badge']) {
         expect(canAccessPath(page, { roles: [role] })).toBe(true);
       }
       expect(canAccessPath('/admin/users/import', { roles: [role] })).toBe(false);

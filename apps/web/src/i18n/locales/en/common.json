@@ -1046,16 +1046,16 @@
     },
     "reviews": {
       "tab": { "pending": "Waiting for review", "reviewed": "Reviewed" },
-      "source": { "all": "All sources", "assessment": "Test answer", "checklist": "Checklist", "assessmentPlural": "Test answers", "checklistPlural": "Checklists" },
+      "source": { "all": "All sources", "assessment": "Test answer", "checklist": "Checklist", "assessmentPlural": "Test answers", "checklistPlural": "Checklists", "workPlural": "Practical works" },
       "eyebrow": "Management",
       "title": "Review of works",
-      "subtitle": "Free-text test answers and submitted checklists that wait for your decision.",
+      "subtitle": "Practical tasks, photos and workplace checks that wait for your decision.",
       "loading": "Loading works to check...",
       "sessionExpired": "Your session expired. Sign in again.",
       "loadError": "Unable to load the works to check.",
       "tabsLabel": "Works to check",
       "searchLabel": "Search works",
-      "searchPlaceholder": "Learner, test or answer",
+      "searchPlaceholder": "Learner, course or text",
       "sourceLabel": "Source",
       "partial": "Some works are not shown: your role cannot see one of the sources.",
       "saved": "The score is saved. The learner will see it.",
@@ -1080,7 +1080,23 @@
       "commentLabel": "Comment to the learner",
       "commentPlaceholder": "What went well and what to improve",
       "cancel": "Cancel",
-      "save": "Save score"
+      "save": "Save score",
+      "kind": {
+        "photo": "Photo",
+        "practical": "Practical task",
+        "workplace_check": "Workplace check",
+        "answer": "Test answer",
+        "checklist": "Checklist"
+      },
+      "workTitle": "Check the work",
+      "accept": "Accept",
+      "accepted": "Accepted",
+      "returnedMark": "Sent back",
+      "workAccepted": "The work is accepted. The learner got a notification.",
+      "workReturned": "The work is sent back. The learner got a notification.",
+      "workError": "Unable to save the decision. Try again.",
+      "openFile": "Open the file “{{name}}”",
+      "noText": "The learner wrote nothing."
     },
     "assignmentsView": {
       "actionError": "The action failed. Try again.",
@@ -1154,7 +1170,74 @@
         "course": "By course",
         "list": "List"
       },
-      "viewLabel": "View"
+      "viewLabel": "View",
+      "allCourses": "All courses",
+      "reset": "Reset",
+      "progressButton": "Progress",
+      "selectPage": "Select all on this page",
+      "selectRow": "Select: {{name}}",
+      "clearSelection": "Clear selection",
+      "newFolder": "New folder",
+      "emptyHint": "Assign the first course to learners.",
+      "progressWindow": {
+        "title": "Record progress",
+        "course": "{{course}} · due {{date}}",
+        "share": "Course completed, %",
+        "hint": "At 100% the course is marked as completed.",
+        "score": "Final score",
+        "certificate": "Issue a certificate",
+        "saved": "Progress recorded",
+        "certified": "Course completed, certificate issued",
+        "certFailed": "Progress recorded, but the certificate could not be issued",
+        "scoreRange": "The score is a number from 0 to 100"
+      },
+      "dueWindow": {
+        "title": "Change due date",
+        "now": "{{course}} · now {{date}}",
+        "noDue": "{{course}} · no due date",
+        "quickLabel": "Add days",
+        "move": "Move",
+        "quick_one": "+{{count}} day",
+        "quick_other": "+{{count}} days",
+        "quick_few": "+{{count}} days",
+        "quick_many": "+{{count}} days"
+      },
+      "assignWindow": {
+        "title": "Assign a course",
+        "course": "Course",
+        "publishedOnly": "Only published courses can be assigned.",
+        "noCourses": "Publish at least one course first.",
+        "target": "Assign to",
+        "toUsers": "Learners",
+        "toGroup": "A group",
+        "toDepartment": "A department",
+        "learners": "Learners",
+        "search": "Search by name or email",
+        "nobody": "Nobody found.",
+        "pickShown": "Select shown",
+        "clear": "Clear selection",
+        "group": "Group",
+        "department": "Department",
+        "nested": "Including sub-departments",
+        "due": "Due date",
+        "notify": "Notify learners by email",
+        "summary": "Will be assigned: {{n}}.",
+        "skipped": "Already assigned, skipped: {{n}}",
+        "summaryEmpty": "Nobody is chosen yet.",
+        "assign": "Assign",
+        "assignN": "Assign · {{n}}",
+        "done": "Assigned: {{n}}",
+        "failed": "The course could not be assigned. It may already be assigned.",
+        "duePast": "The due date cannot be in the past"
+      },
+      "overdueDays_one": "{{count}} day overdue",
+      "overdueDays_other": "{{count}} days overdue",
+      "inDays_one": "in {{count}} day",
+      "inDays_other": "in {{count}} days",
+      "overdueDays_few": "{{count}} days overdue",
+      "overdueDays_many": "{{count}} days overdue",
+      "inDays_few": "in {{count}} days",
+      "inDays_many": "in {{count}} days"
     },
     "resultsView": {
       "assessmentReport": "Assessment results",
@@ -1170,25 +1253,29 @@
         "test": "Test",
         "validUntil": "Valid until"
       },
-      "histogramHint": "All attempts of all tests. Red: below the passing score of 70%.",
+      "histogramHint": "All attempts of all tests",
       "histogramTitle": "Score distribution",
       "needHelpEmpty": "All latest attempts are passed.",
-      "needHelpHint": "The latest attempt is not passed.",
-      "needHelpLine": "failed attempts: {{failed}}, last score {{score}}%",
+      "needHelpHint": "The latest attempt is not passed",
+      "needHelpLine": "failed attempts: {{failed}} · last score {{score}}%",
       "needHelpTitle": "Needs help",
       "noCertificates": "No certificates have been issued yet.",
       "noExpiry": "No expiry",
       "noOpenAssignment": "The learner has no open assignment of this course to remind about.",
       "noOverdue": "There are no overdue assignments.",
       "overdueReport": "Overdue assignments",
-      "passingScore": "passing score {{score}}%",
+      "passingScore": "pass mark {{score}}%",
       "progressReport": "Learner progress",
       "remind": "Remind",
       "remindError": "Could not send the reminder.",
       "reminded": "Reminder sent.",
       "showAttempts": "Attempts",
       "stats": {
-        "overdue": "Overdue assignments"
+        "overdue": "Overdue assignments",
+        "attempts": "Test attempts",
+        "average": "Average score",
+        "firstTry": "Passed on the first try",
+        "certificates": "Certificates issued"
       },
       "tab": {
         "attempts": "Attempts",
@@ -1197,7 +1284,44 @@
         "overview": "Overview"
       },
       "tabsLabel": "Results sections",
-      "testsTitle": "Tests"
+      "testsTitle": "Tests",
+      "histogramNote": "Scores below 70% are red.",
+      "trendTitle": "Average score over 90 days",
+      "trendSeries": "Average score",
+      "attempts": {
+        "search": "Find a learner",
+        "allTests": "All tests",
+        "all": "All",
+        "passed": "Passed",
+        "failed": "Failed",
+        "resultLabel": "Result",
+        "reset": "Reset",
+        "time": "Time",
+        "minutes": "{{count}} min",
+        "empty": "No attempts found",
+        "emptyHint": "Change the filters."
+      },
+      "courses": {
+        "assigned": "Assigned",
+        "done": "Completed",
+        "overdue": "Overdue",
+        "average": "Average score",
+        "open": "Open course",
+        "empty": "No course is assigned yet."
+      },
+      "certs": {
+        "search": "Learner, course or number",
+        "searchLabel": "Search certificates",
+        "number": "Number",
+        "open": "Open",
+        "copy": "Copy the number",
+        "copied": "Number copied",
+        "copyFailed": "Could not copy the number.",
+        "revoke": "Revoke certificate",
+        "revokeTitle": "Revoke the certificate?",
+        "revokeMessage": "Certificate {{number}} of “{{name}}” stops being valid."
+      },
+      "trendEmpty": "There are no finished attempts yet."
     },
     "assignmentRules": {
       "title": "Auto-assignment",
@@ -2243,12 +2367,12 @@
     },
     "assignments": {
       "createMenu": { "assignment": "Assignment" },
-      "eyebrow": "Required learning",
+      "eyebrow": "Learning",
       "sessionExpired": "Your session expired. Sign in again.",
       "loadError": "Unable to load assignment management data.",
       "loading": "Loading assignment management...",
       "title": "Assignments",
-      "subtitle": "Assign courses to learners and track completion.",
+      "subtitle": "Who has which course, until when, and how it is going.",
       "stats": {
         "active": "Active assignments",
         "dueWeek": "Due this week",
@@ -2309,7 +2433,7 @@
       "loadError": "Unable to load results dashboard.",
       "loading": "Loading results dashboard...",
       "title": "Results",
-      "subtitle": "Review learner progress, assessment results, and issue certificates.",
+      "subtitle": "How learners pass tests, take courses and get certificates.",
       "stats": {
         "avgCompletion": "Avg. completion",
         "avgScore": "Avg. score",
@@ -2325,7 +2449,7 @@
       "issueError": "Unable to issue certificate.",
       "issuing": "Issuing...",
       "issue": "Issue certificate",
-      "export": "Export CSV",
+      "export": "Export",
       "exportCsv": "Export CSV",
       "exportXlsx": "Export Excel",
       "assessmentResultsTitle": "Assessment results",
@@ -4140,7 +4264,22 @@
     "videoSubtitles": "Subtitles available",
     "progressTitle": "Course progress",
     "contentsTitle": "Contents",
-    "previousLesson": "← Previous"
+    "previousLesson": "← Previous",
+    "work": {
+      "title": "Practical work",
+      "hint": "Attach a photo or a report to send the work for review",
+      "textLabel": "What has been done (optional)",
+      "attach": "Attach a file",
+      "sendText": "Send without a file",
+      "waiting": "The work is sent and waits for review.",
+      "accepted": "The work is accepted.",
+      "returned": "The work is sent back for rework. Send it again.",
+      "score": "Score: {{score}}",
+      "fileSent": "The file is attached and sent for review",
+      "textSent": "The work is sent for review",
+      "failed": "Unable to send the work. Check the file and try again.",
+      "loadError": "Unable to load your work."
+    }
   },
   "longreadAccess": {
     "title": "Manage access",
@@ -5255,6 +5394,22 @@
       "checklist_instance_transferred": {
         "title": "A check was handed over to you",
         "message": "A colleague handed an unfinished check over to you. Open it to continue."
+      },
+      "assignment_new": {
+        "title": "New course assigned",
+        "message": "The course \"{{courseTitle}}\" has been assigned to you."
+      },
+      "work_submitted": {
+        "title": "Work to review",
+        "message": "{{learnerName}}: work for the course \"{{courseTitle}}\" is waiting for review."
+      },
+      "work_accepted": {
+        "title": "Work accepted",
+        "message": "Your work for the course \"{{courseTitle}}\" has been accepted."
+      },
+      "work_returned": {
+        "title": "Work sent back",
+        "message": "Your work for the course \"{{courseTitle}}\" was sent back for rework."
       }
     },
     "centerTitle": "Notification Center",
@@ -5767,7 +5922,12 @@
     "cancel": "Cancel",
     "saving": "Saving…",
     "requiredMark": "*",
-    "selectedCount": "Selected: {{count}}"
+    "selectedCount": "Selected: {{count}}",
+    "pager": {
+      "range": "{{from}}–{{to}} of {{total}}",
+      "prev": "Back",
+      "next": "Next"
+    }
   },
   "longreadMotion": {
     "title": "Animations",
@@ -7837,7 +7997,7 @@
       "tree": "Assignment folders",
       "contents": "Folders: {{folders}}, assignments: {{items}}",
       "unfile": "Assignments are not deleted; they move to the root: {{count}} ({{names}}).",
-      "selectAll": "Select all assignments and folders",
+      "selectAll": "Select all on this page",
       "selectItem": "Select assignment \"{{title}}\""
     },
     "lesson": {

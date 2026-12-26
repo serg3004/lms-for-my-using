@@ -1,7 +1,8 @@
-// Stage 27.11: one list of works to check from two sources: free-text test answers and submitted checklists.
+// Stage 27.11 and 28.5: one list of works to check from three sources: practical work of lessons, free-text test answers and submitted checklists.
 import type { ChecklistInstanceSummary } from '../../shared/api/types.js';
 
-type ReviewSource = 'assessment' | 'checklist';
+type ReviewSource = 'work' | 'assessment' | 'checklist';
+type ReviewKind = 'photo' | 'practical' | 'workplace_check' | 'answer' | 'checklist';
 export type ReviewState = 'pending' | 'reviewed';
 
 export type AssessmentReviewAnswer = {
@@ -20,11 +21,33 @@ export type AssessmentReviewAnswer = {
   reviewedAt?: string;
 };
 
+export type WorkItem = {
+  id: string;
+  kind: 'photo' | 'practical' | 'workplace_check';
+  text: string | null;
+  fileName: string | null;
+  status: 'new' | 'accepted' | 'returned';
+  score: number | null;
+  comment: string | null;
+  submittedAt: string;
+  createdAt: string;
+  reviewedAt: string | null;
+  course: { title: string };
+  user: { firstName: string; lastName: string; email: string };
+};
+
 export type ReviewRow = {
   key: string;
   source: ReviewSource;
+  kind: ReviewKind;
   id: string;
   person: string;
+  /** For the initials of the circle. */
+  initials?: { first: string; last: string };
+  /** The place in the queue: practical works keep the order they arrived in, the others go by their date. */
+  order?: string;
+  fileName?: string;
+  decision?: 'accepted' | 'returned';
   title: string;
   subtitle: string;
   text: string;
@@ -50,6 +73,7 @@ export function assessmentRows(answers: AssessmentReviewAnswer[], state: ReviewS
   return answers.map((answer) => ({
     key: `assessment:${answer.id}`,
     source: 'assessment',
+    kind: 'answer',
     id: answer.id,
     person: fullName(answer.employee),
     title: answer.assessment,
@@ -74,6 +98,7 @@ export function checklistRows(
   return instances.map((instance) => ({
     key: `checklist:${instance.id}`,
     source: 'checklist',
+    kind: 'checklist',
     id: instance.id,
     person: instance.isGuest ? (instance.guestName?.trim() || guestLabel) : (names.get(instance.userId) ?? ''),
     title: instance.checklist?.title ?? '',
@@ -87,10 +112,35 @@ export function checklistRows(
   }));
 }
 
+export function workRows(items: WorkItem[], state: ReviewState): ReviewRow[] {
+  return items.map((work) => ({
+    key: `work:${work.id}`,
+    source: 'work',
+    kind: work.kind,
+    id: work.id,
+    // «Фамилия Имя», as in the reference.
+    person: [work.user.lastName, work.user.firstName].filter(Boolean).join(' ') || work.user.email,
+    initials: { first: work.user.firstName, last: work.user.lastName },
+    title: work.course.title,
+    subtitle: '',
+    text: work.text ?? '',
+    at: work.submittedAt,
+    order: state === 'reviewed' ? (work.reviewedAt ?? work.createdAt) : work.createdAt,
+    state,
+    canReview: state === 'pending',
+    maxScore: 100,
+    score: work.score ?? undefined,
+    comment: work.comment ?? undefined,
+    fileName: work.fileName ?? undefined,
+    decision: work.status === 'new' ? undefined : work.status,
+  }));
+}
+
 /** Oldest waiting work first (it has waited longest); reviewed works newest first. */
 export function sortReviewRows(rows: ReviewRow[], state: ReviewState): ReviewRow[] {
   const sign = state === 'pending' ? 1 : -1;
-  return [...rows].sort((a, b) => sign * (Date.parse(a.at) - Date.parse(b.at)) || a.key.localeCompare(b.key));
+  const place = (row: ReviewRow) => Date.parse(row.order ?? row.at);
+  return [...rows].sort((a, b) => sign * (place(a) - place(b)) || a.key.localeCompare(b.key));
 }
 
 export function filterReviewRows(rows: ReviewRow[], filters: ReviewFilters): ReviewRow[] {

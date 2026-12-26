@@ -2,7 +2,7 @@
 
 > **Статус:** `CURRENT`. Короткий контракт: состояния, правила, ошибки, права. Маршруты и схемы: рантайм OpenAPI и контроллеры; поля: `apps/api/prisma/schema.prisma`. Карта моделей: [`DOMAIN_MODEL_MAP.md`](../DOMAIN_MODEL_MAP.md), раздел 6.
 
-**Модули:** `assignments`, `learning-targets`.
+**Модули:** `assignments`, `learning-targets`, `work-submissions`.
 **Код:** `assignments/assignments.controller.ts`, `learning-targets/learning-target-resolver.service.ts` (модуль без маршрутов: считает цели для других модулей).
 
 ## Состояния
@@ -10,6 +10,7 @@
 | Сущность | Состояния | Как меняются |
 | --- | --- | --- |
 | Назначение (`AssignmentStatus`) | `assigned`, `completed`, `cancelled` | создаётся `POST /assignments`; `PATCH /assignments/:id/status` ставит любое из трёх, порядка переходов нет |
+| Практическая работа (`WorkSubmissionStatus`) | `new`, `accepted`, `returned` | ученик отправляет (`new`); проверяющий засчитывает (`accepted`) или возвращает (`returned`) |
 
 ## Правила
 
@@ -32,8 +33,10 @@
 
 | Политика | Роли |
 | --- | --- |
-| `assignmentsRead` | admin, manager, instructor, learner |
+| `assignmentsRead` | admin, manager, instructor, mentor, learner |
 | `assignmentsCreate` (создание, смена статуса) | admin, manager, instructor |
+| `workSubmit` (отправка своей работы) | admin, manager, instructor, mentor, learner |
+| `workReview` (очередь, засчитать, вернуть) | admin, manager, instructor, mentor |
 
 Полная таблица: [`API_RBAC_MATRIX.md`](../API_RBAC_MATRIX.md).
 
@@ -53,6 +56,13 @@
 - Удаление: `DELETE /assignments/{id}` — мягкое (`deletedAt`), аудит `assignment.deleted`; результаты тестов остаются.
 - Список назначений теперь отдаёт `source` (`manual`, `rule`, `recert`, `competency`); в отчёте по сертификатам есть `validUntil`.
 - Экраны: «Назначения» (плитки статусов, фильтры и сохранённые виды, виды «Список/Календарь/По курсам», действия строки и массовые действия, экспорт CSV), «Результаты» (вкладки «Обзор/Попытки/Курсы/Сертификаты», блок «Нужна помощь», окно «Выдать сертификат»). Права как у создания назначений.
+
+## Прогресс вручную, уведомление и проверка работ (этап 28.5)
+
+- `POST /assignments` принимает `notify: true`: получатели (человек, члены группы или сотрудники подразделения) получают уведомление `assignment_new`, а при настроенной почте ещё и письмо. Сбой письма назначение не отменяет.
+- `PATCH /assignments/{id}/progress` с `percent` (0–100) и `score` (0–100, по желанию) записывает прогресс вручную, только для личного назначения (для группы и подразделения 409). 100 закрывает назначение и отмечает курс пройденным, меньше 100 открывает его снова; пройденные уроки не меняются. Права как у создания назначений, аудит `assignment.progress_recorded`.
+- Практические работы (`WorkSubmission`): уроки типов `practical`, `photo`, `workplace_check`. Ученик отправляет файл и/или текст (`POST /work-submissions`, multipart) и видит свой статус (`GET /work-submissions/mine?lessonId=`). Проверяющий видит очередь (`GET /work-submissions?status=pending|reviewed`), засчитывает (`POST /work-submissions/{id}/accept`, балл и комментарий) или возвращает (`/return`); файл отдаётся `GET /work-submissions/{id}/file`. Файлы лежат в объектном хранилище под `work-submissions/`.
+- Наставник открывает «Назначения», «Результаты» и «Проверку работ» (результаты тестов и попытки только на чтение). `GET /certificates?view=staff` отдаёт сотруднику сертификаты его области (инструктору по своим курсам, наставнику все).
 
 ## Связанное
 

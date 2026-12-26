@@ -65,7 +65,7 @@ test('S-40..S-42: assignments list, calendar, due date, reminder, delete; result
   const dialog = page.locator('dialog[open]');
   const future = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
   await dialog.locator('input[type="date"]').fill(future);
-  await dialog.getByRole('button', { name: 'Сохранить' }).click();
+  await dialog.getByRole('button', { name: 'Перенести', exact: true }).click();
   await expect(dialog).not.toBeVisible();
   const moved = await (await request.get(`${API}/assignments?userId=${user.id}&pageSize=10`, { headers })).json();
   const item = ((moved.data ?? moved).items as Array<{ id: string; dueAt: string | null }>).find((entry) => entry.id === created.id);

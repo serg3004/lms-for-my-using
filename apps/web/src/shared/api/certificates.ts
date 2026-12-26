@@ -15,7 +15,7 @@ export function getCertificatePdfPath(certificateId: string) {
   return `/api/v1${getCertificatePath(certificateId)}/pdf`;
 }
 
-export type CertificateListParams = { page?: number; pageSize?: number; standing?: 'valid' | 'soon' | 'expired'; q?: string };
+export type CertificateListParams = { page?: number; pageSize?: number; standing?: 'valid' | 'soon' | 'expired'; q?: string; /** Stage 28.5: the results page asks for the certificates an instructor or a mentor may see. */ view?: 'staff' };
 
 export function listCertificates(params?: CertificateListParams) {
   const entries = Object.entries(params ?? {}).filter(([, value]) => value !== undefined && value !== '');

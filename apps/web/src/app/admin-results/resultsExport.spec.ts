@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatNullableDate } from '../shared/formatDate.js';
+import { formatNullableDate } from '../../shared/formatDate.js';
 
 import {
   buildAssessmentResultsExportRows,
@@ -10,13 +10,13 @@ import {
   findUserLabel,
   progressPercent,
   serializeCsv,
-} from './AdminResultsCertificatesPage.js';
+} from './resultsExport.js';
 
 const courses = [{ id: 'course-1', organizationId: 'org-1', title: 'Safety training' }];
 const users = [{ id: 'user-1', email: 'ann@example.com', name: 'Ann' }, { id: 'user-2', email: 'bob@example.com', name: null }];
 const t = ((key: string, fallback?: string) => fallback ?? key) as never;
 
-describe('AdminResultsCertificatesPage helpers', () => {
+describe('results export helpers', () => {
   it('finds a course title by id', () => {
     expect(findCourseTitle(courses, 'course-1')).toBe('Safety training');
   });

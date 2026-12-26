@@ -1,7 +1,7 @@
 import { createHash, scryptSync } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
-import { adminNotifications, joinDates, progressRows } from './mockup-demo-learning.mjs';
+import { adminNotifications, joinDates, progressRows, workRows } from './mockup-demo-learning.mjs';
 
 // Demo dataset that repeats the data of the admin mockup (stage 26, PR 646).
 // It lives in its OWN organization so it never touches the working data or the
@@ -252,17 +252,22 @@ export async function seedMockupDemo(prisma) {
 
   // Assignments
   await prisma.assignment.createMany({
-    data: data.assignments.map((a) => ({
+    data: data.assignments.map((a, index) => ({
       id: demoId('assignment', a.id),
       organizationId: org,
       courseId: demoId('course', a.course),
       userId: demoId('user', a.user),
       status: ASSIGNMENT_STATUS[a.status] ?? 'assigned',
-      dueAt: at(a.due),
+      // Assignments due on the same day are listed in the reference's order: a second apart, the date stays.
+      dueAt: a.due ? new Date(at(a.due).getTime() + index * 1000) : null,
       createdAt: at(a.createdAt),
+      // The share the reference shows for a course that is not finished: the app keeps it as recorded progress.
+      progressPercent: a.status === 'progress' || a.status === 'overdue' ? a.progress : null,
     })),
     skipDuplicates: true,
   });
+  // «Проверка работ»: the queue and the reviewed works of the reference
+  await prisma.workSubmission.createMany({ data: workRows(data, demoId, org, admin), skipDuplicates: true });
   await prisma.progress.createMany({ data: progressRows(data, demoId, org), skipDuplicates: true });
   await prisma.notification.createMany({ data: adminNotifications(data, demoId, org, admin), skipDuplicates: true });
 
@@ -369,5 +374,6 @@ export function mockupDemoCounts() {
     assessments: d.tests.length,
     attempts: d.results.length,
     certificates: d.certificates.length,
+    workSubmissions: workRows(d, demoId, '', '').length,
   };
 }

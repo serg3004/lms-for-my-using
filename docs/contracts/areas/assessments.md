@@ -39,13 +39,13 @@
 
 | Политика | Роли |
 | --- | --- |
-| `assessmentsRead` (список, открыть тест, просмотр) | admin, manager, instructor, learner |
+| `assessmentsRead` (список, открыть тест, просмотр) | admin, manager, instructor, mentor, learner |
 | `assessmentsCreate` (создание, правка, папки, размещения) | admin, instructor |
 | `assessmentQuestionsRead`, `assessmentAnswerOptionsRead` | admin, manager, instructor |
 | `assessmentQuestionsCreate`, `assessmentAnswerOptionsCreate` | admin, instructor |
 | `assessmentAttemptsCreate` (попытка) | admin, manager, instructor, learner |
 | `assessmentAttemptResultsRead` | admin, manager, instructor, learner |
-| `assessmentAttemptsRead` (результаты и аналитика) | admin, manager, instructor |
+| `assessmentAttemptsRead` (результаты и аналитика; наставник только читает) | admin, manager, instructor, mentor |
 | `assessmentAnswerReview` | admin, instructor, manager, mentor, learner |
 
 Инструктор дополнительно ограничен своими курсами; слушатель видит только свои результаты. Размещения и назначения вне курса проверяют право на тест внутри сервиса. Полная таблица: [`API_RBAC_MATRIX.md`](../API_RBAC_MATRIX.md).

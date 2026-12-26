@@ -134,7 +134,7 @@ export function AdminCoursesPage() {
   const courseMenu = (course: AdminCourseSummary) => (
     <MoreMenu label={t('admin.courses.cardActions', 'Actions: {{title}}', { title: course.title })}>
       <button onClick={() => setDrawerId(course.id)} role="menuitem" type="button">{t('learn.courses.menuOpen')}</button>
-      {rights.assign ? <button onClick={() => window.location.assign('/admin/assignments')} role="menuitem" type="button">{t('learn.courses.menuAssign')}</button> : null}
+      {rights.assign ? <button onClick={() => window.location.assign(`/admin/assignments?new=1&course=${course.id}`)} role="menuitem" type="button">{t('learn.courses.menuAssign')}</button> : null}
       {rights.author ? <>
       <button onClick={() => window.location.assign(`/admin/courses/${course.id}`)} role="menuitem" type="button">{t('common.edit', 'Edit')}</button>
       <button onClick={() => setInstructorsCourse(course)} role="menuitem" type="button">{t('admin.courses.instructors', 'Instructors')}</button>

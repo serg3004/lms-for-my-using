@@ -16,6 +16,7 @@ import { listProgress } from '../shared/api/progress.js';
 import type { CourseSummary } from '../shared/api/types.js';
 import { getLessonHref, getCourseHref } from '../shared/learnerRoutes.js';
 import { ProgressBar, PageState } from '../shared/ui.js';
+import { WorkSubmissionPanel } from '../features/work-submission/WorkSubmissionPanel.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 
 const LongreadLessonReader = lazy(() => import('../features/longread-reader/LongreadLessonReader.js'));
@@ -203,14 +204,13 @@ export function LearnerLessonDetailPage({ lessonId }: { lessonId: string }) {
             </p>
           ) : null}
 
-          {/* Error */}
+          <WorkSubmissionPanel lesson={lesson} />
           {completionState.status === 'error' ? (
             <p style={{ margin: '0 0 12px', fontSize: '13px', color: 'var(--color-danger)' }} role="alert">
               {completionState.message}
             </p>
           ) : null}
 
-          {/* Action row */}
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
             {previousLesson ? (
               <a

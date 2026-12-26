@@ -1222,3 +1222,7 @@ Apply `20261223100000_security_policy` before deploying the API. It adds columns
 ## Course cover picture migration (stage 28.4)
 
 Apply `20261225130000_course_cover_image` before deploying the API. It only adds three nullable columns to `courses` (`cover_object_key`, `cover_mime_type`, `cover_updated_at`); no row is rewritten. On application rollback keep the columns: the previous API ignores them, and the pictures stay in object storage under `course-covers/` and show again after the next deploy.
+
+## Practical work and hand-recorded progress migrations (stage 28.5)
+
+Apply `20261226100000_work_submissions` and `20261226100100_assignment_progress_percent` before deploying the API, in this order. The first creates the empty table `work_submissions` with its indexes and foreign keys, the second adds one nullable column `assignments.progress_percent`; no existing row is rewritten. On application rollback keep the table and the column: the previous API ignores them, and attached files stay in object storage under `work-submissions/`.

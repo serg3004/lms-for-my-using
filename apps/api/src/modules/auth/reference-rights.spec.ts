@@ -26,10 +26,10 @@ const rights: Record<string, Row> = {
   'user.status': { policy: 'usersDeactivate', reference: R('admin'), app: R('admin manager'), why: 'the manager blocks and returns people of the team' },
   'user.delete': { policy: 'usersDeactivate', reference: R('admin'), app: R('admin manager'), why: 'archiving a person uses the same policy as blocking' },
   'user.import': { policy: 'usersImport', reference: R('admin'), app: R('admin manager'), why: 'the manager imports within the department' },
-  'assign.view': { policy: 'assignmentsRead', reference: R('admin manager instructor mentor'), app: R('admin manager instructor learner'), why: 'the learner sees own assignments; mentor has no assignment list' },
+  'assign.view': { policy: 'assignmentsRead', reference: R('admin manager instructor mentor'), app: R('admin manager instructor mentor learner'), why: 'the learner sees own assignments' },
   'assign.edit': { policy: 'assignmentsCreate', reference: R('admin manager mentor'), app: R('admin manager instructor'), why: 'the instructor assigns own courses; mentor assigns checklists, not courses' },
   'assign.cancel': { policy: 'assignmentsCreate', reference: R('admin manager'), app: R('admin manager instructor'), why: 'same policy as assigning' },
-  'res.view': { policy: 'courseAnalyticsRead', reference: R('admin manager instructor mentor'), app: R('admin manager instructor'), why: 'mentor sees checklist results, not course results' },
+  'res.view': { policy: 'assessmentAttemptsRead', reference: R('admin manager instructor mentor') },
   'res.export': { policy: 'reportsRead', reference: R('admin manager') },
   'res.cert': { policy: 'certificatesCreate', reference: R('admin manager'), app: R('admin manager instructor'), why: 'the instructor issues certificates for own courses' },
   'an.build': { policy: 'courseAnalyticsRead', reference: R('admin manager instructor') },
@@ -57,7 +57,7 @@ describe('rights of the admin reference against API policies (27.2)', () => {
 
   it('every difference from the reference has a reason', () => {
     const differences = Object.entries(rights).filter(([, row]) => row.app);
-    expect(differences).toHaveLength(10);
+    expect(differences).toHaveLength(9);
     for (const [, row] of differences) {
       expect(row.why).toBeTruthy();
       expect([...row.app!].sort()).not.toEqual([...row.reference].sort());

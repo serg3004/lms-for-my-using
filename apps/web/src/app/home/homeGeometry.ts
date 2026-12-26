@@ -44,7 +44,13 @@ export function chartTop(lines: readonly ChartLine[]): number {
 
 export const CHART_BOX = { width: CHART.width, height: CHART.height, top: CHART.top, bottom: CHART.height - CHART.bottom, left: CHART.left, right: CHART.width - CHART.right } as const;
 
-export const chartX = (index: number, count: number) => CHART.left + (index / Math.max(1, count - 1)) * (CHART.width - CHART.left - CHART.right);
+/** A chart is never stretched more than this; a wider card gets a longer box instead, so the figures stay readable on a wide monitor. */
+const MAX_SCALE = 1.6;
+
+/** The width of the chart box for a card `shown` pixels wide. */
+export const chartWidth = (shown: number) => Math.max(CHART.width, Math.round(shown / MAX_SCALE));
+
+export const chartX = (index: number, count: number, width: number = CHART.width) => CHART.left + (index / Math.max(1, count - 1)) * (width - CHART.left - CHART.right);
 export const chartY = (value: number, top: number) => CHART.top + (1 - value / top) * (CHART.height - CHART.top - CHART.bottom);
 
 /** The horizontal grid: five lines from the bottom (0) to the top of the scale. */
@@ -58,10 +64,10 @@ export function chartLabelIndexes(count: number): number[] {
   return Array.from({ length: count }, (_, index) => index).filter((index) => index % step === 0 || index === count - 1);
 }
 
-export function chartPaths(values: readonly number[], top: number): { line: string; area: string } {
+export function chartPaths(values: readonly number[], top: number, width: number = CHART.width): { line: string; area: string } {
   const count = values.length;
-  const line = values.map((value, index) => `${index ? 'L' : 'M'}${fixed(chartX(index, count))} ${fixed(chartY(value, top))}`).join('');
-  return { line, area: `${line}L${chartX(count - 1, count)} ${CHART.height - CHART.bottom}L${chartX(0, count)} ${CHART.height - CHART.bottom}Z` };
+  const line = values.map((value, index) => `${index ? 'L' : 'M'}${fixed(chartX(index, count, width))} ${fixed(chartY(value, top))}`).join('');
+  return { line, area: `${line}L${chartX(count - 1, count, width)} ${CHART.height - CHART.bottom}L${chartX(0, count, width)} ${CHART.height - CHART.bottom}Z` };
 }
 
 /** «ноя»: three letters of the month. Russian months are cut as in the reference, other languages use the system short month. */
@@ -76,7 +82,7 @@ export function dayMonth(date: Date, lang: string): string {
 }
 
 /** The day under the pointer: the nearest of `count` days to the pointer at `px` (in the units of the chart box). */
-export function chartIndexAt(px: number, count: number): number {
-  const raw = Math.round(((px - CHART.left) / (CHART.width - CHART.left - CHART.right)) * (count - 1));
+export function chartIndexAt(px: number, count: number, width: number = CHART.width): number {
+  const raw = Math.round(((px - CHART.left) / (width - CHART.left - CHART.right)) * (count - 1));
   return Math.min(Math.max(raw, 0), count - 1);
 }

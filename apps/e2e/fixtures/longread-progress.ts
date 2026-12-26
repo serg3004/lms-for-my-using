@@ -74,6 +74,7 @@ export async function openProgressReport(page: Page) {
     if (path === '/courses') return route.fulfill({ json: { items: [{ id: 'course', organizationId: 'org', title: 'Курс с лонгридом' }], page: 1, pageSize: 200, total: 1 } });
     if (path === '/users') return route.fulfill({ json: { items: [{ id: 'learner', email: 'learner@example.invalid', name: 'Ученик' }], page: 1, pageSize: 200, total: 1 } });
     if (path === '/assessments') return route.fulfill({ json: [] });
+    if (path === '/certificates') return route.fulfill({ json: { items: [], page: 1, pageSize: 200, total: 0 } });
     if (path === '/reports/summary') return route.fulfill({ json: { progress: [{ id: 'progress', status: 'in_progress', score: 0, completedAt: null, lesson: { id: longreadLessonId, title: 'Лонгрид: безопасность' }, longread: summary, course: { id: 'course', title: 'Курс с лонгридом' }, user: { id: 'learner', firstName: 'Алексей', lastName: 'Ученик', email: 'learner@example.invalid' } }], certificates: [], overdueAssignments: [], counts: { progressTotal: 1, progressCompletedTotal: 0, progressAvgScore: 0, certificatesIssuedTotal: 0, overdueTotal: 0 } } });
     return route.fulfill({ status: 404, json: { message: 'Unknown synthetic progress route' } });
   });

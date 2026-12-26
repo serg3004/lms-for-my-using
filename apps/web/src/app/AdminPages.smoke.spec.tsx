@@ -572,48 +572,21 @@ describe('admin page smoke rendering', () => {
   });
 
   it('renders results and certificates happy path without crashing', () => {
-    // Two analytics filter states precede the four certificate form states and the three of stage 27.10 (tab, dialog, notice).
-    // The loaded report is useAsyncData's internal state, call #10.
+    // The page keeps the two field filters first; the loaded data is useAsyncData's internal state, call #3.
     useStateAtCalls({
-      10: {
+      3: {
         status: 'loaded',
         data: {
+          hasReport: true,
           courses: [{ id: 'course-1', organizationId: 'org-1', title: 'Workplace Safety' }],
           users: [{ id: 'user-1', email: 'learner@demo.com', name: 'Learner User' }],
           assessments: [{ id: 'assessment-1', courseId: 'course-1', title: 'Safety Test', passingScore: 70, status: 'published' }],
-          progressItems: [],
-          certificates: [
-            {
-              id: 'cert-1',
-              courseId: 'course-1',
-              userId: 'user-1',
-              issuedAt: ts,
-              status: 'issued',
-            },
-          ],
-          overdueAssignments: [],
-          reportsCounts: {
-            progressTotal: 0,
-            progressCompletedTotal: 0,
-            progressAvgScore: null,
-            certificatesIssuedTotal: 1,
-            overdueTotal: 0,
-          },
           // A failed latest attempt puts the learner into the «Needs help» list of the overview tab.
-          allResults: [
-            {
-              id: 'result-1',
-              assessmentId: 'assessment-1',
-              userId: 'user-1',
-              score: 2,
-              maxScore: 5,
-              percentage: 40,
-              passed: false,
-              completedAt: ts,
-            },
-          ],
-          openAssignments: [],
-          selectedAssessmentId: 'assessment-1',
+          attempts: [{ id: 'result-1', assessmentId: 'assessment-1', userId: 'user-1', score: 2, maxScore: 5, percentage: 40, passed: false, completedAt: ts }],
+          assignments: [],
+          progressItems: [],
+          overdueAssignments: [],
+          certificates: [],
         },
       },
     });
@@ -696,11 +669,9 @@ describe('admin page smoke rendering', () => {
   });
 
   it('renders assignment completion happy path without crashing', () => {
-    // useState call order in AdminAssignmentCompletionPage: 11 form/dialog states (PR 277 added
-    // departmentId/includeDescendants), the 2 of useLibraryFolders (PR 581), the 7 of stage 27.10 (filters, view, month,
-    // due dialog, delete dialog, notice, busy), then useAsyncData's internal loadState useState is call 21.
+    // Stage 28.5: useAsyncData's internal loadState is the first useState call of AdminAssignmentCompletionPage.
     useStateAtCalls({
-      21: {
+      1: {
         status: 'loaded',
         data: {
           courses: [{ id: 'course-1', organizationId: 'org-1', title: 'Workplace Safety', status: 'published' }],

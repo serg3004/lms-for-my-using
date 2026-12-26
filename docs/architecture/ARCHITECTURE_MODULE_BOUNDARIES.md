@@ -42,6 +42,8 @@ Account spaces (stage 27.21) live in the `accounts` module (imports only `AuthMo
 
 Access to one object, notes and history (stage 27.15) live in the `object-access` module (imports only `AuthModule` and `DatabaseModule`, exports `ObjectAccessService`, `ObjectAccessGuard` and `ObjectAccessListInterceptor`). The modules of courses (through `course-access`), longreads, checklists, assessments and departments import it to check the level of a person on their own routes; it imports none of them: the existence of an object is read from the tables of the same organization.
 
+Practical work of learners (stage 28.5) lives in the `work-submissions` module: it owns `work_submissions`, stores files through `UploadService` and takes the reviewer's data scope from the public entry points; accepting a work completes the lesson in the same transaction. Manual assignment progress is a second controller and service of the `assignments` module.
+
 The `changelog` module (PR 603) only reads `CHANGELOG.md` and serves it to administrators; it owns no table and calls no other domain module.
 
 The generated module inventory is deterministic and CI-checked; it is not a new authority over `AppModule`.

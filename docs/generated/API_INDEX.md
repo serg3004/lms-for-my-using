@@ -101,6 +101,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/assignments/{id}` | `Assignments` | `bearer` |
 | `DELETE` | `/api/v1/assignments/{id}` | `Assignments` | `bearer` |
 | `PATCH` | `/api/v1/assignments/{id}/due` | `Assignments` | `bearer` |
+| `PATCH` | `/api/v1/assignments/{id}/progress` | `AssignmentProgress` | `bearer` |
 | `PATCH` | `/api/v1/assignments/{id}/status` | `Assignments` | `bearer` |
 | `GET` | `/api/v1/attempts/{id}` | `AssessmentAttempts` | `bearer` |
 | `GET` | `/api/v1/attempts/{id}/feedback` | `AssessmentAttempts` | `bearer` |
@@ -760,6 +761,12 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/users/{id}/temporary-password` | `Users` | `bearer` |
 | `POST` | `/api/v1/users/{id}/two-factor/reset` | `Users` | `bearer` |
 | `POST` | `/api/v1/users/{id}/unlock` | `Users` | `bearer` |
+| `GET` | `/api/v1/work-submissions` | `WorkSubmissions` | `bearer` |
+| `POST` | `/api/v1/work-submissions` | `WorkSubmissions` | `bearer` |
+| `GET` | `/api/v1/work-submissions/mine` | `WorkSubmissions` | `bearer` |
+| `POST` | `/api/v1/work-submissions/{id}/accept` | `WorkSubmissions` | `bearer` |
+| `GET` | `/api/v1/work-submissions/{id}/file` | `WorkSubmissions` | `bearer` |
+| `POST` | `/api/v1/work-submissions/{id}/return` | `WorkSubmissions` | `bearer` |
 | `GET` | `/api/v1/workplaces` | `Workplaces` | `bearer` |
 | `POST` | `/api/v1/workplaces` | `Workplaces` | `bearer` |
 | `GET` | `/api/v1/workplaces/geo-map` | `Workplaces` | `bearer` |

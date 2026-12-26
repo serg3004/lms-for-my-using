@@ -30,6 +30,7 @@ beforeEach(async () => {
   client.apiRequest.mockImplementation(async (path: string) => {
     if (path.startsWith('/assessment-reviews?status=pending')) return { answers: [answer], next: null };
     if (path.startsWith('/assessment-reviews?status=reviewed')) return { answers: [{ ...answer, id: 'a2', state: 'reviewed', score: 4, comment: 'Хорошо', reviewedAt: '2026-12-11T10:00:00.000Z' }], next: null };
+    if (path.startsWith('/work-submissions?')) return { items: [] };
     if (path.startsWith('/users')) return { items: [{ id: 'u1', firstName: 'Иван', lastName: 'Петров' }] };
     return {};
   });
@@ -53,7 +54,8 @@ describe('review of works (stage 27.11)', () => {
     expect(cards[0]).toContain('Открытие смены');
     expect(cards[1]).toContain('Выхожу по плану');
     expect(host?.textContent).toContain('Ждут проверки (2)');
-    expect(host?.textContent).toContain('Проверено (1)');
+    // Stage 28.5: as in the reference, only the waiting works are counted.
+    expect(host?.textContent).toContain('Проверено');
   });
 
   it('saves the score of a test answer from the dialog and reloads the list', async () => {
@@ -108,5 +110,23 @@ describe('review of works (stage 27.11)', () => {
     await act(async () => { select.value = 'checklist'; select.dispatchEvent(new Event('change', { bubbles: true })); });
     expect(host?.querySelectorAll('.rv-card')).toHaveLength(1);
     expect(host?.textContent).toContain('Открытие смены');
+  });
+
+  it('shows a practical work with the course and the kind and accepts it with a score', async () => {
+    const work = { id: 'w1', kind: 'photo', text: 'Выкладка сделана', fileName: 'shelf.jpg', status: 'new', score: null, comment: null, submittedAt: '2026-12-08T10:00:00.000Z', createdAt: '2026-12-08T10:00:00.000Z', reviewedAt: null, course: { title: 'Торговый зал' }, user: { firstName: 'Олег', lastName: 'Сон', email: 'o@x.test' } };
+    const usual = client.apiRequest.getMockImplementation()!;
+    client.apiRequest.mockImplementation(async (path: string, init?: unknown) => (path === '/work-submissions?status=pending' ? { items: [work] } : usual(path, init)));
+    await show();
+    const first = host?.querySelector('.rv-card');
+    expect(first?.textContent).toContain('Сон Олег');
+    expect(first?.textContent).toContain('Торговый зал · Фото');
+    await act(async () => first?.querySelector('button')?.click());
+    const dialog = host?.querySelector('dialog[open]');
+    expect(dialog?.querySelector('a')?.getAttribute('href')).toBe('/api/v1/work-submissions/w1/file');
+    expect((dialog?.querySelector('input[type="number"]') as HTMLInputElement).value).toBe('80');
+    await act(async () => (dialog?.querySelector('form') as HTMLFormElement).requestSubmit());
+    await flush();
+    expect(client.apiRequest).toHaveBeenCalledWith('/work-submissions/w1/accept', expect.objectContaining({ method: 'POST', body: JSON.stringify({ score: 80, comment: '' }) }));
+    expect(host?.textContent).toContain('Работа зачтена');
   });
 });

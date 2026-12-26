@@ -1,4 +1,4 @@
-export type Course = { id: string; organizationId: string; title: string; status: string; _count?: { lessons: number } };
+export type Course = { id: string; organizationId: string; title: string; status: string; color?: string | null; coverIcon?: string | null; coverUpdatedAt?: string | null; _count?: { lessons: number } };
 export type User = {
   id: string;
   email: string;
@@ -6,9 +6,12 @@ export type User = {
   lastName: string;
   middleName: string | null;
   status: string;
+  department?: { id: string; name: string } | null;
+  groups?: { id: string; name: string }[];
+  memberships?: { role: string }[];
 };
 export type Group = { id: string; organizationId: string; name: string; status: string };
-export type Department = { id: string; organizationId: string; name: string; status: string };
+export type Department = { id: string; organizationId: string; name: string; status: string; parentId?: string | null };
 export type AssignmentStatus = 'assigned' | 'completed' | 'cancelled';
 export type Assignment = {
   id: string;
@@ -21,6 +24,8 @@ export type Assignment = {
   dueAt: string | null;
   /** Stage 27.6/27.9: `manual`, `rule` (automatic assignment), `recert` (certificate renewal) or `competency`. */
   source?: string;
+  /** Stage 28.5: the share of the course recorded by hand («Записать прогресс»); the shown share never goes below it. */
+  progressPercent?: number | null;
   folderId?: string | null;
 };
 export type Progress = {
@@ -55,7 +60,7 @@ export function findGroupLabel(groups: Group[], groupId: string | null, fallback
   return group ? group.name : groupId;
 }
 
-export function findDepartmentLabel(departments: Department[], departmentId: string | null, fallback: string): string {
+function findDepartmentLabel(departments: Department[], departmentId: string | null, fallback: string): string {
   if (!departmentId) return fallback;
   const department = departments.find((d) => d.id === departmentId);
   return department ? department.name : departmentId;
@@ -132,14 +137,15 @@ export function describeAssignments(assignments: Assignment[], courses: Course[]
     const done = items.filter((item) => item.status === 'completed');
     const courseDone = done.some((item) => item.lessonId === null);
     const total = lessons.get(assignment.courseId) ?? 0;
+    const recorded = assignment.progressPercent ?? 0;
     let percent: number | null = null;
     if (assignment.status === 'completed') percent = 100;
-    else if (assignment.userId) percent = courseDone ? 100 : total > 0 ? Math.min(100, Math.round((done.filter((item) => item.lessonId !== null).length / total) * 100)) : items.length > 0 ? 50 : 0;
+    else if (assignment.userId) percent = courseDone ? 100 : Math.max(recorded, total > 0 ? Math.min(100, Math.round((done.filter((item) => item.lessonId !== null).length / total) * 100)) : items.length > 0 ? 50 : 0);
     let look: AssignmentLook;
     if (assignment.status === 'completed') look = 'done';
     else if (assignment.status === 'cancelled') look = 'cancelled';
     else if (assignment.dueAt && new Date(assignment.dueAt).getTime() < now) look = 'overdue';
-    else look = items.length > 0 ? 'progress' : 'assigned';
+    else look = items.length > 0 || recorded > 0 ? 'progress' : 'assigned';
     return { ...assignment, look, percent };
   });
 }
@@ -199,4 +205,16 @@ export function distributionByCourse(rows: AssignmentRow[], courses: Course[]): 
     const counts = countByLook(own);
     return [{ course, total: own.length, parts: ASSIGNMENT_LOOKS.map((look) => ({ look, count: counts[look] })).filter((part) => part.count > 0) }];
   });
+}
+
+/** Who an assignment is for, as the list and the export name it: the learner, the group or the department. */
+export function assigneeLabel(
+  assignment: Pick<Assignment, 'userId' | 'groupId' | 'departmentId' | 'includeDescendants'>,
+  data: { users: User[]; groups: Group[]; departments: Department[] },
+  words: { group: string; department: string; nested: string },
+): string {
+  if (assignment.userId) return findUserLabel(data.users, assignment.userId, assignment.userId);
+  if (assignment.groupId) return findGroupLabel(data.groups, assignment.groupId, words.group);
+  const name = findDepartmentLabel(data.departments, assignment.departmentId ?? null, words.department);
+  return assignment.includeDescendants ? `${name} (${words.nested})` : name;
 }

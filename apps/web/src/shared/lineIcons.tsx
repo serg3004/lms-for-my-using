@@ -4,11 +4,12 @@ import type { ReactNode } from 'react';
 export type LineIconName =
   | 'users' | 'book' | 'activity' | 'award' | 'mail' | 'clock' | 'file' | 'search' | 'filter' | 'calendar'
   | 'download' | 'plus' | 'check' | 'alert' | 'folder' | 'grid' | 'list' | 'star' | 'layers' | 'chart'
-  | 'building' | 'clipboard' | 'shield' | 'userPlus' | 'upload' | 'trend' | 'target' | 'map' | 'bell' | 'link'
+  | 'building' | 'clipboard' | 'shield' | 'userPlus' | 'user' | 'upload' | 'trend' | 'target' | 'map' | 'bell' | 'link'
   | 'video' | 'camera' | 'edit' | 'checkCircle' | 'key' | 'x' | 'send' | 'bot' | 'refresh' | 'chevronRight' | 'flag' | 'gear' | 'play' | 'eye' | 'copy' | 'trash'
   | 'cap' | 'more' | 'chevronDown' | 'chevronUp' | 'pen' | 'text' | 'task' | 'sheet' | 'slides' | 'image' | 'zip' | 'lock' | 'save';
 
 const PATHS: Record<LineIconName, ReactNode> = {
+  user: <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8" />,
   users: <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />,
   book: <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" />,
   activity: <path d="M22 12h-4l-3 9L9 3l-3 9H2" />,
@@ -76,9 +77,4 @@ export function LineIcon({ name, size = 20 }: { name: LineIconName; size?: numbe
       {PATHS[name]}
     </svg>
   );
-}
-
-/** A soft coloured tile with an icon, as in the KPI cards and lists of the reference. */
-export function IconTile({ name, tone = 'violet', size = 40 }: { name: LineIconName; tone?: 'violet' | 'blue' | 'green' | 'amber' | 'red' | 'teal' | 'pink'; size?: number }) {
-  return <span aria-hidden="true" className={`icon-tile icon-tile--${tone}`} style={{ width: size, height: size }}><LineIcon name={name} size={Math.round(size * 0.5)} /></span>;
 }

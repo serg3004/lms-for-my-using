@@ -58,7 +58,7 @@ export function CommandPalette({ open, onClose, sections, searchData, onKeys, on
     const actions: Result[] = [
       ...(searchData ? [
         { key: 'a-course', group: 'actions' as const, label: t('shell.search.actionCourse'), href: '/admin/courses' },
-        { key: 'a-assign', group: 'actions' as const, label: t('shell.search.actionAssign'), href: '/admin/assignments' },
+        { key: 'a-assign', group: 'actions' as const, label: t('shell.search.actionAssign'), href: '/admin/assignments?new=1' },
         { key: 'a-user', group: 'actions' as const, label: t('shell.search.actionUser'), href: '/admin/users' },
         { key: 'a-import', group: 'actions' as const, label: t('shell.search.actionImport'), href: '/admin/users/import' },
         { key: 'a-report', group: 'actions' as const, label: t('shell.search.actionReport'), href: '/admin/reports' },
