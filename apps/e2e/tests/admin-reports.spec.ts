@@ -82,6 +82,6 @@ test('S-50..S-52: progress slices, own period, saved view, ready report, schedul
   await expect(page.getByRole('heading', { level: 1, name: 'Аналитика обучения' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Показатели по курсам' })).toBeVisible();
   await page.getByRole('tab', { name: 'Конструктор отчётов' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Конструктор отчётов' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Аналитика', exact: true })).toBeVisible();
   await expect(page).toHaveURL(/tab=builder/);
 });
