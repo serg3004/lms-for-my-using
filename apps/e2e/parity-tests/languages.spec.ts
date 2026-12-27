@@ -1,6 +1,6 @@
 import type { Browser } from '@playwright/test';
 import { stateFor, test } from './lib/signed-in.js';
-import { allowedWords, hasCyrillic } from './lib/allowed-words.js';
+import { allowedWords, dataPhrases, hasCyrillic } from './lib/allowed-words.js';
 import { settle } from './lib/baseline.js';
 import { words } from './lib/match.js';
 import { openApp, routeState, viewportOf } from './lib/page.js';
@@ -10,7 +10,8 @@ import { appRoutes, languages, views, type RefScreen } from './lib/reference.js'
 // Check 4, languages: no interface text left in Russian in English and Chinese, nothing left untranslated in Kazakh, and no bare translation key in any language.
 const keyLike = /^[a-z][a-zA-Z0-9_-]*(\.[a-zA-Z0-9_-]+)+$/;
 // Words in «guillemets» or “quotes” quote a name or a title of the Russian interface (the «What's new» texts do), they are not interface text of this language.
-const own = (line: string) => words(line.replace(/[«“][^»”]*[»”]/g, ' ')).filter((word) => hasCyrillic(word) && !allowedWords.has(word));
+const withoutData = (line: string) => dataPhrases.reduce((text, phrase) => text.replaceAll(phrase, ' '), line.replace(/[«“][^»”]*[»”]/g, ' '));
+const own = (line: string) => words(withoutData(line)).filter((word) => hasCyrillic(word) && !allowedWords.has(word));
 /** Words that are the same in Russian and Kazakh interface text. */
 const kazakhLoanwords = new Set(['сертификат', 'дашборд', 'аккаунт', 'аналитика', 'студия', 'профиль', 'лонгрид', 'материал', 'прогресс', 'экспорт', 'модель', 'режим', 'антивирус', 'мин']);
 const textLines = (text: string) => [...new Set(text.split('\n').map((line) => line.trim().replace(/\s+/g, ' ')).filter((line) => line.length > 1))];

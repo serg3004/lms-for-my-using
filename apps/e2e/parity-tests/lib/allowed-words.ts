@@ -19,4 +19,7 @@ walk(['Магазин Абай Мега Сарыарка Хан Шатыр Шы�
 walk(['Русский', 'English', 'Қазақша', '中文', 'Идея и разработка: Сергей Афанасов', 'LearnSpace']);
 
 export const allowedWords = new Set(words(strings.join(' ')));
+/** Titles of the demo data made of everyday words: allowed only as the whole phrase, never word by word. */
+export const dataPhrases = ['Практическое задание'];
+
 export const hasCyrillic = (word: string) => /[а-яёәғқңөұүһі]/i.test(word);
