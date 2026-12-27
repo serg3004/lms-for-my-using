@@ -109,7 +109,7 @@ html .admin-layout .og-access { min-height: 41px; }
 .og-body .pp-toggle > span { font-weight: 700; }
 .og-body .pp-toggle small { margin-top: 1px; font-weight: 500; }
 :is(.og-rules, .og-fields) table { min-width: 680px; }
-@media (max-width: 600px) { html .admin-layout .admin-topbar:has(~ .og-page, ~ .og-pos) .ds-button:not(.og-access) { min-height: 41px; } html .admin-layout .og-head .ds-button--sm { min-height: 0; } html .admin-layout .og-access { min-height: 0; } .og-head:has(> .og-count) > div { flex-basis: auto; } }
+@media (max-width: 600px) { html .admin-layout .admin-topbar:has(~ .og-page, ~ .og-pos) .ds-button:not(.og-access) { min-height: 41px; } html .admin-layout .og-head .ds-button--sm { min-height: 0; } .admin-topbar:has(+ .og-pos > .og-hint) h1 + p { padding-right: 6px; } html .admin-layout .og-access { min-height: 0; } .og-head:has(> .og-count) > div { flex-basis: auto; } }
 @media (max-width: 900px) { .og-split { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) { .og-head, .og-body { padding-inline: 14px; } .og-head > div { flex-basis: 100%; } }
 .og-places input, .og-places select { width: 100%; min-width: 130px; min-height: 36px; padding: 0 10px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); color: var(--color-text); font: inherit; }
@@ -127,6 +127,8 @@ html .admin-layout .og-access { min-height: 41px; }
 .og-fields { border: 0; border-radius: 0; background: none; box-shadow: none; }
 html .admin-layout :is(.og-pos__card, .og-bar) .ds-button--sm { min-height: 0; }
 :is(.og-rules, .og-fields) th small { display: block; color: var(--color-text-muted); font-size: 0.76rem; font-weight: 600; }
+/* Two lines of the rules page barely fit on a phone; CI draws them a little differently, so both wrap with room to spare. */
+.og-rules th small { padding-right: 8px; }
 .og-rules__actions { white-space: nowrap; text-align: right; }
 .og-rules__actions button { margin-left: 6px; }
 :is(.og-rules, .og-fields) tbody tr:last-child > * { border-bottom: 0; }
