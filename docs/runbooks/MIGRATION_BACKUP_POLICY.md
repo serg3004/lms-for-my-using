@@ -1238,3 +1238,7 @@ Apply before deploying the API, in this order: `20261228100000_notice_channels` 
 ### 20261229100000_organization_workspace (stage 28.8)
 
 Apply `20261229100000_organization_workspace` before deploying the API. It adds the columns `departments.see_below` (default `true`), `department_memberships.note` and `user_field_definitions.in_filters` (default `true`), and the new empty tables `department_team_members` and `org_sync_settings` with the type `DepartmentTeamRole`. No existing row is rewritten by hand. On application rollback keep the tables and columns: the previous API ignores them.
+
+### 20261230100000_role_rights (stage 28.9)
+
+Apply `20261230100000_role_rights` before deploying the API. It adds the column `custom_roles.color` (nullable) and the new empty table `role_right_overrides`. No existing row is changed. On application rollback keep the table and the column: the previous API ignores them, and rights changed on «Роли и права» stop applying until the new API is back.
