@@ -20,7 +20,7 @@ function contextFor(role: UserRole): ExecutionContext {
 }
 
 function rolesGuardFor(role: UserRole) {
-  const prisma = { membership: { findMany: async () => [{ role }] } };
+  const prisma = { membership: { findMany: async () => [{ role }] }, roleRightOverride: { findMany: async () => [] } };
   return new RolesGuard(prisma as never, new Reflector());
 }
 

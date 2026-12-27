@@ -1,6 +1,8 @@
 import type { TFunction } from 'i18next';
 
 import type { NavIconName } from '../navIcons.js';
+import type { RightsHolder } from '../rights.js';
+import { pageGiven, pageTaken } from './rightPages.js';
 
 /** One entry of the sidebar. `counter` ties it to a red number of `/reports/shell-counters`. */
 export type AdminSidebarNavItem = {
@@ -84,8 +86,8 @@ function adminEntries(t: TFunction, isOwner: boolean): Entry[] {
     { section: 'access', id: 'roles', label: t('admin.nav.roles', 'Roles'), href: '/admin/roles', icon: 'users' },
     { section: 'access', id: 'customRoles', label: t('admin.nav.customRoles', 'Roles and permissions'), href: '/admin/custom-roles', icon: 'key' },
     { section: 'access', id: 'passwordPolicy', label: t('passwordPolicy.navTitle'), href: '/admin/password-policy', icon: 'lock' },
-    { section: 'access', id: 'security', label: t('security.navTitle'), href: '/admin/security', icon: 'lock' },
     { section: 'access', id: 'auditLog', label: t('admin.nav.auditLog', 'Audit log'), href: '/admin/audit-log', icon: 'list' },
+    { section: 'access', id: 'security', label: t('security.navTitle'), href: '/admin/security', icon: 'lock' },
     { section: 'system', id: 'appearance', label: t('admin.nav.themeSettings', 'Theme settings'), href: '/admin/appearance', icon: 'palette' },
     { section: 'system', id: 'ai', label: t('ai.navTitle'), href: '/admin/ai', icon: 'bot' },
     { section: 'system', id: 'profile', label: t('learner.profileTitle'), href: '/profile', icon: 'profile' },
@@ -141,12 +143,25 @@ function mentorEntries(t: TFunction): Entry[] {
   ];
 }
 
+/** A person given «Пользоваться студией» beyond their role gets the studio of the builders instead of the reading one. */
+function withStudio(t: TFunction, entries: Entry[], user: RightsHolder): Entry[] {
+  if (!pageGiven(user, '/admin/longreads')) return entries;
+  const studio = adminEntries(t, false).filter((entry) => entry.id === 'longreads' || entry.id === 'assessments');
+  return [...entries.filter((entry) => entry.id !== 'longreads' && entry.id !== 'assessments'), ...studio];
+}
+
+function areaEntries(t: TFunction, area: ShellArea, isOwner: boolean): Entry[] {
+  if (area === 'manager') return managerEntries(t);
+  if (area === 'instructor') return instructorEntries(t);
+  if (area === 'mentor') return mentorEntries(t);
+  return adminEntries(t, isOwner);
+}
+
 /** The sidebar of a cabinet: the same sections, names and order as the reference, with the pages that role has today. */
-export function buildShellSections(t: TFunction, area: ShellArea, options: { isOwner?: boolean } = {}): AdminSidebarSection[] {
-  if (area === 'manager') return group(t, managerEntries(t));
-  if (area === 'instructor') return group(t, instructorEntries(t));
-  if (area === 'mentor') return group(t, mentorEntries(t));
-  return group(t, adminEntries(t, options.isOwner === true));
+export function buildShellSections(t: TFunction, area: ShellArea, options: { isOwner?: boolean; user?: RightsHolder | null } = {}): AdminSidebarSection[] {
+  const { user } = options;
+  const entries = areaEntries(t, area, options.isOwner === true);
+  return group(t, user ? withStudio(t, entries, user).filter((entry) => !pageTaken(user, entry.href)) : entries);
 }
 
 /** The cabinet of a person on a page shared by the staff (`/admin/…`): an administrator's, otherwise that of their own role. */

@@ -2,6 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { Prisma } from '@prisma/client';
 
 import { PrismaService } from '../../database/prisma.service.js';
+import { settlePeople } from '../assignment-rules/public.js';
 import { newOperationId, recordOrgStructureEvent } from '../departments/public.js';
 
 type Tx = Prisma.TransactionClient;
@@ -48,7 +49,7 @@ async function movePeople(tx: Tx, place: Place, target: string) {
       data: { organizationId, userId: row.userId, departmentId: target, isPrimary: row.isPrimary, positionId: row.positionId, effectiveFrom: now },
     });
   }
-  return current.length;
+  return current.map((row) => row.userId);
 }
 
 /** Stage 28.8: the head, the team and the removal of a department on the screen «Организационная структура». */
@@ -111,11 +112,12 @@ export class OrgDepartmentService {
   /** Deletes a department the way the screen says: nested departments and people go one level up, then it is archived. */
   async dissolve(place: Place) {
     const { organizationId, departmentId, actorId } = place;
-    return this.prisma.$transaction(async (tx) => {
+    const { moved, ...result } = await this.prisma.$transaction(async (tx) => {
       const department = await activeDepartment(tx, organizationId, departmentId);
       const target = await placeAbove(tx, organizationId, department);
       const children = await tx.department.updateMany({ where: { organizationId, parentId: departmentId }, data: { parentId: department.parentId } });
-      const people = await movePeople(tx, place, target);
+      const moved = await movePeople(tx, place, target);
+      const people = moved.length;
       const here = { organizationId, departmentId };
       await tx.departmentManager.updateMany({ where: { ...here, effectiveTo: null }, data: { effectiveTo: new Date() } });
       await tx.workplace.updateMany({ where: here, data: { departmentId: target } });
@@ -126,7 +128,9 @@ export class OrgDepartmentService {
         organizationId, actorId, entityType: 'department', entityId: departmentId, eventType: 'department.archived',
         operationId: newOperationId(), metadata: { movedTo: target, children: children.count, people },
       });
-      return { movedTo: target, children: children.count, people };
+      return { movedTo: target, children: children.count, people, moved };
     }, { timeout: 30_000 });
+    await settlePeople(this.prisma, organizationId, [...new Set(moved)], 'move');
+    return result;
   }
 }

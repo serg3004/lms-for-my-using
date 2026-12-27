@@ -257,6 +257,7 @@ describe('UsersService updateUser role changes', () => {
       membership: {
         findFirst: async () => ({ id: 'membership-1' }),
         count: membershipCount,
+        findMany: async () => [{ role: 'admin' }],
       },
       $transaction: async () => {
         throw new Error('$transaction must not run when the last-admin guard rejects the change');
@@ -288,6 +289,7 @@ describe('UsersService updateUser role changes', () => {
       },
       membership: {
         findFirst: async () => ({ id: 'membership-1' }),
+        findMany: async () => [{ role: 'admin' }],
         count: async () => 1,
         deleteMany,
         create,
@@ -316,6 +318,7 @@ describe('UsersService updateUser role changes', () => {
       },
       membership: {
         findFirst: async () => null,
+        findMany: async () => [{ role: 'learner' }],
         deleteMany: async () => ({ count: 1 }),
         create: async () => ({}),
       },

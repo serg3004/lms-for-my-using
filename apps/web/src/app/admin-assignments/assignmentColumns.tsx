@@ -3,6 +3,7 @@ import type { TFunction } from 'i18next';
 import { CourseCover } from '../../features/course-cover/CourseCover.js';
 import { formatShortDate } from '../../shared/formatDate.js';
 import { LineIcon } from '../../shared/lineIcons.js';
+import { useRights } from '../../shared/rights.js';
 import { Avatar, Button, MoreMenu, type Column } from '../../shared/ui.js';
 import { daysToDue, findCourseTitle, isOpenAssignment, type AssignmentRow, type AssignmentStatus, type Course, type User } from './model.js';
 
@@ -57,6 +58,7 @@ function ProgressCell({ row }: { row: AssignmentRow }) {
 
 function RowActions({ row, name, handlers, t }: { row: AssignmentRow; name: string; handlers: RowHandlers; t: TFunction }) {
   const open = isOpenAssignment(row);
+  const mayCancel = useRights().cancelAssignments;
   return (
     <div className="as-acts">
       {row.userId ? <Button className="as-acts__progress" onClick={() => handlers.progress(row)} size="sm" type="button" variant="text"><LineIcon name="pen" size={16} /> {t('admin.assignmentsView.progressButton', 'Progress')}</Button> : null}
@@ -64,10 +66,10 @@ function RowActions({ row, name, handlers, t }: { row: AssignmentRow; name: stri
         {row.userId ? <button onClick={() => handlers.progress(row)} role="menuitem" type="button">{t('admin.assignmentsView.progressWindow.title', 'Record progress')}</button> : null}
         {open ? <button onClick={() => handlers.remind([row.id])} role="menuitem" type="button">{t('admin.assignmentsView.remind', 'Remind')}</button> : null}
         {open ? <button onClick={() => handlers.due(row)} role="menuitem" type="button">{t('admin.assignmentsView.moveDue', 'Change due date')}</button> : null}
-        {open ? <button onClick={() => handlers.setStatus([row.id], 'completed')} role="menuitem" type="button">{t('admin.assignmentsView.markDone', 'Mark as completed')}</button> : null}
-        {open ? <button onClick={() => handlers.setStatus([row.id], 'cancelled')} role="menuitem" type="button">{t('admin.assignmentsView.cancelAssignment', 'Cancel assignment')}</button> : null}
-        {row.status === 'cancelled' ? <button onClick={() => handlers.setStatus([row.id], 'assigned')} role="menuitem" type="button">{t('admin.assignmentsView.resume', 'Resume')}</button> : null}
-        <button className="ds-menu__danger" onClick={() => handlers.remove([row.id])} role="menuitem" type="button">{t('admin.assignmentsView.delete', 'Delete')}</button>
+        {open && mayCancel ? <button onClick={() => handlers.setStatus([row.id], 'completed')} role="menuitem" type="button">{t('admin.assignmentsView.markDone', 'Mark as completed')}</button> : null}
+        {open && mayCancel ? <button onClick={() => handlers.setStatus([row.id], 'cancelled')} role="menuitem" type="button">{t('admin.assignmentsView.cancelAssignment', 'Cancel assignment')}</button> : null}
+        {row.status === 'cancelled' && mayCancel ? <button onClick={() => handlers.setStatus([row.id], 'assigned')} role="menuitem" type="button">{t('admin.assignmentsView.resume', 'Resume')}</button> : null}
+        {mayCancel ? <button className="ds-menu__danger" onClick={() => handlers.remove([row.id])} role="menuitem" type="button">{t('admin.assignmentsView.delete', 'Delete')}</button> : null}
       </MoreMenu>
     </div>
   );

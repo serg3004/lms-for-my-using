@@ -2230,24 +2230,21 @@ html .admin-builder-tabbar .admin-org-tabs { margin: 0 0 8px; }
 .pp-toggles { display: grid; gap: var(--space-2); }
 .pp-toggle { display: flex; align-items: flex-start; gap: var(--space-3); min-block-size: 44px; padding-block: var(--space-1); cursor: pointer; }
 .pp-toggle small { display: block; }
-.pp-strength { display: flex; align-items: center; gap: var(--space-4); }
-.pp-ring { inline-size: 96px; block-size: 96px; flex: none; }
-.pp-ring__value { transition: stroke-dasharray 0.3s ease; }
-.pp-ring__value--weak { stroke: var(--color-danger); }
-.pp-ring__value--medium { stroke: var(--color-warning); }
-.pp-ring__value--strong { stroke: var(--color-success); }
-.pp-meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-1); }
-.pp-meter i { block-size: 6px; border-radius: 3px; background: var(--color-border); }
-.pp-meter__on--1 { background: var(--color-danger) !important; }
-.pp-meter__on--2 { background: var(--color-warning) !important; }
-.pp-meter__on--3, .pp-meter__on--4 { background: var(--color-success) !important; }
-.pp-rules { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-.pp-rule { display: flex; gap: var(--space-2); }
-.pp-rule > span:first-child { inline-size: 1.2em; text-align: center; }
-.pp-rule--ok { color: var(--color-success); }
-.pp-rule--bad { color: var(--color-danger-text); }
-.pp-savebar { position: sticky; inset-block-end: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-3); margin-block-start: var(--space-4); padding: var(--space-3) var(--space-4); padding-inline-end: 96px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-card); }
-.pp-savebar > span { margin-inline-end: auto; }
+.pp-savebar { position: sticky; z-index: 20; inset-block-end: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-block-start: var(--space-4); padding: 12px 18px 13px; border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface); box-shadow: var(--shadow-card); color: var(--color-text-muted); font-size: 0.875rem; font-weight: 700; }
+.pp-savebar > span { display: inline-flex; align-items: center; gap: 8px; margin-inline-end: auto; }
+.pp-savebar svg { width: 16px; height: 16px; flex: none; }
+.pp-savebar .admin-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; }
+/* Room for the assistant in the corner, only while there is something to press. */
+.pp-savebar--dirty { padding-inline-end: 96px; border-color: var(--color-primary); color: var(--color-text); }
+.pp-toggle b { display: block; }
+/* The shell scrolls itself and pads its bottom (60px, 50px on a narrow window): the bar stays 12px from the edge of the screen. */
+.admin-shell .pp-savebar { inset-block-end: -48px; }
+@media (max-width: 900px) { .admin-shell .pp-savebar { inset-block-end: -38px; } }
+/* A phone scrolls the whole page, so the bar is pinned to the screen. While nothing changed it lies under the menu as in the reference; with changes it rises above the menu, so both buttons can be pressed. */
+@media (max-width: 860px) {
+  .admin-shell .pp-savebar { position: fixed; inset-inline: 16px; inset-block-end: 12px; }
+  .admin-shell .pp-savebar--dirty { inset-block-end: calc(76px + env(safe-area-inset-bottom, 0px)); padding-inline-end: 18px; }
+}
 .sec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: start; margin-block-end: var(--space-4); }
 .tf-setup { display: grid; gap: var(--space-3); }
 .tf-qr { display: grid; place-items: center; inline-size: 200px; max-inline-size: 100%; padding: var(--space-2); border-radius: var(--radius-md); background: #fff; }
@@ -2261,6 +2258,9 @@ html .admin-builder-tabbar .admin-org-tabs { margin: 0 0 8px; }
   .pp-sticky { position: static; }
 }
 .sec-journal .ui-status-badge--danger { color: var(--color-danger-text); }
+/* «Показать ещё» sits beside the title, so the card ends right after the last row as in the reference. */
+.sec-journal__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.sec-journal__more { min-height: 0; margin-block: -3px; padding: 3px 0; border: 0; background: none; color: var(--color-primary); font: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
 
 /* ── Look fix: space chip menu, «Switch account» window, Spaces page cards ── */
 .shell-workspace svg { flex: none; width: 16px; height: 16px; rotate: 90deg; }

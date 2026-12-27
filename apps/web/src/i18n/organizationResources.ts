@@ -1,6 +1,11 @@
 /** Stage 28.8: texts of the organisation screen: departments, chart, groups, history, team, competencies, places, import. */
 export const organizationResources = {
   "ru": {
+    "roleWarning": {
+      "text": "{{name}}: нет роли «Руководитель», поэтому команду и её результаты не видно.",
+      "grant": "Дать роль «Руководитель»",
+      "done": "Роль выдана"
+    },
     "eyebrow": "Организация",
     "title": "Организационная структура",
     "subtitle": "Подразделения, руководители и группы сотрудников.",
@@ -312,6 +317,11 @@ export const organizationResources = {
     }
   },
   "en": {
+    "roleWarning": {
+      "text": "{{name}} has no “Manager” role and so cannot see the team or its results.",
+      "grant": "Give the “Manager” role",
+      "done": "The role is given"
+    },
     "eyebrow": "Organisation",
     "title": "Organisational structure",
     "subtitle": "Departments, heads and groups of employees.",
@@ -617,6 +627,11 @@ export const organizationResources = {
     }
   },
   "kk": {
+    "roleWarning": {
+      "text": "{{name}}: «Басшы» рөлі жоқ, сондықтан топ пен оның нәтижелері көрінбейді.",
+      "grant": "«Басшы» рөлін беру",
+      "done": "Рөл берілді"
+    },
     "eyebrow": "Ұйым",
     "title": "Ұйымдық құрылым",
     "subtitle": "Бөлімшелер, басшылар және қызметкерлер топтары.",
@@ -916,6 +931,11 @@ export const organizationResources = {
     }
   },
   "zh": {
+    "roleWarning": {
+      "text": "{{name}} 没有“主管”角色，因此看不到团队及其成绩。",
+      "grant": "授予“主管”角色",
+      "done": "角色已授予"
+    },
     "eyebrow": "组织",
     "title": "组织结构",
     "subtitle": "部门、负责人和员工小组。",

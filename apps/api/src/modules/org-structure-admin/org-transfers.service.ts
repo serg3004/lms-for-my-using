@@ -1,7 +1,7 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
 import { PrismaService } from '../../database/prisma.service.js';
-import { applyRulesAfterChange } from '../assignment-rules/public.js';
+import { settlePeople, typedPositionId } from '../assignment-rules/public.js';
 import { AuditLogService } from '../audit-log/public.js';
 import { newOperationId, recordOrgStructureEvent } from '../departments/public.js';
 import type { TransferInput } from './org-workspace.schemas.js';
@@ -46,7 +46,7 @@ export class OrgTransfersService {
       await tx.departmentMembership.create({
         data: {
           organizationId, userId, departmentId: input.departmentId, isPrimary: true, effectiveFrom: now,
-          positionId: current?.positionId ?? null, note: input.note || null,
+          positionId: current ? current.positionId : await typedPositionId(tx, organizationId, userId), note: input.note || null,
         },
       });
       return true;
@@ -64,8 +64,8 @@ export class OrgTransfersService {
         organizationId, actorId, action: 'user.department_changed', targetType: 'user', targetId: userId,
         summary: 'Moved user to another department', metadata: { toDepartmentId: departmentId },
       });
-      await applyRulesAfterChange(this.prisma, organizationId, userId, 'move');
     }
+    await settlePeople(this.prisma, organizationId, moved, 'move');
   }
 
   /** Every change of the main department, newest first; where the person came from is the previous main department. */

@@ -25,6 +25,8 @@ export type AdminUserSummary = {
   memberships: Array<{ role: UserRole }>;
   /** Stage 28.4: the main department of the person (the list shows it next to the position). */
   department?: { id: string; name: string } | null;
+  /** Stage 28.9: the catalog position of that place, when one is linked. */
+  catalogPosition?: { id: string; title: string } | null;
   groups?: Array<{ id: string; name: string }>;
   /** PR 500: custom field values the caller may see. */
   customFields?: CustomFieldValues;
@@ -51,6 +53,8 @@ export type UserForm = {
   lastName: string;
   middleName: string;
   position: string;
+  /** Stage 28.9: the catalog position; `null` = «без должности», undefined = not touched. */
+  positionId?: string | null;
   shift: string;
   phone: string;
   status: UserStatus;
@@ -82,14 +86,16 @@ export function userName(user: AdminUserSummary) {
   return [user.lastName, user.firstName, user.middleName].filter(Boolean).join(' ') || user.email;
 }
 
+/** The strongest of the roles a person holds: the one the list and the window show. */
 export function userRole(user: AdminUserSummary): UserRole | '' {
-  return user.memberships[0]?.role ?? '';
+  return (['admin', 'manager', 'instructor', 'mentor', 'learner'] as const).find((role) => user.memberships.some((membership) => membership.role === role)) ?? '';
 }
 
 export function toEditUserForm(user: AdminUserSummary): UserForm {
   return {
     id: user.id, departmentId: user.department?.id ?? '', departmentOriginal: user.department?.id ?? '', groupIds: (user.groups ?? []).map((group) => group.id), groupIdsOriginal: (user.groups ?? []).map((group) => group.id), email: user.email, password: '', firstName: user.firstName, lastName: user.lastName,
-    middleName: user.middleName ?? '', position: user.position ?? '', shift: user.shift ?? '', phone: user.phone ?? '',
+    ...(user.catalogPosition ? { positionId: user.catalogPosition.id } : {}),
+    middleName: user.middleName ?? '', position: user.catalogPosition?.title ?? user.position ?? '', shift: user.shift ?? '', phone: user.phone ?? '',
     status: user.status, locale: user.locale, timezone: user.timezone, role: userRole(user),
     customFields: toFormValues(user.customFields), customFieldsOriginal: toFormValues(user.customFields),
   };

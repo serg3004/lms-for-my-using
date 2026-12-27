@@ -2,6 +2,9 @@ import { z } from 'zod';
 
 export type { UserRole } from '../constants/roles.js';
 
+/** Stage 28.9: rights the matrix «Роли и права» added to or took from the built-in roles; absent when nothing differs. */
+export type RightChanged = { rights?: { granted: string[]; revoked: string[] } };
+
 export const API_ERROR_CODES = [
   'AUTH_INVALID_CREDENTIALS',
   'BAD_REQUEST',

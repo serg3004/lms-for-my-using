@@ -3,6 +3,7 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
 import { rolePolicies } from '../auth/public.js';
+import { departmentDefaults } from '../departments/public.js';
 import { ManagerTeamScope } from '../manager-team-scope/public.js';
 import type { TeamScopeActor } from '../manager-team-scope/public.js';
 import { fieldAuditMetadata, UserFieldsService } from '../user-fields/public.js';
@@ -34,7 +35,17 @@ export class ProfileService {
     const row = await this.prisma.user.findFirst({ where: { id: userId, organizationId, deletedAt: null }, select: profileSelect });
     if (!row) throw new NotFoundException('User not found');
     const values = await this.fields.readValues(organizationId, [userId], 'self');
-    return { ...toProfile(row), customFields: values.get(userId) ?? {} };
+    return { ...toProfile(row), customFields: values.get(userId) ?? {}, department: await this.ownDepartment(userId, organizationId) };
+  }
+
+  /** Stage 28.9: the person's department and where it is. */
+  private async ownDepartment(userId: string, organizationId: string): Promise<{ name: string; address: string | null } | null> {
+    const placed = await this.prisma.departmentMembership.findFirst({
+      where: { organizationId, userId, effectiveTo: null }, orderBy: { isPrimary: 'desc' }, select: { department: { select: { id: true, name: true } } },
+    });
+    if (!placed) return null;
+    const { address } = await departmentDefaults(this.prisma, organizationId, placed.department.id);
+    return { name: placed.department.name, address: address ?? null };
   }
 
   async updateOwnProfile(userId: string, organizationId: string, input: UpdateOwnProfileInput) {

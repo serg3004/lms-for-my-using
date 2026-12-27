@@ -5,7 +5,7 @@ import type { AssessmentPolicy, EffectiveAssessmentResult } from '@lms/shared/as
 import type { Appearance } from '@lms/shared/checklist-appearance';
 import type { FeedbackLayout, FeedbackConfig, FeedbackAnswers, FeedbackAnswersPatch, FeedbackAnswerOption } from '@lms/shared/checklist-feedback';
 import type { QuestionDefinition, QuestionResponse, PublicQuestionDefinition } from '@lms/shared/assessment-question-types';
-import type { UserRole } from '@lms/shared/types/api';
+import type { RightChanged, UserRole } from '@lms/shared/types/api';
 
 export type { ApiErrorDetail, ApiErrorResponse, PaginatedResponse, UserRole } from '@lms/shared/types/api';
 
@@ -36,7 +36,7 @@ export type IdentityActivationInput = {
   qr?: ActivationQr;
 };
 
-export type CurrentUser = {
+export type CurrentUser = RightChanged & {
   id: string;
   organizationId: string;
   email: string;

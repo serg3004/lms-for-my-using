@@ -128,6 +128,11 @@
       "types": "./src/rich-text.ts",
       "development": "./src/rich-text.ts",
       "import": "./dist/rich-text.js"
+    },
+    "./role-rights": {
+      "types": "./src/role-rights.ts",
+      "development": "./src/role-rights.ts",
+      "import": "./dist/role-rights.js"
     }
   },
   "scripts": {

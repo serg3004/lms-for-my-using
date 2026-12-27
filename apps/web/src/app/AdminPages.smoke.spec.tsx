@@ -182,19 +182,13 @@ describe('admin page smoke rendering', () => {
     useLoadingState();
     expect(renderToStaticMarkup(<MemoryRouter><AdminRolesPage /></MemoryRouter>)).toContain('role="status"');
 
-
-    // useState call order in AdminRolesPage: selectedUserId, selectedRole, submitState, revoking,
-    // revokeError, then useAsyncData's internal state (6th).
+    // useState call order in AdminRolesPage: the loaded cards first, then the windows and the message.
     useStateAtCalls({
-      6: {
-        status: 'loaded',
-        data: {
-          users: [{ id: 'user-1', organizationId: 'org-1', email: 'admin@demo.com', firstName: 'Admin', lastName: 'User', middleName: null, status: 'active' }],
-          memberships: [{ id: 'membership-1', organizationId: 'org-1', userId: 'user-1', role: 'admin', assignedBy: null, createdAt: ts }],
-        },
-      },
+      1: { status: 'ready', roles: [{ key: 'manager', system: true, userCount: 3, rights: ['dash.view', 'course.view'] }] },
     });
-    expect(renderToStaticMarkup(<MemoryRouter><AdminRolesPage /></MemoryRouter>)).toContain('admin@demo.com');
+    const html = renderToStaticMarkup(<MemoryRouter><AdminRolesPage /></MemoryRouter>);
+    expect(html).toContain('ac-role');
+    expect(html).toContain('2/30');
   });
 
   it('renders every theme settings group', () => {

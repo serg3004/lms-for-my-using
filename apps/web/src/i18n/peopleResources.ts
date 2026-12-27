@@ -15,7 +15,7 @@ const en = {
     colDepartment: 'Department', colUser: 'User', colLogin: 'Sign-in', change: 'Edit', openCard: 'Open the card',
   },
   user: {
-    createTitle: 'Add user', editTitle: 'Edit user', email: 'Email', roleInSystem: 'Role in the system', invite: 'Send an invitation by email', sectionMore: 'More', more: 'More', groups: 'Groups', add: 'Add', phLast: 'Ivanova', phFirst: 'Maria', phEmail: 'name@company.example', phPosition: 'Sales consultant', sectionRole: 'Role and access',
+    createTitle: 'Add user', editTitle: 'Edit user', email: 'Email', roleInSystem: 'Role in the system', invite: 'Send an invitation by email', sectionMore: 'More', more: 'More', groups: 'Groups', add: 'Add', phLast: 'Ivanova', phFirst: 'Maria', phEmail: 'name@company.example', phPosition: 'Sales consultant', noPosition: '— No position —', unknownPosition: '{{title}} (not in the catalog)', positionNeedsDepartment: 'Choose a department: without it position courses are not assigned.', sectionRole: 'Role and access',
     roleHint: { admin: 'Full access to everything', manager: 'Sees the results of their team', instructor: 'Leads courses and reviews work', mentor: 'Guides newcomers', learner: 'Takes the assigned training' },
   },
   export: {
@@ -23,6 +23,7 @@ const en = {
     h: { lastName: 'Last name', firstName: 'First name', email: 'Email', role: 'Role', department: 'Department', position: 'Position', status: 'Status', lastLogin: 'Last sign-in' },
   },
   import: {
+    note: { position_unknown: 'No such position in the catalog: its courses will not be assigned.', position_without_department: 'No department: position courses will not be assigned.' }, noteLines: 'Lines: {{lines}}.',
     title: 'Import users', text: 'Paste rows from Excel or a CSV file. Columns: <b>Last name; First name; Email; Role; Department</b>. Everyone loaded gets an invitation by email.', data: 'Data',
     placeholder: 'Ivanov;Peter;petr@company.example;Learner;Call centre', sample: 'Ivanov;Peter;petr@company.example;Learner;Call centre\nPetrova;Anna;anna@company.example;Manager;Sales', pasteSample: 'Paste an example', chooseFile: 'Choose a CSV file',
     load: 'Load', empty: 'No data to check yet.', rows: 'Rows', ready: 'Ready to load', withErrors: 'With errors', person: 'User', check: 'Check', created: 'Created', done: 'Done', list: 'List', listLabel: 'List of people',
@@ -69,7 +70,7 @@ const ru: typeof en = {
     colDepartment: 'Подразделение', colUser: 'Пользователь', colLogin: 'Вход', change: 'Изменить', openCard: 'Открыть карточку',
   },
   user: {
-    createTitle: 'Добавить пользователя', editTitle: 'Редактировать пользователя', email: 'Почта', roleInSystem: 'Роль в системе', invite: 'Отправить приглашение на почту', sectionMore: 'Дополнительно', more: 'Ещё', groups: 'Группы', add: 'Добавить', phLast: 'Иванова', phFirst: 'Мария', phEmail: 'name@company.example', phPosition: 'Продавец-консультант', sectionRole: 'Роль и доступ',
+    createTitle: 'Добавить пользователя', editTitle: 'Редактировать пользователя', email: 'Почта', roleInSystem: 'Роль в системе', invite: 'Отправить приглашение на почту', sectionMore: 'Дополнительно', more: 'Ещё', groups: 'Группы', add: 'Добавить', phLast: 'Иванова', phFirst: 'Мария', phEmail: 'name@company.example', phPosition: 'Продавец-консультант', noPosition: '— Без должности —', unknownPosition: '{{title}} (нет в справочнике)', positionNeedsDepartment: 'Выберите подразделение: без него курсы должности не назначаются.', sectionRole: 'Роль и доступ',
     roleHint: { admin: 'Полный доступ ко всему', manager: 'Видит результаты своей команды', instructor: 'Ведёт курсы и проверяет', mentor: 'Сопровождает новичков', learner: 'Проходит назначенное обучение' },
   },
   export: {
@@ -77,6 +78,7 @@ const ru: typeof en = {
     h: { lastName: 'Фамилия', firstName: 'Имя', email: 'Почта', role: 'Роль', department: 'Подразделение', position: 'Должность', status: 'Статус', lastLogin: 'Последний вход' },
   },
   import: {
+    note: { position_unknown: 'Должности нет в справочнике: курсы не назначатся.', position_without_department: 'Нет подразделения: курсы должности не назначатся.' }, noteLines: 'Строки: {{lines}}.',
     title: 'Импорт пользователей', text: 'Вставьте строки из Excel или файла CSV. Колонки: <b>Фамилия; Имя; Почта; Роль; Подразделение</b>. Каждый загруженный получит приглашение на почту.', data: 'Данные',
     placeholder: 'Иванов;Пётр;petr@company.example;Ученик;Колл-центр', sample: 'Иванов;Пётр;petr@company.example;Ученик;Колл-центр\nПетрова;Анна;anna@company.example;Менеджер;Продажи', pasteSample: 'Вставить пример', chooseFile: 'Выбрать файл CSV',
     load: 'Загрузить', empty: 'Пока нет данных для проверки.', rows: 'Строк', ready: 'Готовы к загрузке', withErrors: 'С ошибками', person: 'Пользователь', check: 'Проверить', created: 'Создано', done: 'Готово', list: 'Список', listLabel: 'Список людей',
@@ -123,7 +125,7 @@ const kk: typeof en = {
     colDepartment: 'Бөлімше', colUser: 'Пайдаланушы', colLogin: 'Кіру', change: 'Өзгерту', openCard: 'Карточканы ашу',
   },
   user: {
-    createTitle: 'Пайдаланушы қосу', editTitle: 'Пайдаланушыны өңдеу', email: 'Пошта', roleInSystem: 'Жүйедегі рөлі', invite: 'Поштаға шақыру жіберу', sectionMore: 'Қосымша', more: 'Тағы', groups: 'Топтар', add: 'Қосу', phLast: 'Иванова', phFirst: 'Мария', phEmail: 'name@company.example', phPosition: 'Сатушы-кеңесші', sectionRole: 'Рөл және қолжетімділік',
+    createTitle: 'Пайдаланушы қосу', editTitle: 'Пайдаланушыны өңдеу', email: 'Пошта', roleInSystem: 'Жүйедегі рөлі', invite: 'Поштаға шақыру жіберу', sectionMore: 'Қосымша', more: 'Тағы', groups: 'Топтар', add: 'Қосу', phLast: 'Иванова', phFirst: 'Мария', phEmail: 'name@company.example', phPosition: 'Сатушы-кеңесші', noPosition: '— Лауазымсыз —', unknownPosition: '{{title}} (анықтамалықта жоқ)', positionNeedsDepartment: 'Бөлімшені таңдаңыз: онсыз лауазым курстары тағайындалмайды.', sectionRole: 'Рөл және қолжетімділік',
     roleHint: { admin: 'Барлығына толық қолжетімділік', manager: 'Өз командасының нәтижелерін көреді', instructor: 'Курстарды жүргізеді және тексереді', mentor: 'Жаңадан келгендерді сүйемелдейді', learner: 'Тағайындалған оқудан өтеді' },
   },
   export: {
@@ -131,6 +133,7 @@ const kk: typeof en = {
     h: { lastName: 'Тегі', firstName: 'Аты', email: 'Пошта', role: 'Рөл', department: 'Бөлімше', position: 'Лауазым', status: 'Мәртебе', lastLogin: 'Соңғы кіру' },
   },
   import: {
+    note: { position_unknown: 'Лауазым анықтамалықта жоқ: курстар тағайындалмайды.', position_without_department: 'Бөлімше жоқ: лауазым курстары тағайындалмайды.' }, noteLines: 'Жолдар: {{lines}}.',
     title: 'Пайдаланушыларды импорттау', text: 'Excel немесе CSV файлынан жолдарды қойыңыз. Бағандар: <b>Тегі; Аты; Пошта; Рөл; Бөлімше</b>. Жүктелген әркім поштаға шақыру алады.', data: 'Деректер',
     placeholder: 'Иванов;Пётр;petr@company.example;Оқушы;Колл-орталық', sample: 'Иванов;Пётр;petr@company.example;Оқушы;Колл-орталық\nПетрова;Анна;anna@company.example;Менеджер;Сатылым', pasteSample: 'Мысалды қою', chooseFile: 'CSV файлын таңдау',
     load: 'Жүктеу', empty: 'Тексеретін деректер әзірге жоқ.', rows: 'Жолдар', ready: 'Жүктеуге дайын', withErrors: 'Қателермен', person: 'Пайдаланушы', check: 'Тексеру', created: 'Жасалды', done: 'Дайын', list: 'Тізім', listLabel: 'Адамдар тізімі',
@@ -177,7 +180,7 @@ const zh: typeof en = {
     colDepartment: '部门', colUser: '用户', colLogin: '登录', change: '编辑', openCard: '打开档案',
   },
   user: {
-    createTitle: '添加用户', editTitle: '编辑用户', email: '邮箱', roleInSystem: '系统角色', invite: '发送邮件邀请', sectionMore: '其他', more: '更多', groups: '用户组', add: '添加', phLast: '伊万诺娃', phFirst: '玛丽亚', phEmail: 'name@company.example', phPosition: '销售顾问', sectionRole: '角色与权限',
+    createTitle: '添加用户', editTitle: '编辑用户', email: '邮箱', roleInSystem: '系统角色', invite: '发送邮件邀请', sectionMore: '其他', more: '更多', groups: '用户组', add: '添加', phLast: '伊万诺娃', phFirst: '玛丽亚', phEmail: 'name@company.example', phPosition: '销售顾问', noPosition: '— 无职位 —', unknownPosition: '{{title}}（目录中没有）', positionNeedsDepartment: '请选择部门：没有部门就不会分配职位课程。', sectionRole: '角色与权限',
     roleHint: { admin: '拥有全部权限', manager: '查看本团队成绩', instructor: '授课并批改作业', mentor: '带教新人', learner: '完成分配的培训' },
   },
   export: {
@@ -185,6 +188,7 @@ const zh: typeof en = {
     h: { lastName: '姓', firstName: '名', email: '邮箱', role: '角色', department: '部门', position: '职位', status: '状态', lastLogin: '最近登录' },
   },
   import: {
+    note: { position_unknown: '目录中没有该职位：不会分配课程。', position_without_department: '没有部门：不会分配职位课程。' }, noteLines: '行：{{lines}}。',
     title: '导入用户', text: '粘贴来自 Excel 或 CSV 文件的行。列：<b>姓；名；邮箱；角色；部门</b>。每位导入的用户都会收到邮件邀请。', data: '数据',
     placeholder: '伊万诺夫;彼得;petr@company.example;学员;客服中心', sample: '伊万诺夫;彼得;petr@company.example;学员;客服中心\n彼得罗娃;安娜;anna@company.example;经理;销售', pasteSample: '粘贴示例', chooseFile: '选择 CSV 文件',
     load: '导入', empty: '暂无可检查的数据。', rows: '行数', ready: '可导入', withErrors: '有错误', person: '用户', check: '检查', created: '已创建', done: '完成', list: '列表', listLabel: '人员列表',

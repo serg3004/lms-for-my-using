@@ -10,12 +10,12 @@ import type { UserRole } from './roles.js';
  * Every query carries the organization; custom roles count only while the organization switch is on. Nothing is cached
  * across requests, so a revoked role stops working on the next request.
  */
-export async function loadEffectivePermissions(prisma: PrismaService, organizationId: string, userId: string): Promise<EffectivePermissions> {
+export async function loadEffectivePermissions(prisma: PrismaService, organizationId: string, userId: string, mutedRoleIds: readonly string[] = []): Promise<EffectivePermissions> {
   const [organization, memberships, assignments] = await Promise.all([
     prisma.organization.findFirst({ where: { id: organizationId }, select: { customRolesEnabled: true } }),
     prisma.membership.findMany({ where: { organizationId, userId }, select: { role: true } }),
     prisma.userCustomRoleAssignment.findMany({
-      where: { organizationId, userId, state: 'active', role: { organizationId, state: 'active' } },
+      where: { organizationId, userId, state: 'active', role: { organizationId, state: 'active' }, ...(mutedRoleIds.length ? { roleId: { notIn: [...mutedRoleIds] } } : {}) },
       select: { role: { select: { state: true, permissions: { select: { action: true, scope: true } } } } },
     }),
   ]);

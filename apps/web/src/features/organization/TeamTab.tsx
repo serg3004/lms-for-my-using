@@ -5,6 +5,7 @@ import { addTeamMember, removeTeamMember, setDepartmentHead, setSeeBelow, TEAM_R
 import { LineIcon } from '../../shared/lineIcons.js';
 import { SettingsToggle } from '../../shared/settingsParts.js';
 import { Avatar, Button } from '../../shared/ui.js';
+import { ManagerRoleWarning } from './ManagerRoleWarning.js';
 import { personName } from './model.js';
 import { useOrg } from './orgContext.js';
 import { StructureTree } from './StructureTree.js';
@@ -56,6 +57,7 @@ function TeamCard({ department }: { department: OrgDepartment }) {
             {heads.map((person) => <option key={person.id} value={person.id}>{personName(person)}</option>)}
           </select>
         </label>
+        <ManagerRoleWarning userId={department.headId ?? ''} />
         <SettingsToggle
           checked={department.seeBelow}
           hint={t('org.team.seeBelowHint')}
@@ -65,6 +67,7 @@ function TeamCard({ department }: { department: OrgDepartment }) {
         />
         <h3 className="og-sec">{t('org.team.title')}</h3>
         <TeamList department={department} />
+        {department.teamMembers.filter((member) => member.role === 'deputy').map((member) => <ManagerRoleWarning key={member.id} userId={member.userId} />)}
         <form className="og-body" onSubmit={(event) => { void add(event); }} style={{ padding: 0 }}>
           <div className="og-grid">
             <label className="og-field">{t('org.team.who')}

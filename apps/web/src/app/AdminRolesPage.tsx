@@ -1,276 +1,135 @@
-import { type FormEvent, useEffect, useState } from 'react';
+import { RIGHT_KEYS } from '@lms/shared/role-rights';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { formatDate as formatLocaleDate } from '../shared/formatDate.js';
+import { RoleDialog, type RoleDialogMode } from '../features/access/RoleDialog.js';
+import { RolePeopleDialog } from '../features/access/RolePeopleDialog.js';
+import { roleColor, roleName } from '../features/access/model.js';
+import { CustomRolesSwitch } from '../features/admin-custom-roles/CustomRolesSwitch.js';
+import { ApiClientError } from '../shared/apiClient.js';
+import { archiveCustomRole } from '../shared/api/customRoles.js';
+import { getRoleMatrix, type RoleColumn, type RoleMatrix } from '../shared/api/roleRights.js';
+import { AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
+import { ConfirmDialog } from '../shared/ConfirmDialog.js';
+import { LineIcon } from '../shared/lineIcons.js';
+import { useSession } from '../shared/session.js';
+import { Button, MoreMenu, PageState } from '../shared/ui.js';
 
-import { ApiClientError, apiRequest } from '../shared/apiClient.js';
-import { useAsyncData } from '../shared/useAsyncData.js';
-import { AdminCard, AdminPageHeader, AdminPageLayout, ConfirmDialog, type AdminNavItem } from '../shared/adminPage.js';
-import { renderLoadGate } from '../shared/listPage.js';
-import { EmptyState, StatusBadge } from '../shared/ui.js';
-import type { PaginatedResponse } from '../shared/api/types.js';
+type State = { status: 'loading' } | { status: 'error'; forbidden: boolean } | { status: 'ready'; roles: RoleColumn[] };
 
-type AdminUserSummary = {
-  id: string;
-  organizationId: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  middleName: string | null;
-  status: string;
-};
-
-type MembershipSummary = {
-  id: string;
-  organizationId: string;
-  userId: string;
-  role: AdminRole;
-  assignedBy: string | null;
-  createdAt: string;
-};
-
-type AdminRole = 'learner' | 'instructor' | 'mentor' | 'manager' | 'admin';
-
-type AdminRolesData = { users: AdminUserSummary[]; memberships: MembershipSummary[] };
-
-const adminRoles: AdminRole[] = ['learner', 'instructor', 'mentor', 'manager', 'admin'];
-
-const ROLE_DESCRIPTIONS: Record<AdminRole, string> = {
-  admin: 'Full system access.',
-  instructor: 'Courses and learners.',
-  mentor: 'Reviews checklist submissions.',
-  manager: 'Team and results.',
-  learner: 'Learning and certificates.',
-};
-
-function getUserDisplayName(user: AdminUserSummary) {
-  const fullName = [user.lastName, user.firstName, user.middleName].filter(Boolean).join(' ');
-
-  return fullName || user.email;
+function RoleCard({ role, onPeople, onDialog, onRemove }: { role: RoleColumn; onPeople: () => void; onDialog: (mode: RoleDialogMode) => void; onRemove: () => void }) {
+  const { t } = useTranslation();
+  const name = roleName(t, role);
+  const count = role.rights.length;
+  const total = RIGHT_KEYS.length;
+  return (
+    <section aria-label={name} className="hd-card ac-role">
+      <div className="ac-role__head">
+        <span aria-hidden="true" className="ac-role__icon" style={{ background: roleColor(role) }}><LineIcon name={role.key === 'admin' ? 'shield' : 'users'} size={20} /></span>
+        <div>
+          <h2>{name}</h2>
+          <span className={`ds-badge ds-badge--${role.system ? 'neutral' : 'accent'}`}>{t(role.system ? 'access.cards.system' : 'access.cards.own')}</span>
+        </div>
+      </div>
+      <div className="ac-role__body">
+        <p>{role.system ? t(`access.roleText.${role.key}`) : role.description || t('access.cards.noText')}</p>
+        <div className="ac-role__bar">
+          <span className="ac-bar"><i style={{ width: `${(count / total) * 100}%` }} /></span>
+          <b>{count}/{total}</b>
+        </div>
+        <dl>
+          <dt>{t('access.cards.users')}</dt><dd>{role.userCount}</dd>
+          <dt>{t('access.cards.granted')}</dt><dd>{t('access.cards.of', { n: count, total })}</dd>
+        </dl>
+        <div className="ac-role__actions">
+          <Button onClick={() => window.location.assign(`/admin/custom-roles?hl=${encodeURIComponent(role.key)}`)} size="sm" type="button"><LineIcon name="key" size={16} /> {t('access.cards.rights')}</Button>
+          <Button onClick={onPeople} size="sm" type="button" variant="secondary"><LineIcon name="users" size={16} /> {t('access.cards.people')}</Button>
+          {role.system ? null : <button aria-label={t('access.cards.edit')} className="hd-iconbtn" onClick={() => onDialog({ kind: 'edit', role })} type="button"><LineIcon name="pen" size={16} /></button>}
+          <MoreMenu label={t('access.cards.more')}>
+            <button onClick={() => onDialog({ kind: 'copy', role })} role="menuitem" type="button">{t('access.cards.duplicate')}</button>
+            {role.system ? null : <>
+              <button onClick={() => onDialog({ kind: 'edit', role })} role="menuitem" type="button">{t('access.cards.edit')}</button>
+              <button onClick={() => window.location.assign(`/admin/custom-roles?role=${encodeURIComponent(role.key)}`)} role="menuitem" type="button">{t('access.cards.fine')}</button>
+              <button onClick={onRemove} role="menuitem" type="button">{t('access.cards.remove')}</button>
+            </>}
+          </MoreMenu>
+        </div>
+      </div>
+    </section>
+  );
 }
 
-function getUserLabel(user: AdminUserSummary) {
-  return `${getUserDisplayName(user)} · ${user.email}`;
+/** Own roles give nothing while the organization has them switched off: the screen says so. */
+function OwnRolesWarning({ roles }: { roles: RoleColumn[] }) {
+  const { currentUser } = useSession();
+  return currentUser && roles.some((role) => !role.system) ? <CustomRolesSwitch onlyWhenOff organizationId={currentUser.organizationId} /> : null;
 }
 
-function getMembershipUserLabel(users: AdminUserSummary[], userId: string) {
-  const user = users.find((item) => item.id === userId);
-
-  return user ? getUserLabel(user) : userId;
-}
-
-function formatDate(value: string) {
-  return formatLocaleDate(value, undefined, { dateStyle: 'medium', timeStyle: 'short' });
-}
-
+/** Stage 28.9: «Роли» — a card for every role with its rights and people, as in the reference. Administrator only. */
 export function AdminRolesPage() {
   const { t } = useTranslation();
-  const [selectedUserId, setSelectedUserId] = useState('');
-  const [selectedRole, setSelectedRole] = useState<AdminRole>('learner');
-  const [submitState, setSubmitState] = useState<{ status: 'idle' | 'saving' | 'error'; message?: string }>({
-    status: 'idle',
-  });
+  const [state, setState] = useState<State>({ status: 'loading' });
+  const [dialog, setDialog] = useState<RoleDialogMode | null>(null);
+  const [people, setPeople] = useState<RoleColumn | null>(null);
+  const [removing, setRemoving] = useState<RoleColumn | null>(null);
+  const [message, setMessage] = useState('');
 
-  const [revoking, setRevoking] = useState<MembershipSummary | null>(null);
-  const [revokeError, setRevokeError] = useState('');
-
-  const navItems: AdminNavItem[] = [
-    { label: t('admin.roles.title', 'Roles'), href: '/admin/roles', isCurrent: true },
-  ];
-
-  const { state: loadState, reload: loadRoleData } = useAsyncData<AdminRolesData>(
-    async () => {
-      const [{ items: users }, memberships] = await Promise.all([
-        apiRequest<PaginatedResponse<AdminUserSummary>>('/users?pageSize=200'),
-        apiRequest<MembershipSummary[]>('/memberships'),
-      ]);
-      return { users, memberships };
-    },
-    [t],
-    {
-      unauthenticated: t('admin.roles.sessionExpired', 'Your session expired. Sign in again.'),
-      error: t('admin.roles.loadError', 'Unable to load role assignments. Try again later.'),
-    },
-  );
-
-  useEffect(() => {
-    if (loadState.status === 'loaded') {
-      setSelectedUserId((currentUserId) => currentUserId || loadState.data.users[0]?.id || '');
-    }
-  }, [loadState]);
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    if (loadState.status !== 'loaded' || !selectedUserId) {
-      return;
-    }
-
-    const selectedUser = loadState.data.users.find((user) => user.id === selectedUserId);
-
-    if (!selectedUser) {
-      setSubmitState({
-        status: 'error',
-        message: t('admin.roles.userNotFound', 'Selected user was not found.'),
-      });
-      return;
-    }
-
-    setSubmitState({ status: 'saving' });
-
+  const load = useCallback(async () => {
     try {
-      await apiRequest<MembershipSummary>('/memberships', {
-        method: 'POST',
-        body: JSON.stringify({
-          organizationId: selectedUser.organizationId,
-          userId: selectedUser.id,
-          role: selectedRole,
-        }),
-      });
-      setSubmitState({ status: 'idle' });
-      await loadRoleData();
+      setState({ status: 'ready', roles: (await getRoleMatrix()).roles });
     } catch (error) {
-      const message =
-        error instanceof ApiClientError && error.status === 409
-          ? t('admin.roles.alreadyAssigned', 'This role is already assigned to the selected user.')
-          : t('admin.roles.saveError', 'Unable to assign role. Try again later.');
-
-      setSubmitState({ status: 'error', message });
+      setState({ status: 'error', forbidden: error instanceof ApiClientError && error.status === 403 });
     }
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+
+  const navItems: AdminNavItem[] = [{ label: t('access.cards.title'), href: '/admin/roles', isCurrent: true }];
+  const roles = state.status === 'ready' ? state.roles : [];
+  function saved(matrix: RoleMatrix, text: string) {
+    setState({ status: 'ready', roles: matrix.roles });
+    setDialog(null);
+    setMessage(text);
   }
 
-  async function handleRevoke() {
-    const membership = revoking;
-    if (!membership) return;
-    setRevoking(null);
-    setRevokeError('');
+  async function remove(role: RoleColumn) {
+    setRemoving(null);
     try {
-      await apiRequest<void>(`/memberships/${membership.id}`, { method: 'DELETE' });
-      await loadRoleData();
-    } catch (error) {
-      setRevokeError(
-        error instanceof ApiClientError && error.status === 409
-          ? t('admin.roles.revokeBlocked', 'This role cannot be removed: the organization must keep an administrator, and you cannot remove your own administrator role.')
-          : t('admin.roles.revokeError', 'Unable to remove the role. Try again later.'),
-      );
+      await archiveCustomRole(role.key, role.version ?? 1);
+      setMessage(t('access.cards.removed'));
+    } catch {
+      setMessage(t('access.cards.who.failed'));
     }
-  }
-
-  if (loadState.status !== 'loaded') {
-    return renderLoadGate(loadState, t, { title: t('admin.roles.title', 'Roles'), loadingMessage: t('admin.roles.loading', 'Loading role assignments...') });
+    await load();
   }
 
   return (
-    <AdminPageLayout
-      brandLabel={t('admin.navLink', 'Admin')}
-      sidebarLabel={t('admin.sidebarLabel', 'Admin navigation')}
-      navItems={navItems}
-    >
-      <AdminPageHeader
-        eyebrow={t('admin.roles.eyebrow', 'Access control')}
-        title={t('admin.roles.title', 'Roles')}
-        subtitle={t('admin.roles.subtitle', 'Assign existing organization roles to users.')}
-      />
-
-      <section className="admin-dashboard-widgets" style={{ marginBottom: '20px' }}>
-        {adminRoles.map((role) => {
-          const count = loadState.data.memberships.filter((m) => m.role === role).length;
-          return (
-            <AdminCard key={role}>
-              <span className="ds-badge ds-badge--neutral">{count}</span>
-              <h3 style={{ margin: '10px 0 4px' }}>{t(`admin.roles.options.${role}`, role)}</h3>
-              <p style={{ margin: 0, color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>
-                {t(`admin.roles.descriptions.${role}`, ROLE_DESCRIPTIONS[role])}
-              </p>
-            </AdminCard>
-          );
-        })}
-      </section>
-
-      <section className="admin-content-grid">
-        <AdminCard>
-          <h2>{t('admin.roles.assignTitle', 'Assign role')}</h2>
-          {loadState.data.users.length === 0 ? (
-            <EmptyState message={t('admin.roles.noUsers', 'No users are available for role assignment.')} />
-          ) : (
-            <form onSubmit={handleSubmit}>
-              <label>
-                {t('admin.roles.user', 'User')}
-                <select value={selectedUserId} onChange={(event) => setSelectedUserId(event.target.value)}>
-                  {loadState.data.users.map((user) => (
-                    <option key={user.id} value={user.id}>
-                      {getUserLabel(user)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label>
-                {t('admin.roles.role', 'Role')}
-                <select value={selectedRole} onChange={(event) => setSelectedRole(event.target.value as AdminRole)}>
-                  {adminRoles.map((role) => (
-                    <option key={role} value={role}>
-                      {t(`admin.roles.options.${role}`, role)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              {submitState.status === 'error' ? <p role="alert">{submitState.message}</p> : null}
-
-              <button type="submit" disabled={submitState.status === 'saving'}>
-                {submitState.status === 'saving'
-                  ? t('admin.roles.saving', 'Assigning...')
-                  : t('admin.roles.submit', 'Assign role')}
-              </button>
-            </form>
-          )}
-        </AdminCard>
-
-        <AdminCard>
-          <h2>{t('admin.roles.currentTitle', 'Current assignments')}</h2>
-          {revokeError ? <p role="alert">{revokeError}</p> : null}
-          {loadState.data.memberships.length === 0 ? (
-            <EmptyState message={t('admin.roles.empty', 'No role assignments found.')} />
-          ) : (
-            <table aria-label={t('admin.roles.currentTitle', 'Current assignments')}>
-              <thead>
-                <tr>
-                  <th>{t('admin.roles.user', 'User')}</th>
-                  <th>{t('admin.roles.role', 'Role')}</th>
-                  <th>{t('admin.roles.createdAt', 'Assigned at')}</th>
-                  <th>{t('admin.roles.actions', 'Actions')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {loadState.data.memberships.map((membership) => (
-                  <tr key={membership.id}>
-                    <td>{getMembershipUserLabel(loadState.data.users, membership.userId)}</td>
-                    <td>
-                      <StatusBadge>{t(`admin.roles.options.${membership.role}`, membership.role)}</StatusBadge>
-                    </td>
-                    <td>{formatDate(membership.createdAt)}</td>
-                    <td>
-                      <button className="admin-btn admin-btn--sm admin-btn--secondary" onClick={() => setRevoking(membership)} type="button">
-                        {t('admin.roles.revoke', 'Remove')}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </AdminCard>
-      </section>
+    <AdminPageLayout brandLabel={t('admin.navLink', 'Admin')} navItems={navItems} sidebarLabel={t('admin.sidebarLabel', 'Admin navigation')}>
+      <div className="ac-page">
+        <AdminPageHeader
+          eyebrow={t('access.eyebrow')}
+          primary={<Button disabled={state.status !== 'ready'} onClick={() => setDialog({ kind: 'create' })} type="button"><LineIcon name="plus" size={18} /> {t('access.cards.create')}</Button>}
+          subtitle={t('access.cards.subtitle')}
+          title={t('access.cards.title')}
+        />
+        {message ? <p className="ac-muted" role="status">{message}</p> : null}
+        {state.status === 'loading' ? <p role="status">{t('access.matrix.loading')}</p> : null}
+        {state.status === 'error' ? <PageState message={t(state.forbidden ? 'access.matrix.forbidden' : 'access.matrix.loadError')} variant="error" /> : null}
+        <OwnRolesWarning roles={roles} />
+        <div className="ac-grid">
+          {roles.map((role) => <RoleCard key={role.key} onDialog={setDialog} onPeople={() => setPeople(role)} onRemove={() => setRemoving(role)} role={role} />)}
+        </div>
+      </div>
+      {dialog ? <RoleDialog mode={dialog} onClose={() => setDialog(null)} onSaved={saved} roles={roles} /> : null}
+      {people ? <RolePeopleDialog onChanged={() => void load()} onClose={() => setPeople(null)} role={people} /> : null}
       <ConfirmDialog
-        open={Boolean(revoking)}
-        title={t('admin.roles.revokeTitle', 'Remove this role?')}
-        message={revoking ? t('admin.roles.revokeMessage', { user: getMembershipUserLabel(loadState.data.users, revoking.userId), role: t(`admin.roles.options.${revoking.role}`, revoking.role), defaultValue: '{{user}} will lose the role "{{role}}". You can assign it again later.' }) : ''}
-        confirmLabel={t('admin.roles.revokeConfirm', 'Remove role')}
-        cancelLabel={t('admin.users.cancel', 'Cancel')}
-        variant="danger"
-        onConfirm={() => void handleRevoke()}
-        onCancel={() => setRevoking(null)}
+        cancelLabel={t('access.cards.form.cancel')}
+        confirmLabel={t('access.cards.remove')}
+        danger
+        message={removing ? t('access.cards.removeText', { name: roleName(t, removing), n: removing.userCount }) : ''}
+        onCancel={() => setRemoving(null)}
+        onConfirm={() => { if (removing) void remove(removing); }}
+        open={Boolean(removing)}
+        title={t('access.cards.removeTitle')}
       />
     </AdminPageLayout>
   );

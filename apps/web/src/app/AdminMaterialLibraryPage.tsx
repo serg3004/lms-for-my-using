@@ -69,8 +69,8 @@ export function AdminMaterialLibraryPage() {
   /** The items of the «⋯» menu of a material (a tile, a row and the drawer share them). */
   function menuItems(material: LibraryMaterial, withOpen = true) {
     return <MaterialMenuItems
-      actions={actions} material={material} onMove={when(rights.author, () => libraryActions.current?.moveItems([material.id]))}
-      onOpen={when(withOpen, () => setOpenId(material.id))} t={t}
+      actions={actions} material={material} onMove={when(rights.editMaterials, () => libraryActions.current?.moveItems([material.id]))}
+      onOpen={when(withOpen, () => setOpenId(material.id))} canDelete={rights.deleteMaterials} t={t}
     />;
   }
   const moreButton = (material: LibraryMaterial) => (
@@ -90,7 +90,7 @@ export function AdminMaterialLibraryPage() {
           eyebrow={t('learn.mat.eyebrow')}
           title={t('admin.materials.title', 'Materials')}
           subtitle={t('learn.mat.subtitle')}
-          action={when(rights.author, library.data
+          action={when(rights.editMaterials, library.data
             ? <FolderCreateMenu canCreateFolder={canAddSubfolder(library.data.folders, library.id)} itemLabel={t('admin.materialLibrary.createMenu.material', 'Material')} onCreateFolder={() => libraryActions.current?.createFolder()} onCreateItem={() => setAdding(true)} t={t} />
             : <Button type="button" onClick={() => setAdding(true)}>+ {t('admin.materialLibrary.create', 'Add material')}</Button>)}
         />
@@ -102,16 +102,16 @@ export function AdminMaterialLibraryPage() {
           showFolders={!searching} afterChange={() => void load()} label={t('admin.materialLibrary.title', 'Material library')}
           emptyMessage={t('learn.mat.emptyList')} t={t}
           toolbar={library.data && !openFolderId && !searching && shown.length === 0 ? <div aria-hidden="true" className="lr-card" /> : undefined}
-          itemBatchActions={when(rights.author, (selected: LibraryMaterial[], clear: () => void) => <>
+          itemBatchActions={when(rights.editMaterials, (selected: LibraryMaterial[], clear: () => void) => <>
             <Button size="sm" type="button" variant="secondary" onClick={() => { void actions.archiveMany(selected, archive ? 'active' : 'archived'); clear(); }}>{archive ? t('learn.mat.fromArchive') : t('learn.mat.toArchive')}</Button>
-            <Button size="sm" type="button" variant="secondary" disabled={actions.busy} onClick={() => { void actions.askDelete(selected); clear(); }}>{t('learn.mat.delete')}</Button>
+            {rights.deleteMaterials ? <Button size="sm" type="button" variant="secondary" disabled={actions.busy} onClick={() => { void actions.askDelete(selected); clear(); }}>{t('learn.mat.delete')}</Button> : null}
           </>)}
         />
       </div>
 
       {adding ? <AddMaterialWindow folders={folders} folderId={openFolderId} onClose={() => setAdding(false)} onAdded={(count) => { setAdding(false); toast.show(t('learn.mat.addedN', { count })); void reload(); }} /> : null}
       <MaterialDrawer
-        readOnly={!rights.author} folders={folders} material={opened} notify={(text, tone) => toast.show(text, tone)} onChanged={() => void reload()} onClose={() => setOpenId('')}
+        readOnly={!rights.editMaterials} folders={folders} material={opened} notify={(text, tone) => toast.show(text, tone)} onChanged={() => void reload()} onClose={() => setOpenId('')}
         onMore={(material) => <Menu align="start" ariaLabel={t('learn.mat.more')} buttonClassName="ds-button ds-button--secondary ds-button--md" label={<><LineIcon name="more" size={16} />{t('learn.mat.more')}</>}>{menuItems(material, false)}</Menu>}
       />
       <ConfirmDialog

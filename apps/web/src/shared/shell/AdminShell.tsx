@@ -160,7 +160,7 @@ export function AdminPageLayout({ brandLabel, sidebarLabel, navItems, currentUse
   const isAdmin = !portal && area === 'admin' && (session?.currentUser?.roles.includes('admin') ?? false);
   const owner = useAccountOwner(!portal && !portal);
   const counters = useShellCounters(isAdmin);
-  const navSections = portal?.sections ?? buildShellSections(t, area, { isOwner: owner });
+  const navSections = portal?.sections ?? buildShellSections(t, area, { isOwner: owner, user: session?.currentUser });
   const active = activeSidebarItem(navSections, pathname);
   const currentHrefs = new Set(navItems.filter((item) => item.isCurrent).map((item) => item.href));
   const markedItem = active ?? navSections.flatMap((section) => section.items).find((item) => currentHrefs.has(item.href)) ?? null;

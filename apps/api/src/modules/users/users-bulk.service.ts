@@ -3,10 +3,11 @@ import { BadRequestException, ConflictException, ForbiddenException, HttpExcepti
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
 import { ManagerTeamScope, type TeamScopeActor } from '../manager-team-scope/public.js';
-import { UserRegistrarAccess } from './user-registrar-access.js';
+import { UserRegistrarAccess, mayArchive } from './user-registrar-access.js';
 import { bulkActionMaxUsers, type BulkActionInput, type BulkActionName, type BulkImpactInput } from './users.schemas.js';
 import { UsersService } from './users.service.js';
-import { applyRulesAfterChange } from '../assignment-rules/public.js';
+import { applyRulesAfterChange, typedPositionId } from '../assignment-rules/public.js';
+import { syncAllDynamicGroups } from '../groups/public.js';
 
 export type BulkItemStatus = 'done' | 'unchanged' | 'notFound' | 'forbidden' | 'conflict' | 'rateLimited' | 'failed';
 export type BulkItem = { userId: string; status: BulkItemStatus; reason?: string };
@@ -80,7 +81,7 @@ export class UsersBulkService {
   }
 
   async run(actor: TeamScopeActor, input: BulkActionInput) {
-    if (input.action === 'archive' && !actor.roles.includes('admin')) {
+    if (input.action === 'archive' && !mayArchive(actor)) {
       throw new ForbiddenException('Only an administrator can archive or restore a user');
     }
     if (input.action === 'archive' && input.confirm !== true) {
@@ -93,6 +94,8 @@ export class UsersBulkService {
     const items = action === 'resend'
       ? (await this.users.resendInvitations(actor, ids)).items.map((item): BulkItem => ({ userId: item.userId, ...(item.status === 'sent' ? { status: 'done' } : item.status === 'notFound' ? { status: 'notFound' } : item.status === 'rateLimited' ? { status: 'rateLimited' } : { status: 'failed' }) }))
       : await this.mapChunks(ids, (userId) => this.applyOne(actor, action, userId, departmentId));
+    // Dynamic groups follow departments and states: recomputed once for the whole batch.
+    if (action !== 'resend' && items.some((item) => item.status === 'done')) await syncAllDynamicGroups(this.prisma, actor.organizationId);
 
     const summary = {
       requested: ids.length,
@@ -154,7 +157,7 @@ export class UsersBulkService {
       if (current?.departmentId === departmentId) return { changed: false, from: departmentId };
       const now = new Date();
       if (current) await tx.departmentMembership.update({ where: { id: current.id }, data: { effectiveTo: now } });
-      await tx.departmentMembership.create({ data: { organizationId, userId, departmentId, isPrimary: true, effectiveFrom: now, positionId: current?.positionId ?? null } });
+      await tx.departmentMembership.create({ data: { organizationId, userId, departmentId, isPrimary: true, effectiveFrom: now, positionId: current ? current.positionId : await typedPositionId(tx, organizationId, userId) } });
       return { changed: true, from: current?.departmentId ?? null };
     });
     if (!outcome.changed) return { userId, status: 'unchanged' };

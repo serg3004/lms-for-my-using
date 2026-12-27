@@ -24,6 +24,17 @@ function timeZones(current: string): string[] {
   return supported.includes(current) ? supported : [current, ...supported];
 }
 
+function PhoneField({ value, invalid, onChange }: { value: string; invalid: boolean; onChange: (value: string) => void }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <label htmlFor="own-profile-phone">{t('security.profilePhone')}</label>
+      <input aria-describedby={invalid ? 'own-profile-phone-error' : undefined} aria-invalid={invalid} autoComplete="tel" id="own-profile-phone" maxLength={25} onChange={(event) => onChange(event.target.value)} type="tel" value={value} />
+      {invalid ? <p className="admin-form__error" id="own-profile-phone-error" role="alert">{t('security.profilePhoneInvalid')}</p> : null}
+    </>
+  );
+}
+
 /** PR 496: the person's own profile: photo, phone, time zone and a short note. Name, email, position and role are not editable here. */
 export function OwnProfileCard({ className = 'learner-profile__card' }: { className?: string }) {
   const { t, i18n } = useTranslation();
@@ -139,9 +150,8 @@ export function OwnProfileCard({ className = 'learner-profile__card' }: { classN
               {profile.hasPhoto ? <button className="admin-btn admin-btn--secondary" disabled={busy} onClick={() => void changePhoto(removeOwnPhoto)} type="button">{t('security.photoRemove')}</button> : null}
             </div>
           </div>
-          <label htmlFor="own-profile-phone">{t('security.profilePhone')}</label>
-          <input aria-describedby={fieldError ? 'own-profile-phone-error' : undefined} aria-invalid={fieldError === 'phone'} autoComplete="tel" id="own-profile-phone" maxLength={25} onChange={(event) => { setPhone(event.target.value); setFieldError(null); }} type="tel" value={phone} />
-          {fieldError === 'phone' ? <p className="admin-form__error" id="own-profile-phone-error" role="alert">{t('security.profilePhoneInvalid')}</p> : null}
+          {profile.department ? <p>{t('security.profileDepartment')}: <b>{[profile.department.name, profile.department.address].filter(Boolean).join(' · ')}</b></p> : null}
+          <PhoneField invalid={fieldError === 'phone'} onChange={(next) => { setPhone(next); setFieldError(null); }} value={phone} />
           <label htmlFor="own-profile-timezone">{t('security.profileTimezone')}</label>
           <select id="own-profile-timezone" onChange={(event) => setTimezone(event.target.value)} value={timezone}>
             {timeZones(profile.timezone).map((zone) => <option key={zone} value={zone}>{zone}</option>)}

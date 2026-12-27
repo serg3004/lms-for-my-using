@@ -49,6 +49,7 @@ function createPrisma(overrides: {
     user: {
       findFirst: jest.fn(async () => ({ id: userId, status: 'active' })),
       findMany: jest.fn(async () => [{ id: userId, status: 'active' }]),
+      updateMany: jest.fn(async () => ({ count: 1 })),
       ...overrides.user,
     },
     departmentMembership: {
