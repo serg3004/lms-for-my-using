@@ -21,7 +21,7 @@ import { GroupMembersDialog } from './admin-groups/GroupMembersDialog.js';
 import type { Group } from './admin-groups/types.js';
 import { syncDynamicGroup } from '../shared/api/org-structure-admin.js';
 import { slugify } from '../shared/slugify.js';
-import { AdminPageLayout, AdminSectionCard, OrgStructurePageHeader, type AdminNavItem } from '../shared/adminPage.js';
+import { AdminPageHeader, AdminPageLayout, AdminSectionCard, type AdminNavItem } from '../shared/adminPage.js';
 import { hasValidationErrors } from '../shared/formValidation.js';
 import { renderLoadGate } from '../shared/listPage.js';
 import { Avatar, Badge, Button, DataTable, EmptyState, InlineFeedback, StatCard, StatsGrid, type Column } from '../shared/ui.js';
@@ -155,7 +155,7 @@ export function AdminGroupsPage() {
       sidebarLabel={t('admin.sidebarLabel', 'Admin navigation')}
       navItems={navItems}
     >
-      <OrgStructurePageHeader current="groups" />
+      <AdminPageHeader eyebrow={t('org.eyebrow')} title={t('admin.groups.title', 'Groups')} />
 
       <InlineFeedback className="admin-org-note">{t('admin.groups.note', 'A group is a learning team or cohort, not a staff department. Group membership does not affect managers or the organizational structure.')}</InlineFeedback>
 

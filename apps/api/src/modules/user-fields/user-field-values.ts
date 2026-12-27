@@ -17,6 +17,7 @@ export type FieldDefinition = {
   required: boolean;
   isUnique: boolean;
   searchable: boolean;
+  inFilters: boolean;
   options: FieldOption[] | null;
   visibleTo: string[];
   editableBy: string[];

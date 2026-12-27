@@ -1545,10 +1545,10 @@
       "saveError": "The change was not saved. Try again.",
       "coursesLegend": "Courses that give it",
       "levels": {
-        "0": "None",
+        "0": "Not needed",
         "1": "Basic",
-        "2": "Medium",
-        "3": "High"
+        "2": "Working",
+        "3": "Expert"
       }
     },
     "groupRule": {
@@ -1568,6 +1568,7 @@
       "membersFollowRule": "The members of this group follow its rule. Change the rule to change who is in."
     },
     "orgSnapshots": {
+      "defaultName": "Snapshot {{date}}",
       "title": "Structure on a date",
       "subtitle": "Save the department tree and see later what has changed.",
       "sessionExpired": "Your session expired. Sign in again.",
@@ -2003,8 +2004,8 @@
       "deactivate": "Deactivate",
       "activate": "Activate",
       "empty": "No users match the current filters.",
-      "createDialogTitle": "Create user",
-      "editDialogTitle": "Edit user",
+      "createDialogTitle": "New group",
+      "editDialogTitle": "Edit group",
       "closeDialog": "Close user dialog",
       "groupMain": "Main",
       "groupAccess": "Sign-in and access",
@@ -2762,6 +2763,7 @@
         "lesson.deleted": "Lesson deleted",
         "group.created": "Group created",
         "group.updated": "Group updated",
+        "group.deleted": "Group deleted",
         "assignment.created": "Assignment created",
         "checklist.created": "Checklist created",
         "checklist.updated": "Checklist updated",
@@ -2853,7 +2855,7 @@
       "colPeople": "Members",
       "edit": "Edit",
       "empty": "No groups found.",
-      "createDialogTitle": "Add group",
+      "createDialogTitle": "New group",
       "editDialogTitle": "Edit group",
       "fieldName": "Name",
       "fieldLocation": "Location",

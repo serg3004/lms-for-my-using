@@ -400,7 +400,6 @@
       ["exports", "apps/web/src/features/longread-showcase/ShowcaseView.tsx", "GalleryView"],
       ["exports", "apps/web/src/features/longread-showcase/ShowcaseView.tsx", "StepsImageView"],
       ["types", "apps/web/src/features/longread-visual/editorParts.tsx", "Content"],
-      ["exports", "apps/web/src/features/user-fields/editorModel.ts", "EMPTY_LABELS"],
       ["types", "apps/web/src/features/user-fields/editorModel.ts", "EditorOption"],
       ["exports", "apps/web/src/shared/ColorField.tsx", "QUICK_HIGHLIGHT_COLORS"],
       ["exports", "apps/web/src/shared/FormattingWindow.tsx", "fieldDefaultAlign"],

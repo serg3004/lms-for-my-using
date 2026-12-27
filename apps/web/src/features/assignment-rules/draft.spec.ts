@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isDraftReady } from './AdminAssignmentRulesPage.js';
+import { isDraftReady } from './draft.js';
 
 describe('isDraftReady', () => {
   const base = { name: 'Welcome', courseIds: ['c1'], dueDays: 14 };

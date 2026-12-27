@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { AdminSectionCard } from '../../shared/adminPage.js';
 import {
   createOrgSnapshot,
   deleteOrgSnapshot,
@@ -10,6 +9,7 @@ import {
   type OrgSnapshotChange,
 } from '../../shared/api/org-structure-admin.js';
 import { formatDate } from '../../shared/formatDate.js';
+import { LineIcon } from '../../shared/lineIcons.js';
 import { Button } from '../../shared/ui.js';
 import { useAsyncData } from '../../shared/useAsyncData.js';
 
@@ -20,7 +20,7 @@ function TreeLines({ tree, parentId = null, depth = 0 }: { tree: SnapshotTree; p
     <>
       {tree.filter((item) => (item.parentId ?? null) === parentId).map((item) => (
         <div key={item.id}>
-          <div className="admin-snapshot-tree__row" style={{ paddingInlineStart: `${depth * 18}px` }}>{item.name}</div>
+          <div style={{ paddingInlineStart: `${depth * 18}px` }}>{item.name}</div>
           <TreeLines tree={tree} parentId={item.id} depth={depth + 1} />
         </div>
       ))}
@@ -49,8 +49,7 @@ export function OrgSnapshotsCard() {
   const snapshot = detail.state.status === 'loaded' ? detail.state.data : null;
 
   async function save() {
-    const trimmed = name.trim();
-    if (!trimmed) return;
+    const trimmed = name.trim() || t('admin.orgSnapshots.defaultName', { date: formatDate(new Date().toISOString(), locale), defaultValue: 'Snapshot {{date}}' });
     try {
       const created = await createOrgSnapshot(trimmed);
       setName('');
@@ -75,47 +74,45 @@ export function OrgSnapshotsCard() {
   };
 
   return (
-    <AdminSectionCard
-      title={t('admin.orgSnapshots.title', 'Structure on a date')}
-      subtitle={t('admin.orgSnapshots.subtitle', 'Save the department tree and see later what has changed.')}
-    >
-      <form className="admin-snapshot-save" onSubmit={(event) => { event.preventDefault(); void save(); }}>
-        <input value={name} maxLength={120} placeholder={t('admin.orgSnapshots.namePlaceholder', 'For example, before the reorganisation')} aria-label={t('admin.orgSnapshots.nameLabel', 'Snapshot name')} onChange={(event) => setName(event.target.value)} />
-        <Button type="submit" variant="primary" disabled={!name.trim()}>{t('admin.orgSnapshots.save', 'Save snapshot')}</Button>
-      </form>
-      {message ? <p className="admin-form__error" role="alert">{message}</p> : null}
-
-      {items.length === 0 ? (
-        <p className="admin-form__hint">{t('admin.orgSnapshots.empty', 'No snapshots yet. Save the current structure to compare it later.')}</p>
-      ) : (
-        <>
-          <label className="admin-form__field">
-            <span>{t('admin.orgSnapshots.choose', 'Snapshot')}</span>
+    <section className="hd-card">
+      <header className="og-head">
+        <div><h2>{t('admin.orgSnapshots.title', 'Structure on a date')}</h2><small>{t('admin.orgSnapshots.subtitle', 'Save the department tree and see later what has changed.')}</small></div>
+        <Button onClick={() => { void save(); }} size="sm" type="button" variant="secondary"><LineIcon name="save" size={15} />{t('admin.orgSnapshots.save', 'Save snapshot')}</Button>
+      </header>
+      <div className="og-body">
+        <input className="og-in" value={name} maxLength={120} placeholder={t('admin.orgSnapshots.namePlaceholder', 'For example, before the reorganisation')} aria-label={t('admin.orgSnapshots.nameLabel', 'Snapshot name')} onChange={(event) => setName(event.target.value)} />
+        {message ? <p className="rp-note rp-note--error" role="alert">{message}</p> : null}
+        {items.length === 0 ? (
+          <p className="og-muted">{t('admin.orgSnapshots.empty', 'No snapshots yet. Save the current structure to compare it later.')}</p>
+        ) : (
+          <label className="og-field">
+            {t('admin.orgSnapshots.choose', 'Snapshot')}
             <select value={chosen} onChange={(event) => setSelected(event.target.value)}>
               {items.map((item) => <option key={item.id} value={item.id}>{item.name} · {formatDate(item.createdAt, locale)}</option>)}
             </select>
           </label>
-          {snapshot ? (
-            <>
-              <h3>{t('admin.orgSnapshots.changes', 'What has changed since')}</h3>
-              {snapshot.changes.length === 0 ? (
-                <p className="admin-form__hint">{t('admin.orgSnapshots.unchanged', 'The structure has not changed.')}</p>
-              ) : (
-                <ul className="admin-snapshot-changes">
-                  {snapshot.changes.map((change, index) => (
-                    <li key={`${change.departmentId}-${change.kind}-${index}`} data-kind={change.kind}>
-                      <strong>{t(`admin.orgSnapshots.kind.${change.kind}`, change.kind)}</strong> {changeText(change)}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <h3>{t('admin.orgSnapshots.looked', 'How it looked')}</h3>
-              <div className="admin-snapshot-tree"><TreeLines tree={snapshot.tree} /></div>
-              <Button type="button" variant="secondary" onClick={() => void remove(snapshot.id)}>{t('admin.orgSnapshots.delete', 'Delete snapshot')}</Button>
-            </>
-          ) : null}
-        </>
-      )}
-    </AdminSectionCard>
+        )}
+        {snapshot ? (
+          <>
+            <h3 className="og-sec">{t('admin.orgSnapshots.changes', 'What has changed since')}</h3>
+            {snapshot.changes.length === 0 ? (
+              <p className="og-muted">{t('admin.orgSnapshots.unchanged', 'The structure has not changed.')}</p>
+            ) : (
+              <ul className="og-people">
+                {snapshot.changes.map((change, index) => (
+                  <li key={`${change.departmentId}-${change.kind}-${index}`} data-kind={change.kind}>
+                    <span aria-hidden="true" className={`og-mark${change.kind === 'removed' ? ' og-mark--bad' : change.kind === 'added' ? '' : ' og-mark--warn'}`}><LineIcon name={change.kind === 'removed' ? 'x' : change.kind === 'added' ? 'plus' : 'pen'} size={15} /></span>
+                    <div><b>{t(`admin.orgSnapshots.kind.${change.kind}`, change.kind)}</b><small>{changeText(change)}</small></div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <h3 className="og-sec">{t('admin.orgSnapshots.looked', 'How it looked')}</h3>
+            <div className="og-scroll"><TreeLines tree={snapshot.tree} /></div>
+            <div><Button size="sm" type="button" variant="secondary" onClick={() => void remove(snapshot.id)}>{t('admin.orgSnapshots.delete', 'Delete snapshot')}</Button></div>
+          </>
+        ) : null}
+      </div>
+    </section>
   );
 }

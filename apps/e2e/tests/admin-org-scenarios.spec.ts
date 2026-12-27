@@ -3,10 +3,10 @@ import type { APIRequestContext } from '@playwright/test';
 import { expect, test } from '../fixtures/isolated-test.js';
 
 // Stage 27.8, scenarios S-33 and S-35 of admin-app/SCENARIOS.md, on the real API:
-//  S-33  a requirement «position → course» is added in the admin screen; a person who takes the position is placed with it;
-//        the requirement is visible in the list. (That the course reaches the person's learning targets with the due date
+//  S-33  a course with a term is added to a position on its card and given to the people who hold the position.
+//        (That the course reaches the person's learning targets with the due date
 //        counted from the move is proved in apps/api/src/integration/org-insights.database.spec.ts.)
-//  S-35  two people are moved to another department in one go from the department screen; they stand in the new
+//  S-35  two people are moved to another department in one go from the organization screen; they stand in the new
 //        department and the history of each keeps the old row closed.
 const API = 'http://127.0.0.1:3000/api/v1';
 
@@ -48,31 +48,33 @@ test('S-33 and S-35: position requirement and bulk transfer of people', async ({
     people.push(user.id);
   }
 
-  // S-33: the requirement is added in the screen.
-  await page.goto('/admin/position-courses');
-  await page.getByRole('button', { name: /Добавить требование/ }).click();
+  // S-33: the course is chosen on the card of the position, with a term.
+  await page.goto('/admin/positions');
+  const card = page.getByRole('article', { name: positionTitle });
+  await card.getByRole('button', { name: 'Изменить курсы' }).click();
   const dialog = page.locator('dialog[open]');
-  await dialog.locator('#position-course-create-position').selectOption(position.id);
-  const courseSelect = dialog.locator('#position-course-create-course');
-  await courseSelect.selectOption({ index: 1 });
-  await dialog.locator('#position-course-create-due-days').fill('14');
-  await dialog.getByRole('button', { name: 'Создать' }).click();
+  await dialog.getByRole('checkbox').first().check();
+  await dialog.getByText('Дополнительно', { exact: true }).click();
+  await dialog.getByPlaceholder('Срок, дней').fill('14');
+  await dialog.getByRole('button', { name: 'Сохранить' }).click();
   await expect(dialog).not.toBeVisible();
   const created = await request.get(`${API}/position-courses?positionId=${position.id}`, { headers });
   const list = (await created.json()) as { data?: unknown[] } | unknown[];
-  expect((Array.isArray(list) ? list : (list.data ?? [])).length).toBe(1);
+  expect(Array.isArray(list) ? list : (list.data ?? [])).toEqual([expect.objectContaining({ dueDays: 14 })]);
+  // «Применить к сотрудникам» assigns the course to both people who hold the position.
+  await card.getByRole('button', { name: 'Применить к сотрудникам' }).click();
+  await expect(page.getByText(/Назначено курсов: \d+|Все курсы уже назначены/)).toBeVisible();
 
-  // S-35: both people move at once from the department screen.
-  await page.goto(`/admin/departments/${from.id}/users`);
-  await expect(page.getByRole('heading', { name: fromName })).toBeVisible();
-  await page.getByRole('checkbox', { name: /Выбрать все строки/ }).check();
-  await page.getByRole('button', { name: 'Перевести выбранных' }).click();
-  const transfer = page.locator('dialog[open]');
-  await transfer.getByLabel('Поиск по названию или коду…').fill(toName);
-  await transfer.getByLabel('Выберите целевое подразделение…').selectOption({ label: toName });
-  await transfer.getByRole('button', { name: 'Перевести' }).click();
+  // S-35: both people move at once from the organization screen.
+  await page.goto('/admin/departments');
+  await page.getByRole('button', { name: 'Перенести сотрудников' }).click();
+  const transfer = page.locator('dialog[open]').filter({ hasText: 'Перенос сотрудников' });
+  await transfer.getByLabel('Куда перенести').selectOption(to.id);
+  await transfer.getByLabel('Найти сотрудника').fill(suffix.replace(/[^0-9a-z]/gi, ''));
+  await transfer.getByRole('checkbox', { name: /MoverOne/ }).check();
+  await transfer.getByRole('checkbox', { name: /MoverTwo/ }).check();
+  await transfer.getByRole('button', { name: 'Перенести' }).click();
   await expect(transfer).not.toBeVisible();
-  await expect(page.getByText('Нет текущих сотрудников.')).toBeVisible();
 
   const inNew = await (await request.get(`${API}/departments/${to.id}/users`, { headers })).json();
   const rows = (inNew.data ?? inNew) as { items?: Array<{ userId: string }> } | Array<{ userId: string }>;

@@ -220,8 +220,8 @@ for (const width of [390, 1280]) test(`user fields settings are responsive at ${
 for (const width of [390, 1280]) test(`user field editor is responsive at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height }); await installUserFieldsMocks(page);
   await page.goto('/admin/user-fields');
-  await page.getByRole('button', { name: 'Добавить поле' }).click();
-  await page.getByRole('dialog', { name: 'Новое поле' }).getByLabel('Русский').fill('Размер обуви');
+  await page.getByRole('button', { name: 'Новое поле' }).click();
+  await page.getByRole('dialog', { name: 'Новое поле' }).getByLabel('Название').fill('Размер обуви');
   await expectNoPageOverflow(page);
   await expectVisualMatch(page, `user-field-editor-${width}`, false, { maxDiffPixels: 3000 });
 });

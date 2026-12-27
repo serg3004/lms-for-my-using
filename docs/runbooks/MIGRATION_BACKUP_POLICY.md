@@ -1234,3 +1234,7 @@ Apply `20261227100000_analytics_boards` before deploying the API. It creates the
 ## Notices, check places, undo and map points migrations (stage 28.7)
 
 Apply before deploying the API, in this order: `20261228100000_notice_channels` (adds `notifications.dispatched_at` and `assignments.due_soon_notified_at`; marks every existing notice as already sent, so old notices are not e-mailed again; moves the next run of every report schedule to 09:00 of its owner's time zone), `20261228100100_self_check_places` (new empty table `checklist_instance_locations`), `20261228100200_undo_entries` (new empty table `undo_entries`) and `20261228100300_workplace_map_only` (column `workplaces.map_only`, default `false`). On application rollback keep the tables and columns: the previous API ignores them; the moved run times of report schedules stay until a schedule is saved again.
+
+### 20261229100000_organization_workspace (stage 28.8)
+
+Apply `20261229100000_organization_workspace` before deploying the API. It adds the columns `departments.see_below` (default `true`), `department_memberships.note` and `user_field_definitions.in_filters` (default `true`), and the new empty tables `department_team_members` and `org_sync_settings` with the type `DepartmentTeamRole`. No existing row is rewritten by hand. On application rollback keep the tables and columns: the previous API ignores them.

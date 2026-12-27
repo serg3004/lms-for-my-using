@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { EMPTY_RULE_FORM, ruleFormFromGroup, ruleFromForm } from './admin-groups/GroupRuleFields.js';
-import { nextCompetencyLevel } from './AdminCompetenciesPage.js';
+import { EMPTY_RULE_FORM, ruleFormFromGroup, ruleFromForm } from './GroupRuleFields.js';
+import { nextCompetencyLevel } from '../../features/organization/competencyLevel.js';
 
 describe('competency matrix cell', () => {
   it('cycles the required level 0 -> 1 -> 2 -> 3 -> 0', () => {

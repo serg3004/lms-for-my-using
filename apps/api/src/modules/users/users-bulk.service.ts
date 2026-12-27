@@ -6,6 +6,7 @@ import { ManagerTeamScope, type TeamScopeActor } from '../manager-team-scope/pub
 import { UserRegistrarAccess } from './user-registrar-access.js';
 import { bulkActionMaxUsers, type BulkActionInput, type BulkActionName, type BulkImpactInput } from './users.schemas.js';
 import { UsersService } from './users.service.js';
+import { applyRulesAfterChange } from '../assignment-rules/public.js';
 
 export type BulkItemStatus = 'done' | 'unchanged' | 'notFound' | 'forbidden' | 'conflict' | 'rateLimited' | 'failed';
 export type BulkItem = { userId: string; status: BulkItemStatus; reason?: string };
@@ -148,12 +149,12 @@ export class UsersBulkService {
     const outcome = await this.prisma.$transaction(async (tx) => {
       const current = await tx.departmentMembership.findFirst({
         where: { organizationId, userId, isPrimary: true, effectiveTo: null },
-        select: { id: true, departmentId: true },
+        select: { id: true, departmentId: true, positionId: true },
       });
       if (current?.departmentId === departmentId) return { changed: false, from: departmentId };
       const now = new Date();
       if (current) await tx.departmentMembership.update({ where: { id: current.id }, data: { effectiveTo: now } });
-      await tx.departmentMembership.create({ data: { organizationId, userId, departmentId, isPrimary: true, effectiveFrom: now } });
+      await tx.departmentMembership.create({ data: { organizationId, userId, departmentId, isPrimary: true, effectiveFrom: now, positionId: current?.positionId ?? null } });
       return { changed: true, from: current?.departmentId ?? null };
     });
     if (!outcome.changed) return { userId, status: 'unchanged' };
@@ -166,6 +167,7 @@ export class UsersBulkService {
       summary: 'Moved user to another department',
       metadata: { fromDepartmentId: outcome.from, toDepartmentId: departmentId, bulk: true },
     });
+    await applyRulesAfterChange(this.prisma, organizationId, userId, 'move');
     return { userId, status: 'done' };
   }
 

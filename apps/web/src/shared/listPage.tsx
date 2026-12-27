@@ -7,7 +7,7 @@ import { PageState } from './ui.js';
 /*
  * Stage 28.29.2: the parts every list page of the app repeats, in one place.
  * `renderLoadGate` is the "loading / session expired / load error" screen, `ModalDialog` the window with a title and a
- * close button, `FormActions` the "Cancel / Save" row at the bottom of a window, `FilterField` one labelled filter.
+ * close button, `FormActions` the "Cancel / Save" row at the bottom of a window.
  */
 
 export type LoadGateOptions = {
@@ -71,15 +71,5 @@ export function FormActions({ cancelLabel, submitLabel, savingLabel, saving, onC
       <button className="admin-btn admin-btn--secondary" type="button" onClick={onCancel}>{cancelLabel}</button>
       <button className="admin-btn admin-btn--primary" type="submit" disabled={saving}>{saving ? savingLabel : submitLabel}</button>
     </div>
-  );
-}
-
-/** One labelled control of a list toolbar (search box, status filter). */
-export function FilterField({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <label className="admin-users-filter">
-      <span>{label}</span>
-      {children}
-    </label>
   );
 }

@@ -9,10 +9,10 @@ test('PR 500: the standard fields are listed and an admin adds a new one', async
   await expect(page.getByText('Табельный номер').first()).toBeVisible();
   await expect(page.getByText('График работы').first()).toBeVisible();
 
-  await page.getByRole('button', { name: 'Добавить поле' }).click();
+  await page.getByRole('button', { name: 'Новое поле' }).click();
   const dialog = page.getByRole('dialog', { name: 'Новое поле' });
-  await dialog.getByLabel('Русский').fill('Размер обуви');
-  await dialog.getByRole('button', { name: 'Сохранить' }).click();
+  await dialog.getByLabel('Название').fill('Размер обуви');
+  await dialog.getByRole('button', { name: 'Добавить' }).click();
   await expect(page.getByText('Размер обуви').first()).toBeVisible();
   expect(calls.created).toHaveLength(1);
   expect(calls.created[0]).toMatchObject({ key: 'razmer_obuvi', type: 'text' });

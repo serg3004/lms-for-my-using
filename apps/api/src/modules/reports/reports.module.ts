@@ -23,5 +23,6 @@ import { ReportsService } from './reports.service.js';
   imports: [AuthModule, BackgroundJobsModule, DatabaseModule, UploadModule, WorkplacesModule],
   controllers: [ReportsController, AnalyticsController, BiPublicController],
   providers: [ReportsService, CourseAnalyticsService, ProgressReportService, ReportLibraryService, ReportScheduleScheduler, AdminHomeService, ShellCountersService, BiExportService, AnalyticsOverviewService, AnalyticsService],
+  exports: [CourseAnalyticsService],
 })
 export class ReportsModule {}

@@ -37,22 +37,32 @@ export class OrganizationAccessScopeService {
   ) {}
 
   /**
-   * Departments the actor directly manages, plus every descendant. Effective users of that
-   * scope are current (effectiveTo IS NULL) active *primary* memberships only -- an additional
-   * (non-primary) membership never extends a manager's scope, per the plan.
+   * Departments the actor directly manages or is the deputy of, plus every descendant unless the department is set
+   * to show only itself. Effective users of that scope are current (effectiveTo IS NULL) active *primary* memberships
+   * only -- an additional (non-primary) membership never extends a manager's scope, per the plan.
    */
   async managedDepartmentIds(actor: TeamScopeActor): Promise<string[]> {
     if (!isManagerTeamScoped(actor)) return [];
     return this.observeScope('departments', async () => {
-      const directlyManaged = await this.prisma.departmentManager.findMany({
-        where: { organizationId: actor.organizationId, userId: actor.id, type: 'DIRECT', effectiveTo: null },
-        select: { departmentId: true },
-      });
-      // No DIRECT DepartmentManager rows is the ordinary case for a Group-based manager, not a
+      const own = { organizationId: actor.organizationId, userId: actor.id };
+      const [directlyManaged, deputyOf] = await Promise.all([
+        this.prisma.departmentManager.findMany({ where: { ...own, type: 'DIRECT', effectiveTo: null }, select: { departmentId: true } }),
+        this.prisma.departmentTeamMember.findMany({ where: { ...own, role: 'deputy' }, select: { departmentId: true } }),
+      ]);
+      const ids = [...new Set([...directlyManaged, ...deputyOf].map((row) => row.departmentId))];
+      // No department of one's own is the ordinary case for a Group-based manager, not a
       // denial -- diagnostics are for scope resolution failures/denials, not a routine empty scope.
-      if (directlyManaged.length === 0) return [];
-      return getSubtreeDepartmentIds(this.prisma, directlyManaged.map((row) => row.departmentId), actor.organizationId);
+      if (ids.length === 0) return [];
+      return this.withNested(actor.organizationId, ids);
     });
+  }
+
+  private async withNested(organizationId: string, ids: string[]): Promise<string[]> {
+    const closed = await this.prisma.department.findMany({ where: { organizationId, id: { in: ids }, seeBelow: false }, select: { id: true } });
+    const only = new Set(closed.map((row) => row.id));
+    const open = ids.filter((id) => !only.has(id));
+    const subtree = open.length > 0 ? await getSubtreeDepartmentIds(this.prisma, open, organizationId) : [];
+    return [...new Set([...subtree, ...only])];
   }
 
   /** Every user id reporting to the actor via a current DIRECT ReportingLine, direct or transitive. */

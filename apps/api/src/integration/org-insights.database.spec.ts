@@ -142,14 +142,17 @@ describe('organization structure extras — database', () => {
 
     expect((await call('POST', `/users/${user}/department-transfer`, { departmentId: office.id, positionId: position.id })).status).toBe(201);
     const after = await resolver.resolveForUser(organizationId, user, course.id);
-    expect(after.sources).toHaveLength(1);
-    expect(after.sources[0]).toMatchObject({ type: 'POSITION', requirement: 'REQUIRED' });
+    // Stage 28.8: the required course of the position is also assigned to the person at once.
+    const position33 = after.sources.filter((source) => source.type === 'POSITION');
+    expect(after.sources.map((source) => source.type).sort()).toEqual(['DIRECT_ASSIGNMENT', 'POSITION']);
+    expect(position33[0]).toMatchObject({ type: 'POSITION', requirement: 'REQUIRED' });
     const membership = await prisma.departmentMembership.findFirstOrThrow({ where: { userId: user, organizationId, effectiveTo: null } });
-    expect(Math.round((after.sources[0]!.dueAt!.getTime() - membership.effectiveFrom.getTime()) / 86_400_000)).toBe(14);
+    expect(Math.round((position33[0]!.dueAt!.getTime() - membership.effectiveFrom.getTime()) / 86_400_000)).toBe(14);
 
     // The requirement is archived: the course leaves the targets again.
     expect((await call('POST', `/position-courses/${bound.body.id}/archive`)).status).toBe(201);
-    expect((await resolver.resolveForUser(organizationId, user, course.id)).sources).toEqual([]);
+    // What was assigned stays with the person; only the requirement of the position goes away.
+    expect((await resolver.resolveForUser(organizationId, user, course.id)).sources.map((source) => source.type)).toEqual(['DIRECT_ASSIGNMENT']);
   });
 
   // S-35: a bulk transfer puts people into the new department and keeps the old rows as history.

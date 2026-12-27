@@ -27,14 +27,15 @@ export function UserFieldFilter({ filters, onChange, fields }: { filters: Filter
   const language = languageOf(i18n.language);
   const [added, setAdded] = useState<string | null>(null);
   const key = filters.fieldKey || added;
-  const definitions: FilterDefinition[] = fields.map((field): FilterDefinition => ({
+  const offered = fields.filter((field) => field.inFilters !== false || field.key === key);
+  const definitions: FilterDefinition[] = offered.map((field): FilterDefinition => ({
     key: `${FIELD_PREFIX}${field.key}`,
     label: fieldLabel(field, language),
     ...(field.type === 'list' ? { options: (field.options ?? []).map((option) => ({ value: option.key, label: optionLabel(option, language) })) } : {}),
     ...(field.type === 'boolean' ? { options: [{ value: 'true', label: t('userFields.yes') }, { value: 'false', label: t('userFields.no') }] } : {}),
     ...(field.type === 'date' ? { type: 'date' as const } : {}),
   }));
-  if (!fields.length) return null;
+  if (!offered.length) return null;
   return (
     <FilterChips
       active={key ? [`${FIELD_PREFIX}${key}`] : []}

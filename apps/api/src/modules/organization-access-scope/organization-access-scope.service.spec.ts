@@ -22,6 +22,8 @@ function buildPrisma(overrides: {
   });
   return {
     departmentManager: { findMany: departmentManagerFindMany },
+    departmentTeamMember: { findMany: jest.fn(async () => []) },
+    department: { findMany: jest.fn(async () => []) },
     $queryRaw: queryRaw,
   } as unknown as import('../../database/prisma.service.js').PrismaService;
 }
@@ -118,7 +120,7 @@ describe('OrganizationAccessScopeService', () => {
 
   it('only counts current DIRECT rows, never FUNCTIONAL or closed ones, when querying managed departments', async () => {
     const findMany = jest.fn(async () => []);
-    const prisma = { departmentManager: { findMany }, $queryRaw: jest.fn(async () => []) } as unknown as import('../../database/prisma.service.js').PrismaService;
+    const prisma = { departmentManager: { findMany }, departmentTeamMember: { findMany }, $queryRaw: jest.fn(async () => []) } as unknown as import('../../database/prisma.service.js').PrismaService;
     const service = new OrganizationAccessScopeService(prisma);
 
     await service.managedDepartmentIds(manager);

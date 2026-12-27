@@ -288,13 +288,13 @@ test.describe('WCAG AA browser baseline', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
     // The demo org has no seeded departments, so create one first -- axe should cover the
-    // populated tree's role="tree"/"treeitem" ARIA semantics, not just the empty-state shell.
-    await page.getByRole('button', { name: /Добавить корневое подразделение/ }).click();
-    const dialog = page.getByRole('dialog').filter({ hasText: 'Добавить корневое подразделение' });
+    // populated tree and the department card, not just the empty-state shell.
+    await page.getByRole('button', { name: 'Подразделение верхнего уровня' }).click();
+    const dialog = page.locator('dialog[open]').filter({ hasText: 'Новое подразделение' });
     await dialog.getByLabel('Название').fill(`A11y department ${Date.now()}`);
     await dialog.getByRole('button', { name: 'Создать' }).click();
     await expect(dialog).not.toBeVisible();
-    await expect(page.getByRole('tree')).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Дерево подразделений' })).toBeVisible();
 
     await auditAccessibility(page, testInfo);
   });

@@ -14,9 +14,9 @@ import { useOptionalSession } from '../session.js';
 import { useSidebarCollapsed } from '../sidebarCollapse.js';
 import { useThemeSettings } from '../theme.js';
 import { Avatar, SkipLink } from '../ui.js';
-import { activeSidebarItem, matchesPath } from './active.js';
+import { activeSidebarItem } from './active.js';
 import { CommandPalette } from './CommandPalette.js';
-import { buildShellSections, ORG_STRUCTURE_TABS, shellAreaForPath, staffAreaOf, type AdminSidebarNavItem, type AdminSidebarSection, type ShellArea } from './menu.js';
+import { buildShellSections, shellAreaForPath, staffAreaOf, type AdminSidebarNavItem, type AdminSidebarSection, type ShellArea } from './menu.js';
 import { KeysDialog, TourDialog } from './ShellDialogs.js';
 import { useScrollRestore } from './useScrollRestore.js';
 import { ShellIcon } from './ShellIcon.js';
@@ -46,15 +46,10 @@ function readGroupChoice(): Record<string, boolean> {
 }
 
 /** Third-level crumbs for routes nested under a sidebar entry, labelled from i18n rather than page props. */
-function nestedAdminCrumbs(t: TFunction, pathname: string, ownEntry: boolean): AdminBreadcrumb[] {
-  const orgTab = ownEntry ? undefined : ORG_STRUCTURE_TABS.find((tab) => matchesPath(pathname, tab.href));
-  if (orgTab) return [{ label: t(orgTab.labelKey, orgTab.fallback), href: orgTab.href }];
+function nestedAdminCrumbs(t: TFunction, pathname: string): AdminBreadcrumb[] {
   if (pathname.startsWith('/admin/checklists/sessions/')) return [{ label: t('admin.checklists.report.eyebrow', 'Session report') }];
   return [];
 }
-
-/** Entries that are a tab of the structure but have their own place in the sidebar: no tab crumb is added for them. */
-const OWN_ENTRY_IDS = new Set(['positions', 'assignmentRules', 'sessions']);
 
 /**
  * Breadcrumbs derived from the current route: sidebar section / sidebar entry / nested page. Pages
@@ -65,7 +60,7 @@ function buildAdminBreadcrumbs(t: TFunction, pathname: string, navItems: readonl
   const section = item ? sections.find((candidate) => candidate.items.includes(item)) : undefined;
   if (!item || !section) return navItems.map((entry) => ({ label: entry.label, href: entry.href }));
   const crumbs: AdminBreadcrumb[] = [{ label: section.label }, { label: item.label, href: item.href }];
-  const nested = nestedAdminCrumbs(t, pathname, Boolean(item.id && OWN_ENTRY_IDS.has(item.id)));
+  const nested = nestedAdminCrumbs(t, pathname);
   if (nested.length) return [...crumbs, ...nested];
   if (pathname !== item.href) {
     const page = navItems[navItems.length - 1];

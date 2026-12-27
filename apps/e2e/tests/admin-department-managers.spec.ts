@@ -26,18 +26,18 @@ async function createLearner(page: Page, email: string) {
 }
 
 async function createRootDepartment(page: Page, name: string) {
-  await page.getByRole('button', { name: /Добавить корневое подразделение/ }).click();
-  const dialog = page.getByRole('dialog').filter({ hasText: 'Добавить корневое подразделение' });
+  await page.getByRole('button', { name: 'Подразделение верхнего уровня' }).click();
+  const dialog = page.locator('dialog[open]').filter({ hasText: 'Новое подразделение' });
   await dialog.getByLabel('Название').fill(name);
   await dialog.getByRole('button', { name: 'Создать' }).click();
   await expect(dialog).not.toBeVisible();
+  await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible();
 }
 
-// One test, one admin login: department managers, the department users page, and Position CRUD
+// One test, one admin login: department managers, the department users page, and positions
 // share the same account-level login rate limit as every other admin-flow spec in this suite
-// (5 logins/minute), so this covers PR 273 and PR 275 surfaces without adding a second admin
-// login to the shared budget -- a dedicated admin-positions.spec.ts previously pushed the login
-// count for this window over the limit and made the instructor-workspace suite flake.
+// (5 logins/minute), so this covers these surfaces without adding a second admin
+// login to the shared budget.
 test('admin manages department managers, department users, and positions', async ({ page }, testInfo) => {
   // One long path (two people, a position, three departments, a transfer): on a loaded CI runner it does not always fit into the default 30 seconds.
   test.setTimeout(90_000);
@@ -47,61 +47,50 @@ test('admin manages department managers, department users, and positions', async
   const deptName = `E2E Managed Dept ${suffix}`;
   const fromName = `E2E From ${suffix}`;
   const toName = `E2E To ${suffix}`;
-  const positionCode = `e2e-lead-${suffix}`;
   const positionTitle = `E2E Team Lead ${suffix}`;
 
   await loginAsAdmin(page);
   await createLearner(page, managerEmail);
   await createLearner(page, memberEmail);
 
-  // ── Position CRUD: create, edit, archive, restore (PR 275) ──
+  // ── Positions: create, edit, archive, restore ──
   await page.goto('/admin/positions');
-  await page.getByRole('button', { name: 'Добавить должность' }).click();
-  const createPositionDialog = page.getByRole('dialog').filter({ hasText: 'Добавить должность' });
-  await createPositionDialog.getByLabel('Код').fill(positionCode);
-  await createPositionDialog.getByLabel('Название').fill(positionTitle);
-  await createPositionDialog.getByRole('button', { name: 'Создать' }).click();
-  await expect(createPositionDialog).not.toBeVisible();
+  await page.getByRole('button', { name: 'Новая должность' }).click();
+  const createPosition = page.locator('dialog[open]').filter({ hasText: 'Новая должность' });
+  await createPosition.getByLabel('Название').fill(positionTitle);
+  await createPosition.getByRole('button', { name: 'Сохранить' }).click();
+  await expect(createPosition).not.toBeVisible();
 
-  const positionRow = page.getByRole('row').filter({ hasText: positionTitle });
-  await expect(positionRow).toBeVisible();
-  await expect(positionRow.getByText('Активна')).toBeVisible();
-
-  await positionRow.getByRole('button', { name: 'В архив' }).click();
-  await expect(positionRow.getByText('В архиве')).toBeVisible();
+  const position = page.getByRole('article', { name: positionTitle });
+  await expect(position).toBeVisible();
+  await position.getByRole('button', { name: 'Изменить курсы' }).click();
+  const editPosition = page.locator('dialog[open]').filter({ hasText: 'Курсы должности' });
+  await editPosition.getByText('Дополнительно', { exact: true }).click();
+  await editPosition.getByRole('button', { name: 'В архив' }).click();
+  await expect(position).toHaveCount(0);
   // Restored before use below -- an archived Position cannot be assigned to a new membership.
-  await positionRow.getByRole('button', { name: 'Восстановить' }).click();
-  await expect(positionRow.getByText('Активна')).toBeVisible();
+  await page.getByText(/^В архиве \(\d+\)$/).click();
+  await page.getByRole('listitem').filter({ hasText: positionTitle }).getByRole('button', { name: 'Восстановить' }).click();
+  await expect(position).toBeVisible();
 
-  // ── Department managers: assign a primary DIRECT manager, see it in the tree, close it ──
+  // ── Department managers: assign a direct head on the department card, then close it ──
   await page.goto('/admin/departments');
   await createRootDepartment(page, deptName);
-
-  const tree = page.getByRole('tree', { name: 'Дерево подразделений' });
-  const item = tree.getByRole('treeitem', { name: new RegExp(deptName) });
-  await item.click();
-
-  const detail = page.getByRole('article').filter({ hasText: deptName });
-  // Scoped by its own <h4>, not hasText -- the "Manager inheritance" subsection also contains
-  // the word "Прямой" as a <label>, so a substring filter would match both subsections.
-  const directSection = detail.locator('.admin-manager-subsection').filter({ has: page.getByRole('heading', { name: 'Прямой', level: 4 }) });
-  await directSection.locator('input[type="search"]').fill(managerEmail);
-  await directSection.locator('select').selectOption({ label: 'Candidate Manager' });
-  await directSection.getByRole('button', { name: 'Добавить' }).click();
-  await expect(directSection.getByText('Candidate Manager')).toBeVisible();
-
-  // The tree badge shows the primary manager's name once the effective set is fetched.
-  await expect(item.getByText('Candidate Manager', { exact: false })).toBeVisible();
-
-  await directSection.getByRole('button', { name: 'Закрыть' }).click();
-  await expect(directSection.getByText('Руководители не назначены.')).toBeVisible();
+  await page.getByText('Дополнительно', { exact: true }).click();
+  const direct = page.getByRole('region', { name: 'Прямой руководитель' });
+  await direct.getByLabel('Добавить: Прямой руководитель').selectOption({ label: 'Manager Candidate' });
+  await direct.getByRole('button', { name: 'Добавить', exact: true }).click();
+  await expect(direct.getByRole('listitem').filter({ hasText: 'Candidate' })).toBeVisible();
+  await direct.getByRole('button', { name: 'Снять' }).click();
+  await expect(direct.getByText('Не назначен')).toBeVisible();
 
   // ── Department users: add an additional membership as primary and transfer it ──
   await createRootDepartment(page, fromName);
   await createRootDepartment(page, toName);
 
-  await tree.getByRole('treeitem', { name: new RegExp(fromName) }).click();
-  await page.getByRole('link', { name: 'Сотрудники' }).click();
+  await page.getByRole('list', { name: 'Дерево подразделений' }).getByRole('button', { name: new RegExp(fromName) }).click();
+  await page.getByText('Дополнительно', { exact: true }).click();
+  await page.getByRole('link', { name: 'Состав и должности' }).click();
   await expect(page).toHaveURL(/\/admin\/departments\/.+\/users$/);
   await expect(page.getByRole('heading', { name: fromName })).toBeVisible();
 

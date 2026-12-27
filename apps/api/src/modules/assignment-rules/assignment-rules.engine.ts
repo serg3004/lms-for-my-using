@@ -1,5 +1,6 @@
 import type { PrismaService } from '../../database/prisma.service.js';
 import { getSubtreeDepartmentIds } from '../departments/public.js';
+import { applyPositionCourses } from './position-courses.apply.js';
 
 /** Stage 27.9: what makes a rule fire. `manual` is the button «Применить сейчас»: it ignores the trigger. */
 type RuleRunTrigger = 'join' | 'move' | 'manual';
@@ -94,6 +95,11 @@ export async function applyRulesForUser(prisma: PrismaService, organizationId: s
 
 /** Called after a person is added or moved. A failed run must never undo the move, so it only reports nothing. */
 export async function applyRulesAfterChange(prisma: PrismaService, organizationId: string, userId: string, trigger: 'join' | 'move'): Promise<void> {
+  try {
+    await applyPositionCourses(prisma, organizationId, userId);
+  } catch {
+    // «Применить к сотрудникам» on the position still catches up by hand.
+  }
   try {
     const result = await applyRulesForUser(prisma, organizationId, userId, trigger);
     if (result.assigned > 0 || result.removed > 0) {

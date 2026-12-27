@@ -462,6 +462,8 @@ model Organization {
   departments                Department[]
   departmentMemberships      DepartmentMembership[]
   departmentManagers         DepartmentManager[]
+  departmentTeamMembers      DepartmentTeamMember[]
+  orgSyncSettings            OrgSyncSettings?
   reportingLines             ReportingLine[]
   positions                  Position[]
   positionCourses            PositionCourse[]
@@ -637,6 +639,7 @@ model User {
   assessmentAnalyticsLayouts AssessmentAnalyticsLayout[]
   departmentMemberships      DepartmentMembership[]
   departmentManagers         DepartmentManager[]
+  departmentTeamMembers      DepartmentTeamMember[]
   reportingLinesAsEmployee   ReportingLine[]            @relation("ReportingLineEmployee")
   reportingLinesAsManager    ReportingLine[]            @relation("ReportingLineManager")
   notifications              Notification[]
@@ -871,6 +874,8 @@ model Department {
   status                DepartmentStatus       @default(active)
   directManagerMode     DepartmentManagerMode  @default(LOCAL) @map("direct_manager_mode")
   functionalManagerMode DepartmentManagerMode  @default(LOCAL) @map("functional_manager_mode")
+  /// Stage 28.8: the head and the deputy see the reports of nested departments too.
+  seeBelow              Boolean                @default(true) @map("see_below")
   archivedAt            DateTime?              @map("archived_at") @db.Timestamptz
   createdAt             DateTime               @default(now()) @map("created_at") @db.Timestamptz
   updatedAt             DateTime               @updatedAt @map("updated_at") @db.Timestamptz
@@ -880,6 +885,7 @@ model Department {
   departmentType        DepartmentType?        @relation(fields: [departmentTypeId, organizationId], references: [id, organizationId], onDelete: NoAction)
   memberships           DepartmentMembership[]
   managers              DepartmentManager[]
+  teamMembers           DepartmentTeamMember[]
   assignments           Assignment[]
   assignmentRules       AssignmentRule[]
   workplaces            Workplace[]
@@ -902,6 +908,8 @@ model DepartmentMembership {
   userId         String       @map("user_id") @db.Uuid
   positionId     String?      @map("position_id") @db.Uuid
   isPrimary      Boolean      @default(false) @map("is_primary")
+  /// Stage 28.8: why the person was moved here (shown in the history of transfers).
+  note           String?
   effectiveFrom  DateTime     @default(now()) @map("effective_from") @db.Timestamptz
   effectiveTo    DateTime?    @map("effective_to") @db.Timestamptz
   createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
@@ -1003,6 +1011,44 @@ model DepartmentManager {
   @@index([organizationId, departmentId, type, effectiveTo])
   @@index([organizationId, userId, effectiveTo])
   @@map("department_managers")
+}
+
+/// Stage 28.8: a helper of a department besides its head. A deputy sees what the head sees; the other roles are a record only.
+model DepartmentTeamMember {
+  id             String                 @id @default(uuid()) @db.Uuid
+  organizationId String                 @map("organization_id") @db.Uuid
+  departmentId   String                 @map("department_id") @db.Uuid
+  userId         String                 @map("user_id") @db.Uuid
+  role           DepartmentTeamRole
+  createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz
+  organization   Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  department     Department             @relation(fields: [departmentId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  user           User                   @relation(fields: [userId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@unique([organizationId, departmentId, userId, role])
+  @@index([organizationId, userId, role])
+  @@map("department_team_members")
+}
+
+enum DepartmentTeamRole {
+  deputy
+  hrbp
+  mentor
+  trainer
+}
+
+/// Stage 28.8: «Импорт и синхронизация»: the chosen source and timetable of the check of the structure, and what the last check found.
+model OrgSyncSettings {
+  organizationId String       @id @map("organization_id") @db.Uuid
+  source         String       @default("hr")
+  schedule       String       @default("daily")
+  enabled        Boolean      @default(false)
+  lastCheckedAt  DateTime?    @map("last_checked_at") @db.Timestamptz
+  report         Json?
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("org_sync_settings")
 }
 
 model ReportingLine {
@@ -2641,6 +2687,8 @@ model UserFieldDefinition {
   isUnique       Boolean          @default(false) @map("is_unique")
   /// The value is looked up by the search box of the users list.
   searchable     Boolean          @default(false)
+  /// Stage 28.8: the field is offered among the filters of the users list.
+  inFilters      Boolean          @default(true) @map("in_filters")
   /// List fields: [{ key, labels: { ru, en, kk, zh }, archived? }]; an archived option stays valid for old values only.
   options        Json?
   /// Who besides the administrator sees the value: `manager` (inside their scope) and/or `self`.
