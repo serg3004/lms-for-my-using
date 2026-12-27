@@ -18,6 +18,7 @@ import { useToast } from '../shared/learning.js';
 import { LineIcon } from '../shared/lineIcons.js';
 import { Button, Menu } from '../shared/ui.js';
 import { useRights, when } from '../shared/rights.js';
+import { useUrlFlag, useUrlState } from '../shared/urlState.js';
 
 /**
  * PR 582 + stage 28.3: the library of materials. A material lives here on its own, in folders, and is connected to courses and
@@ -31,12 +32,12 @@ export function AdminMaterialLibraryPage() {
   const [summary, setSummary] = useState<MaterialSummary | null>(null);
   const [failed, setFailed] = useState(false);
   const [adding, setAdding] = useState(false);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useUrlState('open', ''); // in the address: a QR code of a workplace opens it
   const [view, setView] = useListView('materials');
-  const [query, setQuery] = useState('');
-  const [sort, setSort] = useState<MaterialSort>('new');
-  const [type, setType] = useState<'all' | MaterialType>('all');
-  const [archive, setArchive] = useState(false);
+  const [query, setQuery] = useUrlState('q', '');
+  const [sort, setSort] = useUrlState<MaterialSort>('sort', 'new');
+  const [type, setType] = useUrlState<'all' | MaterialType>('type', 'all');
+  const [archive, setArchive] = useUrlFlag('archive');
   const toast = useToast();
 
   const openFolderId = library.status === 'loaded' ? library.id : null;
@@ -63,7 +64,7 @@ export function AdminMaterialLibraryPage() {
   const folderName = (id: string | null) => folders.find((folder) => folder.id === id)?.name ?? '—';
   const opened = materials?.find((material) => material.id === openId) ?? null;
   const reload = async () => { await Promise.all([load(), library.reload()]); };
-  const actions = useMaterialActions({ t, say: (text) => toast.show(text), reload, onFailed: () => setFailed(true), onGone: () => setOpenId(null) });
+  const actions = useMaterialActions({ t, say: (text) => toast.show(text), reload, onFailed: () => setFailed(true), onGone: () => setOpenId('') });
 
   /** The items of the «⋯» menu of a material (a tile, a row and the drawer share them). */
   function menuItems(material: LibraryMaterial, withOpen = true) {
@@ -110,7 +111,7 @@ export function AdminMaterialLibraryPage() {
 
       {adding ? <AddMaterialWindow folders={folders} folderId={openFolderId} onClose={() => setAdding(false)} onAdded={(count) => { setAdding(false); toast.show(t('learn.mat.addedN', { count })); void reload(); }} /> : null}
       <MaterialDrawer
-        readOnly={!rights.author} folders={folders} material={opened} notify={(text, tone) => toast.show(text, tone)} onChanged={() => void reload()} onClose={() => setOpenId(null)}
+        readOnly={!rights.author} folders={folders} material={opened} notify={(text, tone) => toast.show(text, tone)} onChanged={() => void reload()} onClose={() => setOpenId('')}
         onMore={(material) => <Menu align="start" ariaLabel={t('learn.mat.more')} buttonClassName="ds-button ds-button--secondary ds-button--md" label={<><LineIcon name="more" size={16} />{t('learn.mat.more')}</>}>{menuItems(material, false)}</Menu>}
       />
       <ConfirmDialog

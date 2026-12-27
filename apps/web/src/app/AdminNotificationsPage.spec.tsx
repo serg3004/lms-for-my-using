@@ -80,7 +80,7 @@ describe('notifications and channels (stage 27.17)', () => {
     await flush();
     expect(client.apiRequest.mock.calls.some((call) => call[0] === '/notifications/read-all')).toBe(true);
     expect(host?.textContent).toContain('Непрочитанные (0)');
-    expect(button('Прочитать все')).toBeUndefined();
+    expect(host?.querySelectorAll('.nt-row--unread')).toHaveLength(0);
   });
 
   it('shows the channels as a table of switches and saves a change', async () => {

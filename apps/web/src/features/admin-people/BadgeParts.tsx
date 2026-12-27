@@ -5,7 +5,6 @@ import type { EmployeeOverview } from '../../shared/api/employeeCard.js';
 import { formatDate } from '../../shared/formatDate.js';
 import { LineIcon } from '../../shared/lineIcons.js';
 import { Avatar, Button } from '../../shared/ui.js';
-import type { ScanMark } from './ScanWindow.js';
 
 /** The left card of «Бейдж и QR»: the badge as it is printed, with the code once it has been issued here. */
 export function BadgePreview({ subject, canIssue, code }: { subject: EmployeeOverview['subject']; canIssue: boolean; code: string | null }) {
@@ -23,7 +22,7 @@ export function BadgePreview({ subject, canIssue, code }: { subject: EmployeeOve
 }
 
 /** The right card: «Отметка по QR» with the button that opens the scanner and the marks made in this visit. */
-export function MarksCard({ marks, onScan, children }: { marks: ScanMark[]; onScan: () => void; /** Issuing and printing of the badge of the chosen person. */ children?: ReactNode }) {
+export function MarksCard({ marks, onScan, children }: { marks: Array<{ at: string }>; onScan: () => void; /** Issuing and printing of the badge of the chosen person. */ children?: ReactNode }) {
   const { t } = useTranslation();
   return (
     <section className="lr-card">
@@ -32,7 +31,10 @@ export function MarksCard({ marks, onScan, children }: { marks: ScanMark[]; onSc
         <p className="hnt"><LineIcon name="bot" size={16} /><span>{t('people.badge.markText')}</span></p>
         <Button onClick={onScan} type="button"><LineIcon name="check" size={16} /> {t('people.badge.scan')}</Button>
         {children}
-        {marks.length === 0 ? <p className="lr-empty-s">{t('people.badge.noMarks')}</p> : <ul className="people-list">{marks.map((mark, index) => <li className="people-list__event" key={`${mark.at}-${index}`}><small>{formatDate(mark.at, undefined, { timeStyle: 'short', dateStyle: 'medium' })}</small><span>{mark.name}</span></li>)}</ul>}
+        {marks.length === 0 ? <p className="lr-empty-s">{t('people.badge.noMarks')}</p> : <div className="tw"><table className="lr-table">
+          <thead><tr><th>{t('people.badge.when')}</th><th>{t('people.badge.event')}</th></tr></thead>
+          <tbody>{marks.map((mark, index) => <tr key={`${mark.at}-${index}`}><td>{formatDate(mark.at, undefined, { timeStyle: 'short', dateStyle: 'medium' })}</td><td>{t('people.badge.present')}</td></tr>)}</tbody>
+        </table></div>}
       </div>
     </section>
   );

@@ -4,6 +4,7 @@ import { AuthGuard, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { createEscalationRuleSchema, escalationLogQuerySchema, preferencesSchema, updateEscalationRuleSchema } from './escalation.schemas.js';
 import { EscalationService } from './escalation.service.js';
+import { Undoable } from '../undo/public.js';
 
 /** Stage 27.17: the choice of channels of the signed-in person, and for the administrator the escalation rules, their log and a run on demand. */
 @Controller()
@@ -41,6 +42,7 @@ export class EscalationController {
     return this.escalation.updateRule(request.currentUser!.organizationId, id, updateEscalationRuleSchema.parse(body), request.currentUser!.id);
   }
 
+  @Undoable('escalationRule')
   @Delete('escalation/rules/:id')
   @HttpCode(204)
   @Roles(...rolePolicies.escalationManage)

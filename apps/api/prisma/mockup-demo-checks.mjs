@@ -28,7 +28,7 @@ const SITES = [
 const QR_PLACES = [
   ['Касса №1', 1, 'checklist'],
   ['Склад: зона приёмки', 2, 'course'],
-  ['Колл-центр: рабочее место', 3, 'course'],
+  ['Колл-центр: рабочее место', 3, 'material'],
 ];
 
 /** The checks of the reference: two to four per site; the order of the calls of `next` is part of the data. */
@@ -57,15 +57,15 @@ const token = () => randomBytes(18).toString('base64url');
 
 async function seedWorkplaces(prisma, data, demoId, org, admin, checks, checklistId) {
   const first = data.courses[0];
-  // The third code of the reference opens a material, which a QR code of the app cannot do yet: it opens the course.
-  const targets = { checklist: checklistId(0), course: first && demoId('course', first.id) };
+  const material = data.materials[0];
+  const targets = { checklist: checklistId(0), course: first && demoId('course', first.id), material: material && demoId('material', material.id) };
   const start = Date.parse(`${data.fixedTime}Z`) - 40 * DAY;
   const places = QR_PLACES.filter(([, , kind]) => targets[kind]).map(([name, dep, kind], index) => ({
     id: demoId('workplace', `qr${index}`), name, departmentId: demoId('dept', (data.departments[dep] ?? data.departments[0]).id), kind, targetId: targets[kind], createdAt: new Date(start + index * 1000),
   }));
   const bySite = new Map(checks.map((check) => [`${check.site}:${check.checklist}`, check]));
   const sites = [...bySite].map(([key, check], index) => ({
-    id: demoId('workplace', key), name: check.site, kind: 'checklist', targetId: checklistId(check.checklist), latitude: check.siteLat, longitude: check.siteLng, createdAt: new Date(start + (index + 10) * 1000),
+    id: demoId('workplace', key), name: check.site, kind: 'checklist', mapOnly: true, targetId: checklistId(check.checklist), latitude: check.siteLat, longitude: check.siteLng, createdAt: new Date(start + (index + 10) * 1000),
   }));
   await prisma.workplace.createMany({ data: [...places, ...sites].map((row) => ({ ...row, organizationId: org, createdById: admin, token: token() })), skipDuplicates: true });
 }

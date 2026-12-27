@@ -5,7 +5,7 @@ import type { TeamScopeActor } from '../manager-team-scope/public.js';
 import { progressColumns } from './progress-report.service.js';
 import type { ProgressReportService } from './progress-report.service.js';
 import { progressQueryFromConfig } from './report-config.js';
-import { label, type LabelKey, type ReportLang } from './report-labels.js';
+import { highestRole, label, type LabelKey, type ReportLang } from './report-labels.js';
 import type { ReportConfig } from './reports.schemas.js';
 
 type Cell = string | number;
@@ -76,12 +76,12 @@ const TEMPLATES: Template[] = [
           memberships: { select: { role: true } },
           departmentMemberships: { where: { isPrimary: true, effectiveTo: null }, select: { department: { select: { name: true } } }, take: 1 },
         },
-        orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }, { id: 'asc' }],
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
         take: TAKE,
       });
       return cut(users.map((user) => ({
         fullName: personName(user), email: user.email,
-        role: user.memberships.map((member) => label(`role_${member.role}` as LabelKey, context.lang)).join(', ') || MISSING,
+        role: user.memberships.length ? label(`role_${highestRole(user.memberships)}` as LabelKey, context.lang) : MISSING,
         department: user.departmentMemberships[0]?.department.name ?? MISSING, status: userStatus(user.status, context.lang),
         lastLogin: user.lastLoginAt ? moment(user.lastLoginAt) : MISSING, position: user.position ?? MISSING, phone: user.phone ?? MISSING,
       })));

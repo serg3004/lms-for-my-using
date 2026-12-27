@@ -35,7 +35,7 @@ export function ReportWindows({ current, templates, kindTitle, open, onMake, onS
   const { template, save } = current;
   return (
     <>
-      <BuildWindow onClose={() => open(null)} onMake={(config, format) => onMake(template.id, config, format)} onSave={(config) => open({ type: 'build', template, save: config })} template={template} />
+      <BuildWindow hidden={Boolean(save)} onClose={() => open(null)} onMake={(config, format) => onMake(template.id, config, format)} onSave={(config) => open({ type: 'build', template, save: config })} template={template} />
       {save && <NameWindow initial={template.title} label={t('admin.reportsPage.reportName')} onClose={() => open({ type: 'build', template })} onSave={(name) => { onSaveReport(name, template.id, save); open({ type: 'build', template }); }} required={t('admin.reportsPage.reportNameRequired')} saveLabel={t('admin.reportsPage.save')} title={t('admin.reportsPage.saveReport')} />}
     </>
   );

@@ -5,7 +5,6 @@ import type { Dashboards } from '../../shared/api/analytics.js';
 import { ConfirmDialog } from '../../shared/adminPage.js';
 import { LineIcon } from '../../shared/lineIcons.js';
 import { NameWindow } from '../../shared/nameWindow.js';
-import { Button } from '../../shared/ui.js';
 import { activeBoard, addBoard, MAIN_BOARD, removeBoard, replaceBoard } from './boards.js';
 
 type Props = { value: Dashboards; disabled: boolean; onChange: (value: Dashboards, done: 'saved' | 'deleted' | 'switched') => void };
@@ -23,16 +22,19 @@ export function BoardTabs({ value, disabled, onChange }: Props) {
   };
   return (
     <div className="an-boards">
-      <div aria-label={t('analytics.boards.label')} className="lr-seg" role="tablist">
-        {value.boards.map((board) => (
-          <button aria-selected={board.id === current.id} disabled={disabled} key={board.id} onClick={() => onChange({ ...value, activeId: board.id }, 'switched')} role="tab" type="button">{nameOf(board.id, board.name)}</button>
-        ))}
+      {/* One strip as in the reference; the buttons for the layouts stand outside the list of tabs. */}
+      <div className="an-tabs2">
+        <div aria-label={t('analytics.boards.label')} role="tablist">
+          {value.boards.map((board) => (
+            <button aria-selected={board.id === current.id} disabled={disabled} key={board.id} onClick={() => onChange({ ...value, activeId: board.id }, 'switched')} role="tab" type="button">{nameOf(board.id, board.name)}</button>
+          ))}
+        </div>
+        <button disabled={disabled || value.boards.length >= 12} onClick={() => setDialog('new')} type="button"><LineIcon name="plus" size={16} />{t('analytics.boards.new')}</button>
+        {!disabled && current.id !== MAIN_BOARD && <>
+          <button aria-label={t('analytics.boards.rename')} className="an-tabs2__icon" onClick={() => setDialog('rename')} type="button"><LineIcon name="pen" size={16} /></button>
+          <button aria-label={t('analytics.boards.delete')} className="an-tabs2__icon is-danger" onClick={() => setDialog('delete')} type="button"><LineIcon name="trash" size={16} /></button>
+        </>}
       </div>
-      <Button disabled={disabled || value.boards.length >= 12} onClick={() => setDialog('new')} size="sm" type="button" variant="ghost"><LineIcon name="plus" size={14} /> {t('analytics.boards.new')}</Button>
-      {!disabled && current.id !== MAIN_BOARD && <>
-        <button aria-label={t('analytics.boards.rename')} className="an-icon" onClick={() => setDialog('rename')} type="button"><LineIcon name="pen" size={16} /></button>
-        <button aria-label={t('analytics.boards.delete')} className="an-icon is-danger" onClick={() => setDialog('delete')} type="button"><LineIcon name="trash" size={16} /></button>
-      </>}
       {(dialog === 'new' || dialog === 'rename') && (
         <NameWindow
           initial={dialog === 'rename' ? current.name : ''}

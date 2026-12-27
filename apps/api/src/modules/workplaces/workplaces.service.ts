@@ -21,7 +21,31 @@ const DEFAULT_LOW_THRESHOLD = 70;
 
 const personName = (user: { firstName: string; lastName: string; email: string } | undefined) => (user ? [user.lastName, user.firstName].filter(Boolean).join(' ') || user.email : '—');
 
-type Row = { id: string; name: string; departmentId: string | null; kind: string; targetId: string; token: string; latitude: number | null; longitude: number | null; createdAt: Date; updatedAt: Date };
+type Row = { id: string; name: string; departmentId: string | null; kind: string; targetId: string; token: string; latitude: number | null; longitude: number | null; mapOnly: boolean; createdAt: Date; updatedAt: Date };
+
+/** One point per session: the start capture wins over the end one. */
+function onePerSession<Capture extends { sessionId: string; capturePoint: string }>(captures: Capture[]): Capture[] {
+  const bySession = new Map<string, Capture>();
+  for (const capture of captures) {
+    const kept = bySession.get(capture.sessionId);
+    if (!kept || (capture.capturePoint === 'start' && kept.capturePoint !== 'start')) bySession.set(capture.sessionId, capture);
+  }
+  return [...bySession.values()];
+}
+
+/** Stage 28.7: self-filled checks have no session; their place is recorded at the finish. Shaped like the places of sessions. */
+async function selfFilledPlaces(prisma: PrismaService, organizationId: string, since: Date, visible: Prisma.ChecklistInstanceWhereInput) {
+  const rows = await prisma.checklistInstanceLocation.findMany({
+    where: { organizationId, status: 'captured', latitude: { not: null }, longitude: { not: null }, capturedAt: { gte: since }, instance: { deletedAt: null, session: { is: null }, ...visible } },
+    orderBy: [{ capturedAt: 'desc' }, { id: 'asc' }],
+    take: MAP_LIMIT,
+    select: {
+      id: true, latitude: true, longitude: true, accuracyMeters: true, capturedAt: true,
+      instance: { select: { userId: true, checklistId: true, percentage: true, scored: true, checklist: { select: { title: true } } } },
+    },
+  });
+  return rows.map((row) => ({ ...row, sessionId: null as string | null, capturePoint: 'end' as const, observerId: row.instance.userId }));
+}
 
 /** Stage 27.18: workplaces with QR codes, the map of the places checks were made at, and the rules of the allowed distance. */
 @Injectable()
@@ -32,17 +56,19 @@ export class WorkplacesService {
     private readonly orgAccessScope: OrganizationAccessScopeService = new OrganizationAccessScopeService(prisma),
   ) {}
 
-  /** What a workplace opens, by kind: the title of the checklist, course or longread, or null when it no longer exists. */
+  /** What a workplace opens, by kind: the title of the checklist, course, material or longread, or null when it no longer exists. */
   private async titles(organizationId: string, rows: Pick<Row, 'kind' | 'targetId'>[]): Promise<Map<string, string>> {
     const ids = (kind: WorkplaceKind) => [...new Set(rows.filter((row) => row.kind === kind).map((row) => row.targetId))];
-    const [checklists, courses, longreads] = await Promise.all([
+    const [checklists, courses, materials, longreads] = await Promise.all([
       this.prisma.checklist.findMany({ where: { organizationId, deletedAt: null, id: { in: ids('checklist') } }, select: { id: true, title: true } }),
       this.prisma.course.findMany({ where: { organizationId, deletedAt: null, id: { in: ids('course') } }, select: { id: true, title: true } }),
+      this.prisma.courseMaterial.findMany({ where: { organizationId, deletedAt: null, status: 'active', id: { in: ids('material') } }, select: { id: true, title: true } }),
       this.prisma.longread.findMany({ where: { organizationId, deletedAt: null, archivedAt: null, id: { in: ids('longread') } }, select: { id: true, title: true } }),
     ]);
     return new Map([
       ...checklists.map((item) => [`checklist:${item.id}`, item.title] as const),
       ...courses.map((item) => [`course:${item.id}`, item.title] as const),
+      ...materials.map((item) => [`material:${item.id}`, item.title] as const),
       ...longreads.map((item) => [`longread:${item.id}`, item.title] as const),
     ]);
   }
@@ -64,6 +90,7 @@ export class WorkplacesService {
       token: row.token,
       latitude: row.latitude,
       longitude: row.longitude,
+      mapOnly: row.mapOnly,
       updatedAt: row.updatedAt,
     }));
   }
@@ -78,6 +105,11 @@ export class WorkplacesService {
     if (!exists) throw new BadRequestException('The object of the workplace does not exist');
   }
 
+  /** A place of the map alone is only a point of one checklist: without the point or with another object it would mean nothing. */
+  private assertMapOnly(mapOnly: boolean, kind: WorkplaceKind, latitude: number | null) {
+    if (mapOnly && (kind !== 'checklist' || latitude === null)) throw new BadRequestException('A place of the map alone needs a checklist and a point');
+  }
+
   private async assertDepartment(organizationId: string, departmentId: string | null | undefined) {
     if (!departmentId) return;
     if (!(await this.prisma.department.count({ where: { id: departmentId, organizationId } }))) throw new BadRequestException('Department not found');
@@ -87,10 +119,11 @@ export class WorkplacesService {
     if ((await this.prisma.workplace.count({ where: { organizationId } })) >= MAX_WORKPLACES) throw new BadRequestException('Too many workplaces');
     await this.assertTarget(organizationId, input.kind, input.targetId);
     await this.assertDepartment(organizationId, input.departmentId);
+    this.assertMapOnly(input.mapOnly ?? false, input.kind, input.latitude ?? null);
     const row = await this.prisma.workplace.create({
       data: {
         organizationId, name: input.name, departmentId: input.departmentId ?? null, kind: input.kind, targetId: input.targetId,
-        latitude: input.latitude ?? null, longitude: input.longitude ?? null, token: randomBytes(18).toString('base64url'), createdById: actorId,
+        latitude: input.latitude ?? null, longitude: input.longitude ?? null, mapOnly: input.mapOnly ?? false, token: randomBytes(18).toString('base64url'), createdById: actorId,
       },
     });
     await this.auditLog.record({ organizationId, actorId, action: 'workplace.created', targetType: 'workplace', targetId: row.id, summary: `Created the workplace «${row.name}»`, metadata: { kind: row.kind } });
@@ -108,9 +141,10 @@ export class WorkplacesService {
     const latitude = input.latitude !== undefined ? input.latitude : current.latitude;
     const longitude = input.longitude !== undefined ? input.longitude : current.longitude;
     if ((latitude === null) !== (longitude === null)) throw new BadRequestException('Latitude and longitude go together');
+    this.assertMapOnly(input.mapOnly ?? current.mapOnly, kind, latitude);
     const row = await this.prisma.workplace.update({
       where: { id },
-      data: { name: input.name, departmentId: input.departmentId, kind, targetId, latitude, longitude },
+      data: { name: input.name, departmentId: input.departmentId, kind, targetId, latitude, longitude, mapOnly: input.mapOnly },
     });
     await this.auditLog.record({ organizationId, actorId, action: 'workplace.updated', targetType: 'workplace', targetId: id, summary: `Changed the workplace «${row.name}»`, metadata: { kind: row.kind } });
     return (await this.present(organizationId, [row]))[0]!;
@@ -125,7 +159,7 @@ export class WorkplacesService {
 
   /** What the QR code opens for the signed-in person of the same organization; the printed code carries only the token. */
   async resolve(organizationId: string, token: string) {
-    const row = await this.prisma.workplace.findFirst({ where: { token, organizationId } });
+    const row = await this.prisma.workplace.findFirst({ where: { token, organizationId, mapOnly: false } });
     if (!row) throw new NotFoundException('Workplace not found');
     const [item] = await this.present(organizationId, [row]);
     if (!item?.targetTitle) throw new NotFoundException('The object of the workplace no longer exists');
@@ -173,7 +207,7 @@ export class WorkplacesService {
 
   private async loadPoints(organizationId: string, days: number, visible: Prisma.ChecklistInstanceWhereInput = {}) {
     const since = new Date(currentTime().getTime() - days * DAY_MS);
-    const [rules, captures, workplaces] = await Promise.all([
+    const [rules, captures, workplaces, own] = await Promise.all([
       this.getGeoRules(organizationId),
       this.prisma.checklistLocationCapture.findMany({
         where: { organizationId, status: 'captured', latitude: { not: null }, longitude: { not: null }, capturedAt: { gte: since }, session: { deletedAt: null, instance: { deletedAt: null, ...visible } } },
@@ -185,21 +219,19 @@ export class WorkplacesService {
         },
       }),
       this.prisma.workplace.findMany({ where: { organizationId, kind: 'checklist', latitude: { not: null }, longitude: { not: null } }, select: { id: true, name: true, targetId: true, latitude: true, longitude: true } }),
+      selfFilledPlaces(this.prisma, organizationId, since, visible),
     ]);
 
-    // One point per session: the start capture wins over the end one.
-    const bySession = new Map<string, (typeof captures)[number]>();
-    for (const capture of captures) {
-      const kept = bySession.get(capture.sessionId);
-      if (!kept || (capture.capturePoint === 'start' && kept.capturePoint !== 'start')) bySession.set(capture.sessionId, capture);
-    }
-    const picked = [...bySession.values()];
-    const userIds = [...new Set(picked.flatMap((capture) => [capture.session.observerId, capture.session.instance.userId]))];
+    const picked = [
+      ...onePerSession(captures).map((capture) => ({ ...capture, sessionId: capture.sessionId as string | null, observerId: capture.session.observerId, instance: capture.session.instance })),
+      ...own,
+    ];
+    const userIds = [...new Set(picked.flatMap((capture) => [capture.observerId, capture.instance.userId]))];
     const users = await this.prisma.user.findMany({ where: { organizationId, id: { in: userIds } }, select: { id: true, firstName: true, lastName: true, email: true } });
     const people = new Map(users.map((user) => [user.id, user]));
 
     const points = picked.map((capture) => {
-      const instance = capture.session.instance;
+      const instance = capture.instance;
       const latitude = capture.latitude!;
       const longitude = capture.longitude!;
       let nearest: { id: string; name: string; latitude: number; longitude: number; distance: number } | null = null;
@@ -216,7 +248,7 @@ export class WorkplacesService {
         capturePoint: capture.capturePoint,
         checklistId: instance.checklistId,
         checklistTitle: instance.checklist.title,
-        observerName: personName(people.get(capture.session.observerId)),
+        observerName: personName(people.get(capture.observerId)),
         subjectName: personName(people.get(instance.userId)),
         percentage,
         latitude,
@@ -228,6 +260,6 @@ export class WorkplacesService {
       };
     }).sort((a, b) => b.at.getTime() - a.at.getTime() || a.id.localeCompare(b.id));
 
-    return { rules, truncated: captures.length >= MAP_LIMIT, points };
+    return { rules, truncated: captures.length >= MAP_LIMIT || own.length >= MAP_LIMIT, points };
   }
 }

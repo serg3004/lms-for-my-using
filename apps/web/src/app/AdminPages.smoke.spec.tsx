@@ -128,7 +128,7 @@ describe('admin page smoke rendering', () => {
 
   it('renders groups loading and populated states', () => {
     useLoadingState();
-    expect(renderToStaticMarkup(<AdminGroupsPage />)).toContain('role="status"');
+    expect(renderToStaticMarkup(<MemoryRouter><AdminGroupsPage /></MemoryRouter>)).toContain('role="status"');
 
     // useState call order in AdminGroupsPage: showCreate, the 4 states of the create form, editGroup, the 4 states of
     // the edit form (useGroupForm) and membersGroup, then useAsyncData's internal state as call #12.
@@ -154,12 +154,12 @@ describe('admin page smoke rendering', () => {
         },
       },
     });
-    expect(renderToStaticMarkup(<AdminGroupsPage />)).toContain('Safety');
+    expect(renderToStaticMarkup(<MemoryRouter><AdminGroupsPage /></MemoryRouter>)).toContain('Safety');
   });
 
   it('renders departments loading and populated states', () => {
     useLoadingState();
-    expect(renderToStaticMarkup(<AdminDepartmentsPage />)).toContain('role="status"');
+    expect(renderToStaticMarkup(<MemoryRouter><AdminDepartmentsPage /></MemoryRouter>)).toContain('role="status"');
 
     // useState call order in AdminDepartmentsPage: 20 form/dialog states (18 declared directly,
     // plus the search/moveSearch useDepartmentSearch() internal states) and 3 tree-toolbar states
@@ -196,18 +196,18 @@ describe('admin page smoke rendering', () => {
         },
       },
     });
-    expect(renderToStaticMarkup(<AdminDepartmentsPage />)).toContain('Engineering');
+    expect(renderToStaticMarkup(<MemoryRouter><AdminDepartmentsPage /></MemoryRouter>)).toContain('Engineering');
   });
 
   it('renders positions loading and populated states', () => {
     useLoadingState();
-    expect(renderToStaticMarkup(<AdminPositionsPage />)).toContain('role="status"');
+    expect(renderToStaticMarkup(<MemoryRouter><AdminPositionsPage /></MemoryRouter>)).toContain('role="status"');
 
-    // useState call order in AdminPositionsPage: 11 form/dialog states (page, search, status,
-    // showCreate, createForm, createErrors, createState, editPosition, editForm, editErrors,
-    // editState), then useAsyncData's internal state as call #12.
+    // useState call order in AdminPositionsPage: 8 form/dialog states (showCreate, createForm,
+    // createErrors, createState, editPosition, editForm, editErrors, editState), then useAsyncData's
+    // internal state as call #9 (the page, search and status live in the address).
     useStateAtCalls({
-      12: {
+      9: {
         status: 'loaded',
         data: {
           items: [{
@@ -227,12 +227,12 @@ describe('admin page smoke rendering', () => {
         },
       },
     });
-    expect(renderToStaticMarkup(<AdminPositionsPage />)).toContain('Engineering Lead');
+    expect(renderToStaticMarkup(<MemoryRouter><AdminPositionsPage /></MemoryRouter>)).toContain('Engineering Lead');
   });
 
   it('renders position courses loading and populated states', () => {
     useLoadingState();
-    expect(renderToStaticMarkup(<AdminPositionCoursesPage />)).toContain('role="status"');
+    expect(renderToStaticMarkup(<MemoryRouter><AdminPositionCoursesPage /></MemoryRouter>)).toContain('role="status"');
 
     // useState call order in AdminPositionCoursesPage: 2 form/dialog states (createForm,
     // createState), then useAsyncData's internal state as call #3.
@@ -267,14 +267,14 @@ describe('admin page smoke rendering', () => {
         },
       },
     });
-    const html = renderToStaticMarkup(<AdminPositionCoursesPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><AdminPositionCoursesPage /></MemoryRouter>);
     expect(html).toContain('Engineering Lead');
     expect(html).toContain('Workplace Safety');
   });
 
   it('renders roles loading and populated states', () => {
     useLoadingState();
-    expect(renderToStaticMarkup(<AdminRolesPage />)).toContain('role="status"');
+    expect(renderToStaticMarkup(<MemoryRouter><AdminRolesPage /></MemoryRouter>)).toContain('role="status"');
 
 
     // useState call order in AdminRolesPage: selectedUserId, selectedRole, submitState, revoking,
@@ -288,12 +288,12 @@ describe('admin page smoke rendering', () => {
         },
       },
     });
-    expect(renderToStaticMarkup(<AdminRolesPage />)).toContain('admin@demo.com');
+    expect(renderToStaticMarkup(<MemoryRouter><AdminRolesPage /></MemoryRouter>)).toContain('admin@demo.com');
   });
 
   it('renders every theme settings group', () => {
     useLoadingState();
-    const html = renderToStaticMarkup(<AdminThemeSettingsPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><AdminThemeSettingsPage /></MemoryRouter>);
     expect(html).toContain('Основной цвет');
     expect(html).toContain('Предпросмотр');
     expect(html).toContain('Стартовые страницы');
@@ -402,9 +402,9 @@ describe('admin page smoke rendering', () => {
   });
 
   it('renders lessons page happy path without crashing', () => {
-    // useState call order in AdminLessonsPage (stage 28.3): the folder hook and the view switch come first, the loaded list is call #10.
+    // useState call order in AdminLessonsPage (stage 28.3): the folder hook and the view switch come first, the loaded list is call #5 (the search, filters and page live in the address).
     useStateAtCalls({
-      10: { items: [{ ...lesson, course: { title: course.title }, type: 'text' }], page: 1, pageSize: 20, total: 1, typeCounts: {} },
+      5: { items: [{ ...lesson, course: { title: course.title }, type: 'text' }], page: 1, pageSize: 20, total: 1, typeCounts: {} },
     });
 
     const html = renderToStaticMarkup(<MemoryRouter><AdminLessonsPage /></MemoryRouter>);
@@ -415,16 +415,16 @@ describe('admin page smoke rendering', () => {
   it('renders materials page loading state without crashing', () => {
     useLoadingState();
 
-    const html = renderToStaticMarkup(<AdminMaterialsPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><AdminMaterialsPage /></MemoryRouter>);
 
     expect(html).toContain('role="status"');
   });
 
   it('renders materials page happy path without crashing', () => {
-    // useState call order in AdminMaterialsPage: 25 form/dialog states, then
-    // useAsyncData's internal loadState useState is call 26.
+    // useState call order in AdminMaterialsPage: 23 form/dialog states, then
+    // useAsyncData's internal loadState useState is call 24 (the search and kind live in the address).
     useStateAtCalls({
-      26: {
+      24: {
         status: 'loaded',
         data: {
           courses: [course],
@@ -447,7 +447,7 @@ describe('admin page smoke rendering', () => {
       },
     });
 
-    const html = renderToStaticMarkup(<AdminMaterialsPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><AdminMaterialsPage /></MemoryRouter>);
 
     expect(html).toContain('Safety Handbook');
   });
@@ -488,10 +488,10 @@ describe('admin page smoke rendering', () => {
   });
 
   it('renders checklists happy path without crashing', () => {
-    // useState call order in AdminChecklistsPage: 1 search, 2 list view, 3 covers, 4 coverFor, 5 statusFilter, 6 selectedId,
-    // 7 deleteTarget, 8 statusError, then useAsyncData's internal loadState is call 9 (templatesOpen follows it).
+    // useState call order in AdminChecklistsPage: 1 list view, 2 covers, 3 coverFor, 4 selectedId,
+    // 5 deleteTarget, 6 statusError, then useAsyncData's internal loadState is call 7 (templatesOpen follows it).
     useStateAtCalls({
-      9: {
+      7: {
         status: 'loaded',
         data: {
           currentUser,
@@ -552,9 +552,9 @@ describe('admin page smoke rendering', () => {
         ],
       },
     };
-    // Call order in AdminChecklistsPage: 1 search, 2 list view, 3 covers, 4 coverFor, 5 statusFilter, 6 selectedId,
-    // 7 deleteTarget, 8 statusError, 9 useAsyncData's internal loadState.
-    useStateAtCalls({ 6: 'checklist-1', 9: loaded });
+    // Call order in AdminChecklistsPage: 1 list view, 2 covers, 3 coverFor, 4 selectedId,
+    // 5 deleteTarget, 6 statusError, 7 useAsyncData's internal loadState.
+    useStateAtCalls({ 4: 'checklist-1', 7: loaded });
 
     const html = renderToStaticMarkup(<MemoryRouter><AdminChecklistsPage /></MemoryRouter>);
 
@@ -566,15 +566,15 @@ describe('admin page smoke rendering', () => {
   it('renders results and certificates loading state without crashing', () => {
     useLoadingState();
 
-    const html = renderToStaticMarkup(<AdminResultsCertificatesPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><AdminResultsCertificatesPage /></MemoryRouter>);
 
     expect(html).toContain('role="status"');
   });
 
   it('renders results and certificates happy path without crashing', () => {
-    // The page keeps the two field filters first; the loaded data is useAsyncData's internal state, call #3.
+    // The loaded data is useAsyncData's internal state, call #1 (the field filters live in the address).
     useStateAtCalls({
-      3: {
+      1: {
         status: 'loaded',
         data: {
           hasReport: true,
@@ -591,18 +591,18 @@ describe('admin page smoke rendering', () => {
       },
     });
 
-    const html = renderToStaticMarkup(<AdminResultsCertificatesPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><AdminResultsCertificatesPage /></MemoryRouter>);
 
     expect(html).toContain('Learner User');
   });
 
   it('renders the what\'s new page: loading, empty and the entries in the interface language (Russian in tests)', () => {
     useLoadingState();
-    expect(renderToStaticMarkup(<AdminWhatsNewPage />)).toContain('role="status"');
+    expect(renderToStaticMarkup(<MemoryRouter><AdminWhatsNewPage /></MemoryRouter>)).toContain('role="status"');
 
     // useState call order in AdminWhatsNewPage: useAsyncData's internal state is call 1.
     useStateAtCalls({ 1: { status: 'loaded', data: [] } });
-    expect(renderToStaticMarkup(<AdminWhatsNewPage />)).toContain('Изменений пока нет.');
+    expect(renderToStaticMarkup(<MemoryRouter><AdminWhatsNewPage /></MemoryRouter>)).toContain('Изменений пока нет.');
 
     useStateAtCalls({
       1: {
@@ -610,28 +610,28 @@ describe('admin page smoke rendering', () => {
         data: [{ pr: '602', section: 'Added', title: 'Offline', texts: { ru: 'Русский текст', en: 'English text', kk: 'Қазақша', zh: '中文' } }],
       },
     });
-    const html = renderToStaticMarkup(<AdminWhatsNewPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><AdminWhatsNewPage /></MemoryRouter>);
     expect(html).toContain('PR 602');
     expect(html).toContain('Русский текст');
     expect(html).not.toContain('English text');
 
     useStateAtCalls({ 1: { status: 'error', message: 'Unable to load the list of changes.' } });
-    expect(renderToStaticMarkup(<AdminWhatsNewPage />)).toContain('role="alert"');
+    expect(renderToStaticMarkup(<MemoryRouter><AdminWhatsNewPage /></MemoryRouter>)).toContain('role="alert"');
   });
 
   it('renders audit log loading state without crashing', () => {
     useLoadingState();
 
-    const html = renderToStaticMarkup(<AdminAuditLogPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><AdminAuditLogPage /></MemoryRouter>);
 
     expect(html).toContain('role="status"');
   });
 
   it('renders audit log happy path without crashing', () => {
-    // useState call order in AdminAuditLogPage: 1 page, 2 actionFilter, 3 targetTypeFilter, 4 actorFilter, 5 period,
-    // 6 search, 7 exportState, then useAsyncData's internal loadState is call 8.
+    // useState call order in AdminAuditLogPage: 1 the typed search, 2 exportState, then useAsyncData's internal
+    // loadState is call 3 (the page, filters and period live in the address).
     useStateAtCalls({
-      8: {
+      3: {
         status: 'loaded',
         data: {
           entries: [
@@ -655,7 +655,7 @@ describe('admin page smoke rendering', () => {
       },
     });
 
-    const html = renderToStaticMarkup(<AdminAuditLogPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><AdminAuditLogPage /></MemoryRouter>);
 
     expect(html).toContain('Created course');
   });

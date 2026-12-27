@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const KINDS = ['checklist', 'course', 'longread'] as const;
+const KINDS = ['checklist', 'course', 'material', 'longread'] as const;
 export type WorkplaceKind = (typeof KINDS)[number];
 
 const latitude = z.number().min(-90).max(90);
@@ -17,6 +17,7 @@ const base = z.object({
   targetId: z.guid(),
   latitude: latitude.nullable(),
   longitude: longitude.nullable(),
+  mapOnly: z.boolean().optional(),
 });
 
 export const createWorkplaceSchema = base.partial({ departmentId: true, latitude: true, longitude: true }).refine(pointIsWhole, pointIssue);

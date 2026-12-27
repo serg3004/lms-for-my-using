@@ -21,7 +21,8 @@ const post = (body: unknown) => ({ method: 'POST', body: JSON.stringify(body) })
 const send = (method: string, body?: unknown) => ({ method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
 
 export const openEmployeeCard = (token: string) => apiRequest<EmployeeCard>('/employee-card/open', post({ token }));
-export const markEmployeeCardChecked = (token: string) => apiRequest<{ checked: true; at: string }>('/employee-card/checked', post({ token }));
+export const markEmployeeCardChecked = (token: string) => apiRequest<{ checked: true; at: string; userId: string }>('/employee-card/checked', post({ token }));
+export const listCardMarks = (userId: string) => apiRequest<{ items: Array<{ at: string }> }>(`/employee-card/marks/${encodeURIComponent(userId)}`);
 export const recordAnonymousScan = (token: string) => apiRequest<{ recorded: true }>('/employee-card/anonymous-scan', post({ token }));
 export async function loadEmployeeCardPhoto(token: string): Promise<string> {
   const { blob } = await apiDownloadRequest('/employee-card/photo', undefined, post({ token }));

@@ -4,6 +4,7 @@ import { AuthGuard, Roles, rolePolicies, RolesGuard } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { CompetenciesService, competencyBodySchema, competencyLevelSchema } from './competencies.service.js';
 import { createSnapshotSchema, OrgSnapshotsService } from './org-snapshots.service.js';
+import { Undoable } from '../undo/public.js';
 
 /** Stage 27.8: competencies with a required level per position, and saved snapshots of the department tree. */
 @Controller()
@@ -44,6 +45,7 @@ export class OrgInsightsController {
     return this.competencies.update(request.currentUser!.organizationId, id, competencyBodySchema.parse(body), request.currentUser!.id);
   }
 
+  @Undoable('competency')
   @Delete('competencies/:id')
   @Roles(...rolePolicies.positionsWrite)
   deleteCompetency(@Param('id') id: string, @Req() request: AuthenticatedRequest) {
@@ -75,6 +77,7 @@ export class OrgInsightsController {
     return this.snapshots.get(request.currentUser!.organizationId, id);
   }
 
+  @Undoable('orgSnapshot')
   @Delete('org-structure/snapshots/:id')
   @Roles(...rolePolicies.departmentsWrite)
   deleteSnapshot(@Param('id') id: string, @Req() request: AuthenticatedRequest) {

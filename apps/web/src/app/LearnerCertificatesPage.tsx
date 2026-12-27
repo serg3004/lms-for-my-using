@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CertificateSummary, listCertificates } from '../shared/apiClient.js';
@@ -8,6 +8,7 @@ import { AdminPageHeader } from '../shared/adminPage.js';
 import { ButtonLink, CARD, COVERS, GRID, PortalIcon } from '../shared/portalUi.js';
 import { PageState } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
+import { useUrlState } from '../shared/urlState.js';
 
 type ReadableCertificateSummary = CertificateSummary & {
   courseTitle?: string | null;
@@ -39,8 +40,8 @@ type StatusFilter = 'all' | 'issued' | 'revoked';
 
 export function LearnerCertificatesPage() {
   const { t } = useTranslation();
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-  const [yearFilter, setYearFilter] = useState<'all' | string>('all');
+  const [statusFilter, setStatusFilter] = useUrlState<StatusFilter>('status', 'all');
+  const [yearFilter, setYearFilter] = useUrlState<string>('year', 'all');
 
   const { state: loadState } = useAsyncData<LearnerCertificatesData>(
     async () => {

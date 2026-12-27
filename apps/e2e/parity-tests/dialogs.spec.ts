@@ -15,6 +15,9 @@ const dialogOpen = (page: Page) => page.locator('[role=dialog], dialog[open]').f
 /** Opens the window; returns what is wrong when it cannot be opened. */
 async function open(page: Page, opener: Opener): Promise<string | null> {
   if (!opener.steps) return 'нет входа: ' + (opener.note ?? 'не описан');
+  const mock = opener.mock;
+  // Saving is answered too (the page saves what it was told), so nothing of the mocked state reaches the database.
+  if (mock) await page.route(mock.url, (route) => route.fulfill({ json: route.request().method() === 'GET' ? mock.body : route.request().postDataJSON() }));
   await openApp(page, appRoutes[opener.view]!);
   if ((await routeState(page)) === 'notFound') return 'страница, с которой открывается окно, не найдена (404)';
   for (const step of opener.steps) {

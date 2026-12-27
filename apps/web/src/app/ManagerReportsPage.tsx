@@ -9,6 +9,7 @@ import { useAsyncData } from '../shared/useAsyncData.js';
 import { buildManagerReport, filterReportMembers, type ManagerReportStatus } from './manager-reports/model.js';
 
 import { StandaloneAssessmentResults } from './assessment-builder/StandaloneAssessmentResults.js';
+import { useUrlState } from '../shared/urlState.js';
 
 function memberName(member: ManagerTeamMember) {
   return [member.firstName, member.lastName].filter(Boolean).join(' ') || member.email;
@@ -17,7 +18,7 @@ function memberName(member: ManagerTeamMember) {
 export function ManagerReportsPage() {
   const { t } = useTranslation();
   const [memberId, setMemberId] = useState('all');
-  const [status, setStatus] = useState<ManagerReportStatus>('all');
+  const [status, setStatus] = useUrlState<ManagerReportStatus>('status', 'all');
   const { state } = useAsyncData<ManagerTeamSummary>(getManagerTeamSummary, [t], {
     unauthenticated: t('manager.reports.loadError'), error: t('manager.reports.loadError'),
   });

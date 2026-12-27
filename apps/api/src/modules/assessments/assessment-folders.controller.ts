@@ -5,6 +5,7 @@ import type { AuthenticatedRequest } from '../auth/public.js';
 import { isInstructorCourseScoped } from '../course-access/public.js';
 import { AssessmentFoldersService } from './assessment-folders.service.js';
 import { assessmentFolderShareCandidatesSchema, bulkAssessmentFolderSchema, createAssessmentFolderSchema, updateAssessmentFolderSchema } from './assessments.schemas.js';
+import { Undoable } from '../undo/public.js';
 
 @Controller('assessment-folders')
 @UseGuards(AuthGuard, RolesGuard)
@@ -45,6 +46,7 @@ export class AssessmentFoldersController {
     return this.folders.deleteImpact(user.organizationId, id, user, isInstructorCourseScoped(user) ? user.id : undefined);
   }
 
+  @Undoable('assessmentFolder')
   @Delete(':id')
   @Roles(...rolePolicies.assessmentsCreate)
   remove(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {

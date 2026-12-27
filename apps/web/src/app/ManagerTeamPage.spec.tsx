@@ -55,6 +55,7 @@ vi.mock('react', async () => {
 });
 
 import { ManagerTeamPage } from './ManagerTeamPage';
+import { MemoryRouter } from 'react-router-dom';
 
 afterEach(() => {
   reactMocks.useEffect.mockReset();
@@ -62,16 +63,15 @@ afterEach(() => {
 });
 
 describe('ManagerTeamPage', () => {
-  // useState call order in ManagerTeamPage: 1 search, 2 statusFilter, then useAsyncData's
-  // internal loadState is call 3.
+  // useState call order in ManagerTeamPage: 1 the typed search, then useAsyncData's internal
+  // loadState is call 2 (the status lives in the address).
   it('renders the team table with progress and risk status', () => {
     reactMocks.useState
       .mockReturnValueOnce(['', vi.fn()])
-      .mockReturnValueOnce(['all', vi.fn()])
       .mockReturnValueOnce([loadedState, vi.fn()])
       .mockImplementation((initial: unknown) => [initial, vi.fn()]);
 
-    const html = renderToStaticMarkup(<ManagerTeamPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><ManagerTeamPage /></MemoryRouter>);
 
     expect(html).toContain('Алексей Смирнов');
     expect(html).toContain('Мария Иванова');
@@ -84,11 +84,10 @@ describe('ManagerTeamPage', () => {
   it('renders an empty state when the team has no members', () => {
     reactMocks.useState
       .mockReturnValueOnce(['', vi.fn()])
-      .mockReturnValueOnce(['all', vi.fn()])
       .mockReturnValueOnce([emptyState, vi.fn()])
       .mockImplementation((initial: unknown) => [initial, vi.fn()]);
 
-    const html = renderToStaticMarkup(<ManagerTeamPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><ManagerTeamPage /></MemoryRouter>);
 
     expect(html).toContain('Сотрудники не найдены.');
   });

@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { LearnerLongreadPage } from './LearnerLongreadPage.js';
 import { LearnerMaterialsPage } from './LearnerMaterialsPage.js';
+import { MemoryRouter } from 'react-router-dom';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 Object.defineProperty(window, 'matchMedia', { writable: true, value: () => ({ matches: false, addEventListener: () => undefined, removeEventListener: () => undefined }) });
@@ -20,7 +21,7 @@ vi.mock('../features/longread-reader/LongreadLessonReader.js', () => ({ default:
 async function mount(node: React.ReactNode) {
   const host = document.createElement('div');
   document.body.append(host);
-  await act(async () => { createRoot(host).render(node); });
+  await act(async () => { createRoot(host).render(<MemoryRouter>{node}</MemoryRouter>); });
   await act(async () => { await Promise.resolve(); });
 }
 

@@ -25,6 +25,7 @@ import {
   updateAssessmentStatusSchema,
   updateAssessmentSchema,
 } from './assessments.schemas.js';
+import { Undoable } from '../undo/public.js';
 
 @Controller('assessments')
 @UseGuards(AuthGuard, RolesGuard, CourseAccessGuard)
@@ -227,6 +228,7 @@ export class AssessmentsController {
     return this.assessmentsService.attachPlacement(id, request.currentUser!.organizationId, assessmentPlacementSchema.parse(body));
   }
 
+  @Undoable('assessmentPlacement')
   @Delete(':id/placements/:placementId')
   @Roles('admin')
   @UseGuards(ObjectAccessGuard)
@@ -263,6 +265,7 @@ export class AssessmentsController {
     return this.assessmentsService.updateAssessment(assessmentId, request.currentUser!.organizationId, input);
   }
 
+  @Undoable('assessment')
   @Delete(':id')
   @Roles(...rolePolicies.assessmentsCreate)
   @UseGuards(ObjectAccessGuard)

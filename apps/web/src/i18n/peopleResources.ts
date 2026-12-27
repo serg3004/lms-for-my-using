@@ -48,7 +48,7 @@ const en = {
   },
   badge: {
     subtitle: 'A printed badge with a QR code. Scanning marks a person as present at a training.', brand: 'LearnSpace', cardLabel: 'Badge', notIssued: 'The badge has not been issued yet.', cannotIssue: 'A badge is issued to active learners, mentors and instructors.',
-    markTitle: 'Mark by QR', markText: 'At a training a participant shows the badge, you scan the code, and the person is marked as present.', scan: 'Scan QR', noMarks: 'No marks yet.',
+    markTitle: 'Mark by QR', markText: 'At a training a participant shows the badge, you scan the code, and the person is marked as present.', scan: 'Scan QR', noMarks: 'No marks yet.', when: 'When', event: 'Event', present: 'Present at the in-person training',
     scanTitle: 'Scan a badge', scanText: 'Point the camera at the code of the badge, or put in the code or the link from a scanner.', scanHint: 'The link or the code from the badge', scanSubmit: 'Mark', scanInvalid: 'This is not a badge code.', scanFailed: 'Could not mark this person. The badge may be revoked or not yours.',
   },
 };
@@ -102,7 +102,7 @@ const ru: typeof en = {
   },
   badge: {
     subtitle: 'Печатный бейдж с QR-кодом. Сканирование отмечает человека на очном обучении.', brand: 'LearnSpace', cardLabel: 'Бейдж', notIssued: 'Бейдж ещё не выпущен.', cannotIssue: 'Бейдж выпускают активным ученикам, наставникам и преподавателям.',
-    markTitle: 'Отметка по QR', markText: 'На обучении участник показывает бейдж, вы сканируете код, и он отмечается как присутствующий.', scan: 'Сканировать QR', noMarks: 'Отметок пока нет.',
+    markTitle: 'Отметка по QR', markText: 'На обучении участник показывает бейдж, вы сканируете код, и он отмечается как присутствующий.', scan: 'Сканировать QR', noMarks: 'Отметок пока нет.', when: 'Когда', event: 'Событие', present: 'Присутствует на очном обучении',
     scanTitle: 'Сканировать бейдж', scanText: 'Наведите камеру на код бейджа или вставьте код или ссылку из сканера.', scanHint: 'Ссылка или код с бейджа', scanSubmit: 'Отметить', scanInvalid: 'Это не код бейджа.', scanFailed: 'Не удалось отметить человека. Возможно, бейдж отозван или чужой.',
   },
 };
@@ -156,7 +156,7 @@ const kk: typeof en = {
   },
   badge: {
     subtitle: 'QR-кодты баспа бейдж. Сканерлеу адамды күндізгі оқуда қатысушы деп белгілейді.', brand: 'LearnSpace', cardLabel: 'QR-бейдж', notIssued: 'Бейдж әлі шығарылмаған.', cannotIssue: 'Бейдж белсенді оқушыларға, тәлімгерлерге және оқытушыларға шығарылады.',
-    markTitle: 'QR арқылы белгі', markText: 'Оқуда қатысушы бейджін көрсетеді, сіз кодты сканерлейсіз, ол қатысып отыр деп белгіленеді.', scan: 'QR сканерлеу', noMarks: 'Белгілер әзірге жоқ.',
+    markTitle: 'QR арқылы белгі', markText: 'Оқуда қатысушы бейджін көрсетеді, сіз кодты сканерлейсіз, ол қатысып отыр деп белгіленеді.', scan: 'QR сканерлеу', noMarks: 'Белгілер әзірге жоқ.', when: 'Қашан', event: 'Оқиға', present: 'Бетпе-бет оқуға қатысып отыр',
     scanTitle: 'Бейджді сканерлеу', scanText: 'Камераны бейдж кодына бағыттаңыз немесе сканерден кодты не сілтемені қойыңыз.', scanHint: 'Бейджден сілтеме немесе код', scanSubmit: 'Белгілеу', scanInvalid: 'Бұл бейдж коды емес.', scanFailed: 'Адамды белгілеу мүмкін болмады. Бейдж қайтарылған немесе бөтен болуы мүмкін.',
   },
 };
@@ -210,7 +210,7 @@ const zh: typeof en = {
   },
   badge: {
     subtitle: '带二维码的印刷工牌。扫码即可标记此人已到场参加线下培训。', brand: 'LearnSpace', cardLabel: '工牌', notIssued: '工牌尚未发放。', cannotIssue: '工牌发放给活跃的学员、导师和讲师。',
-    markTitle: '扫码签到', markText: '培训时参与者出示工牌，您扫描二维码，即标记为已到场。', scan: '扫描二维码', noMarks: '暂无签到记录。',
+    markTitle: '扫码签到', markText: '培训时参与者出示工牌，您扫描二维码，即标记为已到场。', scan: '扫描二维码', noMarks: '暂无签到记录。', when: '时间', event: '事件', present: '出席线下培训',
     scanTitle: '扫描工牌', scanText: '将摄像头对准工牌二维码，或输入扫码枪读取的代码或链接。', scanHint: '工牌上的链接或代码', scanSubmit: '签到', scanInvalid: '这不是工牌二维码。', scanFailed: '无法为此人签到，工牌可能已被撤销或不属于您的组织。',
   },
 };

@@ -290,7 +290,7 @@ describe('ChecklistsController — inline learner-ownership enforcement (RBAC)',
 
       await controller.startFreeChecklist(checklistId, makeRequest(learnerId, ['learner']));
 
-      expect(startFreeChecklist).toHaveBeenCalledWith(checklistId, organizationId, learnerId);
+      expect(startFreeChecklist).toHaveBeenCalledWith(checklistId, organizationId, learnerId, undefined);
     });
 
     it('lists the catalog for the caller\'s own organization and user', async () => {

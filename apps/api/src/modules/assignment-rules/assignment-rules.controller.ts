@@ -4,6 +4,7 @@ import { AuthGuard, Roles, rolePolicies, RolesGuard } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { assignmentRuleBodySchema, assignmentRuleUpdateSchema } from './assignment-rules.schemas.js';
 import { AssignmentRulesService } from './assignment-rules.service.js';
+import { Undoable } from '../undo/public.js';
 
 /** Stage 27.9: rules that assign courses by themselves. Only an administrator reads and changes them. */
 @Controller('assignment-rules')
@@ -41,6 +42,7 @@ export class AssignmentRulesController {
     return this.rules.update(request.currentUser!.organizationId, id, assignmentRuleUpdateSchema.parse(body), request.currentUser!.id);
   }
 
+  @Undoable('assignmentRule')
   @Delete(':id')
   @Roles(...rolePolicies.organizationFeaturesWrite)
   remove(@Param('id') id: string, @Req() request: AuthenticatedRequest) {

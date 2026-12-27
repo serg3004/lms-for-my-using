@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 
@@ -16,6 +16,7 @@ import { ProgressTab } from './reports/ProgressTab.js';
 import { ReportWindows } from './reports/ReportWindows.js';
 import { useLibrary, type Library } from './reports/useLibrary.js';
 import { useReportActions } from './reports/useReportActions.js';
+import { useKept } from '../shared/urlState.js';
 
 const TABS = ['map', 'progress', 'templates', 'saved', 'schedules', 'history'] as const;
 type TabKey = (typeof TABS)[number];
@@ -70,7 +71,7 @@ function HeaderActions({ access, onSchedule }: { access: ReturnType<typeof useAc
   return (
     <>
       {access.team && <Link className="ds-button ds-button--secondary ds-button--md" to="/manager/reports">{t('manager.navReports')}</Link>}
-      {access.admin && <Button onClick={onSchedule} type="button" variant="secondary"><LineIcon name="clock" size={16} /> {t('admin.reportsPage.scheduleNew')}</Button>}
+      {access.admin && <Button className="lr-btn" onClick={onSchedule} type="button" variant="secondary"><LineIcon name="clock" size={16} /> {t('admin.reportsPage.scheduleNew')}</Button>}
     </>
   );
 }
@@ -83,7 +84,7 @@ export function ReportsContent() {
   const library = useLibrary((i18n.resolvedLanguage ?? i18n.language ?? 'en').slice(0, 2), access.admin);
   const actions = useReportActions(library, toast.show);
   const kindTitle = useKindTitle(library.templates.items ?? []);
-  const [progress, setProgress] = useState<ReportConfig>(DEFAULT_PROGRESS_CONFIG);
+  const [progress, setProgress] = useKept<ReportConfig>('progress', DEFAULT_PROGRESS_CONFIG);
   const tabs = access.admin ? TABS : (['map', 'progress'] as const);
   const raw = params.get('tab');
   const tab: TabKey = (tabs as readonly string[]).includes(raw ?? '') ? (raw as TabKey) : 'progress';

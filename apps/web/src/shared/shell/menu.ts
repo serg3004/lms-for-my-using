@@ -103,8 +103,8 @@ function adminEntries(t: TFunction, isOwner: boolean): Entry[] {
     { section: 'access', id: 'auditLog', label: t('admin.nav.auditLog', 'Audit log'), href: '/admin/audit-log', icon: 'list' },
     { section: 'system', id: 'appearance', label: t('admin.nav.themeSettings', 'Theme settings'), href: '/admin/appearance', icon: 'palette' },
     { section: 'system', id: 'ai', label: t('ai.navTitle'), href: '/admin/ai', icon: 'bot' },
-    { section: 'system', id: 'escalation', label: t('admin.nav.escalation', 'Notifications and escalations'), href: '/admin/escalation', icon: 'bell' },
     { section: 'system', id: 'profile', label: t('learner.profileTitle'), href: '/profile', icon: 'profile' },
+    { section: 'system', id: 'escalation', label: t('admin.nav.escalation', 'Notifications and escalations'), href: '/admin/escalation', icon: 'bell' },
     { section: 'help', id: 'whatsNew', label: t('admin.nav.whatsNew', "What's new"), href: '/admin/whats-new', icon: 'star' },
   ];
 }

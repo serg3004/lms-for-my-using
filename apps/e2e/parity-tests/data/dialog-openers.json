@@ -97,12 +97,7 @@
    "Экспорт"
   ]
  },
- "dbname": {
-  "view": "analytics",
-  "steps": [
-   "Новый дашборд"
-  ]
- },
+ "dbname": {"view": "analytics", "note": "переименование есть только у своего дашборда: он подставляется в ответ, а поле очищается, как в эталоне", "mock": {"url": "**/reports/dashboards", "body": {"activeId": "db-own", "boards": [{"id": "main", "name": "", "order": [], "sizes": {}, "hidden": []}, {"id": "db-own", "name": "Свой", "order": [], "sizes": {}, "hidden": []}]}}, "steps": ["Переименовать", {"key": "Control+a"}, {"key": "Delete"}]},
  "dep": {
   "view": "org",
   "steps": [

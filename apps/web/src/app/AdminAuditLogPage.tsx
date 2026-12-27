@@ -9,6 +9,7 @@ import { exportAuditLog, getAuditLogFilterOptions, listAuditLog, type AuditLogEn
 import { AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
 import { DataTable, PageState, Pagination, Toolbar, type Column } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
+import { useKeptText, useUrlPage, useUrlState } from '../shared/urlState.js';
 
 type AdminAuditLogData = {
   entries: AuditLogEntry[];
@@ -30,12 +31,12 @@ function getActionLabel(action: string, t: TFunction) {
 
 export function AdminAuditLogPage() {
   const { t } = useTranslation();
-  const [page, setPage] = useState(1);
-  const [actionFilter, setActionFilter] = useState('');
-  const [targetTypeFilter, setTargetTypeFilter] = useState('');
-  const [actorFilter, setActorFilter] = useState('');
-  const [period, setPeriod] = useState<'7' | '30' | 'all'>('all');
-  const [search, setSearch] = useState('');
+  const [page, setPage] = useUrlPage();
+  const [actionFilter, setActionFilter] = useUrlState('action', '');
+  const [targetTypeFilter, setTargetTypeFilter] = useUrlState('object', '');
+  const [actorFilter, setActorFilter] = useUrlState('actor', '');
+  const [period, setPeriod] = useUrlState<'7' | '30' | 'all'>('period', 'all', ['7', '30', 'all']);
+  const [search, setSearch] = useKeptText('q');
   const [exportState, setExportState] = useState<'idle' | 'busy' | 'error'>('idle');
 
   const query = () => ({

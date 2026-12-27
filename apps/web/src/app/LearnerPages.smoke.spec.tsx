@@ -41,6 +41,7 @@ import { LearnerLessonDetailPage } from './LearnerLessonDetailPage';
 import { LearnerLessonMaterialsPage } from './LearnerLessonMaterialsPage';
 import { LearnerLessonsPage } from './LearnerLessonsPage';
 import { LearnerProgressPage } from './LearnerProgressPage';
+import { MemoryRouter } from 'react-router-dom';
 
 function isIdleLoadState(value: unknown) {
   return typeof value === 'object' && value !== null && 'status' in value && value.status === 'idle';
@@ -86,7 +87,7 @@ afterEach(() => {
 describe('learner page smoke rendering', () => {
   it('renders lesson materials loading and loaded states', () => {
     useLoadingState();
-    expect(renderToStaticMarkup(<LearnerLessonMaterialsPage lessonId="lesson-1" />)).toContain('role="status"');
+    expect(renderToStaticMarkup(<MemoryRouter><LearnerLessonMaterialsPage lessonId="lesson-1" /></MemoryRouter>)).toContain('role="status"');
 
     useReadyState({
       status: 'loaded',
@@ -97,12 +98,12 @@ describe('learner page smoke rendering', () => {
         id: 'material-1', organizationId: 'org-1', courseId: 'course-1', lessonId: 'lesson-1', title: 'Checklist', slug: 'checklist', description: 'Inspection steps', kind: 'file', fileName: 'checklist.pdf', fileUrl: '/file.pdf', mimeType: 'application/pdf', sizeBytes: 100, status: 'active', createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
       }],
     });
-    expect(renderToStaticMarkup(<LearnerLessonMaterialsPage lessonId="lesson-1" />)).toContain('Checklist');
+    expect(renderToStaticMarkup(<MemoryRouter><LearnerLessonMaterialsPage lessonId="lesson-1" /></MemoryRouter>)).toContain('Checklist');
   });
   it('renders courses loading state without crashing', () => {
     useLoadingState();
 
-    const html = renderToStaticMarkup(<LearnerCoursesPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerCoursesPage /></MemoryRouter>);
 
     expect(html).toContain('role="status"');
   });
@@ -126,7 +127,7 @@ describe('learner page smoke rendering', () => {
       ],
     });
 
-    const html = renderToStaticMarkup(<LearnerCoursesPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerCoursesPage /></MemoryRouter>);
 
     expect(html).toContain('MVP Onboarding Course');
     expect(html).toContain('href="/learn/courses/course-1"');
@@ -136,15 +137,15 @@ describe('learner page smoke rendering', () => {
   it('renders assignments loading state without crashing', () => {
     useLoadingState();
 
-    const html = renderToStaticMarkup(<LearnerAssignmentsPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerAssignmentsPage /></MemoryRouter>);
 
     expect(html).toContain('role="status"');
   });
 
   it('renders assignments happy path without crashing', () => {
-    // useState call order in LearnerAssignmentsPage: 1) page, 2) useAsyncData's internal state.
+    // useState call order in LearnerAssignmentsPage: useAsyncData's internal state is call 1 (the page and filters live in the address).
     useStateAtCalls({
-      2: {
+      1: {
         status: 'loaded',
         data: {
           assignments: [
@@ -169,7 +170,7 @@ describe('learner page smoke rendering', () => {
       },
     });
 
-    const html = renderToStaticMarkup(<LearnerAssignmentsPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerAssignmentsPage /></MemoryRouter>);
 
     expect(html).toContain('href="/learn/assignments/assignment-1"');
     expect(html).toContain('MVP Onboarding Course');
@@ -179,16 +180,16 @@ describe('learner page smoke rendering', () => {
   it('renders assessments loading state without crashing', () => {
     useLoadingState();
 
-    const html = renderToStaticMarkup(<LearnerAssessmentsPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerAssessmentsPage /></MemoryRouter>);
 
     expect(html).toContain('role="status"');
   });
 
   it('renders assessments happy path without crashing', () => {
-    // useState call order in LearnerAssessmentsPage: 1 query, 2 statusFilter, 3 courseFilter,
-    // then useAsyncData's internal loadState is call 4.
+    // useState call order in LearnerAssessmentsPage: useAsyncData's internal loadState is call 1
+    // (the search and filters live in the address).
     useStateAtCalls({
-      4: {
+      1: {
         status: 'loaded',
         data: {
           rows: [
@@ -219,7 +220,7 @@ describe('learner page smoke rendering', () => {
       },
     });
 
-    const html = renderToStaticMarkup(<LearnerAssessmentsPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerAssessmentsPage /></MemoryRouter>);
 
     expect(html).toContain('MVP Quiz');
     expect(html).toContain('href="/learn/assessments/assessment-1"');
@@ -229,7 +230,7 @@ describe('learner page smoke rendering', () => {
   it('renders checklists loading state without crashing', () => {
     useLoadingState();
 
-    const html = renderToStaticMarkup(<LearnerChecklistsPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerChecklistsPage /></MemoryRouter>);
 
     expect(html).toContain('role="status"');
   });
@@ -280,7 +281,7 @@ describe('learner page smoke rendering', () => {
       },
     });
 
-    const html = renderToStaticMarkup(<LearnerChecklistsPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerChecklistsPage /></MemoryRouter>);
 
     expect(html).toContain('Приёмка нового стажёра');
     expect(html).toContain('Все мои листы');
@@ -293,7 +294,7 @@ describe('learner page smoke rendering', () => {
   it('PR 328: shows the plain empty state and no list heading when nothing is available', () => {
     useStateAtCalls({ 2: { status: 'loaded', data: { instances: [] } } });
 
-    const html = renderToStaticMarkup(<LearnerChecklistsPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerChecklistsPage /></MemoryRouter>);
 
     expect(html).toContain('Вам пока не доступно ни одного чек-листа.');
     expect(html).not.toContain('Все мои листы');
@@ -351,7 +352,7 @@ describe('learner page smoke rendering', () => {
     // useState call order in LearnerChecklistsPage: 1 openInstanceId, 2 useAsyncData's internal loadState.
     useStateAtCalls({ 1: 'instance-1', 2: loaded });
 
-    const html = renderToStaticMarkup(<LearnerChecklistsPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerChecklistsPage /></MemoryRouter>);
 
     expect(html).toContain('Аттестация кассира');
     expect(html).toContain('Отлично');
@@ -405,7 +406,7 @@ describe('learner page smoke rendering', () => {
     };
     useStateAtCalls({ 1: 'instance-1', 2: loaded });
 
-    const html = renderToStaticMarkup(<LearnerChecklistsPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerChecklistsPage /></MemoryRouter>);
 
     expect(html).toContain('Фото обязательно');
     expect(html).toContain('Сначала отметьте пункт');
@@ -414,16 +415,16 @@ describe('learner page smoke rendering', () => {
   it('renders certificates loading state without crashing', () => {
     useLoadingState();
 
-    const html = renderToStaticMarkup(<LearnerCertificatesPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerCertificatesPage /></MemoryRouter>);
 
     expect(html).toContain('role="status"');
   });
 
   it('renders certificates happy path without crashing', () => {
-    // useState call order in LearnerCertificatesPage: 1 statusFilter, 2 yearFilter, then
-    // useAsyncData's internal loadState is call 3.
+    // useState call order in LearnerCertificatesPage: useAsyncData's internal loadState is call 1
+    // (the status and year live in the address).
     useStateAtCalls({
-      3: {
+      1: {
         status: 'loaded',
         data: {
           certificates: [
@@ -445,7 +446,7 @@ describe('learner page smoke rendering', () => {
       },
     });
 
-    const html = renderToStaticMarkup(<LearnerCertificatesPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerCertificatesPage /></MemoryRouter>);
 
     expect(html).toContain('href="/learn/certificates/cert-1"');
     expect(html).toContain('Safety Course');
@@ -454,7 +455,7 @@ describe('learner page smoke rendering', () => {
   it('renders course detail loading state without crashing', () => {
     useLoadingState();
 
-    const html = renderToStaticMarkup(<LearnerCourseDetailPage courseId="course-1" />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerCourseDetailPage courseId="course-1" /></MemoryRouter>);
 
     expect(html).toContain('role="status"');
   });
@@ -516,7 +517,7 @@ describe('learner page smoke rendering', () => {
       },
     });
 
-    const html = renderToStaticMarkup(<LearnerCourseDetailPage courseId="course-1" />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerCourseDetailPage courseId="course-1" /></MemoryRouter>);
 
     expect(html).toContain('Workplace Safety');
     expect(html).toContain('href="/learn/lessons/lesson-2"');
@@ -525,7 +526,7 @@ describe('learner page smoke rendering', () => {
   it('renders lessons loading state without crashing', () => {
     useLoadingState();
 
-    const html = renderToStaticMarkup(<LearnerLessonsPage courseId="course-1" />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerLessonsPage courseId="course-1" /></MemoryRouter>);
 
     expect(html).toContain('role="status"');
   });
@@ -552,7 +553,7 @@ describe('learner page smoke rendering', () => {
       },
     });
 
-    const html = renderToStaticMarkup(<LearnerLessonsPage courseId="course-1" />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerLessonsPage courseId="course-1" /></MemoryRouter>);
 
     expect(html).toContain('Introduction to Safety');
   });
@@ -560,7 +561,7 @@ describe('learner page smoke rendering', () => {
   it('renders lesson detail loading state without crashing', () => {
     useLoadingState();
 
-    const html = renderToStaticMarkup(<LearnerLessonDetailPage lessonId="lesson-1" />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerLessonDetailPage lessonId="lesson-1" /></MemoryRouter>);
 
     expect(html).toContain('role="status"');
   });
@@ -612,7 +613,7 @@ describe('learner page smoke rendering', () => {
       },
     } });
 
-    const html = renderToStaticMarkup(<LearnerLessonDetailPage lessonId="lesson-1" />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerLessonDetailPage lessonId="lesson-1" /></MemoryRouter>);
 
     expect(html).toContain('Fire Safety Basics');
   });
@@ -620,7 +621,7 @@ describe('learner page smoke rendering', () => {
   it('renders assessment detail loading state without crashing', () => {
     useLoadingState();
 
-    const html = renderToStaticMarkup(<LearnerAssessmentDetailPage assessmentId="assessment-1" />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerAssessmentDetailPage assessmentId="assessment-1" /></MemoryRouter>);
 
     expect(html).toContain('role="status"');
   });
@@ -658,7 +659,7 @@ describe('learner page smoke rendering', () => {
       },
     });
 
-    const html = renderToStaticMarkup(<LearnerAssessmentDetailPage assessmentId="assessment-1" />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerAssessmentDetailPage assessmentId="assessment-1" /></MemoryRouter>);
 
     expect(html).toContain('Safety Knowledge Test');
     expect(html).toContain('70');
@@ -668,7 +669,7 @@ describe('learner page smoke rendering', () => {
   it('renders assessment taking loading state without crashing', () => {
     useLoadingState();
 
-    const html = renderToStaticMarkup(<LearnerAssessmentTakingPage assessmentId="assessment-1" />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerAssessmentTakingPage assessmentId="assessment-1" /></MemoryRouter>);
 
     expect(html).toContain('role="status"');
   });
@@ -714,7 +715,7 @@ describe('learner page smoke rendering', () => {
       16: loadedAssessment, // useAsyncData loadState
     });
 
-    const html = renderToStaticMarkup(<LearnerAssessmentTakingPage assessmentId="assessment-1" />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerAssessmentTakingPage assessmentId="assessment-1" /></MemoryRouter>);
 
     expect(html).toContain('Safety Knowledge Test');
     expect(html).toContain('What is the primary safety rule?');
@@ -727,7 +728,7 @@ describe('learner page smoke rendering', () => {
       vi.fn(),
     ]);
 
-    const html = renderToStaticMarkup(<LearnerAssessmentReviewPage attemptId="attempt-2" />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerAssessmentReviewPage attemptId="attempt-2" /></MemoryRouter>);
 
     expect(html).toContain('role="status"');
   });
@@ -769,7 +770,7 @@ describe('learner page smoke rendering', () => {
       return [isLoading ? loadedResult : resolvedInitial, vi.fn()];
     });
 
-    const html = renderToStaticMarkup(<LearnerAssessmentReviewPage attemptId="attempt-2" />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerAssessmentReviewPage attemptId="attempt-2" /></MemoryRouter>);
 
     expect(html).toContain('Safety Knowledge Test');
     expect(html).toContain('What is the primary safety rule?');
@@ -779,7 +780,7 @@ describe('learner page smoke rendering', () => {
   it('renders certificate detail loading state without crashing', () => {
     useLoadingState();
 
-    const html = renderToStaticMarkup(<LearnerCertificateDetailPage certificateId="cert-1" />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerCertificateDetailPage certificateId="cert-1" /></MemoryRouter>);
 
     expect(html).toContain('role="status"');
   });
@@ -805,7 +806,7 @@ describe('learner page smoke rendering', () => {
       },
     });
 
-    const html = renderToStaticMarkup(<LearnerCertificateDetailPage certificateId="cert-1" />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerCertificateDetailPage certificateId="cert-1" /></MemoryRouter>);
 
     expect(html).toContain('Workplace Safety');
   });
@@ -813,7 +814,7 @@ describe('learner page smoke rendering', () => {
   it('renders progress loading state without crashing', () => {
     useLoadingState();
 
-    const html = renderToStaticMarkup(<LearnerProgressPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerProgressPage /></MemoryRouter>);
 
     expect(html).toContain('role="status"');
   });
@@ -857,7 +858,7 @@ describe('learner page smoke rendering', () => {
       },
     });
 
-    const html = renderToStaticMarkup(<LearnerProgressPage />);
+    const html = renderToStaticMarkup(<MemoryRouter><LearnerProgressPage /></MemoryRouter>);
 
     expect(html).toContain('Workplace Safety');
   });

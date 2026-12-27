@@ -1,7 +1,6 @@
 import { type ChangeEvent, type DragEvent, type FormEvent, useMemo, useReducer, useRef, useState } from 'react';
 import { RichTextField } from '../shared/RichTextField.js';
 import { useTranslation } from 'react-i18next';
-
 import { ApiClientError, apiRequest, uploadMaterialFileWithProgress } from '../shared/apiClient.js';
 import { slugify } from '../shared/slugify.js';
 import { uploadReducer, type MaterialKind, type MaterialStatus } from './materials/model.js';
@@ -19,6 +18,7 @@ import { EmptyState, SearchInput, Toolbar } from '../shared/ui.js';
 import type { PaginatedResponse } from '../shared/api/types.js';
 import { ACCEPTED_MATERIAL_FILE_TYPES, validateMaterialFile } from './materials/fileValidation.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
+import { useUrlState } from '../shared/urlState.js';
 
 type Course = { id: string; organizationId: string; title: string; status: string };
 type Lesson = { id: string; title: string; order: number };
@@ -52,8 +52,8 @@ export function AdminMaterialsPage() {
   const materialMutations = useMaterialMutations();
   const [selectedCourseId, setSelectedCourseId] = useState('');
   const [selectedLessonId, setSelectedLessonId] = useState('');
-  const [materialSearch, setMaterialSearch] = useState('');
-  const [materialKindFilter, setMaterialKindFilter] = useState<'all' | 'file' | 'link'>('all');
+  const [materialSearch, setMaterialSearch] = useUrlState('q', '');
+  const [materialKindFilter, setMaterialKindFilter] = useUrlState<'all' | 'file' | 'link'>('kind', 'all');
 
   // Create form
   const [title, setTitle] = useState('');

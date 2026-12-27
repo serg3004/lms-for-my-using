@@ -20,6 +20,7 @@ import { AdminPageLayout, AdminSectionCard, FormField, OrgStructurePageHeader, t
 import { clearFieldError, hasValidationErrors, type FormValidationErrors } from '../shared/formValidation.js';
 import { FilterField, FormActions, ModalDialog, renderLoadGate } from '../shared/listPage.js';
 import { Badge, Button, DataTable, EmptyState, Pagination, Toolbar, type Column } from '../shared/ui.js';
+import { useUrlPage, useUrlState } from '../shared/urlState.js';
 
 const PAGE_SIZE = 20;
 
@@ -108,9 +109,9 @@ export function AdminPositionsPage() {
   const { t } = useTranslation();
   const { currentUser } = useSession();
 
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
-  const [status, setStatus] = useState<PositionStatus | ''>('');
+  const [page, setPage] = useUrlPage();
+  const [search, setSearch] = useUrlState('q', '');
+  const [status, setStatus] = useUrlState<PositionStatus | ''>('status', '');
 
   const [showCreate, setShowCreate] = useState(false);
   const createWindow = useWindowForm();

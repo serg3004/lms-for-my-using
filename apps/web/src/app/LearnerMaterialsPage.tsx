@@ -12,6 +12,7 @@ import { LongreadCatalog } from '../features/longread-library/LongreadCatalog.js
 import { listMyLongreads, type LongreadAssignmentSource } from '../shared/api/longreads.js';
 import { Badge, DataTable, PageState, type Column } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
+import { useUrlState } from '../shared/urlState.js';
 
 type Status = 'notStarted' | 'inProgress' | 'completed' | 'pendingReview';
 type Library = CourseMaterialSummary[];
@@ -41,7 +42,7 @@ function sizeLabel(bytes: number | null, language: string): string {
 export function LearnerMaterialsPage() {
   const { t, i18n } = useTranslation();
   const [catalogOpen, setCatalogOpen] = useState(false);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useUrlState('q', '');
   const [openError, setOpenError] = useState(false);
   const { state, refresh } = useAsyncData<{ rows: Row[]; library: Library }>(async () => {
     const [longreads, assessments, library] = await Promise.all([listMyLongreads(), listMyAssessments(), loadCourseMaterials()]);

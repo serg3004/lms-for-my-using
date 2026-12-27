@@ -29,6 +29,8 @@ module.exports = {
   },
   roots: ['<rootDir>/src'],
   testPathIgnorePatterns: [
+    '/src/integration/notice-channels\\.database\\.spec\\.ts$',
+    '/src/integration/undo\\.database\\.spec\\.ts$',
     '/src/integration/org-insights\\.database\\.spec\\.ts$',
     '/src/integration/report-library\\.database\\.spec\\.ts$',
     '/src/integration/analytics\\.database\\.spec\\.ts$',

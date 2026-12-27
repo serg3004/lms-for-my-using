@@ -26,6 +26,7 @@ vi.mock('./ObserverSessionsBlock.js', () => ({ ObserverSessionsBlock: () => null
 
 import { ApiClientError } from '../shared/apiClient.js';
 import { LearnerChecklistsPage } from './LearnerChecklistsPage';
+import { MemoryRouter } from 'react-router-dom';
 
 const free = (patch: Record<string, unknown> = {}) => ({
   id: 'free-1', title: 'Открытие смены', description: 'Проверьте зал', itemCount: 3, pinned: false, activeInstanceId: null, activeInstanceStatus: null, ...patch,
@@ -47,7 +48,7 @@ async function render() {
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
-  await act(async () => { root?.render(<LearnerChecklistsPage />); });
+  await act(async () => { root?.render(<MemoryRouter><LearnerChecklistsPage /></MemoryRouter>); });
 }
 const button = (label: string) => [...container.querySelectorAll('button')].find((b) => b.textContent === label);
 

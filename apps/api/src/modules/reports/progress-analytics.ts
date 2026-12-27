@@ -3,9 +3,10 @@ import type { CourseUserRow } from './course-analytics.js';
 /**
  * Stage 27.12: the "analysis of progress" counts (like course-analytics.ts, pure functions over loaded rows).
  *
- * One (course, employee) row falls into exactly one state, checked in this order:
- * passed (the course is completed and no test of it is failed), failed (a test is failed), overdue (the due date
- * has passed and the course is not completed), in progress, not started. "Обученность" is passed / assigned.
+ * One (course, employee) row falls into exactly one state, checked in this order: passed (the course is completed),
+ * overdue (the due date has passed), in progress, not started. "Обученность" is passed / assigned, the same number as
+ * «Завершение» of the dashboard. `failed` is counted on top of the states: a course that is not completed and has a
+ * failed test. The state `failed` itself is used only for the slice of tests (one attempt is passed or failed).
  */
 export const PROGRESS_DIMENSIONS = ['users', 'departments', 'groups', 'courses', 'tests'] as const;
 export type ProgressDimension = (typeof PROGRESS_DIMENSIONS)[number];
@@ -13,11 +14,15 @@ export const PROGRESS_STATES = ['passed', 'failed', 'inProgress', 'notStarted', 
 export type ProgressState = (typeof PROGRESS_STATES)[number];
 
 export function progressState(row: Pick<CourseUserRow, 'status' | 'testResult' | 'overdue'>): ProgressState {
-  if (row.status === 'completed' && row.testResult !== 'failed') return 'passed';
-  if (row.testResult === 'failed') return 'failed';
-  if (row.overdue && row.status !== 'completed') return 'overdue';
+  if (row.status === 'completed') return 'passed';
+  if (row.overdue) return 'overdue';
   return row.status === 'in_progress' ? 'inProgress' : 'notStarted';
 }
+
+const hasFailedTest = (row: Pick<CourseUserRow, 'status' | 'testResult'>): boolean => row.status !== 'completed' && row.testResult === 'failed';
+
+export const matchesState = (row: Pick<CourseUserRow, 'status' | 'testResult' | 'overdue'>, state: ProgressState): boolean =>
+  state === 'failed' ? hasFailedTest(row) : progressState(row) === state;
 
 export type ProgressCounts = {
   assigned: number;
@@ -42,6 +47,7 @@ export class ProgressBucket {
 
   addRow(row: CourseUserRow): void {
     this.add(progressState(row), row.testPercent);
+    if (hasFailedTest(row)) this.failed += 1;
   }
 
   add(state: ProgressState, score: number | null): void {

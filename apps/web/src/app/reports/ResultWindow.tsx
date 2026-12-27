@@ -19,7 +19,7 @@ export function ResultWindow({ made, onClose }: { made: MadeReport; onClose: () 
   const [note, setNote] = useState<string | null>(null);
   const { file, config, format } = made;
   const [head = [], ...rows] = file.rows;
-  const at = formatDate(new Date(), i18n.language, { dateStyle: 'short', timeStyle: 'short' });
+  const at = formatDate(new Date(), i18n.language, { dateStyle: 'short', timeStyle: 'short' }).replace(',', '');
   const copy = () => {
     const text = file.rows.map((row) => row.join('\t')).join('\n');
     Promise.resolve(navigator.clipboard?.writeText(text)).then(() => setNote(t('admin.reportsPage.copied')), () => setNote(t('admin.reportsPage.copyFailed')));
@@ -36,11 +36,11 @@ export function ResultWindow({ made, onClose }: { made: MadeReport; onClose: () 
       title={file.sheetName}
       wide
     >
-      <p className="an-badges">
-        <span>{t('admin.reportsPage.rowCount', { count: rows.length })}</span>
-        <span>{FORMAT_LABELS[format]}</span>
-        <span>{t(`admin.reportsPage.period.${config.period}`)}</span>
-        <small>{t('admin.reportsPage.madeAt', { at })}</small>
+      <p className="an-rsum">
+        <span className="an-bdg is-info">{t('admin.reportsPage.rowCount', { count: rows.length })}</span>
+        <span className="an-bdg is-pri">{FORMAT_LABELS[format]}</span>
+        <span className="an-bdg">{t(`admin.reportsPage.period.${config.period}`)}</span>
+        <span className="ds-msg">{t('admin.reportsPage.madeAt', { at })}</span>
       </p>
       {rows.length === 0 ? <div className="an-empty"><b>{t('admin.reportsPage.noData')}</b><p>{t('admin.reportsPage.noDataHint')}</p></div> : (
         <div className="an-framed an-framed--scroll">
@@ -52,7 +52,7 @@ export function ResultWindow({ made, onClose }: { made: MadeReport; onClose: () 
           </TableWrap>
         </div>
       )}
-      {rows.length > PREVIEW && <p>{t('admin.reportsPage.firstRows', { count: rows.length })}</p>}
+      {rows.length > PREVIEW && <p className="ds-msg">{t('admin.reportsPage.firstRows', { count: rows.length })}</p>}
       {note && <p className="an-note" role="status">{note}</p>}
     </WindowFrame>
   );

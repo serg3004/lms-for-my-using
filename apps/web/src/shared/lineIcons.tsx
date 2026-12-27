@@ -6,7 +6,7 @@ export type LineIconName =
   | 'download' | 'plus' | 'check' | 'alert' | 'folder' | 'grid' | 'list' | 'star' | 'layers' | 'chart'
   | 'building' | 'clipboard' | 'shield' | 'userPlus' | 'user' | 'upload' | 'trend' | 'target' | 'map' | 'bell' | 'link'
   | 'video' | 'camera' | 'edit' | 'checkCircle' | 'key' | 'x' | 'sitemap' | 'send' | 'bot' | 'refresh' | 'chevronRight' | 'flag' | 'gear' | 'play' | 'eye' | 'copy' | 'trash'
-  | 'cap' | 'more' | 'chevronDown' | 'chevronUp' | 'pen' | 'text' | 'task' | 'sheet' | 'slides' | 'image' | 'zip' | 'lock' | 'save';
+  | 'cap' | 'more' | 'chevronDown' | 'chevronUp' | 'pen' | 'text' | 'task' | 'sheet' | 'slides' | 'image' | 'zip' | 'lock' | 'save' | 'print' | 'info';
 
 const PATHS: Record<LineIconName, ReactNode> = {
   user: <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8" />,
@@ -21,8 +21,10 @@ const PATHS: Record<LineIconName, ReactNode> = {
   filter: <path d="M22 3H2l8 9.46V19l4 2v-8.54z" />,
   calendar: <path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />,
   download: <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />,
+  print: <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z" />,
   plus: <path d="M12 5v14M5 12h14" />,
   check: <path d="M20 6L9 17l-5-5" />,
+  info: <path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01" />,
   alert: <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01" />,
   folder: <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />,
   sitemap: <path d="M9 2h6v6H9zM2 16h6v6H2zM16 16h6v6h-6zM12 8v4M5 16v-4h14v4" />,

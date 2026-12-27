@@ -12,6 +12,7 @@ import { certificateStanding } from '../certificates/standing.js';
 import { ResultPerson } from './resultsCells.js';
 import { findCourseTitle, findUserLabel } from './resultsExport.js';
 import type { Certificate, ResultsData } from './types.js';
+import { useKeptText, useUrlPage } from '../../shared/urlState.js';
 
 const PER_PAGE = 10;
 
@@ -70,8 +71,8 @@ type Props = { data: ResultsData; say: (text: string) => void; reload: () => Pro
 export function ResultsCertificates({ data, say, reload }: Props) {
   const { t, i18n } = useTranslation();
   const rights = useRights();
-  const [q, setQ] = useState('');
-  const [page, setPage] = useState(1);
+  const [q, setQ] = useKeptText('certificates');
+  const [page, setPage] = useUrlPage('certificatesPage');
   const [opened, setOpened] = useState<Certificate | null>(null);
   const actions = useCertificateRows(say, reload);
   const needle = q.trim().toLowerCase();

@@ -28,7 +28,7 @@ export function CourseDrawer({ courseId, onClose }: { courseId: string | null; o
 
   const loaded = data && data !== 'error' ? data : null;
   const objectDialogs = useObjectDialogs();
-  return <><SideDrawer open={courseId !== null} onClose={onClose} title={loaded?.course.title ?? t('common.courseCover.open', 'Quick view')}
+  return <><SideDrawer open={Boolean(courseId)} onClose={onClose} title={loaded?.course.title ?? t('common.courseCover.open', 'Quick view')}
     footer={courseId ? <>
       <Button variant="primary" size="sm" type="button" onClick={() => window.location.assign(`/admin/courses/${courseId}`)}>{t('common.courseCover.openEditor', 'Open the editor')}</Button>
       <Button variant="secondary" size="sm" type="button" onClick={() => objectDialogs.open({ kind: 'access', type: 'course', id: courseId, title: loaded?.course.title ?? '' })}>{t('objectDialogs.tab.access', 'Access')}</Button>

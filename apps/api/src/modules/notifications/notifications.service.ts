@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { PrismaService } from '../../database/prisma.service.js';
+import { hiddenInApp, noticeMatrices } from './notice-channels.js';
 
 const notificationSelect = {
   id: true,
@@ -17,7 +18,7 @@ export class NotificationsService {
 
   async listNotifications(userId: string, organizationId: string, limit = 20, cursor?: string) {
     return this.prisma.notification.findMany({
-      where: { userId, organizationId },
+      where: { userId, organizationId, ...(await this.shownInApp(userId, organizationId)) },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: limit,
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
@@ -26,7 +27,14 @@ export class NotificationsService {
   }
 
   async countUnread(userId: string, organizationId: string) {
-    return this.prisma.notification.count({ where: { userId, organizationId, readAt: null } });
+    return this.prisma.notification.count({ where: { userId, organizationId, readAt: null, ...(await this.shownInApp(userId, organizationId)) } });
+  }
+
+  /** «В приложении» switched off for a column of «Каналы»: those notices are neither listed nor counted. */
+  private async shownInApp(userId: string, organizationId: string) {
+    const matrix = (await noticeMatrices(this.prisma, organizationId, [userId])).get(userId);
+    const hidden = matrix ? hiddenInApp(matrix) : [];
+    return hidden.length > 0 ? { type: { notIn: hidden } } : {};
   }
 
   async markAsRead(notificationId: string, userId: string, organizationId: string) {

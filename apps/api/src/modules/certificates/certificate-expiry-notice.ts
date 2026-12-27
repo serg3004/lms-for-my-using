@@ -2,6 +2,7 @@ import { Logger } from '@nestjs/common';
 
 import { isMailConfigured, sendMail } from '../../common/mail/mailer.js';
 import { PrismaService } from '../../database/prisma.service.js';
+import { wantsNotice } from '../notifications/public.js';
 
 const CERTIFICATE_EXPIRING_TYPE = 'certificate_expiring';
 
@@ -72,7 +73,7 @@ export async function announceExpiry(prisma: PrismaService, certificate: Expirin
       data: { courseId: certificate.courseId, courseTitle: certificate.course.title, validUntil: certificate.validUntil.toISOString() },
     },
   });
-  if (!isMailConfigured()) return;
+  if (!isMailConfigured() || !(await wantsNotice(prisma, certificate.organizationId, certificate.userId, 'mail', CERTIFICATE_EXPIRING_TYPE))) return;
   const text = texts[resolveMessageLocale(certificate.user.locale)];
   try {
     await sendMail({

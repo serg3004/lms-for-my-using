@@ -22,6 +22,7 @@ import {
 import { CoursePrerequisitesService } from '../course-prerequisites/public.js';
 import { CourseAssignmentStatsService } from './course-assignment-stats.service.js';
 import { CoursesService } from './courses.service.js';
+import { Undoable } from '../undo/public.js';
 
 @Controller('courses')
 @UseGuards(AuthGuard, RolesGuard)
@@ -125,6 +126,7 @@ export class CoursesController {
     return this.coursesService.updateCourseStatus(courseId, request.currentUser!.organizationId, input.status, request.currentUser!.id);
   }
 
+  @Undoable('course')
   @Delete(':id')
   @Roles(...rolePolicies.coursesCreate)
   async deleteCourse(@Param('id') courseId: string, @Req() request: AuthenticatedRequest) {
@@ -149,6 +151,7 @@ export class CoursesController {
     return this.coursesService.addInstructor(courseId, user.organizationId, input);
   }
 
+  @Undoable('courseInstructor')
   @Delete(':id/instructors/:instructorId')
   @Roles(...rolePolicies.coursesCreate)
   async removeInstructor(

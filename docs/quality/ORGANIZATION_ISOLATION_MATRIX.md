@@ -68,6 +68,7 @@
 | `AuthController` | Вход и сессии / Authentication and sessions / Кіру және сеанстар / 认证与会话 |
 | `CertificatesController` | Сертификаты / Certificates / Сертификаттар / 证书 |
 | `ChangelogController` | Публикация списка изменений продукта / Product changelog publication / Өнім өзгерістерінің тізімін жариялау / 产品更新日志发布 |
+| `ChecklistSelfController` | Место своей проверки: проверка ищется по организации и исполнителю из сессии / Place of a self-filled check: found by the organization and executor of the session / Өз тексеруінің орны: сессиядағы ұйым мен орындаушы бойынша ізделеді / 自查地点：按会话中的组织和执行人查找 |
 | `ChecklistPublicController` | Гостевой доступ по ключу без учётной записи организации / Guest key access without an organization account / Ұйым тіркелгісінсіз кілтпен кіру / 无组织账号的访客密钥访问 |
 | `CustomRolesController` | Настройка ролей / Role configuration / Рөлдерді баптау / 角色配置 |
 | `DepartmentManagersController` | Руководители подразделений / Department managers / Бөлім басшылары / 部门主管 |
@@ -102,6 +103,7 @@
 | `ReportingLinesController` | Связи подчинения / Reporting relationships / Бағыну байланыстары / 汇报关系 |
 | `StandaloneAssessmentsController` | Назначение и выдача доступа к самостоятельным тестам / Standalone assessment assignments and grants / Дербес тесттерді тағайындау және рұқсат беру / 独立测验分配与授权 |
 | `TelegramWebhookController` | Служебный вебхук Telegram / Telegram service webhook / Telegram қызметтік вебхугы / Telegram 服务回调 |
+| `UndoController` | Возврат своего удаления: запись ищется по организации и человеку из сессии / Taking back one’s own deletion: found by the organization and person of the session / Өз жоюын қайтару: сессиядағы ұйым мен адам бойынша ізделеді / 撤销本人的删除：按会话中的组织和用户查找 |
 | `UserFieldsController` | Определения дополнительных полей / Custom field definitions / Қосымша өріс анықтамалары / 自定义字段定义 |
 
 [HTTP]: ../../apps/api/src/integration/api.database-smoke.spec.ts

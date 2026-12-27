@@ -9,7 +9,7 @@ import type { CourseUserRow } from './course-analytics.js';
 import { CourseAnalyticsService } from './course-analytics.service.js';
 import {
   ProgressBucket,
-  progressState,
+  matchesState,
   sortProgressRows,
   testSlice,
   type ProgressDimension,
@@ -44,6 +44,13 @@ export function progressColumns(dimension: ProgressDimension, lang: ReportLang):
       : [own('people', dimension === 'groups' ? 'learners' : 'employees')];
   const score = dimension === 'users' || dimension === 'courses' ? [own('avgScore')] : [];
   return [name, ...first, own('percent'), own('assigned'), ...COUNTS.map((key) => own(key)), own('failed', 'failed', false), ...score];
+}
+
+/** People go as in the list of users, newest accounts first, and the one who looks at the report comes last; the rest by name. */
+function inListOrder<Row extends { id: string }>(dimension: string, rows: Row[], viewerId: string, users: ReadonlyMap<string, { createdAt?: Date }>): Row[] {
+  if (dimension !== 'users') return rows;
+  const joined = (id: string) => (id === viewerId ? 0 : users.get(id)?.createdAt?.getTime() ?? 0);
+  return [...rows].sort((a, b) => joined(b.id) - joined(a.id));
 }
 
 /**
@@ -125,19 +132,19 @@ export class ProgressReportService {
   private finish(rows: ProgressRow[], query: ProgressQuery): ProgressRow[] {
     const search = query.search?.toLowerCase();
     const found = search ? rows.filter((row) => row.name.toLowerCase().includes(search)) : rows;
-    return sortProgressRows(found, query.sort, query.direction);
+    return query.sort ? sortProgressRows(found, query.sort, query.direction) : found;
   }
 
   private async build(actor: Actor, query: ProgressQuery, lang: ReportLang) {
     const data = await this.analytics.loadRows(actor, query);
     const scoped = query.userId ? data.rows.filter((row) => row.userId === query.userId) : data.rows;
-    const rows = query.state ? scoped.filter((row) => progressState(row) === query.state) : scoped;
+    const rows = query.state ? scoped.filter((row) => matchesState(row, query.state!)) : scoped;
     const total = new ProgressBucket();
     for (const row of rows) total.addRow(row);
     const filterOptions = await this.analytics.filterOptions(actor);
     const courseOptions = data.courses.map((course) => ({ id: course.id, title: course.title }));
     const base = { truncated: data.truncated, kpi: total.counts(), filterOptions, courseOptions };
-    if (query.dimension === 'tests') return { ...base, rows: await this.testRows(actor, data, query) };
+    if (query.dimension === 'tests') return { ...base, rows: sortProgressRows(await this.testRows(actor, data, query), 'name', 'asc') };
 
     const userIds = [...new Set(rows.map((row) => row.userId))];
     const meta = await this.userMeta(actor.organizationId, userIds, {
@@ -173,7 +180,8 @@ export class ProgressReportService {
         for (const group of groups) put(group.id, group.name, {}, row);
       }
     }
-    return { ...base, rows: [...buckets.values()].map(({ row, bucket, people }) => ({ ...row, people: people.size, ...bucket.counts() })) };
+    const listed = sortProgressRows([...buckets.values()].map(({ row, bucket, people }) => ({ ...row, people: people.size, ...bucket.counts() })), 'name', 'asc');
+    return { ...base, rows: inListOrder(query.dimension, listed, actor.id, data.users) };
   }
 
   /** Tests: one row per published test of the visible courses, counted by attempts. */

@@ -18,6 +18,7 @@ import {
   updateAssignmentDueSchema,
   updateAssignmentStatusSchema,
 } from './assignments.schemas.js';
+import { Undoable } from '../undo/public.js';
 
 @Controller('assignments')
 @UseGuards(AuthGuard, RolesGuard, CourseAccessGuard)
@@ -85,6 +86,7 @@ export class AssignmentsController {
     return this.assignmentsService.sendReminders(request.currentUser!, input.assignmentIds);
   }
 
+  @Undoable('assignment')
   @Delete(':id')
   @Roles(...rolePolicies.assignmentsCreate)
   @CourseScope('param', 'id', 'assignment')

@@ -46,18 +46,46 @@ export function progressQueryFromConfig(config: ReportConfig, now: Date = curren
   });
 }
 
-/** The next moment a timetable fires after `from`: 09:00 UTC every day, every Monday or on the 1st of the month. */
-export function nextRunAfter(frequency: 'daily' | 'weekly' | 'monthly', from: Date): Date {
-  const at = (year: number, month: number, dayOfMonth: number) => new Date(Date.UTC(year, month, dayOfMonth, 9, 0, 0, 0));
-  const year = from.getUTCFullYear();
-  const month = from.getUTCMonth();
-  const dayOfMonth = from.getUTCDate();
-  if (frequency === 'monthly') {
-    const thisMonth = at(year, month, 1);
-    return thisMonth > from ? thisMonth : at(year, month + 1, 1);
+/** What the clock and the calendar of a time zone show at a moment, as if it were UTC. */
+function wallClock(instant: Date, timeZone: string): number {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' })
+    .formatToParts(instant).map((part) => [part.type, Number(part.value)])) as Record<string, number>;
+  return Date.UTC(parts.year!, parts.month! - 1, parts.day!, parts.hour!, parts.minute!, parts.second!);
+}
+
+/** The moment at which the clock of a time zone shows 09:00 on the calendar day `day` (given as UTC midnight). */
+function nineOClock(day: number, timeZone: string): Date {
+  const wanted = day + 9 * 3_600_000;
+  const offset = (instant: number) => wallClock(new Date(instant), timeZone) - instant;
+  const guess = wanted - offset(wanted);
+  return new Date(wanted - offset(guess));
+}
+
+function knownTimeZone(timeZone: string): string {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone });
+    return timeZone;
+  } catch {
+    return 'UTC';
   }
-  let candidate = at(year, month, dayOfMonth);
-  if (frequency === 'weekly') candidate = at(year, month, dayOfMonth + ((8 - candidate.getUTCDay()) % 7));
-  while (candidate <= from) candidate = at(candidate.getUTCFullYear(), candidate.getUTCMonth(), candidate.getUTCDate() + (frequency === 'weekly' ? 7 : 1));
-  return candidate;
+}
+
+/**
+ * The next moment a timetable fires after `from`: 09:00 of its owner's time zone every day, every Monday or on the
+ * 1st of the month.
+ */
+export function nextRunAfter(frequency: 'daily' | 'weekly' | 'monthly', from: Date, timeZone = 'UTC'): Date {
+  const zone = knownTimeZone(timeZone);
+  const local = new Date(wallClock(from, zone));
+  const year = local.getUTCFullYear();
+  const month = local.getUTCMonth();
+  if (frequency === 'monthly') {
+    const thisMonth = nineOClock(Date.UTC(year, month, 1), zone);
+    return thisMonth > from ? thisMonth : nineOClock(Date.UTC(year, month + 1, 1), zone);
+  }
+  const step = frequency === 'weekly' ? 7 : 1;
+  let day = Date.UTC(year, month, local.getUTCDate());
+  if (frequency === 'weekly') day += ((8 - new Date(day).getUTCDay()) % 7) * 86_400_000;
+  while (nineOClock(day, zone) <= from) day += step * 86_400_000;
+  return nineOClock(day, zone);
 }

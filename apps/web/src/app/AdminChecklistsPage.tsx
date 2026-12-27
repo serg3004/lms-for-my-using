@@ -21,7 +21,7 @@ import { ObjectCoverDialog } from '../shared/libraryCards/ObjectCoverDialog.js';
 import { useObjectCovers } from '../shared/libraryCards/useObjectCovers.js';
 import { useListView, ViewSwitch } from '../shared/libraryChrome.js';
 import { CHECKLIST_STATUSES, filterChecklists, isUntouchedDraft } from '../features/admin-checklists/domain.js';
-import { Button, PageState, SearchInput, Toolbar, type DataTableSort } from '../shared/ui.js';
+import { Button, PageState, SearchInput, Toolbar } from '../shared/ui.js';
 import { useObjectDialogs } from '../shared/objectAccess/ObjectDialogs.js';
 import {
   bulkChecklistAction,
@@ -46,6 +46,7 @@ import type {
   ChecklistStatus,
   ChecklistSummary,
 } from '../shared/api/types.js';
+import { useUrlSort, useUrlState } from '../shared/urlState.js';
 type AdminChecklistsData = { checklists: ChecklistSummary[]; folders?: ChecklistFolder[]; folderTotal?: number };
 /**
  * PR 362: the same builder also serves the instructor and the mentor (`variant="observer"`) inside their own
@@ -57,11 +58,11 @@ export function AdminChecklistsPage({ variant = 'admin' }: { variant?: 'admin' |
   const navigate = useNavigate();
   // PR 462: the selected checklists open in the analytics tab of the role (admin tab or the observer's one).
   const analyticsBase = variant === 'observer' ? sheetAnalyticsPath(currentUser) : '/admin/checklists/sheet-analytics';
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useUrlState('q', '');
   const [view, setView] = useListView('checklists', 'table');
   const covers = useObjectCovers('checklist');
   const [coverFor, setCoverFor] = useState<ChecklistSummary | null>(null);
-  const [statusFilter, setStatusFilter] = useState<'all' | ChecklistStatus>('all');
+  const [statusFilter, setStatusFilter] = useUrlState<'all' | ChecklistStatus>('status', 'all');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ChecklistSummary | null>(null);
   const [statusError, setStatusError] = useState<string | null>(null);
@@ -126,7 +127,7 @@ export function AdminChecklistsPage({ variant = 'admin' }: { variant?: 'admin' |
     const next = new URLSearchParams(searchParams); next.delete('checklistId'); setSearchParams(next, { replace: true });
   }, [searchParams, setSearchParams, loadState]);
   // Without a chosen sort, folders go by name and checklists keep the server order (newest first).
-  const [sort, setSort] = useState<DataTableSort | undefined>(undefined);
+  const [sort, setSort] = useUrlSort();
   const [folderDialog, setFolderDialog] = useState<FolderDialogTarget<ChecklistFolder> | null>(null);
   const [folderDelete, setFolderDelete] = useState<{ folder: ChecklistFolder; message: string } | null>(null);
   // PR 410: what the "Move to folder…" dialog moves: checklists and/or folders (one row, a selection, or a mix).
@@ -346,7 +347,6 @@ export function AdminChecklistsPage({ variant = 'admin' }: { variant?: 'admin' |
   if (loadState.status === 'loading') {
     return <main className="admin-state"><PageState message={t('admin.checklists.loading', 'Loading checklists...')} variant="loading" /></main>;
   }
-
   if (loadState.status === 'unauthenticated' || loadState.status === 'notFound' || loadState.status === 'error') {
     return <main className="admin-state"><PageState title={t('admin.checklists.title', 'Checklists')} message={loadState.message} variant="error" /></main>;
   }

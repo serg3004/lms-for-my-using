@@ -74,7 +74,7 @@ function useSchedule({ start, kindTitle, onDone }: Pick<Props, 'start' | 'kindTi
 /** «Новое расписание» (reference `dlg-rsnew`) and the change of an existing one. */
 export function ScheduleWindow({ start, templates, kindTitle, onClose, onDone }: Props) {
   const { t } = useTranslation();
-  const { form, change, error, busy, submit } = useSchedule({ start, kindTitle, onDone }, templates[0]?.id ?? '');
+  const { form, change, error, busy, submit } = useSchedule({ start, kindTitle, onDone }, (templates.find((item) => item.id === 'crs') ?? templates[0])?.id ?? '');
   const fixed = Boolean(start.item ?? start.kind);
   return (
     <WindowFrame
@@ -86,26 +86,26 @@ export function ScheduleWindow({ start, templates, kindTitle, onClose, onDone }:
       open
       title={start.item ? t('admin.reportsPage.scheduleEdit') : t('admin.reportsPage.scheduleNew')}
     >
-      <div className="an-stack">
-        <label className="an-field">
+      <div>
+        <label className="ds-fld">
           <span>{t('admin.reportsPage.kind')}</span>
-          <select disabled={fixed} onChange={(event) => change({ kind: event.target.value })} value={form.kind}>
+          <select className="lr-input" disabled={fixed} onChange={(event) => change({ kind: event.target.value })} value={form.kind}>
             {fixed ? <option value={form.kind}>{kindTitle(form.kind)}</option> : templates.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
           </select>
         </label>
-        <label className="an-field">
+        <label className="ds-fld">
           <span>{t('admin.reportsPage.sendWhen')}</span>
-          <select onChange={(event) => change({ frequency: event.target.value as Frequency })} value={form.frequency}>
+          <select className="lr-input" onChange={(event) => change({ frequency: event.target.value as Frequency })} value={form.frequency}>
             {FREQUENCIES.map((item) => <option key={item} value={item}>{t(`admin.reportsPage.sendTime.${item}`)}</option>)}
           </select>
         </label>
-        <label className="an-field">
+        <label className="ds-fld">
           <span>{t('admin.reportsPage.toEmail')}</span>
-          <input maxLength={200} onChange={(event) => change({ email: event.target.value })} placeholder="manager@company.example" type="email" value={form.email} />
+          <input className="lr-input" maxLength={200} onChange={(event) => change({ email: event.target.value })} placeholder="manager@company.example" type="email" value={form.email} />
         </label>
-        <label className="an-field">
+        <label className="ds-fld">
           <span>{t('admin.reportsPage.format')}</span>
-          <select onChange={(event) => change({ format: event.target.value as ReportFormat })} value={form.format}>
+          <select className="lr-input" onChange={(event) => change({ format: event.target.value as ReportFormat })} value={form.format}>
             {REPORT_FORMATS.map((item) => <option key={item} value={item}>{FORMAT_LABELS[item]}</option>)}
           </select>
         </label>

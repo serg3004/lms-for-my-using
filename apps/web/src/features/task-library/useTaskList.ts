@@ -4,6 +4,7 @@ import { listCourses } from '../../shared/api/courses.js';
 import { getLessonBoard, listLessonPage, type LessonBoard, type LessonList } from '../../shared/api/lessons.js';
 import type { CourseSummary } from '../../shared/api/types.js';
 import type { Task, TaskStatus } from './taskTypes.js';
+import { useFirstPageOnChange, useUrlPage, useUrlState } from '../../shared/urlState.js';
 
 export type TaskView = 'list' | 'courses' | 'board';
 export const TASK_PAGE_SIZE = 100;
@@ -23,11 +24,11 @@ export function useTaskView(): [TaskView, (next: TaskView) => void] {
 
 /** The search, the filters, the page and the loaded tasks (the list, or the board when that view is open). */
 export function useTaskList(view: TaskView, folderFilter: string | undefined) {
-  const [query, setQuery] = useState('');
-  const [courseId, setCourseId] = useState('all');
-  const [status, setStatus] = useState<'all' | TaskStatus>('all');
-  const [type, setType] = useState('all');
-  const [page, setPage] = useState(1);
+  const [query, setQuery] = useUrlState('q', '');
+  const [courseId, setCourseId] = useUrlState('course', 'all');
+  const [status, setStatus] = useUrlState<'all' | TaskStatus>('status', 'all');
+  const [type, setType] = useUrlState('type', 'all');
+  const [page, setPage] = useUrlPage();
   const [list, setList] = useState<LessonList | null>(null);
   const [board, setBoard] = useState<LessonBoard | null>(null);
   const [courses, setCourses] = useState<CourseSummary[]>([]);
@@ -47,7 +48,7 @@ export function useTaskList(view: TaskView, folderFilter: string | undefined) {
     } catch { setFailed(true); }
   }, [filters, type, page, view]);
   useEffect(() => { void load(); }, [load]);
-  useEffect(() => { setPage(1); }, [filters, type]);
+  useFirstPageOnChange(JSON.stringify([filters, type]), setPage);
   useEffect(() => { void listCourses({ page: 1, pageSize: 100 }).then((result) => setCourses(result.items)).catch(() => undefined); }, []);
 
   const items = useMemo(() => (list?.items ?? []) as Task[], [list]);

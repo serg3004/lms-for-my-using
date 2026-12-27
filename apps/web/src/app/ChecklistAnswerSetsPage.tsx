@@ -13,13 +13,14 @@ import { ApiClientError } from '../shared/apiClient.js';
 import { ObserverSessionsNav } from './ObserverSessionsNav.js';
 import { OrderedList } from '../features/checklist-feedback/OrderedList.js';
 import { LibrarySwitch } from '../features/checklist-feedback/LibrarySwitch.js';
+import { useUrlState } from '../shared/urlState.js';
 const option = (): FeedbackAnswerOption => ({ id: crypto.randomUUID(), name: '', description: '' });
 export function ChecklistAnswerSetsPage({ observer = false }: { observer?: boolean }) {
   const { t } = useTranslation(), { currentUser } = useSession(), { setId } = useParams<{ setId: string }>(), navigate = useNavigate();
   const roles = currentUser?.roles ?? [], allowed = roles.some((role) => ['admin', 'manager', 'instructor', 'mentor'].includes(role));
   const parent = observer ? roles.includes('instructor') ? '/instructor/checklists' : '/mentor' : '/admin/checklists', base = `${parent}/answer-sets`;
   const [items, setItems] = useState<ChecklistAnswerSet[]>([]), [item, setItem] = useState<ChecklistAnswerSet | null>(null), [name, setName] = useState(''), [options, setOptions] = useState<FeedbackAnswerOption[]>([]);
-  const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [search, setSearch] = useState(''), [retry, setRetry] = useState(0), [confirm, setConfirm] = useState<'archive' | 'delete' | null>(null);
+  const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [search, setSearch] = useUrlState('q', ''), [retry, setRetry] = useState(0), [confirm, setConfirm] = useState<'archive' | 'delete' | null>(null);
   const readOnly = item?.status === 'archived';
   useEffect(() => {
     let active = true; setError(''); setLoading(true); setItem(null);

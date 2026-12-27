@@ -1,5 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto';
 
+import { notifyAdmins } from '../../common/notify-admins.js';
+import type { PrismaService } from '../../database/prisma.service.js';
+
 export const invitationLifetimeDays = 7;
 export const invitationLifetimeMs = invitationLifetimeDays * 24 * 60 * 60 * 1000;
 
@@ -52,4 +55,17 @@ export function resolveInvitationLocale(locale: string | null | undefined): Invi
 export function buildInvitationMail(locale: string | null | undefined, params: InvitationMailParams) {
   const language = texts[resolveInvitationLocale(locale)];
   return { subject: language.subject(params.organizationName), text: language.body(params) };
+}
+
+type Joined = { id: string; organizationId: string; firstName: string; lastName: string; email: string };
+
+/** Stage 28.7: the administrators see in «Уведомления» that an invited person joined. It never fails the activation; `result` is handed back. */
+export async function announceJoined<T>(prisma: PrismaService, logger: { warn(message: string): void }, user: Joined, result: T): Promise<T> {
+  await notifyAdmins(prisma, user.organizationId, {
+    type: 'invitation_accepted', once: `invitation_accepted:${user.id}`, link: '/admin/users',
+    data: { userId: user.id, name: `${user.lastName} ${user.firstName}`.trim() || user.email },
+  }).catch(() => {
+    logger.warn('Failed to tell the administrators about the accepted invitation');
+  });
+  return result;
 }

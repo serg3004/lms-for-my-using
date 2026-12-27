@@ -1,12 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatDate } from '../shared/formatDate.js';
-
 import { listAssignments } from '../shared/api/assignments.js';
 import type { AssignmentSummary } from '../shared/api/types.js';
 import { renderLoadGate } from '../shared/listPage.js';
 import { Pagination } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
+import { useUrlPage, useUrlState } from '../shared/urlState.js';
 
 type ExtendedAssignment = AssignmentSummary & {
   courseTitle?: string | null;
@@ -100,7 +100,7 @@ function ProgressBar({ pct, success, label }: { pct: number; success?: boolean; 
 
 export function LearnerAssignmentsPage() {
   const { t } = useTranslation();
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useUrlPage();
   const { state: loadState } = useAsyncData<AssignmentsData>(
     async () => {
       const result = await listAssignments({ page, pageSize: 20 });
@@ -109,9 +109,9 @@ export function LearnerAssignmentsPage() {
     [page, t],
     { unauthenticated: t('assignments.sessionExpired'), error: t('assignments.loadError') },
   );
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-  const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
+  const [search, setSearch] = useUrlState('q', '');
+  const [statusFilter, setStatusFilter] = useUrlState<StatusFilter>('status', 'all');
+  const [typeFilter, setTypeFilter] = useUrlState<TypeFilter>('type', 'all');
 
   const filtered = useMemo(() => {
     const all = loadState.status === 'loaded' ? loadState.data.assignments : [];

@@ -110,6 +110,16 @@ describe('Employee card by badge scan — database', () => {
     expect(await prisma.auditLog.count({ where: { organizationId, action: 'user.card_viewed', targetId: learnerId } })).toBe(1);
   });
 
+  it('keeps the marks of presence: the administrator and the person read them, a colleague does not', async () => {
+    const badge = await issue(learnerId);
+    expect((await call('POST', '/employee-card/checked', adminHeaders, { token: badge.token })).status).toBe(200);
+    for (const headers of [adminHeaders, learnerHeaders]) {
+      const marks = await unwrap<{ items: Array<{ at: string }> }>(await call('GET', `/employee-card/marks/${learnerId}`, headers));
+      expect(marks.items).toHaveLength(1);
+    }
+    expect((await call('GET', `/employee-card/marks/${learnerId}`, peerHeaders)).status).toBe(404);
+  });
+
   it('shows a colleague only what the administrator allows and no contacts', async () => {
     const badge = await issue(learnerId);
     const policy = await call('PATCH', `/employee-card/policy/${organizationId}`, adminHeaders, { blocks: ['clearance'] });

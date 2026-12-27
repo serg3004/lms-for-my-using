@@ -20,6 +20,7 @@ import { useRights, when } from '../shared/rights.js';
 import { useSession } from '../shared/session.js';
 import { Button, EmptyState, PageState } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
+import { useUrlState } from '../shared/urlState.js';
 
 type View = 'recent' | 'favorites' | 'available' | 'trash';
 const VIEWS: readonly View[] = ['recent', 'favorites', 'available', 'trash'];
@@ -32,7 +33,7 @@ function ProjectView({ projectId, folderId, onOpenFolder, onChanged, onGone }: {
   const { currentUser } = useSession();
   const rights = useRights();
   const [stamp, setStamp] = useState(0);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useUrlState('q', '');
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [dialog, setDialog] = useState<ProjectDialog>(null);
   const [problem, setProblem] = useState<string | null>(null);

@@ -2,6 +2,7 @@ import { Logger } from '@nestjs/common';
 
 import { isMailConfigured, sendMail } from '../../common/mail/mailer.js';
 import { loadLoginProtection } from '../../common/login-protection.js';
+import { notifyAdmins } from '../../common/notify-admins.js';
 import { loginProtection } from '../../common/observability/metrics.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { buildLoginLockedMail } from './login-locked-mail.js';
@@ -54,6 +55,12 @@ export class LoginLockout {
       },
     }).catch(() => {
       this.logger.error('Failed to record the login lock in the audit log');
+    });
+    await notifyAdmins(this.prisma, user.organizationId, {
+      type: 'login_locked', link: '/admin/audit-log',
+      data: { userId: user.id, failures, count: failures, minutes: policy.lockMinutes },
+    }).catch(() => {
+      this.logger.error('Failed to tell the administrators about the login lock');
     });
     if (isMailConfigured()) {
       await sendMail({ to: user.email, ...buildLoginLockedMail(user.locale, { firstName: user.firstName, minutes: policy.lockMinutes }) }).catch(() => {

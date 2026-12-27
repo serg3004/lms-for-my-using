@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next';
 
 import { currentUndo, dismissUndo, subscribeUndo } from './undo.js';
 
-const SHOW_MS = 8000;
+const SHOW_MS = 9000;
 
-/** One toast for the whole app: shows the last offered undo for 8 seconds. */
+/** One toast for the whole app: shows the last offered undo for 9 seconds. */
 export function UndoToast() {
   const { t } = useTranslation();
   const offer = useSyncExternalStore(subscribeUndo, currentUndo, currentUndo);

@@ -216,7 +216,7 @@ export class CourseAnalyticsService {
       ...(query.courseIds?.length ? { id: scope.courseId ?? { in: query.courseIds } } : {}),
       ...(instructorOnly ? { instructors: { some: { instructorId: actor.id, organizationId, deletedAt: null } } } : {}),
     };
-    const courses = await this.prisma.course.findMany({ where: courseWhere, select: { id: true, title: true, status: true }, orderBy: [{ title: 'asc' }, { id: 'asc' }] });
+    const courses = await this.prisma.course.findMany({ where: courseWhere, select: { id: true, title: true, status: true, createdAt: true }, orderBy: [{ title: 'asc' }, { id: 'asc' }] });
     const empty = { courses, rows: [] as CourseUserRow[], users: new Map<string, UserInfo>(), truncated: false, field: presentation ? { label: presentation.label, values: await presentation.values([]) } : undefined };
     if (courses.length === 0) return empty;
     const courseIds = courses.map((course) => course.id);
@@ -278,7 +278,7 @@ export class CourseAnalyticsService {
 
     const userRows = await this.prisma.user.findMany({
       where: { AND: [userWhere, { id: { in: candidateIds } }] },
-      select: { id: true, firstName: true, lastName: true, email: true },
+      select: { id: true, firstName: true, lastName: true, email: true, createdAt: true },
     });
     const users = new Map<string, UserInfo>(userRows.map((user) => [user.id, user]));
     const allowed = expanded.filter((row) => users.has(row.userId));
@@ -328,4 +328,4 @@ export class CourseAnalyticsService {
   }
 }
 
-type UserInfo = { id: string; firstName: string; lastName: string; email: string };
+type UserInfo = { id: string; firstName: string; lastName: string; email: string; createdAt?: Date };

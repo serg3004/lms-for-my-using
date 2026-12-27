@@ -70,7 +70,7 @@ export function ProgressToolbar({ config, data, shown, onShown, onChange, onRese
       />
       <div className="an-actions">
         {onExport && (
-          <Menu buttonClassName="ds-button ds-button--secondary ds-button--sm" label={<><LineIcon name="download" size={14} /> {t('admin.reportsPage.export')}</>}>
+          <Menu buttonClassName="ds-button ds-button--secondary ds-button--md" label={<><LineIcon name="download" size={18} /> {t('admin.reportsPage.export')}</>}>
             <button onClick={() => onExport('csv')} role="menuitem" type="button">{t('admin.reportsPage.exportCsv')}</button>
             <button onClick={() => onExport('xlsx')} role="menuitem" type="button">{t('admin.reportsPage.exportXlsx')}</button>
           </Menu>

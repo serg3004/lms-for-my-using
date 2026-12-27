@@ -52,6 +52,7 @@ import { LearningTargetsModule } from './modules/learning-targets/learning-targe
 import { ProgressModule } from './modules/progress/progress.module.js';
 import { ReportingLinesModule } from './modules/reporting-lines/reporting-lines.module.js';
 import { ReportsModule } from './modules/reports/reports.module.js';
+import { UndoModule } from './modules/undo/public.js';
 import { UploadModule } from './modules/upload/upload.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { UserFieldsModule } from './modules/user-fields/public.js';
@@ -137,6 +138,7 @@ import { UserFieldsModule } from './modules/user-fields/public.js';
     OrgExternalReferencesModule,
     ProgressModule,
     ReportingLinesModule,
+    UndoModule,
     ReportsModule,
     UploadModule,
     UsersModule,

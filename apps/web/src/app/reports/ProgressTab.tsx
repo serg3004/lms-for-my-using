@@ -12,6 +12,7 @@ import { DEFAULT_PROGRESS_CONFIG, periodProblem, withDimension, type FilterKey }
 import { ProgressKpi } from './ProgressKpi.js';
 import { ProgressTable } from './ProgressTable.js';
 import { ProgressToolbar } from './ProgressToolbar.js';
+import { useKept, useUrlPage, useUrlState } from '../../shared/urlState.js';
 
 const ICONS = { users: 'user', departments: 'sitemap', groups: 'users', courses: 'book', tests: 'task' } as const;
 
@@ -55,9 +56,11 @@ function useProgress(config: ReportConfig, page: number, perPage: number) {
 /** «Анализ прогресса»: a slice, its filters and period, the numbers and the table. */
 export function ProgressTab({ config, onConfig, onExport, views, onReset }: Props) {
   const { t } = useTranslation();
-  const [page, setPage] = useState(1);
-  const [perPage, setPerPage] = useState(20);
-  const [shown, setShown] = useState<FilterKey[]>([]);
+  const [page, setPage] = useUrlPage();
+  const [perPageValue, setPerPageValue] = useUrlState('perPage', '20');
+  const perPage = Number(perPageValue) || 20;
+  const setPerPage = (next: number) => setPerPageValue(String(next));
+  const [shown, setShown] = useKept<FilterKey[]>('shownFilters', []);
   const [dialog, setDialog] = useState<'columns' | 'view' | null>(null);
   const dimension = config.dimension ?? 'users';
   const problem = periodProblem(config);
@@ -94,7 +97,10 @@ export function ProgressTab({ config, onConfig, onExport, views, onReset }: Prop
       {(state.status === 'error' || state.status === 'unauthenticated') && <PageState message={state.message} title={t('admin.reportsPage.title')} variant="error" />}
       {data && <>
         {data.truncated && <p className="an-note" role="status">{t('admin.reportsPage.truncated')}</p>}
-        <ProgressKpi kpi={data.kpi} />
+        <ProgressKpi
+          failed={data.columns.some((column) => column.key === 'failed') ? { shown: picked.includes('failed'), toggle: () => onConfig({ ...config, columns: picked.includes('failed') ? picked.filter((key) => key !== 'failed') : [...picked, 'failed'] }) } : undefined}
+          kpi={data.kpi}
+        />
         {data.rows.length === 0
           ? <EmptyState message={t('admin.reportsPage.emptyMessage')} title={t('admin.reportsPage.emptyTitle')} />
           : <ProgressTable columns={columns} config={config} data={data} onChange={update} onColumns={() => setDialog('columns')} onPage={setPage} onPerPage={(size) => { setPage(1); setPerPage(size); }} page={page} perPage={perPage} title={t(`admin.reportsPage.dimension.${dimension}`)} />}

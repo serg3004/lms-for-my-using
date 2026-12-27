@@ -11,6 +11,7 @@ import {
   createMembershipSchema,
 } from './memberships.schemas.js';
 import { MembershipsService } from './memberships.service.js';
+import { Undoable } from '../undo/public.js';
 
 @Controller('memberships')
 @UseGuards(AuthGuard, RolesGuard)
@@ -39,6 +40,7 @@ export class MembershipsController {
     return this.membershipsService.createMembership(input);
   }
 
+  @Undoable('membership')
   @Delete(':id')
   @HttpCode(204)
   @Roles(...rolePolicies.membershipsDelete)

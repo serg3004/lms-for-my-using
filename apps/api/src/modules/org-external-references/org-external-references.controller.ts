@@ -8,6 +8,7 @@ import {
   listOrgExternalReferencesQuerySchema,
   resolveOrgExternalReferenceQuerySchema,
 } from './org-external-references.schemas.js';
+import { Undoable } from '../undo/public.js';
 
 @Controller('org-external-references')
 @UseGuards(AuthGuard, RolesGuard)
@@ -35,6 +36,7 @@ export class OrgExternalReferencesController {
     return this.service.resolve(request.currentUser!.organizationId, resolveOrgExternalReferenceQuerySchema.parse(query));
   }
 
+  @Undoable('orgExternalReference')
   @Delete(':id')
   @Roles(...rolePolicies.orgExternalReferencesWrite)
   delete(@Param('id') id: string, @Req() request: AuthenticatedRequest) {

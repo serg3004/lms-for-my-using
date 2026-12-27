@@ -11,6 +11,7 @@ import {
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { PositionCoursesService } from './position-courses.service.js';
 import { createPositionCourseSchema, listPositionCoursesQuerySchema, updatePositionCourseSchema } from './position-courses.schemas.js';
+import { Undoable } from '../undo/public.js';
 
 @Controller('position-courses')
 @UseGuards(AuthGuard, RolesGuard)
@@ -46,6 +47,7 @@ export class PositionCoursesController {
     return this.positionCoursesService.updatePositionCourse(id, request.currentUser!.organizationId, input, request.currentUser!.id);
   }
 
+  @Undoable('positionCourse')
   @Post(':id/archive')
   @Roles(...rolePolicies.positionCoursesWrite)
   archivePositionCourse(@Param('id') id: string, @Req() request: AuthenticatedRequest) {

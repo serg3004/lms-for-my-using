@@ -39,16 +39,14 @@ export function NameWindow({ title, label, required, saveLabel, saveIcon, initia
       open
       title={title}
     >
-      <div className="an-stack">
-        <form onSubmit={submit}>
-          <label className="an-field">
-            <span>{label}</span>
-            <input maxLength={maxLength} onChange={(event) => { setName(event.target.value); setMissing(false); }} placeholder={placeholder} value={name} />
-          </label>
-          {missing && <p className="an-error" role="alert">{required}</p>}
-        </form>
-        {hint ? <p>{hint}</p> : null}
-      </div>
+      <form onSubmit={submit}>
+        <label className="ds-fld">
+          <span>{label}</span>
+          <input className="lr-input" maxLength={maxLength} onChange={(event) => { setName(event.target.value); setMissing(false); }} placeholder={placeholder} value={name} />
+        </label>
+        {missing && <p className="an-error" role="alert">{required}</p>}
+      </form>
+      {hint ? <p className="ds-msg">{hint}</p> : null}
     </WindowFrame>
   );
 }

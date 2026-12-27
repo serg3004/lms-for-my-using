@@ -5,6 +5,7 @@ import type { AuthenticatedRequest } from '../auth/public.js';
 import { cardPolicySchema, cardTokenSchema, createInspectorSchema } from './employee-card.schemas.js';
 import { EmployeeCardOverviewService } from './employee-card-overview.service.js';
 import { EmployeeCardService } from './employee-card.service.js';
+import { Undoable } from '../undo/public.js';
 
 type ImageResponse = { set(headers: Record<string, string>): ImageResponse; send(body: Buffer): void };
 type ScanRequest = { ip?: string | undefined; headers: { 'user-agent'?: string | string[] | undefined } };
@@ -31,6 +32,14 @@ export class EmployeeCardController {
   @AuthenticatedAccess()
   checked(@Req() request: AuthenticatedRequest, @Body() body: unknown) {
     return this.card.markChecked(request.currentUser!, cardTokenSchema.parse(body).token);
+  }
+
+  /** The marks of presence of a person: for the administrator, their manager and the person themselves. */
+  @Get('marks/:userId')
+  @UseGuards(AuthGuard)
+  @AuthenticatedAccess()
+  marks(@Req() request: AuthenticatedRequest, @Param('userId', ParseUUIDPipe) userId: string) {
+    return this.card.marks(request.currentUser!, userId);
   }
 
   @Post('photo')
@@ -97,6 +106,7 @@ export class EmployeeCardController {
     return this.card.createInspector(createInspectorSchema.parse(body), request.currentUser!);
   }
 
+  @Undoable('inspector')
   @Delete('inspectors/:userId')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles('admin')

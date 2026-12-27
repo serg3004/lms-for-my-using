@@ -2,9 +2,9 @@ import { Injectable, Logger, type OnApplicationBootstrap, type OnModuleDestroy }
 
 import { ReportLibraryService } from './report-library.service.js';
 
-const CHECK_INTERVAL_MS = 60 * 60 * 1_000;
+const CHECK_INTERVAL_MS = 10 * 60 * 1_000;
 
-/** Stage 27.12: the worker process (`BACKGROUND_JOBS_RUN_WORKER=true`) looks every hour for report timetables whose moment has come. */
+/** Stage 27.12: the worker process (`BACKGROUND_JOBS_RUN_WORKER=true`) looks every ten minutes for report timetables whose moment has come. */
 @Injectable()
 export class ReportScheduleScheduler implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly logger = new Logger(ReportScheduleScheduler.name);

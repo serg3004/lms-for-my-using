@@ -16,6 +16,7 @@ import {
   updateGroupSchema,
 } from './groups.schemas.js';
 import { GroupsService } from './groups.service.js';
+import { Undoable } from '../undo/public.js';
 
 @Controller('groups')
 @UseGuards(AuthGuard, RolesGuard)
@@ -83,6 +84,7 @@ export class GroupsController {
     return this.groupsService.addMember(groupId, request.currentUser!.organizationId, input, request.currentUser!);
   }
 
+  @Undoable('groupMember')
   @Delete(':id/members/:userId')
   @Roles(...rolePolicies.groupMembersWrite)
   removeMember(@Param('id') groupId: string, @Param('userId') userId: string, @Req() request: AuthenticatedRequest) {
@@ -102,6 +104,7 @@ export class GroupsController {
     return this.groupsService.addManager(groupId, request.currentUser!.organizationId, input, request.currentUser!);
   }
 
+  @Undoable('groupManager')
   @Delete(':id/managers/:managerId')
   @Roles(...rolePolicies.groupManagersWrite)
   removeManager(@Param('id') groupId: string, @Param('managerId') managerId: string, @Req() request: AuthenticatedRequest) {

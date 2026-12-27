@@ -76,8 +76,9 @@ describe('report library — database (stage 27.12)', () => {
   it('counts the same pairs in every slice and keeps the total', async () => {
     const users = await progress.getProgress(admin, query({ dimension: 'users' }), 'ru');
     expect(users.kpi).toMatchObject({ assigned: 3, passed: 1, overdue: 1, notStarted: 1, percent: 33 });
-    expect(users.rows.map((row) => `${row.name}:${row.passed}${row.overdue}${row.notStarted}`)).toEqual(['Report Ann:100', 'Report Ben:010', 'Report Cat:001']);
-    expect(users.rows[0]).toMatchObject({ department: 'Sales', position: 'Cashier', group: 'Team' });
+    // People go as in the list of users: the newest accounts first.
+    expect(users.rows.map((row) => `${row.name}:${row.passed}${row.overdue}${row.notStarted}`)).toEqual(['Report Cat:001', 'Report Ben:010', 'Report Ann:100']);
+    expect(users.rows[2]).toMatchObject({ department: 'Sales', position: 'Cashier', group: 'Team' });
     expect(users.columns.map((column) => column.key)).toContain('percent');
 
     const departments = await progress.getProgress(admin, query({ dimension: 'departments' }), 'en');
@@ -107,9 +108,9 @@ describe('report library — database (stage 27.12)', () => {
 
   it('narrows by department, by group, by course and by the period of the assignment', async () => {
     const bySales = await progress.getProgress(admin, query({ dimension: 'users', departmentId: sales, includeDescendants: 'true' }), 'ru');
-    expect(bySales.rows.map((row) => row.name)).toEqual(['Report Ann', 'Report Ben']);
+    expect(bySales.rows.map((row) => row.name)).toEqual(['Report Ben', 'Report Ann']);
     const byGroup = await progress.getProgress(admin, query({ dimension: 'users', groupId: team }), 'ru');
-    expect(byGroup.rows.map((row) => row.name)).toEqual(['Report Ann', 'Report Cat']);
+    expect(byGroup.rows.map((row) => row.name)).toEqual(['Report Cat', 'Report Ann']);
     const byCourse = await progress.getProgress(admin, query({ dimension: 'users', courseIds: courseB }), 'ru');
     expect(byCourse.rows.map((row) => row.name)).toEqual(['Report Cat']);
     const longAgo = await progress.getProgress(admin, query({ dimension: 'users', to: new Date(Date.now() - 86_400_000 * 30).toISOString() }), 'ru');

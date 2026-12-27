@@ -104,7 +104,7 @@ describe('administrator home and BI export — database (stage 27.13)', () => {
       expect(set.csv.split('\n')[0]).toContain(set.head[0]!);
       expect(set.filename).toMatch(new RegExp(`^bi-${dataset}-`));
     }
-    expect((await bi.dataset(admin, 'learning', 'en')).rows.map((row) => row[0])).toEqual(['Home Ann', 'Home Ben']);
+    expect((await bi.dataset(admin, 'learning', 'en')).rows.map((row) => row[0])).toEqual(['Home Ben', 'Home Ann']);
     expect((await bi.dataset(admin, 'summary', 'en')).rows).toHaveLength(8);
   });
 

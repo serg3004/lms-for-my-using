@@ -42,6 +42,7 @@ beforeEach(async () => {
     if (path.startsWith('/workplaces/') && init?.method === 'DELETE') { places = places.filter((item) => item.id !== path.split('/').pop()); return null; }
     if (path === '/checklists') return [{ id: CHECKLIST, title: 'Открытие смены', status: 'published' }];
     if (path.startsWith('/courses')) return { items: [{ id: COURSE, title: 'Пожарная безопасность' }], page: 1, pageSize: 100, total: 1 };
+    if (path.startsWith('/material-library')) return [];
     if (path.startsWith('/longreads')) return { items: [], total: 0, page: 1, perPage: 100, counts: { all: 0, published: 0, draft: 0 } };
     if (path.startsWith('/departments')) return { items: [{ id: 'd1', name: 'Магазин' }], page: 1, pageSize: 100, total: 1 };
     return {};
@@ -81,11 +82,13 @@ describe('workplace QR codes', () => {
     const selects = [...dialog.querySelectorAll('select')] as HTMLSelectElement[];
     act(() => type(selects[1]!, 'course'));
     await flush();
-    act(() => type(fields[1]!, '43,2'));
-    act(() => type(fields[2]!, '76.9'));
+    await act(async () => (dialog.querySelector('button.wp-pin') as HTMLButtonElement).click());
+    const [lat, lng] = [...dialog.querySelectorAll('input[type="text"]')].slice(1) as HTMLInputElement[];
+    act(() => type(lat!, '43,2'));
+    act(() => type(lng!, '76.9'));
     await act(async () => (dialog.querySelector('button[type="submit"]') as HTMLButtonElement).click());
     await flush();
-    expect(JSON.parse(calls('POST')[0]![1].body)).toEqual({ name: 'Склад: приёмка', departmentId: null, kind: 'course', targetId: COURSE, latitude: 43.2, longitude: 76.9 });
+    expect(JSON.parse(calls('POST')[0]![1].body)).toEqual({ name: 'Склад: приёмка', departmentId: 'd1', kind: 'course', targetId: COURSE, latitude: 43.2, longitude: 76.9, mapOnly: false });
     expect(host?.textContent).toContain('Склад: приёмка');
   });
 
@@ -96,6 +99,7 @@ describe('workplace QR codes', () => {
     const dialog = host?.querySelector('dialog[open]') as HTMLElement;
     await act(async () => (dialog.querySelector('button[type="submit"]') as HTMLButtonElement).click());
     expect(dialog.textContent).toContain('Введите название рабочего места.');
+    await act(async () => (dialog.querySelector('button.wp-pin') as HTMLButtonElement).click());
     const fields = [...dialog.querySelectorAll('input[type="text"]')] as HTMLInputElement[];
     act(() => type(fields[0]!, 'Касса'));
     act(() => type(fields[1]!, '43.2'));

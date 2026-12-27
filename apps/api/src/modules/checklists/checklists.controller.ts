@@ -15,6 +15,7 @@ import { ChecklistSessionService } from './checklist-session.service.js';
 import type { ChecklistSessionAction, ChecklistSessionViewerContext } from './checklist-session.service.js';
 import { ChecklistWorkplaceSettingsService } from './checklist-workplace-settings.service.js';
 import { listTemplates } from './checklist-templates.js';
+import { startChecklistSchema } from './checklist-start.schemas.js';
 import { voiceNoteFieldsSchema, type VoiceKind } from './checklist-voice-notes.js';
 import { reorderSheetPhotosSchema, sheetPhotoCaptionSchema, updateSheetPhotoSchema } from './checklist-sheet-photos.js';
 import { ChecklistsService } from './checklists.service.js';
@@ -78,6 +79,7 @@ import {
   recalculateChecklistScoreSchema,
   markChecklistSessionObserverUnavailableSchema,
 } from './checklists.schemas.js';
+import { Undoable } from '../undo/public.js';
 const ALLOWED_ITEM_PHOTO_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
 
 type FileDownloadResponse = {
@@ -85,7 +87,6 @@ type FileDownloadResponse = {
   status(code: number): FileDownloadResponse;
   send(body?: Buffer): FileDownloadResponse;
 };
-
 /** PR 400: image bytes for `<img>` (PR 509: also a voice recording for `<audio>`); private cache, revalidated by ETag so an unchanged picture is a 304. */
 function sendPrivateImage(ifNoneMatch: string | undefined, response: FileDownloadResponse, file: { bytes: Buffer; mimeType: string; version: string | number }) {
   const etag = `"${file.version}"`;
@@ -101,7 +102,6 @@ type PdfDownloadResponse = {
   set(headers: Record<string, string>): PdfDownloadResponse;
   send(body: Buffer): PdfDownloadResponse;
 };
-
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function assertUuid(id: string) {
   if (!UUID_PATTERN.test(id)) throw new BadRequestException('Invalid checklist id');
@@ -356,7 +356,7 @@ export class ChecklistsController {
     const user = request.currentUser!;
     return this.checklistsService.updateOrgTemplate(templateId, user.organizationId, updateChecklistOrgTemplateSchema.parse(body), user.id);
   }
-  @Delete('checklist-org-templates/:id')
+  @Undoable('checklistTemplate') @Delete('checklist-org-templates/:id')
   @Roles(...rolePolicies.checklistTemplatesManage)
   async deleteOrgTemplate(@Param('id') templateId: string, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
@@ -377,7 +377,7 @@ export class ChecklistsController {
   async listDeletedResults(@Req() request: AuthenticatedRequest) {
     return { items: await this.checklistsService.listDeletedResults(request.currentUser!.organizationId) };
   }
-  @Delete('checklist-instances/:id/result')
+  @Undoable('checklistResult') @Delete('checklist-instances/:id/result')
   @Roles(...rolePolicies.checklistResultsDelete)
   async deleteResult(@Param('id') instanceId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
@@ -402,9 +402,9 @@ export class ChecklistsController {
   @Roles(...rolePolicies.checklistsStartFree)
   @UseGuards(ObjectAccessGuard)
   @ObjectAccessScope('checklist', 'id', 'edit')
-  async startFreeChecklist(@Param('id') checklistId: string, @Req() request: AuthenticatedRequest) {
+  async startFreeChecklist(@Param('id') checklistId: string, @Req() request: AuthenticatedRequest, @Body() body?: unknown) {
     const user = request.currentUser!;
-    return presentLearnerInstance(await this.checklistsService.startFreeChecklist(checklistId, user.organizationId, user.id), !isLearnerOnly(user.roles));
+    return presentLearnerInstance(await this.checklistsService.startFreeChecklist(checklistId, user.organizationId, user.id, startChecklistSchema.parse(body ?? {}).workplaceToken), !isLearnerOnly(user.roles));
   }
 
   @Get('checklists/:id')
@@ -580,7 +580,7 @@ export class ChecklistsController {
     const user = request.currentUser!;
     sendPrivateImage(ifNoneMatch, response, await this.checklistsService.getSheetPhotoFile(checklistId, photoId, user.organizationId, user.id, !isLearnerOnly(user.roles)));
   }
-  @Delete('checklists/:id')
+  @Undoable('checklist') @Delete('checklists/:id')
   @Roles(...rolePolicies.checklistsCreate)
   @UseGuards(ObjectAccessGuard)
   @ObjectAccessScope('checklist', 'id', 'edit')
@@ -616,7 +616,7 @@ export class ChecklistsController {
     await this.checklistsService.assertCanEdit({ itemId }, request.currentUser!.organizationId, request.currentUser!);
     return this.checklistsService.applyNoteRuleToScale(itemId, request.currentUser!.organizationId);
   }
-  @Delete('checklist-items/:id')
+  @Undoable('checklistItem') @Delete('checklist-items/:id')
   @Roles(...rolePolicies.checklistsCreate)
   async deleteItem(@Param('id') itemId: string, @Req() request: AuthenticatedRequest) {
     await this.checklistsService.assertCanEdit({ itemId }, request.currentUser!.organizationId, request.currentUser!);
@@ -643,7 +643,7 @@ export class ChecklistsController {
     const input = updateChecklistItemGroupSchema.parse(body);
     return this.checklistsService.updateItemGroup(groupId, request.currentUser!.organizationId, input);
   }
-  @Delete('checklist-item-groups/:id')
+  @Undoable('checklistItemGroup') @Delete('checklist-item-groups/:id')
   @Roles(...rolePolicies.checklistsCreate)
   async deleteItemGroup(@Param('id') groupId: string, @Query() query: unknown, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
@@ -698,13 +698,13 @@ export class ChecklistsController {
     const user = request.currentUser!;
     return this.scales.copy(scaleId, user.organizationId, input.name, user.id);
   }
-  @Post('checklist-scales/:id/archive')
+  @Undoable('checklistScaleArchive') @Post('checklist-scales/:id/archive')
   @Roles(...rolePolicies.checklistsCreate)
   archiveScale(@Param('id') scaleId: string, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
     return this.scales.archive(scaleId, user.organizationId, user.id);
   }
-  @Delete('checklist-scales/:id')
+  @Undoable('checklistScale') @Delete('checklist-scales/:id')
   @Roles(...rolePolicies.checklistsCreate)
   async deleteScale(@Param('id') scaleId: string, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
@@ -745,13 +745,13 @@ export class ChecklistsController {
     const user = request.currentUser!;
     return this.answerSets.copy(answerSetId, user.organizationId, input.name, user.id);
   }
-  @Post('checklist-answer-sets/:id/archive')
+  @Undoable('checklistAnswerSetArchive') @Post('checklist-answer-sets/:id/archive')
   @Roles(...rolePolicies.checklistsCreate)
   archiveAnswerSet(@Param('id') answerSetId: string, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
     return this.answerSets.archive(answerSetId, user.organizationId, user.id);
   }
-  @Delete('checklist-answer-sets/:id')
+  @Undoable('checklistAnswerSet') @Delete('checklist-answer-sets/:id')
   @Roles(...rolePolicies.checklistsCreate)
   async deleteAnswerSet(@Param('id') answerSetId: string, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
@@ -1354,7 +1354,7 @@ export class ChecklistsController {
     const scope = await this.reviewAccess.sessionManagementScope(user);
     return this.sessions.update(sessionId, user.organizationId, input, user.id, scope);
   }
-  @Delete('checklist-sessions/:id')
+  @Undoable('checklistSession') @Delete('checklist-sessions/:id')
   @Roles(...rolePolicies.checklistSessionsManage)
   async deleteSession(@Param('id') sessionId: string, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;

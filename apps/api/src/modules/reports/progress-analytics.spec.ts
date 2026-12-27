@@ -1,15 +1,24 @@
-import { ProgressBucket, completionSeries, progressState, sortProgressRows, type ProgressRow } from './progress-analytics.js';
+import { ProgressBucket, completionSeries, matchesState, progressState, sortProgressRows, type ProgressRow } from './progress-analytics.js';
 
 const row = (over: Partial<Parameters<typeof progressState>[0]> = {}) => ({ status: 'not_started' as const, testResult: 'no_test' as const, overdue: false, ...over });
 
 describe('analysis of progress counts (stage 27.12)', () => {
   it('puts every pair into one state in a fixed order', () => {
     expect(progressState(row({ status: 'completed' }))).toBe('passed');
-    expect(progressState(row({ status: 'completed', testResult: 'failed' }))).toBe('failed');
-    expect(progressState(row({ status: 'in_progress', testResult: 'failed', overdue: true }))).toBe('failed');
+    expect(progressState(row({ status: 'completed', testResult: 'failed' }))).toBe('passed');
+    expect(progressState(row({ status: 'in_progress', testResult: 'failed', overdue: true }))).toBe('overdue');
     expect(progressState(row({ status: 'in_progress', overdue: true }))).toBe('overdue');
     expect(progressState(row({ status: 'in_progress' }))).toBe('inProgress');
     expect(progressState(row())).toBe('notStarted');
+  });
+
+  it('counts a failed test on top of the state, only while the course is not completed', () => {
+    const late = row({ status: 'in_progress', testResult: 'failed', overdue: true });
+    const bucket = new ProgressBucket();
+    bucket.addRow(late as never);
+    bucket.addRow(row({ status: 'completed', testResult: 'failed' }) as never);
+    expect(bucket.counts()).toMatchObject({ assigned: 2, passed: 1, overdue: 1, failed: 1, percent: 50 });
+    expect([matchesState(late, 'failed'), matchesState(late, 'overdue'), matchesState(row({ status: 'completed', testResult: 'failed' }), 'failed')]).toEqual([true, true, false]);
   });
 
   it('counts the trained share and the average score', () => {

@@ -4,6 +4,7 @@ import { AuthGuard, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { candidatesQuerySchema, commentsQuerySchema, coversQuerySchema, coverTypeSchema, createCommentSchema, historyQuerySchema, objectTypeSchema, setCoverSchema, setObjectAccessSchema } from './object-access.schemas.js';
 import { ObjectAccessService, type AccessActor } from './object-access.service.js';
+import { Undoable } from '../undo/public.js';
 
 const actorOf = (request: AuthenticatedRequest): AccessActor => {
   const user = request.currentUser!;
@@ -48,6 +49,7 @@ export class ObjectAccessController {
     return this.access.addComment(actorOf(request), targetType, targetId, text);
   }
 
+  @Undoable('objectComment')
   @Delete('object-comments/:id')
   @Roles(...rolePolicies.courseAnalyticsRead)
   async deleteComment(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {

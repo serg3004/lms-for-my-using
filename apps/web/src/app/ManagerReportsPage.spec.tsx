@@ -31,7 +31,6 @@ describe('ManagerReportsPage', () => {
   it('renders scoped metrics, filters, and drill-down links', () => {
     reactMocks.useState
       .mockReturnValueOnce(['all', vi.fn()])
-      .mockReturnValueOnce(['all', vi.fn()])
       .mockReturnValueOnce([loadedState, vi.fn()])
       .mockImplementation((initial: unknown) => [initial, vi.fn()]);
 

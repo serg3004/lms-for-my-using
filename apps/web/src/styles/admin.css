@@ -418,19 +418,6 @@ html .admin-hamburger {
   gap: 24px;
 }
 
-.admin-results-secondary {
-  display: grid;
-  grid-template-columns: minmax(280px, 1fr) minmax(360px, 1.4fr);
-  gap: 24px;
-  margin-top: 24px;
-}
-
-.admin-results-reports {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-}
-
 .admin-results-bar {
   display: flex;
   align-items: center;
@@ -462,25 +449,13 @@ html .admin-hamburger {
   font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 900px) {
-  .admin-results-secondary {
-    grid-template-columns: 1fr;
-  }
-
-  .admin-results-reports {
-    grid-template-columns: 1fr;
-  }
-}
-
 @media print {
   .admin-sidebar,
-  .admin-results-secondary form,
-  .no-print {
+.no-print {
     display: none !important;
   }
 
-  .admin-shell,
-  .admin-results-reports {
+  .admin-shell {
     display: block;
   }
 
@@ -803,7 +778,7 @@ html .admin-hamburger {
   gap: 0.375rem;
 }
 
-.admin-form__field label, .admin-form__label {
+.admin-form__field label {
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-text);
@@ -2172,15 +2147,12 @@ html .as-seg .as-seg__on { background: var(--color-surface); color: var(--color-
 .rp-table th { white-space: nowrap; }
 .rp-table th, .rp-table td { padding: var(--space-2) var(--space-3); text-align: left; border-bottom: 1px solid var(--color-border); overflow-wrap: anywhere; }
 .rp-table th button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
-.rp-dialog-actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
-.rp-form { display: grid; gap: var(--space-3); min-width: min(480px, 80vw); }
 .sp-form { display: grid; gap: var(--space-3); min-width: 0; }
-@media (max-width: 720px) { .rp-kpi { grid-template-columns: 1fr; } .rp-dialog { padding: var(--space-3); } }
 .hm-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 /* «Отчёт» opens a window, so it is a button: it keeps the height of the links beside it. */
 .hm-actions > button.ds-button { min-height: 0; }
 .hm-muted { margin: 0; color: var(--color-text-muted); font-size: 13px; }
-.hm-steps, .hm-attention, .hm-deadlines, .hm-activity, .hm-system { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.hm-attention, .hm-deadlines, .hm-activity, .hm-system { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .hm-attention li, .hm-system li, .hm-activity li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .hm-attention b { font-size: 18px; }
 .hm-attention span { flex: 1; }
@@ -2194,13 +2166,11 @@ html .as-seg .as-seg__on { background: var(--color-surface); color: var(--color-
 .bi-key { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface-muted); }
 .bi-key p { flex-basis: 100%; margin: 0; }
 .bi-key__field { flex: 1; min-width: 200px; font-family: monospace; }
-@media (max-width: 720px) { .hm-deadlines li { grid-template-columns: auto minmax(0, 1fr); } .hm-deadlines .rp-bars__track { display: none; } }
+@media (max-width: 720px) { .hm-deadlines li { grid-template-columns: auto minmax(0, 1fr); } }
 
 /* ── Stage 27: icons and the home page cards as in the reference ─────────── */
 
 .line-icon { flex: none; }
-
-.hm-card { border-radius: 18px; box-shadow: 0 1px 2px rgb(23 32 51 / 4%), 0 8px 24px rgb(23 32 51 / 4%); }
 .hm-attention li { padding: 12px 14px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface); }
 html .hm-attention b { min-width: 0; }
 html .hm-attention span { font-weight: 600; }
@@ -2282,7 +2252,6 @@ html .hm-attention span { font-weight: 600; }
 
 /* ── Stage 27: assignments list as in the reference ──────────────────────── */
 .as-block { display: grid; gap: 12px; }
-@media (max-width: 900px) { .as-tiles { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); } }
 
 /* ── Stage 27: page tabs are a segmented pill strip, as in the reference ──── */
 html .admin-org-tabs { display: inline-flex; max-width: 100%; padding: 4px; gap: 4px; margin: 0 0 20px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface-muted); box-shadow: none; }
@@ -2370,75 +2339,97 @@ html .admin-builder-tabbar .admin-org-tabs { margin: 0 0 8px; }
 }
 
 /* Stage 27.17: «Уведомления» (list and channels) and «Уведомления и эскалации» (rules and journal). */
-.nt-layout { display: grid; grid-template-columns: minmax(280px, 5fr) minmax(0, 8fr); gap: var(--space-4); align-items: start; }
-.nt-card, .es-card { display: grid; align-content: start; gap: var(--space-3); min-width: 0; padding: var(--space-4); border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface); box-shadow: 0 1px 2px rgb(23 32 51 / 4%), 0 8px 24px rgb(23 32 51 / 4%); }
-.nt-card h2, .es-card h2 { margin: 0; font-size: 18px; }
-.nt-list { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-.nt-row { display: flex; align-items: center; gap: var(--space-3); inline-size: 100%; min-block-size: 56px; padding: var(--space-2) var(--space-2); border: 0; border-radius: var(--radius-md); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.nt-layout { display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.es-card { display: grid; align-content: start; gap: var(--space-3); min-width: 0; padding: var(--space-4); border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface); box-shadow: 0 1px 2px rgb(23 32 51 / 4%), 0 8px 24px rgb(23 32 51 / 4%); }
+.es-card h2 { margin: 0; font-size: 18px; }
+.lr-card .nt-seg.admin-org-tabs { display: inline-flex; flex-wrap: nowrap; gap: 2px; max-width: 100%; margin: 0; padding: 3px; overflow-x: auto; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface-secondary); box-shadow: none; }
+.lr-card .nt-seg .admin-org-tabs__tab { display: inline-flex; align-items: center; gap: 6px; min-height: 0; padding: 7px 14px; border: 0; border-radius: 9px; background: none; color: var(--color-text-muted); font-size: 0.84rem; font-weight: 700; line-height: 1.5; white-space: nowrap; cursor: pointer; }
+.lr-card .nt-seg .admin-org-tabs__tab[aria-selected="true"] { background: var(--color-surface); color: var(--color-primary); box-shadow: var(--shadow-button); }
+.nt-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.nt-row { display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 56px; padding: 10px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; line-height: 1.5; text-align: left; cursor: pointer; }
 .nt-row:hover { background: var(--color-surface-muted); }
 .nt-row:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-.nt-row__text { display: grid; gap: 2px; min-width: 0; flex: 1; }
-.nt-row__text strong { font-size: 15px; }
-.nt-row__text span { color: var(--color-text-muted); font-size: 12.5px; overflow-wrap: anywhere; }
-.nt-dot { flex: none; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--color-primary); }
+.nt-row__text { display: grid; min-width: 0; flex: 1; }
+.nt-row__text strong { font-size: 0.86rem; line-height: 1.5; }
+.nt-row__text span { color: var(--color-text-muted); font-size: 0.75rem; line-height: 17.5px; overflow-wrap: anywhere; }
+/* Read notices are paler: the text keeps the muted colour, which still passes the contrast check. */
+.nt-row:not(.nt-row--unread) strong { color: var(--color-text-muted); }
+.nt-row:not(.nt-row--unread) .nt-mark { opacity: 0.6; }
+:root[data-theme='contrast'] .nt-row:not(.nt-row--unread) .nt-row__text * { color: #595959; }
 .nt-mark { display: grid; flex: none; place-items: center; inline-size: 36px; block-size: 36px; border-radius: 10px; }
 .nt-mark--ok { background: var(--color-success-bg); color: var(--color-success); }
 .nt-mark--warn { background: var(--color-warning-bg); color: var(--color-warning-text); }
-.nt-mark--info { background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface)); color: var(--color-primary); }
-.nt-empty, .es-empty { margin: 0; padding: var(--space-4) 0; text-align: center; }
+.nt-mark--bad { background: var(--color-danger-bg); color: var(--color-danger-text); }
+.nt-mark--info { background: var(--color-info-bg); color: var(--color-info-text); }
+.nt-empty { margin: 0; }
+.nt-about { display: inline-grid; place-items: center; width: 24px; height: 24px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--color-text-muted); cursor: pointer; }
+.nt-hint { margin: 8px 20px 0; font-size: 0.8rem; }
+.nt-matrix-body { padding: 16px 20px 20px; }
+.nt-matrix-body > [role] { margin: 0 0 12px; }
+.nt-matrix thead td { border-bottom: 1px solid var(--color-border); background: var(--color-surface-muted); }
 .nt-matrix-wrap { overflow-x: auto; }
-.nt-matrix { inline-size: 100%; border-collapse: collapse; }
-.nt-matrix th, .nt-matrix td { padding: var(--space-3) var(--space-3); text-align: left; border-bottom: 1px solid var(--color-border); }
-.nt-matrix thead th { color: var(--color-text-muted); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
-.nt-matrix tbody th { background: transparent; font-size: 15px; font-weight: 600; }
-.nt-matrix tbody tr:last-child th, .nt-matrix tbody tr:last-child td { border-bottom: 0; }
-.nt-sw { display: inline-grid; place-items: center; min-inline-size: 44px; min-block-size: 44px; }
-.nt-sw .admin-switch { inline-size: 44px; block-size: 24px; }
-.nt-sw .admin-switch::after { inline-size: 20px; block-size: 20px; }
-.nt-sw .admin-switch:checked::after { left: 22px; }
-.es-page { display: grid; gap: var(--space-4); }
-.es-card__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.es-card .rp-table thead th { color: var(--color-text-muted); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; }
-.es-card .rp-table tbody th { background: transparent; font-size: 15px; font-weight: 600; text-align: left; }
+.lr-table.nt-matrix, .lr-table.es-table { min-width: 680px; }
+.nt-matrix tbody th, .es-table tbody th { background: transparent; font-size: 1rem; font-weight: 700; line-height: normal; text-align: left; text-transform: none; letter-spacing: normal; color: var(--color-text); white-space: normal; overflow-wrap: normal; word-break: normal; hyphens: manual; }
+.nt-matrix tbody tr:last-child th, .es-table tbody tr:last-child th { border-bottom: 0; }
+.nt-sw { display: flex; align-items: center; width: 44px; min-block-size: 34px; margin: 0; }
+.nt-sw .admin-switch { inline-size: 44px; block-size: 26px; min-height: 0; background: var(--color-border-strong); }
+.nt-sw .admin-switch:checked { background: var(--color-primary); }
+.nt-sw .admin-switch::after { inline-size: 20px; block-size: 20px; top: 3px; left: 3px; box-shadow: 0 1px 3px rgb(0 0 0 / 30%); }
+.nt-sw .admin-switch:checked::after { left: 21px; }
+.es-page { display: grid; gap: 16px; }
+/* The reference draws black card borders in the contrast theme. */
+:root[data-theme='contrast'] :is(.nt-layout, .es-page) > .lr-card { border-color: var(--color-card-border); }
+/* The journal stands as far from the rules as in the reference. */
+.es-page > .lr-card + .lr-card { margin-top: 20px; }
 .es-nowrap { white-space: nowrap; }
-.es-trash { display: inline-grid; place-items: center; min-inline-size: 44px; min-block-size: 44px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); color: var(--color-text); cursor: pointer; }
-.es-trash:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 @media (max-width: 900px) { .nt-layout { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 720px) {
-  .es-stack thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
-  .es-stack, .es-stack tbody, .es-stack tr, .es-stack td, .es-stack th[scope="row"] { display: block; inline-size: 100%; }
-  .es-stack tr { display: grid; gap: var(--space-2); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
-  .es-stack td, .es-stack th[scope="row"] { padding: 0; border: 0; }
-  .es-stack td[data-label]::before, .es-stack th[data-label]::before { content: attr(data-label); display: block; color: var(--color-text-muted); font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
-}
 
 /* Stage 27.18: workplace QR codes, the page of a code and the check map. */
-.wp-lead { margin: 0; max-inline-size: 60ch; }
-.wp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
-.wp-card { justify-items: start; }
-.wp-card h2 { font-size: 16px; }
-.wp-qr { inline-size: 160px; max-inline-size: 100%; block-size: auto; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: #fff; }
+.wp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.wp-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface); box-shadow: var(--shadow-card); }
+.wp-card__qr { display: grid; place-items: center; inline-size: 100%; min-height: 0; padding: 18px; border: 0; border-block-end: 1px solid var(--color-border); border-radius: 0; background: #fff; cursor: pointer; }
+.wp-card__qr:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -4px; }
+.wp-card__body { padding: 16px 20px 19px; }
+.wp-card__body h2 { margin: 0; font-size: 16.4px; line-height: 1.5; overflow-wrap: anywhere; }
+.wp-card__body small { display: block; color: var(--color-text-muted); font-size: 12px; }
+.wp-card__body .wp-of { margin: 8px 0 12px; color: var(--color-text); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.wp-card__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wp-card__acts > .ds-button { flex: 1 1 auto; justify-content: center; }
+/* The heights of the reference; on the narrowest phones a finger still needs 44 px. */
+.wp-empty { justify-items: center; text-align: center; }
+.wp-points { margin-block-start: 16px; }
+.wp-points summary { min-block-size: 32px; color: var(--color-text-muted); font-weight: 600; cursor: pointer; }
+.wp-points ul { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.wp-points li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
+.wp-points li > span { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.wp-points small { display: block; color: var(--color-text-muted); }
+.wp-qr { display: block; max-inline-size: 100%; block-size: auto; }
 .wp-target { margin: 0; overflow-wrap: anywhere; }
-.wp-point { display: grid; gap: var(--space-2); min-inline-size: 0; margin: 0; padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
-.wp-phone { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--color-border); border-radius: 24px; background: var(--color-surface-muted); text-align: center; }
-.wp-phone h3 { margin: 0; overflow-wrap: anywhere; }
-.wp-phone__btn { padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-on-primary); font-weight: 600; }
-.wp-sheet__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-3); }
-.wp-sheet__item { display: grid; justify-items: center; gap: var(--space-1); margin: 0; padding: var(--space-2); border: 1px dashed var(--color-border-strong); border-radius: var(--radius-md); text-align: center; break-inside: avoid; }
-.wp-sheet__item small { display: block; color: var(--color-text-muted); }
+.wp-point { display: grid; min-inline-size: 0; margin: 10px 0 0; padding: 0 var(--space-3) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.wp-phn { display: grid; place-items: center; padding: 6px 0 14px; }
+.wp-phone { display: grid; justify-items: center; gap: 8px; inline-size: 240px; max-inline-size: 100%; padding: 22px 16px; border: 6px solid #111827; border-radius: 30px; background: var(--color-surface); text-align: center; }
+.wp-phone small { font-size: 0.74rem; }
+.wp-phone h3 { margin: 0; font-size: 1.17em; overflow-wrap: anywhere; }
+.wp-phone__icon { display: grid; place-items: center; inline-size: 56px; block-size: 56px; border-radius: 16px; background: var(--color-accent-soft); color: var(--color-primary); }
+/* «Для слабовидящих» of the reference keeps the foot of this window one pixel taller and the body one shorter. */
+@media (min-width: 721px) {
+  :root[data-theme='contrast'] .wp-scan .wp-phn { padding-bottom: 13px; }
+  :root[data-theme='contrast'] .wp-scan .ds-window__foot { padding-bottom: 15px; }
+}
+.ds-window .wp-pin { margin-inline-end: auto; }
+.wp-sheet__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr)); gap: 14px; }
+.wp-sheet__item { display: grid; justify-items: center; gap: 4px; margin: 0; padding: 12px 12px 11px; border: 1px dashed var(--color-border-strong); border-radius: 12px; background: #fff; color: #111; text-align: center; break-inside: avoid; }
+.wp-sheet__item b, .wp-sheet__item small { display: block; overflow-wrap: anywhere; }
+.wp-sheet__item small { color: #555; font-size: 0.74rem; }
+@media (max-width: 720px) { .wp-sheet__item { padding-block-end: 12px; } .wp-sheet__item small { line-height: 1.45; } }
 .wp-land { display: grid; gap: var(--space-2); justify-items: start; }
 .wp-land h2, .wp-land h3 { margin: 0; overflow-wrap: anywhere; }
 .gm-filters { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); min-inline-size: 0; }
 .gm-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-muted); }
 .gm-seg button { min-block-size: 32px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm, 6px); background: transparent; color: var(--color-text); font: inherit; cursor: pointer; }
 .gm-seg button.is-on { background: var(--color-surface); box-shadow: 0 1px 2px rgb(23 32 51 / 12%); font-weight: 600; }
-.gm-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-3); }
-.gm-kpi b { font-size: 26px; }
-.gm-kpi--bad b { color: var(--color-danger-text); }
-.gm-split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-4); align-items: start; }
 .gm-svg { inline-size: 100%; block-size: auto; max-block-size: 440px; border: 1px solid var(--color-border); border-radius: 14px; background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface)); }
 .gm-grid line { stroke: var(--color-border); stroke-width: 1; }
-.gm-zone { fill: var(--color-info-soft); fill-opacity: .55; stroke: var(--color-info); stroke-dasharray: 5 4; }
 .gm-dot { cursor: pointer; }
 .gm-dot circle:first-child { stroke: var(--color-surface); stroke-width: 2.5; }
 .gm-dot:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
@@ -2464,10 +2455,13 @@ html .admin-builder-tabbar .admin-org-tabs { margin: 0 0 8px; }
 .gm-list small { display: block; color: var(--color-text-muted); font-size: 0.75rem; }
 .gm-list em { font-style: normal; font-weight: 800; }
 .gm-list b { font-size: 0.86rem; }
-@media (max-width: 900px) { .gm-split { grid-template-columns: minmax(0, 1fr); } }
+/* The sheet of codes prints alone: everything around the window is hidden and the window stretches over the page. */
 @media print {
-  body:has(.wp-sheet) .admin-layout { display: none; }
-  body:has(.wp-sheet) dialog { position: static; max-inline-size: none; border: 0; box-shadow: none; }
+  body:has(.wp-sheet) * { visibility: hidden; }
+  body:has(.wp-sheet) .wp-sheet, body:has(.wp-sheet) .wp-sheet * { visibility: visible; }
+  body:has(.wp-sheet) .wp-sheet { position: absolute; inset: 0 auto auto 0; inline-size: 100%; max-inline-size: none; max-block-size: none; margin: 0; overflow: visible; border: 0; box-shadow: none; }
+  body:has(.wp-sheet) .wp-sheet :is(.ds-window__foot, .ds-window__head button, .wp-sheet__hint, .rp-note) { display: none; }
+  body:has(.wp-sheet) .wp-sheet .ds-window__body { overflow: visible; }
 }
 /* Stage 27.19: password policy, sign-in security, two-step sign-in. */
 .pp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: var(--space-4); align-items: start; }

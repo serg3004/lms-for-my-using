@@ -1,12 +1,13 @@
 import { PendingInvitations } from '../features/admin-users/PendingInvitations.js';
 import { ObserverSessionsBlock } from './ObserverSessionsBlock.js';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getManagerTeamSummary, type ManagerTeamMember, type ManagerTeamSummary } from '../shared/api/manager.js';
 import { ManagerPageLayout } from '../shared/managerLayout.js';
 import { Badge, DataTable, PageState, type Column } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
+import { useKeptText, useUrlState } from '../shared/urlState.js';
 
 type ManagerTeamData = { summary: ManagerTeamSummary };
 
@@ -18,8 +19,8 @@ function memberName(member: ManagerTeamMember) {
 
 export function ManagerTeamPage() {
   const { t } = useTranslation();
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [search, setSearch] = useKeptText('q');
+  const [statusFilter, setStatusFilter] = useUrlState<StatusFilter>('status', 'all');
 
   const { state } = useAsyncData<ManagerTeamData>(
     async () => ({ summary: await getManagerTeamSummary() }),

@@ -24,6 +24,7 @@ vi.mock('./LearnerChecklistSessions.js', () => ({ LearnerChecklistSessions: () =
 vi.mock('./ObserverSessionsBlock.js', () => ({ ObserverSessionsBlock: () => null }));
 
 import { LearnerChecklistsPage } from './LearnerChecklistsPage';
+import { MemoryRouter } from 'react-router-dom';
 
 const free = (id: string, title: string, patch: Record<string, unknown> = {}) => ({
   id, title, description: null, itemCount: 2, pinned: false, activeInstanceId: null, activeInstanceStatus: null, ...patch,
@@ -35,7 +36,7 @@ async function render(props: { openInstanceId?: string | null } = {}) {
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
-  await act(async () => { root?.render(<LearnerChecklistsPage {...props} />); });
+  await act(async () => { root?.render(<MemoryRouter><LearnerChecklistsPage {...props} /></MemoryRouter>); });
 }
 
 beforeEach(async () => {

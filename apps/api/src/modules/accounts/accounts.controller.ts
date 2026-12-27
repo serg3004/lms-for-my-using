@@ -4,6 +4,7 @@ import { AuthGuard, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { addSpaceAdminSchema, createSpaceSchema, updateSpaceSchema } from './accounts.schemas.js';
 import { AccountsService } from './accounts.service.js';
+import { Undoable } from '../undo/public.js';
 
 /** Stage 27.21: spaces of an account. Everyone with the administrator role sees their space; only the account owner changes them. */
 @Controller('account/spaces')
@@ -35,6 +36,7 @@ export class AccountsController {
     return this.accounts.addAdmin(request.currentUser!, id, addSpaceAdminSchema.parse(body));
   }
 
+  @Undoable('spaceAdmin')
   @Delete(':id/admins/:userId')
   @HttpCode(200)
   @Roles(...rolePolicies.accountSpacesManage)

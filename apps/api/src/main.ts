@@ -66,7 +66,7 @@ async function bootstrap(): Promise<void> {
   app.enableCors({
     origin: apiEnv.FRONTEND_URL,
     credentials: true,
-    exposedHeaders: ['X-Request-ID'],
+    exposedHeaders: ['X-Request-ID', 'x-undo-id'],
   });
   const redis = apiEnv.REDIS_URL ? new Redis(apiEnv.REDIS_URL) : undefined;
   const rateLimitStore = redis ? createRedisRateLimitStore(redis, apiEnv.RATE_LIMIT_NAMESPACE) : undefined;

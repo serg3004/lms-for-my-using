@@ -3,6 +3,7 @@ import { Body, Controller, Delete, Get, Header, Param, ParseUUIDPipe, Patch, Pos
 import { AuthGuard, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { createDashboardSchema, LongreadOverviewService, overviewQuerySchema, updateDashboardSchema } from './longread-overview.service.js';
+import { Undoable } from '../undo/public.js';
 
 /** Stage 27.16: the analytics page of the longread library (all longreads or one) and the dashboards of a person. */
 @Controller('longread-analytics')
@@ -36,6 +37,7 @@ export class LongreadOverviewController {
     return this.overview.updateDashboard(request.currentUser!, id, updateDashboardSchema.parse(body));
   }
 
+  @Undoable('longreadDashboard')
   @Delete('dashboards/:id')
   @Roles(...rolePolicies.lessonsCreate, ...rolePolicies.usersUpdate)
   deleteDashboard(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {

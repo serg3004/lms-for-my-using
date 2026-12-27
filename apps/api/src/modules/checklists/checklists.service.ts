@@ -3,8 +3,8 @@ import { plainText } from '@lms/shared/rich-text';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { sanitizeAppearance, type Appearance } from '@lms/shared/checklist-appearance';
+import { assertSelfCheckPlaceAndPhoto, startableBy } from './checklist-self-place.js';
 import { kindAppearance } from './checklist-appearance.js';
-
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
 import { MAX_BUFFERED_UPLOAD_SIZE_BYTES, MAX_VOICE_NOTE_BYTES, UploadService } from '../upload/public.js';
@@ -1748,15 +1748,14 @@ export class ChecklistsService {
    * advisory lock serialises concurrent starts so two parallel requests cannot both pass the
    * "no active instance" check. Any other mode, status, tenant or deleted checklist is a 404.
    */
-  async startFreeChecklist(checklistId: string, organizationId: string, userId: string) {
+  async startFreeChecklist(checklistId: string, organizationId: string, userId: string, workplaceToken?: string) {
     const checklist = await this.prisma.checklist.findFirst({
-      where: { id: checklistId, organizationId, deletedAt: null, status: 'published', accessMode: 'free' },
+      where: { id: checklistId, organizationId, deletedAt: null, status: 'published', ...(await startableBy(this.prisma, organizationId, checklistId, workplaceToken)) },
       select: { id: true, title: true },
     });
     if (!checklist) {
       throw new NotFoundException('Checklist not found');
     }
-
     const { instance, created } = await this.prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${checklistId}), hashtext(${userId}))`;
       const existing = await tx.checklistInstance.findFirst({
@@ -3299,6 +3298,7 @@ export class ChecklistsService {
     const byItem = new Map<string, CompletionResult>(results.map((result) => [result.itemId, { ...result, hasVoice: voiceItems.has(result.itemId) }]));
     const missing = checklist.items.filter((item) => !this.isItemSatisfied(checklist.scoringMode, item, byItem.get(item.id))).map((item) => item.id);
     if (missing.length > 0) throw new ConflictException({ message: 'Required criteria are not answered', missingItemIds: missing });
+    if (instance.userId === requesterId) await assertSelfCheckPlaceAndPhoto(this.prisma, organizationId, instanceId, instance.checklistId); // the executor is on the spot; someone closing another's sheet cannot give its place
 
     const updated = await this.recomputeInstance(instanceId, organizationId, { finish: true });
     await this.auditLog.record({

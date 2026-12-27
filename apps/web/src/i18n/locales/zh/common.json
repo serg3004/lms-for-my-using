@@ -424,9 +424,9 @@
     },
     "workplaces": {
       "title": "工作场所二维码",
-      "eyebrow": "工作场所",
+      "eyebrow": "管理",
       "subtitle": "在工作场所直接打开检查表、课程或操作说明的二维码。",
-      "lead": "把二维码贴在工作场所：员工用相机对准后，立即打开所需的检查表、课程或操作说明。",
+      "lead": "将二维码贴在工位上：员工扫码即可直接打开对应的清单、课程或说明。",
       "printButton": "打印页",
       "newButton": "新建二维码",
       "emptyTitle": "还没有工作场所二维码",
@@ -435,7 +435,7 @@
       "edit": "修改",
       "delete": "删除",
       "deleteLabel": "删除二维码：{{name}}",
-      "deleteTitle": "删除二维码？",
+      "deleteTitle": "删除此二维码？",
       "deleteMessage": "带有此二维码的贴纸将失效。",
       "deleteError": "无法删除二维码。",
       "loading": "正在加载二维码…",
@@ -445,11 +445,13 @@
       "kind": {
         "checklist": "检查表",
         "course": "课程",
+        "material": "资料",
         "longread": "操作说明（长文）"
       },
       "open": {
         "checklist": "开始检查",
         "course": "打开课程",
+        "material": "打开资料",
         "longread": "打开操作说明"
       },
       "choicesError": "无法加载列表。",
@@ -468,6 +470,9 @@
       "longitude": "经度",
       "useMyPlace": "使用我的位置",
       "pointHint": "设置位置后，检查地图会显示检查地点距此处有多远。",
+      "mapOnly": "仅作为地图点位，无需二维码",
+      "mapOnlyError": "地图点位需要检查表和位置的两个数字。",
+      "mapPoints": "无二维码的检查地图点位（{{n}}）",
       "nameError": "请输入工作场所名称。",
       "targetError": "请选择二维码要打开的内容。",
       "pointError": "请输入位置的两个数字，或将两个字段都留空。",
@@ -476,11 +481,12 @@
       "noGeolocation": "此浏览器无法获取您的位置。",
       "geolocationDenied": "无法获取您的位置。请允许定位或手动输入数字。",
       "scanTitle": "员工看到的样子",
-      "scanHint": "员工用相机对准二维码，所需页面立即打开。必要时需先登录。",
+      "scanHint": "员工将摄像头对准二维码，即可直接打开相应页面，无需手动查找。",
       "download": "下载 PNG",
       "downloadError": "无法生成图片。",
       "printTitle": "打印页",
-      "printHint": "所有二维码在同一页。点击“打印”，然后选择打印机或“另存为 PDF”。",
+      "printHint": "所有二维码在同一页。请在浏览器中另存为 PDF 后打印。",
+      "printEmpty": "暂无二维码。",
       "copyLinks": "复制链接",
       "copied": "链接已复制。",
       "copyError": "无法复制链接。",
@@ -491,6 +497,7 @@
         "notFound": "此二维码无效：它已被删除，或属于其他组织。",
         "error": "无法读取二维码，请重试。",
         "startError": "无法在此开始该检查表。它可能需要先分配。",
+        "materialError": "无法打开此资料。",
         "home": "返回首页"
       }
     },
@@ -522,7 +529,8 @@
         "wa": "WhatsApp",
         "sms": "短信",
         "app": "应用内"
-      }
+      },
+      "channelsAbout": "渠道如何运作"
     },
     "escalation": {
       "eyebrow": "设置",
@@ -557,9 +565,18 @@
       },
       "after": {
         "now": "立即",
-        "days": "{{n}} 天",
-        "minutes": "{{n}} 分钟",
-        "certDays": "到期前 {{n}} 天"
+        "days_one": "{{count}} 天",
+        "days_few": "{{count}} 天",
+        "days_many": "{{count}} 天",
+        "days_other": "{{count}} 天",
+        "minutes_one": "{{count}} 分钟",
+        "minutes_few": "{{count}} 分钟",
+        "minutes_many": "{{count}} 分钟",
+        "minutes_other": "{{count}} 分钟",
+        "certDays_one": "到期前 {{count}} 天",
+        "certDays_few": "到期前 {{count}} 天",
+        "certDays_many": "到期前 {{count}} 天",
+        "certDays_other": "到期前 {{count}} 天"
       },
       "delete": "删除",
       "deleteTitle": "删除规则？",
@@ -603,15 +620,13 @@
       "rulesEmpty": "还没有规则。请点击“新规则”。",
       "newTitle": "新的升级规则",
       "fieldEvent": "事件",
-      "fieldDelayBefore": "到期前几天",
-      "fieldDelayDays": "延迟（天）",
-      "fieldDelayMinutes": "延迟（分钟）",
       "delayHint": "0 表示立即。",
       "fieldTo": "发给",
       "fieldHow": "方式",
       "create": "创建",
       "createError": "无法创建规则，请重试。",
-      "delayError": "请输入不小于 0 的整数。"
+      "delayError": "请输入不小于 0 的整数。",
+      "fieldDelay": "延后（按事件填写分钟或天数）"
     },
     "reportsPage": {
       "actions": "操作",
@@ -783,6 +798,8 @@
       "perPage": "每页 {{n}} 条",
       "prevPage": "上一页",
       "nextPage": "下一页",
+      "showFailed": "显示“未通过”列",
+      "hideFailed": "隐藏“未通过”列",
       "columnsTitle": "表格列",
       "done": "完成",
       "make": "生成",
@@ -1013,7 +1030,7 @@
       },
       "summary": {
         "title": "学习报告",
-        "lead": "截至 {{date}} 的汇总。复制表格并粘贴到 Excel 或 Google 表格。",
+        "lead": "截至 {{date}} 的汇总。如需保存为文件，请用下方按钮复制表格，然后粘贴到 Excel 或 Google 表格中。",
         "metric": "指标",
         "value": "数值",
         "users": "用户数",
@@ -5514,6 +5531,10 @@
         "title": "课程截止日期已调整",
         "message": "课程「{{courseTitle}}」的新截止日期：{{dueDate}}。"
       },
+      "assignment_due_soon": {
+        "title": "课程截止日期临近",
+        "message": "课程「{{courseTitle}}」需在 {{dueDate}} 前完成。"
+      },
       "assignment_reminder": {
         "title": "课程提醒",
         "message": "提醒您完成课程「{{courseTitle}}」。"
@@ -5575,8 +5596,8 @@
         "message": "您被指派了课程“{{courseTitle}}”。"
       },
       "work_submitted": {
-        "title": "待审核作业",
-        "message": "{{learnerName}}：课程“{{courseTitle}}”的作业等待审核。"
+        "title": "有新作业待审核",
+        "message": "{{courseTitle}}"
       },
       "work_accepted": {
         "title": "作业已通过",
@@ -5585,6 +5606,25 @@
       "work_returned": {
         "title": "作业被退回",
         "message": "您在课程“{{courseTitle}}”的作业已退回修改。"
+      },
+      "assignments_overdue": {
+        "title": "指派已逾期",
+        "message": "{{department}}"
+      },
+      "course_completed": {
+        "title": "{{name}} 完成了课程",
+        "message": "{{courseTitle}}"
+      },
+      "invitation_accepted": {
+        "title": "邀请已接受",
+        "message": "{{name}}"
+      },
+      "login_locked": {
+        "title_one": "登录失败 {{count}} 次",
+        "title_few": "登录失败 {{count}} 次",
+        "title_many": "登录失败 {{count}} 次",
+        "title_other": "登录失败 {{count}} 次",
+        "message": "账户已锁定 {{minutes}} 分钟。"
       }
     },
     "centerTitle": "通知中心",
@@ -5740,6 +5780,8 @@
     "finishRemaining": "还需作答：{{count}}",
     "finishConfirm": "完成后无法更改答案。",
     "finishConfirmReview": "答案将提交给讲师，之后无法更改。",
+    "placeRequired": "缺少位置无法完成检查。请在浏览器中允许定位后重试。",
+    "sitePhotoRequired": "缺少现场照片无法完成检查。请为任一项目添加照片后重试。",
     "finishError": "无法完成检查。",
     "finishCancel": "取消",
     "instanceReport": {
@@ -8510,6 +8552,7 @@
       "btnCreate": "创建任务",
       "btnSave": "保存修改",
       "created": "任务已创建",
+      "bulkFailed": "未能更改：{{count}}",
       "updated": "任务已更新",
       "duplicated": "任务已复制",
       "deleted": "任务已删除",

@@ -41,6 +41,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `ChecklistIdempotencyKey` |
 | `ChecklistInstance` |
 | `ChecklistInstanceEvent` |
+| `ChecklistInstanceLocation` |
 | `ChecklistItem` |
 | `ChecklistItemGroup` |
 | `ChecklistItemResult` |
@@ -134,6 +135,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `SavedReport` |
 | `Session` |
 | `TelegramLinkCode` |
+| `UndoEntry` |
 | `User` |
 | `UserBadge` |
 | `UserCustomRoleAssignment` |

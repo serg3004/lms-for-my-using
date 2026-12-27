@@ -1,65 +1,64 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 
 import { AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
 import { CHANNEL_KEYS, getNotificationPreferences, saveNotificationPreferences, type ChannelKey, type PreferenceMatrix } from '../shared/api/escalation.js';
 import { listNotifications, markAllNotificationsAsRead, markNotificationAsRead } from '../shared/api/notifications.js';
 import type { NotificationSummary } from '../shared/api/types.js';
+import { LineIcon, type LineIconName } from '../shared/lineIcons.js';
 import { describeNotification, markAllReadLocally, markReadLocally, NOTIFICATION_COUNT_EVENT } from '../shared/notifications.js';
 import { Button, Tabs } from '../shared/ui.js';
+import { useUrlState } from '../shared/urlState.js';
 
 const COLUMNS = ['assigned', 'due', 'result'] as const;
 const CHANNEL_FALLBACK: Record<ChannelKey, string> = { mail: 'Email', tg: 'Telegram', wa: 'WhatsApp', sms: 'SMS', app: 'In the app' };
 const COLUMN_FALLBACK: Record<(typeof COLUMNS)[number], string> = { assigned: 'Course assigned', due: 'Deadline near', result: 'Result of a check' };
 
-type Tone = 'ok' | 'warn' | 'info';
-/** The colour of the round mark: done things green, trouble amber, the rest blue. */
+type Tone = 'ok' | 'warn' | 'bad' | 'info';
+/** The colour of the round mark: done things green, trouble amber, refusals red, the rest blue. */
 function toneOf(type: string): Tone {
+  if (type === 'invitation_accepted') return 'info';
+  if (/(failed|viol|lost|locked|series)/.test(type)) return 'bad';
+  if (/(overdue|expir|returned|missed|deactivated|unavailable)/.test(type)) return 'warn';
   if (/(passed|completed|ready|accepted)/.test(type)) return 'ok';
-  if (/(overdue|failed|lost|viol|expir|series|deactivated|unavailable|missed|returned)/.test(type)) return 'warn';
   return 'info';
 }
 
-function ago(iso: string, lang: string): string {
-  const minutes = Math.round((new Date(iso).getTime() - Date.now()) / 60_000);
-  const formatter = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
-  const abs = Math.abs(minutes);
-  if (abs < 60) return formatter.format(minutes, 'minute');
-  if (abs < 60 * 24) return formatter.format(Math.round(minutes / 60), 'hour');
-  return formatter.format(Math.round(minutes / 1440), 'day');
+const MARK_ICON: Record<Tone, LineIconName> = { ok: 'check', warn: 'bell', bad: 'alert', info: 'bell' };
+
+/** «2 ч назад», «вчера», «3 дня назад». */
+function ago(iso: string, lang: string, t: TFunction): string {
+  const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
+  if (minutes < 1) return t('admin.home.activity.justNow', 'just now');
+  if (minutes < 60) return t('admin.home.activity.minutesAgo', { count: minutes });
+  if (minutes < 1440) return t('admin.home.activity.hoursAgo', { count: Math.floor(minutes / 60) });
+  const days = Math.floor(minutes / 1440);
+  return days === 1 ? t('admin.home.activity.yesterday', 'yesterday') : new Intl.RelativeTimeFormat(lang).format(-days, 'day');
 }
 
 function publishUnread(count: number) {
   window.dispatchEvent(new CustomEvent<number>(NOTIFICATION_COUNT_EVENT, { detail: count }));
 }
 
-function Mark({ tone }: { tone: Tone }) {
-  return (
-    <span aria-hidden="true" className={`nt-mark nt-mark--${tone}`}>
-      <svg fill="none" height="18" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9" viewBox="0 0 24 24" width="18">
-        {tone === 'ok' ? <path d="m5 12 5 5 9-10" /> : tone === 'warn' ? <path d="M12 4 3 20h18L12 4Zm0 6v5m0 3v.01" /> : <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Zm-8 12h4" />}
-      </svg>
-    </span>
-  );
-}
-
 function NotificationList({ items, unreadOnly, onOpen, lang }: { items: NotificationSummary[]; unreadOnly: boolean; onOpen: (item: NotificationSummary) => void; lang: string }) {
   const { t } = useTranslation();
   const shown = unreadOnly ? items.filter((item) => !item.readAt) : items;
-  if (shown.length === 0) return <p className="hm-muted nt-empty">{unreadOnly ? t('admin.notifications.emptyUnread', 'Everything is read.') : t('admin.notifications.empty', 'No notifications yet.')}</p>;
+  if (shown.length === 0) return <p className="lr-empty nt-empty">{unreadOnly ? t('admin.notifications.emptyUnread', 'Everything is read.') : t('admin.notifications.empty', 'No notifications yet.')}</p>;
   return (
     <ul className="nt-list">
       {shown.map((item) => {
         const copy = describeNotification(item, t);
+        const tone = toneOf(item.type);
         return (
           <li key={item.id}>
             <button className={item.readAt ? 'nt-row' : 'nt-row nt-row--unread'} onClick={() => onOpen(item)} type="button">
-              <Mark tone={toneOf(item.type)} />
+              <span aria-hidden="true" className={`nt-mark nt-mark--${tone}`}><LineIcon name={MARK_ICON[tone]} size={18} /></span>
               <span className="nt-row__text">
                 <strong>{copy.title}</strong>
-                <span>{copy.message ? `${copy.message} · ` : ''}<time dateTime={item.createdAt}>{ago(item.createdAt, lang)}</time></span>
+                <span>{copy.message ? `${copy.message} · ` : ''}<time dateTime={item.createdAt}>{ago(item.createdAt, lang, t)}</time></span>
               </span>
-              {item.readAt ? null : <span className="nt-dot" role="img" aria-label={t('notifications.unread', 'Unread')} />}
+              {item.readAt ? null : <span className="rp-sr">{t('notifications.unread', 'Unread')}</span>}
             </button>
           </li>
         );
@@ -68,10 +67,51 @@ function NotificationList({ items, unreadOnly, onOpen, lang }: { items: Notifica
   );
 }
 
+/** The switches: a channel in every row, a kind of notice in every column. */
+function ChannelTable({ matrix, onToggle }: { matrix: PreferenceMatrix; onToggle: (channel: ChannelKey, index: number) => void }) {
+  const { t } = useTranslation();
+  const channelName = (channel: ChannelKey) => t(`admin.notifications.channel.${channel}`, CHANNEL_FALLBACK[channel]);
+  const columnName = (column: (typeof COLUMNS)[number]) => t(`admin.notifications.column.${column}`, COLUMN_FALLBACK[column]);
+  return (
+    <div className="nt-matrix-wrap">
+      <table className="lr-table nt-matrix">
+        <thead>
+          <tr>
+            <td />
+            {COLUMNS.map((column) => <th key={column} scope="col">{columnName(column)}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {CHANNEL_KEYS.map((channel) => (
+            <tr key={channel}>
+              <th scope="row">{channelName(channel)}</th>
+              {COLUMNS.map((column, index) => (
+                <td key={column}>
+                  <label className="nt-sw">
+                    <input
+                      aria-label={t('admin.notifications.switchLabel', '{{channel}}, {{kind}}', { channel: channelName(channel), kind: columnName(column) })}
+                      checked={matrix[channel][index] === 1}
+                      className="admin-switch"
+                      onChange={() => onToggle(channel, index)}
+                      role="switch"
+                      type="checkbox"
+                    />
+                  </label>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function Channels() {
   const { t } = useTranslation();
   const [matrix, setMatrix] = useState<PreferenceMatrix | null>(null);
   const [failed, setFailed] = useState<'load' | 'save' | null>(null);
+  const [hint, setHint] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -95,69 +135,45 @@ function Channels() {
   }
 
   return (
-    <section aria-labelledby="nt-channels" className="nt-card">
-      <h2 id="nt-channels">{t('admin.notifications.channels', 'Channels')}</h2>
-      {failed === 'load' ? <p role="alert">{t('admin.notifications.channelsLoadError', 'Unable to load the channels.')}</p> : null}
-      {matrix ? (
-        <div className="nt-matrix-wrap">
-          <table className="nt-matrix">
-            <thead>
-              <tr>
-                <td />
-                {COLUMNS.map((column) => <th key={column} scope="col">{t(`admin.notifications.column.${column}`, COLUMN_FALLBACK[column])}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {CHANNEL_KEYS.map((channel) => (
-                <tr key={channel}>
-                  <th scope="row">{t(`admin.notifications.channel.${channel}`, CHANNEL_FALLBACK[channel])}</th>
-                  {COLUMNS.map((column, index) => (
-                    <td key={column}>
-                      <label className="nt-sw">
-                        <input
-                          aria-label={t('admin.notifications.switchLabel', '{{channel}}, {{kind}}', {
-                            channel: t(`admin.notifications.channel.${channel}`, CHANNEL_FALLBACK[channel]),
-                            kind: t(`admin.notifications.column.${column}`, COLUMN_FALLBACK[column]),
-                          })}
-                          checked={matrix[channel][index] === 1}
-                          className="admin-switch"
-                          onChange={() => { void toggle(channel, index); }}
-                          role="switch"
-                          type="checkbox"
-                        />
-                      </label>
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : failed ? null : <p className="hm-muted" role="status">{t('admin.notifications.loading', 'Loading...')}</p>}
-      {failed === 'save' ? <p role="alert">{t('admin.notifications.channelsSaveError', 'Unable to save the choice. Try again.')}</p> : null}
-      <p className="hm-muted">{t('admin.notifications.channelsHint', 'Your choice is used when the system sends you a notice. WhatsApp and SMS are saved, but are not sent yet: the gateways are not connected.')}</p>
+    <section aria-labelledby="nt-channels" className="lr-card">
+      <div className="lr-ch">
+        <h2 id="nt-channels">{t('admin.notifications.channels', 'Channels')}</h2>
+        <span className="lr-sp" />
+        <button aria-controls="nt-hint" aria-expanded={hint} aria-label={t('admin.notifications.channelsAbout', 'How the channels work')} className="nt-about" onClick={() => setHint((open) => !open)} type="button"><LineIcon name="info" size={18} /></button>
+      </div>
+      <p className="hm-muted nt-hint" hidden={!hint} id="nt-hint">{t('admin.notifications.channelsHint', 'Your choice is used when the system sends you a notice. WhatsApp and SMS are saved, but are not sent yet: the gateways are not connected.')}</p>
+      <div className="nt-matrix-body">
+        {failed === 'load' ? <p role="alert">{t('admin.notifications.channelsLoadError', 'Unable to load the channels.')}</p> : null}
+        {matrix ? (
+          <ChannelTable matrix={matrix} onToggle={(channel, index) => { void toggle(channel, index); }} />
+        ) : failed ? null : <p className="hm-muted" role="status">{t('admin.notifications.loading', 'Loading...')}</p>}
+        {failed === 'save' ? <p role="alert">{t('admin.notifications.channelsSaveError', 'Unable to save the choice. Try again.')}</p> : null}
+      </div>
     </section>
   );
 }
 
 function Content({ items, onOpen, lang, loadError }: { items: NotificationSummary[] | null; onOpen: (item: NotificationSummary) => void; lang: string; loadError: boolean }) {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<'all' | 'unread'>('all');
+  const [tab, setTab] = useUrlState<'all' | 'unread'>('show', 'all', ['all', 'unread']);
   const unread = items ? items.filter((item) => !item.readAt).length : 0;
   return (
-    <div className="nt-layout">
-      <section aria-label={t('admin.notifications.listLabel', 'Notifications')} className="nt-card">
-        <Tabs
-          idPrefix="nt"
-          label={t('admin.notifications.tabsLabel', 'Show')}
-          onChange={(key) => setTab(key as 'all' | 'unread')}
-          tabs={[
-            { key: 'all', label: t('admin.notifications.tabAll', 'All') },
-            { key: 'unread', label: t('admin.notifications.tabUnread', 'Unread ({{n}})', { n: unread }) },
-          ]}
-          value={tab}
-        />
-        <div id="nt-panel" role="tabpanel">
+    <div className="lr-page nt-layout">
+      <section aria-label={t('admin.notifications.listLabel', 'Notifications')} className="lr-card">
+        <div className="lr-ch">
+          <Tabs
+            className="nt-seg"
+            idPrefix="nt"
+            label={t('admin.notifications.tabsLabel', 'Show')}
+            onChange={(key) => setTab(key as 'all' | 'unread')}
+            tabs={[
+              { key: 'all', label: t('admin.notifications.tabAll', 'All') },
+              { key: 'unread', label: t('admin.notifications.tabUnread', 'Unread ({{n}})', { n: unread }) },
+            ]}
+            value={tab}
+          />
+        </div>
+        <div className="lr-cb" id="nt-panel" role="tabpanel">
           {loadError ? <p role="alert">{t('notifications.loadError', 'Unable to load notifications.')}</p> : null}
           {items === null && !loadError ? <p className="hm-muted" role="status">{t('notifications.loading', 'Loading...')}</p> : null}
           {items ? <NotificationList items={items} lang={lang} onOpen={onOpen} unreadOnly={tab === 'unread'} /> : null}
@@ -224,7 +240,7 @@ export function AdminNotificationsPage(): ReactNode {
   return (
     <AdminPageLayout brandLabel={t('admin.navLink', 'Admin')} navItems={navItems} sidebarLabel={t('admin.sidebarLabel', 'Admin navigation')}>
       <AdminPageHeader
-        action={items?.some((item) => !item.readAt) ? <Button onClick={() => { void markAll(); }} type="button" variant="secondary">{t('admin.notifications.markAll', 'Mark all read')}</Button> : undefined}
+        primary={<Button className="lr-btn" disabled={items === null} onClick={() => { void markAll(); }} type="button" variant="secondary">{t('admin.notifications.markAll', 'Mark all read')}</Button>}
         eyebrow={t('admin.notifications.eyebrow', 'Management')}
         subtitle={t('admin.notifications.subtitle', 'Everything that needs attention, and where to send reminders.')}
         title={t('admin.notifications.title', 'Notifications')}

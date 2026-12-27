@@ -4,6 +4,7 @@ import { AuthenticatedAccess, AuthGuard, Roles, RolesGuard, rolePolicies } from 
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { createUserFieldSchema, fieldKeySchema, listUserFieldsQuerySchema, reorderUserFieldsSchema, updateUserFieldSchema } from './user-fields.schemas.js';
 import { UserFieldsService } from './user-fields.service.js';
+import { Undoable } from '../undo/public.js';
 
 /** PR 499: definitions of custom user fields. The administrator manages them; everyone signed in sees the fields visible to them. */
 @Controller('user-fields')
@@ -62,6 +63,7 @@ export class UserFieldsController {
   }
 
   /** Only an archived field can be deleted; its values go with it. */
+  @Undoable('userField')
   @Delete(':key')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(...rolePolicies.userFieldsManage)

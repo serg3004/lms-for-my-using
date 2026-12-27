@@ -2,7 +2,7 @@ import { createHash, scryptSync } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 import { seedChecksAndReports } from './mockup-demo-checks.mjs';
-import { adminNotifications, joinDates, progressRows, workRows } from './mockup-demo-learning.mjs';
+import { adminNotifications, escalationRules, joinDates, progressRows, workRows } from './mockup-demo-learning.mjs';
 
 // Demo dataset that repeats the data of the admin mockup (stage 26, PR 646).
 // It lives in its OWN organization so it never touches the working data or the
@@ -271,6 +271,7 @@ export async function seedMockupDemo(prisma) {
   await prisma.workSubmission.createMany({ data: workRows(data, demoId, org, admin), skipDuplicates: true });
   await prisma.progress.createMany({ data: progressRows(data, demoId, org), skipDuplicates: true });
   await prisma.notification.createMany({ data: adminNotifications(data, demoId, org, admin), skipDuplicates: true });
+  await prisma.escalationRule.createMany({ data: escalationRules(data, demoId, org, admin), skipDuplicates: true });
 
   // Tests: one single-choice question each, then attempts
   await prisma.assessment.createMany({

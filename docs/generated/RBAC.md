@@ -97,8 +97,8 @@ Permissions owner: `apps/api/src/modules/auth/roles.ts` (`rolePolicies`). Role e
 | `membershipsCreate` | `admin` |
 | `membershipsDelete` | `admin` |
 | `membershipsRead` | `admin`, `manager` |
-| `notificationsRead` | `admin`, `manager`, `instructor`, `learner` |
-| `notificationsWrite` | `admin`, `manager`, `instructor`, `learner` |
+| `notificationsRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` |
+| `notificationsWrite` | `admin`, `manager`, `instructor`, `mentor`, `learner` |
 | `orgExternalReferencesRead` | `admin` |
 | `orgExternalReferencesWrite` | `admin` |
 | `organizationFeaturesRead` | `admin`, `manager`, `instructor`, `learner` |
@@ -133,6 +133,7 @@ Permissions owner: `apps/api/src/modules/auth/roles.ts` (`rolePolicies`). Role e
 | `workReview` | `admin`, `manager`, `instructor`, `mentor` |
 | `workSubmit` | `admin`, `manager`, `instructor`, `mentor`, `learner` |
 | `workplacesManage` | `admin` |
+| `workplacesRead` | `admin`, `manager`, `instructor`, `mentor` |
 | `workplacesResolve` | `admin`, `manager`, `instructor`, `mentor`, `learner` |
 
 ## Permission catalog (custom roles)
@@ -147,12 +148,12 @@ Owner: `packages/shared/src/permission-catalog.ts`; the route table is `apps/api
 | `checklist.free.start` | checklists | `own` | yes | - | `checklistsStartFree` | `admin`, `manager`, `instructor`, `mentor`, `learner` | 3 |
 | `checklist.assign` | checklists | `team`, `department`, `organization` | yes | `checklist.instance.read` | `checklistInstancesCreate` | `admin`, `manager`, `instructor` | 2 |
 | `checklist.instance.read` | checklists | `own`, `team`, `department`, `organization` | yes | - | `checklistInstancesRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` | 15 |
-| `checklist.answer.write` | checklists | `own`, `team`, `department`, `organization` | yes | `checklist.instance.read` | `checklistItemResultsWrite` | `admin`, `manager`, `instructor`, `learner` | 11 |
+| `checklist.answer.write` | checklists | `own`, `team`, `department`, `organization` | yes | `checklist.instance.read` | `checklistItemResultsWrite` | `admin`, `manager`, `instructor`, `learner` | 13 |
 | `checklist.session.read` | checklists | `own`, `assigned`, `team`, `department`, `organization` | yes | - | `checklistSessionsRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` | 8 |
 | `checklist.session.manage` | checklists | `assigned`, `team`, `department`, `organization` | yes | `checklist.session.read` | `checklistSessionsManage` | `admin`, `manager`, `instructor`, `mentor` | 9 |
 | `checklist.session.create.own` | checklists | `own` | yes | `checklist.session.read` | `checklistSessionsCreateOwn` | `instructor` | 3 |
 | `checklist.session.import` | checklists | `team`, `department`, `organization` | yes | `checklist.session.manage` | `checklistSessionsImport` | `admin`, `manager`, `instructor`, `mentor` | 2 |
-| `checklist.session.conduct` | checklists | `own`, `assigned` | yes | `checklist.library.read` | `checklistSessionsRunOwn` | `admin`, `manager`, `instructor`, `mentor`, `learner` | 18 |
+| `checklist.session.conduct` | checklists | `own`, `assigned` | yes | `checklist.library.read` | `checklistSessionsRunOwn` | `admin`, `manager`, `instructor`, `mentor`, `learner` | 19 |
 | `checklist.analytics.read` | checklists | `team`, `department`, `organization` | yes | `checklist.session.read` | `checklistManagerAnalyticsRead` | `admin`, `manager`, `instructor`, `mentor` | 13 |
 | `checklist.workplace.read` | checklists | `organization` | yes | - | `checklistWorkplaceSettingsRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` | 1 |
 | `checklist.workplace.write` | checklists | `organization` | yes | `checklist.workplace.read` | `checklistWorkplaceSettingsWrite` | `admin`, `manager`, `instructor`, `mentor` | 1 |

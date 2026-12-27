@@ -511,6 +511,7 @@ model Organization {
   checklistScoreRevisions    ChecklistScoreRevision[]
   checklistSessionReminders  ChecklistSessionReminder[]
   checklistLocationCaptures  ChecklistLocationCapture[]
+  checklistInstanceLocations  ChecklistInstanceLocation[]
   checklistScales            ChecklistScale[]
   checklistAnswerSets        ChecklistAnswerSet[]
   checklistScaleLevels       ChecklistScaleLevel[]
@@ -542,6 +543,7 @@ model Organization {
   checklistAnalyticsFilterSets ChecklistAnalyticsFilterSet[]
   checklistAnalyticsDashboardLayouts ChecklistAnalyticsDashboardLayout[]
   workSubmissions             WorkSubmission[]
+  undoEntries                        UndoEntry[]
 
   @@index([accountId])
   @@map("organizations")
@@ -659,6 +661,7 @@ model User {
   checklistSessionEvents     ChecklistSessionEvent[]    @relation("ChecklistSessionEventActor")
   checklistScoreRevisions    ChecklistScoreRevision[]   @relation("ChecklistScoreRevisionActor")
   checklistLocationCaptures  ChecklistLocationCapture[] @relation("ChecklistLocationCaptureActor")
+  checklistInstanceLocations  ChecklistInstanceLocation[]  @relation("ChecklistInstanceLocationActor")
   checklistScalesCreated     ChecklistScale[]           @relation("ChecklistScaleCreatedBy")
   checklistAnswerSetsCreated ChecklistAnswerSet[]       @relation("ChecklistAnswerSetCreatedBy")
   orgStructureEvents         OrgStructureEvent[]        @relation("OrgStructureEventActor")
@@ -1321,6 +1324,8 @@ model Assignment {
   source             String           @default("manual")
   /// Stage 28.5: the share of the course recorded by hand for one person (0-100); null = only the lessons count.
   progressPercent    Int?             @map("progress_percent")
+  /// Stage 28.7: the «deadline is near» reminder for the current due date was sent.
+  dueSoonNotifiedAt  DateTime?             @map("due_soon_notified_at") @db.Timestamptz
   createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz
   updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt          DateTime?        @map("deleted_at") @db.Timestamptz
@@ -2045,6 +2050,7 @@ model ChecklistInstance {
   results            ChecklistItemResult[]
   voiceNotes         ChecklistVoiceNote[]
   events             ChecklistInstanceEvent[]
+  place              ChecklistInstanceLocation?
   session            ChecklistSession?
   scoreRevisions     ChecklistScoreRevision[]
 
@@ -2332,6 +2338,25 @@ model ChecklistLocationCapture {
   @@unique([sessionId, capturePoint])
   @@index([organizationId])
   @@map("checklist_location_captures")
+}
+
+/// Stage 28.7: the place of a self-filled check (a check run by a session keeps its places in the captures above).
+model ChecklistInstanceLocation {
+  id             String                         @id @default(uuid()) @db.Uuid
+  organizationId String                         @map("organization_id") @db.Uuid
+  instanceId     String                         @unique @map("instance_id") @db.Uuid
+  status         ChecklistLocationCaptureStatus
+  latitude       Float?
+  longitude      Float?
+  accuracyMeters Float?                         @map("accuracy_meters")
+  capturedBy     String?                        @map("captured_by") @db.Uuid
+  capturedAt     DateTime                       @default(now()) @map("captured_at") @db.Timestamptz
+  organization   Organization                   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  instance       ChecklistInstance              @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+  actor          User?                          @relation("ChecklistInstanceLocationActor", fields: [capturedBy], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, capturedAt])
+  @@map("checklist_instance_locations")
 }
 
 /// Tenant-scoped, reusable evaluation scale. Coexists with Checklist.scaleLevels (the existing
@@ -2735,11 +2760,14 @@ model Notification {
   link           String?
   readAt         DateTime?    @map("read_at") @db.Timestamptz
   createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  /// Stage 28.7: when the worker took the notice to send it by e-mail and Telegram.
+  dispatchedAt   DateTime?    @map("dispatched_at") @db.Timestamptz
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, userId, createdAt, id])
   @@index([userId, readAt])
+  @@index([dispatchedAt, createdAt])
   @@map("notifications")
 }
 
@@ -3489,7 +3517,7 @@ model ReportSchedule {
   name           String
   kind           String
   config         Json
-  /// `daily`, `weekly` (Monday) or `monthly` (the 1st); always at 09:00 UTC.
+  /// `daily`, `weekly` (Monday) or `monthly` (the 1st); at 09:00 of the time zone of the owner.
   frequency      String
   /// `csv`, `xlsx` or `pdf`: the format of the file.
   format         String       @default("xlsx")
@@ -3757,13 +3785,15 @@ model Workplace {
   organizationId String        @map("organization_id") @db.Uuid
   name           String
   departmentId   String?       @map("department_id") @db.Uuid
-  /// `checklist`, `course` or `longread`.
+  /// `checklist`, `course`, `material` or `longread`.
   kind           String
   targetId       String        @map("target_id") @db.Uuid
   /// Random part of the address printed in the QR code; the only secret-free way to find the row.
   token          String        @unique
   latitude       Float?
   longitude      Float?
+  /// A place of the check map that needs no code: it is not shown among the QR codes.
+  mapOnly        Boolean       @default(false) @map("map_only")
   createdById    String?       @map("created_by_id") @db.Uuid
   createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz
@@ -3796,4 +3826,18 @@ model AccountIdentity {
 
   @@index([accountId])
   @@map("account_identities")
+}
+
+/// «Отменить» after a deletion: the rows the deletion changed, as they were, kept for a few minutes.
+model UndoEntry {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  payload        Json
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@map("undo_entries")
 }

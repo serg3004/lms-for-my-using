@@ -424,9 +424,9 @@
     },
     "workplaces": {
       "title": "Workplace QR codes",
-      "eyebrow": "Workplaces",
+      "eyebrow": "Management",
       "subtitle": "Codes that open a checklist, a course or an instruction at the workplace.",
-      "lead": "Stick a code at the workplace: the employee points the camera and at once opens the right checklist, course or instruction.",
+      "lead": "Stick the code on the workplace: the employee scans it and instantly opens the right checklist, course or instruction.",
       "printButton": "Sheet for printing",
       "newButton": "New code",
       "emptyTitle": "There are no workplace codes yet",
@@ -435,7 +435,7 @@
       "edit": "Edit",
       "delete": "Delete",
       "deleteLabel": "Delete the code: {{name}}",
-      "deleteTitle": "Delete the code?",
+      "deleteTitle": "Delete this QR?",
       "deleteMessage": "The sticker with this code will stop working.",
       "deleteError": "Unable to delete the code.",
       "loading": "Loading the codes…",
@@ -445,11 +445,13 @@
       "kind": {
         "checklist": "Checklist",
         "course": "Course",
+        "material": "Material",
         "longread": "Instruction (longread)"
       },
       "open": {
         "checklist": "Start the check",
         "course": "Open the course",
+        "material": "Open material",
         "longread": "Open the instruction"
       },
       "choicesError": "Unable to load the lists.",
@@ -468,6 +470,9 @@
       "longitude": "Longitude",
       "useMyPlace": "Take my place",
       "pointHint": "With a point, the check map shows how far from this place a check was made.",
+      "mapOnly": "Only a point of the map, no QR code is needed",
+      "mapOnlyError": "A point of the map needs a checklist and both numbers of the place.",
+      "mapPoints": "Points of the check map without a code ({{n}})",
       "nameError": "Enter the name of the workplace.",
       "targetError": "Choose what the code opens.",
       "pointError": "Type both numbers of the point, or leave both empty.",
@@ -476,11 +481,12 @@
       "noGeolocation": "This browser cannot tell where you are.",
       "geolocationDenied": "Could not get your position. Allow the location or type the numbers.",
       "scanTitle": "How the employee sees it",
-      "scanHint": "The employee points the camera at the code and the right screen opens at once. After signing in, if needed.",
+      "scanHint": "The employee points the camera at the code and the right screen opens at once. No need to find the section manually.",
       "download": "Download PNG",
       "downloadError": "Unable to create the picture.",
       "printTitle": "Sheet for printing",
-      "printHint": "All the codes on one sheet. Press «Print» and choose a printer or «Save as PDF».",
+      "printHint": "All codes on one sheet. Save the page as PDF in the browser and print it.",
+      "printEmpty": "No codes yet.",
       "copyLinks": "Copy links",
       "copied": "Links copied.",
       "copyError": "Unable to copy the links.",
@@ -491,6 +497,7 @@
         "notFound": "This code does not work: it was deleted, or it belongs to another organization.",
         "error": "Unable to read the code. Try again.",
         "startError": "Unable to start this checklist here. It may need an assignment.",
+        "materialError": "Unable to open this material.",
         "home": "To the home page"
       }
     },
@@ -522,7 +529,8 @@
         "wa": "WhatsApp",
         "sms": "SMS",
         "app": "In the app"
-      }
+      },
+      "channelsAbout": "How the channels work"
     },
     "escalation": {
       "eyebrow": "Settings",
@@ -557,9 +565,18 @@
       },
       "after": {
         "now": "at once",
-        "days": "{{n}} days",
-        "minutes": "{{n}} minutes",
-        "certDays": "{{n}} days before the end"
+        "days_one": "{{count}} day",
+        "days_few": "{{count}} days",
+        "days_many": "{{count}} days",
+        "days_other": "{{count}} days",
+        "minutes_one": "{{count}} minute",
+        "minutes_few": "{{count}} minutes",
+        "minutes_many": "{{count}} minutes",
+        "minutes_other": "{{count}} minutes",
+        "certDays_one": "{{count}} day before the date",
+        "certDays_few": "{{count}} days before the date",
+        "certDays_many": "{{count}} days before the date",
+        "certDays_other": "{{count}} days before the date"
       },
       "delete": "Delete",
       "deleteTitle": "Delete the rule?",
@@ -603,15 +620,13 @@
       "rulesEmpty": "There are no rules yet. Press «New rule».",
       "newTitle": "New escalation rule",
       "fieldEvent": "Event",
-      "fieldDelayBefore": "Days before the end",
-      "fieldDelayDays": "After (days)",
-      "fieldDelayMinutes": "After (minutes)",
       "delayHint": "0 means at once.",
       "fieldTo": "To",
       "fieldHow": "How",
       "create": "Create",
       "createError": "Unable to create the rule. Try again.",
-      "delayError": "Enter a whole number from 0."
+      "delayError": "Enter a whole number from 0.",
+      "fieldDelay": "After (minutes or days, by the event)"
     },
     "reportsPage": {
       "actions": "Actions",
@@ -783,6 +798,8 @@
       "perPage": "{{n}} per page",
       "prevPage": "Previous",
       "nextPage": "Next",
+      "showFailed": "Show the “Failed” column",
+      "hideFailed": "Hide the “Failed” column",
       "columnsTitle": "Table columns",
       "done": "Done",
       "make": "Generate",
@@ -1013,7 +1030,7 @@
       },
       "summary": {
         "title": "Learning report",
-        "lead": "Summary as of {{date}}. Copy the table and paste it into Excel or Google Sheets.",
+        "lead": "Summary as of {{date}}. To keep it as a file, copy the table with the button below and paste it into Excel or Google Sheets.",
         "metric": "Measure",
         "value": "Value",
         "users": "Users",
@@ -5514,6 +5531,10 @@
         "title": "Course due date changed",
         "message": "New due date of the course “{{courseTitle}}”: {{dueDate}}."
       },
+      "assignment_due_soon": {
+        "title": "Course deadline is near",
+        "message": "The course “{{courseTitle}}” is due on {{dueDate}}."
+      },
       "assignment_reminder": {
         "title": "Course reminder",
         "message": "A reminder about the course “{{courseTitle}}”: it is time to complete it."
@@ -5575,8 +5596,8 @@
         "message": "The course \"{{courseTitle}}\" has been assigned to you."
       },
       "work_submitted": {
-        "title": "Work to review",
-        "message": "{{learnerName}}: work for the course \"{{courseTitle}}\" is waiting for review."
+        "title": "New work to review",
+        "message": "{{courseTitle}}"
       },
       "work_accepted": {
         "title": "Work accepted",
@@ -5585,6 +5606,25 @@
       "work_returned": {
         "title": "Work sent back",
         "message": "Your work for the course \"{{courseTitle}}\" was sent back for rework."
+      },
+      "assignments_overdue": {
+        "title": "Assignments are overdue",
+        "message": "{{department}}"
+      },
+      "course_completed": {
+        "title": "{{name}} finished a course",
+        "message": "{{courseTitle}}"
+      },
+      "invitation_accepted": {
+        "title": "Invitation accepted",
+        "message": "{{name}}"
+      },
+      "login_locked": {
+        "title_one": "{{count}} failed sign-in",
+        "title_few": "{{count}} failed sign-ins",
+        "title_many": "{{count}} failed sign-ins",
+        "title_other": "{{count}} failed sign-ins",
+        "message": "The account is locked for {{minutes}} min."
       }
     },
     "centerTitle": "Notification Center",
@@ -5740,6 +5780,8 @@
     "finishRemaining": "Left to answer: {{count}}",
     "finishConfirm": "After finishing, the answers cannot be changed.",
     "finishConfirmReview": "The answers will go to your instructor and cannot be changed afterwards.",
+    "placeRequired": "The check cannot be finished without the place. Allow the location in the browser and try again.",
+    "sitePhotoRequired": "The check cannot be finished without a photo made on the spot. Attach a photo to any criterion and try again.",
     "finishError": "Unable to finish the check.",
     "finishCancel": "Cancel",
     "instanceReport": {
@@ -8510,6 +8552,7 @@
       "btnCreate": "Create the task",
       "btnSave": "Save changes",
       "created": "The task is created",
+      "bulkFailed": "Could not change: {{count}}",
       "updated": "The task is updated",
       "duplicated": "The task is duplicated",
       "deleted": "The task is deleted",
