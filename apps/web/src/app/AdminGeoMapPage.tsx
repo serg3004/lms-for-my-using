@@ -109,7 +109,7 @@ export function GeoMapContent() {
   const { rules, truncated } = map.state.data;
 
   return (
-    <div className="an-page">
+    <div className="an-page gm-page">
       <div className="gm-bar">
         <FilterBar lang={lang} onChange={(patch) => { setKept((current) => ({ ...current, ...patch, days: String(patch.days ?? current.days) })); setSelected(''); }} points={all} value={filters} />
         <div className="an-actions">

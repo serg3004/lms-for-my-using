@@ -111,10 +111,10 @@
 .an-views button { min-height: 30px; padding: 0 10px; border: 0; background: none; color: inherit; font: inherit; font-size: 0.84rem; cursor: pointer; }
 .an-progress { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); align-items: center; }
 .an-ring { display: flex; align-items: center; gap: 14px; min-width: 0; }
-.an-ring svg { flex: none; width: 92px; height: 92px; }
-.an-ring circle { fill: none; stroke-width: 10; }
+.an-ring svg { flex: 1 1 100%; width: 100%; min-width: 0; height: 92px; }
+.an-ring circle { fill: none; stroke-width: 8; }
 .an-ring__track { stroke: var(--color-surface-muted); }
-.an-ring text { fill: var(--color-text); font-size: 20px; font-weight: 800; }
+.an-ring text { fill: var(--color-text); font-size: 15.2px; font-weight: 800; }
 .an-ring div { display: grid; }
 .an-ring small, .an-ring-tile small { color: var(--color-text); font-size: 11.67px; line-height: 17.5px; }
 .an-ring-tile { display: grid; padding-left: 12px; border-left: 3px solid var(--color-border-strong); gap: 4px; }
@@ -184,6 +184,8 @@
 .an-ok svg { flex: none; color: var(--color-success); }
 .gm-kpi svg { color: var(--color-primary); }
 .gm-kpi--bad svg { color: var(--color-danger); }
+/* On a phone the last word of the lead goes to the third line, as in the reference, whatever the machine's font rendering. */
+@media (max-width: 600px) { .admin-topbar:has(+ .gm-page) p:last-child { padding-right: 4px; } }
 .an-toggle small { color: var(--color-text-muted); }
 .gm-bar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .gm-cities circle { fill: var(--color-text-muted); }
@@ -219,7 +221,7 @@
 .an-page > .an-tabs, .an-page > .an-toolbar, .an-page > .an-progress { margin-bottom: 14px; }
 .an-card.an-toolbar { gap: 10px; padding: 12px 14px; border-color: var(--color-border); border-radius: 18px; }
 .an-toolbar .filter-chips, .an-toolbar .an-actions { gap: 10px; }
-.an-toolbar .an-icon { width: 50px; height: 36px; border-color: var(--color-border-strong); border-radius: 12px; color: var(--color-text); box-shadow: var(--shadow-button); }
+.an-toolbar .an-icon { width: 50px; height: 36px; border-color: var(--color-border-strong); border-radius: 12px; color: var(--color-text); }
 .an-toolbar .an-icon svg { width: 18px; height: 18px; }
 .an-toolbar .filter-chips__name { color: var(--color-text); }
 .an-card.an-progress { grid-template-columns: minmax(0, 1.3fr) repeat(5, minmax(0, 1fr)); gap: 12px; padding: 18px 20px; border-color: var(--color-border); border-radius: 18px; }
@@ -240,7 +242,7 @@
 :root[data-theme='contrast'] :is(.an-toolbar, .an-progress, .an-progress-table) { border-color: var(--color-card-border); }
 @media (max-width: 900px) {
   .an-card.an-progress { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .an-ring { grid-column: 1 / -1; justify-content: center; }
+  .an-ring { grid-column: 1 / -1; }
 }
 @media (max-width: 600px) { .an-toolbar .an-actions { justify-content: flex-start; } }
 @media (min-width: 376px) { .an-toolbar .ds-button { min-height: 0; } }

@@ -13,15 +13,15 @@ type Props = {
 /** The ring «Обученность» and the five numbers beside it. */
 export function ProgressKpi({ kpi, failed }: Props) {
   const { t } = useTranslation();
-  const length = 2 * Math.PI * 40;
+  const length = 2 * Math.PI * 42;
   const tone = kpi.percent >= 70 ? 'success' : kpi.percent >= 40 ? 'warning' : 'danger';
   return (
     <section className="an-card an-progress">
       <div className="an-ring">
-        <svg aria-label={`${t('admin.reportsPage.trained')}: ${kpi.percent}%`} role="img" viewBox="0 0 100 100">
-          <circle className="an-ring__track" cx="50" cy="50" r="40" />
-          <circle cx="50" cy="50" r="40" stroke={`var(--color-${tone})`} strokeDasharray={`${(kpi.percent / 100) * length} ${length}`} transform="rotate(-90 50 50)" />
-          <text dominantBaseline="central" textAnchor="middle" x="50" y="50">{kpi.percent}%</text>
+        <svg aria-label={`${t('admin.reportsPage.trained')}: ${kpi.percent}%`} role="img" viewBox="0 0 92 92">
+          <circle className="an-ring__track" cx="46" cy="46" r="42" />
+          <circle cx="46" cy="46" r="42" stroke={`var(--color-${tone})`} strokeDasharray={`${(kpi.percent / 100) * length} ${length}`} strokeLinecap="round" transform="rotate(-90 46 46)" />
+          <text dominantBaseline="central" textAnchor="middle" x="46" y="46">{kpi.percent}%</text>
         </svg>
         <div><b>{t('admin.reportsPage.trained')}</b><small>{t('admin.reportsPage.assignmentCount', { count: kpi.assigned })}</small></div>
       </div>
