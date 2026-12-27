@@ -40,6 +40,7 @@ import { StandaloneMaterialGuard } from './standalone-material.guard.js';
 import { MaterialMalwareScanService } from './material-malware-scan.service.js';
 import { MaterialMultipartUploadService } from './material-multipart-upload.service.js';
 import { completeMultipartUploadSchema, initiateMultipartUploadSchema } from './multipart-upload.schemas.js';
+import { Undoable, type KeepsFiles } from '../undo/public.js';
 
 @Controller()
 @UseGuards(AuthGuard, RolesGuard, CourseAccessGuard, StandaloneMaterialGuard)
@@ -114,6 +115,7 @@ export class CourseMaterialsController {
     return this.courseMaterialsService.connectMaterial(courseId, user.organizationId, user, input.materialId, input.lessonId ?? null);
   }
 
+  @Undoable('materialConnection')
   @Delete('courses/:courseId/materials/:materialId/connection')
   @Roles(...rolePolicies.courseMaterialsCreate)
   @CourseScope('param', 'courseId')
@@ -225,14 +227,18 @@ export class CourseMaterialsController {
     return this.courseMaterialsService.updateCourseMaterial(materialId, request.currentUser!.organizationId, input);
   }
 
+  @Undoable('material')
   @Delete('materials/:id')
   @Roles(...rolePolicies.courseMaterialsCreate)
   @CourseScope('param', 'id', 'material')
-  async deleteCourseMaterial(@Param('id') materialId: string, @Req() request: AuthenticatedRequest) {
+  async deleteCourseMaterial(@Param('id') materialId: string, @Req() request: AuthenticatedRequest & KeepsFiles) {
     const organizationId = request.currentUser!.organizationId;
     const material = await this.courseMaterialsService.getMaterialStorageReference(materialId, organizationId);
-    if (material.objectKey) await this.uploadService.deleteObject(material.objectKey);
-    if (material.quarantineKey) await this.uploadService.deleteObject(material.quarantineKey);
+    // While «Отменить» is possible the files stay; they are erased when it no longer is.
+    if (!request.undoKeepsFiles) {
+      if (material.objectKey) await this.uploadService.deleteObject(material.objectKey);
+      if (material.quarantineKey) await this.uploadService.deleteObject(material.quarantineKey);
+    }
     return this.courseMaterialsService.deleteCourseMaterial(materialId, organizationId);
   }
 }

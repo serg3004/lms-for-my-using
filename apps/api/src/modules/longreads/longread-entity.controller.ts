@@ -21,7 +21,7 @@ import { LongreadsService } from './longreads.service.js';
 import { previewCheck } from './longread-preview-check.js';
 import { longreadPositionSchema, longreadPreviewQuerySchema, longreadReaderQuerySchema, saveLongreadSchema } from './longreads.schemas.js';
 import { ObjectAccessGuard, ObjectAccessList, ObjectAccessListInterceptor, ObjectAccessScope } from '../object-access/public.js';
-
+import { Undoable } from '../undo/public.js';
 const revisionSchema = z.object({ revision: z.number().int().min(1) }).strict();
 const titleSchema = z.object({ title: z.string().trim().min(1).max(200) }).strict();
 /** PR 598: `templateId` starts the longread from a template (a ready-made `builtin:…` one or one of the organization); `language` picks the text of a ready-made template. */
@@ -83,7 +83,7 @@ export class LongreadEntityController {
     return this.templates.list(req.currentUser!, templateQuerySchema.parse(query).language ?? 'ru');
   }
 
-  @Delete('templates/:templateId')
+  @Undoable('longreadTemplate') @Delete('templates/:templateId')
   @Roles(...rolePolicies.lessonsCreate)
   removeTemplate(@Param('templateId', ParseUUIDPipe) templateId: string, @Req() req: AuthenticatedRequest) {
     return this.templates.remove(req.currentUser!, templateId);
@@ -128,7 +128,7 @@ export class LongreadEntityController {
   }
 
   /** PR 593: deleting needs the longread to be out of every course first (take it out with «Disconnect from course»). */
-  @Delete(':id')
+  @Undoable('longread') @Delete(':id')
   @Roles(...rolePolicies.lessonsCreate)
   @UseGuards(ObjectAccessGuard)
   @ObjectAccessScope('longread', 'id', 'edit')
@@ -137,7 +137,7 @@ export class LongreadEntityController {
   }
 
   /** PR 637: the archive of the library. Nothing is deleted: the longread, its files and what people did stay. */
-  @Post(':id/archive')
+  @Undoable('longreadArchive') @Post(':id/archive')
   @Roles(...rolePolicies.lessonsCreate)
   @UseGuards(ObjectAccessGuard)
   @ObjectAccessScope('longread', 'id', 'edit')
@@ -161,7 +161,7 @@ export class LongreadEntityController {
     return this.entities.attach(id, req.currentUser!, attachSchema.parse(body));
   }
 
-  @Delete(':id/placements/:placementId')
+  @Undoable('longreadPlacement') @Delete(':id/placements/:placementId')
   @Roles(...rolePolicies.lessonsCreate)
   @UseGuards(ObjectAccessGuard)
   @ObjectAccessScope('longread', 'id', 'edit')

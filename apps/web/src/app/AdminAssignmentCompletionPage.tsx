@@ -19,6 +19,7 @@ import { exportRows } from './admin-assignments/exportRows.js';
 import { EMPTY_ASSIGNMENT_FILTERS, assigneeLabel, dayKey, describeAssignments, filterAssignmentRows, findCourseTitle, type AssignmentRow } from './admin-assignments/model.js';
 import { useAssignmentActions, type AssignmentActions } from './admin-assignments/useAssignmentActions.js';
 import { useAssignmentsData, type AssignmentsData } from './admin-assignments/useAssignmentsData.js';
+import { useUrlFilters, useUrlState } from '../shared/urlState.js';
 
 type BodyProps = { data: AssignmentsData; actions: AssignmentActions; reload: () => Promise<void> };
 
@@ -40,8 +41,8 @@ function AssignmentsBody({ data, actions, reload }: BodyProps) {
   const rights = useRights();
   const library = useLibraryFolders('assignment');
   const folders = useRef<FolderLibraryActions>(null);
-  const [filters, setFilters] = useState(EMPTY_ASSIGNMENT_FILTERS);
-  const [view, setView] = useState<AssignmentsViewKind>('list');
+  const [filters, setFilters] = useUrlFilters(EMPTY_ASSIGNMENT_FILTERS, '', 'query');
+  const [view, setView] = useUrlState<AssignmentsViewKind>('view', 'list');
   const windows = useAssignmentWindows(rights.assign);
   const { nameOf, labels } = useNames(data);
   const [now] = useState(() => Date.now());

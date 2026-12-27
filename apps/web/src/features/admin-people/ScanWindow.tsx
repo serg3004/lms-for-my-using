@@ -7,7 +7,7 @@ import { markEmployeeCardChecked, openEmployeeCard } from '../../shared/api/empl
 import { Button, Input } from '../../shared/ui.js';
 import { WindowFrame } from '../../shared/windowFrame.js';
 
-export type ScanMark = { name: string; at: string };
+export type ScanMark = { userId: string; name: string };
 
 /**
  * Stage 28.4: «Сканировать QR» on the page «Бейдж и QR». The code is read from the camera (or typed, or put in by a scanner);
@@ -29,8 +29,8 @@ export function ScanWindow({ onClose, onMark }: { onClose: () => void; onMark: (
     setProblem(null);
     try {
       const card = await openEmployeeCard(token);
-      await markEmployeeCardChecked(token);
-      onMark({ name: card.subject.name, at: new Date().toISOString() });
+      const { userId } = await markEmployeeCardChecked(token);
+      onMark({ userId, name: card.subject.name });
       setTyped('');
     } catch {
       setProblem(t('people.badge.scanFailed'));

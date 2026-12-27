@@ -152,7 +152,7 @@ export class AssignmentsService {
 
     const updated = await this.prisma.assignment.update({
       where: { id: assignmentId, organizationId: actor.organizationId },
-      data: { dueAt },
+      data: { dueAt, ...(dueAt?.getTime() === assignment.dueAt?.getTime() ? {} : { dueSoonNotifiedAt: null }) }, // a new date gets its own «deadline is near» reminder
       select: assignmentSelect,
     });
     await this.auditLog.record({

@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 import { getCurrentUser, listCourseSummaries, type CurrentUser, type InstructorCourseSummary } from '../shared/apiClient.js';
 import { InstructorPageLayout } from '../shared/instructorLayout.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
+import { useUrlState } from '../shared/urlState.js';
 
 type InstructorCoursesData = { user: CurrentUser; courses: InstructorCourseSummary[] };
 
@@ -24,8 +25,8 @@ const COLORS = {
 
 export function InstructorCoursesPage() {
   const { t, i18n } = useTranslation();
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [search, setSearch] = useUrlState('q', '');
+  const [statusFilter, setStatusFilter] = useUrlState<StatusFilter>('status', 'all');
 
   const { state } = useAsyncData<InstructorCoursesData>(
     async () => {

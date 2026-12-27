@@ -82,8 +82,9 @@ describe('AdminLongreadsPage (PR 550)', () => {
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'safe');
       input.dispatchEvent(new Event('input', { bubbles: true }));
-      await vi.advanceTimersByTimeAsync(400);
     });
+    // The typed text reaches the address first; the debounce starts from there.
+    await act(async () => { await vi.advanceTimersByTimeAsync(400); });
     vi.useRealTimers();
     await act(async () => { await Promise.resolve(); });
     expect(api.listLongreads).toHaveBeenLastCalledWith(expect.objectContaining({ search: 'safe' }), expect.anything());

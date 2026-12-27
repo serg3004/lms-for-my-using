@@ -13,6 +13,7 @@ function harness() {
     notification: { findFirst: jest.fn(async () => ({ type: 'checklist_session_completed', userId: 'learner', data: { sessionId: 'session' }, link: '/learn/checklists?sessionId=session' })) },
     checklistSession: { findFirst: jest.fn(async () => ({ id: 'session' })) },
     user: { findFirst: jest.fn(async () => ({ locale: 'en', email: 'learner@example.invalid' })) },
+    notificationPreference: { findMany: jest.fn(async () => []) },
   };
   return { prisma, delivery: new ChecklistSessionReminderDelivery(prisma as unknown as PrismaService) };
 }
@@ -124,6 +125,7 @@ describe('instance transfer delivery (PR 477)', () => {
       notification: { findFirst: jest.fn(async () => ({ userId: 'colleague', data: { instanceId }, link: `/learn/checklists?open=${instanceId}` })) },
       checklistInstance: { findFirst: jest.fn(async () => ({ id: instanceId })) },
       user: { findFirst: jest.fn(async () => ({ locale: 'kk', email: 'colleague@example.invalid' })) },
+      notificationPreference: { findMany: jest.fn(async () => []) },
     };
     return { prisma, delivery: new ChecklistSessionReminderDelivery(prisma as unknown as PrismaService) };
   }

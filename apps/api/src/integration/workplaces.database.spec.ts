@@ -62,6 +62,7 @@ describe('workplace QR codes and the check map (PostgreSQL, stage 27.18)', () =>
       await prisma.checklist.deleteMany({ where });
       await prisma.checklistFolder.deleteMany({ where });
       await prisma.course.deleteMany({ where });
+      await prisma.courseMaterial.deleteMany({ where });
       await prisma.department.deleteMany({ where });
       await prisma.user.deleteMany({ where });
       await prisma.organization.deleteMany({ where: { id: { in: [org, foreign].filter(Boolean) } } });
@@ -101,6 +102,26 @@ describe('workplace QR codes and the check map (PostgreSQL, stage 27.18)', () =>
     await prisma.course.update({ where: { id: courseId }, data: { deletedAt: new Date() } });
     await expect(service.resolve(org, place.token)).rejects.toBeInstanceOf(NotFoundException);
     await prisma.course.update({ where: { id: courseId }, data: { deletedAt: null } });
+    await service.remove(org, admin, place.id);
+  });
+
+  it('opens a material of the library and forgets it once it is archived', async () => {
+    const material = await prisma.courseMaterial.create({ data: { organizationId: org, title: 'Положение о безопасности', slug: randomUUID() } });
+    const place = await service.create(org, admin, { name: 'Колл-центр', kind: 'material', targetId: material.id } as never);
+    expect(await service.resolve(org, place.token)).toMatchObject({ kind: 'material', targetId: material.id, targetTitle: 'Положение о безопасности' });
+    await prisma.courseMaterial.update({ where: { id: material.id }, data: { status: 'archived' } });
+    await expect(service.resolve(org, place.token)).rejects.toBeInstanceOf(NotFoundException);
+    await service.remove(org, admin, place.id);
+  });
+
+  it('keeps a place of the map without a code: it needs a point and a checklist and does not open', async () => {
+    await expect(service.create(org, admin, { name: 'Без точки', kind: 'checklist', targetId: checklistId, mapOnly: true } as never)).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.create(org, admin, { name: 'Курс', kind: 'course', targetId: courseId, latitude: 43.2, longitude: 76.9, mapOnly: true } as never)).rejects.toBeInstanceOf(BadRequestException);
+    const place = await service.create(org, admin, { name: 'Склад', kind: 'checklist', targetId: checklistId, latitude: 43.2, longitude: 76.9, mapOnly: true } as never);
+    expect(place.mapOnly).toBe(true);
+    await expect(service.resolve(org, place.token)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.update(org, admin, place.id, { latitude: null, longitude: null })).rejects.toBeInstanceOf(BadRequestException);
+    expect((await service.update(org, admin, place.id, { mapOnly: false })).mapOnly).toBe(false);
     await service.remove(org, admin, place.id);
   });
 

@@ -53,8 +53,8 @@ export function Donut({ items, label, unit = '' }: { items: Bar[]; label: string
           return circle;
         })}
         {unit === '' && <>
-          <text className="an-donut__total" textAnchor="middle" x="100" y="100">{total}</text>
-          <text className="an-donut__word" textAnchor="middle" x="100" y="120">{t('analytics.total')}</text>
+          <text className="an-donut__total" textAnchor="middle" x="100" y="96">{total}</text>
+          <text className="an-donut__word" textAnchor="middle" x="100" y="116">{t('analytics.total')}</text>
         </>}
       </svg>
       <ul>
@@ -71,23 +71,32 @@ export function Donut({ items, label, unit = '' }: { items: Bar[]; label: string
   );
 }
 
-/** A line over labelled points with the value of each point readable by a screen reader. */
-export function LineChart({ points, label, unit = '' }: { points: Array<{ key: string; label: string; value: number }>; label: string; unit?: string }) {
-  const width = 640;
-  const height = 200;
+/** A line over labelled points with the value of each point readable by a screen reader; the measures are those of the reference. */
+export function LineChart({ points, label, unit = '', height = 210 }: { points: Array<{ key: string; label: string; value: number }>; label: string; unit?: string; height?: number }) {
+  const width = 720;
+  const [left, right, above, below] = [40, 12, 14, 26];
   const max = Math.max(1, ...points.map((point) => point.value));
-  const step = points.length > 1 ? width / (points.length - 1) : width;
-  const at = (index: number, value: number) => `${Math.round(index * step)},${Math.round(height - (value / max) * (height - 16) - 8)}`;
-  const line = points.map((point, index) => at(index, point.value)).join(' ');
+  const round = max > 50 ? 10 : 2;
+  const top = Math.ceil((max * 1.1) / round) * round;
+  const x = (index: number) => (points.length > 1 ? left + (index / (points.length - 1)) * (width - left - right) : left);
+  const y = (value: number) => above + (1 - value / top) * (height - above - below);
+  const line = points.map((point, index) => `${index ? 'L' : 'M'}${x(index).toFixed(1)} ${y(point.value).toFixed(1)}`).join('');
   const every = Math.max(1, Math.ceil(points.length / 7));
   return (
     <figure className="an-line">
-      <svg aria-label={`${label}: ${points.map((point) => `${point.label} ${point.value}${unit}`).join(', ')}`} preserveAspectRatio="none" role="img" viewBox={`0 0 ${width} ${height}`}>
-        {[0.25, 0.5, 0.75].map((part) => <line className="an-line__grid" key={part} x1="0" x2={width} y1={height * part} y2={height * part} />)}
-        <polygon className="an-line__area" points={`0,${height} ${line} ${width},${height}`} />
-        <polyline className="an-line__stroke" points={line} vectorEffect="non-scaling-stroke" />
+      <svg aria-label={`${label}: ${points.map((point) => `${point.label} ${point.value}${unit}`).join(', ')}`} role="img" viewBox={`0 0 ${width} ${height}`}>
+        {[0, 1, 2, 3, 4].map((step) => (
+          <g key={step}>
+            <line className="an-line__grid" x1={left} x2={width - right} y1={y((top * step) / 4)} y2={y((top * step) / 4)} />
+            <text className="an-line__axis" dominantBaseline="central" textAnchor="end" x={left - 8} y={y((top * step) / 4)}>{Math.round((top * step) / 4)}</text>
+          </g>
+        ))}
+        {points.map((point, index) => (index % every === 0 || index === points.length - 1 ? <text className="an-line__axis" key={point.key} textAnchor="middle" x={x(index)} y={height - 6}>{point.label}</text> : null))}
+        {points.length > 0 && <>
+          <path className="an-line__area" d={`${line}L${x(points.length - 1)} ${height - below}L${x(0)} ${height - below}Z`} />
+          <path className="an-line__stroke" d={line} />
+        </>}
       </svg>
-      <figcaption aria-hidden="true">{points.filter((_, index) => index % every === 0).map((point) => <span key={point.key}>{point.label}</span>)}</figcaption>
     </figure>
   );
 }

@@ -36,14 +36,8 @@ export function SummaryReportWindow({ onClose }: { onClose: () => void }) {
     const text = [...totals, [], ...courses].map((row) => row.join('\t')).join('\n');
     Promise.resolve(navigator.clipboard?.writeText(text)).then(() => setNote(t('admin.home.summary.copied')), () => setNote(t('admin.home.summary.copyFailed')));
   };
-  const table = (rows: string[][]) => (
-    <TableWrap>
-      <table className="ds-data-table">
-        <thead><tr>{rows[0]?.map((cell) => <th key={cell} scope="col">{cell}</th>)}</tr></thead>
-        <tbody>{rows.slice(1).map((row, index) => <tr key={index}>{row.map((cell, column) => <td key={column}>{cell}</td>)}</tr>)}</tbody>
-      </table>
-    </TableWrap>
-  );
+  const head = (cells: string[] = []) => <tr>{cells.map((cell) => <th key={cell} scope="col">{cell}</th>)}</tr>;
+  const body = (rows: string[][]) => rows.slice(1).map((row) => <tr key={row[0]}>{row.map((cell, column) => <td key={column}>{cell}</td>)}</tr>);
   return (
     <WindowFrame
       footer={<>
@@ -55,10 +49,24 @@ export function SummaryReportWindow({ onClose }: { onClose: () => void }) {
       title={t('admin.home.summary.title')}
       wide
     >
-      <p>{t('admin.home.summary.lead', { date: formatDate(new Date(), i18n.language, { dateStyle: 'short' }) })}</p>
+      <p className="ds-msg an-lead">{t('admin.home.summary.lead', { date: formatDate(new Date(), i18n.language, { dateStyle: 'short' }) })}</p>
       {state.status === 'loading' && <PageState message={t('admin.home.summary.loading')} variant="loading" />}
       {(state.status === 'error' || state.status === 'unauthenticated') && <p className="an-error" role="alert">{state.message}</p>}
-      {data && <div className="an-framed">{table(totals)}{table(courses)}</div>}
+      {data && (
+        <div className="an-framed an-framed--card">
+          <TableWrap>
+            <table className="ds-data-table">
+              <thead>{head(totals[0])}</thead>
+              <tbody>
+                {body(totals)}
+                <tr className="an-gap"><td colSpan={4} /></tr>
+                {head(courses[0])}
+                {body(courses)}
+              </tbody>
+            </table>
+          </TableWrap>
+        </div>
+      )}
       {note && <p className="an-note" role="status">{note}</p>}
     </WindowFrame>
   );

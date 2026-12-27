@@ -1,65 +1,59 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import type { TFunction } from 'i18next';
 
-import { downloadQrPng } from '../admin-checklists/publicQr.js';
+import { getOrganization } from '../../shared/api/organizations.js';
 import { createWorkplace, updateWorkplace, WORKPLACE_KINDS, workplaceLink, type Workplace, type WorkplaceKind } from '../../shared/api/workplaces.js';
-import { Button, Dialog, PageState } from '../../shared/ui.js';
-import { WorkplaceQr } from './WorkplaceQr.js';
+import { LineIcon } from '../../shared/lineIcons.js';
+import { useOptionalSession } from '../../shared/session.js';
+import { Button } from '../../shared/ui.js';
+import { WindowFrame } from '../../shared/windowFrame.js';
+import { PointFields } from './PointFields.js';
+import { useOpenByCode } from './useOpenByCode.js';
 import { useWorkplaceChoices } from './useWorkplaceTargets.js';
+import { draftOf, draftProblemText, readDraft, type WorkplaceDraft } from './workplaceForm.js';
+import { WorkplaceQr } from './WorkplaceQr.js';
 
-const KIND_FALLBACK: Record<WorkplaceKind, string> = { checklist: 'Checklist', course: 'Course', longread: 'Instruction (longread)' };
+const KIND_FALLBACK: Record<WorkplaceKind, string> = { checklist: 'Checklist', course: 'Course', material: 'Material', longread: 'Instruction (longread)' };
 export const kindLabel = (t: TFunction, kind: WorkplaceKind) => t(`admin.workplaces.kind.${kind}`, KIND_FALLBACK[kind]);
-const OPEN_FALLBACK: Record<WorkplaceKind, string> = { checklist: 'Start the check', course: 'Open the course', longread: 'Open the instruction' };
+const OPEN_FALLBACK: Record<WorkplaceKind, string> = { checklist: 'Start the check', course: 'Open the course', material: 'Open the material', longread: 'Open the instruction' };
 export const openLabel = (t: TFunction, kind: WorkplaceKind) => t(`admin.workplaces.open.${kind}`, OPEN_FALLBACK[kind]);
+const KIND_ICON = { checklist: 'check', course: 'book', material: 'file', longread: 'file' } as const;
 
-/** Reads a coordinate typed by a person; an empty box is «none», anything else must be a number inside its range. */
-function readCoordinate(text: string, limit: number): { value: number | null; ok: boolean } {
-  const trimmed = text.trim().replace(',', '.');
-  if (trimmed === '') return { value: null, ok: true };
-  const value = Number(trimmed);
-  return Number.isFinite(value) && Math.abs(value) <= limit ? { value, ok: true } : { value: null, ok: false };
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return <label className="ds-lbl"><span>{label}</span>{children}</label>;
 }
 
 export function WorkplaceDialog({ workplace, onClose, onSaved }: { workplace: Workplace | null; onClose: () => void; onSaved: () => void }) {
   const { t } = useTranslation();
-  const id = useId();
+  const formId = useId();
   const choices = useWorkplaceChoices({ unauthenticated: t('admin.sessionExpired', 'Your session expired. Sign in again.'), error: t('admin.workplaces.choicesError', 'Unable to load the lists.') });
-  const [name, setName] = useState(workplace?.name ?? '');
-  const [departmentId, setDepartmentId] = useState(workplace?.departmentId ?? '');
-  const [kind, setKind] = useState<WorkplaceKind>(workplace?.kind ?? 'checklist');
-  const [targetId, setTargetId] = useState(workplace?.targetId ?? '');
-  const [latitude, setLatitude] = useState(workplace?.latitude == null ? '' : String(workplace.latitude));
-  const [longitude, setLongitude] = useState(workplace?.longitude == null ? '' : String(workplace.longitude));
+  const [draft, setDraft] = useState(() => draftOf(workplace));
+  const change = (patch: Partial<WorkplaceDraft>) => setDraft((current) => ({ ...current, ...patch }));
+  const [pointOpen, setPointOpen] = useState(workplace !== null && workplace.latitude !== null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const targets = choices.state.status === 'loaded' ? choices.state.data.targets[kind] : [];
+  const departments = choices.state.status === 'loaded' ? choices.state.data.departments : [];
+  const targets = choices.state.status === 'loaded' ? choices.state.data.targets[draft.kind] : [];
+  const department = draft.departmentId ?? departments[0]?.id ?? '';
   // The object follows the kind: a choice that does not belong to the new kind falls back to the first object.
-  const effectiveTarget = targets.some((item) => item.id === targetId) ? targetId : targets[0]?.id ?? '';
-
-  function here() {
-    if (!navigator.geolocation) { setError(t('admin.workplaces.noGeolocation', 'This browser cannot tell where you are.')); return; }
-    navigator.geolocation.getCurrentPosition(
-      (position) => { setLatitude(position.coords.latitude.toFixed(6)); setLongitude(position.coords.longitude.toFixed(6)); setError(null); },
-      () => setError(t('admin.workplaces.geolocationDenied', 'Could not get your position. Allow the location or type the numbers.')),
-      { enableHighAccuracy: true, timeout: 10_000 },
-    );
-  }
+  const effectiveTarget = targets.some((item) => item.id === draft.targetId) ? draft.targetId : targets[0]?.id ?? '';
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
-    const lat = readCoordinate(latitude, 90);
-    const lng = readCoordinate(longitude, 180);
-    if (name.trim() === '') { setError(t('admin.workplaces.nameError', 'Enter the name of the workplace.')); return; }
-    if (effectiveTarget === '') { setError(t('admin.workplaces.targetError', 'Choose what the code opens.')); return; }
-    if (!lat.ok || !lng.ok || (lat.value === null) !== (lng.value === null)) { setError(t('admin.workplaces.pointError', 'Type both numbers of the point, or leave both empty.')); return; }
+    const read = readDraft({ ...draft, departmentId: department, targetId: effectiveTarget });
+    if ('problem' in read) {
+      if (read.problem === 'point' || read.problem === 'mapOnly') setPointOpen(true);
+      setError(draftProblemText(t, read.problem));
+      return;
+    }
     setBusy(true);
     setError(null);
-    const input = { name: name.trim(), departmentId: departmentId || null, kind, targetId: effectiveTarget, latitude: lat.value, longitude: lng.value };
     try {
-      if (workplace) await updateWorkplace(workplace.id, input); else await createWorkplace(input);
+      if (workplace) await updateWorkplace(workplace.id, read.input); else await createWorkplace(read.input);
       onSaved();
     } catch {
       setError(t('admin.workplaces.saveError', 'Unable to save the code. Try again.'));
@@ -68,117 +62,128 @@ export function WorkplaceDialog({ workplace, onClose, onSaved }: { workplace: Wo
     }
   }
 
+  const pointTitle = t('admin.workplaces.pointTitle', 'Place on the map (optional)');
+  const footer = (
+    <>
+      <button aria-expanded={pointOpen} aria-label={pointTitle} className="ds-window__close wp-pin" onClick={() => setPointOpen((value) => !value)} title={pointTitle} type="button"><LineIcon name="map" size={18} /></button>
+      <Button onClick={onClose} type="button" variant="secondary">{t('common.cancel', 'Cancel')}</Button>
+      <Button aria-busy={busy || undefined} disabled={busy} form={formId} type="submit">{t('admin.workplaces.save', 'Save')}</Button>
+    </>
+  );
+  const emptyTargets = choices.state.status === 'loading' ? t('admin.workplaces.loadingChoices', 'Loading the lists...') : t('admin.workplaces.noTargets', 'Nothing to choose yet');
+  const loadProblem = 'message' in choices.state ? choices.state.message : null;
+
   return (
-    <Dialog labelledBy={`${id}-title`} onClose={onClose} open>
-      <form className="rp-form" noValidate onSubmit={(event) => void submit(event)}>
-        <h2 id={`${id}-title`}>{workplace ? t('admin.workplaces.editTitle', 'Edit the code') : t('admin.workplaces.newTitle', 'New workplace code')}</h2>
-        {choices.state.status === 'loading' ? <PageState message={t('admin.workplaces.loadingChoices', 'Loading the lists...')} variant="loading" /> : null}
-        <label className="rp-field">
-          <span>{t('admin.workplaces.fieldName', 'Name of the workplace')}</span>
-          <input maxLength={120} onChange={(event) => setName(event.target.value)} placeholder={t('admin.workplaces.namePlaceholder', 'For example, Checkout 2')} type="text" value={name} />
-        </label>
-        <label className="rp-field">
-          <span>{t('admin.workplaces.fieldDepartment', 'Department')}</span>
-          <select onChange={(event) => setDepartmentId(event.target.value)} value={departmentId}>
+    <WindowFrame footer={footer} onClose={onClose} open title={workplace ? t('admin.workplaces.editTitle', 'Edit the code') : t('admin.workplaces.newTitle', 'New workplace code')}>
+      <form id={formId} noValidate onSubmit={(event) => void submit(event)}>
+        <Field label={t('admin.workplaces.fieldName', 'Name of the workplace')}>
+          <input className="lr-input" maxLength={120} onChange={(event) => change({ name: event.target.value })} placeholder={t('admin.workplaces.namePlaceholder', 'For example, Checkout 2')} type="text" value={draft.name} />
+        </Field>
+        <Field label={t('admin.workplaces.fieldDepartment', 'Department')}>
+          <select className="lr-input" onChange={(event) => change({ departmentId: event.target.value })} value={department}>
             <option value="">{t('admin.workplaces.noDepartment', 'Not set')}</option>
-            {(choices.state.status === 'loaded' ? choices.state.data.departments : []).map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+            {departments.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
           </select>
-        </label>
-        <label className="rp-field">
-          <span>{t('admin.workplaces.fieldKind', 'What opens')}</span>
-          <select onChange={(event) => setKind(event.target.value as WorkplaceKind)} value={kind}>
+        </Field>
+        <Field label={t('admin.workplaces.fieldKind', 'What opens')}>
+          <select className="lr-input" onChange={(event) => change({ kind: event.target.value as WorkplaceKind })} value={draft.kind}>
             {WORKPLACE_KINDS.map((item) => <option key={item} value={item}>{kindLabel(t, item)}</option>)}
           </select>
-        </label>
-        <label className="rp-field">
-          <span>{t('admin.workplaces.fieldTarget', 'Object')}</span>
-          <select disabled={targets.length === 0} onChange={(event) => setTargetId(event.target.value)} value={effectiveTarget}>
-            {targets.length === 0 ? <option value="">{t('admin.workplaces.noTargets', 'Nothing to choose yet')}</option> : null}
+        </Field>
+        <Field label={t('admin.workplaces.fieldTarget', 'Object')}>
+          <select className="lr-input" disabled={targets.length === 0} onChange={(event) => change({ targetId: event.target.value })} value={effectiveTarget}>
+            {targets.length === 0 ? <option value="">{emptyTargets}</option> : null}
             {targets.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
           </select>
-        </label>
-        <fieldset className="wp-point">
-          <legend>{t('admin.workplaces.pointTitle', 'Place on the map (optional)')}</legend>
-          <label className="rp-field">
-            <span>{t('admin.workplaces.latitude', 'Latitude')}</span>
-            <input inputMode="decimal" onChange={(event) => setLatitude(event.target.value)} placeholder="43.238949" type="text" value={latitude} />
-          </label>
-          <label className="rp-field">
-            <span>{t('admin.workplaces.longitude', 'Longitude')}</span>
-            <input inputMode="decimal" onChange={(event) => setLongitude(event.target.value)} placeholder="76.889709" type="text" value={longitude} />
-          </label>
-          <Button onClick={here} type="button" variant="secondary">{t('admin.workplaces.useMyPlace', 'Take my place')}</Button>
-          <p className="rp-muted">{t('admin.workplaces.pointHint', 'With a point, the check map shows how far from this place a check was made.')}</p>
-        </fieldset>
+        </Field>
+        {pointOpen ? <PointFields draft={draft} onChange={change} onProblem={setError} title={pointTitle} /> : null}
+        {loadProblem ? <p className="rp-note rp-note--error" role="alert">{loadProblem}</p> : null}
         {error ? <p className="rp-note rp-note--error" role="alert">{error}</p> : null}
-        <div className="rp-dialog-actions">
-          <Button onClick={onClose} type="button" variant="ghost">{t('common.cancel', 'Cancel')}</Button>
-          <Button aria-busy={busy || undefined} disabled={busy} type="submit">{t('admin.workplaces.save', 'Save')}</Button>
-        </div>
       </form>
-    </Dialog>
+    </WindowFrame>
   );
 }
 
-/** «How the employee will see it»: the page the code opens, drawn as on a phone. */
+function useOrganizationName() {
+  const organizationId = useOptionalSession()?.currentUser?.organizationId;
+  const [name, setName] = useState('');
+  useEffect(() => {
+    if (!organizationId) return;
+    let alive = true;
+    getOrganization(organizationId).then((organization) => { if (alive) setName(organization.name); }).catch(() => { /* the preview goes without it */ });
+    return () => { alive = false; };
+  }, [organizationId]);
+  return name;
+}
+
+/** «How the employee will see it»: the page the code opens, drawn as on a phone. Its button opens the object, as the employee's would. */
 export function ScanPreviewDialog({ workplace, onClose }: { workplace: Workplace; onClose: () => void }) {
   const { t } = useTranslation();
-  const id = useId();
-  const [error, setError] = useState<string | null>(null);
-  async function download() {
-    try { await downloadQrPng(workplaceLink(workplace.token), workplace.name); setError(null); } catch { setError(t('admin.workplaces.downloadError', 'Unable to create the picture.')); }
+  const navigate = useNavigate();
+  const organization = useOrganizationName();
+  // The reference starts on the button of the phone, the thing to try.
+  const openRef = useRef<HTMLButtonElement>(null);
+  const { busy, error, startChecklist } = useOpenByCode();
+
+  function open() {
+    if (workplace.kind === 'checklist') { void startChecklist(workplace.targetId, workplace.token); return; }
+    const page = { course: '/admin/courses?course=', material: '/admin/materials?open=', longread: '/learn/longreads/' }[workplace.kind];
+    navigate(`${page}${encodeURIComponent(workplace.targetId)}`);
   }
+
   return (
-    <Dialog labelledBy={`${id}-title`} onClose={onClose} open>
-      <div className="rp-form">
-        <h2 id={`${id}-title`}>{t('admin.workplaces.scanTitle', 'How the employee sees it')}</h2>
+    <WindowFrame className="wp-scan" footer={<Button onClick={onClose} type="button" variant="secondary">{t('common.close', 'Close')}</Button>} initialFocusRef={openRef} onClose={onClose} open title={t('admin.workplaces.scanTitle', 'How the employee sees it')}>
+      <div className="wp-phn">
         <div className="wp-phone">
-          <small>{workplace.departmentName ?? ''}</small>
+          <small>{organization}</small>
           <b>{workplace.name}</b>
-          <WorkplaceQr label={t('admin.workplaces.qrLabel', 'QR code: {{name}}', { name: workplace.name })} size={120} workplace={workplace} />
+          <span aria-hidden="true" className="wp-phone__icon"><LineIcon name={KIND_ICON[workplace.kind]} size={28} /></span>
           <span>{kindLabel(t, workplace.kind)}</span>
           <h3>{workplace.targetTitle ?? t('admin.workplaces.missing', 'The object was deleted')}</h3>
-          <span className="wp-phone__btn">{openLabel(t, workplace.kind)}</span>
-        </div>
-        <p className="rp-muted">{t('admin.workplaces.scanHint', 'The employee points the camera at the code and the right screen opens at once. After signing in, if needed.')}</p>
-        {error ? <p className="rp-note rp-note--error" role="alert">{error}</p> : null}
-        <div className="rp-dialog-actions">
-          <Button onClick={() => { void download(); }} type="button" variant="secondary">{t('admin.workplaces.download', 'Download PNG')}</Button>
-          <Button onClick={onClose} type="button">{t('common.close', 'Close')}</Button>
+          <Button aria-busy={busy || undefined} disabled={busy || workplace.targetTitle === null} onClick={open} ref={openRef} type="button">{openLabel(t, workplace.kind)}</Button>
         </div>
       </div>
-    </Dialog>
+      <p className="lr-msg">{t('admin.workplaces.scanHint', 'The employee points the camera at the code and the right screen opens at once. There is no need to go to the section by hand.')}</p>
+      {error ? <p className="rp-note rp-note--error" role="alert">{error}</p> : null}
+    </WindowFrame>
   );
 }
 
 /** All the codes on one sheet; the browser's own print or «Save as PDF» does the rest. */
 export function PrintSheetDialog({ workplaces, onClose }: { workplaces: Workplace[]; onClose: () => void }) {
   const { t } = useTranslation();
-  const id = useId();
   const [copied, setCopied] = useState<'ok' | 'error' | null>(null);
   async function copy() {
     try { await navigator.clipboard.writeText(workplaces.map((item) => `${item.name}: ${workplaceLink(item.token)}`).join('\n')); setCopied('ok'); } catch { setCopied('error'); }
   }
+  const printLabel = t('admin.workplaces.print', 'Print');
   return (
-    <Dialog labelledBy={`${id}-title`} onClose={onClose} open>
-      <div className="rp-form wp-sheet">
-        <h2 id={`${id}-title`}>{t('admin.workplaces.printTitle', 'Sheet for printing')}</h2>
-        <p className="rp-muted no-print">{t('admin.workplaces.printHint', 'All the codes on one sheet. Press «Print» and choose a printer or «Save as PDF».')}</p>
-        <div className="wp-sheet__grid" id="wp-print-area">
-          {workplaces.map((item) => (
-            <figure className="wp-sheet__item" key={item.id}>
-              <WorkplaceQr label={t('admin.workplaces.qrLabel', 'QR code: {{name}}', { name: item.name })} workplace={item} />
-              <figcaption><b>{item.name}</b><small>{kindLabel(t, item.kind)}: {item.targetTitle ?? '—'}</small></figcaption>
-            </figure>
-          ))}
-        </div>
-        {copied ? <p className={`no-print rp-note rp-note--${copied === 'ok' ? 'ok' : 'error'}`} role="status">{copied === 'ok' ? t('admin.workplaces.copied', 'Links copied.') : t('admin.workplaces.copyError', 'Unable to copy the links.')}</p> : null}
-        <div className="rp-dialog-actions no-print">
-          <Button onClick={() => { void copy(); }} type="button" variant="secondary">{t('admin.workplaces.copyLinks', 'Copy links')}</Button>
-          <Button onClick={() => window.print()} type="button" variant="secondary">{t('admin.workplaces.print', 'Print')}</Button>
+    <WindowFrame
+      className="wp-sheet"
+      footer={(
+        <>
+          <Button disabled={workplaces.length === 0} onClick={() => { void copy(); }} type="button" variant="secondary">{t('admin.workplaces.copyLinks', 'Copy links')}</Button>
           <Button onClick={onClose} type="button">{t('common.close', 'Close')}</Button>
-        </div>
+        </>
+      )}
+      headerActions={<button aria-label={printLabel} className="ds-window__close" disabled={workplaces.length === 0} onClick={() => window.print()} title={printLabel} type="button"><LineIcon name="print" size={18} /></button>}
+      onClose={onClose}
+      open
+      title={t('admin.workplaces.printTitle', 'Sheet for printing')}
+      wide
+    >
+      <p className="lr-msg wp-sheet__hint">{t('admin.workplaces.printHint', 'All the codes on one sheet. Save the page as PDF in the browser and print it.')}</p>
+      {workplaces.length === 0 ? <p className="lr-empty-s">{t('admin.workplaces.printEmpty', 'There are no codes yet.')}</p> : null}
+      <div className="wp-sheet__grid">
+        {workplaces.map((item) => (
+          <div className="wp-sheet__item" key={item.id}>
+            <WorkplaceQr label={t('admin.workplaces.qrLabel', 'QR code: {{name}}', { name: item.name })} size={130} workplace={item} />
+            <b>{item.name}</b>
+            <small>{kindLabel(t, item.kind)}: {item.targetTitle ?? '—'}</small>
+          </div>
+        ))}
       </div>
-    </Dialog>
+      {copied ? <p className={`rp-note rp-note--${copied === 'ok' ? 'ok' : 'error'}`} role="status">{copied === 'ok' ? t('admin.workplaces.copied', 'Links copied.') : t('admin.workplaces.copyError', 'Unable to copy the links.')}</p> : null}
+    </WindowFrame>
   );
 }

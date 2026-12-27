@@ -21,6 +21,7 @@ import {
   updateDepartmentSchema,
   updateDepartmentTypeSchema,
 } from './departments.schemas.js';
+import { Undoable } from '../undo/public.js';
 
 @Controller()
 @UseGuards(AuthGuard, RolesGuard)
@@ -102,6 +103,7 @@ export class DepartmentsController {
     return this.departmentsService.moveDepartment(id, request.currentUser!.organizationId, input, request.currentUser!.id);
   }
 
+  @Undoable('department')
   @Post('departments/:id/archive')
   @Roles(...rolePolicies.departmentsWrite)
   @UseGuards(ObjectAccessGuard)
@@ -142,6 +144,7 @@ export class DepartmentsController {
     return this.departmentTypesService.updateDepartmentType(id, request.currentUser!.organizationId, input, request.currentUser!.id);
   }
 
+  @Undoable('departmentType')
   @Post('department-types/:id/archive')
   @Roles(...rolePolicies.departmentTypesWrite)
   archiveDepartmentType(@Param('id') id: string, @Req() request: AuthenticatedRequest) {

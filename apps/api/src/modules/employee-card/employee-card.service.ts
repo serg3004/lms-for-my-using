@@ -12,6 +12,8 @@ import type { CreateInspectorInput } from './employee-card.schemas.js';
 import { assertInspectorTerm, clearanceOf, datedStatus, hasDetail, visibleBlocks, visibleFields, type ViewerLevel } from './employee-card.js';
 
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
+/** As many as the reference shows. */
+const MARKS_SHOWN = 6;
 const listLimit = 100;
 /** Five scans of one badge by somebody who is not signed in, within ten minutes, tell the administrators. */
 const seriesScans = 5;
@@ -136,7 +138,18 @@ export class EmployeeCardService {
       organizationId: viewer.organizationId, actorId: viewer.id, action: 'user.card_checked', targetType: 'user', targetId: subject.id,
       summary: `Marked the employee card of ${fullName(subject)} as checked`,
     });
-    return { checked: true, at: new Date().toISOString() };
+    return { checked: true, at: new Date().toISOString(), userId: subject.id };
+  }
+
+  /** «Бейдж и QR»: the latest marks of presence of one person, read from the journal the mark is written to. */
+  async marks(viewer: Viewer, userId: string) {
+    const level = await this.levelOf(viewer, userId);
+    if (level !== 'self' && level !== 'admin' && level !== 'manager') throw notFound();
+    const rows = await this.prisma.auditLog.findMany({
+      where: { organizationId: viewer.organizationId, targetType: 'user', targetId: userId, action: 'user.card_checked' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: MARKS_SHOWN, select: { createdAt: true },
+    });
+    return { items: rows.map((row) => ({ at: row.createdAt.toISOString() })) };
   }
 
   /** The photo goes only to a viewer who may see the card and only when the viewer's fields include it. */

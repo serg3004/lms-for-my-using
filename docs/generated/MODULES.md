@@ -54,6 +54,7 @@ Canonical owner: `apps/api/src/app.module.ts`.
 | `ProgressModule` |
 | `ReportingLinesModule` |
 | `ReportsModule` |
+| `UndoModule` |
 | `UploadModule` |
 | `UserFieldsModule` |
 | `UsersModule` |

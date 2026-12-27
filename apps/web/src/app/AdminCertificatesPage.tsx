@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
@@ -12,6 +12,7 @@ import { useAsyncData } from '../shared/useAsyncData.js';
 import { CertificateWindow } from './certificates/CertificateWindow.js';
 import { CertificatesTable } from './certificates/CertificatesTable.js';
 import { certificateActions } from './certificates/useCertificateActions.js';
+import { useKeptText, useSettledSearch, useUrlPage, useUrlState } from '../shared/urlState.js';
 
 const PAGE_SIZE = 50;
 type Tab = '' | 'valid' | 'soon' | 'expired';
@@ -19,18 +20,13 @@ type Tab = '' | 'valid' | 'soon' | 'expired';
 export function AdminCertificatesPage() {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
-  const [page, setPage] = useState(1);
-  const [tab, setTab] = useState<Tab>('');
-  const [search, setSearch] = useState('');
-  const [q, setQ] = useState('');
+  const [page, setPage] = useUrlPage();
+  const [tab, setTab] = useUrlState<Tab>('standing', '', ['', 'valid', 'soon', 'expired']);
+  const [search, setSearch] = useKeptText('q');
+  const q = useSettledSearch(search, () => setPage(1));
   const [opened, setOpened] = useState<CertificateSummary | null>(null);
   const toast = useToast();
   const rights = useRights();
-
-  useEffect(() => {
-    const timer = setTimeout(() => { setQ(search.trim()); setPage(1); }, 250);
-    return () => clearTimeout(timer);
-  }, [search]);
 
   const navItems: AdminNavItem[] = [
     { label: t('admin.title', 'Admin'), href: '/admin' },

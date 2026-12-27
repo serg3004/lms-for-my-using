@@ -199,6 +199,8 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/checklist-instances/{instanceId}/items/{itemId}/review` | `Checklists` | `bearer` |
 | `POST` | `/api/v1/checklist-instances/{instanceId}/items/{itemId}/skip` | `Checklists` | `bearer` |
 | `POST` | `/api/v1/checklist-instances/{instanceId}/items/{itemId}/voice-notes` | `Checklists` | `bearer` |
+| `GET` | `/api/v1/checklist-instances/{instanceId}/place` | `ChecklistSelf` | `bearer` |
+| `POST` | `/api/v1/checklist-instances/{instanceId}/place` | `ChecklistSelf` | `bearer` |
 | `POST` | `/api/v1/checklist-instances/{instanceId}/transfer` | `Checklists` | `bearer` |
 | `GET` | `/api/v1/checklist-instances/{instanceId}/transfer-candidates` | `Checklists` | `bearer` |
 | `GET` | `/api/v1/checklist-instances/{instanceId}/voice-notes` | `Checklists` | `bearer` |
@@ -370,6 +372,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/employee-card/inspectors` | `EmployeeCard` | `bearer` |
 | `POST` | `/api/v1/employee-card/inspectors` | `EmployeeCard` | `bearer` |
 | `DELETE` | `/api/v1/employee-card/inspectors/{userId}` | `EmployeeCard` | `bearer` |
+| `GET` | `/api/v1/employee-card/marks/{userId}` | `EmployeeCard` | `bearer` |
 | `POST` | `/api/v1/employee-card/open` | `EmployeeCard` | `bearer` |
 | `GET` | `/api/v1/employee-card/people/{userId}` | `EmployeeCard` | `bearer` |
 | `POST` | `/api/v1/employee-card/photo` | `EmployeeCard` | `bearer` |
@@ -716,6 +719,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/reports/summary` | `Reports` | `bearer` |
 | `GET` | `/api/v1/reports/system-status` | `Reports` | `bearer` |
 | `POST` | `/api/v1/telegram/webhook` | `TelegramWebhook` | `bearer` |
+| `POST` | `/api/v1/undo/{id}` | `Undo` | `bearer` |
 | `GET` | `/api/v1/user-fields` | `UserFields` | `bearer` |
 | `POST` | `/api/v1/user-fields` | `UserFields` | `bearer` |
 | `GET` | `/api/v1/user-fields/for-users` | `UserFields` | `bearer` |

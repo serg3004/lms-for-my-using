@@ -9,6 +9,7 @@ import { ModulesContainer } from '@nestjs/core';
 
 import { ApiExceptionFilter } from '../common/filters/api-exception.filter.js';
 import type { PrismaService } from '../database/prisma.service.js';
+import { UNDO_WINDOW_MS, UndoService } from '../modules/undo/undo.service.js';
 import { UploadService } from '../modules/upload/public.js';
 import { assertSafeTestDatabase } from './database-test-safety.js';
 
@@ -759,6 +760,9 @@ describe('API database smoke', () => {
         expect(removeObject).not.toHaveBeenCalled();
         expect((await request(path, ownToken, 'DELETE')).status).toBe(200);
         expect((await read()).deletedAt).toBeInstanceOf(Date);
+        // The file stays while «Отменить» can bring the material back, and goes once that time is over.
+        expect(removeObject).not.toHaveBeenCalled();
+        await app.get(UndoService).purgeExpired(new Date(Date.now() + UNDO_WINDOW_MS + 1_000));
         expect(removeObject).toHaveBeenCalledWith(before.objectKey);
       } finally {
         removeObject.mockRestore();

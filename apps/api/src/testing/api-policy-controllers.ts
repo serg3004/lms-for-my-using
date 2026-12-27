@@ -15,6 +15,7 @@ import { AuthController } from '../modules/auth/auth.controller.js';
 import { CertificatesController } from '../modules/certificates/certificates.controller.js';
 import { ChecklistFoldersController } from '../modules/checklists/checklist-folders.controller.js';
 import { ChecklistPublicController } from '../modules/checklists/checklist-public.controller.js';
+import { ChecklistSelfController } from '../modules/checklists/checklist-self.controller.js';
 import { ChecklistsController } from '../modules/checklists/checklists.controller.js';
 import { CourseMaterialsController } from '../modules/course-materials/course-materials.controller.js';
 import { CourseCoverController } from '../modules/courses/course-cover.controller.js';
@@ -46,6 +47,7 @@ import { ManagerController } from '../modules/manager/manager.controller.js';
 import { MaterialMalwareScanController } from '../modules/course-materials/material-malware-scan.controller.js';
 import { MembershipsController } from '../modules/memberships/memberships.controller.js';
 import { AccountsController } from '../modules/accounts/accounts.controller.js';
+import { UndoController } from '../modules/undo/undo.controller.js';
 import { WorkplacesController } from '../modules/workplaces/workplaces.controller.js';
 import { EscalationController } from '../modules/notifications/escalation.controller.js';
 import { NotificationsController } from '../modules/notifications/notifications.controller.js';
@@ -89,6 +91,7 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'certificates/certificates.controller.ts', Controller: CertificatesController },
   { file: 'checklists/checklist-folders.controller.ts', Controller: ChecklistFoldersController },
   { file: 'checklists/checklist-public.controller.ts', Controller: ChecklistPublicController },
+  { file: 'checklists/checklist-self.controller.ts', Controller: ChecklistSelfController },
   { file: 'checklists/checklists.controller.ts', Controller: ChecklistsController },
   { file: 'course-materials/course-materials.controller.ts', Controller: CourseMaterialsController },
   { file: 'course-materials/material-malware-scan.controller.ts', Controller: MaterialMalwareScanController },
@@ -119,6 +122,7 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'memberships/memberships.controller.ts', Controller: MembershipsController },
   { file: 'notifications/notifications.controller.ts', Controller: NotificationsController },
   { file: 'notifications/escalation.controller.ts', Controller: EscalationController },
+  { file: 'undo/undo.controller.ts', Controller: UndoController },
   { file: 'workplaces/workplaces.controller.ts', Controller: WorkplacesController },
   { file: 'accounts/accounts.controller.ts', Controller: AccountsController },
   { file: 'openapi/openapi.controller.ts', Controller: OpenApiController },

@@ -6,6 +6,9 @@ import { PrismaService } from '../database/prisma.service.js';
 import { ChecklistsService } from '../modules/checklists/checklists.service.js';
 import type { UploadService } from '../modules/upload/public.js';
 import { assertSafeTestDatabase } from './database-test-safety.js';
+import { AuditLogService } from '../modules/audit-log/audit-log.service.js';
+import { WorkplacesService } from '../modules/workplaces/workplaces.service.js';
+import { saveSelfCheckPlace, selfCheckPlaceRules } from '../modules/checklists/checklist-self-place.js';
 
 // PR 406б: a self-filled sheet is finished by the person, not by the last answer.
 describe('checklist explicit finish — database', () => {
@@ -78,5 +81,28 @@ describe('checklist explicit finish — database', () => {
     await service.submitItemResult(instance.id, itemA, organizationId, learnerId, false, { checked: true });
     await service.submitItemResult(instance.id, itemB, organizationId, learnerId, false, { checked: true });
     expect((await service.finishInstance(instance.id, organizationId, learnerId, false)).status).toBe('submitted');
+  });
+
+  it('asks the executor for the place and a photo when the organization requires them, and shows the check on the map', async () => {
+    await prisma.checklistWorkplaceSettings.create({ data: { organizationId, defaultGeolocationPolicy: 'required', requireSitePhoto: true } });
+    const instance = await assign();
+    await service.submitItemResult(instance.id, itemA, organizationId, learnerId, false, { checked: true });
+    await service.submitItemResult(instance.id, itemB, organizationId, learnerId, false, { checked: true });
+    const finish = () => service.finishInstance(instance.id, organizationId, learnerId, false);
+    await expect(finish()).rejects.toThrow('The place of the check is required');
+    expect(await selfCheckPlaceRules(prisma, organizationId, instance.id, learnerId)).toEqual({ policy: 'required', requirePhoto: true, place: null });
+    await expect(selfCheckPlaceRules(prisma, organizationId, instance.id, otherId)).rejects.toThrow('not found');
+    await saveSelfCheckPlace(prisma, organizationId, instance.id, learnerId, { status: 'denied' });
+    await expect(finish()).rejects.toThrow('The place of the check is required');
+    expect(await saveSelfCheckPlace(prisma, organizationId, instance.id, learnerId, { status: 'captured', latitude: 43.2, longitude: 76.9, accuracyMeters: 10 })).toEqual({ place: 'captured' });
+    // A later refusal does not erase the recorded place.
+    expect(await saveSelfCheckPlace(prisma, organizationId, instance.id, learnerId, { status: 'denied' })).toEqual({ place: 'captured' });
+    await expect(finish()).rejects.toThrow('A photo made on the spot is required');
+    await prisma.checklistItemResult.updateMany({ where: { instanceId: instance.id, itemId: itemA }, data: { photoObjectKey: 'photo/key' } });
+    expect(await finish()).toMatchObject({ status: 'completed' });
+
+    const map = await new WorkplacesService(prisma, new AuditLogService(prisma)).geoMap(organizationId, learnerId, 30);
+    expect(map.points).toMatchObject([{ sessionId: null, latitude: 43.2, longitude: 76.9, subjectName: expect.stringContaining('learner'), observerName: expect.stringContaining('learner') }]);
+    await prisma.checklistWorkplaceSettings.deleteMany({ where: { organizationId } });
   });
 });

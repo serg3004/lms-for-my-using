@@ -19,6 +19,7 @@ import {
 } from './assessment-questions.schemas.js';
 import { assessmentLinkToken, StandaloneAssessmentsService } from '../assessments/public.js';
 import { AssessmentQuestionsService } from './assessment-questions.service.js';
+import { Undoable } from '../undo/public.js';
 
 @Controller()
 @UseGuards(AuthGuard, RolesGuard, CourseAccessGuard)
@@ -140,6 +141,7 @@ export class AssessmentQuestionsController {
     return this.assessmentQuestionsService.updateQuestion(questionId, request.currentUser!.organizationId, input);
   }
 
+  @Undoable('question')
   @Delete('questions/:id')
   @Roles(...rolePolicies.assessmentQuestionsCreate)
   @CourseScope('param', 'id', 'question')
@@ -174,6 +176,7 @@ export class AssessmentQuestionsController {
     return this.assessmentQuestionsService.updateAnswerOption(optionId, request.currentUser!.organizationId, input);
   }
 
+  @Undoable('answerOption')
   @Delete('questions/:questionId/options/:id')
   @Roles(...rolePolicies.assessmentAnswerOptionsCreate)
   @CourseScope('param', 'id', 'option')

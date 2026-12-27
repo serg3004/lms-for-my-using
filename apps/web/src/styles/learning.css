@@ -105,7 +105,7 @@
 /* Stage 28.3: the list screens (courses, tasks, materials) keep the rhythm of the reference: one 20 px step between blocks. */
 .lr-page > .lib-tabs, .lr-page > .admin-org-tabs { justify-self: start; max-width: 100%; }
 .lr-page > .admin-org-tabs, .lr-page .filter-chips { margin: 0; }
-.lr-page .lib-kpis, .lr-page .lib-toolbar, .lr-page .lib-chips { margin-bottom: 0; }
+.lr-page .lib-kpis, .lr-page .lib-toolbar { margin-bottom: 0; }
 .lr-page .checklist-library { display: grid; gap: 20px; align-content: start; }
 .lr-page .checklist-library > :not(dialog) { margin: 0; }
 .lr-page .checklist-create-button { min-height: 0; padding: 9px 16px; }
@@ -188,9 +188,12 @@ select.lr-input { height: auto; min-height: 0; padding-right: 34px; appearance: 
 .lr-tt[aria-pressed="true"] { border-color: var(--color-primary); background: var(--color-accent-soft); }
 .lr-tt .lr-tile { width: 36px; height: 36px; border-radius: 10px; }
 .lr-ch { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 16px 20px 0; }
-.lr-ch h3 { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.5; letter-spacing: normal; }
+.lr-ch h2, .lr-ch h3 { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.5; letter-spacing: normal; }
 .lr-ch small { display: block; font-size: 0.8333em; line-height: 1.3; color: var(--color-text-muted); }
 .lr-ch .lr-sp { flex: 1; }
+html .lr-btn.ds-button { min-height: 0; }
+html .lr-btn.ds-button--sm { padding: 6px 12px; border-radius: 10px; font-size: 0.8rem; line-height: 1.5; }
+@media (max-width: 375px) { html .lr-btn.ds-button { min-height: 44px; } }
 .lr-cb { padding: 16px 20px 20px; }
 .lr-cb--pad { display: grid; gap: 10px; padding: 16px 20px 20px; }
 .lr-les { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
@@ -219,7 +222,7 @@ select.lr-input { height: auto; min-height: 0; padding-right: 34px; appearance: 
 .lr-frow .line-icon, .lr-frow svg { flex: none; }
 .lr-page .lib-toolbar > :first-child { flex: 1 1 240px; }
 .lr-page .lib-toolbar > .lr-seg { margin-left: auto; }
-.lr-frow .ds-menu > button, .lr-frow .ds-menu__trigger { min-height: 0; height: 32px; width: 32px; padding: 0; border: 0; background: none; box-shadow: none; }
+.lr-frow .ds-menu > button { min-height: 0; height: 32px; width: 32px; padding: 0; border: 0; background: none; box-shadow: none; }
 .lr-page .td-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; white-space: nowrap; }
 .lr-frow .folder-glyph { inline-size: 26px; block-size: 26px; margin: 0; background: none; border-radius: 0; }
 .lr-frow .folder-glyph svg { width: 26px; height: 26px; }
@@ -392,9 +395,7 @@ select.lr-input { height: auto; min-height: 0; padding-right: 34px; appearance: 
 .ucr > span, .ucr .ds-progress { flex: 1; min-width: 0; }
 .ucr--course b { flex: 1 1 100%; }
 .ucact { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.people-empty, .people-list small { color: var(--color-text-muted); }
-.people-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.people-list__event { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 8px; }
+.people-empty { color: var(--color-text-muted); }
 .people-person { display: flex; align-items: center; gap: 8px; }
 .people-person a { color: inherit; font-weight: 700; }
 .tw { overflow-x: auto; }

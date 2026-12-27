@@ -35,16 +35,15 @@ import { useAsyncData } from '../shared/useAsyncData.js';
 import { CriterionOptions, yesNoOptions } from '../shared/CriterionOptions.js';
 import { PastSessions } from './ChecklistSessionHistory.js';
 import { ChecklistConductOverview } from './ChecklistConductOverview.js';
-import { ChecklistItemDescription } from './ChecklistItemNote.js';
+import { ChecklistItemDescription, RichFillField } from './ChecklistItemNote.js';
 import { ChecklistPhotoStrip } from '../shared/ChecklistPhotoStrip.js';
 import { AppearanceBlock, itemCardStyle } from '../shared/AppearanceBlock.js';
 import { resolveBlockStyle, isEmptyBlockStyle, type Appearance } from '@lms/shared/checklist-appearance';
 import { isNoteRequired, pendingAnswer } from './checklistItemNote.js';
 import { conductCriteria, nextConductStep } from './checklistConductOverview.js';
 import { localizeChecklistScaleError, checklistResultToAnswer, getRequiredChecklistProgress, isChecklistAnswerComplete } from './checklistCompletion.js';
-
-import { RichFillField } from './ChecklistItemNote.js';
 import { ContextFields, CriterionHeading, FeedbackFields, type FeedbackDraft, type FeedbackVoice } from './ChecklistConductFields.js';
+import { useSitePhotoRequired } from '../features/checklists-self/selfCheckPlace.js';
 
 const COLORS = {
   surface: 'var(--color-surface)',
@@ -740,6 +739,7 @@ function CriterionCard({
   onConflict: () => void;
   t: TFunction;
 }) {
+  const sitePhoto = useSitePhotoRequired(instanceId, true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -841,7 +841,7 @@ function CriterionCard({
         <ChecklistVoiceNotes api={conductVoiceApi} editable={canAct} instanceId={instanceId} itemId={item.id} notes={voiceNotes} onChanged={onVoiceChanged} settings={voiceSettings} t={t} />
       </div>
 
-      {item.photoRequired && (
+      {(item.photoRequired || sitePhoto) && (
         <PhotoAttachment
           instanceId={instanceId}
           item={item}

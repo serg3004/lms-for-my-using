@@ -22,6 +22,7 @@ import { ResultsOverview } from './admin-results/ResultsOverview.js';
 import { downloadAssessmentResultsCsv, downloadResultsCsv, findCourseTitle, findUserLabel } from './admin-results/resultsExport.js';
 import type { ResultsData } from './admin-results/types.js';
 import { useResultsData } from './admin-results/useResultsData.js';
+import { useUrlFilters, useUrlState } from '../shared/urlState.js';
 
 type TabKey = 'overview' | 'attempts' | 'courses' | 'certificates';
 
@@ -106,8 +107,8 @@ function useRemind(data: ResultsData, say: (text: string) => void) {
 function ResultsBody({ data, field, reload }: BodyProps) {
   const { t } = useTranslation();
   const rights = useRights();
-  const [tab, setTab] = useState<TabKey>('overview');
-  const [filters, setFilters] = useState<AttemptFilters>(NO_ATTEMPT_FILTERS);
+  const [tab, setTab] = useUrlState<TabKey>('tab', 'overview', ['overview', 'attempts', 'courses', 'certificates']);
+  const [filters, setFilters] = useUrlFilters<AttemptFilters>(NO_ATTEMPT_FILTERS, '', 'q');
   const toast = useToast();
   const remind = useRemind(data, (text) => toast.show(text, 'info'));
   const issue = useIssueCertificate(data, reload);
@@ -146,8 +147,8 @@ function ResultsBody({ data, field, reload }: BodyProps) {
 
 export function AdminResultsCertificatesPage() {
   const { t } = useTranslation();
-  const [filters, onFilters] = useState('');
-  const [groupBy, onGroupBy] = useState('');
+  const [filters, onFilters] = useUrlState('field', '');
+  const [groupBy, onGroupBy] = useUrlState('group', '');
   const { state, refresh } = useResultsData(filters, groupBy);
   const navItems: AdminNavItem[] = [{ label: t('admin.results.title', 'Results'), href: '/admin/results', isCurrent: true }];
 

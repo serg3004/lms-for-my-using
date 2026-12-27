@@ -12,3 +12,10 @@
 html .ds-window .ds-button { min-height: 0; padding: 9px 16px; border-radius: 12px; font-size: 0.88rem; font-weight: 700; line-height: 1.5; }
 html .ds-window .ds-button--sm { padding: 6px 12px; border-radius: 10px; font-size: 0.8rem; }
 @media (max-width: 375px) { .ds-window__close { width: 44px; height: 44px; } html .ds-window .ds-button { min-height: 44px; } }
+/* A field of a window as in the reference: a muted caption above the control. */
+.ds-lbl { display: grid; gap: 6px; margin: 10px 0; color: var(--color-text-muted); font-size: 0.85rem; font-weight: 600; }
+.ds-lbl .lr-input { font-size: 0.92rem; }
+/* A field with a strong caption above the control, and a line of explanation, as in the reference. */
+.ds-fld { display: grid; gap: 5px; margin: 0 0 14px; font-size: 0.8rem; font-weight: 800; line-height: 1.5; }
+.ds-fld .lr-input { font-size: 0.92rem; }
+.ds-window .ds-msg { margin: 0; color: var(--color-text); font-size: 0.875rem; line-height: 1.6; }

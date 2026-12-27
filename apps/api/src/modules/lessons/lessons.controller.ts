@@ -17,6 +17,7 @@ import {
   updateLessonSchema,
 } from './lessons.schemas.js';
 import { LessonsService } from './lessons.service.js';
+import { Undoable } from '../undo/public.js';
 
 @Controller()
 @UseGuards(AuthGuard, RolesGuard, CourseAccessGuard)
@@ -93,6 +94,7 @@ export class LessonsController {
     return this.lessonsService.updateLesson(lessonId, request.currentUser!.organizationId, input, request.currentUser!.id);
   }
 
+  @Undoable('lesson')
   @Delete('lessons/:id')
   @Roles(...rolePolicies.lessonsCreate)
   @CourseScope('param', 'id', 'lesson')

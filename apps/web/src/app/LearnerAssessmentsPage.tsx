@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { listMyAssessments } from '../shared/api/assessments.js';
@@ -8,6 +8,7 @@ import { AdminPageHeader } from '../shared/adminPage.js';
 import { ButtonLink, CARD, GRID } from '../shared/portalUi.js';
 import { renderLoadGate } from '../shared/listPage.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
+import { useUrlState } from '../shared/urlState.js';
 
 type AssessmentRow = {
   assessment: Pick<AssessmentSummary, 'id' | 'title' | 'courseId' | 'mode' | 'maxAttempts' | 'passingScore'>;
@@ -46,9 +47,9 @@ type StatusFilter = 'all' | 'available' | 'completed' | 'inProgress' | 'pendingR
 
 export function LearnerAssessmentsPage() {
   const { t, i18n } = useTranslation();
-  const [query, setQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-  const [courseFilter, setCourseFilter] = useState<string>('all');
+  const [query, setQuery] = useUrlState('q', '');
+  const [statusFilter, setStatusFilter] = useUrlState<StatusFilter>('status', 'all');
+  const [courseFilter, setCourseFilter] = useUrlState<string>('course', 'all');
 
   const { state: loadState } = useAsyncData<LearnerAssessmentsData>(
     async () => {

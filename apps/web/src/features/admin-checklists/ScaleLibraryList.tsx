@@ -5,6 +5,7 @@ import type { TFunction } from 'i18next';
 import { defaultLevelColor } from '../../shared/levelPaint.js';
 import type { ChecklistScaleSummary } from '../../shared/api/types.js';
 import { SearchInput } from '../../shared/ui.js';
+import { useUrlState } from '../../shared/urlState.js';
 
 /** The colour of a level: its own (PR 369б), else the default the server uses (best score green, zero red, between orange). */
 export function scaleLevelColor(scale: ChecklistScaleSummary, index: number): string {
@@ -22,9 +23,9 @@ export function ScaleLibraryList({ scales, base, language, timezone, t }: {
   timezone: string;
   t: TFunction;
 }) {
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useUrlState('q', '');
   const [descending, setDescending] = useState(false);
-  const [tab, setTab] = useState<'active' | 'archived'>('active');
+  const [tab, setTab] = useUrlState<'active' | 'archived'>('tab', 'active', ['active', 'archived']);
   const archived = scales.filter((scale) => scale.status === 'archived');
   const active = scales.filter((scale) => scale.status !== 'archived');
   const term = search.trim().toLocaleLowerCase(language);

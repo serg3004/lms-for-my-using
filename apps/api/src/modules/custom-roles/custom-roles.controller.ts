@@ -4,6 +4,7 @@ import { AuthGuard, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { CustomRolesService } from './custom-roles.service.js';
 import { archiveCustomRoleSchema, createCustomRoleSchema, listCustomRolesQuerySchema, updateCustomRoleSchema } from './custom-roles.schemas.js';
+import { Undoable } from '../undo/public.js';
 
 /** Role management (PR 484): administrator of the organization only. Granting roles is never delegated. */
 @Controller('custom-roles')
@@ -45,6 +46,7 @@ export class CustomRolesController {
     return this.roles.updateRole(user.organizationId, roleId, updateCustomRoleSchema.parse(body), user.id);
   }
 
+  @Undoable('customRole')
   @Post(':id/archive')
   @HttpCode(200)
   @Roles(...rolePolicies.customRolesManage)
@@ -66,6 +68,7 @@ export class CustomRolesController {
     return this.roles.assignAndRecord(user.organizationId, userId, roleId, user.id);
   }
 
+  @Undoable('customRoleAssignment')
   @Delete(':id/assignments/:userId')
   @HttpCode(204)
   @Roles(...rolePolicies.customRolesManage)

@@ -13,20 +13,20 @@ export function DashboardFilters({ value, options, onChange }: Props) {
     <section className="an-card an-filters">
       <label className="an-field">
         <span>{t('analytics.filters.period')}</span>
-        <select onChange={(event) => onChange({ ...value, period: event.target.value as DashboardPeriod })} value={value.period}>
+        <select className="lr-input" onChange={(event) => onChange({ ...value, period: event.target.value as DashboardPeriod })} value={value.period}>
           {(Object.keys(DASHBOARD_DAYS) as DashboardPeriod[]).map((period) => <option key={period} value={period}>{t(`analytics.period.${period}`)}</option>)}
         </select>
       </label>
       <label className="an-field">
         <span>{t('analytics.filters.course')}</span>
-        <select onChange={(event) => onChange({ ...value, courseId: event.target.value })} value={value.courseId}>
+        <select className="lr-input" onChange={(event) => onChange({ ...value, courseId: event.target.value })} value={value.courseId}>
           <option value="">{t('analytics.filters.all', { count: options?.courses.length ?? 0 })}</option>
           {options?.courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
         </select>
       </label>
       <label className="an-field">
         <span>{t('analytics.filters.user')}</span>
-        <select onChange={(event) => onChange({ ...value, userId: event.target.value })} value={value.userId}>
+        <select className="lr-input" onChange={(event) => onChange({ ...value, userId: event.target.value })} value={value.userId}>
           <option value="">{t('analytics.filters.allUsers')}</option>
           {options?.users.map((user) => <option key={user.id} value={user.id}>{user.name}</option>)}
         </select>

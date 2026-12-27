@@ -105,13 +105,14 @@
 
 ## 9. Чек-листы
 
-Модели: `Checklist`, `ChecklistFolder`, `ChecklistItemGroup`, `ChecklistItem`, `ChecklistTemplate`, `ChecklistScale`, `ChecklistScaleLevel`, `ChecklistAnswerSet`, `ChecklistInstance`, `ChecklistInstanceEvent`, `ChecklistItemResult`, `ChecklistPhoto`, `ChecklistVoiceNote`, `ChecklistLocationCapture`, `ChecklistWorkplaceSettings`, `Workplace`, `ChecklistSession`, `ChecklistSessionEvent`, `ChecklistScoreRevision`, `ChecklistSessionReminder`, `ChecklistIdempotencyKey`, `ChecklistAnalyticsFilterSet`, `ChecklistAnalyticsDashboardLayout`.
+Модели: `Checklist`, `ChecklistFolder`, `ChecklistItemGroup`, `ChecklistItem`, `ChecklistTemplate`, `ChecklistScale`, `ChecklistScaleLevel`, `ChecklistAnswerSet`, `ChecklistInstance`, `ChecklistInstanceLocation`, `ChecklistInstanceEvent`, `ChecklistItemResult`, `ChecklistPhoto`, `ChecklistVoiceNote`, `ChecklistLocationCapture`, `ChecklistWorkplaceSettings`, `Workplace`, `ChecklistSession`, `ChecklistSessionEvent`, `ChecklistScoreRevision`, `ChecklistSessionReminder`, `ChecklistIdempotencyKey`, `ChecklistAnalyticsFilterSet`, `ChecklistAnalyticsDashboardLayout`.
 
 Контракт области: [`api/checklist-sessions.md`](./api/checklist-sessions.md) и соседние файлы `api/checklist-*.md`.
 
 - Экземпляр и сессия работают по снимку шаблона на момент запуска ([`CHECKLIST_INSTANCE_SNAPSHOTS.md`](./CHECKLIST_INSTANCE_SNAPSHOTS.md), [`CHECKLIST_SESSION_WORKFLOW.md`](./CHECKLIST_SESSION_WORKFLOW.md)); события и пересчёты оценки только дополняются.
 - Ключ идемпотентности защищает повторную отправку с телефона. Фото, голос и место это приложения к результату и подчиняются правилам проверки ([`CHECKLIST_PHOTO_REVIEW_CONTRACT.md`](./CHECKLIST_PHOTO_REVIEW_CONTRACT.md)).
-- Рабочее место (этап 27.18): `Workplace` с названием, подразделением, объектом (чек-лист, курс или лонгрид) и необязательной точкой; в код входит только случайный `token`. Радиус карты проверок лежит в `ChecklistWorkplaceSettings.geoRadiusMeters`, а точки карты читаются из `ChecklistLocationCapture`.
+- Рабочее место (этап 27.18): `Workplace` с названием, подразделением, объектом (чек-лист, курс, материал библиотеки или лонгрид) и необязательной точкой; в код входит только случайный `token`. Радиус карты проверок лежит в `ChecklistWorkplaceSettings.geoRadiusMeters`, а точки карты читаются из `ChecklistLocationCapture`.
+- Место самостоятельной проверки (этап 28.7): `ChecklistInstanceLocation`, одна запись на проверку без сессии.
 
 ## 10. Лонгриды
 
@@ -146,9 +147,9 @@
 
 ## 12. Аудит и AI
 
-Модели: `AuditLog`, `OrganizationAiSettings`, `AiRequestLog`.
+Модели: `AuditLog`, `OrganizationAiSettings`, `AiRequestLog`, `UndoEntry`.
 
-Контракт области: [`areas/access-audit.md`](./areas/access-audit.md), [`areas/ai-layer.md`](./areas/ai-layer.md).
+Контракт области: [`areas/access-audit.md`](./areas/access-audit.md), [`areas/ai-layer.md`](./areas/ai-layer.md), [`areas/undo.md`](./areas/undo.md).
 
 - Аудит только дополняется: кто, что, когда, над чем; ключи и пароли в записи не попадают.
 - AI выключен по умолчанию и включается организацией с согласием, лимитами и перечнем функций; журнал запросов хранит только объёмы и исход, не тексты ([`ADR_AI_LAYER_OFF_BY_DEFAULT.md`](../architecture/adr/ADR_AI_LAYER_OFF_BY_DEFAULT.md)).

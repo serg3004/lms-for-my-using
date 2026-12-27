@@ -1,17 +1,17 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { TemplateInfo } from '../../shared/api/reportLibrary.js';
 import { gradientOf } from '../../shared/learning.js';
 import { LineIcon, type LineIconName } from '../../shared/lineIcons.js';
 import { Button, EmptyState } from '../../shared/ui.js';
+import { useUrlState } from '../../shared/urlState.js';
 
 const AREA_ICONS: Record<string, LineIconName> = { people: 'users', users: 'users', courses: 'book', tests: 'task', materials: 'file', org: 'building', checks: 'clipboard' };
 
 /** «Готовые отчёты»: the catalogue by areas with a search. */
 export function CatalogTab({ templates, onMake }: { templates: TemplateInfo[]; onMake: (template: TemplateInfo) => void }) {
   const { t } = useTranslation();
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useUrlState('q', '');
   const needle = search.trim().toLowerCase();
   const found = templates.filter((item) => !needle || `${item.title} ${item.description}`.toLowerCase().includes(needle));
   const areas = [...new Set(found.map((item) => item.area))];

@@ -35,7 +35,7 @@ describe('page of a workplace code', () => {
     expect(host?.textContent).toContain('Касса №1');
     expect(host?.textContent).toContain('Открытие смены');
     await open();
-    expect(client.apiRequest).toHaveBeenCalledWith('/checklists/T1/start', { method: 'POST' });
+    expect(client.apiRequest).toHaveBeenCalledWith('/checklists/T1/start', { method: 'POST', body: JSON.stringify({ workplaceToken: 'A'.repeat(24) }) });
     expect(host?.querySelector('[data-testid="where"]')?.textContent).toBe('/learn/checklists?open=inst-1');
   });
 

@@ -4,6 +4,7 @@ import { AuthGuard, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { MaterialProjectsService, type ProjectActor } from './material-projects.service.js';
 import { addMemberSchema, candidatesQuerySchema, createItemSchema, createProjectSchema, itemsQuerySchema, updateItemSchema, updateMemberSchema, updateProjectSchema } from './material-projects.schemas.js';
+import { Undoable } from '../undo/public.js';
 
 const actorOf = (request: AuthenticatedRequest): ProjectActor => {
   const user = request.currentUser!;
@@ -64,6 +65,7 @@ export class MaterialProjectsController {
     return this.projects.update(actorOf(request), id, updateProjectSchema.parse(body));
   }
 
+  @Undoable('materialProject')
   @Delete(':id')
   @Roles(...rolePolicies.coursesCreate)
   remove(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {
@@ -82,6 +84,7 @@ export class MaterialProjectsController {
     return this.projects.setMemberRole(actorOf(request), id, userId, updateMemberSchema.parse(body).role);
   }
 
+  @Undoable('materialProjectMember')
   @Delete(':id/members/:userId')
   @Roles(...rolePolicies.coursesCreate)
   removeMember(@Param('id', ParseUUIDPipe) id: string, @Param('userId', ParseUUIDPipe) userId: string, @Req() request: AuthenticatedRequest) {
@@ -106,6 +109,7 @@ export class MaterialProjectsController {
     return this.projects.updateItem(actorOf(request), id, itemId, updateItemSchema.parse(body));
   }
 
+  @Undoable('materialProjectItem')
   @Delete(':id/items/:itemId')
   @Roles(...rolePolicies.coursesCreate)
   deleteItem(@Param('id', ParseUUIDPipe) id: string, @Param('itemId', ParseUUIDPipe) itemId: string, @Req() request: AuthenticatedRequest) {

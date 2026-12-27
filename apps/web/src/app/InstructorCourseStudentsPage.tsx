@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -13,6 +13,7 @@ import {
 } from '../shared/apiClient.js';
 import { InstructorPageLayout } from '../shared/instructorLayout.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
+import { useKeptText, useUrlState } from '../shared/urlState.js';
 
 type StudentRow = {
   userId: string;
@@ -118,8 +119,8 @@ const COLORS = {
 
 export function InstructorCourseStudentsPage({ courseId }: InstructorCourseStudentsPageProps) {
   const { t } = useTranslation();
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'completed' | 'in_progress'>('all');
+  const [search, setSearch] = useKeptText('q');
+  const [statusFilter, setStatusFilter] = useUrlState<'all' | 'completed' | 'in_progress'>('status', 'all');
 
   const { state } = useAsyncData<InstructorCourseStudentsData>(
     async () => {

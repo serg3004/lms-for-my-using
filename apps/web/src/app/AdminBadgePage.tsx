@@ -6,7 +6,8 @@ import { BadgeSheet } from '../features/admin-users/BadgeSheet.js';
 import { qrSvg } from '../features/admin-checklists/publicQr.js';
 import { badgeLink } from '../features/badge/badgeToken.js';
 import { PersonSelect } from '../features/admin-people/PersonSelect.js';
-import { ScanWindow, type ScanMark } from '../features/admin-people/ScanWindow.js';
+import { ScanWindow } from '../features/admin-people/ScanWindow.js';
+import { useCardMarks } from '../features/admin-people/useCardMarks.js';
 import { usePeopleChoice } from '../features/admin-people/usePeopleChoice.js';
 import type { IssuedBadge } from '../shared/api/badge.js';
 import { getEmployeeOverview, type EmployeeOverview } from '../shared/api/employeeCard.js';
@@ -24,9 +25,9 @@ export function AdminBadgePage() {
   const choice = usePeopleChoice();
   const [overview, setOverview] = useState<EmployeeOverview | null>(null);
   const [issued, setIssued] = useState<IssuedBadge | null>(null);
-  const [marks, setMarks] = useState<ScanMark[]>([]);
   const [scanning, setScanning] = useState(false);
   const personId = choice.person?.id ?? null;
+  const [marks, reloadMarks] = useCardMarks(personId);
   const navItems: AdminNavItem[] = [
     { label: t('admin.title', 'Admin dashboard'), href: '/admin' },
     { label: t('people.nav.badge'), href: '/admin/badge', isCurrent: true },
@@ -63,7 +64,7 @@ export function AdminBadgePage() {
           </MarksCard>
         </div> : null}
       </div>
-      {scanning ? <ScanWindow onClose={() => setScanning(false)} onMark={(mark) => setMarks((current) => [mark, ...current])} /> : null}
+      {scanning ? <ScanWindow onClose={() => setScanning(false)} onMark={(mark) => { if (choice.people?.some((person) => person.id === mark.userId)) choice.choose(mark.userId); reloadMarks(); }} /> : null}
     </AdminPageLayout>
   );
 }

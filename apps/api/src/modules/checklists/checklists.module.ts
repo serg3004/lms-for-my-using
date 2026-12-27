@@ -14,17 +14,20 @@ import { ChecklistSessionService } from './checklist-session.service.js';
 import { ChecklistWorkplaceSettingsService } from './checklist-workplace-settings.service.js';
 import { ChecklistPublicController } from './checklist-public.controller.js';
 import { ChecklistPublicService } from './checklist-public.service.js';
+import { ChecklistSelfController } from './checklist-self.controller.js';
+import { ChecklistSelfPlaceService } from './checklist-self-place.service.js';
 import { ChecklistsController } from './checklists.controller.js';
 import { ChecklistsService } from './checklists.service.js';
 import { ObjectAccessModule } from '../object-access/public.js';
 @Module({
   imports: [ObjectAccessModule, AuthModule, DatabaseModule, UploadModule],
-  controllers: [ChecklistsController, ChecklistFoldersController, ChecklistPublicController],
+  controllers: [ChecklistSelfController, ChecklistsController, ChecklistFoldersController, ChecklistPublicController],
   providers: [
     ChecklistsService,
     ChecklistPublicService,
     ChecklistFoldersService,
     ChecklistReviewAccessService,
+    ChecklistSelfPlaceService,
     ChecklistWorkplaceSettingsService,
     ChecklistSessionService,
     ChecklistScaleService,

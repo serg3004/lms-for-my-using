@@ -1230,3 +1230,7 @@ Apply `20261226100000_work_submissions` and `20261226100100_assignment_progress_
 ## Dashboards and scheduled report mail migration (stage 28.6)
 
 Apply `20261227100000_analytics_boards` before deploying the API. It creates the empty table `analytics_boards` (one row per person of an organization, removed with the organization) and adds one nullable column `report_schedules.mail_to_id`; no existing row is rewritten. On application rollback keep the table and the column: the previous API ignores them.
+
+## Notices, check places, undo and map points migrations (stage 28.7)
+
+Apply before deploying the API, in this order: `20261228100000_notice_channels` (adds `notifications.dispatched_at` and `assignments.due_soon_notified_at`; marks every existing notice as already sent, so old notices are not e-mailed again; moves the next run of every report schedule to 09:00 of its owner's time zone), `20261228100100_self_check_places` (new empty table `checklist_instance_locations`), `20261228100200_undo_entries` (new empty table `undo_entries`) and `20261228100300_workplace_map_only` (column `workplaces.map_only`, default `false`). On application rollback keep the tables and columns: the previous API ignores them; the moved run times of report schedules stay until a schedule is saved again.

@@ -6,6 +6,7 @@ import { builderConfigSchema, builderQuerySchema, dashboardsSchema, saveBuilderS
 import { AnalyticsOverviewService } from './analytics-overview.service.js';
 import { AnalyticsService } from './analytics.service.js';
 import { analyticsOverviewQuerySchema } from './reports.schemas.js';
+import { Undoable } from '../undo/public.js';
 
 /** Stage 28.6: the numbers and dashboards of the analytics page and the report builder. */
 @Controller('reports')
@@ -49,6 +50,7 @@ export class AnalyticsController {
     return this.analytics.createSaved(request.currentUser!, saveBuilderSchema.parse(body));
   }
 
+  @Undoable('savedReport')
   @Delete('builder/saved/:id')
   @Roles(...rolePolicies.courseAnalyticsRead)
   deleteSaved(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {

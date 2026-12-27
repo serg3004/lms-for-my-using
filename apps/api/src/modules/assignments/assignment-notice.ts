@@ -2,6 +2,7 @@ import { Logger } from '@nestjs/common';
 
 import { isMailConfigured, sendMail } from '../../common/mail/mailer.js';
 import type { PrismaService } from '../../database/prisma.service.js';
+import { allowsNotice, noticeMatrices } from '../notifications/public.js';
 
 type MessageLocale = 'ru' | 'en' | 'kk' | 'zh';
 type NewAssignment = { id: string; organizationId: string; userId: string | null; groupId: string | null; departmentId: string | null; course: { title: string } };
@@ -21,7 +22,7 @@ function messageLocale(locale: string | null): MessageLocale {
 }
 
 /** The people an assignment is for: its learner, the members of its group, or the current people of its department. */
-function recipientFilter(assignment: NewAssignment) {
+export function recipientFilter(assignment: Pick<NewAssignment, 'organizationId' | 'userId' | 'groupId' | 'departmentId'>) {
   const organizationId = assignment.organizationId;
   if (assignment.userId) return { id: assignment.userId };
   if (assignment.groupId) return { groupMemberships: { some: { organizationId, groupId: assignment.groupId, deletedAt: null } } };
@@ -30,7 +31,7 @@ function recipientFilter(assignment: NewAssignment) {
 
 /**
  * Stage 28.5: «Уведомить учеников»: an in-app notification (always) and an e-mail (best effort, only when mail is
- * configured) to the people of a new assignment.
+ * configured and the person has not switched e-mail off) to the people of a new assignment.
  */
 export async function announceAssignment(prisma: PrismaService, assignment: NewAssignment): Promise<void> {
   const people = await prisma.user.findMany({
@@ -44,7 +45,10 @@ export async function announceAssignment(prisma: PrismaService, assignment: NewA
   });
   if (!isMailConfigured()) return;
   const link = `${(process.env['FRONTEND_URL'] ?? '').replace(/\/+$/, '')}${path}`;
+  const matrices = await noticeMatrices(prisma, assignment.organizationId, people.map((person) => person.id));
   for (const person of people) {
+    const matrix = matrices.get(person.id);
+    if (matrix && !allowsNotice(matrix, 'mail', 'assignment_new')) continue;
     const text = texts[messageLocale(person.locale)];
     try {
       await sendMail({ to: person.email, subject: text.subject, text: text.body({ firstName: person.firstName, course: assignment.course.title, link }) });

@@ -31,7 +31,7 @@ export function BuilderChartView({ config, result, items, unit, measure }: Props
   if (config.chart === 'bar') return <VBars items={bars} unit={unit} />;
   if (config.chart === 'donut') return <Donut items={bars} label={measure} unit={unit === '%' ? '%' : ''} />;
   if (config.chart === 'line') {
-    return items.length < 2 ? <p className="an-empty">{t('analytics.builder.lineNeedsTwo')}</p> : <LineChart label={measure} points={bars} unit={unit === '%' ? '%' : ''} />;
+    return items.length < 2 ? <p className="an-empty">{t('analytics.builder.lineNeedsTwo')}</p> : <LineChart height={260} label={measure} points={bars} unit={unit === '%' ? '%' : ''} />;
   }
   if (config.chart === 'heat' && result.heat) return <Heat config={config} items={items} result={result} />;
   const max = Math.max(1, ...items.map((item) => item.value));

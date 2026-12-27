@@ -114,12 +114,14 @@ export const rolePolicies = {
   auditLogRead: ['admin'],
   // PR 603: "What's new" is for administrators, who decide what to tell their staff.
   changelogRead: ['admin'],
-  notificationsRead: ['admin', 'manager', 'instructor', 'learner'],
-  notificationsWrite: ['admin', 'manager', 'instructor', 'learner'],
+  notificationsRead: ['admin', 'manager', 'instructor', 'mentor', 'learner'],
+  notificationsWrite: ['admin', 'manager', 'instructor', 'mentor', 'learner'],
   // Stage 27.17: rules that tell managers by themselves, their log and a run on demand.
   escalationManage: ['admin'],
   // Stage 27.18: the administrator edits workplace QR codes, the check map and its rules; any employee scans a code.
   workplacesManage: ['admin'],
+  // Stage 28.7: the reference shows the list of codes to the whole staff, who can look and print but change nothing.
+  workplacesRead: ['admin', 'manager', 'instructor', 'mentor'],
   workplacesResolve: ['admin', 'manager', 'instructor', 'mentor', 'learner'],
   // PR 349: fixed role grants; custom permission sets are planned under DEC-CHKS-004.
   // A conduct grant still needs observerActionScope(), independently of manager read access.

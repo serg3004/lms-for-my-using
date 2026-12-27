@@ -14,6 +14,7 @@ import {
 } from './reports.schemas.js';
 import { ReportsService } from './reports.service.js';
 import { ShellCountersService } from './shell-counters.service.js';
+import { Undoable } from '../undo/public.js';
 
 @Controller('reports')
 @UseGuards(AuthGuard, RolesGuard)
@@ -179,6 +180,7 @@ export class ReportsController {
     return this.library.updateSaved(this.admin(request), id, updateSavedReportSchema.parse(body));
   }
 
+  @Undoable('savedReport')
   @Delete('library/saved/:id')
   @Roles(...rolePolicies.adminDashboardRead)
   deleteSaved(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {
@@ -203,6 +205,7 @@ export class ReportsController {
     return this.library.updateSchedule(this.admin(request), id, updateReportScheduleSchema.parse(body));
   }
 
+  @Undoable('reportSchedule')
   @Delete('library/schedules/:id')
   @Roles(...rolePolicies.adminDashboardRead)
   deleteSchedule(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {

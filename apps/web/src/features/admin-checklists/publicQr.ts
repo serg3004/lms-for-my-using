@@ -18,12 +18,14 @@ export function qrModules(url: string): boolean[][] {
 }
 
 /** SVG markup of the code, one path for all dark modules. With a caption the sheet's name sits under the code for printing. */
-export function qrSvg(url: string, options: { caption?: string; label?: string } = {}): string {
+export function qrSvg(url: string, options: { caption?: string; label?: string; margin?: number } = {}): string {
   const modules = qrModules(url);
-  const size = modules.length + QUIET_ZONE * 2;
+  // A printed or downloaded code needs the full quiet zone; on a white card with its own padding a thinner one is enough.
+  const margin = options.margin ?? QUIET_ZONE;
+  const size = modules.length + margin * 2;
   const caption = options.caption?.replace(/\s+/g, ' ').trim().slice(0, CAPTION_MAX);
   const height = size + (caption ? CAPTION_ROWS : 0);
-  const path = modules.flatMap((row, y) => row.flatMap((dark, x) => (dark ? [`M${x + QUIET_ZONE} ${y + QUIET_ZONE}h1v1h-1z`] : []))).join('');
+  const path = modules.flatMap((row, y) => row.flatMap((dark, x) => (dark ? [`M${x + margin} ${y + margin}h1v1h-1z`] : []))).join('');
   const text = caption
     ? `<text x="${size / 2}" y="${size + 2.6}" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="2.2" fill="#000">${escapeXml(caption)}</text>`
     : '';

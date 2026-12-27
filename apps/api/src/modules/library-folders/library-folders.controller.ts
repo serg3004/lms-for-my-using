@@ -4,6 +4,7 @@ import { AuthGuard, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { LibraryFoldersService, type LibraryActor } from './library-folders.service.js';
 import { bulkLibraryFolderSchema, createLibraryFolderSchema, libraryFolderShareCandidatesSchema, listLibraryFoldersSchema, updateLibraryFolderSchema } from './library-folders.schemas.js';
+import { Undoable } from '../undo/public.js';
 
 const actorOf = (request: AuthenticatedRequest): LibraryActor => {
   const user = request.currentUser!;
@@ -53,6 +54,7 @@ export class LibraryFoldersController {
     return this.folders.deleteImpact(actorOf(request), id);
   }
 
+  @Undoable('libraryFolder')
   @Delete(':id')
   @Roles(...rolePolicies.assignmentsCreate)
   remove(@Param('id', ParseUUIDPipe) id: string, @Req() request: AuthenticatedRequest) {

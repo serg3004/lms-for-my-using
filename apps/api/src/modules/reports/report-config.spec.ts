@@ -31,4 +31,17 @@ describe('report period and timetable (stage 27.12)', () => {
     expect(nextRunAfter('monthly', new Date('2026-12-18T10:00:00Z')).toISOString()).toBe('2027-01-01T09:00:00.000Z');
     expect(nextRunAfter('monthly', new Date('2026-12-01T08:00:00Z')).toISOString()).toBe('2026-12-01T09:00:00.000Z');
   });
+
+  it('fires at 09:00 on the clock of the owner', () => {
+    const at = (frequency: 'daily' | 'weekly' | 'monthly', from: string, zone: string) => nextRunAfter(frequency, new Date(from), zone).toISOString();
+    expect(at('daily', '2026-12-18T03:00:00Z', 'Asia/Almaty')).toBe('2026-12-18T04:00:00.000Z');
+    expect(at('daily', '2026-12-18T04:00:00Z', 'Asia/Almaty')).toBe('2026-12-19T04:00:00.000Z');
+    // Saturday 20:00 UTC is already Sunday 01:00 in Almaty; the next Monday is the 21st.
+    expect(at('weekly', '2026-12-19T20:00:00Z', 'Asia/Almaty')).toBe('2026-12-21T04:00:00.000Z');
+    expect(at('monthly', '2026-12-31T23:00:00Z', 'Asia/Almaty')).toBe('2027-01-01T04:00:00.000Z');
+    // Summer time: the same wall clock, another offset.
+    expect(at('daily', '2027-03-27T12:00:00Z', 'Europe/Berlin')).toBe('2027-03-28T07:00:00.000Z');
+    expect(at('daily', '2027-10-30T12:00:00Z', 'Europe/Berlin')).toBe('2027-10-31T08:00:00.000Z');
+    expect(at('daily', '2026-12-18T08:00:00Z', 'Mars/Base')).toBe('2026-12-18T09:00:00.000Z');
+  });
 });

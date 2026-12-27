@@ -23,6 +23,7 @@ import { ObjectCoverDialog } from '../shared/libraryCards/ObjectCoverDialog.js';
 import { useObjectCovers } from '../shared/libraryCards/useObjectCovers.js';
 import { PageTabs, useListView, ViewSwitch } from '../shared/libraryChrome.js';
 import { Badge, Button, ConfirmDialog, MoreMenu, Pagination, Tabs, type Column } from '../shared/ui.js';
+import { useFirstPageOnChange, useSettledSearch, useUrlPage, useUrlState } from '../shared/urlState.js';
 
 const PAGE_SIZE = 50;
 type Status = '' | 'published' | 'draft';
@@ -47,18 +48,18 @@ export function AdminLongreadsPage() {
   const [coverFor, setCoverFor] = useState<LongreadListItem | null>(null);
   const [list, setList] = useState<LongreadList | null>(null);
   const [failed, setFailed] = useState(false);
-  const [search, setSearch] = useState('');
-  const [term, setTerm] = useState('');
-  const [status, setStatus] = useState<Status>('');
-  const [courseId, setCourseId] = useState('');
-  const [sort, setSort] = useState<Sort>('updatedAt');
-  const [tab, setTab] = useState<Tab>('all');
+  const [search, setSearch] = useUrlState('q', '');
+  const term = useSettledSearch(search);
+  const [status, setStatus] = useUrlState<Status>('status', '');
+  const [courseId, setCourseId] = useUrlState('course', '');
+  const [sort, setSort] = useUrlState<Sort>('sort', 'updatedAt');
+  const [tab, setTab] = useUrlState<Tab>('tab', 'all');
   const [templates, setTemplates] = useState<LongreadTemplates | null>(null), [templateFrom, setTemplateFrom] = useState('');
   const [savingTemplate, setSavingTemplate] = useState<LongreadListItem | null>(null);
   const [archiving, setArchiving] = useState<LongreadListItem | null>(null), [archiveBusy, setArchiveBusy] = useState(false);
   const [notice, setNotice] = useState<{ id: string; title: string } | null>(null), [actionError, setActionError] = useState('');
   const language = templateLanguage(i18n.language);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useUrlPage();
   const [courses, setCourses] = useState<{ id: string; title: string }[]>([]);
   const [creating, setCreating] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -72,8 +73,7 @@ export function AdminLongreadsPage() {
   const wholeLibrary = term !== '' || courseId !== '' || tab === 'mine' || tab === 'others' || tab === 'archive';
   const folderId = !wholeLibrary && library.data ? (openFolderId ?? 'root') : undefined;
 
-  useEffect(() => { const timer = window.setTimeout(() => setTerm(search.trim()), 250); return () => window.clearTimeout(timer); }, [search]);
-  useEffect(() => { setPage(1); }, [term, status, courseId, sort, folderId, tab]);
+  useFirstPageOnChange([term, status, courseId, sort, folderId, tab].join('|'), setPage);
   useEffect(() => { if (tab !== 'templates') return; const controller = new AbortController(); void listLongreadTemplates(language, controller.signal).then(setTemplates).catch(() => { if (!controller.signal.aborted) setFailed(true); }); return () => controller.abort(); }, [tab, language]);
   useEffect(() => { void listCourses({ pageSize: 100 }).then((result) => setCourses(result.items.map(({ id, title }) => ({ id, title })))).catch(() => undefined); }, []);
 
@@ -221,7 +221,7 @@ export function AdminLongreadsPage() {
               <option value="createdAt">{t('admin.longreadList.sortCreated', 'Newest first')}</option>
             </select>
           </label>
-          {filtered && <Button variant="secondary" type="button" onClick={() => { setSearch(''); setTerm(''); setStatus(''); setCourseId(''); setSort('updatedAt'); }}>{t('admin.longreadList.resetFilters')}</Button>}
+          {filtered && <Button variant="secondary" type="button" onClick={() => { setSearch(''); setStatus(''); setCourseId(''); setSort('updatedAt'); }}>{t('admin.longreadList.resetFilters')}</Button>}
           <ViewSwitch onChange={setView} value={view} />
         </div></>}
         footer={<Pagination page={page} pageSize={PAGE_SIZE} total={list?.total ?? 0} onPage={setPage} label={t('admin.longreadList.pagination', 'Longread pages')} prevLabel={t('admin.assessmentBuilder.list.previous')} nextLabel={t('admin.assessmentBuilder.list.next')} />}

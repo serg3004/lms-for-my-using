@@ -60,6 +60,7 @@
 | `reporting-lines` | 3 | [`areas/org-structure.md`](./areas/org-structure.md) | Reporting line / Линия подчинения | `HTTP` |
 | `reports` | нет: отчёты считаются из моделей других областей, своих таблиц нет | [`areas/reports-analytics.md`](./areas/reports-analytics.md) | Report / Отчёт | `lms_report_build_duration_seconds` |
 | `upload` | 7 | [`STORAGE_UPLOAD_STATUS.md`](./STORAGE_UPLOAD_STATUS.md) | Upload / Загрузка файла | `lms_s3_operation_duration_seconds` |
+| `undo` | 12 | [`areas/undo.md`](./areas/undo.md) | Undo / Отмена удаления | `HTTP` |
 | `user-fields` | 1 | [`areas/users-accounts.md`](./areas/users-accounts.md) | User field / Поле профиля | `HTTP` |
 | `users` | 1 | [`areas/users-accounts.md`](./areas/users-accounts.md) | User / Пользователь | `HTTP` |
 

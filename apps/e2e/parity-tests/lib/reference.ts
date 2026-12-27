@@ -16,7 +16,8 @@ export type RefScreen = {
   roles?: Record<string, string[]>;
 };
 export type OpenerStep = string | { key: string };
-export type Opener = { view: string; steps: OpenerStep[] | null; note?: string };
+/** `mock` answers one request of the page with fixed data, for a window that needs a state the demo data does not have. */
+export type Opener = { view: string; steps: OpenerStep[] | null; note?: string; mock?: { url: string; body: unknown } };
 
 export const catalog = readJson<{ fixedTime: string; screens: RefScreen[] }>(`${referenceDir}screens.json`);
 export const layout = readJson<Record<string, Record<string, { overflowX: boolean; minFont: number; lowContrast: number }>>>(`${referenceDir}layout.json`);

@@ -1,3 +1,4 @@
+import { offerServerUndo } from './shell/serverUndo.js';
 import { clearViewAs, readViewAs } from './viewAs.js';
 import type { ApiErrorCode, ApiErrorDetail, ApiErrorResponse } from '@lms/shared/types/api';
 
@@ -405,11 +406,10 @@ function failedResponseError(response: Response, body: unknown) {
 export async function apiRequest<TResponse>(path: string, init: RequestInit = {}, timeoutMs = init.body instanceof FormData ? UPLOAD_TIMEOUT_MS : REQUEST_TIMEOUT_MS) {
   const response = await apiResponse(path, init, timeoutMs);
   const body = await parseJsonResponse(response);
-
   if (!response.ok) {
     throw failedResponseError(response, body);
   }
-
+  offerServerUndo(response, init.method, apiRequest);
   return body as TResponse;
 }
 

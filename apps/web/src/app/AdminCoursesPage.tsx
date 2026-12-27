@@ -18,7 +18,7 @@ import { useObjectDialogs } from '../shared/objectAccess/ObjectDialogs.js';
 import { useRights } from '../shared/rights.js';
 import { useSession } from '../shared/session.js';
 import { Button, DataTable, MoreMenu, Pagination, SearchInput } from '../shared/ui.js';
-import { pageValue, urlPage, urlValue, useUrlParams } from '../shared/urlState.js';
+import { pageValue, urlPage, urlValue, useUrlParams, useUrlState } from '../shared/urlState.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { CourseCreateWindow } from './admin-courses/CourseCreateWindow.js';
 import { CourseCard, courseColumns } from './admin-courses/CourseViews.js';
@@ -77,7 +77,7 @@ export function AdminCoursesPage() {
     patchUrl({ page: null });
   }, [folderFilter]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const [drawerId, setDrawerId] = useState<string | null>(null);
+  const [drawerId, setDrawerId] = useUrlState('course', ''); // in the address: a QR code or a notice opens it
   const [coverCourse, setCoverCourse] = useState<AdminCourseSummary | null>(null);
   const toast = useToast();
 
@@ -245,7 +245,7 @@ export function AdminCoursesPage() {
         onConfirm={() => void handleDelete()}
         onCancel={() => setDeletingId(null)}
       />
-      <CourseDrawer courseId={drawerId} onClose={() => setDrawerId(null)} />
+      <CourseDrawer courseId={drawerId} onClose={() => setDrawerId('')} />
       {coverCourse ? <CoverWindow course={coverCourse} onClose={() => setCoverCourse(null)} onSaved={() => { setCoverCourse(null); toast.show(t('learn.courses.coverSaved')); void loadData(); }} /> : null}
       {toast.node}
       {objectDialogs.node}

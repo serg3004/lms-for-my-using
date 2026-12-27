@@ -16,6 +16,8 @@ function rightsOf(roles: readonly string[] | undefined) {
     /** Revoke a certificate, assign it again, remind about its end; remind the overdue people of a team. */
     remind: any('admin', 'manager'),
     badges: any('admin', 'manager'),
+    /** QR codes of workplaces: create, change, delete. */
+    workplaces: any('admin'),
     /** The files of the unified dashboard and the key of a BI tool. */
     biExport: any('admin'),
   };

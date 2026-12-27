@@ -200,7 +200,7 @@ describe('AssignmentsService stage 27.10 — due date, reminders and deletion', 
 
     await service.updateAssignmentDue('assignment-1', actor, dueAt);
 
-    expect(update).toHaveBeenCalledWith(expect.objectContaining({ data: { dueAt } }));
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ data: { dueAt, dueSoonNotifiedAt: null } }));
     expect(record).toHaveBeenCalledWith(expect.objectContaining({ action: 'assignment.due_changed' }));
     expect(createMany).toHaveBeenCalledWith({
       data: [expect.objectContaining({ userId: 'user-1', type: 'assignment_due_changed', data: expect.objectContaining({ dueDate: '2027-01-10' }) })],

@@ -3,6 +3,7 @@ import { AuthGuard, RolesGuard, Roles, rolePolicies } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { ChecklistFoldersService } from './checklist-folders.service.js';
 import { bulkChecklistFolderSchema, checklistFolderShareCandidatesQuerySchema, createChecklistFolderSchema, updateChecklistFolderSchema } from './checklists.schemas.js';
+import { Undoable } from '../undo/public.js';
 
 /** PR 395: checklist folders. Same roles as the checklists themselves; the service decides per folder who sees and who manages it. */
 @Controller()
@@ -46,6 +47,7 @@ export class ChecklistFoldersController {
     return this.folders.deleteImpact(id, request.currentUser!.organizationId, request.currentUser!);
   }
 
+  @Undoable('checklistFolder')
   @Delete('checklist-folders/:id')
   @Roles(...rolePolicies.checklistsCreate)
   remove(@Param('id', new ParseUUIDPipe()) id: string, @Req() request: AuthenticatedRequest) {

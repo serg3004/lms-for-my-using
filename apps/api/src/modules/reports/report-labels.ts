@@ -30,7 +30,7 @@ const TEXT = {
   testFailed: ['Не сдали', 'Not passed', 'Тапсырмады', '未通过人次'],
   success: ['Успешность, %', 'Success, %', 'Сәттілік, %', '通过率，%'],
   percent: ['Обученность, %', 'Trained, %', 'Оқытылу, %', '完成率，%'],
-  avgScore: ['Средний балл, %', 'Average score, %', 'Орташа балл, %', '平均分，%'],
+  avgScore: ['Средний балл', 'Average score', 'Орташа балл', '平均分'],
   // shared by the ready-made reports
   fullName: ['ФИО', 'Full name', 'Аты-жөні', '姓名'],
   email: ['Почта', 'Email', 'Пошта', '邮箱'],
@@ -181,3 +181,8 @@ export function reportLang(value: unknown): ReportLang {
 export function label(key: LabelKey, lang: ReportLang): string {
   return TEXT[key][INDEX[lang]];
 }
+
+const ROLE_ORDER = ['admin', 'manager', 'instructor', 'mentor', 'learner'];
+
+/** A report names one role of a person: the highest one. */
+export const highestRole = (memberships: ReadonlyArray<{ role: string }>): string => ROLE_ORDER.find((candidate) => memberships.some((membership) => membership.role === candidate)) ?? 'learner';

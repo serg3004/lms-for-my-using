@@ -317,8 +317,8 @@ export function listFreeChecklists() {
   return apiRequest<FreeChecklistSummary[]>('/checklists/free');
 }
 
-export function startFreeChecklist(checklistId: string) {
-  return apiRequest<ChecklistInstanceSummary>(`/checklists/${encodeURIComponent(checklistId)}/start`, { method: 'POST' });
+export function startFreeChecklist(checklistId: string, workplaceToken?: string) { // the token of a workplace code opens its check-list without an assignment
+  return apiRequest<ChecklistInstanceSummary>(`/checklists/${encodeURIComponent(checklistId)}/start`, { method: 'POST', ...(workplaceToken ? { body: JSON.stringify({ workplaceToken }) } : {}) });
 }
 
 export function listMyChecklistInstances() {

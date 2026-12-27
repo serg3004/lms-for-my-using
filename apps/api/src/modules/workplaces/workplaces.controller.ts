@@ -4,6 +4,7 @@ import { AuthGuard, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { createWorkplaceSchema, geoMapQuerySchema, geoRulesSchema, resolveParamSchema, updateWorkplaceSchema } from './workplaces.schemas.js';
 import { WorkplacesService } from './workplaces.service.js';
+import { Undoable } from '../undo/public.js';
 
 /** Stage 27.18: QR codes of workplaces (the administrator edits, any signed-in employee scans), the check map and its rules (the administrator edits them). */
 @Controller()
@@ -12,7 +13,7 @@ export class WorkplacesController {
   constructor(private readonly workplaces: WorkplacesService) {}
 
   @Get('workplaces')
-  @Roles(...rolePolicies.workplacesManage)
+  @Roles(...rolePolicies.workplacesRead)
   async list(@Req() request: AuthenticatedRequest) {
     return { items: await this.workplaces.list(request.currentUser!.organizationId) };
   }
@@ -55,6 +56,7 @@ export class WorkplacesController {
     return this.workplaces.update(request.currentUser!.organizationId, request.currentUser!.id, id, updateWorkplaceSchema.parse(body));
   }
 
+  @Undoable('workplace')
   @Delete('workplaces/:id')
   @HttpCode(204)
   @Roles(...rolePolicies.workplacesManage)

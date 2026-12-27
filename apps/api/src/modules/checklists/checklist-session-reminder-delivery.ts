@@ -13,6 +13,7 @@ import { CHECKLIST_SESSION_CHANGE_TYPES, type ChecklistSessionChangeType } from 
 import { instanceTransferText, observerDeactivatedText, sessionChangeText } from './checklist-session-notification-text.js';
 import { CHECKLIST_INSTANCE_TRANSFER_TYPE } from './checklist-instance-transfer.js';
 import { CHECKLIST_OBSERVER_DEACTIVATED_TYPE } from './checklist-observer-deactivation.js';
+import { wantsNotice } from '../notifications/public.js';
 
 export type ChecklistSessionReminderMessage = {
   organizationId: string;
@@ -79,7 +80,7 @@ export class ChecklistSessionReminderDelivery {
         message.reminderType === 'pre_start'
           ? `Скоро сессия наблюдения «${title}»${learner ? ` (${learner})` : ''}.${when}`
           : `Сессия наблюдения «${title}»${learner ? ` (${learner})` : ''} начата, но не завершена.`;
-      await this.email(message.observerId, message.organizationId, 'Напоминание о сессии наблюдения', text);
+      await this.email(message.observerId, message.organizationId, 'Напоминание о сессии наблюдения', text, `checklist_session_${message.reminderType === 'pre_start' ? 'pre_start' : 'incomplete_after_start'}_reminder`);
       return;
     }
     await this.post({ ...message }, 'reminder');
@@ -127,7 +128,7 @@ export class ChecklistSessionReminderDelivery {
     if (isMailConfigured()) {
       const text = sessionChangeText(type, recipient.locale);
       const frontend = (process.env['FRONTEND_URL'] ?? '').replace(/\/+$/, '');
-      await this.email(notification.userId, message.organizationId, text.title, `${text.message}\n${frontend}${link}`);
+      await this.email(notification.userId, message.organizationId, text.title, `${text.message}\n${frontend}${link}`, type);
       return;
     }
     await this.post({ kind: 'session_change', organizationId: message.organizationId, sessionId: session.id,
@@ -184,16 +185,17 @@ export class ChecklistSessionReminderDelivery {
     if (isMailConfigured()) {
       const text = instanceTransferText(recipient.locale);
       const frontend = (process.env['FRONTEND_URL'] ?? '').replace(/\/+$/, '');
-      await this.email(notification.userId, message.organizationId, text.title, `${text.message}\n${frontend}${link}`);
+      await this.email(notification.userId, message.organizationId, text.title, `${text.message}\n${frontend}${link}`, CHECKLIST_INSTANCE_TRANSFER_TYPE);
       return;
     }
     await this.post({ kind: 'instance_transferred', organizationId: message.organizationId, recipientId: notification.userId, link, locale: recipient.locale }, 'instance transfer');
   }
 
   /** Resolves the recipient inside the organization; a user without an address is skipped, never a failure. */
-  private async email(userId: string, organizationId: string, subject: string, text: string): Promise<void> {
+  private async email(userId: string, organizationId: string, subject: string, text: string, type?: string): Promise<void> {
     const user = await this.prisma.user.findFirst({ where: { id: userId, organizationId, deletedAt: null, status: 'active' }, select: { email: true } });
     if (!user?.email) return;
+    if (type && !(await wantsNotice(this.prisma, organizationId, userId, 'mail', type))) return;
     try {
       await sendMail({ to: user.email, subject, text });
     } catch (error) {

@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { AuthGuard, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { AssessmentFeedbackService } from './assessment-feedback.service.js';
+import { Undoable } from '../undo/public.js';
 
 const copyInput = z.object({ name: z.string().trim().min(1).max(120) }).strict();
 
@@ -39,6 +40,7 @@ export class AssessmentFeedbackTemplatesController {
     return this.feedback.copyTemplate(id, user.organizationId, user.id, copyInput.parse(body).name);
   }
 
+  @Undoable('feedbackTemplate')
   @Delete(':id')
   @HttpCode(204)
   @Roles(...rolePolicies.assessmentsCreate)

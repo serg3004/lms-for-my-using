@@ -28,7 +28,7 @@ export function GeoMapSvg({ points, radiusMeters, selectedId, onSelect }: { poin
         ))}
       </g>
       <g aria-hidden="true" className="gm-cities">
-        {CITIES.filter(([, lat, lng]) => map.x(lng) > 0 && map.x(lng) < MAP_WIDTH && map.y(lat) > 0 && map.y(lat) < MAP_HEIGHT).map(([id, lat, lng]) => (
+        {CITIES.filter(([, lat, lng]) => map.contains(lat, lng)).map(([id, lat, lng]) => (
           <g key={id}>
             <circle cx={map.x(lng)} cy={map.y(lat)} r={4} />
             <text x={map.x(lng) + 8} y={map.y(lat) + 4}>{t(`admin.geoMap.city.${id}`)}</text>

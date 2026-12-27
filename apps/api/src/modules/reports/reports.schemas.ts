@@ -52,7 +52,8 @@ const progressBase = {
   userId: z.guid().optional(),
   state: z.enum(PROGRESS_STATES).optional(),
   search: z.string().trim().max(100).optional(),
-  sort: z.enum(SORT_KEYS).default('name'),
+  /** Without a key the people slice lists the newest accounts first (the viewer last) and the other slices go by name. */
+  sort: z.enum(SORT_KEYS).optional(),
   direction: z.enum(['asc', 'desc']).default('asc'),
 };
 

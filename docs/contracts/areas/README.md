@@ -21,6 +21,7 @@
 | `material-projects` | [`material-projects.md`](./material-projects.md) |
 | `object-access` | [`object-access.md`](./object-access.md) |
 | `workplaces` | [`workplaces.md`](./workplaces.md) |
+| `undo` | [`undo.md`](./undo.md) |
 | `ai` | [`ai-layer.md`](./ai-layer.md) |
 
 ## Модули, у которых контракт уже есть в другом месте

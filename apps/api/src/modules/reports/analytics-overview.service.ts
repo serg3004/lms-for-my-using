@@ -40,7 +40,9 @@ export class AnalyticsOverviewService {
   async overview(actor: TeamScopeActor, query: AnalyticsOverviewQuery) {
     return observeReport('analytics_overview', async () => {
       const base = courseAnalyticsQuerySchema.parse({});
-      const data = await this.analytics.loadRows(actor, { ...base, from: query.from, to: query.to, courseIds: query.courseIds });
+      // The numbers describe every assignment, as on the dashboard; the period cuts only what happened in time
+      // (the line of completions and the activity map).
+      const data = await this.analytics.loadRows(actor, { ...base, courseIds: query.courseIds });
       const rows = query.userId ? data.rows.filter((row) => row.userId === query.userId) : data.rows;
       const to = query.to ?? currentTime();
       const from = query.from ?? new Date(to.getTime() - 29 * DAY_MS);
@@ -89,13 +91,15 @@ export class AnalyticsOverviewService {
     const byDepartment = bucketsBy(rows, (row) => meta.department.get(row.userId)?.id ?? 'none');
     const departments = new Map([...meta.department.values()].map((department) => [department.id, department.name]));
     const titles = new Map(data.courses.map((course) => [course.id, course.title]));
+    const made = new Map(data.courses.map((course) => [course.id, course.createdAt?.getTime() ?? 0]));
     const named = (buckets: Map<string, ProgressBucket>, name: (id: string) => string) => [...buckets].map(([id, bucket]) => ({ id, name: name(id), ...bucket.counts() }));
     const courses = named(byCourse, (id) => titles.get(id) ?? '');
     return {
       byDepartment: named(byDepartment, (id) => departments.get(id) ?? '—').sort((a, b) => b.assigned - a.assigned || a.name.localeCompare(b.name, 'ru')).slice(0, TOP),
       overdueByCourse: courses.filter((entry) => entry.overdue > 0).sort((a, b) => b.overdue - a.overdue || a.name.localeCompare(b.name, 'ru')).slice(0, TOP),
       ranking: named(byUser, (id) => personName(data.users.get(id))).sort((a, b) => b.passed - a.passed || b.percent - a.percent || a.name.localeCompare(b.name, 'ru')).slice(0, TOP),
-      courseTable: courses.sort((a, b) => a.name.localeCompare(b.name, 'ru')),
+      // As in the list of courses: the newest first.
+      courseTable: courses.sort((a, b) => (made.get(b.id) ?? 0) - (made.get(a.id) ?? 0) || a.name.localeCompare(b.name, 'ru')),
     };
   }
 

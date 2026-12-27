@@ -261,12 +261,13 @@ frozen into `templateSnapshot`. `GET /checklists/free` (policy `checklistsStartF
 returns the caller's organization's published, non-deleted `free` checklists as
 `{ id, title, description, itemCount, activeInstanceId, activeInstanceStatus }` -- never the criteria
 themselves; `activeInstanceId` is the caller's own unfinished instance (`assigned`, `in_progress` or
-`submitted`) or `null`. `POST /checklists/:id/start` (same policy, no body) creates a
+`submitted`) or `null`. `POST /checklists/:id/start` (same policy; optional body `{ workplaceToken }`, stage 28.7) creates a
 `ChecklistInstance` whose `userId` and `assignedBy` are always the caller, with no due date, reviewer
 or session; if the caller already has an unfinished instance of that checklist it is returned
 instead (idempotent, serialised by a per-(checklist, user) advisory lock so parallel requests create
 exactly one). A checklist that is not `free`, not published, deleted or in another organization
-answers 404. Switching a checklist from `free` back to `assigned` removes it from the catalog but
+answers 404; with the token of a workplace code of the caller's organization that opens this checklist
+(not a point of the map alone) an `assigned` checklist starts too. Switching a checklist from `free` back to `assigned` removes it from the catalog but
 keeps instances already started; a completed instance does not block starting a new one. Audit
 action `checklist_instance.started_free` is written only when an instance is created.
 
@@ -351,6 +352,13 @@ only while the status is `assigned` or `in_progress` (otherwise 409 "already fin
 `missingItemIds`. A sheet with `requiresReview` goes to `submitted` ("Send for review"), otherwise to
 `completed` with the score, report settings and `completedAt` frozen as before. Another user is 403, another
 tenant 404. Audit action `checklist_instance.finished`. Observer sessions keep the automatic rule.
+
+Stage 28.7: the required place and site photo of the workplace rules also apply to a self-filled sheet.
+`GET /checklist-instances/:instanceId/place` answers `{ policy: off|optional|required, requirePhoto, place }`
+(the assigned observer of a session gets the photo rule alone); `POST` of the same path takes
+`{ status: captured|denied|unavailable, latitude?, longitude?, accuracyMeters? }` from the executor of an open
+check (409 when it is finished or capture is off; a captured place is kept). `finish` then answers 422 while the
+required place or a required photo is missing. These places are shown on the check map.
 
 PR 477: hand-over of a self-filled check to a colleague (a relay, one executor at a time; a session is
 handed over by changing its observer). The executor of an instance is `ChecklistInstance.userId`, so the

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { formatShortDate } from '../../shared/formatDate.js';
@@ -9,6 +8,7 @@ import { attemptMinutes } from './model.js';
 import { ResultPerson, ScoreBar } from './resultsCells.js';
 import { downloadAssessmentResultsXlsx, findUserLabel } from './resultsExport.js';
 import type { AssessmentResult, ResultsData } from './types.js';
+import { useUrlPage } from '../../shared/urlState.js';
 
 const PER_PAGE = 12;
 
@@ -68,7 +68,7 @@ function AttemptRow({ attempt, data, locale }: { attempt: AssessmentResult; data
 /** «Попытки»: every attempt of every test, with a search and filters. */
 export function ResultsAttempts({ data, filters, onFilters }: { data: ResultsData; filters: AttemptFilters; onFilters: (next: AttemptFilters) => void }) {
   const { t, i18n } = useTranslation();
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useUrlPage('attemptsPage');
   const rows = filterAttempts(data, filters);
   const current = Math.min(page, Math.max(1, Math.ceil(rows.length / PER_PAGE)));
   const change = (next: AttemptFilters) => { setPage(1); onFilters(next); };

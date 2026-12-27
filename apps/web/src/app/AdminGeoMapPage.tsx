@@ -13,11 +13,12 @@ import { LineIcon, type LineIconName } from '../shared/lineIcons.js';
 import { useOptionalSession } from '../shared/session.js';
 import { Button, PageState } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
+import { useUrlFilters } from '../shared/urlState.js';
 
 type StateFilter = 'all' | GeoState;
 type Filters = { state: StateFilter; checklist: string; city: string; days: number };
 const PERIODS = [7, 30, 90] as const;
-const START: Filters = { state: 'all', checklist: 'all', city: 'all', days: 30 };
+const START = { state: 'all', checklist: 'all', city: 'all', days: '30' };
 
 type FilterProps = { value: Filters; points: GeoPoint[]; lang: string; onChange: (patch: Partial<Filters>) => void };
 
@@ -68,7 +69,7 @@ function Numbers({ points }: { points: GeoPoint[] }) {
   return (
     <div className="an-tiles gm-kpi">
       {tiles.map(([icon, label, value, bad]) => (
-        <div className={bad ? 'gm-kpi--bad' : undefined} key={label}><LineIcon name={icon} size={18} /><b>{value}</b><span>{label}</span></div>
+        <div className={bad ? 'gm-kpi--bad' : undefined} key={label}><LineIcon name={icon} size={20} /><b>{value}</b><span>{label}</span></div>
       ))}
     </div>
   );
@@ -88,7 +89,8 @@ export function GeoMapContent() {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage ?? i18n.language ?? 'en').slice(0, 2);
   const roles = useOptionalSession()?.currentUser?.roles;
-  const [filters, setFilters] = useState<Filters>(START);
+  const [kept, setKept] = useUrlFilters(START);
+  const filters = useMemo<Filters>(() => ({ ...kept, state: kept.state as StateFilter, days: PERIODS.find((days) => String(days) === kept.days) ?? 30 }), [kept]);
   const [selected, setSelected] = useState('');
   const [dialog, setDialog] = useState<'rules' | 'csv' | null>(null);
   const map = useAsyncData((signal) => getGeoMap(filters.days, signal), [filters.days], {
@@ -107,23 +109,25 @@ export function GeoMapContent() {
   const { rules, truncated } = map.state.data;
 
   return (
-    <div className="an-page">
+    <div className="an-page gm-page">
       <div className="gm-bar">
-        <FilterBar lang={lang} onChange={(patch) => { setFilters((current) => ({ ...current, ...patch })); setSelected(''); }} points={all} value={filters} />
+        <FilterBar lang={lang} onChange={(patch) => { setKept((current) => ({ ...current, ...patch, days: String(patch.days ?? current.days) })); setSelected(''); }} points={all} value={filters} />
         <div className="an-actions">
-          <Button disabled={shown.length === 0} onClick={() => setDialog('csv')} size="sm" type="button" variant="secondary"><LineIcon name="download" size={14} /> {t('admin.geoMap.csv.button')}</Button>
-          <Button onClick={() => setDialog('rules')} size="sm" type="button" variant="secondary"><LineIcon name="gear" size={14} /> {t('admin.geoMap.rulesButton')}</Button>
+          <Button className="lr-btn" disabled={shown.length === 0} onClick={() => setDialog('csv')} size="sm" type="button" variant="secondary"><LineIcon name="download" size={16} /> {t('admin.geoMap.csv.button')}</Button>
+          <Button className="lr-btn" onClick={() => setDialog('rules')} size="sm" type="button" variant="secondary"><LineIcon name="gear" size={16} /> {t('admin.geoMap.rulesButton')}</Button>
         </div>
       </div>
       <Numbers points={shown} />
       {truncated ? <p className="an-note" role="status">{t('admin.geoMap.truncated')}</p> : null}
       <div className="gm-split">
-        <section aria-labelledby="gm-map-title" className="an-card">
+        <section aria-labelledby="gm-map-title" className="an-card gm-mapcard">
           <header><h2 id="gm-map-title">{t('admin.geoMap.mapTitle')}</h2><small>{t('admin.geoMap.mapHint', { m: rules.radiusMeters })}</small></header>
-          <GeoMapSvg onSelect={toggle} points={shown} radiusMeters={rules.radiusMeters} selectedId={selected} />
-          <ul aria-label={t('admin.geoMap.legend')} className="gm-legend">
-            {(['ok', 'warn', 'far', 'unknown'] as const).filter((state) => state !== 'unknown' || shown.some((item) => item.state === state)).map((state) => <li className={`gm-${state}`} key={state}><i />{stateText(t, state)}</li>)}
-          </ul>
+          <div className="gm-map">
+            <GeoMapSvg onSelect={toggle} points={shown} radiusMeters={rules.radiusMeters} selectedId={selected} />
+            <ul aria-label={t('admin.geoMap.legend')} className="gm-legend">
+              {(['ok', 'warn', 'far', 'unknown'] as const).filter((state) => state !== 'unknown' || shown.some((item) => item.state === state)).map((state) => <li className={`gm-${state}`} key={state}><i />{stateText(t, state)}</li>)}
+            </ul>
+          </div>
         </section>
         <GeoSide lang={lang} onSelect={toggle} points={shown} selected={shown.find((item) => item.id === selected)} />
       </div>

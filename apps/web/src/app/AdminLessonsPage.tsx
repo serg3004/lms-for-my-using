@@ -20,6 +20,7 @@ import { LineIcon } from '../shared/lineIcons.js';
 import { Button, Menu, Pagination } from '../shared/ui.js';
 import { useRights, when } from '../shared/rights.js';
 import { copyTask } from './admin-lessons/copyTask.js';
+import { TaskBatchActions } from './admin-lessons/TaskBatchActions.js';
 
 /** Stage 28.3: the tasks («Задание»): a list with folders, the same by courses, and a board by status, as in the reference. */
 export function AdminLessonsPage() {
@@ -93,7 +94,7 @@ export function AdminLessonsPage() {
             actionsRef={libraryActions} library={library} items={items} columns={columns} itemTitle={(task) => task.title}
             view="table" plainFolders showFolders={!list.searching}
             afterChange={() => void load()} label={t('admin.lessons.title', 'Lessons')}
-            emptyMessage={t('admin.lessons.noResults', 'No lessons found.')} t={t}
+            emptyMessage={t('admin.lessons.noResults', 'No lessons found.')} t={t} itemBatchActions={when(rights.author, (tasks: Task[], clear: () => void) => <TaskBatchActions clear={clear} reload={load} say={toast.show} tasks={tasks} />)}
             footer={<Pagination page={list.page} pageSize={TASK_PAGE_SIZE} total={list.list?.total ?? 0} onPage={list.setPage} />}
           />
         ) : null}

@@ -73,7 +73,7 @@ describe('escalation rules (stage 27.17)', () => {
     await show();
     const text = host?.textContent ?? '';
     expect(text).toContain('Просрочено назначение');
-    expect(text).toContain('3 дн.');
+    expect(text).toContain('3 дня');
     expect(text).toContain('Руководитель подразделения');
     expect(text).toContain('Критичное нарушение в проверке');
     expect(text).toContain('сразу');
@@ -112,7 +112,7 @@ describe('escalation rules (stage 27.17)', () => {
 
   it('deletes a rule only after the confirmation', async () => {
     await show();
-    await act(async () => host!.querySelector<HTMLButtonElement>('button.es-trash')!.click());
+    await act(async () => host!.querySelector<HTMLButtonElement>('button.lr-iconbtn')!.click());
     expect(host?.textContent).toContain('Удалить правило?');
     expect(calls('DELETE')).toHaveLength(0);
     await act(async () => button('Удалить')!.click());

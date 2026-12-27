@@ -11,7 +11,8 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { ApiClientError } from '../shared/apiClient.js';
 import { CHECKLIST_PHOTO_ACCEPT, checklistPhotoErrorMessage, checklistPhotoHint, validateChecklistPhoto } from '../shared/checklistPhoto.js';
-import { finishChecklistInstance, getChecklistVoiceNoteBlob, getChecklistVoiceSettings, listChecklistVoiceNotes, listChecklistsTransferredFromMe, removeChecklistVoiceNote, uploadChecklistVoiceNote, listFreeChecklists, listMyChecklistInstances, removeChecklistItemPhoto, startFreeChecklist, submitChecklistItemResult, uploadChecklistItemPhoto } from '../shared/api/checklists.js';
+import { listChecklistsTransferredFromMe, listFreeChecklists, listMyChecklistInstances, startFreeChecklist } from '../shared/api/checklists.js';
+import { signedInTakingApi } from './signedInTakingApi.js';
 import type { ChecklistVoiceNote } from '../shared/api/checklists.js';
 import { ChecklistVoiceNotes } from './ChecklistVoiceNotes.js';
 import { useVoiceSettings, type ChecklistVoiceApi } from './checklistVoice.js';
@@ -26,6 +27,7 @@ import { isNoteOffered, isNoteRequired, pendingAnswer } from './checklistItemNot
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { ChecklistPhotoProof } from './ChecklistPhotoProof.js';
 import { ChecklistFinishBar } from './ChecklistFinishBar.js';
+import { selfCheckBlockMessage, useSitePhotoRequired } from '../features/checklists-self/selfCheckPlace.js';
 import { ChecklistInstancePreview } from './ChecklistInstancePreview.js';
 import { ChecklistTransferButton, ChecklistTransferHistory } from './ChecklistTransfer.js';
 import {
@@ -40,6 +42,7 @@ import { ChecklistDeadlineMeta } from './ChecklistDeadlineMeta.js';
 import { LearnerChecklistFilters, learnerRowTab, matchesSearch, tabFromHash } from './LearnerChecklistFilters.js';
 import type { LearnerListTab } from './LearnerChecklistFilters.js';
 import { LearnerChecklistSessions } from './LearnerChecklistSessions.js';
+import { useUrlState } from '../shared/urlState.js';
 export function findResultForItem(results: ChecklistItemResultSummary[], itemId: string) {
   return results.find((result) => result.itemId === itemId);
 }
@@ -92,7 +95,7 @@ export function LearnerChecklistsPage({ linkedSessionId, onLinkedSessionBack, op
   const [startingId, setStartingId] = useState<string | null>(null);
   const [startError, setStartError] = useState<string | null>(null);
   const [listTab, setListTab] = useState<LearnerListTab>(() => (typeof window === 'undefined' ? 'assigned' : tabFromHash(window.location.hash)));
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useUrlState('q', '');
   // PR 478: the filled-in sheet shown as a report.
   const [previewInstanceId, setPreviewInstanceId] = useState<string | null>(null);
   useEffect(() => {
@@ -307,20 +310,6 @@ export type ChecklistTakingApi = {
   voice?: ChecklistVoiceApi;
 };
 
-const signedInTakingApi: ChecklistTakingApi = {
-  submit: (instanceId, itemId, input) => submitChecklistItemResult(instanceId, itemId, input),
-  uploadPhoto: (instanceId, itemId, file) => uploadChecklistItemPhoto(instanceId, itemId, file),
-  removePhoto: (instanceId, itemId) => removeChecklistItemPhoto(instanceId, itemId),
-  finish: (instanceId) => finishChecklistInstance(instanceId),
-  voice: {
-    list: (instanceId) => listChecklistVoiceNotes(instanceId),
-    upload: (instanceId, itemId, blob, durationMs, replaceId) => uploadChecklistVoiceNote(instanceId, itemId, blob, durationMs, replaceId),
-    blob: (instanceId, noteId) => getChecklistVoiceNoteBlob(instanceId, noteId),
-    remove: (instanceId, noteId) => removeChecklistVoiceNote(instanceId, noteId),
-    settings: (instanceId) => getChecklistVoiceSettings(instanceId),
-  },
-};
-
 export function ChecklistTaking({
   instance,
   onBack,
@@ -362,7 +351,7 @@ export function ChecklistTaking({
     try { const list = await voiceApi.list(instance.id); setVoiceNotes(Array.isArray(list) ? list : []); } catch { /* the recordings are an extra: the check itself keeps working */ }
   }, [voiceApi, instance.id]);
   useEffect(() => { void reloadVoice(); }, [reloadVoice]);
-
+  const sitePhoto = useSitePhotoRequired(instance.id, api === signedInTakingApi);
   if (!checklist) return null;
   const voiceItemIds = new Set(voiceNotes.filter((note) => note.place === 'answer' && note.itemId).map((note) => note.itemId as string));
   const numbering = checklistNumbers(checklist.items, checklist.itemGroups ?? []);
@@ -422,7 +411,7 @@ export function ChecklistTaking({
       await api.finish(instance.id);
       await onUpdated();
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : t('checklists.finishError', 'Unable to finish the check.'));
+      setError(err instanceof ApiClientError ? selfCheckBlockMessage(err.message, t) ?? err.message : t('checklists.finishError', 'Unable to finish the check.'));
     }
   }
   async function removePhoto(item: ChecklistItemSummary) {
@@ -544,7 +533,7 @@ export function ChecklistTaking({
                   </div>
                 );
               })()}
-              {item.photoRequired && photos !== 'off' && (
+              {(item.photoRequired || sitePhoto) && photos !== 'off' && (
                 <PhotoAttachment
                   instanceId={instance.id}
                   item={item}

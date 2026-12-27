@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { RichText } from '../shared/RichText.js';
 import { useTranslation } from 'react-i18next';
-
 import {
   ApiClientError,
   CourseMaterialSummary,
@@ -12,6 +11,7 @@ import {
 } from '../shared/apiClient.js';
 import { getLessonHref } from '../shared/learnerRoutes.js';
 import { PageState } from '../shared/ui.js';
+import { useUrlState } from '../shared/urlState.js';
 
 type LessonMaterialsLoadState =
   | { status: 'idle' }
@@ -57,8 +57,8 @@ function formatSize(bytes: number | null): string | null {
 export function LearnerLessonMaterialsPage({ lessonId }: { lessonId: string }) {
   const { t } = useTranslation();
   const [loadState, setLoadState] = useState<LessonMaterialsLoadState>({ status: 'idle' });
-  const [query, setQuery] = useState('');
-  const [typeFilter, setTypeFilter] = useState<'all' | MaterialType>('all');
+  const [query, setQuery] = useUrlState('q', '');
+  const [typeFilter, setTypeFilter] = useUrlState<'all' | MaterialType>('type', 'all');
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
 

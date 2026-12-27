@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { AdminPageHeader } from '../shared/adminPage.js';
@@ -6,6 +5,7 @@ import { CourseCard, GRID } from '../shared/portalUi.js';
 import { renderLoadGate } from '../shared/listPage.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { loadPortalCourses, type PortalCourseStatus } from './portalCourses.js';
+import { useUrlState } from '../shared/urlState.js';
 
 type StatusFilter = 'all' | PortalCourseStatus;
 
@@ -16,7 +16,7 @@ export function LearnerCoursesPage() {
     [t],
     { unauthenticated: t('courses.sessionExpired'), error: t('portal.courses.loadError') },
   );
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [statusFilter, setStatusFilter] = useUrlState<StatusFilter>('status', 'all');
 
   if (loadState.status !== 'loaded') {
     return renderLoadGate(loadState, t, { title: t('portal.courses.title'), loadingMessage: t('portal.courses.loading'), frame: 'plain' });

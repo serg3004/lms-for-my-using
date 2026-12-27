@@ -122,7 +122,7 @@ export class ReportLibraryService {
     const created = await this.prisma.reportSchedule.create({
       data: {
         organizationId: actor.organizationId, ownerId: actor.id, name: input.name, kind: input.kind, config: input.config as Prisma.InputJsonValue,
-        frequency: input.frequency, format: input.format, recipientIds, mailToId, enabled: input.enabled, nextRunAt: nextRunAfter(input.frequency, currentTime()),
+        frequency: input.frequency, format: input.format, recipientIds, mailToId, enabled: input.enabled, nextRunAt: nextRunAfter(input.frequency, currentTime(), await this.timeZoneOf(actor.id)),
       },
     });
     await this.auditLog.record({ organizationId: actor.organizationId, actorId: actor.id, action: 'report_schedule.created', targetType: 'report_schedule', targetId: created.id, summary: `Set up the timetable "${input.name}"`, metadata: { kind: input.kind, frequency: input.frequency } });
@@ -140,7 +140,7 @@ export class ReportLibraryService {
         ...(input.name ? { name: input.name } : {}), ...(input.config ? { config: input.config as Prisma.InputJsonValue } : {}),
         ...(input.format ? { format: input.format } : {}), ...(recipientIds ? { recipientIds } : {}), ...(mailToId ? { mailToId } : {}),
         ...(input.enabled !== undefined ? { enabled: input.enabled } : {}),
-        ...(input.frequency || input.enabled === true ? { frequency, nextRunAt: nextRunAfter(frequency, currentTime()) } : {}),
+        ...(input.frequency || input.enabled === true ? { frequency, nextRunAt: nextRunAfter(frequency, currentTime(), await this.timeZoneOf(current.ownerId)) } : {}),
       },
     });
     await this.auditLog.record({ organizationId: actor.organizationId, actorId: actor.id, action: 'report_schedule.updated', targetType: 'report_schedule', targetId: id, summary: `Changed the timetable "${updated.name}"`, metadata: { enabled: updated.enabled, frequency: updated.frequency } });
@@ -161,13 +161,13 @@ export class ReportLibraryService {
     return { status: 'sent' as const, rowCount: result.rowCount };
   }
 
-  /** The worker calls this every hour: runs every enabled timetable whose moment has come. */
+  /** The worker calls this every ten minutes: runs every enabled timetable whose moment has come. */
   async runDue(now: Date = currentTime()): Promise<number> {
     const due = await this.prisma.reportSchedule.findMany({ where: { enabled: true, nextRunAt: { lte: now } }, orderBy: { nextRunAt: 'asc' }, take: 50 });
     let done = 0;
     for (const schedule of due) {
       const isAdmin = await this.prisma.membership.findFirst({ where: { organizationId: schedule.organizationId, userId: schedule.ownerId, role: 'admin', user: { deletedAt: null, status: 'active' } }, select: { id: true } });
-      const next = nextRunAfter(schedule.frequency as Frequency, now);
+      const next = nextRunAfter(schedule.frequency as Frequency, now, await this.timeZoneOf(schedule.ownerId));
       if (!isAdmin) {
         // The owner is no longer an administrator: the timetable stops instead of running with rights they do not have.
         await this.prisma.reportSchedule.update({ where: { id: schedule.id }, data: { enabled: false } });
@@ -198,6 +198,12 @@ export class ReportLibraryService {
 
   // ---- internals ----
 
+  /** «09:00» of a timetable is 09:00 on the clock of the administrator who set it up. */
+  private async timeZoneOf(userId: string): Promise<string> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { timezone: true } });
+    return user?.timezone ?? 'UTC';
+  }
+
   private async execute(actor: Actor, schedule: ScheduleRow, lang: ReportLang, now: Date) {
     const config = parseConfig(schedule.config);
     const format: ReportFormat = schedule.format === 'csv' || schedule.format === 'pdf' ? schedule.format : 'xlsx';
@@ -209,7 +215,7 @@ export class ReportLibraryService {
         organizationId: schedule.organizationId, userId, type: 'report_ready', data: { reportName: schedule.name, rowCount: result.rowCount }, link: '/admin/reports?tab=history',
       })),
     });
-    await this.prisma.reportSchedule.update({ where: { id: schedule.id }, data: { lastRunAt: now, nextRunAt: nextRunAfter(schedule.frequency as Frequency, now) } });
+    await this.prisma.reportSchedule.update({ where: { id: schedule.id }, data: { lastRunAt: now, nextRunAt: nextRunAfter(schedule.frequency as Frequency, now, await this.timeZoneOf(schedule.ownerId)) } });
     return result;
   }
 

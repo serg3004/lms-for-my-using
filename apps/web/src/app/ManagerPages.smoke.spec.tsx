@@ -29,9 +29,10 @@ vi.mock('react', async () => {
 import { ManagerDashboardPage } from './ManagerDashboardPage';
 import { ManagerOverduePage } from './ManagerOverduePage';
 import { ManagerTeamPage } from './ManagerTeamPage';
+import { MemoryRouter } from 'react-router-dom';
 
 function useLoadingState() {
-  reactMocks.useState.mockImplementation((initialState: unknown) => [initialState, vi.fn()]);
+  reactMocks.useState.mockImplementation((initialState: unknown) => [typeof initialState === 'function' ? (initialState as () => unknown)() : initialState, vi.fn()]);
 }
 
 afterEach(() => {
@@ -41,16 +42,16 @@ afterEach(() => {
 describe('Manager pages smoke tests', () => {
   it('ManagerDashboardPage renders without crashing in loading state', () => {
     useLoadingState();
-    expect(() => renderToStaticMarkup(<ManagerDashboardPage />)).not.toThrow();
+    expect(() => renderToStaticMarkup(<MemoryRouter><ManagerDashboardPage /></MemoryRouter>)).not.toThrow();
   });
 
   it('ManagerTeamPage renders without crashing in loading state', () => {
     useLoadingState();
-    expect(() => renderToStaticMarkup(<ManagerTeamPage />)).not.toThrow();
+    expect(() => renderToStaticMarkup(<MemoryRouter><ManagerTeamPage /></MemoryRouter>)).not.toThrow();
   });
 
   it('ManagerOverduePage renders without crashing in loading state', () => {
     reactMocks.useState.mockImplementation((initial: unknown) => [initial, vi.fn()]);
-    expect(() => renderToStaticMarkup(<ManagerOverduePage />)).not.toThrow();
+    expect(() => renderToStaticMarkup(<MemoryRouter><ManagerOverduePage /></MemoryRouter>)).not.toThrow();
   });
 });

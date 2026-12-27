@@ -70,26 +70,47 @@ export function progressRows(data, demoId, organizationId) {
   return rows;
 }
 
-/** Three unread notices of the administrator about the assignments that are overdue the longest (the same thing as «Требует внимания» of the mockup). */
+/** The five notices of «Уведомления» of the mockup: three unread ones and two that are already read. */
 export function adminNotifications(data, demoId, organizationId, adminId) {
   const now = demoNow(data);
-  const users = new Map(data.users.map((u) => [u.id, u]));
-  const titles = new Map(data.courses.map((c) => [c.id, c.title]));
-  const date = (value) => new Date(value).toISOString().slice(0, 10).split('-').reverse().join('.');
-  return data.assignments
-    .filter((a) => a.status === 'overdue')
-    .sort((a, b) => a.due.localeCompare(b.due) || a.id.localeCompare(b.id))
-    .slice(0, 3)
-    .map((a, index) => ({
-      id: demoId('notification', `admin:${a.id}`),
-      organizationId,
-      userId: adminId,
-      type: 'escalation_overdue',
-      data: { name: `${users.get(a.user)?.lastName} ${users.get(a.user)?.firstName}`, title: titles.get(a.course), date: date(a.due) },
-      link: '/admin/assignments',
-      readAt: null,
-      createdAt: new Date(now - (index * 9 + 3) * HOUR),
-    }));
+  const notices = [
+    ['overdue', 'assignments_overdue', { department: 'Розничная сеть' }, '/admin/assignments', 2 * HOUR, false],
+    ['completed', 'course_completed', { name: 'Данияр Серіков', courseTitle: 'Адаптация нового сотрудника' }, '/admin/results', 5 * HOUR, false],
+    ['work', 'work_submitted', { courseTitle: 'Практическое задание' }, '/admin/reviews', 24 * HOUR, false],
+    ['joined', 'invitation_accepted', { name: 'Иванова Мария' }, '/admin/users', 48 * HOUR, true],
+    ['locked', 'login_locked', { failures: 3, count: 3, minutes: 5 }, '/admin/audit-log', 72 * HOUR, true],
+  ];
+  return notices.map(([key, type, payload, link, age, read]) => ({
+    id: demoId('notification', `admin:${key}`),
+    organizationId,
+    userId: adminId,
+    type,
+    data: payload,
+    link,
+    readAt: read ? new Date(now - age + HOUR) : null,
+    createdAt: new Date(now - age),
+  }));
+}
+
+/** The four rules of «Уведомления и эскалации» of the mockup. */
+export function escalationRules(data, demoId, organizationId, adminId) {
+  const now = demoNow(data);
+  return [
+    ['overdue', 3, 'head', true],
+    ['missed', 30, 'head', true],
+    ['viol', 0, 'admin', true],
+    ['cert', 30, 'user', false],
+  ].map(([event, delay, recipient, enabled], index) => ({
+    id: demoId('escalation-rule', event),
+    organizationId,
+    event,
+    delay,
+    recipient,
+    channel: 'app',
+    enabled,
+    createdById: adminId,
+    createdAt: new Date(now - (30 - index) * 24 * HOUR),
+  }));
 }
 
 const SIGNED = 'Провёл инструктаж смены, лист подписан.';

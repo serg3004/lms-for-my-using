@@ -55,12 +55,12 @@ test('escalation: a rule, a check on demand, the journal, the notice and the cha
   const dialog = page.getByRole('dialog', { name: 'Новое правило эскалации' });
   await expect(dialog).toBeVisible();
   await dialog.getByLabel('Событие').selectOption('overdue');
-  await dialog.getByLabel('Через (дней)').fill('1');
+  await dialog.getByLabel('Через (минут или дней по событию)').fill('1');
   await dialog.getByLabel('Кому').selectOption('admin');
   await dialog.getByLabel('Как').selectOption('app');
   await dialog.getByRole('button', { name: 'Создать' }).click();
   await expect(dialog).toBeHidden();
-  const row = page.locator('tbody tr', { hasText: 'Просрочено назначение' }).filter({ hasText: '1 дн.' });
+  const row = page.locator('tbody tr', { hasText: 'Просрочено назначение' }).filter({ hasText: '1 день' });
   await expect(row).toBeVisible();
 
   // The check on demand sends the notice and writes the journal.
@@ -110,7 +110,7 @@ test('escalation: a rule, a check on demand, the journal, the notice and the cha
 
   // Deleting a rule asks first and then removes it.
   await page.goto('/admin/escalation');
-  const mine = page.locator('tbody tr', { hasText: 'Просрочено назначение' }).filter({ hasText: '1 дн.' });
+  const mine = page.locator('tbody tr', { hasText: 'Просрочено назначение' }).filter({ hasText: '1 день' });
   await mine.getByRole('button', { name: /Удалить правило/ }).click();
   await expect(page.getByRole('dialog', { name: 'Удалить правило?' })).toBeVisible();
   await page.getByRole('dialog', { name: 'Удалить правило?' }).getByRole('button', { name: 'Удалить' }).click();

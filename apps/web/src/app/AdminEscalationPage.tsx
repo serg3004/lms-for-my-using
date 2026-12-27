@@ -19,9 +19,11 @@ import {
   type EscalationRule,
 } from '../shared/api/escalation.js';
 import { formatDate } from '../shared/formatDate.js';
-import { Button, ConfirmDialog, Dialog, PageState } from '../shared/ui.js';
+import { LineIcon } from '../shared/lineIcons.js';
+import { Button, ConfirmDialog, PageState } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { useSaveThenRefresh } from '../shared/useSaveThenRefresh.js';
+import { WindowFrame } from '../shared/windowFrame.js';
 
 const EVENT_FALLBACK: Record<EscalationEvent, string> = { overdue: 'Assignment is overdue', missed: 'Checklist not done in time', viol: 'Critical violation in a check', cert: 'Certificate about to expire' };
 const RECIPIENT_FALLBACK: Record<EscalationRecipient, string> = { head: 'Head of the department', admin: 'Administrator', user: 'The employee', deputy: 'Deputy' };
@@ -37,8 +39,8 @@ function useTexts() {
     channel: (channel: EscalationChannel) => t(`admin.escalation.channel.${channel}`, CHANNEL_FALLBACK[channel]),
     after: (rule: Pick<EscalationRule, 'event' | 'delay'>) => {
       if (rule.delay === 0) return t('admin.escalation.after.now', 'at once');
-      if (rule.event === 'cert') return t('admin.escalation.after.certDays', '{{n}} days before the end', { n: rule.delay });
-      return inDays(rule.event) ? t('admin.escalation.after.days', '{{n}} days', { n: rule.delay }) : t('admin.escalation.after.minutes', '{{n}} minutes', { n: rule.delay });
+      if (rule.event === 'cert') return t('admin.escalation.after.certDays', '{{count}} days before the date', { count: rule.delay });
+      return inDays(rule.event) ? t('admin.escalation.after.days', '{{count}} days', { count: rule.delay }) : t('admin.escalation.after.minutes', '{{count}} minutes', { count: rule.delay });
     },
   };
 }
@@ -74,40 +76,41 @@ function NewRuleDialog({ onClose, onCreated }: { onClose: () => void; onCreated:
     }
   }
 
+  const footer = (
+    <>
+      <Button onClick={onClose} type="button" variant="secondary">{t('common.cancel', 'Cancel')}</Button>
+      <Button aria-busy={busy || undefined} disabled={busy} form={id} type="submit">{t('admin.escalation.create', 'Create')}</Button>
+    </>
+  );
+
   return (
-    <Dialog labelledBy={`${id}-title`} onClose={onClose} open>
-      <form className="rp-form" noValidate onSubmit={(formEvent) => void submit(formEvent)}>
-        <h2 id={`${id}-title`}>{t('admin.escalation.newTitle', 'New escalation rule')}</h2>
-        <label className="rp-field">
+    <WindowFrame footer={footer} onClose={onClose} open title={t('admin.escalation.newTitle', 'New escalation rule')}>
+      <form id={id} noValidate onSubmit={(formEvent) => void submit(formEvent)}>
+        <label className="ds-lbl">
           <span>{t('admin.escalation.fieldEvent', 'Event')}</span>
-          <select onChange={(changed) => setEvent(changed.target.value as EscalationEvent)} value={event}>
+          <select className="lr-input" onChange={(changed) => setEvent(changed.target.value as EscalationEvent)} value={event}>
             {ESCALATION_EVENTS.map((item) => <option key={item} value={item}>{texts.event(item)}</option>)}
           </select>
         </label>
-        <label className="rp-field">
-          <span>{event === 'cert' ? t('admin.escalation.fieldDelayBefore', 'Days before the end') : inDays(event) ? t('admin.escalation.fieldDelayDays', 'After (days)') : t('admin.escalation.fieldDelayMinutes', 'After (minutes)')}</span>
-          <input inputMode="numeric" max={525_600} min={0} onChange={(changed) => setDelay(changed.target.value)} type="number" value={delay} />
-          <span className="rp-muted">{t('admin.escalation.delayHint', '0 means at once.')}</span>
+        <label className="ds-lbl">
+          <span>{t('admin.escalation.fieldDelay', 'After (minutes or days, by the event)')}</span>
+          <input className="lr-input" inputMode="numeric" max={525_600} min={0} onChange={(changed) => setDelay(changed.target.value)} title={t('admin.escalation.delayHint', '0 means at once.')} type="number" value={delay} />
         </label>
-        <label className="rp-field">
+        <label className="ds-lbl">
           <span>{t('admin.escalation.fieldTo', 'To')}</span>
-          <select onChange={(changed) => setRecipient(changed.target.value as EscalationRecipient)} value={recipient}>
+          <select className="lr-input" onChange={(changed) => setRecipient(changed.target.value as EscalationRecipient)} value={recipient}>
             {ESCALATION_RECIPIENTS.map((item) => <option key={item} value={item}>{texts.recipient(item)}</option>)}
           </select>
         </label>
-        <label className="rp-field">
+        <label className="ds-lbl">
           <span>{t('admin.escalation.fieldHow', 'How')}</span>
-          <select onChange={(changed) => setChannel(changed.target.value as EscalationChannel)} value={channel}>
+          <select className="lr-input" onChange={(changed) => setChannel(changed.target.value as EscalationChannel)} value={channel}>
             {ESCALATION_CHANNELS.map((item) => <option key={item} value={item}>{texts.channel(item)}</option>)}
           </select>
         </label>
         {error ? <p className="rp-note rp-note--error" role="alert">{error}</p> : null}
-        <div className="rp-dialog-actions">
-          <Button onClick={onClose} type="button" variant="ghost">{t('common.cancel', 'Cancel')}</Button>
-          <Button aria-busy={busy || undefined} disabled={busy} type="submit">{t('admin.escalation.create', 'Create')}</Button>
-        </div>
       </form>
-    </Dialog>
+    </WindowFrame>
   );
 }
 
@@ -120,11 +123,11 @@ function LogCard({ items, lang }: { items: EscalationLogItem[]; lang: string }) 
   const { t } = useTranslation();
   const texts = useTexts();
   return (
-    <section aria-labelledby="es-log" className="es-card">
-      <h2 id="es-log">{t('admin.escalation.log', 'What was sent')}</h2>
-      {items.length === 0 ? <p className="hm-muted es-empty">{t('admin.escalation.logEmpty', 'Nothing has been sent yet. Press «Check now».')}</p> : (
-        <div className="es-scroll">
-          <table className="rp-table es-stack">
+    <section aria-labelledby="es-log" className="lr-card">
+      <div className="lr-ch"><h2 id="es-log">{t('admin.escalation.log', 'What was sent')}</h2></div>
+      {items.length === 0 ? <div className="lr-cb"><p className="lr-empty">{t('admin.escalation.logEmpty', 'Nothing has been sent yet. Press «Check now».')}</p></div> : (
+        <div aria-labelledby="es-log" className="nt-matrix-wrap" role="group" tabIndex={0}>
+          <table className="lr-table es-table">
             <thead><tr>
               <th scope="col">{t('admin.escalation.logWhen', 'When')}</th>
               <th scope="col">{t('admin.escalation.logEvent', 'Event')}</th>
@@ -134,10 +137,10 @@ function LogCard({ items, lang }: { items: EscalationLogItem[]; lang: string }) 
             <tbody>
               {items.map((item) => (
                 <tr key={item.id}>
-                  <td data-label={t('admin.escalation.logWhen', 'When')}>{formatDate(item.createdAt, lang, { dateStyle: 'medium', timeStyle: 'short' })}</td>
-                  <td data-label={t('admin.escalation.logEvent', 'Event')}>{logText(t, item)}</td>
-                  <td data-label={t('admin.escalation.logTo', 'To')}>{item.recipientName ?? '—'} <span className="hm-muted">({texts.channel(item.channel)})</span></td>
-                  <td className="es-nowrap" data-label={t('admin.escalation.logResult', 'Result')}>
+                  <td>{formatDate(item.createdAt, lang, { dateStyle: 'medium', timeStyle: 'short' })}</td>
+                  <td>{logText(t, item)}</td>
+                  <td>{item.recipientName ?? '—'} <span className="hm-muted">({texts.channel(item.channel)})</span></td>
+                  <td className="es-nowrap">
                     {t(`admin.escalation.status.${item.status}`, item.status)}
                     {item.reason ? <span className="hm-muted"> · {t(`admin.escalation.reason.${item.reason}`, item.reason)}</span> : null}
                   </td>
@@ -209,17 +212,16 @@ function Content() {
   return (
     <div className="es-page">
       {notice ? <p className={`rp-note rp-note--${notice.tone}`} role={notice.tone === 'error' ? 'alert' : 'status'}>{notice.text}</p> : null}
-      <section aria-labelledby="es-rules" className="es-card">
-        <div className="es-card__head">
+      <section aria-labelledby="es-rules" className="lr-card">
+        <div className="lr-ch">
           <h2 id="es-rules">{t('admin.escalation.rules', 'Rules')}</h2>
-          <div className="hm-actions">
-            <Button aria-busy={running || undefined} disabled={running} onClick={() => { void check(); }} type="button" variant="secondary">{running ? t('admin.escalation.checking', 'Checking...') : t('admin.escalation.checkNow', 'Check now')}</Button>
-            <Button onClick={() => setCreating(true)} type="button">{t('admin.escalation.newRule', 'New rule')}</Button>
-          </div>
+          <span className="lr-sp" />
+          <Button aria-busy={running || undefined} className="lr-btn" disabled={running} onClick={() => { void check(); }} size="sm" type="button" variant="secondary"><LineIcon name="refresh" size={16} />{running ? t('admin.escalation.checking', 'Checking...') : t('admin.escalation.checkNow', 'Check now')}</Button>
+          <Button className="lr-btn" onClick={() => setCreating(true)} size="sm" type="button"><LineIcon name="plus" size={16} />{t('admin.escalation.newRule', 'New rule')}</Button>
         </div>
-        {rules.state.data.length === 0 ? <p className="hm-muted es-empty">{t('admin.escalation.rulesEmpty', 'There are no rules yet. Press «New rule».')}</p> : (
-          <div className="es-scroll">
-            <table className="rp-table es-stack">
+        {rules.state.data.length === 0 ? <div className="lr-cb"><p className="lr-empty">{t('admin.escalation.rulesEmpty', 'There are no rules yet. Press «New rule».')}</p></div> : (
+          <div aria-labelledby="es-rules" className="nt-matrix-wrap" role="group" tabIndex={0}>
+            <table className="lr-table es-table">
               <thead><tr>
                 <th scope="col">{t('admin.escalation.colWhen', 'When')}</th>
                 <th scope="col">{t('admin.escalation.colAfter', 'After')}</th>
@@ -231,19 +233,17 @@ function Content() {
               <tbody>
                 {rules.state.data.map((rule) => (
                   <tr key={rule.id}>
-                    <th data-label={t('admin.escalation.colWhen', 'When')} scope="row">{texts.event(rule.event)}</th>
-                    <td data-label={t('admin.escalation.colAfter', 'After')}>{texts.after(rule)}</td>
-                    <td data-label={t('admin.escalation.colTo', 'To')}>{texts.recipient(rule.recipient)}</td>
-                    <td data-label={t('admin.escalation.colHow', 'How')}>{texts.channel(rule.channel)}</td>
-                    <td data-label={t('admin.escalation.colOn', 'On')}>
+                    <th scope="row">{texts.event(rule.event)}</th>
+                    <td>{texts.after(rule)}</td>
+                    <td>{texts.recipient(rule.recipient)}</td>
+                    <td>{texts.channel(rule.channel)}</td>
+                    <td>
                       <label className="nt-sw">
                         <input aria-label={t('admin.escalation.onFor', 'Rule is on: {{name}}', { name: texts.event(rule.event) })} checked={rule.enabled} className="admin-switch" onChange={() => { void toggle(rule); }} role="switch" type="checkbox" />
                       </label>
                     </td>
-                    <td>
-                      <button aria-label={t('admin.escalation.deleteRule', 'Delete rule: {{name}}', { name: texts.event(rule.event) })} className="es-trash" onClick={() => setRemoving(rule)} type="button">
-                        <svg aria-hidden="true" fill="none" height="18" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="18"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
-                      </button>
+                    <td className="lr-end">
+                      <button aria-label={t('admin.escalation.deleteRule', 'Delete rule: {{name}}', { name: texts.event(rule.event) })} className="lr-iconbtn" onClick={() => setRemoving(rule)} type="button"><LineIcon name="trash" size={18} /></button>
                     </td>
                   </tr>
                 ))}

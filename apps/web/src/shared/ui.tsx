@@ -3,7 +3,7 @@ import {
   useId,
   useRef,
   useState,
-  type ButtonHTMLAttributes,
+  type ComponentPropsWithRef,
   type CSSProperties,
   type HTMLAttributes,
   type InputHTMLAttributes,
@@ -119,7 +119,7 @@ export function EmptyState({ title, message, action }: EmptyStateProps) {
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'text' | 'danger';
 type ButtonSize = 'sm' | 'md';
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+type ButtonProps = ComponentPropsWithRef<'button'> & {
   variant?: ButtonVariant;
   size?: ButtonSize;
 };

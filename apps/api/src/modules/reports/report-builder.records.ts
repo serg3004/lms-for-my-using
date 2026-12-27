@@ -5,7 +5,7 @@ import type { OrganizationAccessScopeService } from '../organization-access-scop
 import { materialType } from './analytics-sections.js';
 import type { CourseAnalyticsService } from './course-analytics.service.js';
 import type { BuilderDataset, BuilderRecord } from './report-builder.js';
-import { label, type LabelKey, type ReportLang } from './report-labels.js';
+import { highestRole, label, type LabelKey, type ReportLang } from './report-labels.js';
 import { courseAnalyticsQuerySchema } from './reports.schemas.js';
 
 /** Stage 28.6: the records of the report builder, one loader per set of data, each inside the viewer's own scope. */
@@ -20,7 +20,6 @@ export type RecordContext = {
 };
 
 const DAY_MS = 86_400_000;
-const ROLE_ORDER = ['admin', 'manager', 'instructor', 'mentor', 'learner'];
 const month = (date: Date | null | undefined) => (date ? date.toISOString().slice(0, 7) : '—');
 const period = (context: RecordContext, field: string) => (context.from || context.to
   ? { [field]: { ...(context.from ? { gte: context.from } : {}), ...(context.to ? { lte: context.to } : {}) } }
@@ -41,7 +40,7 @@ async function people(context: RecordContext, ids: string[]): Promise<Map<string
     },
   });
   return new Map(users.map((user) => {
-    const role = ROLE_ORDER.find((candidate) => user.memberships.some((membership) => membership.role === candidate)) ?? 'learner';
+    const role = highestRole(user.memberships);
     return [user.id, {
       user: [user.lastName, user.firstName].filter(Boolean).join(' ') || user.email,
       dep: user.departmentMemberships[0]?.department.name ?? '—',

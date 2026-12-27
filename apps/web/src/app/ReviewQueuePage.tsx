@@ -7,6 +7,7 @@ import { EMPTY_REVIEW_FILTERS, filterReviewRows, type ReviewFilters, type Review
 import { ReviewCards } from './admin-reviews/ReviewCards.js';
 import { ReviewWindow, type ReviewNotice } from './admin-reviews/ReviewWindow.js';
 import { useReviewData } from './admin-reviews/useReviewData.js';
+import { useUrlFilters, useUrlState } from '../shared/urlState.js';
 
 type TabKey = 'pending' | 'reviewed';
 const SEARCH_FROM = 12;
@@ -41,8 +42,8 @@ function ReviewEmpty({ tab }: { tab: TabKey }) {
 
 export function ReviewQueueContent() {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<TabKey>('pending');
-  const [filters, setFilters] = useState<ReviewFilters>(EMPTY_REVIEW_FILTERS);
+  const [tab, setTab] = useUrlState<TabKey>('tab', 'pending', ['pending', 'reviewed']);
+  const [filters, setFilters] = useUrlFilters<ReviewFilters>(EMPTY_REVIEW_FILTERS, '', 'search');
   const [open, setOpen] = useState<ReviewRow | null>(null);
   const [notice, setNotice] = useState<ReviewNotice | null>(null);
   const { state, refresh } = useReviewData();

@@ -103,14 +103,14 @@ function adminEntries(t: TFunction, isOwner: boolean): Entry[] {
     { section: 'access', id: 'auditLog', label: t('admin.nav.auditLog', 'Audit log'), href: '/admin/audit-log', icon: 'list' },
     { section: 'system', id: 'appearance', label: t('admin.nav.themeSettings', 'Theme settings'), href: '/admin/appearance', icon: 'palette' },
     { section: 'system', id: 'ai', label: t('ai.navTitle'), href: '/admin/ai', icon: 'bot' },
-    { section: 'system', id: 'escalation', label: t('admin.nav.escalation', 'Notifications and escalations'), href: '/admin/escalation', icon: 'bell' },
     { section: 'system', id: 'profile', label: t('learner.profileTitle'), href: '/profile', icon: 'profile' },
+    { section: 'system', id: 'escalation', label: t('admin.nav.escalation', 'Notifications and escalations'), href: '/admin/escalation', icon: 'bell' },
     { section: 'help', id: 'whatsNew', label: t('admin.nav.whatsNew', "What's new"), href: '/admin/whats-new', icon: 'star' },
   ];
 }
 
-/** Stages 28.2–28.5: the pages of «Главное», «Обучение», «Люди» and «Бейдж и QR» every member of the staff has, as in the reference. */
-const STAFF_ENTRY_IDS: readonly string[] = ['dashboard', 'bi', 'courses', 'lessons', 'certificates', 'materials', 'materialProjects', 'users', 'assignments', 'results', 'reviews', 'employeeCard', 'team', 'badge', 'geoMap', 'analytics', 'reports'];
+/** The pages of «Главное», «Обучение», «Люди», «Аналитика» and «Рабочие места» every member of the staff has, as in the reference. */
+const STAFF_ENTRY_IDS: readonly string[] = ['dashboard', 'bi', 'courses', 'lessons', 'certificates', 'materials', 'materialProjects', 'users', 'assignments', 'results', 'reviews', 'employeeCard', 'team', 'badge', 'workplaces', 'notifications', 'geoMap', 'analytics', 'reports'];
 
 /** The shared entries; the start page of the role keeps the dashboard lit, and so does the team of the manager's old address. */
 function staffEntries(t: TFunction, area: Exclude<ShellArea, 'admin'>): Entry[] {

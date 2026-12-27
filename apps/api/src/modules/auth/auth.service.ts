@@ -10,7 +10,7 @@ import { refreshTokenLifetimeMs } from './auth.lifecycle.js';
 import { ensureIdentityUser } from './account-switch.js';
 import { hashPassword, verifyPassword } from './passwords.js';
 import { buildPasswordChangedMail } from './password-changed-mail.js';
-import { buildInvitationMail, createInvitationToken, hashInvitationToken, invitationLifetimeDays, invitationLifetimeMs } from './user-invitation.js';
+import { buildInvitationMail, createInvitationToken, hashInvitationToken, invitationLifetimeDays, invitationLifetimeMs, announceJoined } from './user-invitation.js';
 import { currentTime } from '../../common/clock.js';
 import { isMailConfigured, sendMail } from '../../common/mail/mailer.js';
 import type { ClientContext } from '../../common/device-info.js';
@@ -511,7 +511,7 @@ export class AuthService {
       });
     });
 
-    return logoutAccepted;
+    return announceJoined(this.prisma, this.logger, invitedUser, logoutAccepted);
   }
 
   async changePersonalActivationQr(userId: string, organizationId: string, actorId: string, scope: Prisma.UserWhereInput, issue: boolean) {
@@ -675,7 +675,7 @@ export class AuthService {
         },
       });
     });
-    return logoutAccepted;
+    return announceJoined(this.prisma, this.logger, user, logoutAccepted);
   }
 
   async confirmPasswordReset(input: PasswordResetConfirmInput) {

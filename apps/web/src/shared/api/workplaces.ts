@@ -2,7 +2,7 @@ import { apiRequest } from '../apiClient.js';
 
 /** Stage 27.18: workplaces with QR codes, the check map and its rules (API: `/workplaces/...`). */
 
-export const WORKPLACE_KINDS = ['checklist', 'course', 'longread'] as const;
+export const WORKPLACE_KINDS = ['checklist', 'course', 'material', 'longread'] as const;
 export type WorkplaceKind = (typeof WORKPLACE_KINDS)[number];
 
 export type Workplace = {
@@ -17,8 +17,10 @@ export type Workplace = {
   token: string;
   latitude: number | null;
   longitude: number | null;
+  /** A place of the check map that needs no code: it is not shown among the codes. */
+  mapOnly: boolean;
 };
-export type WorkplaceInput = { name: string; departmentId: string | null; kind: WorkplaceKind; targetId: string; latitude: number | null; longitude: number | null };
+export type WorkplaceInput = { name: string; departmentId: string | null; kind: WorkplaceKind; targetId: string; latitude: number | null; longitude: number | null; mapOnly: boolean };
 export type ResolvedWorkplace = { id: string; name: string; departmentName: string | null; kind: WorkplaceKind; targetId: string; targetTitle: string };
 
 export type GeoPolicy = 'off' | 'optional' | 'required';
@@ -26,7 +28,8 @@ export type GeoRules = { policy: GeoPolicy; radiusMeters: number; lowThreshold: 
 export type GeoState = 'ok' | 'warn' | 'far' | 'unknown';
 export type GeoPoint = {
   id: string;
-  sessionId: string;
+  /** null for a check the employee filled in alone. */
+  sessionId: string | null;
   at: string;
   capturePoint: 'start' | 'end';
   checklistId: string;

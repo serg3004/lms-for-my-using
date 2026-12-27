@@ -50,8 +50,8 @@ type Props = { points: GeoPoint[]; selected: GeoPoint | undefined; lang: string;
 export function GeoSide({ points, selected, lang, onSelect }: Props) {
   const { t } = useTranslation();
   return (
-    <section aria-label={t('admin.geoMap.detailTitle', 'Check')} className="an-card">
-      {selected ? <Details key={selected.id} lang={lang} point={selected} /> : <p className="an-empty">{t('admin.geoMap.pick')}</p>}
+    <section aria-label={t('admin.geoMap.detailTitle', 'Check')} className="an-card gm-side">
+      {selected ? <Details key={selected.id} lang={lang} point={selected} /> : <p className="gm-pick">{t('admin.geoMap.pick')}</p>}
       <ul className="gm-list">
         {points.slice(0, 40).map((item) => (
           <li key={item.id}>

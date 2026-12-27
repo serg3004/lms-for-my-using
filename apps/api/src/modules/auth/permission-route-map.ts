@@ -1,5 +1,6 @@
 import type { PermissionActionKey } from '@lms/shared/permission-catalog';
 import { analyticsRoutes } from './permission-route-map.analytics.js';
+import { checklistSelfRoutes } from './permission-route-map.checklist-self.js';
 import { longreadEntityRoutes } from './permission-route-map.longreads.js';
 
 /** PR 479: the catalog action(s) each role-protected endpoint needs (two actions: a holder of either is let in); `permission-catalog.audit.spec.ts` checks the table. */
@@ -129,7 +130,6 @@ export const permissionRouteMap: Readonly<Record<string, readonly PermissionActi
   'ChecklistsController.exportManagerAnalytics': ['checklist.analytics.read'],
   'ChecklistsController.exportSessionSummary': ['checklist.session.read'],
   'ChecklistsController.exportSessions': ['checklist.session.manage'],
-  'ChecklistsController.finishInstance': ['checklist.answer.write'],
   'ChecklistsController.getAnalytics': ['checklist.review.write'],
   'ChecklistsController.getAnswerSet': ['checklist.library.read'],
   'ChecklistsController.getChecklist': ['checklist.library.read'],
@@ -198,7 +198,6 @@ export const permissionRouteMap: Readonly<Record<string, readonly PermissionActi
   'ChecklistsController.reviewItemResult': ['checklist.review.write'],
   'ChecklistsController.searchReviewQueue': ['checklist.review.write'],
   'ChecklistsController.skipItem': ['checklist.answer.write', 'checklist.session.conduct'],
-  'ChecklistsController.startFreeChecklist': ['checklist.free.start'],
   'ChecklistsController.submitContext': ['checklist.session.conduct'],
   'ChecklistsController.submitFeedback': ['checklist.session.conduct'],
   'ChecklistsController.submitItemResult': ['checklist.answer.write', 'checklist.session.conduct'],
@@ -318,7 +317,7 @@ export const permissionRouteMap: Readonly<Record<string, readonly PermissionActi
   'LongreadOverviewController.createDashboard': ['longread.edit', 'user.update'],
   'LongreadOverviewController.updateDashboard': ['longread.edit', 'user.update'],
   'LongreadOverviewController.deleteDashboard': ['longread.edit', 'user.update'],
-  ...longreadEntityRoutes, ...analyticsRoutes,
+  ...longreadEntityRoutes, ...analyticsRoutes, ...checklistSelfRoutes,
   'ManagerController.getTeamSummary': ['report.team.read', 'report.team.view'],
   'ManagerController.sendOverdueReminders': ['report.team.read'],
   'ReportsController.exportCourseAnalytics': ['report.course.read'],

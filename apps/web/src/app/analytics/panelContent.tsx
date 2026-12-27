@@ -6,7 +6,6 @@ import { formatDate } from '../../shared/formatDate.js';
 import type { PanelId } from './boards.js';
 import { Donut, HBars, HeatTable, LineChart } from './charts.js';
 
-const STATUS_COLORS = { passed: '#067647', inProgress: '#4f46e5', overdue: '#b91c1c', notStarted: '#64748b' };
 const BAND_COLORS = ['#b91c1c', '#d97706', '#06b6d4', '#067647'];
 const BANDS = ['0–49%', '50–69%', '70–84%', '85–100%'];
 const HOURS = ['8', '10', '12', '14', '16', '18'];
@@ -36,7 +35,7 @@ function rank({ data, t }: Context) {
 }
 
 function statuses({ data, t }: Context) {
-  const items = (['passed', 'inProgress', 'overdue', 'notStarted'] as const).map((key) => ({ key, label: t(`analytics.status.${key}`), value: data.kpi[key], color: STATUS_COLORS[key] }));
+  const items = (['passed', 'inProgress', 'overdue', 'notStarted'] as const).map((key) => ({ key, label: t(`analytics.status.${key}`), value: data.kpi[key] }));
   return <Donut items={items} label={t('analytics.panel.status')} />;
 }
 

@@ -13,12 +13,13 @@ import { CourseTable } from './CourseTable.js';
 import { DashboardFilters, type DashboardFilter } from './DashboardFilters.js';
 import { DashboardGrid, EditPanel } from './DashboardGrid.js';
 import { useBoards } from './useBoards.js';
+import { useUrlFilters } from '../../shared/urlState.js';
 
 /** Stage 28.6: the dashboard of «Аналитика обучения»: filters, the person's own layouts, cards and the table of courses. */
 export function DashboardView() {
   const { t } = useTranslation();
   const toast = useToast();
-  const [filter, setFilter] = useState<DashboardFilter>({ period: 'month', courseId: '', userId: '' });
+  const [filter, setFilter] = useUrlFilters<DashboardFilter>({ period: 'month', courseId: '', userId: '' });
   const [draft, setDraft] = useState<Board | null>(null);
   const [options, setOptions] = useState<OverviewResponse['options'] | null>(null);
   const { boards, keep } = useBoards(() => toast.show(t('analytics.boards.saveError'), 'error'));
@@ -34,9 +35,9 @@ export function DashboardView() {
     toast.show(t(save ? 'analytics.boards.saved' : 'analytics.boards.cancelled'));
   };
   const actions = draft ? <>
-    <Button onClick={() => finish(false)} type="button" variant="secondary"><LineIcon name="x" size={16} /> {t('common.cancel', 'Cancel')}</Button>
-    <Button onClick={() => finish(true)} type="button"><LineIcon name="save" size={16} /> {t('analytics.boards.save')}</Button>
-  </> : <Button onClick={() => setDraft(board)} type="button" variant="secondary"><LineIcon name="gear" size={16} /> {t('analytics.boards.edit')}</Button>;
+    <Button className="lr-btn" onClick={() => finish(false)} type="button" variant="secondary"><LineIcon name="x" size={16} /> {t('common.cancel', 'Cancel')}</Button>
+    <Button className="lr-btn" onClick={() => finish(true)} type="button"><LineIcon name="save" size={16} /> {t('analytics.boards.save')}</Button>
+  </> : <Button className="lr-btn" onClick={() => setDraft(board)} type="button" variant="secondary"><LineIcon name="gear" size={16} /> {t('analytics.boards.edit')}</Button>;
 
   return (
     <>

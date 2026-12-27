@@ -10,9 +10,9 @@ vi.mock('../shared/adminPage.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../shared/adminPage.js')>();
   return { ...actual, AdminPageLayout: ({ children }: { children: React.ReactNode }) => <main>{children}</main> };
 });
-const api = vi.hoisted(() => ({ users: vi.fn(), overview: vi.fn(), open: vi.fn(), checked: vi.fn() }));
+const api = vi.hoisted(() => ({ users: vi.fn(), overview: vi.fn(), open: vi.fn(), checked: vi.fn(), marks: vi.fn() }));
 vi.mock('../shared/api/users.js', () => ({ listUsers: api.users }));
-vi.mock('../shared/api/employeeCard.js', () => ({ getEmployeeOverview: api.overview, openEmployeeCard: api.open, markEmployeeCardChecked: api.checked }));
+vi.mock('../shared/api/employeeCard.js', () => ({ getEmployeeOverview: api.overview, openEmployeeCard: api.open, markEmployeeCardChecked: api.checked, listCardMarks: api.marks }));
 
 import { AdminBadgePage } from './AdminBadgePage.js';
 
@@ -26,7 +26,8 @@ beforeEach(() => {
   api.users.mockResolvedValue({ items: [{ id: 'u1', organizationId: 'o1', email: 'a@x.kz', firstName: 'Айгерим', lastName: 'Ахметова', status: 'active' }], total: 1, page: 1, pageSize: 200 });
   api.overview.mockResolvedValue({ subject: { id: 'u1', firstName: 'Айгерим', lastName: 'Ахметова', middleName: null, email: 'a@x.kz', phone: null, position: null, status: 'active', roles: ['learner'], department: null, lastLoginAt: null }, counts: { assigned: 0, completed: 0, overdue: 0, averageScore: null }, courses: [], history: [] });
   api.open.mockResolvedValue({ subject: { name: 'Ахметова Айгерим' } });
-  api.checked.mockResolvedValue({ checked: true, at: '2026-12-25T10:00:00Z' });
+  api.checked.mockResolvedValue({ checked: true, at: '2026-12-25T10:00:00Z', userId: 'u1' });
+  api.marks.mockResolvedValue({ items: [] });
 });
 afterEach(() => { container?.remove(); container = undefined; vi.clearAllMocks(); });
 
@@ -54,10 +55,14 @@ describe('AdminBadgePage (stage 28.4)', () => {
     expect(dialog.textContent).toContain('Это не код бейджа.');
     expect(api.checked).not.toHaveBeenCalled();
     await typeInto(input, `https://app.example/badge#${TOKEN}`);
+    // From now on the server has the mark: the table is read again after the scan.
+    api.marks.mockResolvedValue({ items: [{ at: '2026-12-25T10:00:00Z' }] });
     await submit();
     expect(api.open).toHaveBeenCalledWith(TOKEN);
     expect(api.checked).toHaveBeenCalledWith(TOKEN);
     expect(container.textContent).toContain('Ахметова Айгерим');
     expect(container.textContent).not.toContain('Отметок пока нет.');
+    expect(container.textContent).toContain('Присутствует на очном обучении');
+    expect(api.marks).toHaveBeenLastCalledWith('u1');
   });
 });

@@ -1,6 +1,9 @@
 // Stage 28.1: «Deleted — Undo» toast at the bottom. A page offers an undo only for an action the server can really take back
 // (an item moved to the trash, an archived position): the toast then calls that restore request.
 
+/** Fired after the server put a deletion back: the open page reads its data again. */
+export const UNDONE_EVENT = 'lms:undone';
+
 export type UndoOffer = { id: number; message: string; undo: () => Promise<unknown> };
 
 let current: UndoOffer | null = null;
