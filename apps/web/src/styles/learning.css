@@ -109,7 +109,7 @@
 .lr-page .checklist-library { display: grid; gap: 20px; align-content: start; }
 .lr-page .checklist-library > :not(dialog) { margin: 0; }
 .lr-page .checklist-create-button { min-height: 0; padding: 9px 16px; }
-.lr-page .lib-select { width: auto; min-height: 0; padding: 10px 34px 10px 13px; appearance: none; background: var(--color-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat calc(100% - 12px) 50%; }
+.lr-page .lib-select { width: auto; min-height: 0; padding: 10px 34px 10px 13px; appearance: none; background: var(--color-surface) var(--select-chevron) no-repeat calc(100% - 12px) 50%; }
 .lr-page .lib-toolbar select.lib-select { width: auto; }
 .lr-page .lib-folder__text { gap: 0; }
 .lr-page .lib-folder .ds-menu > button { box-sizing: border-box; width: 32px; height: 32px; padding: 1px 6px; border-radius: 11px; min-width: 0; }
@@ -176,7 +176,7 @@ textarea.lr-input { min-height: 80px; resize: vertical; }
 .lr-fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 560px) { .lr-fgrid { grid-template-columns: 1fr; } .lr-kv { grid-template-columns: 120px 1fr; } }
 .lr-badge--pri { background: var(--color-accent-soft); color: var(--color-accent-strong); }
-select.lr-input { height: auto; min-height: 0; padding-right: 34px; appearance: none; background: var(--color-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat calc(100% - 12px) 50%; }
+select.lr-input { height: auto; min-height: 0; padding-right: 34px; appearance: none; background: var(--color-surface) var(--select-chevron) no-repeat calc(100% - 12px) 50%; }
 .lr-field select.lr-input, .lr-field input.lr-input { min-height: 0; }
 .lr-field textarea.lr-input { min-height: 82px; }
 

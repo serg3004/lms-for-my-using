@@ -824,7 +824,7 @@
   cursor: not-allowed;
 }
 
-:is(.ds-button--sm, .admin-btn--sm, .learner-btn--sm) {
+:is(.ds-button--sm, .admin-btn--sm) {
   padding: 0.375rem 0.75rem;
   font-size: var(--text-xs);
 }
@@ -868,12 +868,12 @@
   background: var(--color-accent-soft);
 }
 
-:is(.ds-button--danger, .admin-btn--danger, .learner-btn--danger) {
+:is(.ds-button--danger, .admin-btn--danger) {
   color: var(--color-on-danger);
   background: var(--color-danger);
 }
 
-:is(.ds-button--danger, .admin-btn--danger, .learner-btn--danger):hover:not(:disabled) {
+:is(.ds-button--danger, .admin-btn--danger):hover:not(:disabled) {
   filter: brightness(0.92);
 }
 
@@ -1742,8 +1742,7 @@
   gap: 6px;
 }
 
-.assessment-row-actions > .ds-button,
-.assessment-row-actions > .ui-menu {
+.assessment-row-actions > .ds-button {
   flex: none;
   white-space: nowrap;
 }

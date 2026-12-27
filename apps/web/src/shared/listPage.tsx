@@ -7,7 +7,7 @@ import { PageState } from './ui.js';
 /*
  * Stage 28.29.2: the parts every list page of the app repeats, in one place.
  * `renderLoadGate` is the "loading / session expired / load error" screen, `ModalDialog` the window with a title and a
- * close button, `FormActions` the "Cancel / Save" row at the bottom of a window.
+ * close button.
  */
 
 export type LoadGateOptions = {
@@ -55,21 +55,5 @@ export function ModalDialog({ open, onClose, title, closeLabel, closeGlyph = '×
       </header>
       {children}
     </dialog>
-  );
-}
-
-/** The "Cancel / Save" row of a window form. */
-export function FormActions({ cancelLabel, submitLabel, savingLabel, saving, onCancel }: {
-  cancelLabel: string;
-  submitLabel: string;
-  savingLabel: string;
-  saving: boolean;
-  onCancel: () => void;
-}) {
-  return (
-    <div className="admin-form__actions">
-      <button className="admin-btn admin-btn--secondary" type="button" onClick={onCancel}>{cancelLabel}</button>
-      <button className="admin-btn admin-btn--primary" type="submit" disabled={saving}>{saving ? savingLabel : submitLabel}</button>
-    </div>
   );
 }

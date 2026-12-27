@@ -56,7 +56,7 @@ export function NewFieldWindow({ language, takenKeys, saving, error, onSave, onC
       open
       title={t('org.fields.add')}
     >
-      <form className="og-body" id="user-field-new" noValidate onSubmit={submit} style={{ padding: 0 }}>
+      <form className="og-body og-flow" id="user-field-new" noValidate onSubmit={submit} style={{ padding: 0 }}>
         <label className="og-field og-lbl">{t('org.card.name')}<input maxLength={80} onChange={(event) => setName(event.target.value)} placeholder={t('org.fields.namePlaceholder')} value={name} /></label>
         <label className="og-field og-lbl">{t('org.fields.type')}
           <select onChange={(event) => setType(event.target.value as FieldType)} value={type}>

@@ -526,11 +526,6 @@ html .admin-hamburger {
   box-shadow: none;
 }
 
-.admin-code {
-  color: var(--color-text-muted);
-  font-size: 0.75rem;
-}
-
 .admin-person-cell {
   display: inline-flex;
   align-items: center;
@@ -2131,7 +2126,7 @@ html .admin-builder-tabbar .admin-org-tabs { margin: 0 0 8px; }
 .nt-matrix tbody th, .es-table tbody th { background: transparent; font-size: 1rem; font-weight: 700; line-height: normal; text-align: left; text-transform: none; letter-spacing: normal; color: var(--color-text); white-space: normal; overflow-wrap: normal; word-break: normal; hyphens: manual; }
 .nt-matrix tbody tr:last-child th, .es-table tbody tr:last-child th { border-bottom: 0; }
 .nt-sw { display: flex; align-items: center; width: 44px; min-block-size: 34px; margin: 0; }
-.admin-switch:is(.nt-sw .admin-switch, .og-fields .admin-switch, .og-rules .admin-switch, .og-body .admin-switch) { inline-size: 44px; block-size: 26px; min-height: 0; background: var(--color-border-strong); }
+.admin-switch:is(.nt-sw .admin-switch, .og-fields .admin-switch, .og-rules .admin-switch, .og-body .admin-switch) { inline-size: 44px; block-size: 26px; min-height: 0; border: 0; background: var(--color-border-strong); }
 .admin-switch:is(.nt-sw .admin-switch, .og-fields .admin-switch, .og-rules .admin-switch, .og-body .admin-switch):checked { background: var(--color-primary); }
 .admin-switch:is(.nt-sw .admin-switch, .og-fields .admin-switch, .og-rules .admin-switch, .og-body .admin-switch)::after { inline-size: 20px; block-size: 20px; top: 3px; left: 3px; box-shadow: 0 1px 3px rgb(0 0 0 / 30%); }
 .admin-switch:is(.nt-sw .admin-switch, .og-fields .admin-switch, .og-rules .admin-switch, .og-body .admin-switch):checked::after { left: 21px; }

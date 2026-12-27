@@ -289,7 +289,7 @@ export const organizationResources = {
       "department": "Подразделение",
       "anyF": "Любая",
       "namePlaceholder": "Например, Адаптация нового кладовщика",
-      "fits": "Подходит сейчас: {{people}} чел.",
+      "fits": "Подходит сейчас: <b>{{people}}</b> чел.",
       "incomplete": "Укажите название, хотя бы один курс и срок от 1 до 365 дней.",
       "saved": "Правило сохранено"
     },
@@ -594,7 +594,7 @@ export const organizationResources = {
       "department": "Department",
       "anyF": "Any",
       "namePlaceholder": "For example, Onboarding of a new storekeeper",
-      "fits": "Fit now: {{people}}",
+      "fits": "Fit now: <b>{{people}}</b>",
       "incomplete": "Enter a name, at least one course and a term of 1 to 365 days.",
       "saved": "Rule saved"
     },
@@ -893,7 +893,7 @@ export const organizationResources = {
       "department": "Бөлімше",
       "anyF": "Кез келген",
       "namePlaceholder": "Мысалы, Жаңа қоймашының бейімделуі",
-      "fits": "Қазір сәйкес келеді: {{people}} адам",
+      "fits": "Қазір сәйкес келеді: <b>{{people}}</b> адам",
       "incomplete": "Атауын, кемінде бір курсты және 1–365 күн мерзімін көрсетіңіз.",
       "saved": "Ереже сақталды"
     },
@@ -1192,7 +1192,7 @@ export const organizationResources = {
       "department": "部门",
       "anyF": "任意",
       "namePlaceholder": "例如：新仓库员入职培训",
-      "fits": "当前符合：{{people}} 人",
+      "fits": "当前符合：<b>{{people}}</b> 人",
       "incomplete": "请填写名称、至少一门课程和 1 至 365 天的期限。",
       "saved": "规则已保存"
     },

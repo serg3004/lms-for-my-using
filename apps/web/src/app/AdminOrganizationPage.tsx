@@ -45,8 +45,8 @@ function Content() {
       <AdminPageHeader
         eyebrow={t('org.eyebrow')}
         primary={<>
-          {chosen ? <Button onClick={() => access.open({ kind: 'access', type: 'department', id: chosen.id, title: chosen.name })} className="og-access" size="sm" type="button" variant="secondary"><LineIcon name="key" size={18} />{t('org.access')}</Button> : null}
-          <Button onClick={() => screen.openNewDepartment(null)} type="button" variant="secondary"><LineIcon name="plus" size={18} />{t('org.addTop')}</Button>
+          {chosen ? <Button onClick={() => access.open({ kind: 'access', type: 'department', id: chosen.id, title: chosen.name })} className="og-access" size="sm" type="button" variant="secondary"><LineIcon name="lock" size={16} />{t('org.access')}</Button> : null}
+          <Button onClick={() => screen.openNewDepartment(null)} type="button" variant="secondary"><LineIcon name="plus" size={16} />{t('org.addTop')}</Button>
         </>}
         subtitle={t('org.subtitle')}
         title={t('org.title')}

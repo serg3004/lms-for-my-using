@@ -89,8 +89,8 @@ function Content() {
       <AdminPageHeader
         eyebrow={t('org.pos.eyebrow')}
         primary={<>
-          <Button disabled={busy || data.rules.length === 0} onClick={applyNow} type="button" variant="secondary"><LineIcon name="play" size={18} />{t('admin.assignmentRules.runNow', 'Apply now')}</Button>
-          <Button onClick={() => setEditing(draftOf(null))} type="button"><LineIcon name="plus" size={18} />{t('admin.assignmentRules.add', 'New rule')}</Button>
+          <Button disabled={busy || data.rules.length === 0} onClick={applyNow} type="button" variant="secondary"><LineIcon name="play" size={16} />{t('admin.assignmentRules.runNow', 'Apply now')}</Button>
+          <Button onClick={() => setEditing(draftOf(null))} type="button"><LineIcon name="plus" size={16} />{t('admin.assignmentRules.add', 'New rule')}</Button>
         </>}
         subtitle={t('org.rules.lead')}
         title={t('org.rules.title')}

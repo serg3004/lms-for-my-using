@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
 import { previewAssignmentRule, type AssignmentRuleDraft, type RuleRole, type RuleTrigger } from '../../shared/api/assignment-rules.js';
 import { SettingsToggle } from '../../shared/settingsParts.js';
@@ -87,7 +87,7 @@ export function RuleWindow({ initial, lists, onClose, onSave }: { initial: Draft
       title={initial.id ? t('admin.assignmentRules.edit', 'Edit rule') : t('admin.assignmentRules.add', 'New rule')}
       wide
     >
-      <form className="og-body" id="assignment-rule" noValidate onSubmit={save} style={{ padding: 0 }}>
+      <form className="og-body og-flow" id="assignment-rule" noValidate onSubmit={save} style={{ padding: 0 }}>
         <label className="og-field">{t('org.card.name')}<input maxLength={160} onChange={(event) => change({ name: event.target.value })} placeholder={t('org.rules.namePlaceholder')} value={draft.name} /></label>
         <Conditions change={change} draft={draft} lists={lists} />
         <SettingsToggle
@@ -106,7 +106,7 @@ export function RuleWindow({ initial, lists, onClose, onSave }: { initial: Draft
             </label>
           ))}
         </div>
-        <p aria-live="polite" className="og-msg">{count === null ? t('admin.groupRule.counting', 'Counting…') : t('org.rules.fits', { people: count })}</p>
+        <p aria-live="polite" className="og-msg">{count === null ? t('admin.groupRule.counting', 'Counting…') : <Trans components={{ b: <b /> }} i18nKey="org.rules.fits" values={{ people: count }} />}</p>
         {problem ? <p className="rp-note rp-note--error" role="alert">{t('org.rules.incomplete')}</p> : null}
       </form>
     </WindowFrame>

@@ -37,7 +37,7 @@ function DepartmentForm({ department }: { department: OrgDepartment }) {
 
   return (
     <form className="og-body" onSubmit={(event) => { void save(event); }} style={{ padding: 0 }}>
-      <div className="og-grid">
+      <div className="og-grid og-grid--pair">
         <label className="og-field">{t('org.card.name')}<input maxLength={160} onChange={(event) => setName(event.target.value)} required value={name} /></label>
         <label className="og-field">{t('org.card.parent')}
           <select onChange={(event) => setParentId(event.target.value)} value={parentId}>
@@ -53,8 +53,8 @@ function DepartmentForm({ department }: { department: OrgDepartment }) {
         </label>
       </div>
       <div className="og-actions">
-        <Button className="lr-btn" type="submit"><LineIcon name="save" size={18} />{t('org.card.save')}</Button>
-        <Button className="lr-btn" onClick={() => navigate(`/admin/users?department=${department.id}`)} type="button" variant="secondary"><LineIcon name="users" size={18} />{t('org.card.allPeople')}</Button>
+        <Button className="lr-btn" type="submit"><LineIcon name="save" size={16} />{t('org.card.save')}</Button>
+        <Button className="lr-btn" onClick={() => navigate(`/admin/users?department=${department.id}`)} type="button" variant="secondary"><LineIcon name="users" size={16} />{t('org.card.allPeople')}</Button>
       </div>
     </form>
   );

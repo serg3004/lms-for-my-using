@@ -47,6 +47,18 @@ async function saveTerms(positionId: string, draft: Draft) {
   }
 }
 
+/** Saves the name, the courses and their terms; a position that does not exist yet is created once. */
+async function savePosition(existing: string | null, organizationId: string, draft: Draft, onCreated: (id: string) => void) {
+  let id = existing;
+  if (id) await updatePosition(id, { title: draft.title.trim(), code: draft.code.trim() || undefined, description: draft.description.trim() || null });
+  else {
+    id = await createWithCode(organizationId, draft);
+    onCreated(id);
+  }
+  await setPositionCourseList(id, draft.courseIds);
+  await saveTerms(id, draft);
+}
+
 /** The published courses with a mark on those the position gives. */
 function CourseMarks({ courses, chosen, onChange }: { courses: PublishedCourse[]; chosen: string[]; onChange: (courseIds: string[]) => void }) {
   return (
@@ -96,14 +108,7 @@ export function PositionDialog({ position, organizationId, courses, onClose, onS
     setBusy(true);
     setProblem(null);
     try {
-      let id = position?.id ?? createdId;
-      if (id) await updatePosition(id, { title: draft.title.trim(), code: draft.code.trim() || undefined, description: draft.description.trim() || null });
-      else {
-        id = await createWithCode(organizationId, draft);
-        setCreatedId(id);
-      }
-      await setPositionCourseList(id, draft.courseIds);
-      await saveTerms(id, draft);
+      await savePosition(position?.id ?? createdId, organizationId, draft, setCreatedId);
       onSaved();
     } catch (error) {
       setProblem(error instanceof ApiClientError && error.status === 409 ? t('admin.positions.codeExists', 'A position with this code already exists.') : t('admin.positions.saveError', 'Unable to save the position.'));
@@ -121,7 +126,7 @@ export function PositionDialog({ position, organizationId, courses, onClose, onS
       open
       title={position ? t('org.pos.windowEdit') : t('org.pos.add')}
     >
-      <form className="og-body" id="org-position" noValidate onSubmit={(event) => { void save(event); }} style={{ padding: 0 }}>
+      <form className="og-body og-flow" id="org-position" noValidate onSubmit={(event) => { void save(event); }} style={{ padding: 0 }}>
         <label className="og-field og-lbl">{t('org.card.name')}<input maxLength={160} onChange={(event) => change({ title: event.target.value })} placeholder={t('org.pos.namePlaceholder')} value={draft.title} /></label>
         <h3 className="og-sub">{t('org.pos.courses')}</h3>
         <CourseMarks chosen={draft.courseIds} courses={courses} onChange={(courseIds) => change({ courseIds })} />

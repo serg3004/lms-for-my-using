@@ -25,7 +25,7 @@ export function FieldExtras({ fields, language, showArchived, onShowArchived, on
     .filter(Boolean).join('; ') || t('userFields.adminOnly');
 
   return (
-    <details className="og-more hd-card og-pad">
+    <details className="og-more og-pad">
       <summary>{t('org.more.title')}</summary>
       <div className="og-body" style={{ padding: 0 }}>
         <p className="og-muted">{t('userFields.intro')}</p>

@@ -23,7 +23,7 @@ export function OrgSearch({ onFound }: { onFound: () => void }) {
           <LineIcon name="search" size={18} />
           <input aria-label={t('org.search')} onChange={(event) => setQuery(event.target.value)} placeholder={t('org.search')} type="search" value={query} />
         </label>
-        <Button onClick={() => openTransfer()} size="sm" type="button" variant="secondary"><LineIcon name="users" size={18} />{t('org.transferPeople')}</Button>
+        <Button onClick={() => openTransfer()} size="sm" type="button" variant="secondary"><LineIcon name="users" size={16} />{t('org.transferPeople')}</Button>
       </div>
       {hits.length ? (
         <div className="og-chips">

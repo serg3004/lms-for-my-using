@@ -118,7 +118,7 @@ export function AdminUserFieldsPage() {
   return <AdminPageLayout brandLabel={t('admin.navLink', 'Admin')} sidebarLabel={t('admin.sidebarLabel', 'Admin navigation')} navItems={navItems}>
     <AdminPageHeader
       eyebrow={t('org.pos.eyebrow')}
-      primary={<Button onClick={() => { setDialogError(null); setCreating(true); }} type="button"><LineIcon name="plus" size={18} />{t('org.fields.add')}</Button>}
+      primary={<Button onClick={() => { setDialogError(null); setCreating(true); }} type="button"><LineIcon name="plus" size={16} />{t('org.fields.add')}</Button>}
       subtitle={t('org.fields.lead')}
       title={t('userFields.title')}
     />

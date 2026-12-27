@@ -87,6 +87,12 @@ function Gaps({ data, run }: { data: Data; run: Run }) {
   );
 }
 
+/** The list is still loading (no message) or could not be loaded. */
+function LoadNote({ message }: { message: string | null }) {
+  const { t } = useTranslation();
+  return <p className="og-empty" role={message === null ? 'status' : 'alert'}>{message ?? t('admin.competencies.loading', 'Loading…')}</p>;
+}
+
 /** «Компетенции»: what a person must be able to do, the level every position needs and who lacks it. */
 export function CompetencyTab({ onChanged }: { onChanged: () => void }) {
   const { t } = useTranslation();
@@ -112,7 +118,7 @@ export function CompetencyTab({ onChanged }: { onChanged: () => void }) {
           <div><h2>{t('admin.competencies.listTitle', 'Competencies')}</h2><small>{t('admin.competencies.listSubtitle', 'What an employee should be able to do, and which courses give it.')}</small></div>
           <Button onClick={() => setEditing({ name: '', courseIds: [] })} size="sm" type="button"><LineIcon name="plus" size={15} />{t('admin.competencies.add', 'New competency')}</Button>
         </header>
-        {!data ? <p className="og-empty" role={state.status === 'loading' ? 'status' : 'alert'}>{state.status === 'loading' ? t('admin.competencies.loading', 'Loading…') : state.status === 'loaded' ? null : state.message}</p> : null}
+        {state.status === 'loaded' ? null : <LoadNote message={state.status === 'loading' ? null : state.message} />}
         {data && data.competencies.length === 0 ? <p className="og-empty">{t('admin.competencies.empty', 'Add the first competency.')}</p> : null}
         {data && data.competencies.length > 0 ? <div className="og-chips og-pad">{data.competencies.map(chip)}</div> : null}
       </section>

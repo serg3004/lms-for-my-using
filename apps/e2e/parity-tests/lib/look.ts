@@ -13,9 +13,10 @@ const tolerance = (screen: RefScreen) => (charts.has(screen.id) ? 0.05 : 0.03);
 // and neither are the codes of the workplaces (the reference draws random squares, the app the real address of each place).
 // «Моя команда» of the reference is cut to the first 24 people of the mockup's list; the app shows the whole team, so the rows are not counted.
 // The text of the export window is the people of the database (who is there depends on what ran before), so it is not counted.
+// «Перенос сотрудников» lists people in the order of the mockup's invented list, the app by surname, so the rows are not counted.
 // The colour of a person's circle follows their id, which the reference and the app make differently; in the account window the circles are large enough to count,
 // and in the windows of «Назначения» (28.5) there is little else in the window, so their circles count too.
-const syntheticAreas: Record<string, string[]> = { dashboard: ['.hd-chart__svg'], analytics: ['.an-line'], results: ['.hd-chart__svg'], badge: ['.badge-preview__qr'], wqr: ['.wp-qr'], 'dlg-wprint': ['.wp-qr'], team: ['.tw tbody'], 'dlg-acct': ['.ds-avatar'], 'dlg-assign': ['.ds-avatar'], 'dlg-due': ['.ds-avatar'], 'dlg-progress': ['.ds-avatar'], 'dlg-rvw': ['.rv-av'], 'dlg-csv': ['.import-t'] };
+const syntheticAreas: Record<string, string[]> = { dashboard: ['.hd-chart__svg'], analytics: ['.an-line'], results: ['.hd-chart__svg'], badge: ['.badge-preview__qr'], wqr: ['.wp-qr'], 'dlg-wprint': ['.wp-qr'], team: ['.tw tbody'], 'dlg-acct': ['.ds-avatar'], 'dlg-assign': ['.ds-avatar'], 'dlg-due': ['.ds-avatar'], 'dlg-progress': ['.ds-avatar'], 'dlg-rvw': ['.rv-av'], 'dlg-csv': ['.import-t'], 'dlg-xfer': ['dialog[open] .og-list'] };
 // The app keeps its high-contrast theme's solid avatars (white letters at the strongest contrast); the reference keeps the colours there.
 const highContrastAreas: Record<string, string[]> = { assignments: ['.ds-avatar'], review: ['.rv-av'], users: ['.ds-avatar'], badge: ['.badge-preview .ds-avatar'], ucard: ['.person-banner .ds-avatar'] };
 

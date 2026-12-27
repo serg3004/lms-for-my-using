@@ -63,7 +63,8 @@ const assetDirectory = new URL('../dist/assets/', import.meta.url);
 // Bumped 288000 -> 304000 B for the unfinished parts of stages 28.2-28.4 (owner approved 2026-12-26): the windows and lists of those stages as in the reference (~6 KB over), with room for the next stage.
 // Bumped 304000 -> 320000 B in stage 28.6 (owner approved 2026-12-26): analytics, the report builder, reports and the check map as in the reference.
 // Raised 320000 -> 328000 B in stage 28.7 (owner approved 2026-12-27): the workplace, notification and escalation screens and windows as in the reference.
-const maximumCssBytes = 328_000;
+// Raised 328000 -> 336000 B in stage 28.8 (owner approved 2026-12-27): the organisation screen with its tabs, positions, automatic rules and user fields as in the reference.
+const maximumCssBytes = 336_000;
 
 const cssAssets = (await readdir(assetDirectory)).filter((file) => file.endsWith('.css'));
 
