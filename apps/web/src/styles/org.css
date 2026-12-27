@@ -43,6 +43,7 @@
 .og-people { display: grid; margin: 0; padding: 0; list-style: none; }
 .og-people li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--color-border); }
 .og-people li:last-child { border: 0; }
+.og-people.og-pad { padding: 4px 20px 14px; }
 .og-people li > div { flex: 1; min-width: 0; }
 .og-people small { display: block; color: var(--color-text-muted); }
 .og-mark { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--color-success-bg); color: var(--color-success); }
@@ -122,7 +123,7 @@ html .admin-layout .og-access { min-height: 41px; }
 .og-rules { padding: 0; }
 :is(.og-rules, .og-fields) .rp-table :is(th, td) { padding: 12px 16px; font-size: 1rem; font-weight: 500; line-height: normal; overflow-wrap: normal; }
 :is(.og-rules, .og-fields) .rp-table thead th { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.07em; background: var(--color-surface-muted); }
-:is(.og-rules, .og-fields) .rp-table tbody th { color: var(--color-text); font-weight: 700; letter-spacing: 0; text-transform: none; white-space: normal; background: none; }
+:is(.og-rules, .og-fields, .og-page) .rp-table tbody th { color: var(--color-text); font-weight: 700; letter-spacing: 0; text-transform: none; white-space: normal; background: none; }
 .og-fields { border: 0; border-radius: 0; background: none; box-shadow: none; }
 html .admin-layout :is(.og-pos__card, .og-bar) .ds-button--sm { min-height: 0; }
 :is(.og-rules, .og-fields) th small { display: block; color: var(--color-text-muted); font-size: 0.76rem; font-weight: 600; }
