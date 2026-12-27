@@ -45,8 +45,8 @@ test('S-34: a rule assigns a course on a transfer and does not repeat', async ({
   await dialog.getByLabel('Название').fill(ruleName);
   await dialog.getByLabel('Когда срабатывает').selectOption('move');
   await dialog.getByLabel('Срок на прохождение, дней').fill('10');
-  await dialog.getByLabel('Подразделение').selectOption(shop.id);
-  await dialog.getByLabel('Должность').selectOption(position.id);
+  await dialog.getByRole('combobox', { name: 'Подразделение', exact: true }).selectOption(shop.id);
+  await dialog.getByRole('combobox', { name: 'Должность', exact: true }).selectOption(position.id);
   await dialog.getByRole('checkbox', { name: published.title, exact: true }).check();
   await dialog.getByRole('button', { name: 'Сохранить' }).click();
   await expect(dialog).not.toBeVisible();

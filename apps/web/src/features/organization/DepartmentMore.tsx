@@ -29,23 +29,26 @@ function Details({ department }: { department: OrgDepartment }) {
   }
 
   return (
-    <form className="og-body" onSubmit={(event) => { void save(event); }} style={{ padding: 0 }}>
-      <div className="og-grid">
-        <label className="og-field">{t('org.more.code')}<input maxLength={60} onChange={(event) => setCode(event.target.value)} value={code} /></label>
-        <label className="og-field">{t('org.more.type')}
-          <select onChange={(event) => setTypeId(event.target.value)} value={typeId}>
-            <option value="">{t('org.more.noType')}</option>
-            {all.filter((type) => type.isActive || type.id === typeId).map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}
-          </select>
-        </label>
-      </div>
-      <RichTextField label={t('org.more.description')} maxLength={1000} onChange={setDescription} value={description} />
-      <div className="og-actions">
-        <Button size="sm" type="submit">{t('org.more.saveDetails')}</Button>
-        <Button onClick={() => setShowTypes(true)} size="sm" type="button" variant="secondary">{t('org.types.title')}</Button>
-        <Link className="ds-button ds-button--secondary ds-button--sm" to={`/admin/departments/${department.id}/users`}>{t('org.more.members')}</Link>
-        <Button onClick={() => setArchiving(true)} size="sm" type="button" variant="secondary">{t('org.more.archive')}</Button>
-      </div>
+    <>
+      <form className="og-body" onSubmit={(event) => { void save(event); }} style={{ padding: 0 }}>
+        <div className="og-grid">
+          <label className="og-field">{t('org.more.code')}<input maxLength={60} onChange={(event) => setCode(event.target.value)} value={code} /></label>
+          <label className="og-field">{t('org.more.type')}
+            <select onChange={(event) => setTypeId(event.target.value)} value={typeId}>
+              <option value="">{t('org.more.noType')}</option>
+              {all.filter((type) => type.isActive || type.id === typeId).map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}
+            </select>
+          </label>
+        </div>
+        <RichTextField label={t('org.more.description')} maxLength={1000} onChange={setDescription} value={description} />
+        <div className="og-actions">
+          <Button size="sm" type="submit">{t('org.more.saveDetails')}</Button>
+          <Button onClick={() => setShowTypes(true)} size="sm" type="button" variant="secondary">{t('org.types.title')}</Button>
+          <Link className="ds-button ds-button--secondary ds-button--sm" to={`/admin/departments/${department.id}/users`}>{t('org.more.members')}</Link>
+          <Button onClick={() => setArchiving(true)} size="sm" type="button" variant="secondary">{t('org.more.archive')}</Button>
+        </div>
+      </form>
+      {/* Outside the form: the types window has a form of its own. */}
       {showTypes ? <DepartmentTypesDialog onChanged={() => { void types.refresh(); }} onClose={() => setShowTypes(false)} types={all} /> : null}
       <ConfirmDialog
         cancelLabel={t('common.cancel', 'Cancel')}
@@ -56,7 +59,7 @@ function Details({ department }: { department: OrgDepartment }) {
         open={archiving}
         title={t('org.more.archiveTitle')}
       />
-    </form>
+    </>
   );
 }
 

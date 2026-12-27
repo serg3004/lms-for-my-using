@@ -13,7 +13,7 @@ test('organization tabs: dynamic group, competency, structure snapshot and data 
   const dialog = page.locator('dialog[open]');
   await dialog.getByLabel('Название').fill(`Авто ${stamp}`);
   await dialog.getByLabel('Собирать автоматически').check();
-  await dialog.getByLabel('Роль', { exact: true }).selectOption('learner');
+  await dialog.getByRole('combobox', { name: 'Роль', exact: true }).selectOption('learner');
   await expect(dialog.getByText(/Сейчас подходит: \d+ чел\./)).toBeVisible();
   await dialog.getByRole('button', { name: 'Сохранить' }).click();
   await expect(dialog).not.toBeVisible();
