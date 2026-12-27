@@ -21,7 +21,7 @@ export type FieldChange = { key: string; from: string | number | boolean | null;
 
 function toDefinition(row: DefinitionRow): FieldDefinition {
   return {
-    id: row.id, key: row.key, labels: row.labels as FieldLabels, type: row.type, required: row.required, isUnique: row.isUnique, searchable: row.searchable,
+    id: row.id, key: row.key, labels: row.labels as FieldLabels, type: row.type, required: row.required, isUnique: row.isUnique, searchable: row.searchable, inFilters: row.inFilters,
     options: (row.options as FieldOption[] | null) ?? null, visibleTo: row.visibleTo, editableBy: row.editableBy, sortOrder: row.sortOrder, archivedAt: row.archivedAt,
   };
 }
@@ -30,7 +30,7 @@ function toDefinition(row: DefinitionRow): FieldDefinition {
 export function presentDefinition(definition: FieldDefinition, valueCount?: number) {
   return {
     id: definition.id, key: definition.key, labels: definition.labels, type: definition.type, required: definition.required, unique: definition.isUnique,
-    searchable: definition.searchable, options: definition.options, visibleTo: definition.visibleTo, editableBy: definition.editableBy,
+    searchable: definition.searchable, inFilters: definition.inFilters, options: definition.options, visibleTo: definition.visibleTo, editableBy: definition.editableBy,
     sortOrder: definition.sortOrder, archived: definition.archivedAt !== null, ...(valueCount === undefined ? {} : { valueCount }),
   };
 }
@@ -38,7 +38,7 @@ export function presentDefinition(definition: FieldDefinition, valueCount?: numb
 /** The definition as a non-administrator sees it: no rights lists, only whether they may change the value. */
 export function presentDefinitionFor(definition: FieldDefinition, viewer: FieldViewer) {
   return {
-    key: definition.key, labels: definition.labels, type: definition.type, required: definition.required, unique: definition.isUnique, searchable: definition.searchable,
+    key: definition.key, labels: definition.labels, type: definition.type, required: definition.required, unique: definition.isUnique, searchable: definition.searchable, inFilters: definition.inFilters,
     options: definition.options?.filter((option) => !option.archived) ?? null, sortOrder: definition.sortOrder, editable: canEditField(definition, viewer),
   };
 }
@@ -142,7 +142,7 @@ export class UserFieldsService {
     try {
       const row = await this.prisma.userFieldDefinition.create({
         data: {
-          organizationId, key: input.key, labels: input.labels, type: input.type, required: input.required, isUnique: input.unique, searchable: input.searchable,
+          organizationId, key: input.key, labels: input.labels, type: input.type, required: input.required, isUnique: input.unique, searchable: input.searchable, inFilters: input.inFilters,
           ...(input.options ? { options: input.options } : {}), visibleTo: input.visibleTo, editableBy: input.editableBy, sortOrder: input.sortOrder ?? (last._max.sortOrder ?? 0) + 10,
         },
       });
@@ -182,7 +182,7 @@ export class UserFieldsService {
         where: { id: row.id },
         data: {
           ...(input.labels ? { labels: input.labels } : {}), ...(input.required === undefined ? {} : { required: input.required }),
-          isUnique: unique, searchable, ...(input.options ? { options: input.options } : {}), visibleTo, editableBy,
+          isUnique: unique, searchable, ...(input.inFilters === undefined ? {} : { inFilters: input.inFilters }), ...(input.options ? { options: input.options } : {}), visibleTo, editableBy,
         },
       });
     });

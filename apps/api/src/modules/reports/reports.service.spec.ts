@@ -214,6 +214,7 @@ describe('ReportsService getSummary — department filter', () => {
     const prisma = {
       department: { findFirst: record(overrides.department === undefined ? { id: departmentId } : overrides.department) },
       departmentManager: { findMany: record(overrides.managedDepartments ?? []) },
+      departmentTeamMember: { findMany: record([]) },
       $queryRaw: queryRaw,
       progress: { findMany: track('progress', 'findMany', []), count: track('progress', 'count', 0), aggregate: record({ _avg: { score: null } }) },
       certificate: { findMany: track('certificate', 'findMany', []), count: track('certificate', 'count', 0) },

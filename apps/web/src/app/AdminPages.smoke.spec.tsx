@@ -54,12 +54,12 @@ import { AdminChecklistSessionsPage } from './AdminChecklistSessionsPage';
 import { AdminCourseBuilderPage } from './AdminCourseBuilderPage';
 import { AdminCoursesPage } from './AdminCoursesPage';
 import { AdminDashboardPage } from './AdminDashboardPage';
-import { AdminDepartmentsPage } from './AdminDepartmentsPage';
+import { AdminOrganizationPage } from './AdminOrganizationPage';
 import { AdminGroupsPage } from './AdminGroupsPage';
 import { AdminLessonsPage } from './AdminLessonsPage';
 import { AdminMaterialsPage } from './AdminMaterialsPage';
-import { AdminPositionCoursesPage } from './AdminPositionCoursesPage';
 import { AdminPositionsPage } from './AdminPositionsPage';
+import { PositionCards } from '../features/positions/PositionCards';
 import { AdminResultsCertificatesPage } from './AdminResultsCertificatesPage';
 import { AdminRolesPage } from './AdminRolesPage';
 import { AdminThemeSettingsPage } from './AdminThemeSettingsPage';
@@ -157,117 +157,23 @@ describe('admin page smoke rendering', () => {
     expect(renderToStaticMarkup(<MemoryRouter><AdminGroupsPage /></MemoryRouter>)).toContain('Safety');
   });
 
-  it('renders departments loading and populated states', () => {
+  it('renders the organisation screen and the positions screen while they load', () => {
     useLoadingState();
-    expect(renderToStaticMarkup(<MemoryRouter><AdminDepartmentsPage /></MemoryRouter>)).toContain('role="status"');
-
-    // useState call order in AdminDepartmentsPage: 20 form/dialog states (18 declared directly,
-    // plus the search/moveSearch useDepartmentSearch() internal states) and 3 tree-toolbar states
-    // (PR 314: useOrgStructureCounts()'s counts + version, expandingAll), then 13 manager-section
-    // states (PR 273: managers, managersState, ancestorNamesById, directMode, functionalMode,
-    // modeState, managerActionState, directAddUserId, directAddIsPrimary, directSearch's internal
-    // state, functionalAddUserId, functionalAddIsPrimary, functionalSearch's internal state),
-    // then useAsyncData's internal state as call #37. Roots/types themselves are read straight
-    // from loadState.data, not seeded into a separate reducer via an effect, so this page renders
-    // loaded data on the very first pass even though this test file mocks useEffect to a no-op.
-    useStateAtCalls({
-      37: {
-        status: 'loaded',
-        data: {
-          organizationId: 'org-1',
-          roots: [{
-            id: 'dept-1',
-            organizationId: 'org-1',
-            parentId: null,
-            departmentTypeId: null,
-            name: 'Engineering',
-            code: null,
-            description: null,
-            sortOrder: 0,
-            status: 'active',
-            directManagerMode: 'LOCAL',
-            functionalManagerMode: 'LOCAL',
-            archivedAt: null,
-            createdAt: ts,
-            updatedAt: ts,
-            _count: { children: 0 },
-          }],
-          types: [],
-        },
-      },
-    });
-    expect(renderToStaticMarkup(<MemoryRouter><AdminDepartmentsPage /></MemoryRouter>)).toContain('Engineering');
-  });
-
-  it('renders positions loading and populated states', () => {
-    useLoadingState();
+    expect(renderToStaticMarkup(<MemoryRouter><AdminOrganizationPage /></MemoryRouter>)).toContain('role="status"');
     expect(renderToStaticMarkup(<MemoryRouter><AdminPositionsPage /></MemoryRouter>)).toContain('role="status"');
-
-    // useState call order in AdminPositionsPage: 8 form/dialog states (showCreate, createForm,
-    // createErrors, createState, editPosition, editForm, editErrors, editState), then useAsyncData's
-    // internal state as call #9 (the page, search and status live in the address).
-    useStateAtCalls({
-      9: {
-        status: 'loaded',
-        data: {
-          items: [{
-            id: 'position-1',
-            organizationId: 'org-1',
-            code: 'eng-lead',
-            title: 'Engineering Lead',
-            description: null,
-            status: 'active',
-            archivedAt: null,
-            createdAt: ts,
-            updatedAt: ts,
-          }],
-          page: 1,
-          pageSize: 20,
-          total: 1,
-        },
-      },
-    });
-    expect(renderToStaticMarkup(<MemoryRouter><AdminPositionsPage /></MemoryRouter>)).toContain('Engineering Lead');
   });
 
-  it('renders position courses loading and populated states', () => {
+  it('renders a position with its people and courses', () => {
     useLoadingState();
-    expect(renderToStaticMarkup(<MemoryRouter><AdminPositionCoursesPage /></MemoryRouter>)).toContain('role="status"');
-
-    // useState call order in AdminPositionCoursesPage: 2 form/dialog states (createForm,
-    // createState), then useAsyncData's internal state as call #3.
-    useStateAtCalls({
-      3: {
-        status: 'loaded',
-        data: {
-          positionCourses: [{
-            id: 'pc-1',
-            organizationId: 'org-1',
-            positionId: 'position-1',
-            courseId: 'course-1',
-            requirement: 'REQUIRED',
-            dueDays: 30,
-            status: 'active',
-            archivedAt: null,
-            createdAt: ts,
-            updatedAt: ts,
-          }],
-          positions: [{
-            id: 'position-1',
-            organizationId: 'org-1',
-            code: 'eng-lead',
-            title: 'Engineering Lead',
-            description: null,
-            status: 'active',
-            archivedAt: null,
-            createdAt: ts,
-            updatedAt: ts,
-          }],
-          courses: [{ ...course, createdAt: ts, updatedAt: ts }],
-        },
-      },
-    });
-    const html = renderToStaticMarkup(<MemoryRouter><AdminPositionCoursesPage /></MemoryRouter>);
+    const html = renderToStaticMarkup(
+      <PositionCards
+        courses={[{ id: 'course-1', title: 'Workplace Safety' }]}
+        onApply={vi.fn()}
+        onEdit={vi.fn()}
+        onRestore={vi.fn()}
+        positions={[{ id: 'position-1', code: 'eng-lead', title: 'Engineering Lead', description: null, status: 'active', people: 3, courses: [{ id: 'pc-1', courseId: 'course-1', title: 'Workplace Safety', requirement: 'REQUIRED', dueDays: 30 }] }]}
+      />,
+    );
     expect(html).toContain('Engineering Lead');
     expect(html).toContain('Workplace Safety');
   });

@@ -59,47 +59,75 @@ describe('user fields page (PR 500)', () => {
     expect(host?.querySelector('code')?.textContent).toBe('employee_number');
   });
 
-  it('creates a field: the key follows the title, one title fills every language, and the API gets the rights', async () => {
+  const openWindow = () => [...document.querySelectorAll('dialog')].find((item) => item.hasAttribute('open')) as HTMLDialogElement;
+  const labelled = (name: string) => [...(host?.querySelectorAll<HTMLElement>('[aria-label]') ?? [])].find((item) => item.getAttribute('aria-label') === name) as HTMLElement;
+  const choose = (select: HTMLSelectElement, value: string) => { select.value = value; select.dispatchEvent(new Event('change', { bubbles: true })); };
+
+  it('creates a field from the short window: the key follows the name, and the name fills every language', async () => {
     await show();
-    await act(async () => button('Добавить поле')?.click());
-    const dialog = host?.querySelector('dialog') as HTMLDialogElement;
-    await act(async () => type(dialog.querySelector('#field-label-ru') as HTMLInputElement, 'Размер обуви'));
-    expect((dialog.querySelector('#field-key') as HTMLInputElement).value).toBe('razmer_obuvi');
-    await act(async () => { (dialog.querySelector('select#field-type') as HTMLSelectElement).value = 'number'; (dialog.querySelector('select#field-type') as HTMLSelectElement).dispatchEvent(new Event('change', { bubbles: true })); });
-    await act(async () => button('Сохранить', dialog)?.click());
+    await act(async () => button('Новое поле')?.click());
+    const dialog = openWindow();
+    await act(async () => type(dialog.querySelector('input') as HTMLInputElement, 'Размер обуви'));
+    await act(async () => choose(dialog.querySelector('select') as HTMLSelectElement, 'list'));
+    await act(async () => type(dialog.querySelectorAll('input')[1]!, '40, 41, 42'));
+    await act(async () => button('Добавить', dialog)?.click());
     await flush();
     expect(api.createUserField).toHaveBeenCalledWith(expect.objectContaining({
-      key: 'razmer_obuvi', type: 'number', labels: labels('Размер обуви'), visibleTo: ['manager', 'self'], editableBy: [],
+      key: 'razmer_obuvi', type: 'list', labels: labels('Размер обуви'), inFilters: false, visibleTo: ['manager', 'self'], editableBy: [],
     }));
+    expect(api.createUserField.mock.calls[0]![0].options.map((item: { labels: { ru: string } }) => item.labels.ru)).toEqual(['40', '41', '42']);
   });
 
-  it('refuses a field without a title', async () => {
+  it('refuses a field without a name and a list without values', async () => {
     await show();
-    await act(async () => button('Добавить поле')?.click());
-    const dialog = host?.querySelector('dialog') as HTMLDialogElement;
-    await act(async () => button('Сохранить', dialog)?.click());
-    expect(dialog.textContent).toContain('Укажите название хотя бы на одном языке.');
+    await act(async () => button('Новое поле')?.click());
+    const dialog = openWindow();
+    await act(async () => button('Добавить', dialog)?.click());
+    expect(dialog.textContent).toContain('Введите название поля');
+    await act(async () => type(dialog.querySelector('input') as HTMLInputElement, 'Размер'));
+    await act(async () => choose(dialog.querySelector('select') as HTMLSelectElement, 'list'));
+    await act(async () => button('Добавить', dialog)?.click());
+    expect(dialog.textContent).toContain('Перечислите варианты списка через запятую');
     expect(api.createUserField).not.toHaveBeenCalled();
+  });
+
+  it('switches «required» and «filter» in the table', async () => {
+    await show();
+    await act(async () => labelled('Обязательное: Telegram').click());
+    await flush();
+    expect(api.updateUserField).toHaveBeenCalledWith('telegram', { required: true });
+    await act(async () => labelled('Фильтр в списках: Telegram').click());
+    await flush();
+    expect(api.updateUserField).toHaveBeenCalledWith('telegram', { inFilters: false });
+  });
+
+  it('opens all settings of a field by its name and saves them without the key and the type', async () => {
+    await show();
+    await act(async () => button('Telegram')?.click());
+    await act(async () => button('Сохранить', openWindow())?.click());
+    await flush();
+    expect(api.updateUserField).toHaveBeenCalledWith('telegram', expect.objectContaining({ labels: labels('Telegram') }));
+    expect(api.updateUserField.mock.calls[0]![1]).not.toHaveProperty('key');
+    expect(api.updateUserField.mock.calls[0]![1]).not.toHaveProperty('type');
   });
 
   it('warns how many people hold a value before archiving, and deletes only an archived field', async () => {
     await show();
-    await act(async () => button('Архивировать')?.click());
-    expect(document.body.textContent).toContain('у людей: 3');
-    const confirm = [...document.querySelectorAll('dialog button')].find((item) => item.textContent?.trim() === 'Архивировать' && item.closest('dialog')?.hasAttribute('open')) as HTMLButtonElement;
-    await act(async () => confirm.click());
+    await act(async () => labelled('Удалить поле «Табельный номер»').click());
+    expect(openWindow().textContent).toContain('у людей: 3');
+    await act(async () => button('Удалить', openWindow())?.click());
     await flush();
     expect(api.archiveUserField).toHaveBeenCalledWith('employee_number');
-    // Without the archive step no delete button exists.
-    expect(button('Удалить')).toBeUndefined();
+    // A field that is in use has no final delete.
+    const extras = () => host?.querySelector('details') as HTMLElement;
+    expect(button('Удалить', extras())).toBeUndefined();
 
     api.listUserFields.mockResolvedValue({ items: [definition('telegram', 'Telegram', { archived: true })] });
-    const toggle = host?.querySelector('input[type="checkbox"]') as HTMLInputElement;
-    await act(async () => toggle.click());
+    await act(async () => (extras().querySelector('input[type="checkbox"]') as HTMLInputElement).click());
     await flush();
-    expect(button('Вернуть')).toBeDefined();
-    await act(async () => button('Удалить')?.click());
-    expect(document.body.textContent).toContain('будут удалены без возможности вернуть');
+    expect(button('Вернуть', extras())).toBeDefined();
+    await act(async () => button('Удалить', extras())?.click());
+    expect(openWindow().textContent).toContain('будут удалены без возможности вернуть');
   });
 
   it('moves a field up and down, and restores the standard set', async () => {

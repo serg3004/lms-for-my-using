@@ -32,6 +32,7 @@ module.exports = {
     '/src/integration/notice-channels\\.database\\.spec\\.ts$',
     '/src/integration/undo\\.database\\.spec\\.ts$',
     '/src/integration/org-insights\\.database\\.spec\\.ts$',
+    '/src/integration/org-workspace\\.database\\.spec\\.ts$',
     '/src/integration/report-library\\.database\\.spec\\.ts$',
     '/src/integration/analytics\\.database\\.spec\\.ts$',
     '/src/integration/admin-home\\.database\\.spec\\.ts$',

@@ -42,22 +42,23 @@ test('S-34: a rule assigns a course on a transfer and does not repeat', async ({
   await page.goto('/admin/assignment-rules');
   await page.getByRole('button', { name: /Новое правило/ }).click();
   const dialog = page.locator('dialog[open]');
-  await dialog.locator('#assignment-rule-name').fill(ruleName);
-  await dialog.locator('#assignment-rule-trigger').selectOption('move');
-  await dialog.locator('#assignment-rule-due').fill('10');
-  await dialog.locator('#assignment-rule-department').selectOption(shop.id);
-  await dialog.locator('#assignment-rule-position').selectOption(position.id);
+  await dialog.getByLabel('Название').fill(ruleName);
+  await dialog.getByLabel('Когда срабатывает').selectOption('move');
+  await dialog.getByLabel('Срок на прохождение, дней').fill('10');
+  await dialog.getByRole('combobox', { name: 'Подразделение', exact: true }).selectOption(shop.id);
+  await dialog.getByRole('combobox', { name: 'Должность', exact: true }).selectOption(position.id);
   await dialog.getByRole('checkbox', { name: published.title, exact: true }).check();
   await dialog.getByRole('button', { name: 'Сохранить' }).click();
   await expect(dialog).not.toBeVisible();
-  const row = page.getByRole('listitem').filter({ hasText: ruleName });
+  const row = page.getByRole('row').filter({ hasText: ruleName });
   await expect(row).toBeVisible();
-  await expect(row.getByText('Охвачено: 0')).toBeVisible();
+  await expect(row.getByText('Охвачено: 0')).toHaveCount(0);
+  await expect(row.getByRole('switch', { name: `Включено: ${ruleName}` })).toBeChecked();
 
   // The person is transferred: the course appears, once.
   await post(`/users/${user.id}/department-transfer`, { departmentId: shop.id, positionId: position.id });
   await page.reload();
-  await expect(page.getByRole('listitem').filter({ hasText: ruleName }).getByText('Охвачено: 1')).toBeVisible();
+  await expect(page.getByRole('row').filter({ hasText: ruleName }).getByText('Охвачено: 1')).toBeVisible();
 
   const assignments = await (await request.get(`${API}/assignments?userId=${user.id}&pageSize=100`, { headers })).json();
   const mine = ((assignments.data ?? assignments).items as Array<{ courseId: string; userId: string | null; source?: string }>).filter((item) => item.courseId === published.id && item.userId === user.id);

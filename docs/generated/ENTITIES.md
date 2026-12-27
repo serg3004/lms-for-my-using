@@ -68,6 +68,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `Department` |
 | `DepartmentManager` |
 | `DepartmentMembership` |
+| `DepartmentTeamMember` |
 | `DepartmentType` |
 | `EscalationLog` |
 | `EscalationRule` |
@@ -116,6 +117,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `OrgStructureEvent` |
 | `OrgStructureImportPreview` |
 | `OrgStructureSnapshot` |
+| `OrgSyncSettings` |
 | `Organization` |
 | `OrganizationAiSettings` |
 | `OrganizationTheme` |
@@ -189,6 +191,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `DepartmentManagerMode` | `LOCAL`, `INHERIT`, `MERGE` |
 | `DepartmentManagerType` | `DIRECT`, `FUNCTIONAL` |
 | `DepartmentStatus` | `active`, `archived` |
+| `DepartmentTeamRole` | `deputy`, `hrbp`, `mentor`, `trainer` |
 | `GroupStatus` | `active`, `archived` |
 | `LessonStatus` | `draft`, `published`, `archived` |
 | `LongreadAssignmentSource` | `manual`, `rule`, `catalog` |

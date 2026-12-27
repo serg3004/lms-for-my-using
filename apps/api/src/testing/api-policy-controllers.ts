@@ -54,6 +54,8 @@ import { NotificationsController } from '../modules/notifications/notifications.
 import { OpenApiController } from '../modules/openapi/openapi.controller.js';
 import { OrgExternalReferencesController } from '../modules/org-external-references/org-external-references.controller.js';
 import { OrgInsightsController } from '../modules/org-structure-admin/competencies.controller.js';
+import { OrgPositionsController } from '../modules/org-structure-admin/org-positions.controller.js';
+import { OrgWorkspaceController } from '../modules/org-structure-admin/org-workspace.controller.js';
 import { OrgStructureAdminController } from '../modules/org-structure-admin/org-structure-admin.controller.js';
 import { OrganizationsController } from '../modules/organizations/organizations.controller.js';
 import { PositionCoursesController } from '../modules/position-courses/position-courses.controller.js';
@@ -129,6 +131,8 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'organizations/organizations.controller.ts', Controller: OrganizationsController },
   { file: 'org-external-references/org-external-references.controller.ts', Controller: OrgExternalReferencesController },
   { file: 'org-structure-admin/competencies.controller.ts', Controller: OrgInsightsController },
+  { file: 'org-structure-admin/org-positions.controller.ts', Controller: OrgPositionsController },
+  { file: 'org-structure-admin/org-workspace.controller.ts', Controller: OrgWorkspaceController },
   { file: 'assignment-rules/assignment-rules.controller.ts', Controller: AssignmentRulesController },
   { file: 'org-structure-admin/org-structure-admin.controller.ts', Controller: OrgStructureAdminController },
   { file: 'position-courses/position-courses.controller.ts', Controller: PositionCoursesController },

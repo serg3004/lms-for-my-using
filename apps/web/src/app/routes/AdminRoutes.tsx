@@ -1,6 +1,8 @@
 import { lazy } from 'react';
 import { Navigate, Route } from 'react-router-dom';
 
+import { GroupsRoute } from './GroupsRoute.js';
+
 const AdminAssessmentAnalyticsPage = lazy(() => import('../assessment-builder/AssessmentAnalyticsPage.js').then((m) => ({ default: m.AdminAssessmentAnalyticsPage })));
 const AdminAttemptReportPage = lazy(() => import('../../features/assessment-attempt-report/AttemptReportPage.js').then((m) => ({ default: m.AdminAttemptReportPage })));
 const ChecklistAnswerSetsPage = lazy(() => import('../ChecklistAnswerSetsPage.js').then((m) => ({ default: m.ChecklistAnswerSetsPage })));
@@ -25,17 +27,13 @@ const AdminCertificatesPage = lazy(() => import('../AdminCertificatesPage.js').t
 const AdminCoursesPage = lazy(() => import('../AdminCoursesPage.js').then((m) => ({ default: m.AdminCoursesPage })));
 const AdminCustomRolesPage = lazy(() => import('../AdminCustomRolesPage.js').then((m) => ({ default: m.AdminCustomRolesPage })));
 const StaffHomePage = lazy(() => import('../StaffHomePage.js').then((m) => ({ default: m.StaffHomePage })));
-const AdminDepartmentsPage = lazy(() => import('../AdminDepartmentsPage.js').then((m) => ({ default: m.AdminDepartmentsPage })));
-const AdminOrgStructureToolsPage = lazy(() => import('../AdminOrgStructureToolsPage.js').then((m) => ({ default: m.AdminOrgStructureToolsPage })));
+const AdminOrganizationPage = lazy(() => import('../AdminOrganizationPage.js').then((m) => ({ default: m.AdminOrganizationPage })));
 const AdminDepartmentUsersPage = lazy(() => import('../AdminDepartmentUsersPage.js').then((m) => ({ default: m.AdminDepartmentUsersPage })));
-const AdminGroupsPage = lazy(() => import('../AdminGroupsPage.js').then((m) => ({ default: m.AdminGroupsPage })));
 const AdminLessonsPage = lazy(() => import('../AdminLessonsPage.js').then((m) => ({ default: m.AdminLessonsPage })));
 const AdminMaterialLibraryPage = lazy(() => import('../AdminMaterialLibraryPage.js').then((m) => ({ default: m.AdminMaterialLibraryPage })));
 const AdminMaterialProjectsPage = lazy(() => import('../AdminMaterialProjectsPage.js').then((m) => ({ default: m.AdminMaterialProjectsPage })));
 const AdminMaterialsPage = lazy(() => import('../AdminMaterialsPage.js').then((m) => ({ default: m.AdminMaterialsPage })));
-const AdminPositionCoursesPage = lazy(() => import('../AdminPositionCoursesPage.js').then((m) => ({ default: m.AdminPositionCoursesPage })));
 const AdminAssignmentRulesPage = lazy(() => import('../AdminAssignmentRulesPage.js').then((m) => ({ default: m.AdminAssignmentRulesPage })));
-const AdminCompetenciesPage = lazy(() => import('../AdminCompetenciesPage.js').then((m) => ({ default: m.AdminCompetenciesPage })));
 const AdminPositionsPage = lazy(() => import('../AdminPositionsPage.js').then((m) => ({ default: m.AdminPositionsPage })));
 const AdminAnalyticsPage = lazy(() => import('../AdminAnalyticsPage.js').then((m) => ({ default: m.AdminAnalyticsPage })));
 const AdminNotificationsPage = lazy(() => import('../AdminNotificationsPage.js').then((m) => ({ default: m.AdminNotificationsPage })));
@@ -87,14 +85,14 @@ export function AdminRoutes() {
     <Route path="/admin/users/:userId/logins" element={<AdminUserLoginsPage />} />
     <Route path="/admin/roles" element={<AdminRolesPage />} />
     <Route path="/admin/custom-roles" element={<AdminCustomRolesPage />} />
-    <Route path="/admin/groups" element={<AdminGroupsPage />} />
-    <Route path="/admin/departments" element={<AdminDepartmentsPage />} />
-    <Route path="/admin/org-structure-tools" element={<AdminOrgStructureToolsPage />} />
+    <Route path="/admin/groups" element={<GroupsRoute />} />
+    <Route path="/admin/departments" element={<AdminOrganizationPage />} />
+    <Route path="/admin/org-structure-tools" element={<Navigate replace to="/admin/departments?tab=sync" />} />
     <Route path="/admin/departments/:id/users" element={<AdminDepartmentUsersPage />} />
-    <Route path="/admin/competencies" element={<AdminCompetenciesPage />} />
+    <Route path="/admin/competencies" element={<Navigate replace to="/admin/departments?tab=comp" />} />
     <Route path="/admin/positions" element={<AdminPositionsPage />} />
     <Route path="/admin/assignment-rules" element={<AdminAssignmentRulesPage />} />
-    <Route path="/admin/position-courses" element={<AdminPositionCoursesPage />} />
+    <Route path="/admin/position-courses" element={<Navigate replace to="/admin/positions" />} />
     <Route path="/admin/appearance" element={<AdminThemeSettingsPage />} />
     <Route path="/admin/ai" element={<AdminAiPage />} />
     <Route path="/admin/password-policy" element={<AdminPasswordPolicyPage />} />

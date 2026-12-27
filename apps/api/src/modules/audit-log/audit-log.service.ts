@@ -115,7 +115,7 @@ export type AuditLogAction =
   | 'longread.version_restored'
   | 'organization.features_updated'
   | 'group.created'
-  | 'group.updated'
+  | 'group.updated' | 'group.deleted'
   | 'assignment.created'
   | 'assignment.due_changed' | 'assignment.progress_recorded'
   | 'assignment.deleted'

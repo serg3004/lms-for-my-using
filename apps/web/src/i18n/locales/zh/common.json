@@ -1545,10 +1545,10 @@
       "saveError": "更改未保存，请重试。",
       "coursesLegend": "培养该能力的课程",
       "levels": {
-        "0": "无",
+        "0": "不需要",
         "1": "基础",
-        "2": "中等",
-        "3": "高"
+        "2": "熟练",
+        "3": "专家"
       }
     },
     "groupRule": {
@@ -1568,6 +1568,7 @@
       "membersFollowRule": "该小组的成员遵循其规则。要更改成员，请更改规则。"
     },
     "orgSnapshots": {
+      "defaultName": "快照 {{date}}",
       "title": "某日的结构",
       "subtitle": "保存部门树，之后查看有什么变化。",
       "sessionExpired": "会话已过期，请重新登录。",
@@ -2003,8 +2004,8 @@
       "deactivate": "停用",
       "activate": "启用",
       "empty": "没有符合当前筛选条件的用户。",
-      "createDialogTitle": "创建用户",
-      "editDialogTitle": "编辑用户",
+      "createDialogTitle": "新建小组",
+      "editDialogTitle": "编辑小组",
       "closeDialog": "关闭用户对话框",
       "groupMain": "基本信息",
       "groupAccess": "登录与权限",
@@ -2762,6 +2763,7 @@
         "lesson.deleted": "删除了课时",
         "group.created": "创建了小组",
         "group.updated": "更新了小组",
+        "group.deleted": "删除了小组",
         "assignment.created": "创建了任务",
         "checklist.created": "创建了检查清单",
         "checklist.updated": "更新了检查清单",
@@ -2853,7 +2855,7 @@
       "colPeople": "成员",
       "edit": "编辑",
       "empty": "未找到小组。",
-      "createDialogTitle": "添加小组",
+      "createDialogTitle": "新建小组",
       "editDialogTitle": "编辑小组",
       "fieldName": "名称",
       "fieldLocation": "地点",

@@ -16,6 +16,8 @@ walk(JSON.parse(readFileSync(demoFile, 'utf8')));
 walk(['Выполнил по инструкции, фото приложено.', 'Провёл инвентаризацию стеллажа B, расхождений нет.', 'Провёл инструктаж смены, лист подписан.']);
 // The places and QR codes of «Карта проверок» (stage 28.6), written by the demo seed.
 walk(['Магазин Абай Мега Сарыарка Хан Шатыр Шымкент Плаза Караганда', 'Склад Алматы-Север Астана Колл-центр Офис Атырау', 'Касса зона приёмки рабочее место Павлодар']);
+// The auto-assignment rules of the demo organization (stage 28.8).
+walk(['Адаптация для всех новых сотрудников', 'Кассирам: курс по кассе при переводе']);
 walk(['Русский', 'English', 'Қазақша', '中文', 'Идея и разработка: Сергей Афанасов', 'LearnSpace']);
 
 export const allowedWords = new Set(words(strings.join(' ')));

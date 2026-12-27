@@ -39,6 +39,11 @@ async function checklistFolderIds({ prisma, organizationId, params }: UndoContex
   return subtree(params['id']!, folders);
 }
 
+async function departmentPeople({ prisma, organizationId, params }: UndoContext) {
+  const rows = await prisma.departmentMembership.findMany({ where: { organizationId, departmentId: params['id'], effectiveTo: null }, select: { userId: true } });
+  return [...new Set(rows.map((row) => row.userId))];
+}
+
 export const undoRules = {
   lesson: {
     rows: ({ organizationId, params }) => [
@@ -157,6 +162,7 @@ export const undoRules = {
   escalationRule: { rows: byId('EscalationRule'), hard: true },
   savedReport: { rows: byId('SavedReport'), hard: true },
   reportSchedule: { rows: byId('ReportSchedule'), hard: true },
+  group: { rows: byId('Group') },
   groupMember: {
     rows: ({ organizationId, params }) => [{ model: 'GroupMember', where: { groupId: params['id'], userId: params['userId'], organizationId } }],
   },
@@ -190,6 +196,25 @@ export const undoRules = {
   },
   department: { rows: byId('Department') },
   departmentType: { rows: byId('DepartmentType') },
+  departmentTeamMember: { rows: byId('DepartmentTeamMember'), hard: true },
+  departmentDissolve: {
+    rows: async (context) => {
+      const { organizationId, params } = context;
+      const here = { organizationId, departmentId: params['id'] };
+      const userIds = await departmentPeople(context);
+      return [
+        { model: 'Department', where: { organizationId, OR: [{ id: params['id'] }, { parentId: params['id'] }] } },
+        { model: 'DepartmentMembership', where: { organizationId, userId: { in: userIds }, effectiveTo: null } },
+        { model: 'DepartmentManager', where: { ...here, effectiveTo: null } },
+        { model: 'Workplace', where: here },
+        { model: 'AssignmentRule', where: here },
+        { model: 'Assignment', where: here },
+      ];
+    },
+    added: async (context) => [
+      { model: 'DepartmentMembership', where: { organizationId: context.organizationId, userId: { in: await departmentPeople(context) }, effectiveTo: null } },
+    ],
+  },
   positionCourse: { rows: byId('PositionCourse') },
   customRole: { rows: byId('CustomRole') },
   longreadArchive: { rows: byId('Longread') },

@@ -24,7 +24,7 @@
  "live": "/admin/checklists/sessions",
  "org": "/admin/departments",
  "pos": "/admin/positions",
- "arules": "/admin/org-structure-tools",
+ "arules": "/admin/assignment-rules",
  "ufl": "/admin/user-fields",
  "uimp": "/admin/users/import",
  "roles": "/admin/roles",

@@ -38,7 +38,7 @@
 
 ## 3. Оргструктура
 
-Модели: `Group`, `GroupMember`, `ManagerGroup`, `DepartmentType`, `Department`, `DepartmentMembership`, `DepartmentManager`, `Position`, `PositionCourse`, `Competency`, `CompetencyCourse`, `PositionCompetency`, `OrgStructureSnapshot`, `ReportingLine`, `OrgStructureEvent`, `OrgStructureImportPreview`, `OrgExternalReference`.
+Модели: `Group`, `GroupMember`, `ManagerGroup`, `DepartmentType`, `Department`, `DepartmentMembership`, `DepartmentManager`, `DepartmentTeamMember`, `OrgSyncSettings`, `Position`, `PositionCourse`, `Competency`, `CompetencyCourse`, `PositionCompetency`, `OrgStructureSnapshot`, `ReportingLine`, `OrgStructureEvent`, `OrgStructureImportPreview`, `OrgExternalReference`.
 
 Контракт области: [`areas/org-structure.md`](./areas/org-structure.md).
 

@@ -11,87 +11,79 @@ async function loginAsAdmin(page: Page) {
   await expect(page).toHaveURL(/\/admin$/);
 }
 
-test('admin creates a department tree, edits, moves, archives and restores a department', async ({ page }, testInfo) => {
+const dialogOf = (page: Page, title: string) => page.locator('dialog[open]').filter({ hasText: title });
+const branch = (page: Page, name: string) => page.getByRole('list', { name: 'Дерево подразделений' }).getByRole('button', { name: new RegExp(name) });
+
+// Stage 28.8: the organization is one screen; everything about a department happens on its card.
+test('admin creates a department tree, edits, moves, archives, restores and deletes a department', async ({ page }, testInfo) => {
+  test.setTimeout(90_000);
   const suffix = `${testInfo.workerIndex}-${Date.now()}`;
   const rootName = `E2E Root ${suffix}`;
   const childName = `E2E Child ${suffix}`;
+  const renamed = `${childName} updated`;
 
   await loginAsAdmin(page);
   await page.goto('/admin/departments');
-  // UI refresh PR 312: every org-structure tab shares the section heading; the tab marks the page.
   await expect(page.getByRole('heading', { name: 'Организационная структура', level: 1 })).toBeVisible();
-  await expect(page.getByRole('link', { name: /^Подразделения/ })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('tab', { name: /^Подразделения/ })).toHaveAttribute('aria-selected', 'true');
 
-  // Create a root department.
-  await page.getByRole('button', { name: /Добавить корневое подразделение/ }).click();
-  const createDialog = page.getByRole('dialog').filter({ hasText: 'Добавить корневое подразделение' });
-  await createDialog.getByLabel('Название').fill(rootName);
-  await createDialog.getByRole('button', { name: 'Создать' }).click();
-  await expect(createDialog).not.toBeVisible();
+  await page.getByRole('button', { name: 'Подразделение верхнего уровня' }).click();
+  const create = dialogOf(page, 'Новое подразделение');
+  await create.getByLabel('Название').fill(rootName);
+  await create.getByRole('button', { name: 'Создать' }).click();
+  await expect(create).not.toBeVisible();
+  await expect(branch(page, rootName)).toHaveAttribute('aria-current', 'true');
+  await expect(page.getByRole('heading', { name: rootName, level: 2 })).toBeVisible();
 
-  const tree = page.getByRole('tree', { name: 'Дерево подразделений' });
-  const rootItem = tree.getByRole('treeitem', { name: new RegExp(rootName) });
-  await expect(rootItem).toBeVisible();
+  await page.getByRole('button', { name: 'Вложенное' }).click();
+  const nested = dialogOf(page, 'Новое вложенное подразделение');
+  await nested.getByLabel('Название').fill(childName);
+  await nested.getByRole('button', { name: 'Создать' }).click();
+  await expect(nested).not.toBeVisible();
+  await expect(page.getByRole('heading', { name: childName, level: 2 })).toBeVisible();
 
-  // Select the root and add a child department.
-  await rootItem.click();
-  // A freshly created department has no memberships yet -- both real (PR 274) headcounts
-  // should read 0, not the old "coming soon" placeholder.
-  const rootDetail = page.getByRole('article').filter({ hasText: rootName });
-  await expect(rootDetail.getByText('Прямая численность: 0')).toBeVisible();
-  await expect(rootDetail.getByText('Численность с подчинёнными: 0')).toBeVisible();
-  await page.getByRole('button', { name: 'Добавить дочернее' }).click();
-  const createChildDialog = page.getByRole('dialog').filter({ hasText: 'Добавить дочернее подразделение' });
-  await createChildDialog.getByLabel('Название').fill(childName);
-  await createChildDialog.getByRole('button', { name: 'Создать' }).click();
-  await expect(createChildDialog).not.toBeVisible();
+  // Rename and move to the top level in one «Сохранить».
+  const card = page.getByRole('article').filter({ has: page.getByRole('heading', { name: childName, level: 2 }) });
+  await card.getByLabel('Название').first().fill(renamed);
+  await card.getByLabel('Вышестоящее').selectOption('');
+  await card.getByRole('button', { name: 'Сохранить', exact: true }).click();
+  await expect(page.getByRole('heading', { name: renamed, level: 2 })).toBeVisible();
 
-  const childItem = tree.getByRole('treeitem', { name: new RegExp(childName) });
-  await expect(childItem).toBeVisible();
+  // Into the archive and back.
+  await page.getByText('Дополнительно', { exact: true }).click();
+  await page.getByRole('button', { name: 'В архив', exact: true }).click();
+  await dialogOf(page, 'Убрать подразделение в архив?').getByRole('button', { name: 'В архив' }).click();
+  await expect(branch(page, renamed)).toHaveCount(0);
+  await page.getByText(/^В архиве \(\d+\)$/).click();
+  await page.getByRole('listitem').filter({ hasText: renamed }).getByRole('button', { name: 'Восстановить' }).click();
+  await expect(branch(page, renamed)).toBeVisible();
 
-  // Edit the child's name.
-  await childItem.click();
-  await page.getByRole('button', { name: 'Редактировать' }).click();
-  const editDialog = page.getByRole('dialog').filter({ hasText: 'Редактировать подразделение' });
-  // No parentheses -- `new RegExp(updatedChildName)` below treats them as a capture group,
-  // not literal characters, and would then fail to match the literal rendered text.
-  const updatedChildName = `${childName} updated`;
-  await editDialog.getByLabel('Название').fill(updatedChildName);
-  await editDialog.getByRole('button', { name: 'Сохранить' }).click();
-  await expect(editDialog).not.toBeVisible();
-  await expect(page.getByRole('heading', { name: updatedChildName })).toBeVisible();
-
-  // Move the child back to the root level.
-  await page.getByRole('button', { name: 'Переместить' }).click();
-  const moveDialog = page.getByRole('dialog').filter({ hasText: updatedChildName });
-  await moveDialog.getByRole('combobox').selectOption({ label: 'Корневой уровень (без родителя)' });
-  await moveDialog.getByRole('button', { name: 'Переместить' }).click();
-  await expect(moveDialog).not.toBeVisible();
-  await expect(tree.getByRole('treeitem', { name: new RegExp(updatedChildName) })).toBeVisible();
-
-  // Archive it, then restore it from the detail panel.
-  const detail = page.getByRole('article');
-  await page.getByRole('button', { name: 'В архив' }).click();
-  await page.getByRole('dialog', { name: 'Архивировать подразделение' }).getByRole('button', { name: 'В архив' }).click();
-  // Scoped to the detail panel -- the tree also shows an "В архиве" badge on the archived node.
-  await expect(detail.getByText('В архиве')).toBeVisible();
-  await page.getByRole('button', { name: 'Восстановить' }).click();
-  await expect(page.getByRole('button', { name: 'В архив' })).toBeVisible();
+  // Delete for good.
+  await branch(page, renamed).click();
+  await page.getByRole('button', { name: 'Удалить', exact: true }).click();
+  await dialogOf(page, 'Удалить подразделение?').getByRole('button', { name: 'Удалить' }).click();
+  await expect(branch(page, renamed)).toHaveCount(0);
+  await expect(branch(page, rootName)).toBeVisible();
 });
 
-test('admin manages department types', async ({ page }) => {
+test('admin manages department types', async ({ page }, testInfo) => {
   await loginAsAdmin(page);
   await page.goto('/admin/departments');
 
+  await page.getByRole('button', { name: 'Подразделение верхнего уровня' }).click();
+  const create = dialogOf(page, 'Новое подразделение');
+  await create.getByLabel('Название').fill(`E2E Typed ${testInfo.workerIndex}-${Date.now()}`);
+  await create.getByRole('button', { name: 'Создать' }).click();
+  await expect(create).not.toBeVisible();
+
+  await page.getByText('Дополнительно', { exact: true }).click();
   await page.getByRole('button', { name: 'Типы подразделений' }).click();
-  // Plain `.filter({ hasText })`, not `getByRole('dialog', { name })` -- this dialog has no
-  // `aria-labelledby` (unlike AdminUserDialog), so it exposes no accessible name to match on.
-  const dialog = page.getByRole('dialog').filter({ hasText: 'Типы подразделений' });
+  const dialog = dialogOf(page, 'Типы подразделений');
   await expect(dialog).toBeVisible();
 
   const code = `e2e-type-${Date.now()}`;
-  await dialog.getByPlaceholder('Код').fill(code);
-  await dialog.getByPlaceholder('Название').fill('E2E Type');
+  await dialog.getByLabel('Код').fill(code);
+  await dialog.getByLabel('Название').fill('E2E Type');
   await dialog.getByRole('button', { name: 'Добавить' }).click();
 
   // Filtered by the run-unique code, not the shared "E2E Type" name, so this can't collide
@@ -99,7 +91,7 @@ test('admin manages department types', async ({ page }) => {
   const row = dialog.getByRole('listitem').filter({ hasText: code });
   await expect(row).toBeVisible();
   await row.getByRole('button', { name: 'В архив' }).click();
-  await expect(row.getByText('В архиве')).toBeVisible();
+  await expect(row.getByText('В архиве', { exact: true })).toBeVisible();
   await row.getByRole('button', { name: 'Восстановить' }).click();
-  await expect(row.getByText('В архиве')).not.toBeVisible();
+  await expect(row.getByText('В архиве', { exact: true })).not.toBeVisible();
 });

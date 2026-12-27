@@ -15,13 +15,17 @@ import {
   listGroupsQuerySchema,
   updateGroupSchema,
 } from './groups.schemas.js';
+import { GroupRemovalService } from './groups.removal.service.js';
 import { GroupsService } from './groups.service.js';
 import { Undoable } from '../undo/public.js';
 
 @Controller('groups')
 @UseGuards(AuthGuard, RolesGuard)
 export class GroupsController {
-  constructor(private readonly groupsService: GroupsService) {}
+  constructor(
+    private readonly groupsService: GroupsService,
+    private readonly removal: GroupRemovalService,
+  ) {}
 
   @Get()
   @Roles(...rolePolicies.groupsRead)
@@ -69,6 +73,13 @@ export class GroupsController {
   updateGroup(@Param('id') groupId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     const input = updateGroupSchema.parse(body);
     return this.groupsService.updateGroup(groupId, request.currentUser!.organizationId, input, request.currentUser!.id);
+  }
+
+  @Undoable('group')
+  @Delete(':id')
+  @Roles(...rolePolicies.groupsWrite)
+  removeGroup(@Param('id') groupId: string, @Req() request: AuthenticatedRequest) {
+    return this.removal.removeGroup(groupId, request.currentUser!.organizationId, request.currentUser!.id);
   }
 
   @Get(':id/members')

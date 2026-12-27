@@ -204,7 +204,7 @@
 /* The dashboard of «Аналитика» with the measures of the reference. */
 .an-card.an-filters { margin: 14px 0; padding: 16px; border-color: var(--color-border); border-radius: 18px; gap: 14px; }
 .an-filters .an-field { gap: 5px; color: var(--color-text); font-size: 12.8px; font-weight: 800; line-height: 1.5; }
-.an-filters .an-field select.lr-input { min-height: 0; padding: 10px 34px 10px 13px; border-radius: 12px; font-size: 14.72px; font-weight: 600; height: 42px; background: var(--color-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat calc(100% - 12px) 50%; }
+.an-filters .an-field select.lr-input { min-height: 0; padding: 10px 34px 10px 13px; border-radius: 12px; font-size: 14.72px; font-weight: 600; height: 42px; background: var(--color-surface) var(--select-chevron) no-repeat calc(100% - 12px) 50%; }
 .an-grid .an-card, .an-card.an-table { border-color: var(--color-border); border-radius: 16px; }
 .an-grid .an-card > header, .an-card.an-table > header { min-height: 46px; }
 .an-grid .an-card h2, .an-card.an-table h2 { font-size: 14px; line-height: 21px; }
@@ -249,7 +249,7 @@
 
 /* «Карта проверок» with the measures of the reference. */
 .gm-filters .an-field { gap: 4px; font-size: 11.52px; font-weight: 700; line-height: 1.5; }
-.gm-filters .an-field select { min-width: 140px; min-height: 0; height: 42px; padding: 10px 34px 10px 13px; border-radius: 12px; font-size: 14.72px; font-weight: 600; appearance: none; background: var(--color-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat calc(100% - 12px) 50%; }
+.gm-filters .an-field select { min-width: 140px; min-height: 0; height: 42px; padding: 10px 34px 10px 13px; border-radius: 12px; font-size: 14.72px; font-weight: 600; appearance: none; background: var(--color-surface) var(--select-chevron) no-repeat calc(100% - 12px) 50%; }
 .gm-filters .an-field:nth-of-type(1) select { width: 342px; max-width: 100%; }
 .gm-bar .an-actions { gap: 10px; }
 .an-tiles.gm-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 14px; }

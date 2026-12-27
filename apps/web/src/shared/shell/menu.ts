@@ -27,21 +27,6 @@ export type AdminSidebarSection = {
 
 export type ShellArea = 'admin' | 'manager' | 'instructor' | 'mentor';
 
-/** Routes grouped under the single «Organizational structure» sidebar entry and its in-page tabs. */
-const ORG_STRUCTURE_TAB_ROUTES = [
-  '/admin/departments',
-  '/admin/positions',
-  '/admin/position-courses',
-  '/admin/groups',
-  '/admin/competencies',
-  '/admin/assignment-rules',
-  '/admin/org-structure-tools',
-] as const;
-
-/** The two tabs of the structure that have their own entry in the sidebar, as in the reference. */
-const OWN_ENTRY_TABS: readonly string[] = ['/admin/positions', '/admin/assignment-rules'];
-const ORG_ENTRY_PREFIXES = ORG_STRUCTURE_TAB_ROUTES.filter((route) => !OWN_ENTRY_TABS.includes(route));
-
 /** The order and the names of the sections of the reference sidebar. */
 const SECTION_IDS = ['account', 'main', 'learning', 'people', 'analytics', 'workplaces', 'studio', 'organization', 'access', 'system', 'help'] as const;
 type SectionId = (typeof SECTION_IDS)[number];
@@ -91,7 +76,7 @@ function adminEntries(t: TFunction, isOwner: boolean): Entry[] {
     { section: 'studio', id: 'checklists', label: t('shell.entry.checklist'), href: '/admin/checklists', icon: 'checklists' },
     { section: 'studio', id: 'assessments', label: t('shell.entry.test'), href: '/admin/assessments', icon: 'task' },
     { section: 'studio', id: 'sessions', label: t('shell.entry.sessions'), href: '/admin/checklists/sessions', icon: 'checklists' },
-    { section: 'organization', id: 'orgStructure', label: t('admin.nav.orgStructure', 'Organizational structure'), href: ORG_STRUCTURE_TAB_ROUTES[0], activePrefixes: ORG_ENTRY_PREFIXES, icon: 'sitemap' },
+    { section: 'organization', id: 'orgStructure', label: t('admin.nav.orgStructure', 'Organizational structure'), href: '/admin/departments', icon: 'sitemap' },
     { section: 'organization', id: 'positions', label: t('shell.entry.positions'), href: '/admin/positions', icon: 'sitemap' },
     { section: 'organization', id: 'assignmentRules', label: t('shell.entry.assignmentRules'), href: '/admin/assignment-rules', icon: 'sparkle' },
     { section: 'organization', id: 'userFields', label: t('shell.entry.userFields'), href: '/admin/user-fields', icon: 'list' },
@@ -179,14 +164,3 @@ export function shellAreaForPath(pathname: string): ShellArea | null {
   return null;
 }
 
-export type OrgStructureTabKey = 'departments' | 'positions' | 'positionCourses' | 'groups' | 'competencies' | 'assignmentRules' | 'importHistory';
-
-export const ORG_STRUCTURE_TABS: readonly { key: OrgStructureTabKey; href: string; labelKey: string; fallback: string }[] = [
-  { key: 'departments', href: '/admin/departments', labelKey: 'admin.nav.departments', fallback: 'Departments' },
-  { key: 'positions', href: '/admin/positions', labelKey: 'admin.nav.positions', fallback: 'Positions' },
-  { key: 'positionCourses', href: '/admin/position-courses', labelKey: 'admin.nav.positionCourses', fallback: 'Position courses' },
-  { key: 'groups', href: '/admin/groups', labelKey: 'admin.nav.groups', fallback: 'Groups' },
-  { key: 'competencies', href: '/admin/competencies', labelKey: 'admin.nav.competencies', fallback: 'Competencies' },
-  { key: 'assignmentRules', href: '/admin/assignment-rules', labelKey: 'admin.nav.assignmentRules', fallback: 'Auto-assignment' },
-  { key: 'importHistory', href: '/admin/org-structure-tools', labelKey: 'admin.nav.orgStructureTools', fallback: 'Import & history' },
-];
