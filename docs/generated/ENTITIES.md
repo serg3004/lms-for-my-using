@@ -11,6 +11,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `Account` |
 | `AccountIdentity` |
 | `AiRequestLog` |
+| `AnalyticsBoards` |
 | `Assessment` |
 | `AssessmentAnalyticsLayout` |
 | `AssessmentAnswerOption` |

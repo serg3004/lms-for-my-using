@@ -1,231 +1,134 @@
-import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import {
-  deleteSavedReport,
-  deleteSchedule,
-  exportReport,
-  listReportHistory,
-  listSavedReports,
-  listSchedules,
-  runScheduleNow,
-  updateSavedReport,
-  updateSchedule,
-  type ReportConfig,
-  type ReportRunItem,
-  type ReportScheduleItem,
-  type SavedReport,
-} from '../../shared/api/reportLibrary.js';
+import type { ReportConfig, ReportRunItem, ReportScheduleItem, SavedReport, TemplateInfo } from '../../shared/api/reportLibrary.js';
 import { formatDate } from '../../shared/formatDate.js';
-import { Button, EmptyState, MoreMenu, PageState, TableWrap } from '../../shared/ui.js';
-import { useAsyncData } from '../../shared/useAsyncData.js';
-import { useSaveThenRefresh } from '../../shared/useSaveThenRefresh.js';
-import { saveReportFile } from './download.js';
-import { ScheduleDialog } from './ScheduleDialog.js';
+import { LineIcon, type LineIconName } from '../../shared/lineIcons.js';
+import { formatAgo } from '../../shared/relativeTime.js';
+import { Button, EmptyState, TableWrap } from '../../shared/ui.js';
+import { FORMAT_LABELS } from './model.js';
 
-const messages = (t: (key: string, fallback: string) => string) => ({
-  unauthenticated: t('admin.reportsPage.sessionExpired', 'Your session expired. Sign in again.'),
-  error: t('admin.reportsPage.listError', 'Unable to load the list.'),
-});
-
-function useLang() {
-  const { i18n } = useTranslation();
-  return (i18n.resolvedLanguage ?? i18n.language ?? 'en').slice(0, 2);
+/** The name of a kind of report: a ready report by its title, the analysis of progress by its own words. */
+export function useKindTitle(templates: TemplateInfo[]) {
+  const { t } = useTranslation();
+  return (kind: string) => (kind === 'progress' ? t('admin.reportsPage.kindProgress') : templates.find((item) => item.id === kind)?.title ?? kind);
 }
 
-/** «Saved»: views of the analysis and templates with their settings, owned by the administrator who saved them. */
-export function SavedTab({ onOpen }: { onOpen: (item: SavedReport) => void }) {
-  const { t } = useTranslation();
-  const lang = useLang();
-  const { state, reload } = useAsyncData(() => listSavedReports(), [], messages(t));
-  const [notice, setNotice] = useState<string | null>(null);
-  const [renaming, setRenaming] = useState<string | null>(null);
-  const [name, setName] = useState('');
-  const [scheduling, setScheduling] = useState<SavedReport | null>(null);
+const formatLabel = (format: string | undefined) => FORMAT_LABELS[(format ?? 'csv') as keyof typeof FORMAT_LABELS] ?? format;
+const periodLabel = (t: (key: string) => string, config: ReportConfig) => t(`admin.reportsPage.period.${config.period}`);
 
-  if (state.status === 'loading') return <PageState message={t('admin.reportsPage.loading', 'Building the report...')} variant="loading" />;
-  if (state.status !== 'loaded') return <PageState message={state.message} title={t('admin.reportsPage.title', 'Reports')} variant="error" />;
-  if (state.data.length === 0) return <EmptyState message={t('admin.reportsPage.savedEmptyMessage', 'Save a view on the «Progress» tab or a ready report: it will appear here.')} title={t('admin.reportsPage.savedEmpty', 'Nothing saved yet')} />;
+function IconButton({ icon, label, onClick, danger }: { icon: LineIconName; label: string; onClick: () => void; danger?: boolean }) {
+  return <button aria-label={label} className={danger ? 'an-icon is-danger' : 'an-icon'} onClick={onClick} title={label} type="button"><LineIcon name={icon} size={16} /></button>;
+}
 
-  async function download(item: SavedReport, format: 'csv' | 'xlsx') {
-    try {
-      const file = await exportReport(item.kind, item.config, format, lang);
-      await saveReportFile(file, format);
-    } catch {
-      setNotice(t('admin.reportsPage.exportError', 'Unable to make the file. Narrow the period or the filters and try again.'));
-    }
-  }
-
-  async function rename(item: SavedReport) {
-    const next = name.trim();
-    setRenaming(null);
-    if (!next || next === item.name) return;
-    await updateSavedReport(item.id, { name: next });
-    await reload();
-  }
-
+function Frame({ head, children }: { head: string[]; children: ReactNode }) {
   return (
-    <div>
-      {notice && <p className="rp-note rp-note--error" role="alert">{notice}</p>}
+    <section className="an-card an-table">
       <TableWrap>
-        <table className="rp-table">
-          <thead><tr>
-            <th scope="col">{t('admin.reportsPage.name', 'Name')}</th>
-            <th scope="col">{t('admin.reportsPage.kind', 'Report')}</th>
-            <th scope="col">{t('admin.reportsPage.updated', 'Changed')}</th>
-            <th scope="col"><span className="rp-sr">{t('admin.reportsPage.actions', 'Actions')}</span></th>
-          </tr></thead>
-          <tbody>
-            {state.data.map((item) => (
-              <tr key={item.id}>
-                <td>
-                  {renaming === item.id
-                    ? <input aria-label={t('admin.reportsPage.name', 'Name')} autoFocus onBlur={() => void rename(item)} onChange={(event) => setName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') void rename(item); if (event.key === 'Escape') setRenaming(null); }} value={name} />
-                    : <button className="rp-link" onClick={() => onOpen(item)} type="button">{item.name}</button>}
-                </td>
-                <td>{item.kind === 'progress' ? t('admin.reportsPage.kindProgress', 'Progress analysis') : t('admin.reportsPage.kindTemplate', 'Ready report')}</td>
-                <td>{formatDate(item.updatedAt, lang)}</td>
-                <td>
-                  <MoreMenu label={t('admin.reportsPage.actionsFor', 'Actions: {{name}}', { name: item.name })}>
-                    <button onClick={() => onOpen(item)} role="menuitem" type="button">{t('admin.reportsPage.open', 'Open')}</button>
-                    <button onClick={() => void download(item, 'csv')} role="menuitem" type="button">{t('admin.reportsPage.downloadCsv', 'Download CSV')}</button>
-                    <button onClick={() => void download(item, 'xlsx')} role="menuitem" type="button">{t('admin.reportsPage.downloadXlsx', 'Download Excel')}</button>
-                    <button onClick={() => setScheduling(item)} role="menuitem" type="button">{t('admin.reportsPage.schedule', 'Send on schedule')}</button>
-                    <button onClick={() => { setName(item.name); setRenaming(item.id); }} role="menuitem" type="button">{t('admin.reportsPage.rename', 'Rename')}</button>
-                    <button onClick={() => void deleteSavedReport(item.id).then(reload)} role="menuitem" type="button">{t('admin.reportsPage.delete', 'Delete')}</button>
-                  </MoreMenu>
-                </td>
-              </tr>
-            ))}
-          </tbody>
+        <table className="ds-data-table">
+          <thead><tr>{head.map((label) => <th key={label} scope="col">{label}</th>)}<td /></tr></thead>
+          <tbody>{children}</tbody>
         </table>
       </TableWrap>
-      {scheduling && <ScheduleDialog config={scheduling.config as ReportConfig} defaultName={scheduling.name} kind={scheduling.kind} onClose={() => setScheduling(null)} onDone={() => setScheduling(null)} />}
-    </div>
+    </section>
   );
 }
 
-/** «Schedule»: reports made automatically, with the people who get the notification. */
-export function SchedulesTab() {
+type SavedProps = {
+  items: SavedReport[];
+  templates: TemplateInfo[];
+  onMake: (item: SavedReport) => void;
+  onRename: (item: SavedReport) => void;
+  onSchedule: (item: SavedReport) => void;
+  onDelete: (item: SavedReport) => void;
+};
+
+/** «Сохранённые»: ready reports with their settings, the person's own. */
+export function SavedTab({ items, templates, onMake, onRename, onSchedule, onDelete }: SavedProps) {
   const { t } = useTranslation();
-  const lang = useLang();
-  const { state, reload, refresh, mutate } = useAsyncData(() => listSchedules(), [], messages(t));
-  const [editing, setEditing] = useState<ReportScheduleItem | null>(null);
-  const [notice, setNotice] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
-  const saveSwitch = useSaveThenRefresh(refresh);
-
-  if (state.status === 'loading') return <PageState message={t('admin.reportsPage.loading', 'Building the report...')} variant="loading" />;
-  if (state.status !== 'loaded') return <PageState message={state.message} title={t('admin.reportsPage.title', 'Reports')} variant="error" />;
-  if (state.data.length === 0) return <EmptyState message={t('admin.reportsPage.schedulesEmptyMessage', 'Open a report and press «Send on schedule».')} title={t('admin.reportsPage.schedulesEmpty', 'No schedules yet')} />;
-
-  /** The switch moves at once; when the server refuses, the list is read again and shows the truth. */
-  async function toggle(item: ReportScheduleItem) {
-    const enabled = !item.enabled;
-    mutate((items) => items.map((entry) => (entry.id === item.id ? { ...entry, enabled } : entry)));
-    await saveSwitch(() => updateSchedule(item.id, { enabled }), () => setNotice({ tone: 'error', text: t('admin.reportsPage.scheduleError', 'Unable to save the schedule.') }));
-  }
-
-  async function runNow(item: ReportScheduleItem) {
-    try {
-      const result = await runScheduleNow(item.id, lang);
-      setNotice({ tone: 'ok', text: t('admin.reportsPage.ranNow', 'Done: {{count}} rows. The notification is sent; see the «History» tab.', { count: result.rowCount }) });
-      await reload();
-    } catch {
-      setNotice({ tone: 'error', text: t('admin.reportsPage.runNowError', 'Unable to run the schedule.') });
-    }
-  }
-
+  const title = useKindTitle(templates);
+  if (items.length === 0) return <EmptyState message={t('admin.reportsPage.savedEmptyMessage')} title={t('admin.reportsPage.savedEmpty')} />;
   return (
-    <div>
-      {notice && <p className={`rp-note rp-note--${notice.tone}`} role={notice.tone === 'error' ? 'alert' : 'status'}>{notice.text}</p>}
-      <TableWrap>
-        <table className="rp-table">
-          <thead><tr>
-            <th scope="col">{t('admin.reportsPage.name', 'Name')}</th>
-            <th scope="col">{t('admin.reportsPage.frequency', 'How often')}</th>
-            <th scope="col">{t('admin.reportsPage.recipients', 'Who gets the notification')}</th>
-            <th scope="col">{t('admin.reportsPage.nextRun', 'Next run')}</th>
-            <th scope="col">{t('admin.reportsPage.lastRun', 'Last run')}</th>
-            <th scope="col">{t('admin.reportsPage.on', 'On')}</th>
-            <th scope="col"><span className="rp-sr">{t('admin.reportsPage.actions', 'Actions')}</span></th>
-          </tr></thead>
-          <tbody>
-            {state.data.map((item) => (
-              <tr key={item.id}>
-                <td>{item.name}</td>
-                <td>{t(`admin.reportsPage.frequencyOption.${item.frequency}`, item.frequency)} · {item.format === 'xlsx' ? 'Excel' : 'CSV'}</td>
-                <td>{item.recipients.map((person) => person.name).join(', ') || '—'}</td>
-                <td>{item.enabled ? formatDate(item.nextRunAt, lang) : '—'}</td>
-                <td>{item.lastRunAt ? formatDate(item.lastRunAt, lang) : '—'}</td>
-                <td>
-                  <input aria-label={t('admin.reportsPage.enabledFor', 'Schedule is on: {{name}}', { name: item.name })} checked={item.enabled} onChange={() => void toggle(item)} type="checkbox" />
-                </td>
-                <td>
-                  <MoreMenu label={t('admin.reportsPage.actionsFor', 'Actions: {{name}}', { name: item.name })}>
-                    <button onClick={() => void runNow(item)} role="menuitem" type="button">{t('admin.reportsPage.runNow', 'Run now')}</button>
-                    <button onClick={() => setEditing(item)} role="menuitem" type="button">{t('admin.reportsPage.edit', 'Edit')}</button>
-                    <button onClick={() => void deleteSchedule(item.id).then(reload)} role="menuitem" type="button">{t('admin.reportsPage.delete', 'Delete')}</button>
-                  </MoreMenu>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </TableWrap>
-      {editing && <ScheduleDialog config={editing.config} kind={editing.kind} onClose={() => setEditing(null)} onDone={() => { setEditing(null); void reload(); }} schedule={editing} />}
-    </div>
+    <Frame head={[t('admin.reportsPage.name'), t('admin.reportsPage.kind'), t('admin.reportsPage.periodLabel'), t('admin.reportsPage.format')]}>
+      {items.map((item) => (
+        <tr key={item.id}>
+          <td><b>{item.name}</b></td>
+          <td>{title(item.kind)}</td>
+          <td>{periodLabel(t, item.config)}</td>
+          <td><span className="an-tag">{formatLabel(item.config.format)}</span></td>
+          <td>
+            <div className="an-actions">
+              <Button onClick={() => onMake(item)} size="sm" type="button"><LineIcon name="play" size={14} /> {t('admin.reportsPage.make')}</Button>
+              <IconButton icon="clock" label={t('admin.reportsPage.schedule')} onClick={() => onSchedule(item)} />
+              <IconButton icon="pen" label={t('admin.reportsPage.rename')} onClick={() => onRename(item)} />
+              <IconButton danger icon="trash" label={t('admin.reportsPage.delete')} onClick={() => onDelete(item)} />
+            </div>
+          </td>
+        </tr>
+      ))}
+    </Frame>
   );
 }
 
-/** «History»: the last made reports; the file is made again from the stored settings. */
-export function HistoryTab() {
+type SchedulesProps = {
+  items: ReportScheduleItem[];
+  templates: TemplateInfo[];
+  onToggle: (item: ReportScheduleItem) => void;
+  onSend: (item: ReportScheduleItem) => void;
+  onEdit: (item: ReportScheduleItem) => void;
+  onDelete: (item: ReportScheduleItem) => void;
+};
+
+const recipientsOf = (item: ReportScheduleItem) => [...(item.recipientEmail ? [item.recipientEmail] : []), ...item.recipients.map((person) => person.name)].join(', ') || '—';
+
+/** «Расписание»: what is sent, when and to whom. */
+export function SchedulesTab({ items, templates, onToggle, onSend, onEdit, onDelete }: SchedulesProps) {
   const { t } = useTranslation();
-  const lang = useLang();
-  const { state } = useAsyncData(() => listReportHistory(), [], messages(t));
-  const [notice, setNotice] = useState<string | null>(null);
-
-  if (state.status === 'loading') return <PageState message={t('admin.reportsPage.loading', 'Building the report...')} variant="loading" />;
-  if (state.status !== 'loaded') return <PageState message={state.message} title={t('admin.reportsPage.title', 'Reports')} variant="error" />;
-  if (state.data.length === 0) return <EmptyState message={t('admin.reportsPage.historyEmptyMessage', 'Made and scheduled reports will appear here.')} title={t('admin.reportsPage.historyEmpty', 'No reports yet')} />;
-
-  async function again(item: ReportRunItem, format: 'csv' | 'xlsx') {
-    try {
-      const file = await exportReport(item.kind, item.config, format, lang);
-      await saveReportFile(file, format);
-    } catch {
-      setNotice(t('admin.reportsPage.exportError', 'Unable to make the file. Narrow the period or the filters and try again.'));
-    }
-  }
-
+  const title = useKindTitle(templates);
+  if (items.length === 0) return <EmptyState message={t('admin.reportsPage.schedulesEmptyMessage')} title={t('admin.reportsPage.schedulesEmpty')} />;
   return (
-    <div>
-      {notice && <p className="rp-note rp-note--error" role="alert">{notice}</p>}
-      <TableWrap>
-        <table className="rp-table">
-          <thead><tr>
-            <th scope="col">{t('admin.reportsPage.when', 'When')}</th>
-            <th scope="col">{t('admin.reportsPage.name', 'Name')}</th>
-            <th scope="col">{t('admin.reportsPage.rows', 'Rows')}</th>
-            <th scope="col">{t('admin.reportsPage.how', 'How')}</th>
-            <th scope="col">{t('admin.reportsPage.by', 'Who')}</th>
-            <th scope="col"><span className="rp-sr">{t('admin.reportsPage.actions', 'Actions')}</span></th>
-          </tr></thead>
-          <tbody>
-            {state.data.map((item) => (
-              <tr key={item.id}>
-                <td>{formatDate(item.at, lang)}</td>
-                <td>{item.name}</td>
-                <td className="rp-num">{item.rowCount}</td>
-                <td>{item.trigger === 'schedule' ? t('admin.reportsPage.bySchedule', 'On schedule') : t('admin.reportsPage.manual', 'By hand')}</td>
-                <td>{item.by ?? '—'}</td>
-                <td>
-                  <Button onClick={() => void again(item, item.format === 'csv' ? 'csv' : 'xlsx')} size="sm" variant="secondary">{t('admin.reportsPage.download', 'Download')}</Button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </TableWrap>
-    </div>
+    <Frame head={[t('admin.reportsPage.kind'), t('admin.reportsPage.colWhen'), t('admin.reportsPage.colTo'), t('admin.reportsPage.format'), t('admin.reportsPage.colOn')]}>
+      {items.map((item) => (
+        <tr key={item.id}>
+          <td><b>{item.name}</b><br /><small>{title(item.kind)}</small></td>
+          <td>{t(`admin.reportsPage.sendTime.${item.frequency}`)}</td>
+          <td>{recipientsOf(item)}</td>
+          <td><span className="an-tag">{formatLabel(item.format)}</span></td>
+          <td>
+            <label className="an-switch">
+              <input aria-label={t('admin.reportsPage.enabledFor', { name: item.name })} checked={item.enabled} onChange={() => onToggle(item)} role="switch" type="checkbox" />
+              <i aria-hidden="true" />
+            </label>
+          </td>
+          <td>
+            <div className="an-actions">
+              <Button onClick={() => onSend(item)} size="sm" type="button" variant="secondary"><LineIcon name="send" size={14} /> {t('admin.reportsPage.sendNow')}</Button>
+              <IconButton icon="pen" label={t('admin.reportsPage.edit')} onClick={() => onEdit(item)} />
+              <IconButton danger icon="trash" label={t('admin.reportsPage.delete')} onClick={() => onDelete(item)} />
+            </div>
+          </td>
+        </tr>
+      ))}
+    </Frame>
+  );
+}
+
+/** «История выгрузок»: the last made reports; «Повторить» makes the same one again. */
+export function HistoryTab({ items, onRepeat }: { items: ReportRunItem[]; onRepeat: (item: ReportRunItem) => void }) {
+  const { t, i18n } = useTranslation();
+  if (items.length === 0) return <EmptyState message={t('admin.reportsPage.historyEmptyMessage')} title={t('admin.reportsPage.historyEmpty')} />;
+  return (
+    <Frame head={[t('admin.reportsPage.kind'), t('admin.reportsPage.colWhen'), t('admin.reportsPage.rows'), t('admin.reportsPage.format'), t('admin.reportsPage.by')]}>
+      {items.map((item) => (
+        <tr key={item.id}>
+          <td><b>{item.name}</b></td>
+          <td title={formatDate(item.at, i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}>{formatAgo(item.at, i18n.language)}</td>
+          <td>{item.rowCount}</td>
+          <td><span className="an-tag">{formatLabel(item.format)}</span></td>
+          <td>{item.trigger === 'schedule' ? t('admin.reportsPage.bySchedule') : item.by ?? '—'}</td>
+          <td><Button onClick={() => onRepeat(item)} size="sm" type="button" variant="secondary"><LineIcon name="refresh" size={14} /> {t('admin.reportsPage.repeat')}</Button></td>
+        </tr>
+      ))}
+    </Frame>
   );
 }

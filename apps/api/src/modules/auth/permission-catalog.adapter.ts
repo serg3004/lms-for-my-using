@@ -59,6 +59,7 @@ export const actionPolicies: Readonly<Record<PermissionActionKey, PolicyName>> =
   'report.team.read': 'managerTeamSummaryRead',
   'report.team.view': 'teamSummaryView',
   'report.bi.read': 'biSummaryRead',
+  'report.analytics.read': 'analyticsRead',
   'report.course.read': 'courseAnalyticsRead',
   'report.admin.dashboard.read': 'adminDashboardRead',
   'user.read': 'usersRead',

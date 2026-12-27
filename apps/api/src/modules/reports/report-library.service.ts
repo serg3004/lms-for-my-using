@@ -1,19 +1,25 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 
+import { currentTime } from '../../common/clock.js';
+import { isMailConfigured, sendMail } from '../../common/mail/mailer.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
 import { MAX_EXPORT_ROWS, serializeReportCsv } from '../checklists/public.js';
+import { BUILDER_KIND } from './analytics.service.js';
 import type { TeamScopeActor } from '../manager-team-scope/public.js';
 import { ProgressReportService } from './progress-report.service.js';
 import { REPORT_TEMPLATE_IDS, listTemplates, runTemplate } from './report-catalog.js';
 import { nextRunAfter, progressQueryFromConfig, resolvePeriod } from './report-config.js';
-import type { ReportLang } from './report-labels.js';
-import { reportConfigSchema, type ReportConfig } from './reports.schemas.js';
+import { reportFileContent } from './report-files.js';
+import { label, type ReportLang } from './report-labels.js';
+import { reportConfigSchema, type ReportConfig, type ReportFormat } from './reports.schemas.js';
 
 type Actor = TeamScopeActor & { locale?: string | null };
 type Frequency = 'daily' | 'weekly' | 'monthly';
 type Cell = string | number;
+type ScheduleInput = { name: string; kind: string; config: ReportConfig; frequency: Frequency; format: ReportFormat; recipientIds: string[]; recipientEmail?: string; enabled: boolean };
+type ScheduleRow = { id: string; organizationId: string; ownerId: string; name: string; kind: string; config: Prisma.JsonValue; frequency: string; format: string; recipientIds: string[]; mailToId: string | null };
 
 const HISTORY_LIMIT = 100;
 
@@ -39,7 +45,7 @@ export class ReportLibraryService {
   }
 
   /** Makes a report and returns it as a table; nothing is written. */
-  async run(actor: Actor, input: { kind: string; config: ReportConfig }, lang: ReportLang, now: Date = new Date()) {
+  async run(actor: Actor, input: { kind: string; config: ReportConfig }, lang: ReportLang, now: Date = currentTime()) {
     const { kind, config } = input;
     if (kind === 'progress') return this.progress.table(actor, progressQueryFromConfig(config, now), lang, config.columns);
     if (!REPORT_TEMPLATE_IDS.includes(kind)) throw new BadRequestException('Unknown report');
@@ -49,7 +55,7 @@ export class ReportLibraryService {
   }
 
   /** A download: makes the report, writes it into the history and the audit log, returns the rows for the file. */
-  async exportReport(actor: Actor, input: { kind: string; config: ReportConfig; format: 'csv' | 'xlsx' }, lang: ReportLang, trigger: 'manual' | 'schedule' = 'manual', scheduleId?: string, runName?: string) {
+  async exportReport(actor: Actor, input: { kind: string; config: ReportConfig; format: ReportFormat }, lang: ReportLang, trigger: 'manual' | 'schedule' = 'manual', scheduleId?: string, runName?: string) {
     const table = await this.run(actor, input, lang);
     if (table.truncated || table.rows.length > MAX_EXPORT_ROWS) throw new BadRequestException(`The export is limited to ${MAX_EXPORT_ROWS} rows. Narrow the filters.`);
     const rows: Cell[][] = [table.head, ...table.rows];
@@ -65,15 +71,17 @@ export class ReportLibraryService {
       metadata: { kind: input.kind, format: input.format, rowCount: table.rows.length, trigger },
     });
     return {
-      filename: `report-${input.kind}-${new Date().toISOString().slice(0, 10)}.csv`,
+      filename: `report-${input.kind}-${currentTime().toISOString().slice(0, 10)}.${input.format}`,
       sheetName: table.title, rows, csv: serializeReportCsv(rows), rowCount: table.rows.length,
+      // The browser makes the CSV and the Excel book from the rows; the PDF is made here, with the fonts for every language.
+      ...(input.format === 'pdf' ? { pdf: (await reportFileContent('pdf', table.title, rows)).toString('base64') } : {}),
     };
   }
 
   // ---- saved reports (a person sees and changes their own) ----
 
   async listSaved(actor: Actor) {
-    const saved = await this.prisma.savedReport.findMany({ where: { organizationId: actor.organizationId, ownerId: actor.id }, orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }], take: 200 });
+    const saved = await this.prisma.savedReport.findMany({ where: { organizationId: actor.organizationId, ownerId: actor.id, kind: { not: BUILDER_KIND } }, orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }], take: 200 });
     return saved.map((item) => ({ id: item.id, name: item.name, kind: item.kind, config: parseConfig(item.config), updatedAt: item.updatedAt }));
   }
 
@@ -107,30 +115,32 @@ export class ReportLibraryService {
     return Promise.all(schedules.map(async (item) => ({ ...(await this.scheduleView(actor.organizationId, item)) })));
   }
 
-  async createSchedule(actor: Actor, input: { name: string; kind: string; config: ReportConfig; frequency: Frequency; format: 'csv' | 'xlsx'; recipientIds: string[]; enabled: boolean }) {
+  async createSchedule(actor: Actor, input: ScheduleInput) {
     this.assertKind(input.kind);
     const recipientIds = await this.checkRecipients(actor.organizationId, input.recipientIds);
+    const mailToId = await this.mailRecipient(actor.organizationId, input.recipientEmail);
     const created = await this.prisma.reportSchedule.create({
       data: {
         organizationId: actor.organizationId, ownerId: actor.id, name: input.name, kind: input.kind, config: input.config as Prisma.InputJsonValue,
-        frequency: input.frequency, format: input.format, recipientIds, enabled: input.enabled, nextRunAt: nextRunAfter(input.frequency, new Date()),
+        frequency: input.frequency, format: input.format, recipientIds, mailToId, enabled: input.enabled, nextRunAt: nextRunAfter(input.frequency, currentTime()),
       },
     });
     await this.auditLog.record({ organizationId: actor.organizationId, actorId: actor.id, action: 'report_schedule.created', targetType: 'report_schedule', targetId: created.id, summary: `Set up the timetable "${input.name}"`, metadata: { kind: input.kind, frequency: input.frequency } });
     return this.scheduleView(actor.organizationId, created);
   }
 
-  async updateSchedule(actor: Actor, id: string, input: { name?: string; config?: ReportConfig; frequency?: Frequency; format?: 'csv' | 'xlsx'; recipientIds?: string[]; enabled?: boolean }) {
+  async updateSchedule(actor: Actor, id: string, input: Partial<Omit<ScheduleInput, 'kind'>>) {
     const current = await this.schedule(actor.organizationId, id);
     const frequency = input.frequency ?? (current.frequency as Frequency);
     const recipientIds = input.recipientIds ? await this.checkRecipients(actor.organizationId, input.recipientIds) : undefined;
+    const mailToId = await this.mailRecipient(actor.organizationId, input.recipientEmail);
     const updated = await this.prisma.reportSchedule.update({
       where: { id },
       data: {
         ...(input.name ? { name: input.name } : {}), ...(input.config ? { config: input.config as Prisma.InputJsonValue } : {}),
-        ...(input.format ? { format: input.format } : {}), ...(recipientIds ? { recipientIds } : {}),
+        ...(input.format ? { format: input.format } : {}), ...(recipientIds ? { recipientIds } : {}), ...(mailToId ? { mailToId } : {}),
         ...(input.enabled !== undefined ? { enabled: input.enabled } : {}),
-        ...(input.frequency || input.enabled === true ? { frequency, nextRunAt: nextRunAfter(frequency, new Date()) } : {}),
+        ...(input.frequency || input.enabled === true ? { frequency, nextRunAt: nextRunAfter(frequency, currentTime()) } : {}),
       },
     });
     await this.auditLog.record({ organizationId: actor.organizationId, actorId: actor.id, action: 'report_schedule.updated', targetType: 'report_schedule', targetId: id, summary: `Changed the timetable "${updated.name}"`, metadata: { enabled: updated.enabled, frequency: updated.frequency } });
@@ -147,12 +157,12 @@ export class ReportLibraryService {
   /** "Run now": makes the report as the timetable would and tells its recipients. */
   async runScheduleNow(actor: Actor, id: string, lang: ReportLang) {
     const schedule = await this.schedule(actor.organizationId, id);
-    const result = await this.execute(actor, schedule, lang, new Date());
+    const result = await this.execute(actor, schedule, lang, currentTime());
     return { status: 'sent' as const, rowCount: result.rowCount };
   }
 
   /** The worker calls this every hour: runs every enabled timetable whose moment has come. */
-  async runDue(now: Date = new Date()): Promise<number> {
+  async runDue(now: Date = currentTime()): Promise<number> {
     const due = await this.prisma.reportSchedule.findMany({ where: { enabled: true, nextRunAt: { lte: now } }, orderBy: { nextRunAt: 'asc' }, take: 50 });
     let done = 0;
     for (const schedule of due) {
@@ -188,10 +198,12 @@ export class ReportLibraryService {
 
   // ---- internals ----
 
-  private async execute(actor: Actor, schedule: { id: string; organizationId: string; ownerId: string; name: string; kind: string; config: Prisma.JsonValue; frequency: string; format: string; recipientIds: string[] }, lang: ReportLang, now: Date) {
+  private async execute(actor: Actor, schedule: ScheduleRow, lang: ReportLang, now: Date) {
     const config = parseConfig(schedule.config);
-    const result = await this.exportReport(actor, { kind: schedule.kind, config, format: schedule.format === 'csv' ? 'csv' : 'xlsx' }, lang, 'schedule', schedule.id, schedule.name);
-    const recipients = [...new Set([...schedule.recipientIds, schedule.ownerId])];
+    const format: ReportFormat = schedule.format === 'csv' || schedule.format === 'pdf' ? schedule.format : 'xlsx';
+    const result = await this.exportReport(actor, { kind: schedule.kind, config, format }, lang, 'schedule', schedule.id, schedule.name);
+    await this.mailReport(schedule, format, result);
+    const recipients = [...new Set([...schedule.recipientIds, schedule.ownerId, ...(schedule.mailToId ? [schedule.mailToId] : [])])];
     await this.prisma.notification.createMany({
       data: recipients.map((userId) => ({
         organizationId: schedule.organizationId, userId, type: 'report_ready', data: { reportName: schedule.name, rowCount: result.rowCount }, link: '/admin/reports?tab=history',
@@ -199,6 +211,28 @@ export class ReportLibraryService {
     });
     await this.prisma.reportSchedule.update({ where: { id: schedule.id }, data: { lastRunAt: now, nextRunAt: nextRunAfter(schedule.frequency as Frequency, now) } });
     return result;
+  }
+
+  /** «Кому (почта)»: only a working account of this organization, so a report never leaves it by a typing mistake. */
+  private async mailRecipient(organizationId: string, email: string | undefined): Promise<string | null> {
+    if (!email) return null;
+    const user = await this.prisma.user.findFirst({ where: { organizationId, email: { equals: email, mode: 'insensitive' }, deletedAt: null, status: 'active' }, select: { id: true } });
+    if (!user) throw new BadRequestException('No active user of this organization has this email');
+    return user.id;
+  }
+
+  /** Sends the file to the person of «Кому (почта)»; a failed send leaves the report in the history. */
+  private async mailReport(schedule: ScheduleRow, format: ReportFormat, result: { filename: string; rows: Cell[][]; sheetName: string; rowCount: number }) {
+    if (!schedule.mailToId || !isMailConfigured()) return;
+    const user = await this.prisma.user.findFirst({ where: { id: schedule.mailToId, organizationId: schedule.organizationId, deletedAt: null, status: 'active' }, select: { email: true, locale: true } });
+    if (!user) return;
+    const lang = reportLangOf(user.locale);
+    const content = await reportFileContent(format, result.sheetName, result.rows);
+    await sendMail({
+      to: user.email, subject: schedule.name,
+      text: `${label('mail_ready', lang)}: ${schedule.name}. ${label('mail_rows', lang)}: ${result.rowCount}.`,
+      attachments: [{ filename: result.filename, content }],
+    }).catch(() => undefined);
   }
 
   private assertKind(kind: string) {
@@ -214,7 +248,7 @@ export class ReportLibraryService {
   }
 
   private async ownSaved(actor: Actor, id: string) {
-    const saved = await this.prisma.savedReport.findFirst({ where: { id, organizationId: actor.organizationId, ownerId: actor.id }, select: { id: true } });
+    const saved = await this.prisma.savedReport.findFirst({ where: { id, organizationId: actor.organizationId, ownerId: actor.id, kind: { not: BUILDER_KIND } }, select: { id: true } });
     if (!saved) throw new NotFoundException('Saved report not found');
   }
 
@@ -224,9 +258,12 @@ export class ReportLibraryService {
     return schedule;
   }
 
-  private async scheduleView(organizationId: string, item: { id: string; name: string; kind: string; config: Prisma.JsonValue; frequency: string; format: string; recipientIds: string[]; enabled: boolean; nextRunAt: Date; lastRunAt: Date | null }) {
-    const recipients = await this.prisma.user.findMany({ where: { organizationId, id: { in: item.recipientIds } }, select: { id: true, firstName: true, lastName: true, email: true } });
+  private async scheduleView(organizationId: string, item: { id: string; name: string; kind: string; config: Prisma.JsonValue; frequency: string; format: string; recipientIds: string[]; mailToId: string | null; enabled: boolean; nextRunAt: Date; lastRunAt: Date | null }) {
+    const ids = [...item.recipientIds, ...(item.mailToId ? [item.mailToId] : [])];
+    const users = await this.prisma.user.findMany({ where: { organizationId, id: { in: ids } }, select: { id: true, firstName: true, lastName: true, email: true } });
+    const recipients = users.filter((user) => item.recipientIds.includes(user.id));
     return {
+      recipientEmail: users.find((user) => user.id === item.mailToId)?.email ?? null,
       id: item.id, name: item.name, kind: item.kind, config: parseConfig(item.config), frequency: item.frequency as Frequency, format: item.format, enabled: item.enabled,
       nextRunAt: item.nextRunAt, lastRunAt: item.lastRunAt,
       recipients: recipients.map((user) => ({ id: user.id, name: [user.lastName, user.firstName].filter(Boolean).join(' ') || user.email })),

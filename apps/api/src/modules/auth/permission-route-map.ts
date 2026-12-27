@@ -1,4 +1,5 @@
 import type { PermissionActionKey } from '@lms/shared/permission-catalog';
+import { analyticsRoutes } from './permission-route-map.analytics.js';
 import { longreadEntityRoutes } from './permission-route-map.longreads.js';
 
 /** PR 479: the catalog action(s) each role-protected endpoint needs (two actions: a holder of either is let in); `permission-catalog.audit.spec.ts` checks the table. */
@@ -317,7 +318,7 @@ export const permissionRouteMap: Readonly<Record<string, readonly PermissionActi
   'LongreadOverviewController.createDashboard': ['longread.edit', 'user.update'],
   'LongreadOverviewController.updateDashboard': ['longread.edit', 'user.update'],
   'LongreadOverviewController.deleteDashboard': ['longread.edit', 'user.update'],
-  ...longreadEntityRoutes,
+  ...longreadEntityRoutes, ...analyticsRoutes,
   'ManagerController.getTeamSummary': ['report.team.read', 'report.team.view'],
   'ManagerController.sendOverdueReminders': ['report.team.read'],
   'ReportsController.exportCourseAnalytics': ['report.course.read'],
@@ -334,7 +335,7 @@ export const permissionRouteMap: Readonly<Record<string, readonly PermissionActi
   'ReportsController.createSchedule': ['report.admin.dashboard.read'],
   'ReportsController.deleteSaved': ['report.admin.dashboard.read'],
   'ReportsController.deleteSchedule': ['report.admin.dashboard.read'],
-  'ReportsController.exportReport': ['report.admin.dashboard.read'],
+  'ReportsController.exportReport': ['report.admin.dashboard.read', 'report.summary.read'],
   'ReportsController.history': ['report.admin.dashboard.read'],
   'ReportsController.listSaved': ['report.admin.dashboard.read'],
   'ReportsController.listSchedules': ['report.admin.dashboard.read'],
@@ -343,8 +344,7 @@ export const permissionRouteMap: Readonly<Record<string, readonly PermissionActi
   'ReportsController.runSchedule': ['report.admin.dashboard.read'],
   'ReportsController.updateSaved': ['report.admin.dashboard.read'],
   'ReportsController.updateSchedule': ['report.admin.dashboard.read'],
-  'ReportsController.getAnalyticsOverview': ['report.course.read'],
-  'ReportsController.getProgress': ['report.course.read'],
+  'ReportsController.getProgress': ['report.course.read', 'report.analytics.read'],
   'ReportsController.getCourseAnalytics': ['report.course.read'],
   'ReportsController.getCourseReport': ['report.course.read'],
   'ReportsController.getSummary': ['report.summary.read'],

@@ -13,9 +13,6 @@ vi.mock('../shared/session.js', () => ({
   useSession: () => ({ currentUser: { id: 'a1', organizationId: 'org1', email: 'a@example.test', firstName: 'Админ', lastName: 'Тест', roles: ['admin'] }, status: 'authenticated', refreshUser: vi.fn() }),
   useOptionalSession: () => null,
 }));
-const csv = vi.hoisted(() => ({ download: vi.fn() }));
-vi.mock('../shared/downloadCsv.js', () => ({ downloadCsvFile: csv.download }));
-
 import { AdminGeoMapPage } from './AdminGeoMapPage.js';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -64,7 +61,7 @@ function type(input: HTMLInputElement | HTMLSelectElement, value: string) {
   Object.getOwnPropertyDescriptor(proto, 'value')?.set?.call(input, value);
   input.dispatchEvent(new Event(input instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }));
 }
-const tile = (label: string) => [...(host?.querySelectorAll('.gm-kpi .es-card') ?? [])].find((item) => item.textContent?.includes(label))?.querySelector('b')?.textContent;
+const tile = (label: string) => [...(host?.querySelectorAll('.gm-kpi > div') ?? [])].find((item) => item.textContent?.includes(label))?.querySelector('b')?.textContent;
 
 describe('check map', () => {
   it('counts the checks, those out of the zone, the workplaces and the average result', async () => {
@@ -74,7 +71,7 @@ describe('check map', () => {
     expect(tile('Рабочих мест')).toBe('1');
     expect(tile('Средний результат')).toBe('78%');
     expect(host?.querySelectorAll('.gm-dot')).toHaveLength(4);
-    expect(host?.textContent).toContain('допустимое расстояние (150 м)');
+    expect(host?.textContent).toContain('допустимая зона (150 м)');
   });
 
   it('filters by the state and by the checklist', async () => {
@@ -93,33 +90,32 @@ describe('check map', () => {
     expect(host?.textContent).toContain('Склад A');
     expect(host?.textContent).toContain('1200 м');
     expect(host?.textContent).toContain('Вне зоны рабочего места');
-    act(() => type(host?.querySelectorAll('select')[1] as HTMLSelectElement, '90'));
+    act(() => type(host?.querySelectorAll('select')[2] as HTMLSelectElement, '90'));
     await flush();
     expect(days).toEqual(['30', '90']);
   });
 
-  it('saves the rules: the policy and the allowed distance', async () => {
+  it('saves the rules: the place, the photo and the allowed distance', async () => {
     await show();
     await act(async () => button('Правила геопозиции')?.click());
     const dialog = host?.querySelector('dialog[open]') as HTMLElement;
-    act(() => type(dialog.querySelector('select') as HTMLSelectElement, 'required'));
+    const done = () => act(async () => [...dialog.querySelectorAll('button')].find((item) => item.textContent === 'Готово')!.click());
     act(() => type(dialog.querySelector('input[type="number"]') as HTMLInputElement, '3'));
-    await act(async () => (dialog.querySelector('button[type="submit"]') as HTMLButtonElement).click());
+    await done();
     expect(dialog.textContent).toContain('от 10 до 5000');
     act(() => type(dialog.querySelector('input[type="number"]') as HTMLInputElement, '300'));
-    await act(async () => (dialog.querySelector('input[type="checkbox"]') as HTMLInputElement).click());
-    await act(async () => (dialog.querySelector('button[type="submit"]') as HTMLButtonElement).click());
+    await act(async () => (dialog.querySelectorAll('input[role="switch"]')[1] as HTMLInputElement).click());
+    await done();
     await flush();
     const put = client.apiRequest.mock.calls.find((call) => (call[1] as { method?: string } | undefined)?.method === 'PUT');
-    expect(JSON.parse(put![1].body)).toEqual({ policy: 'required', radiusMeters: 300, requirePhoto: true });
+    expect(JSON.parse(put![1].body)).toEqual({ policy: 'optional', radiusMeters: 300, requirePhoto: true });
   });
 
-  it('hands the shown checks to a CSV file', async () => {
+  it('shows the checks on the screen as a table to copy', async () => {
     await show();
     await act(async () => button('Вне зоны')?.click());
     await act(async () => button('Таблица CSV')?.click());
-    expect(csv.download).toHaveBeenCalledTimes(1);
-    const text = csv.download.mock.calls[0]![1] as string;
+    const text = host?.querySelector('textarea')?.value ?? '';
     expect(text).toContain('Обход склада');
     expect(text).not.toContain('Открытие смены');
   });

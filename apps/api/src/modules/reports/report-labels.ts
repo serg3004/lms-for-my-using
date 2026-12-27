@@ -2,8 +2,9 @@
  * Stage 27.12: names of columns, states and ready-made reports in the four languages of the product.
  * The server names them (not the screen), so the file of an export and the table on the screen carry the same words.
  */
-export type ReportLang = 'ru' | 'en' | 'kk' | 'zh';
-const REPORT_LANGS: readonly ReportLang[] = ['ru', 'en', 'kk', 'zh'];
+export const SYSTEM_LANGS = ['ru', 'en', 'kk', 'zh'] as const;
+export type ReportLang = (typeof SYSTEM_LANGS)[number];
+const REPORT_LANGS: readonly ReportLang[] = SYSTEM_LANGS;
 const INDEX: Record<ReportLang, number> = { ru: 0, en: 1, kk: 2, zh: 3 };
 
 const TEXT = {
@@ -22,6 +23,12 @@ const TEXT = {
   inProgress: ['В процессе', 'In progress', 'Орындалуда', '进行中'],
   notStarted: ['Не начато', 'Not started', 'Басталмаған', '未开始'],
   overdue: ['Просрочено', 'Overdue', 'Мерзімі өтті', '已逾期'],
+  learners: ['Учащихся', 'Learners', 'Оқушылар', '学员数'],
+  courseStatus: ['Статус курса', 'Course status', 'Курс күйі', '课程状态'],
+  attempts: ['Попыток', 'Attempts', 'Әрекеттер', '尝试次数'],
+  testPassed: ['Сдали', 'Passed', 'Тапсырды', '通过人次'],
+  testFailed: ['Не сдали', 'Not passed', 'Тапсырмады', '未通过人次'],
+  success: ['Успешность, %', 'Success, %', 'Сәттілік, %', '通过率，%'],
   percent: ['Обученность, %', 'Trained, %', 'Оқытылу, %', '完成率，%'],
   avgScore: ['Средний балл, %', 'Average score, %', 'Орташа балл, %', '平均分，%'],
   // shared by the ready-made reports
@@ -141,6 +148,25 @@ const TEXT = {
   bi_readings: ['Чтений лонгридов', 'Longread readings', 'Лонгрид оқулары', '长文阅读次数'],
   bi_certificates: ['Сертификатов', 'Certificates', 'Сертификаттар', '证书'],
   bi_employees: ['Сотрудников', 'Employees', 'Қызметкерлер', '员工'],
+  // values of the report builder
+  an_done: ['Завершено', 'Completed', 'Аяқталды', '已完成'],
+  an_progress: ['В процессе', 'In progress', 'Орындалуда', '进行中'],
+  an_overdue: ['Просрочено', 'Overdue', 'Мерзімі өтті', '已逾期'],
+  an_new: ['Назначено', 'Assigned', 'Тағайындалған', '已分配'],
+  an_noGroup: ['Без группы', 'No group', 'Топсыз', '无小组'],
+  an_noFolder: ['Без папки', 'No folder', 'Қалтасыз', '无文件夹'],
+  an_available: ['Доступен', 'Available', 'Қолжетімді', '可用'],
+  mtype_pdf: ['PDF', 'PDF', 'PDF', 'PDF'],
+  mtype_doc: ['Документ', 'Document', 'Құжат', '文档'],
+  mtype_xls: ['Таблица', 'Spreadsheet', 'Кесте', '表格'],
+  mtype_ppt: ['Презентация', 'Presentation', 'Презентация', '演示文稿'],
+  mtype_img: ['Изображение', 'Image', 'Сурет', '图片'],
+  mtype_video: ['Видео', 'Video', 'Бейне', '视频'],
+  mtype_zip: ['ZIP-архив', 'ZIP archive', 'ZIP мұрағаты', 'ZIP 压缩包'],
+  mtype_link: ['Ссылка', 'Link', 'Сілтеме', '链接'],
+  mtype_other: ['Другое', 'Other', 'Басқа', '其他'],
+  mail_ready: ['Отчёт по расписанию — во вложении', 'Your scheduled report is attached', 'Кесте бойынша есеп тіркемеде', '定期报告见附件'],
+  mail_rows: ['Строк', 'Rows', 'Жол саны', '行数'],
   progress_title: ['Анализ прогресса', 'Progress analysis', 'Прогресті талдау', '进度分析'],
 } satisfies Record<string, readonly [string, string, string, string]>;
 

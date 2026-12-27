@@ -1,6 +1,7 @@
 import { createHash, scryptSync } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
+import { seedChecksAndReports } from './mockup-demo-checks.mjs';
 import { adminNotifications, joinDates, progressRows, workRows } from './mockup-demo-learning.mjs';
 
 // Demo dataset that repeats the data of the admin mockup (stage 26, PR 646).
@@ -355,6 +356,7 @@ export async function seedMockupDemo(prisma) {
     }),
     skipDuplicates: true,
   });
+  await seedChecksAndReports(prisma, data, demoId, org, admin);
 }
 
 const certMonthsOf = (course) => (course.certMonths === undefined || course.certMonths === null ? 12 : course.certMonths);

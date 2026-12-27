@@ -30,6 +30,7 @@
 
 | Контроллер / Controller / Контроллер / 控制器 | Область / Area / Сала / 领域 |
 | --- | --- |
+| `AnalyticsController` | Отчёты / Reports / Есептер / 报表 |
 | `AssessmentAttemptsController` | Тесты и отчёты / Assessments and reports / Тесттер мен есептер / 测验与报表 |
 | `AssessmentFoldersController` | Папки тестов / Assessment folders / Тест қалталары / 测验文件夹 |
 | `AssessmentImagesController` | Файлы тестов / Assessment files / Тест файлдары / 测验文件 |

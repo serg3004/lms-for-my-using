@@ -1,3 +1,4 @@
+import { UserRole } from '@prisma/client';
 import { z } from 'zod';
 
 import { analyticsFieldFiltersSchema, fieldKeySchema } from '../user-fields/public.js';
@@ -21,6 +22,7 @@ const analyticsFilterShape = {
   includeDescendants: z.enum(['true', 'false']).optional().transform((value) => value === 'true'),
   groupId: z.guid().optional(),
   managerId: z.guid().optional(),
+  role: z.nativeEnum(UserRole).optional(),
   courseIds: z.string().optional().transform((value) => (value ? value.split(',').filter(Boolean) : undefined))
     .pipe(z.array(z.guid()).max(100).optional()),
 };
@@ -68,23 +70,31 @@ export const analyticsOverviewQuerySchema = z.object({
   to: analyticsFilterShape.to,
   courseIds: analyticsFilterShape.courseIds,
   userId: z.guid().optional(),
+  /** Minutes the viewer's clock is behind UTC (`Date.getTimezoneOffset()`), for the hours of «Когда учатся». */
+  tzOffset: z.coerce.number().int().min(-840).max(840).default(0),
 }).refine(periodOrder, periodOrderIssue);
 export type AnalyticsOverviewQuery = z.infer<typeof analyticsOverviewQuerySchema>;
 
+const reportFormat = z.enum(['csv', 'xlsx', 'pdf']);
+export type ReportFormat = z.infer<typeof reportFormat>;
+
 /** What a saved report, a schedule or a download remembers: a period (preset or own) and filters, as the screen holds them. */
 export const reportConfigSchema = z.object({
-  period: z.enum(['all', '7', '30', '90', '365', 'custom']).default('all'),
+  period: z.enum(['all', '7', '30', '90', '365', 'week', 'pweek', 'month', 'pmonth', 'year', 'custom']).default('all'),
   from: z.string().date().optional(),
   to: z.string().date().optional(),
   dimension: z.enum(PROGRESS_DIMENSIONS).optional(),
   departmentId: z.guid().optional(),
   groupId: z.guid().optional(),
   managerId: z.guid().optional(),
+  role: z.nativeEnum(UserRole).optional(),
   courseIds: z.array(z.guid()).max(100).optional(),
   state: z.enum(PROGRESS_STATES).optional(),
   search: z.string().trim().max(100).optional(),
   sort: z.enum(SORT_KEYS).optional(),
   direction: z.enum(['asc', 'desc']).optional(),
+  /** The file a saved report is made as. */
+  format: reportFormat.optional(),
   /** Keys of the visible columns; empty or missing = the default ones. */
   columns: z.array(z.string().max(40)).max(40).optional(),
 }).strict().refine((value) => value.period !== 'custom' || (value.from && value.to && value.from <= value.to), { message: 'A custom period needs from and to, from not after to', path: ['to'] });
@@ -94,7 +104,7 @@ const reportKind = z.string().min(1).max(40);
 const reportName = z.string().trim().min(1).max(120);
 
 export const runReportSchema = z.object({ kind: reportKind, config: reportConfigSchema }).strict();
-export const exportReportSchema = runReportSchema.extend({ format: z.enum(['csv', 'xlsx']).default('xlsx') }).strict();
+export const exportReportSchema = runReportSchema.extend({ format: reportFormat.default('xlsx') }).strict();
 export const saveReportSchema = z.object({ name: reportName, kind: reportKind, config: reportConfigSchema }).strict();
 export const updateSavedReportSchema = z.object({ name: reportName.optional(), config: reportConfigSchema.optional() }).strict();
 const REPORT_FREQUENCIES = ['daily', 'weekly', 'monthly'] as const;
@@ -103,15 +113,17 @@ export const reportScheduleSchema = z.object({
   kind: reportKind,
   config: reportConfigSchema,
   frequency: z.enum(REPORT_FREQUENCIES),
-  format: z.enum(['csv', 'xlsx']).default('xlsx'),
+  format: reportFormat.default('xlsx'),
   recipientIds: z.array(z.guid()).max(50).default([]),
+  /** «Кому (почта)»: the address of a person of the organization; added to the recipients. */
+  recipientEmail: z.string().trim().toLowerCase().email().max(200).optional(),
   enabled: z.boolean().default(true),
 }).strict();
 export const updateReportScheduleSchema = z.object({
   name: reportName.optional(),
   config: reportConfigSchema.optional(),
   frequency: z.enum(REPORT_FREQUENCIES).optional(),
-  format: z.enum(['csv', 'xlsx']).optional(),
+  format: reportFormat.optional(),
   recipientIds: z.array(z.guid()).max(50).optional(),
   enabled: z.boolean().optional(),
 }).strict();

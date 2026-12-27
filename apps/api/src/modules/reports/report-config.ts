@@ -1,16 +1,31 @@
+import { currentTime } from '../../common/clock.js';
 import { progressQuerySchema, type ProgressQuery, type ReportConfig } from './reports.schemas.js';
 
 const DAY_MS = 86_400_000;
 
 /** A preset period is counted back from the moment the report is made (so a timetable keeps its meaning); a custom one is two whole days. */
-export function resolvePeriod(config: Pick<ReportConfig, 'period' | 'from' | 'to'>, now: Date = new Date()): { from?: Date; to?: Date } {
+export function resolvePeriod(config: Pick<ReportConfig, 'period' | 'from' | 'to'>, now: Date = currentTime()): { from?: Date; to?: Date } {
   if (config.period === 'all') return {};
   if (config.period === 'custom') return { from: new Date(`${config.from}T00:00:00.000Z`), to: new Date(`${config.to}T23:59:59.999Z`) };
-  return { from: new Date(now.getTime() - Number(config.period) * DAY_MS), to: now };
+  const days = Number(config.period);
+  if (days) return { from: new Date(now.getTime() - days * DAY_MS), to: now };
+  return calendarPeriod(config.period, now);
+}
+
+/** «Эта неделя», «Прошлая неделя», «Этот месяц», «Прошлый месяц», «Этот год» (weeks start on Monday, UTC). */
+function calendarPeriod(period: ReportConfig['period'], now: Date): { from: Date; to: Date } {
+  const year = now.getUTCFullYear();
+  const month = now.getUTCMonth();
+  const monday = Date.UTC(year, month, now.getUTCDate()) - ((now.getUTCDay() + 6) % 7) * DAY_MS;
+  if (period === 'week') return { from: new Date(monday), to: now };
+  if (period === 'pweek') return { from: new Date(monday - 7 * DAY_MS), to: new Date(monday - 1) };
+  if (period === 'month') return { from: new Date(Date.UTC(year, month, 1)), to: now };
+  if (period === 'pmonth') return { from: new Date(Date.UTC(year, month - 1, 1)), to: new Date(Date.UTC(year, month, 1) - 1) };
+  return { from: new Date(Date.UTC(year, 0, 1)), to: now };
 }
 
 /** The analysis of progress as the server reads it, from what a saved report or a timetable remembers. */
-export function progressQueryFromConfig(config: ReportConfig, now: Date = new Date()): ProgressQuery {
+export function progressQueryFromConfig(config: ReportConfig, now: Date = currentTime()): ProgressQuery {
   const { from, to } = resolvePeriod(config, now);
   return progressQuerySchema.parse({
     dimension: config.dimension ?? 'users',
@@ -20,6 +35,7 @@ export function progressQueryFromConfig(config: ReportConfig, now: Date = new Da
     includeDescendants: config.departmentId ? 'true' : undefined,
     groupId: config.groupId,
     managerId: config.managerId,
+    role: config.role,
     courseIds: config.courseIds?.join(','),
     state: config.state,
     search: config.search,

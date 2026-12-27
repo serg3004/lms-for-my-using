@@ -1,6 +1,5 @@
-/** PR 336: hands a server-built CSV (already escaped and audited) to the browser as a file download. */
-export function downloadCsvFile(filename: string, csv: string) {
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+/** Hands ready bytes to the browser as a file download. */
+export function downloadBlob(filename: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -9,6 +8,11 @@ export function downloadCsvFile(filename: string, csv: string) {
   link.click();
   link.remove();
   URL.revokeObjectURL(url);
+}
+
+/** PR 336: hands a server-built CSV (already escaped and audited) to the browser as a file download. */
+export function downloadCsvFile(filename: string, csv: string) {
+  downloadBlob(filename, new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
 }
 
 type ReportCell = string | number;
@@ -32,13 +36,5 @@ export async function downloadXlsxFile(filename: string, rows: ReportCell[][], s
     column.width = Math.min(longest + 2, 48);
   });
   const buffer = await workbook.xlsx.writeBuffer();
-  const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename.replace(/\.csv$/, '.xlsx');
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
+  downloadBlob(filename.replace(/\.csv$/, '.xlsx'), new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
 }

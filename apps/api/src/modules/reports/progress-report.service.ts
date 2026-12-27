@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 
+import { currentTime } from '../../common/clock.js';
 import { observeReport } from '../../common/observability/metrics.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { MAX_EXPORT_ROWS } from '../checklists/public.js';
@@ -8,37 +9,41 @@ import type { CourseUserRow } from './course-analytics.js';
 import { CourseAnalyticsService } from './course-analytics.service.js';
 import {
   ProgressBucket,
-  completionSeries,
   progressState,
   sortProgressRows,
+  testSlice,
   type ProgressDimension,
   type ProgressRow,
 } from './progress-analytics.js';
 import { label, type LabelKey, type ReportLang } from './report-labels.js';
-import { courseAnalyticsQuerySchema, type AnalyticsOverviewQuery, type ProgressQuery } from './reports.schemas.js';
+import type { ProgressQuery } from './reports.schemas.js';
 
 type Actor = TeamScopeActor & { locale?: string | null };
 type Cell = string | number;
 
 export type ProgressColumn = { key: string; label: string; defaultOn: boolean };
 
-const NUMBER_KEYS = ['assigned', 'passed', 'failed', 'inProgress', 'notStarted', 'overdue', 'percent', 'avgScore'] as const;
 const DAY_MS = 86_400_000;
-const TOP = 8;
 
-function personName(user: { firstName: string; lastName: string; email: string } | undefined): string {
+export function personName(user: { firstName: string; lastName: string; email: string } | undefined): string {
   if (!user) return '—';
   return [user.lastName, user.firstName].filter(Boolean).join(' ') || user.email;
 }
 
-/** The columns of the table of one slice; the first one carries the name of the slice. */
+const COUNTS = ['passed', 'inProgress', 'notStarted', 'overdue'] as const;
+
+/** The columns of the table of one slice, in the order of the reference; the first one carries the name of the slice. */
 export function progressColumns(dimension: ProgressDimension, lang: ReportLang): ProgressColumn[] {
-  const own = (key: LabelKey, defaultOn = true) => ({ key, label: label(key, lang), defaultOn });
-  return [
-    { key: 'name', label: label(`name_${dimension}` as LabelKey, lang), defaultOn: true },
-    ...(dimension === 'users' ? [own('department'), own('position', false), own('group')] : []),
-    ...NUMBER_KEYS.map((key) => own(key)),
-  ];
+  const own = (key: string, text: LabelKey = key as LabelKey, defaultOn = true) => ({ key, label: label(text, lang), defaultOn });
+  const name = { key: 'name', label: label(`name_${dimension}` as LabelKey, lang), defaultOn: true };
+  if (dimension === 'tests') {
+    return [name, own('course'), own('attempts'), own('passed', 'testPassed'), own('failed', 'testFailed'), own('percent', 'success'), own('avgScore')];
+  }
+  const first = dimension === 'users' ? [own('department'), own('position'), own('group')]
+    : dimension === 'courses' ? [own('courseStatus')]
+      : [own('people', dimension === 'groups' ? 'learners' : 'employees')];
+  const score = dimension === 'users' || dimension === 'courses' ? [own('avgScore')] : [];
+  return [name, ...first, own('percent'), own('assigned'), ...COUNTS.map((key) => own(key)), own('failed', 'failed', false), ...score];
 }
 
 /**
@@ -55,7 +60,7 @@ export class ProgressReportService {
 
   async getProgress(actor: Actor, query: ProgressQuery, lang: ReportLang) {
     return observeReport('progress_report', async () => {
-      const full = await this.build(actor, query);
+      const full = await this.build(actor, query, lang);
       const rows = this.finish(full.rows, query);
       const pageStart = (query.page - 1) * query.pageSize;
       return {
@@ -75,14 +80,14 @@ export class ProgressReportService {
   }
 
   /** The whole slice (no paging) as rows with their numbers, for a file or a ready-made report. */
-  async slice(actor: Actor, query: ProgressQuery): Promise<{ rows: ProgressRow[]; truncated: boolean }> {
-    const full = await this.build(actor, query);
+  async slice(actor: Actor, query: ProgressQuery, lang: ReportLang): Promise<{ rows: ProgressRow[]; truncated: boolean }> {
+    const full = await this.build(actor, query, lang);
     return { rows: this.finish(full.rows, query), truncated: full.truncated };
   }
 
   /** The whole slice as a table (head and rows) with the chosen columns. */
   async table(actor: Actor, query: ProgressQuery, lang: ReportLang, columnKeys?: string[]): Promise<{ title: string; head: string[]; rows: Cell[][]; truncated: boolean }> {
-    const { rows, truncated } = await this.slice(actor, query);
+    const { rows, truncated } = await this.slice(actor, query, lang);
     const all = progressColumns(query.dimension, lang);
     const chosen = columnKeys?.length ? all.filter((column) => columnKeys.includes(column.key) || column.key === 'name') : all.filter((column) => column.defaultOn);
     return {
@@ -102,7 +107,7 @@ export class ProgressReportService {
     const late = data.rows.filter((row) => row.overdue && row.status !== 'completed' && row.dueAt);
     const meta = await this.userMeta(actor.organizationId, [...new Set(late.map((row) => row.userId))], { department: true, groups: false, position: false });
     const titles = new Map(data.courses.map((course) => [course.id, course.title]));
-    const now = Date.now();
+    const now = currentTime().getTime();
     return {
       truncated: data.truncated,
       rows: late.map((row) => ({
@@ -110,60 +115,6 @@ export class ProgressReportService {
         dueAt: row.dueAt!, days: Math.max(1, Math.round((now - row.dueAt!.getTime()) / DAY_MS)),
       })).sort((a, b) => b.days - a.days || a.name.localeCompare(b.name, 'ru')),
     };
-  }
-
-  async overview(actor: Actor, query: AnalyticsOverviewQuery) {
-    return observeReport('analytics_overview', async () => {
-      const base = courseAnalyticsQuerySchema.parse({});
-      const data = await this.analytics.loadRows(actor, { ...base, from: query.from, to: query.to, courseIds: query.courseIds });
-      const rows = query.userId ? data.rows.filter((row) => row.userId === query.userId) : data.rows;
-      const total = new ProgressBucket();
-      for (const row of rows) total.addRow(row);
-      const byCourse = new Map<string, ProgressBucket>();
-      const byUser = new Map<string, ProgressBucket>();
-      for (const row of rows) {
-        byCourse.set(row.courseId, (byCourse.get(row.courseId) ?? new ProgressBucket()));
-        byCourse.get(row.courseId)!.addRow(row);
-        byUser.set(row.userId, (byUser.get(row.userId) ?? new ProgressBucket()));
-        byUser.get(row.userId)!.addRow(row);
-      }
-      const meta = await this.userMeta(actor.organizationId, [...byUser.keys()], { department: true, groups: false, position: false });
-      const byDepartment = new Map<string, { name: string; bucket: ProgressBucket }>();
-      for (const row of rows) {
-        const dept = meta.department.get(row.userId);
-        const key = dept?.id ?? 'none';
-        const entry = byDepartment.get(key) ?? { name: dept?.name ?? '—', bucket: new ProgressBucket() };
-        entry.bucket.addRow(row);
-        byDepartment.set(key, entry);
-      }
-      const titles = new Map(data.courses.map((course) => [course.id, course.title]));
-      const to = query.to ?? new Date();
-      const from = query.from ?? new Date(to.getTime() - 29 * DAY_MS);
-      const completed = rows.flatMap((row) => (row.status === 'completed' && row.completedAt ? [row.completedAt] : []));
-      return {
-        period: { from: query.from ?? null, to: query.to ?? null },
-        truncated: data.truncated,
-        kpi: {
-          ...total.counts(),
-          activeUsers: byUser.size,
-          courses: data.courses.length,
-          certificates: rows.filter((row) => row.certificate?.status === 'issued').length,
-        },
-        series: completionSeries(completed, from, to),
-        byDepartment: [...byDepartment].map(([id, entry]) => ({ id, name: entry.name, ...entry.bucket.counts() }))
-          .sort((a, b) => b.assigned - a.assigned || a.name.localeCompare(b.name, 'ru')).slice(0, TOP),
-        overdueByCourse: [...byCourse].map(([id, bucket]) => ({ id, name: titles.get(id) ?? '', ...bucket.counts() }))
-          .filter((entry) => entry.overdue > 0).sort((a, b) => b.overdue - a.overdue || a.name.localeCompare(b.name, 'ru')).slice(0, TOP),
-        ranking: [...byUser].map(([id, bucket]) => ({ id, name: personName(data.users.get(id)), ...bucket.counts() }))
-          .sort((a, b) => b.passed - a.passed || b.percent - a.percent || a.name.localeCompare(b.name, 'ru')).slice(0, TOP),
-        courseTable: [...byCourse].map(([id, bucket]) => ({ id, name: titles.get(id) ?? '', ...bucket.counts() }))
-          .sort((a, b) => a.name.localeCompare(b.name, 'ru')),
-        options: {
-          courses: data.courses.map((course) => ({ id: course.id, title: course.title })),
-          users: [...data.users.values()].map((user) => ({ id: user.id, name: personName(user) })).sort((a, b) => a.name.localeCompare(b.name, 'ru')).slice(0, 500),
-        },
-      };
-    });
   }
 
   /** Refuses a file that would be cut by the row limits (the same rule as the course analytics export). */
@@ -177,7 +128,7 @@ export class ProgressReportService {
     return sortProgressRows(found, query.sort, query.direction);
   }
 
-  private async build(actor: Actor, query: ProgressQuery) {
+  private async build(actor: Actor, query: ProgressQuery, lang: ReportLang) {
     const data = await this.analytics.loadRows(actor, query);
     const scoped = query.userId ? data.rows.filter((row) => row.userId === query.userId) : data.rows;
     const rows = query.state ? scoped.filter((row) => progressState(row) === query.state) : scoped;
@@ -195,10 +146,12 @@ export class ProgressReportService {
       position: query.dimension === 'users',
     });
     const titles = new Map(data.courses.map((course) => [course.id, course.title]));
-    const buckets = new Map<string, { row: Omit<ProgressRow, keyof ReturnType<ProgressBucket['counts']>>; bucket: ProgressBucket }>();
-    const put = (id: string, name: string, extra: { department?: string; position?: string; group?: string }, row: CourseUserRow) => {
-      const entry = buckets.get(id) ?? { row: { id, name, ...extra }, bucket: new ProgressBucket() };
+    const status = new Map(data.courses.map((course) => [course.id, label(`lesson_${course.status}` as LabelKey, lang)]));
+    const buckets = new Map<string, { row: Omit<ProgressRow, keyof ReturnType<ProgressBucket['counts']>>; bucket: ProgressBucket; people: Set<string> }>();
+    const put = (id: string, name: string, extra: { department?: string; position?: string; group?: string; courseStatus?: string }, row: CourseUserRow) => {
+      const entry = buckets.get(id) ?? { row: { id, name, ...extra }, bucket: new ProgressBucket(), people: new Set<string>() };
       entry.bucket.addRow(row);
+      entry.people.add(row.userId);
       buckets.set(id, entry);
     };
     for (const row of rows) {
@@ -210,7 +163,7 @@ export class ProgressReportService {
           group: groups.map((group) => group.name).join(', ') || '—',
         }, row);
       } else if (query.dimension === 'courses') {
-        put(row.courseId, titles.get(row.courseId) ?? '', {}, row);
+        put(row.courseId, titles.get(row.courseId) ?? '', { courseStatus: status.get(row.courseId) }, row);
       } else if (query.dimension === 'departments') {
         const department = meta.department.get(row.userId);
         put(department?.id ?? 'none', department?.name ?? '—', {}, row);
@@ -220,10 +173,10 @@ export class ProgressReportService {
         for (const group of groups) put(group.id, group.name, {}, row);
       }
     }
-    return { ...base, rows: [...buckets.values()].map(({ row, bucket }) => ({ ...row, ...bucket.counts() })) };
+    return { ...base, rows: [...buckets.values()].map(({ row, bucket, people }) => ({ ...row, people: people.size, ...bucket.counts() })) };
   }
 
-  /** Tests: one row per published test of the visible courses; the people are those who have an attempt. */
+  /** Tests: one row per published test of the visible courses, counted by attempts. */
   private async testRows(actor: Actor, data: Awaited<ReturnType<CourseAnalyticsService['loadRows']>>, query: ProgressQuery): Promise<ProgressRow[]> {
     const userIds = query.userId ? [query.userId] : [...data.users.keys()];
     if (userIds.length === 0 || data.courses.length === 0) return [];
@@ -232,36 +185,17 @@ export class ProgressReportService {
         organizationId: actor.organizationId,
         userId: { in: userIds },
         courseId: { in: data.courses.map((course) => course.id) },
+        status: 'completed',
         deletedAt: null,
         countsTowardResults: true,
         longreadRevisionId: null,
         assessment: { deletedAt: null, status: 'published' },
         ...(query.from || query.to ? { startedAt: { ...(query.from ? { gte: query.from } : {}), ...(query.to ? { lte: query.to } : {}) } } : {}),
       },
-      select: { assessmentId: true, userId: true, status: true, passed: true, percentage: true, assessment: { select: { title: true } } },
+      select: { assessmentId: true, courseId: true, passed: true, percentage: true, assessment: { select: { title: true } } },
       take: 20_000,
     });
-    type PerUser = { passed: boolean; failed: boolean; open: boolean; best: number | null };
-    const tests = new Map<string, { name: string; users: Map<string, PerUser> }>();
-    for (const attempt of attempts) {
-      const test = tests.get(attempt.assessmentId) ?? { name: attempt.assessment.title, users: new Map<string, PerUser>() };
-      const person = test.users.get(attempt.userId) ?? { passed: false, failed: false, open: false, best: null };
-      if (attempt.status === 'completed') {
-        if (attempt.passed) person.passed = true; else person.failed = true;
-        person.best = Math.max(person.best ?? 0, attempt.percentage);
-      } else {
-        person.open = true;
-      }
-      test.users.set(attempt.userId, person);
-      tests.set(attempt.assessmentId, test);
-    }
-    return [...tests].map(([id, test]) => {
-      const bucket = new ProgressBucket();
-      for (const person of test.users.values()) {
-        bucket.add(person.passed ? 'passed' : person.failed ? 'failed' : 'inProgress', person.best);
-      }
-      return { id, name: test.name, ...bucket.counts() };
-    }).filter((row) => !query.state || row[query.state] > 0);
+    return testSlice(attempts, new Map(data.courses.map((course) => [course.id, course.title])), query.state);
   }
 
   async userMeta(organizationId: string, userIds: string[], want: { department: boolean; groups: boolean; position: boolean }) {

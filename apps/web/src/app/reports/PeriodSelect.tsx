@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { ReportConfig, ReportPeriod } from '../../shared/api/reportLibrary.js';
 import { PERIODS, periodProblem, withPeriod } from './model.js';
 
-const FALLBACK: Record<ReportPeriod, string> = { all: 'All time', '7': '7 days', '30': '30 days', '90': '90 days', '365': 'Year', custom: 'Own period' };
+const FALLBACK: Record<ReportPeriod, string> = { all: 'All time', '7': '7 days', '30': '30 days', '90': '90 days', '365': 'Year', week: 'This week', pweek: 'Last week', month: 'This month', pmonth: 'Last month', year: 'This year', custom: 'Own period' };
 
 type Props = {
   /** Shown as a row of chips (the home page) instead of a list. */

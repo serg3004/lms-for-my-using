@@ -1,4 +1,4 @@
-export type ResendEmail = { to: string; subject: string; text: string };
+export type ResendEmail = { to: string; subject: string; text: string; attachments?: Array<{ filename: string; content: Buffer }> };
 
 /** Thrown for a non-2xx Resend response; the status is the only detail kept (messages can embed addresses). */
 export class ResendHttpError extends Error {
@@ -20,7 +20,9 @@ export async function sendResendEmail(email: ResendEmail): Promise<void> {
       'content-type': 'application/json',
       authorization: `Bearer ${process.env['RESEND_API_KEY']}`,
     },
-    body: JSON.stringify({ from: process.env['MAIL_FROM'], to: [email.to], subject: email.subject, text: email.text }),
+    body: JSON.stringify({ from: process.env['MAIL_FROM'], to: [email.to], subject: email.subject, text: email.text,
+      ...(email.attachments ? { attachments: email.attachments.map((file) => ({ filename: file.filename, content: file.content.toString('base64') })) } : {}),
+    }),
     signal: AbortSignal.timeout(5_000),
   });
   if (!response.ok) throw new ResendHttpError(response.status);

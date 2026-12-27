@@ -101,9 +101,9 @@ test('workplaces: a QR code, its page, the check map and the rules of the distan
     // The check map: two checks of the checklist, one of them out of the zone.
     await page.goto('/admin/geo-map');
     await expect(page.getByRole('heading', { name: 'Карта проверок', level: 1 })).toBeVisible();
-    await page.locator('.gm-filters label.rp-field', { hasText: 'Чек-лист' }).locator('select').selectOption({ label: checklistTitle });
+    await page.locator('.gm-filters label.an-field', { hasText: 'Чек-лист' }).locator('select').selectOption({ label: checklistTitle });
     await expect(page.locator('.gm-dot')).toHaveCount(2);
-    await expect(page.locator('.gm-kpi .es-card', { hasText: 'Вне зоны' }).locator('b')).toHaveText('1');
+    await expect(page.locator('.gm-kpi > div', { hasText: 'Вне зоны' }).locator('b')).toHaveText('1');
     await page.locator('.gm-dot.gm-far circle').first().click({ force: true });
     await expect(page.locator('.gm-dl')).toContainText('От рабочего места');
     await expect(page.getByText('Вне зоны рабочего места').first()).toBeVisible();
@@ -115,25 +115,25 @@ test('workplaces: a QR code, its page, the check map and the rules of the distan
     await expect(page.getByRole('tab', { name: 'На карте' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Где проводились проверки' })).toBeVisible();
     await page.goto('/admin/geo-map');
-    await page.locator('.gm-filters label.rp-field', { hasText: 'Чек-лист' }).locator('select').selectOption({ label: checklistTitle });
+    await page.locator('.gm-filters label.an-field', { hasText: 'Чек-лист' }).locator('select').selectOption({ label: checklistTitle });
 
     // A wider allowed distance turns the far check into a good one, and it stays after a reload.
     await page.getByRole('button', { name: 'Правила геопозиции' }).click();
     const rules = page.getByRole('dialog', { name: 'Правила геопозиции' });
     await rules.getByLabel(/Допустимое расстояние/).fill('3');
-    await rules.getByRole('button', { name: 'Сохранить' }).click();
+    await rules.getByRole('button', { name: 'Готово' }).click();
     await expect(rules.getByText('от 10 до 5000')).toBeVisible();
-    await rules.getByLabel('Просить фото на месте').check();
+    await rules.getByRole('switch', { name: 'Просить фото на месте' }).click({ force: true });
     await rules.getByLabel(/Допустимое расстояние/).fill('2000');
-    await rules.getByRole('button', { name: 'Сохранить' }).click();
+    await rules.getByRole('button', { name: 'Готово' }).click();
     await expect(rules).toBeHidden();
     const saved = new PrismaClient();
     expect((await saved.checklistWorkplaceSettings.findUniqueOrThrow({ where: { organizationId } })).requireSitePhoto).toBe(true);
     await saved.$disconnect();
-    await page.locator('.gm-filters label.rp-field', { hasText: 'Чек-лист' }).locator('select').selectOption({ label: checklistTitle });
+    await page.locator('.gm-filters label.an-field', { hasText: 'Чек-лист' }).locator('select').selectOption({ label: checklistTitle });
     await expect(page.locator('.gm-dot.gm-far')).toHaveCount(0);
     await page.reload();
-    await page.locator('.gm-filters label.rp-field', { hasText: 'Чек-лист' }).locator('select').selectOption({ label: checklistTitle });
+    await page.locator('.gm-filters label.an-field', { hasText: 'Чек-лист' }).locator('select').selectOption({ label: checklistTitle });
     await expect(page.locator('.gm-dot.gm-ok')).toHaveCount(2);
 
     // Reading the coordinates is written to the audit log.

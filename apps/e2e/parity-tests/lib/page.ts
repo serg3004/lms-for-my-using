@@ -69,7 +69,7 @@ export async function clickLabel(page: Page, step: OpenerStep): Promise<boolean>
   const found = await page.evaluate((text) => {
     // A folder card of the app is named «Открыть папку: X», of the reference just «X».
     const norm = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase().replace(/[….]+$/, '').replace(/^открыть папку: /, '');
-    const scope = document.querySelector('[role=dialog]') ?? document.querySelector('[role=menu]') ?? document;
+    const scope = document.querySelector('[role=dialog], dialog[open]') ?? document.querySelector('[role=menu]') ?? document;
     const sized = (element: Element) => { const rect = element.getBoundingClientRect(); return rect.width > 1 && rect.height > 1; };
     // A control of a closed side drawer has a size but stands off the screen, so a control on the screen wins; one that only has to be
     // scrolled to (a row of a wide table on a phone) is taken when there is no other.

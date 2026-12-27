@@ -31,6 +31,13 @@ describe('mockup demo seed (database)', () => {
     if (orgId) {
       const where = { organizationId: orgId };
       await prisma.notification.deleteMany({ where });
+      await prisma.reportSchedule.deleteMany({ where });
+      await prisma.workplace.deleteMany({ where });
+      await prisma.checklistLocationCapture.deleteMany({ where });
+      await prisma.checklistSession.deleteMany({ where });
+      await prisma.checklistInstance.deleteMany({ where });
+      await prisma.checklistWorkplaceSettings.deleteMany({ where });
+      await prisma.checklist.deleteMany({ where });
       await prisma.progress.deleteMany({ where });
       await prisma.certificate.deleteMany({ where });
       await prisma.assessmentAttempt.deleteMany({ where });
@@ -79,6 +86,11 @@ describe('mockup demo seed (database)', () => {
     }).toEqual(want);
     // The learning picture of the demo: lesson progress behind every started course and unread notices for the administrator.
     expect(await prisma.progress.count({ where })).toBeGreaterThan(0);
+    // «Карта проверок» and «Отчёты» of the reference: 4 checklists with the places of their checks and 3 timetables.
+    expect(await prisma.checklist.count({ where })).toBe(4);
+    expect(await prisma.checklistLocationCapture.count({ where })).toBe(await prisma.checklistInstance.count({ where }));
+    expect(await prisma.checklistInstance.count({ where })).toBeGreaterThanOrEqual(20);
+    expect(await prisma.reportSchedule.count({ where })).toBe(3);
     expect(await prisma.notification.count({ where: { ...where, readAt: null } })).toBe(3);
     expect(want).toMatchObject({ users: 48, courses: 9, lessons: 34, assignments: 102, attempts: 69, certificates: 42 });
   });
