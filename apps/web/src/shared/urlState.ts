@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 import type { DataTableSort } from './ui.js';
@@ -8,37 +8,46 @@ import type { DataTableSort } from './ui.js';
  * Only values that name no person go here (a status, a page, a sort, a course title): a typed name of a person stays on the page.
  * An empty value is not written, so the address of an untouched list stays clean.
  */
-export function useUrlParams(): [URLSearchParams, (patch: Record<string, string | null>) => void] {
+export function useUrlParams(): [URLSearchParams, (patch: Record<string, string | null>) => void, () => URLSearchParams] {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
+  // The router writes the address a moment later, so fields and lists show the change from here at once.
+  const [shown, setShown] = useReducer((_: Written | null, next: Written) => next, null);
   const patch = useCallback((changes: Record<string, string | null>) => {
-    // Several changes made at once (a «reset» button) add up instead of replacing each other.
-    const next = new URLSearchParams(pending ?? location.search);
+    // Changes made before the address is written add up instead of replacing each other.
+    const current = written(location) ?? new URLSearchParams(location.search);
+    const next = new URLSearchParams(current);
     for (const [key, value] of Object.entries(changes)) {
       if (value === null || value === '') next.delete(key); else next.set(key, value);
     }
-    if (next.toString() === new URLSearchParams(pending ?? location.search).toString()) return;
-    pending = next;
-    queueMicrotask(() => { pending = null; });
+    if (next.toString() === current.toString()) return;
+    pending = { from: location, params: next };
+    setShown(pending);
     navigate({ pathname: location.pathname, search: next.toString(), hash: location.hash }, { replace: true, state: location.state });
-  }, [location.hash, location.pathname, location.search, location.state, navigate]);
-  return [params, patch];
+  }, [location, navigate]);
+  const seen = shown?.from === location ? shown.params : params;
+  const latest = useCallback(() => written(location) ?? seen, [location, seen]);
+  return [seen, patch, latest];
 }
 
-/** The address as it will be once the changes of this moment are written. */
-let pending: URLSearchParams | null = null;
+/** Changes written over the address `from`; they stop counting once the address has moved on. */
+type Written = { from: object; params: URLSearchParams };
+
+let pending: Written | null = null;
+
+const written = (from: object): URLSearchParams | null => (pending?.from === from ? pending.params : null);
 
 type Next<T> = T | ((current: T) => T);
 
 /** Like `useState`, kept in the address under `key`. The default is not written. */
 export function useUrlState<T extends string = string>(key: string, fallback: NoInfer<T>, allowed?: readonly T[]): [T, (next: Next<T>) => void] {
-  const [params, patch] = useUrlParams();
+  const [params, patch, latest] = useUrlParams();
   const value = urlValue<T>(params, key, fallback, allowed);
   const set = useCallback((next: Next<T>) => {
-    const resolved = typeof next === 'function' ? next(urlValue<T>(pending ?? params, key, fallback, allowed)) : next;
+    const resolved = typeof next === 'function' ? next(urlValue<T>(latest(), key, fallback, allowed)) : next;
     patch({ [key]: resolved === fallback ? null : resolved });
-  }, [allowed, fallback, key, params, patch]);
+  }, [allowed, fallback, key, latest, patch]);
   return [value, set];
 }
 
@@ -74,13 +83,13 @@ export function useFirstPageOnChange(chosen: string, setPage: (page: number) => 
 
 /** The page number of a list, kept in the address. */
 export function useUrlPage(key = 'page'): [number, (next: Next<number>) => void] {
-  const [params, patch] = useUrlParams();
+  const [params, patch, latest] = useUrlParams();
   const read = (from: URLSearchParams) => {
     const parsed = Number(from.get(key));
     return Number.isInteger(parsed) && parsed >= 1 ? parsed : 1;
   };
   const value = read(params);
-  const set = (next: Next<number>) => patch({ [key]: pageValue(typeof next === 'function' ? next(read(pending ?? params)) : next) });
+  const set = (next: Next<number>) => patch({ [key]: pageValue(typeof next === 'function' ? next(read(latest())) : next) });
   return [value, set];
 }
 
@@ -89,12 +98,12 @@ export function useUrlPage(key = 'page'): [number, (next: Next<number>) => void]
  * the filter that is typed text and may name a person: it is remembered without going into the address.
  */
 export function useUrlFilters<T extends Record<string, string>>(defaults: T, prefix = '', typed?: keyof T & string): [T, (next: Next<T>) => void] {
-  const [params, patch] = useUrlParams();
+  const [params, patch, latest] = useUrlParams();
   const [kept, setKept] = useKeptText(prefix + (typed ?? ''));
   const read = (from: URLSearchParams) => Object.fromEntries(Object.entries(defaults).map(([key, fallback]) => [key, key === typed ? kept || fallback : from.get(prefix + key) ?? fallback])) as T;
   const value = read(params);
   const set = (next: Next<T>) => {
-    const resolved = typeof next === 'function' ? next(read(pending ?? params)) : next;
+    const resolved = typeof next === 'function' ? next(read(latest())) : next;
     if (typed) setKept(resolved[typed] ?? '');
     patch(Object.fromEntries(Object.keys(defaults).filter((key) => key !== typed).map((key) => [prefix + key, resolved[key] === defaults[key] ? null : resolved[key]!])));
   };

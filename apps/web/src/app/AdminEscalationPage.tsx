@@ -126,7 +126,7 @@ function LogCard({ items, lang }: { items: EscalationLogItem[]; lang: string }) 
     <section aria-labelledby="es-log" className="lr-card">
       <div className="lr-ch"><h2 id="es-log">{t('admin.escalation.log', 'What was sent')}</h2></div>
       {items.length === 0 ? <div className="lr-cb"><p className="lr-empty">{t('admin.escalation.logEmpty', 'Nothing has been sent yet. Press «Check now».')}</p></div> : (
-        <div className="nt-matrix-wrap">
+        <div aria-labelledby="es-log" className="nt-matrix-wrap" role="group" tabIndex={0}>
           <table className="lr-table es-table">
             <thead><tr>
               <th scope="col">{t('admin.escalation.logWhen', 'When')}</th>
@@ -220,7 +220,7 @@ function Content() {
           <Button className="lr-btn" onClick={() => setCreating(true)} size="sm" type="button"><LineIcon name="plus" size={16} />{t('admin.escalation.newRule', 'New rule')}</Button>
         </div>
         {rules.state.data.length === 0 ? <div className="lr-cb"><p className="lr-empty">{t('admin.escalation.rulesEmpty', 'There are no rules yet. Press «New rule».')}</p></div> : (
-          <div className="nt-matrix-wrap">
+          <div aria-labelledby="es-rules" className="nt-matrix-wrap" role="group" tabIndex={0}>
             <table className="lr-table es-table">
               <thead><tr>
                 <th scope="col">{t('admin.escalation.colWhen', 'When')}</th>

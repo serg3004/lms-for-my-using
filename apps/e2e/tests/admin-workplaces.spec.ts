@@ -58,12 +58,14 @@ test('workplaces: a QR code, its page, the check map and the rules of the distan
     await expect(page.getByRole('heading', { name: 'QR рабочих мест', level: 1 })).toBeVisible();
 
     // A new code that opens the checklist, with the point of the workplace.
-    await page.getByRole('button', { name: 'Новый QR' }).click();
+    await page.getByRole('button', { name: 'Новый QR' }).first().click();
     const dialog = page.getByRole('dialog', { name: 'Новый QR рабочего места' });
     await expect(dialog).toBeVisible();
     await dialog.getByLabel('Название рабочего места').fill(placeName);
     await dialog.getByLabel('Что открывается').selectOption('checklist');
     await dialog.getByLabel('Объект').selectOption({ label: checklistTitle });
+    // The point of the map is folded in the footer of the window.
+    await dialog.getByRole('button', { name: 'Место на карте (необязательно)' }).click();
     await dialog.getByLabel('Широта').fill('43.2');
     await dialog.getByLabel('Долгота').fill('76.9');
     await dialog.getByRole('button', { name: 'Сохранить' }).click();
@@ -78,10 +80,10 @@ test('workplaces: a QR code, its page, the check map and the rules of the distan
     const preview = page.getByRole('dialog', { name: 'Так увидит сотрудник' });
     await expect(preview.getByText(placeName)).toBeVisible();
     await expect(preview.getByText('Начать проверку')).toBeVisible();
-    await preview.getByRole('button', { name: 'Закрыть' }).click();
+    await preview.getByRole('button', { name: 'Закрыть' }).last().click();
     await page.getByRole('button', { name: 'Лист для печати' }).click();
     await expect(page.getByRole('dialog', { name: 'Лист для печати' }).getByText(placeName)).toBeVisible();
-    await page.getByRole('dialog', { name: 'Лист для печати' }).getByRole('button', { name: 'Закрыть' }).click();
+    await page.getByRole('dialog', { name: 'Лист для печати' }).getByRole('button', { name: 'Закрыть' }).last().click();
 
     // The address in the code leads a signed-in person to the page of the workplace; a person who is not signed in goes to the login.
     const db = new PrismaClient();
@@ -160,8 +162,8 @@ test('workplaces: a QR code, its page, the check map and the rules of the distan
 
     // Deleting a code asks first.
     await page.goto('/admin/workplaces');
-    await page.locator('li', { hasText: placeName }).getByRole('button', { name: /Удалить код/ }).click();
-    await page.getByRole('dialog', { name: 'Удалить код?' }).getByRole('button', { name: 'Удалить' }).click();
+    await page.locator('li', { hasText: placeName }).getByRole('button', { name: /Удалить/ }).click();
+    await page.getByRole('dialog', { name: 'Удалить QR?' }).getByRole('button', { name: 'Удалить' }).click();
     await expect(page.locator('li', { hasText: placeName })).toHaveCount(0);
   } finally {
     await cleanup();
