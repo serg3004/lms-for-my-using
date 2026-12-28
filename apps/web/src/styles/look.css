@@ -90,7 +90,7 @@ html[data-fs=large]{font-size:18px}
 .lk-contrast{display:flex;gap:10px;align-items:center;margin:0;padding:12px 16px;border-radius:14px;font-weight:700}
 .lk-contrast svg{flex:none}
 .lk-page .lk-card[aria-pressed=true]{background:var(--color-accent-soft,color-mix(in srgb,var(--color-primary) 10%,var(--color-surface)));color:var(--color-text)}
-.lk-page .lk-card[aria-pressed=true] small{color:var(--color-text-muted)}
+.lk-page .lk-card[aria-pressed=true] small{color:color-mix(in srgb,var(--color-text-muted) 75%,var(--color-text))}
 .lk-page .lk-chip{min-block-size:34px}
 .ai-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}
 .ai-chat-head{display:flex;gap:12px;align-items:center;margin-bottom:14px}

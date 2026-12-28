@@ -2334,7 +2334,8 @@ html .admin-builder-tabbar .admin-org-tabs { margin: 0 0 8px; }
 .sp-card--archived .sp-card__head { filter: grayscale(1); }
 .sp-card__head { display: flex; align-items: flex-end; justify-content: space-between; height: 84px; padding: 14px 18px; }
 .sp-card__head b { font-size: 26px; }
-.sp-card__chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; background: rgb(255 255 255 / 22%); font-size: 12px; font-weight: 600; }
+.sp-card__chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; background: rgb(0 0 0 / 24%); font-size: 12px; font-weight: 600; }
+.sp-card__head--light .sp-card__chip { background: rgb(255 255 255 / 45%); }
 .sp-card__body { padding: 16px 18px 18px; display: grid; gap: 8px; }
 .sp-card__body h2 { margin: 0; font-size: 18px; }
 .sp-stats { display: flex; gap: 28px; margin: 4px 0; }

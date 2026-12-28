@@ -81,7 +81,7 @@ function Content() {
       <ul className="sp-grid">
         {data.spaces.map((space) => (
           <li className={`sp-card${space.current ? ' sp-card--current' : ''}${space.archived ? ' sp-card--archived' : ''}`} key={space.id}>
-            <div className="sp-card__head" style={{ background: space.color, color: inkFor(space.color) }}>
+            <div className={inkFor(space.color) === '#fff' ? 'sp-card__head' : 'sp-card__head sp-card__head--light'} style={{ background: space.color, color: inkFor(space.color) }}>
               <b aria-hidden="true">{space.name.slice(0, 1).toUpperCase()}</b>
               {space.current ? <span className="sp-card__chip"><LineIcon name="check" size={13} />{t('spaces.here')}</span> : space.archived ? <span className="sp-card__chip">{t('spaces.archived')}</span> : null}
             </div>

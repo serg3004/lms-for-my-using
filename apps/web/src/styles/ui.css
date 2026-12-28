@@ -921,7 +921,7 @@
 }
 
 .ds-badge--warning {
-  color: var(--color-warning);
+  color: var(--color-warning-text);
   background: var(--color-warning-bg);
 }
 
