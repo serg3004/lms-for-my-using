@@ -464,6 +464,7 @@ model Organization {
   departmentMemberships      DepartmentMembership[]
   departmentManagers         DepartmentManager[]
   departmentTeamMembers      DepartmentTeamMember[]
+  attemptGrants              AssessmentAttemptGrant[]
   orgSyncSettings            OrgSyncSettings?
   reportingLines             ReportingLine[]
   positions                  Position[]
@@ -641,6 +642,7 @@ model User {
   departmentMemberships      DepartmentMembership[]
   departmentManagers         DepartmentManager[]
   departmentTeamMembers      DepartmentTeamMember[]
+  attemptGrants              AssessmentAttemptGrant[]
   reportingLinesAsEmployee   ReportingLine[]            @relation("ReportingLineEmployee")
   reportingLinesAsManager    ReportingLine[]            @relation("ReportingLineManager")
   notifications              Notification[]
@@ -1487,6 +1489,7 @@ model Assessment {
   standaloneTokenHash   String?                @map("standalone_token_hash")
   policy                Json?                  @map("policy")
   editorDraft           Json?                  @map("editor_draft")
+  attemptGrants                  AssessmentAttemptGrant[]
 
   @@unique([courseId, slug])
   @@index([organizationId, status])
@@ -3906,4 +3909,20 @@ model UndoEntry {
 
   @@index([createdAt])
   @@map("undo_entries")
+}
+
+/// Stage 28.10: one extra attempt of a test given to one person, above the limit of the test.
+model AssessmentAttemptGrant {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  assessmentId   String       @map("assessment_id") @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  grantedBy      String       @map("granted_by") @db.Uuid
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  assessment     Assessment   @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@index([organizationId, userId, assessmentId])
+  @@map("assessment_attempt_grants")
 }

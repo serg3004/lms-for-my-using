@@ -188,6 +188,13 @@ export class AssessmentAttemptsController {
     return this.attemptReport.report(z.guid().parse(attemptId), request.currentUser!);
   }
 
+  /** Stage 28.10: one more attempt for the person of this report; the same people who may open the report. */
+  @Post('attempts/:id/extra-attempt')
+  @Roles(...rolePolicies.assessmentsCreate)
+  grantExtraAttempt(@Param('id') attemptId: string, @Req() request: AuthenticatedRequest) {
+    return this.attemptReport.grantExtraAttempt(z.guid().parse(attemptId), request.currentUser!);
+  }
+
   @Get('attempts/:id/report/pdf')
   @Header('Cache-Control', 'private, no-store')
   @Roles(...rolePolicies.assessmentsCreate)

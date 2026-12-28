@@ -3,6 +3,7 @@ import { assessmentPresentationSchema, assessmentThemeSchema, type AssessmentThe
 import { randomUUID } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { extraAttempts } from '../../common/attempt-grants.js';
 import { frozenAssessmentQuestionSchema } from '../../common/assessment-frozen.js';
 import { documentWhere, refreshPublishedAssessmentExercises } from '../longreads/public.js';
 import { validateQuestionDefinition } from '../../common/assessment-question-definition.js';
@@ -97,6 +98,14 @@ export class AssessmentsService {
     }
 
     return assessment;
+  }
+
+  /** A learner sees the limit that applies to them: the limit of the test plus the extra attempts they were given. Authors see the test as it is. */
+  async getAssessmentFor(assessmentId: string, actor: { id: string; organizationId: string; roles: readonly string[] }) {
+    const assessment = await this.getAssessment(assessmentId, actor.organizationId);
+    if (!assessment.maxAttempts || actor.roles.includes('admin') || actor.roles.includes('instructor')) return assessment;
+    const extra = await extraAttempts(this.prisma, actor.organizationId, assessmentId, actor.id);
+    return { ...assessment, maxAttempts: assessment.maxAttempts + extra };
   }
 
   async createAssessment(input: CreateAssessmentInput, createdBy?: string) {

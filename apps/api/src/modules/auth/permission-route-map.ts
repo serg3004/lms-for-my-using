@@ -80,6 +80,7 @@ export const permissionRouteMap: Readonly<Record<string, readonly PermissionActi
   'AssessmentAttemptsController.getFeedbackReport': ['assessment.attempt.read'],
   'AssessmentAttemptsController.getAttemptReport': ['assessment.author'],
   'AssessmentAttemptsController.getAttemptReportPdf': ['assessment.author'],
+  'AssessmentAttemptsController.grantExtraAttempt': ['assessment.author'],
   'AssessmentsController.previewEditor': ['assessment.author'],
   'AssessmentsController.getAssessment': ['assessment.read'],
   'AssessmentsController.listAssessments': ['assessment.read'],

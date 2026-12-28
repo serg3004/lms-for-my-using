@@ -7747,6 +7747,9 @@
     }
   },
   "attemptReport": {
+    "grant": "再给一次机会",
+    "granted": "已额外给予该员工的次数：{{count}}",
+    "grantError": "无法增加次数，请重试。",
     "title": "作答报告",
     "back": "返回测验结果",
     "error": "未找到该报告，或您无权查看。",

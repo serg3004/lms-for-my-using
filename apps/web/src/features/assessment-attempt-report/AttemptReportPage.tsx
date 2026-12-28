@@ -18,6 +18,7 @@ export type AttemptReportData = {
   organization: { name: string };
   scoring: 'all_or_nothing' | 'partial';
   changedSince: boolean;
+  limit?: { maxAttempts: number; extraAttempts: number } | null;
   questions: {
     id: string; number: number; type: string; title: string; text: string | null; points: number; score: number;
     status: 'correct' | 'partial' | 'incorrect' | 'pending';
@@ -49,6 +50,8 @@ export function AttemptReport({ attemptId }: { attemptId: string }) {
   const label = (key: string, options?: Record<string, unknown>) => t(`attemptReport.${key}`, options);
   const [busy, setBusy] = useState(false);
   const [pdfError, setPdfError] = useState(false);
+  const [granted, setGranted] = useState<number | null>(null);
+  const [grantState, setGrantState] = useState<'idle' | 'busy' | 'error'>('idle');
   const error = label('error');
   const report = useAsyncData((signal) => apiRequest<AttemptReportData>(`/attempts/${encodeURIComponent(attemptId)}/report`, { signal }),
     [attemptId], { error, unauthenticated: error });
@@ -65,6 +68,17 @@ export function AttemptReport({ attemptId }: { attemptId: string }) {
       setPdfError(true);
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function grant() {
+    setGrantState('busy');
+    try {
+      const limit = await apiRequest<{ extraAttempts: number }>(`/attempts/${encodeURIComponent(attemptId)}/extra-attempt`, { method: 'POST' });
+      setGranted(limit.extraAttempts);
+      setGrantState('idle');
+    } catch {
+      setGrantState('error');
     }
   }
 
@@ -99,6 +113,9 @@ export function AttemptReport({ attemptId }: { attemptId: string }) {
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
           <button type="button" className="ds-button ds-button--primary" style={{ minHeight: 44 }} disabled={busy} onClick={() => void savePdf()}>{label('pdf')}</button>
           {pdfError && <span role="alert">{label('pdfError')}</span>}
+          {data.limit ? <button type="button" className="ds-button ds-button--secondary" style={{ minHeight: 44 }} disabled={grantState === 'busy'} onClick={() => void grant()}>{label('grant')}</button> : null}
+          {(granted ?? data.limit?.extraAttempts ?? 0) > 0 ? <span role="status">{label('granted', { count: granted ?? data.limit?.extraAttempts })}</span> : null}
+          {grantState === 'error' && <span role="alert">{label('grantError')}</span>}
         </div>
       </div>
     </Card>

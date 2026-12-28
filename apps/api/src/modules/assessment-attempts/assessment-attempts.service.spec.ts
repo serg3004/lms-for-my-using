@@ -558,6 +558,7 @@ describe('AssessmentAttemptsService timed assessments (startAttempt / late submi
         count: async () => 1,
         create,
       },
+      assessmentAttemptGrant: { count: async () => 0 },
       // The resume check and the limit run under the row lock (PR 584).
       $transaction: async (callback: (tx: unknown) => Promise<unknown>) => callback({ ...prismaRef.current, $queryRaw: async () => [{ id: assessmentId }] }),
     } as unknown as PrismaService;
@@ -566,6 +567,24 @@ describe('AssessmentAttemptsService timed assessments (startAttempt / late submi
 
     await expect(service.startAttempt(assessmentId, userId, organizationId)).rejects.toBeInstanceOf(BadRequestException);
     expect(create).not.toHaveBeenCalled();
+  });
+
+  it('starts another attempt when the person was given one above the limit', async () => {
+    const prismaRef: { current: unknown } = { current: null };
+    const prisma = {
+      assessmentPlacement: { findFirst: async () => ({ id: assessmentId, courseId }) },
+      assessment: { findFirst: async () => buildAssessment({ maxAttempts: 1 }) },
+      user: { findFirst: async () => ({ id: userId }) },
+      assessmentAttempt: { findFirst: async () => null, count: async () => 1 },
+      assessmentAttemptGrant: { count: async () => 1 },
+      assessmentQuestion: { findMany: async () => [] },
+      $transaction: async (callback: (tx: unknown) => Promise<unknown>) => callback({ ...(prismaRef.current as object), $queryRaw: async () => [{ id: assessmentId }] }),
+    } as unknown as PrismaService;
+    prismaRef.current = prisma;
+    const service = new AssessmentAttemptsService(prisma);
+
+    // The limit lets the start through; what stops this bare mock is the next step, reading the questions.
+    await expect(service.startAttempt(assessmentId, userId, organizationId)).rejects.toThrow('Assessment has no questions');
   });
 
   it('rejects submitting answers for a timed assessment that was never started', async () => {

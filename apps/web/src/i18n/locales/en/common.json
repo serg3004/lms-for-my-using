@@ -7747,6 +7747,9 @@
     }
   },
   "attemptReport": {
+    "grant": "Give one more attempt",
+    "granted": "Extra attempts given to this person: {{count}}",
+    "grantError": "The attempt could not be given. Try again.",
     "title": "Attempt report",
     "back": "Back to the test results",
     "error": "The report was not found or is not open to you.",

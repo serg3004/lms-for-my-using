@@ -6,7 +6,7 @@ export type Course = { id: string; organizationId: string; title: string; color?
 export type User = { id: string; email: string; name?: string | null; firstName?: string; lastName?: string };
 export type Assessment = { id: string; courseId: string; title: string; passingScore: number; status: string };
 export type Progress = { fieldLabel?: string; lesson?: { id: string; title: string } | null; longread?: LongreadCompletion; id: string; courseId: string; userId: string; status: string; score: number | null; completedAt: string | null };
-export type AssessmentResult = { id: string; assessmentId: string; userId: string; score: number; maxScore: number; percentage: number; passed: boolean; startedAt?: string | null; completedAt: string | null };
+export type AssessmentResult = { id: string; assessmentId: string; userId: string; score: number; maxScore: number; percentage: number; passed: boolean; startedAt?: string | null; completedAt: string | null; reportAvailable?: boolean };
 export type Assignment = { id: string; userId: string | null; courseId: string; status: string; dueAt: string | null };
 export type Certificate = CertificateSummary;
 

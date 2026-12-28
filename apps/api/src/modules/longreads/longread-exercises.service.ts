@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 import { submitExerciseSchema } from '@lms/shared/longread-exercises';
 import { assessmentAnswerSchema, type AssessmentAnswer } from '@lms/shared/assessment-question-types';
+import { raiseBlockLimits } from '../../common/attempt-grants.js';
 import { gradeAssessmentAnswers } from '../../common/assessment-grading.js';
 import { recordCompletedAssessment } from '../../common/assessment-recording.js';
 import { stableJson } from '../../common/stable-json.js';
@@ -70,7 +71,9 @@ export class LongreadExercisesService {
       if (!progress?.longreadRevision || progress.longreadRevision.number !== version || progress.lesson?.status !== 'published' || progress.lesson.deletedAt) throw new NotFoundException('Longread not found');
       revision = progress.longreadRevision; courseId = progress.courseId;
     }
-    return { courseId, revision, blocks: visibleExercises(revision.snapshot as unknown as SnapshotChapter[]) };
+    const blocks = visibleExercises(revision.snapshot as unknown as SnapshotChapter[]);
+    await raiseBlockLimits(tx, actor.organizationId, actor.id, blocks);
+    return { courseId, revision, blocks };
   }
 
   async states(place: ReadPlace, actor: CurrentUser, version: number) {

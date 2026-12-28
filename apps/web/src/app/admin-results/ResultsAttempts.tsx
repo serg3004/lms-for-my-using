@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 
 import { formatShortDate } from '../../shared/formatDate.js';
 import { LineIcon } from '../../shared/lineIcons.js';
@@ -56,7 +57,7 @@ function AttemptRow({ attempt, data, locale }: { attempt: AssessmentResult; data
   return (
     <tr>
       <td><ResultPerson link userId={attempt.userId} users={data.users} /></td>
-      <td className="rs-wide">{test?.title ?? '—'}{test ? <small>{t('admin.resultsView.passingScore', 'pass mark {{score}}%', { score: test.passingScore })}</small> : null}</td>
+      <td className="rs-wide">{test && attempt.reportAvailable ? <Link className="rs-report-link" to={`/admin/assessments/attempts/${encodeURIComponent(attempt.id)}`}>{test.title}</Link> : test?.title ?? '—'}{test ? <small>{t('admin.resultsView.passingScore', 'pass mark {{score}}%', { score: test.passingScore })}</small> : null}</td>
       <td className="rs-share"><ScoreBar tone={attempt.passed ? 'ok' : 'bad'} value={attempt.percentage} /></td>
       <td><span className={`as-badge as-badge--${attempt.passed ? 'done' : 'overdue'}`}>{attempt.passed ? t('admin.results.passed', 'Passed') : t('admin.results.failed', 'Failed')}</span></td>
       <td className="rs-wide">{minutes === null ? '—' : t('admin.resultsView.attempts.minutes', '{{count}} min', { count: minutes })}</td>

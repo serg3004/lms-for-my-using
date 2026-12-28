@@ -1,4 +1,5 @@
 import type { EffectiveAssessmentResult } from '@lms/shared/assessment-policy';
+import { extraAttempts, withExtraAttempts } from '../../common/attempt-grants.js';
 import { assessmentAttemptOrder, completedAssessmentAttempts, effectiveAssessmentResult, readAssessmentPolicy } from '../../common/assessment-policy.js';
 import { questionDefinitionSchema } from '@lms/shared/assessment-question-types';
 import { frozenAnswerQuestionSchema, longreadResultMetadataSchema, publicLongreadContext } from '../../common/assessment-frozen.js';
@@ -266,7 +267,8 @@ export class AssessmentResultsService {
     });
     const position = sequence.findIndex(({ id }) => id === attempt.id);
     return {
-      ...this.toAttemptResult(attempt, effective, history.length),
+      ...this.toAttemptResult(attempt, effective, history.length,
+        assessment.maxAttempts ? await extraAttempts(this.prisma, organizationId, attempt.assessmentId, attempt.userId) : 0),
       ...(position >= 0 ? { attemptNumber: position + 1, attemptsTotal: sequence.length } : {}),
     };
   }
@@ -442,9 +444,10 @@ export class AssessmentResultsService {
     return { ...attempt.assessment, ...frozen.data.question.assessment, ...frozen.data.resultSettings };
   }
 
-  private toAttemptResult(attempt: AttemptResultInput, effectiveResult?: EffectiveAssessmentResult, attemptsUsed = 0) {
+  private toAttemptResult(attempt: AttemptResultInput, effectiveResult?: EffectiveAssessmentResult, attemptsUsed = 0, extra = 0) {
     const context = longreadResultMetadataSchema.safeParse(attempt.longreadMetadata);
-    const assessment = this.resultAssessment(attempt);
+    const frozen = this.resultAssessment(attempt);
+    const assessment = { ...frozen, ...(frozen.maxAttempts === undefined ? {} : { maxAttempts: withExtraAttempts(frozen.maxAttempts, extra) }) };
     const policy = context.success || attempt.longreadRevisionId ? {} : readAssessmentPolicy(assessment.policy);
     const visibility = policy.answerVisibility ?? (assessment.showCorrectAnswers ? 'submitted' : 'never');
     const revealAll = visibility === 'submitted' || (visibility === 'last' && !!assessment.maxAttempts && attemptsUsed >= assessment.maxAttempts);
