@@ -76,7 +76,7 @@ function Content() {
   return (
     <div className="es-page">
       <AdminPageHeader eyebrow={t('spaces.eyebrow')} primary={data.isOwner ? <Button disabled={!data.canCreate} onClick={() => setModal({ kind: 'new' })} type="button"><LineIcon name="plus" size={16} /> {t('spaces.newButton')}</Button> : undefined} subtitle={t('spaces.subtitle')} title={t('spaces.title')} />
-      <p className="sp-info"><LineIcon name="key" size={16} />{data.isOwner ? t('spaces.ownerLine') : t('spaces.onlyYours')}</p>
+      <p className="sp-info"><LineIcon name="bot" size={16} />{data.isOwner ? t('spaces.ownerLine') : t('spaces.onlyYours')}</p>
       {notice ? <p className="rp-note rp-note--error" role="alert">{notice}</p> : null}
       <ul className="sp-grid">
         {data.spaces.map((space) => (

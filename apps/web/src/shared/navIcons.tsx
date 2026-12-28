@@ -136,7 +136,7 @@ const ICON_BY_HREF: Record<string, NavIconName> = {
   '/admin/notifications': 'bell',
   '/admin/escalation': 'bell',
   '/admin/workplaces': 'qr',
-  '/admin/spaces': 'cap',
+  '/admin/spaces': 'building',
   '/admin/geo-map': 'map',
   '/admin/positions': 'sitemap',
   '/admin/assignment-rules': 'sparkle',
