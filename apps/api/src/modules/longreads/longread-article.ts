@@ -29,7 +29,7 @@ export const ARTICLE_RULES: Readonly<Record<string, ArticleRule>> = {
   image: 'kept', attachments: 'kept', audio: 'kept', video: 'kept',
   section: 'flattened', columns: 'flattened', tabs: 'flattened', accordion: 'flattened',
   flashcards: 'described', timeline: 'described', markedimage: 'described', imagetext: 'described', dialogue: 'described', animation: 'described', character: 'described',
-  gallery: 'described', beforeafter: 'described', counters: 'described', stepsimage: 'described',
+  gallery: 'described', beforeafter: 'described', counters: 'described', stepsimage: 'described', chart: 'described', diagram: 'described', iconcards: 'described', panorama: 'described',
   linkpreview: 'described', embed: 'described', exercise: 'described', reaction: 'described',
   continue: 'dropped',
 };
@@ -65,6 +65,10 @@ const DESCRIBED: Record<string, (content: Record<string, unknown>) => ArticleSec
   flashcards: (content) => [list(false, asArray(content['cards']).map((card) => `${text(card['front'])} — ${text(card['back'])}`))],
   timeline: (content) => [list(true, asArray(content['events']).map((event) => `${text(event['label'])} — ${join(text(event['title']), text(event['text']))}`))],
   character: (content) => [para(text(content['alt']))],
+  chart: (content) => [...(text(content['title']) ? [para(text(content['title']))] : []), list(false, asArray(content['items']).map((item) => `${text(item['label'])} — ${String(item['value'])} ${text(content['unit'])}`.trim()))],
+  diagram: (content) => [list(true, asArray(content['items']).map((item) => join(text(item['title']), text(item['text']))))],
+  iconcards: (content) => [list(false, asArray(content['items']).map((item) => join(text(item['title']), text(item['text']))))],
+  panorama: (content) => [list(false, asArray(content['scenes']).map((scene) => join(text(scene['title']), asArray(scene['points']).map((point) => join(text(point['label']), text(point['text']))).join('; '))))],
   reaction: (content) => [para([content['question'], ...(Array.isArray(content['emojis']) ? content['emojis'] : [])].map(text).join(' '))],
 };
 

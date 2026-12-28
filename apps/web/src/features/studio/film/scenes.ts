@@ -15,7 +15,7 @@ const read = (value: unknown): string => {
   if (!value || typeof value !== 'object') return '';
   const node = value as Record<string, unknown>;
   if (Array.isArray(node.runs)) return node.runs.map((run) => String((run as { text?: unknown }).text ?? '')).join('');
-  return ['question', 'title', 'text', 'caption', 'alt', 'items', 'columns', 'blocks', 'rows', 'cells', 'content'].map((key) => read(node[key])).filter(Boolean).join('. ');
+  return ['question', 'title', 'text', 'caption', 'alt', 'items', 'label', 'scenes', 'points', 'columns', 'blocks', 'rows', 'cells', 'content'].map((key) => read(node[key])).filter(Boolean).join('. ');
 };
 
 /** What the voice says and the subtitles show for a block. */

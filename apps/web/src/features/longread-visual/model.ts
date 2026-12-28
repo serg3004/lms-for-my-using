@@ -9,23 +9,37 @@ export { parseVisualBlock };
 export const ICON_GLYPHS: Record<typeof MARKER_ICONS[number], string> = { info: 'i', warning: '!', check: '✓', star: '★', question: '?' };
 export const newId = () => crypto.randomUUID();
 
-/** `text(key, n)` gives the localised starter text, so a new block is valid (and saved) before the author types anything. */
-export function newVisualContent(type: VisualBlockType, text: (key: string, number: number) => string = (key, number) => `${key} ${number}`): Record<string, unknown> {
-  switch (type) {
-    case 'markedimage': return { fileId: null, alt: '', caption: '', markers: [] };
-    case 'imagetext': return { fileId: null, alt: '', title: '', body: '', items: [], position: 'center', textColor: 'light', shade: 40, height: 'medium' };
-    case 'timeline': return { orientation: 'vertical', events: [1, 2].map((n) => ({ id: newId(), label: text('eventLabel', n), title: text('eventTitle', n), text: '' })) };
-    case 'flashcards': return { perRow: 3, cards: [1, 2].map((n) => ({ id: newId(), front: text('front', n), back: text('back', n) })) };
-    case 'character': return { alt: text('hero', 1) };
-    case 'animation': return { kind: 'image', fileId: null, alt: '', decorative: false, caption: '', width: 100, align: 'center', loop: 'loop' };
-    case 'gallery': return { layout: 'grid', perRow: 3, items: [{ id: newId(), fileId: null, alt: '', decorative: false, caption: '' }] };
-    case 'beforeafter': return { before: { fileId: null, alt: '', label: '' }, after: { fileId: null, alt: '', label: '' }, caption: '', start: 50 };
-    case 'counters': return { items: [{ id: newId(), kind: 'number', value: 100, max: 100, decimals: 0, prefix: '', suffix: '', label: text('counterLabel', 1) }] };
-    case 'stepsimage': return { side: 'end', steps: [1, 2, 3].map((n) => ({ id: newId(), title: text('stepTitle', n), text: '', fileId: null, alt: '', decorative: false })) };
-    case 'reaction': return { question: text('reactionQuestion', 1), emojis: ['👍', '🔥', '🤔', '❤️'] };
-    case 'linkpreview': return { url: null, title: '', description: '', siteName: '', imageUrl: null };
-    case 'dialogue': { const a = newId(), b = newId(); return { stepByStep: true, characters: [{ id: a, name: text('character', 1), color: '#2563EB' }, { id: b, name: text('character', 2), color: '#B45309' }], lines: [{ id: newId(), characterId: a, text: text('line', 1) }, { id: newId(), characterId: b, text: text('line', 2) }] }; }
-  }
+type Starter = (key: string, number: number) => string;
+const numbered = <T,>(values: readonly T[], make: (value: T, number: number) => Record<string, unknown>) => values.map((value, index) => ({ id: newId(), ...make(value, index + 1) }));
+const noPicture = { fileId: null, alt: '' };
+
+/** The starting content of each block type, so a new block is valid (and saved) before the author types anything. */
+const STARTERS: Record<VisualBlockType, (text: Starter) => Record<string, unknown>> = {
+  markedimage: () => ({ ...noPicture, caption: '', markers: [] }),
+  imagetext: () => ({ ...noPicture, title: '', body: '', items: [], position: 'center', textColor: 'light', shade: 40, height: 'medium' }),
+  timeline: (text) => ({ orientation: 'vertical', events: numbered([1, 2], (_, n) => ({ label: text('eventLabel', n), title: text('eventTitle', n), text: '' })) }),
+  flashcards: (text) => ({ perRow: 3, cards: numbered([1, 2], (_, n) => ({ front: text('front', n), back: text('back', n) })) }),
+  character: (text) => ({ alt: text('hero', 1) }),
+  animation: () => ({ kind: 'image', ...noPicture, decorative: false, caption: '', width: 100, align: 'center', loop: 'loop' }),
+  gallery: () => ({ layout: 'grid', perRow: 3, items: [{ id: newId(), ...noPicture, decorative: false, caption: '' }] }),
+  beforeafter: () => ({ before: { ...noPicture, label: '' }, after: { ...noPicture, label: '' }, caption: '', start: 50 }),
+  counters: (text) => ({ items: [{ id: newId(), kind: 'number', value: 100, max: 100, decimals: 0, prefix: '', suffix: '', label: text('counterLabel', 1) }] }),
+  stepsimage: (text) => ({ side: 'end', steps: numbered([1, 2, 3], (_, n) => ({ title: text('stepTitle', n), text: '', ...noPicture, decorative: false })) }),
+  reaction: (text) => ({ question: text('reactionQuestion', 1), emojis: ['👍', '🔥', '🤔', '❤️'] }),
+  chart: (text) => ({ kind: 'bar', title: '', unit: '', items: numbered([40, 65, 90], (value, n) => ({ label: text('chartLabel', n), value })) }),
+  diagram: (text) => ({ kind: 'process', items: numbered([1, 2, 3], (_, n) => ({ title: text('stepTitle', n), text: '' })) }),
+  iconcards: (text) => ({ perRow: 3, items: numbered(['shield', 'clock', 'star'], (icon, n) => ({ icon, title: text('cardTitle', n), text: '' })) }),
+  panorama: (text) => ({ scenes: [{ id: newId(), title: text('sceneTitle', 1), ...noPicture, points: [] }], caption: '' }),
+  linkpreview: () => ({ url: null, title: '', description: '', siteName: '', imageUrl: null }),
+  dialogue: (text) => {
+    const a = newId(), b = newId();
+    return { stepByStep: true, characters: [{ id: a, name: text('character', 1), color: '#2563EB' }, { id: b, name: text('character', 2), color: '#B45309' }], lines: [{ id: newId(), characterId: a, text: text('line', 1) }, { id: newId(), characterId: b, text: text('line', 2) }] };
+  },
+};
+
+/** `text(key, n)` gives the localised starter text. */
+export function newVisualContent(type: VisualBlockType, text: Starter = (key, number) => `${key} ${number}`): Record<string, unknown> {
+  return STARTERS[type](text);
 }
 /** Positions of the editor lists: a copy with `index` moved by `delta` (unchanged at the ends). */
 export function moved<T>(items: T[], index: number, delta: number): T[] {

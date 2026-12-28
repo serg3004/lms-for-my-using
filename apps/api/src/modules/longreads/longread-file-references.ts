@@ -22,11 +22,10 @@ export async function checkLongreadFiles(db: Pick<Prisma.TransactionClient, 'cou
       if (content?.poster) reference((content.poster as { fileId?: unknown }).fileId, images);
     }
     if (item.type === 'embed' && !content?.source) missing = true;
-    if (item.type === 'image') { const content = item.content as { fileId?: string | null }; const id = normalizeFileId(content?.fileId); if (id) images.add(id); else missing = true; }
-    if (item.type === 'markedimage' || item.type === 'imagetext') { const id = normalizeFileId((content as { fileId?: string | null } | undefined)?.fileId); if (id) images.add(id); else missing = true; }
-    // PR 594: every picture of a gallery, both sides of «before and after» and each step that has its own picture is a file of this longread.
-    if (item.type === 'gallery') { const items = content?.items; if (Array.isArray(items)) items.forEach((entry) => { const id = normalizeFileId((entry as { fileId?: string | null })?.fileId); if (id) images.add(id); else missing = true; }); }
-    if (item.type === 'beforeafter') for (const side of ['before', 'after'] as const) { const id = normalizeFileId((content?.[side] as { fileId?: string | null } | undefined)?.fileId); if (id) images.add(id); else missing = true; }
+    if (item.type === 'image' || item.type === 'markedimage' || item.type === 'imagetext') reference(content?.fileId, images);
+    // PR 594 and stage 28.11: every picture of a gallery, both sides of «before and after» and every place of a 360° look is a file of this longread.
+    const pictures = item.type === 'gallery' ? content?.items : item.type === 'panorama' ? content?.scenes : item.type === 'beforeafter' ? [content?.before, content?.after] : null;
+    if (Array.isArray(pictures)) pictures.forEach((entry) => reference((entry as { fileId?: unknown } | undefined)?.fileId, images));
     if (item.type === 'stepsimage') { const steps = content?.steps; if (Array.isArray(steps)) steps.forEach((entry) => { const raw = (entry as { fileId?: string | null })?.fileId; if (raw) { const id = normalizeFileId(raw); if (id) images.add(id); else missing = true; } }); }
     if (item.type === 'linkpreview' && !(content as { url?: unknown } | undefined)?.url) missing = true;
     if (item.type === 'attachments') { const files = (item.content as { files?: { fileId: string }[] })?.files; if (!Array.isArray(files) || !files.length) missing = true; if (Array.isArray(files)) files.forEach((file) => { const id = normalizeFileId(file?.fileId); if (id) attachments.add(id); else missing = true; }); }

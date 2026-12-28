@@ -77,7 +77,7 @@ export function LongreadEditorPage() {
   const body = state.status === 'loaded'
     ? <Editor key={`${id}-${state.data.draft.revision}`} initial={state.data.draft} title={state.data.title} target={state.data.target} info={state.data.info} base={instructor ? '/instructor' : '/admin'} back={state.data.back} reload={() => void reload()} />
     : <PageState variant={state.status === 'loading' ? 'loading' : 'error'} message={state.status === 'loading' ? t('longread.loading') : state.message} action={state.status !== 'loading' && <button type="button" onClick={() => void reload()}>{t('longread.retry')}</button>} />;
-  return instructor ? <InstructorPageLayout>{body}</InstructorPageLayout> : <AdminPageLayout brandLabel={t('admin.navLink')} sidebarLabel={t('admin.sidebarLabel')} navItems={entity ? [] : [{ label: t('admin.lessons.title'), href: '/admin/lessons', isCurrent: true }]}>{body}</AdminPageLayout>;
+  return instructor ? <InstructorPageLayout>{body}</InstructorPageLayout> : <AdminPageLayout brandLabel={t('admin.navLink')} sidebarLabel={t('admin.sidebarLabel')} navItems={entity ? [] : [{ label: t('shell.entry.longread'), href: '/admin/lessons', isCurrent: true }]}>{body}</AdminPageLayout>;
 }
 
 function Editor({ initial, title, target, info: initialInfo, base, back, reload }: { initial: LongreadDraft; title: string; target: string; info: LongreadInfo | null; base: string; back: string; reload: () => void }) {

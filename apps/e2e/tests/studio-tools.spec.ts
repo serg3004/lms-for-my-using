@@ -2,6 +2,8 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { expect, request as playwrightRequest, test, type Page } from '@playwright/test';
 
 import { loginAsDemoAdmin } from '../fixtures/admin-login.js';
+import { longreadFileServer, mediaId } from '../fixtures/longread-files.js';
+import { longreadReaderServer } from '../fixtures/longread-reader.js';
 
 const API = 'http://127.0.0.1:3000/api/v1';
 
@@ -166,6 +168,105 @@ test('a reader presses a reaction and it is kept', async ({ page }) => {
   const scan = await new AxeBuilder({ page }).include('.lv-reaction').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations.map(({ id }) => id)).toEqual([]);
   await page.screenshot({ path: 'test-results/reaction.png' });
+});
+
+/** Stage 28.11, part 2: a chart, a diagram, cards with icons and a 360° look are put into a longread, published and read. */
+test('a reader sees the chart, the diagram and the cards of a published longread', async ({ page }) => {
+  test.setTimeout(150_000);
+  const id = await ownLongread(Date.now());
+  await loginAsDemoAdmin(page);
+  await page.goto(`/admin/longreads/${id}`);
+  page.setDefaultTimeout(20_000);
+  for (const name of ['Диаграмма', 'Схема', 'Карточки со значками']) {
+    await page.getByRole('button', { name: 'Добавить блок' }).first().click();
+    await page.getByRole('dialog').getByRole('button', { name, exact: true }).first().click();
+  }
+  await expect(page.getByText('Сохранено', { exact: true })).toBeVisible({ timeout: 30_000 });
+  await page.screenshot({ path: 'test-results/graphics-editor.png', fullPage: true });
+  await page.getByRole('button', { name: 'Опубликовать версию' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /Опубликовать/ }).click();
+  await expect(page.getByRole('dialog')).toBeHidden({ timeout: 30_000 });
+
+  await page.goto(`/learn/longreads/${id}`);
+  await expect(page.locator('.lg-chart')).toBeVisible();
+  await expect(page.locator('.lg-diagram')).toBeVisible();
+  await expect(page.locator('.lg-cards')).toBeVisible();
+  const scan = await new AxeBuilder({ page }).include('.lg-chart').include('.lg-diagram').include('.lg-cards').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
+  await page.screenshot({ path: 'test-results/graphics-reader.png', fullPage: true });
+  await page.setViewportSize({ width: 375, height: 800 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  await page.screenshot({ path: 'test-results/graphics-phone.png', fullPage: true });
+});
+
+/** A photo of a place for the tests: coloured walls every quarter of the turn. */
+async function wallsPhoto(page: Page) {
+  const data = await page.evaluate(() => {
+    const canvas = document.createElement('canvas'); canvas.width = 1440; canvas.height = 720;
+    const pen = canvas.getContext('2d')!;
+    ['#2563eb', '#16a34a', '#d97706', '#9333ea'].forEach((colour, index) => { pen.fillStyle = colour; pen.fillRect(index * 360, 0, 360, 720); pen.fillStyle = '#fff'; pen.font = '80px sans-serif'; pen.fillText(`Стена ${index + 1}`, index * 360 + 60, 380); });
+    return canvas.toDataURL('image/png').split(',')[1]!;
+  });
+  return Buffer.from(data, 'base64');
+}
+
+/** Which wall is seen in the middle of the view: the nearest of the four colours (a screenshot shifts them a little). */
+async function middle(page: Page, selector: string) {
+  const shot = (await page.locator(selector).screenshot()).toString('base64');
+  return page.evaluate(async (data) => {
+    const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode();
+    const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height;
+    const pen = canvas.getContext('2d')!; pen.drawImage(image, 0, 0);
+    const [red, green, blue] = pen.getImageData(Math.floor(image.width / 2) + 8, Math.floor(image.height * 0.2), 1, 1).data;
+    const walls = { blue: [37, 99, 235], green: [22, 163, 74], orange: [217, 119, 6], violet: [147, 51, 234] };
+    const far = ([r, g, b]: number[]) => Math.hypot(red! - r!, green! - g!, blue! - b!);
+    return Object.entries(walls).sort((left, right) => far(left[1]) - far(right[1]))[0]![0];
+  }, shot);
+}
+
+/* The file storage is synthetic here, as in longread-files.spec.ts: this job runs without one. */
+test('a reader looks around a 360° photo, turns it and opens a point', async ({ page }) => {
+  const scene = { id: mediaId(30), title: 'Склад', fileId: mediaId(2), alt: 'Комната с цветными стенами', points: [{ id: mediaId(31), yaw: 0, pitch: 0, label: 'Огнетушитель', text: 'Проверьте давление', target: null }] };
+  const files = longreadFileServer(), server = longreadReaderServer();
+  server.draft.chapters[0]!.blocks = [{ id: mediaId(12), type: 'panorama', schemaVersion: 1, known: true, title: null, hidden: false, content: { scenes: [scene], caption: '' } }];
+  await server.attach(page, { beforeNavigate: async () => {
+    await files.install(page);
+    let walls: Buffer | null = null;
+    await page.route(`**/mock-longread-files/${mediaId(2)}.png`, async (route) => { walls ??= await wallsPhoto(page); await route.fulfill({ contentType: 'image/png', body: walls }); });
+  } });
+  const view = page.locator('.lg-pano__view');
+  await expect(view.locator('canvas')).toBeVisible();
+  // Straight ahead is the middle of the photo, where the third wall (orange) begins; turned left it is the green one.
+  await expect.poll(() => middle(page, '.lg-pano__view')).toBe('orange');
+  await page.getByRole('button', { name: 'Влево' }).click();
+  await page.getByRole('button', { name: 'Влево' }).click();
+  await expect.poll(() => middle(page, '.lg-pano__view')).toBe('green');
+  await view.focus(); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
+  await view.getByRole('button', { name: '● Огнетушитель' }).click();
+  await expect(page.locator('.lg-pano__panel')).toContainText('Проверьте давление');
+  const scan = await new AxeBuilder({ page }).include('.lg-pano').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
+  await page.screenshot({ path: 'test-results/panorama-reader.png' });
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.reload();
+  await expect(view.locator('canvas')).toBeVisible();
+  await view.scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  await page.screenshot({ path: 'test-results/panorama-phone.png' });
+});
+
+test('an author adds a 360° photo and puts a point on it', async ({ page }) => {
+  const files = longreadFileServer(), server = await files.editor(page, { empty: true });
+  // A longread opened through a course says what it is at the top, not «Задание».
+  await expect(page.getByRole('heading', { level: 1, name: 'Лонгрид', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Добавить блок' }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Обзор на фото 360°', exact: true }).first().click();
+  await page.getByLabel('Загрузить или заменить изображение').last().setInputFiles({ name: 'room.png', mimeType: 'image/png', buffer: await wallsPhoto(page) });
+  await expect.poll(() => files.uploaded.length).toBe(1);
+  await page.getByLabel('Альтернативный текст', { exact: true }).last().fill('Комната с цветными стенами');
+  await page.getByRole('button', { name: 'Добавить точку' }).click();
+  await expect.poll(() => JSON.stringify(server.snapshot().chapters[0]!.blocks.at(-1)!.content)).toContain('"points":[{');
+  await page.screenshot({ path: 'test-results/panorama-editor.png', fullPage: true });
 });
 
 /** Stage 28.11, part 1б: the level and badges of a person open from the studio. */
