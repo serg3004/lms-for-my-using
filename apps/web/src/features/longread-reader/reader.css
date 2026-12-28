@@ -42,6 +42,10 @@
     text-align: start;
   }
 
+  /* A word of a chapter title is never cut: the status goes to the next line instead. */
+  .lr-reading-chapters .ds-button { flex-wrap: wrap; }
+  .lr-reading-chapters bdi { max-inline-size: 100%; overflow-wrap: break-word; }
+
   .lr-reading-chapters button:disabled { opacity: 1; }
 
   .lr-reading-chapters button[aria-current] {
@@ -145,6 +149,7 @@
     .lr-reader-banner { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-block-size: 150px; padding: 26px var(--lr-pad); background: linear-gradient(120deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 72%, #6d3fe0)); color: var(--color-on-primary, #fff); }
     .lr-print-article .lr-reader-banner [data-chapter-title] { margin: 0; color: inherit; font-size: calc(clamp(1.5rem, 3.5cqi, 2.1rem) * var(--lr-reading-zoom, 1)); }
     .lr-reader-banner .lr-reader-eyebrow { margin: 0; color: inherit; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .lr-print-article:not(.lr-wide) > .lr-reader-banner { margin-block-end: 22px; }
   }
 }
 /* PR 593: search, bookmarks, notes and highlights */
