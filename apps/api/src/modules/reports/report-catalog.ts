@@ -111,6 +111,26 @@ const TEMPLATES: Template[] = [
       })));
     },
   },
+  // Stage 28.10: the marks of presence («Проверено» on a scanned badge) of the whole organization in one list.
+  {
+    id: 'mrk', area: 'area_people', title: 't_mrk', description: 'd_mrk',
+    columns: (lang) => cols(lang, [['time'], ['fullName'], ['department'], ['markedBy']]),
+    async rows(context) {
+      const marks = await context.prisma.auditLog.findMany({
+        where: {
+          organizationId: context.organizationId, targetType: 'user', action: 'user.card_checked',
+          ...(context.userIds ? { targetId: { in: context.userIds } } : {}), ...range(context, 'createdAt'),
+        },
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], take: TAKE,
+        select: { createdAt: true, targetId: true, actorId: true },
+      });
+      const persons = await people(context, marks.flatMap((mark) => [mark.targetId, mark.actorId].filter((id): id is string => id !== null)));
+      return cut(marks.map((mark) => ({
+        time: moment(mark.createdAt), fullName: personName(persons.get(mark.targetId ?? '')),
+        department: persons.get(mark.targetId ?? '')?.department ?? MISSING, markedBy: personName(persons.get(mark.actorId ?? '')),
+      })));
+    },
+  },
   {
     id: 'crs', area: 'area_learning', title: 't_crs', description: 'd_crs',
     columns: (lang) => progressColumns('courses', lang),
