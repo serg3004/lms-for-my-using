@@ -43,7 +43,7 @@ export class LongreadTemplatesService {
       builtIn: BUILT_IN_TEMPLATES.map((template) => {
         const content = builtInContent(template, language);
         const { name, description } = template.words[language];
-        return { id: builtInId(template), name, description, accent: template.accent, icon: template.icon, chapterCount: content.chapters.length, ...templateOutline(content) };
+        return { id: builtInId(template), name, description, accent: template.accent, icon: template.icon, art: template.art, chapterCount: content.chapters.length, ...templateOutline(content) };
       }),
       organization: own.flatMap((row) => {
         let outline: ReturnType<typeof templateOutline>;

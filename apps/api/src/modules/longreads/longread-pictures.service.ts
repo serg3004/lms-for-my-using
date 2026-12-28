@@ -6,7 +6,7 @@ import { isLongreadImage, UploadService } from '../upload/public.js';
 import { documentWhere, type DocRef } from './longread-document-ref.js';
 
 /** The newest pictures shown in the common library. */
-export const LIBRARY_PAGE = 60;
+const LIBRARY_PAGE = 60;
 
 /**
  * The pictures shared by the longreads of an organization: the list of those a person may take into another longread, and the

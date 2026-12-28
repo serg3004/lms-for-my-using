@@ -390,3 +390,31 @@ test('an author turns and crops a picture without leaving the editor', async ({ 
   await expect.poll(() => (server.snapshot().chapters[0]!.blocks[0]!.content as { fileId?: string }).fileId).toBe(files.uploaded[0]);
   expect((files.batches[0] as { fileName: string }[])[0]!.fileName).toBe('equipment-crop.png');
 });
+
+test('an author starts a longread from a ready-made template with pictures and visual blocks', async ({ page }) => {
+  test.setTimeout(150_000);
+  await loginAsDemoAdmin(page);
+  await page.goto('/admin/longreads');
+  page.setDefaultTimeout(20_000);
+  await page.getByRole('tab', { name: 'Шаблоны' }).click();
+  await expect(page.getByRole('row', { name: /Информационная безопасность/ })).toBeVisible();
+  await page.screenshot({ path: 'test-results/templates-tab.png', fullPage: true });
+  await page.getByRole('row', { name: /Онбординг/ }).getByRole('button').first().click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Название').fill(`Шаблон ${Date.now()}`);
+  await expect(dialog.getByRole('radio', { name: /Онбординг/ })).toBeChecked();
+  await page.screenshot({ path: 'test-results/templates-dialog.png' });
+  await dialog.getByRole('button', { name: /Создать и открыть/ }).click();
+  await expect(page).toHaveURL(/\/admin\/longreads\/[0-9a-f-]{36}$/);
+  const id = page.url().split('/').pop()!;
+  await page.getByRole('button', { name: 'Опубликовать версию' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /Опубликовать/ }).click();
+  await expect(page.getByRole('dialog')).toBeHidden({ timeout: 30_000 });
+  await page.goto(`/learn/longreads/${id}`);
+  await expect(page.getByText('Приветствие нового коллеги').or(page.getByRole('img', { name: 'Приветствие нового коллеги' }))).toBeVisible();
+  const scan = await new AxeBuilder({ page }).include('.lr-chapter-body').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
+  await page.screenshot({ path: 'test-results/template-reader.png', fullPage: true });
+  await page.setViewportSize({ width: 375, height: 800 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+});

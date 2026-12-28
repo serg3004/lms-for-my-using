@@ -7,6 +7,7 @@ import type { EmbedSource } from '@lms/shared/longread-media';
 import type { LongreadImageMotion, LongreadLinkPreview } from '@lms/shared/longread-visual';
 import type { LongreadMark, LongreadMarkInput } from '@lms/shared/longread-progress';
 import type { LongreadBlockSettings, LongreadPublishWarning, LongreadTheme } from '@lms/shared/longread-theme';
+import type { ArtworkId } from '@lms/shared/longread-visual';
 
 export type LongreadBlock = {
   id: string; type: string; schemaVersion: number; known: boolean;
@@ -64,7 +65,7 @@ export const createLongread = (title: string, folderId?: string | null, template
 export type TemplateLanguage = 'ru' | 'en' | 'kk' | 'zh';
 type TemplateOutline = { id: string; name: string; description: string | null; chapterCount: number; chapterTitles: string[]; preview: string };
 export type LongreadTemplates = {
-  builtIn: (TemplateOutline & { accent: string; icon: string })[];
+  builtIn: (TemplateOutline & { accent: string; icon: string; art?: ArtworkId })[];
   organization: (TemplateOutline & { createdAt: string; canDelete: boolean })[];
 };
 export const listLongreadTemplates = (language: TemplateLanguage, signal?: AbortSignal) => apiRequest<LongreadTemplates>(`/longreads/templates?${new URLSearchParams({ language })}`, { signal });

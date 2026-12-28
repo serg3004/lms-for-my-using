@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Page, type Route } from '@playwright/test';
 import { longreadEditorServer, longreadFixture, longreadLessonId } from './longread-editor.js';
 import { longreadReaderServer } from './longread-reader.js';
 import type { LongreadDraft, LongreadFile } from '../../web/src/shared/api/longreads.js';
@@ -13,6 +13,11 @@ export function mediaDraft(): LongreadDraft {
     { id: mediaId(10), type: 'image', schemaVersion: 1, known: true, title: null, hidden: false, content: mediaImage(mediaId(2)) },
     { id: mediaId(11), type: 'attachments', schemaVersion: 1, known: true, title: null, hidden: false, content: { files: [{ fileId: mediaId(3), label: 'Инструкция по безопасности.pdf' }] } },
   ]; return draft;
+}
+/** A picture's content: reading gives its bytes (the editor crops them), anything else is the upload that makes it ready. */
+function fileContent(route: Route, file: LongreadFile, uploaded: string[]) {
+  if (route.request().method() === 'GET') return route.fulfill({ contentType: 'image/png', headers: { 'content-disposition': `inline; filename="${file.fileName}"` }, body: readFileSync(new URL('./assets/longread-safety.png', import.meta.url)) });
+  uploaded.push(file.id); file.scanStatus = 'available'; return route.fulfill({ json: file });
 }
 export function longreadFileServer() {
   const records = new Map<string, LongreadFile>([
@@ -37,8 +42,7 @@ export function longreadFileServer() {
       const [id, operation, uploadId, finish] = path.slice(1).split('/'), file = records.get(id!);
       if (!file) return route.fulfill({ status: 404, json: { message: 'No file' } });
       if (!operation) return route.fulfill({ json: file });
-      if (operation === 'content' && method === 'GET') return route.fulfill({ contentType: 'image/png', headers: { 'content-disposition': `inline; filename="${file.fileName}"` }, body: readFileSync(new URL('./assets/longread-safety.png', import.meta.url)) });
-      if (operation === 'content') { uploaded.push(file.id); file.scanStatus = 'available'; return route.fulfill({ json: file }); }
+      if (operation === 'content') return fileContent(route, file, uploaded);
       if (operation === 'multipart') {
         if (method === 'DELETE') return route.fulfill({ json: { aborted: true } });
         if (uploadId && finish === 'complete') { uploaded.push(file.id); file.scanStatus = 'available'; return route.fulfill({ json: file }); }

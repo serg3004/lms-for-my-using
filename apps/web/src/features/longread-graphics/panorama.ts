@@ -2,7 +2,7 @@
  * The look around a 360° photo. The photo is drawn on a 2D canvas in thin columns, as if it stood on a cylinder around the
  * viewer: no library and no reading of pixels, so a picture from the file storage is drawn as it is.
  */
-export const MAX_PITCH = 45;
+const MAX_PITCH = 45;
 const BAND = 15;
 const RADIAN = Math.PI / 180;
 
@@ -11,7 +11,7 @@ export type View = { yaw: number; pitch: number; width: number; height: number }
 export const wrap = (degrees: number) => ((((degrees + 180) % 360) + 360) % 360) - 180;
 export const tilt = (pitch: number) => Math.min(MAX_PITCH, Math.max(-MAX_PITCH, pitch));
 /** The distance of the eye in screen pixels: a natural angle of view on a wide screen and on a phone. */
-export const focal = (view: View) => Math.max(view.width * 0.5, view.height * 0.8);
+const focal = (view: View) => Math.max(view.width * 0.5, view.height * 0.8);
 
 /** The screen row of an elevation at a column whose distance from the eye is known. */
 const row = (view: View, distance: number, elevation: number) => view.height / 2 - distance * (Math.tan(elevation * RADIAN) - Math.tan(view.pitch * RADIAN));

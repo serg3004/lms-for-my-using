@@ -1,4 +1,5 @@
 import { accentReadable } from '@lms/shared/longread-theme';
+import { accessibilityWarnings, checkPublishable } from './longread-publish-check.js';
 import { collectFileIds } from '../upload/public.js';
 import { BUILT_IN_TEMPLATES, builtInContent, builtInId, findBuiltIn } from './longread-templates.builtin.js';
 import { readTemplateContent, sanitizeChapters, sanitizeSettings, templateOutline, TEMPLATE_LANGUAGES, withFreshIds } from './longread-template-content.js';
@@ -11,8 +12,8 @@ const source = (blocks: { type: string; content: unknown }[]) => [{
 }];
 
 describe('built-in longread templates (PR 598)', () => {
-  it('has the four templates of the plan, each in all four languages', () => {
-    expect(BUILT_IN_TEMPLATES.map((template) => template.id)).toEqual(['instruction', 'regulation', 'onboarding', 'case']);
+  it('has eight templates, each in all four languages', () => {
+    expect(BUILT_IN_TEMPLATES.map((template) => template.id)).toEqual(['instruction', 'regulation', 'onboarding', 'case', 'fire', 'service', 'product', 'security']);
     for (const template of BUILT_IN_TEMPLATES) {
       for (const language of TEMPLATE_LANGUAGES) {
         const words = template.words[language];
@@ -25,10 +26,39 @@ describe('built-in longread templates (PR 598)', () => {
   it.each(BUILT_IN_TEMPLATES.flatMap((template) => TEMPLATE_LANGUAGES.map((language) => [template.id, language] as const)))('%s in %s passes the block rules and holds no file', (id, language) => {
     const template = BUILT_IN_TEMPLATES.find((item) => item.id === id)!;
     const content = builtInContent(template, language);
-    expect(readTemplateContent(content).chapters).toHaveLength(4);
+    expect(readTemplateContent(content).chapters).toHaveLength(5);
     expect(collectFileIds(content).size).toBe(0);
     expect(accentReadable(template.accent)).toBe(true);
     expect(templateOutline(content).preview).not.toBe('');
+  });
+
+  it.each(BUILT_IN_TEMPLATES.map((template) => template.id))('%s has pictures and visual blocks, not only words and lists', (id) => {
+    const content = builtInContent(BUILT_IN_TEMPLATES.find((item) => item.id === id)!, 'ru');
+    const types = content.chapters.flatMap((chapter) => chapter.blocks.map((block) => block.type));
+    expect(types).toContain('artwork');
+    expect(new Set(types).size).toBeGreaterThanOrEqual(8);
+  });
+
+  it.each(BUILT_IN_TEMPLATES.map((template) => template.id))('%s can be published as it is, with no accessibility warning', (id) => {
+    const content = builtInContent(BUILT_IN_TEMPLATES.find((item) => item.id === id)!, 'kk');
+    const chapters = content.chapters.map((chapter, index) => ({ ...chapter, anchor: `c${index}`, background: null }));
+    expect(checkPublishable(chapters as never, content.settings)).toEqual([]);
+    expect(accessibilityWarnings(chapters as never)).toEqual([]);
+  });
+
+  it('lays every template out in its own way', () => {
+    const shapes = BUILT_IN_TEMPLATES.map((template) => builtInContent(template, 'ru').chapters.map((chapter) => chapter.blocks.map((block) => block.type).join()).join('|'));
+    expect(new Set(shapes).size).toBe(BUILT_IN_TEMPLATES.length);
+  });
+
+  it('gives a new longread ids of its own and keeps the speakers of a dialogue', () => {
+    let counter = 0;
+    const make = () => `55555555-5555-4555-8555-${String(counter += 1).padStart(12, '0')}`;
+    const content = builtInContent(BUILT_IN_TEMPLATES[2]!, 'ru');
+    const copy = withFreshIds(content.chapters, make);
+    const dialogue = copy.flatMap((chapter) => chapter.blocks).find((block) => block.type === 'dialogue')!.content as { characters: { id: string }[]; lines: { characterId: string }[] };
+    expect(dialogue.characters.every((character) => character.id.startsWith('55555555'))).toBe(true);
+    expect(dialogue.lines.every((line) => dialogue.characters.some((character) => character.id === line.characterId))).toBe(true);
   });
 
   it('finds a ready-made template only by its builtin id', () => {
