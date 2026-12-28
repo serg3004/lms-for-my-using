@@ -33,6 +33,25 @@
     "guest": "通过链接"
   },
   "studio": {
+    "film": {
+      "open": "长文视频",
+      "about": "长文将变成短片：共 {{count}} 个场景。内容块依次出现，语音朗读文本，下方显示字幕。",
+      "voice": "语音朗读",
+      "noVoice": "此浏览器不支持朗读",
+      "subtitles": "字幕",
+      "speed": "速度",
+      "slow": "慢",
+      "usual": "正常",
+      "fast": "快",
+      "watch": "观看",
+      "back": "上一步",
+      "next": "下一步",
+      "pause": "暂停",
+      "play": "继续",
+      "scene": "第 {{number}} 个场景，共 {{total}} 个",
+      "progress": "播放进度",
+      "end": "感谢阅读！"
+    },
     "auto": {
       "open": "自动生成",
       "hint": "将根据这篇长文生成草稿。发布前请检查措辞。",

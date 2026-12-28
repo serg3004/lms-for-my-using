@@ -33,6 +33,25 @@
     "guest": "by link"
   },
   "studio": {
+    "film": {
+      "open": "Video from the longread",
+      "about": "The longread becomes a short film: {{count}} scenes. Blocks appear one by one, a voice reads the text, subtitles are below.",
+      "voice": "Read aloud",
+      "noVoice": "This browser cannot read aloud",
+      "subtitles": "Subtitles",
+      "speed": "Speed",
+      "slow": "Slow",
+      "usual": "Normal",
+      "fast": "Fast",
+      "watch": "Watch",
+      "back": "Back",
+      "next": "Next",
+      "pause": "Pause",
+      "play": "Continue",
+      "scene": "Scene {{number}} of {{total}}",
+      "progress": "Film progress",
+      "end": "Thank you for reading!"
+    },
     "auto": {
       "open": "Auto build",
       "hint": "A draft is built from this longread. Check the wording before publishing.",

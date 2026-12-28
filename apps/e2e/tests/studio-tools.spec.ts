@@ -80,3 +80,64 @@ test('the studio editors take templates, give a copy, find actions and put emoji
   await page.getByRole('button', { name: 'Экспорт' }).click();
   expect(((await source.inputValue()).match(/"type":/g) ?? []).length).toBeGreaterThanOrEqual(6);
 });
+
+/** A longread of the test's own, with the longread feature switched on for the demo organization. */
+async function ownLongread(stamp: number) {
+  const api = await playwrightRequest.newContext();
+  const credentials = { organizationId: 'demo-company', email: 'admin@demo.com', password: 'Demo1234!' };
+  let login = await api.post(`${API}/auth/login`, { data: credentials });
+  for (let attempt = 0; attempt < 5 && login.status() === 429; attempt += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 15_000));
+    login = await api.post(`${API}/auth/login`, { data: credentials });
+  }
+  const session = ((await login.json()).data ?? await login.json()) as { accessToken: string; user: { organizationId: string } };
+  const { PrismaClient } = await import('@prisma/client');
+  const prisma = new PrismaClient();
+  try { await prisma.organization.update({ where: { id: session.user.organizationId }, data: { longreadEnabled: true } }); } finally { await prisma.$disconnect(); }
+  const created = await api.post(`${API}/longreads`, { headers: { Authorization: `Bearer ${session.accessToken}` }, data: { title: `E2E фильм ${stamp}` } });
+  expect(created.ok(), await created.text()).toBeTruthy();
+  const { id } = ((await created.json()).data ?? await created.json()) as { id: string };
+  await api.dispose();
+  return id;
+}
+
+/** Stage 28.11, part 1б: the head of a longread takes a template, plays it as a video and builds a checklist. */
+test('a longread takes a template, plays as a video and becomes a checklist', async ({ page }) => {
+  test.setTimeout(150_000);
+  const id = await ownLongread(Date.now());
+  // A scene fades in; with reduced motion the accessibility scan sees its final colours.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await loginAsDemoAdmin(page);
+  await page.goto(`/admin/longreads/${id}`);
+
+  await page.getByRole('button', { name: 'Шаблоны', exact: true }).click();
+  await page.getByRole('tabpanel').getByRole('button', { name: 'Правила безопасности' }).click();
+
+  // The head buttons fit a phone.
+  await page.setViewportSize({ width: 375, height: 700 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  await page.setViewportSize({ width: 1280, height: 720 });
+
+  await page.getByRole('button', { name: 'Видео из лонгрида' }).click();
+  const film = page.getByRole('dialog', { name: 'Видео из лонгрида' });
+  await accessible(page);
+  await film.getByRole('checkbox', { name: 'Озвучка голосом' }).uncheck();
+  await film.getByRole('button', { name: 'Смотреть' }).click();
+  await expect(film.getByRole('status')).toContainText('Сцена 1 из');
+  await film.getByRole('button', { name: 'Дальше' }).click();
+  await film.getByRole('button', { name: 'Дальше' }).click();
+  await film.getByRole('button', { name: 'Пауза' }).click();
+  await expect(film.getByRole('status')).toContainText('Сцена 3 из');
+  await accessible(page);
+  await page.setViewportSize({ width: 375, height: 700 });
+  expect(await film.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await film.getByRole('button', { name: 'Закрыть' }).click();
+  await expect(film).toBeHidden();
+
+  await page.getByRole('button', { name: 'Авто-сборка' }).click();
+  const auto = page.getByRole('dialog', { name: 'Авто-сборка' });
+  await accessible(page);
+  await auto.getByRole('button', { name: /Собрать чек-лист/ }).click();
+  await expect(page).toHaveURL(/\/admin\/checklists\?checklistId=/);
+});
