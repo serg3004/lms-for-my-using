@@ -101,7 +101,9 @@
   },
   "certForm": {
     "more": "More actions",
-    "title": "Certificate form",
+    "window": "Certificate form",
+    "title": "Heading",
+    "titlePh": "CERTIFICATE OF COMPLETION",
     "hint": "Leave a field empty to keep the standard text in the person's language. The form applies to every certificate, including those already issued.",
     "preview": "Download a sample",
     "lead": "Line before the name",

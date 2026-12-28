@@ -55,7 +55,7 @@ export function CertificateFormWindow({ onClose }: { onClose: () => void }) {
     <WindowFrame
       onClose={onClose}
       open
-      title={t('certForm.title')}
+      title={t('certForm.window')}
       wide
       footer={<>
         <Button type="button" variant="text" disabled={busy || !design} onClick={() => void preview()}>{t('certForm.preview')}</Button>

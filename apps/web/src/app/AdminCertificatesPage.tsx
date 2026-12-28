@@ -53,7 +53,7 @@ export function AdminCertificatesPage() {
           subtitle={t('learn.certs.subtitle')}
           primary={when(rights.remind, <Button variant="secondary" type="button" onClick={() => void actions.remindAll()}><LineIcon name="bell" size={16} />{t('learn.certs.remindAll')}</Button>)}
           more={{ label: t('certForm.more'), children: <>
-            {isAdmin ? <button onClick={() => setFormOpen(true)} role="menuitem" type="button">{t('certForm.title')}</button> : null}
+            {isAdmin ? <button onClick={() => setFormOpen(true)} role="menuitem" type="button">{t('certForm.window')}</button> : null}
             <a href="/verify" role="menuitem">{t('certCheck.title')}</a>
           </> }}
         />
