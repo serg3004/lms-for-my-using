@@ -8,6 +8,15 @@ import { Button, Card } from '../../shared/ui.js';
 type Props = { courseId: string; strictOrder: boolean; certValidMonths: number | null; selfEnrollment: boolean };
 type Save = { status: 'idle' } | { status: 'saving' } | { status: 'saved' } | { status: 'error'; message: string };
 
+function Condition({ checked, label, onChange }: { checked: boolean; label: string; onChange: (checked: boolean) => void }) {
+  return (
+    <label style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '0 0 12px' }}>
+      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+      <span>{label}</span>
+    </label>
+  );
+}
+
 /** Stage 27.6: the conditions of a course: courses to pass first, the strict order of lessons, how long a certificate stays valid; stage 28.10: self-enrollment. */
 export function CourseConditions({ courseId, strictOrder, certValidMonths, selfEnrollment }: Props) {
   const { t } = useTranslation();
@@ -58,14 +67,8 @@ export function CourseConditions({ courseId, strictOrder, certValidMonths, selfE
             </label>)}
           </div>}
       </fieldset>
-      <label style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '0 0 12px' }}>
-        <input type="checkbox" checked={strict} onChange={(event) => setStrict(event.target.checked)} />
-        <span>{t('admin.courseConditions.strict', 'Lessons open one after another')}</span>
-      </label>
-      <label style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '0 0 12px' }}>
-        <input type="checkbox" checked={selfEnroll} onChange={(event) => setSelfEnroll(event.target.checked)} />
-        <span>{t('admin.courseConditions.selfEnrollment', 'Learners can enroll themselves')}</span>
-      </label>
+      <Condition checked={strict} label={t('admin.courseConditions.strict', 'Lessons open one after another')} onChange={setStrict} />
+      <Condition checked={selfEnroll} label={t('admin.courseConditions.selfEnrollment', 'Learners can enroll themselves')} onChange={setSelfEnroll} />
       <label style={{ display: 'grid', gap: 4, margin: '0 0 12px' }}>
         <span>{t('admin.courseConditions.months', 'Certificate is valid for, months')}</span>
         <input aria-invalid={monthsInvalid} inputMode="numeric" max={120} min={1} placeholder={t('admin.courseConditions.unlimited', 'No limit')} style={{ maxWidth: 160 }} type="number" value={months} onChange={(event) => setMonths(event.target.value)} />

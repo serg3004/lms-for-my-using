@@ -88,3 +88,8 @@ export class CertificateFormService {
     };
   }
 }
+
+/** For the certificate service, which only needs the finished PDF in the organization's form. */
+export function renderWithForm(prisma: PrismaService, certificate: Parameters<CertificateFormService['render']>[0]) {
+  return new CertificateFormService(prisma).render(certificate);
+}

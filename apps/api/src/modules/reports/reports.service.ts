@@ -72,8 +72,7 @@ export class ReportsService {
         ...baseWhere,
         status: 'assigned' as const,
         dueAt: { lt: new Date() },
-        ...this.teamScope.assignment(actor),
-        AND: [expectedAssignee],
+        ...this.teamScope.assignment(actor), AND: [expectedAssignee],
       };
     }
 

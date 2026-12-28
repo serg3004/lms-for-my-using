@@ -35,6 +35,28 @@ function formatDuration(minutes: number | null, h: string, m: string, none: stri
   return `${hrs} ${h} ${mins} ${m}`;
 }
 
+/** «Continue», the list of lessons and the way back. */
+function CourseActions({ closed, continueHref, courseId }: { closed: boolean; continueHref: string; courseId: string }) {
+  const { t } = useTranslation();
+  return (
+        <div className="ds-card lcd-actions" style={{ padding: '24px' }}>
+          {closed ? <span aria-disabled="true" className="learner-btn learner-btn--primary" style={{ opacity: 0.5, cursor: 'not-allowed' }}>{t('courseDetail.continueLearning')}</span>
+            : <a className="learner-btn learner-btn--primary" href={continueHref}>
+              {t('courseDetail.continueLearning')}
+            </a>}
+          <a
+            className="learner-btn learner-btn--secondary"
+            href={`/learn/courses/${encodeURIComponent(courseId)}/lessons`}
+          >
+            {t('lessons.navLink')}
+          </a>
+          <a className="learner-btn learner-btn--secondary" href="/learn/courses">
+            {t('courseDetail.backToCourses')}
+          </a>
+        </div>
+  );
+}
+
 export function LearnerCourseDetailPage({ courseId }: { courseId: string }) {
   const { t } = useTranslation();
   const { currentUser } = useSession();
@@ -233,21 +255,7 @@ export function LearnerCourseDetailPage({ courseId }: { courseId: string }) {
 
           <CourseRatingCard courseId={courseId} />
 
-          <div className="ds-card lcd-actions" style={{ padding: '24px' }}>
-            {closed ? <span aria-disabled="true" className="learner-btn learner-btn--primary" style={{ opacity: 0.5, cursor: 'not-allowed' }}>{t('courseDetail.continueLearning')}</span>
-              : <a className="learner-btn learner-btn--primary" href={continueHref}>
-                {t('courseDetail.continueLearning')}
-              </a>}
-            <a
-              className="learner-btn learner-btn--secondary"
-              href={`/learn/courses/${encodeURIComponent(courseId)}/lessons`}
-            >
-              {t('lessons.navLink')}
-            </a>
-            <a className="learner-btn learner-btn--secondary" href="/learn/courses">
-              {t('courseDetail.backToCourses')}
-            </a>
-          </div>
+          <CourseActions closed={closed} continueHref={continueHref} courseId={courseId} />
         </aside>
       </div>
     </div>

@@ -9,9 +9,29 @@ import { SkipLink } from '../shared/ui.js';
 
 type State = { step: 'idle' } | { step: 'busy' } | { step: 'error'; tooMany: boolean } | { step: 'done'; answer: CertificateCheck };
 
+/** What the check found: the facts printed on the certificate and whether it still holds. */
+function CertificateAnswer({ answer }: { answer: CertificateCheck }) {
+  const { t, i18n } = useTranslation();
+  if (!answer.found) return <p role="status"><b>{t('certCheck.notFound')}</b></p>;
+  const date = (value: string) => formatShortDate(value, i18n.language);
+  const facts: [string, string][] = [
+    [t('certCheck.holder'), answer.holder], [t('certCheck.course'), answer.course], [t('certCheck.organization'), answer.organization],
+    [t('certCheck.issuedAt'), date(answer.issuedAt)], [t('certCheck.validUntil'), answer.validUntil ? date(answer.validUntil) : t('certCheck.forever')],
+    [t('certCheck.number'), answer.code],
+  ];
+  return (
+    <div role="status">
+      <p><span className={`as-badge as-badge--${answer.status === 'valid' ? 'done' : 'overdue'}`}>{t(`certCheck.status.${answer.status}`)}</span></p>
+      <dl style={{ display: 'grid', gap: 8, margin: 0 }}>
+        {facts.map(([name, value]) => <div key={name} style={{ overflowWrap: 'anywhere' }}><dt style={{ color: 'var(--color-text-muted)', fontSize: 13 }}>{name}</dt><dd style={{ margin: 0, fontWeight: 600 }}>{value}</dd></div>)}
+      </dl>
+    </div>
+  );
+}
+
 /** Stage 28.10: `/verify`, open to anyone: is the certificate with this number real, whose is it and is it still valid. */
 export function VerifyCertificatePage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { code: fromAddress } = useParams();
   const navigate = useNavigate();
   const [code, setCode] = useState(fromAddress ?? '');
@@ -37,13 +57,6 @@ export function VerifyCertificatePage() {
     else navigate(`/verify/${encodeURIComponent(value)}`);
   }
 
-  const answer = state.step === 'done' ? state.answer : null;
-  const date = (value: string) => formatShortDate(value, i18n.language);
-  const facts: [string, string][] = answer?.found ? [
-    [t('certCheck.holder'), answer.holder], [t('certCheck.course'), answer.course], [t('certCheck.organization'), answer.organization],
-    [t('certCheck.issuedAt'), date(answer.issuedAt)], [t('certCheck.validUntil'), answer.validUntil ? date(answer.validUntil) : t('certCheck.forever')],
-    [t('certCheck.number'), answer.code],
-  ] : [];
   return (
     <>
       <SkipLink label={t('a11y.skipToContent')} />
@@ -65,15 +78,7 @@ export function VerifyCertificatePage() {
             </form>
             {state.step === 'busy' ? <p role="status">{t('learn.loading')}</p> : null}
             {state.step === 'error' ? <p className="admin-form__error" role="alert">{t(state.tooMany ? 'certCheck.tooMany' : 'certCheck.error')}</p> : null}
-            {answer && !answer.found ? <p role="status"><b>{t('certCheck.notFound')}</b></p> : null}
-            {answer?.found ? (
-              <div role="status">
-                <p><span className={`as-badge as-badge--${answer.status === 'valid' ? 'done' : 'overdue'}`}>{t(`certCheck.status.${answer.status}`)}</span></p>
-                <dl style={{ display: 'grid', gap: 8, margin: 0 }}>
-                  {facts.map(([name, value]) => <div key={name} style={{ overflowWrap: 'anywhere' }}><dt style={{ color: 'var(--color-text-muted)', fontSize: 13 }}>{name}</dt><dd style={{ margin: 0, fontWeight: 600 }}>{value}</dd></div>)}
-                </dl>
-              </div>
-            ) : null}
+            {state.step === 'done' ? <CertificateAnswer answer={state.answer} /> : null}
           </div>
         </section>
       </main>

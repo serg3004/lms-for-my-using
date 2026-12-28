@@ -44,6 +44,12 @@ function Segments<T extends string>({ label, values, current, name, onPick }: { 
 }
 
 /** A small copy of the app that follows the draft: menu, button, card and link in the chosen colours. */
+/** Whether white letters on the chosen colour are readable. */
+function ContrastNote({ ratio, text }: { ratio: number; text: string }) {
+  const readable = ratio >= 4.5;
+  return <p className={`rp-note lk-contrast rp-note--${readable ? 'ok' : 'error'}`} role="status"><LineIcon name={readable ? 'check' : 'alert'} size={16} /><span>{text}</span></p>;
+}
+
 function Preview({ settings }: { settings: ThemeSettings }) {
   const { t } = useTranslation();
   const look = resolved(settings);
@@ -218,7 +224,7 @@ export function AdminThemeSettingsPage() {
                       <input aria-label={t('look.hexLabel')} id="look-hex" maxLength={7} onChange={(event) => { const value = event.target.value; setHexText(value); if (isHexColor(value)) { patch({ colorPrimary: value.toLowerCase(), colorPrimaryHover: darken(value, 0.12) }); } else patch({ colorPrimary: value }); }} style={{ maxWidth: 140 }} value={hexText} />
                     </div>
                   </div>
-                  <p className={`rp-note lk-contrast rp-note--${ratio >= 4.5 ? 'ok' : 'error'}`} role="status">{ratio >= 4.5 ? <LineIcon name="check" size={16} /> : <LineIcon name="alert" size={16} />}<span>{isHexColor(draft.colorPrimary) ? contrastText : t('look.hexInvalid')}</span></p>
+                  <ContrastNote ratio={ratio} text={isHexColor(draft.colorPrimary) ? contrastText : t('look.hexInvalid')} />
                 </SettingsCard>
                 <SettingsCard title={t('look.viewTitle')}>
                   <Segments current={draft.colorMode ?? 'system'} label={t('look.defaultTheme')} name={(value) => t(`look.mode.${value}`)} onPick={(colorMode) => patch({ colorMode })} values={LOOK_COLOR_MODES} />

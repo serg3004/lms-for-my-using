@@ -8,6 +8,16 @@ import { PasswordInput } from './PasswordInput.js';
 import { useSession } from './session.js';
 import { apiRequest, ApiClientError } from './apiClient.js';
 
+/** Stage 28.10: how long the present password still works; null when the organization sets no term. Read again after a change. */
+function usePasswordDaysLeft(wanted: boolean, user: unknown, changes: unknown) {
+  const [daysLeft, setDaysLeft] = useState<number | null>(null);
+  useEffect(() => {
+    if (!wanted || !user) return;
+    apiRequest<{ daysLeft: number | null }>('/auth/password-expiry').then((answer) => setDaysLeft(answer?.daysLeft ?? null)).catch(() => setDaysLeft(null));
+  }, [wanted, user, changes]);
+  return daysLeft;
+}
+
 /** PR 488: a user changes their own password; the rules come from the organization's policy and are checked by the server. */
 export function ChangePasswordForm({ className = 'learner-profile__card', onChanged, showTerm = false }: { className?: string; onChanged?: () => void; showTerm?: boolean }) {
   const { t } = useTranslation();
@@ -18,13 +28,7 @@ export function ChangePasswordForm({ className = 'learner-profile__card', onChan
   const [confirmation, setConfirmation] = useState('');
   const [problems, setProblems] = useState<string[]>([]);
   const [state, setState] = useState<'idle' | 'saving' | 'done'>('idle');
-  /** Stage 28.10: how long the present password still works; null when the organization sets no term. */
-  const [daysLeft, setDaysLeft] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (!showTerm || !currentUser) return;
-    apiRequest<{ daysLeft: number | null }>('/auth/password-expiry').then((answer) => setDaysLeft(answer?.daysLeft ?? null)).catch(() => setDaysLeft(null));
-  }, [showTerm, currentUser, state]);
+  const daysLeft = usePasswordDaysLeft(showTerm, currentUser, state);
 
   useEffect(() => {
     if (!currentUser) return;

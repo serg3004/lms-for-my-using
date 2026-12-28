@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Optional, Param, Patch, Post, Put, Query, Req, Res, UnauthorizedException, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Optional, Param, Patch, Post, Put, Req, Res, UnauthorizedException, UseInterceptors } from '@nestjs/common';
 
 import {
   AuthHeaders,
@@ -15,6 +15,7 @@ import { AuthService } from './auth.service.js';
 import { RightChangesInterceptor } from './right-changes.interceptor.js';
 import { refreshReuse } from '../../common/observability/metrics.js';
 import { AuthenticatedAccess, PublicAccess } from './roles.js';
+import { clientContext, sessionAnswer } from './session-answer.js';
 import {
   EmployeeLoginInput,
   LoginInput,
@@ -23,7 +24,6 @@ import {
   identityActivationSchema,
   activationQrSchema,
   loginSchema,
-  googleLoginSchema,
   badgeLoginSchema,
   badgePinSchema,
   qrCodeSchema,
@@ -65,32 +65,14 @@ export class AuthController {
     // Stage 27.19: with the second step on there is no session yet, only a challenge that the code completes.
     if ('twoFactor' in result) return result;
 
-    return this.sessionAnswer(result, response);
-  }
-
-  private sessionAnswer(result: { accessToken: string; refreshToken: string; tokenType: string; user: unknown }, response: AuthCookieResponse) {
-    const csrfToken = createCsrfToken();
-
-    setAuthCookies(response, result.accessToken, csrfToken, result.refreshToken);
-
-    return {
-      accessToken: result.accessToken,
-      tokenType: result.tokenType,
-      user: result.user,
-      csrfToken,
-    };
-  }
-
-  private context(request: AuthRequest) {
-    const userAgent = request.headers['user-agent'];
-    return { userAgent: typeof userAgent === 'string' ? userAgent : undefined, ip: request.ip };
+    return sessionAnswer(result, response);
   }
 
   @Post('login/2fa')
   @PublicAccess()
   async loginWithCode(@Body() body: unknown, @Req() request: AuthRequest, @Res({ passthrough: true }) response: AuthCookieResponse) {
     const input = twoFactorLoginSchema.parse(body);
-    return this.sessionAnswer(await this.authService.loginWithCode(input.challengeToken, input.code, this.context(request)), response);
+    return sessionAnswer(await this.authService.loginWithCode(input.challengeToken, input.code, clientContext(request)), response);
   }
 
   @Post('login/2fa/setup')
@@ -103,8 +85,8 @@ export class AuthController {
   @PublicAccess()
   async twoFactorSetupFinish(@Body() body: unknown, @Req() request: AuthRequest, @Res({ passthrough: true }) response: AuthCookieResponse) {
     const input = twoFactorLoginSchema.parse(body);
-    const result = await this.authService.twoFactorSetupFinish(input.challengeToken, input.code, this.context(request));
-    return { ...this.sessionAnswer(result, response), recoveryCodes: result.recoveryCodes };
+    const result = await this.authService.twoFactorSetupFinish(input.challengeToken, input.code, clientContext(request));
+    return { ...sessionAnswer(result, response), recoveryCodes: result.recoveryCodes };
   }
 
   @Get('me/two-factor')
@@ -191,21 +173,6 @@ export class AuthController {
   }
 
   /** PR 506: a scan of the badge, then the PIN. The answer is "a PIN is needed", a kiosk session, or one refusal for everything else. */
-  /** Stage 28.10: what the sign-in page needs to show «Sign in with Google». */
-  @Get('google')
-  @PublicAccess()
-  googleClient(@Query('organization') organization: unknown) {
-    return this.authService.googleClient(typeof organization === 'string' ? organization.slice(0, 200) : '');
-  }
-
-  @Post('google/login')
-  @PublicAccess()
-  async googleLogin(@Body() body: unknown, @Req() request: AuthRequest, @Res({ passthrough: true }) response: AuthCookieResponse) {
-    const result = await this.authService.googleLogin(googleLoginSchema.parse(body), this.context(request));
-    if ('twoFactor' in result) return result;
-    return this.sessionAnswer(result, response);
-  }
-
   @Post('badge/login')
   @PublicAccess()
   async badgeLogin(@Body() body: unknown, @Req() request: AuthRequest, @Res({ passthrough: true }) response: AuthCookieResponse) {
@@ -395,8 +362,8 @@ export class AuthController {
     const accessToken = resolveAccessToken(request.headers);
     assertValidCsrf(request.headers, request.method, accessToken.source);
     const user = await this.authService.getCurrentUser(accessToken.token);
-    const result = await this.authService.switchOrganization(user, switchOrganizationSchema.parse(body).organizationId, this.context(request));
-    return this.sessionAnswer(result, response);
+    const result = await this.authService.switchOrganization(user, switchOrganizationSchema.parse(body).organizationId, clientContext(request));
+    return sessionAnswer(result, response);
   }
 
   @Patch('me/preferences')

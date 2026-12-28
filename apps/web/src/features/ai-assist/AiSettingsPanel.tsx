@@ -22,6 +22,41 @@ function Spark({ days, label }: { days: AiUsage['days']; label: string }) {
   return <svg aria-label={label} className="ai-spark" preserveAspectRatio="none" role="img" viewBox="0 0 100 30"><polygon fill="var(--color-primary)" opacity="0.12" points={`0,30 ${points} 100,30`} /><polyline fill="none" points={points} stroke="var(--color-primary)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" vectorEffect="non-scaling-stroke" /></svg>;
 }
 
+/** The helper as it is saved now, to try it before the staff sees it. */
+function TrialChat({ dirty, name }: { dirty: boolean; name: string }) {
+  const { t } = useTranslation();
+  return (
+    <AdminCard>
+      {dirty ? <p className="rp-note" role="note">{t('aiPage.chatSaveFirst')}</p> : null}
+      <ChatPanel
+        head={(chat) => (
+          <div className="ai-chat-head">
+            <span aria-hidden="true" className="ai-chat-head__icon"><LineIcon name="bot" size={18} /></span>
+            <div><h2>{name}</h2><small>{t('aiPage.chatNote')}</small></div>
+            <button aria-label={t('aiPage.chatClear')} className="lk-pick" disabled={chat.turns.length === 0} onClick={chat.clear} title={t('aiPage.chatClear')} type="button"><LineIcon name="refresh" size={16} /></button>
+          </div>
+        )}
+        intro={t('aiPage.chatGreeting', { name })}
+        name={name}
+        suggestions={[0, 1, 2, 3].map((index) => t(`aiPage.suggestion.${index}`))}
+      />
+    </AdminCard>
+  );
+}
+
+function UsageCard({ usage }: { usage: AiUsage }) {
+  const { t } = useTranslation();
+  return (
+    <SettingsCard subtitle={t('aiPage.usageNote')} title={t('aiPage.usageTitle')}>
+      <div className="ai-usage">
+        <p><b>{usage.days.reduce((sum, day) => sum + day.count, 0)}</b><small>{t('aiPage.usageTotal')}</small></p>
+        <Spark days={usage.days} label={t('aiPage.usageChart')} />
+      </div>
+      <p className="rp-muted">{t('ai.usageMonth', { used: usage.month.used, limit: usage.month.limit })}</p>
+    </SettingsCard>
+  );
+}
+
 /** Stage 27.20: the AI screen: switch, helper settings, abilities, sources, access and limits, instruction, agreement, trial chat and usage. */
 export function AiSettingsPanel() {
   const { t, i18n } = useTranslation();
@@ -175,30 +210,8 @@ export function AiSettingsPanel() {
           </SettingsCard>
         </div>
         <div className="pp-col pp-sticky">
-          <AdminCard>
-            {dirty ? <p className="rp-note" role="note">{t('aiPage.chatSaveFirst')}</p> : null}
-            <ChatPanel
-              head={(chat) => (
-                <div className="ai-chat-head">
-                  <span aria-hidden="true" className="ai-chat-head__icon"><LineIcon name="bot" size={18} /></span>
-                  <div><h2>{name}</h2><small>{t('aiPage.chatNote')}</small></div>
-                  <button aria-label={t('aiPage.chatClear')} className="lk-pick" disabled={chat.turns.length === 0} onClick={chat.clear} title={t('aiPage.chatClear')} type="button"><LineIcon name="refresh" size={16} /></button>
-                </div>
-              )}
-              intro={t('aiPage.chatGreeting', { name })}
-              name={name}
-              suggestions={[0, 1, 2, 3].map((index) => t(`aiPage.suggestion.${index}`))}
-            />
-          </AdminCard>
-          {usage ? (
-            <SettingsCard subtitle={t('aiPage.usageNote')} title={t('aiPage.usageTitle')}>
-              <div className="ai-usage">
-                <p><b>{usage.days.reduce((sum, day) => sum + day.count, 0)}</b><small>{t('aiPage.usageTotal')}</small></p>
-                <Spark days={usage.days} label={t('aiPage.usageChart')} />
-              </div>
-              <p className="rp-muted">{t('ai.usageMonth', { used: usage.month.used, limit: usage.month.limit })}</p>
-            </SettingsCard>
-          ) : null}
+          <TrialChat dirty={dirty} name={name} />
+          {usage ? <UsageCard usage={usage} /> : null}
         </div>
       </div>
       {usage ? (

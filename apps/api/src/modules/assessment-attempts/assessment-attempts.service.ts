@@ -1,11 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { extraAttempts } from '../../common/attempt-grants.js';
 import { publicQuestionDefinition } from '../../common/assessment-question-definition.js';
 import type { Prisma } from '@prisma/client';
 import { assessmentAnswerSchema, draftAssessmentAnswerSchema, questionDefinitionSchema, type AssessmentAnswer } from '@lms/shared/assessment-question-types';
 import { requiresLockedAnswers, type AssessmentPolicy } from '@lms/shared/assessment-policy';
 import { z } from 'zod';
-import { assertAssessmentWindow, assessmentAttemptOrder, completedAssessmentAttempts, effectiveAssessmentResult, readAssessmentPolicy } from '../../common/assessment-policy.js';
+import { assertAssessmentWindow, assessmentAttemptOrder, completedAssessmentAttempts, effectiveAssessmentResult, readAssessmentPolicy, limitReached } from '../../common/assessment-policy.js';
 import { publicAnswerKey } from '../../common/assessment-answer-key.js';
 import { seededShuffle } from '../../common/seeded-shuffle.js';
 import { frozenAssessmentQuestionSchema, publicAttemptContext } from '../../common/assessment-frozen.js';
@@ -408,15 +407,10 @@ export class AssessmentAttemptsService {
     return this.loadAssessmentForAttempt(assessmentId, organizationId, tx);
   }
 
-  /** The limit of the test plus the extra attempts given to this person; the grants are read only when the limit itself is used up. */
-  private async limitReached(db: Prisma.TransactionClient, used: number, maxAttempts: number, who: { organizationId: string; assessmentId: string; userId: string }) {
-    return used >= maxAttempts && used >= maxAttempts + await extraAttempts(db, who.organizationId, who.assessmentId, who.userId);
-  }
-
   private async ensureAttemptAllowed(db: Prisma.TransactionClient, scope: { organizationId: string; assessmentId: string; userId: string; placementId: string | null; longreadRevisionId: null },
     maxAttempts: number | null, policy: AssessmentPolicy) {
     const completed = { ...completedAssessmentAttempts(scope), status: { in: ['completed', 'pending_review'] as ('completed' | 'pending_review')[] } };
-    if (maxAttempts && await this.limitReached(db, await db.assessmentAttempt.count({ where: completed }), maxAttempts, scope)) {
+    if (maxAttempts && await limitReached(db, await db.assessmentAttempt.count({ where: completed }), maxAttempts, scope)) {
       throw new BadRequestException('Assessment attempts limit reached');
     }
     if (policy.cooldownHours) {
@@ -703,7 +697,7 @@ export class AssessmentAttemptsService {
       },
     });
 
-    if (await this.limitReached(db, attemptsCount, maxAttempts, { organizationId, assessmentId, userId })) {
+    if (await limitReached(db, attemptsCount, maxAttempts, { organizationId, assessmentId, userId })) {
       throw new BadRequestException('Assessment attempts limit reached');
     }
   }

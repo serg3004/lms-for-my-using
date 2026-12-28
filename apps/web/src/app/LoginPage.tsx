@@ -1,5 +1,5 @@
 import { useOptionalSession } from '../shared/session.js';
-import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from 'react';
+import { ChangeEvent, FormEvent, useState, type Dispatch, type SetStateAction } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -9,13 +9,11 @@ import { hasValidationErrors, validateRequiredFields, type FormValidationErrors 
 import { LoginLanguageMenu } from '../shared/LoginLanguageMenu.js';
 import { SkipLink } from '../shared/ui.js';
 import { AuthorshipNote } from '../shared/AuthorshipNote.js';
-import { qrSvg } from '../features/admin-checklists/publicQr.js';
 import { startPageStyle, useStartPageBackground } from '../shared/startPages.js';
 import { isTwoFactorChallenge, type TwoFactorChallenge } from '../shared/api/security.js';
-import { googleLogin } from '../shared/api/googleLogin.js';
 import { GoogleSignInButton } from '../features/google-login/GoogleSignInButton.js';
-import { takeGoogleReturn } from '../features/google-login/googleRedirect.js';
-import { ApiClientError } from '../shared/apiClient.js';
+import { OrganizationQr } from './OrganizationQr.js';
+import { useGoogleReturn } from '../features/google-login/useGoogleReturn.js';
 import { LoginTwoFactorStep } from '../features/two-factor/LoginTwoFactorStep.js';
 
 type LoginFormState = {
@@ -37,34 +35,6 @@ type LoginLocationState = {
 };
 
 const REMEMBERED_LOGIN_KEY = 'lms-remembered-login';
-const ORGANIZATION_KEY = /^[\p{L}\p{N}._-]{1,100}$/u;
-
-/** The link of the organization QR: `/login?org=<id or short name>&method=number`. */
-export function loginLinkFor(origin: string, organization: string) {
-  return `${origin}/login?org=${encodeURIComponent(organization.trim())}&method=number`;
-}
-
-function OrganizationQr({ organization, t }: { organization: string; t: (key: string) => string }) {
-  const trimmed = organization.trim();
-  // An organization id or short name is letters, digits, dots, dashes and underscores: anything else makes no link.
-  const link = ORGANIZATION_KEY.test(trimmed) ? loginLinkFor(window.location.origin, trimmed) : '';
-  const image = useMemo(() => (link ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrSvg(link))}` : null), [link]);
-  return (
-    <div className="login-qr">
-      <p>{t('startPages.orgQr.hint')}</p>
-      {image ? (
-        <>
-          <img alt={t('startPages.orgQr.imageLabel')} src={image} />
-          <a className="login-form__forgot" href={link}>{t('startPages.orgQr.openLink')}</a>
-          <p>{t('startPages.orgQr.note')}</p>
-        </>
-      ) : (
-        <p role="status">{t('startPages.orgQr.needOrganization')}</p>
-      )}
-    </div>
-  );
-}
-
 function getRememberedLogin(): Pick<LoginFormState, 'organizationId' | 'email'> | null {
   try {
     const storedValue = localStorage.getItem(REMEMBERED_LOGIN_KEY);
@@ -94,6 +64,8 @@ function getInitialLoginFormState(search: string): LoginFormState {
     lastName: '',
   };
 }
+
+export { loginLinkFor } from './OrganizationQr.js';
 
 export function getLoginRedirectPath(locationState: unknown, user?: { roles: string[]; inspector?: unknown }) {
   // PR 507: an outside inspector has only the employee card.
@@ -129,6 +101,20 @@ export function getLoginRedirectPath(locationState: unknown, user?: { roles: str
   return '/learn';
 }
 
+/** Typing into a field takes its error away. */
+function fieldUpdater(setFormState: Dispatch<SetStateAction<LoginFormState>>, setValidationErrors: Dispatch<SetStateAction<FormValidationErrors<LoginFormField>>>) {
+  return (field: LoginFormField) => (event: ChangeEvent<HTMLInputElement>) => {
+    setFormState((currentFormState) => ({ ...currentFormState, [field]: event.target.value }));
+    setValidationErrors((currentErrors) => {
+      if (!currentErrors[field]) return currentErrors;
+
+      const nextErrors = { ...currentErrors };
+      delete nextErrors[field];
+      return nextErrors;
+    });
+  };
+}
+
 export function LoginPage() {
   const { t } = useTranslation();
   const location = useLocation();
@@ -155,41 +141,17 @@ export function LoginPage() {
   const [byQr, setByQr] = useState(false);
   const background = useStartPageBackground('login', formState.organizationId);
 
-  const updateField =
-    (field: LoginFormField) =>
-    (event: ChangeEvent<HTMLInputElement>) => {
-      setFormState((currentFormState) => ({
-        ...currentFormState,
-        [field]: event.target.value,
-      }));
-      setValidationErrors((currentErrors) => {
-        if (!currentErrors[field]) return currentErrors;
-
-        const nextErrors = { ...currentErrors };
-        delete nextErrors[field];
-        return nextErrors;
-      });
-    };
+  const updateField = fieldUpdater(setFormState, setValidationErrors);
 
   const active = (method: 'email' | 'number' | 'qr') => (method === 'qr' ? byQr : method === 'number' ? byNumber && !byQr : !byNumber && !byQr);
 
-  // Stage 28.10: the way back from Google. The token is taken from the address once, so a second run finds nothing.
-  useEffect(() => {
-    const back = takeGoogleReturn();
-    if (!back) return;
-    setFormState((current) => ({ ...current, organizationId: back.organizationId }));
-    setIsSubmitting(true);
-    googleLogin(back)
-      .then((result) => {
-        if (isTwoFactorChallenge(result)) { setChallenge(result); return; }
-        setIsLoggedIn(true);
-        finishSignIn(result.user);
-      })
-      .catch((error: unknown) => setErrorMessage(error instanceof ApiClientError && error.details[0]?.code === 'AUTH_PASSWORD_FIRST' ? t('googleLogin.passwordFirst')
-        : error instanceof ApiClientError && error.status === 401 ? t('googleLogin.noAccount') : getLoginErrorMessage(error, t)))
-      .finally(() => setIsSubmitting(false));
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the page is opened from Google
-  }, []);
+  useGoogleReturn({
+    onStart: (organizationId) => { setFormState((current) => ({ ...current, organizationId })); setIsSubmitting(true); },
+    onChallenge: setChallenge,
+    onSignedIn: (user) => { setIsLoggedIn(true); finishSignIn(user); },
+    onError: setErrorMessage,
+    onEnd: () => setIsSubmitting(false),
+  });
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

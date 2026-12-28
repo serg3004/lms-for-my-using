@@ -5,8 +5,27 @@ import { answerLessonQuestion, getCourseFeedback, type CourseFeedback } from '..
 import { formatShortDate } from '../../shared/formatDate.js';
 import { Button, Card } from '../../shared/ui.js';
 
+const quiet = { margin: 0, fontSize: 13, color: 'var(--color-text-muted)' } as const;
+const box = { border: '1px solid var(--color-border)', borderRadius: 12, padding: 12, display: 'grid', gap: 6, overflowWrap: 'anywhere' } as const;
+
+function RatingList({ ratings }: { ratings: CourseFeedback['ratings'] }) {
+  const { t, i18n } = useTranslation();
+  if (ratings.length === 0) return null;
+  return (
+    <div style={{ display: 'grid', gap: 8, marginTop: 10, maxHeight: 260, overflowY: 'auto' }}>
+      {ratings.map((item) => (
+        <div key={item.id} style={box}>
+          <p style={{ margin: 0 }}><b>{item.name}</b> <span aria-label={t('feedback.stars', { value: item.score })} style={{ color: 'var(--color-warning, #d97706)' }}>{'★'.repeat(item.score)}</span></p>
+          {item.comment ? <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{item.comment}</p> : null}
+          <p style={quiet}>{formatShortDate(item.updatedAt, i18n.language)}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** Stage 28.10: for the author of a course: what learners ask about its lessons and how they rate it. */
-export function CourseFeedbackPanel({ courseId }: { courseId: string }) {
+export function CourseFeedbackPanel({ courseId }: { courseId: string | undefined }) {
   const { t, i18n } = useTranslation();
   const [data, setData] = useState<CourseFeedback | null>(null);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -14,7 +33,7 @@ export function CourseFeedbackPanel({ courseId }: { courseId: string }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let alive = true;
-    getCourseFeedback(courseId).then((value) => { if (alive && Array.isArray(value?.questions)) setData(value); }).catch(() => undefined);
+    if (courseId) getCourseFeedback(courseId).then((value) => { if (alive && Array.isArray(value?.questions)) setData(value); }).catch(() => undefined);
     return () => { alive = false; };
   }, [courseId]);
   if (!data) return null;
@@ -36,23 +55,11 @@ export function CourseFeedbackPanel({ courseId }: { courseId: string }) {
   }
 
   const date = (value: string) => formatShortDate(value, i18n.language);
-  const quiet = { margin: 0, fontSize: 13, color: 'var(--color-text-muted)' } as const;
-  const box = { border: '1px solid var(--color-border)', borderRadius: 12, padding: 12, display: 'grid', gap: 6, overflowWrap: 'anywhere' } as const;
   return (
     <Card style={{ marginBottom: 20 }}>
       <div className="ds-card__title">{t('feedback.panelTitle')}</div>
       <p style={quiet}>{data.count > 0 ? t('feedback.average', { average: data.average, total: data.count }) : t('feedback.noRatings')}</p>
-      {data.ratings.length > 0 ? (
-        <div style={{ display: 'grid', gap: 8, marginTop: 10, maxHeight: 260, overflowY: 'auto' }}>
-          {data.ratings.map((item) => (
-            <div key={item.id} style={box}>
-              <p style={{ margin: 0 }}><b>{item.name}</b> <span aria-label={t('feedback.stars', { value: item.score })} style={{ color: 'var(--color-warning, #d97706)' }}>{'★'.repeat(item.score)}</span></p>
-              {item.comment ? <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{item.comment}</p> : null}
-              <p style={quiet}>{date(item.updatedAt)}</p>
-            </div>
-          ))}
-        </div>
-      ) : null}
+      <RatingList ratings={data.ratings} />
       <h3 style={{ fontSize: 15, margin: '18px 0 8px' }}>{t('feedback.learnerQuestions')}</h3>
       {data.questions.length === 0 ? <p style={quiet}>{t('feedback.noQuestions')}</p> : (
         <div style={{ display: 'grid', gap: 10 }}>

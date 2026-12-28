@@ -58,15 +58,16 @@ export class NotificationTextsService {
       // Two saves of different texts must not overwrite each other.
       await tx.$queryRaw`SELECT id FROM organizations WHERE id = ${organizationId}::uuid FOR UPDATE`;
       const organization = await tx.organization.findUniqueOrThrow({ where: { id: organizationId }, select: { noticeTexts: true } });
-      const all = { ...((organization.noticeTexts as CustomTexts | null) ?? {}) };
-      const languages = { ...(all[input.key] ?? {}) };
+      // Maps, not objects: the key and the language come from the request and must not be able to name a built-in property.
+      const all = new Map(Object.entries((organization.noticeTexts as CustomTexts | null) ?? {}));
+      const languages = new Map(Object.entries(all.get(input.key) ?? {}));
       const changed: CustomText = { ...(input.title ? { title: input.title } : {}), ...(input.body ? { body: input.body } : {}) };
-      if (changed.title || changed.body) languages[input.lang] = changed;
-      else delete languages[input.lang];
-      if (Object.keys(languages).length > 0) all[input.key] = languages;
-      else delete all[input.key];
-      await tx.organization.update({ where: { id: organizationId }, data: { noticeTexts: all } });
-      return languages;
+      if (changed.title || changed.body) languages.set(input.lang, changed);
+      else languages.delete(input.lang);
+      if (languages.size > 0) all.set(input.key, Object.fromEntries(languages));
+      else all.delete(input.key);
+      await tx.organization.update({ where: { id: organizationId }, data: { noticeTexts: Object.fromEntries(all) } });
+      return Object.fromEntries(languages);
     });
     await this.auditLog.record({
       organizationId, actorId, action: 'organization.notification_text_updated', targetType: 'organization', targetId: organizationId,

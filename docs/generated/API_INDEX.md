@@ -117,8 +117,8 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/auth/activate/qr` | `Auth` | `public` |
 | `POST` | `/api/v1/auth/badge/login` | `Auth` | `public` |
 | `POST` | `/api/v1/auth/change-password` | `Auth` | `bearer` |
-| `GET` | `/api/v1/auth/google` | `Auth` | `bearer` |
-| `POST` | `/api/v1/auth/google/login` | `Auth` | `bearer` |
+| `GET` | `/api/v1/auth/google` | `GoogleLogin` | `public` |
+| `POST` | `/api/v1/auth/google/login` | `GoogleLogin` | `public` |
 | `GET` | `/api/v1/auth/google/settings` | `GoogleSettings` | `bearer` |
 | `PUT` | `/api/v1/auth/google/settings` | `GoogleSettings` | `bearer` |
 | `POST` | `/api/v1/auth/invitation/accept` | `Auth` | `bearer` |
@@ -159,7 +159,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/auth/view-as/end` | `Auth` | `bearer` |
 | `POST` | `/api/v1/auth/view-as/start` | `Auth` | `bearer` |
 | `GET` | `/api/v1/bi/export/{dataset}` | `BiPublic` | `bearer` |
-| `POST` | `/api/v1/certificate-check` | `CertificateCheck` | `bearer` |
+| `POST` | `/api/v1/certificate-check` | `CertificateCheck` | `public` |
 | `GET` | `/api/v1/certificates` | `Certificates` | `bearer` |
 | `POST` | `/api/v1/certificates` | `Certificates` | `bearer` |
 | `GET` | `/api/v1/certificates/design` | `Certificates` | `bearer` |

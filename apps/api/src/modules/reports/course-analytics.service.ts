@@ -17,8 +17,7 @@ import {
   summarizeCourses,
   summarizeUser,
   type CourseAnalyticsInput,
-  type CourseUserRow,
-} from './course-analytics.js';
+  type CourseUserRow, settleRows } from './course-analytics.js';
 import { coursesExportRows, courseExportRows, exportLocale, SHEET_NAMES, userExportRows } from './course-analytics-export.js';
 import type { CourseAnalyticsExportQuery, CourseAnalyticsQuery } from './reports.schemas.js';
 
@@ -280,7 +279,6 @@ export class CourseAnalyticsService {
       where: { AND: [userWhere, { id: { in: candidateIds } }] },
       select: { id: true, firstName: true, lastName: true, email: true, createdAt: true, status: true },
     });
-    const archived = new Set(userRows.filter((user) => user.status === 'archived').map((user) => user.id));
     const users = new Map<string, UserInfo>(userRows.map((user) => [user.id, { id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email, createdAt: user.createdAt }]));
     const allowed = expanded.filter((row) => users.has(row.userId));
     const seen = new Set<string>();
@@ -316,9 +314,7 @@ export class CourseAnalyticsService {
     const rows = buildCourseUserRows({ now: currentTime(), assignments: limited, lessons, progress,
       assessments: assessments.flatMap(({ assessmentId, courseId }) => courseId ? [{ id: assessmentId, courseId }] : []),
       attempts, certificates });
-    // A dismissed person is not late with anything: their results stay, the «overdue» mark goes.
-    for (const row of rows) if (archived.has(row.userId)) row.overdue = false;
-    rows.sort((a, b) => `${users.get(a.userId)?.lastName ?? ''}${users.get(a.userId)?.firstName ?? ''}`.localeCompare(`${users.get(b.userId)?.lastName ?? ''}${users.get(b.userId)?.firstName ?? ''}`, 'ru') || a.courseId.localeCompare(b.courseId));
+    const archived = settleRows(rows, userRows);
     const field = presentation ? { label: presentation.label, values: await presentation.values(userIds) } : undefined;
     return { courses, rows, users, archived, truncated, field };
   }

@@ -1,4 +1,4 @@
-import { letter, type CustomTexts } from '../../common/custom-texts.js';
+import { letter, loadCustomTexts, type CustomTexts } from '../../common/custom-texts.js';
 
 /**
  * PR 572: texts of the two link messages (install the app, open one check), the same for the e-mail and the Telegram
@@ -15,4 +15,9 @@ export function linkTexts(locale: string | null | undefined, own?: CustomTexts) 
     install: (values: Values) => install(values).text,
     session: (values: Values) => session(values).text,
   };
+}
+
+/** The texts for one person, with the wording their organization has set. */
+export async function linkTextsFor(db: Parameters<typeof loadCustomTexts>[0], user: { organizationId: string; locale?: string | null }) {
+  return linkTexts(user.locale, await loadCustomTexts(db, user.organizationId));
 }

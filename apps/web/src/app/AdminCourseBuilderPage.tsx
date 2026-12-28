@@ -13,8 +13,7 @@ import { AdminPageHeader, AdminPageLayout, ConfirmDialog, FormField, type AdminN
 import { Badge, Button, Card, PageState } from '../shared/ui.js';
 import { getCourse } from '../shared/api/courses.js';
 import { listLessons } from '../shared/api/lessons.js';
-import { CourseConditions } from '../features/course-cover/CourseConditions.js';
-import { CourseFeedbackPanel } from '../features/course-feedback/CourseFeedbackPanel.js';
+import { CourseExtras } from '../features/course-feedback/CourseExtras.js';
 import { CourseCover, CourseCoverPicker } from '../features/course-cover/CourseCover.js';
 import { courseReadiness, groupModules } from '../features/course-cover/courseModules.js';
 import type { CourseSummary, LessonSummary } from '../shared/api/types.js';
@@ -309,9 +308,7 @@ export function AdminCourseBuilderPage() {
             </form>
           </Card>
 
-          <CourseConditions courseId={course.id} strictOrder={course.strictOrder ?? false} certValidMonths={course.certValidMonths ?? null} selfEnrollment={course.selfEnrollmentEnabled ?? false} />
-
-          <CourseFeedbackPanel courseId={course.id} />
+          <CourseExtras course={course} />
 
           <Card>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>

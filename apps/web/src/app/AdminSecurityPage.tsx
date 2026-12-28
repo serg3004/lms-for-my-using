@@ -43,6 +43,19 @@ function useEndAllSessions(organizationId: string | undefined) {
   return { confirming, setConfirming, busy, notice, endAll };
 }
 
+/** The settings of the other ways to sign in: Google, QR codes, badges, voice and the employee card. */
+function SignInMethodCards({ organizationId }: { organizationId: string }) {
+  return (
+    <>
+      <GoogleLoginCard />
+      <QrLoginPolicyCard organizationId={organizationId} />
+      <BadgePolicyCard organizationId={organizationId} />
+      <VoicePolicyCard organizationId={organizationId} />
+      <EmployeeCardPolicyCard organizationId={organizationId} />
+    </>
+  );
+}
+
 /** Stage 27.19: the sign-in rules and the journal of the organization, with «end all sessions»; the personal and the specialised settings follow below. */
 export function AdminSecurityPage() {
   const { t } = useTranslation();
@@ -75,11 +88,7 @@ export function AdminSecurityPage() {
         </div>
       ) : null}
       {organizationId ? <LoginProtectionCard key={`lock-${lockKey}`} onSaved={() => setSignInKey((value) => value + 1)} organizationId={organizationId} /> : null}
-      {organizationId ? <GoogleLoginCard /> : null}
-      {organizationId ? <QrLoginPolicyCard organizationId={organizationId} /> : null}
-      {organizationId ? <BadgePolicyCard organizationId={organizationId} /> : null}
-      {organizationId ? <VoicePolicyCard organizationId={organizationId} /> : null}
-      {organizationId ? <EmployeeCardPolicyCard organizationId={organizationId} /> : null}
+      {organizationId ? <SignInMethodCards organizationId={organizationId} /> : null}
       <InspectorsCard />
       <AdminCard>
         <ChangePasswordForm className="admin-form" />

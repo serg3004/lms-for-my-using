@@ -10,8 +10,8 @@ import { refreshTokenLifetimeMs } from './auth.lifecycle.js';
 import { ensureIdentityUser } from './account-switch.js';
 import { hashPassword, verifyPassword } from './passwords.js';
 import { loadCustomTexts } from '../../common/custom-texts.js';
-import { googleEmail } from './google-login.js';
-import type { GoogleLoginInput } from './auth.schemas.js';
+import { currentUserSelect, loginUserSelect, signedInRecord, type CurrentUserRecord, type LoginUserRecord } from './current-user-record.js';
+import { passwordDaysLeft } from './password-days-left.js';
 import { buildPasswordChangedMail } from './password-changed-mail.js';
 import { buildInvitationMail, createInvitationToken, hashInvitationToken, invitationLifetimeDays, invitationLifetimeMs, announceJoined } from './user-invitation.js';
 import { currentTime } from '../../common/clock.js';
@@ -40,41 +40,11 @@ import { createPasswordResetToken, hashPasswordResetToken, PasswordResetDelivery
 type ActivationQr = NonNullable<IdentityActivationInput['qr']>;
 const invalidActivationQr = () => new BadRequestException({ error: { code: 'BAD_REQUEST', message: 'Invalid activation QR', details: [{ code: 'ACTIVATION_QR_INVALID', message: 'Invalid activation QR' }] } });
 
-const currentUserSelect = {
-  id: true,
-  organizationId: true,
-  email: true,
-  firstName: true,
-  lastName: true,
-  middleName: true,
-  position: true,
-  shift: true,
-  phone: true,
-  status: true,
-  locale: true,
-  timezone: true,
-  mustChangePassword: true,
-  uiPrefs: true,
-  avatarColor: true,
-} as const;
-
-const loginUserSelect = {
-  ...currentUserSelect,
-  passwordHash: true,
-  temporaryPasswordExpiresAt: true,
-  temporaryPasswordUsedAt: true,
-  loginLockedUntil: true,
-  passwordChangedAt: true,
-  createdAt: true,
-} as const;
-
 const invitationResendIntervalMs = 60_000;
 const invitationOrder = [{ createdAt: 'desc' }, { sendCount: 'desc' }, { id: 'desc' }] satisfies Prisma.UserInvitationOrderByWithRelationInput[];
 
-type SessionResult = { accessToken: string; refreshToken: string; tokenType: string; user: CurrentUser };
+export type SessionResult = { accessToken: string; refreshToken: string; tokenType: string; user: CurrentUser };
 export type TwoFactorChallenge = { twoFactor: 'verify' | 'setup'; challengeToken: string };
-
-type LoginUserRecord = Prisma.UserGetPayload<{ select: typeof loginUserSelect }>;
 
 type InvitationUser = { id: string; organizationId: string; email: string; firstName: string; locale: string };
 
@@ -88,28 +58,6 @@ const logoutAccepted = {
 } as const;
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-type CurrentUserRecord = Omit<CurrentUser, 'roles' | 'helper'> & { uiPrefs?: unknown };
-
-/** The fields of a signed-in person, without what only the sign-in itself needs. */
-function signedInRecord(user: LoginUserRecord, mustChangePassword: boolean): CurrentUserRecord {
-  return {
-    id: user.id,
-    organizationId: user.organizationId,
-    email: user.email,
-    firstName: user.firstName,
-    lastName: user.lastName,
-    middleName: user.middleName,
-    position: user.position,
-    shift: user.shift,
-    phone: user.phone,
-    status: user.status,
-    locale: user.locale,
-    timezone: user.timezone,
-    avatarColor: user.avatarColor,
-    mustChangePassword,
-  };
-}
 
 function invalidCredentialsException() {
   return new UnauthorizedException({
@@ -266,19 +214,11 @@ export class AuthService {
 
   /** Stage 28.10: how many days the password of the signed-in person still lasts; null when the organization sets no term. */
   async passwordExpiry(accessToken: string) {
-    const claims = await this.verifiedClaims(accessToken);
-    const user = await this.prisma.user.findFirst({
-      where: { id: claims.sub, organizationId: claims.organizationId, status: 'active', deletedAt: null },
-      select: { organizationId: true, passwordChangedAt: true, createdAt: true },
-    });
-    const { maxAgeDays } = await loadPasswordPolicy(this.prisma, claims.organizationId);
-    if (!user || !maxAgeDays) return { daysLeft: null };
-    const until = (user.passwordChangedAt ?? user.createdAt).getTime() + maxAgeDays * 24 * 60 * 60 * 1000;
-    return { daysLeft: Math.max(0, Math.ceil((until - Date.now()) / (24 * 60 * 60 * 1000))) };
+    return passwordDaysLeft(this.prisma, await this.verifiedClaims(accessToken));
   }
 
   /** Stage 27.19: an organization may let people sign in only from listed addresses; checked before the account is looked up. */
-  private async assertIpAllowed(organizationId: string, context: ClientContext | undefined) {
+  async assertIpAllowed(organizationId: string, context: ClientContext | undefined) {
     const { allowedIpRanges } = await loadSecurityPolicy(this.prisma, organizationId);
     if (ipAllowed(context?.ip, allowedIpRanges)) return;
     loginProtection.inc({ event: 'blocked' });
@@ -831,33 +771,11 @@ export class AuthService {
     return this.openSession(user, context);
   }
 
-  /** Stage 28.10: the client ID for the «Sign in with Google» button of an organization; an unknown organization has none. */
-  async googleClient(organization: string) {
-    const organizationId = await this.resolveLoginOrganizationId(organization).catch(() => null);
-    const row = organizationId ? await this.prisma.organization.findFirst({ where: { id: organizationId, status: { not: 'archived' } }, select: { googleClientId: true } }) : null;
-    return { clientId: row?.googleClientId ?? null };
-  }
-
-  async googleSettings(organizationId: string) {
-    const row = await this.prisma.organization.findUniqueOrThrow({ where: { id: organizationId }, select: { googleClientId: true } });
-    return { clientId: row.googleClientId ?? '' };
-  }
-
-  async saveGoogleSettings(organizationId: string, actorId: string, clientId: string) {
-    await this.prisma.organization.update({ where: { id: organizationId }, data: { googleClientId: clientId || null } });
-    await this.prisma.auditLog.create({ data: { organizationId, actorId, action: 'organization.google_login_updated', targetType: 'organization', targetId: organizationId, summary: clientId ? 'Turned on sign-in with Google' : 'Turned off sign-in with Google' } });
-    return { clientId };
-  }
-
   /**
-   * Stage 28.10: sign-in with the Google account whose confirmed address is the person's address here. It passes the same
-   * gates as a password: the address list, the lock and the second step. A password that has to be changed is changed first.
+   * Stage 28.10: a sign-in whose address was proved outside (Google). It passes the gates of a password sign-in: the lock and the
+   * second step; a password that has to be changed is changed first. The caller has already checked the address list.
    */
-  async googleLogin(input: GoogleLoginInput, context?: ClientContext): Promise<SessionResult | TwoFactorChallenge> {
-    const organizationId = await this.resolveLoginOrganizationId(input.organizationId);
-    await this.assertIpAllowed(organizationId, context);
-    const { clientId } = await this.googleClient(organizationId);
-    const email = clientId ? await googleEmail(input.idToken, clientId, input.nonce) : null;
+  async signInByProvedEmail(organizationId: string, email: string | null, context?: ClientContext): Promise<SessionResult | TwoFactorChallenge> {
     const found = email ? await this.prisma.user.findFirst({
       where: { organizationId, email: { equals: email, mode: 'insensitive' }, status: 'active', deletedAt: null, organization: { status: { not: 'archived' } } },
       select: loginUserSelect,
@@ -1281,7 +1199,7 @@ export class AuthService {
     }
   }
 
-  private async resolveLoginOrganizationId(organizationIdOrSlug: string) {
+  async resolveLoginOrganizationId(organizationIdOrSlug: string) {
     const normalizedOrganizationIdOrSlug = organizationIdOrSlug.trim().toLowerCase();
 
     if (uuidPattern.test(normalizedOrganizationIdOrSlug)) {

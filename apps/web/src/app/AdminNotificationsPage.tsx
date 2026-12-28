@@ -102,9 +102,8 @@ function Content({ items, onOpen, lang, loadError, onTexts }: { items: Notificat
   );
 }
 
-export function AdminNotificationsPage(): ReactNode {
-  const { t, i18n } = useTranslation();
-  const lang = (i18n.resolvedLanguage ?? i18n.language ?? 'en').slice(0, 2);
+/** The person's notices with the two ways to mark them read. */
+function useNotices() {
   const [items, setItems] = useState<NotificationSummary[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [problem, setProblem] = useState(false);
@@ -140,9 +139,6 @@ export function AdminNotificationsPage(): ReactNode {
     if (item.link) window.location.href = item.link;
   }
 
-  const isAdmin = useOptionalSession()?.currentUser?.roles.includes('admin') ?? false;
-  const [textsOpen, setTextsOpen] = useState(false);
-
   async function markAll() {
     setProblem(false);
     try {
@@ -153,6 +149,16 @@ export function AdminNotificationsPage(): ReactNode {
       setProblem(true);
     }
   }
+
+  return { items, loadError, problem, load, open, markAll };
+}
+
+export function AdminNotificationsPage(): ReactNode {
+  const { t, i18n } = useTranslation();
+  const lang = (i18n.resolvedLanguage ?? i18n.language ?? 'en').slice(0, 2);
+  const { items, loadError, problem, load, open, markAll } = useNotices();
+  const isAdmin = useOptionalSession()?.currentUser?.roles.includes('admin') ?? false;
+  const [textsOpen, setTextsOpen] = useState(false);
 
   const navItems: AdminNavItem[] = [
     { label: t('admin.navLink', 'Admin'), href: '/admin' },

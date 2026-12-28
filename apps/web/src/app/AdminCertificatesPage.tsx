@@ -19,6 +19,16 @@ import { useKeptText, useSettledSearch, useUrlPage, useUrlState } from '../share
 const PAGE_SIZE = 50;
 type Tab = '' | 'valid' | 'soon' | 'expired';
 
+/** The form of the certificate is for the administrator; checking a number is open to everyone. */
+function CertificateMenu({ onForm }: { onForm: () => void }) {
+  const { t } = useTranslation();
+  const isAdmin = useOptionalSession()?.currentUser?.roles.includes('admin') ?? false;
+  return <>
+    {isAdmin ? <button onClick={onForm} role="menuitem" type="button">{t('certForm.window')}</button> : null}
+    <a href="/verify" role="menuitem">{t('certCheck.title')}</a>
+  </>;
+}
+
 export function AdminCertificatesPage() {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? i18n.language;
@@ -29,7 +39,6 @@ export function AdminCertificatesPage() {
   const [opened, setOpened] = useState<CertificateSummary | null>(null);
   const toast = useToast();
   const rights = useRights();
-  const isAdmin = useOptionalSession()?.currentUser?.roles.includes('admin') ?? false;
   const [formOpen, setFormOpen] = useState(false);
 
   const navItems: AdminNavItem[] = [
@@ -52,10 +61,7 @@ export function AdminCertificatesPage() {
           title={t('admin.certificates.title', 'Certificates')}
           subtitle={t('learn.certs.subtitle')}
           primary={when(rights.remind, <Button variant="secondary" type="button" onClick={() => void actions.remindAll()}><LineIcon name="bell" size={16} />{t('learn.certs.remindAll')}</Button>)}
-          more={{ label: t('certForm.more'), children: <>
-            {isAdmin ? <button onClick={() => setFormOpen(true)} role="menuitem" type="button">{t('certForm.window')}</button> : null}
-            <a href="/verify" role="menuitem">{t('certCheck.title')}</a>
-          </> }}
+          more={{ label: t('certForm.more'), children: <CertificateMenu onForm={() => setFormOpen(true)} /> }}
         />
         <KpiRow items={[
           { key: 'all', icon: 'award', tone: 'info', value: counts?.all ?? 0, label: t('learn.certs.kpiAll') },

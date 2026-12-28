@@ -32,6 +32,63 @@ export type AttemptReportData = {
 const cell = { padding: '6px 8px', textAlign: 'left', verticalAlign: 'top', overflowWrap: 'anywhere' } as const;
 const tone = { correct: 'var(--color-success)', partial: 'var(--color-warning)', incorrect: 'var(--color-danger)', pending: 'var(--color-warning)' } as const;
 
+/** The same report as a file, in the language of the interface. */
+function PdfDownload({ attemptId }: { attemptId: string }) {
+  const { t, i18n } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function savePdf() {
+    setBusy(true);
+    setFailed(false);
+    try {
+      const language = (i18n.resolvedLanguage ?? 'en').split('-')[0]!;
+      const locale = ['ru', 'kk', 'zh'].includes(language) ? language : 'en';
+      const file = await apiDownloadRequest(`/attempts/${encodeURIComponent(attemptId)}/report/pdf?${new URLSearchParams({ locale })}`);
+      saveFile(file.blob, file.filename ?? 'attempt-report.pdf');
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <button type="button" className="ds-button ds-button--primary" style={{ minHeight: 44 }} disabled={busy} onClick={() => void savePdf()}>{t('attemptReport.pdf')}</button>
+      {failed && <span role="alert">{t('attemptReport.pdfError')}</span>}
+    </>
+  );
+}
+
+/** Stage 28.10: the administrator or the author gives this person one more attempt of the test. */
+function ExtraAttempt({ attemptId, limit }: { attemptId: string; limit: AttemptReportData['limit'] }) {
+  const { t } = useTranslation();
+  const [granted, setGranted] = useState<number | null>(null);
+  const [state, setState] = useState<'idle' | 'busy' | 'error'>('idle');
+  if (!limit) return null;
+  const extra = granted ?? limit.extraAttempts;
+
+  async function grant() {
+    setState('busy');
+    try {
+      const answer = await apiRequest<{ extraAttempts: number }>(`/attempts/${encodeURIComponent(attemptId)}/extra-attempt`, { method: 'POST' });
+      setGranted(answer.extraAttempts);
+      setState('idle');
+    } catch {
+      setState('error');
+    }
+  }
+
+  return (
+    <>
+      <button type="button" className="ds-button ds-button--secondary" style={{ minHeight: 44 }} disabled={state === 'busy'} onClick={() => void grant()}>{t('attemptReport.grant')}</button>
+      {extra > 0 ? <span role="status">{t('attemptReport.granted', { count: extra })}</span> : null}
+      {state === 'error' && <span role="alert">{t('attemptReport.grantError')}</span>}
+    </>
+  );
+}
+
 /**
  * PR 571: the report of one attempt of an employee: the header with the numbers of the attempt, then every question as the
  * employee saw it, with the right answer next to the given one. It is open to the administrator, the creator of the test and
@@ -40,39 +97,9 @@ const tone = { correct: 'var(--color-success)', partial: 'var(--color-warning)',
 export function AttemptReport({ attemptId }: { attemptId: string }) {
   const { t, i18n } = useTranslation();
   const label = (key: string, options?: Record<string, unknown>) => t(`attemptReport.${key}`, options);
-  const [busy, setBusy] = useState(false);
-  const [pdfError, setPdfError] = useState(false);
-  const [granted, setGranted] = useState<number | null>(null);
-  const [grantState, setGrantState] = useState<'idle' | 'busy' | 'error'>('idle');
   const error = label('error');
   const report = useAsyncData((signal) => apiRequest<AttemptReportData>(`/attempts/${encodeURIComponent(attemptId)}/report`, { signal }),
     [attemptId], { error, unauthenticated: error });
-
-  async function savePdf() {
-    setBusy(true);
-    setPdfError(false);
-    try {
-      const language = (i18n.resolvedLanguage ?? 'en').split('-')[0]!;
-      const locale = ['ru', 'kk', 'zh'].includes(language) ? language : 'en';
-      const file = await apiDownloadRequest(`/attempts/${encodeURIComponent(attemptId)}/report/pdf?${new URLSearchParams({ locale })}`);
-      saveFile(file.blob, file.filename ?? 'attempt-report.pdf');
-    } catch {
-      setPdfError(true);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function grant() {
-    setGrantState('busy');
-    try {
-      const limit = await apiRequest<{ extraAttempts: number }>(`/attempts/${encodeURIComponent(attemptId)}/extra-attempt`, { method: 'POST' });
-      setGranted(limit.extraAttempts);
-      setGrantState('idle');
-    } catch {
-      setGrantState('error');
-    }
-  }
 
   if (report.state.status === 'loading') return <PageState variant="loading" message={t('assessments.loading')} />;
   if (report.state.status !== 'loaded') {
@@ -103,11 +130,8 @@ export function AttemptReport({ attemptId }: { attemptId: string }) {
         <p style={{ margin: 0, fontWeight: 600 }} data-testid="attempt-report-correct">{label('correct', { correct: attempt.correct, total: attempt.total })}</p>
         {data.changedSince && <p role="note" style={{ margin: 0, color: 'var(--color-warning)' }}>{label('changed')}</p>}
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-          <button type="button" className="ds-button ds-button--primary" style={{ minHeight: 44 }} disabled={busy} onClick={() => void savePdf()}>{label('pdf')}</button>
-          {pdfError && <span role="alert">{label('pdfError')}</span>}
-          {data.limit ? <button type="button" className="ds-button ds-button--secondary" style={{ minHeight: 44 }} disabled={grantState === 'busy'} onClick={() => void grant()}>{label('grant')}</button> : null}
-          {(granted ?? data.limit?.extraAttempts ?? 0) > 0 ? <span role="status">{label('granted', { count: granted ?? data.limit?.extraAttempts })}</span> : null}
-          {grantState === 'error' && <span role="alert">{label('grantError')}</span>}
+          <PdfDownload attemptId={attemptId} />
+          <ExtraAttempt attemptId={attemptId} limit={data.limit} />
         </div>
       </div>
     </Card>
