@@ -16,6 +16,7 @@ import { fieldAuditMetadata, validateFieldValues, WORK_SCHEDULE_KEY } from '../u
 import type { CustomFieldValues, FieldChange, FieldViewer, FieldWrite } from '../user-fields/public.js';
 import { isMailConfigured, sendMail } from '../../common/mail/mailer.js';
 import { linkTexts } from './link-messages.js';
+import { loadCustomTexts } from '../../common/custom-texts.js';
 import { TelegramDeliveryService, type DeliveryKind } from './telegram-delivery.service.js';
 import { activePositions, findPosition, settlePeople } from '../assignment-rules/public.js';
 import { departmentDefaults } from '../departments/public.js';
@@ -312,7 +313,7 @@ export class UsersService {
     const kind = path ? 'session_link' : 'install_link';
     const recent = await this.prisma.messageDelivery.count({ where: { organizationId: user.organizationId, userId, channel: 'email', kind, createdAt: { gt: new Date(Date.now() - 60_000) } } });
     if (recent > 0) throw new HttpException('A message was sent to this person a moment ago', HttpStatus.TOO_MANY_REQUESTS);
-    const texts = linkTexts(user.locale);
+    const texts = linkTexts(user.locale, await loadCustomTexts(this.prisma, user.organizationId));
     const link = `${(process.env['FRONTEND_URL'] ?? '').replace(/\/+$/, '')}${path ?? '/install'}`;
     let status: 'sent' | 'failed' = 'sent';
     try {

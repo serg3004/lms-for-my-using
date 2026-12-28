@@ -6,6 +6,7 @@ import { hasNoEmail } from '../../common/no-email.js';
 import { isMailConfigured, sendMail } from '../../common/mail/mailer.js';
 import { loadQrLoginPolicy, qrLoginRequestLifetimeMs } from '../../common/qr-login.js';
 import { PrismaService } from '../../database/prisma.service.js';
+import { loadCustomTexts } from '../../common/custom-texts.js';
 import { buildQrLoginMail } from './qr-login-mail.js';
 
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -109,7 +110,7 @@ export class QrLogin {
   /** The notice after a sign-in; the text carries the device only. */
   async notify(user: { id: string; organizationId: string; email: string; firstName: string; locale: string }, device: string | null) {
     if (!isMailConfigured() || hasNoEmail(user.email)) return;
-    await sendMail({ to: user.email, ...buildQrLoginMail(user.locale, { firstName: user.firstName, device: device ?? '—' }) }).catch(() => {
+    await sendMail({ to: user.email, ...buildQrLoginMail(user.locale, { firstName: user.firstName, device: device ?? '—' }, await loadCustomTexts(this.prisma, user.organizationId)) }).catch(() => {
       this.logger.warn('QR sign-in notification failed');
     });
   }

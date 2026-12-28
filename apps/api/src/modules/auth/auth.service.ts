@@ -9,6 +9,7 @@ import { createRefreshToken } from './auth.refresh-tokens.js';
 import { refreshTokenLifetimeMs } from './auth.lifecycle.js';
 import { ensureIdentityUser } from './account-switch.js';
 import { hashPassword, verifyPassword } from './passwords.js';
+import { loadCustomTexts } from '../../common/custom-texts.js';
 import { buildPasswordChangedMail } from './password-changed-mail.js';
 import { buildInvitationMail, createInvitationToken, hashInvitationToken, invitationLifetimeDays, invitationLifetimeMs, announceJoined } from './user-invitation.js';
 import { currentTime } from '../../common/clock.js';
@@ -280,7 +281,7 @@ export class AuthService {
     const organizationId = await this.resolveLoginOrganizationId(input.organizationId).catch(() => null);
     const user = organizationId && await this.prisma.user.findFirst({
       where: { organizationId, email: input.email, status: 'active', deletedAt: null },
-      select: { id: true, organizationId: true, email: true },
+      select: { id: true, organizationId: true, email: true, locale: true },
     });
 
     if (user) {
@@ -297,7 +298,7 @@ export class AuthService {
       ]);
 
       // Delivery failures are deliberately hidden so account existence cannot be inferred.
-      await this.passwordResetDelivery?.send({ ...user, token: reset.token, expiresAt }).catch(() => undefined);
+      await this.passwordResetDelivery?.send({ ...user, token: reset.token, expiresAt }, await loadCustomTexts(this.prisma, user.organizationId)).catch(() => undefined);
     }
 
     return logoutAccepted;
@@ -308,7 +309,7 @@ export class AuthService {
    * already-checked user. The link goes to the user's email when mail is set up; otherwise (or if sending
    * fails) the caller gets it once to hand over, because nobody else can read it afterwards.
    */
-  async issuePasswordResetFor(user: { id: string; organizationId: string; email: string }) {
+  async issuePasswordResetFor(user: { id: string; organizationId: string; email: string; locale?: string }) {
     const reset = createPasswordResetToken();
     const expiresAt = new Date(Date.now() + passwordResetLifetimeMs);
     await this.prisma.$transaction([
@@ -317,7 +318,7 @@ export class AuthService {
     ]);
     let delivered = false;
     if (this.passwordResetDelivery?.checkReadiness() === 'ok') {
-      delivered = await this.passwordResetDelivery.send({ ...user, token: reset.token, expiresAt }).then(() => true, () => false);
+      delivered = await this.passwordResetDelivery.send({ ...user, token: reset.token, expiresAt }, await loadCustomTexts(this.prisma, user.organizationId)).then(() => true, () => false);
     }
     const frontend = (process.env['FRONTEND_URL'] ?? '').replace(/\/+$/, '');
     return { delivered, expiresAt, ...(delivered ? {} : { resetUrl: `${frontend}/password-reset?token=${reset.token}` }) };
@@ -414,7 +415,7 @@ export class AuthService {
           organizationName: organization?.name ?? '',
           link,
           days: invitationLifetimeDays,
-        });
+        }, await loadCustomTexts(this.prisma, user.organizationId));
         await sendMail({ to: user.email, ...mailText });
         delivered = true;
       } catch {
@@ -789,7 +790,7 @@ export class AuthService {
     });
 
     if (isMailConfigured()) {
-      await sendMail({ to: user.email, ...buildPasswordChangedMail(user.locale, { firstName: user.firstName, at: now }) }).catch(() => {
+      await sendMail({ to: user.email, ...buildPasswordChangedMail(user.locale, { firstName: user.firstName, at: now }, await loadCustomTexts(this.prisma, user.organizationId)) }).catch(() => {
         // Never log the error text or the address: provider errors can embed them.
         this.logger.warn('Password changed notification failed');
       });

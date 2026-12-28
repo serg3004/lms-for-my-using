@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import i18next, { type TFunction } from 'i18next';
 
 import type { NotificationSummary } from './api/types.js';
 
@@ -10,11 +10,16 @@ export const NOTIFICATION_COUNT_EVENT = 'lms:notification-count-changed';
  * locale here — the same i18n convention used for every other user-facing string in this app.
  */
 export function describeNotification(notification: NotificationSummary, t: TFunction): { title: string; message: string } {
-  const message = t(`notifications.types.${notification.type}.message`, { ...notification.data, defaultValue: '' });
+  const own = notification.custom?.[(i18next.resolvedLanguage ?? 'ru').slice(0, 2)];
+  const fill = (template: string) => template.replace(/\{\{(\w+)\}\}/g, (_match, key: string) => {
+    const value = notification.data?.[key];
+    return typeof value === 'string' || typeof value === 'number' ? String(value) : '—';
+  });
+  const message = own?.body ? fill(own.body) : t(`notifications.types.${notification.type}.message`, { ...notification.data, defaultValue: '' });
   // A work to review also names who sent it, when the notice knows.
   const author = notification.type === 'work_submitted' ? notification.data?.['learnerName'] : undefined;
   return {
-    title: t(`notifications.types.${notification.type}.title`, { ...notification.data, defaultValue: notification.type }),
+    title: own?.title ? fill(own.title) : t(`notifications.types.${notification.type}.title`, { ...notification.data, defaultValue: notification.type }),
     message: typeof author === 'string' && author ? `${author} · ${message}` : message,
   };
 }

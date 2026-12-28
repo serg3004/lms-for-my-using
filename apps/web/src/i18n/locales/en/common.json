@@ -1,4 +1,36 @@
 {
+  "noticeTexts": {
+    "more": "More actions",
+    "window": "Texts of letters and notices",
+    "text": "Letter or notice",
+    "language": "Language",
+    "subject": "Subject of the letter",
+    "heading": "Title",
+    "body": "Text",
+    "hint": "Leave a field empty to keep the standard wording.",
+    "placeholders": "Filled in automatically:",
+    "required": "Must stay in the text:",
+    "startFromStandard": "Start from the standard text",
+    "reset": "Return the standard",
+    "saved": "Saved.",
+    "loadError": "Unable to load the texts.",
+    "saveError": "Unable to save the text.",
+    "refused": "The text was not accepted. You may use only these, and the required ones must stay: {{names}}",
+    "kind": {
+      "letter": "Letters",
+      "notice": "Notifications"
+    },
+    "letters": {
+      "mail_invitation": "Invitation",
+      "mail_password_reset": "Password recovery",
+      "mail_password_changed": "Password changed",
+      "mail_login_locked": "Sign-in blocked",
+      "mail_new_sign_in": "Sign-in by QR code",
+      "mail_certificate_expiring": "Certificate is about to expire",
+      "mail_install_link": "Install the app",
+      "mail_session_link": "A check is assigned"
+    }
+  },
   "portal": {
     "enroll": {
       "title": "Open for enrollment",

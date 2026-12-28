@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 
+import { letter, type CustomTexts } from '../../common/custom-texts.js';
 import { isMailConfigured, sendMail } from '../../common/mail/mailer.js';
 import { BrevoHttpError } from '../../common/mail/brevo.js';
 import { ResendHttpError } from '../../common/mail/resend.js';
@@ -21,6 +22,8 @@ export function hashPasswordResetToken(token: string) {
 export type PasswordResetMessage = {
   email: string;
   organizationId: string;
+  /** The recipient's language; the standard letter is Russian without it. */
+  locale?: string;
   token: string;
   expiresAt: Date;
 };
@@ -56,15 +59,11 @@ export class PasswordResetDelivery {
     return isMailConfigured() || process.env['PASSWORD_RESET_DELIVERY_URL'] ? 'ok' : 'disabled';
   }
 
-  async send(message: PasswordResetMessage): Promise<void> {
+  async send(message: PasswordResetMessage, own?: CustomTexts): Promise<void> {
     if (isMailConfigured()) {
       try {
         const frontend = (process.env['FRONTEND_URL'] ?? '').replace(/\/+$/, '');
-        await sendMail({
-          to: message.email,
-          subject: 'Восстановление пароля',
-          text: `Чтобы задать новый пароль, перейдите по ссылке (действует 1 час):\n${frontend}/password-reset?token=${message.token}\n\nЕсли вы не запрашивали восстановление, просто проигнорируйте это письмо.`,
-        });
+        await sendMail({ to: message.email, ...letter('mail_password_reset', message.locale, { link: `${frontend}/password-reset?token=${message.token}` }, own) });
       } catch (error) {
         const reason = classifyDeliveryFailure(error);
         passwordResetDeliveryErrors.inc({ reason });

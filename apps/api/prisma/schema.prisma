@@ -374,6 +374,8 @@ enum ChecklistScaleStatus {
 model Organization {
   /// Stage 28.10: the own certificate form (texts, accent, logo and signature as small data URLs).
   certificateDesign Json? @map("certificate_design")
+  /// Stage 28.10: own texts of letters and notices: {key: {ru|en|kk|zh: {title?, body?}}}; a missing one is the standard.
+  noticeTexts       Json?   @map("notice_texts")
   assessmentTheme Json? @map("assessment_theme")
   activationQrCode           String?                     @unique @map("activation_qr_code")
   id                         String                      @id @default(uuid()) @db.Uuid

@@ -11,6 +11,7 @@ import { AuditLogService } from '../modules/audit-log/public.js';
 import { AuthGuard, RolesGuard } from '../modules/auth/public.js';
 import { CourseAccessPolicy } from '../modules/course-access/public.js';
 import { CourseAssignmentStatsService } from '../modules/courses/course-assignment-stats.service.js';
+import { CourseEnrollmentService } from '../modules/courses/course-enrollment.service.js';
 import { CoursesController } from '../modules/courses/courses.controller.js';
 import { CoursesService } from '../modules/courses/courses.service.js';
 
@@ -84,6 +85,7 @@ describe('Course instructor role HTTP contract', () => {
         CoursesService,
         CoursePrerequisitesService,
         CourseAssignmentStatsService,
+        { provide: CourseEnrollmentService, useValue: {} },
         { provide: PrismaService, useValue: prisma },
         { provide: AuditLogService, useValue: { record: jest.fn(async () => undefined) } },
         {

@@ -15,6 +15,7 @@ import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
 import { AuthService } from '../auth/public.js';
 import { linkTexts } from './link-messages.js';
+import { loadCustomTexts } from '../../common/custom-texts.js';
 import { messageTexts } from './telegram-messages.js';
 
 /**
@@ -170,7 +171,7 @@ export class TelegramDeliveryService {
   }
 
   private async deliverLink(user: Recipient, chatId: string, target: LinkTarget, senderId: string | null): Promise<TelegramSendResult> {
-    const texts = linkTexts(user.locale);
+    const texts = linkTexts(user.locale, await loadCustomTexts(this.prisma, user.organizationId));
     const link = `${frontend()}${target.kind === 'install_link' ? '/install' : target.path}`;
     const text = target.kind === 'install_link' ? texts.install({ firstName: user.firstName, link }) : texts.session({ firstName: user.firstName, link });
     try {

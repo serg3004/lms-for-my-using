@@ -9,6 +9,8 @@ import type { NotificationSummary } from '../shared/api/types.js';
 import { LineIcon, type LineIconName } from '../shared/lineIcons.js';
 import { describeNotification, markAllReadLocally, markReadLocally, NOTIFICATION_COUNT_EVENT } from '../shared/notifications.js';
 import { Button, Tabs } from '../shared/ui.js';
+import { NotificationTextsWindow } from '../features/notification-texts/NotificationTextsWindow.js';
+import { useOptionalSession } from '../shared/session.js';
 import { useUrlState } from '../shared/urlState.js';
 
 const COLUMNS = ['assigned', 'due', 'result'] as const;
@@ -222,6 +224,9 @@ export function AdminNotificationsPage(): ReactNode {
     if (item.link) window.location.href = item.link;
   }
 
+  const isAdmin = useOptionalSession()?.currentUser?.roles.includes('admin') ?? false;
+  const [textsOpen, setTextsOpen] = useState(false);
+
   async function markAll() {
     setProblem(false);
     try {
@@ -241,12 +246,14 @@ export function AdminNotificationsPage(): ReactNode {
     <AdminPageLayout brandLabel={t('admin.navLink', 'Admin')} navItems={navItems} sidebarLabel={t('admin.sidebarLabel', 'Admin navigation')}>
       <AdminPageHeader
         primary={<Button className="lr-btn" disabled={items === null} onClick={() => { void markAll(); }} type="button" variant="secondary">{t('admin.notifications.markAll', 'Mark all read')}</Button>}
+        more={isAdmin ? { label: t('noticeTexts.more'), children: <button onClick={() => setTextsOpen(true)} role="menuitem" type="button">{t('noticeTexts.window')}</button> } : undefined}
         eyebrow={t('admin.notifications.eyebrow', 'Management')}
         subtitle={t('admin.notifications.subtitle', 'Everything that needs attention, and where to send reminders.')}
         title={t('admin.notifications.title', 'Notifications')}
       />
       {problem ? <p className="rp-note rp-note--error" role="alert">{t('notifications.updateError', 'Unable to update the notification.')}</p> : null}
       <Content items={items} lang={lang} loadError={loadError && items === null} onOpen={(item) => { void open(item); }} />
+      {textsOpen ? <NotificationTextsWindow onClose={() => { setTextsOpen(false); void load(); }} /> : null}
     </AdminPageLayout>
   );
 }

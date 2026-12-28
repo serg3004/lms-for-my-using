@@ -1,0 +1,77 @@
+import { BadRequestException, Injectable } from '@nestjs/common';
+
+import { loadCustomTexts, TEXT_LANGS, type CustomText, type CustomTexts, type TextLang } from '../../common/custom-texts.js';
+import { LETTER_TEXTS, LETTERS_WITH_LINK, type LetterKey } from '../../common/letter-texts.js';
+import { PrismaService } from '../../database/prisma.service.js';
+import { AuditLogService } from '../audit-log/public.js';
+import { NOTICE_TEXTS } from './notice-texts.js';
+import type { NotificationTextInput } from './notification-texts.schemas.js';
+
+export type NotificationText = {
+  key: string;
+  kind: 'letter' | 'notice';
+  /** The names that may be written as {{name}} in this text. */
+  placeholders: string[];
+  /** Those that must stay: a letter without its link is useless. */
+  required: string[];
+  standard: Record<TextLang, CustomText>;
+  custom: Partial<Record<TextLang, CustomText>>;
+};
+
+const namesIn = (texts: Array<string | undefined>) => [...new Set(texts.flatMap((text) => [...(text ?? '').matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1]!)))];
+
+function standardTexts(): Omit<NotificationText, 'custom'>[] {
+  const letters = (Object.keys(LETTER_TEXTS) as LetterKey[]).map((key) => ({
+    key, kind: 'letter' as const,
+    placeholders: namesIn(TEXT_LANGS.flatMap((lang) => [LETTER_TEXTS[key][lang].title, LETTER_TEXTS[key][lang].body])),
+    required: LETTERS_WITH_LINK.includes(key) ? ['link'] : [],
+    standard: LETTER_TEXTS[key] as Record<TextLang, CustomText>,
+  }));
+  const notices = (Object.keys(NOTICE_TEXTS.ru) as (keyof typeof NOTICE_TEXTS.ru)[]).map((key) => ({
+    key, kind: 'notice' as const,
+    placeholders: namesIn(TEXT_LANGS.flatMap((lang) => [NOTICE_TEXTS[lang][key].title, NOTICE_TEXTS[lang][key].message])),
+    required: [],
+    standard: Object.fromEntries(TEXT_LANGS.map((lang) => [lang, { title: NOTICE_TEXTS[lang][key].title, body: NOTICE_TEXTS[lang][key].message }])) as Record<TextLang, CustomText>,
+  }));
+  return [...letters, ...notices];
+}
+
+/** Stage 28.10: the administrator's own wording of letters and notices, over the standard one. */
+@Injectable()
+export class NotificationTextsService {
+  constructor(private readonly prisma: PrismaService, private readonly auditLog: AuditLogService = new AuditLogService(prisma)) {}
+
+  async list(organizationId: string): Promise<{ items: NotificationText[] }> {
+    const own = await loadCustomTexts(this.prisma, organizationId);
+    return { items: standardTexts().map((text) => ({ ...text, custom: own[text.key] ?? {} })) };
+  }
+
+  async save(organizationId: string, actorId: string, input: NotificationTextInput) {
+    const text = standardTexts().find((item) => item.key === input.key);
+    if (!text) throw new BadRequestException('Unknown text');
+    const unknown = namesIn([input.title, input.body]).filter((name) => !text.placeholders.includes(name));
+    if (unknown.length > 0) throw new BadRequestException(`Unknown placeholder: ${unknown.join(', ')}`);
+    const missing = input.body ? text.required.filter((name) => !input.body.includes(`{{${name}}}`)) : [];
+    if (missing.length > 0) throw new BadRequestException(`The text must keep: ${missing.map((name) => `{{${name}}}`).join(', ')}`);
+
+    const custom = await this.prisma.$transaction(async (tx) => {
+      // Two saves of different texts must not overwrite each other.
+      await tx.$queryRaw`SELECT id FROM organizations WHERE id = ${organizationId}::uuid FOR UPDATE`;
+      const organization = await tx.organization.findUniqueOrThrow({ where: { id: organizationId }, select: { noticeTexts: true } });
+      const all = { ...((organization.noticeTexts as CustomTexts | null) ?? {}) };
+      const languages = { ...(all[input.key] ?? {}) };
+      const changed: CustomText = { ...(input.title ? { title: input.title } : {}), ...(input.body ? { body: input.body } : {}) };
+      if (changed.title || changed.body) languages[input.lang] = changed;
+      else delete languages[input.lang];
+      if (Object.keys(languages).length > 0) all[input.key] = languages;
+      else delete all[input.key];
+      await tx.organization.update({ where: { id: organizationId }, data: { noticeTexts: all } });
+      return languages;
+    });
+    await this.auditLog.record({
+      organizationId, actorId, action: 'organization.notification_text_updated', targetType: 'organization', targetId: organizationId,
+      summary: 'Changed the wording of a letter or notice', metadata: { key: input.key, lang: input.lang },
+    });
+    return { key: input.key, custom };
+  }
+}

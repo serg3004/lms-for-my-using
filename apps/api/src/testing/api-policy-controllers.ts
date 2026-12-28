@@ -52,6 +52,7 @@ import { AccountsController } from '../modules/accounts/accounts.controller.js';
 import { UndoController } from '../modules/undo/undo.controller.js';
 import { WorkplacesController } from '../modules/workplaces/workplaces.controller.js';
 import { EscalationController } from '../modules/notifications/escalation.controller.js';
+import { NotificationTextsController } from '../modules/notifications/notification-texts.controller.js';
 import { NotificationsController } from '../modules/notifications/notifications.controller.js';
 import { OpenApiController } from '../modules/openapi/openapi.controller.js';
 import { OrgExternalReferencesController } from '../modules/org-external-references/org-external-references.controller.js';
@@ -128,6 +129,7 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'memberships/memberships.controller.ts', Controller: MembershipsController },
   { file: 'notifications/notifications.controller.ts', Controller: NotificationsController },
   { file: 'notifications/escalation.controller.ts', Controller: EscalationController },
+  { file: 'notifications/notification-texts.controller.ts', Controller: NotificationTextsController },
   { file: 'undo/undo.controller.ts', Controller: UndoController },
   { file: 'workplaces/workplaces.controller.ts', Controller: WorkplacesController },
   { file: 'accounts/accounts.controller.ts', Controller: AccountsController },

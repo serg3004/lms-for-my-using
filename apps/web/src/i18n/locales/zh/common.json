@@ -1,4 +1,36 @@
 {
+  "noticeTexts": {
+    "more": "更多操作",
+    "window": "邮件与通知文字",
+    "text": "邮件或通知",
+    "language": "语言",
+    "subject": "邮件主题",
+    "heading": "标题",
+    "body": "正文",
+    "hint": "留空则使用默认文字。",
+    "placeholders": "自动填入：",
+    "required": "正文中必须保留：",
+    "startFromStandard": "以默认文字为基础",
+    "reset": "恢复默认",
+    "saved": "已保存。",
+    "loadError": "无法加载文字。",
+    "saveError": "无法保存文字。",
+    "refused": "文字未被接受。只能使用以下占位符，且必填项必须保留：{{names}}",
+    "kind": {
+      "letter": "邮件",
+      "notice": "通知"
+    },
+    "letters": {
+      "mail_invitation": "邀请",
+      "mail_password_reset": "重置密码",
+      "mail_password_changed": "密码已更改",
+      "mail_login_locked": "登录已暂时锁定",
+      "mail_new_sign_in": "二维码登录",
+      "mail_certificate_expiring": "证书即将到期",
+      "mail_install_link": "安装应用",
+      "mail_session_link": "已分配检查"
+    }
+  },
   "portal": {
     "enroll": {
       "title": "可报名课程",

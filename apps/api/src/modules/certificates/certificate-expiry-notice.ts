@@ -1,38 +1,13 @@
 import { Logger } from '@nestjs/common';
 
+import { letter, loadCustomTexts } from '../../common/custom-texts.js';
 import { isMailConfigured, sendMail } from '../../common/mail/mailer.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { wantsNotice } from '../notifications/public.js';
 
 const CERTIFICATE_EXPIRING_TYPE = 'certificate_expiring';
 
-type MessageLocale = 'ru' | 'en' | 'kk' | 'zh';
-
-function resolveMessageLocale(locale: string | null | undefined): MessageLocale {
-  const code = (locale ?? '').toLowerCase().slice(0, 2);
-  return code === 'en' || code === 'kk' || code === 'zh' ? code : 'ru';
-}
-
 const logger = new Logger('CertificateExpiryNotice');
-
-const texts: Record<MessageLocale, { subject: string; body: (p: { firstName: string; course: string; date: string; link: string }) => string }> = {
-  ru: {
-    subject: 'Срок сертификата заканчивается',
-    body: ({ firstName, course, date, link }) => `Здравствуйте, ${firstName}!\n\nСертификат по курсу «${course}» действует до ${date}. Чтобы он не истёк, пройдите курс заново до этой даты:\n${link}`,
-  },
-  en: {
-    subject: 'Your certificate is about to expire',
-    body: ({ firstName, course, date, link }) => `Hello, ${firstName}!\n\nYour certificate for the course "${course}" is valid until ${date}. To keep it, take the course again before that date:\n${link}`,
-  },
-  kk: {
-    subject: 'Сертификаттың мерзімі аяқталуға жақын',
-    body: ({ firstName, course, date, link }) => `Сәлеметсіз бе, ${firstName}!\n\n«${course}» курсы бойынша сертификат ${date} дейін жарамды. Мерзімі өтпеу үшін курсты осы күнге дейін қайта өтіңіз:\n${link}`,
-  },
-  zh: {
-    subject: '证书即将到期',
-    body: ({ firstName, course, date, link }) => `${firstName}，您好！\n\n课程“${course}”的证书有效期至 ${date}。为避免过期，请在该日期前重新学习课程：\n${link}`,
-  },
-};
 
 /**
  * Stage 27.7: one notice per certificate when its validity ends within the lead time: an in-app notification (always) and an
@@ -74,12 +49,9 @@ export async function announceExpiry(prisma: PrismaService, certificate: Expirin
     },
   });
   if (!isMailConfigured() || !(await wantsNotice(prisma, certificate.organizationId, certificate.userId, 'mail', CERTIFICATE_EXPIRING_TYPE))) return;
-  const text = texts[resolveMessageLocale(certificate.user.locale)];
   try {
-    await sendMail({
-      to: certificate.user.email, subject: text.subject,
-      text: text.body({ firstName: certificate.user.firstName, course: certificate.course.title, date: certificate.validUntil.toISOString().slice(0, 10), link: `${(process.env['FRONTEND_URL'] ?? '').replace(/\/+$/, '')}${path}` }),
-    });
+    const values = { firstName: certificate.user.firstName, course: certificate.course.title, date: certificate.validUntil.toISOString().slice(0, 10), link: `${(process.env['FRONTEND_URL'] ?? '').replace(/\/+$/, '')}${path}` };
+    await sendMail({ to: certificate.user.email, ...letter('mail_certificate_expiring', certificate.user.locale, values, await loadCustomTexts(prisma, certificate.organizationId)) });
   } catch {
     logger.warn('Certificate expiry e-mail was not delivered; the in-app notice is saved');
   }

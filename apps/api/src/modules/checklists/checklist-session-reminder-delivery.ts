@@ -3,6 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { PrismaService } from '../../database/prisma.service.js';
 
+import { loadCustomTexts, textLang } from '../../common/custom-texts.js';
 import { isMailConfigured, sendMail } from '../../common/mail/mailer.js';
 import { BrevoHttpError } from '../../common/mail/brevo.js';
 import { ResendHttpError } from '../../common/mail/resend.js';
@@ -128,7 +129,7 @@ export class ChecklistSessionReminderDelivery {
     if (isMailConfigured()) {
       const text = sessionChangeText(type, recipient.locale);
       const frontend = (process.env['FRONTEND_URL'] ?? '').replace(/\/+$/, '');
-      await this.email(notification.userId, message.organizationId, text.title, `${text.message}\n${frontend}${link}`, type);
+      await this.email(notification.userId, message.organizationId, text.title, text.message, type, `${frontend}${link}`);
       return;
     }
     await this.post({ kind: 'session_change', organizationId: message.organizationId, sessionId: session.id,
@@ -185,19 +186,22 @@ export class ChecklistSessionReminderDelivery {
     if (isMailConfigured()) {
       const text = instanceTransferText(recipient.locale);
       const frontend = (process.env['FRONTEND_URL'] ?? '').replace(/\/+$/, '');
-      await this.email(notification.userId, message.organizationId, text.title, `${text.message}\n${frontend}${link}`, CHECKLIST_INSTANCE_TRANSFER_TYPE);
+      await this.email(notification.userId, message.organizationId, text.title, text.message, CHECKLIST_INSTANCE_TRANSFER_TYPE, `${frontend}${link}`);
       return;
     }
     await this.post({ kind: 'instance_transferred', organizationId: message.organizationId, recipientId: notification.userId, link, locale: recipient.locale }, 'instance transfer');
   }
 
   /** Resolves the recipient inside the organization; a user without an address is skipped, never a failure. */
-  private async email(userId: string, organizationId: string, subject: string, text: string, type?: string): Promise<void> {
-    const user = await this.prisma.user.findFirst({ where: { id: userId, organizationId, deletedAt: null, status: 'active' }, select: { email: true } });
+  private async email(userId: string, organizationId: string, subject: string, text: string, type?: string, link?: string): Promise<void> {
+    const user = await this.prisma.user.findFirst({ where: { id: userId, organizationId, deletedAt: null, status: 'active' }, select: { email: true, locale: true } });
     if (!user?.email) return;
     if (type && !(await wantsNotice(this.prisma, organizationId, userId, 'mail', type))) return;
+    // Stage 28.10: the organization's own wording of this notice replaces the standard one.
+    const own = type ? (await loadCustomTexts(this.prisma, organizationId))[type]?.[textLang(user.locale)] : undefined;
+    const body = own?.body || text;
     try {
-      await sendMail({ to: user.email, subject, text });
+      await sendMail({ to: user.email, subject: own?.title || subject, text: link ? `${body}\n${link}` : body });
     } catch (error) {
       const reason = classifyDeliveryFailure(error);
       checklistSessionReminderDeliveryErrors.inc({ reason });
