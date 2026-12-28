@@ -1,10 +1,12 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CHART_KINDS, DIAGRAM_KINDS, MAX_CHART_ITEMS, MAX_DIAGRAM_ITEMS, MAX_ICON_CARDS, MAX_PIE_ITEMS, type LongreadChart, type LongreadDiagram, type LongreadIconCards } from '@lms/shared/longread-visual';
+import { ARTWORK_IDS, CHART_KINDS, DIAGRAM_KINDS, MAX_CHART_ITEMS, MAX_DIAGRAM_ITEMS, MAX_ICON_CARDS, MAX_PIE_ITEMS, type LongreadArtwork, type LongreadChart, type LongreadDiagram, type LongreadIconCards } from '@lms/shared/longread-visual';
 import { btn, Row, text, type Props } from '../longread-visual/editorParts.js';
 import { moved, newId, parseVisualBlock } from '../longread-visual/model.js';
-import { ChartView, DiagramView, IconCardsView } from './GraphicsViews.js';
+import { ArtworkView, ChartView, DiagramView, IconCardsView } from './GraphicsViews.js';
 import { IconPicker } from './IconPicker.js';
+import { RichTextField } from '../../shared/RichTextField.js';
+import { Artwork } from './Artwork.js';
 import './graphics.css';
 
 /** The rows of a list block: change one, move it, remove it, add the next. */
@@ -71,5 +73,21 @@ export function IconCardsEditor({ content, onChange }: Props) {
     </Row>)}
     <button type="button" className={btn} disabled={value.items.length >= MAX_ICON_CARDS} onClick={() => rows.add({ icon: 'star', title: t('longreadVisual.new.cardTitle', { number: value.items.length + 1 }), text: '' })}>{t('longreadGraphics.addCard')}</button>
     {parseVisualBlock('iconcards', content) && <IconCardsView content={value} />}
+  </div>;
+}
+
+export function ArtworkEditor({ content, onChange }: Props) {
+  const { t } = useTranslation(), id = useId();
+  const value = parseVisualBlock('artwork', content) ?? (content as unknown as LongreadArtwork);
+  const set = (patch: Partial<LongreadArtwork>) => onChange({ ...content, ...patch });
+  return <div>
+    <ul className="lg-library" aria-label={t('longreadGraphics.library.art')}>{ARTWORK_IDS.map((art) => <li key={art}><button type="button" className={btn} aria-pressed={value.art === art} onClick={() => set({ art })}><Artwork id={art} /><span>{t(`longreadGraphics.art.${art}`)}</span></button></li>)}</ul>
+    {text(t('longreadFiles.alt'), `${id}-alt`, value.alt, 2000, (alt) => set({ alt }))}
+    <RichTextField id={`${id}-caption`} label={t('longreadFiles.caption')} value={value.caption} maxLength={2000} onChange={(caption) => set({ caption })} />
+    <label htmlFor={`${id}-width`}>{t('longreadFiles.width')}</label>
+    <input id={`${id}-width`} type="number" min={20} max={100} value={value.width} onChange={(event) => set({ width: Math.min(100, Math.max(20, Math.round(Number(event.target.value) || 100))) })} />
+    <label htmlFor={`${id}-align`}>{t('longreadFiles.align')}</label>
+    <select id={`${id}-align`} value={value.align} onChange={(event) => set({ align: event.target.value as LongreadArtwork['align'] })}>{(['start', 'center', 'end'] as const).map((item) => <option key={item} value={item}>{t(`longreadFiles.${item}`)}</option>)}</select>
+    <ArtworkView content={value} />
   </div>;
 }

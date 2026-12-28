@@ -284,3 +284,31 @@ test('the studio shows the level and badges', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 700 });
   expect(await dialog.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
 });
+
+test('an author takes an illustration and a picture of another longread from the library', async ({ page }) => {
+  const files = longreadFileServer(), server = await files.editor(page, { empty: true });
+  await page.route(/\/longread\/files\?kind=image&scope=library$/, (route) => route.fulfill({ json: [{ id: mediaId(40), fileName: 'stock.png', mimeType: 'image/png', sizeBytes: 200, scanStatus: 'available', longreadId: mediaId(41), longreadTitle: 'Склад' }] }));
+  await page.route(`**/api/v1/longreads/${mediaId(41)}/files/${mediaId(40)}/**`, async (route) => {
+    if (route.request().url().endsWith('/content')) return route.fulfill({ contentType: 'image/png', body: await wallsPhoto(page) });
+    return route.fulfill({ json: { url: `http://127.0.0.1:5173/mock-longread-files/${mediaId(40)}.png`, expiresIn: 300, fileName: 'stock.png', mimeType: 'image/png', sizeBytes: 200 } });
+  });
+  const add = async (name: string) => {
+    await page.getByRole('button', { name: 'Добавить блок' }).first().click();
+    await page.getByRole('dialog').getByRole('button', { name, exact: true }).first().click();
+  };
+  await add('Иллюстрация');
+  await page.getByRole('list', { name: 'Иллюстрации' }).getByRole('button', { name: 'Огнетушитель' }).click();
+  await expect.poll(() => (server.snapshot().chapters[0]!.blocks.at(-1)!.content as { art: string }).art).toBe('fire');
+  await add('Обзор на фото 360°');
+  await page.getByRole('button', { name: 'Иллюстрации', exact: true }).last().click();
+  await page.getByRole('button', { name: 'Склад', exact: true }).last().click();
+  await expect.poll(() => files.uploaded.length).toBe(1);
+  await page.getByRole('button', { name: 'Из всех лонгридов' }).last().click();
+  await page.getByRole('button', { name: /stock\.png/ }).click();
+  await expect.poll(() => files.uploaded.length).toBe(2);
+  await expect.poll(() => (server.snapshot().chapters[0]!.blocks.at(-1)!.content as { scenes?: { fileId: string }[] }).scenes?.[0]?.fileId).toBe(files.uploaded[1]);
+  const scan = await new AxeBuilder({ page }).include('.lg-library').include('.lg-artwork').withTags(['wcag2a', 'wcag2aa']).analyze();
+  expect(scan.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
+  await page.getByRole('button', { name: 'Иллюстрации', exact: true }).last().click();
+  await page.screenshot({ path: 'test-results/library.png', fullPage: true });
+});

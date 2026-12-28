@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { richTextSchema } from './rich-text.js';
-import { chartContentSchema, diagramContentSchema, iconCardsContentSchema, panoramaContentSchema, type LongreadChart, type LongreadDiagram, type LongreadIconCards, type LongreadPanorama } from './longread-graphics.js';
+import { chartContentSchema, diagramContentSchema, iconCardsContentSchema, panoramaContentSchema, artworkContentSchema, type LongreadArtwork, type LongreadChart, type LongreadDiagram, type LongreadIconCards, type LongreadPanorama } from './longread-graphics.js';
 export * from './longread-graphics.js';
 
 /**
@@ -258,20 +258,20 @@ export const reactionContentSchema = z.object({
 });
 export type LongreadReaction = z.infer<typeof reactionContentSchema>;
 
-export const VISUAL_BLOCK_TYPES = ['markedimage', 'imagetext', 'timeline', 'flashcards', 'linkpreview', 'dialogue', 'animation', 'character', 'gallery', 'beforeafter', 'counters', 'stepsimage', 'reaction', 'chart', 'diagram', 'iconcards', 'panorama'] as const;
+export const VISUAL_BLOCK_TYPES = ['markedimage', 'imagetext', 'timeline', 'flashcards', 'linkpreview', 'dialogue', 'animation', 'character', 'gallery', 'beforeafter', 'counters', 'stepsimage', 'reaction', 'chart', 'diagram', 'iconcards', 'panorama', 'artwork'] as const;
 export type VisualBlockType = typeof VISUAL_BLOCK_TYPES[number];
 export const visualBlockSchemas = {
   markedimage: markedImageContentSchema, imagetext: imageTextContentSchema, timeline: timelineContentSchema,
   flashcards: flashcardsContentSchema, linkpreview: linkPreviewContentSchema, dialogue: dialogueContentSchema, animation: animationContentSchema, character: characterContentSchema,
   gallery: galleryContentSchema, beforeafter: beforeAfterContentSchema, counters: countersContentSchema, stepsimage: stepsImageContentSchema,
-  reaction: reactionContentSchema, chart: chartContentSchema, diagram: diagramContentSchema, iconcards: iconCardsContentSchema, panorama: panoramaContentSchema,
+  reaction: reactionContentSchema, chart: chartContentSchema, diagram: diagramContentSchema, iconcards: iconCardsContentSchema, panorama: panoramaContentSchema, artwork: artworkContentSchema,
 } as const;
 
 export type VisualBlockContent = {
   markedimage: LongreadMarkedImage; imagetext: LongreadImageText; timeline: LongreadTimeline;
   flashcards: LongreadFlashcards; linkpreview: LongreadLinkPreview; dialogue: LongreadDialogue; animation: LongreadAnimation; character: LongreadCharacter;
   gallery: LongreadGallery; beforeafter: LongreadBeforeAfter; counters: LongreadCounters; stepsimage: LongreadStepsImage; reaction: LongreadReaction;
-  chart: LongreadChart; diagram: LongreadDiagram; iconcards: LongreadIconCards; panorama: LongreadPanorama;
+  chart: LongreadChart; diagram: LongreadDiagram; iconcards: LongreadIconCards; panorama: LongreadPanorama; artwork: LongreadArtwork;
 };
 /** The checked and normalised payload of a block, or null when it does not pass the strict rules. */
 export function parseVisualBlock<T extends VisualBlockType>(type: T, content: unknown): VisualBlockContent[T] | null {

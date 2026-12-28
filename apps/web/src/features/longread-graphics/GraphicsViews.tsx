@@ -1,7 +1,9 @@
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { LongreadChart, LongreadDiagram, LongreadIconCards } from '@lms/shared/longread-visual';
+import type { LongreadArtwork, LongreadChart, LongreadDiagram, LongreadIconCards } from '@lms/shared/longread-visual';
 import { LibraryIconSvg } from './icons.js';
+import { plainText, RichText } from '../../shared/RichText.js';
+import { Artwork } from './Artwork.js';
 import './graphics.css';
 
 /** The eight slices of a circle, in a fixed order that stays apart for colour-blind readers too; the legend names each one. */
@@ -75,4 +77,12 @@ export function IconCardsView({ content }: { content: LongreadIconCards }) {
     <strong>{item.title}</strong>
     {item.text && <p>{item.text}</p>}
   </li>)}</ul>;
+}
+
+export function ArtworkView({ content }: { content: LongreadArtwork }) {
+  const margin = content.align === 'start' ? '0 auto 0 0' : content.align === 'end' ? '0 0 0 auto' : '0 auto';
+  return <figure className="lg-artwork" style={{ width: `${content.width}%`, margin }}>
+    <Artwork id={content.art} label={content.alt || undefined} />
+    {plainText(content.caption) && <figcaption><RichText value={content.caption} /></figcaption>}
+  </figure>;
 }

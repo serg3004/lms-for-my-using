@@ -29,6 +29,7 @@ const STARTERS: Record<VisualBlockType, (text: Starter) => Record<string, unknow
   chart: (text) => ({ kind: 'bar', title: '', unit: '', items: numbered([40, 65, 90], (value, n) => ({ label: text('chartLabel', n), value })) }),
   diagram: (text) => ({ kind: 'process', items: numbered([1, 2, 3], (_, n) => ({ title: text('stepTitle', n), text: '' })) }),
   iconcards: (text) => ({ perRow: 3, items: numbered(['shield', 'clock', 'star'], (icon, n) => ({ icon, title: text('cardTitle', n), text: '' })) }),
+  artwork: () => ({ art: 'safety', alt: '', caption: '', width: 60, align: 'center' }),
   panorama: (text) => ({ scenes: [{ id: newId(), title: text('sceneTitle', 1), ...noPicture, points: [] }], caption: '' }),
   linkpreview: () => ({ url: null, title: '', description: '', siteName: '', imageUrl: null }),
   dialogue: (text) => {

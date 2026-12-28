@@ -1,5 +1,32 @@
 {
   "longreadGraphics": {
+    "art": {
+      "safety": "劳动安全",
+      "fire": "灭火器",
+      "firstaid": "急救",
+      "team": "团队",
+      "welcome": "欢迎",
+      "checklist": "检查清单",
+      "clock": "时间与期限",
+      "warehouse": "仓库",
+      "office": "办公室",
+      "support": "客户支持",
+      "shop": "卖场",
+      "kitchen": "厨房",
+      "driving": "驾驶",
+      "documents": "文件",
+      "idea": "想法",
+      "goal": "目标",
+      "security": "数据保护",
+      "growth": "成长"
+    },
+    "library": {
+      "title": "图片库",
+      "art": "插图",
+      "shared": "来自所有长文",
+      "empty": "其他长文中还没有图片。",
+      "adding": "正在添加图片…"
+    },
     "kind": "类型",
     "title": "标题",
     "unit": "单位",
@@ -6831,6 +6858,7 @@
       "invalid": "请检查章节名称、阅读设置和内容大小。更改尚未发送。"
     },
     "types": {
+      "artwork": "插图",
       "chart": "图表",
       "diagram": "示意图",
       "iconcards": "图标卡片",

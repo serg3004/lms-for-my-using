@@ -5,7 +5,7 @@ import type { LongreadAnimation, LongreadCharacter, LongreadDialogue, LongreadFl
 import { RichText, plainText } from '../../shared/RichText.js';
 import { Picture } from './Picture.js';
 import { ReactionView } from '../longread-reactions/ReactionView.js';
-import { ChartView, DiagramView, IconCardsView } from '../longread-graphics/GraphicsViews.js';
+import { ArtworkView, ChartView, DiagramView, IconCardsView } from '../longread-graphics/GraphicsViews.js';
 import { ICON_GLYPHS, parseVisualBlock, type VisualBlockType } from './model.js';
 import './visual.css';
 
@@ -131,7 +131,7 @@ function CharacterView({ content }: { content: LongreadCharacter }) {
 const VIEWS = {
   markedimage: MarkedImageView, imagetext: ImageTextView, timeline: TimelineView, flashcards: FlashcardsView, linkpreview: LinkPreviewView,
   reaction: ReactionView, character: CharacterView, animation: AnimationPreview,
-  chart: ChartView, diagram: DiagramView, iconcards: IconCardsView, panorama: Panorama,
+  chart: ChartView, diagram: DiagramView, iconcards: IconCardsView, panorama: Panorama, artwork: ArtworkView,
 };
 
 /** The reader and the editor preview: one entry for all new block types; null when the payload does not pass the strict rules. */

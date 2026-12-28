@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ApiClientError } from '../../shared/apiClient.js';
 import { deleteLongreadFile, listLongreadImages, type LongreadFile } from '../../shared/api/longreads.js';
 import { LongreadMediaContext, useLongreadImageUrl } from './Media.js';
+import { LibraryPicker } from '../longread-graphics/LibraryPicker.js';
 
 const button = 'admin-btn admin-btn--secondary';
 
@@ -40,5 +41,6 @@ export function UploadedPicker({ lessonId, onPick, onDeleted }: { lessonId: stri
           }}>{t('longreadFiles.deleteFile')}</button></li>)}</ul></LongreadMediaContext.Provider>}
       {problem && <p role="alert">{problem}</p>}
     </div>}
+    <LibraryPicker lessonId={lessonId} onPick={onPick} />
   </div>;
 }

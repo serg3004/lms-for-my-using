@@ -1,5 +1,32 @@
 {
   "longreadGraphics": {
+    "art": {
+      "safety": "Workplace safety",
+      "fire": "Fire extinguisher",
+      "firstaid": "First aid",
+      "team": "Team",
+      "welcome": "Welcome",
+      "checklist": "Checklist",
+      "clock": "Time and deadlines",
+      "warehouse": "Warehouse",
+      "office": "Office",
+      "support": "Customer support",
+      "shop": "Shop floor",
+      "kitchen": "Kitchen",
+      "driving": "Driving",
+      "documents": "Documents",
+      "idea": "Idea",
+      "goal": "Goal",
+      "security": "Data protection",
+      "growth": "Growth"
+    },
+    "library": {
+      "title": "Picture library",
+      "art": "Illustrations",
+      "shared": "From all longreads",
+      "empty": "The other longreads have no pictures yet.",
+      "adding": "Adding the picture…"
+    },
     "kind": "Kind",
     "title": "Title",
     "unit": "Unit",
@@ -6831,6 +6858,7 @@
       "invalid": "Check chapter names, reader settings and content size. Changes have not been sent yet."
     },
     "types": {
+      "artwork": "Illustration",
       "chart": "Chart",
       "diagram": "Diagram",
       "iconcards": "Icon cards",

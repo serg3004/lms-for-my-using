@@ -76,3 +76,16 @@ export type LongreadChart = z.infer<typeof chartContentSchema>;
 export type LongreadDiagram = z.infer<typeof diagramContentSchema>;
 export type LongreadIconCards = z.infer<typeof iconCardsContentSchema>;
 export type LongreadPanorama = z.infer<typeof panoramaContentSchema>;
+
+/** The platform's own illustrations: a block of their own, and a source of pictures for every picture field. */
+export const ARTWORK_IDS = ['safety', 'fire', 'firstaid', 'team', 'welcome', 'checklist', 'clock', 'warehouse', 'office', 'support', 'shop', 'kitchen', 'driving', 'documents', 'idea', 'goal', 'security', 'growth'] as const;
+export type ArtworkId = (typeof ARTWORK_IDS)[number];
+export const artworkContentSchema = z.object({
+  art: z.enum(ARTWORK_IDS).default('safety'),
+  /** Empty: the illustration is decoration and a reader program skips it. */
+  alt: z.string().trim().max(2000).default(''),
+  caption: richTextSchema(2000).default(''),
+  width: z.number().int().min(20).max(100).default(100),
+  align: z.enum(['start', 'center', 'end']).default('center'),
+}).strict();
+export type LongreadArtwork = z.infer<typeof artworkContentSchema>;
