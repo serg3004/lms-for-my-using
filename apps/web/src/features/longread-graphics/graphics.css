@@ -69,4 +69,7 @@
     .lg-diagram--cycle li:last-child::after{content:none}
     .lg-diagram--pyramid li{width:calc(70% + var(--lg-step) * .3)}
   }
+  .lg-crop canvas{display:block;max-width:100%;height:auto;margin:12px auto;touch-action:none;cursor:crosshair}
+  .lg-crop-sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 16px;margin-block:12px}
+  .lg-crop-sides input{width:100%}
 }

@@ -37,6 +37,7 @@ export function longreadFileServer() {
       const [id, operation, uploadId, finish] = path.slice(1).split('/'), file = records.get(id!);
       if (!file) return route.fulfill({ status: 404, json: { message: 'No file' } });
       if (!operation) return route.fulfill({ json: file });
+      if (operation === 'content' && method === 'GET') return route.fulfill({ contentType: 'image/png', headers: { 'content-disposition': `inline; filename="${file.fileName}"` }, body: readFileSync(new URL('./assets/longread-safety.png', import.meta.url)) });
       if (operation === 'content') { uploaded.push(file.id); file.scanStatus = 'available'; return route.fulfill({ json: file }); }
       if (operation === 'multipart') {
         if (method === 'DELETE') return route.fulfill({ json: { aborted: true } });

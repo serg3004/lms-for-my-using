@@ -1,4 +1,29 @@
 {
+  "longreadCrop": {
+    "open": "Crop and rotate",
+    "title": "Crop and rotate",
+    "preview": "Preview: drag across the picture to choose a part",
+    "turnLeft": "Rotate left",
+    "turnRight": "Rotate right",
+    "shape": "Shape",
+    "shapes": {
+      "free": "Free",
+      "square": "Square",
+      "wide43": "4 : 3",
+      "wide169": "16 : 9"
+    },
+    "sides": {
+      "left": "Cut from the left, %",
+      "right": "Cut from the right, %",
+      "top": "Cut from the top, %",
+      "bottom": "Cut from the bottom, %"
+    },
+    "save": "Save the picture",
+    "saving": "Saving…",
+    "failed": "The picture could not be opened or saved. Try again.",
+    "moving": "This picture is animated: cropping would freeze it, so it is not offered.",
+    "motion": "Cropping removes the animation of this photo: its points would not match the new picture."
+  },
   "longreadVariants": {
     "divider": "Divider style",
     "dividers": {

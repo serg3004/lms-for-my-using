@@ -368,3 +368,25 @@ test('a reader sees list signs, shaped dividers and the photo of a quoted person
   expect(scan.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
   await page.screenshot({ path: 'test-results/variants.png', fullPage: true });
 });
+
+test('an author turns and crops a picture without leaving the editor', async ({ page }) => {
+  const files = longreadFileServer(), server = await files.editor(page);
+  await page.locator('.lr-block-label').filter({ hasText: 'Изображение' }).first().click();
+  await page.getByRole('button', { name: 'Обрезать и повернуть' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Обрезка и поворот' });
+  await expect(dialog.getByRole('button', { name: 'Сохранить картинку' })).toBeDisabled();
+  await dialog.getByRole('button', { name: '↻ Повернуть вправо' }).click();
+  const canvas = dialog.getByRole('img', { name: /Предпросмотр/ }), box = (await canvas.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.7, { steps: 5 });
+  await page.mouse.up();
+  await expect(dialog.getByLabel('Отрезать слева, %')).toHaveValue('20');
+  const scan = await new AxeBuilder({ page }).include('.lg-crop').withTags(['wcag2a', 'wcag2aa']).analyze();
+  expect(scan.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
+  await page.screenshot({ path: 'test-results/crop.png' });
+  await dialog.getByRole('button', { name: 'Сохранить картинку' }).click();
+  await expect(dialog).toBeHidden();
+  await expect.poll(() => (server.snapshot().chapters[0]!.blocks[0]!.content as { fileId?: string }).fileId).toBe(files.uploaded[0]);
+  expect((files.batches[0] as { fileName: string }[])[0]!.fileName).toBe('equipment-crop.png');
+});

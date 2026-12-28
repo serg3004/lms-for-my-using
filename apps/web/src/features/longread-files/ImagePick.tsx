@@ -4,6 +4,7 @@ import { ApiClientError } from '../../shared/apiClient.js';
 import { deleteLongreadFile, listLongreadImages, type LongreadFile } from '../../shared/api/longreads.js';
 import { LongreadMediaContext, useLongreadImageUrl } from './Media.js';
 import { LibraryPicker } from '../longread-graphics/LibraryPicker.js';
+import { CropButton } from '../longread-graphics/CropDialog.js';
 
 const button = 'admin-btn admin-btn--secondary';
 
@@ -18,7 +19,7 @@ export function ImageThumb({ fileId, size = 160 }: { fileId: string; size?: numb
 }
 
 /** "Choose from uploaded": the checked pictures of this longread, so a picture is not uploaded twice. */
-export function UploadedPicker({ lessonId, onPick, onDeleted }: { lessonId: string; onPick: (fileId: string) => void; onDeleted?: (fileId: string) => void }) {
+export function UploadedPicker({ lessonId, onPick, onDeleted, current, moves, onCropped }: { lessonId: string; onPick: (fileId: string) => void; onDeleted?: (fileId: string) => void; current?: string | null; moves?: boolean; onCropped?: (fileId: string) => void }) {
   const { t } = useTranslation(), id = useId(), [problem, setProblem] = useState('');
   const [open, setOpen] = useState(false), [items, setItems] = useState<LongreadFile[] | null>(null), [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -42,5 +43,6 @@ export function UploadedPicker({ lessonId, onPick, onDeleted }: { lessonId: stri
       {problem && <p role="alert">{problem}</p>}
     </div>}
     <LibraryPicker lessonId={lessonId} onPick={onPick} />
+    {current && <CropButton key={current} lessonId={lessonId} fileId={current} moves={moves} onDone={onCropped ?? onPick} />}
   </div>;
 }

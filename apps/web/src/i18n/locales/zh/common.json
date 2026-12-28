@@ -1,4 +1,29 @@
 {
+  "longreadCrop": {
+    "open": "裁剪和旋转",
+    "title": "裁剪和旋转",
+    "preview": "预览：在图片上拖动以选择部分区域",
+    "turnLeft": "向左旋转",
+    "turnRight": "向右旋转",
+    "shape": "形状",
+    "shapes": {
+      "free": "自由",
+      "square": "正方形",
+      "wide43": "4 : 3",
+      "wide169": "16 : 9"
+    },
+    "sides": {
+      "left": "左侧裁掉 %",
+      "right": "右侧裁掉 %",
+      "top": "顶部裁掉 %",
+      "bottom": "底部裁掉 %"
+    },
+    "save": "保存图片",
+    "saving": "正在保存…",
+    "failed": "无法打开或保存图片，请重试。",
+    "moving": "该图片为动画：裁剪后会失去动画，因此不支持裁剪。",
+    "motion": "裁剪后将移除此照片的动画：原有的点与新图片不再对应。"
+  },
   "longreadVariants": {
     "divider": "分隔线样式",
     "dividers": {

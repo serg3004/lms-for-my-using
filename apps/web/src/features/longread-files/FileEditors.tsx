@@ -106,7 +106,7 @@ export function ImageFields({ lessonId, image, onChange, onReplace, inBlockSetti
   if (!image || typeof image.alt !== 'string' || typeof image.caption !== 'string' || typeof image.width !== 'number' || typeof image.align !== 'string' || image.fileId !== null && typeof image.fileId !== 'string') return <p>{t('longread.unknownMessage')}</p>;
   return <div style={{ minWidth: 0 }}>
     <UploadPicker lessonId={lessonId} image afterUpload={inBlockSettings} label={inBlockSettings && image.fileId ? t('longreadBlockSettings.replaceImage') : undefined} onCreated={(files) => onChange({ fileId: files[0]!.id })} />
-    <UploadedPicker lessonId={lessonId} onPick={(fileId) => onChange({ fileId })} onDeleted={(fileId) => { if (current.current.fileId === fileId) onChange({ fileId: null }); }} />
+    <UploadedPicker lessonId={lessonId} current={image.fileId} moves={hasMotion(image.motion)} onPick={(fileId) => onChange({ fileId })} onCropped={(fileId) => onChange({ fileId, motion: undefined })} onDeleted={(fileId) => { if (current.current.fileId === fileId) onChange({ fileId: null }); }} />
     {image.fileId && <><FileStatus lessonId={lessonId} fileId={image.fileId} onDelete={() => onChange({ fileId: null })} />{!inBlockSettings && <LongreadMediaContext.Provider value={{ lessonId, version: null }}><MediaImage image={image} /></LongreadMediaContext.Provider>}
       <button type="button" className="admin-btn admin-btn--secondary" onClick={() => onChange({ fileId: null })}>{t('longreadFiles.removeImage')}</button>
       <button type="button" className="admin-btn admin-btn--secondary" style={{ minHeight: 44 }} aria-haspopup="dialog" onClick={() => setAnimating(true)}>{t(hasMotion(image.motion) ? 'longreadImageMotion.edit' : 'longreadImageMotion.open')}</button>
