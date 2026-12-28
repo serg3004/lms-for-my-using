@@ -37,7 +37,7 @@ export function EmojiButton() {
     {open && <Dialog className="studio-emoji" labelledBy={titleId} onClose={() => setOpen(false)} open>
       <h2 id={titleId}>{t('studio.emoji.title')}</h2>
       <Tabs label={t('studio.emoji.title')} idPrefix="studio-emoji" value={group} onChange={setGroup} tabs={emojiGroups.map((item) => ({ key: item.key, label: t(`studio.emoji.${item.key}`) }))} />
-      <div className="studio-emoji-grid">{emojiGroups.find((item) => item.key === group)!.signs.map((sign) => <button key={sign} type="button" onClick={() => choose(sign)}>{sign}</button>)}</div>
+      <div className="studio-emoji-grid" id="studio-emoji-panel" role="tabpanel" aria-labelledby={`studio-emoji-tab-${group}`}>{emojiGroups.find((item) => item.key === group)!.signs.map((sign) => <button key={sign} type="button" onClick={() => choose(sign)}>{sign}</button>)}</div>
       <button className="admin-btn admin-btn--secondary" type="button" onClick={() => setOpen(false)}>{t('longread.close')}</button>
     </Dialog>}
   </>;
