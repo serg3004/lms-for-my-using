@@ -172,7 +172,7 @@ Owner: `packages/shared/src/permission-catalog.ts`; the route table is `apps/api
 | `material.edit` | courses | `own`, `organization` | yes | `material.read` | `courseMaterialsCreate` | `admin`, `instructor` | 15 |
 | `material.library.read` | courses | `organization` | yes | `material.read` | `materialLibraryRead` | `admin`, `manager`, `instructor`, `mentor` | 3 |
 | `longread.read` | longreads | `own`, `organization` | yes | - | `lessonsRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` | 28 |
-| `longread.edit` | longreads | `own`, `organization` | yes | `longread.read` | `lessonsCreate` | `admin`, `instructor` | 80 |
+| `longread.edit` | longreads | `own`, `organization` | yes | `longread.read` | `lessonsCreate` | `admin`, `instructor` | 82 |
 | `longread.rules.manage` | longreads | `team`, `department`, `organization` | no | `longread.read` | `longreadRulesManage` | `admin`, `manager` | 4 |
 | `longread.catalog.manage` | longreads | `organization` | no | `longread.read` | `longreadCatalogManage` | `admin` | 1 |
 | `assessment.read` | tests | `own`, `organization` | yes | - | `assessmentsRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` | 4 |
