@@ -26,7 +26,9 @@ updates:
   # while the weekly grouped PRs still got created from the root scan alone.
   - package-ecosystem: npm
     directory: /
-    open-pull-requests-limit: 2
+    # One PR at a time: every npm PR rewrites the shared pnpm-lock.yaml, so two
+    # PRs opened from the same base always conflict after the first one merges.
+    open-pull-requests-limit: 1
     schedule:
       interval: weekly
       day: monday
@@ -72,15 +74,10 @@ updates:
       - dependency-name: "vitest"
         update-types: ["version-update:semver-major"]
     groups:
-      workspace-prod:
-        dependency-type: production
-        update-types:
-          - "minor"
-          - "patch"
-        patterns:
-          - "*"
-      workspace-dev:
-        dependency-type: development
+      # One group for all weekly version updates (prod + dev) -> one PR, one
+      # lockfile change, no conflicts between sibling Dependabot PRs.
+      workspace:
+        applies-to: version-updates
         update-types:
           - "minor"
           - "patch"
