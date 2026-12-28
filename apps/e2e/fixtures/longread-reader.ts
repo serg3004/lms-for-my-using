@@ -119,7 +119,7 @@ export async function openLongreadPreview(page: Page, options: { role?: 'admin' 
   page.on('request', (req) => { if (req.method() !== 'GET' && /\/(progress|assessment-attempts|certificates|position)(?:\?|$|\/)/.test(new URL(req.url()).pathname)) forbiddenWrites.push(req.url()); });
   await mockLongreadPreview(page, editor.snapshot, previewReads);
   if ((options.chapter ?? 0) > 0) await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: `${options.chapter! + 1}. ${draft.chapters[options.chapter!]!.title}`, exact: true }).click();
-  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
+  await page.getByRole('button', { name: 'Чтение', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: /Предпросмотр/ });
   await expect(dialog.locator('.longread-reader')).toBeVisible();
   return { dialog, forbiddenWrites, previewReads, editor };

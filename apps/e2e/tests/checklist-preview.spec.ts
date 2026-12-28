@@ -53,7 +53,7 @@ for (const width of [375, 1440]) {
     await first.getByRole('radio').last().check();
     await page.keyboard.press('Escape');
     await expect(dialog).not.toBeVisible();
-    await expect(page.getByRole('button', { name: 'Предпросмотр', exact: true })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Выполнение', exact: true })).toBeFocused();
     const reopened = await openSheetPreview(page);
     await expect(reopened.getByRole('radio', { checked: true })).toHaveCount(0);
     expect(requests).toEqual([]);
@@ -79,16 +79,16 @@ test('preview hides disabled sections, uses current settings and supports global
 test('an empty sheet cannot open a preview', async ({ page }) => {
   const sheet = previewSheet(); sheet.items = [];
   await openPreviewBuilder(page, sheet);
-  const button = page.getByRole('button', { name: 'Предпросмотр', exact: true });
+  const button = page.getByRole('button', { name: 'Выполнение', exact: true });
   await expect(button).toBeDisabled();
   await expect(button).toHaveAttribute('aria-describedby', 'checklist-needs-items');
   await expect(page.locator('#checklist-needs-items')).toBeVisible();
 });
 
 for (const [locale, preview, close] of [
-  ['en', 'Preview', 'Close'],
-  ['kk', 'Алдын ала қарау', 'Жабу'],
-  ['zh', '预览', '关闭'],
+  ['en', 'Filling in', 'Close'],
+  ['kk', 'Орындау', 'Жабу'],
+  ['zh', '填写', '关闭'],
 ]) {
   test(`preview controls are localized in ${locale}`, async ({ page }) => {
     await openPreviewBuilder(page, previewSheet(), locale);
@@ -101,7 +101,7 @@ for (const [locale, preview, close] of [
 test('preview completion requires configured general information, photo and feedback', async ({ page }) => {
   const sheet = previewSheet(); sheet.items = sheet.items.slice(0, 1); sheet.feedbackRequired = true;
   await openPreviewBuilder(page, sheet);
-  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
+  await page.getByRole('button', { name: 'Выполнение', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: sheet.title, exact: true });
   await dialog.getByRole('radio', { name: 'Выполнено', exact: false }).last().check();
   await dialog.getByLabel('Рабочее место').fill('Участок');
@@ -177,7 +177,7 @@ test('PR 446: filling a sheet shows no service hints (formatting hint, required-
   await openPreviewBuilder(page, sheet);
   const hint = /правую кнопку мыши/;
   await expect(page.getByText(hint).first()).toBeVisible();
-  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
+  await page.getByRole('button', { name: 'Выполнение', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: sheet.title, exact: true });
   await expect(dialog.getByLabel('Сильные стороны', { exact: true })).toBeVisible();
   await expect(dialog.getByText('Сильные стороны и зоны развития обязательны.')).toHaveCount(0);
@@ -192,7 +192,7 @@ test('PR 446: filling a sheet shows no service hints (formatting hint, required-
 test('PR 447: preview of a sheet without groups shows no «Без группы», with groups keeps the titles, and the info card has a gap below it', async ({ page }) => {
   const plain = previewSheet(); plain.itemGroups = []; plain.items = plain.items.slice(0, 3).map((item) => ({ ...item, groupId: null }));
   await openPreviewBuilder(page, plain);
-  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
+  await page.getByRole('button', { name: 'Выполнение', exact: true }).click();
   let dialog = page.getByRole('dialog', { name: plain.title, exact: true });
   await expect(dialog.getByRole('heading', { name: /Без группы/ })).toHaveCount(0);
   const info = dialog.locator('section[id$="-info"]');
@@ -203,7 +203,7 @@ test('PR 447: preview of a sheet without groups shows no «Без группы»
   const grouped = previewSheet(); grouped.items = grouped.items.slice(0, 3).map((item, index) => ({ ...item, groupId: index === 0 ? 'group-1' : null }));
   await page.goto('about:blank');
   await openPreviewBuilder(page, grouped);
-  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
+  await page.getByRole('button', { name: 'Выполнение', exact: true }).click();
   dialog = page.getByRole('dialog', { name: grouped.title, exact: true });
   await expect(dialog.getByRole('heading', { name: /Без группы/ })).toHaveCount(1);
 });

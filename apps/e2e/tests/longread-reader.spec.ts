@@ -158,7 +158,7 @@ for (const role of ['admin', 'instructor'] as const) test(`${role} previews chap
   await dialog.getByRole('button', { name: 'Следующая глава', exact: true }).click();
   await page.keyboard.press('Escape'); await expect(dialog).not.toBeVisible();
   expect(forbiddenWrites).toEqual([]); expect(previewReads).toHaveLength(initialReads);
-  await expect(page.getByRole('button', { name: 'Предпросмотр', exact: true })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Чтение', exact: true })).toBeFocused();
 });
 
 test('preview shows device frames and a preview-only theme, remembers both for the session and fits a 360 px window', async ({ page, context }) => {
@@ -179,7 +179,7 @@ test('preview shows device frames and a preview-only theme, remembers both for t
   expect(await background()).not.toBe(light);
   expect(await page.evaluate(() => document.documentElement.dataset['theme'])).toBe(pageTheme);
   await page.keyboard.press('Escape'); await expect(dialog).not.toBeVisible();
-  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
+  await page.getByRole('button', { name: 'Чтение', exact: true }).click();
   const reopened = page.getByRole('dialog', { name: /Предпросмотр/ });
   await expect(reopened.getByRole('button', { name: 'Телефон', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(reopened.getByRole('button', { name: 'Тёмная тема', exact: true })).toHaveAttribute('aria-pressed', 'true');
@@ -211,7 +211,7 @@ test('with the conditions checked the author finishes chapters one by one and cl
   await chapters.getByRole('button', { name: /Практика/ }).click();
   await expect(dialog.getByRole('heading', { name: 'Практическая часть', exact: true })).toBeVisible();
   await page.keyboard.press('Escape'); await expect(dialog).not.toBeVisible();
-  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
+  await page.getByRole('button', { name: 'Чтение', exact: true }).click();
   const reopened = page.getByRole('dialog', { name: /Предпросмотр/ });
   await reopened.getByRole('checkbox', { name: 'Проверять условия', exact: true }).check();
   await expect(reopened.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: /Практика/ })).toBeDisabled();

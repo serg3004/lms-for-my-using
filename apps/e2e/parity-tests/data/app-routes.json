@@ -21,7 +21,7 @@
  "st-longread": "/admin/longreads",
  "st-checklist": "/admin/checklists",
  "st-test": "/admin/assessments",
- "live": "/admin/checklists/sessions",
+ "live": "/admin/checklists/live",
  "org": "/admin/departments",
  "pos": "/admin/positions",
  "arules": "/admin/assignment-rules",

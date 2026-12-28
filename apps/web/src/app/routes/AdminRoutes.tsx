@@ -20,6 +20,7 @@ const AdminAssignmentCompletionPage = lazy(() => import('../AdminAssignmentCompl
 const AdminWhatsNewPage = lazy(() => import('../AdminWhatsNewPage.js').then((m) => ({ default: m.AdminWhatsNewPage })));
 const AdminAuditLogPage = lazy(() => import('../AdminAuditLogPage.js').then((m) => ({ default: m.AdminAuditLogPage })));
 const AdminChecklistsPage = lazy(() => import('../AdminChecklistsPage.js').then((m) => ({ default: m.AdminChecklistsPage })));
+const LiveCheckPage = lazy(() => import('../../features/checklist-live/LiveCheckPage.js').then((m) => ({ default: m.LiveCheckPage })));
 const AdminChecklistSessionsPage = lazy(() => import('../AdminChecklistSessionsPage.js').then((m) => ({ default: m.AdminChecklistSessionsPage })));
 const AdminChecklistSessionReportPage = lazy(() => import('../AdminChecklistSessionReportPage.js').then((m) => ({ default: m.AdminChecklistSessionReportPage })));
 const AdminCourseBuilderPage = lazy(() => import('../AdminCourseBuilderPage.js').then((m) => ({ default: m.AdminCourseBuilderPage })));
@@ -121,7 +122,7 @@ export function AdminRoutes() {
     <Route path="/admin/checklists/analytics" element={<AdminChecklistAnalyticsPage />} />
     <Route path="/admin/checklists/sheet-analytics" element={<AdminSheetAnalyticsPage />} />
     <Route path="/admin/checklists/sheet-analytics/:checklistId" element={<AdminSheetAnalyticsPage />} />
-    <Route path="/admin/checklists/sessions" element={<AdminChecklistSessionsPage />} />
+    <Route path="/admin/checklists/live" element={<LiveCheckPage />} /><Route path="/admin/checklists/sessions" element={<AdminChecklistSessionsPage />} />
     <Route path="/admin/checklists/sessions/:id" element={<AdminChecklistSessionReportPage />} />
     <Route path="/admin/assignments" element={<AdminAssignmentCompletionPage />} />
     <Route path="/admin/results/courses/*" element={<AdminCourseAnalyticsPage />} />

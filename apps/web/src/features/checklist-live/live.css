@@ -1,0 +1,24 @@
+.live-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-inline-size: 0; }
+.live-pick select { max-inline-size: 100%; inline-size: 22rem; }
+.live-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: 20px; align-items: start; }
+.live-side { display: grid; gap: 20px; min-inline-size: 0; }
+.live-card { min-inline-size: 0; padding: 20px; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface); overflow-wrap: anywhere; }
+.live-card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+.live-count { font-weight: 500; font-size: .8125rem; color: var(--color-text-muted); }
+.live-card progress { inline-size: 100%; block-size: 8px; accent-color: var(--color-primary); }
+.live-items { list-style: none; margin: 12px 0; padding: 0; }
+.live-item { padding-block: 12px; border-block-end: 1px solid var(--color-border); }
+.live-item-text { margin-block-end: 8px; }
+.live-answers { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; background: var(--color-surface-muted); max-inline-size: 100%; }
+.live-answers button { min-block-size: 40px; min-inline-size: 56px; padding: 6px 14px; border: 0; border-radius: 9px; background: none; color: var(--color-text); font: inherit; font-weight: 600; cursor: pointer; }
+.live-answers button[aria-pressed='true'] { background: var(--color-primary); color: var(--color-on-primary, #fff); }
+.live-answers button:disabled { cursor: default; opacity: .7; }
+.live-card progress { appearance: none; border: 0; border-radius: 999px; overflow: hidden; background: var(--color-surface-muted); }
+.live-card progress::-webkit-progress-bar { background: var(--color-surface-muted); }
+.live-card progress::-webkit-progress-value { background: var(--color-primary); }
+.live-card progress::-moz-progress-bar { background: var(--color-primary); }
+.live-note { display: flex; gap: 8px; margin-block-start: 8px; }
+.live-note input { flex: 1; min-inline-size: 0; }
+.live-empty { color: var(--color-text-muted); }
+.live-recent { list-style: none; margin: 0; padding: 0; }
+.live-recent li { display: flex; justify-content: space-between; gap: 12px; padding-block: 8px; border-block-end: 1px solid var(--color-border); }

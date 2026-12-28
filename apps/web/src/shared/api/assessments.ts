@@ -88,3 +88,5 @@ export function createAssessmentDraft(organizationId: string, title: string) {
     body: JSON.stringify({ organizationId, title, slug: `assessment-${crypto.randomUUID()}`, status: 'draft', availableAfterCourseCompletion: false }),
   });
 }
+
+export const renameAssessment = (assessmentId: string, title: string) => apiRequest<{ id: string }>(getAssessmentPath(assessmentId), { method: 'PATCH', body: JSON.stringify({ title }) });

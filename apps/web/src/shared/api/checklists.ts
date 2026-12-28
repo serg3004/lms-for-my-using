@@ -183,7 +183,7 @@ export function deleteChecklistFolder(folderId: string) {
 
 export function createChecklistItem(
   checklistId: string,
-  input: { text: string; points: number; isRequired: boolean; photoRequired: boolean; scaleId?: string | null; groupId?: string },
+  input: { text: string; points: number; isRequired: boolean; photoRequired: boolean; noteRequired?: boolean; scaleId?: string | null; groupId?: string },
 ) {
   return apiRequest<ChecklistItemSummary>(`/checklists/${encodeURIComponent(checklistId)}/items`, {
     method: 'POST',

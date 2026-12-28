@@ -16,6 +16,7 @@ const api = vi.hoisted(() => ({
 vi.mock('../shared/api/checklists.js', () => api);
 
 import { ChecklistBuilder } from '../features/admin-checklists/ChecklistBuilder';
+import { MemoryRouter } from 'react-router-dom';
 
 const base = {
   id: 'c1', organizationId: 'org-1', title: 'Касса', description: null, status: 'draft' as const, scoringMode: 'sum_points' as const,
@@ -32,7 +33,7 @@ async function render(checklist: Omit<typeof base, 'status'> & { status?: 'draft
   root = createRoot(container);
   const t = i18n.t.bind(i18n) as never;
   await act(async () => {
-    root?.render(<ChecklistBuilder checklist={checklist as never} statusLabels={{ draft: 'Draft', published: 'Published', archived: 'Archived' }} scoringModeLabels={{ sum_points: 'Sum', all_required: 'All', scale: 'Scale', none: 'None' }} onBack={() => {}} onReload={async () => {}} t={t} />);
+    root?.render(<MemoryRouter><ChecklistBuilder checklist={checklist as never} statusLabels={{ draft: 'Draft', published: 'Published', archived: 'Archived' }} scoringModeLabels={{ sum_points: 'Sum', all_required: 'All', scale: 'Scale', none: 'None' }} onBack={() => {}} onReload={async () => {}} t={t} /></MemoryRouter>);
   });
 }
 const select = () => container.querySelector<HTMLSelectElement>('#checklist-access-mode')!;

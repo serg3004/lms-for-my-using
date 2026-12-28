@@ -365,7 +365,7 @@ test.describe('Checklist library: one list of folders and checklists (PR 408)', 
     await createButton.click();
     await page.getByRole('menuitem', { name: 'Чек-лист' }).click();
     await expect.poll(() => calls.find((call) => call.path === '/checklists' && call.method === 'POST')?.body).toMatchObject({ folderId: 'folder-1' });
-    await expect(page.getByRole('button', { name: /Назад|Все чек-листы/ }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /К списку/ }).first()).toBeVisible();
   });
 
   test('on the fifth level the folder item is disabled and says why', async ({ page }) => {

@@ -20,6 +20,8 @@ walk(['Магазин Абай Мега Сарыарка Хан Шатыр Шы�
 walk(['Адаптация для всех новых сотрудников', 'Кассирам: курс по кассе при переводе']);
 // The name of the AI assistant of the demo organization (stage 28.10), written by the demo seed.
 walk(['Лумо']);
+// The longread and the items of «Открытие смены» the studio screens open (stage 28.11), written by the demo seed.
+walk(['Добро пожаловать в команду', 'Рабочее место чистое и свободное', 'Средства защиты на месте', 'Инструкции доступны сотруднику', 'Оборудование исправно', 'Сотрудник знает порядок действий при ЧС', 'Журнал заполнен']);
 walk(['Русский', 'English', 'Қазақша', '中文', 'Идея и разработка: Сергей Афанасов', 'LearnSpace']);
 
 export const allowedWords = new Set(words(strings.join(' ')));

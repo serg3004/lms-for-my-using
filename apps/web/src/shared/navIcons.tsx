@@ -144,6 +144,7 @@ const ICON_BY_HREF: Record<string, NavIconName> = {
   '/admin/assignment-rules': 'sparkle',
   '/admin/user-fields': 'list',
   '/admin/users/import': 'upload',
+  '/admin/checklists/live': 'checklists',
   '/admin/checklists/sessions': 'checklists',
   '/admin/certificates': 'certificates',
   '/manager/assessments': 'assessments',

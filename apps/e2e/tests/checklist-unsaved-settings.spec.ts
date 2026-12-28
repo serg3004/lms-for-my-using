@@ -36,7 +36,7 @@ test('Publish saves the typed title and description in the same request; leaving
   await expect(page.getByText('Есть несохранённые изменения').first()).toBeVisible();
 
   // Leaving: «Остаться» keeps the editor and the typed text.
-  await page.getByRole('button', { name: /Все чек-листы/ }).click();
+  await page.getByRole('button', { name: /К списку/ }).click();
   await expect(page.getByRole('dialog', { name: 'Несохранённые изменения' })).toBeVisible();
   await page.getByRole('button', { name: 'Остаться', exact: true }).last().click();
   await expect(page.locator('#checklist-title')).toHaveText('Открытие смены v2');

@@ -95,7 +95,7 @@ test('assessment presentation uses the unsaved theme and final mode in author pr
   await page.getByLabel('Accent color (hex): code #RRGGBB', { exact: true }).fill('#ffff00');
   await page.getByLabel('Heading font').selectOption('georgia');
   await page.getByLabel('Final screen').selectOption('message');
-  await page.getByRole('button', { name: /preview from the beginning/i }).click();
+  await page.getByRole('button', { name: 'Taking', exact: true }).click();
   await expect(page.getByRole('heading', { name: assessment.title }).last()).toHaveCSS('font-family', 'Georgia, serif');
   const start = page.getByRole('button', { name: 'Start assessment' });
   await expect(start).toHaveCSS('background-color', 'rgb(255, 255, 0)');

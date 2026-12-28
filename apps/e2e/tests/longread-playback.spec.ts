@@ -174,7 +174,7 @@ test('video upload, poster, caption, width and external source survive draft sav
 
 test('author media preview never writes learner progress or attempts', async ({ page }) => {
   const server = longreadPlaybackServer(); await server.editor(page);
-  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click(); const preview = page.getByRole('dialog');
+  await page.getByRole('button', { name: 'Чтение', exact: true }).click(); const preview = page.getByRole('dialog');
   await expect(preview.locator('audio')).toHaveCount(1);
   await preview.getByRole('button', { name: 'Воспроизвести', exact: true }).click();
   await expect.poll(() => preview.locator('audio').evaluate((node) => (node as HTMLAudioElement).currentTime)).toBeGreaterThan(0);

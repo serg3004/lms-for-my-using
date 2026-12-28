@@ -14,7 +14,7 @@ async function openTaking(page: Page, locale: 'ru' | 'en' | 'kk' | 'zh', width: 
   await page.route(`**/api/v1/assessments/${typedAssessmentId}/editor/preview`, (route) => route.fulfill({ json: [{ questionId, response: { type: 'short_answer', text: 'Моё объяснение' }, isCorrect: false, score: 0, reviewPending: true }] }));
   await page.goto(`/admin/assessments/${typedAssessmentId}/edit?tab=preview`);
   await page.locator('.assessment-preview').getByRole('button').first().waitFor();
-  await page.getByRole('button', { name: { ru: 'Предпросмотр с начала', en: 'Preview from the beginning', kk: 'Басынан бастап алдын ала қарау', zh: '从头开始预览' }[locale] }).first().click();
+  await page.getByRole('button', { name: { ru: 'Прохождение', en: 'Taking', kk: 'Тапсыру', zh: '作答' }[locale], exact: true }).first().click();
   await expect(page.locator('.learner-quiz__question')).toBeVisible();
 }
 const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

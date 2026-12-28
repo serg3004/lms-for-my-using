@@ -16,6 +16,7 @@ vi.mock('../shared/api/checklists.js', () => api);
 
 import { ApiClientError } from '../shared/apiClient.js';
 import { ChecklistBuilder } from '../features/admin-checklists/ChecklistBuilder';
+import { MemoryRouter } from 'react-router-dom';
 
 const checklist = {
   id: 'c1', organizationId: 'org-1', title: 'Касса', description: null, status: 'draft' as const, scoringMode: 'sum_points' as const,
@@ -45,7 +46,7 @@ async function mount(handlers: { onBack?: () => void; onReload?: () => Promise<v
   const t = ((key: string, fallback?: string) => fallback ?? key) as never;
   const props = { onBack: handlers.onBack ?? vi.fn(), onReload: handlers.onReload ?? vi.fn(async () => {}) };
   await act(async () => {
-    root?.render(<ChecklistBuilder checklist={checklist} statusLabels={{ draft: 'Draft', published: 'Published', archived: 'Archived' }} scoringModeLabels={{ sum_points: 'Sum', all_required: 'All', scale: 'Scale', none: 'None' }} t={t} {...props} />);
+    root?.render(<MemoryRouter><ChecklistBuilder checklist={checklist} statusLabels={{ draft: 'Draft', published: 'Published', archived: 'Archived' }} scoringModeLabels={{ sum_points: 'Sum', all_required: 'All', scale: 'Scale', none: 'None' }} t={t} {...props} /></MemoryRouter>);
   });
   return { container, ...props };
 }
@@ -97,7 +98,7 @@ describe('ChecklistBuilder unsaved settings (PR 417)', () => {
     const { container } = await mount();
     api.updateChecklist.mockRejectedValue(new ApiClientError('Сервер недоступен', 500));
     await act(async () => { typeTitle(container, 'Касса 2'); });
-    await act(async () => { button(container, 'Preview').click(); });
+    await act(async () => { container.querySelector<HTMLButtonElement>('.studio-views button[aria-pressed="false"]')!.click(); });
     expect(api.updateChecklist).toHaveBeenCalledWith('c1', expect.objectContaining({ title: 'Касса 2' }));
     expect(container.textContent).not.toContain('Sample employee');
     expect(container.querySelector('[role="alert"]')?.textContent).toBe('Сервер недоступен');
@@ -108,18 +109,18 @@ describe('ChecklistBuilder unsaved settings (PR 417)', () => {
     const { container } = await mount({ onBack });
     await act(async () => { typeTitle(container, 'Касса 2'); });
 
-    await act(async () => { container.querySelector<HTMLButtonElement>('.admin-back-link')!.click(); });
+    await act(async () => { container.querySelector<HTMLButtonElement>('.studio-head > button')!.click(); });
     expect(onBack).not.toHaveBeenCalled();
     expect(container.textContent).toContain('Unsaved changes');
     await act(async () => { button(container, 'Stay').click(); });
     expect(onBack).not.toHaveBeenCalled();
 
-    await act(async () => { container.querySelector<HTMLButtonElement>('.admin-back-link')!.click(); });
+    await act(async () => { container.querySelector<HTMLButtonElement>('.studio-head > button')!.click(); });
     await act(async () => { button(container, 'Don’t save').click(); });
     expect(onBack).toHaveBeenCalledTimes(1);
     expect(api.updateChecklist).not.toHaveBeenCalled();
 
-    await act(async () => { container.querySelector<HTMLButtonElement>('.admin-back-link')!.click(); });
+    await act(async () => { container.querySelector<HTMLButtonElement>('.studio-head > button')!.click(); });
     await act(async () => { [...container.querySelectorAll('dialog button')].find((entry) => entry.textContent === 'Save')!.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
     expect(api.updateChecklist).toHaveBeenCalledWith('c1', expect.objectContaining({ title: 'Касса 2' }));
     expect(onBack).toHaveBeenCalledTimes(2);
@@ -128,7 +129,7 @@ describe('ChecklistBuilder unsaved settings (PR 417)', () => {
   it('leaving without unsaved settings does not ask', async () => {
     const onBack = vi.fn();
     const { container } = await mount({ onBack });
-    await act(async () => { container.querySelector<HTMLButtonElement>('.admin-back-link')!.click(); });
+    await act(async () => { container.querySelector<HTMLButtonElement>('.studio-head > button')!.click(); });
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 

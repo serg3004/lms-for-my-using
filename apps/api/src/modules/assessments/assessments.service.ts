@@ -23,7 +23,7 @@ import {
 } from './assessments.schemas.js';
 
 import { lockAssessmentFolders } from './assessment-folder-lock.js';
-import { describeAssessment } from './assessment-description.js';
+import { describeAssessment, retitledDraft } from './assessment-description.js';
 import { assessmentCourseScope } from './assessment-author-scope.js';
 
 import { hiddenFolderIds } from './assessment-folder-access.js';
@@ -480,7 +480,7 @@ export class AssessmentsService {
   async updateAssessment(assessmentId: string, organizationId: string, input: UpdateAssessmentInput) {
     const assessment = await this.prisma.assessment.findFirst({
       where: { id: assessmentId, organizationId, deletedAt: null },
-      select: { id: true, organizationId: true, courseId: true, isLongreadExercise: true, mode: true, maxAttempts: true, timeLimitMinutes: true, presentation: true },
+      select: { id: true, organizationId: true, courseId: true, isLongreadExercise: true, mode: true, maxAttempts: true, timeLimitMinutes: true, presentation: true, editorDraft: true },
     });
 
     if (!assessment) {
@@ -493,7 +493,7 @@ export class AssessmentsService {
     if (input.status === 'published') await this.ensureQuestionsHaveCorrectOption(assessmentId, organizationId, input.mode ?? assessment.mode);
     return this.prisma.assessment.update({
       where: { id: assessmentId, organizationId },
-      data: input,
+      data: { ...input, ...retitledDraft(assessment.editorDraft, input.title) },
       select: assessmentSelect,
     });
   }

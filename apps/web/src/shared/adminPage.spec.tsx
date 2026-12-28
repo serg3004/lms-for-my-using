@@ -97,8 +97,9 @@ describe('admin shell navigation (UI refresh PR 310)', () => {
 
   it('keeps the Sessions entry active on nested session routes, Checklists on its own', () => {
     expect(activeSidebarHrefs(renderAt('/admin/checklists'))).toEqual(['/admin/checklists']);
-    expect(activeSidebarHrefs(renderAt('/admin/checklists/sessions'))).toEqual(['/admin/checklists/sessions']);
-    expect(activeSidebarHrefs(renderAt('/admin/checklists/sessions/session-1'))).toEqual(['/admin/checklists/sessions']);
+    expect(activeSidebarHrefs(renderAt('/admin/checklists/live'))).toEqual(['/admin/checklists/live']);
+    expect(activeSidebarHrefs(renderAt('/admin/checklists/sessions'))).toEqual(['/admin/checklists/live']);
+    expect(activeSidebarHrefs(renderAt('/admin/checklists/sessions/session-1'))).toEqual(['/admin/checklists/live']);
   });
 
   it('marks the dashboard active only on its own route', () => {

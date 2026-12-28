@@ -87,7 +87,7 @@ export function PageBlock({ block, t, preview = false }: { block: EditorBlock; t
   return <LongreadContent blocks={[{ ...block, hidden: false }]} chapter={`editor-${block.key}`} allowCopy={false} navigate={() => undefined} t={t} />;
 }
 
-function createBlock(type: AddableBlockType, t: TFunction) {
+export function createBlock(type: AddableBlockType, t: TFunction) {
   return newBlock(type, (number) => t('longread.composite.newItem', { number }), (key, number) => t(`longreadVisual.new.${key}`, { number }));
 }
 

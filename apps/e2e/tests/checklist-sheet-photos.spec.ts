@@ -141,7 +141,7 @@ test.describe('Extra sheet photos (PR 421)', () => {
 
   test('the preview shows the photos under the description; a tap opens one large, Esc closes it', async ({ page }) => {
     await openEditor(page);
-    await page.getByRole('button', { name: 'Предпросмотр' }).click();
+    await page.getByRole('button', { name: 'Выполнение', exact: true }).click();
     const preview = page.locator('dialog.admin-preview-overlay');
     await expect(preview.getByRole('heading', { name: 'Изображение на бланке чек-листа' })).toBeAttached();
     await expect(preview.getByRole('img', { name: /Изображение 2 листа/ })).toBeVisible();
@@ -163,7 +163,7 @@ test.describe('Extra sheet photos (PR 421)', () => {
     await box.uncheck();
     await expect(page.getByText('Изображения не видны при заполнении листа.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Изображение 1 ниже' })).toBeVisible();
-    await page.getByRole('button', { name: 'Предпросмотр' }).click();
+    await page.getByRole('button', { name: 'Выполнение', exact: true }).click();
     const preview = page.locator('dialog.admin-preview-overlay');
     await expect(preview.getByRole('heading', { name: 'Открытие смены' })).toBeVisible();
     await expect(preview.getByRole('heading', { name: 'Изображение на бланке чек-листа' })).toHaveCount(0);
@@ -171,7 +171,7 @@ test.describe('Extra sheet photos (PR 421)', () => {
     await preview.getByRole('button', { name: 'Закрыть' }).first().click();
     await box.check();
     await expect(page.getByText('Изображения не видны при заполнении листа.')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Предпросмотр' }).click();
+    await page.getByRole('button', { name: 'Выполнение', exact: true }).click();
     await expect(page.locator('dialog.admin-preview-overlay').getByRole('img', { name: /Изображение 2 листа/ })).toBeVisible();
   });
 
@@ -185,7 +185,7 @@ test.describe('Extra sheet photos (PR 421)', () => {
       expect(box!.width).toBeGreaterThanOrEqual(43.5);
       expect(box!.height).toBeGreaterThanOrEqual(43.5);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-      await page.getByRole('button', { name: 'Предпросмотр' }).click();
+      await page.getByRole('button', { name: 'Выполнение', exact: true }).click();
       await expect(page.locator('dialog.admin-preview-overlay').getByRole('heading', { name: 'Изображение на бланке чек-листа' })).toBeAttached();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
       const overlay = page.locator('dialog.admin-preview-overlay .admin-preview-panel');
@@ -198,7 +198,7 @@ test.describe('Extra sheet photos (PR 421)', () => {
     test(`PR 445: ${width} px: the images are above the title without a visible heading, and the large view fits the screen`, async ({ page }) => {
       await openEditor(page);
       await page.setViewportSize({ width, height });
-      await page.getByRole('button', { name: 'Предпросмотр' }).click();
+      await page.getByRole('button', { name: 'Выполнение', exact: true }).click();
       const preview = page.locator('dialog.admin-preview-overlay');
       const heading = await preview.getByRole('heading', { name: 'Изображение на бланке чек-листа' }).boundingBox();
       expect(heading!.width).toBeLessThanOrEqual(2); expect(heading!.height).toBeLessThanOrEqual(2);

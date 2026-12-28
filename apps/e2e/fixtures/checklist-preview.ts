@@ -75,7 +75,7 @@ export async function openPreviewBuilder(page: Page, sheet = previewSheet(), loc
 }
 
 export async function openSheetPreview(page: Page) {
-  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
+  await page.getByRole('button', { name: 'Выполнение', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: '5S — рабочее место', exact: true });
   await expect(dialog.getByRole('radiogroup')).toHaveCount(27);
   return dialog;

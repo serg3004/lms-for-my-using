@@ -109,7 +109,7 @@ test('resumes saved answers, grades all seven question types and finalizes timed
         }
       }
 
-      await page.getByRole('button', { name: 'Предпросмотр с начала' }).click();
+      await page.getByRole('button', { name: 'Прохождение', exact: true }).click();
       await fillQuiz(page);
       expect(await db.assessmentAttempt.count({ where: { assessmentId: id } })).toBe(0);
       await page.getByRole('button', { name: 'Опубликовать', exact: true }).click();

@@ -73,7 +73,7 @@ describe('the active entry', () => {
   });
 
   it('lights one entry for a nested page: the one with the longest claim', () => {
-    expect(activeSidebarItem(sections, '/admin/checklists/sessions/abc')?.href).toBe('/admin/checklists/sessions');
+    expect(activeSidebarItem(sections, '/admin/checklists/sessions/abc')?.href).toBe('/admin/checklists/live');
     expect(activeSidebarItem(sections, '/admin/users/import')?.href).toBe('/admin/users/import');
     expect(activeSidebarItem(sections, '/admin/nothing-here')).toBeNull();
   });

@@ -16,7 +16,8 @@ import type { TFunction } from 'i18next';
 import { ApiClientError } from '../../shared/apiClient.js';
 import { apiErrorText, describeDetails } from '../../shared/apiValidationMessage.js';
 import { feedbackFieldLabel, feedbackFocusId, feedbackPrecheck } from './checklistErrorTargets.js';
-import { AdminPageHeader, ConfirmDialog, FormField } from '../../shared/adminPage.js';
+import { ConfirmDialog, FormField } from '../../shared/adminPage.js';
+import { ChecklistStudioHead } from '../studio/ChecklistStudioHead.js';
 import { Badge, Button, ConfirmDialog as RichConfirmDialog, EmptyState, Menu, type BadgeVariant } from '../../shared/ui.js';
 import {
   copyChecklistItemGroup,
@@ -55,7 +56,7 @@ import { ChecklistCoverField } from './ChecklistCoverField.js';
 import { ChecklistPhotosField } from './ChecklistPhotosField.js';
 import { ChecklistPublicAccessCard } from './ChecklistPublicAccessCard.js';
 import { ChecklistCheckboxOption, ChecklistHelpTip } from './ChecklistHelpTip.js';
-import { ChecklistItemsEditor } from './ChecklistItemsEditor.js';
+import { ChecklistItemsEditor } from './ChecklistItemsEditor.js'; import { ChecklistStudioLayout } from '../studio/ChecklistStudioLayout.js';
 import { DndContext, DragHandle, GroupShell, ItemsSortable, SortableBox, SortableContext, useChecklistLayoutDnd, useFlatListDnd } from './ChecklistSortable.js';
 import { applyLayout, toLayoutPayload, type Layout } from './layout.js';
 import { ChecklistModuleSettingsBlock } from './ChecklistModuleSettings.js';
@@ -434,8 +435,8 @@ export function ChecklistBuilder({
     const refreshed = await getChecklist(checklist.id);
     setItems(refreshed.items);
   }
-  async function addCriterionToGroup(groupId: string | null) {
-    const created = await createChecklistItem(checklist.id, { text: t('admin.checklists.newCriterionText', 'New criterion'), points: 10, isRequired: true, photoRequired: false, scaleId: null, ...(groupId ? { groupId } : {}) });
+  async function addCriterionToGroup(groupId: string | null, patch?: { photoRequired?: boolean; noteRequired?: boolean }) {
+    const created = await createChecklistItem(checklist.id, { text: t('admin.checklists.newCriterionText', 'New criterion'), points: 10, isRequired: true, photoRequired: false, scaleId: null, ...(groupId ? { groupId } : {}), ...patch });
     setItems((prev) => [...prev, created]);
   }
   /** PR 414: the scale a criterion gets when its switch is turned on: the organization's "Yes/No" first, else the first active one. */
@@ -599,62 +600,26 @@ export function ChecklistBuilder({
     // PR 440: while the settings window is open the whole sheet (page header, tabs, "Save", blocks) moves aside by its width
     // (or up by its height on a narrow screen), so nothing is hidden under the window.
     <div className="admin-builder" data-testid="checklist-builder" style={blockTarget ? (narrowScreen ? { paddingBottom: '55vh' } : { paddingInlineEnd: PANEL_WIDTH + 16 }) : undefined}>
-      <button type="button" className="admin-back-link" onClick={requestBack}>
-        ← {t('admin.checklists.backToList', 'All checklists')}
-      </button>
       {!canEdit && <p className="ui-state ui-state--warning admin-inline-banner" role="status">{t('admin.checklists.readOnlyNotice', 'Only the creator or an administrator can edit this checklist. You can view it.')}</p>}
-      <AdminPageHeader
-        eyebrow={t('admin.checklists.builderEyebrow', 'Observation sheet')}
-        title={<RichText value={checklist.title} />}
-        subtitle={
-          <>
-            <Badge variant={STATUS_BADGE_VARIANT[checklist.status]}>{statusLabels[checklist.status]}</Badge>
-            {' '}
-            <ChecklistAccessBadge checklist={{ accessMode, pinned: accessMode === 'free' && pinned }} t={t} />
-            {savedAt && (
-              <span role="status" style={{ marginLeft: 8, fontSize: '0.95rem' }}>
-                {t('admin.checklists.savedAt', 'Saved at {{time}}', { time: savedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) })}
-              </span>
-            )}
-          </>
-        }
-        primary={
-          <>
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={items.length === 0}
-              aria-describedby={items.length === 0 ? 'checklist-needs-items' : undefined}
-              onClick={() => void openPreview()}
-            >
-              {t('admin.checklists.preview', 'Preview')}
-            </Button>
-            {checklist.status !== 'published' && (
-              <Button
-                variant="primary"
-                type="button"
-                disabled={items.length === 0}
-                aria-describedby={items.length === 0 ? 'checklist-needs-items' : undefined}
-                title={items.length === 0 ? t('admin.checklists.publishNoItems', 'Add at least one item before publishing.') : undefined}
-                onClick={() => void publish()}
-              >
-                {t('admin.checklists.publish', 'Publish')}
-              </Button>
-            )}
-          </>
-        }
-        more={{
-          label: t('admin.checklists.sessions.more', 'More actions'),
-          children: (
-            <>
-              <button onClick={() => setScaleManagerOpen(true)} role="menuitem" type="button">{t('admin.checklists.scaleManager.title', 'Evaluation scales')}</button>
-              {canManageTemplates && (
-                <button disabled={templateState === 'saving' || items.length === 0} onClick={() => void saveAsTemplate()} role="menuitem" type="button">{t('admin.checklists.templates.saveAs', 'Save as template')}</button>
-              )}
-            </>
-          ),
-        }}
-      />
+      <ChecklistStudioHead id={checklist.id} name={checklist.title} title={<RichText value={checklist.title} />} published={checklist.status === 'published'} onBack={requestBack} onReload={onReload}
+        status={<>
+          <span className="admin-topbar__eyebrow">{t('admin.checklists.builderEyebrow', 'Observation sheet')}</span><Badge variant={STATUS_BADGE_VARIANT[checklist.status]}>{statusLabels[checklist.status]}</Badge>
+          <ChecklistAccessBadge checklist={{ accessMode, pinned: accessMode === 'free' && pinned }} t={t} />
+          {savedAt && <span role="status">{t('admin.checklists.savedAt', 'Saved at {{time}}', { time: savedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) })}</span>}
+        </>}
+        preview={{ onOpen: () => void openPreview(), disabled: items.length === 0, describedBy: items.length === 0 ? 'checklist-needs-items' : undefined }}
+        publish={checklist.status !== 'published' && (
+          <Button variant="primary" type="button" disabled={items.length === 0} aria-describedby={items.length === 0 ? 'checklist-needs-items' : undefined}
+            title={items.length === 0 ? t('admin.checklists.publishNoItems', 'Add at least one item before publishing.') : undefined} onClick={() => void publish()}>
+            {t('admin.checklists.publish', 'Publish')}
+          </Button>
+        )}
+        menuLabel={t('admin.checklists.sessions.more', 'More actions')} menu={<>
+          <button onClick={() => setScaleManagerOpen(true)} role="menuitem" type="button">{t('admin.checklists.scaleManager.title', 'Evaluation scales')}</button>
+          {canManageTemplates && (
+            <button disabled={templateState === 'saving' || items.length === 0} onClick={() => void saveAsTemplate()} role="menuitem" type="button">{t('admin.checklists.templates.saveAs', 'Save as template')}</button>
+          )}
+        </>} />
       {unsavedGuard && (
         <div className="ui-state ui-state--warning admin-inline-banner" role="status" data-testid="checklist-unsaved-bar" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
           <span style={{ marginRight: 'auto' }}>{t('admin.checklists.unsavedBar', 'There are unsaved changes')}</span>
@@ -684,7 +649,7 @@ export function ChecklistBuilder({
         </ChecklistBuilderTabs>
         {saveState.status === 'error' && <p className="learner-quiz__submit-error" role="alert">{saveState.message}{errorTab && errorTab !== tab && (<> <button type="button" className="admin-back-link" onClick={() => goToErrorField()}>{t('admin.checklists.tab.goToError', 'Go to the field')}</button></>)}</p>}
       <div aria-labelledby="checklist-tab-main" hidden={tab !== 'main'} id="checklist-panel-main" role="tabpanel">
-        <div className="admin-builder__column" style={{ minWidth: 0 }}>
+        <ChecklistStudioLayout disabled={!canEdit} groups={itemGroups} items={items} onAddItem={(patch) => void addCriterionToGroup(itemGroups.at(-1)?.id ?? null, patch)} onAddSection={() => void addGroup()}>
           <ChecklistSettingsForm style={{ ...blockLook('header', null), position: 'relative' }}>
             <BlockGear corner target={{ kind: 'header', id: null, name: t('admin.checklists.appearance.kind.header') }} active={blockTarget?.kind === 'header'} onOpen={openBlockSettings} t={t} />
             <div style={{ paddingInlineEnd: GEAR_GUTTER, minWidth: 0 }}><RichTextField id="checklist-title" label={t('admin.checklists.field.title', 'Title')} value={title} onChange={setTitle} maxLength={200} singleLine compact disabled={!canEdit} /></div>
@@ -1004,7 +969,7 @@ export function ChecklistBuilder({
             </DndContext>
           </ChecklistItemsEditor>
           {feedbackEnabled && <fieldset disabled={!canEdit} style={{ border: 0, padding: 0, minWidth: 0 }}><legend className="ui-visually-hidden">{t('admin.checklists.feedbackSectionTitle')}</legend><FeedbackBuilder disabled={!canEdit} style={blockLook('feedback', null)} gear={<BlockGear corner target={{ kind: 'feedback', id: null, name: t('admin.checklists.appearance.kind.feedback') }} active={blockTarget?.kind === 'feedback'} onOpen={openBlockSettings} t={t} />} value={feedbackLayout} onChange={setFeedbackLayout} required={feedbackRequired} /></fieldset>}
-        </div>
+        </ChecklistStudioLayout>
       </div>
 
       <div aria-labelledby="checklist-tab-settings" hidden={tab !== 'settings'} id="checklist-panel-settings" role="tabpanel" style={tab === 'settings' ? { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))', gap: 20, alignItems: 'start' } : undefined}>

@@ -391,7 +391,7 @@ test('gallery inserts between blocks, supports slash, and keeps insertion in aut
   await expect(page.getByRole('heading', { name: 'Новый раздел', level: 2 })).toBeVisible();
   await expect.poll(order).toEqual(['paragraph', 'heading', 'divider', 'list', 'code']);
   await mockLongreadPreview(page, server.snapshot);
-  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
+  await page.getByRole('button', { name: 'Чтение', exact: true }).click();
   const preview = page.getByRole('dialog', { name: /Предпросмотр/ });
   const heading = preview.getByRole('heading', { name: 'Новый раздел', level: 3 });
   await expect(heading).toBeVisible();

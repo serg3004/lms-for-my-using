@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
 import { assessmentEditorContentSchema } from './assessments.schemas.js';
@@ -60,4 +61,13 @@ export function describeAssessment(source: EditorSource): AssessmentDescription 
 export function assessmentFromDescription(input: unknown): AssessmentEditorContent {
   const description = assessmentDescriptionSchema.parse(input);
   return assessmentEditorContentSchema.parse({ settings: description.settings, questions: description.questions });
+}
+
+const storedDraft = z.looseObject({ settings: z.looseObject({}) });
+
+/** A test with unpublished changes keeps its name in the draft too: a rename reaches both. */
+export function retitledDraft(draft: Prisma.JsonValue | undefined, title: string | undefined) {
+  const parsed = title === undefined ? null : storedDraft.safeParse(draft);
+  if (!parsed?.success) return {};
+  return { editorDraft: { ...parsed.data, settings: { ...parsed.data.settings, title } } as Prisma.InputJsonValue };
 }

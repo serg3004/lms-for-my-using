@@ -1,3 +1,5 @@
+import { StudioModeBar } from '../features/studio/StudioFrame.js'; import { LongreadStudioHead } from '../features/studio/LongreadStudioHead.js';
+import { ChapterNav } from '../features/longread-editor/ChapterNav.js';
 import { LongreadCollaborators } from '../features/longread-library/LongreadCollaborators.js';
 import { useLongreadPresence } from '../features/longread-editor/useLongreadPresence.js';
 import { TranslationsDialog } from '../features/longread-editor/TranslationsDialog.js';
@@ -30,7 +32,7 @@ import { AttachToCourseDialog } from '../features/longread-library/AttachToCours
 import { ShareLongreadDialog } from '../features/longread-library/LongreadExchangeDialogs.js';
 import { SaveTemplateDialog } from '../features/longread-library/SaveTemplateDialog.js';
 import { LongreadAssignDialog } from '../features/longread-library/LongreadAssignDialog.js';
-import { detachLongread, getLongread, getLongreadDraft, listLongreadVersions, longreadTarget, renameLongread, type LongreadDraft, type LongreadInfo } from '../shared/api/longreads.js';
+import { detachLongread, getLongread, getLongreadDraft, listLongreadVersions, longreadTarget, type LongreadDraft, type LongreadInfo } from '../shared/api/longreads.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { useLongreadEditor } from '../features/longread-editor/useLongreadEditor.js';
 import { AudioEditor, VideoEditor, EmbedEditor } from '../features/longread-media/MediaEditors.js';
@@ -113,7 +115,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
   const [publishOpen, setPublishOpen] = useState(false), [usedOpen, setUsedOpen] = useState(false);
   const navigate = useNavigate();
   const [device, setDevice] = useState<'desktop' | 'tablet' | 'phone'>('desktop'), [versionNumber, setVersionNumber] = useState<number | null>(null);
-  const [name, setName] = useState(title), [nameError, setNameError] = useState(false), [resetOpen, setResetOpen] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
   const loadVersion = () => { void listLongreadVersions(target).then((result) => setVersionNumber(result.versions[0]?.number ?? 0)).catch(() => undefined); };
   useEffect(loadVersion, [target]);
   const [blockPanelOpen, setBlockPanelOpen] = useState(false);
@@ -194,6 +196,11 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
     selectBlock(blocks[0]!.key, false);
     setGallery(null);
   }
+  function quickAdd(block: EditorBlock) {
+    updateChapter((item) => ({ ...item, blocks: [...item.blocks, block] }));
+    selectBlock(block.key, block.type === 'image' || inPanel(block.type));
+    if (block.type !== 'image') requestAnimationFrame(() => requestAnimationFrame(() => focusBlock(block.key)));
+  }
   function insertFromGallery(block: EditorBlock) {
     if (!insertBlocks([block])) return;
     selectBlock(block.key, ['image', 'heading', 'quote', 'note', 'code'].includes(block.type) || inPanel(block.type));
@@ -246,6 +253,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
     void publishLongread(target, editor.revision()).then((result) => {
       setPublishMessage(t('longreadExercises.published', { version: result.version }));
       setVersionNumber(result.version);
+      setInfo((current) => current && { ...current, published: true });
       setPublishWarnings(result.warnings ?? []);
       setIncompleteLanguages(result.incompleteLanguages ?? []);
     }).catch((cause) => setPublishMessage(t(exerciseError(cause)))).finally(() => { setPublishing(false); setPublishOpen(false); });
@@ -261,33 +269,25 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
       event.preventDefault(); if (event.shiftKey || event.key.toLowerCase() === 'y') editor.redo(); else editor.undo();
     }
   }}>
-    <header className="lr-header">
-      <Link className="admin-btn admin-btn--secondary" to={info ? `${base}/longreads` : back}>← {t(info ? 'longreadPanel.library' : 'longread.back')}</Link>
-      <h1 className="lr-title">{info && exchangeId
-        ? <input aria-label={t('longreadPanel.titleLabel')} aria-invalid={nameError || !name.trim()} maxLength={200} value={name} onChange={(event) => { setName(event.target.value); setNameError(false); }}
-          onBlur={() => { const next = name.trim(); if (!next) { setName(info.title); return; } if (next !== info.title) void renameLongread(info.id, next).then((renamed) => { setInfo({ ...info, title: renamed.title }); setName(renamed.title); }).catch(() => setNameError(true)); }} />
-        : title}</h1>
-      <StatusBadge tone="neutral">{versionNumber ? t('longreadPanel.draftVersion', { version: versionNumber }) : t('longreadPanel.draft')}</StatusBadge>
-      <span className="lr-save-status" role="status" aria-live="polite"><StatusBadge tone={editor.status === 'saved' ? 'success' : editor.status === 'error' || editor.status === 'conflict' || editor.status === 'invalid' ? 'danger' : 'neutral'}>{t(`longread.states.${editor.status}`)}</StatusBadge></span>
-      <button className="ds-button ds-button--text ds-button--icon" type="button" aria-label={t('longread.undo')} title={t('longread.undo')} disabled={!editor.canUndo} onClick={editor.undo}>↶</button>
-      <button className="ds-button ds-button--text ds-button--icon" type="button" aria-label={t('longread.redo')} title={t('longread.redo')} disabled={!editor.canRedo} onClick={editor.redo}>↷</button>
-      {editor.status === 'error' && action(t('longread.retry'), editor.retry)}
-      <div className="lr-device" role="group" aria-label={t('longreadPanel.deviceLabel')}>
-        {(['desktop', 'tablet', 'phone'] as const).map((item) => <button key={item} type="button" className="admin-btn admin-btn--secondary" aria-pressed={device === item} onClick={() => setDevice(item)}>{t(`longreadPanel.device.${item}`)}</button>)}
-      </div>
-      {action(t('longreadReader.preview'), () => setPreview(true), editor.dirty || editor.status !== 'saved' || chapter.hidden)}
-      <Menu label={<>{t('longreadPanel.more')} ▾</>} ariaLabel={t('longreadPanel.moreLabel')} align="end" buttonClassName="admin-btn admin-btn--secondary">
-        {menuAction(t('longreadTranslations.title'), () => setTranslationsOpen(true), !saved)}
-        {info && menuAction(t('admin.longreadAssign.open'), () => setAssigning(true))}
-        {info && menuAction(t('longreadCollaboration.title'), () => setCollaborating(true))}
-        {exchangeId && menuAction(t('longreadExchange.share'), () => setSharing(true), !saved)}
-        {initial.longreadId && menuAction(t('longreadTemplates.saveTitle'), () => setSavingTemplate(true), !saved)}
-        {info && menuAction(t('longreadPanel.usedIn'), () => setUsedOpen(true))}
-        {info && menuAction(t('longreadAnalytics.open'), () => navigate(`${base}/longreads/${info.id}/analytics`))}
-        {info && base === '/admin' && menuAction(t('longreadPanel.resetProgress'), () => setResetOpen(true))}
-      </Menu>
-      {action(t(publishing ? 'longreadExercises.sending' : 'longreadExercises.publish'), () => { if (!publishing) setPublishOpen(true); }, publishing || questionBusy || editor.dirty || editor.status !== 'saved', true)}
-    </header>
+    <LongreadStudioHead info={info} onInfo={setInfo} base={base} back={back} title={title} target={target} canRename={!!exchangeId} editor={editor} versionNumber={versionNumber}
+      run={{ onOpen: () => setPreview(true), disabled: editor.dirty || editor.status !== 'saved' || chapter.hidden }}
+      actions={<>
+        {editor.status === 'error' && action(t('longread.retry'), editor.retry)}
+        <div className="lr-device" role="group" aria-label={t('longreadPanel.deviceLabel')}>
+          {(['desktop', 'tablet', 'phone'] as const).map((item) => <button key={item} type="button" className="admin-btn admin-btn--secondary" aria-pressed={device === item} onClick={() => setDevice(item)}>{t(`longreadPanel.device.${item}`)}</button>)}
+        </div>
+        <Menu label={<>{t('longreadPanel.more')} ▾</>} ariaLabel={t('longreadPanel.moreLabel')} align="end" buttonClassName="admin-btn admin-btn--secondary">
+          {menuAction(t('longreadTranslations.title'), () => setTranslationsOpen(true), !saved)}
+          {info && menuAction(t('admin.longreadAssign.open'), () => setAssigning(true))}
+          {info && menuAction(t('longreadCollaboration.title'), () => setCollaborating(true))}
+          {exchangeId && menuAction(t('longreadExchange.share'), () => setSharing(true), !saved)}
+          {initial.longreadId && menuAction(t('longreadTemplates.saveTitle'), () => setSavingTemplate(true), !saved)}
+          {info && menuAction(t('longreadPanel.usedIn'), () => setUsedOpen(true))}
+          {info && menuAction(t('longreadAnalytics.open'), () => navigate(`${base}/longreads/${info.id}/analytics`))}
+          {info && base === '/admin' && menuAction(t('longreadPanel.resetProgress'), () => setResetOpen(true))}
+        </Menu>
+        {action(t(publishing ? 'longreadExercises.sending' : 'longreadExercises.publish'), () => { if (!publishing) setPublishOpen(true); }, publishing || questionBusy || editor.dirty || editor.status !== 'saved', true)}
+      </>} />
     {translationsOpen && <TranslationsDialog chapters={chapters.filter((item) => !item.hidden).flatMap((item) => {
       const anchor = editor.chapterAnchor(item.key);
       return anchor ? [{ ...item, anchor, blocks: item.blocks.map((block) => ({ ...block, id: editor.serverId(block.key) })) }] : [];
@@ -335,7 +335,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
     </section>}
     <Dialog open={preview} onClose={() => setPreview(false)} labelledBy="longread-preview-title" className="admin-preview-overlay" initialFocusRef={previewClose}>
       {preview && <div style={{ maxWidth: 1400, marginInline: 'auto' }}>
-        <header className="lr-preview-toolbar">
+        <StudioModeBar kind="longread" onEdit={() => setPreview(false)} /><header className="lr-preview-toolbar">
           <h2 id="longread-preview-title"><span className="ui-visually-hidden">{t('longreadReader.preview')} · </span>{title}</h2>
           <PreviewToolbar device={previewPrefs.device} theme={previewPrefs.theme} onDevice={previewPrefs.setDevice} onTheme={previewPrefs.setTheme} check={checkConditions} onCheck={setCheckConditions}
             address={editor.serverId(chapter.key) ? `${window.location.origin}${editorPath}?preview=${encodeURIComponent(editor.serverId(chapter.key)!)}` : null} />
@@ -348,31 +348,11 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
       </div>}
     </Dialog>
     <div className="lr-layout">
-      <nav className="lr-chapter-nav" aria-label={t('longread.chapters')}>
-        <h2>{t('longread.chapters')}</h2>
-        <EditorSort items={chapters} onMove={moveChapter}>
-          <ol className="lr-chapters">{chapters.map((item, index) => <SortableRow as="li" key={item.key} itemKey={item.key} className="lr-chapter-row"
-            label={t('longreadCanvas.dragChapter', { name: item.title || t('longread.untitled') })} onMove={moveChapter}>{(handle) => <>
-            <button className="ds-button ds-button--text lr-chapter-link" type="button"
-              aria-current={item.key === chapter.key ? 'true' : undefined} title={item.title || t('longread.untitled')}
-              onClick={() => { presence.clear(); setChapterKey(item.key); setBlockKey(item.blocks[0]?.key ?? null); }}>
-              <span>{index + 1}. {item.title || t('longread.untitled')}{item.hidden ? ` · ${t('longread.hidden')}` : ''}</span>
-            </button>
-            {presence.lock('chapter', editor.serverId(item.key)) && <StatusBadge>{t('longreadCollaboration.editing', { name: presence.lock('chapter', editor.serverId(item.key))?.name })}</StatusBadge>}
-            {handle}
-          </>}</SortableRow>)}</ol>
-        </EditorSort>
-        {action(t('longread.addChapter'), () => {
-          const next: EditorChapter = { key: crypto.randomUUID(), title: t('longread.newChapter', { number: chapters.length + 1 }), hidden: false, blocks: [] };
-          editor.change((doc) => ({ chapters: [...doc.chapters, next] })); setChapterKey(next.key); setBlockKey(null);
-        }, chapters.length >= 200)}
-        <div className="lr-chapter-tools">
-          {action(t('longreadPanel.chapterCopy'), duplicateChapter, !canDuplicate || !!chapterLock)}
-          {action(t(chapter.hidden ? 'longread.show' : 'longread.hide'), toggleChapterHidden, !!chapterLock)}
-          <button className="admin-btn admin-btn--danger" type="button" disabled={chapters.length === 1 || !!chapterLock} onClick={() => setRemove({ chapter: chapter.key })}>{t('longread.delete')}</button>
-        </div>
-        <p className="lr-chapter-hint">{t('longreadPanel.orderHint')}</p>
-      </nav>
+      <ChapterNav chapters={chapters} chapter={chapter} blockKey={blockKey} editorOf={(key) => presence.lock('chapter', editor.serverId(key))?.name} canDuplicate={canDuplicate} canAddBlock={available > 0}
+        onOpen={(item) => { presence.clear(); setChapterKey(item.key); setBlockKey(item.blocks[0]?.key ?? null); }} onMove={moveChapter}
+        onAddChapter={(next) => { editor.change((doc) => ({ chapters: [...doc.chapters, next] })); setChapterKey(next.key); setBlockKey(null); }}
+        onDuplicate={duplicateChapter} onToggleHidden={toggleChapterHidden} onDelete={() => setRemove({ chapter: chapter.key })}
+        onAddBlock={() => openGallery(chapter.blocks.length)} onQuickAdd={quickAdd} onSelectBlock={(key) => { selectBlock(key, false); focusBlock(key); }} />
       <section className={`lr-canvas longread-reader ${look?.className ?? ''}`} data-device={device} style={look?.style} aria-label={t('longread.workspace')} dir={settings.direction}>
         <ThemeFontFaces theme={settings.theme} />
         <div className="lr-chapter-banner">
