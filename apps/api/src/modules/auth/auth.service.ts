@@ -10,6 +10,8 @@ import { refreshTokenLifetimeMs } from './auth.lifecycle.js';
 import { ensureIdentityUser } from './account-switch.js';
 import { hashPassword, verifyPassword } from './passwords.js';
 import { loadCustomTexts } from '../../common/custom-texts.js';
+import { googleEmail } from './google-login.js';
+import type { GoogleLoginInput } from './auth.schemas.js';
 import { buildPasswordChangedMail } from './password-changed-mail.js';
 import { buildInvitationMail, createInvitationToken, hashInvitationToken, invitationLifetimeDays, invitationLifetimeMs, announceJoined } from './user-invitation.js';
 import { currentTime } from '../../common/clock.js';
@@ -87,6 +89,25 @@ const logoutAccepted = {
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type CurrentUserRecord = Omit<CurrentUser, 'roles' | 'helper'> & { uiPrefs?: unknown };
+
+/** The fields of a signed-in person, without what only the sign-in itself needs. */
+function signedInRecord(user: LoginUserRecord, mustChangePassword: boolean): CurrentUserRecord {
+  return {
+    id: user.id,
+    organizationId: user.organizationId,
+    email: user.email,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    middleName: user.middleName,
+    position: user.position,
+    shift: user.shift,
+    phone: user.phone,
+    status: user.status,
+    locale: user.locale,
+    timezone: user.timezone,
+    mustChangePassword,
+  };
+}
 
 function invalidCredentialsException() {
   return new UnauthorizedException({
@@ -231,21 +252,7 @@ export class AuthService {
     const mustChangePassword = user.mustChangePassword || (await this.passwordExpired(user));
     if (mustChangePassword && !user.mustChangePassword) await this.prisma.user.update({ where: { id: user.id }, data: { mustChangePassword: true } });
 
-    return this.withRoles({
-      id: user.id,
-      organizationId: user.organizationId,
-      email: user.email,
-      firstName: user.firstName,
-      lastName: user.lastName,
-      middleName: user.middleName,
-      position: user.position,
-      shift: user.shift,
-      phone: user.phone,
-      status: user.status,
-      locale: user.locale,
-      timezone: user.timezone,
-      mustChangePassword,
-    });
+    return this.withRoles(signedInRecord(user, mustChangePassword));
   }
 
   private async passwordExpired(user: Pick<LoginUserRecord, 'organizationId' | 'passwordChangedAt' | 'createdAt'>) {
@@ -817,6 +824,51 @@ export class AuthService {
    */
   async login(input: LoginInput | EmployeeLoginInput, context?: ClientContext): Promise<SessionResult | TwoFactorChallenge> {
     const user = 'employeeNumber' in input ? await this.validateEmployeeLogin(input, context) : await this.validateLogin(input, context);
+    const step = await this.twoFactor.next(user, user.roles);
+    if (step) return { twoFactor: step, challengeToken: await signChallenge(user.id, user.organizationId, step) };
+    return this.openSession(user, context);
+  }
+
+  /** Stage 28.10: the client ID for the «Sign in with Google» button of an organization; an unknown organization has none. */
+  async googleClient(organization: string) {
+    const organizationId = await this.resolveLoginOrganizationId(organization).catch(() => null);
+    const row = organizationId ? await this.prisma.organization.findFirst({ where: { id: organizationId, status: { not: 'archived' } }, select: { googleClientId: true } }) : null;
+    return { clientId: row?.googleClientId ?? null };
+  }
+
+  async googleSettings(organizationId: string) {
+    const row = await this.prisma.organization.findUniqueOrThrow({ where: { id: organizationId }, select: { googleClientId: true } });
+    return { clientId: row.googleClientId ?? '' };
+  }
+
+  async saveGoogleSettings(organizationId: string, actorId: string, clientId: string) {
+    await this.prisma.organization.update({ where: { id: organizationId }, data: { googleClientId: clientId || null } });
+    await this.prisma.auditLog.create({ data: { organizationId, actorId, action: 'organization.google_login_updated', targetType: 'organization', targetId: organizationId, summary: clientId ? 'Turned on sign-in with Google' : 'Turned off sign-in with Google' } });
+    return { clientId };
+  }
+
+  /**
+   * Stage 28.10: sign-in with the Google account whose confirmed address is the person's address here. It passes the same
+   * gates as a password: the address list, the lock and the second step. A password that has to be changed is changed first.
+   */
+  async googleLogin(input: GoogleLoginInput, context?: ClientContext): Promise<SessionResult | TwoFactorChallenge> {
+    const organizationId = await this.resolveLoginOrganizationId(input.organizationId);
+    await this.assertIpAllowed(organizationId, context);
+    const { clientId } = await this.googleClient(organizationId);
+    const email = clientId ? await googleEmail(input.idToken, clientId, input.nonce) : null;
+    const found = email ? await this.prisma.user.findFirst({
+      where: { organizationId, email: { equals: email, mode: 'insensitive' }, status: 'active', deletedAt: null, organization: { status: { not: 'archived' } } },
+      select: loginUserSelect,
+    }) : null;
+    if (!found) throw invalidCredentialsException();
+    if (this.lockout.isLocked(found)) {
+      await this.journal.record(found, 'blocked', context);
+      throw invalidCredentialsException();
+    }
+    if (found.mustChangePassword || (await this.passwordExpired(found))) {
+      throw new ForbiddenException(codedError('FORBIDDEN', 'AUTH_PASSWORD_FIRST', 'Sign in with the password and change it first'));
+    }
+    const user = await this.withRoles(signedInRecord(found, false));
     const step = await this.twoFactor.next(user, user.roles);
     if (step) return { twoFactor: step, challengeToken: await signChallenge(user.id, user.organizationId, step) };
     return this.openSession(user, context);

@@ -147,3 +147,8 @@ export type InvitationAcceptInput = z.infer<typeof invitationAcceptSchema>;
 export type UpdatePreferencesInput = z.infer<typeof updatePreferencesSchema>;
 export type CurrentUser = z.infer<typeof currentUserSchema>;
 export type { UserRole } from '@lms/shared/types/api';
+
+/** Stage 28.10: «Sign in with Google». */
+export const googleLoginSchema = z.object({ organizationId: z.string().trim().min(1).max(200), idToken: z.string().min(20).max(4096), nonce: z.string().min(16).max(128) }).strict();
+export type GoogleLoginInput = z.infer<typeof googleLoginSchema>;
+export const googleSettingsSchema = z.object({ clientId: z.union([z.literal(''), z.string().trim().max(200).regex(/^[\w-]+\.apps\.googleusercontent\.com$/)]) }).strict();

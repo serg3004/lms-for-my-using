@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Optional, Param, Patch, Post, Put, Req, Res, UnauthorizedException, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Optional, Param, Patch, Post, Put, Query, Req, Res, UnauthorizedException, UseInterceptors } from '@nestjs/common';
 
 import {
   AuthHeaders,
@@ -23,6 +23,7 @@ import {
   identityActivationSchema,
   activationQrSchema,
   loginSchema,
+  googleLoginSchema,
   badgeLoginSchema,
   badgePinSchema,
   qrCodeSchema,
@@ -190,6 +191,21 @@ export class AuthController {
   }
 
   /** PR 506: a scan of the badge, then the PIN. The answer is "a PIN is needed", a kiosk session, or one refusal for everything else. */
+  /** Stage 28.10: what the sign-in page needs to show «Sign in with Google». */
+  @Get('google')
+  @PublicAccess()
+  googleClient(@Query('organization') organization: unknown) {
+    return this.authService.googleClient(typeof organization === 'string' ? organization.slice(0, 200) : '');
+  }
+
+  @Post('google/login')
+  @PublicAccess()
+  async googleLogin(@Body() body: unknown, @Req() request: AuthRequest, @Res({ passthrough: true }) response: AuthCookieResponse) {
+    const result = await this.authService.googleLogin(googleLoginSchema.parse(body), this.context(request));
+    if ('twoFactor' in result) return result;
+    return this.sessionAnswer(result, response);
+  }
+
   @Post('badge/login')
   @PublicAccess()
   async badgeLogin(@Body() body: unknown, @Req() request: AuthRequest, @Res({ passthrough: true }) response: AuthCookieResponse) {

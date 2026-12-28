@@ -63,6 +63,7 @@ export type AuditLogAction =
   | 'organization.security_policy_updated'
   | 'organization.certificate_design_updated'
   | 'organization.notification_text_updated'
+  | 'organization.google_login_updated'
   | 'user.two_factor_enabled'
   | 'user.two_factor_disabled'
   | 'user.two_factor_reset'

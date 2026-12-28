@@ -436,6 +436,8 @@ model Organization {
   allowedIpRanges            String[]                    @default([]) @map("allowed_ip_ranges")
   /// Stage 27.19: whether people see their own active sessions on the profile.
   showUserSessions           Boolean                     @default(true) @map("show_user_sessions")
+  /// Stage 28.10: the public client ID of «Sign in with Google»; empty = the button is not shown.
+  googleClientId             String?                     @map("google_client_id")
   userTwoFactors             UserTwoFactor[]
   createdAt                  DateTime                    @default(now()) @map("created_at") @db.Timestamptz
   updatedAt                  DateTime                    @updatedAt @map("updated_at") @db.Timestamptz
