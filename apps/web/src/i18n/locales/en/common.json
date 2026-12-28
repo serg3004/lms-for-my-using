@@ -33,6 +33,15 @@
     "guest": "by link"
   },
   "studio": {
+    "auto": {
+      "open": "Auto build",
+      "hint": "A draft is built from this longread. Check the wording before publishing.",
+      "test": "Build a test",
+      "checklist": "Build a checklist",
+      "noTest": "Paragraphs with sentences are needed",
+      "noChecklist": "Lists in the text are needed",
+      "gap": "Fill in the missing word: {{sentence}}"
+    },
     "material": {
       "templates": "Templates",
       "export": "Export",

@@ -102,3 +102,16 @@ export function readTest(source: string): TestMaterial | null {
 export const toEditorQuestions = (material: TestMaterial): EditorQuestion[] => material.questions.map((question) => ({
   ...question, id: crypto.randomUUID(), options: question.options.map((option) => ({ ...option, id: crypto.randomUUID() })),
 }));
+
+type SheetWriter = {
+  group: (checklistId: string, input: { title: string }) => Promise<{ id: string }>;
+  item: (checklistId: string, input: ChecklistMaterialItem & { scaleId: null; groupId?: string }) => Promise<unknown>;
+};
+
+/** Creates the sections and items of the material one by one, so that they keep their order. */
+export async function appendChecklist(checklistId: string, material: ChecklistMaterial, write: SheetWriter) {
+  for (const section of material.sections) {
+    const group = section.title.trim() ? await write.group(checklistId, { title: section.title }) : null;
+    for (const item of section.items) await write.item(checklistId, { ...item, scaleId: null, ...(group ? { groupId: group.id } : {}) });
+  }
+}

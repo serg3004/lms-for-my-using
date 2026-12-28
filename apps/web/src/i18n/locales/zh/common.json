@@ -33,6 +33,15 @@
     "guest": "通过链接"
   },
   "studio": {
+    "auto": {
+      "open": "自动生成",
+      "hint": "将根据这篇长文生成草稿。发布前请检查措辞。",
+      "test": "生成测试",
+      "checklist": "生成检查清单",
+      "noTest": "需要包含句子的段落",
+      "noChecklist": "文中需要列表",
+      "gap": "填入缺失的词：{{sentence}}"
+    },
     "material": {
       "templates": "模板",
       "export": "导出",

@@ -1,7 +1,7 @@
 import { characterContentSchema } from '@lms/shared/longread-visual';
 import { Character } from '../longread-character/Character.js';
 import { BlockAppearance } from '../longread-theme/BlockAppearance.js';
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, Tabs } from '../../shared/ui.js';
 import { TEMPLATE_IDS } from '../longread-theme/templates.js';
@@ -108,10 +108,12 @@ function GalleryCard({ type, onPick, t }: { type: AddableBlockType; onPick: (typ
   </li>;
 }
 
-export function BlockGallery({ open, onClose, onInsert, onInsertTemplate, templateRoom }: { open: boolean; onClose: () => void; onInsert: (block: EditorBlock) => void; onInsertTemplate: (blocks: EditorBlock[]) => void; templateRoom: number }) {
+export function BlockGallery({ open, onClose, onInsert, onInsertTemplate, templateRoom, tab: startTab = 'blocks' }: { tab?: 'blocks' | 'templates'; open: boolean; onClose: () => void; onInsert: (block: EditorBlock) => void; onInsertTemplate: (blocks: EditorBlock[]) => void; templateRoom: number }) {
   const { t, i18n } = useTranslation();
   const input = useRef<HTMLInputElement>(null), titleId = useId();
   const [query, setQuery] = useState(''), [recent, setRecent] = useState(getRecent), [tab, setTab] = useState<'blocks' | 'templates'>('blocks');
+  // The window opens on the tab it was asked for; inside it the person switches freely.
+  useEffect(() => { if (open) setTab(startTab); }, [open, startTab]);
   const matches = (type: AddableBlockType) => t(`longread.types.${type}`).toLocaleLowerCase(i18n.resolvedLanguage).includes(query.trim().toLocaleLowerCase(i18n.resolvedLanguage));
   const visible = Object.entries(groups).map(([group, entries]) => ({ group, entries: entries.filter(matches) })).filter(({ entries }) => entries.length);
   function pick(type: AddableBlockType) {

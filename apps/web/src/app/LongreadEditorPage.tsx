@@ -132,7 +132,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
       if (bounds && (bounds.bottom > sheetTop || bounds.top < 0)) block?.scrollIntoView({ block: 'start' });
     }
   }, [blockPanelVisible, blockKey]);
-  const [gallery, setGallery] = useState<{ chapter: string; before: string | null } | null>(null);
+  const [gallery, setGallery] = useState<{ chapter: string; before: string | null; tab?: 'templates' } | null>(null);
   const blockCount = chapters.reduce((sum, item) => sum + item.blocks.length, 0);
   const available = Math.min(1000 - chapter.blocks.length, 5000 - blockCount);
   const settings = editor.document.settings ?? initial.settings;
@@ -269,7 +269,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
       event.preventDefault(); if (event.shiftKey || event.key.toLowerCase() === 'y') editor.redo(); else editor.undo();
     }
   }}>
-    <LongreadStudioHead info={info} onInfo={setInfo} base={base} back={back} title={title} target={target} canRename={!!exchangeId} editor={editor} versionNumber={versionNumber}
+    <LongreadStudioHead info={info} onInfo={setInfo} base={base} back={back} title={title} target={target} canRename={!!exchangeId} editor={editor} versionNumber={versionNumber} tools={{ saved, exportable: exchangeId, onExport: () => setSharing(true), onTemplates: () => setGallery({ chapter: chapter.key, before: null, tab: 'templates' }) }}
       run={{ onOpen: () => setPreview(true), disabled: editor.dirty || editor.status !== 'saved' || chapter.hidden }}
       actions={<>
         {editor.status === 'error' && action(t('longread.retry'), editor.retry)}
@@ -493,7 +493,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
         </aside>
       </div>
     </div>
-    <BlockGallery open={gallery !== null} onClose={() => setGallery(null)} onInsert={insertFromGallery} onInsertTemplate={insertTemplate} templateRoom={available} />
+    <BlockGallery {...gallery} open={gallery !== null} onClose={() => setGallery(null)} onInsert={insertFromGallery} onInsertTemplate={insertTemplate} templateRoom={available} />
     <ConfirmDialog open={!!remove} title={t('longread.deleteTitle')} message={t('longread.deleteMessage')} confirmLabel={t('longread.delete')} cancelLabel={t('longread.cancel')} danger onCancel={() => setRemove(null)} onConfirm={() => {
       if (!remove) return;
       if (remove.block ? blockLock(remove.block) : presence.lock('chapter', editor.serverId(remove.chapter))) { setRemove(null); return; }
