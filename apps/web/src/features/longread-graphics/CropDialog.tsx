@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog } from '../../shared/ui.js';
-import { getPictureBytes } from '../../shared/api/longreads.js';
+import { getLongreadFile, getPictureBytes } from '../../shared/api/longreads.js';
 import { uploadPicture } from '../longread-files/uploadPicture.js';
 import { cutArea, cutSide, dragCut, drawTurned, isMoving, shapeCut, turnedSize, NO_CUT, SHAPES, type Cut } from './crop.js';
 import './graphics.css';
@@ -14,9 +14,10 @@ function useSource(lessonId: string, fileId: string) {
   useEffect(() => {
     const controller = new AbortController();
     void (async () => {
-      const { blob, filename } = await getPictureBytes(lessonId, fileId, controller.signal);
+      // The name comes from the file's card: the bytes themselves are sent without one.
+      const [{ blob }, file] = await Promise.all([getPictureBytes(lessonId, fileId, controller.signal), getLongreadFile(lessonId, fileId, controller.signal)]);
       if (isMoving(blob.type, new Uint8Array(await blob.slice(0, 4096).arrayBuffer()))) return 'moving' as const;
-      return { image: await createImageBitmap(blob), type: blob.type, name: (filename ?? 'picture').replace(/\.[^.]*$/, '') };
+      return { image: await createImageBitmap(blob), type: blob.type, name: file.fileName.replace(/\.[^.]*$/, '') };
     })().then((next) => { if (!controller.signal.aborted) setSource(next); }, () => { if (!controller.signal.aborted) setSource('failed'); });
     return () => controller.abort();
   }, [lessonId, fileId]);

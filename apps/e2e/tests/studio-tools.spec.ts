@@ -140,8 +140,10 @@ test('a longread takes a template, plays as a video and becomes a checklist', as
   await page.getByRole('button', { name: 'Авто-сборка' }).click();
   const auto = page.getByRole('dialog', { name: 'Авто-сборка' });
   await accessible(page);
+  // The checklists page takes the id out of the address as soon as it opens the sheet, so the move is watched from before the press.
+  const opened = page.waitForURL(/\/admin\/checklists\?checklistId=/);
   await auto.getByRole('button', { name: /Собрать чек-лист/ }).click();
-  await expect(page).toHaveURL(/\/admin\/checklists\?checklistId=/);
+  await opened;
 });
 
 /** Stage 28.11, part 1б: a reaction block is put into a longread, published and pressed by a reader. */
