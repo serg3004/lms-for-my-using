@@ -65,7 +65,7 @@ function NotificationList({ items, unreadOnly, onOpen, lang }: { items: Notifica
   );
 }
 
-function Content({ items, onOpen, lang, loadError }: { items: NotificationSummary[] | null; onOpen: (item: NotificationSummary) => void; lang: string; loadError: boolean }) {
+function Content({ items, onOpen, lang, loadError, onTexts }: { items: NotificationSummary[] | null; onOpen: (item: NotificationSummary) => void; lang: string; loadError: boolean; onTexts?: () => void }) {
   const { t } = useTranslation();
   const [tab, setTab] = useUrlState<'all' | 'unread'>('show', 'all', ['all', 'unread']);
   const unread = items ? items.filter((item) => !item.readAt).length : 0;
@@ -84,6 +84,12 @@ function Content({ items, onOpen, lang, loadError }: { items: NotificationSummar
             ]}
             value={tab}
           />
+          {onTexts ? (
+            <>
+              <span className="lr-sp" />
+              <button aria-label={t('noticeTexts.window')} className="nt-about" onClick={onTexts} title={t('noticeTexts.window')} type="button"><LineIcon name="edit" size={18} /></button>
+            </>
+          ) : null}
         </div>
         <div className="lr-cb" id="nt-panel" role="tabpanel">
           {loadError ? <p role="alert">{t('notifications.loadError', 'Unable to load notifications.')}</p> : null}
@@ -156,13 +162,12 @@ export function AdminNotificationsPage(): ReactNode {
     <AdminPageLayout brandLabel={t('admin.navLink', 'Admin')} navItems={navItems} sidebarLabel={t('admin.sidebarLabel', 'Admin navigation')}>
       <AdminPageHeader
         primary={<Button className="lr-btn" disabled={items === null} onClick={() => { void markAll(); }} type="button" variant="secondary">{t('admin.notifications.markAll', 'Mark all read')}</Button>}
-        more={isAdmin ? { label: t('noticeTexts.more'), children: <button onClick={() => setTextsOpen(true)} role="menuitem" type="button">{t('noticeTexts.window')}</button> } : undefined}
         eyebrow={t('admin.notifications.eyebrow', 'Management')}
         subtitle={t('admin.notifications.subtitle', 'Everything that needs attention, and where to send reminders.')}
         title={t('admin.notifications.title', 'Notifications')}
       />
       {problem ? <p className="rp-note rp-note--error" role="alert">{t('notifications.updateError', 'Unable to update the notification.')}</p> : null}
-      <Content items={items} lang={lang} loadError={loadError && items === null} onOpen={(item) => { void open(item); }} />
+      <Content items={items} lang={lang} loadError={loadError && items === null} onOpen={(item) => { void open(item); }} onTexts={isAdmin ? () => setTextsOpen(true) : undefined} />
       {textsOpen ? <NotificationTextsWindow onClose={() => { setTextsOpen(false); void load(); }} /> : null}
     </AdminPageLayout>
   );

@@ -11,9 +11,10 @@ import { appRoutes, languages, views, type RefScreen } from './lib/reference.js'
 const keyLike = /^[a-z][a-zA-Z0-9_-]*(\.[a-zA-Z0-9_-]+)+$/;
 // Words in «guillemets» or “quotes” quote a name or a title of the Russian interface (the «What's new» texts do), they are not interface text of this language.
 const withoutData = (line: string) => dataPhrases.reduce((text, phrase) => text.replaceAll(phrase, ' '), line.replace(/[«“][^»”]*[»”]/g, ' '));
-const own = (line: string) => words(withoutData(line)).filter((word) => hasCyrillic(word) && !allowedWords.has(word));
+// Chinese is written without spaces, so a name next to it would stick to it: Han characters are taken out before the words are split.
+const own = (line: string) => words(withoutData(line).replace(/\p{Script=Han}/gu, ' ')).filter((word) => hasCyrillic(word) && !allowedWords.has(word));
 /** Words that are the same in Russian and Kazakh interface text. */
-const kazakhLoanwords = new Set(['сертификат', 'дашборд', 'аккаунт', 'аналитика', 'студия', 'профиль', 'лонгрид', 'материал', 'прогресс', 'экспорт', 'модель', 'режим', 'антивирус', 'мин', 'команда']);
+const kazakhLoanwords = new Set(['сертификат', 'дашборд', 'аккаунт', 'аналитика', 'студия', 'профиль', 'лонгрид', 'материал', 'прогресс', 'экспорт', 'модель', 'режим', 'антивирус', 'мин', 'команда', 'телефон']);
 const textLines = (text: string) => [...new Set(text.split('\n').map((line) => line.trim().replace(/\s+/g, ' ')).filter((line) => line.length > 1))];
 
 /** The lines of text of a screen in a language; null when the page does not exist. The language is the one in the person's profile, so the answer of "who am I" is changed. */
