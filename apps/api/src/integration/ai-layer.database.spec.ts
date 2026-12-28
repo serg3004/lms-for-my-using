@@ -146,7 +146,7 @@ describe('AI layer (PR 560) — database', () => {
 
   // Stage 27.20: the helper profile, the question to the helper, roles, personal data and the usage of the last 14 days.
   describe('the helper (stage 27.20)', () => {
-    const profile = { name: 'Лумо', style: 'brief' as const, model: 'fast' as const, languages: ['ru' as const, 'kk' as const], instruction: 'Отвечай коротко', sources: { materials: false, courses: true }, roles: ['manager' as const], noPersonalData: true };
+    const profile = { name: 'Лумо', style: 'brief' as const, model: 'fast' as const, languages: ['ru' as const, 'kk' as const], instruction: 'Отвечай коротко', sources: { materials: false, courses: true, results: false }, roles: ['manager' as const], noPersonalData: true };
     const asker = (roles: string[]) => ({ id: authorId, organizationId: org, roles, firstName: 'Анна', lastName: 'Иванова' });
     const spy = () => { const run = jest.fn(async () => ({ text: 'ответ' })); return { run, provider: { id: 'test', configured: true, run } as unknown as AiProvider }; };
 
