@@ -79,3 +79,13 @@ html[data-fs=large]{font-size:18px}
 .hp-msg strong{display:block;font-size:.75rem;color:var(--color-text-muted)}
 .hp-msg--user{background:color-mix(in srgb,var(--color-primary) 12%,var(--color-surface))}
 .hp-msg--error{color:var(--color-danger-text)}
+.lk-tabs{justify-self:start;max-width:100%;overflow-x:auto}
+.lk-tabs button{white-space:nowrap}
+.lk-page .admin-form__field input:not([type=color]):not([type=checkbox]):not([type=file]){padding:10px 13px;border:1px solid var(--color-border-strong);border-radius:12px;background:var(--color-surface);color:var(--color-text);font:600 .92rem/1.4 inherit}
+.lk-page .admin-form__field input.lk-color{inline-size:48px;block-size:40px;border:1px solid var(--color-border-strong);border-radius:10px;padding:2px;background:var(--color-surface)}
+.lk-preview{min-height:218px;font-size:.76rem!important}
+.lk-done{background:var(--color-success-bg);color:var(--color-success);border-radius:99px;padding:1px 8px;font-weight:800}
+.lk-page .lk-pick--round{inline-size:36px;block-size:36px;border:3px solid var(--color-surface);box-shadow:0 0 0 1px var(--color-border-strong)}
+.lk-page .lk-pick--round[aria-pressed=true]{outline:0;box-shadow:0 0 0 3px var(--color-primary)}
+.lk-contrast{display:flex;gap:10px;align-items:center;margin:0;padding:12px 16px;border-radius:14px;font-weight:700}
+.lk-contrast svg{flex:none}

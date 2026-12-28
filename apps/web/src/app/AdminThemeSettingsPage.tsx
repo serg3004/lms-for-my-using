@@ -7,6 +7,7 @@ import { FileButton } from '../features/appearance/FileButton.js';
 import { StartPagesSettings } from '../features/appearance/StartPagesSettings.js';
 import { AdminPageHeader, AdminPageLayout, ShellIcon, type AdminNavItem } from '../shared/adminPage.js';
 import { exportLook, parseLook } from '../shared/lookDocument.js';
+import { LineIcon } from '../shared/lineIcons.js';
 import { SaveBar, SettingsCard } from '../shared/settingsParts.js';
 import { useSession } from '../shared/session.js';
 import {
@@ -52,7 +53,7 @@ function Preview({ settings }: { settings: ThemeSettings }) {
   return (
     <section aria-label={t('look.previewTitle')} className="admin-card pp-sticky" style={{ display: 'grid', gap: 12 }}>
       <div><h2 style={{ margin: 0, fontSize: 16 }}>{t('look.previewTitle')}</h2><small className="rp-muted">{t('look.previewSub')}</small></div>
-      <div aria-hidden="true" style={{ display: 'grid', gridTemplateColumns: '38% 1fr', border: `1px solid ${look.colorBorder}`, borderRadius: 12, overflow: 'hidden', background: look.colorBackground, color: look.colorText, fontSize: 12 }}>
+      <div aria-hidden="true" className="lk-preview" style={{ display: 'grid', gridTemplateColumns: '38% 1fr', border: `1px solid ${look.colorBorder}`, borderRadius: 12, overflow: 'hidden', background: look.colorBackground, color: look.colorText, fontSize: 12 }}>
         <div style={{ background: look.adminSidebarBackground, color: look.adminSidebarText, padding: 10, display: 'grid', gap: 6, alignContent: 'start' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700 }}>
             <span style={{ background: accent, color: on, borderRadius: 6, padding: 4, display: 'grid' }}>{look.logoUrl ? <img alt="" height="16" src={look.logoUrl} width="16" /> : <ShellIcon name={look.icon ?? 'cap'} />}</span>
@@ -65,7 +66,7 @@ function Preview({ settings }: { settings: ThemeSettings }) {
         <div style={{ padding: 10, display: 'grid', gap: 8 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
             <b>{t('look.previewCourses')}</b>
-            <span style={{ background: accent, color: on, borderRadius: 6, padding: '4px 8px', fontWeight: 700 }}>{t('look.previewButton')}</span>
+            <span style={{ background: accent, color: on, borderRadius: 9, padding: '6px 10px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: 6 }}><LineIcon name="plus" size={13} />{t('look.previewButton')}</span>
           </div>
           <div style={{ background: look.colorSurface, border: `1px solid ${look.colorBorder}`, borderRadius: 8, padding: 8, display: 'grid', gap: 4 }}>
             <b>{t('look.previewCourse')}</b>
@@ -73,7 +74,7 @@ function Preview({ settings }: { settings: ThemeSettings }) {
             <div style={{ height: 6, borderRadius: 3, background: look.colorBorder }}><div style={{ width: '57%', height: '100%', borderRadius: 3, background: accent }} /></div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               <span style={{ background: `color-mix(in srgb, ${accent} 12%, ${look.colorSurface})`, color: accent, borderRadius: 5, padding: '1px 6px' }}>{t('look.previewTag')}</span>
-              <span style={{ color: look.colorTextMuted }}>{t('look.previewDone')}</span>
+              <span className="lk-done">{t('look.previewDone')}</span>
             </div>
           </div>
           <p style={text}>{t('look.previewLink')} <u style={{ color: accent }}>{t('look.previewOpen')}</u></p>
@@ -164,20 +165,21 @@ export function AdminThemeSettingsPage() {
 
   return (
     <AdminPageLayout brandLabel={t('admin.navLink', 'Admin')} navItems={navItems} sidebarLabel={t('admin.sidebarLabel', 'Admin navigation')}>
+      <div className="pp-page lk-page">
       <AdminPageHeader
         action={(
           <div className="admin-header-actions">
             {currentUser?.roles.includes('admin') ? <ActivationQrSheet shared /> : null}
-            <button className="admin-btn admin-btn--secondary" onClick={standard} type="button">{t('look.standard')}</button>
+            <button className="admin-btn admin-btn--secondary" onClick={standard} type="button"><LineIcon name="refresh" size={16} /> {t('look.standard')}</button>
           </div>
         )}
         eyebrow={t('look.eyebrow')}
         subtitle={t('look.subtitle')}
         title={t('look.title')}
       />
-      <div aria-label={t('look.title')} className="admin-theme-tabs" role="tablist">
+      <div aria-label={t('look.title')} className="as-seg lk-tabs" role="tablist">
         {TABS.map((id) => (
-          <button aria-controls="admin-theme-panel" aria-selected={tab === id} className={tab === id ? 'admin-theme-tabs__tab admin-theme-tabs__tab--active' : 'admin-theme-tabs__tab'} id={`admin-theme-tab-${id}`} key={id} onClick={() => setTab(id)} role="tab" type="button">{t(`look.tabs.${id}`)}</button>
+          <button aria-controls="admin-theme-panel" aria-selected={tab === id} className={tab === id ? 'as-seg__on' : undefined} id={`admin-theme-tab-${id}`} key={id} onClick={() => setTab(id)} role="tab" type="button">{t(`look.tabs.${id}`)}</button>
         ))}
       </div>
       <section aria-labelledby={`admin-theme-tab-${tab}`} id="admin-theme-panel" role="tabpanel">
@@ -194,14 +196,10 @@ export function AdminThemeSettingsPage() {
                     <span className="lk-label">{t('look.icon')}</span>
                     <div className="lk-row">
                       {LOOK_ICONS.map((icon) => (
-                        <button aria-label={t(`look.iconName.${icon}`)} aria-pressed={(draft.icon ?? 'cap') === icon} className="lk-pick" key={icon} onClick={() => patch({ icon })} style={(draft.icon ?? 'cap') === icon ? { background: accent, color: '#fff' } : undefined} title={t(`look.iconName.${icon}`)} type="button"><ShellIcon name={icon} /></button>
+                        <button aria-label={`${t('look.icon')} ${icon}: ${t(`look.iconName.${icon}`)}`} aria-pressed={(draft.icon ?? 'cap') === icon} className="lk-pick" key={icon} onClick={() => patch({ icon })} style={(draft.icon ?? 'cap') === icon ? { background: accent, borderColor: 'transparent', color: '#fff' } : undefined} title={t(`look.iconName.${icon}`)} type="button"><ShellIcon name={icon} /></button>
                       ))}
+                      <FileButton accept="image/png,image/jpeg,image/webp,image/gif" compact disabled={busy} label={t('look.logo')} onFile={(file) => void uploadLogo(file)} />
                     </div>
-                  </div>
-                  <div className="admin-form__field">
-                    <span className="lk-label">{t('look.logo')}</span>
-                    <FileButton accept="image/png,image/jpeg,image/webp,image/gif" disabled={busy} label={t('startPages.appearance.chooseFile')} onFile={(file) => void uploadLogo(file)} />
-                    <small className="rp-muted">{t('look.logoHint')}</small>
                   </div>
                 </SettingsCard>
                 <SettingsCard title={t('look.colorTitle')}>
@@ -220,7 +218,7 @@ export function AdminThemeSettingsPage() {
                       <input aria-label={t('look.hexLabel')} id="look-hex" maxLength={7} onChange={(event) => { const value = event.target.value; setHexText(value); if (isHexColor(value)) { patch({ colorPrimary: value.toLowerCase(), colorPrimaryHover: darken(value, 0.12) }); } else patch({ colorPrimary: value }); }} style={{ maxWidth: 140 }} value={hexText} />
                     </div>
                   </div>
-                  <p className={`rp-note${ratio >= 4.5 ? '' : ' rp-note--error'}`} role="status">{isHexColor(draft.colorPrimary) ? contrastText : t('look.hexInvalid')}</p>
+                  <p className={`rp-note lk-contrast rp-note--${ratio >= 4.5 ? 'ok' : 'error'}`} role="status">{ratio >= 4.5 ? <LineIcon name="check" size={16} /> : <LineIcon name="alert" size={16} />}<span>{isHexColor(draft.colorPrimary) ? contrastText : t('look.hexInvalid')}</span></p>
                 </SettingsCard>
                 <SettingsCard title={t('look.viewTitle')}>
                   <Segments current={draft.colorMode ?? 'system'} label={t('look.defaultTheme')} name={(value) => t(`look.mode.${value}`)} onPick={(colorMode) => patch({ colorMode })} values={LOOK_COLOR_MODES} />
@@ -251,6 +249,7 @@ export function AdminThemeSettingsPage() {
           </div>
         ) : null}
       </section>
+      </div>
     </AdminPageLayout>
   );
 }
