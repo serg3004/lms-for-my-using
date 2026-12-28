@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { getAiSettings, getAiUsage, saveAiSettings } from '../../shared/api/ai.js';
 import { AdminCard, AdminPageHeader } from '../../shared/adminPage.js';
+import { LineIcon } from '../../shared/lineIcons.js';
 import { SaveBar, SettingsCard, SettingsSlider, SettingsToggle } from '../../shared/settingsParts.js';
 import { ChatPanel } from '../helper/ChatPanel.js';
 
@@ -18,7 +19,7 @@ const featureKey = (feature: AiFeature) => ((AI_ASSISTANT_ABILITIES as readonly 
 function Spark({ days, label }: { days: AiUsage['days']; label: string }) {
   const top = Math.max(1, ...days.map((day) => day.count));
   const points = days.map((day, index) => `${(index / Math.max(1, days.length - 1)) * 100},${28 - (day.count / top) * 26}`).join(' ');
-  return <svg aria-label={label} className="ai-spark" preserveAspectRatio="none" role="img" viewBox="0 0 100 30"><polyline fill="none" points={points} stroke="var(--color-primary)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" vectorEffect="non-scaling-stroke" /></svg>;
+  return <svg aria-label={label} className="ai-spark" preserveAspectRatio="none" role="img" viewBox="0 0 100 30"><polygon fill="var(--color-primary)" opacity="0.12" points={`0,30 ${points} 100,30`} /><polyline fill="none" points={points} stroke="var(--color-primary)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" vectorEffect="non-scaling-stroke" /></svg>;
 }
 
 /** Stage 27.20: the AI screen: switch, helper settings, abilities, sources, access and limits, instruction, agreement, trial chat and usage. */
@@ -87,12 +88,13 @@ export function AiSettingsPanel() {
 
   const { profile } = form;
   return (
-    <>
+    <div className="pp-page lk-page">
       {header}
       {!settings.providerConfigured ? <p className="rp-note" role="note">{t('ai.noProvider')}</p> : null}
       <div className="pp-grid">
         <div className="pp-col">
           <SettingsCard title={t('aiPage.basicTitle')}>
+            <div className="ai-two">
             <div className="admin-form__field">
               <label htmlFor="ai-name">{t('aiPage.name')}</label>
               <input id="ai-name" maxLength={AI_MAX_NAME} onChange={(event) => patchProfile({ name: event.target.value })} placeholder={t('aiPage.namePlaceholder')} value={profile.name} />
@@ -102,6 +104,7 @@ export function AiSettingsPanel() {
               <div className="as-seg">
                 {AI_STYLES.map((style) => <button aria-pressed={profile.style === style} className={profile.style === style ? 'as-seg__on' : undefined} key={style} onClick={() => patchProfile({ style })} type="button">{t(`aiPage.styleName.${style}`)}</button>)}
               </div>
+            </div>
             </div>
             <div className="admin-form__field" role="group" aria-label={t('aiPage.model')}>
               <span className="lk-label">{t('aiPage.model')}</span>
@@ -138,6 +141,7 @@ export function AiSettingsPanel() {
             <div className="pp-toggles">
               <SettingsToggle checked={profile.sources.materials} hint={t('aiPage.sourceMaterials.1', { n: settings.sources.materials })} id="ai-src-materials" label={t('aiPage.sourceMaterials.0')} onChange={(materials) => patchProfile({ sources: { ...profile.sources, materials } })} />
               <SettingsToggle checked={profile.sources.courses} hint={t('aiPage.sourceCourses.1', { n: settings.sources.courses })} id="ai-src-courses" label={t('aiPage.sourceCourses.0')} onChange={(courses) => patchProfile({ sources: { ...profile.sources, courses } })} />
+              <SettingsToggle checked={profile.sources.results} hint={t('aiPage.sourceResults.1')} id="ai-src-results" label={t('aiPage.sourceResults.0')} onChange={(results) => patchProfile({ sources: { ...profile.sources, results } })} />
             </div>
           </SettingsCard>
           <SettingsCard title={t('aiPage.accessTitle')}>
@@ -171,14 +175,27 @@ export function AiSettingsPanel() {
           </SettingsCard>
         </div>
         <div className="pp-col pp-sticky">
-          <SettingsCard subtitle={t('aiPage.chatNote')} title={`${name} · ${t('aiPage.chatTitle')}`}>
+          <AdminCard>
             {dirty ? <p className="rp-note" role="note">{t('aiPage.chatSaveFirst')}</p> : null}
-            <ChatPanel intro={t('aiPage.chatEmpty')} name={name} suggestions={[0, 1, 2].map((index) => t(`aiPage.suggestion.${index}`))} />
-          </SettingsCard>
+            <ChatPanel
+              head={(chat) => (
+                <div className="ai-chat-head">
+                  <span aria-hidden="true" className="ai-chat-head__icon"><LineIcon name="bot" size={18} /></span>
+                  <div><h2>{name}</h2><small>{t('aiPage.chatNote')}</small></div>
+                  <button aria-label={t('aiPage.chatClear')} className="lk-pick" disabled={chat.turns.length === 0} onClick={chat.clear} title={t('aiPage.chatClear')} type="button"><LineIcon name="refresh" size={16} /></button>
+                </div>
+              )}
+              intro={t('aiPage.chatGreeting', { name })}
+              name={name}
+              suggestions={[0, 1, 2, 3].map((index) => t(`aiPage.suggestion.${index}`))}
+            />
+          </AdminCard>
           {usage ? (
             <SettingsCard subtitle={t('aiPage.usageNote')} title={t('aiPage.usageTitle')}>
-              <p className="lk-big">{t('aiPage.usageRequests', { n: usage.days.reduce((sum, day) => sum + day.count, 0) })}</p>
-              <Spark days={usage.days} label={t('aiPage.usageChart')} />
+              <div className="ai-usage">
+                <p><b>{usage.days.reduce((sum, day) => sum + day.count, 0)}</b><small>{t('aiPage.usageTotal')}</small></p>
+                <Spark days={usage.days} label={t('aiPage.usageChart')} />
+              </div>
               <p className="rp-muted">{t('ai.usageMonth', { used: usage.month.used, limit: usage.month.limit })}</p>
             </SettingsCard>
           ) : null}
@@ -206,6 +223,6 @@ export function AiSettingsPanel() {
       ) : null}
       {message ? <p className={`rp-note${message.tone === 'error' ? ' rp-note--error' : ''}`} role={message.tone === 'error' ? 'alert' : 'status'}>{message.text}</p> : null}
       <SaveBar busy={phase === 'saving'} dirty={dirty} disabled={needConsent} onCancel={() => { setForm(saved); setMessage(null); }} onSave={() => void save()} />
-    </>
+    </div>
   );
 }

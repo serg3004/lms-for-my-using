@@ -277,6 +277,13 @@ export async function seedMockupDemo(prisma) {
   await prisma.progress.createMany({ data: progressRows(data, demoId, org), skipDuplicates: true });
   await prisma.notification.createMany({ data: adminNotifications(data, demoId, org, admin), skipDuplicates: true });
   await prisma.escalationRule.createMany({ data: escalationRules(data, demoId, org, admin), skipDuplicates: true });
+  // Stage 28.10: the helper as the reference shows it, agreed and switched on; no provider is connected by the demo.
+  await prisma.organizationAiSettings.createMany({
+    data: [{ organizationId: org, enabled: true, features: ['ask', 'exercise', 'summary', 'analysis'], dailyUserLimit: 50, consentVersion: 2, consentAt: new Date('2026-12-01T09:00:00Z'), consentBy: admin,
+      profile: { name: 'Лумо', style: 'friendly', model: 'balanced', languages: ['ru', 'en', 'kk', 'zh'], sources: { materials: true, courses: true, results: false }, roles: ['admin', 'manager', 'instructor'], noPersonalData: true,
+        instruction: 'Ты помощник по обучению в компании. Отвечай коротко и по делу, опирайся только на материалы и курсы организации. Если ответа нет в материалах, так и скажи.' } }],
+    skipDuplicates: true,
+  });
 
   // Tests: one single-choice question each, then attempts
   await prisma.assessment.createMany({

@@ -89,3 +89,20 @@ html[data-fs=large]{font-size:18px}
 .lk-page .lk-pick--round[aria-pressed=true]{outline:0;box-shadow:0 0 0 3px var(--color-primary)}
 .lk-contrast{display:flex;gap:10px;align-items:center;margin:0;padding:12px 16px;border-radius:14px;font-weight:700}
 .lk-contrast svg{flex:none}
+.lk-page .lk-card[aria-pressed=true]{background:var(--color-accent-soft,color-mix(in srgb,var(--color-primary) 10%,var(--color-surface)));color:var(--color-text)}
+.lk-page .lk-card[aria-pressed=true] small{color:var(--color-text-muted)}
+.lk-page .lk-chip{min-block-size:34px}
+.ai-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}
+.ai-chat-head{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.ai-chat-head>div{flex:1;min-width:0;display:grid}
+.ai-chat-head h2{margin:0;font-size:1rem}
+.ai-chat-head small{color:var(--color-text-muted)}
+.ai-chat-head__icon{display:grid;place-items:center;inline-size:40px;block-size:40px;border-radius:12px;background:var(--color-primary);color:#fff}
+.lk-page .ai-chat-head .lk-pick{inline-size:36px;block-size:36px}
+.ai-greeting{margin:0 0 12px;padding:10px 13px;border-radius:14px;background:var(--color-surface-muted);max-width:88%}
+.lk-page .hp-send span{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+.ai-usage{display:flex;gap:20px;align-items:center}
+.ai-usage p{display:grid;margin:0}
+.ai-usage b{font-size:1.7rem}
+.ai-usage small{color:var(--color-text-muted);white-space:nowrap}
+.ai-usage .ai-spark{flex:1;min-width:0}

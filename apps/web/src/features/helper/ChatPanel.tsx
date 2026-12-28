@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { askAi } from '../../shared/api/ai.js';
@@ -73,26 +73,30 @@ export function ChatLog({ chat, name, suggestions, intro, note }: { chat: Chat; 
   );
 }
 
-/** Own question: a field, «Send» and «Clear» (in a window «Clear» appears with the first answer; on the AI page it is always there, dimmed until then). */
-export function ChatForm({ chat, autoFocus, clearAlways }: { chat: Chat; autoFocus?: boolean; clearAlways?: boolean }) {
+/** Own question: a field, «Send» and, in a window, «Clear» with the first answer. */
+export function ChatForm({ chat, autoFocus, clearable }: { chat: Chat; autoFocus?: boolean; clearable?: boolean }) {
   const { t } = useTranslation();
   const { turns, text, setText, busy, send, clear } = chat;
   return (
     <form className="hp-chat__form" onSubmit={(event: FormEvent) => { event.preventDefault(); void send(text); }}>
       <input aria-label={t('askHelper.placeholder')} autoFocus={autoFocus} maxLength={2000} onChange={(event) => setText(event.target.value)} placeholder={t('askHelper.placeholder')} value={text} />
       <Button aria-label={t('askHelper.send')} className="hp-send" disabled={busy || !text.trim()} type="submit"><span>{t('askHelper.send')}</span><LineIcon name="send" size={18} /></Button>
-      {clearAlways || turns.length > 0 ? <Button disabled={turns.length === 0} onClick={clear} type="button" variant="secondary">{t('askHelper.clear')}</Button> : null}
+      {clearable && turns.length > 0 ? <Button onClick={clear} type="button" variant="secondary">{t('askHelper.clear')}</Button> : null}
     </form>
   );
 }
 
 /** The whole conversation in one place (the settings page of AI). */
-export function ChatPanel({ name, suggestions, intro, note }: { name: string; suggestions: readonly string[]; intro?: string; note?: string }) {
+export function ChatPanel({ name, suggestions, intro, head }: { name: string; suggestions: readonly string[]; intro: string; head: (chat: Chat) => ReactNode }) {
   const chat = useChat();
   return (
-    <div className="hp-chat hp-chat--panel">
-      <ChatLog chat={chat} intro={intro} name={name} note={note} suggestions={suggestions} />
-      <ChatForm chat={chat} clearAlways />
-    </div>
+    <>
+      {head(chat)}
+      <div className="hp-chat hp-chat--panel">
+        {chat.turns.length === 0 ? <p className="ai-greeting">{intro}</p> : null}
+        <ChatLog chat={chat} name={name} suggestions={suggestions} />
+        <ChatForm chat={chat} />
+      </div>
+    </>
   );
 }

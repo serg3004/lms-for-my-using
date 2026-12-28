@@ -42,14 +42,14 @@ export const aiProfileSchema = z.object({
   model: z.enum(AI_MODELS),
   languages: z.array(z.enum(AI_LANGUAGES)).min(1).max(AI_LANGUAGES.length).transform((list) => AI_LANGUAGES.filter((item) => list.includes(item))),
   instruction: z.string().trim().max(AI_MAX_INSTRUCTION),
-  sources: z.object({ materials: z.boolean(), courses: z.boolean() }).strict(),
+  sources: z.object({ materials: z.boolean(), courses: z.boolean(), results: z.boolean().default(false) }).strict(),
   roles: z.array(z.enum(AI_ROLES)).max(AI_ROLES.length).transform((list) => AI_ROLES.filter((item) => list.includes(item))),
   noPersonalData: z.boolean(),
 }).strict();
 export type AiProfile = z.infer<typeof aiProfileSchema>;
 export const defaultAiProfile: AiProfile = {
   name: '', style: 'friendly', model: 'balanced', languages: [...AI_LANGUAGES], instruction: '',
-  sources: { materials: true, courses: true }, roles: ['admin', 'manager', 'instructor'], noPersonalData: true,
+  sources: { materials: true, courses: true, results: false }, roles: ['admin', 'manager', 'instructor'], noPersonalData: true,
 };
 
 /** What the administrator saves. `consent: true` records the agreement to send the selected text to an outside service. */

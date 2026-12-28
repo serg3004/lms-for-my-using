@@ -16,7 +16,7 @@ function Conversation({ name, onClose, open }: { name: string; onClose: () => vo
       className="hp-window"
       footer={(
         <>
-          {asking || chat.turns.length > 0 ? <ChatForm autoFocus={asking && chat.turns.length === 0} chat={chat} /> : <Button className="hp-own" onClick={() => setAsking(true)} variant="ghost">{t('askHelper.own')}</Button>}
+          {asking || chat.turns.length > 0 ? <ChatForm autoFocus={asking && chat.turns.length === 0} chat={chat} clearable /> : <Button className="hp-own" onClick={() => setAsking(true)} variant="ghost">{t('askHelper.own')}</Button>}
           <Button onClick={onClose} variant="secondary">{t('askHelper.close')}</Button>
         </>
       )}

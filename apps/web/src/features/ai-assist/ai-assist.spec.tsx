@@ -80,7 +80,7 @@ describe('AiSettingsPanel (stage 27.20)', () => {
     expect(text()).toContain('Анна Автор');
     expect(text()).toContain('12 файлов и ссылок');
     expect(text()).toContain('4 курсов');
-    expect(text()).toContain('2 запросов');
+    expect(text()).toContain('2всего запросов');
     expect(text()).not.toContain('Секрет');
     expect(save().disabled).toBe(true);
   });
