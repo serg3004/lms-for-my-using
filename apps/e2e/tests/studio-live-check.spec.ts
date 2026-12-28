@@ -40,6 +40,14 @@ test('a check is run from «Сессия проверки» and finished', async
   const sheet = page.getByRole('region', { name: title });
   const items = sheet.getByRole('listitem');
   await expect(items).toHaveCount(2);
+  // Cards show one criterion at a time; the list brings both back.
+  await sheet.getByRole('button', { name: 'Карточки' }).click();
+  await expect(items).toHaveCount(1);
+  await expect(sheet.getByText('Карточка 1 из 2')).toBeVisible();
+  await sheet.getByRole('button', { name: 'Дальше' }).click();
+  await expect(sheet.getByText('Карточка 2 из 2')).toBeVisible();
+  await sheet.getByRole('button', { name: 'Список' }).click();
+  await expect(items).toHaveCount(2);
   for (let index = 0; index < 2; index += 1) {
     const yes = items.nth(index).getByRole('button', { name: 'Да', exact: true });
     await yes.click();

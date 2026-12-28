@@ -118,9 +118,11 @@
 
 ## 10. Лонгриды
 
-Модели: `Longread`, `LongreadDocument`, `LongreadChapter`, `LongreadBlock`, `LongreadRevision`, `LongreadPlacement`, `LongreadAssignment`, `LongreadAssignmentRule`, `LongreadAssignmentRuleRun`, `LongreadLinkAccess`, `LongreadReading`, `LongreadProgressReset`, `LongreadReaderMark`, `LongreadExchangeCode`, `LongreadInteractionTotal`, `LongreadInteractionSession`, `LongreadChapterFeedback`, `LongreadTemplate`, `LongreadAnalyticsDashboard`.
+Модели: `Longread`, `LongreadDocument`, `LongreadChapter`, `LongreadBlock`, `LongreadRevision`, `LongreadPlacement`, `LongreadAssignment`, `LongreadAssignmentRule`, `LongreadAssignmentRuleRun`, `LongreadLinkAccess`, `LongreadReading`, `LongreadProgressReset`, `LongreadReaderMark`, `LongreadExchangeCode`, `LongreadInteractionTotal`, `LongreadInteractionSession`, `LongreadChapterFeedback`, `LongreadReaction`, `LongreadTemplate`, `LongreadAnalyticsDashboard`.
 
 Дашборды аналитики лонгридов (`LongreadAnalyticsDashboard`, этап 27.16): принадлежат одному человеку в организации, хранят порядок, размер и скрытие карточек (`cards` JSON); дашборд с пустым именем основной, создаётся при первом открытии, последний удалить нельзя.
+
+Реакция читателя (`LongreadReaction`, этап 28.11): один эмодзи на человека под блоком «Реакция» в каждом месте чтения; удаляется вместе с лонгридом или учётной записью.
 
 Контракт области: [`api/longreads.md`](./api/longreads.md).
 

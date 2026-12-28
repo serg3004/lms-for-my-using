@@ -5,11 +5,12 @@ import { Link } from 'react-router-dom';
 import { renameLongread, type LongreadInfo } from '../../shared/api/longreads.js';
 import { StatusBadge } from '../../shared/ui.js';
 import type { useLongreadEditor } from '../longread-editor/useLongreadEditor.js';
+import { LongreadHeadTools, type LongreadTools } from './LongreadHeadTools.js';
 import { LongreadDraftButton } from './LongreadDraftButton.js';
 import { StudioCoverButton } from './StudioCoverButton.js';
 import { StudioFrame } from './StudioFrame.js';
 
-type Editor = Pick<ReturnType<typeof useLongreadEditor>, 'status' | 'canUndo' | 'canRedo' | 'undo' | 'redo'>;
+type Editor = Pick<ReturnType<typeof useLongreadEditor>, 'status' | 'canUndo' | 'canRedo' | 'undo' | 'redo' | 'document'>;
 
 type Props = {
   info: LongreadInfo | null;
@@ -23,12 +24,18 @@ type Props = {
   versionNumber: number | null;
   run: { onOpen: () => void; disabled: boolean };
   actions: ReactNode;
+  tools: LongreadTools;
 };
 
 const danger = ['error', 'conflict', 'invalid'];
 
+const history = (editor: Editor, t: (key: string) => string) => [
+  ...(editor.canUndo ? [{ key: 'undo', label: t('longread.undo'), run: editor.undo }] : []),
+  ...(editor.canRedo ? [{ key: 'redo', label: t('longread.redo'), run: editor.redo }] : []),
+];
+
 /** The studio head of a longread: its own name, cover and state around the shared frame. */
-export function LongreadStudioHead({ info, onInfo, base, back, title, target, canRename, editor, versionNumber, run, actions }: Props) {
+export function LongreadStudioHead({ info, onInfo, base, back, title, target, canRename, editor, versionNumber, run, actions, tools }: Props) {
   const { t } = useTranslation();
   const [name, setName] = useState(title);
   const [nameError, setNameError] = useState(false);
@@ -40,7 +47,7 @@ export function LongreadStudioHead({ info, onInfo, base, back, title, target, ca
       .then((renamed) => { onInfo((value) => value && { ...value, title: renamed.title }); setName(renamed.title); })
       .catch(() => setNameError(true));
   }
-  return <StudioFrame kind="longread" switchable={base === '/admin'} name={info ? name : title}
+  return <StudioFrame kind="longread" switchable={base === '/admin'} name={info ? name : title} commands={history(editor, t)}
     back={<Link className="admin-btn admin-btn--secondary" to={info ? `${base}/longreads` : back}>← {t(info ? 'studio.toList' : 'longread.back')}</Link>}
     headActions={info && <>
       <StudioCoverButton type="longread" id={info.id} name={info.title} />
@@ -58,5 +65,5 @@ export function LongreadStudioHead({ info, onInfo, base, back, title, target, ca
         onChange={(event) => { setName(event.target.value); setNameError(false); }} onBlur={() => rename(info)} />
       : title}</h1>}
     status={<StatusBadge tone="neutral">{versionNumber ? t('longreadPanel.draftVersion', { version: versionNumber }) : t('longreadPanel.draft')}</StatusBadge>}
-    actions={actions} />;
+    actions={<><LongreadHeadTools {...tools} admin={base === '/admin'} title={title} chapters={editor.document.chapters} />{actions}</>} />;
 }

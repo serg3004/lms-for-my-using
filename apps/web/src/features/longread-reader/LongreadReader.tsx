@@ -12,6 +12,7 @@ import type { LongreadReaderDocument } from '../../shared/api/longreads.js';
 import { chapterContents, chapterHash, headingId, safeImage, type TocEntry } from './model.js';
 import './reader.css';
 import { ChapterFeedback } from './ChapterFeedback.js';
+import { ReactionsProvider } from '../longread-reactions/ReactionsProvider.js';
 import { useReaderInteractions } from './useReaderInteractions.js';
 import { ReadingPreferences, readingStyles, useReadingPreferences } from './ReadingPreferences.js';
 import { ReadChapter } from './ReadChapter.js';
@@ -19,7 +20,6 @@ import { sectionColorTokens } from './SectionBlock.js';
 import { chapterColumn, LongreadContent } from './LongreadContent.js';
 import { useReaderMarks } from './marks.js';
 import { ReaderMarksContext, ReaderMarksPanel, ReaderSearch } from './ReaderTools.js';
-
 /** PR 588: the moving parts are a separate chunk, fetched only for longreads with animations turned on. */
 const MotionLayer = lazy(() => import('../longread-motion/MotionLayer.js'));
 const control: CSSProperties = { minHeight: 44, maxWidth: '100%' };
@@ -207,9 +207,9 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
       {entry.children.length > 0 && toc(entry.children)}
     </li>)}</ul>;
   }
-  const chapterBody = <ReaderMarksContext.Provider value={offline || data.preview ? null : marks}>
+  const chapterBody = <ReaderMarksContext.Provider value={offline || data.preview ? null : marks}><ReactionsProvider key={data.version} offline={offline} document={data}>
     <LongreadContent inReader offline={offline} measure={data.feedbackEnabled} wideChapter={wideChapter} chapterPadding={Boolean(background)} blocks={chapter.blocks} chapter={chapter.anchor} allowCopy={data.settings.allowCopy} navigate={(anchor) => void navigate(anchor)} t={t} />
-  </ReaderMarksContext.Provider>;
+  </ReactionsProvider></ReaderMarksContext.Provider>;
   const sidebar = <>
     <div className="lr-reading-card">
       {completion && completion.requiredCount > 0 && <div aria-live="polite" className="lr-reading-progress">

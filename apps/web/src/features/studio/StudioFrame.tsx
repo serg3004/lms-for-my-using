@@ -3,6 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import { NavIcon, type NavIconName } from '../../shared/navIcons.js';
+import { openSearch, type PageAction } from '../../shared/shell/pageActions.js';
+import { ShellIcon } from '../../shared/shell/ShellIcon.js';
+import { AchievementsButton } from '../achievements/AchievementsButton.js';
+import { EmojiButton } from './EmojiButton.js';
+import { useStudioActions } from './studioActions.js';
 import './studio.css';
 
 type StudioKind = 'longread' | 'checklist' | 'test';
@@ -29,12 +34,15 @@ export type StudioFrameProps = {
   title: ReactNode;
   status?: ReactNode;
   actions: ReactNode;
+  /** What else the editor offers in «Search actions», next to the libraries and the modes. */
+  commands?: PageAction[];
 };
 
 /** The head shared by the three editors of the studio: the way back, the kind of material and the modes. */
-export function StudioFrame({ kind, switchable, back, name, headActions, tools, run, results, title, status, actions }: StudioFrameProps) {
+export function StudioFrame({ kind, switchable, back, name, headActions, tools, run, results, title, status, actions, commands = [] }: StudioFrameProps) {
   const { t } = useTranslation();
   const current = kinds.find((item) => item.kind === kind)!;
+  useStudioActions({ kinds, current, switchable, run, results, commands });
   return <header className="studio">
     <div className="studio-head">
       {back}
@@ -48,7 +56,7 @@ export function StudioFrame({ kind, switchable, back, name, headActions, tools, 
           <NavIcon name={item.icon} /><span>{t(`shell.entry.${item.kind}`)}</span>
         </Link>)}
       </nav>}
-      {tools && <div className="studio-tools">{tools}</div>}
+      <div className="studio-tools">{tools}<AchievementsButton className="studio-search" /><button className="studio-search" type="button" aria-keyshortcuts="Control+K" onClick={openSearch}><ShellIcon name="search" /><span>{t('studio.search')}</span><kbd aria-hidden="true">Ctrl K</kbd></button></div>
     </div>
     <div className="studio-sub">
       <div className="studio-views" role="group" aria-label={t('studio.viewLabel')}>
@@ -58,7 +66,7 @@ export function StudioFrame({ kind, switchable, back, name, headActions, tools, 
       </div>
       <div className="studio-title">{title}</div>
       {status}
-      <div className="studio-actions">{actions}</div>
+      <div className="studio-actions">{!run?.active && <EmojiButton />}{actions}</div>
     </div>
   </header>;
 }

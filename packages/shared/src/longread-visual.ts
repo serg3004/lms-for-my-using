@@ -246,18 +246,29 @@ export type LongreadBeforeAfter = z.infer<typeof beforeAfterContentSchema>;
 export type LongreadCounters = z.infer<typeof countersContentSchema>;
 export type LongreadStepsImage = z.infer<typeof stepsImageContentSchema>;
 
-export const VISUAL_BLOCK_TYPES = ['markedimage', 'imagetext', 'timeline', 'flashcards', 'linkpreview', 'dialogue', 'animation', 'character', 'gallery', 'beforeafter', 'counters', 'stepsimage'] as const;
+export const MAX_REACTION_EMOJIS = 6;
+/** A question in the text with a few emoji the reader presses; the counts are shown to everyone. */
+export const reactionContentSchema = z.object({
+  question: plain(1, 300),
+  emojis: z.array(plain(1, 16)).min(2).max(MAX_REACTION_EMOJIS),
+}).strict().superRefine((value, context) => {
+  if (new Set(value.emojis).size !== value.emojis.length) context.addIssue({ code: 'custom', path: ['emojis'], message: 'Emoji must be unique' });
+});
+export type LongreadReaction = z.infer<typeof reactionContentSchema>;
+
+export const VISUAL_BLOCK_TYPES = ['markedimage', 'imagetext', 'timeline', 'flashcards', 'linkpreview', 'dialogue', 'animation', 'character', 'gallery', 'beforeafter', 'counters', 'stepsimage', 'reaction'] as const;
 export type VisualBlockType = typeof VISUAL_BLOCK_TYPES[number];
 export const visualBlockSchemas = {
   markedimage: markedImageContentSchema, imagetext: imageTextContentSchema, timeline: timelineContentSchema,
   flashcards: flashcardsContentSchema, linkpreview: linkPreviewContentSchema, dialogue: dialogueContentSchema, animation: animationContentSchema, character: characterContentSchema,
   gallery: galleryContentSchema, beforeafter: beforeAfterContentSchema, counters: countersContentSchema, stepsimage: stepsImageContentSchema,
+  reaction: reactionContentSchema,
 } as const;
 
 export type VisualBlockContent = {
   markedimage: LongreadMarkedImage; imagetext: LongreadImageText; timeline: LongreadTimeline;
   flashcards: LongreadFlashcards; linkpreview: LongreadLinkPreview; dialogue: LongreadDialogue; animation: LongreadAnimation; character: LongreadCharacter;
-  gallery: LongreadGallery; beforeafter: LongreadBeforeAfter; counters: LongreadCounters; stepsimage: LongreadStepsImage;
+  gallery: LongreadGallery; beforeafter: LongreadBeforeAfter; counters: LongreadCounters; stepsimage: LongreadStepsImage; reaction: LongreadReaction;
 };
 /** The checked and normalised payload of a block, or null when it does not pass the strict rules. */
 export function parseVisualBlock<T extends VisualBlockType>(type: T, content: unknown): VisualBlockContent[T] | null {

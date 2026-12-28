@@ -30,12 +30,14 @@ import { LongreadsService } from './longreads.service.js';
 
 import { LongreadInteractionsController } from './longread-interactions.controller.js';
 import { LongreadInteractionsService } from './longread-interactions.service.js';
+import { LongreadReactionsController } from './longread-reactions.controller.js';
+import { LongreadReactionsService } from './longread-reactions.service.js';
 import { ObjectAccessModule } from '../object-access/public.js';
 
 @Module({
   imports: [ObjectAccessModule, AuthModule, BackgroundJobsModule, CourseMaterialsModule, UploadModule],
-  controllers: [LongreadOverviewController, LongreadInteractionsController, LongreadsController, LongreadAssignmentsController, LongreadAccessController, LongreadEntityController, LongreadExchangeController, LongreadEntityFilesController, LongreadFilesController],
-  providers: [LongreadOverviewService, LongreadInteractionsService, LongreadAccessService, LongreadAnalyticsService, LongreadAssignmentsService, LongreadEntityService, LongreadTemplatesService, LongreadExchangeService, LongreadExercisesService, LongreadQuestionBankService, LongreadFilesService, LongreadsService, LongreadVersionsService, LongreadReaderService, LongreadMarksService, LongreadProgressService],
+  controllers: [LongreadOverviewController, LongreadInteractionsController, LongreadReactionsController, LongreadsController, LongreadAssignmentsController, LongreadAccessController, LongreadEntityController, LongreadExchangeController, LongreadEntityFilesController, LongreadFilesController],
+  providers: [LongreadOverviewService, LongreadInteractionsService, LongreadReactionsService, LongreadAccessService, LongreadAnalyticsService, LongreadAssignmentsService, LongreadEntityService, LongreadTemplatesService, LongreadExchangeService, LongreadExercisesService, LongreadQuestionBankService, LongreadFilesService, LongreadsService, LongreadVersionsService, LongreadReaderService, LongreadMarksService, LongreadProgressService],
   exports: [LongreadsService],
 })
 export class LongreadsModule {}

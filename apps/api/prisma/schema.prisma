@@ -646,6 +646,7 @@ model User {
   passwordHistory            PasswordHistory[]
   instructedCourses          CourseInstructor[]
   longreadChapterFeedback LongreadChapterFeedback[]
+  longreadReactions       LongreadReaction[]
   groupMemberships           GroupMember[]
   managedGroups              ManagerGroup[]
   assessmentAnalyticsLayouts AssessmentAnalyticsLayout[]
@@ -2947,6 +2948,7 @@ model Longread {
   interactionTotals LongreadInteractionTotal[]
   interactionSessions LongreadInteractionSession[]
   chapterFeedback LongreadChapterFeedback[]
+  reactions       LongreadReaction[]
   assessments    Assessment[]
   assessmentPlacements AssessmentPlacement[]
 
@@ -3417,6 +3419,22 @@ model LongreadChapterFeedback {
   @@index([longreadId, updatedAt, id])
   @@index([updatedAt])
   @@map("longread_chapter_feedback")
+}
+
+/// Stage 28.11: the emoji a reader pressed under a «reaction» block; one per person per block and place.
+model LongreadReaction {
+  longreadId String   @map("longread_id") @db.Uuid
+  place      String
+  blockId    String   @map("block_id") @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  emoji      String   @db.VarChar(16)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  longread   Longread @relation(fields: [longreadId], references: [id], onDelete: Cascade)
+
+  @@id([longreadId, place, blockId, userId])
+  @@index([userId])
+  @@map("longread_reactions")
 }
 
 /// PR 598: a longread template of the organization: the structure, settings and look of a longread, without files, tests, results or people.

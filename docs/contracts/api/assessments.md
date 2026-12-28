@@ -385,7 +385,10 @@ require sequentially locked answers. The learner starts or resumes with
 `POST /assessments/:id/attempts/start` and sends `{ attemptId, answer }` to
 `POST /assessments/:id/attempts/answer` for the current question. Retries return the
 committed answer for that attempt. Final submission includes the attempt ID and uses
-the locked answers. The optional placement
+the locked answers. `gameMode` (stage 28.11, used with `incorrectAnswer: immediate`) adds three lives and a combo:
+after the third wrong answer no new answer is accepted, the attempt is submitted with what was answered, unanswered
+questions bring no points but stay in the maximum, and a resumed start returns `marks` (question id to right or wrong).
+The optional placement
 and standalone token query parameters follow the start endpoint. These settings apply
 to standard test attempts. Longread exercises continue to use their versioned policy.
 

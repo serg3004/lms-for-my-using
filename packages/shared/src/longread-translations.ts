@@ -30,8 +30,10 @@ const plainLimits: Record<string, number> = {
 const specificLimits: Record<string, number> = {
   'continue/label': 60, 'attachments/label': 255, 'timeline/label': 60, 'timeline/title': 150,
   'tabs/title': 100, 'accordion/title': 100, 'stepsimage/title': 150, 'dialogue/text': 600,
-  'beforeafter/label': 40, 'gallery/caption': 300, 'image/text': 100,
+  'beforeafter/label': 40, 'gallery/caption': 300, 'image/text': 100, 'reaction/question': 300,
 };
+/** A field of this name holds text; «question» only where a block type names its limit. */
+const translatable = (type: string, name: string) => textFields.has(name) || `${type}/${name}` in specificLimits;
 const record = (value: unknown): Record<string, unknown> => value && typeof value === 'object' ? value as Record<string, unknown> : {};
 const escapeMarkup = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
@@ -60,7 +62,7 @@ function translateContent(value: unknown, path: string, type: string, visit: Vis
   }
   return Object.fromEntries(Object.entries(item).map(([name, entry]) => {
     const key = `${path}/${name}`;
-    if (!textFields.has(name) || typeof entry !== 'string') return [name, translateContent(entry, key, type, visit)];
+    if (!translatable(type, name) || typeof entry !== 'string') return [name, translateContent(entry, key, type, visit)];
     if (name === 'alt' && item.decorative === true) return [name, entry];
     const rich = name === 'body' || name === 'hint' || (name === 'caption' && type !== 'gallery')
       || (name === 'text' && ['timeline', 'markedimage', 'stepsimage'].includes(type));

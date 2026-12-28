@@ -13,6 +13,7 @@ import { QuestionResponseFields } from '../features/longread-exercises/QuestionR
 import { ownAnswerText, reviewedCorrectText } from '../features/longread-exercises/answer-text.js';
 import { RichText, plainText } from '../shared/RichText.js';
 import { useTranslation } from 'react-i18next';
+import { GameBar, gameState, handedIn, needsCheck, readyToSubmit, restoredRecords, showsSubmit } from '../features/assessment-game/GameBar.js';
 
 import {
   apiRequest,
@@ -139,7 +140,7 @@ export function LearnerAssessmentTakingPage({ assessmentId, token, preview }: { 
         const local = restoreDraft.current(attempt.id);
         setSelected(draftLocked ? { ...local, ...restored } : { ...restored, ...local });
         if (draftLocked) {
-          setRecorded(Object.fromEntries(answers.map((answer) => [answer.questionId, { answer }])));
+          setRecorded(restoredRecords(answers, attempt.marks));
           setCurrentIndex(Math.min(answers.length, draftQuestions.length - 1));
         } else {
           const first = draftQuestions.findIndex((question) => !isQuestionAnswered(question, (local[question.id] ?? restored[question.id])));
@@ -235,11 +236,10 @@ export function LearnerAssessmentTakingPage({ assessmentId, token, preview }: { 
     event.preventDefault();
 
     if (loadState.status !== 'loaded' || loadState.data.questions.some((question) => !supportsTakingQuestion(question))) return;
-
     const answeredQuestions = loadState.data.questions.slice(preview?.startIndex ?? 0);
     const answeredCount = countAnsweredQuestions(answeredQuestions, selected);
-    if (secondsLeft === 0 || !sessionReady || (requiresLockedAnswers(loadState.data.assessment.policy)
-      && answeredQuestions.some((question) => !recorded[question.id])) || answeredCount < answeredQuestions.length) {
+    const finished = gameState(loadState.data.assessment.policy, answeredQuestions, recorded);
+    if (secondsLeft === 0 || !sessionReady || !readyToSubmit(finished, requiresLockedAnswers(loadState.data.assessment.policy), answeredQuestions, recorded, answeredCount)) {
       setSubmitState({ status: 'error', message: t('assessments.errorAnswerAll') });
       return;
     }
@@ -248,11 +248,11 @@ export function LearnerAssessmentTakingPage({ assessmentId, token, preview }: { 
 
     try {
       if (preview) {
-        const result = await preview.submit(answeredQuestions, selected);
+        const result = await preview.submit(handedIn(finished, answeredQuestions, recorded), selected);
         setSubmitState({ status: 'done', result, certificateId: null });
         return;
       }
-      const attempt = await createAssessmentAttempt(assessmentId, buildAssessmentAnswers(loadState.data.questions, selected), token, attemptId);
+      const attempt = await createAssessmentAttempt(assessmentId, buildAssessmentAnswers(handedIn(finished, loadState.data.questions, recorded), selected), token, attemptId);
       const result = await getAttemptResult(attempt.id);
       const limit = loadState.data.assessment.timeLimitMinutes;
       if (limit && result.status === 'completed' && !result.passed && result.completedAt
@@ -367,10 +367,10 @@ export function LearnerAssessmentTakingPage({ assessmentId, token, preview }: { 
 
   if (expired) return <PageState title={t('assessments.timerExpired')} message={t('assessments.timeEnded')}
     action={<a href={`/learn/attempts/${attemptId}`}>{t('assessments.attemptsHistoryReview')}</a>} />;
-
   const locked = requiresLockedAnswers(assessment.policy);
   const noBack = assessment.policy?.preventBacktracking;
   const allQuestions = assessment.policy?.oneQuestion === false && !locked;
+  const game = gameState(assessment.policy, questions, recorded);
   const progress = questions.length ? Math.round(countAnsweredQuestions(questions, selected) * 100 / questions.length) : 0;
   if (questions.some((question) => !supportsTakingQuestion(question))) {
     return <PageState title={assessment.title} message={t('assessments.typedQuestionUnavailable')} variant="error" action={<a href="/learn/assessments">{t('assessments.navLink')}</a>} />;
@@ -529,7 +529,6 @@ export function LearnerAssessmentTakingPage({ assessmentId, token, preview }: { 
           {loadState.data.startedAttempt.returned.map((item) => <p key={item.questionId}>{item.comment}</p>)}
         </div>
       )}
-
       <section style={{ position: 'sticky', top: 64, zIndex: 2, marginBottom: 16, padding: 10,
         borderRadius: 10, background: 'var(--color-surface)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
@@ -537,6 +536,7 @@ export function LearnerAssessmentTakingPage({ assessmentId, token, preview }: { 
           {secondsLeft !== null && <span role="timer">{t('assessments.timerLabel')} {formatTime(secondsLeft)}</span>}
           <a href="#assessment-question-navigator" style={{ ...touchTarget, display: 'inline-flex', alignItems: 'center' }}>{t('assessments.questionNavTitle')}</a>
         </div>
+        <GameBar game={game} />
         {draft.failed && <div role="status">
           {t('assessments.saveInterrupted')}{' '}
           <button className="learner-btn learner-btn--secondary" style={touchTarget} type="button" onClick={draft.retry}>{t('assessments.retrySave')}</button>
@@ -640,11 +640,11 @@ export function LearnerAssessmentTakingPage({ assessmentId, token, preview }: { 
                     >
                       {t('assessments.previousQuestion')}
                     </button>}
-                    {locked && !recorded[questions[currentIndex].id] ? (
+                    {needsCheck(locked, game, recorded[questions[currentIndex].id]) ? (
                       <button className="learner-btn learner-btn--primary" style={touchTarget} type="button"
                         disabled={checking || !sessionReady || secondsLeft === 0 || !isQuestionAnswered(questions[currentIndex], selected[questions[currentIndex].id])}
                         onClick={() => void checkAnswer(questions[currentIndex])}>{t('assessments.policy.checkAnswer')}</button>
-                    ) : allQuestions || currentIndex === questions.length - 1 ? (
+                    ) : showsSubmit(game, allQuestions, currentIndex, questions.length) ? (
                       <button
                         className="learner-btn learner-btn--primary"
                         style={touchTarget}

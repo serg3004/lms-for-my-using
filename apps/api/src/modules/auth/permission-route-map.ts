@@ -3,7 +3,6 @@ import { analyticsRoutes } from './permission-route-map.analytics.js';
 import { checklistSelfRoutes } from './permission-route-map.checklist-self.js';
 import { courseRoutes } from './permission-route-map.courses.js';
 import { longreadEntityRoutes } from './permission-route-map.longreads.js';
-
 /** PR 479: the catalog action(s) each role-protected endpoint needs (two actions: a holder of either is let in); `permission-catalog.audit.spec.ts` checks the table. */
 export const permissionRouteMap: Readonly<Record<string, readonly PermissionActionKey[]>> = {
   'AssessmentAttemptsController.createAttempt': ['assessment.attempt.start'],
@@ -293,6 +292,7 @@ export const permissionRouteMap: Readonly<Record<string, readonly PermissionActi
   'LongreadInteractionsController.record': ['longread.read'],
   'LongreadInteractionsController.reply': ['longread.edit'],
   'LongreadInteractionsController.save': ['longread.read'],
+  'LongreadReactionsController.list': ['longread.read'], 'LongreadReactionsController.react': ['longread.read'],
   'LongreadAccessController.catalog': ['longread.read'],
   'LongreadAccessController.enroll': ['longread.read'],
   'LongreadAccessController.settings': ['longread.rules.manage'],

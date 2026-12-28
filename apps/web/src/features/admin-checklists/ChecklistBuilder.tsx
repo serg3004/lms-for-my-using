@@ -17,7 +17,7 @@ import { ApiClientError } from '../../shared/apiClient.js';
 import { apiErrorText, describeDetails } from '../../shared/apiValidationMessage.js';
 import { feedbackFieldLabel, feedbackFocusId, feedbackPrecheck } from './checklistErrorTargets.js';
 import { ConfirmDialog, FormField } from '../../shared/adminPage.js';
-import { ChecklistStudioHead } from '../studio/ChecklistStudioHead.js';
+import { ChecklistStudioHead } from '../studio/ChecklistStudioHead.js'; import { ChecklistMaterialButtons } from '../studio/ChecklistMaterialButtons.js';
 import { Badge, Button, ConfirmDialog as RichConfirmDialog, EmptyState, Menu, type BadgeVariant } from '../../shared/ui.js';
 import {
   copyChecklistItemGroup,
@@ -608,12 +608,12 @@ export function ChecklistBuilder({
           {savedAt && <span role="status">{t('admin.checklists.savedAt', 'Saved at {{time}}', { time: savedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) })}</span>}
         </>}
         preview={{ onOpen: () => void openPreview(), disabled: items.length === 0, describedBy: items.length === 0 ? 'checklist-needs-items' : undefined }}
-        publish={checklist.status !== 'published' && (
+        publish={<><ChecklistMaterialButtons checklistId={checklist.id} name={plainText(checklist.title)} disabled={!canEdit} groups={itemGroups} items={items} onGroup={(group) => setItemGroups((prev) => [...prev, group])} onItem={(item) => setItems((prev) => [...prev, item])} />{checklist.status !== 'published' && (
           <Button variant="primary" type="button" disabled={items.length === 0} aria-describedby={items.length === 0 ? 'checklist-needs-items' : undefined}
             title={items.length === 0 ? t('admin.checklists.publishNoItems', 'Add at least one item before publishing.') : undefined} onClick={() => void publish()}>
             {t('admin.checklists.publish', 'Publish')}
           </Button>
-        )}
+        )}</>}
         menuLabel={t('admin.checklists.sessions.more', 'More actions')} menu={<>
           <button onClick={() => setScaleManagerOpen(true)} role="menuitem" type="button">{t('admin.checklists.scaleManager.title', 'Evaluation scales')}</button>
           {canManageTemplates && (

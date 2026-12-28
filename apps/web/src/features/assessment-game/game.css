@@ -1,0 +1,3 @@
+.quiz-game { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block: 6px; }
+.quiz-game__hearts { font-size: 1.3rem; letter-spacing: 2px; }
+.quiz-game__lost { filter: grayscale(1); opacity: .35; }

@@ -22,3 +22,7 @@
 .live-empty { color: var(--color-text-muted); }
 .live-recent { list-style: none; margin: 0; padding: 0; }
 .live-recent li { display: flex; justify-content: space-between; gap: 12px; padding-block: 8px; border-block-end: 1px solid var(--color-border); }
+
+.live-modes { margin-block-start: 12px; }
+.live-items--card { min-block-size: 9rem; }
+.live-turn { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-block-end: 12px; }

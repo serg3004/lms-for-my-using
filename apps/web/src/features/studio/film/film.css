@@ -1,0 +1,15 @@
+.studio-film[open] { display: flex; flex-direction: column; gap: 12px; inline-size: min(60rem, calc(100vw - 24px)); block-size: min(44rem, calc(100dvh - 24px)); }
+.studio-film-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.studio-film-head h2, .studio-film p { margin: 0; }
+.studio-film-check { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-block-size: 44px; }
+.studio-film-progress { inline-size: 100%; block-size: 6px; accent-color: var(--color-primary); }
+.studio-film-stage { flex: 1; min-block-size: 0; overflow: auto; display: flex; flex-direction: column; justify-content: safe center; animation: studio-film-in .6s both; }
+.studio-film-title { text-align: center; }
+.studio-film-title span { font-size: 3rem; font-weight: 800; color: var(--color-primary); }
+.studio-film-title h3 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.6rem); overflow-wrap: anywhere; }
+.studio-film-block { font-size: 1.15rem; overflow-wrap: anywhere; }
+.studio-film-subtitles { min-block-size: 3em; padding: 8px 12px; border-radius: 10px; background: var(--color-surface-muted); text-align: center; }
+.studio-film-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+@keyframes studio-film-in { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .studio-film-stage { animation: none; } }
+.studio-film-block :is(h2, h3, h4) { text-align: center; }

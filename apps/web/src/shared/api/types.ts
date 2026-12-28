@@ -329,12 +329,12 @@ export type AssessmentQuestionSummary = {
   points: number;
   order: number;
 };
-
 export type AssessmentAttemptSummary = {
   /** PR 571: true when the viewer may open the report of this attempt. */
   reportAvailable?: boolean;
   effectiveResult?: EffectiveAssessmentResult;
   lockedAnswers?: CreateAttemptAnswerInput[];
+  marks?: Record<string, boolean>;
   /** 27.11: reviewer comments on answers sent back for rework. */
   returned?: { questionId: string; comment: string }[];
   id: string;

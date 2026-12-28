@@ -7,7 +7,7 @@ import { documentBlocks, excerpt, MAX_HITS, MIN_QUERY, searchLongread, type Text
 
 /** PR 593: set by the reader (never by the preview); a block shows its mark buttons only when it is there. */
 export const ReaderMarksContext = createContext<MarksState | null>(null);
-const NOT_MARKABLE = new Set(['section', 'columns', 'tabs', 'accordion', 'continue', 'exercise', 'divider']);
+const NOT_MARKABLE = new Set(['section', 'columns', 'tabs', 'accordion', 'continue', 'exercise', 'divider', 'reaction']);
 export const isMarkable = (type: string) => !NOT_MARKABLE.has(type);
 const button = { minHeight: 44, minWidth: 44 } as const;
 

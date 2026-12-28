@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { listCourses } from '../api/courses.js';
 import { listUsers } from '../api/users.js';
 import { Dialog } from '../ui.js';
+import { usePageActionList, type PageAction } from './pageActions.js';
 import { ShellIcon } from './ShellIcon.js';
 import type { AdminSidebarSection } from './menu.js';
 
-type Result = { key: string; group: 'pages' | 'actions' | 'courses' | 'people'; label: string; hint?: string; href?: string; run?: () => void };
+type Result = { key: string; group: 'page' | 'pages' | 'actions' | 'courses' | 'people'; label: string; hint?: string; href?: string; run?: () => void };
 
 type Props = {
   open: boolean;
@@ -19,8 +20,11 @@ type Props = {
   onTour: () => void;
 };
 
-const GROUPS = ['actions', 'pages', 'courses', 'people'] as const;
+const GROUPS = ['page', 'actions', 'pages', 'courses', 'people'] as const;
 const includes = (text: string, needle: string) => text.toLocaleLowerCase().includes(needle);
+/** The actions of the page on screen come first: all of them at once, narrowed by the words typed. */
+const pageRows = (own: readonly PageAction[], needle: string): Result[] => (needle ? own.filter((entry) => includes(entry.label, needle)).slice(0, 8) : own.slice(0, 12))
+  .map((entry) => ({ key: `h-${entry.key}`, group: 'page', label: entry.label, run: entry.run }));
 
 /** «Search everything» (Ctrl K): pages, quick actions, courses and people of the organization in one window. */
 export function CommandPalette({ open, onClose, sections, searchData, onKeys, onTour }: Props) {
@@ -32,7 +36,7 @@ export function CommandPalette({ open, onClose, sections, searchData, onKeys, on
   const [courses, setCourses] = useState<Result[]>([]);
   const [people, setPeople] = useState<Result[]>([]);
   const [busy, setBusy] = useState(false);
-  const needle = query.trim().toLocaleLowerCase();
+  const needle = query.trim().toLocaleLowerCase(), own = usePageActionList();
 
   useEffect(() => { if (!open) { setQuery(''); setActive(0); } }, [open]);
   useEffect(() => {
@@ -67,8 +71,8 @@ export function CommandPalette({ open, onClose, sections, searchData, onKeys, on
       { key: 'a-tour', group: 'actions' as const, label: t('shell.search.actionTour'), run: onTour },
     ];
     const pick = (list: Result[]) => (needle ? list.filter((entry) => includes(entry.label, needle)) : list).slice(0, needle ? 8 : 6);
-    return [...pick(actions), ...pick(pages).slice(0, needle ? 8 : 0), ...courses, ...people];
-  }, [sections, searchData, needle, courses, people, onKeys, onTour, t]);
+    return [...pageRows(own, needle), ...pick(actions), ...pick(pages).slice(0, needle ? 8 : 0), ...courses, ...people];
+  }, [own, sections, searchData, needle, courses, people, onKeys, onTour, t]);
 
   useEffect(() => { setActive(0); }, [needle]);
 

@@ -96,7 +96,8 @@ afterEach(() => {
 describe('LearnerProgressPage', () => {
   // useState call order in LearnerProgressPage: 1 period, then useAsyncData's internal loadState.
   it('renders stats, courses, weekly goal, streak, and activity', () => {
-    reactMocks.useState.mockReturnValueOnce([30, vi.fn()]).mockReturnValueOnce([loadedState, vi.fn()]);
+    // Buttons of the page keep a state of their own: they get what they ask for.
+    reactMocks.useState.mockImplementation((initial: unknown) => [initial, vi.fn()]).mockReturnValueOnce([30, vi.fn()]).mockReturnValueOnce([loadedState, vi.fn()]);
 
     const html = renderToStaticMarkup(<LearnerProgressPage />);
 
@@ -108,7 +109,8 @@ describe('LearnerProgressPage', () => {
   });
 
   it('renders empty states when there is no course or activity data', () => {
-    reactMocks.useState.mockReturnValueOnce([30, vi.fn()]).mockReturnValueOnce([emptyState, vi.fn()]);
+    // Buttons of the page keep a state of their own: they get what they ask for.
+    reactMocks.useState.mockImplementation((initial: unknown) => [initial, vi.fn()]).mockReturnValueOnce([30, vi.fn()]).mockReturnValueOnce([emptyState, vi.fn()]);
 
     const html = renderToStaticMarkup(<LearnerProgressPage />);
 

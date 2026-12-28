@@ -8,7 +8,7 @@ import { useEffect, useReducer, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AdminPageLayout, FormField } from '../../shared/adminPage.js';
-import { AssessmentStudioHead } from '../../features/studio/AssessmentStudioHead.js';
+import { AssessmentStudioHead } from '../../features/studio/AssessmentStudioHead.js'; import { TestMaterialButtons } from '../../features/studio/TestMaterialButtons.js';
 import { Badge, Button, ConfirmDialog, Menu, PageState } from '../../shared/ui.js';
 import { RichTextField } from '../../shared/RichTextField.js';
 import { EditorCoAuthors } from './EditorCoAuthors.js';
@@ -287,7 +287,7 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
       </>}
       actions={<>
         {!initial && <Button variant="primary" type="submit" form="assessment-editor-create">{t('admin.assessmentBuilder.create')}</Button>}
-        {initial && <>
+        {initial && <><TestMaterialButtons name={form.title} hidden={tab === 'preview'} busy={busy} questions={questions} onChange={setQuestions} />
           <Button variant="primary" type="button" disabled={busy || copying || (status === 'published' && !dirty && !unpublished)}
             onClick={() => void requestSave('publish')}>{t('admin.assessmentBuilder.publish')}</Button>
           {/* PR 619: rare actions live in one menu. */}

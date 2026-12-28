@@ -1246,3 +1246,7 @@ Apply `20261230100000_role_rights` before deploying the API. It adds the column 
 ### 20261231100000 … 20261231100500 (stage 28.10)
 
 Apply before deploying the API, in this order: `20261231100000_attempt_grants` (new table `assessment_attempt_grants`), `20261231100100_certificate_design` (column `organizations.certificate_design`), `20261231100200_notice_texts` (column `organizations.notice_texts`), `20261231100300_course_feedback` (new tables `course_ratings` and `lesson_questions`), `20261231100400_google_login` (column `organizations.google_client_id`), `20261231100500_avatar_color` (column `users.avatar_color`, 0–7). All columns are nullable, the tables start empty, no existing row is changed. On application rollback keep the columns and tables: the previous API ignores them.
+
+### 20261231100600_longread_reactions (stage 28.11)
+
+Apply `20261231100600_longread_reactions` before deploying the API. It creates the empty table `longread_reactions` (one emoji per person under a «Реакция» block, removed with the longread or the account); no existing row is touched. On application rollback keep the table: the previous API ignores it.

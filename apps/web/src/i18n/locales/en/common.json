@@ -1,5 +1,65 @@
 {
+  "achievements": {
+    "open": "Achievements",
+    "level": "Level {{level}}",
+    "xp": "experience: {{xp}}",
+    "toNext": "To the next level: {{xp}}.",
+    "streak": "Days in a row: {{count}}.",
+    "earned": "{{done}} of {{total}} earned",
+    "got": "Earned",
+    "notYet": "Not earned yet",
+    "loading": "Counting…",
+    "failed": "Could not load the achievements",
+    "badge": {
+      "first": [
+        "First steps",
+        "Your first experience points"
+      ],
+      "reader": [
+        "Bookworm",
+        "Finished a longread"
+      ],
+      "perfect": [
+        "Flawless",
+        "A test without a single mistake"
+      ],
+      "checker": [
+        "Meticulous",
+        "A checklist at 100%"
+      ],
+      "tenLessons": [
+        "Ten lessons",
+        "Ten lessons completed"
+      ],
+      "streak": [
+        "Three days in a row",
+        "Learned three days in a row"
+      ],
+      "level": [
+        "Master",
+        "Reached level three"
+      ],
+      "builder": [
+        "Builder",
+        "Created a longread of your own"
+      ]
+    }
+  },
+  "longreadReaction": {
+    "question": "Question",
+    "emojis": "Emoji under the question (2 to 6)",
+    "offline": "Reactions are not sent without the internet",
+    "failed": "Could not save. Press again"
+  },
   "liveCheck": {
+    "modeLabel": "How the items are shown",
+    "mode": {
+      "list": "List",
+      "cards": "Cards"
+    },
+    "card": "Card {{number}} of {{total}}",
+    "back": "Back",
+    "next": "Next",
     "waiting": "Your check of this list is sent and waits for review. You can start a new one after that.",
     "requiredLeft": "Answer every required item (marked with a star).",
     "title": "Check session",
@@ -25,6 +85,62 @@
     "guest": "by link"
   },
   "studio": {
+    "film": {
+      "open": "Video from the longread",
+      "about": "The longread becomes a short film: {{count}} scenes. Blocks appear one by one, a voice reads the text, subtitles are below.",
+      "voice": "Read aloud",
+      "noVoice": "This browser cannot read aloud",
+      "subtitles": "Subtitles",
+      "speed": "Speed",
+      "slow": "Slow",
+      "usual": "Normal",
+      "fast": "Fast",
+      "watch": "Watch",
+      "back": "Back",
+      "next": "Next",
+      "pause": "Pause",
+      "play": "Continue",
+      "scene": "Scene {{number}} of {{total}}",
+      "progress": "Film progress",
+      "end": "Thank you for reading!"
+    },
+    "auto": {
+      "open": "Auto build",
+      "hint": "A draft is built from this longread. Check the wording before publishing.",
+      "test": "Build a test",
+      "checklist": "Build a checklist",
+      "noTest": "Paragraphs with sentences are needed",
+      "noChecklist": "Lists in the text are needed",
+      "gap": "Fill in the missing word: {{sentence}}"
+    },
+    "material": {
+      "templates": "Templates",
+      "export": "Export",
+      "templatesHint": "A template is added at the end. What is already there stays.",
+      "count": "Elements: {{count}}",
+      "exportHint": "Copy or download to move the material. To load one, paste the text or choose a file: its content is added at the end.",
+      "text": "Content as JSON",
+      "file": "Choose a file",
+      "copy": "Copy",
+      "copied": "Copied",
+      "download": "Download file",
+      "load": "Load",
+      "invalid": "This does not look like a file of this application",
+      "failed": "Could not load. Check what was added and try again"
+    },
+    "emoji": {
+      "open": "Emoji",
+      "title": "Emoji",
+      "faces": "Faces",
+      "gestures": "Gestures",
+      "work": "Work",
+      "world": "World",
+      "copied": "{{sign}} copied, paste it where you need it",
+      "noField": "Click into a text, then choose an emoji"
+    },
+    "search": "Search actions",
+    "open": "Open",
+    "add": "Add",
     "addItem": "Add an item",
     "item": "Item",
     "itemPhoto": "Item with a photo",
@@ -4945,6 +5061,11 @@
     }
   },
   "assessments": {
+    "game": {
+      "lives": "Lives: {{count}}",
+      "combo": "Combo ×{{count}}",
+      "over": "No lives left. Finish the test."
+    },
     "survey": {
       "thanks": "Thank you! Your answers are saved.",
       "toList": "To my tests",
@@ -4989,6 +5110,8 @@
     "markForReturn": "Mark for review",
     "resumeAttempt": "Resume test",
     "policy": {
+      "gameModeHint": "Three lives and a combo: each answer is checked at once, the third mistake ends the test",
+      "gameMode": "Game mode",
       "unlimited": "Unlimited",
       "opensAt": "Open from",
       "closesAt": "Open until",
@@ -6607,6 +6730,7 @@
       "invalid": "Check chapter names, reader settings and content size. Changes have not been sent yet."
     },
     "types": {
+      "reaction": "Reaction",
       "paragraph": "Text",
       "heading": "Heading",
       "list": "List",
@@ -7418,6 +7542,7 @@
     "lineText": "Line text",
     "addLine": "Add line",
     "new": {
+      "reactionQuestion": "How do you like this section?",
       "eventLabel": "Date {{number}}",
       "eventTitle": "Event {{number}}",
       "front": "Question {{number}}",

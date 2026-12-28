@@ -134,7 +134,7 @@ export function LongreadContent({ blocks, chapter, allowCopy, navigate, t, depth
     if (block.schemaVersion === 1 && compositeTypes.includes(block.type)) return <Composite key={block.id ?? index} {...{ block, chapter, allowCopy, navigate, t, depth, inReader, measure, offline }} />;
     if (block.type === 'continue' && block.schemaVersion === 1) return <div className="lr-no-print" key={block.id ?? index}><ContinueBlock blockId={block.id} content={block.content} /></div>;
     if (block.type === 'exercise' && block.schemaVersion === 1) return <div className="lr-no-print" key={block.id ?? index}>{offline ? <p role="note">{t('longreadOffline.exercise')}</p> : <ExerciseBlock block={block} />}</div>;
-    if (block.schemaVersion === 1 && isVisualType(block.type)) return <VisualBlock key={block.id ?? index} type={block.type} content={block.content} />;
+    if (block.schemaVersion === 1 && isVisualType(block.type)) return <VisualBlock key={block.id ?? index} type={block.type} blockId={block.id} content={block.content} />;
     const value = safeBlock(block);
     if (block.type === 'animation' || block.type === 'lottie') return <div key={index}><p className="lr-no-print" role="note">{t('longreadReader.unsupported')}</p><PrintMediaPlaceholder kind="animation" /></div>;
     if (!value) return <p key={index} role="note">{t('longreadReader.unsupported')}</p>;

@@ -1,0 +1,9 @@
+.ach-dialog[open] { display: flex; flex-direction: column; gap: 12px; inline-size: min(36rem, calc(100vw - 24px)); max-block-size: calc(100dvh - 24px); overflow: auto; }
+.ach-dialog h2, .ach-dialog p { margin: 0; }
+.ach-head { display: flex; align-items: center; gap: 14px; }
+.ach-head small, .ach-list small { display: block; color: var(--color-text-muted); }
+.ach-ring { display: grid; flex: none; place-items: center; inline-size: 64px; block-size: 64px; border-radius: 50%; }
+.ach-ring b { display: grid; place-items: center; inline-size: 50px; block-size: 50px; border-radius: 50%; background: var(--color-surface); font-size: 1.3rem; }
+.ach-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ach-list li { display: flex; gap: 10px; padding: 10px; border: 1px solid var(--color-border); border-radius: 12px; }
+.ach-list li.ach-on { border-color: var(--color-primary); }

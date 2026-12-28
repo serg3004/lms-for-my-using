@@ -316,6 +316,10 @@ The contracts live in one file per area in [`api/`](./api/). Every section title
 
 [`api/longreads.md`](./api/longreads.md#longread-interactions-and-chapter-feedback-pr-597)
 
+#### Longread reactions
+
+[`api/longreads.md`](./api/longreads.md#longread-reactions)
+
 #### Longread templates (PR 598)
 
 [`api/longreads.md`](./api/longreads.md#longread-templates-pr-598)
