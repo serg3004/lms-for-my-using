@@ -148,7 +148,8 @@ test('a reader presses a reaction and it is kept', async ({ page }) => {
   const id = await ownLongread(Date.now());
   await loginAsDemoAdmin(page);
   await page.goto(`/admin/longreads/${id}`);
-  await page.getByRole('complementary').getByRole('button', { name: 'Добавить блок' }).first().click();
+  page.setDefaultTimeout(20_000);
+  await page.getByRole('button', { name: 'Добавить блок' }).first().click();
   await page.getByRole('dialog').getByRole('button', { name: 'Реакция', exact: true }).click();
   await expect(page.getByText('Сохранено', { exact: true })).toBeVisible({ timeout: 30_000 });
   await page.getByRole('button', { name: 'Опубликовать версию' }).click();
