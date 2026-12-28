@@ -21,7 +21,7 @@
   .lr-inspector:has(.lr-block-settings:not([hidden])) { position: sticky; inset-block-start: 12px; max-height: calc(100dvh - 24px); overflow: auto; }
   /* The three tabs fit the narrow panel; in a longer language they wrap instead of being cut. */
   .lr-inspector > .admin-org-tabs { flex-wrap: wrap; margin-block-end: 12px; }
-  .lr-inspector .admin-org-tabs__tab { flex: 1 1 auto; padding-inline: 4px; font-size: .8125rem; }
+  .lr-inspector .admin-org-tabs__tab { flex: 1 1 auto; min-width: 44px; padding-inline: 4px; font-size: .8125rem; }
   .lr-block-settings-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--color-surface); }
   .lr-block-settings-heading h2 { margin: 0; }
   .lr-block-settings-heading button { min-width: 44px; font-size: 1.25rem; }
