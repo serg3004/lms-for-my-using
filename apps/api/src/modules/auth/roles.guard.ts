@@ -7,6 +7,7 @@ import { CurrentUser } from './auth.schemas.js';
 import { markRequestScope } from './access-scope.js';
 import { enforcedActionsForRoute, resolveCustomAccess } from './custom-role-access.js';
 import { EffectivePermissionsLookup } from './effective-permissions.loader.js';
+import { applyRightMatrix, loadRequestPermissions } from './right-matrix.guard.js';
 import { rolesMetadataKey, UserRole } from './roles.js';
 
 const membershipRolesCacheKey: unique symbol = Symbol('membershipRoles');
@@ -34,15 +35,14 @@ export class RolesGuard implements CanActivate {
     }
 
     const request = context.switchToHttp().getRequest<RoleLookupRequest>();
-    const currentUser = request.currentUser;
-
-    if (!currentUser) {
+    if (!request.currentUser) {
       throw new UnauthorizedException('Missing current user');
     }
 
-    const membershipRoles = await this.getMembershipRoles(request, currentUser);
+    const membershipRoles = await this.getMembershipRoles(request, request.currentUser);
     const allowedRoleSet = new Set(allowedRoles);
-    const hasAllowedRole = membershipRoles.some((role) => allowedRoleSet.has(role));
+    const allowedByRole = membershipRoles.some((role) => allowedRoleSet.has(role));
+    const { hasAllowedRole, currentUser, mutedRoleIds } = await applyRightMatrix(this.prisma, context, request, membershipRoles, { allowed: allowedRoleSet, allowedByRole });
 
     const actions = this.effectivePermissions
       ? enforcedActionsForRoute(context.getClass().name, context.getHandler().name)
@@ -53,7 +53,7 @@ export class RolesGuard implements CanActivate {
     }
 
     // PR 481/482: union with the active custom roles of the organization (empty while the organization switch is off).
-    const permissions = await this.effectivePermissions!.forUser(currentUser);
+    const permissions = await loadRequestPermissions(this.prisma, this.effectivePermissions!, currentUser, mutedRoleIds);
     const access = resolveCustomAccess({ permissions, actions, userRoles: currentUser.roles, viaBuiltIn: hasAllowedRole });
     if (!hasAllowedRole && !access.opens) {
       throw new ForbiddenException('Insufficient role');

@@ -1,4 +1,5 @@
 import type { CurrentUser } from '../shared/api/types.js';
+import { pageGiven, pageTaken } from '../shared/shell/rightPages.js';
 
 export { getRootNavigationItems } from '../shared/rootNavigation.js';
 
@@ -20,8 +21,12 @@ function canOpenStaffPage(pathname: string, roles: CurrentUser['roles']) {
   return roles.includes('mentor') && STAFF_PAGES.includes(pathname);
 }
 
-export function canAccessPath(pathname: string, user: Pick<CurrentUser, 'roles'>) {
-  if (pathname === '/admin' || pathname.startsWith('/admin/')) return canOpenStaffPage(pathname.replace(/\/+$/, ''), user.roles);
+export function canAccessPath(pathname: string, user: Pick<CurrentUser, 'roles' | 'rights'>) {
+  if (pageTaken(user, pathname)) return false;
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    const page = pathname.replace(/\/+$/, '');
+    return canOpenStaffPage(page, user.roles) || pageGiven(user, page);
+  }
   if (pathname === '/manager' || pathname.startsWith('/manager/')) {
     return user.roles.includes('manager');
   }

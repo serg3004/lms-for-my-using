@@ -14,6 +14,8 @@ export type AuditLogEntry = {
   targetType: string;
   targetId: string | null;
   summary: string;
+  /** The name of the changed object, when it still has one. */
+  targetName?: string | null;
   metadata: Record<string, unknown> | null;
   createdAt: string;
   ipMasked?: string | null;

@@ -2,7 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { Prisma } from '@prisma/client';
 
 import { PrismaService } from '../../database/prisma.service.js';
-import { applyRulesAfterChange } from '../assignment-rules/public.js';
+import { applyRulesAfterChange, refreshPlaces } from '../assignment-rules/public.js';
 import { syncAllDynamicGroups } from '../groups/public.js';
 import { newOperationId, recordOrgStructureEvent, runSerializableWithRetry } from '../departments/public.js';
 import { BulkTransferInput, CreateDepartmentMembershipInput, DepartmentTransferInput, ListDepartmentUsersQuery } from './department-memberships.schemas.js';
@@ -122,7 +122,7 @@ export class DepartmentMembershipsService {
   async createMembership(input: CreateDepartmentMembershipInput, actorId: string | null) {
     const trigger = await this.ruleTrigger(input.organizationId, input.userId);
     const result = await this.createMembershipCore(input, actorId);
-    await syncAllDynamicGroups(this.prisma, input.organizationId);
+    await refreshPlaces(this.prisma, input.organizationId, [input.userId], input.isPrimary ? input.positionId : undefined);
     if (input.isPrimary) await applyRulesAfterChange(this.prisma, input.organizationId, input.userId, trigger);
     return result;
   }
@@ -206,7 +206,7 @@ export class DepartmentMembershipsService {
   async transferPrimaryDepartment(userId: string, organizationId: string, input: DepartmentTransferInput, actorId: string | null) {
     const trigger = await this.ruleTrigger(organizationId, userId);
     const result = await this.transferPrimaryDepartmentCore(userId, organizationId, input, actorId);
-    await syncAllDynamicGroups(this.prisma, organizationId);
+    await refreshPlaces(this.prisma, organizationId, [userId], input.positionId);
     await applyRulesAfterChange(this.prisma, organizationId, userId, trigger);
     return result;
   }
@@ -268,7 +268,7 @@ export class DepartmentMembershipsService {
     const triggers = new Map<string, 'join' | 'move'>();
     for (const userId of input.userIds) triggers.set(userId, await this.ruleTrigger(organizationId, userId));
     const result = await this.bulkTransferCore(departmentId, organizationId, input, actorId);
-    await syncAllDynamicGroups(this.prisma, organizationId);
+    await refreshPlaces(this.prisma, organizationId, [...triggers.keys()], input.positionId);
     for (const [userId, trigger] of triggers) await applyRulesAfterChange(this.prisma, organizationId, userId, trigger);
     return result;
   }

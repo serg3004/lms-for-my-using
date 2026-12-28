@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import '../i18n/index.js';
+import '../../i18n/index.js';
 
 import i18n from 'i18next';
 import { act } from 'react';
@@ -7,17 +7,17 @@ import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiClientError } from '../shared/apiClient.js';
+import { ApiClientError } from '../../shared/apiClient.js';
 
 const roles = vi.hoisted(() => ({ listCustomRoles: vi.fn(), createCustomRole: vi.fn(), updateCustomRole: vi.fn(), archiveCustomRole: vi.fn(), listRoleAssignments: vi.fn(), assignCustomRole: vi.fn(), revokeCustomRole: vi.fn() }));
-vi.mock('../shared/api/customRoles.js', () => roles);
+vi.mock('../../shared/api/customRoles.js', () => roles);
 const org = vi.hoisted(() => ({ getOrganizationFeatures: vi.fn(), saveOrganizationFeatures: vi.fn() }));
-vi.mock('../shared/api/organizations.js', () => org);
+vi.mock('../../shared/api/organizations.js', () => org);
 const client = vi.hoisted(() => ({ apiRequest: vi.fn() }));
-vi.mock('../shared/apiClient.js', async (importOriginal) => ({ ...(await importOriginal<typeof import('../shared/apiClient.js')>()), apiRequest: client.apiRequest }));
-vi.mock('../shared/session.js', () => ({ useSession: () => ({ currentUser: { id: 'a1', organizationId: 'org1', roles: ['admin'] } }), useOptionalSession: () => null }));
+vi.mock('../../shared/apiClient.js', async (importOriginal) => ({ ...(await importOriginal<typeof import('../../shared/apiClient.js')>()), apiRequest: client.apiRequest }));
+vi.mock('../../shared/session.js', () => ({ useSession: () => ({ currentUser: { id: 'a1', organizationId: 'org1', roles: ['admin'] } }), useOptionalSession: () => null }));
 
-import { AdminCustomRolesPage } from './AdminCustomRolesPage.js';
+import { CustomRolesDetail } from './CustomRolesDetail.js';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 Object.assign(HTMLDialogElement.prototype, { showModal(this: HTMLDialogElement) { this.setAttribute('open', ''); }, close(this: HTMLDialogElement) { this.removeAttribute('open'); } });
@@ -36,7 +36,7 @@ const role = { id: 'r1', name: 'Регистратор', description: null, stat
 const flush = () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
 async function show() {
   host = document.createElement('div'); document.body.append(host); root = createRoot(host);
-  await act(async () => root?.render(<MemoryRouter><AdminCustomRolesPage /></MemoryRouter>));
+  await act(async () => root?.render(<MemoryRouter><CustomRolesDetail initialRoleId="" /></MemoryRouter>));
   await flush();
 }
 const button = (name: string) => [...(host?.querySelectorAll('button') ?? [])].find((item) => item.textContent?.trim() === name) as HTMLButtonElement | undefined;

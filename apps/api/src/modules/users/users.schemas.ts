@@ -46,9 +46,15 @@ export const createUserSchema = z.object({
   timezone: z.string().trim().min(1).max(64).default('Asia/Almaty'),
 });
 
+/** Stage 28.9: left out, the language and time zone come from the department, else the defaults of the database. */
+const placeDefaults = { locale: createUserSchema.shape.locale.removeDefault().optional(), timezone: createUserSchema.shape.timezone.removeDefault().optional() };
+
 /** PR 483: `POST /users` may name the department the new user is placed in (required for a registrar limited to a department). */
 /** PR 487: without `password` the user is created `invited` and receives an email invitation to set their own. */
 export const createUserRequestSchema = createUserSchema.extend({
+  ...placeDefaults,
+  /** Stage 28.9: a position of the catalog; its title becomes the position text and its courses are assigned. */
+  positionId: z.guid().optional(),
   /** PR 501: a person without a mailbox. Then the employee number is required and exactly one of `temporaryPassword` / `activateByIdentity` says how they get in. */
   email: createUserSchema.shape.email.optional(),
   password: createUserSchema.shape.password.optional(),
@@ -64,7 +70,7 @@ export const createUserRequestSchema = createUserSchema.extend({
 
 export const usersBulkCreateMaxItems = 50;
 
-export const createBulkUserItemSchema = createUserSchema.omit({ organizationId: true });
+export const createBulkUserItemSchema = createUserSchema.omit({ organizationId: true }).extend(placeDefaults);
 
 export const createBulkUsersSchema = z
   .object({
@@ -103,6 +109,8 @@ export const updateUserSchema = createUserSchema
   .omit({ organizationId: true, password: true })
   .extend({
     role: z.enum(['learner', 'instructor', 'mentor', 'manager', 'admin']).nullable().optional(),
+    /** Stage 28.9: a position of the catalog; `null` clears the position. */
+    positionId: z.guid().nullable().optional(),
     customFields: customFieldValuesSchema.optional(),
   });
 

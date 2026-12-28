@@ -59,6 +59,13 @@ export function buildInvitationMail(locale: string | null | undefined, params: I
 
 type Joined = { id: string; organizationId: string; firstName: string; lastName: string; email: string };
 
+type JoinedHook = (prisma: PrismaService, organizationId: string, userIds: string[]) => Promise<void>;
+/** Set by the auto-assignment module when the application starts: it imports auth, so auth cannot import it. */
+let joinedHook: JoinedHook | undefined;
+export function onPersonJoined(hook: JoinedHook): void {
+  joinedHook = hook;
+}
+
 /** Stage 28.7: the administrators see in «Уведомления» that an invited person joined. It never fails the activation; `result` is handed back. */
 export async function announceJoined<T>(prisma: PrismaService, logger: { warn(message: string): void }, user: Joined, result: T): Promise<T> {
   await notifyAdmins(prisma, user.organizationId, {
@@ -67,5 +74,7 @@ export async function announceJoined<T>(prisma: PrismaService, logger: { warn(me
   }).catch(() => {
     logger.warn('Failed to tell the administrators about the accepted invitation');
   });
+  // Stage 28.9: an invited person counts from now: groups, position courses and auto-assignment rules run.
+  await joinedHook?.(prisma, user.organizationId, [user.id]);
   return result;
 }

@@ -22,6 +22,7 @@ import { CourseCoverController } from '../modules/courses/course-cover.controlle
 import { WorkSubmissionsController } from '../modules/work-submissions/work-submissions.controller.js';
 import { CoursesController } from '../modules/courses/courses.controller.js';
 import { CustomRolesController } from '../modules/custom-roles/custom-roles.controller.js';
+import { RoleRightsController } from '../modules/custom-roles/role-rights.controller.js';
 import { MePermissionsController } from '../modules/custom-roles/me-permissions.controller.js';
 import { DepartmentManagersController } from '../modules/department-managers/department-managers.controller.js';
 import { DepartmentMembershipsController } from '../modules/department-memberships/department-memberships.controller.js';
@@ -101,6 +102,7 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'work-submissions/work-submissions.controller.ts', Controller: WorkSubmissionsController },
   { file: 'courses/courses.controller.ts', Controller: CoursesController },
   { file: 'custom-roles/custom-roles.controller.ts', Controller: CustomRolesController },
+  { file: 'custom-roles/role-rights.controller.ts', Controller: RoleRightsController },
   { file: 'custom-roles/me-permissions.controller.ts', Controller: MePermissionsController },
   { file: 'department-managers/department-managers.controller.ts', Controller: DepartmentManagersController },
   { file: 'department-memberships/department-memberships.controller.ts', Controller: DepartmentMembershipsController },

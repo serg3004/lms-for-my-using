@@ -7,7 +7,8 @@ import { auditActionKey } from '../i18n/securityPolicyResources.js';
 import { downloadCsvFile } from '../shared/downloadCsv.js';
 import { exportAuditLog, getAuditLogFilterOptions, listAuditLog, type AuditLogEntry, type AuditLogFilterOptions } from '../shared/api/auditLog.js';
 import { AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
-import { DataTable, PageState, Pagination, Toolbar, type Column } from '../shared/ui.js';
+import { LineIcon } from '../shared/lineIcons.js';
+import { Avatar, PageState, Pagination } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { useKeptText, useUrlPage, useUrlState } from '../shared/urlState.js';
 
@@ -21,12 +22,29 @@ type AdminAuditLogData = {
 function getActorLabel(entry: AuditLogEntry, t: TFunction) {
   if (!entry.actor) return t('admin.auditLog.systemActor', 'System');
 
-  const fullName = [entry.actor.firstName, entry.actor.lastName].filter(Boolean).join(' ');
+  const fullName = [entry.actor.lastName, entry.actor.firstName].filter(Boolean).join(' ');
   return fullName || entry.actor.email;
 }
 
 function getActionLabel(action: string, t: TFunction) {
   return t(`admin.auditLog.actions.${action}`, { defaultValue: t(`auditActions.${auditActionKey(action)}`, action) });
+}
+
+/** One list for both ways to narrow the journal: a single action, or everything done to one kind of object. */
+function ActionFilter({ action, actions, targetType, targetTypes, onPick }: { action: string; actions: string[]; targetType: string; targetTypes: string[]; onPick: (action: string, targetType: string) => void }) {
+  const { t } = useTranslation();
+  const kind = 'type:';
+  return (
+    <select aria-label={t('admin.auditLog.filters.action', 'Action')} onChange={({ target: { value } }) => (value.startsWith(kind) ? onPick('', value.slice(kind.length)) : onPick(value, ''))} value={action || (targetType ? kind + targetType : '')}>
+      <option value="">{t('admin.auditLog.filters.allActions', 'All actions')}</option>
+      <optgroup label={t('auditPage.typesGroup')}>
+        {targetTypes.map((type) => <option key={type} value={kind + type}>{type}</option>)}
+      </optgroup>
+      <optgroup label={t('auditPage.actionsGroup')}>
+        {actions.map((item) => <option key={item} value={item}>{getActionLabel(item, t)}</option>)}
+      </optgroup>
+    </select>
+  );
 }
 
 export function AdminAuditLogPage() {
@@ -35,7 +53,7 @@ export function AdminAuditLogPage() {
   const [actionFilter, setActionFilter] = useUrlState('action', '');
   const [targetTypeFilter, setTargetTypeFilter] = useUrlState('object', '');
   const [actorFilter, setActorFilter] = useUrlState('actor', '');
-  const [period, setPeriod] = useUrlState<'7' | '30' | 'all'>('period', 'all', ['7', '30', 'all']);
+  const [period, setPeriod] = useUrlState<'7' | '30' | 'all'>('period', '30', ['7', '30', 'all']);
   const [search, setSearch] = useKeptText('q');
   const [exportState, setExportState] = useState<'idle' | 'busy' | 'error'>('idle');
 
@@ -53,7 +71,7 @@ export function AdminAuditLogPage() {
       const { items } = await exportAuditLog(query());
       const cell = (value: string) => `"${value.replace(/"/g, '""').replace(/^([=+\-@])/, "'$1")}"`;
       const header = [t('admin.auditLog.columns.timestamp'), t('auditPage.actor'), t('admin.auditLog.columns.action'), t('auditPage.object'), t('admin.auditLog.columns.summary'), t('auditPage.ip')].map(cell).join(',');
-      const lines = items.map((row) => [row.createdAt, getActorLabel(row, t), getActionLabel(row.action, t), row.targetType, row.summary, row.ipMasked ?? ''].map(cell).join(','));
+      const lines = items.map((row) => [row.createdAt, getActorLabel(row, t), getActionLabel(row.action, t), row.targetName ?? row.targetType, row.summary, row.ipMasked ?? ''].map(cell).join(','));
       downloadCsvFile('audit-log.csv', `\uFEFF${[header, ...lines].join('\r\n')}`);
       setExportState('idle');
     } catch {
@@ -99,38 +117,7 @@ export function AdminAuditLogPage() {
 
   const { entries, total, pageSize, filterOptions } = loadState.data;
 
-  const columns: Column<AuditLogEntry>[] = [
-    {
-      key: 'createdAt',
-      label: t('admin.auditLog.columns.timestamp', 'Time'),
-      render: (row) => formatDate(row.createdAt, undefined, { dateStyle: 'medium', timeStyle: 'short' }),
-      priority: 'primary',
-    },
-    {
-      key: 'actor',
-      label: t('admin.auditLog.columns.actor', 'Actor'),
-      render: (row) => getActorLabel(row, t),
-      priority: 'primary',
-    },
-    {
-      key: 'action',
-      label: t('admin.auditLog.columns.action', 'Action'),
-      render: (row) => getActionLabel(row.action, t),
-      priority: 'primary',
-    },
-    {
-      key: 'ip',
-      label: t('auditPage.ip'),
-      render: (row) => row.ipMasked ?? '—',
-      priority: 'secondary',
-    },
-    {
-      key: 'summary',
-      label: t('admin.auditLog.columns.summary', 'Details'),
-      render: (row) => row.summary,
-      priority: 'secondary',
-    },
-  ];
+  const when = (value: string) => `${formatDate(value, undefined, { dateStyle: 'short' })} ${formatDate(value, undefined, { timeStyle: 'short' })}`;
 
   return (
     <AdminPageLayout
@@ -138,84 +125,64 @@ export function AdminAuditLogPage() {
       sidebarLabel={t('admin.sidebarLabel', 'Admin navigation')}
       navItems={navItems}
     >
-      <AdminPageHeader
-        eyebrow={t('admin.auditLog.eyebrow', 'Security')}
-        title={t('admin.auditLog.title', 'Audit log')}
-        subtitle={t('admin.auditLog.subtitle', 'A read-only record of who changed what, and when.')}
-      />
+      <div className="au-page">
+        <AdminPageHeader
+          primary={<button className="admin-btn admin-btn--secondary" disabled={exportState === 'busy'} onClick={() => void exportFile()} title={t('auditPage.exportNote')} type="button"><LineIcon name="download" />{exportState === 'busy' ? t('auditPage.exporting') : t('auditPage.export')}</button>}
+          eyebrow={t('admin.auditLog.eyebrow', 'Settings')}
+          title={t('admin.auditLog.title', 'Audit log')}
+          subtitle={t('admin.auditLog.subtitle', 'A read-only record of who changed what, and when.')}
+        />
 
-      <Toolbar
-        left={
-          <>
-          <input
-            aria-label={t('auditPage.search')}
-            className="admin-status-select"
-            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            placeholder={t('auditPage.searchPlaceholder')}
-            type="search"
-            value={search}
-          />
-          <select
-            aria-label={t('auditPage.actor')}
-            className="admin-status-select"
-            onChange={(e) => { setActorFilter(e.target.value); setPage(1); }}
-            value={actorFilter}
-          >
-            <option value="">{t('auditPage.allActors')}</option>
-            {filterOptions.actors.map((actor) => <option key={actor.id} value={actor.id}>{actor.name}</option>)}
-          </select>
-          <select
-            aria-label={t('auditPage.period')}
-            className="admin-status-select"
-            onChange={(e) => { setPeriod(e.target.value as '7' | '30' | 'all'); setPage(1); }}
-            value={period}
-          >
-            <option value="7">{t('auditPage.period7')}</option>
-            <option value="30">{t('auditPage.period30')}</option>
-            <option value="all">{t('auditPage.periodAll')}</option>
-          </select>
-          <select
-            className="admin-status-select"
-            value={actionFilter}
-            onChange={(e) => { setActionFilter(e.target.value); setPage(1); }}
-            aria-label={t('admin.auditLog.filters.action', 'Action')}
-          >
-            <option value="">{t('admin.auditLog.filters.allActions', 'All actions')}</option>
-            {filterOptions.actions.map((action) => (
-              <option key={action} value={action}>{getActionLabel(action, t)}</option>
+        <label className="au-search">
+          <LineIcon name="search" />
+          <input aria-label={t('auditPage.search')} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder={t('auditPage.searchPlaceholder')} type="search" value={search} />
+        </label>
+        <select aria-label={t('auditPage.actor')} onChange={(e) => { setActorFilter(e.target.value); setPage(1); }} value={actorFilter}>
+          <option value="">{t('auditPage.allActors')}</option>
+          {filterOptions.actors.map((actor) => <option key={actor.id} value={actor.id}>{actor.name}</option>)}
+        </select>
+        <ActionFilter action={actionFilter} actions={filterOptions.actions} onPick={(action, targetType) => { setActionFilter(action); setTargetTypeFilter(targetType); setPage(1); }} targetType={targetTypeFilter} targetTypes={filterOptions.targetTypes} />
+        <div className="au-row">
+          <div aria-label={t('auditPage.period')} className="au-seg" role="group">
+            {(['7', '30', 'all'] as const).map((value) => (
+              <button aria-pressed={period === value} key={value} onClick={() => { setPeriod(value); setPage(1); }} type="button">{t(value === 'all' ? 'auditPage.periodAll' : value === '7' ? 'auditPage.period7' : 'auditPage.period30')}</button>
             ))}
-          </select>
-          </>
-        }
-        right={
+          </div>
+        </div>
+        {exportState === 'error' ? <p className="rp-note rp-note--error" role="alert">{t('auditPage.exportError')}</p> : null}
+
+        {entries.length ? (
           <>
-          <button className="admin-btn admin-btn--secondary" disabled={exportState === 'busy'} onClick={() => void exportFile()} title={t('auditPage.exportNote')} type="button">{exportState === 'busy' ? t('auditPage.exporting') : t('auditPage.export')}</button>
-          <select
-            className="admin-status-select"
-            value={targetTypeFilter}
-            onChange={(e) => { setTargetTypeFilter(e.target.value); setPage(1); }}
-            aria-label={t('admin.auditLog.filters.targetType', 'Target type')}
-          >
-            <option value="">{t('admin.auditLog.filters.allTargetTypes', 'All target types')}</option>
-            {filterOptions.targetTypes.map((targetType) => (
-              <option key={targetType} value={targetType}>{targetType}</option>
-            ))}
-          </select>
+            <div aria-label={t('admin.auditLog.title', 'Audit log')} className="au-table" role="region" tabIndex={0}>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">{t('admin.auditLog.columns.timestamp', 'When')}</th>
+                    <th scope="col">{t('auditPage.actor')}</th>
+                    <th scope="col">{t('admin.auditLog.columns.action', 'Action')}</th>
+                    <th scope="col">{t('auditPage.object')}</th>
+                    <th scope="col">{t('auditPage.ip')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {entries.map((row) => (
+                    <tr key={row.id} title={row.summary}>
+                      <td>{when(row.createdAt)}</td>
+                      <td><span className="au-who">{row.actor ? <Avatar decorative firstName={row.actor.firstName} lastName={row.actor.lastName} size="sm" /> : null}<b>{getActorLabel(row, t)}</b></span></td>
+                      <td>{getActionLabel(row.action, t)}</td>
+                      <td>{row.targetName ?? <small>{row.summary}</small>}</td>
+                      <td><code>{row.ipMasked ?? '—'}</code></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="au-shown">{t('auditPage.shown', { shown: entries.length, total })}</p>
           </>
-        }
-      />
-      {exportState === 'error' ? <p className="rp-note rp-note--error" role="alert">{t('auditPage.exportError')}</p> : null}
+        ) : <p className="au-shown" role="status">{t('admin.auditLog.empty', 'No audit events match these filters.')}</p>}
 
-      <DataTable
-        label={t('admin.auditLog.title', 'Audit log')}
-        columns={columns}
-        rows={entries}
-        keyExtractor={(row) => row.id}
-        responsiveDetails={{ label: t('courses.details'), expandLabel: (row) => `${t('courses.details')}: ${getActionLabel(row.action, t)}`, collapseLabel: (row) => `${t('courses.details')}: ${getActionLabel(row.action, t)}` }}
-        emptyMessage={t('admin.auditLog.empty', 'No audit events match these filters.')}
-      />
-
-      <Pagination page={page} pageSize={pageSize} total={total} onPage={setPage} label={t('admin.auditLog.paginationLabel', 'Audit log pages')} />
+        <Pagination nextLabel={t('people.users.next')} prevLabel={t('people.users.prev')} page={page} pageSize={pageSize} total={total} onPage={setPage} label={t('admin.auditLog.paginationLabel', 'Audit log pages')} />
+      </div>
     </AdminPageLayout>
   );
 }

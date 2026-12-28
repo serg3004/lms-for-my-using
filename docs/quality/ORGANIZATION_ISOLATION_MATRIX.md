@@ -71,6 +71,7 @@
 | `ChecklistSelfController` | Место своей проверки: проверка ищется по организации и исполнителю из сессии / Place of a self-filled check: found by the organization and executor of the session / Өз тексеруінің орны: сессиядағы ұйым мен орындаушы бойынша ізделеді / 自查地点：按会话中的组织和执行人查找 |
 | `ChecklistPublicController` | Гостевой доступ по ключу без учётной записи организации / Guest key access without an organization account / Ұйым тіркелгісінсіз кілтпен кіру / 无组织账号的访客密钥访问 |
 | `CustomRolesController` | Настройка ролей / Role configuration / Рөлдерді баптау / 角色配置 |
+| `RoleRightsController` | Матрица прав и роли только своей организации / Rights matrix and roles of the session organization only / Құқықтар кестесі мен рөлдер тек өз ұйымында / 权限矩阵和角色仅限本组织 |
 | `DepartmentManagersController` | Руководители подразделений / Department managers / Бөлім басшылары / 部门主管 |
 | `DepartmentMembershipsController` | Членство в подразделениях / Department membership / Бөлім мүшелігі / 部门成员关系 |
 | `DepartmentsController` | Подразделения / Departments / Бөлімдер / 部门 |

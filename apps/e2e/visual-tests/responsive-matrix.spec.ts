@@ -82,8 +82,7 @@ for (const width of [390, 1280]) for (const status of ['in_progress', 'completed
 
 for (const width of [390, 1280]) test(`custom roles editor is responsive at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height }); await installCustomRolesMocks(page, freshRolesState({ enabled: true }));
-  await page.goto('/admin/custom-roles');
-  await page.getByRole('button', { name: registrar.name }).click();
+  await page.goto(`/admin/custom-roles?role=${registrar.id}`);
   await page.getByLabel('Название роли').waitFor();
   await expectNoPageOverflow(page);
   await expectVisualMatch(page, `custom-roles-editor-${width}`, false, { maxDiffPixels: 3000 });

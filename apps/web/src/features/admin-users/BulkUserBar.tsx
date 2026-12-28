@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { useRights } from '../../shared/rights.js';
 import { BadgeSheet } from './BadgeSheet.js';
 import type { BulkActionName } from './bulkActions.js';
 
@@ -22,8 +23,10 @@ export function BulkUserBar({ badgeUserIds, scope, canArchive, canSelectAll, mat
   busy: boolean;
 }) {
   const { t } = useTranslation();
+  const mayStatus = useRights().userStatus;
   const actions: Array<[BulkActionName, string]> = [
-    ['suspend', t('security.bulkSuspend')], ['activate', t('security.bulkActivate')], ['move', t('security.bulkMove')], ['resend', t('security.bulkResend')],
+    ...(mayStatus ? [['suspend', t('security.bulkSuspend')], ['activate', t('security.bulkActivate')]] as [BulkActionName, string][] : []),
+    ['move', t('security.bulkMove')], ['resend', t('security.bulkResend')],
     ...(canArchive ? [['archive', t('security.bulkArchive')] as [BulkActionName, string]] : []),
   ];
   return <div className="td-actions">

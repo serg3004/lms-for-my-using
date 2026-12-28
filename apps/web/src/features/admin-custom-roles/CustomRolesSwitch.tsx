@@ -5,8 +5,11 @@ import { getOrganizationFeatures, saveOrganizationFeatures } from '../../shared/
 import { ConfirmDialog } from '../../shared/adminPage.js';
 import { useAsyncData } from '../../shared/useAsyncData.js';
 
-/** PR 485: the per-organization switch of custom roles. While it is off nothing a role grants has any effect. */
-export function CustomRolesSwitch({ organizationId, onChanged }: { organizationId: string; onChanged?: (enabled: boolean) => void }) {
+/**
+ * PR 485: the per-organization switch of custom roles. While it is off nothing a role grants has any effect.
+ * `onlyWhenOff` (stage 28.9): the screens «Роли» and «Роли и права» show it only as that warning.
+ */
+export function CustomRolesSwitch({ organizationId, onChanged, onlyWhenOff }: { organizationId: string; onChanged?: (enabled: boolean) => void; onlyWhenOff?: boolean }) {
   const { t } = useTranslation();
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState('');
@@ -16,6 +19,7 @@ export function CustomRolesSwitch({ organizationId, onChanged }: { organizationI
   });
   if (state.status !== 'loaded') return state.status === 'loading' ? null : <p role="alert" className="admin-form__error">{state.message}</p>;
   const enabled = state.data.customRolesEnabled === true;
+  if (enabled && onlyWhenOff) return null;
 
   async function change() {
     setAsking(false); setError('');

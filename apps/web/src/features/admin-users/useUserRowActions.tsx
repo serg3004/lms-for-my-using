@@ -15,10 +15,12 @@ import { usePasswordActions } from './usePasswordActions.js';
  * The actions of one row of the people list and the windows they open: switch access, archive and restore, reset the password, the temporary
  * password, the second factor, the install link, Telegram, rights. The page keeps only the list; this keeps the questions and answers.
  */
-export function useUserRowActions({ mutations, organizationId, canArchive, say }: {
+export function useUserRowActions({ mutations, organizationId, canArchive, canRestore, canEnableTelegram, say }: {
   mutations: ReturnType<typeof useAdminUserMutations>;
   organizationId: string | null;
   canArchive: boolean;
+  canRestore: boolean;
+  canEnableTelegram: boolean;
   say: (message: string) => void;
 }) {
   const { t } = useTranslation();
@@ -50,7 +52,7 @@ export function useUserRowActions({ mutations, organizationId, canArchive, say }
 
   const dialogs: ReactNode = <>
     <LinkSendDialog user={link} onClose={() => setLink(null)} />
-    <TelegramSendDialog user={telegram} organizationId={organizationId} canEnable={canArchive} onClose={() => setTelegram(null)} />
+    <TelegramSendDialog user={telegram} organizationId={organizationId} canEnable={canEnableTelegram} onClose={() => setTelegram(null)} />
     {rights ? <UserRightsDialog user={rights} onClose={() => setRights(null)} /> : null}
     {passwords.dialogs}
     <DeactivateUserDialog pending={deactivation} onCancel={() => setDeactivation(null)} onConfirm={() => { const pending = deactivation; setDeactivation(null); if (pending) void mutations.toggleStatus(pending.user); }} />
@@ -62,7 +64,7 @@ export function useUserRowActions({ mutations, organizationId, canArchive, say }
     onToggleStatus: (user: AdminUserSummary) => void toggleStatus(user), onResetPassword: passwords.setReset, onTemporaryPassword: passwords.setTemporary, onResetTwoFactor: passwords.setTwoFactor,
     onTelegram: setTelegram, onLink: setLink, onRights: setRights,
     onArchive: canArchive ? (user: AdminUserSummary) => void startArchive(user) : undefined,
-    onRestore: canArchive ? setRestore : undefined,
+    onRestore: canRestore ? setRestore : undefined,
   };
   return { dialogs, rowProps, showTemporary: passwords.showTemporary };
 }

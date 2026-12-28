@@ -10,6 +10,7 @@ function createPrismaSpy(overrides: {
   auditLogFindMany?: unknown[];
   auditLogCount?: number;
   userFindMany?: unknown[];
+  courseFindMany?: unknown[];
 } = {}) {
   const calls: Call[] = [];
   const record = (resource: string, method: string, result: unknown) => async (args: Record<string, unknown>) => {
@@ -26,6 +27,8 @@ function createPrismaSpy(overrides: {
     user: {
       findMany: record('user', 'findMany', overrides.userFindMany ?? []),
     },
+    course: { findMany: record('course', 'findMany', overrides.courseFindMany ?? []) },
+    organization: { findMany: record('organization', 'findMany', []) },
   } as unknown as PrismaService;
 
   return { prisma, calls };
@@ -136,6 +139,19 @@ describe('AuditLogService', () => {
         skip: 10,
         take: 10,
       });
+    });
+
+    it('names the changed object, asking only inside the organization', async () => {
+      const courseId = '22222222-2222-4222-8222-222222222222';
+      const { prisma, calls } = createPrismaSpy({
+        auditLogFindMany: [{ id: 'log-1', organizationId, actorId: null, action: 'course.updated', targetType: 'course', targetId: courseId, summary: 'Updated', metadata: null, createdAt: new Date() }],
+        courseFindMany: [{ id: courseId, title: 'Safety' }],
+      });
+
+      const result = await new AuditLogService(prisma).list(organizationId, { page: 1, pageSize: 10 });
+
+      expect(result.items[0]?.targetName).toBe('Safety');
+      expect(calls.find((c) => c.resource === 'course')?.args).toMatchObject({ where: { organizationId, id: { in: [courseId] } } });
     });
 
     it('does not query users when no entries have an actor', async () => {

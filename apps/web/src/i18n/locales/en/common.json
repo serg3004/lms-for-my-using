@@ -2715,9 +2715,9 @@
       }
     },
     "auditLog": {
-      "eyebrow": "Security",
+      "eyebrow": "Settings",
       "title": "Audit log",
-      "subtitle": "A read-only record of who changed what, and when.",
+      "subtitle": "Who changed what in the system, and when. Records cannot be edited.",
       "loading": "Loading audit log...",
       "sessionExpired": "Your session expired. Sign in again.",
       "loadError": "Unable to load the audit log. Try again later.",
@@ -2725,16 +2725,14 @@
       "systemActor": "System",
       "paginationLabel": "Audit log pages",
       "columns": {
-        "timestamp": "Time",
+        "timestamp": "When",
         "actor": "Actor",
         "action": "Action",
         "summary": "Details"
       },
       "filters": {
         "action": "Action",
-        "allActions": "All actions",
-        "targetType": "Target type",
-        "allTargetTypes": "All target types"
+        "allActions": "All actions"
       },
       "actions": {
         "workplace.created": "Workplace created",

@@ -1003,7 +1003,7 @@ const ALL_PERMS=PERM_GROUPS.flatMap(g=>g[1].map(p=>p[0]));
 function defPerms(){const P_={};const only=(...k)=>Object.fromEntries(ALL_PERMS.map(p=>[p,k.some(x=>p===x||(x.endsWith('.*')&&p.startsWith(x.slice(0,-1))))]));
 P_.admin=only('*');ALL_PERMS.forEach(p=>P_.admin[p]=true);
 /* v41: starting rights = what the application enforces today (stage 27.2, rolePolicies) */
-P_.manager=only('course.view','task.view','user.view','user.edit','user.status','user.delete','user.import','assign.view','assign.edit','assign.cancel','res.view','res.export','res.cert','an.build','mat.view');
+P_.manager=only('course.view','task.view','user.view','user.edit','user.status','user.import','assign.view','assign.edit','assign.cancel','res.view','res.export','res.cert','an.build','mat.view');
 P_.instructor=only('course.*','task.*','user.view','assign.view','assign.edit','assign.cancel','res.view','res.cert','mat.*','studio.*','an.build');
 P_.mentor=only('course.view','task.view','user.view','assign.view','res.view','mat.view');
 P_.learner=only();['course.view','task.view','assign.view','mat.view'].forEach(k=>P_.learner[k]=true);return P_}

@@ -39,6 +39,15 @@ function NextActions({ flow, ready, created, onReport }: { flow: Flow; ready: nu
   );
 }
 
+/** Rows that are fine but will not get the courses of their position. */
+function ImportNotes({ rows }: { rows: Flow['rows'] }) {
+  const { t } = useTranslation();
+  return <>{(['position_unknown', 'position_without_department'] as const).map((note) => {
+    const lines = rows.filter((row) => row.status !== 'bad' && row.note === note).map((row) => row.line);
+    return lines.length > 0 ? <p key={note} role="status">{t(`people.import.note.${note}`)} {t('people.import.noteLines', { lines: lines.slice(0, 20).join(', ') })}</p> : null;
+  })}</>;
+}
+
 /** The right card of the import page («Результат проверки»): counters, the rows with problems and what to do next. */
 export function ImportResultCard({ flow, text, onReport }: { flow: Flow; text: (problem: ImportProblem) => string; onReport: () => void }) {
   const { t } = useTranslation();
@@ -55,6 +64,7 @@ export function ImportResultCard({ flow, text, onReport }: { flow: Flow; text: (
       {flow.phase === 'empty' ? <p className="hnt"><LineIcon name="bot" size={16} /><span>{t('people.import.pageHint')}</span></p> : <>
         <ImportCounters rows={flow.rows} />
         {flow.phase === 'checking' ? null : <p role="status">{summary}</p>}
+        <ImportNotes rows={flow.rows} />
         {unsent > 0 ? <p role="status">{t('usersImport.notDelivered', { count: unsent })}</p> : null}
         {bad.length > 0 ? <ProblemRows rows={bad} text={text} /> : flow.phase !== 'done' ? <p>{t('usersImport.noProblems')}</p> : null}
         <NextActions created={created} flow={flow} onReport={onReport} ready={ok.length} />

@@ -44,7 +44,7 @@ type RowHandlers = {
   menu: (course: AdminCourseSummary) => React.ReactNode;
   onQuickView: (course: AdminCourseSummary) => void;
   onInstructors: (course: AdminCourseSummary) => void;
-  onDelete: (course: AdminCourseSummary) => void;
+  onDelete?: (course: AdminCourseSummary) => void;
 };
 
 /** The columns of the table view. */
@@ -79,7 +79,7 @@ export function courseColumns(t: TFunction, handlers: RowHandlers): Column<Admin
             <Button variant="ghost" size="sm" type="button" onClick={() => handlers.onInstructors(course)}>{t('admin.courses.instructors', 'Instructors')}</Button>
             {handlers.menu(course)}
             <Button variant="ghost" size="sm" type="button" onClick={() => window.location.assign(`/admin/courses/${course.id}`)}>✏ {t('common.edit', 'Edit')}</Button>
-            <Button variant="ghost" size="sm" type="button" style={{ color: 'var(--color-danger)' }} onClick={() => handlers.onDelete(course)}>✕</Button>
+            {handlers.onDelete ? <Button variant="ghost" size="sm" type="button" style={{ color: 'var(--color-danger)' }} onClick={() => handlers.onDelete?.(course)}>✕</Button> : null}
           </>}
         </div>
       ),

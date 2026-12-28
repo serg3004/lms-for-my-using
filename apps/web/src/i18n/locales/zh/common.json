@@ -2715,9 +2715,9 @@
       }
     },
     "auditLog": {
-      "eyebrow": "安全",
+      "eyebrow": "设置",
       "title": "审计日志",
-      "subtitle": "谁在何时更改了什么的只读记录。",
+      "subtitle": "谁在何时更改了系统中的什么。记录不可编辑。",
       "loading": "正在加载审计日志...",
       "sessionExpired": "会话已过期,请重新登录。",
       "loadError": "无法加载审计日志,请稍后再试。",
@@ -2732,9 +2732,7 @@
       },
       "filters": {
         "action": "操作",
-        "allActions": "所有操作",
-        "targetType": "对象类型",
-        "allTargetTypes": "所有对象类型"
+        "allActions": "所有操作"
       },
       "actions": {
         "workplace.created": "已创建工作场所",

@@ -734,6 +734,11 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/reports/shell-counters` | `Reports` | `bearer` |
 | `GET` | `/api/v1/reports/summary` | `Reports` | `bearer` |
 | `GET` | `/api/v1/reports/system-status` | `Reports` | `bearer` |
+| `GET` | `/api/v1/role-rights` | `RoleRights` | `bearer` |
+| `PUT` | `/api/v1/role-rights` | `RoleRights` | `bearer` |
+| `POST` | `/api/v1/role-rights/roles` | `RoleRights` | `bearer` |
+| `PATCH` | `/api/v1/role-rights/roles/{id}` | `RoleRights` | `bearer` |
+| `GET` | `/api/v1/role-rights/users/{userId}` | `RoleRights` | `bearer` |
 | `POST` | `/api/v1/telegram/webhook` | `TelegramWebhook` | `bearer` |
 | `POST` | `/api/v1/undo/{id}` | `Undo` | `bearer` |
 | `GET` | `/api/v1/user-fields` | `UserFields` | `bearer` |

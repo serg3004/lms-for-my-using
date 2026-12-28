@@ -6,8 +6,8 @@ for (const width of [390, 1280]) test(`admin creates a role, assigns it, sees th
   const state = freshRolesState({ seeded: false, enabled: true });
   await installCustomRolesMocks(page, state);
   await page.setViewportSize({ width, height: 900 });
-  await page.goto('/admin/custom-roles');
-  await expect(page.getByRole('heading', { name: 'Роли и права', level: 1 })).toBeVisible();
+  await page.goto('/admin/custom-roles?role=new');
+  await expect(page.getByRole('heading', { name: 'Тонкая настройка прав', level: 1 })).toBeVisible();
   await expect(page.getByText('Ролей пока нет')).toBeVisible();
   await expect(page.getByText('Индивидуальные роли включены')).toBeVisible();
 
@@ -50,8 +50,7 @@ test('a stale version is explained and the current version can be reloaded', asy
   const state = freshRolesState();
   state.conflictOnce = true;
   await installCustomRolesMocks(page, state);
-  await page.goto('/admin/custom-roles');
-  await page.getByRole('button', { name: registrar.name }).click();
+  await page.goto(`/admin/custom-roles?role=${registrar.id}`);
   await page.getByLabel('Название роли').fill('Моё название');
   await page.getByRole('button', { name: 'Сохранить' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'Роль уже изменил кто-то другой' })).toBeVisible();
@@ -62,8 +61,7 @@ test('a stale version is explained and the current version can be reloaded', asy
 test('archiving asks first, an archived role is read-only and can be the base of a new one', async ({ page }) => {
   const state = freshRolesState();
   await installCustomRolesMocks(page, state);
-  await page.goto('/admin/custom-roles');
-  await page.getByRole('button', { name: registrar.name }).click();
+  await page.goto(`/admin/custom-roles?role=${registrar.id}`);
   await page.getByRole('button', { name: 'Архивировать' }).click();
   const dialog = page.getByRole('dialog', { name: 'Архивировать роль' });
   await expect(dialog).toContainText('потеряют эти права со следующего запроса');
@@ -79,7 +77,7 @@ test('archiving asks first, an archived role is read-only and can be the base of
 test('turning the switch on asks first and keeps the other feature flag', async ({ page }) => {
   const state = freshRolesState({ enabled: false });
   await installCustomRolesMocks(page, state);
-  await page.goto('/admin/custom-roles');
+  await page.goto('/admin/custom-roles?role=new');
   await expect(page.getByText('Индивидуальные роли выключены')).toBeVisible();
   await page.getByRole('button', { name: 'Включить' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Включить' }).click();

@@ -4,6 +4,7 @@ export type { CurrentUser } from './auth.schemas.js';
 export { OrganizationScope, organizationScopeMetadataKey } from './organization-scope.js';
 export { OrganizationScopeGuard } from './organization-scope.guard.js';
 export { AuthService } from './auth.service.js';
+export { onPersonJoined } from './user-invitation.js';
 export { hashPassword } from './passwords.js';
 export { loadPasswordPolicy } from './password-policy.js';
 export {
@@ -16,6 +17,7 @@ export {
 } from './roles.js';
 export type { UserRole } from './roles.js';
 export { RolesGuard } from './roles.guard.js';
+export { activeCustomRoleIds, catalogCovers, effectiveRights, loadRightOverrides } from './role-right-overrides.js';
 export { builtInActionsForRole, builtInRolesFor } from './permission-catalog.adapter.js';
 export {
   computeEffectivePermissions,

@@ -18,27 +18,18 @@ import { LoginJournalCard } from '../features/security/LoginJournalCard.js';
 import { SecuritySignInCard } from '../features/security/SecuritySignInCard.js';
 import { TwoFactorCard } from '../features/two-factor/TwoFactorCard.js';
 
-/** Stage 27.19: the sign-in rules and the journal of the organization, with «end all sessions»; the personal and the specialised settings follow below. */
-export function AdminSecurityPage() {
+/** «Завершить все сеансы»: the question, the call and what it answered. */
+function useEndAllSessions(organizationId: string | undefined) {
   const { t } = useTranslation();
-  const { currentUser } = useSession();
-  // Each of the two cards that share the lock limit reloads when the other one saves, never when it saves itself.
-  const [signInKey, setSignInKey] = useState(0);
-  const [lockKey, setLockKey] = useState(0);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const navItems: AdminNavItem[] = [
-    { label: t('admin.title', 'Admin dashboard'), href: '/admin' },
-    { label: t('security.navTitle'), href: '/admin/security', isCurrent: true },
-  ];
-
   async function endAll() {
-    if (!currentUser) return;
+    if (!organizationId) return;
     setBusy(true);
     try {
-      const result = await revokeAllSessions(currentUser.organizationId);
+      const result = await revokeAllSessions(organizationId);
       setNotice({ ok: true, text: t('securityPage.endedAll', { n: result.revoked }) });
     } catch {
       setNotice({ ok: false, text: t('securityPage.endAllError') });
@@ -48,11 +39,29 @@ export function AdminSecurityPage() {
     }
   }
 
+  return { confirming, setConfirming, busy, notice, endAll };
+}
+
+/** Stage 27.19: the sign-in rules and the journal of the organization, with «end all sessions»; the personal and the specialised settings follow below. */
+export function AdminSecurityPage() {
+  const { t } = useTranslation();
+  const { currentUser } = useSession();
+  // Each of the two cards that share the lock limit reloads when the other one saves, never when it saves itself.
+  const [signInKey, setSignInKey] = useState(0);
+  const [lockKey, setLockKey] = useState(0);
+  const { confirming, setConfirming, busy, notice, endAll } = useEndAllSessions(currentUser?.organizationId);
+
+  const navItems: AdminNavItem[] = [
+    { label: t('admin.title', 'Admin dashboard'), href: '/admin' },
+    { label: t('security.navTitle'), href: '/admin/security', isCurrent: true },
+  ];
+
   const organizationId = currentUser?.organizationId;
   return (
     <AdminPageLayout brandLabel={t('admin.navLink', 'Admin')} sidebarLabel={t('admin.sidebarLabel', 'Admin navigation')} navItems={navItems}>
+      <div className="sx-page">
       <AdminPageHeader
-        action={<button className="admin-btn admin-btn--secondary" onClick={() => setConfirming(true)} type="button">{t('securityPage.endAll')}</button>}
+        primary={<button className="admin-btn admin-btn--secondary" onClick={() => setConfirming(true)} type="button">{t('securityPage.endAll')}</button>}
         eyebrow={t('security.eyebrow')}
         subtitle={t('security.subtitle')}
         title={t('security.title')}
@@ -79,6 +88,7 @@ export function AdminSecurityPage() {
       <AdminCard>
         <MyDevicesCard className="admin-form" />
       </AdminCard>
+      </div>
       <ConfirmDialog
         busy={busy}
         cancelLabel={t('securityPage.cancel')}

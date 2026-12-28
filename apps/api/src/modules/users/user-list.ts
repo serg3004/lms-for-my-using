@@ -28,7 +28,7 @@ export const listSelect = {
   ...userSelect,
   departmentMemberships: {
     where: { effectiveTo: null },
-    select: { department: { select: { id: true, name: true } } },
+    select: { department: { select: { id: true, name: true } }, position: { select: { id: true, title: true } } },
     orderBy: [{ isPrimary: 'desc' as const }, { createdAt: 'asc' as const }],
     take: 1,
   },
@@ -51,6 +51,6 @@ export async function departmentWithChildren(prisma: PrismaService, organization
 }
 
 /** What a list row shows of the department: the select above, flattened. */
-export function withDepartment<T extends { departmentMemberships: Array<{ department: { id: string; name: string } }>; groupMemberships: Array<{ group: { id: string; name: string } }> }>({ departmentMemberships, groupMemberships, ...user }: T) {
-  return { ...user, department: departmentMemberships[0]?.department ?? null, groups: groupMemberships.map((row) => row.group) };
+export function withDepartment<T extends { departmentMemberships: Array<{ department: { id: string; name: string }; position?: { id: string; title: string } | null }>; groupMemberships: Array<{ group: { id: string; name: string } }> }>({ departmentMemberships, groupMemberships, ...user }: T) {
+  return { ...user, department: departmentMemberships[0]?.department ?? null, catalogPosition: departmentMemberships[0]?.position ?? null, groups: groupMemberships.map((row) => row.group) };
 }

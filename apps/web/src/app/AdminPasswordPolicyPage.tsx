@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { getLoginProtection, getPasswordPolicy, saveLoginProtection, savePasswordPolicy, type LoginProtection } from '../shared/api/organizations.js';
 import { getSecurityPolicy, saveSecurityPolicy, TWO_FACTOR_ROLES, type SecurityPolicy, type TwoFactorRole } from '../shared/api/security.js';
 import { AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
+import { LineIcon } from '../shared/lineIcons.js';
 import { useSession } from '../shared/session.js';
 import { SaveBar, SettingsCard as Card, SettingsSlider as Slider, SettingsToggle as Toggle } from '../shared/settingsParts.js';
 import { passwordMeter, passwordRules, policyLevel, policyScore, RECOMMENDED, type PolicyForm } from '../features/security/passwordPolicyLogic.js';
@@ -35,15 +36,15 @@ function Strength({ form }: { form: PolicyForm }) {
   const { t } = useTranslation();
   const score = policyScore(form);
   const level = policyLevel(score);
-  const circumference = 2 * Math.PI * 40;
+  const circumference = 2 * Math.PI * 42;
   return (
     <section className="admin-card pp-card" aria-labelledby="pp-strength-title">
       <h2 id="pp-strength-title">{t('passwordPolicy.strengthTitle')}</h2>
       <div className="pp-strength">
-        <svg aria-hidden="true" className="pp-ring" viewBox="0 0 100 100">
-          <circle className="rp-ring__track" cx="50" cy="50" fill="none" r="40" strokeWidth="10" />
-          <circle className={`pp-ring__value pp-ring__value--${level}`} cx="50" cy="50" fill="none" r="40" strokeDasharray={`${(score / 100) * circumference} ${circumference}`} strokeLinecap="round" strokeWidth="10" transform="rotate(-90 50 50)" />
-          <text className="rp-ring__text" textAnchor="middle" x="50" y="56">{score}%</text>
+        <svg aria-hidden="true" className="pp-ring" viewBox="0 0 92 92">
+          <circle className="pp-ring__track" cx="46" cy="46" fill="none" r="42" strokeWidth="8" />
+          <circle className={`pp-ring__value pp-ring__value--${level}`} cx="46" cy="46" fill="none" r="42" strokeDasharray={`${(score / 100) * circumference} ${circumference}`} strokeLinecap="round" strokeWidth="8" transform="rotate(-90 46 46)" />
+          <text className="pp-ring__text" dominantBaseline="central" textAnchor="middle" x="50%" y="50%">{score}%</text>
         </svg>
         <div>
           <strong role="status">{t(`passwordPolicy.level.${level}`)}</strong>
@@ -63,27 +64,43 @@ function Checker({ form }: { form: PolicyForm }) {
   const meter = passwordMeter(sample);
   return (
     <section className="admin-card pp-card" aria-labelledby="pp-checker-title">
-      <h2 id="pp-checker-title">{t('passwordPolicy.checkerTitle')}</h2>
-      <p className="rp-muted">{t('passwordPolicy.checkerHint')}</p>
-      <label className="rp-field">
-        <span className="rp-sr">{t('passwordPolicy.checkerLabel')}</span>
-        <input autoComplete="off" onChange={(event) => setSample(event.target.value)} placeholder={t('passwordPolicy.checkerPlaceholder')} type={show ? 'text' : 'password'} value={sample} />
-      </label>
-      <label className="rp-check"><input checked={show} onChange={(event) => setShow(event.target.checked)} type="checkbox" /><span>{t('passwordPolicy.showSample')}</span></label>
-      <div aria-label={t(`passwordPolicy.meter.${meter}`)} className="pp-meter" role="img">
-        {[0, 1, 2, 3].map((index) => <i className={sample && index < meter ? `pp-meter__on pp-meter__on--${meter}` : undefined} key={index} />)}
+      <div className="pp-head">
+        <h2 id="pp-checker-title">{t('passwordPolicy.checkerTitle')}</h2>
+        <small className="rp-muted">{t('passwordPolicy.checkerHint')}</small>
       </div>
-      <p className="rp-muted">{sample ? t(`passwordPolicy.meter.${meter}`) : t('passwordPolicy.meterEmpty')}</p>
-      <ul className="pp-rules">
-        {rules.map((rule) => (
-          <li className={sample ? (rule.ok ? 'pp-rule pp-rule--ok' : 'pp-rule pp-rule--bad') : 'pp-rule'} key={rule.key}>
-            <span aria-hidden="true">{sample ? (rule.ok ? '✓' : '✕') : '•'}</span>
-            <span>{t(`passwordPolicy.rule.${rule.key}`, { n: rule.n })}{sample ? <span className="rp-sr"> — {t(rule.ok ? 'passwordPolicy.ruleMet' : 'passwordPolicy.ruleNotMet')}</span> : null}</span>
-          </li>
-        ))}
-      </ul>
+      <div className="pp-checker">
+        <label className="pp-sample">
+          <span className="rp-sr">{t('passwordPolicy.checkerLabel')}</span>
+          <LineIcon name="lock" />
+          <input autoComplete="off" onChange={(event) => setSample(event.target.value)} placeholder={t('passwordPolicy.checkerPlaceholder')} type={show ? 'text' : 'password'} value={sample} />
+        </label>
+        <label className="pp-show"><input checked={show} onChange={(event) => setShow(event.target.checked)} type="checkbox" /><span>{t('passwordPolicy.showSample')}</span></label>
+        <div aria-label={t(`passwordPolicy.meter.${meter}`)} className="pp-meter" role="img">
+          {[0, 1, 2, 3].map((index) => <i className={sample && index < meter ? `pp-meter__on pp-meter__on--${meter}` : undefined} key={index} />)}
+        </div>
+        <p className="pp-verdict">{sample ? t(`passwordPolicy.meter.${meter}`) : t('passwordPolicy.meterEmpty')}</p>
+        <ul className="pp-rules">
+          {rules.map((rule) => {
+            const state = sample ? (rule.ok ? 'ok' : 'bad') : 'idle';
+            return (
+              <li className={`pp-rule pp-rule--${state}`} key={rule.key}>
+                <span aria-hidden="true" className="pp-rule__icon"><LineIcon name={state === 'ok' ? 'check' : state === 'bad' ? 'x' : 'lock'} /></span>
+                <span>{t(`passwordPolicy.rule.${rule.key}`, { count: rule.n ?? 0 })}{sample ? <span className="rp-sr"> — {t(rule.ok ? 'passwordPolicy.ruleMet' : 'passwordPolicy.ruleNotMet')}</span> : null}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </section>
   );
+}
+
+/** The three records behind the screen are saved one after another: the rules, the lock and the session settings. */
+async function storePolicy(organizationId: string, form: PolicyForm, loaded: Loaded) {
+  await savePasswordPolicy(organizationId, { minLength: form.min, historyCount: form.hist, requireUpper: form.up, requireLower: form.low, requireDigit: form.dig, requireSpecial: form.spec, forbidCommon: form.common, forbidPersonal: form.pers, maxAgeDays: form.exp });
+  const protection = await saveLoginProtection(organizationId, { ...loaded.protection, maxFailures: form.fails, lockMinutes: form.lock });
+  const security = await saveSecurityPolicy(organizationId, { ...loaded.security, idleMinutes: form.idle, twoFactorRoles: TWO_FACTOR_ROLES.filter((role) => form.mfa[role]) });
+  return { protection, security };
 }
 
 /** Stage 27.19: the password policy on one screen: composition, term, lock, idle logout, two-step sign-in by role, and a live check. */
@@ -121,10 +138,7 @@ export function AdminPasswordPolicyPage() {
     setState('saving');
     setMessage(null);
     try {
-      const organizationId = currentUser.organizationId;
-      await savePasswordPolicy(organizationId, { minLength: form.min, historyCount: form.hist, requireUpper: form.up, requireLower: form.low, requireDigit: form.dig, requireSpecial: form.spec, forbidCommon: form.common, forbidPersonal: form.pers, maxAgeDays: form.exp });
-      const protection = await saveLoginProtection(organizationId, { ...loaded.protection, maxFailures: form.fails, lockMinutes: form.lock });
-      const security = await saveSecurityPolicy(organizationId, { ...loaded.security, idleMinutes: form.idle, twoFactorRoles: TWO_FACTOR_ROLES.filter((role) => form.mfa[role]) });
+      const { protection, security } = await storePolicy(currentUser.organizationId, form, loaded);
       setLoaded({ policy: form, protection, security });
       setMessage({ tone: 'ok', text: t('passwordPolicy.saved') });
     } catch {
@@ -136,7 +150,7 @@ export function AdminPasswordPolicyPage() {
 
   const header = (
     <AdminPageHeader
-      action={<button className="admin-btn admin-btn--secondary" disabled={!form} onClick={() => { patch({ ...RECOMMENDED }); setMessage({ tone: 'info', text: t('passwordPolicy.recommendedApplied') }); }} type="button">{t('passwordPolicy.recommended')}</button>}
+      primary={<button className="admin-btn admin-btn--secondary" disabled={!form} onClick={() => { patch({ ...RECOMMENDED }); setMessage({ tone: 'info', text: t('passwordPolicy.recommendedApplied') }); }} type="button"><LineIcon name="shield" />{t('passwordPolicy.recommended')}</button>}
       eyebrow={t('passwordPolicy.eyebrow')}
       subtitle={t('passwordPolicy.subtitle')}
       title={t('passwordPolicy.title')}
@@ -145,6 +159,7 @@ export function AdminPasswordPolicyPage() {
 
   return (
     <AdminPageLayout brandLabel={t('admin.navLink', 'Admin')} navItems={navItems} sidebarLabel={t('admin.sidebarLabel', 'Admin navigation')}>
+      <div className="pp-page">
       {header}
       {state === 'loading' ? <p role="status">{t('security.loading')}</p> : null}
       {state === 'loadError' ? <p className="rp-note rp-note--error" role="alert">{t('passwordPolicy.loadError')}</p> : null}
@@ -168,7 +183,7 @@ export function AdminPasswordPolicyPage() {
                 <Slider id="pp-hist" label={t('passwordPolicy.hist')} max={12} min={0} onChange={(hist) => patch({ hist })} unit={t('passwordPolicy.unitPasswords')} value={form.hist} />
                 <Slider id="pp-fails" label={t('passwordPolicy.fails')} max={15} min={3} onChange={(fails) => patch({ fails })} unit={t('passwordPolicy.unitTries')} value={form.fails} />
                 <Slider id="pp-lock" label={t('passwordPolicy.lock')} max={120} min={1} onChange={(lock) => patch({ lock })} unit={t('passwordPolicy.unitMinutes')} value={form.lock} />
-                <Slider hint={t('passwordPolicy.idleHint')} id="pp-idle" label={t('passwordPolicy.idle')} max={240} min={0} never={t('passwordPolicy.never')} onChange={(idle) => patch({ idle })} unit={t('passwordPolicy.unitMinutes')} value={form.idle} />
+                <Slider id="pp-idle" label={t('passwordPolicy.idle')} max={240} min={0} never={t('passwordPolicy.never')} onChange={(idle) => patch({ idle })} title={t('passwordPolicy.idleHint')} unit={t('passwordPolicy.unitMinutes')} value={form.idle} />
               </Card>
               <Card subtitle={t('passwordPolicy.mfaHint')} title={t('passwordPolicy.mfaTitle')}>
                 <div className="pp-toggles">
@@ -186,6 +201,7 @@ export function AdminPasswordPolicyPage() {
           <SaveBar busy={state === 'saving'} dirty={dirty} message={message?.text} onCancel={() => { setForm(loaded?.policy ?? form); setMessage(null); }} onSave={() => void save()} />
         </>
       ) : null}
+      </div>
     </AdminPageLayout>
   );
 }

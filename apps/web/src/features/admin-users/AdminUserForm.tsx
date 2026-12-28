@@ -8,6 +8,32 @@ import { clearFieldError, type FormValidationErrors } from '../../shared/formVal
 import { isNoEmail, USER_ROLES, USER_STATUSES, type UserForm, type UserFormField, type UserFormMode } from './model.js';
 
 type Department = { id: string; name: string; parentId?: string | null };
+type Position = { id: string; title: string };
+
+/** The value of the option that keeps a position typed earlier that the catalog does not have. */
+const TYPED = 'typed';
+
+/** Stage 28.9: the position of the catalog, so that its courses are assigned; a text typed earlier stays until replaced. */
+function PositionField({ form, positions, onChange }: { form: UserForm; positions: Position[]; onChange: Change }) {
+  const { t } = useTranslation();
+  const label = t('admin.users.fieldPosition', 'Position');
+  if (positions.length === 0) return <Fld id="user-position" label={label}><input className="lr-input" id="user-position" placeholder={t('people.user.phPosition')} value={form.position} onChange={(e) => onChange({ ...form, position: e.target.value })} /></Fld>;
+  const named = form.position.trim().toLowerCase();
+  const chosen = form.positionId === null ? '' : positions.find((item) => item.id === form.positionId)?.id
+    ?? positions.find((item) => item.title.trim().toLowerCase() === named)?.id
+    ?? (named ? TYPED : '');
+  const choose = (id: string) => {
+    const position = positions.find((item) => item.id === id);
+    onChange({ ...form, position: position?.title ?? '', positionId: position?.id ?? null });
+  };
+  return <Fld hint={chosen && chosen !== TYPED && !form.departmentId ? t('people.user.positionNeedsDepartment') : undefined} id="user-position" label={label}>
+    <select className="lr-input" id="user-position" value={chosen} onChange={(e) => choose(e.target.value)}>
+      <option value="">{t('people.user.noPosition')}</option>
+      {chosen === TYPED && <option value={TYPED}>{t('people.user.unknownPosition', { title: form.position })}</option>}
+      {positions.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+    </select>
+  </Fld>;
+}
 
 type Props = {
   /** The window's «More» button: what the reference does not have is out of the way until asked for. */
@@ -17,6 +43,8 @@ type Props = {
   departments?: Department[];
   departmentsLoading?: boolean;
   departmentsError?: string | null;
+  /** Stage 28.9: the positions of the catalog; without them the position is typed. */
+  positions?: Position[];
   /** Stage 28.4: the groups to choose from (chips). */
   groups?: Array<{ id: string; name: string }>;
   form: UserForm; mode: UserFormMode; errors: FormValidationErrors<UserFormField>; message: string | null;
@@ -85,7 +113,7 @@ function StatusOrInvite({ form, mode, onChange }: { form: UserForm; mode: UserFo
 }
 
 /** «Работа»: the department (a change moves the person), the position and the groups as chips. */
-function WorkFields({ form, departments, departmentsLoading, departmentsError, groups, onChange }: { form: UserForm; departments: Department[]; departmentsLoading: boolean; departmentsError?: string | null | undefined; groups: Array<{ id: string; name: string }>; onChange: Change }) {
+function WorkFields({ form, departments, departmentsLoading, departmentsError, positions, groups, onChange }: { form: UserForm; positions: Position[]; departments: Department[]; departmentsLoading: boolean; departmentsError?: string | null | undefined; groups: Array<{ id: string; name: string }>; onChange: Change }) {
   const { t } = useTranslation();
   const chosen = form.groupIds ?? [];
   const toggle = (id: string) => onChange({ ...form, groupIds: chosen.includes(id) ? chosen.filter((item) => item !== id) : [...chosen, id] });
@@ -99,7 +127,7 @@ function WorkFields({ form, departments, departmentsLoading, departmentsError, g
         {departmentsLoading && <p role="status">{t('admin.users.departmentsLoading', 'Loading departments…')}</p>}
         {departmentsError && <p role="alert">{departmentsError}</p>}
       </Fld>
-      <Fld id="user-position" label={t('admin.users.fieldPosition', 'Position')}><input className="lr-input" id="user-position" placeholder={t('people.user.phPosition')} value={form.position} onChange={(e) => onChange({ ...form, position: e.target.value })} /></Fld>
+      <PositionField form={form} onChange={onChange} positions={positions} />
     </div>
     {groups.length > 0 && <div className="lr-field"><span>{t('people.user.groups')}</span>
       <div className="chips" role="group" aria-label={t('people.user.groups')}>{groups.map((group) => <button aria-pressed={chosen.includes(group.id)} className={chosen.includes(group.id) ? 'on' : undefined} key={group.id} onClick={() => toggle(group.id)} type="button">{group.name}</button>)}</div>
@@ -135,7 +163,7 @@ function MoreFields({ form, mode, errors, onChange, field }: { form: UserForm; m
   </>;
 }
 
-export function AdminUserForm({ more = false, fields = [], departments = [], departmentsLoading = false, departmentsError, groups = [], form, mode, errors, message, onChange, onErrorsChange, onSubmit }: Props) {
+export function AdminUserForm({ more = false, fields = [], departments = [], departmentsLoading = false, departmentsError, positions = [], groups = [], form, mode, errors, message, onChange, onErrorsChange, onSubmit }: Props) {
   const { t } = useTranslation();
   const field: Field = (name, value) => {
     onChange({ ...form, [name]: value });
@@ -151,7 +179,7 @@ export function AdminUserForm({ more = false, fields = [], departments = [], dep
     <RoleCards form={form} mode={mode} onChange={onChange} />
     <StatusOrInvite form={form} mode={mode} onChange={onChange} />
     <h4 className="sec">{t('admin.users.groupWork', 'Work')}</h4>
-    <WorkFields departments={departments} departmentsError={departmentsError} departmentsLoading={departmentsLoading} form={form} groups={groups} onChange={onChange} />
+    <WorkFields positions={positions} departments={departments} departmentsError={departmentsError} departmentsLoading={departmentsLoading} form={form} groups={groups} onChange={onChange} />
     {showMore && <>
       <h4 className="sec">{t('people.user.sectionMore')}</h4>
       <MoreFields errors={errors} field={field} form={form} mode={mode} onChange={onChange} />

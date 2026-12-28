@@ -52,6 +52,7 @@ function createReflector(roles: UserRole[] | undefined) {
 function createPrisma(roles: UserRole[]) {
   const queries: MembershipFindManyArgs[] = [];
   const prisma = {
+    roleRightOverride: { findMany: async () => [] },
     membership: {
       findMany: async (query: MembershipFindManyArgs) => {
         queries.push(query);
