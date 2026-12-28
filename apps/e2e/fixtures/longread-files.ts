@@ -16,7 +16,7 @@ export function mediaDraft(): LongreadDraft {
 }
 /** A picture's content: reading gives its bytes (the editor crops them), anything else is the upload that makes it ready. */
 function fileContent(route: Route, file: LongreadFile, uploaded: string[]) {
-  if (route.request().method() === 'GET') return route.fulfill({ contentType: 'image/png', headers: { 'content-disposition': `inline; filename="${file.fileName}"` }, body: readFileSync(new URL('./assets/longread-safety.png', import.meta.url)) });
+  if (route.request().method() === 'GET' && file.mimeType.startsWith('image/')) return route.fulfill({ contentType: 'image/png', body: readFileSync(new URL('./assets/longread-safety.png', import.meta.url)) });
   uploaded.push(file.id); file.scanStatus = 'available'; return route.fulfill({ json: file });
 }
 export function longreadFileServer() {
