@@ -258,8 +258,7 @@ test('a reader looks around a 360° photo, turns it and opens a point', async ({
 test('an author adds a 360° photo and puts a point on it', async ({ page }) => {
   const files = longreadFileServer(), server = await files.editor(page, { empty: true });
   // A longread opened through a course says what it is at the top, not «Задание».
-  await expect(page.getByRole('navigation', { name: 'Хлебные крошки' })).toContainText('Лонгрид');
-  await expect(page.getByRole('navigation', { name: 'Хлебные крошки' })).not.toContainText('Задание');
+  await expect(page.getByRole('navigation', { name: 'Хлебные крошки' }).getByRole('listitem').last()).toHaveText('Лонгрид');
   await page.getByRole('button', { name: 'Добавить блок' }).first().click();
   await page.getByRole('dialog').getByRole('button', { name: 'Обзор на фото 360°', exact: true }).first().click();
   await page.getByLabel('Загрузить или заменить изображение').last().setInputFiles({ name: 'room.png', mimeType: 'image/png', buffer: await wallsPhoto(page) });
