@@ -2,6 +2,8 @@ import { jest } from '@jest/globals';
 
 import type { AuthenticatedRequest } from '../auth/public.js';
 import type { CourseAccessPolicy } from '../course-access/public.js';
+import type { CoursePrerequisitesService } from '../course-prerequisites/public.js';
+import type { CourseEnrollmentService } from './course-enrollment.service.js';
 import { CoursesController } from './courses.controller.js';
 import type { CoursesService } from './courses.service.js';
 
@@ -55,5 +57,58 @@ describe('CoursesController summaries', () => {
     await expect(controller.getCourse('course-1', request)).resolves.toEqual({ id: 'course-1' });
     expect(assertCourseAccess).toHaveBeenCalledWith('course-1', request.currentUser);
     expect(getCourse).toHaveBeenCalledWith('course-1', 'org-1', false);
+  });
+});
+
+describe('CoursesController self-enrollment and requirements (stage 28.10)', () => {
+  const request = { currentUser: { id: 'user-1', organizationId: 'org-1', roles: ['employee'] } } as unknown as AuthenticatedRequest;
+
+  function setup() {
+    const assertCourseAccess = jest.fn(async () => undefined);
+    const enrollment = { catalog: jest.fn(async () => ({ items: [] })), enroll: jest.fn(async () => ({ enrolled: true })) };
+    const prerequisites = { list: jest.fn(async () => []), replace: jest.fn(async () => []), lockState: jest.fn(async () => ({ locked: false })) };
+    const service = { getCourseCompletion: jest.fn(async () => ({ completed: false })), listInstructors: jest.fn(async () => []) };
+    const controller = new CoursesController(
+      service as unknown as CoursesService,
+      { assertCourseAccess } as unknown as CourseAccessPolicy,
+      prerequisites as unknown as CoursePrerequisitesService,
+      {} as never,
+      enrollment as unknown as CourseEnrollmentService,
+    );
+    return { controller, assertCourseAccess, enrollment, prerequisites, service };
+  }
+
+  it('lists open courses and enrolls the signed-in person, never another one', async () => {
+    const { controller, enrollment } = setup();
+
+    await controller.selfEnrollmentCatalog(request);
+    await controller.enrollSelf('course-1', request);
+
+    expect(enrollment.catalog).toHaveBeenCalledWith(request.currentUser);
+    expect(enrollment.enroll).toHaveBeenCalledWith('course-1', request.currentUser);
+  });
+
+  it('asks for the right to the course before reading or changing what it requires', async () => {
+    const { controller, assertCourseAccess, prerequisites } = setup();
+    const required = '11111111-1111-4111-8111-111111111111';
+
+    await controller.listPrerequisites('course-1', request);
+    await controller.getLockState('course-1', request);
+    await controller.setPrerequisites('course-1', { courseIds: [required] }, request);
+
+    expect(assertCourseAccess).toHaveBeenLastCalledWith('course-1', request.currentUser, 'edit');
+    expect(prerequisites.list).toHaveBeenCalledWith('course-1', 'org-1');
+    expect(prerequisites.lockState).toHaveBeenCalledWith('course-1', 'user-1', 'org-1');
+    expect(prerequisites.replace).toHaveBeenCalledWith('course-1', 'org-1', [required], 'user-1');
+  });
+
+  it('answers completion and instructors inside the organization of the person', async () => {
+    const { controller, service } = setup();
+
+    await controller.getCourseCompletion('course-1', request);
+    await controller.listInstructors('course-1', request);
+
+    expect(service.getCourseCompletion).toHaveBeenCalledWith('course-1', 'user-1', 'org-1');
+    expect(service.listInstructors).toHaveBeenCalledWith('course-1', 'org-1');
   });
 });
