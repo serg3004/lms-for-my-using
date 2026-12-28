@@ -51,6 +51,7 @@ import { MembershipsController } from '../modules/memberships/memberships.contro
 import { AccountsController } from '../modules/accounts/accounts.controller.js';
 import { UndoController } from '../modules/undo/undo.controller.js';
 import { WorkplacesController } from '../modules/workplaces/workplaces.controller.js';
+import { CourseFeedbackController } from '../modules/courses/course-feedback.controller.js';
 import { EscalationController } from '../modules/notifications/escalation.controller.js';
 import { NotificationTextsController } from '../modules/notifications/notification-texts.controller.js';
 import { NotificationsController } from '../modules/notifications/notifications.controller.js';
@@ -128,6 +129,7 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'manager/manager.controller.ts', Controller: ManagerController },
   { file: 'memberships/memberships.controller.ts', Controller: MembershipsController },
   { file: 'notifications/notifications.controller.ts', Controller: NotificationsController },
+  { file: 'courses/course-feedback.controller.ts', Controller: CourseFeedbackController },
   { file: 'notifications/escalation.controller.ts', Controller: EscalationController },
   { file: 'notifications/notification-texts.controller.ts', Controller: NotificationTextsController },
   { file: 'undo/undo.controller.ts', Controller: UndoController },

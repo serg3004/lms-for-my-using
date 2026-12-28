@@ -1,4 +1,25 @@
 {
+  "feedback": {
+    "ratingTitle": "Course rating",
+    "average": "Average {{average}} of 5 (ratings: {{total}})",
+    "noRatings": "No ratings yet.",
+    "yourScore": "Your rating",
+    "stars": "Stars: {{value}}",
+    "comment": "What to improve or what you liked",
+    "rate": "Rate",
+    "rated": "Thank you, your rating is saved.",
+    "startFirst": "You can rate the course after you start it.",
+    "saveError": "Unable to save. Try again.",
+    "questionsTitle": "Questions about the lesson",
+    "waiting": "The answer has not come yet.",
+    "askPlaceholder": "What is unclear in this lesson?",
+    "ask": "Ask a question",
+    "panelTitle": "Ratings and questions",
+    "learnerQuestions": "Learners' questions",
+    "noQuestions": "No questions yet.",
+    "answer": "Your answer",
+    "reply": "Reply"
+  },
   "noticeTexts": {
     "more": "More actions",
     "window": "Texts of letters and notices",
@@ -5550,6 +5571,14 @@
     "markAllRead": "Mark all as read",
     "loadError": "Unable to load notifications.",
     "types": {
+      "lesson_question": {
+        "title": "Question about a lesson",
+        "message": "{{learnerName}}: a question about the lesson “{{lessonTitle}}” of the course “{{courseTitle}}”."
+      },
+      "lesson_answer": {
+        "title": "Your question is answered",
+        "message": "There is an answer about the lesson “{{lessonTitle}}”."
+      },
       "escalation_overdue": {
         "title": "Training is overdue",
         "message": "Overdue: {{name}}, course \"{{title}}\", was due {{date}}."

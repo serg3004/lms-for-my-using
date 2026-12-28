@@ -2,6 +2,7 @@ import { ImportLongreadDialog } from '../features/longread-library/LongreadExcha
 import { getOrganizationFeatures } from '../shared/api/organizations.js';
 import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { CourseFeedbackPanel } from '../features/course-feedback/CourseFeedbackPanel.js';
 import { useTranslation } from 'react-i18next';
 
 import { ApiClientError, createCourse, getCourse, getCurrentUser, updateCourse } from '../shared/apiClient.js';
@@ -357,6 +358,7 @@ export function InstructorCourseFormPage({ mode, courseId }: InstructorCourseFor
           </div>
         </form>
       )}
+      {mode === 'edit' && courseId && loadState.status === 'loaded' ? <CourseFeedbackPanel courseId={courseId} /> : null}
 
       {importingLongread && <ImportLongreadDialog onClose={() => setImportingLongread(false)} onImported={({ id }) => {
         setImportingLongread(false);

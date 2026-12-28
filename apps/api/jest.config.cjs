@@ -36,6 +36,7 @@ module.exports = {
     '/src/integration/org-workspace\\.database\\.spec\\.ts$',
     '/src/integration/org-people-placement\\.database\\.spec\\.ts$',
     '/src/integration/self-enrollment\\.database\\.spec\\.ts$',
+    '/src/integration/course-feedback\\.database\\.spec\\.ts$',
     '/src/integration/report-library\\.database\\.spec\\.ts$',
     '/src/integration/analytics\\.database\\.spec\\.ts$',
     '/src/integration/admin-home\\.database\\.spec\\.ts$',

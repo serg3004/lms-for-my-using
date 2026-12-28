@@ -552,6 +552,8 @@ model Organization {
   checklistAnalyticsDashboardLayouts ChecklistAnalyticsDashboardLayout[]
   workSubmissions             WorkSubmission[]
   undoEntries                        UndoEntry[]
+  courseRatings CourseRating[]
+  lessonQuestions LessonQuestion[]
 
   @@index([accountId])
   @@map("organizations")
@@ -686,6 +688,8 @@ model User {
   longreadLinkAccess    LongreadLinkAccess[]
   longreadReaderMarks   LongreadReaderMark[]
   workSubmissions            WorkSubmission[]
+  courseRatings CourseRating[]
+  lessonQuestionsAsked LessonQuestion[] @relation("LessonQuestionAuthor")
 
   @@unique([organizationId, email])
   @@unique([id, organizationId])
@@ -1195,6 +1199,8 @@ model Course {
   folderId String?        @map("folder_id") @db.Uuid
   folder   LibraryFolder? @relation("CourseFolder", fields: [organizationId, folderId], references: [organizationId, id], onDelete: Restrict)
   workSubmissions WorkSubmission[]
+  ratings               CourseRating[]
+  lessonQuestions       LessonQuestion[]
 
   @@unique([organizationId, slug])
   @@index([organizationId, status])
@@ -1266,6 +1272,7 @@ model Lesson {
 
   assessmentPlacements AssessmentPlacement[]
   workSubmissions WorkSubmission[]
+  learnerQuestions      LessonQuestion[]
 
   @@unique([courseId, slug])
   @@index([organizationId, courseId, status])
@@ -3929,4 +3936,45 @@ model AssessmentAttemptGrant {
 
   @@index([organizationId, userId, assessmentId])
   @@map("assessment_attempt_grants")
+}
+
+/// Stage 28.10: the mark one learner gave a course (1-5 stars) and what they wrote about it.
+model CourseRating {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  courseId       String       @map("course_id") @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  score          Int
+  comment        String?
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  course         Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, userId])
+  @@index([organizationId, courseId])
+  @@map("course_ratings")
+}
+
+/// Stage 28.10: a learner's question about a lesson and the answer of the course's author.
+model LessonQuestion {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  courseId       String       @map("course_id") @db.Uuid
+  lessonId       String       @map("lesson_id") @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  question       String
+  answer         String?
+  answeredById   String?      @map("answered_by_id") @db.Uuid
+  answeredAt     DateTime?    @map("answered_at") @db.Timestamptz
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  course         Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lesson         Lesson       @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  user           User         @relation("LessonQuestionAuthor", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, courseId, answeredAt])
+  @@index([lessonId, userId])
+  @@map("lesson_questions")
 }

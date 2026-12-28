@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { RichText } from '../shared/RichText.js';
+import { LessonQuestionsCard } from '../features/course-feedback/LessonQuestionsCard.js';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -111,6 +112,7 @@ export function LearnerLessonDetailPage({ lessonId }: { lessonId: string }) {
   const { lesson, course, allLessons, completedIds } = loadState.data;
   if (lesson.type === 'longread') return <Suspense fallback={<PageState variant="loading" message={t('lessonDetail.loading')} />}>
     <LongreadLessonReader key={lesson.id} lessonId={lesson.id} title={lesson.title} courseId={course.id} courseTitle={course.title} />
+    <LessonQuestionsCard key={`q-${lesson.id}`} lessonId={lesson.id} />
   </Suspense>;
   const sortedLessons = [...allLessons].sort((a, b) => a.order - b.order);
   const currentIndex = sortedLessons.findIndex((l) => l.id === lesson.id);
@@ -241,6 +243,8 @@ export function LearnerLessonDetailPage({ lessonId }: { lessonId: string }) {
                   : t('lessonDetail.completeAction')}
             </button>
           </div>
+
+          <LessonQuestionsCard key={lesson.id} lessonId={lesson.id} />
         </article>
 
         {/* Right sidebar */}

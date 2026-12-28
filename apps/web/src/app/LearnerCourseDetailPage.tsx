@@ -1,3 +1,4 @@
+import { CourseRatingCard } from '../features/course-feedback/CourseRatingCard.js';
 import { useTranslation } from 'react-i18next';
 import { RichText } from '../shared/RichText.js';
 import { formatDate } from '../shared/formatDate.js';
@@ -229,6 +230,8 @@ export function LearnerCourseDetailPage({ courseId }: { courseId: string }) {
               <span>{course.certValidMonths ? t('courseDetail.detailsCertificateMonths', { count: course.certValidMonths }) : t('courseDetail.detailsCertificateValue')}</span>
             </div>
           </div>
+
+          <CourseRatingCard courseId={courseId} />
 
           <div className="ds-card lcd-actions" style={{ padding: '24px' }}>
             {closed ? <span aria-disabled="true" className="learner-btn learner-btn--primary" style={{ opacity: 0.5, cursor: 'not-allowed' }}>{t('courseDetail.continueLearning')}</span>

@@ -1,4 +1,25 @@
 {
+  "feedback": {
+    "ratingTitle": "课程评分",
+    "average": "平均 {{average}} 分（满分 5，评分数：{{total}}）",
+    "noRatings": "暂无评分。",
+    "yourScore": "您的评分",
+    "stars": "星级：{{value}}",
+    "comment": "喜欢之处或改进建议",
+    "rate": "评分",
+    "rated": "谢谢，评分已保存。",
+    "startFirst": "开始学习后即可评分。",
+    "saveError": "保存失败，请重试。",
+    "questionsTitle": "课时提问",
+    "waiting": "尚未回复。",
+    "askPlaceholder": "本课时哪里不明白？",
+    "ask": "提问",
+    "panelTitle": "评分与提问",
+    "learnerQuestions": "学员提问",
+    "noQuestions": "暂无提问。",
+    "answer": "您的回复",
+    "reply": "回复"
+  },
   "noticeTexts": {
     "more": "更多操作",
     "window": "邮件与通知文字",
@@ -5550,6 +5571,14 @@
     "markAllRead": "全部标记为已读",
     "loadError": "无法加载通知。",
     "types": {
+      "lesson_question": {
+        "title": "课时提问",
+        "message": "{{learnerName}}：关于课程“{{courseTitle}}”课时“{{lessonTitle}}”的提问。"
+      },
+      "lesson_answer": {
+        "title": "您的提问已回复",
+        "message": "课时“{{lessonTitle}}”有新的回复。"
+      },
       "escalation_overdue": {
         "title": "培训已逾期",
         "message": "已逾期：{{name}}，课程“{{title}}”，截止 {{date}}。"
