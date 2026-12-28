@@ -167,3 +167,19 @@ test('a reader presses a reaction and it is kept', async ({ page }) => {
   expect(scan.violations.map(({ id }) => id)).toEqual([]);
   await page.screenshot({ path: 'test-results/reaction.png' });
 });
+
+/** Stage 28.11, part 1б: the level and badges of a person open from the studio. */
+test('the studio shows the level and badges', async ({ page }) => {
+  await loginAsDemoAdmin(page);
+  await page.goto('/admin/assessments');
+  const { quiz } = await ownMaterials(Date.now());
+  await page.goto(`/admin/assessments/${quiz}/edit`);
+  await page.getByRole('button', { name: 'Достижения' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Достижения' });
+  await expect(dialog).toContainText(/Уровень \d/);
+  await expect(dialog.getByRole('listitem')).toHaveCount(8);
+  await accessible(page);
+  await page.screenshot({ path: 'test-results/achievements.png' });
+  await page.setViewportSize({ width: 375, height: 700 });
+  expect(await dialog.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+});

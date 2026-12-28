@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { NavIcon, type NavIconName } from '../../shared/navIcons.js';
 import { openSearch, type PageAction } from '../../shared/shell/pageActions.js';
 import { ShellIcon } from '../../shared/shell/ShellIcon.js';
+import { AchievementsButton } from '../achievements/AchievementsButton.js';
 import { EmojiButton } from './EmojiButton.js';
 import { useStudioActions } from './studioActions.js';
 import './studio.css';
@@ -55,7 +56,7 @@ export function StudioFrame({ kind, switchable, back, name, headActions, tools, 
           <NavIcon name={item.icon} /><span>{t(`shell.entry.${item.kind}`)}</span>
         </Link>)}
       </nav>}
-      <div className="studio-tools">{tools}<button className="studio-search" type="button" aria-keyshortcuts="Control+K" onClick={openSearch}><ShellIcon name="search" /><span>{t('studio.search')}</span><kbd aria-hidden="true">Ctrl K</kbd></button></div>
+      <div className="studio-tools">{tools}<AchievementsButton className="studio-search" /><button className="studio-search" type="button" aria-keyshortcuts="Control+K" onClick={openSearch}><ShellIcon name="search" /><span>{t('studio.search')}</span><kbd aria-hidden="true">Ctrl K</kbd></button></div>
     </div>
     <div className="studio-sub">
       <div className="studio-views" role="group" aria-label={t('studio.viewLabel')}>

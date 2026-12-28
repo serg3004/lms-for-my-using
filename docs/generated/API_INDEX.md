@@ -419,6 +419,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/health/ready` | `Health` | `public` |
 | `POST` | `/api/v1/internal/material-scans/{id}/result` | `MaterialMalwareScan` | `bearer` |
 | `GET` | `/api/v1/learner-dashboard` | `LearnerDashboard` | `bearer` |
+| `GET` | `/api/v1/learner-dashboard/achievements` | `LearnerDashboard` | `bearer` |
 | `PUT` | `/api/v1/lesson-questions/{id}/answer` | `CourseFeedback` | `bearer` |
 | `GET` | `/api/v1/lessons` | `Lessons` | `bearer` |
 | `GET` | `/api/v1/lessons/board` | `Lessons` | `bearer` |

@@ -7,6 +7,7 @@ import type { ProgressSummaryReport } from '../shared/api/types.js';
 import { getCourseHref } from '../shared/learnerRoutes.js';
 import { PageState } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
+import { AchievementsButton } from '../features/achievements/AchievementsButton.js';
 
 type Period = 30 | 90 | 365;
 
@@ -98,7 +99,6 @@ function downloadProgressReport(data: ProgressSummaryReport, t: TFunction) {
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
 }
-
 export function LearnerProgressPage() {
   const { t, i18n } = useTranslation();
   const [period, setPeriod] = useState<Period>(30);
@@ -165,7 +165,7 @@ export function LearnerProgressPage() {
             <option value={90}>{t('progress.period90')}</option>
             <option value={365}>{t('progress.period365')}</option>
           </select>
-          <button
+          <AchievementsButton /><button
             type="button"
             onClick={() => downloadProgressReport(data, t)}
             style={{ border: `1px solid ${COLORS.primary}`, background: COLORS.primary, color: '#fff', borderRadius: '12px', padding: '11px 14px', fontWeight: 800, cursor: 'pointer', fontSize: '14px' }}

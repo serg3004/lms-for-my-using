@@ -1,4 +1,50 @@
 {
+  "achievements": {
+    "open": "成就",
+    "level": "第 {{level}} 级",
+    "xp": "经验值：{{xp}}",
+    "toNext": "距下一级：{{xp}}。",
+    "streak": "连续天数：{{count}}。",
+    "earned": "已获得 {{done}} / {{total}}",
+    "got": "已获得",
+    "notYet": "尚未获得",
+    "loading": "正在统计…",
+    "failed": "无法加载成就",
+    "badge": {
+      "first": [
+        "第一步",
+        "获得首批经验值"
+      ],
+      "reader": [
+        "书虫",
+        "读完一篇长文"
+      ],
+      "perfect": [
+        "完美无缺",
+        "测试全部答对"
+      ],
+      "checker": [
+        "一丝不苟",
+        "检查清单达到 100%"
+      ],
+      "tenLessons": [
+        "十节课",
+        "完成十节课"
+      ],
+      "streak": [
+        "连续三天",
+        "连续三天学习"
+      ],
+      "level": [
+        "高手",
+        "达到第三级"
+      ],
+      "builder": [
+        "创作者",
+        "创建了自己的长文"
+      ]
+    }
+  },
   "longreadReaction": {
     "question": "问题",
     "emojis": "问题下的表情（2 到 6 个）",

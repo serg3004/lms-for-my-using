@@ -1,4 +1,50 @@
 {
+  "achievements": {
+    "open": "Achievements",
+    "level": "Level {{level}}",
+    "xp": "experience: {{xp}}",
+    "toNext": "To the next level: {{xp}}.",
+    "streak": "Days in a row: {{count}}.",
+    "earned": "{{done}} of {{total}} earned",
+    "got": "Earned",
+    "notYet": "Not earned yet",
+    "loading": "Counting…",
+    "failed": "Could not load the achievements",
+    "badge": {
+      "first": [
+        "First steps",
+        "Your first experience points"
+      ],
+      "reader": [
+        "Bookworm",
+        "Finished a longread"
+      ],
+      "perfect": [
+        "Flawless",
+        "A test without a single mistake"
+      ],
+      "checker": [
+        "Meticulous",
+        "A checklist at 100%"
+      ],
+      "tenLessons": [
+        "Ten lessons",
+        "Ten lessons completed"
+      ],
+      "streak": [
+        "Three days in a row",
+        "Learned three days in a row"
+      ],
+      "level": [
+        "Master",
+        "Reached level three"
+      ],
+      "builder": [
+        "Builder",
+        "Created a longread of your own"
+      ]
+    }
+  },
   "longreadReaction": {
     "question": "Question",
     "emojis": "Emoji under the question (2 to 6)",
