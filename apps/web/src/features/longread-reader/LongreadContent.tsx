@@ -2,7 +2,6 @@ import { longreadSectionSchema } from '@lms/shared/longread-theme';
 import { SectionBlock } from './SectionBlock.js';
 import { BlockAppearance } from '../longread-theme/BlockAppearance.js';
 import { ContinueBlock } from '../longread-progress/CompletionRuntime.js';
-import { RichText, plainText } from '../../shared/RichText.js';
 import { ExerciseBlock } from '../longread-exercises/ExerciseBlock.js';
 import { MediaImage, MediaAttachment, PrintMediaPlaceholder } from '../longread-files/Media.js';
 import { MediaPlayer, EmbeddedVideo } from '../longread-media/MediaPlayback.js';
@@ -16,6 +15,7 @@ import { MAX_CONTAINER_DEPTH, MAX_ITEMS, MAX_SLOT_BLOCKS, tableValid, type Colum
 import { Tabs } from '../../shared/ui.js';
 import { headingId, runsValid, safeBlock, type ListContent } from './model.js';
 import { isMarkable, MarkableBlock } from './ReaderTools.js';
+import { dividerClass, markerClass, QuoteAuthor } from './variants.js';
 
 export const chapterColumn: CSSProperties = { maxInlineSize: 'var(--lr-reading-width, 68ch)', marginInline: 'auto' };
 const textStyle: CSSProperties = { overflowWrap: 'anywhere', whiteSpace: 'pre-wrap', lineHeight: 'var(--lr-line-height, 1.8)' };
@@ -44,7 +44,7 @@ function List({ content, navigate }: { content: ListContent; navigate: (chapter:
       const nested = (content.items[position]?.level ?? 0) > level ? render(level + 1) : null;
       children.push(<li key={index}><Runs runs={item.runs} navigate={navigate} />{nested}</li>);
     }
-    return content.ordered ? <ol style={{ paddingInlineStart: 24 }}>{children}</ol> : <ul style={{ paddingInlineStart: 24 }}>{children}</ul>;
+    return content.ordered ? <ol style={{ paddingInlineStart: 24 }}>{children}</ol> : <ul className={markerClass(content.marker)} style={{ paddingInlineStart: 24 }}>{children}</ul>;
   }
   return render(1);
 }
@@ -145,7 +145,7 @@ export function LongreadContent({ blocks, chapter, allowCopy, navigate, t, depth
     if (value.type === 'audio') return <div key={index} className="lr-no-print"><MediaPlayer type="audio" content={value.content} /></div>;
     if (value.type === 'image') return <MediaImage key={index} image={block.settings?.align ? { ...value.content, align: block.settings.align } : value.content} />;
     if (value.type === 'attachments') return <div className="lr-no-print" key={index}>{value.content.files.map((file) => <MediaAttachment key={file.fileId} {...file} />)}</div>;
-    if (value.type === 'divider') return <hr key={index} />;
+    if (value.type === 'divider') return <hr key={index} className={dividerClass(value.content.style)} />;
     if (value.type === 'code') return <Code key={index} {...value.content} allowCopy={allowCopy} t={t} />;
     if (value.type === 'list') return <div key={index} style={{ ...textStyle, ...alignStyle(block.settings?.align ?? value.content.align) }}><List content={value.content} navigate={navigate} /></div>;
     const body = <Runs runs={value.content.runs} navigate={navigate} />;
@@ -155,7 +155,7 @@ export function LongreadContent({ blocks, chapter, allowCopy, navigate, t, depth
       const Heading = `h${headingLevel}` as 'h1' | 'h2' | 'h3' | 'h4';
       return <Heading key={index} id={headingId(chapter, index)} data-reader-heading={index} tabIndex={-1} style={{ overflowWrap: 'anywhere', scrollMarginTop: 100, ...alignStyle(block.settings?.align ?? value.content.align) }}>{body}</Heading>;
     }
-    if (value.type === 'quote') return <blockquote key={index} style={{ ...textStyle, ...alignStyle(block.settings?.align ?? value.content.align), marginInline: 0, paddingInlineStart: 20, borderInlineStart: '3px solid var(--color-primary)' }}>{body}{plainText(value.content.caption ?? '') && <footer><RichText value={value.content.caption ?? ''} /></footer>}</blockquote>;
+    if (value.type === 'quote') return <blockquote key={index} style={{ ...textStyle, ...alignStyle(block.settings?.align ?? value.content.align), marginInline: 0, paddingInlineStart: 20, borderInlineStart: '3px solid var(--color-primary)' }}>{body}<QuoteAuthor content={value.content} /></blockquote>;
     if (value.type === 'note') return <aside key={index} role="note" style={{ ...textStyle, ...alignStyle(block.settings?.align ?? value.content.align), padding: 16, border: '1px solid var(--color-border)', borderRadius: 12 }}>{body}</aside>;
     return <p key={index} style={{ ...textStyle, ...alignStyle(block.settings?.align ?? value.content.align) }}>{body}</p>;
   }

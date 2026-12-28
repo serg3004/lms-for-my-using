@@ -1,4 +1,21 @@
 {
+  "longreadVariants": {
+    "divider": "分隔线样式",
+    "dividers": {
+      "plain": "直线",
+      "dots": "圆点",
+      "wave": "波浪",
+      "slant": "斜纹"
+    },
+    "marker": "项目符号",
+    "markers": {
+      "plain": "圆点",
+      "check": "对勾",
+      "arrow": "箭头",
+      "star": "星号"
+    },
+    "photo": "引言作者照片"
+  },
   "longreadGraphics": {
     "art": {
       "safety": "劳动安全",

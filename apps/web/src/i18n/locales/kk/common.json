@@ -1,4 +1,21 @@
 {
+  "longreadVariants": {
+    "divider": "Бөлгіш түрі",
+    "dividers": {
+      "plain": "Сызық",
+      "dots": "Нүктелер",
+      "wave": "Толқын",
+      "slant": "Сызықшалар"
+    },
+    "marker": "Тармақ белгісі",
+    "markers": {
+      "plain": "Нүкте",
+      "check": "Құсбелгі",
+      "arrow": "Көрсеткі",
+      "star": "Жұлдыз"
+    },
+    "photo": "Дәйексөз авторының фотосы"
+  },
   "longreadGraphics": {
     "art": {
       "safety": "Еңбек қауіпсіздігі",

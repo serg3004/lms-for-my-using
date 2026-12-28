@@ -42,7 +42,7 @@ import { RichTextEditor } from '../features/longread-editor/RichTextEditor.js';
 import { BlockGallery, PageBlock } from '../features/longread-editor/BlockGallery.js';
 import { EditorSort, reorder, SortableRow } from '../features/longread-editor/EditorSort.js';
 import { LongreadMediaContext, MediaImage } from '../features/longread-files/Media.js';
-import { ThemeFontFaces } from '../features/longread-theme/FontFaces.js';
+import { ThemeFontFaces } from '../features/longread-theme/FontFaces.js'; import { VariantFields } from '../features/longread-editor/VariantFields.js';
 import { readBackground, themeProps } from '../features/longread-theme/model.js';
 import { CompositeBlockEditor } from '../features/longread-editor/CompositeBlocks.js';
 import { VisualEditor } from '../features/longread-visual/VisualEditors.js';
@@ -484,7 +484,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
               onReplace={(type, content) => updateBlock(selected.key, (item) => item.type === 'image' && item.content.fileId === selected.content.fileId ? { ...item, type, content } : item)}
               onChange={(patch) => updateBlock(selected.key, (item) => ({ ...item, content: { ...item.content, ...patch } }))} />}
             {selected.type === 'heading' && <><label style={{ display: 'block', marginBlock: 12 }}><input type="checkbox" style={{ width: 'auto' }} checked={Boolean(selected.content.excludeFromToc)} onChange={(event) => updateBlock(selected.key, (item) => ({ ...item, content: { ...item.content, excludeFromToc: event.target.checked } }))} /> {t('longreadReader.excludeFromToc')}</label><label htmlFor="lr-level">{t('longread.headingLevel')}</label><select id="lr-level" value={Number(selected.content.level)} onChange={(event) => updateBlock(selected.key, (item) => ({ ...item, content: { ...item.content, level: Number(event.target.value) } }))}>{[1, 2, 3].map((n) => <option key={n} value={n}>H{n}</option>)}</select></>}
-            {selected.type === 'list' && <label><input type="checkbox" checked={Boolean(selected.content.ordered)} onChange={(event) => updateBlock(selected.key, (item) => ({ ...item, content: { ...item.content, ordered: event.target.checked } }))} /> {t('longread.ordered')}</label>}
+            {['list', 'divider', 'quote'].includes(selected.type) && <VariantFields lessonId={lessonId} type={selected.type} content={selected.content} onChange={(content) => updateBlock(selected.key, (item) => ({ ...item, content }))} />}
             {selected.type === 'note' && <><label htmlFor="lr-tone">{t('longread.noteTone')}</label><select id="lr-tone" value={String(selected.content.tone)} onChange={(event) => updateBlock(selected.key, (item) => ({ ...item, content: { ...item.content, tone: event.target.value } }))}>{['info', 'success', 'warning', 'danger'].map((tone) => <option key={tone} value={tone}>{t(`longread.tones.${tone}`)}</option>)}</select></>}
             {selected.type === 'quote' && <RichTextField id="lr-caption" label={t('longread.caption')} singleLine value={String(selected.content.caption ?? '')} maxLength={500} onChange={(next) => updateBlock(selected.key, (item) => ({ ...item, content: { ...item.content, caption: next } }))} />}
             {selected.type === 'code' && <><label htmlFor="lr-language">{t('longread.language')}</label><input id="lr-language" maxLength={40} value={String(selected.content.language ?? '')} onChange={(event) => updateBlock(selected.key, (item) => ({ ...item, content: { ...item.content, language: event.target.value } }))} /></>}

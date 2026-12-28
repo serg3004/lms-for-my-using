@@ -1,4 +1,21 @@
 {
+  "longreadVariants": {
+    "divider": "Divider style",
+    "dividers": {
+      "plain": "Line",
+      "dots": "Dots",
+      "wave": "Wave",
+      "slant": "Strokes"
+    },
+    "marker": "Item sign",
+    "markers": {
+      "plain": "Dot",
+      "check": "Tick",
+      "arrow": "Arrow",
+      "star": "Star"
+    },
+    "photo": "Photo of the quoted person"
+  },
   "longreadGraphics": {
     "art": {
       "safety": "Workplace safety",

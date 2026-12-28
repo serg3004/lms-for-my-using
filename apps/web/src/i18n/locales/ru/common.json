@@ -1,4 +1,21 @@
 {
+  "longreadVariants": {
+    "divider": "Вид разделителя",
+    "dividers": {
+      "plain": "Линия",
+      "dots": "Точки",
+      "wave": "Волна",
+      "slant": "Штрихи"
+    },
+    "marker": "Значок пункта",
+    "markers": {
+      "plain": "Точка",
+      "check": "Галочка",
+      "arrow": "Стрелка",
+      "star": "Звезда"
+    },
+    "photo": "Фото автора цитаты"
+  },
   "longreadGraphics": {
     "art": {
       "safety": "Охрана труда",

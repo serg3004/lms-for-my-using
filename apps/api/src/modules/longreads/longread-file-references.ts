@@ -21,6 +21,7 @@ export async function checkLongreadFiles(db: Pick<Prisma.TransactionClient, 'cou
       if (content?.source === 'file') reference(content.fileId, video);
       if (content?.poster) reference((content.poster as { fileId?: unknown }).fileId, images);
     }
+    if (item.type === 'quote' && content?.photo) reference((content.photo as { fileId?: unknown }).fileId, images);
     if (item.type === 'embed' && !content?.source) missing = true;
     if (item.type === 'image' || item.type === 'markedimage' || item.type === 'imagetext') reference(content?.fileId, images);
     // PR 594 and stage 28.11: every picture of a gallery, both sides of «before and after» and every place of a 360° look is a file of this longread.

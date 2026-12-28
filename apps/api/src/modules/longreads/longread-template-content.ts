@@ -76,8 +76,10 @@ export function sanitizeChapters(source: SourceChapter[], language: TemplateLang
     title: chapter.title,
     hidden: chapter.hidden,
     ...(chapter.background ? { background: chapter.background } : {}),
-    blocks: chapter.blocks.map((block) => {
+    blocks: chapter.blocks.map((source) => {
       count += 1;
+      // The photo of a quote's author is a file of one longread: the words stay, the photo does not.
+      const block = source.type === 'quote' ? { ...source, content: { ...(source.content as object), photo: undefined } } : source;
       if (block.type === 'exercise' || needsOutsideData(block.content)) {
         const content = { runs: [{ text: placeholderFor(language, plainLabel(block)) }], tone: 'info' };
         return { type: 'note', schemaVersion: LONGREAD_SCHEMA_VERSION, title: null, hidden: block.hidden, content };

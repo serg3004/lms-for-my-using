@@ -329,3 +329,42 @@ test('a ready style lays out the longread and loads its own fonts', async ({ pag
   await expect(page.locator('.lr-chapter-body')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
 });
+
+test('an author chooses list signs, a divider and the photo of a quoted person', async ({ page }) => {
+  const files = longreadFileServer(), server = await files.editor(page, { empty: true });
+  const blocks = () => server.snapshot().chapters[0]!.blocks;
+  const add = async (name: string) => {
+    await page.getByRole('button', { name: 'Добавить блок' }).first().click();
+    await page.getByRole('dialog').getByRole('button', { name, exact: true }).first().click();
+  };
+  await add('Разделитель');
+  await page.getByRole('button', { name: /Разделитель$/ }).last().click();
+  await page.getByLabel('Вид разделителя').selectOption('wave');
+  await expect.poll(() => (blocks().at(-1)!.content as { style?: string }).style).toBe('wave');
+  await page.keyboard.press('Escape');
+  await add('Цитата');
+  await page.getByRole('button', { name: 'Иллюстрации', exact: true }).click();
+  await page.getByRole('button', { name: 'Команда', exact: true }).click();
+  await expect.poll(() => (blocks().at(-1)!.content as { photo?: { fileId: string } }).photo?.fileId).toBe(files.uploaded[0]);
+  await page.keyboard.press('Escape');
+  await page.locator('.lr-block-label').filter({ hasText: 'Список' }).first().click();
+  await page.getByLabel('Значок пункта').selectOption('check');
+  await expect.poll(() => blocks().some((block) => (block.content as { marker?: string }).marker === 'check')).toBe(true);
+});
+
+test('a reader sees list signs, shaped dividers and the photo of a quoted person', async ({ page }) => {
+  const files = longreadFileServer(), server = longreadReaderServer();
+  const words = (text: string) => [{ text }];
+  const block = (id: number, type: string, content: Record<string, unknown>) => ({ id: mediaId(id), type, schemaVersion: 1, known: true, title: null, hidden: false, content });
+  server.draft.chapters[0]!.blocks = [
+    block(20, 'list', { ordered: false, marker: 'check', items: [{ level: 1, runs: words('Каска надета') }, { level: 1, runs: words('Жилет застёгнут') }] }),
+    block(21, 'divider', { style: 'wave' }), block(22, 'divider', { style: 'dots' }), block(23, 'divider', { style: 'slant' }),
+    block(24, 'quote', { runs: words('Сначала безопасность, потом работа.'), caption: 'Алексей, мастер участка', photo: { fileId: mediaId(2) } }),
+  ];
+  await server.attach(page, { beforeNavigate: () => files.install(page) });
+  await expect(page.locator('ul.lr-marker-check')).toBeVisible();
+  await expect(page.locator('.lr-quote-author img')).toBeVisible();
+  const scan = await new AxeBuilder({ page }).include('.lr-chapter-body').withTags(['wcag2a', 'wcag2aa']).analyze();
+  expect(scan.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
+  await page.screenshot({ path: 'test-results/variants.png', fullPage: true });
+});
