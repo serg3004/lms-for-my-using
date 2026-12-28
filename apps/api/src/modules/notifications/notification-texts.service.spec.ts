@@ -5,7 +5,7 @@ import { buildInvitationMail } from '../auth/user-invitation.js';
 import { NotificationTextsService } from './notification-texts.service.js';
 
 function make(stored: unknown = null) {
-  const update = jest.fn(async (_args: unknown) => ({}));
+  const update = jest.fn<(args: unknown) => Promise<object>>().mockResolvedValue({});
   const tx = { $queryRaw: jest.fn(async () => []), organization: { findUniqueOrThrow: jest.fn(async () => ({ noticeTexts: stored })), update } };
   const prisma = {
     organization: { findUnique: jest.fn(async () => ({ noticeTexts: stored })) },

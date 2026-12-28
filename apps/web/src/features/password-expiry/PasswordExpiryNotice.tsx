@@ -5,7 +5,7 @@ import { apiRequest } from '../../shared/apiClient.js';
 import { useOptionalSession } from '../../shared/session.js';
 
 /** From how many days before the end of the term the warning is shown. */
-export const PASSWORD_WARNING_DAYS = 14;
+const PASSWORD_WARNING_DAYS = 14;
 
 const HIDDEN = 'lms.passwordExpiryHidden';
 const hidden = () => { try { return window.sessionStorage.getItem(HIDDEN) === '1'; } catch { return false; } };

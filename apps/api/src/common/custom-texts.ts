@@ -12,7 +12,7 @@ export function textLang(locale: string | null | undefined): TextLang {
   return code === 'en' || code === 'kk' || code === 'zh' ? code : 'ru';
 }
 
-export function fillText(template: string, values: Record<string, unknown>): string {
+function fillText(template: string, values: Record<string, unknown>): string {
   return template.replace(/\{\{(\w+)\}\}/g, (_match, key: string) => {
     const value = values[key];
     return typeof value === 'string' || typeof value === 'number' ? String(value) : '—';

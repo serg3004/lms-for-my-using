@@ -58,13 +58,14 @@
 
 ## 5. Курсы и уроки
 
-Модели: `Course`, `CourseInstructor`, `CoursePrerequisite`, `Lesson`.
+Модели: `Course`, `CourseInstructor`, `CoursePrerequisite`, `Lesson`, `CourseRating`, `LessonQuestion`.
 
 Контракт области: [`areas/courses-lessons.md`](./areas/courses-lessons.md).
 
 - Курс принадлежит организации, у него есть инструкторы ([`INSTRUCTOR_COURSE_OWNERSHIP.md`](./INSTRUCTOR_COURSE_OWNERSHIP.md)); урок принадлежит курсу, порядок и адрес уникальны внутри курса.
 - Обложка курса: `Course.color` (цвет из палитры папок) и `Course.coverIcon` (значок из короткого списка), оба необязательные; своя картинка хранится ключом `Course.coverObjectKey` с типом `coverMimeType` и временем `coverUpdatedAt` (этап 28.4). Модуль курса: `Lesson.sectionTitle`, уроки с одинаковым названием образуют один модуль, пусто означает «без модуля»; отдельной сущности «модуль» нет.
 - Предпосылки: `CoursePrerequisite` (курс, требуемый курс; без петель и самоссылок), `Course.strictOrder` (уроки строго по порядку), `Course.certValidMonths` (срок действия сертификата, 1–120 месяцев, пусто означает бессрочный). Закрытый курс не даёт прогресса учащемуся (`course_locked`, `lesson_locked`).
+- Этап 28.10: оценка курса (`CourseRating`, одна на человека и курс, балл и необязательный отзыв) и вопрос ученика по уроку (`LessonQuestion`, с ответом, его автором и временем). Оба принадлежат организации и удаляются вместе с курсом или уроком.
 - Удаление курса и урока мягкое. Урок остаётся «якорем» подключённых материалов (лонгрид, тест); удалять урок, пока на нём держится чужой прогресс, нужно осознанно.
 
 ## 6. Назначения, прогресс и сертификаты
@@ -95,12 +96,13 @@
 
 ## 8. Тесты
 
-Модели: `Assessment`, `AssessmentFolder`, `AssessmentAssignment`, `AssessmentPlacement`, `AssessmentQuestion`, `AssessmentAnswerOption`, `QuestionBankFolder`, `QuestionBankEntry`, `AssessmentAttempt`, `AssessmentAttemptAnswer`, `AssessmentAnalyticsLayout`, `AssessmentEditorPresence`, `AssessmentFeedbackTemplate`, `AssessmentFeedbackResponse`.
+Модели: `Assessment`, `AssessmentFolder`, `AssessmentAssignment`, `AssessmentPlacement`, `AssessmentQuestion`, `AssessmentAnswerOption`, `QuestionBankFolder`, `QuestionBankEntry`, `AssessmentAttempt`, `AssessmentAttemptAnswer`, `AssessmentAnalyticsLayout`, `AssessmentEditorPresence`, `AssessmentFeedbackTemplate`, `AssessmentFeedbackResponse`, `AssessmentAttemptGrant`.
 
 Контракт области: [`areas/assessments.md`](./areas/assessments.md).
 
 - Тест самостоятелен (папки, назначение) и подключается в курс или лонгрид через размещение ([`ADR_PLACEMENTS_AND_ASSIGNMENT.md`](../architecture/adr/ADR_PLACEMENTS_AND_ASSIGNMENT.md)).
 - Попытка хранит снимок ответов; правка вопросов не переписывает прошлые попытки. Банк вопросов отдельный, вопрос копируется в тест.
+- Этап 28.10: `AssessmentAttemptGrant` — одна лишняя попытка, выданная одному человеку поверх предела теста (кто выдал и когда).
 - Присутствие в редакторе временное; раскладка аналитики личная настройка.
 
 ## 9. Чек-листы

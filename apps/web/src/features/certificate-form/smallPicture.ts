@@ -1,5 +1,5 @@
 /** The server keeps the pictures of the form as small data URLs, so a chosen file is scaled down here first. */
-export const PICTURE_LIMIT = 45_000;
+const PICTURE_LIMIT = 45_000;
 
 export async function smallPicture(file: File, maxWidth = 480, maxHeight = 200): Promise<string> {
   if (!/^image\/(png|jpe?g)$/.test(file.type)) throw new Error('type');

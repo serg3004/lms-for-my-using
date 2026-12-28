@@ -2,7 +2,7 @@ import { apiRequest } from '../apiClient.js';
 
 export const TEXT_LANGS = ['ru', 'en', 'kk', 'zh'] as const;
 export type TextLang = (typeof TEXT_LANGS)[number];
-export type OwnText = { title?: string; body?: string };
+type OwnText = { title?: string; body?: string };
 
 export type NotificationText = {
   key: string;

@@ -6,7 +6,7 @@ import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from 'jose';
  */
 const GOOGLE_ISSUERS = ['https://accounts.google.com', 'accounts.google.com'];
 let remoteKeys: JWTVerifyGetKey | undefined;
-export const googleKeys = (): JWTVerifyGetKey => (remoteKeys ??= createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs')));
+const googleKeys = (): JWTVerifyGetKey => (remoteKeys ??= createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs')));
 
 /** The confirmed e-mail address of a valid token, otherwise null. `nonce` ties the token to the page that asked for it. */
 export async function googleEmail(idToken: string, clientId: string, nonce: string, keys: JWTVerifyGetKey = googleKeys()): Promise<string | null> {
