@@ -512,7 +512,7 @@ their team. To grade a team member's answer, a manager must also be the test
 author or hold the review grant. The same scope applies to list, detail and
 write requests. `POST /assessment-reviews/:id/return` (send an answer back for rework, stage 27.11) uses the same policy and the catalog action `assessment.answer.review`; a test inside a longread cannot be returned.
 
-**What's new (PR 603).** `rolePolicies.changelogRead` is `['admin']`: `GET /changelog` is open to the administrator only. It is outside the catalog of the seven areas (listed in `permission-catalog.audit.spec.ts` with the reason) and cannot be delegated through a custom role.
+**What's new (PR 603, stage 28.10).** `rolePolicies.changelogRead` is `['admin','manager','instructor','mentor']`: `GET /changelog` and the page `/admin/whats-new` are open to the staff, as in the reference; a learner gets 403. It is outside the catalog of the seven areas (listed in `permission-catalog.audit.spec.ts` with the reason) and cannot be delegated through a custom role.
 
 Start-page backgrounds (PR 617): `POST` and `DELETE /organizations/:id/start-backgrounds/:page` and `PATCH /organizations/:id/start-backgrounds` use `themeSettingsWrite` with `OrganizationScope('param', 'id')`, the same rights as the theme settings (administrator of that organization only). `GET /organizations/start-pages?organization=` is the one public read: it takes no session, gives only picture addresses and the dimming, and answers the same empty shape for an unknown organization.
 

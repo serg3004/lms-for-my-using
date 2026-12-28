@@ -132,6 +132,7 @@ function instructorEntries(t: TFunction): Entry[] {
     { section: 'learning', id: 'myCourses', label: t('instructor.navMyCourses'), href: '/instructor/courses', icon: 'courses' },
     { section: 'studio', id: 'checklists', label: t('instructor.navChecklists'), href: '/instructor/checklists', icon: 'checklists' },
     { section: 'system', id: 'profile', label: t('learner.profileTitle'), href: '/profile', icon: 'profile' },
+    { section: 'help', id: 'whatsNew', label: t('admin.nav.whatsNew', "What's new"), href: '/admin/whats-new', icon: 'star' },
   ];
 }
 
@@ -140,6 +141,7 @@ function mentorEntries(t: TFunction): Entry[] {
     ...staffEntries(t, 'mentor'),
     { section: 'people', id: 'checklistReview', label: t('checklistReview.title', 'Checklist review'), href: '/mentor', icon: 'assessments', exact: true },
     { section: 'system', id: 'profile', label: t('learner.profileTitle'), href: '/profile', icon: 'profile' },
+    { section: 'help', id: 'whatsNew', label: t('admin.nav.whatsNew', "What's new"), href: '/admin/whats-new', icon: 'star' },
   ];
 }
 

@@ -8,7 +8,7 @@ import { ChangelogService } from './changelog.service.js';
 export class ChangelogController {
   constructor(private readonly changelogService: ChangelogService) {}
 
-  /** "What's new" for administrators: every entry in all four languages; the page shows the language of the interface. */
+  /** "What's new" for the staff: every entry in all four languages; the page shows the language of the interface. */
   @Get()
   @Roles(...rolePolicies.changelogRead)
   async list() {

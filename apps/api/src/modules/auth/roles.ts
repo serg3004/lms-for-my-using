@@ -112,8 +112,8 @@ export const rolePolicies = {
   courseAnalyticsRead: ['admin', 'manager', 'instructor'],
   learnerDashboardRead: ['admin', 'manager', 'instructor', 'learner'],
   auditLogRead: ['admin'],
-  // PR 603: "What's new" is for administrators, who decide what to tell their staff.
-  changelogRead: ['admin'],
+  // PR 603, stage 28.10: "What's new" is read by the staff, as in the reference.
+  changelogRead: ['admin', 'manager', 'instructor', 'mentor'],
   notificationsRead: ['admin', 'manager', 'instructor', 'mentor', 'learner'],
   notificationsWrite: ['admin', 'manager', 'instructor', 'mentor', 'learner'],
   // Stage 27.17: rules that tell managers by themselves, their log and a run on demand.

@@ -180,7 +180,7 @@ describe('rolePolicies', () => {
     courseAnalyticsRead: ['admin', 'manager', 'instructor'],
     learnerDashboardRead: ['admin', 'manager', 'instructor', 'learner'],
     auditLogRead: ['admin'],
-    changelogRead: ['admin'],
+    changelogRead: ['admin', 'manager', 'instructor', 'mentor'],
     notificationsRead: ['admin', 'manager', 'instructor', 'mentor', 'learner'],
     notificationsWrite: ['admin', 'manager', 'instructor', 'mentor', 'learner'],
     escalationManage: ['admin'],

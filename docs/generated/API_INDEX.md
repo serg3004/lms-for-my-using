@@ -104,6 +104,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `PATCH` | `/api/v1/assignments/{id}/progress` | `AssignmentProgress` | `bearer` |
 | `PATCH` | `/api/v1/assignments/{id}/status` | `Assignments` | `bearer` |
 | `GET` | `/api/v1/attempts/{id}` | `AssessmentAttempts` | `bearer` |
+| `POST` | `/api/v1/attempts/{id}/extra-attempt` | `AssessmentAttempts` | `bearer` |
 | `GET` | `/api/v1/attempts/{id}/feedback` | `AssessmentAttempts` | `bearer` |
 | `POST` | `/api/v1/attempts/{id}/feedback` | `AssessmentAttempts` | `bearer` |
 | `GET` | `/api/v1/attempts/{id}/report` | `AssessmentAttempts` | `bearer` |
@@ -116,6 +117,10 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/auth/activate/qr` | `Auth` | `public` |
 | `POST` | `/api/v1/auth/badge/login` | `Auth` | `public` |
 | `POST` | `/api/v1/auth/change-password` | `Auth` | `bearer` |
+| `GET` | `/api/v1/auth/google` | `Auth` | `bearer` |
+| `POST` | `/api/v1/auth/google/login` | `Auth` | `bearer` |
+| `GET` | `/api/v1/auth/google/settings` | `GoogleSettings` | `bearer` |
+| `PUT` | `/api/v1/auth/google/settings` | `GoogleSettings` | `bearer` |
 | `POST` | `/api/v1/auth/invitation/accept` | `Auth` | `bearer` |
 | `POST` | `/api/v1/auth/login` | `Auth` | `public` |
 | `POST` | `/api/v1/auth/login/2fa` | `Auth` | `bearer` |
@@ -139,6 +144,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/auth/me/two-factor/disable` | `Auth` | `bearer` |
 | `POST` | `/api/v1/auth/me/two-factor/recovery-codes` | `Auth` | `bearer` |
 | `POST` | `/api/v1/auth/me/two-factor/setup` | `Auth` | `bearer` |
+| `GET` | `/api/v1/auth/password-expiry` | `Auth` | `bearer` |
 | `POST` | `/api/v1/auth/password-reset/confirm` | `Auth` | `public` |
 | `POST` | `/api/v1/auth/password-reset/request` | `Auth` | `public` |
 | `POST` | `/api/v1/auth/qr/approve` | `Auth` | `bearer` |
@@ -153,8 +159,12 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/auth/view-as/end` | `Auth` | `bearer` |
 | `POST` | `/api/v1/auth/view-as/start` | `Auth` | `bearer` |
 | `GET` | `/api/v1/bi/export/{dataset}` | `BiPublic` | `bearer` |
+| `POST` | `/api/v1/certificate-check` | `CertificateCheck` | `bearer` |
 | `GET` | `/api/v1/certificates` | `Certificates` | `bearer` |
 | `POST` | `/api/v1/certificates` | `Certificates` | `bearer` |
+| `GET` | `/api/v1/certificates/design` | `Certificates` | `bearer` |
+| `PUT` | `/api/v1/certificates/design` | `Certificates` | `bearer` |
+| `POST` | `/api/v1/certificates/design/preview` | `Certificates` | `bearer` |
 | `POST` | `/api/v1/certificates/expiry-reminders` | `Certificates` | `bearer` |
 | `POST` | `/api/v1/certificates/expiry-sweep` | `Certificates` | `bearer` |
 | `GET` | `/api/v1/certificates/{id}` | `Certificates` | `bearer` |
@@ -313,7 +323,9 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `PUT` | `/api/v1/competencies/{id}/positions/{positionId}` | `OrgInsights` | `bearer` |
 | `GET` | `/api/v1/courses` | `Courses` | `bearer` |
 | `POST` | `/api/v1/courses` | `Courses` | `bearer` |
+| `GET` | `/api/v1/courses/self-enrollment` | `Courses` | `bearer` |
 | `GET` | `/api/v1/courses/summary` | `Courses` | `bearer` |
+| `GET` | `/api/v1/courses/{courseId}/feedback` | `CourseFeedback` | `bearer` |
 | `GET` | `/api/v1/courses/{courseId}/lessons` | `Lessons` | `bearer` |
 | `POST` | `/api/v1/courses/{courseId}/lessons` | `Lessons` | `bearer` |
 | `PATCH` | `/api/v1/courses/{courseId}/lessons/order` | `Lessons` | `bearer` |
@@ -321,6 +333,8 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/courses/{courseId}/materials` | `CourseMaterials` | `bearer` |
 | `POST` | `/api/v1/courses/{courseId}/materials/connect` | `CourseMaterials` | `bearer` |
 | `DELETE` | `/api/v1/courses/{courseId}/materials/{materialId}/connection` | `CourseMaterials` | `bearer` |
+| `GET` | `/api/v1/courses/{courseId}/rating` | `CourseFeedback` | `bearer` |
+| `PUT` | `/api/v1/courses/{courseId}/rating` | `CourseFeedback` | `bearer` |
 | `GET` | `/api/v1/courses/{id}` | `Courses` | `bearer` |
 | `PATCH` | `/api/v1/courses/{id}` | `Courses` | `bearer` |
 | `DELETE` | `/api/v1/courses/{id}` | `Courses` | `bearer` |
@@ -334,6 +348,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/courses/{id}/lock` | `Courses` | `bearer` |
 | `GET` | `/api/v1/courses/{id}/prerequisites` | `Courses` | `bearer` |
 | `PUT` | `/api/v1/courses/{id}/prerequisites` | `Courses` | `bearer` |
+| `POST` | `/api/v1/courses/{id}/self-enrollment` | `Courses` | `bearer` |
 | `PATCH` | `/api/v1/courses/{id}/status` | `Courses` | `bearer` |
 | `GET` | `/api/v1/custom-roles` | `CustomRoles` | `bearer` |
 | `POST` | `/api/v1/custom-roles` | `CustomRoles` | `bearer` |
@@ -404,6 +419,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/health/ready` | `Health` | `public` |
 | `POST` | `/api/v1/internal/material-scans/{id}/result` | `MaterialMalwareScan` | `bearer` |
 | `GET` | `/api/v1/learner-dashboard` | `LearnerDashboard` | `bearer` |
+| `PUT` | `/api/v1/lesson-questions/{id}/answer` | `CourseFeedback` | `bearer` |
 | `GET` | `/api/v1/lessons` | `Lessons` | `bearer` |
 | `GET` | `/api/v1/lessons/board` | `Lessons` | `bearer` |
 | `GET` | `/api/v1/lessons/{id}` | `Lessons` | `bearer` |
@@ -447,6 +463,8 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/lessons/{lessonId}/longread/chapter-feedback` | `LongreadInteractions` | `bearer` |
 | `PUT` | `/api/v1/lessons/{lessonId}/longread/chapter-feedback` | `LongreadInteractions` | `bearer` |
 | `POST` | `/api/v1/lessons/{lessonId}/longread/interactions` | `LongreadInteractions` | `bearer` |
+| `GET` | `/api/v1/lessons/{lessonId}/questions` | `CourseFeedback` | `bearer` |
+| `POST` | `/api/v1/lessons/{lessonId}/questions` | `CourseFeedback` | `bearer` |
 | `GET` | `/api/v1/library-folders` | `LibraryFolders` | `bearer` |
 | `POST` | `/api/v1/library-folders` | `LibraryFolders` | `bearer` |
 | `POST` | `/api/v1/library-folders/bulk` | `LibraryFolders` | `bearer` |
@@ -581,6 +599,8 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/metrics` | `Metrics` | `bearer` |
 | `GET` | `/api/v1/notification-preferences` | `Escalation` | `bearer` |
 | `PUT` | `/api/v1/notification-preferences` | `Escalation` | `bearer` |
+| `GET` | `/api/v1/notification-texts` | `NotificationTexts` | `bearer` |
+| `PUT` | `/api/v1/notification-texts` | `NotificationTexts` | `bearer` |
 | `GET` | `/api/v1/notifications` | `Notifications` | `bearer` |
 | `PATCH` | `/api/v1/notifications/read-all` | `Notifications` | `bearer` |
 | `GET` | `/api/v1/notifications/unread-count` | `Notifications` | `bearer` |
