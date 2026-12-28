@@ -1,4 +1,10 @@
 {
+  "passwordExpiry": {
+    "soon": "您的密码将在 {{count}} 天后过期",
+    "today": "您的密码今天过期",
+    "change": "修改密码",
+    "close": "隐藏"
+  },
   "longreadLibraryAnalytics": {
     "title": "长文分析",
     "subtitle": "员工如何阅读长文：浏览量、读完率、停留位置。",

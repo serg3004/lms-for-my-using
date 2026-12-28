@@ -254,6 +254,19 @@ export class AuthService {
     return Date.now() - since > maxAgeDays * 24 * 60 * 60 * 1000;
   }
 
+  /** Stage 28.10: how many days the password of the signed-in person still lasts; null when the organization sets no term. */
+  async passwordExpiry(accessToken: string) {
+    const claims = await this.verifiedClaims(accessToken);
+    const user = await this.prisma.user.findFirst({
+      where: { id: claims.sub, organizationId: claims.organizationId, status: 'active', deletedAt: null },
+      select: { organizationId: true, passwordChangedAt: true, createdAt: true },
+    });
+    const { maxAgeDays } = await loadPasswordPolicy(this.prisma, claims.organizationId);
+    if (!user || !maxAgeDays) return { daysLeft: null };
+    const until = (user.passwordChangedAt ?? user.createdAt).getTime() + maxAgeDays * 24 * 60 * 60 * 1000;
+    return { daysLeft: Math.max(0, Math.ceil((until - Date.now()) / (24 * 60 * 60 * 1000))) };
+  }
+
   /** Stage 27.19: an organization may let people sign in only from listed addresses; checked before the account is looked up. */
   private async assertIpAllowed(organizationId: string, context: ClientContext | undefined) {
     const { allowedIpRanges } = await loadSecurityPolicy(this.prisma, organizationId);

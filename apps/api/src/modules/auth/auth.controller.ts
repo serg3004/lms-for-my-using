@@ -339,6 +339,13 @@ export class AuthController {
     return this.authService.changeOwnBadgePin(accessToken.token, badgePinSchema.parse(body).pin);
   }
 
+  /** Stage 28.10: for the warning «the password expires soon». */
+  @Get('password-expiry')
+  @AuthenticatedAccess()
+  passwordExpiry(@Req() request: AuthRequest) {
+    return this.authService.passwordExpiry(resolveAccessToken(request.headers).token);
+  }
+
   @Get('me')
   @AuthenticatedAccess()
   @UseInterceptors(RightChangesInterceptor)

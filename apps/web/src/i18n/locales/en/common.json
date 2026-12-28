@@ -1,4 +1,10 @@
 {
+  "passwordExpiry": {
+    "soon": "Days left before your password expires: {{count}}",
+    "today": "Your password expires today",
+    "change": "Change password",
+    "close": "Hide"
+  },
   "longreadLibraryAnalytics": {
     "title": "Longread analytics",
     "subtitle": "How employees read longreads: views, completion, where they stop.",
