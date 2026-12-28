@@ -771,10 +771,8 @@ export class AuthService {
     return this.openSession(user, context);
   }
 
-  /**
-   * Stage 28.10: a sign-in whose address was proved outside (Google). It passes the gates of a password sign-in: the lock and the
-   * second step; a password that has to be changed is changed first. The caller has already checked the address list.
-   */
+  // Stage 28.10: a sign-in whose address was proved outside (Google). It passes the lock and the second step of a password
+  // sign-in; a password that has to be changed is changed first. The caller has already checked the address list.
   async signInByProvedEmail(organizationId: string, email: string | null, context?: ClientContext): Promise<SessionResult | TwoFactorChallenge> {
     const found = email ? await this.prisma.user.findFirst({
       where: { organizationId, email: { equals: email, mode: 'insensitive' }, status: 'active', deletedAt: null, organization: { status: { not: 'archived' } } },
@@ -846,6 +844,7 @@ export class AuthService {
 
   async loginWithCode(challengeToken: string, code: string, context?: ClientContext) {
     const record = await this.challengePerson(challengeToken, 'verify');
+    await this.assertIpAllowed(record.organizationId, context);
     if (!(await this.twoFactor.verifyCode(record, code))) return this.twoFactorFailed(record, context);
     await this.lockout.clear(record.id);
     return this.openSession(await this.withRoles(record), context);
@@ -859,6 +858,7 @@ export class AuthService {
 
   async twoFactorSetupFinish(challengeToken: string, code: string, context?: ClientContext) {
     const record = await this.challengePerson(challengeToken, 'setup');
+    await this.assertIpAllowed(record.organizationId, context);
     const recoveryCodes = await this.twoFactor.confirmSetup(record, code);
     if (!recoveryCodes) return this.twoFactorFailed(record, context);
     await this.lockout.clear(record.id);

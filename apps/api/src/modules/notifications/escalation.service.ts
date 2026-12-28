@@ -1,11 +1,12 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
+import { loadCustomTexts } from '../../common/custom-texts.js';
 import { isMailConfigured, sendMail } from '../../common/mail/mailer.js';
 import { isTelegramConfigured, telegramGateway } from '../../common/telegram/telegram.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
-import { dateText, escalationSubject, escalationText, resolveMessageLocale } from './escalation-texts.js';
+import { dateText, escalationLetter } from './escalation-texts.js';
 import {
   DEFAULT_MATRIX,
   type EscalationChannel,
@@ -233,7 +234,7 @@ export class EscalationService {
     const row = matrix[channel === 'app' ? 'app' : channel === 'mail' ? 'mail' : 'tg'];
     if (row[column] === 0) return finish('skipped', 'channel_off');
 
-    const text = escalationText(recipient.locale, event, subject.data);
+    const letter = escalationLetter(await loadCustomTexts(this.prisma, organizationId), event, recipient.locale, subject.data);
     try {
       if (channel === 'app') {
         await this.prisma.notification.create({
@@ -241,12 +242,12 @@ export class EscalationService {
         });
       } else if (channel === 'mail') {
         if (!isMailConfigured()) return finish('failed', 'mail_not_configured');
-        await sendMail({ to: recipient.email, subject: escalationSubject[resolveMessageLocale(recipient.locale)], text });
+        await sendMail({ to: recipient.email, subject: letter.subject, text: letter.text });
       } else {
         if (!isTelegramConfigured()) return finish('failed', 'telegram_not_configured');
         const link = await this.prisma.userTelegramLink.findUnique({ where: { userId: recipientId }, select: { chatId: true } });
         if (!link) return finish('skipped', 'not_linked');
-        await telegramGateway.send(link.chatId, text);
+        await telegramGateway.send(link.chatId, letter.telegram);
       }
     } catch {
       return finish('failed', 'send_failed');

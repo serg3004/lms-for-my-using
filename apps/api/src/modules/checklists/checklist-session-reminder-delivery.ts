@@ -3,7 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { PrismaService } from '../../database/prisma.service.js';
 
-import { loadCustomTexts, textLang } from '../../common/custom-texts.js';
+import { loadCustomTexts, ownNotice } from '../../common/custom-texts.js';
 import { isMailConfigured, sendMail } from '../../common/mail/mailer.js';
 import { BrevoHttpError } from '../../common/mail/brevo.js';
 import { ResendHttpError } from '../../common/mail/resend.js';
@@ -96,7 +96,8 @@ export class ChecklistSessionReminderDelivery {
     });
     if (!current) return;
     if (isMailConfigured()) {
-      await this.email({ userId: message.recipientId, organizationId: message.organizationId }, { subject: `Сообщение по сессии «${message.checklistTitle}»`, text: message.message });
+      await this.email({ userId: message.recipientId, organizationId: message.organizationId },
+        { subject: `Сообщение по сессии «${message.checklistTitle}»`, text: message.message, type: 'checklist_session_message', values: { message: message.message, checklistTitle: message.checklistTitle } });
       return;
     }
     await this.post({ kind: 'participant_message', ...message }, 'participant message');
@@ -157,7 +158,7 @@ export class ChecklistSessionReminderDelivery {
     if (isMailConfigured()) {
       const text = observerDeactivatedText(recipient.locale);
       const frontend = (process.env['FRONTEND_URL'] ?? '').replace(/\/+$/, '');
-      await this.email({ userId: notification.userId, organizationId: message.organizationId }, { subject: text.title, text: `${text.message}\n${frontend}${link}` });
+      await this.email({ userId: notification.userId, organizationId: message.organizationId }, { subject: text.title, text: text.message, type: CHECKLIST_OBSERVER_DEACTIVATED_TYPE, link: `${frontend}${link}` });
       return;
     }
     await this.post({ kind: 'observer_deactivated', organizationId: message.organizationId, recipientId: notification.userId, link, locale: recipient.locale }, 'observer deactivated');
@@ -194,15 +195,16 @@ export class ChecklistSessionReminderDelivery {
   }
 
   /** Resolves the recipient inside the organization; a user without an address is skipped, never a failure. */
-  private async email({ userId, organizationId }: { userId: string; organizationId: string }, { subject, text, type, link }: { subject: string; text: string; type?: string; link?: string }): Promise<void> {
+  private async email({ userId, organizationId }: { userId: string; organizationId: string },
+    { subject, text, type, link, values }: { subject: string; text: string; type?: string; link?: string; values?: Record<string, unknown> }): Promise<void> {
     const user = await this.prisma.user.findFirst({ where: { id: userId, organizationId, deletedAt: null, status: 'active' }, select: { email: true, locale: true } });
     if (!user?.email) return;
     if (type && !(await wantsNotice(this.prisma, organizationId, userId, 'mail', type))) return;
     // Stage 28.10: the organization's own wording of this notice replaces the standard one.
-    const own = type ? (await loadCustomTexts(this.prisma, organizationId))[type]?.[textLang(user.locale)] : undefined;
-    const body = own?.body || text;
+    const own = type ? ownNotice(await loadCustomTexts(this.prisma, organizationId), type, user.locale, values) : {};
+    const body = own.body ?? text;
     try {
-      await sendMail({ to: user.email, subject: own?.title || subject, text: link ? `${body}\n${link}` : body });
+      await sendMail({ to: user.email, subject: own.title ?? subject, text: link ? `${body}\n${link}` : body });
     } catch (error) {
       const reason = classifyDeliveryFailure(error);
       checklistSessionReminderDeliveryErrors.inc({ reason });

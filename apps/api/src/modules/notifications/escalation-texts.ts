@@ -1,3 +1,4 @@
+import { ownNotice, type CustomTexts } from '../../common/custom-texts.js';
 import type { EscalationEvent } from './escalation.schemas.js';
 
 type MessageLocale = 'ru' | 'en' | 'kk' | 'zh';
@@ -40,10 +41,21 @@ const texts: Record<MessageLocale, Record<EscalationEvent, Make>> = {
   },
 };
 
-export function escalationText(locale: string | null | undefined, event: EscalationEvent, facts: EscalationFacts): string {
+function escalationText(locale: string | null | undefined, event: EscalationEvent, facts: EscalationFacts): string {
   return texts[resolveMessageLocale(locale)][event](facts);
 }
 
-export const escalationSubject: Record<MessageLocale, string> = {
+const escalationSubject: Record<MessageLocale, string> = {
   ru: 'Требуется внимание', en: 'Needs attention', kk: 'Назар аудару қажет', zh: '需要关注',
 };
+
+/** The letter and the Telegram message of an escalation: the organization's own wording where it wrote one. */
+export function escalationLetter(own: CustomTexts, event: EscalationEvent, locale: string | null | undefined, facts: EscalationFacts) {
+  const changed = ownNotice(own, `escalation_${event}`, locale, facts);
+  const text = changed.body ?? escalationText(locale, event, facts);
+  return {
+    subject: changed.title ?? escalationSubject[resolveMessageLocale(locale)],
+    text,
+    telegram: changed.title && changed.body ? `${changed.title}\n${text}` : text,
+  };
+}
