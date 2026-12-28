@@ -45,7 +45,7 @@ type SidebarProps = {
   onToggleAll: () => void;
   allOpen: boolean;
   onToggleCollapsed: () => void;
-  user?: { firstName: string; lastName?: string | null } | undefined;
+  user?: { firstName: string; lastName?: string | null; avatarColor?: number | null } | undefined;
   roleLabel: string;
   profileHref: string;
   /** The brand, the close button and the mobile actions stay with the layout; they are passed in. */
@@ -103,7 +103,7 @@ export function Sidebar(props: SidebarProps) {
         <SidebarCollapseToggle collapsed={collapsed} onToggle={props.onToggleCollapsed} />
         {props.user ? (
           <a className="admin-sidebar-user" href={props.profileHref}>
-            <Avatar decorative firstName={props.user.firstName} lastName={props.user.lastName ?? undefined} size="sm" />
+            <Avatar decorative firstName={props.user.firstName} lastName={props.user.lastName ?? undefined} size="sm" tone={props.user.avatarColor} />
             <div className="admin-sidebar-user__info">
               <div className="admin-sidebar-user__name">{name}</div>
               <div className="admin-sidebar-user__email">{props.roleLabel}</div>

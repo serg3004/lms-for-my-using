@@ -1,4 +1,26 @@
 {
+  "profilePage": {
+    "tab": {
+      "me": "个人资料",
+      "security": "安全",
+      "notifications": "通知",
+      "sessions": "会话"
+    },
+    "eyebrow": "账户",
+    "subtitle": "您的资料、语言、安全和通知。",
+    "lastName": "姓",
+    "firstName": "名",
+    "avatarColor": "头像颜色",
+    "colorN": "颜色 {{n}}",
+    "namesRequired": "请填写姓、名和邮箱。",
+    "emailTaken": "未保存：该邮箱已被使用，或资料已在别处修改。",
+    "summary": "账户信息",
+    "active": "启用中",
+    "since": "加入时间",
+    "rights": "已授权限",
+    "rightsOf": "{{count}} / {{total}}",
+    "passwordLeft": "当前密码还可使用 {{count}} 天。"
+  },
   "googleLogin": {
     "button": "使用 Google 登录",
     "title": "Google 登录",
@@ -6063,19 +6085,9 @@
   },
   "profile": {
     "title": "个人资料",
-    "subtitle": "个人信息和用户偏好设置。",
-    "identityTitle": "个人信息",
-    "name": "姓名",
-    "email": "电子邮箱",
+    "email": "邮箱",
     "position": "职位",
-    "notSpecified": "未指定",
-    "readonlyHint": "如需更改个人信息，请联系管理员。",
-    "preferencesTitle": "偏好设置",
     "language": "界面语言",
-    "save": "保存偏好设置",
-    "saving": "正在保存…",
-    "saved": "偏好设置已保存。",
-    "saveError": "无法保存偏好设置，请重试。",
     "loading": "正在加载个人资料…",
     "loadError": "无法加载个人资料。"
   },

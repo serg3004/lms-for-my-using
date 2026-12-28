@@ -55,6 +55,7 @@ const currentUserSelect = {
   timezone: true,
   mustChangePassword: true,
   uiPrefs: true,
+  avatarColor: true,
 } as const;
 
 const loginUserSelect = {
@@ -105,6 +106,7 @@ function signedInRecord(user: LoginUserRecord, mustChangePassword: boolean): Cur
     status: user.status,
     locale: user.locale,
     timezone: user.timezone,
+    avatarColor: user.avatarColor,
     mustChangePassword,
   };
 }
@@ -1239,7 +1241,7 @@ export class AuthService {
   async updatePreferences(userId: string, organizationId: string, input: UpdatePreferencesInput) {
     const user = await this.prisma.user.update({
       where: { id: userId, organizationId },
-      data: { ...(input.locale ? { locale: input.locale } : {}), ...(input.helper ? { uiPrefs: input.helper } : {}) },
+      data: { ...(input.locale ? { locale: input.locale } : {}), ...(input.helper ? { uiPrefs: input.helper } : {}), ...(input.avatarColor === undefined ? {} : { avatarColor: input.avatarColor }) },
       select: currentUserSelect,
     });
 

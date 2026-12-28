@@ -1,4 +1,26 @@
 {
+  "profilePage": {
+    "tab": {
+      "me": "Personal data",
+      "security": "Security",
+      "notifications": "Notifications",
+      "sessions": "Sessions"
+    },
+    "eyebrow": "Account",
+    "subtitle": "Your data, language, security and notifications.",
+    "lastName": "Last name",
+    "firstName": "First name",
+    "avatarColor": "Avatar colour",
+    "colorN": "Colour {{n}}",
+    "namesRequired": "Fill in the last name, first name and e-mail.",
+    "emailTaken": "The data was not saved: this e-mail is already used, or the profile was changed elsewhere.",
+    "summary": "About the account",
+    "active": "Active",
+    "since": "In the system since",
+    "rights": "Rights granted",
+    "rightsOf": "{{count}} of {{total}}",
+    "passwordLeft": "The present password works for another {{count}} days."
+  },
   "googleLogin": {
     "button": "Sign in with Google",
     "title": "Sign-in with Google",
@@ -6063,19 +6085,9 @@
   },
   "profile": {
     "title": "Profile",
-    "subtitle": "Personal details and user preferences.",
-    "identityTitle": "Personal details",
-    "name": "Name",
-    "email": "Email",
+    "email": "E-mail",
     "position": "Position",
-    "notSpecified": "Not specified",
-    "readonlyHint": "Contact an administrator to change your personal details.",
-    "preferencesTitle": "Preferences",
     "language": "Interface language",
-    "save": "Save preferences",
-    "saving": "Saving…",
-    "saved": "Preferences saved.",
-    "saveError": "Could not save preferences. Try again.",
     "loading": "Loading profile…",
     "loadError": "Could not load profile."
   },

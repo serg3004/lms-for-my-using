@@ -97,7 +97,7 @@ describe('OwnProfileCard (PR 496)', () => {
 
   it('does not send a photo of the wrong type or size', async () => {
     const view = await render();
-    const input = view.querySelector<HTMLInputElement>('#own-profile-photo')!;
+    const input = view.querySelector<HTMLInputElement>('input[type="file"]')!;
     const pick = async (file: File) => {
       Object.defineProperty(input, 'files', { configurable: true, value: [file] });
       await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); });

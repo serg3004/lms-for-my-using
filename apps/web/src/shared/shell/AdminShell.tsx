@@ -98,7 +98,7 @@ type AdminPageLayoutProps = {
   brandLabel: string;
   sidebarLabel: string;
   navItems: readonly AdminNavItem[];
-  currentUser?: { firstName: string; lastName?: string; email: string; organizationId?: string };
+  currentUser?: { firstName: string; lastName?: string; email: string; organizationId?: string; avatarColor?: number | null };
   /** Route used for active state and breadcrumbs; defaults to `window.location.pathname`. */
   currentPath?: string;
   /** The learner portal reuses this shell with its own menu, home, role name and kiosk rules. */
@@ -274,7 +274,7 @@ export function AdminPageLayout({ brandLabel, sidebarLabel, navItems, currentUse
           {currentUser && !portal?.kiosk ? (
             <>
               <button aria-haspopup="dialog" aria-label={`${t('account.title')}: ${fullName(currentUser)} ${roleLabel}`.trim()} className="shell-profile" onClick={() => setAccountOpen(true)} type="button">
-                <Avatar decorative firstName={currentUser.firstName} lastName={currentUser.lastName ?? undefined} size="sm" />
+                <Avatar decorative firstName={currentUser.firstName} lastName={currentUser.lastName ?? undefined} size="sm" tone={currentUser.avatarColor} />
                 <span className="shell-profile__text">
                   <span className="shell-profile__name">{fullName(currentUser)}</span>{' '}
                   <span className="shell-profile__role">{roleLabel}</span>
