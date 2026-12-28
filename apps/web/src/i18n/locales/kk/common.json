@@ -7273,8 +7273,19 @@
     "failed": "Лонгридпен алмасу сәтсіз аяқталды. Қайталап көріңіз."
   },
   "longreadTheme": {
+    "layout": "Макет",
+    "layouts": {
+      "classic": "Қалыпты",
+      "magazine": "Журнал",
+      "cards": "Карталар",
+      "focus": "Тар баған"
+    },
     "presetsLabel": "Лонгридтің дайын тақырыптары",
     "presets": {
+      "magazine": "Журнал",
+      "cards": "Карталар",
+      "focus": "Оқу",
+      "bold": "Айқын",
       "indigo": "Индиго",
       "blue": "Көк",
       "green": "Жасыл",
@@ -7296,6 +7307,14 @@
     "headingFont": "Тақырып қарпі",
     "bodyFont": "Мәтін қарпі",
     "fonts": {
+      "manrope": "Manrope",
+      "inter": "Inter",
+      "montserrat": "Montserrat",
+      "rubik": "Rubik",
+      "nunito": "Nunito",
+      "merriweather": "Merriweather",
+      "lora": "Lora",
+      "literata": "Literata",
       "system": "Жүйелік",
       "serif": "Сызықшалы (serif)",
       "rounded": "Домалақ",

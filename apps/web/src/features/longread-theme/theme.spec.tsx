@@ -5,6 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { accentReadable, chapterBackgroundReadable } from '@lms/shared/longread-theme';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { documentValid, editableBlock } from '../longread-editor/model.js';
+import { presetFontFiles } from './presetFonts.js';
 import { ACCENT_SWATCHES, BACKGROUND_SWATCHES, ChapterBackground, THEME_PRESETS, ThemePanel } from './ThemePanel.js';
 import { readBackground, readTheme, safeFontUrl, themeProps } from './model.js';
 import { TEMPLATE_IDS, buildTemplate, type TemplateTexts } from './templates.js';
@@ -74,6 +75,13 @@ describe('PR 557 theme panel', () => {
     await act(async () => warm.click());
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ accent: '#8D4B00', headingFont: { kind: 'preset', preset: 'serif' }, bodyFont: { kind: 'preset', preset: 'serif' } }));
   });
+  it('gives a whole style in one click: the layout, the shipped fonts and the colours', async () => {
+    const onChange = await open();
+    await act(async () => [...document.querySelectorAll('button')].find((button) => button.textContent === 'Яркая')!.click());
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ layout: 'magazine', headingFont: { kind: 'preset', preset: 'montserrat' }, bodyFont: { kind: 'preset', preset: 'rubik' }, pageBackground: '#FFF8EE' }));
+    for (const preset of ['montserrat', 'rubik', 'lora', 'literata', 'merriweather', 'manrope', 'inter', 'nunito'] as const) expect(presetFontFiles(preset)).toHaveLength(4);
+    expect(presetFontFiles('serif')).toHaveLength(0);
+  });
   it('applies a readable accent and refuses one that is too light, with a message', async () => {
     const onChange = await open();
     await type(hex('Акцентный цвет'), '#FFEB3B');
@@ -83,7 +91,7 @@ describe('PR 557 theme panel', () => {
   });
   it('asks to confirm the right to a custom font before the file can be chosen', async () => {
     await open();
-    const select = container.querySelectorAll('select')[0]!;
+    const select = [...container.querySelectorAll('select')].find((item) => item.querySelector('option[value=custom]'))!;
     await act(async () => { select.value = 'custom'; select.dispatchEvent(new Event('change', { bubbles: true })); });
     expect(container.querySelector('input[type=file]')).toBeNull(); expect(container.textContent).toContain('Сначала подтвердите право на шрифт');
     const rights = container.querySelector<HTMLInputElement>('.lr-theme__custom input[type=checkbox]')!;

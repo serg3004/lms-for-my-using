@@ -7273,8 +7273,19 @@
     "failed": "The longread exchange failed. Try again."
   },
   "longreadTheme": {
+    "layout": "Layout",
+    "layouts": {
+      "classic": "Classic",
+      "magazine": "Magazine",
+      "cards": "Cards",
+      "focus": "Narrow column"
+    },
     "presetsLabel": "Ready-made longread themes",
     "presets": {
+      "magazine": "Magazine",
+      "cards": "Cards",
+      "focus": "Reading",
+      "bold": "Bold",
       "indigo": "Indigo",
       "blue": "Blue",
       "green": "Green",
@@ -7296,6 +7307,14 @@
     "headingFont": "Heading font",
     "bodyFont": "Body font",
     "fonts": {
+      "manrope": "Manrope",
+      "inter": "Inter",
+      "montserrat": "Montserrat",
+      "rubik": "Rubik",
+      "nunito": "Nunito",
+      "merriweather": "Merriweather",
+      "lora": "Lora",
+      "literata": "Literata",
       "system": "System",
       "serif": "Serif",
       "rounded": "Rounded",

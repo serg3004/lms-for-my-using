@@ -1,4 +1,5 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import { loadPresetFont } from './presetFonts.js';
 import { useLongreadImageUrl } from '../longread-files/Media.js';
 import { readTheme, safeFontUrl } from './model.js';
 
@@ -16,6 +17,8 @@ function FontFace({ fileId, role }: { fileId: string; role: 'heading' | 'body' }
 /** Renders inside `LongreadMediaContext`. */
 export function ThemeFontFaces({ theme }: { theme: unknown }) {
   const parsed = readTheme(theme);
+  const heading = parsed?.headingFont.kind === 'preset' ? parsed.headingFont.preset : null, body = parsed?.bodyFont.kind === 'preset' ? parsed.bodyFont.preset : null;
+  useEffect(() => { for (const preset of [heading, body]) if (preset) loadPresetFont(preset); }, [heading, body]);
   if (!parsed) return null;
   return <>
     {parsed.headingFont.kind === 'custom' && <FontFace key={parsed.headingFont.fileId} fileId={parsed.headingFont.fileId} role="heading" />}

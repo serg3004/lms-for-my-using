@@ -7273,8 +7273,19 @@
     "failed": "长文交换失败，请重试。"
   },
   "longreadTheme": {
+    "layout": "版式",
+    "layouts": {
+      "classic": "经典",
+      "magazine": "杂志",
+      "cards": "卡片",
+      "focus": "窄栏"
+    },
     "presetsLabel": "长文阅读现成主题",
     "presets": {
+      "magazine": "杂志",
+      "cards": "卡片",
+      "focus": "阅读",
+      "bold": "鲜明",
       "indigo": "靛蓝",
       "blue": "蓝色",
       "green": "绿色",
@@ -7296,6 +7307,14 @@
     "headingFont": "标题字体",
     "bodyFont": "正文字体",
     "fonts": {
+      "manrope": "Manrope",
+      "inter": "Inter",
+      "montserrat": "Montserrat",
+      "rubik": "Rubik",
+      "nunito": "Nunito",
+      "merriweather": "Merriweather",
+      "lora": "Lora",
+      "literata": "Literata",
       "system": "系统字体",
       "serif": "衬线体",
       "rounded": "圆体",

@@ -312,3 +312,20 @@ test('an author takes an illustration and a picture of another longread from the
   await page.getByRole('button', { name: 'Иллюстрации', exact: true }).last().click();
   await page.screenshot({ path: 'test-results/library.png', fullPage: true });
 });
+
+test('a ready style lays out the longread and loads its own fonts', async ({ page }) => {
+  const server = longreadReaderServer();
+  for (const [layout, name] of [['magazine', 'style-magazine'], ['cards', 'style-cards'], ['focus', 'style-focus']] as const) {
+    server.draft.settings.theme = { accent: '#A84300', layout, headingFont: { kind: 'preset', preset: 'montserrat' }, bodyFont: { kind: 'preset', preset: 'literata' }, pageBackground: '#FFF8EE', textColor: '#2E2418', headingColor: '#7A4100' };
+    if (layout === 'magazine') await server.attach(page); else await page.reload();
+    await expect(page.locator(`.longread-reader.lr-layout-${layout}, .lr-layout-${layout}`).first()).toBeVisible();
+    await expect.poll(() => page.evaluate(() => [...document.fonts].filter((font) => font.status === 'loaded' && font.family.startsWith('lr-f-')).map((font) => font.family))).toContain('lr-f-literata');
+    const scan = await new AxeBuilder({ page }).include('.lr-chapter-body').withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(scan.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
+    await page.screenshot({ path: `test-results/${name}.png`, fullPage: true });
+  }
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.reload();
+  await expect(page.locator('.lr-chapter-body')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+});

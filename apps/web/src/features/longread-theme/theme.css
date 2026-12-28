@@ -24,3 +24,11 @@
   .lr-block-appearance[data-background] a{color:color-mix(in srgb,var(--color-primary),var(--color-text))}
   [data-theme=contrast] .lr-block-appearance{--lr-block-contrast:transparent}
 }
+/* The layouts of a whole longread; «classic» is the plain page. */
+@layer features {
+  .lr-layout-magazine h2[data-reader-heading]{font-size:clamp(1.6rem,5cqi,2.4rem);line-height:1.15;border-block-end:3px solid var(--color-primary);padding-block-end:8px}
+  .lr-layout-magazine .lr-chapter-body>p:first-of-type{font-size:1.2em;line-height:1.6}
+  .lr-layout-cards .lr-chapter-body>:not(:is(h2,h3,h4,hr,style),:has(>[data-reader-heading])){border:1px solid var(--color-border);border-radius:16px;padding:16px!important;margin-block:12px;box-shadow:0 2px 10px rgb(15 23 42/.08)}
+  .lr-layout-focus .lr-chapter-body{max-inline-size:68ch;margin-inline:auto;font-size:1.1rem;line-height:1.8}
+  .lr-layout-focus :is([data-chapter-title],[data-reader-heading]){text-align:center}
+}
