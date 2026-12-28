@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { NavIcon, type NavIconName } from '../../shared/navIcons.js';
+import { openSearch, usePageActions, type PageAction } from '../../shared/shell/pageActions.js';
+import { ShellIcon } from '../../shared/shell/ShellIcon.js';
 import './studio.css';
 
 type StudioKind = 'longread' | 'checklist' | 'test';
@@ -29,12 +31,22 @@ export type StudioFrameProps = {
   title: ReactNode;
   status?: ReactNode;
   actions: ReactNode;
+  /** What else the editor offers in «Search actions», next to the libraries and the modes. */
+  commands?: PageAction[];
 };
 
 /** The head shared by the three editors of the studio: the way back, the kind of material and the modes. */
-export function StudioFrame({ kind, switchable, back, name, headActions, tools, run, results, title, status, actions }: StudioFrameProps) {
+export function StudioFrame({ kind, switchable, back, name, headActions, tools, run, results, title, status, actions, commands = [] }: StudioFrameProps) {
   const { t } = useTranslation();
   const current = kinds.find((item) => item.kind === kind)!;
+  const navigate = useNavigate();
+  usePageActions([
+    ...commands,
+    ...(run && !run.disabled && !run.active ? [{ key: 'run', label: t(`studio.view.${current.run}`), run: run.onOpen }] : []),
+    ...(run?.active && run.onEdit ? [{ key: 'edit', label: t('studio.view.edit'), run: run.onEdit }] : []),
+    ...(results ? [{ key: 'results', label: t('studio.view.results'), run: () => navigate(results) }] : []),
+    ...(switchable ? kinds.filter((item) => item.kind !== kind).map((item) => ({ key: item.kind, label: `${t('studio.open')}: ${t(`shell.entry.${item.kind}`)}`, run: () => navigate(item.href) })) : []),
+  ]);
   return <header className="studio">
     <div className="studio-head">
       {back}
@@ -48,7 +60,7 @@ export function StudioFrame({ kind, switchable, back, name, headActions, tools, 
           <NavIcon name={item.icon} /><span>{t(`shell.entry.${item.kind}`)}</span>
         </Link>)}
       </nav>}
-      {tools && <div className="studio-tools">{tools}</div>}
+      <div className="studio-tools">{tools}<button className="studio-search" type="button" aria-keyshortcuts="Control+K" onClick={openSearch}><ShellIcon name="search" /><span>{t('studio.search')}</span><kbd aria-hidden="true">Ctrl K</kbd></button></div>
     </div>
     <div className="studio-sub">
       <div className="studio-views" role="group" aria-label={t('studio.viewLabel')}>

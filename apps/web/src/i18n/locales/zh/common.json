@@ -25,6 +25,9 @@
     "guest": "通过链接"
   },
   "studio": {
+    "search": "搜索操作",
+    "open": "打开",
+    "add": "添加",
     "addItem": "添加条目",
     "item": "条目",
     "itemPhoto": "需拍照的条目",

@@ -25,6 +25,9 @@
     "guest": "by link"
   },
   "studio": {
+    "search": "Search actions",
+    "open": "Open",
+    "add": "Add",
     "addItem": "Add an item",
     "item": "Item",
     "itemPhoto": "Item with a photo",

@@ -40,7 +40,11 @@ export function LongreadStudioHead({ info, onInfo, base, back, title, target, ca
       .then((renamed) => { onInfo((value) => value && { ...value, title: renamed.title }); setName(renamed.title); })
       .catch(() => setNameError(true));
   }
-  return <StudioFrame kind="longread" switchable={base === '/admin'} name={info ? name : title}
+  const commands = [
+    ...(editor.canUndo ? [{ key: 'undo', label: t('longread.undo'), run: editor.undo }] : []),
+    ...(editor.canRedo ? [{ key: 'redo', label: t('longread.redo'), run: editor.redo }] : []),
+  ];
+  return <StudioFrame kind="longread" switchable={base === '/admin'} name={info ? name : title} commands={commands}
     back={<Link className="admin-btn admin-btn--secondary" to={info ? `${base}/longreads` : back}>← {t(info ? 'studio.toList' : 'longread.back')}</Link>}
     headActions={info && <>
       <StudioCoverButton type="longread" id={info.id} name={info.title} />

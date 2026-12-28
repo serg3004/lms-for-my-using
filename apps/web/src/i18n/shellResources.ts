@@ -10,7 +10,7 @@ const en = {
   role: { owner: 'Account owner' },
   search: {
     title: 'Search everything', placeholder: 'Pages, courses, people, actions', open: 'Open search', empty: 'Nothing found', hint: 'Type a name or choose an action',
-    pages: 'Pages', actions: 'Actions', courses: 'Courses', people: 'People', loading: 'Searching...', close: 'Close',
+    page: 'On this screen', pages: 'Pages', actions: 'Actions', courses: 'Courses', people: 'People', loading: 'Searching...', close: 'Close',
     actionCourse: 'Create a course', actionAssign: 'Assign a course', actionUser: 'Add a user', actionImport: 'Import users', actionReport: 'Open a report', actionKeys: 'Hotkeys', actionTour: 'Tour of the platform',
   },
   keys: { title: 'Hotkeys', search: 'Search and quick actions', help: 'This window', close: 'Close a window or a menu', tab: 'Go to the next element', ok: 'Got it' },
@@ -47,7 +47,7 @@ const ru = {
   role: { owner: 'Владелец аккаунта' },
   search: {
     title: 'Поиск по всему', placeholder: 'Страницы, курсы, люди, действия', open: 'Открыть поиск', empty: 'Ничего не найдено', hint: 'Введите название или выберите действие',
-    pages: 'Страницы', actions: 'Действия', courses: 'Курсы', people: 'Люди', loading: 'Ищу...', close: 'Закрыть',
+    page: 'На этом экране', pages: 'Страницы', actions: 'Действия', courses: 'Курсы', people: 'Люди', loading: 'Ищу...', close: 'Закрыть',
     actionCourse: 'Создать курс', actionAssign: 'Назначить курс', actionUser: 'Добавить пользователя', actionImport: 'Импортировать пользователей', actionReport: 'Открыть отчёт', actionKeys: 'Горячие клавиши', actionTour: 'Тур по платформе',
   },
   keys: { title: 'Горячие клавиши', search: 'Поиск и быстрые действия', help: 'Это окно', close: 'Закрыть окно или меню', tab: 'Перейти к следующему элементу', ok: 'Понятно' },
@@ -84,7 +84,7 @@ const kk = {
   role: { owner: 'Аккаунт иесі' },
   search: {
     title: 'Барлығынан іздеу', placeholder: 'Беттер, курстар, адамдар, әрекеттер', open: 'Іздеуді ашу', empty: 'Ештеңе табылмады', hint: 'Атауды теріңіз немесе әрекетті таңдаңыз',
-    pages: 'Беттер', actions: 'Әрекеттер', courses: 'Курстар', people: 'Адамдар', loading: 'Ізделуде...', close: 'Жабу',
+    page: 'Осы экранда', pages: 'Беттер', actions: 'Әрекеттер', courses: 'Курстар', people: 'Адамдар', loading: 'Ізделуде...', close: 'Жабу',
     actionCourse: 'Курс жасау', actionAssign: 'Курсты тағайындау', actionUser: 'Пайдаланушы қосу', actionImport: 'Пайдаланушыларды импорттау', actionReport: 'Есепті ашу', actionKeys: 'Жылдам пернелер', actionTour: 'Платформа бойынша тур',
   },
   keys: { title: 'Жылдам пернелер', search: 'Іздеу және жылдам әрекеттер', help: 'Осы терезе', close: 'Терезені немесе мәзірді жабу', tab: 'Келесі элементке өту', ok: 'Түсінікті' },
@@ -121,7 +121,7 @@ const zh = {
   role: { owner: '账户所有者' },
   search: {
     title: '全局搜索', placeholder: '页面、课程、人员、操作', open: '打开搜索', empty: '未找到任何内容', hint: '输入名称或选择一个操作',
-    pages: '页面', actions: '操作', courses: '课程', people: '人员', loading: '搜索中...', close: '关闭',
+    page: '本页面', pages: '页面', actions: '操作', courses: '课程', people: '人员', loading: '搜索中...', close: '关闭',
     actionCourse: '创建课程', actionAssign: '分配课程', actionUser: '添加用户', actionImport: '导入用户', actionReport: '打开报告', actionKeys: '快捷键', actionTour: '平台导览',
   },
   keys: { title: '快捷键', search: '搜索和快捷操作', help: '此窗口', close: '关闭窗口或菜单', tab: '跳到下一个元素', ok: '明白了' },
