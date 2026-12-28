@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { NavIcon, type NavIconName } from '../../shared/navIcons.js';
 import { openSearch, usePageActions, type PageAction } from '../../shared/shell/pageActions.js';
 import { ShellIcon } from '../../shared/shell/ShellIcon.js';
+import { EmojiButton } from './EmojiButton.js';
 import './studio.css';
 
 type StudioKind = 'longread' | 'checklist' | 'test';
@@ -70,7 +71,7 @@ export function StudioFrame({ kind, switchable, back, name, headActions, tools, 
       </div>
       <div className="studio-title">{title}</div>
       {status}
-      <div className="studio-actions">{actions}</div>
+      <div className="studio-actions">{!run?.active && <EmojiButton />}{actions}</div>
     </div>
   </header>;
 }

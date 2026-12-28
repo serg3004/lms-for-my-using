@@ -25,6 +25,16 @@
     "guest": "通过链接"
   },
   "studio": {
+    "emoji": {
+      "open": "表情",
+      "title": "表情",
+      "faces": "笑脸",
+      "gestures": "手势",
+      "work": "工作",
+      "world": "生活",
+      "copied": "已复制 {{sign}}，请粘贴到需要的位置",
+      "noField": "请先点击文本，再选择表情"
+    },
     "search": "搜索操作",
     "open": "打开",
     "add": "添加",

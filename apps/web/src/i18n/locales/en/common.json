@@ -25,6 +25,16 @@
     "guest": "by link"
   },
   "studio": {
+    "emoji": {
+      "open": "Emoji",
+      "title": "Emoji",
+      "faces": "Faces",
+      "gestures": "Gestures",
+      "work": "Work",
+      "world": "World",
+      "copied": "{{sign}} copied, paste it where you need it",
+      "noField": "Click into a text, then choose an emoji"
+    },
     "search": "Search actions",
     "open": "Open",
     "add": "Add",
