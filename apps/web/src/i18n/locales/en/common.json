@@ -1,5 +1,13 @@
 {
   "liveCheck": {
+    "modeLabel": "How the items are shown",
+    "mode": {
+      "list": "List",
+      "cards": "Cards"
+    },
+    "card": "Card {{number}} of {{total}}",
+    "back": "Back",
+    "next": "Next",
     "waiting": "Your check of this list is sent and waits for review. You can start a new one after that.",
     "requiredLeft": "Answer every required item (marked with a star).",
     "title": "Check session",

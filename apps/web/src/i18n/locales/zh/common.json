@@ -1,5 +1,13 @@
 {
   "liveCheck": {
+    "modeLabel": "条目显示方式",
+    "mode": {
+      "list": "列表",
+      "cards": "卡片"
+    },
+    "card": "第 {{number}} 张，共 {{total}} 张",
+    "back": "上一步",
+    "next": "下一步",
     "waiting": "您对该检查表的检查已提交，正在等待审核。审核后可开始新的检查。",
     "requiredLeft": "请回答所有必填项（带星号）。",
     "title": "检查会话",
