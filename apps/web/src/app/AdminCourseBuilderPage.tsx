@@ -308,7 +308,7 @@ export function AdminCourseBuilderPage() {
             </form>
           </Card>
 
-          <CourseConditions courseId={course.id} strictOrder={course.strictOrder ?? false} certValidMonths={course.certValidMonths ?? null} />
+          <CourseConditions courseId={course.id} strictOrder={course.strictOrder ?? false} certValidMonths={course.certValidMonths ?? null} selfEnrollment={course.selfEnrollmentEnabled ?? false} />
 
           <Card>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>

@@ -249,6 +249,8 @@ export const permissionRouteMap: Readonly<Record<string, readonly PermissionActi
   'CoursesController.addInstructor': ['course.edit'],
   'CoursesController.createCourse': ['course.edit'],
   'CoursesController.deleteCourse': ['course.edit'],
+  'CoursesController.enrollSelf': ['course.read'],
+  'CoursesController.selfEnrollmentCatalog': ['course.read'],
   'CoursesController.getCourse': ['course.read'],
   'CoursesController.getCourseCompletion': ['course.read'],
   'CoursesController.getLockState': ['course.read'],

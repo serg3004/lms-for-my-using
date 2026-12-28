@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, Param, ParseUUIDPipe, Patch, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 
 import { folderFilterOf } from '../../common/folder-filter.schema.js';
 import { paginationQuerySchema } from '../../common/pagination.schema.js';
@@ -9,7 +9,7 @@ import { OrganizationScopeGuard } from '../auth/public.js';
 import { isLearnerOnly, isOrgWideGrant, Roles, rolePolicies } from '../auth/public.js';
 import { RolesGuard } from '../auth/public.js';
 import { CourseAccessPolicy } from '../course-access/public.js';
-import { ObjectAccessList, ObjectAccessListInterceptor } from '../object-access/public.js';
+import { ObjectAccessGuard, ObjectAccessList, ObjectAccessListInterceptor, ObjectAccessScope } from '../object-access/public.js';
 import {
   assignCourseInstructorSchema,
   createCourseSchema,
@@ -21,6 +21,7 @@ import {
 } from './courses.schemas.js';
 import { CoursePrerequisitesService } from '../course-prerequisites/public.js';
 import { CourseAssignmentStatsService } from './course-assignment-stats.service.js';
+import { CourseEnrollmentService } from './course-enrollment.service.js';
 import { CoursesService } from './courses.service.js';
 import { Undoable } from '../undo/public.js';
 
@@ -32,6 +33,7 @@ export class CoursesController {
     private readonly courseAccess: CourseAccessPolicy,
     private readonly prerequisites: CoursePrerequisitesService,
     private readonly assignmentStats: CourseAssignmentStatsService,
+    private readonly enrollment: CourseEnrollmentService,
   ) {}
 
   @Get()
@@ -56,6 +58,24 @@ export class CoursesController {
     const user = request.currentUser!;
     const instructorId = this.courseAccess.isInstructorScoped(user) ? user.id : undefined;
     return this.coursesService.listCourseSummaries(user.organizationId, page, pageSize, instructorId);
+  }
+
+  // Stage 28.10: declared before `:id` so the word is never read as an id.
+  @Get('self-enrollment')
+  @Header('Cache-Control', 'private, no-store')
+  @Roles(...rolePolicies.coursesRead)
+  @UseInterceptors(ObjectAccessListInterceptor)
+  @ObjectAccessList('course')
+  selfEnrollmentCatalog(@Req() request: AuthenticatedRequest) {
+    return this.enrollment.catalog(request.currentUser!);
+  }
+
+  @Post(':id/self-enrollment')
+  @Roles(...rolePolicies.coursesRead)
+  @UseGuards(ObjectAccessGuard)
+  @ObjectAccessScope('course', 'id', 'open')
+  enrollSelf(@Param('id', ParseUUIDPipe) courseId: string, @Req() request: AuthenticatedRequest) {
+    return this.enrollment.enroll(courseId, request.currentUser!);
   }
 
   @Get(':id')

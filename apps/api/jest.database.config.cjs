@@ -119,6 +119,7 @@ module.exports = {
     '<rootDir>/src/integration/org-insights.database.spec.ts',
     '<rootDir>/src/integration/org-workspace.database.spec.ts',
     '<rootDir>/src/integration/org-people-placement.database.spec.ts',
+    '<rootDir>/src/integration/self-enrollment.database.spec.ts',
   ],
   testPathIgnorePatterns: [],
   testTimeout: 60_000,

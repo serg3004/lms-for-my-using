@@ -91,7 +91,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** What the person sees: the stored status plus «in progress» (the learner has started) and «overdue» (open and past the date). */
 export type AssignmentLook = 'assigned' | 'progress' | 'done' | 'overdue' | 'cancelled';
 export const ASSIGNMENT_LOOKS: AssignmentLook[] = ['assigned', 'progress', 'done', 'overdue', 'cancelled'];
-export const ASSIGNMENT_SOURCES = ['manual', 'rule', 'recert', 'competency'] as const;
+export const ASSIGNMENT_SOURCES = ['manual', 'rule', 'recert', 'competency', 'self'] as const;
 
 export type AssignmentFilters = {
   query: string;

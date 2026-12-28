@@ -1,18 +1,19 @@
 import { useTranslation } from 'react-i18next';
 
 import { AdminPageHeader } from '../shared/adminPage.js';
+import { OpenCourses } from '../features/self-enrollment/OpenCourses.js';
 import { CourseCard, GRID } from '../shared/portalUi.js';
 import { renderLoadGate } from '../shared/listPage.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
-import { loadPortalCourses, type PortalCourseStatus } from './portalCourses.js';
+import { loadPortalShelf, type PortalCourseStatus } from './portalCourses.js';
 import { useUrlState } from '../shared/urlState.js';
 
 type StatusFilter = 'all' | PortalCourseStatus;
 
 export function LearnerCoursesPage() {
   const { t } = useTranslation();
-  const { state: loadState } = useAsyncData(
-    () => loadPortalCourses(),
+  const { state: loadState, refresh } = useAsyncData(
+    () => loadPortalShelf(),
     [t],
     { unauthenticated: t('courses.sessionExpired'), error: t('portal.courses.loadError') },
   );
@@ -22,7 +23,7 @@ export function LearnerCoursesPage() {
     return renderLoadGate(loadState, t, { title: t('portal.courses.title'), loadingMessage: t('portal.courses.loading'), frame: 'plain' });
   }
 
-  const courses = loadState.data;
+  const { mine: courses, open } = loadState.data;
   const shown = courses.filter((course) => statusFilter === 'all' || course.status === statusFilter);
 
   return (
@@ -49,6 +50,7 @@ export function LearnerCoursesPage() {
       ) : (
         <div style={GRID}>{shown.map((course) => <CourseCard course={course} key={course.id} />)}</div>
       )}
+      <OpenCourses courses={open} onEnrolled={refresh} />
     </>
   );
 }

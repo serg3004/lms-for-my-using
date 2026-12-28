@@ -1,4 +1,13 @@
 {
+  "portal": {
+    "enroll": {
+      "title": "可报名课程",
+      "hint": "您可以自行报名学习的课程。",
+      "action": "报名",
+      "lessons": "课时数：{{total}}",
+      "error": "报名失败，请刷新页面后重试。"
+    }
+  },
   "certCheck": {
     "status": {
       "valid": "证书真实有效",
@@ -1362,6 +1371,7 @@
       "searchPlaceholder": "学员或课程",
       "showList": "显示列表",
       "source": {
+        "self": "自行报名",
         "manual": "手动",
         "rule": "规则",
         "recert": "续证",
@@ -1667,6 +1677,7 @@
       }
     },
     "courseConditions": {
+      "selfEnrollment": "学员可以自行报名",
       "title": "条件",
       "prerequisites": "需先完成这些课程",
       "noOthers": "暂无其他课程。",

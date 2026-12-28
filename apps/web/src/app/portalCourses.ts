@@ -1,5 +1,5 @@
 import { listAssignments } from '../shared/api/assignments.js';
-import { getCourseCompletion, listCourses } from '../shared/api/courses.js';
+import { getCourseCompletion, listCourses, listSelfEnrollment, type EnrollableCourse } from '../shared/api/courses.js';
 import type { CourseCompletion, CourseSummary } from '../shared/api/types.js';
 
 type CourseWithProgress = CourseSummary & {
@@ -46,10 +46,19 @@ function courseStatus(isCompleted: boolean, dueAt: string | null, now = Date.now
 
 /** The courses of the signed-in person with their progress and the nearest due date of an assignment to them. */
 export async function loadPortalCourses(): Promise<PortalCourse[]> {
-  const [courses, assignments] = await Promise.all([
+  return (await loadPortalShelf()).mine;
+}
+
+/** The person's courses, and apart from them those they may enroll into themselves (stage 28.10). */
+export async function loadPortalShelf(): Promise<{ mine: PortalCourse[]; open: EnrollableCourse[] }> {
+  const [listed, assignments, offered] = await Promise.all([
     listCourses({ page: 1, pageSize: 100 }),
     listAssignments({ page: 1, pageSize: 100 }).catch(() => ({ items: [] })),
+    listSelfEnrollment().catch(() => []),
   ]);
+  const open = Array.isArray(offered) ? offered : [];
+  const openIds = new Set(open.map((course) => course.id));
+  const courses = { items: listed.items.filter((course) => !openIds.has(course.id)) };
   const completions = await Promise.all(courses.items.map((course) => getCourseCompletion(course.id).catch(() => EMPTY)));
   const dueByCourse = new Map<string, string>();
   for (const assignment of assignments.items) {
@@ -57,7 +66,7 @@ export async function loadPortalCourses(): Promise<PortalCourse[]> {
     const known = dueByCourse.get(assignment.courseId);
     if (!known || assignment.dueAt < known) dueByCourse.set(assignment.courseId, assignment.dueAt);
   }
-  return mergeCourseProgress(courses.items, completions).map((course, index) => {
+  const mine = mergeCourseProgress(courses.items, completions).map((course, index): PortalCourse => {
     const completion = course;
     const dueAt = dueByCourse.get(course.id) ?? null;
     return {
@@ -73,6 +82,7 @@ export async function loadPortalCourses(): Promise<PortalCourse[]> {
       colorIndex: index,
     };
   });
+  return { mine, open };
 }
 
 /** The course to continue: not completed, furthest along; an overdue one wins a tie. */

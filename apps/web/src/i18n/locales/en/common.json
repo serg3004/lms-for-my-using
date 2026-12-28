@@ -1,4 +1,13 @@
 {
+  "portal": {
+    "enroll": {
+      "title": "Open for enrollment",
+      "hint": "Courses you can take up on your own.",
+      "action": "Enroll",
+      "lessons": "Lessons: {{total}}",
+      "error": "Unable to enroll. Refresh the page and try again."
+    }
+  },
   "certCheck": {
     "status": {
       "valid": "The certificate is real and valid",
@@ -1362,6 +1371,7 @@
       "searchPlaceholder": "Learner or course",
       "showList": "Show list",
       "source": {
+        "self": "Self-enrollment",
         "manual": "Manual",
         "rule": "Rule",
         "recert": "Renewal",
@@ -1667,6 +1677,7 @@
       }
     },
     "courseConditions": {
+      "selfEnrollment": "Learners can enroll themselves",
       "title": "Conditions",
       "prerequisites": "Pass these courses first",
       "noOthers": "There are no other courses yet.",

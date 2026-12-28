@@ -93,6 +93,7 @@ export type CourseSummary = {
   coverIcon?: string | null; coverUpdatedAt?: string | null; // Stage 28.4: coverUpdatedAt is when the course's own picture was set (null: none)
   strictOrder?: boolean;
   certValidMonths?: number | null;
+  selfEnrollmentEnabled?: boolean;
   createdAt: string;
   updatedAt: string;
   _count?: { lessons: number };

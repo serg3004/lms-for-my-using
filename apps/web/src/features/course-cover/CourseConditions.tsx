@@ -5,19 +5,20 @@ import { listCoursePrerequisites, listCourses, setCoursePrerequisites, updateCou
 import { ApiClientError } from '../../shared/apiClient.js';
 import { Button, Card } from '../../shared/ui.js';
 
-type Props = { courseId: string; strictOrder: boolean; certValidMonths: number | null };
+type Props = { courseId: string; strictOrder: boolean; certValidMonths: number | null; selfEnrollment: boolean };
 type Save = { status: 'idle' } | { status: 'saving' } | { status: 'saved' } | { status: 'error'; message: string };
 
-/** Stage 27.6: the conditions of a course: courses to pass first, the strict order of lessons, how long a certificate stays valid. */
-export function CourseConditions({ courseId, strictOrder, certValidMonths }: Props) {
+/** Stage 27.6: the conditions of a course: courses to pass first, the strict order of lessons, how long a certificate stays valid; stage 28.10: self-enrollment. */
+export function CourseConditions({ courseId, strictOrder, certValidMonths, selfEnrollment }: Props) {
   const { t } = useTranslation();
   const [strict, setStrict] = useState(strictOrder);
+  const [selfEnroll, setSelfEnroll] = useState(selfEnrollment);
   const [months, setMonths] = useState(certValidMonths ? String(certValidMonths) : '');
   const [chosen, setChosen] = useState<Set<string>>(new Set());
   const [options, setOptions] = useState<RequiredCourse[]>([]);
   const [save, setSave] = useState<Save>({ status: 'idle' });
 
-  useEffect(() => { setStrict(strictOrder); setMonths(certValidMonths ? String(certValidMonths) : ''); }, [strictOrder, certValidMonths]);
+  useEffect(() => { setStrict(strictOrder); setMonths(certValidMonths ? String(certValidMonths) : ''); setSelfEnroll(selfEnrollment); }, [strictOrder, certValidMonths, selfEnrollment]);
   useEffect(() => {
     let live = true;
     Promise.all([listCoursePrerequisites(courseId), listCourses({ pageSize: 100 })]).then(([required, all]) => {
@@ -36,7 +37,7 @@ export function CourseConditions({ courseId, strictOrder, certValidMonths }: Pro
     if (monthsInvalid) return;
     setSave({ status: 'saving' });
     try {
-      await updateCourse(courseId, { strictOrder: strict, certValidMonths: monthsValue });
+      await updateCourse(courseId, { strictOrder: strict, certValidMonths: monthsValue, selfEnrollmentEnabled: selfEnroll });
       await setCoursePrerequisites(courseId, [...chosen]);
       setSave({ status: 'saved' });
     } catch (error) {
@@ -60,6 +61,10 @@ export function CourseConditions({ courseId, strictOrder, certValidMonths }: Pro
       <label style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '0 0 12px' }}>
         <input type="checkbox" checked={strict} onChange={(event) => setStrict(event.target.checked)} />
         <span>{t('admin.courseConditions.strict', 'Lessons open one after another')}</span>
+      </label>
+      <label style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '0 0 12px' }}>
+        <input type="checkbox" checked={selfEnroll} onChange={(event) => setSelfEnroll(event.target.checked)} />
+        <span>{t('admin.courseConditions.selfEnrollment', 'Learners can enroll themselves')}</span>
       </label>
       <label style={{ display: 'grid', gap: 4, margin: '0 0 12px' }}>
         <span>{t('admin.courseConditions.months', 'Certificate is valid for, months')}</span>
