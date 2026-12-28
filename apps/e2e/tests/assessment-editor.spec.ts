@@ -91,7 +91,7 @@ test('creates, reorders, previews and publishes a test without exposing saved dr
       await expect(page.locator('.learner-quiz__result-score')).toContainText('100%');
       await expect(page.locator('.learner-quiz__breakdown iframe[title="Видео к первому вопросу"]')).toBeVisible();
       await page.setViewportSize({ width: 1280, height: 900 });
-      await page.getByRole('button', { name: 'Предпросмотр с начала' }).click();
+      await page.getByRole('button', { name: 'Прохождение', exact: true }).click();
       await page.getByRole('button', { name: 'Начать тест', exact: true }).click();
       await expect(page.getByRole('heading', { name: 'Второй вопрос' })).toBeVisible();
       await page.getByRole('button', { name: 'Опубликовать', exact: true }).click();
@@ -144,8 +144,7 @@ test('creates, reorders, previews and publishes a test without exposing saved dr
       const scan = await new AxeBuilder({ page }).include('main').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       expect(scan.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
 
-      await page.getByRole('main').getByRole('button', { name: 'Ещё', exact: true }).click();
-      await page.getByRole('menuitem', { name: 'Вернуть в черновики' }).click();
+      await page.getByRole('button', { name: 'В черновик', exact: true }).click();
       await page.getByRole('button', { name: 'Подтвердить изменения', exact: true }).click();
       await expect(page.getByText('Черновик', { exact: true })).toBeVisible();
       expect(await json(request.get(endpoint, { headers }))).toMatchObject({ status: 'draft' });

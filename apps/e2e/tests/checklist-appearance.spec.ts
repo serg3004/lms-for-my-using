@@ -28,7 +28,7 @@ test('author sets a block with its button, sees it change at once, saves, and th
   await page.keyboard.press('Escape');
   await expect(settings(page)).toHaveCount(0);
   await expect(row.getByRole('button', { name: /^Оформление блока:/ })).toBeFocused();
-  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
+  await page.getByRole('button', { name: 'Выполнение', exact: true }).click();
   const preview = page.getByRole('dialog', { name: sheet.title as string });
   await expect(preview.getByRole('radiogroup').first().locator('xpath=..')).toHaveCSS('background-color', 'rgb(255, 247, 204)');
   await expect(preview.getByRole('heading', { level: 2 }).locator('xpath=ancestor::div[contains(@style,"border-radius")][1]')).toHaveCSS('border-top-left-radius', '20px');
@@ -71,7 +71,7 @@ test('PR 440: the gear lies in the corner of the block and is neutral, and the w
   const panelBox = await panel.boundingBox(), after = await builder.boundingBox();
   expect(after!.x).toBe(before!.x);
   // The sheet (including the page header and the tabs) ends left of the window; "Save" stays reachable.
-  for (const target of [page.getByRole('tab').first(), page.getByRole('button', { name: 'Предпросмотр', exact: true })]) {
+  for (const target of [page.getByRole('tab').first(), page.getByRole('button', { name: 'Выполнение', exact: true })]) {
     const rect = await target.boundingBox();
     expect(rect!.x + rect!.width).toBeLessThanOrEqual(panelBox!.x);
   }
@@ -147,7 +147,7 @@ test('PR 442: the feedback section has its own button, a set colours it, and the
   await expect.poll(() => (saved()?.appearance as { blocks?: Record<string, { background?: string }> } | undefined)?.blocks?.feedback?.background).toBe('#FFF7CC');
   await page.keyboard.press('Escape');
   await expect(section.getByRole('button', { name: 'Оформление блока: Обратная связь', exact: true })).toBeFocused();
-  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
+  await page.getByRole('button', { name: 'Выполнение', exact: true }).click();
   const preview = page.getByRole('dialog', { name: sheet.title as string });
   await expect(preview.locator('section:has(h3)').last().locator('xpath=..')).toHaveCSS('background-color', 'rgb(255, 247, 204)');
 });

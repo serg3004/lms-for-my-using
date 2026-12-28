@@ -6,7 +6,7 @@ export async function openResultEditor(page: Page, locale = 'ru') {
   return openNumberingEditor(page, locale);
 }
 export async function finishResultPreview(page: Page) {
-  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
+  await page.getByRole('button', { name: 'Выполнение', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: '5S — рабочее место', exact: true });
   const result = dialog.getByTestId('preview-finish-result');
   await expect(result).toHaveCount(0);

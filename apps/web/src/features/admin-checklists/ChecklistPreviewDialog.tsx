@@ -1,3 +1,4 @@
+import { StudioModeBar } from '../studio/StudioFrame.js';
 import { RichText } from '../../shared/RichText.js';
 import { checklistResultText } from '../../shared/checklistResultText.js';
 import { checklistLabel, checklistNumbers } from '@lms/shared/checklist-numbering';
@@ -108,7 +109,7 @@ export function ChecklistPreviewDialog(props: PreviewProps) {
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
       }}>
-      {canSwitch && <PreviewDeviceSwitch device={device} fits={fits} onChoose={choose} t={t} />}
+      <StudioModeBar kind="checklist" onEdit={onClose} />{canSwitch && <PreviewDeviceSwitch device={device} fits={fits} onChoose={choose} t={t} />}
       <div className="admin-preview-frame" data-device={device} data-testid="preview-frame">
       <div className="admin-preview-panel">
         <AppearanceBlock appearance={props.appearance} kind="header" style={{ marginBottom: 8 }}>

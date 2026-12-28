@@ -102,8 +102,8 @@ test.describe('Checklist editor: reorder (PR 418)', () => {
     await page.keyboard.press('Space');
     await expect(handle).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[id^="DndLiveRegion"]').filter({ hasText: '«Смена» над «Смена».' })).toHaveCount(1);
-    // The start announcement precedes dnd-kit's layout measurement; let its next render finish before moving.
-    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    // dnd-kit starts listening for the arrows in a zero timer and measures the rows in the next renders: a press before that is lost.
+    await page.evaluate(() => new Promise<void>((resolve) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => resolve())), 0)));
     await page.keyboard.press('ArrowDown');
     await expect(page.locator('[id^="DndLiveRegion"]').filter({ hasText: '«Смена» над «Дата проверки».' })).toHaveCount(1);
     await page.keyboard.press('Space');

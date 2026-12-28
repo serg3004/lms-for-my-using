@@ -1,3 +1,5 @@
+import { useRename } from '../features/studio/useRename.js';
+import { renameAssessment } from '../shared/api/assessments.js';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiClientError, apiRequest } from '../shared/apiClient.js';
@@ -97,7 +99,7 @@ export function AdminAssessmentBuilderPage() {
     window.location.assign(`/admin/assessments/${encodeURIComponent(assessment.id)}/edit?${params}`);
   }
 
-  const objectDialogs = useObjectDialogs();
+  const objectDialogs = useObjectDialogs(), rename = useRename((id, title) => renameAssessment(id, title), () => list.reload());
   function assessmentMenu(assessment: AssessmentListRow, move?: () => void) {
     const standalone = assessment.courseId === null && assessment.status === 'published';
     const manage = () => { setManagedAssessment(assessment); standaloneDialogRef.current?.showModal(); };
@@ -111,7 +113,7 @@ export function AdminAssessmentBuilderPage() {
           ? <button type="button" role="menuitem" onClick={() => window.location.assign(`/admin/assessments/analytics/${encodeURIComponent(assessment.id)}`)}>{t('surveyReport.open')}</button>
           : <button type="button" role="menuitem" onClick={() => setResultsAssessment(assessment)}>{t('admin.results.assessmentResultsTitle')}</button>}
         <button type="button" role="menuitem" onClick={() => void copyAssessment(assessment)}>{t('admin.checklists.copy')}</button>
-        {objectDialogs.menuItems('assessment', assessment.id, assessment.title)}
+        {objectDialogs.menuItems('assessment', assessment.id, assessment.title)}{rename.menuItem(assessment.id, assessment.title)}
         <button type="button" role="menuitem" onClick={() => setCoverFor(assessment)}>{t('libraryCards.cover.menu', 'Cover…')}</button>
         {move && <button type="button" role="menuitem" onClick={move}>{t('admin.checklists.folders.moveOpen')}</button>}
         {standalone && <button type="button" role="menuitem" onClick={manage}>{t('assessments.standalone.manage')}</button>}
@@ -239,7 +241,7 @@ export function AdminAssessmentBuilderPage() {
       onConfirm={() => void confirmDelete()}
       onCancel={() => setDeleteTarget(null)}
     />
-    {objectDialogs.node}
+    {objectDialogs.node}{rename.node}
   {coverFor && <ObjectCoverDialog title={coverFor.title} current={covers.look(coverFor.id)} onSave={(cover) => covers.save(coverFor.id, cover)} onClose={() => setCoverFor(null)} />}
   </AdminPageLayout>;
 }

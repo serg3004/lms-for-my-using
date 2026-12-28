@@ -56,31 +56,10 @@
   background: #0f141f;
 }
 
-/* The header: the title, the state and the actions in one row. */
-.assessment-skin .admin-topbar {
-  align-items: center;
-  flex-wrap: wrap;
-  margin-block: 4px 12px;
-}
-
-.assessment-skin .admin-topbar > div:first-child {
-  display: flex;
-  flex: 1 1 260px;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-  min-inline-size: 0;
-}
-
-.assessment-skin .admin-topbar h1 {
-  margin: 0;
+/* The studio head keeps the lettering of the test. */
+.assessment-skin .studio-title h1 {
   font: 600 22px/1.3 var(--skin-head);
   letter-spacing: 0;
-  overflow-wrap: anywhere;
-}
-
-.assessment-skin .admin-topbar p {
-  margin: 0;
 }
 
 .assessment-skin fieldset.admin-form {

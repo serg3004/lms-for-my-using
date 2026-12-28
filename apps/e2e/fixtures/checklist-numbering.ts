@@ -20,7 +20,7 @@ export async function openUnnumberedPreview(page: Page) {
   const data = await openNumberingEditor(page);
   await openSettingsTab(page);
   await page.getByRole('checkbox', { name: 'Нумерация критериев и групп', exact: true }).uncheck();
-  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
+  await page.getByRole('button', { name: 'Выполнение', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: data.sheet.title, exact: true });
   await expect(dialog.getByRole('heading', { name: '9. Author group', exact: true })).toBeVisible();
   await expect(dialog.getByRole('radiogroup', { name: '7. Author criterion', exact: true })).toBeVisible();

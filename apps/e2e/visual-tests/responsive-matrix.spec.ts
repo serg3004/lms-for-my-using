@@ -1671,7 +1671,7 @@ for (const width of [320, 1440]) test(`checklist author rich text preview at ${w
   sheet.itemGroups = sheet.itemGroups!.slice(0, 1).map((group) => ({ ...group, title: '<span style="color:#1D4ED8">Подготовка</span>' }));
   await page.setViewportSize({ width, height });
   await openPreviewBuilder(page, sheet);
-  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
+  await page.getByRole('button', { name: 'Выполнение', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Лист наблюдения', exact: true })).toBeVisible();
   await expectNoPageOverflow(page);
   await expectVisualMatch(page, `checklist-rich-author-${width}`, true, { fullPage: false, maxDiffPixels: 3000 });

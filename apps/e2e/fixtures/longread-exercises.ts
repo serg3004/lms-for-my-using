@@ -45,7 +45,7 @@ export function exerciseReaderServer({ direction = 'ltr' as 'ltr' | 'rtl', previ
       return route.fulfill({ json: { lessonId: longreadLessonId, schemaVersion: 1, settings: draft.settings, chapters: draft.chapters, navigation: { chapter: 'intro', headingIndex: null, allowedAnchors: ['intro'], previousAnchor: null, nextAnchor: null }, preview: true, version: null, draftRevision: 1 } });
     });
   }
-  return { attach: async (page: Page, locale: 'ru' | 'en' | 'kk' | 'zh' = 'ru') => { if (preview) { await exerciseEditorServer().attach(page, { locale }); await routes(page); await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click(); } else await server.attach(page, { locale, beforeNavigate: () => routes(page) }); await expect(page.getByRole('region', { name: 'Exercise 1', exact: true })).toBeVisible(); }, writes, state, failNext: (status: number) => { failure = status; } };
+  return { attach: async (page: Page, locale: 'ru' | 'en' | 'kk' | 'zh' = 'ru') => { if (preview) { await exerciseEditorServer().attach(page, { locale }); await routes(page); await page.getByRole('button', { name: 'Чтение', exact: true }).click(); } else await server.attach(page, { locale, beforeNavigate: () => routes(page) }); await expect(page.getByRole('region', { name: 'Exercise 1', exact: true })).toBeVisible(); }, writes, state, failNext: (status: number) => { failure = status; } };
 }
 export function exerciseEditorServer(index?: number) {
   const draft = exerciseDraft(); if (index !== undefined) draft.chapters[0]!.blocks = [draft.chapters[0]!.blocks[index]!];

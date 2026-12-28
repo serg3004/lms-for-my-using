@@ -15,6 +15,7 @@ vi.mock('../shared/api/users.js', () => ({
 }));
 
 import { ChecklistBuilder, createDefaultScale } from './AdminChecklistsPage';
+import { MemoryRouter } from 'react-router-dom';
 
 const checklist = {
   id: 'checklist-1',
@@ -56,14 +57,14 @@ describe('localized checklist defaults', () => {
 describe('ChecklistBuilder (real hooks)', () => {
   it('renders required/photo item controls and scale config without crashing', () => {
     const html = renderToStaticMarkup(
-      <ChecklistBuilder
+      <MemoryRouter><ChecklistBuilder
         checklist={checklist}
         statusLabels={statusLabels}
         scoringModeLabels={scoringModeLabels}
         onBack={() => {}}
         onReload={async () => {}}
         t={((key: string, fallback?: string) => fallback ?? key) as never}
-      />,
+      /></MemoryRouter>,
     );
 
     expect(html).toContain('Работа с кассой');
@@ -97,14 +98,14 @@ describe('ChecklistBuilder (real hooks)', () => {
 
 describe('ChecklistBuilder without criteria', () => {
   const render = (items: typeof checklist.items) => renderToStaticMarkup(
-    <ChecklistBuilder
+    <MemoryRouter><ChecklistBuilder
       checklist={{ ...checklist, items }}
       statusLabels={statusLabels}
       scoringModeLabels={scoringModeLabels}
       onBack={() => {}}
       onReload={async () => {}}
       t={((key: string, fallback?: string) => fallback ?? key) as never}
-    />,
+    /></MemoryRouter>,
   );
 
   it('explains why Preview and Publish are unavailable and links the hint to both buttons', () => {
@@ -122,14 +123,14 @@ describe('ChecklistBuilder without criteria', () => {
 
 describe('ChecklistBuilder criteria editor (PR 339)', () => {
   const render = (overrides: Partial<typeof checklist>) => renderToStaticMarkup(
-    <ChecklistBuilder
+    <MemoryRouter><ChecklistBuilder
       checklist={{ ...checklist, ...overrides }}
       statusLabels={statusLabels}
       scoringModeLabels={scoringModeLabels}
       onBack={() => {}}
       onReload={async () => {}}
       t={((key: string, fallback?: string, options?: Record<string, string>) => (fallback ?? key).replace('{{name}}', options?.['name'] ?? '')) as never}
-    />,
+    /></MemoryRouter>,
   );
 
   it('offers a single way to add a criterion: the button in the group, no separate text row', () => {
@@ -166,14 +167,14 @@ describe('ChecklistBuilder criteria editor (PR 339)', () => {
 
 describe('ChecklistBuilder settings column (PR 340)', () => {
   const html = renderToStaticMarkup(
-    <ChecklistBuilder
+    <MemoryRouter><ChecklistBuilder
       checklist={checklist}
       statusLabels={statusLabels}
       scoringModeLabels={scoringModeLabels}
       onBack={() => {}}
       onReload={async () => {}}
       t={((key: string, fallback?: string) => fallback ?? key) as never}
-    />,
+    /></MemoryRouter>,
   );
 
   it('no longer carries the assignment block; assignment lives in Sessions', () => {
@@ -221,7 +222,7 @@ describe('ChecklistBuilder settings column (PR 340)', () => {
       { ...checklist.items[1]!, scaleId: null },
     ] };
     const html = renderToStaticMarkup(
-      <ChecklistBuilder checklist={withScale} statusLabels={statusLabels} scoringModeLabels={scoringModeLabels} onBack={() => {}} onReload={async () => {}} t={((key: string, fallback?: string, options?: Record<string, string>) => (fallback ?? key).replace('{{name}}', options?.name ?? '')) as never} />,
+      <MemoryRouter><ChecklistBuilder checklist={withScale} statusLabels={statusLabels} scoringModeLabels={scoringModeLabels} onBack={() => {}} onReload={async () => {}} t={((key: string, fallback?: string, options?: Record<string, string>) => (fallback ?? key).replace('{{name}}', options?.name ?? '')) as never} /></MemoryRouter>,
     );
     expect(html.match(/role="switch"/g)).toHaveLength(2);
     expect(html).toContain('aria-label="Scale: Работа с кассой"');
@@ -243,14 +244,14 @@ describe('ChecklistBuilder settings column (PR 340)', () => {
 
 describe('ChecklistBuilder sheet without points (PR 416)', () => {
   const html = renderToStaticMarkup(
-    <ChecklistBuilder
+    <MemoryRouter><ChecklistBuilder
       checklist={{ ...checklist, scoringMode: 'none' }}
       statusLabels={statusLabels}
       scoringModeLabels={scoringModeLabels}
       onBack={() => {}}
       onReload={async () => {}}
       t={((key: string, fallback?: string) => fallback ?? key) as never}
-    />,
+    /></MemoryRouter>,
   );
 
   it('offers the mode, hides the pass threshold and explains that nothing is scored', () => {

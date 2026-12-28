@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { seedChecksAndReports } from './mockup-demo-checks.mjs';
 import { adminNotifications, escalationRules, joinDates, progressRows, workRows } from './mockup-demo-learning.mjs';
 import { seedOrganization } from './mockup-demo-org.mjs';
+import { seedStudio } from './mockup-demo-studio.mjs';
 
 // Demo dataset that repeats the data of the admin mockup (stage 26, PR 646).
 // It lives in its OWN organization so it never touches the working data or the
@@ -370,6 +371,7 @@ export async function seedMockupDemo(prisma) {
     skipDuplicates: true,
   });
   await seedChecksAndReports(prisma, data, demoId, org, admin);
+  await seedStudio(prisma, demoId, org, admin);
   await seedOrganization(prisma, data, demoId, org, admin);
   await seedSignInJournal(prisma, data, org);
 }

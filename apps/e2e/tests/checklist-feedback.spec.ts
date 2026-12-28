@@ -30,7 +30,7 @@ test('builds nested feedback, reorders fields, saves the layout and resets to le
 test('preview renders custom sections and choice descriptions without saving answers', async ({ page }) => {
   await openFeedbackBuilder(page); const writes: string[] = [];
   page.on('request', (request) => { if (request.method() !== 'GET' && request.url().includes('/api/v1/')) writes.push(request.url()); });
-  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
+  await page.getByRole('button', { name: 'Выполнение', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'План развития', exact: true })).toBeVisible();
   await fillRich(page, dialog.getByLabel('Рекомендация *', { exact: true }), 'Практика на смене');

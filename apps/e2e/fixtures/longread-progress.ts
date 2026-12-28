@@ -61,7 +61,7 @@ export async function openContinuePreview(page: Page) {
   const requests: string[] = [];
   page.on('request', (request) => { if (request.method() !== 'GET') requests.push(request.url()); });
   await page.route('**/api/v1/**/longread/preview?*', (route) => route.fulfill({ json: { lessonId: longreadLessonId, version: null, draftRevision: 1, schemaVersion: 1, preview: true, settings: server.snapshot().settings, chapters: server.snapshot().chapters, navigation: { chapter: 'intro', headingIndex: null, allowedAnchors: ['intro', 'practice'], previousAnchor: null, nextAnchor: 'practice' } } }));
-  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click(); await expect(page.getByRole('dialog')).toBeVisible(); return requests;
+  await page.getByRole('button', { name: 'Чтение', exact: true }).click(); await expect(page.getByRole('dialog')).toBeVisible(); return requests;
 }
 
 export async function openProgressReport(page: Page) {

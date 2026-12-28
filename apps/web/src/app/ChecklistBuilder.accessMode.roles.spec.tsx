@@ -14,6 +14,7 @@ vi.mock('../shared/api/checklists.js', () => mocks.api);
 vi.mock('../shared/session.js', () => ({ useOptionalSession: () => ({ currentUser: { id: 'u1', roles: mocks.roles } }) }));
 
 import { ChecklistBuilder } from '../features/admin-checklists/ChecklistBuilder';
+import { MemoryRouter } from 'react-router-dom';
 
 const checklist = {
   id: 'c1', organizationId: 'org-1', title: 'Касса', description: null, status: 'draft' as const, scoringMode: 'sum_points' as const,
@@ -29,7 +30,7 @@ async function render() {
   root = createRoot(container);
   const t = i18n.t.bind(i18n) as never;
   await act(async () => {
-    root.render(<ChecklistBuilder checklist={checklist as never} statusLabels={{ draft: 'Draft', published: 'Published', archived: 'Archived' }} scoringModeLabels={{ sum_points: 'Sum', all_required: 'All', scale: 'Scale', none: 'None' }} onBack={() => {}} onReload={async () => {}} t={t} />);
+    root.render(<MemoryRouter><ChecklistBuilder checklist={checklist as never} statusLabels={{ draft: 'Draft', published: 'Published', archived: 'Archived' }} scoringModeLabels={{ sum_points: 'Sum', all_required: 'All', scale: 'Scale', none: 'None' }} onBack={() => {}} onReload={async () => {}} t={t} /></MemoryRouter>);
   });
 }
 

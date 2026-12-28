@@ -6,7 +6,8 @@ import { useOptionalSession } from '../shared/session.js';
 import { AdminPageHeader, AdminPageLayout } from '../shared/adminPage.js';
 import { listCourses } from '../shared/api/courses.js';
 import { ApiClientError } from '../shared/apiClient.js';
-import { archiveLongread, copyLongread, deleteLongread, deleteLongreadTemplate, listLongreadTemplates, listLongreads, type LongreadList, type LongreadListItem, type LongreadListQuery, type LongreadTemplates } from '../shared/api/longreads.js';
+import { archiveLongread, copyLongread, deleteLongread, deleteLongreadTemplate, listLongreadTemplates, listLongreads, type LongreadList, type LongreadListItem, type LongreadListQuery, type LongreadTemplates, renameLongread } from '../shared/api/longreads.js';
+import { useRename } from '../features/studio/useRename.js';
 import { AttachToCourseDialog } from '../features/longread-library/AttachToCourseDialog.js';
 import { LongreadAssignDialog } from '../features/longread-library/LongreadAssignDialog.js';
 import { ImportLongreadDialog } from '../features/longread-library/LongreadExchangeDialogs.js';
@@ -93,14 +94,14 @@ export function AdminLongreadsPage() {
 
   const date = (value: string) => new Date(value).toLocaleDateString(i18n.language);
   const owner = (item: LongreadListItem) => item.createdBy === currentUser?.id ? t('admin.longreadList.ownerMine') : t('admin.longreadList.ownerOrg');
-  const objectDialogs = useObjectDialogs();
+  const objectDialogs = useObjectDialogs(), rename = useRename((id, title) => renameLongread(id, title), () => load());
   const rowMenu = (item: LongreadListItem) => (
     <MoreMenu label={t('admin.longreadList.moreActions', { title: item.title })}>
         <a role="menuitem" href={`/admin/longreads/${encodeURIComponent(item.id)}/analytics`}>{t('longreadAnalytics.open')}</a>
         {item.published && !item.archived && <button type="button" role="menuitem" onClick={() => setAssigning(item)}>{t('admin.longreadAssign.open')}</button>}
         {!item.archived && <button type="button" role="menuitem" onClick={() => setAttaching(item)}>{t('admin.longreadList.attach', 'Use in course')}</button>}
         <button type="button" role="menuitem" onClick={() => void copy(item)}>{t('admin.longreadList.copy')}</button>
-        {objectDialogs.menuItems('longread', item.id, item.title)}
+        {objectDialogs.menuItems('longread', item.id, item.title)}{rename.menuItem(item.id, item.title)}
         <button type="button" role="menuitem" onClick={() => setCoverFor(item)}>{t('libraryCards.cover.menu', 'Cover…')}</button>
         <button type="button" role="menuitem" onClick={() => setSavingTemplate(item)}>{t('longreadTemplates.saveTitle')}</button>
         {item.archived
@@ -245,7 +246,7 @@ export function AdminLongreadsPage() {
       <LongreadAssignDialog longread={assigning} onClose={() => setAssigning(null)} canManageAccess={currentUser?.roles.includes('admin')} />
       <AttachToCourseDialog longread={attaching} usedCourseIds={attaching?.courses.map((course) => course.id) ?? []} onClose={() => setAttaching(null)} onAttached={() => { setAttaching(null); void load(); }} />
       {coverFor && <ObjectCoverDialog title={coverFor.title} current={covers.look(coverFor.id)} onSave={(cover) => covers.save(coverFor.id, cover)} onClose={() => setCoverFor(null)} />}
-      {objectDialogs.node}
+      {objectDialogs.node}{rename.node}
     </AdminPageLayout>
   );
 }

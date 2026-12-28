@@ -7,7 +7,8 @@ import { questionDefinitionSchema } from '@lms/shared/assessment-question-types'
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AdminPageHeader, AdminPageLayout, FormField } from '../../shared/adminPage.js';
+import { AdminPageLayout, FormField } from '../../shared/adminPage.js';
+import { AssessmentStudioHead } from '../../features/studio/AssessmentStudioHead.js';
 import { Badge, Button, ConfirmDialog, Menu, PageState } from '../../shared/ui.js';
 import { RichTextField } from '../../shared/RichTextField.js';
 import { EditorCoAuthors } from './EditorCoAuthors.js';
@@ -277,14 +278,14 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
   }
 
   return <div className="assessment-skin">
-    <a href={listLink}>{t('admin.assessmentBuilder.backToDashboard')}</a>
-    <AdminPageHeader title={form.title.trim() || t(initial ? 'admin.assessmentBuilder.editTitle' : 'admin.assessmentBuilder.createTitle')}
-      subtitle={<>
+    <AssessmentStudioHead id={initial?.assessment.id ?? null} listLink={listLink} busy={busy || copying} onPreview={() => startPreview(0)} previewing={tab === 'preview'} onEdit={() => setTab('questions')}
+      title={form.title.trim() || t(initial ? 'admin.assessmentBuilder.editTitle' : 'admin.assessmentBuilder.createTitle')}
+      onDraft={status !== 'draft' ? () => void requestSave('draft') : undefined}
+      status={<>
         <Badge variant={status === 'published' ? 'published' : status === 'draft' ? 'draft' : 'neutral'}>{t(`admin.assessmentBuilder.status.${status}`)}</Badge>
-        {unpublished && <> <Badge variant="draft">{label('unpublished')}</Badge></>}
+        {unpublished && <Badge variant="draft">{label('unpublished')}</Badge>}
       </>}
-      action={<div className="admin-header-actions">
-        {initial && <Button variant="secondary" type="button" onClick={() => startPreview(0)}>{label('previewFromStart')}</Button>}
+      actions={<>
         {!initial && <Button variant="primary" type="submit" form="assessment-editor-create">{t('admin.assessmentBuilder.create')}</Button>}
         {initial && <>
           <Button variant="primary" type="button" disabled={busy || copying || (status === 'published' && !dirty && !unpublished)}
@@ -292,13 +293,11 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
           {/* PR 619: rare actions live in one menu. */}
           <Menu label={label('more')} align="end">
             <button type="button" role="menuitem" disabled={dirty || busy || copying} onClick={() => void copy()}>{t('admin.checklists.copy')}</button>
-            {status !== 'draft' && <button type="button" role="menuitem" disabled={busy || copying}
-              onClick={() => void requestSave('draft')}>{label('returnToDraft')}</button>}
             {status !== 'archived' && <button type="button" role="menuitem" disabled={busy || copying}
               onClick={() => void requestSave('archive')}>{t('admin.checklists.action.archive')}</button>}
           </Menu>
         </>}
-      </div>} />
+      </>} />
     {initial && <EditorPresence assessmentId={initial.assessment.id} />}
     <nav className="admin-builder-tabbar__actions" aria-label={t('admin.assessmentBuilder.editTitle')}>
       {tabs.filter((item) => (initial || item === 'main' || item === 'settings' || item === 'screens') && !(survey && item === 'feedback')).map((item) =>

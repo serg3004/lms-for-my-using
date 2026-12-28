@@ -1,6 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { PrismaClient } from '@prisma/client';
-import { expect, request as playwrightRequest, test } from '@playwright/test';
+import { expect, request as playwrightRequest, test, type Locator } from '@playwright/test';
 
 import { loginAsDemoAdmin } from '../fixtures/admin-login.js';
 
@@ -56,6 +56,26 @@ test('studio libraries: cards, cover, analytics tab and a dashboard of one\'s ow
   await page.goto('/admin/assessments');
   await page.getByRole('button', { name: 'Карточки' }).click();
   await expect(page.getByRole('link', { name: `${title} тест` }).first()).toBeVisible();
+
+  // «Переименовать» in the menu of a test, a checklist and a longread saves the new name.
+  const rename = async (menu: Locator, next: string) => {
+    await menu.first().click();
+    await page.getByRole('menuitem', { name: 'Переименовать' }).click();
+    const window = page.getByRole('dialog', { name: 'Переименовать' });
+    await window.getByLabel('Название').fill(next);
+    await window.getByRole('button', { name: 'Сохранить' }).click();
+    await expect(window).toBeHidden();
+  };
+  await rename(page.getByRole('button', { name: `Действия: ${title} тест` }), `${title} тест 2`);
+  await expect(page.getByRole('link', { name: `${title} тест 2` }).first()).toBeVisible();
+  const sheet = await api.post(`${API}/checklists`, { headers, data: { organizationId: session.user.organizationId, title: `${title} лист` } });
+  expect(sheet.ok(), await sheet.text()).toBeTruthy();
+  await page.goto(`/admin/checklists?q=${stamp}`);
+  await rename(page.getByRole('row', { name: `${title} лист` }).getByRole('button', { name: 'Действия', exact: true }), `${title} лист 2`);
+  await expect(page.getByText(`${title} лист 2`).first()).toBeVisible();
+  await page.goto(`/admin/longreads?q=${stamp}`);
+  await rename(page.getByRole('button', { name: `Действия с лонгридом «${title}»` }), `${title} новое`);
+  await expect(page.getByText(`${title} новое`).first()).toBeVisible();
 
   // The analytics tab: key numbers, filters and a new dashboard with a hidden card that stays after a reload.
   await page.goto('/admin/longreads');

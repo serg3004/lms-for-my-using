@@ -77,7 +77,7 @@ function adminEntries(t: TFunction, isOwner: boolean): Entry[] {
     { section: 'studio', id: 'longreads', label: t('shell.entry.longread'), href: '/admin/longreads', icon: 'layers' },
     { section: 'studio', id: 'checklists', label: t('shell.entry.checklist'), href: '/admin/checklists', icon: 'checklists' },
     { section: 'studio', id: 'assessments', label: t('shell.entry.test'), href: '/admin/assessments', icon: 'task' },
-    { section: 'studio', id: 'sessions', label: t('shell.entry.sessions'), href: '/admin/checklists/sessions', icon: 'checklists' },
+    { section: 'studio', id: 'sessions', label: t('shell.entry.sessions'), href: '/admin/checklists/live', activePrefixes: ['/admin/checklists/sessions'], icon: 'checklists' },
     { section: 'organization', id: 'orgStructure', label: t('admin.nav.orgStructure', 'Organizational structure'), href: '/admin/departments', icon: 'sitemap' },
     { section: 'organization', id: 'positions', label: t('shell.entry.positions'), href: '/admin/positions', icon: 'sitemap' },
     { section: 'organization', id: 'assignmentRules', label: t('shell.entry.assignmentRules'), href: '/admin/assignment-rules', icon: 'sparkle' },

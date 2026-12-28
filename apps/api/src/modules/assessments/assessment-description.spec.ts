@@ -5,6 +5,7 @@ import type { QuestionDefinition } from '@lms/shared/assessment-question-types';
 import {
   ASSESSMENT_DESCRIPTION_VERSION, assessmentDescriptionSchema, assessmentFromDescription, describeAssessment, type AssessmentEditorContent,
 } from './assessment-description.js';
+import { retitledDraft } from './assessment-description.js';
 import { assessmentEditorContentSchema } from './assessments.schemas.js';
 
 const image = assessmentMaterialSchema.parse(JSON.stringify({ kind: 'file', fileId: `${randomUUID()}.png`, caption: 'Схема', alt: 'Схема цеха' }));
@@ -84,5 +85,17 @@ describe('versioned test description (PR 543)', () => {
     const content = fullContent();
     const survey = { ...content, settings: { ...content.settings, mode: 'survey' as const }, questions: content.questions.slice(0, 2) };
     expect(describeAssessment({ assessment: {}, draft: survey, questions: [] }).settings.mode).toBe('survey');
+  });
+});
+
+describe('retitledDraft', () => {
+  it('renames the unpublished changes of a test together with the test', () => {
+    expect(retitledDraft({ settings: { title: 'Old', mode: 'graded' }, questions: [] }, 'New'))
+      .toEqual({ editorDraft: { settings: { title: 'New', mode: 'graded' }, questions: [] } });
+  });
+
+  it('leaves a test without a draft, or a change without a title, as it is', () => {
+    expect(retitledDraft(null, 'New')).toEqual({});
+    expect(retitledDraft({ settings: { title: 'Old' } }, undefined)).toEqual({});
   });
 });

@@ -18,6 +18,7 @@ const api = vi.hoisted(() => ({
 vi.mock('../shared/api/checklists.js', () => api);
 
 import { ChecklistBuilder } from '../features/admin-checklists/ChecklistBuilder';
+import { MemoryRouter } from 'react-router-dom';
 
 // jsdom does not implement scrolling; Finish schedules a real browser scroll.
 Element.prototype.scrollIntoView = vi.fn();
@@ -59,7 +60,7 @@ describe('ChecklistBuilder: create a scale from the criterion dropdown (PR 343)'
     root = createRoot(container);
     const t = i18n.t.bind(i18n) as never;
     await act(async () => {
-      root?.render(<ChecklistBuilder checklist={checklist} statusLabels={{ draft: 'Draft', published: 'Published', archived: 'Archived' }} scoringModeLabels={{ sum_points: 'Sum', all_required: 'All', scale: 'Scale', none: 'None' }} onBack={() => {}} onReload={async () => {}} t={t} />);
+      root?.render(<MemoryRouter><ChecklistBuilder checklist={checklist} statusLabels={{ draft: 'Draft', published: 'Published', archived: 'Archived' }} scoringModeLabels={{ sum_points: 'Sum', all_required: 'All', scale: 'Scale', none: 'None' }} onBack={() => {}} onReload={async () => {}} t={t} /></MemoryRouter>);
     });
 
     // PR 414: the scale is a switch; with no scale to pick, turning it on opens the "create a scale" editor.
@@ -94,7 +95,7 @@ it('PR 358/414: a new criterion has no scale; the switch gives it the default sc
   api.createChecklistItem.mockResolvedValue({ ...item, id: 'new', scaleId: null });
   api.updateChecklistItem.mockResolvedValue({ ...item, id: 'new', scaleId: scale.id });
   const container = document.createElement('div'); document.body.appendChild(container); root = createRoot(container);
-  await act(async () => root?.render(<ChecklistBuilder checklist={{ ...checklist, items: [] }} statusLabels={{ draft: 'Draft', published: 'Published', archived: 'Archived' }} scoringModeLabels={{ sum_points: 'Sum', all_required: 'All', scale: 'Scale', none: 'None' }} onBack={() => {}} onReload={async () => {}} t={i18n.t.bind(i18n) as never} />));
+  await act(async () => root?.render(<MemoryRouter><ChecklistBuilder checklist={{ ...checklist, items: [] }} statusLabels={{ draft: 'Draft', published: 'Published', archived: 'Archived' }} scoringModeLabels={{ sum_points: 'Sum', all_required: 'All', scale: 'Scale', none: 'None' }} onBack={() => {}} onReload={async () => {}} t={i18n.t.bind(i18n) as never} /></MemoryRouter>));
   const button = (text: string) => [...container.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.includes(text))!;
   await act(async () => button('Критерий').click());
   expect(api.createChecklistItem).toHaveBeenCalledWith('c1', expect.objectContaining({ scaleId: null }));
@@ -102,7 +103,7 @@ it('PR 358/414: a new criterion has no scale; the switch gives it the default sc
   await act(async () => container.querySelector<HTMLInputElement>('input[role="switch"]')!.click());
   expect(api.updateChecklistItem).toHaveBeenCalledWith('new', { scaleId: 'default-scale' });
   expect(container.querySelector<HTMLSelectElement>('select.admin-criteria-row__scale')?.value).toBe('default-scale');
-  await act(async () => button('Предпросмотр').click());
+  await act(async () => button('Выполнение').click());
   const dialog = document.querySelector('dialog.admin-preview-overlay[open]')!;
   const no = [...dialog.querySelectorAll<HTMLLabelElement>('label')].find((label) => label.textContent?.startsWith('Нет'))!.querySelector<HTMLInputElement>('input[type=radio]')!;
   await act(async () => no.click());

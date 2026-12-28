@@ -12,7 +12,7 @@ test('selected description formats, saves, previews, and resets without changing
   await page.getByRole('button', { name: 'Сохранить', exact: true }).first().click();
   await expect.poll(() => String(saved()?.description)).toContain('font-size:26px;color:#1D4ED8;text-transform:uppercase');
   expect(String(saved()?.description)).toContain('Важный текст');
-  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
+  await page.getByRole('button', { name: 'Выполнение', exact: true }).click();
   const preview = page.getByRole('dialog', { name: '5S — рабочее место', exact: true });
   await expect(preview.getByText('Важный текст', { exact: true })).toHaveCSS('text-transform', 'uppercase');
   await expect(preview.getByText('Важный текст', { exact: true })).toHaveCSS('color', 'rgb(29, 78, 216)');
@@ -93,7 +93,7 @@ test('text alignment: chosen in the window, saved on the paragraph, kept in the 
   await page.keyboard.press('Escape'); await expect(editor).toBeFocused();
   await page.getByRole('button', { name: 'Сохранить', exact: true }).first().click();
   await expect.poll(() => String(saved()?.description)).toBe('<p style="text-align:center">Важный текст</p>');
-  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
+  await page.getByRole('button', { name: 'Выполнение', exact: true }).click();
   const preview = page.getByRole('dialog', { name: '5S — рабочее место', exact: true });
   await expect(preview.getByText('Важный текст', { exact: true })).toHaveCSS('text-align', 'center');
   await preview.getByRole('button', { name: 'Закрыть', exact: true }).first().click();

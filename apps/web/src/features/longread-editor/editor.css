@@ -19,8 +19,9 @@
   .lr-chapter-nav, .lr-inspector { padding: 12px; border: 1px solid var(--color-border); border-radius: 12px; }
   .lr-chapter-nav h2, .lr-inspector h2, .lr-gallery h3 { font-size: 1rem; margin-block: 0 8px; }
   .lr-inspector:has(.lr-block-settings:not([hidden])) { position: sticky; inset-block-start: 12px; max-height: calc(100dvh - 24px); overflow: auto; }
-  .lr-inspector > .admin-org-tabs { margin-block-end: 12px; overflow-x: auto; }
-  .lr-inspector .admin-org-tabs__tab { padding-inline: 8px; }
+  /* The three tabs fit the narrow panel; in a longer language they wrap instead of being cut. */
+  .lr-inspector > .admin-org-tabs { flex-wrap: wrap; margin-block-end: 12px; }
+  .lr-inspector .admin-org-tabs__tab { flex: 1 1 auto; min-width: 44px; padding-inline: 4px; font-size: .8125rem; }
   .lr-block-settings-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--color-surface); }
   .lr-block-settings-heading h2 { margin: 0; }
   .lr-block-settings-heading button { min-width: 44px; font-size: 1.25rem; }
@@ -32,16 +33,15 @@
   .lr-chapter-link { flex: 1; min-width: 0; justify-content: start; text-align: start; }
   .lr-chapter-link span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .lr-chapter-link[aria-current] { color: var(--color-primary); background: var(--color-accent-muted); }
-  .lr-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-block: 8px 16px; }
-  .lr-title { flex: 1 1 12rem; min-width: 0; margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+  .lr-title { min-width: 0; margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
   .lr-title input { width: 100%; border-color: transparent; background: transparent; font: inherit; font-weight: 800; padding: 4px 8px; }
   .lr-title input:is(:hover, :focus) { border-color: var(--color-border-strong); background: var(--color-surface); }
   .lr-device { display: inline-flex; border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); overflow: hidden; background: var(--color-surface); }
   .lr-device button { border-radius: 0; box-shadow: none; background: none; color: var(--color-text-muted); font-weight: 600; }
   @media (width >= 760px) and (pointer: fine) {
-    .lr-editor .lr-header :is(button, a) { min-height: 0; padding: 0.5rem 0.9rem; font-size: 0.875rem; box-shadow: var(--shadow-button); }
-    .lr-editor .lr-header .lr-device button { padding: 6px 11px; font-size: 0.8rem; box-shadow: none; }
-    .lr-editor .lr-header .ds-button--primary { box-shadow: none; }
+    .lr-editor .studio :is(button, a):not(.studio-views > *, .studio-kinds > a) { min-height: 0; padding: 0.5rem 0.9rem; font-size: 0.875rem; box-shadow: var(--shadow-button); }
+    .lr-editor .studio .lr-device button { padding: 6px 11px; font-size: 0.8rem; box-shadow: none; }
+    .lr-editor .studio .ds-button--primary { box-shadow: none; }
     .lr-editor .lr-chapter-tools button { min-height: 0; padding: 0.3rem 0.6rem; font-size: 0.78rem; border-radius: var(--radius-sm); }
   }
   .lr-device button[aria-pressed='true'] { background: var(--color-primary); color: var(--color-on-primary, #fff); }

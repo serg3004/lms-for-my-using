@@ -72,7 +72,7 @@ async function openNewDraft(fresh: ReturnType<typeof draft>) {
 describe('AdminChecklistsPage new draft (PR 338)', () => {
   it('discards the draft when the author goes back without entering anything', async () => {
     const container = await openNewDraft(draft());
-    const back = container.querySelector<HTMLButtonElement>('.admin-back-link');
+    const back = container.querySelector<HTMLButtonElement>('.studio-head > button');
     expect(back).not.toBeNull();
     await act(async () => { back?.click(); });
     expect(api.deleteChecklist).toHaveBeenCalledWith('draft-1');
@@ -81,7 +81,7 @@ describe('AdminChecklistsPage new draft (PR 338)', () => {
   it('keeps the draft when something was entered', async () => {
     const container = await openNewDraft(draft());
     api.getChecklist.mockResolvedValue(draft({ title: 'Касса' }));
-    const back = container.querySelector<HTMLButtonElement>('.admin-back-link');
+    const back = container.querySelector<HTMLButtonElement>('.studio-head > button');
     expect(back).not.toBeNull();
     await act(async () => { back?.click(); });
     expect(api.getChecklist).toHaveBeenCalledWith('draft-1');

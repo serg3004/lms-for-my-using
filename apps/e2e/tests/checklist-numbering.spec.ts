@@ -14,7 +14,7 @@ for (const width of [320, 390]) test(`numbering setting saves, hides generated p
   await page.getByRole('checkbox', { name: 'Нумерация критериев и групп', exact: true }).check();
   await page.getByRole('button', { name: 'Сохранить', exact: true }).first().click();
   await expect.poll(() => saved()?.showNumbering).toBe(true);
-  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
+  await page.getByRole('button', { name: 'Выполнение', exact: true }).click();
   await expect(dialog.getByRole('heading', { name: '1 9. Author group', exact: true })).toBeVisible();
   await expect(dialog.getByRole('radiogroup', { name: '1.1 7. Author criterion', exact: true })).toBeVisible();
 });

@@ -29,7 +29,7 @@ for (const width of [320, 390, 1440]) test(`author title and criterion formattin
   await field.blur();
   await expect.poll(() => String(criterion?.text)).toContain('<em>Критерий</em>');
   await page.screenshot({ path: test.info().outputPath(`builder-${width}.png`) });
-  await page.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
+  await page.getByRole('button', { name: 'Выполнение', exact: true }).click();
   const preview = page.getByRole('dialog', { name: 'Название листа', exact: true });
   await expect(preview.getByText('Название листа', { exact: true })).toHaveCSS('font-weight', '700');
   await expect(preview.getByText('Критерий', { exact: true })).toHaveCSS('font-style', 'italic');

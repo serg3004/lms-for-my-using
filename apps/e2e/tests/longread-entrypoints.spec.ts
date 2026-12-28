@@ -31,7 +31,7 @@ test('Courses enables longreads for the organization and creates a draft inside 
   await expect(page).toHaveURL(new RegExp(`/admin/lessons/${longreadLessonId}/longread$`));
   expect(server.writes).toEqual([expect.objectContaining({ type: 'longread', status: 'draft', organizationId: 'org' })]);
   expect(server.writes[0]!.slug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-  await expect(page.getByRole('button', { name: 'Предпросмотр', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Чтение', exact: true })).toBeVisible();
 });
 
 test('the course setting preserves unsaved course edits and opens existing longreads', async ({ page }) => {

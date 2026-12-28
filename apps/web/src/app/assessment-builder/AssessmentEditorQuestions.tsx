@@ -7,7 +7,7 @@ import { Button } from '../../shared/ui.js';
 import { AssessmentDefinitionFields } from './AssessmentTypeEditors.js';
 import { emptyQuestionDefinition, surveyQuestionDefinition } from '../../features/longread-exercises/question-author-model.js';
 import { RichTextField } from '../../shared/RichTextField.js';
-import { copyEditorQuestion, displayQuestionTitle, moveEditorItem, newEditorQuestion, retitleQuestion, type EditorQuestion } from './editorModel.js';
+import { copyEditorQuestion, displayQuestionTitle, moveEditorItem, newEditorQuestion, retitleQuestion, type EditorQuestion } from './editorModel.js'; import { StudioQuick } from '../../features/studio/StudioAddPanel.js'; import '../../features/studio/studio.css';
 
 const dragType = 'application/x-lms-assessment-item';
 const optionLabels = { single_choice: 'singleChoice', multiple_choice: 'multipleChoice', true_false: 'trueFalse' } as const;
@@ -75,8 +75,7 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
   const [selected, setExpanded] = useState<string | null>(null);
   // PR 627: as in the mockup the opened question is always one of the list (the first by default); the others wait in the contents.
   const expanded = selected !== null && questions.some((item) => item.id === selected) ? selected : questions[0]?.id ?? null;
-  const addRef = useRef<HTMLDetailsElement>(null);
-  const closeAdd = () => { if (addRef.current) addRef.current.open = false; };
+  const addRef = useRef<HTMLDetailsElement>(null); const closeAdd = () => { if (addRef.current) addRef.current.open = false; };
   function changeQuestion(id: string, patch: Partial<EditorQuestion>) {
     // PR 620: the title follows the question text unless the author set one earlier.
     onChange(questions.map((question) => question.id === id
@@ -99,7 +98,7 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
     onChange([...questions, question]);
     setExpanded(question.id);
   }
-  const anchor = (id: string) => `assessment-question-${id}`;
+  const anchor = (id: string) => `assessment-question-${id}`, typeName = (type: QuestionType) => t(survey && type === 'short_answer' ? 'admin.assessmentBuilder.survey.text' : type in optionLabels ? `admin.assessmentBuilder.${optionLabels[type as keyof typeof optionLabels]}` : `longreadExercises.types.${type}`);
   function openQuestion(id: string) {
     setExpanded(id);
     window.requestAnimationFrame(() => document.getElementById(anchor(id))?.scrollIntoView({ block: 'start' }));
@@ -298,7 +297,7 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
         <summary className="ds-button ds-button--primary ds-button--md">+ {t('admin.assessmentBuilder.editor.newQuestion')}</summary>
         <ul role="menu" aria-label={t('admin.assessmentBuilder.editor.newQuestion')} className="assessment-editor-add__list">
           {types.map((type) => <li key={type} role="none"><button type="button" role="menuitem" onClick={() => { closeAdd(); addQuestion(type); }}>
-            <strong>{t(survey && type === 'short_answer' ? 'admin.assessmentBuilder.survey.text' : type in optionLabels ? `admin.assessmentBuilder.${optionLabels[type as keyof typeof optionLabels]}` : `longreadExercises.types.${type}`)}</strong>
+            <strong>{typeName(type)}</strong>
             <small>{t(`admin.assessmentBuilder.editor.typeHint.${survey && type === 'short_answer' ? 'survey_text' : type}`)}</small>
           </button></li>)}
           {survey && <li role="none"><button type="button" role="menuitem" onClick={() => { closeAdd(); addLikert(); }}>
@@ -309,6 +308,7 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
           </button></li>}
         </ul>
       </details>
+      <div className="studio-add"><StudioQuick items={types.slice(0, 6).map((type) => ({ key: type, label: typeName(type), onClick: () => addQuestion(type) }))} /></div>
     </div>}
   </div>;
   return single ? editor : <div className="assessment-editor-frame">{outline}{editor}</div>;

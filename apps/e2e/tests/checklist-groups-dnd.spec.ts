@@ -164,6 +164,9 @@ test.describe('Checklist editor: drag-and-drop of groups and criteria (PR 402)',
     await openEditor(page, state);
     await criterion(page, 'a').getByRole('button', { name: /Перетащить критерий/ }).focus();
     await page.keyboard.press('Space');
+    await expect(page.locator('[id^="DndLiveRegion"]').filter({ hasText: '«Критерий a» над «Критерий a».' })).toHaveCount(1);
+    // dnd-kit starts listening for the arrows in a zero timer and measures the rows in the next renders: a press before that is lost.
+    await page.evaluate(() => new Promise<void>((resolve) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => resolve())), 0)));
     await page.keyboard.press('ArrowDown');
     // Feedback has its own sorting contexts; assert the criterion announcement among their live regions.
     await expect(page.locator('[id^="DndLiveRegion"]').filter({ hasText: '«Критерий a» над «Критерий b».' })).toHaveCount(1);

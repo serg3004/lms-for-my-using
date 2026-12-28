@@ -152,6 +152,7 @@ export const renameLongread = (longreadId: string, title: string) => apiRequest<
 
 /** PR 639: what publishing would do now: blocking reasons, accessibility remarks and languages that are not complete. */
 export type LongreadPublishCheck = { ok: boolean; reasons: { code: string; message?: string }[]; warnings: LongreadPublishWarning[]; incompleteLanguages?: { language: LongreadLanguage; missing: number }[] };
+export const unpublishLongread = (id: string) => apiRequest<void>(`${longreadPath(id)}/unpublish`, { method: 'POST' });
 export const checkLongreadPublish = (id: string) => apiRequest<LongreadPublishCheck>(`${longreadPath(id)}/publish-check`);
 
 export const completeLongreadChapter = (id: string, input: { version: number; chapter: string; blockId?: string; language?: LongreadLanguage }) => apiRequest<LongreadReaderDocument>(`${longreadPath(id)}/completion`, { method: 'POST', body: JSON.stringify(input) });

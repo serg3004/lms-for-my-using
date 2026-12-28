@@ -788,7 +788,7 @@ export function Menu({ label, children, align = 'start', className, buttonClassN
     function place() {
       if (!button) return;
       const rect = button.getBoundingClientRect();
-      const panelHeight = root?.querySelector<HTMLElement>('.ds-menu__content')?.offsetHeight ?? 0;
+      const panel = root?.querySelector<HTMLElement>('.ds-menu__content'), panelHeight = Math.max(panel?.offsetHeight ?? 0, panel?.scrollHeight ?? 0); // scrollHeight: an already shortened menu stays shortened
       const below = window.innerHeight - rect.bottom - 6;
       const above = rect.top - 6;
       const opensUp = panelHeight > 0 && panelHeight > below && above > below;
