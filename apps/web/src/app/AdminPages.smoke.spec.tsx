@@ -500,12 +500,13 @@ describe('admin page smoke rendering', () => {
     useLoadingState();
     expect(renderToStaticMarkup(<MemoryRouter><AdminWhatsNewPage /></MemoryRouter>)).toContain('role="status"');
 
-    // useState call order in AdminWhatsNewPage: useAsyncData's internal state is call 1.
-    useStateAtCalls({ 1: { status: 'loaded', data: [] } });
+    // useState call order in AdminWhatsNewPage: 1 how many entries are shown, 2 useAsyncData's internal state.
+    useStateAtCalls({ 2: { status: 'loaded', data: [] } });
     expect(renderToStaticMarkup(<MemoryRouter><AdminWhatsNewPage /></MemoryRouter>)).toContain('Изменений пока нет.');
 
     useStateAtCalls({
-      1: {
+      1: 8,
+      2: {
         status: 'loaded',
         data: [{ pr: '602', section: 'Added', title: 'Offline', texts: { ru: 'Русский текст', en: 'English text', kk: 'Қазақша', zh: '中文' } }],
       },
@@ -515,7 +516,7 @@ describe('admin page smoke rendering', () => {
     expect(html).toContain('Русский текст');
     expect(html).not.toContain('English text');
 
-    useStateAtCalls({ 1: { status: 'error', message: 'Unable to load the list of changes.' } });
+    useStateAtCalls({ 2: { status: 'error', message: 'Unable to load the list of changes.' } });
     expect(renderToStaticMarkup(<MemoryRouter><AdminWhatsNewPage /></MemoryRouter>)).toContain('role="alert"');
   });
 
