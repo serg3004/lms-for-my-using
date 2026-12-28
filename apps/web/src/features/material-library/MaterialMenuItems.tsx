@@ -4,11 +4,12 @@ import type { LibraryMaterial } from '../../shared/api/materialLibrary.js';
 import type { useMaterialActions } from './useMaterialActions.js';
 
 /** The items of the «⋯» menu of a material. Without `onMove` the person may only look: nothing that changes it is offered. */
-export function MaterialMenuItems({ material, actions, onOpen, onMove, t }: {
+export function MaterialMenuItems({ material, actions, onOpen, onMove, canDelete = true, t }: {
   material: LibraryMaterial;
   actions: ReturnType<typeof useMaterialActions>;
   onOpen?: () => void;
   onMove?: () => void;
+  canDelete?: boolean;
   t: TFunction;
 }) {
   return (
@@ -20,7 +21,7 @@ export function MaterialMenuItems({ material, actions, onOpen, onMove, t }: {
         {material.status === 'archived'
           ? <button onClick={() => void actions.archiveMany([material], 'active')} role="menuitem" type="button">{t('learn.mat.fromArchive')}</button>
           : <button onClick={() => void actions.archiveMany([material], 'archived')} role="menuitem" type="button">{t('learn.mat.toArchive')}</button>}
-        <button className="ds-menu__danger" disabled={actions.busy} onClick={() => void actions.askDelete([material])} role="menuitem" type="button">{t('learn.mat.delete')}</button>
+        {canDelete ? <button className="ds-menu__danger" disabled={actions.busy} onClick={() => void actions.askDelete([material])} role="menuitem" type="button">{t('learn.mat.delete')}</button> : null}
       </> : null}
     </>
   );

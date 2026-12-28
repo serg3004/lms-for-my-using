@@ -5,17 +5,20 @@ import type { UserFieldView } from '../../shared/api/userFields.js';
 import { checkRowsLocally, importLimits, pasteTable, readWorkbook, parseCsv, serverProblem, tableToRows, toApiRow, type FileFailure, type ImportColumn, type ImportProblem, type ImportRow, type Table } from './importFile.js';
 
 export type RowStatus = 'ok' | 'bad' | 'created';
-export type ImportRowState = ImportRow & { status: RowStatus; invitationDelivered?: boolean; userId?: string };
+/** Stage 28.9: what does not stop a row but leaves the person without position courses. */
+type ImportNote = 'position_unknown' | 'position_without_department';
+export type ImportRowState = ImportRow & { status: RowStatus; invitationDelivered?: boolean; userId?: string; note?: ImportNote };
 export type ImportPhase = 'empty' | 'parsed' | 'checking' | 'checked' | 'creating' | 'done';
 export type ImportFailure = FileFailure | 'checkFailed' | 'createFailed' | 'forbidden';
 
-type ServerReport = { rows: Array<{ index: number; status: string; errors: string[]; invitationDelivered?: boolean; userId?: string }> };
+type ServerReport = { rows: Array<{ index: number; status: string; errors: string[]; invitationDelivered?: boolean; userId?: string; note?: ImportNote }> };
 
 /** Puts the server answer on each row of the part that was sent: the problems it found, or «created». */
 function applyReport(part: ImportRowState[], report: ServerReport) {
   for (const entry of report.rows) {
     const row = part[entry.index];
     if (!row) continue;
+    if (entry.note) row.note = entry.note;
     if (entry.errors.length > 0) {
       row.status = 'bad';
       row.problems = [...row.problems, ...entry.errors.map((message): ImportProblem => serverProblem(message))];

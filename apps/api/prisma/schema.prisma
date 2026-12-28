@@ -441,6 +441,7 @@ model Organization {
   userFieldsSeededAt         DateTime?                   @map("user_fields_seeded_at")
   userFieldDefinitions       UserFieldDefinition[]
   userFieldValues            UserFieldValue[]
+  roleRightOverrides         RoleRightOverride[]
   users                      User[]
   groups                     Group[]
   courses                    Course[]
@@ -2516,6 +2517,8 @@ model CustomRole {
   organizationId String                     @map("organization_id") @db.Uuid
   name           String
   description    String?
+  /// Stage 28.9: the colour of the role on the screen «Роли», `#rrggbb`.
+  color          String?
   state          CustomRoleState            @default(active)
   /// Bumped on every change; an edit made against an older version is refused with 409.
   version        Int                        @default(1)
@@ -2533,6 +2536,21 @@ model CustomRole {
   @@index([organizationId, state])
   @@index([createdBy])
   @@map("custom_roles")
+}
+
+/// Stage 28.9: a tick of the matrix «Роли и права» that differs from the default: a right given to a role or taken from it.
+model RoleRightOverride {
+  organizationId String       @map("organization_id") @db.Uuid
+  /// A built-in role (`manager`, `instructor`, `mentor`, `learner`) or the id of a custom role.
+  roleKey        String       @map("role_key")
+  /// A key of `@lms/shared/role-rights`.
+  rightKey       String       @map("right_key")
+  granted        Boolean
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, roleKey, rightKey])
+  @@map("role_right_overrides")
 }
 
 /// PR 480: one grant of a role: a catalog action at a scope. The same action may be granted at several scopes.

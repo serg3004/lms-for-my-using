@@ -5,6 +5,7 @@ import { createDepartment } from '../../shared/api/departments.js';
 import { setDepartmentHead } from '../../shared/api/organizationWorkspace.js';
 import { Button } from '../../shared/ui.js';
 import { WindowFrame } from '../../shared/windowFrame.js';
+import { ManagerRoleWarning } from './ManagerRoleWarning.js';
 import { departmentOptions, personName } from './model.js';
 import { useOrg } from './orgContext.js';
 
@@ -53,6 +54,7 @@ export function DepartmentDialog({ parentId, onClose }: { parentId: string | nul
             {index.people.filter((person) => person.status === 'active').map((person) => <option key={person.id} value={person.id}>{personName(person)}</option>)}
           </select>
         </label>
+        <ManagerRoleWarning userId={head} />
       </form>
     </WindowFrame>
   );

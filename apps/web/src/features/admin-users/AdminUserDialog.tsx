@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { listDepartments } from '../../shared/api/departments.js';
+import { listPositions } from '../../shared/api/positions.js';
 import type { UserFieldView } from '../../shared/api/userFields.js';
 import type { FormValidationErrors } from '../../shared/formValidation.js';
 import { Button } from '../../shared/ui.js';
@@ -21,6 +22,20 @@ type Props = {
   message: string | null; isSaving: boolean; onChange: (form: UserForm) => void;
   onErrorsChange: (errors: FormValidationErrors<UserFormField>) => void; onSubmit: (event: FormEvent) => void; onClose: () => void;
 };
+
+/** Stage 28.9: the positions of the catalog; a role that may not read it types the position as text. */
+function usePositionOptions(open: boolean) {
+  const [positions, setPositions] = useState<Array<{ id: string; title: string }>>([]);
+  useEffect(() => {
+    if (!open) return undefined;
+    let active = true;
+    void listPositions({ status: 'active', pageSize: 200 })
+      .then((result) => { if (active) setPositions(result.items); })
+      .catch(() => { if (active) setPositions([]); });
+    return () => { active = false; };
+  }, [open]);
+  return positions;
+}
 
 export function AdminUserDialog(props: Props) {
   const { t } = useTranslation();
@@ -57,6 +72,8 @@ export function AdminUserDialog(props: Props) {
     return () => { active = false; };
   }, [props.open, t]);
 
+  const positions = usePositionOptions(props.open);
+
   function close() {
     props.onClose();
     requestAnimationFrame(() => returnFocusRef.current?.focus());
@@ -75,6 +92,6 @@ export function AdminUserDialog(props: Props) {
   >
     {props.open && props.activationQrUserId ? <ActivationQrSheet key={props.activationQrUserId} userIds={[props.activationQrUserId]} canRevoke /> : null}
     {props.open && props.badgeUserId ? <BadgeSheet key={props.badgeUserId} userIds={[props.badgeUserId]} single /> : null}
-    <AdminUserForm more={more} fields={props.fields ?? []} departments={departments} departmentsLoading={departmentsLoading} departmentsError={departmentsError} groups={groups ?? undefined} form={props.form} mode={props.mode} errors={props.errors} message={props.message} isSaving={props.isSaving} onChange={props.onChange} onErrorsChange={props.onErrorsChange} onSubmit={props.onSubmit} />
+    <AdminUserForm positions={positions} more={more} fields={props.fields ?? []} departments={departments} departmentsLoading={departmentsLoading} departmentsError={departmentsError} groups={groups ?? undefined} form={props.form} mode={props.mode} errors={props.errors} message={props.message} isSaving={props.isSaving} onChange={props.onChange} onErrorsChange={props.onErrorsChange} onSubmit={props.onSubmit} />
   </WindowFrame>;
 }

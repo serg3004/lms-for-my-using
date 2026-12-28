@@ -87,3 +87,14 @@ export function assertNoRoleChange(registrar: Registrar | null, role: unknown): 
     throw new ForbiddenException('Roles are granted by an administrator');
   }
 }
+
+/** Stage 28.9: the administrator archives people, and whoever was given «Удалять пользователей» in the matrix of rights. */
+export const mayArchive = (actor: TeamScopeActor) => actor.roles.includes('admin') || actor.givenRight === 'user.delete';
+
+export async function assertMayArchive(prisma: Pick<PrismaService, 'membership'>, actor: TeamScopeActor, userId: string): Promise<void> {
+  if (actor.roles.includes('admin')) return;
+  if (!mayArchive(actor)) throw new ForbiddenException('Only an administrator can archive or restore a user');
+  // The given right never removes an administrator.
+  const administrators = await prisma.membership.count({ where: { organizationId: actor.organizationId, userId, role: 'admin' } });
+  if (administrators > 0) throw new ForbiddenException('Only an administrator can archive an administrator');
+}

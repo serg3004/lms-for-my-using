@@ -21,6 +21,7 @@ export function toCreateUserPayload(form: UserForm, organizationId: string, fiel
     lastName: form.lastName.trim(),
     middleName: optional(form.middleName),
     ...(optional(form.position) ? { position: optional(form.position) } : {}),
+    ...(form.positionId ? { positionId: form.positionId } : {}),
     ...(optional(form.phone) ? { phone: optional(form.phone) } : {}),
   };
 }
@@ -31,6 +32,7 @@ export function toUpdateUserPayload(form: UserForm, fields: UserFieldView[] = []
     ...(customFields ? { customFields } : {}),
     email: form.email.trim().toLowerCase(), firstName: form.firstName.trim(), lastName: form.lastName.trim(),
     middleName: optional(form.middleName), position: optional(form.position), shift: optional(form.shift),
+    ...(form.positionId !== undefined ? { positionId: form.positionId } : {}),
     phone: optional(form.phone), status: form.status, locale: form.locale.trim(), timezone: form.timezone.trim(),
     role: form.role || null,
   };

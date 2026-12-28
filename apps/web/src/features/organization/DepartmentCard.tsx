@@ -8,6 +8,7 @@ import { ConfirmDialog } from '../../shared/ConfirmDialog.js';
 import { LineIcon } from '../../shared/lineIcons.js';
 import { Avatar, Button } from '../../shared/ui.js';
 import { DepartmentMore } from './DepartmentMore.js';
+import { ManagerRoleWarning } from './ManagerRoleWarning.js';
 import { departmentOptions, departmentPath, departmentStats, personName, subtreeIds } from './model.js';
 import { useOrg } from './orgContext.js';
 
@@ -51,6 +52,7 @@ function DepartmentForm({ department }: { department: OrgDepartment }) {
             {heads.map((person) => <option key={person.id} value={person.id}>{person.position ? `${personName(person)} · ${person.position}` : personName(person)}</option>)}
           </select>
         </label>
+        <ManagerRoleWarning className="og-full" userId={headId} />
       </div>
       <div className="og-actions">
         <Button className="lr-btn" type="submit"><LineIcon name="save" size={16} />{t('org.card.save')}</Button>

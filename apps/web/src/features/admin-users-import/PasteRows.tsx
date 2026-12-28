@@ -35,7 +35,8 @@ export function ImportRowsTable({ rows, problemText }: { rows: ImportRowState[];
               <td>{row.values.role || t('admin.roles.options.learner')}</td>
               <td>{row.status === 'bad'
                 ? <Badge variant="overdue"><LineIcon name="alert" size={14} /> {row.problems.map(problemText).join(' ')}</Badge>
-                : <Badge variant="done"><LineIcon name="check" size={14} /> {row.status === 'created' ? t('people.import.created') : t('people.import.done')}</Badge>}</td>
+                : <Badge variant="done"><LineIcon name="check" size={14} /> {row.status === 'created' ? t('people.import.created') : t('people.import.done')}</Badge>}
+                {row.status !== 'bad' && row.note ? <><br /><small>{t(`people.import.note.${row.note}`)}</small></> : null}</td>
             </tr>
           ))}
         </tbody>

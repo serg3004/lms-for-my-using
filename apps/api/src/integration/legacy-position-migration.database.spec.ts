@@ -154,6 +154,9 @@ describe('legacy position migration (database)', () => {
       },
       null,
     );
+    // Since stage 28.9 an assignment writes the catalog title onto the person; records made before it still hold the old text.
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).position).toBe('Manual Title');
+    await prisma.user.update({ where: { id: user.id }, data: { position: 'Some Legacy Title' } });
 
     const mapping: LegacyPositionMappingEntry[] = [{ legacyValue: 'Some Legacy Title', action: 'map', positionCode: 'mapped-code' }];
     const report = await service.run(mapping, { organizationId: organization.id, dryRun: false });

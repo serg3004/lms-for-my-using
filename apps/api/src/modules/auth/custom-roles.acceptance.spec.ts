@@ -57,7 +57,7 @@ async function decide(route: Route, setup: Setup): Promise<boolean> {
     customRolesEnabled: setup.enabled ?? true,
   });
   const lookup = { forUser: async () => permissions } as unknown as EffectivePermissionsLookup;
-  const prisma = { membership: { findMany: async () => [{ role: 'learner' }] } } as unknown as PrismaService;
+  const prisma = { membership: { findMany: async () => [{ role: 'learner' }] }, roleRightOverride: { findMany: async () => [] } } as unknown as PrismaService;
   const guard = new RolesGuard(prisma, new Reflector(), lookup);
   const request = { currentUser: { ...user } } as unknown as AuthenticatedRequest;
   const context = {

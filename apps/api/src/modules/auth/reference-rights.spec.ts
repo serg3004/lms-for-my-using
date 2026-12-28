@@ -24,7 +24,7 @@ const rights: Record<string, Row> = {
   'user.view': { policy: 'usersRead', reference: R('admin manager instructor mentor') },
   'user.edit': { policy: 'usersUpdate', reference: R('admin manager') },
   'user.status': { policy: 'usersDeactivate', reference: R('admin'), app: R('admin manager'), why: 'the manager blocks and returns people of the team' },
-  'user.delete': { policy: 'usersDeactivate', reference: R('admin'), app: R('admin manager'), why: 'archiving a person uses the same policy as blocking' },
+  'user.delete': { policy: 'usersDeactivate', reference: R('admin'), app: R('admin manager'), why: 'archiving shares the route policy with blocking; archiving itself is the administrator’s unless the matrix gives it' },
   'user.import': { policy: 'usersImport', reference: R('admin'), app: R('admin manager'), why: 'the manager imports within the department' },
   'assign.view': { policy: 'assignmentsRead', reference: R('admin manager instructor mentor'), app: R('admin manager instructor mentor learner'), why: 'the learner sees own assignments' },
   'assign.edit': { policy: 'assignmentsCreate', reference: R('admin manager mentor'), app: R('admin manager instructor'), why: 'the instructor assigns own courses; mentor assigns checklists, not courses' },

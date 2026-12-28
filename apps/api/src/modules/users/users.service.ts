@@ -17,8 +17,11 @@ import type { CustomFieldValues, FieldChange, FieldViewer, FieldWrite } from '..
 import { isMailConfigured, sendMail } from '../../common/mail/mailer.js';
 import { linkTexts } from './link-messages.js';
 import { TelegramDeliveryService, type DeliveryKind } from './telegram-delivery.service.js';
-import { applyRulesAfterChange } from '../assignment-rules/public.js';
-import { assertNoRoleChange, UserRegistrarAccess, type Registrar } from './user-registrar-access.js';
+import { activePositions, findPosition, settlePeople } from '../assignment-rules/public.js';
+import { departmentDefaults } from '../departments/public.js';
+import { syncAllDynamicGroups } from '../groups/public.js';
+import { assignablePosition, completeImportRows, movePosition, placeNewUsers, positionChange, rolesDiffer, settleAfterUpdate, createPlaced, importedUsers } from './user-placement.js';
+import { assertNoRoleChange, UserRegistrarAccess, type Registrar, assertMayArchive } from './user-registrar-access.js';
 import { lookupImportDepartment, resolveImportRole, type ImportRole } from './user-import.js';
 import {
   importUserItemSchema,
@@ -37,7 +40,7 @@ function viewerOf(actor: TeamScopeActor): FieldViewer {
   return actor.roles.includes('admin') ? 'admin' : 'manager';
 }
 
-type ImportUserData = Omit<CreateUserInput, 'organizationId' | 'password'> & { password?: string | undefined };
+type ImportUserData = Omit<CreateUserInput, 'organizationId' | 'password' | 'locale' | 'timezone'> & { password?: string | undefined; locale?: string | undefined; timezone?: string | undefined };
 type ImportRowStatus = 'created' | 'valid' | 'skipped';
 
 type ImportRowReport = {
@@ -50,6 +53,8 @@ type ImportRowReport = {
   invited?: boolean;
   /** PR 492: whether the invitation mail was sent; false means the link must be passed on by hand. */
   invitationDelivered?: boolean;
+  /** Stage 28.9: the position of the row is not in the catalog, or the person has no department to hold it in: its courses will not be assigned. */
+  note?: 'position_unknown' | 'position_without_department';
 };
 
 type ImportRow = {
@@ -59,6 +64,8 @@ type ImportRow = {
   /** PR 492: department and role named in the row itself; they win over the batch values. */
   departmentId?: string | null;
   role?: ImportRole;
+  /** Stage 28.9: the catalog position the row names. */
+  positionId?: string;
   /** PR 499: custom field values of the row and, once validated, what is written for them. */
   customFields?: CustomFieldValues;
   fieldWrites?: FieldWrite[];
@@ -358,7 +365,7 @@ export class UsersService {
         ...this.registrars.writeWhere(registrar, actor),
         deletedAt: null,
       },
-      select: { id: true, email: true },
+      select: { id: true, email: true, status: true, position: true },
     });
 
     if (!user) {
@@ -373,8 +380,11 @@ export class UsersService {
       }
     }
 
-    const { role, customFields, ...userData } = input;
-    const changedFields = [...Object.keys(userData), ...(role !== undefined ? ['role'] : [])];
+    const { role, customFields, positionId: givenPositionId, ...userData } = input;
+    const changedFields = [...Object.keys(userData), ...(role !== undefined ? ['role'] : []), ...(givenPositionId !== undefined ? ['position'] : [])];
+    const position = await positionChange(this.prisma, organizationId, userId, user.position, { positionId: givenPositionId, title: userData.position });
+    if (position.title !== undefined) userData.position = position.title ?? undefined;
+    const roleChanges = role !== undefined && (await rolesDiffer(this.prisma, organizationId, userId, role));
 
     if (role !== undefined && role !== 'admin') {
       const holdsAdmin = await this.prisma.membership.findFirst({
@@ -397,13 +407,14 @@ export class UsersService {
     const updated = await this.prisma.$transaction(async (transaction) => {
       await transaction.user.update({
         where: { id: userId, organizationId },
-        data: userData,
+        data: { ...userData, ...(position.title === null ? { position: null } : {}) },
         select: { id: true },
       });
+      if (position.moveTo) await movePosition(transaction, organizationId, userId, position.moveTo);
       await this.fields.syncShiftToSchedule(transaction, organizationId, userId, userData.shift);
       if (customFields) fieldChanges = await this.fields.applyValues(transaction, { organizationId, userId, viewer: viewerOf(actor), input: customFields, mode: 'update' });
 
-      if (role !== undefined) {
+      if (role !== undefined && roleChanges) {
         await transaction.membership.deleteMany({
           where: {
             organizationId,
@@ -438,6 +449,8 @@ export class UsersService {
       metadata: { fields: changedFields, ...fieldAuditMetadata(fieldChanges), ...(registrar ? { delegated: registrar.scope } : {}) },
     });
 
+    await settleAfterUpdate(this.prisma, organizationId, userId, { before: user.status, after: userData.status, moveTo: position.moveTo, rolesChanged: Boolean(roleChanges), fieldsChanged: fieldChanges.length > 0 });
+
     return (await this.withCustomFields(actor.organizationId, viewerOf(actor), [updated]))[0]!;
   }
 
@@ -455,8 +468,15 @@ export class UsersService {
       }
     }
 
-    const { password, temporaryPassword: wantsTemporary, customFields, activateByIdentity, email: givenEmail, ...userData } = input;
+    const { password, temporaryPassword: wantsTemporary, customFields, activateByIdentity, email: givenEmail, positionId: givenPositionId, ...userData } = input;
     delete userData.departmentId;
+    const position = givenPositionId
+      ? await assignablePosition(this.prisma, input.organizationId, givenPositionId)
+      : findPosition(userData.position ? await activePositions(this.prisma, input.organizationId) : [], userData.position);
+    if (position) userData.position = position.title;
+    const defaults = await departmentDefaults(this.prisma, input.organizationId, departmentId);
+    userData.locale ??= defaults.locale;
+    userData.timezone ??= defaults.timezone;
     if (wantsTemporary && password !== undefined) throw new BadRequestException('A temporary password and a chosen password cannot be combined');
     if (activateByIdentity && (password !== undefined || wantsTemporary)) throw new BadRequestException('Activation by employee number cannot be combined with a password');
     // PR 501: no mailbox means there is nothing to invite, so the person needs a way in that does not use mail, and a number to be found by.
@@ -478,7 +498,7 @@ export class UsersService {
       const user = await tx.user.create({ data: { ...userData, email, passwordHash, ...(activateByIdentity ? { identityActivation: true } : {}) }, select: { id: true } });
       await this.fields.syncShiftToSchedule(tx, input.organizationId, user.id, userData.shift);
       fieldChanges = await this.fields.applyValues(tx, { organizationId: input.organizationId, userId: user.id, viewer: actor ? viewerOf(actor) : 'admin', input: customFields ?? {}, mode: 'create' });
-      await this.placeNewUsers(tx, input.organizationId, [user.id], departmentId, input.role ?? (registrar ? 'learner' : undefined), actorId);
+      await placeNewUsers(tx, { organizationId: input.organizationId, userIds: [user.id], departmentId, role: input.role ?? (registrar ? 'learner' : undefined), actorId, positionId: position?.id });
       // PR 507: an outside inspector gets the limits in the same transaction, so no account exists without them.
       if (extras?.inspector) await tx.externalInspector.create({ data: { organizationId: input.organizationId, userId: user.id, visibleBlocks: extras.inspector.visible, accessUntil: extras.inspector.accessUntil, createdById: actorId } });
       const created = await tx.user.findUniqueOrThrow({ where: { id: user.id, organizationId: input.organizationId }, select: userSelect });
@@ -497,8 +517,8 @@ export class UsersService {
       ...(registrar || departmentId || input.role || fieldChanges.length > 0 ? { metadata: { departmentId, ...fieldAuditMetadata(fieldChanges), ...(registrar ? { delegated: registrar.scope } : {}) } } : {}),
     });
 
-    // Stage 27.9: the course rules for a new employee run right after the account exists.
-    await applyRulesAfterChange(this.prisma, input.organizationId, created.id, 'join');
+    // Stage 27.9: the groups and the course rules for a new employee run right after the account exists.
+    await settlePeople(this.prisma, input.organizationId, [created.id], 'join');
 
     if (wantsTemporary) {
       const issued = await this.authService!.issueTemporaryPasswordFor({ id: created.id, organizationId: input.organizationId, email: created.email, firstName: created.firstName, lastName: created.lastName });
@@ -559,8 +579,9 @@ export class UsersService {
     );
 
     const users = registrar || departmentId || input.role
-      ? await this.createPlaced(usersData, input.organizationId, departmentId, input.role ?? (registrar ? 'learner' : undefined), actor?.id ?? null)
+      ? await createPlaced(this.prisma, usersData, { organizationId: input.organizationId, departmentId, role: input.role ?? (registrar ? 'learner' : undefined), actorId: actor?.id ?? null }, userSelect)
       : await this.prisma.$transaction(usersData.map((data) => this.prisma.user.create({ data, select: userSelect })));
+    await settlePeople(this.prisma, input.organizationId, users.map((user) => user.id), 'join');
 
     if (registrar || departmentId || input.role) {
       await this.auditLog.record({
@@ -710,9 +731,10 @@ export class UsersService {
       else row.fieldWrites = writes;
     }
     const hasSchedule = definitions.some((definition) => definition.key === WORK_SCHEDULE_KEY);
+    await completeImportRows(this.prisma, input.organizationId, rows, departmentId);
 
     const creatableRows = rows.filter((row) => row.data && row.report.errors.length === 0);
-    const rich = creatableRows.some((row) => row.data!.password === undefined || row.departmentId !== undefined || row.role !== undefined || (row.fieldWrites?.length ?? 0) > 0 || (hasSchedule && row.data!.shift !== undefined));
+    const rich = creatableRows.some((row) => row.data!.password === undefined || row.departmentId !== undefined || row.role !== undefined || row.positionId !== undefined || (row.fieldWrites?.length ?? 0) > 0 || (hasSchedule && row.data!.shift !== undefined));
     if (rich && creatableRows.some((row) => row.data!.password === undefined) && !this.authService && input.mode === 'create') {
       throw new ConflictException('Invitations are not available');
     }
@@ -729,21 +751,10 @@ export class UsersService {
         metadata: { departmentId, count: creatableRows.length, invited: creatableRows.filter((row) => row.report.invited).length, ...(registrar ? { delegated: registrar.scope } : {}) },
       });
     } else if (input.mode === 'create' && creatableRows.length > 0) {
-      const usersData = await Promise.all(
-        creatableRows.map(async (row) => {
-          const { password, ...userData } = row.data!;
-          const passwordHash = await hashPassword(password!);
-
-          return {
-            ...userData,
-            organizationId: input.organizationId,
-            passwordHash,
-          };
-        }),
-      );
+      const usersData = await importedUsers(creatableRows, input.organizationId);
 
       const users = registrar || departmentId || input.role
-        ? await this.createPlaced(usersData, input.organizationId, departmentId, input.role ?? (registrar ? 'learner' : undefined), actor?.id ?? null)
+        ? await createPlaced(this.prisma, usersData, { organizationId: input.organizationId, departmentId, role: input.role ?? (registrar ? 'learner' : undefined), actorId: actor?.id ?? null }, userSelect)
         : await this.prisma.$transaction(
             usersData.map((data) => this.prisma.user.create({ data, select: { id: true, email: true } })),
           );
@@ -766,6 +777,8 @@ export class UsersService {
         row.report.userId = userId;
       });
     }
+
+    await settlePeople(this.prisma, input.organizationId, rows.flatMap((row) => (row.report.status === 'created' && row.report.userId ? [row.report.userId] : [])), 'join');
 
     const reportRows: ImportRowReport[] = rows.map((row) => row.report);
     const createdCount = reportRows.filter((row) => row.status === 'created').length;
@@ -795,12 +808,11 @@ export class UsersService {
       throw new NotFoundException('User not found');
     }
 
-    // PR 495: a manager only blocks; archiving and restoring belong to the administrator.
+    // PR 495: a manager only blocks; archiving and restoring belong to the administrator. Stage 28.9: «Удалять пользователей» given in the matrix lets archive.
     const archiving = status === 'archived';
     const restoring = user.status === 'archived' && status === 'active';
-    if ((archiving || restoring) && !actor.roles.includes('admin')) {
-      throw new ForbiddenException('Only an administrator can archive or restore a user');
-    }
+    if (restoring && !actor.roles.includes('admin')) throw new ForbiddenException('Only an administrator can archive or restore a user');
+    if (archiving) await assertMayArchive(this.prisma, actor, userId);
     if (user.status === 'archived' && status === 'suspended') {
       throw new ConflictException('An archived user must be restored before being blocked');
     }
@@ -841,6 +853,11 @@ export class UsersService {
       }
       return { updatedUser: updated, observerSessions: open };
     });
+
+    if (targetStatus !== user.status) {
+      if (targetStatus === 'active') await settlePeople(this.prisma, organizationId, [userId], user.status === 'invited' ? 'join' : 'move');
+      else await syncAllDynamicGroups(this.prisma, organizationId);
+    }
 
     const orphanedCourses = status !== 'active' ? await this.findSoleInstructorCourses(userId, organizationId) : [];
     const invitation = restoreAsInvited && this.authService
@@ -1088,22 +1105,6 @@ export class UsersService {
   }
 
   /** A registrar's new users are learners placed in the department; everything runs in one transaction. */
-  private async placeNewUsers(
-    tx: Pick<PrismaService, 'membership' | 'departmentMembership'>,
-    organizationId: string,
-    userIds: string[],
-    departmentId: string | null,
-    role: CreateUserRequestInput['role'],
-    actorId: string | null,
-  ) {
-    if (role) {
-      await tx.membership.createMany({ data: userIds.map((userId) => ({ organizationId, userId, role, assignedBy: actorId })) });
-    }
-    if (departmentId) {
-      await tx.departmentMembership.createMany({ data: userIds.map((userId) => ({ organizationId, userId, departmentId, isPrimary: true })) });
-    }
-  }
-
   /**
    * PR 492: rows of an import file in one transaction. A row without a password becomes an `invited` user with an invitation
    * (sent after the commit, in small groups); a row with its own department or role is placed there instead of the batch values.
@@ -1129,7 +1130,7 @@ export class UsersService {
       for (const item of prepared) {
         const user = await tx.user.create({ data: item.data, select: { id: true, email: true, firstName: true, locale: true } });
         item.row.report.userId = user.id;
-        await this.placeNewUsers(tx, organizationId, [user.id], item.row.departmentId ?? batchDepartmentId, item.row.role ?? batchRole, actorId);
+        await placeNewUsers(tx, { organizationId, userIds: [user.id], departmentId: item.row.departmentId ?? batchDepartmentId, role: item.row.role ?? batchRole, actorId, positionId: item.row.positionId });
         await this.fields.syncShiftToSchedule(tx, organizationId, user.id, item.row.data!.shift);
         if (item.row.fieldWrites?.length) await this.fields.persist(tx, organizationId, user.id, item.row.fieldWrites);
         if (item.invite) pending.push({ row: item.row, deliver: await this.authService!.prepareInvitationFor({ ...user, organizationId }, actorId, tx) });
@@ -1144,23 +1145,6 @@ export class UsersService {
         row.report.invitationDelivered = (await deliver()).delivered;
       }));
     }
-  }
-
-  private async createPlaced(
-    usersData: Array<Parameters<PrismaService['user']['create']>[0]['data']>,
-    organizationId: string,
-    departmentId: string | null,
-    role: CreateUserRequestInput['role'],
-    actorId: string | null,
-  ) {
-    return this.prisma.$transaction(async (tx) => {
-      const ids: string[] = [];
-      for (const data of usersData) ids.push((await tx.user.create({ data, select: { id: true } })).id);
-      await this.placeNewUsers(tx, organizationId, ids, departmentId, role, actorId);
-      const created = await tx.user.findMany({ where: { id: { in: ids }, organizationId }, select: userSelect });
-      const order = new Map(ids.map((id, index) => [id, index]));
-      return created.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
-    });
   }
 
   private async ensureOrganizationExists(organizationId: string) {

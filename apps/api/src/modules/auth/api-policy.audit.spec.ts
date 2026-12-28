@@ -44,6 +44,7 @@ function rolesGuardFor(role: UserRole): RolesGuard {
     membership: {
       findMany: async () => [{ role }],
     },
+    roleRightOverride: { findMany: async () => [] },
   };
 
   return new RolesGuard(prisma as never, new Reflector());

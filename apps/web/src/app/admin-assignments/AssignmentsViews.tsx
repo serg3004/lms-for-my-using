@@ -5,6 +5,7 @@ import { FolderLibraryTable, type FolderLibraryActions } from '../../shared/fold
 import type { LibraryFolders } from '../../shared/folders/useLibraryFolders.js';
 import { formatDate } from '../../shared/formatDate.js';
 import { NumberPager } from '../../shared/numberPager.js';
+import { useRights } from '../../shared/rights.js';
 import { Button, DataTable, type Column } from '../../shared/ui.js';
 import { AssignmentsByCourse } from './AssignmentsByCourse.js';
 import { AssignmentsCalendar } from './AssignmentsCalendar.js';
@@ -67,11 +68,14 @@ function ListView(props: ViewsProps & { rows: AssignmentRow[] }) {
 function BulkActions({ actions, chosen, clear, onRemove }: { actions: AssignmentActions; chosen: AssignmentRow[]; clear: () => void; onRemove: ViewsProps['onRemove'] }) {
   const { t } = useTranslation();
   const ids = chosen.map((row) => row.id);
+  const mayCancel = useRights().cancelAssignments;
   return <>
     <Button disabled={actions.busy} onClick={() => actions.remind(ids, clear)} type="button" variant="secondary">{t('admin.assignmentsView.remind', 'Remind')}</Button>
     <Button disabled={actions.busy} onClick={() => actions.shiftDue(chosen, 7, clear)} type="button" variant="secondary">{t('admin.assignmentsView.bulkDue', 'Move due date by 7 days')}</Button>
-    <Button disabled={actions.busy} onClick={() => actions.setStatus(ids, 'cancelled', clear)} type="button" variant="secondary">{t('admin.assignmentsView.cancelBulk', 'Cancel')}</Button>
-    <Button disabled={actions.busy} onClick={() => onRemove(ids, clear)} type="button" variant="danger">{t('admin.assignmentsView.delete', 'Delete')}</Button>
+    {mayCancel ? <>
+      <Button disabled={actions.busy} onClick={() => actions.setStatus(ids, 'cancelled', clear)} type="button" variant="secondary">{t('admin.assignmentsView.cancelBulk', 'Cancel')}</Button>
+      <Button disabled={actions.busy} onClick={() => onRemove(ids, clear)} type="button" variant="danger">{t('admin.assignmentsView.delete', 'Delete')}</Button>
+    </> : null}
     <Button onClick={clear} type="button" variant="text">{t('admin.assignmentsView.clearSelection', 'Clear selection')}</Button>
   </>;
 }

@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client';
 
 import type { CurrentUser } from '../auth/public.js';
 
-export type TeamScopeActor = Pick<CurrentUser, 'id' | 'organizationId' | 'roles'>;
+export type TeamScopeActor = Pick<CurrentUser, 'id' | 'organizationId' | 'roles' | 'givenRight'>;
 
 type UserOwnedWhere = { user?: Prisma.UserWhereInput };
 

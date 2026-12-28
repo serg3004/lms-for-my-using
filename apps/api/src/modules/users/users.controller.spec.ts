@@ -44,19 +44,16 @@ describe('UsersController', () => {
 
     const result = controller.createUser(createUserInput, mockRequest);
 
+    // The language and time zone are not filled here: the service takes them from the department (stage 28.9).
     expect(calls).toEqual([{
       ...createUserInput,
       email: 'new.user@example.com',
       status: 'active',
-      locale: 'ru',
-      timezone: 'Asia/Almaty',
     }]);
     expect(result).toEqual({
       id: 'user-id',
       ...createUserInput,
       status: 'active',
-      locale: 'ru',
-      timezone: 'Asia/Almaty',
     });
   });
 

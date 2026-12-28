@@ -51,7 +51,9 @@ export async function seedMockupDemo(prisma) {
   const joined = joinDates(data);
 
   await prisma.organization.createMany({
-    data: [{ id: org, name: data.organization.name, slug: data.organization.slug, status: 'active', plan: 'enterprise', spaceColor: '#4f46e5', longreadEnabled: true }],
+    data: [{ id: org, name: data.organization.name, slug: data.organization.slug, status: 'active', plan: 'enterprise', spaceColor: '#4f46e5', longreadEnabled: true,
+      // The password rules of the reference. Two-step sign-in by role is left off: the demo accounts sign in with a password only.
+      passwordRequireUpper: true, passwordRequireLower: true, passwordMaxAgeDays: 90, passwordHistoryCount: 5, sessionIdleMinutes: 30 }],
     skipDuplicates: true,
   });
 
@@ -72,6 +74,8 @@ export async function seedMockupDemo(prisma) {
       status: USER_STATUS[u.status] ?? 'active',
       lastLoginAt: at(u.lastLoginAt),
       createdAt: joined.get(u.id),
+      // Passwords expire after 90 days: count from the moment of loading, so the demo accounts stay usable.
+      passwordChangedAt: new Date(),
     })),
     skipDuplicates: true,
   });
@@ -360,6 +364,20 @@ export async function seedMockupDemo(prisma) {
   });
   await seedChecksAndReports(prisma, data, demoId, org, admin);
   await seedOrganization(prisma, data, demoId, org, admin);
+  await seedSignInJournal(prisma, data, org);
+}
+
+const DEVICES = ['Safari · iPhone', 'Edge · Windows', 'Chrome · Android', 'Chrome · Windows'];
+
+/** The sign-in journal of «Безопасность»: the last sign-in of everybody who has one, a few of them refused, as in the reference. */
+async function seedSignInJournal(prisma, data, org) {
+  await prisma.loginEvent.createMany({
+    data: data.users.filter((u) => u.lastLoginAt).map((u, i) => ({
+      id: demoId('login-event', u.id), organizationId: org, userId: demoId('user', u.id),
+      outcome: i % 6 === 5 ? 'failed' : 'success', deviceLabel: DEVICES[i % DEVICES.length], ipMasked: `10.0.${i % 30}.x`, createdAt: new Date(u.lastLoginAt),
+    })),
+    skipDuplicates: true,
+  });
 }
 
 const certMonthsOf = (course) => (course.certMonths === undefined || course.certMonths === null ? 12 : course.certMonths);

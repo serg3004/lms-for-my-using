@@ -4,6 +4,7 @@ import type { Prisma } from '@prisma/client';
 import { maskIp } from '../../common/device-info.js';
 import { getTelemetryContext } from '../../common/telemetry/telemetry-context.js';
 import { PrismaService } from '../../database/prisma.service.js';
+import { searchFilter, withPeopleAndNames } from './audit-log.targets.js';
 import type { AuditLogQuery } from './audit-log.schemas.js';
 
 const exportLimit = 5000;
@@ -90,7 +91,7 @@ export type AuditLogAction =
   | 'custom_role.updated'
   | 'custom_role.archived'
   | 'custom_role.assigned'
-  | 'custom_role.revoked'
+  | 'custom_role.revoked' | 'role_rights.updated'
   | 'membership.assigned'
   | 'membership.revoked'
   | 'organization.theme_updated'
@@ -264,7 +265,7 @@ export class AuditLogService {
       ...(query.action ? { action: query.action } : {}),
       ...(query.targetType ? { targetType: query.targetType } : {}),
       ...(query.actorId ? { actorId: query.actorId } : {}),
-      ...(query.q ? { OR: [{ summary: { contains: query.q, mode: 'insensitive' as const } }, { action: { contains: query.q, mode: 'insensitive' as const } }] } : {}),
+      ...(query.q ? await searchFilter(this.prisma, organizationId, query.q) : {}),
       ...(query.from || query.to
         ? {
             createdAt: {
@@ -273,7 +274,7 @@ export class AuditLogService {
             },
           }
         : {}),
-    } as const;
+    };
 
     const [items, total] = await Promise.all([
       this.prisma.auditLog.findMany({
@@ -285,17 +286,8 @@ export class AuditLogService {
       this.prisma.auditLog.count({ where }),
     ]);
 
-    const actorIds = [...new Set(items.map((item) => item.actorId).filter((id): id is string => Boolean(id)))];
-    const actors = actorIds.length
-      ? await this.prisma.user.findMany({
-          where: { id: { in: actorIds }, organizationId },
-          select: { id: true, firstName: true, lastName: true, email: true },
-        })
-      : [];
-    const actorById = new Map(actors.map((actor) => [actor.id, actor]));
-
     return {
-      items: items.map((item) => ({ ...item, actor: item.actorId ? actorById.get(item.actorId) ?? null : null })),
+      items: await withPeopleAndNames(this.prisma, organizationId, items),
       page: query.page,
       pageSize: query.pageSize,
       total,

@@ -134,6 +134,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `ReportRun` |
 | `ReportSchedule` |
 | `ReportingLine` |
+| `RoleRightOverride` |
 | `SavedReport` |
 | `Session` |
 | `TelegramLinkCode` |

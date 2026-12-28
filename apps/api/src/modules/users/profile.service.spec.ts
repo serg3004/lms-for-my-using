@@ -14,6 +14,7 @@ const row = { phone: null, locale: 'ru', timezone: 'Asia/Almaty', aboutMe: null,
 function harness(current: typeof row | null = row, updated = 1) {
   const audit = { record: jest.fn(async () => undefined) };
   const prisma = {
+    departmentMembership: { findFirst: jest.fn(async () => null) },
     user: {
       findFirst: jest.fn(async () => current),
       updateMany: jest.fn(async () => ({ count: updated })),

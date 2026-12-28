@@ -36,7 +36,7 @@ function contextFor(route: Route, user: { id: string; organizationId: string; ro
 }
 
 function guardWith(builtInRoles: UserRole[], customRoles: Parameters<typeof computeEffectivePermissions>[0]['customRoles'], enabled = true) {
-  const prisma = { membership: { findMany: async () => builtInRoles.map((role) => ({ role })) } } as never;
+  const prisma = { membership: { findMany: async () => builtInRoles.map((role) => ({ role })) }, roleRightOverride: { findMany: async () => [] } } as never;
   const lookup = { forUser: async () => computeEffectivePermissions({ builtInRoles, customRoles, customRolesEnabled: enabled }) } as unknown as EffectivePermissionsLookup;
   return new RolesGuard(prisma, new Reflector(), lookup);
 }
@@ -93,13 +93,13 @@ describe('custom roles on checklist routes (PR 481)', () => {
     expect(await allowed(guardWith(['learner'], grant, true), route, ['learner'])).toBe(true);
     expect(await allowed(guardWith(['learner'], grant, false), route, ['learner'])).toBe(false);
     expect(await allowed(guardWith(['learner'], [{ ...grant[0]!, state: 'archived' }], true), route, ['learner'])).toBe(false);
-    const prisma = { membership: { findMany: async () => [{ role: 'learner' }] } } as never;
+    const prisma = { membership: { findMany: async () => [{ role: 'learner' }] }, roleRightOverride: { findMany: async () => [] } } as never;
     expect(await allowed(new RolesGuard(prisma, new Reflector()), route, ['learner'])).toBe(false);
   });
 
   it('keeps built-in roles as they were whatever custom roles exist', async () => {
     const guard = guardWith(['instructor'], []);
-    const plain = new RolesGuard({ membership: { findMany: async () => [{ role: 'instructor' }] } } as never, new Reflector());
+    const plain = new RolesGuard({ membership: { findMany: async () => [{ role: 'instructor' }] }, roleRightOverride: { findMany: async () => [] } } as never, new Reflector());
     for (const route of routes) {
       expect({ route: route.id, open: await allowed(guard, route, ['instructor']) }).toEqual({ route: route.id, open: await allowed(plain, route, ['instructor']) });
     }

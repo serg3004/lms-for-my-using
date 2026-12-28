@@ -109,7 +109,7 @@ export function revokeAllUserSessions(userId: string) {
 }
 
 /** PR 496: the fields a person edits in their own profile; `version` is the one last read (a different one is a 409). */
-export type OwnProfile = { phone: string | null; locale: string; timezone: string; aboutMe: string | null; hasPhoto: boolean; version: number; /** PR 500: custom field values the person may see. */ customFields?: Record<string, string | number | boolean> };
+export type OwnProfile = { phone: string | null; locale: string; timezone: string; aboutMe: string | null; hasPhoto: boolean; version: number; /** PR 500: custom field values the person may see. */ customFields?: Record<string, string | number | boolean>; /** Stage 28.9: the department and its address. */ department?: { name: string; address: string | null } | null };
 
 export function getOwnProfile() {
   return apiRequest<OwnProfile>('/auth/me/profile');

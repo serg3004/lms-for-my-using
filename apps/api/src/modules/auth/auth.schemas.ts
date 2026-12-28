@@ -113,6 +113,8 @@ export const currentUserSchema = z.object({
   shift: z.string().nullable(),
   phone: z.string().nullable(),
   status: z.enum(['active', 'invited', 'suspended', 'archived']),
+  /** Stage 28.9: the right of «Роли и права» this request uses beyond what the person's roles give by default. */
+  givenRight: z.string().optional(),
   locale: z.string(),
   timezone: z.string(),
   /** PR 489: set by a temporary password; until the user sets their own, only changing it and signing out work. */

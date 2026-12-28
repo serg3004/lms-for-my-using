@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
 import type { PrismaService } from '../../database/prisma.service.js';
@@ -14,6 +15,16 @@ export const groupRuleSchema = z
   .strict();
 
 export type GroupRule = z.infer<typeof groupRuleSchema>;
+
+function hiredSince(since: Date): Prisma.UserWhereInput {
+  const hireDate = { field: { key: 'hire_date', type: 'date' as const } };
+  return {
+    OR: [
+      { userFieldValues: { some: { ...hireDate, value: { gte: since.toISOString().slice(0, 10) } } } },
+      { userFieldValues: { none: hireDate }, createdAt: { gte: since } },
+    ],
+  };
+}
 
 /** Ids of the active people of an organization who fit the rule. */
 export async function matchGroupRule(prisma: PrismaService, organizationId: string, rule: GroupRule, now = new Date()): Promise<string[]> {
@@ -38,7 +49,8 @@ export async function matchGroupRule(prisma: PrismaService, organizationId: stri
       deletedAt: null,
       status: 'active',
       ...(rule.role ? { memberships: { some: { organizationId, role: rule.role } } } : {}),
-      ...(rule.hiredWithinDays ? { createdAt: { gte: new Date(now.getTime() - rule.hiredWithinDays * 86_400_000) } } : {}),
+      // Stage 28.9: «Принят за N дней» counts from the hire date; only a person without one is counted from the day of the account.
+      ...(rule.hiredWithinDays ? hiredSince(new Date(now.getTime() - rule.hiredWithinDays * 86_400_000)) : {}),
       ...placed,
     },
     select: { id: true },

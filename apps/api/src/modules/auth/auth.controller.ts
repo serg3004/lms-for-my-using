@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Optional, Param, Patch, Post, Put, Req, Res, UnauthorizedException } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Optional, Param, Patch, Post, Put, Req, Res, UnauthorizedException, UseInterceptors } from '@nestjs/common';
 
 import {
   AuthHeaders,
@@ -12,6 +12,7 @@ import {
 import type { AuthCookieResponse } from './auth.cookies.js';
 import { AuthSessionStore } from './auth.session-store.js';
 import { AuthService } from './auth.service.js';
+import { RightChangesInterceptor } from './right-changes.interceptor.js';
 import { refreshReuse } from '../../common/observability/metrics.js';
 import { AuthenticatedAccess, PublicAccess } from './roles.js';
 import {
@@ -249,13 +250,11 @@ export class AuthController {
     clearAuthCookies(response);
 
     let user: Awaited<ReturnType<AuthService['getCurrentUser']>>;
-
     try {
       user = await this.authService.getCurrentUser(accessToken.token);
     } catch {
       return { accepted: true } as const;
     }
-
     await this.sessionStore?.revokeAllUserSessions(user.id, user.organizationId);
 
     return { accepted: true } as const;
@@ -342,6 +341,7 @@ export class AuthController {
 
   @Get('me')
   @AuthenticatedAccess()
+  @UseInterceptors(RightChangesInterceptor)
   getCurrentUser(@Req() request: AuthRequest) {
     const accessToken = resolveAccessToken(request.headers);
 

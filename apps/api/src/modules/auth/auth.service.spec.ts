@@ -51,6 +51,7 @@ type PrismaMock = {
     findFirst: (args: { where: Record<string, unknown> }) => Promise<SessionRecord | null>;
   };
   organization: { findFirst: () => Promise<Record<string, never>> };
+  roleRightOverride: { count: () => Promise<number> };
   externalInspector: {
     findUnique: () => Promise<{ visibleBlocks: string[]; accessUntil: Date; revokedAt: Date | null } | null>;
   };
@@ -89,6 +90,7 @@ function createAuthService(
     },
     organization: { findFirst: async () => ({}) },
     externalInspector: { findUnique: async () => inspectorResult },
+    roleRightOverride: { count: async () => 0 },
   };
 
   return {

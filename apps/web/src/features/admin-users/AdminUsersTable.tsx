@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 
 import { LineIcon } from '../../shared/lineIcons.js';
+import { useRights } from '../../shared/rights.js';
 import { formatAgo } from '../../shared/relativeTime.js';
 
 import type { ReactNode } from 'react';
@@ -28,6 +29,14 @@ function RoleCell({ roles }: { roles: string[] }) {
   if (!main) return <>—</>;
   const rest = others.map((role) => roleLabel(t, role)).join(', ');
   return <span className="role-chip" title={rest ? [roleLabel(t, main), rest].join(', ') : undefined}>{roleLabel(t, main)}{rest ? <span className="ui-visually-hidden">, {rest}</span> : null}</span>;
+}
+
+/** «Отключить», «Включить» or «Восстановить», for who may switch the access of a person. */
+function StatusItem({ user, live, onToggle, onRestore }: { user: AdminUserSummary; live: boolean; onToggle: (u: AdminUserSummary) => void; onRestore?: (u: AdminUserSummary) => void }) {
+  const { t } = useTranslation();
+  if (!useRights().userStatus) return null;
+  if (user.status === 'archived') return onRestore ? <button onClick={() => onRestore(user)} role="menuitem" type="button">{t('security.restoreAction')}</button> : null;
+  return <button className={live ? 'ds-menu__danger' : undefined} onClick={() => onToggle(user)} role="menuitem" type="button">{live ? t('admin.users.deactivate', 'Deactivate') : t('admin.users.activate', 'Activate')}</button>;
 }
 
 export function AdminUsersTable({ readOnly = false, extraFields = [], selection, batchActions, users, onEdit, onToggleStatus, onResetPassword, onTemporaryPassword, onResetTwoFactor, onTelegram, onLink, onRights, onArchive, onRestore, onViewAs }: { /** A person who may only look: a row opens the card, nothing is changed. */ readOnly?: boolean; /** Stage 27.7: an administrator opens a view-only look at this person's screens. */ onViewAs?: (u: AdminUserSummary) => void; /** PR 500: custom fields shown as extra columns. */ extraFields?: UserFieldView[]; selection?: DataTableSelection<AdminUserSummary>; batchActions?: ReactNode; users: AdminUserSummary[]; onArchive?: (u: AdminUserSummary) => void; onRestore?: (u: AdminUserSummary) => void; onEdit: (u: AdminUserSummary) => void; onToggleStatus: (u: AdminUserSummary) => void; onResetPassword: (u: AdminUserSummary) => void; onTemporaryPassword?: (u: AdminUserSummary) => void; onResetTwoFactor?: (u: AdminUserSummary) => void; onTelegram?: (u: AdminUserSummary) => void; /** PR 572: the install link by e-mail or Telegram. */ onLink?: (u: AdminUserSummary) => void; onRights?: (u: AdminUserSummary) => void }) {
@@ -65,9 +74,7 @@ export function AdminUsersTable({ readOnly = false, extraFields = [], selection,
           {onViewAs && reachable ? <button onClick={() => onViewAs(u)} role="menuitem" type="button">{t('viewAs.action')}</button> : null}
           <a href={`/admin/users/${u.id}/logins`} role="menuitem">{t('security.journalLink')}</a>
           <a href={`/admin/results/courses/user/${u.id}`} role="menuitem">{t('courseAnalytics.userLink', 'Course report')}</a>
-          {u.status === 'archived'
-            ? (onRestore ? <button onClick={() => onRestore(u)} role="menuitem" type="button">{t('security.restoreAction')}</button> : null)
-            : <button className={live ? 'ds-menu__danger' : undefined} onClick={() => onToggleStatus(u)} role="menuitem" type="button">{live ? t('admin.users.deactivate', 'Deactivate') : t('admin.users.activate', 'Activate')}</button>}
+          <StatusItem live={live} onRestore={onRestore} onToggle={onToggleStatus} user={u} />
           {u.status !== 'archived' && onArchive ? <button className="ds-menu__danger" onClick={() => onArchive(u)} role="menuitem" type="button">{t('security.archiveAction')}</button> : null}
         </MoreMenu>
       </div>;

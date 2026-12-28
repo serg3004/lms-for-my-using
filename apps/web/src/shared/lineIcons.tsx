@@ -6,7 +6,7 @@ export type LineIconName =
   | 'download' | 'plus' | 'check' | 'alert' | 'folder' | 'grid' | 'list' | 'star' | 'layers' | 'chart'
   | 'building' | 'clipboard' | 'shield' | 'userPlus' | 'user' | 'upload' | 'trend' | 'target' | 'map' | 'bell' | 'link'
   | 'video' | 'camera' | 'edit' | 'checkCircle' | 'key' | 'x' | 'sitemap' | 'send' | 'bot' | 'refresh' | 'chevronRight' | 'flag' | 'gear' | 'play' | 'eye' | 'copy' | 'trash'
-  | 'cap' | 'more' | 'chevronDown' | 'chevronUp' | 'pen' | 'text' | 'task' | 'sheet' | 'slides' | 'image' | 'zip' | 'lock' | 'save' | 'print' | 'info';
+  | 'cap' | 'more' | 'chevronDown' | 'chevronUp' | 'pen' | 'text' | 'task' | 'sheet' | 'slides' | 'image' | 'zip' | 'lock' | 'save' | 'undo' | 'print' | 'info';
 
 const PATHS: Record<LineIconName, ReactNode> = {
   user: <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8" />,
@@ -61,6 +61,7 @@ const PATHS: Record<LineIconName, ReactNode> = {
   chevronDown: <path d="M6 9l6 6 6-6" />,
   chevronUp: <path d="M18 15l-6-6-6 6" />,
   save: <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2zM17 21v-8H7v8M7 3v5h8" />,
+  undo: <path d="M3 7v6h6M3 13a9 9 0 1 0 3-7.7L3 8" />,
   pen: <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" />,
   text: <path d="M4 7V4h16v3M9 20h6M12 4v16" />,
   task: <path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9" />,

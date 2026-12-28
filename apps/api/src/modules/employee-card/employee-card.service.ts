@@ -10,6 +10,7 @@ import { UploadService } from '../upload/public.js';
 import { PROFILE_PHOTO_MAX_BYTES, UsersService, createUserRequestSchema } from '../users/public.js';
 import type { CreateInspectorInput } from './employee-card.schemas.js';
 import { assertInspectorTerm, clearanceOf, datedStatus, hasDetail, visibleBlocks, visibleFields, type ViewerLevel } from './employee-card.js';
+import { departmentLine } from '../departments/public.js';
 
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
 /** As many as the reference shows. */
@@ -79,7 +80,7 @@ export class EmployeeCardService {
       this.prisma.checklistInstance.count({ where: { ...where, guestName: null, ...overdueChecklist } }),
       this.prisma.certificate.count({ where: { ...where, status: 'revoked' } }),
       fields.includes('department')
-        ? this.prisma.departmentMembership.findFirst({ where: { organizationId: viewer.organizationId, userId: subject.id, effectiveTo: null }, orderBy: { isPrimary: 'desc' }, select: { department: { select: { name: true } } } })
+        ? this.prisma.departmentMembership.findFirst({ where: { organizationId: viewer.organizationId, userId: subject.id, effectiveTo: null }, orderBy: { isPrimary: 'desc' }, select: { department: { select: { id: true, name: true } } } })
         : null,
       fields.includes('employeeNumber')
         ? this.prisma.userFieldValue.findFirst({ where: { userId: subject.id, organizationId: viewer.organizationId, field: { key: EMPLOYEE_NUMBER_KEY, archivedAt: null } }, select: { value: true } })
@@ -95,7 +96,7 @@ export class EmployeeCardService {
         name: fullName(subject),
         hasPhoto: fields.includes('photo') && subject.photoMimeType !== null,
         ...(fields.includes('position') ? { position: subject.position } : {}),
-        ...(fields.includes('department') ? { department: department?.department.name ?? null } : {}),
+        ...(fields.includes('department') ? { department: await departmentLine(this.prisma, viewer.organizationId, department?.department) } : {}),
         ...(fields.includes('employeeNumber') ? { employeeNumber: typeof number?.value === 'string' ? number.value : null } : {}),
         ...(detail ? { email: subject.email.endsWith('.invalid') ? null : subject.email, phone: subject.phone } : {}),
       },

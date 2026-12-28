@@ -42,12 +42,25 @@ function readShownFields(): string[] {
   }
 }
 
+/** «Выгрузить», «Импорт», «Добавить»: each only for who may do it. */
+function UsersHeaderActions({ onExport, onImport, onAdd }: { onExport: () => void; onImport: () => void; onAdd: () => void }) {
+  const { t } = useTranslation();
+  const { managePeople, importPeople } = useRights();
+  return (
+    <div className="td-actions">
+      {when(managePeople, <Button onClick={onExport} type="button" variant="secondary"><LineIcon name="download" size={16} /> {t('people.users.export')}</Button>)}
+      {when(importPeople, <Button onClick={onImport} type="button" variant="secondary"><LineIcon name="upload" size={16} /> {t('people.users.import')}</Button>)}
+      {when(managePeople, <Button onClick={onAdd} type="button"><LineIcon name="userPlus" size={16} /> {t('people.users.add')}</Button>)}
+    </div>
+  );
+}
+
 export function AdminUsersPage() {
   const { t, i18n } = useTranslation();
   const language = languageOf(i18n.language);
   const navItems: AdminNavItem[] = [{ label: t('admin.title', 'Admin dashboard'), href: '/admin' }, { label: t('admin.users.title', 'Users'), href: '/admin/users', isCurrent: true }];
   const usersQuery = useAdminUsers();
-  const { managePeople } = useRights();
+  const { managePeople, peopleToolbar, archives } = useRights();
   const mutations = useAdminUserMutations(usersQuery.reload);
   const userFields = useUserFieldViews('users');
   const counts = useUserCounts(usersQuery.state.status === 'loaded' ? usersQuery.state.total : null);
@@ -62,8 +75,8 @@ export function AdminUsersPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [errors, setErrors] = useState<FormValidationErrors<UserFormField>>({});
   const [inviteResult, setInviteResult] = useState<InvitationResult | null>(null);
-  const canArchive = usersQuery.state.status === 'loaded' && usersQuery.state.currentUser.roles.includes('admin');
-  const rows = useUserRowActions({ mutations, organizationId: usersQuery.state.status === 'loaded' ? usersQuery.state.currentUser.organizationId : null, canArchive, say: setMessage });
+  const isAdmin = usersQuery.state.status === 'loaded' && usersQuery.state.currentUser.roles.includes('admin');
+  const rows = useUserRowActions({ mutations, organizationId: usersQuery.state.status === 'loaded' ? usersQuery.state.currentUser.organizationId : null, canArchive: archives(isAdmin), canRestore: isAdmin, canEnableTelegram: isAdmin, say: setMessage });
 
   function open(next: UserFormMode, user?: AdminUserSummary) {
     setForm(user ? toEditUserForm(user) : { ...EMPTY_USER_FORM, role: 'learner' });
@@ -108,16 +121,16 @@ export function AdminUsersPage() {
       eyebrow={t('people.users.eyebrow')}
       title={t('admin.users.title', 'Users')}
       subtitle={t('people.users.subtitle', { count: counts?.all ?? loadedState.total })}
-      action={when(managePeople, <div className="td-actions"><Button onClick={() => setPopup('export')} type="button" variant="secondary"><LineIcon name="download" size={16} /> {t('people.users.export')}</Button><Button onClick={() => setPopup('import')} type="button" variant="secondary"><LineIcon name="upload" size={16} /> {t('people.users.import')}</Button><Button onClick={() => open('create')} type="button"><LineIcon name="userPlus" size={16} /> {t('people.users.add')}</Button></div>)}
+      action={when(peopleToolbar, <UsersHeaderActions onAdd={() => open('create')} onExport={() => setPopup('export')} onImport={() => setPopup('import')} />)}
     />
     {when(managePeople, <UsersTabs counts={{ users: counts?.all ?? null, invitations: counts?.invited ?? null }} onChange={(next) => patchParams({ tab: next === 'users' ? null : next })} value={tab} />)}
     <div aria-labelledby={`users-tabs-tab-${tab}`} className="hd-page" id="users-tabs-panel" role="tabpanel">
-    {tab === 'invitations' ? <PendingInvitations canEnableTelegram={canArchive} inline organizationId={loadedState.currentUser.organizationId} /> : <>
+    {tab === 'invitations' ? <PendingInvitations canEnableTelegram={isAdmin} inline organizationId={loadedState.currentUser.organizationId} /> : <>
     <UserStatusTiles counts={counts} filters={usersQuery.filters} onChange={usersQuery.setFilters} />
     <SavedViewsRow onApply={usersQuery.setFilters} scope="admin.users" section={t('admin.users.title')} state={usersQuery.filters} />
     <AdminUsersFilters departments={options.departments} filters={usersQuery.filters} groups={options.groups} onChange={usersQuery.setFilters} />
     {message && mode === null ? <p className="admin-form__error" role="alert">{message}</p> : null}
-    <div className="people-users"><AdminUsersTable readOnly={!managePeople} extraFields={columnFields} selection={when(managePeople, { selectedKeys: bulk.selectedKeys, onChange: bulk.setSelectedKeys, selectedLabel: (count: number) => t('common.selectedCount', { count }), selectAllLabel: t('people.users.selectAll'), rowLabel: (user: AdminUserSummary) => t('people.users.selectRow', { name: userName(user) }) })} batchActions={<BulkUserBar badgeUserIds={[...bulk.selectedKeys]} scope={bulk.scope} canArchive={canArchive} canSelectAll={bulk.canSelectAll} matching={bulk.matching} busy={bulk.busy} onAction={(action) => void bulk.start(action)} onSelectAll={bulk.selectAllMatching} onClear={bulk.clear} />} users={usersQuery.users} onEdit={(user) => open('edit', user)} onViewAs={canArchive ? (user) => void openViewAs(user.id).catch(() => setMessage(t('viewAs.failed'))) : undefined} {...rows.rowProps} />
+    <div className="people-users"><AdminUsersTable readOnly={!managePeople} extraFields={columnFields} selection={when(managePeople, { selectedKeys: bulk.selectedKeys, onChange: bulk.setSelectedKeys, selectedLabel: (count: number) => t('common.selectedCount', { count }), selectAllLabel: t('people.users.selectAll'), rowLabel: (user: AdminUserSummary) => t('people.users.selectRow', { name: userName(user) }) })} batchActions={<BulkUserBar badgeUserIds={[...bulk.selectedKeys]} scope={bulk.scope} canArchive={archives(isAdmin)} canSelectAll={bulk.canSelectAll} matching={bulk.matching} busy={bulk.busy} onAction={(action) => void bulk.start(action)} onSelectAll={bulk.selectAllMatching} onClear={bulk.clear} />} users={usersQuery.users} onEdit={(user) => open('edit', user)} onViewAs={isAdmin ? (user) => void openViewAs(user.id).catch(() => setMessage(t('viewAs.failed'))) : undefined} {...rows.rowProps} />
     <Pagination label={t('people.users.pagination')} nextLabel={t('people.users.next')} prevLabel={t('people.users.prev')} page={usersQuery.page} pageSize={loadedState.pageSize} total={loadedState.total} onPage={usersQuery.setPage} /></div>
     <UserFieldFilter fields={userFields.fields} filters={usersQuery.filters} onChange={usersQuery.setFilters} /><FieldColumnPicker fields={userFields.fields} onToggle={toggleField} shown={shownFields} />
     </>}
