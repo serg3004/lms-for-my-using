@@ -15,8 +15,7 @@ import { useSidebarCollapsed } from '../sidebarCollapse.js';
 import { useThemeSettings } from '../theme.js';
 import { Avatar, SkipLink } from '../ui.js';
 import { activeSidebarItem } from './active.js';
-import { CommandPalette } from './CommandPalette.js';
-import { OPEN_SEARCH_EVENT } from './pageActions.js';
+import { CommandPalette } from './CommandPalette.js'; import { useSearchRequest } from './pageActions.js';
 import { buildShellSections, shellAreaForPath, staffAreaOf, type AdminSidebarNavItem, type AdminSidebarSection, type ShellArea } from './menu.js';
 import { KeysDialog, TourDialog } from './ShellDialogs.js';
 import { useScrollRestore } from './useScrollRestore.js';
@@ -147,7 +146,7 @@ export function AdminPageLayout({ brandLabel, sidebarLabel, navItems, currentUse
   const drawer = useNavigationDrawer('860px');
   const sidebar = useSidebarCollapsed();
   const [accountOpen, setAccountOpen] = useState(false);
-  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false); useSearchRequest(setPaletteOpen);
   const [keysOpen, setKeysOpen] = useState(false);
   const [tourStep, setTourStep] = useState<number | null>(null);
   const currentUser = currentUserProp ?? session?.currentUser ?? undefined;
@@ -184,10 +183,8 @@ export function AdminPageLayout({ brandLabel, sidebarLabel, navItems, currentUse
     }
     const openTour = () => setTourStep(0);
     window.addEventListener('keydown', onKey);
-    const openPalette = () => setPaletteOpen(true);
     window.addEventListener(OPEN_TOUR_EVENT, openTour);
-    window.addEventListener(OPEN_SEARCH_EVENT, openPalette);
-    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener(OPEN_TOUR_EVENT, openTour); window.removeEventListener(OPEN_SEARCH_EVENT, openPalette); };
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener(OPEN_TOUR_EVENT, openTour); };
   }, []);
 
   async function handleLogout() {

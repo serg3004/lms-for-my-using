@@ -3,8 +3,17 @@ import { useEffect, useId, useSyncExternalStore } from 'react';
 /** What the page on screen can do: offered first by «Search everything» (Ctrl K). */
 export type PageAction = { key: string; label: string; run: () => void };
 
-export const OPEN_SEARCH_EVENT = 'lms:open-search';
+const OPEN_SEARCH_EVENT = 'lms:open-search';
 export const openSearch = () => window.dispatchEvent(new Event(OPEN_SEARCH_EVENT));
+
+/** For the shell: opens the search window when a part of the page asks for it. */
+export function useSearchRequest(open: (value: true) => void) {
+  useEffect(() => {
+    const listener = () => open(true);
+    window.addEventListener(OPEN_SEARCH_EVENT, listener);
+    return () => window.removeEventListener(OPEN_SEARCH_EVENT, listener);
+  }, [open]);
+}
 
 const sources = new Map<string, readonly PageAction[]>();
 const listeners = new Set<() => void>();

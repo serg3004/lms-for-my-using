@@ -25,6 +25,21 @@
     "guest": "通过链接"
   },
   "studio": {
+    "material": {
+      "templates": "模板",
+      "export": "导出",
+      "templatesHint": "模板会添加到末尾，原有内容保留。",
+      "count": "元素数：{{count}}",
+      "exportHint": "复制或下载即可迁移内容。要导入，请粘贴文本或选择文件：内容将添加到末尾。",
+      "text": "JSON 格式内容",
+      "file": "选择文件",
+      "copy": "复制",
+      "copied": "已复制",
+      "download": "下载文件",
+      "load": "导入",
+      "invalid": "这不像本应用的文件",
+      "failed": "导入失败，请检查已添加的内容后重试"
+    },
     "emoji": {
       "open": "表情",
       "title": "表情",

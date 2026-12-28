@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 import { NavIcon, type NavIconName } from '../../shared/navIcons.js';
-import { openSearch, usePageActions, type PageAction } from '../../shared/shell/pageActions.js';
+import { openSearch, type PageAction } from '../../shared/shell/pageActions.js';
 import { ShellIcon } from '../../shared/shell/ShellIcon.js';
 import { EmojiButton } from './EmojiButton.js';
+import { useStudioActions } from './studioActions.js';
 import './studio.css';
 
 type StudioKind = 'longread' | 'checklist' | 'test';
@@ -40,14 +41,7 @@ export type StudioFrameProps = {
 export function StudioFrame({ kind, switchable, back, name, headActions, tools, run, results, title, status, actions, commands = [] }: StudioFrameProps) {
   const { t } = useTranslation();
   const current = kinds.find((item) => item.kind === kind)!;
-  const navigate = useNavigate();
-  usePageActions([
-    ...commands,
-    ...(run && !run.disabled && !run.active ? [{ key: 'run', label: t(`studio.view.${current.run}`), run: run.onOpen }] : []),
-    ...(run?.active && run.onEdit ? [{ key: 'edit', label: t('studio.view.edit'), run: run.onEdit }] : []),
-    ...(results ? [{ key: 'results', label: t('studio.view.results'), run: () => navigate(results) }] : []),
-    ...(switchable ? kinds.filter((item) => item.kind !== kind).map((item) => ({ key: item.kind, label: `${t('studio.open')}: ${t(`shell.entry.${item.kind}`)}`, run: () => navigate(item.href) })) : []),
-  ]);
+  useStudioActions({ kinds, current, switchable, run, results, commands });
   return <header className="studio">
     <div className="studio-head">
       {back}

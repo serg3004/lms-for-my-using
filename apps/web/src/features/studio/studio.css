@@ -33,6 +33,14 @@
 .studio-emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 4px; max-block-size: min(18rem, 50vh); overflow: auto; }
 .studio-emoji-grid button { min-block-size: 44px; border: 0; border-radius: 8px; background: none; font-size: 1.4rem; cursor: pointer; }
 .studio-emoji-grid button:hover { background: var(--color-surface-muted); }
+.studio-material { display: grid; gap: 12px; inline-size: min(34rem, calc(100vw - 24px)); }
+.studio-material h2, .studio-material p { margin: 0; }
+.studio-material textarea { inline-size: 100%; font-family: var(--font-mono, monospace); font-size: .8125rem; }
+.studio-material input[type='file'] { max-inline-size: 100%; }
+.studio-material-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.studio-templates { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.studio-templates button { display: grid; gap: 2px; inline-size: 100%; min-block-size: 44px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); color: var(--color-text); font: inherit; text-align: start; cursor: pointer; }
+.studio-templates small { color: var(--color-text-muted); }
 .studio-add { display: grid; gap: 8px; min-inline-size: 0; margin-block-end: 16px; }
 .studio-add h3 { margin: 6px 0 0; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--color-text-muted); }
 .studio-add-main { display: flex; align-items: center; justify-content: center; gap: 8px; min-block-size: 52px; border: 0; border-radius: 14px; background: var(--color-primary); color: var(--color-on-primary, #fff); font: inherit; font-weight: 700; cursor: pointer; }

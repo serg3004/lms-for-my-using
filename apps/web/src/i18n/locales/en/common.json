@@ -25,6 +25,21 @@
     "guest": "by link"
   },
   "studio": {
+    "material": {
+      "templates": "Templates",
+      "export": "Export",
+      "templatesHint": "A template is added at the end. What is already there stays.",
+      "count": "Elements: {{count}}",
+      "exportHint": "Copy or download to move the material. To load one, paste the text or choose a file: its content is added at the end.",
+      "text": "Content as JSON",
+      "file": "Choose a file",
+      "copy": "Copy",
+      "copied": "Copied",
+      "download": "Download file",
+      "load": "Load",
+      "invalid": "This does not look like a file of this application",
+      "failed": "Could not load. Check what was added and try again"
+    },
     "emoji": {
       "open": "Emoji",
       "title": "Emoji",
