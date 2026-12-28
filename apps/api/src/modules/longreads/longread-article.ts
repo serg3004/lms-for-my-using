@@ -30,7 +30,7 @@ export const ARTICLE_RULES: Readonly<Record<string, ArticleRule>> = {
   section: 'flattened', columns: 'flattened', tabs: 'flattened', accordion: 'flattened',
   flashcards: 'described', timeline: 'described', markedimage: 'described', imagetext: 'described', dialogue: 'described', animation: 'described', character: 'described',
   gallery: 'described', beforeafter: 'described', counters: 'described', stepsimage: 'described',
-  linkpreview: 'described', embed: 'described', exercise: 'described',
+  linkpreview: 'described', embed: 'described', exercise: 'described', reaction: 'described',
   continue: 'dropped',
 };
 
@@ -60,6 +60,14 @@ const asArray = (value: unknown): Record<string, unknown>[] => (Array.isArray(va
 const join = (...parts: string[]) => parts.filter(Boolean).join('. ');
 const image = (content: Record<string, unknown>): ArticleBlock => ({ type: 'image', content: { fileId: content['fileId'] ?? null, alt: content['alt'] ?? '', caption: '', width: 100, align: 'center' } });
 
+/** Blocks that travel as one paragraph or one list. */
+const DESCRIBED: Record<string, (content: Record<string, unknown>) => ArticleSection['blocks']> = {
+  flashcards: (content) => [list(false, asArray(content['cards']).map((card) => `${text(card['front'])} — ${text(card['back'])}`))],
+  timeline: (content) => [list(true, asArray(content['events']).map((event) => `${text(event['label'])} — ${join(text(event['title']), text(event['text']))}`))],
+  character: (content) => [para(text(content['alt']))],
+  reaction: (content) => [para([content['question'], ...(Array.isArray(content['emojis']) ? content['emojis'] : [])].map(text).join(' '))],
+};
+
 function convert(block: Source, language: ArticleLanguage, report: Article['report'], section: number, out: ArticleBlock[]): void {
   if (block.hidden) return;
   const rule = ARTICLE_RULES[block.type];
@@ -86,15 +94,6 @@ function convert(block: Source, language: ArticleLanguage, report: Article['repo
         if (text(item['title'])) out.push(heading(text(item['title'])));
         for (const inner of asArray(item['blocks'])) convert(inner as Source, language, report, section, out);
       }
-      return;
-    case 'flashcards':
-      out.push(list(false, asArray(content['cards']).map((card) => `${text(card['front'])} — ${text(card['back'])}`)));
-      return;
-    case 'timeline':
-      out.push(list(true, asArray(content['events']).map((event) => `${text(event['label'])} — ${join(text(event['title']), text(event['text']))}`)));
-      return;
-    case 'character':
-      out.push(para(text(content['alt'])));
       return;
     case 'animation':
       // A knowledge-base article is static: a picture stays a picture, a Lottie or a video is replaced by its description.
@@ -155,7 +154,7 @@ function convert(block: Source, language: ArticleLanguage, report: Article['repo
       out.push({ type: 'note', content: { tone: 'info', runs: [{ text: hint ? `${LABELS[language].exercise}. ${hint}` : LABELS[language].exercise }] } });
       return;
     }
-    default: return;
+    default: DESCRIBED[block.type]?.(content).forEach((described) => out.push(described));
   }
 }
 

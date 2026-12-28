@@ -1,4 +1,10 @@
 {
+  "longreadReaction": {
+    "question": "Question",
+    "emojis": "Emoji under the question (2 to 6)",
+    "offline": "Reactions are not sent without the internet",
+    "failed": "Could not save. Press again"
+  },
   "liveCheck": {
     "modeLabel": "How the items are shown",
     "mode": {
@@ -6671,6 +6677,7 @@
       "invalid": "Check chapter names, reader settings and content size. Changes have not been sent yet."
     },
     "types": {
+      "reaction": "Reaction",
       "paragraph": "Text",
       "heading": "Heading",
       "list": "List",
@@ -7482,6 +7489,7 @@
     "lineText": "Line text",
     "addLine": "Add line",
     "new": {
+      "reactionQuestion": "How do you like this section?",
       "eventLabel": "Date {{number}}",
       "eventTitle": "Event {{number}}",
       "front": "Question {{number}}",

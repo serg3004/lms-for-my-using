@@ -36,7 +36,7 @@ export const PACKAGE_BLOCK_SUPPORT: Readonly<Record<string, PackageBlockMode>> =
   image: 'page', audio: 'page', video: 'page', attachments: 'page',
   tabs: 'script', accordion: 'script', flashcards: 'script', timeline: 'script', markedimage: 'script', imagetext: 'script', dialogue: 'script', animation: 'script', character: 'script', gallery: 'script', beforeafter: 'script', counters: 'script', stepsimage: 'script',
   continue: 'navigation',
-  exercise: 'placeholder', embed: 'placeholder', linkpreview: 'placeholder',
+  exercise: 'placeholder', embed: 'placeholder', linkpreview: 'placeholder', reaction: 'placeholder',
 };
 
 /** Why a block does not travel as it is; shown in the limits document and in the export report later. */
@@ -44,6 +44,7 @@ export const PACKAGE_PLACEHOLDER_REASONS: Readonly<Record<string, string>> = {
   exercise: 'The test is checked and graded on the server; a package cannot report it back.',
   embed: 'It loads another site, and a package contains no outside links.',
   linkpreview: 'It is a link to another site, and a package contains no outside links.',
+  reaction: 'The answers are counted on the server; a package cannot report them back.',
 };
 
 export const packageResourceSchema = z.object({

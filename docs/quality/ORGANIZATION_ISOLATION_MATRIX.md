@@ -89,6 +89,7 @@
 | `LongreadAccessController` | Каталог и правила автоназначения / Catalog and automatic assignment rules / Каталог пен автоматты тағайындау ережелері / 目录与自动分配规则 |
 | `LongreadAssignmentsController` | Выдача доступа, назначение и аналитика чтения / Grants, assignments and reading analytics / Рұқсаттар, тағайындаулар және оқу талдауы / 授权、分配与阅读分析 |
 | `LongreadInteractionsController` | События и обратная связь по чтению / Reading events and feedback / Оқу оқиғалары мен кері байланыс / 阅读事件与反馈 |
+| `LongreadReactionsController` | Реакции читателей в лонгриде / Longread reader reactions / Лонгридтегі оқырман реакциялары / 长文读者表情反应 |
 | `ManagerController` | Сводка и настройки команды руководителя / Manager team dashboard and settings / Басшы тобының жиынтығы мен баптаулары / 主管团队面板与配置 |
 | `MaterialMalwareScanController` | Служебный приём вердиктов сканера / Scanner callback / Сканер нәтижесін қабылдау / 扫描器回调 |
 | `MePermissionsController` | Права текущей учётной записи / Current account permissions / Ағымдағы тіркелгі рұқсаттары / 当前账号权限 |

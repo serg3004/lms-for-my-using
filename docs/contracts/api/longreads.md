@@ -851,6 +851,11 @@ are unchanged.
 - `GET /longreads/:id/analytics/feedback` is paginated and filters by place and language. `PUT /longreads/:id/analytics/feedback/:feedbackId/reply` saves one author reply of up to 500 characters and sends it to the reader as an in-app notification. These two routes use the existing `longread.edit` permission and authoring scope. Reader routes use `longread.read`. Managers with authoring access remain team-scoped. Workbook sheets contain interaction aggregates and the existing analytics, while personal feedback stays in the feedback inbox.
 - A daily job removes interaction totals older than 365 days, session positions after 30 days and feedback with its notifications 365 days after the last change.
 
+## Longread reactions
+
+- A `reaction` block holds a question of up to 300 characters and two to six emoji. `GET /longreads/:id/reactions` and `/lessons/:lessonId/longread/reactions` return, for every reaction block of the published version, the counts per emoji and the caller's own emoji, separately for each place (a course or reading on its own).
+- `PUT /longreads/:id/reactions/:blockId` and the lesson variant take `{ "emoji": "👍" }` or `{ "emoji": null }`: one emoji per person per block. An emoji the block does not offer is rejected. Both routes need reading access (`longread.read`). Reactions are removed together with the longread or the account.
+
 ## Longread templates (PR 598)
 
 - `GET /longreads/templates?language=ru|en|kk|zh` returns `builtIn` (ready-made templates in the requested language: id `builtin:<name>`, name, description, accent, icon, chapter count, up to 8 chapter titles, a text preview of up to 160 characters) and `organization` (the templates of the caller's organization, newest first, each with `canDelete`). Ready-made templates are code data and have no table.

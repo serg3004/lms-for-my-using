@@ -97,6 +97,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `LongreadLinkAccess` |
 | `LongreadPlacement` |
 | `LongreadProgressReset` |
+| `LongreadReaction` |
 | `LongreadReaderMark` |
 | `LongreadReading` |
 | `LongreadRevision` |

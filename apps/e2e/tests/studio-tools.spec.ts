@@ -141,3 +141,28 @@ test('a longread takes a template, plays as a video and becomes a checklist', as
   await auto.getByRole('button', { name: /Собрать чек-лист/ }).click();
   await expect(page).toHaveURL(/\/admin\/checklists\?checklistId=/);
 });
+
+/** Stage 28.11, part 1б: a reaction block is put into a longread, published and pressed by a reader. */
+test('a reader presses a reaction and it is kept', async ({ page }) => {
+  test.setTimeout(150_000);
+  const id = await ownLongread(Date.now());
+  await loginAsDemoAdmin(page);
+  await page.goto(`/admin/longreads/${id}`);
+  await page.getByRole('complementary').getByRole('button', { name: 'Добавить блок' }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Реакция', exact: true }).click();
+  await expect(page.getByText('Сохранено', { exact: true })).toBeVisible({ timeout: 30_000 });
+  await page.getByRole('button', { name: 'Опубликовать версию' }).click();
+  const confirm = page.getByRole('dialog').getByRole('button', { name: /Опубликовать/ });
+  await confirm.click();
+  await expect(page.getByRole('dialog')).toBeHidden({ timeout: 30_000 });
+
+  await page.goto(`/learn/longreads/${id}`);
+  const reaction = page.getByRole('group', { name: 'Как вам этот раздел?' });
+  await reaction.getByRole('button', { name: '👍' }).click();
+  await expect(reaction.getByRole('button', { name: /👍/ })).toContainText('1');
+  await page.reload();
+  await expect(reaction.getByRole('button', { name: /👍/ })).toHaveAttribute('aria-pressed', 'true');
+  const scan = await new AxeBuilder({ page }).include('.lv-reaction').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations.map(({ id }) => id)).toEqual([]);
+  await page.screenshot({ path: 'test-results/reaction.png' });
+});

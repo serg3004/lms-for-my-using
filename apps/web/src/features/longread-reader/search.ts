@@ -5,7 +5,7 @@ import type { ReaderBlock, ReaderChapter } from '../../shared/api/longreads.js';
 export type TextBlock = { blockId: string; chapter: string; chapterTitle: string; type: string; text: string };
 
 const CONTAINERS = new Set(['section', 'columns', 'tabs', 'accordion']);
-const NOT_MARKABLE = new Set(['continue', 'exercise', 'divider']);
+const NOT_MARKABLE = new Set(['continue', 'exercise', 'divider', 'reaction']);
 const SKIP_KEYS = new Set(['id', 'fileId', 'characterId', 'align', 'color', 'textColor', 'kind', 'type', 'mode', 'position', 'icon', 'orientation', 'size', 'tone', 'shape', 'effect', 'speed', 'language', 'height', 'width', 'shade', 'url', 'href', 'imageUrl', 'level', 'perRow', 'count']);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

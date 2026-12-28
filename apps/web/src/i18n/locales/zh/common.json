@@ -1,4 +1,10 @@
 {
+  "longreadReaction": {
+    "question": "问题",
+    "emojis": "问题下的表情（2 到 6 个）",
+    "offline": "离线时无法发送表情反应",
+    "failed": "保存失败，请再按一次"
+  },
   "liveCheck": {
     "modeLabel": "条目显示方式",
     "mode": {
@@ -6671,6 +6677,7 @@
       "invalid": "请检查章节名称、阅读设置和内容大小。更改尚未发送。"
     },
     "types": {
+      "reaction": "表情反应",
       "paragraph": "文本",
       "heading": "标题",
       "list": "列表",
@@ -7482,6 +7489,7 @@
     "lineText": "台词内容",
     "addLine": "添加台词",
     "new": {
+      "reactionQuestion": "这一部分您觉得怎么样？",
       "eventLabel": "日期 {{number}}",
       "eventTitle": "事件 {{number}}",
       "front": "问题 {{number}}",

@@ -463,6 +463,8 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/lessons/{lessonId}/longread/chapter-feedback` | `LongreadInteractions` | `bearer` |
 | `PUT` | `/api/v1/lessons/{lessonId}/longread/chapter-feedback` | `LongreadInteractions` | `bearer` |
 | `POST` | `/api/v1/lessons/{lessonId}/longread/interactions` | `LongreadInteractions` | `bearer` |
+| `GET` | `/api/v1/lessons/{lessonId}/longread/reactions` | `LongreadReactions` | `bearer` |
+| `PUT` | `/api/v1/lessons/{lessonId}/longread/reactions/{blockId}` | `LongreadReactions` | `bearer` |
 | `GET` | `/api/v1/lessons/{lessonId}/questions` | `CourseFeedback` | `bearer` |
 | `POST` | `/api/v1/lessons/{lessonId}/questions` | `CourseFeedback` | `bearer` |
 | `GET` | `/api/v1/library-folders` | `LibraryFolders` | `bearer` |
@@ -550,6 +552,8 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/longreads/{id}/published` | `LongreadEntity` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/questions` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/questions` | `LongreadEntity` | `bearer` |
+| `GET` | `/api/v1/longreads/{id}/reactions` | `LongreadReactions` | `bearer` |
+| `PUT` | `/api/v1/longreads/{id}/reactions/{blockId}` | `LongreadReactions` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/restore` | `LongreadEntity` | `bearer` |
 | `GET` | `/api/v1/longreads/{id}/standalone/access` | `LongreadAssignments` | `bearer` |
 | `POST` | `/api/v1/longreads/{id}/template` | `LongreadEntity` | `bearer` |

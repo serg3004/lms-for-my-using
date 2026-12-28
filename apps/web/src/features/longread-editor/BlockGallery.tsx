@@ -16,7 +16,7 @@ const groups = {
   callouts: ['quote', 'note'],
   media: ['image', 'character', 'animation', 'gallery', 'beforeafter', 'imagetext', 'markedimage', 'audio', 'video', 'embed', 'attachments', 'linkpreview'],
   layout: ['section', 'columns', 'table'],
-  interactive: ['tabs', 'accordion', 'timeline', 'flashcards', 'counters', 'stepsimage', 'dialogue', 'exercise', 'continue'],
+  interactive: ['tabs', 'accordion', 'timeline', 'flashcards', 'counters', 'stepsimage', 'dialogue', 'reaction', 'exercise', 'continue'],
 } satisfies Record<string, AddableBlockType[]>;
 const recentKey = 'longread-blocks-recent';
 const types: string[] = Object.values(groups).flat();
@@ -60,7 +60,7 @@ const ICONS: Record<AddableBlockType, string> = {
   tabs: 'M3 8h6V4h6v4h6v12H3z',
   accordion: 'M4 5h16v4H4zM4 11h16v4H4zM4 17h16v3H4zM17 7l-1.5-1M17 7l1.5-1',
   timeline: 'M12 3v18M12 6h6M12 12H6M12 18h6M12 6h.01M12 12h.01M12 18h.01',
-  flashcards: 'M3 7h13v11H3zM8 4h13v11',
+  flashcards: 'M3 7h13v11H3zM8 4h13v11', reaction: 'M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0M8.5 14c2 2.5 5 2.5 7 0M9 9.5h.01M15 9.5h.01',
   counters: 'M5 18V10M12 18V5M19 18v-6',
   stepsimage: 'M4 6h16M4 12h10M4 18h16M18 10l2 2-2 2',
   dialogue: 'M4 5h12v9H9l-4 3v-3H4zM20 9v8h-1v3l-4-3h-5',

@@ -1,9 +1,10 @@
 import { Character } from '../longread-character/Character.js';
-import { lazy, Suspense, useId, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useId, useState, type ComponentType, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { LongreadAnimation, LongreadDialogue, LongreadFlashcards, LongreadImageText, LongreadLinkPreview, LongreadMarkedImage, LongreadTimeline } from '@lms/shared/longread-visual';
+import type { LongreadAnimation, LongreadCharacter, LongreadDialogue, LongreadFlashcards, LongreadImageText, LongreadLinkPreview, LongreadMarkedImage, LongreadTimeline } from '@lms/shared/longread-visual';
 import { RichText, plainText } from '../../shared/RichText.js';
 import { Picture } from './Picture.js';
+import { ReactionView } from '../longread-reactions/ReactionView.js';
 import { ICON_GLYPHS, parseVisualBlock, type VisualBlockType } from './model.js';
 import './visual.css';
 
@@ -116,17 +117,23 @@ export function DialogueView({ content, showAll }: { content: LongreadDialogue; 
   </div>;
 }
 
+function CharacterView({ content }: { content: LongreadCharacter }) {
+  return <Character value={content} />;
+}
+
+/** The blocks drawn by one view from their checked payload. */
+const VIEWS = {
+  markedimage: MarkedImageView, imagetext: ImageTextView, timeline: TimelineView, flashcards: FlashcardsView, linkpreview: LinkPreviewView,
+  reaction: ReactionView, character: CharacterView, animation: AnimationPreview,
+};
+
 /** The reader and the editor preview: one entry for all new block types; null when the payload does not pass the strict rules. */
-export function VisualBlock({ type, content, showAll }: { type: VisualBlockType; content: unknown; showAll?: boolean }) {
+export function VisualBlock({ type, content, showAll, blockId }: { type: VisualBlockType; content: unknown; showAll?: boolean; blockId?: string }) {
   const { t } = useTranslation();
-  const unsupported = <p role="note">{t('longreadReader.unsupported')}</p>;
-  if (type === 'markedimage') { const value = parseVisualBlock(type, content); return value ? <MarkedImageView content={value} /> : unsupported; }
-  if (type === 'imagetext') { const value = parseVisualBlock(type, content); return value ? <ImageTextView content={value} /> : unsupported; }
-  if (type === 'timeline') { const value = parseVisualBlock(type, content); return value ? <TimelineView content={value} /> : unsupported; }
-  if (type === 'flashcards') { const value = parseVisualBlock(type, content); return value ? <FlashcardsView content={value} /> : unsupported; }
-  if (type === 'linkpreview') { const value = parseVisualBlock(type, content); return value ? <LinkPreviewView content={value} /> : unsupported; }
   if (type === 'gallery' || type === 'beforeafter' || type === 'counters' || type === 'stepsimage') return <Suspense fallback={<p role="status">{t('longreadFiles.checking')}</p>}><ShowcaseView type={type} content={content} /></Suspense>;
-  if (type === 'character') { const value = parseVisualBlock(type, content); return value ? <Character value={value} /> : unsupported; }
-  if (type === 'animation') { const value = parseVisualBlock(type, content); return value ? <AnimationPreview content={value} /> : unsupported; }
-  const value = parseVisualBlock('dialogue', content); return value ? <DialogueView content={value} showAll={showAll} /> : unsupported;
+  const value = parseVisualBlock(type, content);
+  if (!value) return <p role="note">{t('longreadReader.unsupported')}</p>;
+  if (type === 'dialogue') return <DialogueView content={value as LongreadDialogue} showAll={showAll} />;
+  const View = VIEWS[type] as ComponentType<{ content: unknown; blockId?: string }>;
+  return <View content={value} blockId={blockId} />;
 }

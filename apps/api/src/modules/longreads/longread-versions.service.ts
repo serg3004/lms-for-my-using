@@ -59,7 +59,7 @@ export class LongreadVersionsService {
       ...(chapter.background ? { background: chapter.background } : {}),
       blocks: chapter.blocks.map((block) => ({
         ...(translations ? { translationId: block.id } : {}),
-        ...(['exercise', 'continue'].includes(block.type) ? { id: block.id } : {}),
+        ...(['exercise', 'continue', 'reaction'].includes(block.type) ? { id: block.id } : {}),
         metricId: block.id,
         type: block.type, schemaVersion: block.schemaVersion, content: block.content, title: block.title, hidden: block.hidden,
         ...(block.settings ? { settings: longreadBlockSettingsSchema.parse(block.settings) } : {}),
