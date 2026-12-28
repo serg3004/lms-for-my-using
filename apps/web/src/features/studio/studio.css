@@ -7,10 +7,11 @@
 .studio-head-actions, .studio-tools, .studio-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-inline-start: auto; }
 .studio-bar { background: #2b3040; color: #fff; }
 .studio-brand { font-weight: 800; }
-.studio-search { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-inline-size: 44px; min-block-size: 44px; padding: 6px 12px; border: 1px solid rgb(255 255 255 / .35); border-radius: 8px; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.studio-search { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-inline-size: 44px; min-block-size: 44px; padding: 6px 12px; border: 1px solid rgb(255 255 255 / .35); border-radius: 8px; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
 .studio-search kbd { font: inherit; font-size: .75rem; opacity: .8; }
 .studio-search svg { inline-size: 18px; block-size: 18px; }
-@media (pointer: coarse), (width < 760px) { .studio-search kbd, .studio-search span { display: none; } }
+/* A phone shows the icon alone; the words stay for the screen reader, so the button keeps its name. */
+@media (pointer: coarse), (width < 760px) { .studio-search kbd { display: none; } .studio-search span { position: absolute; overflow: hidden; inline-size: 1px; block-size: 1px; clip-path: inset(50%); white-space: nowrap; } }
 @media (width >= 760px) and (pointer: fine) { .studio-search { min-block-size: 0; } }
 .studio-kinds { display: flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 10px; background: rgb(255 255 255 / .1); }
 .studio-kinds a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; color: #fff; font-weight: 600; text-decoration: none; }

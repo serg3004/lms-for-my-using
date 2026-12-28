@@ -56,7 +56,7 @@ export function StudioFrame({ kind, switchable, back, name, headActions, tools, 
           <NavIcon name={item.icon} /><span>{t(`shell.entry.${item.kind}`)}</span>
         </Link>)}
       </nav>}
-      <div className="studio-tools">{tools}<AchievementsButton className="studio-search" /><button className="studio-search" type="button" aria-label={t('studio.search')} aria-keyshortcuts="Control+K" onClick={openSearch}><ShellIcon name="search" /><span>{t('studio.search')}</span><kbd aria-hidden="true">Ctrl K</kbd></button></div>
+      <div className="studio-tools">{tools}<AchievementsButton className="studio-search" /><button className="studio-search" type="button" aria-keyshortcuts="Control+K" onClick={openSearch}><ShellIcon name="search" /><span>{t('studio.search')}</span><kbd aria-hidden="true">Ctrl K</kbd></button></div>
     </div>
     <div className="studio-sub">
       <div className="studio-views" role="group" aria-label={t('studio.viewLabel')}>
