@@ -1,4 +1,22 @@
 {
+  "googleLogin": {
+    "button": "Google арқылы кіру",
+    "title": "Google арқылы кіру",
+    "hint": "Қызметкерлер пошта мекенжайы осындағымен бірдей Google тіркелгісімен кіреді. Тегін клиент идентификаторы былай жасалады:",
+    "step1": "Ашыңыз",
+    "step2": "Create credentials → OAuth client ID → түрі «Web application».",
+    "step3": "«Authorized redirect URIs» өрісіне мекенжайды қосыңыз:",
+    "step4": "Client ID көшіріп, төменге қойыңыз.",
+    "clientId": "Клиент идентификаторы (Client ID)",
+    "clientIdHint": "Кіруді өшіру үшін бос қалдырыңыз.",
+    "on": "Google арқылы кіру қосылды.",
+    "off": "Google арқылы кіру өшірілді.",
+    "badId": "Бұл Google клиент идентификаторы емес. Ол .apps.googleusercontent.com деп аяқталады",
+    "loadError": "Баптауды жүктеу мүмкін болмады.",
+    "saveError": "Сақтау мүмкін болмады.",
+    "noAccount": "Бұл ұйымда мұндай Google мекенжайы бар тіркелгі жоқ.",
+    "passwordFirst": "Алдымен құпия сөзбен кіріп, оны өзгертіңіз, содан кейін Google арқылы кіру жұмыс істейді."
+  },
   "feedback": {
     "ratingTitle": "Курс бағасы",
     "average": "Орташа баға 5-тен {{average}} (бағалар саны: {{total}})",

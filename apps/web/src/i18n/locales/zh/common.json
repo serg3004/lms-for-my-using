@@ -1,4 +1,22 @@
 {
+  "googleLogin": {
+    "button": "使用 Google 登录",
+    "title": "Google 登录",
+    "hint": "员工使用与本系统邮箱相同的 Google 账号登录。免费的客户端 ID 创建步骤：",
+    "step1": "打开",
+    "step2": "Create credentials → OAuth client ID → 类型选择 “Web application”。",
+    "step3": "在 “Authorized redirect URIs” 中添加地址：",
+    "step4": "复制 Client ID 并粘贴到下面。",
+    "clientId": "客户端 ID（Client ID）",
+    "clientIdHint": "留空即关闭此登录方式。",
+    "on": "Google 登录已开启。",
+    "off": "Google 登录已关闭。",
+    "badId": "这不是 Google 客户端 ID，它应以 .apps.googleusercontent.com 结尾",
+    "loadError": "无法加载设置。",
+    "saveError": "无法保存。",
+    "noAccount": "该组织中没有使用此 Google 邮箱的账户。",
+    "passwordFirst": "请先用密码登录并修改密码，之后即可使用 Google 登录。"
+  },
   "feedback": {
     "ratingTitle": "课程评分",
     "average": "平均 {{average}} 分（满分 5，评分数：{{total}}）",

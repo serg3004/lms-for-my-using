@@ -1,4 +1,22 @@
 {
+  "googleLogin": {
+    "button": "Войти через Google",
+    "title": "Вход через Google",
+    "hint": "Сотрудники входят учётной записью Google с тем же адресом почты, что и здесь. Бесплатный идентификатор клиента создаётся так:",
+    "step1": "Откройте",
+    "step2": "Create credentials → OAuth client ID → тип «Web application».",
+    "step3": "В «Authorized redirect URIs» добавьте адрес:",
+    "step4": "Скопируйте Client ID и вставьте ниже.",
+    "clientId": "Идентификатор клиента (Client ID)",
+    "clientIdHint": "Оставьте пустым, чтобы выключить вход.",
+    "on": "Вход через Google включён.",
+    "off": "Вход через Google выключен.",
+    "badId": "Это не идентификатор клиента Google. Он заканчивается на .apps.googleusercontent.com",
+    "loadError": "Не удалось загрузить настройку.",
+    "saveError": "Не удалось сохранить.",
+    "noAccount": "В этой организации нет учётной записи с таким адресом Google.",
+    "passwordFirst": "Сначала войдите паролем и смените его, после этого вход через Google заработает."
+  },
   "feedback": {
     "ratingTitle": "Оценка курса",
     "average": "Средняя оценка {{average}} из 5 (оценок: {{total}})",

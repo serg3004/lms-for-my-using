@@ -1,5 +1,5 @@
 import { useOptionalSession } from '../shared/session.js';
-import { ChangeEvent, FormEvent, useMemo, useState } from 'react';
+import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -12,6 +12,10 @@ import { AuthorshipNote } from '../shared/AuthorshipNote.js';
 import { qrSvg } from '../features/admin-checklists/publicQr.js';
 import { startPageStyle, useStartPageBackground } from '../shared/startPages.js';
 import { isTwoFactorChallenge, type TwoFactorChallenge } from '../shared/api/security.js';
+import { googleLogin } from '../shared/api/googleLogin.js';
+import { GoogleSignInButton } from '../features/google-login/GoogleSignInButton.js';
+import { takeGoogleReturn } from '../features/google-login/googleRedirect.js';
+import { ApiClientError } from '../shared/apiClient.js';
 import { LoginTwoFactorStep } from '../features/two-factor/LoginTwoFactorStep.js';
 
 type LoginFormState = {
@@ -168,6 +172,24 @@ export function LoginPage() {
     };
 
   const active = (method: 'email' | 'number' | 'qr') => (method === 'qr' ? byQr : method === 'number' ? byNumber && !byQr : !byNumber && !byQr);
+
+  // Stage 28.10: the way back from Google. The token is taken from the address once, so a second run finds nothing.
+  useEffect(() => {
+    const back = takeGoogleReturn();
+    if (!back) return;
+    setFormState((current) => ({ ...current, organizationId: back.organizationId }));
+    setIsSubmitting(true);
+    googleLogin(back)
+      .then((result) => {
+        if (isTwoFactorChallenge(result)) { setChallenge(result); return; }
+        setIsLoggedIn(true);
+        finishSignIn(result.user);
+      })
+      .catch((error: unknown) => setErrorMessage(error instanceof ApiClientError && error.details[0]?.code === 'AUTH_PASSWORD_FIRST' ? t('googleLogin.passwordFirst')
+        : error instanceof ApiClientError && error.status === 401 ? t('googleLogin.noAccount') : getLoginErrorMessage(error, t)))
+      .finally(() => setIsSubmitting(false));
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the page is opened from Google
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -463,6 +485,7 @@ export function LoginPage() {
             <button className="login-form__submit" disabled={isSubmitting} type="submit">
               {isSubmitting ? t('login.submitting') : t('login.submit')}
             </button>
+            <GoogleSignInButton organization={formState.organizationId} />
           </form>
         </div>
       </section>

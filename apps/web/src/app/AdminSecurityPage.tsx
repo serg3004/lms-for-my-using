@@ -14,6 +14,7 @@ import { AdminCard } from '../shared/adminPage.js';
 import { revokeAllSessions } from '../shared/api/security.js';
 import { useSession } from '../shared/session.js';
 import { ConfirmDialog } from '../shared/ui.js';
+import { GoogleLoginCard } from '../features/security/GoogleLoginCard.js';
 import { LoginJournalCard } from '../features/security/LoginJournalCard.js';
 import { SecuritySignInCard } from '../features/security/SecuritySignInCard.js';
 import { TwoFactorCard } from '../features/two-factor/TwoFactorCard.js';
@@ -74,6 +75,7 @@ export function AdminSecurityPage() {
         </div>
       ) : null}
       {organizationId ? <LoginProtectionCard key={`lock-${lockKey}`} onSaved={() => setSignInKey((value) => value + 1)} organizationId={organizationId} /> : null}
+      {organizationId ? <GoogleLoginCard /> : null}
       {organizationId ? <QrLoginPolicyCard organizationId={organizationId} /> : null}
       {organizationId ? <BadgePolicyCard organizationId={organizationId} /> : null}
       {organizationId ? <VoicePolicyCard organizationId={organizationId} /> : null}

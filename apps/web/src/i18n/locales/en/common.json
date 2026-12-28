@@ -1,4 +1,22 @@
 {
+  "googleLogin": {
+    "button": "Sign in with Google",
+    "title": "Sign-in with Google",
+    "hint": "People sign in with the Google account whose address is the same as their address here. Create a free client ID:",
+    "step1": "Open",
+    "step2": "Create credentials → OAuth client ID → type “Web application”.",
+    "step3": "In “Authorized redirect URIs” add the address:",
+    "step4": "Copy the client ID and paste it below.",
+    "clientId": "Client ID",
+    "clientIdHint": "Leave empty to turn the sign-in off.",
+    "on": "Sign-in with Google is on.",
+    "off": "Sign-in with Google is off.",
+    "badId": "This is not a Google client ID. It ends with .apps.googleusercontent.com",
+    "loadError": "Unable to load the setting.",
+    "saveError": "Unable to save.",
+    "noAccount": "There is no account with this Google address in the organization.",
+    "passwordFirst": "Sign in with your password first and change it, then Google sign-in will work."
+  },
   "feedback": {
     "ratingTitle": "Course rating",
     "average": "Average {{average}} of 5 (ratings: {{total}})",
