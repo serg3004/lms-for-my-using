@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 
 import { AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
 import { listCertificates } from '../shared/api/certificates.js';
+import { CertificateFormWindow } from '../features/certificate-form/CertificateFormWindow.js';
+import { useOptionalSession } from '../shared/session.js';
 import type { CertificateSummary } from '../shared/api/types.js';
 import { KpiRow, SearchBox, Segmented, useToast } from '../shared/learning.js';
 import { LineIcon } from '../shared/lineIcons.js';
@@ -27,6 +29,8 @@ export function AdminCertificatesPage() {
   const [opened, setOpened] = useState<CertificateSummary | null>(null);
   const toast = useToast();
   const rights = useRights();
+  const isAdmin = useOptionalSession()?.currentUser?.roles.includes('admin') ?? false;
+  const [formOpen, setFormOpen] = useState(false);
 
   const navItems: AdminNavItem[] = [
     { label: t('admin.title', 'Admin'), href: '/admin' },
@@ -48,6 +52,10 @@ export function AdminCertificatesPage() {
           title={t('admin.certificates.title', 'Certificates')}
           subtitle={t('learn.certs.subtitle')}
           primary={when(rights.remind, <Button variant="secondary" type="button" onClick={() => void actions.remindAll()}><LineIcon name="bell" size={16} />{t('learn.certs.remindAll')}</Button>)}
+          more={{ label: t('certForm.more'), children: <>
+            {isAdmin ? <button onClick={() => setFormOpen(true)} role="menuitem" type="button">{t('certForm.title')}</button> : null}
+            <a href="/verify" role="menuitem">{t('certCheck.title')}</a>
+          </> }}
         />
         <KpiRow items={[
           { key: 'all', icon: 'award', tone: 'info', value: counts?.all ?? 0, label: t('learn.certs.kpiAll') },
@@ -68,6 +76,7 @@ export function AdminCertificatesPage() {
         {state.status === 'loaded' ? <Pagination page={page} pageSize={PAGE_SIZE} total={state.data.total} onPage={setPage} /> : null}
       </div>
       {opened ? <CertificateWindow certificate={opened} locale={locale} onClose={() => setOpened(null)} onRevoke={when(rights.remind, () => void actions.revoke(opened))} /> : null}
+      {formOpen ? <CertificateFormWindow onClose={() => setFormOpen(false)} /> : null}
       {toast.node}
     </AdminPageLayout>
   );

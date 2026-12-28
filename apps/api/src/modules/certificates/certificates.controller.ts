@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Put, Query, Req, Res, UseGuards } from '@nestjs/common';
 
 import { AuthGuard } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
@@ -7,6 +7,7 @@ import { OrganizationScopeGuard } from '../auth/public.js';
 import { Roles, rolePolicies } from '../auth/public.js';
 import { RolesGuard } from '../auth/public.js';
 import { CourseAccessGuard, CourseScope } from '../course-access/public.js';
+import { CertificateFormService } from './certificate-form.service.js';
 import { CertificateStandingService, certificateListQuerySchema } from './certificate-standing.service.js';
 import { CertificatesService } from './certificates.service.js';
 import { IssueCertificateInput, issueCertificateSchema } from './certificates.schemas.js';
@@ -16,15 +17,51 @@ type CertificateDownloadResponse = {
   send(body: Buffer): CertificateDownloadResponse;
 };
 
+function sendPdf(response: CertificateDownloadResponse, pdf: Buffer, filename: string) {
+  response.set({
+    'Content-Type': 'application/pdf',
+    'Content-Disposition': `attachment; filename="${filename}"`,
+    'Content-Length': String(pdf.length),
+    'Cache-Control': 'private, no-store',
+  });
+  response.send(pdf);
+}
+
 @Controller('certificates')
 export class CertificatesController {
-  constructor(private readonly certificatesService: CertificatesService, private readonly standing: CertificateStandingService) {}
+  constructor(
+    private readonly certificatesService: CertificatesService,
+    private readonly standing: CertificateStandingService,
+    private readonly forms: CertificateFormService,
+  ) {}
 
   @Get()
   @UseGuards(AuthGuard, RolesGuard, CourseAccessGuard)
   @Roles(...rolePolicies.certificatesRead)
   listCertificates(@Req() request: AuthenticatedRequest, @Query() query: unknown) {
     return this.standing.list(request.currentUser!, certificateListQuerySchema.parse(query));
+  }
+
+  /** Stage 28.10: the organization's own certificate form (texts, logo, signature). */
+  @Get('design')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('admin')
+  getDesign(@Req() request: AuthenticatedRequest) {
+    return this.forms.design(request.currentUser!.organizationId);
+  }
+
+  @Put('design')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('admin')
+  saveDesign(@Body() body: unknown, @Req() request: AuthenticatedRequest) {
+    return this.forms.save(request.currentUser!, body);
+  }
+
+  @Post('design/preview')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('admin')
+  async previewDesign(@Body() body: unknown, @Req() request: AuthenticatedRequest, @Res() response: CertificateDownloadResponse) {
+    sendPdf(response, await this.forms.preview(request.currentUser!, body), 'certificate-sample.pdf');
   }
 
   /** Stage 27.6: mark lapsed certificates and open the repeat-pass assignments of the caller's organization. */
@@ -71,13 +108,7 @@ export class CertificatesController {
     @Res() response: CertificateDownloadResponse,
   ) {
     const pdf = await this.certificatesService.getCertificatePdf(certificateId, request.currentUser!);
-    response.set({
-      'Content-Type': 'application/pdf',
-      'Content-Disposition': `attachment; filename="certificate-${certificateId}.pdf"`,
-      'Content-Length': String(pdf.length),
-      'Cache-Control': 'private, no-store',
-    });
-    response.send(pdf);
+    sendPdf(response, pdf, `certificate-${certificateId}.pdf`);
   }
 
   @Get(':id')

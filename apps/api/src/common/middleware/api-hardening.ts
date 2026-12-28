@@ -53,6 +53,7 @@ const sensitiveRateLimitedRoutes = new Set([
   '/api/v1/employee-card/open',
   '/api/v1/auth/change-password',
   '/api/v1/organizations/register',
+  '/api/v1/certificate-check',
 ]);
 
 const accountRateLimitedRoutes = new Set([

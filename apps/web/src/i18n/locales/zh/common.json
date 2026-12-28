@@ -1,4 +1,46 @@
 {
+  "certCheck": {
+    "status": {
+      "valid": "证书真实有效",
+      "expired": "证书真实，但已过期",
+      "revoked": "证书已撤销"
+    },
+    "title": "证书验证",
+    "hint": "请输入证书底部印刷的编号。",
+    "number": "证书编号",
+    "check": "验证",
+    "notFound": "没有此编号的证书。",
+    "tooMany": "查询过于频繁，请稍后再试。",
+    "error": "暂时无法验证，请重试。",
+    "holder": "持证人",
+    "course": "课程",
+    "organization": "组织",
+    "issuedAt": "颁发日期",
+    "validUntil": "有效期至",
+    "forever": "长期有效"
+  },
+  "certForm": {
+    "more": "更多操作",
+    "title": "证书模板",
+    "hint": "留空则使用员工语言的默认文字。模板适用于所有证书，包括已颁发的证书。",
+    "preview": "下载样张",
+    "lead": "姓名前的文字",
+    "leadPh": "兹证明",
+    "action": "课程前的文字",
+    "actionPh": "已顺利完成以下课程",
+    "signerName": "签署人",
+    "signerNamePh": "姓名",
+    "signerTitle": "签署人职务",
+    "signerTitlePh": "总经理",
+    "accent": "主题色",
+    "logo": "徽标",
+    "signature": "签名图片",
+    "remove": "移除图片",
+    "pictureError": "图片无法使用，请选择 PNG 或 JPEG 文件。",
+    "loadError": "无法加载模板。",
+    "previewError": "无法生成样张。",
+    "saveError": "无法保存模板。"
+  },
   "passwordExpiry": {
     "soon": "您的密码将在 {{count}} 天后过期",
     "today": "您的密码今天过期",

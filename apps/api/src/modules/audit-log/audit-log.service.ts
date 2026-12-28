@@ -61,6 +61,7 @@ export type AuditLogAction =
   | 'organization.login_protection_updated'
   | 'organization.password_policy_updated'
   | 'organization.security_policy_updated'
+  | 'organization.certificate_design_updated'
   | 'user.two_factor_enabled'
   | 'user.two_factor_disabled'
   | 'user.two_factor_reset'

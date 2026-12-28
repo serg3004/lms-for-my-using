@@ -1,4 +1,46 @@
 {
+  "certCheck": {
+    "status": {
+      "valid": "The certificate is real and valid",
+      "expired": "The certificate is real, its term has ended",
+      "revoked": "The certificate was revoked"
+    },
+    "title": "Check a certificate",
+    "hint": "Enter the number printed at the bottom of the certificate.",
+    "number": "Certificate number",
+    "check": "Check",
+    "notFound": "There is no certificate with this number.",
+    "tooMany": "Too many checks in a row. Wait a minute and try again.",
+    "error": "Unable to check right now. Try again.",
+    "holder": "Issued to",
+    "course": "Course",
+    "organization": "Organization",
+    "issuedAt": "Issued on",
+    "validUntil": "Valid until",
+    "forever": "No end date"
+  },
+  "certForm": {
+    "more": "More actions",
+    "title": "Certificate form",
+    "hint": "Leave a field empty to keep the standard text in the person's language. The form applies to every certificate, including those already issued.",
+    "preview": "Download a sample",
+    "lead": "Line before the name",
+    "leadPh": "This certificate is presented to",
+    "action": "Line before the course",
+    "actionPh": "for successfully completing",
+    "signerName": "Who signs",
+    "signerNamePh": "Name and surname",
+    "signerTitle": "Position of the signer",
+    "signerTitlePh": "Director",
+    "accent": "Accent colour",
+    "logo": "Logo",
+    "signature": "Signature picture",
+    "remove": "Remove the picture",
+    "pictureError": "This picture does not fit. Choose a PNG or JPEG file.",
+    "loadError": "Unable to load the form.",
+    "previewError": "Unable to make the sample.",
+    "saveError": "Unable to save the form."
+  },
   "passwordExpiry": {
     "soon": "Days left before your password expires: {{count}}",
     "today": "Your password expires today",

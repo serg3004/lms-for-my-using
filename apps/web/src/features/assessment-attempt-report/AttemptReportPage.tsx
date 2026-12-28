@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 
 import { AdminPageLayout } from '../../shared/adminPage.js';
 import { apiDownloadRequest, apiRequest } from '../../shared/apiClient.js';
+import { saveFile } from '../../shared/saveFile.js';
 import { Card, PageState } from '../../shared/ui.js';
 import { useAsyncData } from '../../shared/useAsyncData.js';
 
@@ -30,15 +31,6 @@ export type AttemptReportData = {
 
 const cell = { padding: '6px 8px', textAlign: 'left', verticalAlign: 'top', overflowWrap: 'anywhere' } as const;
 const tone = { correct: 'var(--color-success)', partial: 'var(--color-warning)', incorrect: 'var(--color-danger)', pending: 'var(--color-warning)' } as const;
-
-function saveFile(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1_000);
-}
 
 /**
  * PR 571: the report of one attempt of an employee: the header with the numbers of the attempt, then every question as the

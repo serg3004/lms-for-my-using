@@ -7,7 +7,7 @@ import type { UserRole } from '../auth/public.js';
 import { isManagerTeamScoped, ManagerTeamScope } from '../manager-team-scope/public.js';
 import type { TeamScopeActor } from '../manager-team-scope/public.js';
 import type { IssueCertificateInput } from './certificates.schemas.js';
-import { renderCertificatePdf } from './certificate-pdf.js';
+import { CertificateFormService } from './certificate-form.service.js';
 import { notifyExpiringCertificates } from './certificate-expiry-notice.js';
 
 const privilegedCertificateRoles: UserRole[] = ['admin', 'manager', 'instructor'];
@@ -92,6 +92,7 @@ export class CertificatesService {
     private readonly prisma: PrismaService,
     private readonly auditLog: AuditLogService = new AuditLogService(prisma),
     private readonly teamScope: ManagerTeamScope = new ManagerTeamScope(),
+    private readonly forms: CertificateFormService = new CertificateFormService(prisma),
   ) {}
 
   async listCertificates(actorOrId: TeamScopeActor | string, organizationOrPage: string | number, pageOrSize: number, legacyPageSize?: number) {
@@ -141,7 +142,7 @@ export class CertificatesService {
 
   async getCertificatePdf(certificateId: string, actor: TeamScopeActor) {
     const certificate = await this.getCertificate(certificateId, actor);
-    return renderCertificatePdf(certificate);
+    return this.forms.render(certificate);
   }
 
   async issueCertificate(input: IssueCertificateInput, actorOrId: TeamScopeActor | string) {

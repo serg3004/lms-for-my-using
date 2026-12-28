@@ -159,6 +159,8 @@ describe('CertificatesService', () => {
     const certificate = createCertificate();
     const prisma = {
       membership: { findFirst: async () => null },
+      organization: { findFirst: async () => ({ certificateDesign: null }) },
+      user: { findFirst: async () => null },
       certificate: {
         findFirst: async () => certificate,
       },
