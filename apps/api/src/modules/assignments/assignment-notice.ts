@@ -1,5 +1,6 @@
 import { Logger } from '@nestjs/common';
 
+import { loadCustomTexts, ownNotice } from '../../common/custom-texts.js';
 import { isMailConfigured, sendMail } from '../../common/mail/mailer.js';
 import type { PrismaService } from '../../database/prisma.service.js';
 import { allowsNotice, noticeMatrices } from '../notifications/public.js';
@@ -46,12 +47,16 @@ export async function announceAssignment(prisma: PrismaService, assignment: NewA
   if (!isMailConfigured()) return;
   const link = `${(process.env['FRONTEND_URL'] ?? '').replace(/\/+$/, '')}${path}`;
   const matrices = await noticeMatrices(prisma, assignment.organizationId, people.map((person) => person.id));
+  const custom = await loadCustomTexts(prisma, assignment.organizationId);
   for (const person of people) {
     const matrix = matrices.get(person.id);
     if (matrix && !allowsNotice(matrix, 'mail', 'assignment_new')) continue;
     const text = texts[messageLocale(person.locale)];
+    // The organization's own wording of «a course is assigned» replaces the standard letter.
+    const own = ownNotice(custom, 'assignment_new', person.locale, { courseTitle: assignment.course.title });
+    const body = own.body ? `${own.body}\n${link}` : text.body({ firstName: person.firstName, course: assignment.course.title, link });
     try {
-      await sendMail({ to: person.email, subject: text.subject, text: text.body({ firstName: person.firstName, course: assignment.course.title, link }) });
+      await sendMail({ to: person.email, subject: own.title ?? text.subject, text: body });
     } catch {
       logger.warn('Assignment e-mail was not delivered; the in-app notice is saved');
     }

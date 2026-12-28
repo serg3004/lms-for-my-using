@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import type { Prisma } from '@prisma/client';
 
 import { currentTime } from '../../common/clock.js';
+import { loadCustomTexts, ownNotice } from '../../common/custom-texts.js';
 import { isMailConfigured, sendMail } from '../../common/mail/mailer.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
@@ -234,9 +235,10 @@ export class ReportLibraryService {
     if (!user) return;
     const lang = reportLangOf(user.locale);
     const content = await reportFileContent(format, result.sheetName, result.rows);
+    const own = ownNotice(await loadCustomTexts(this.prisma, schedule.organizationId), 'report_ready', user.locale, { reportName: schedule.name, rowCount: result.rowCount });
     await sendMail({
-      to: user.email, subject: schedule.name,
-      text: `${label('mail_ready', lang)}: ${schedule.name}. ${label('mail_rows', lang)}: ${result.rowCount}.`,
+      to: user.email, subject: own.title ?? schedule.name,
+      text: own.body ?? `${label('mail_ready', lang)}: ${schedule.name}. ${label('mail_rows', lang)}: ${result.rowCount}.`,
       attachments: [{ filename: result.filename, content }],
     }).catch(() => undefined);
   }

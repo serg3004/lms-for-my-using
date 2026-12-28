@@ -2,6 +2,7 @@ import { jest } from '@jest/globals';
 import { BadRequestException } from '@nestjs/common';
 
 import { buildInvitationMail } from '../auth/user-invitation.js';
+import { escalationLetter } from './escalation-texts.js';
 import { NotificationTextsService } from './notification-texts.service.js';
 
 function make(stored: unknown = null) {
@@ -46,5 +47,22 @@ describe('own wording of letters and notices (stage 28.10)', () => {
     const params = { firstName: 'Ира', organizationName: 'Acme', link: 'https://x.test/i', days: 7 };
     expect(buildInvitationMail('ru', params, own)).toEqual({ subject: 'Приглашение в Acme', text: 'Ира, вот ссылка: https://x.test/i' });
     expect(buildInvitationMail('en', params, own).text).toContain('You have been invited');
+  });
+});
+
+describe('the wording of an escalation', () => {
+  const facts = { name: 'Ахметова Айгерим', title: 'Охрана труда', date: '2026-12-01', score: null };
+
+  it('is the standard one until the organization writes its own', () => {
+    const letter = escalationLetter({}, 'overdue', 'ru', facts);
+
+    expect(letter.subject).toBe('Требуется внимание');
+    expect(letter.text).toContain('Просрочено обучение: Ахметова Айгерим');
+  });
+
+  it('carries the own heading and text with the values filled in', () => {
+    const letter = escalationLetter({ escalation_overdue: { ru: { title: 'Долг', body: '{{name}}: {{title}}, {{date}}' } } }, 'overdue', 'ru', facts);
+
+    expect(letter).toEqual({ subject: 'Долг', text: 'Ахметова Айгерим: Охрана труда, 2026-12-01', telegram: 'Долг\nАхметова Айгерим: Охрана труда, 2026-12-01' });
   });
 });

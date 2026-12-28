@@ -71,6 +71,7 @@
     "placeholders": "Filled in automatically:",
     "required": "Must stay in the text:",
     "startFromStandard": "Start from the standard text",
+    "escalation": "Escalation: {{name}}",
     "reset": "Return the standard",
     "saved": "Saved.",
     "loadError": "Unable to load the texts.",

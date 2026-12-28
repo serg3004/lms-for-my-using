@@ -26,6 +26,15 @@ export function letter(key: LetterKey, locale: string | null | undefined, values
   return { subject: fillText(changed?.title || standard.title, values), text: fillText(changed?.body || standard.body, values) };
 }
 
+/** The organization's own title and text of a kind of notice, filled with its values; a field it left alone is absent. */
+export function ownNotice(own: CustomTexts, type: string, locale: string | null | undefined, values: Record<string, unknown> = {}): CustomText {
+  const changed = own[type]?.[textLang(locale)];
+  return {
+    ...(changed?.title ? { title: fillText(changed.title, values) } : {}),
+    ...(changed?.body ? { body: fillText(changed.body, values) } : {}),
+  };
+}
+
 /** What the organization wrote itself. A failure to read it never stops a letter: the standard one goes out. */
 export async function loadCustomTexts(prisma: PrismaService, organizationId: string): Promise<CustomTexts> {
   try {

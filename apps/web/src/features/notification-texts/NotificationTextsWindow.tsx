@@ -21,9 +21,12 @@ type ChoiceProps = { items: NotificationText[]; value: string; lang: TextLang; o
 
 /** Which text and in which language. */
 function TextChoice({ items, value, lang, onKey, onLang }: ChoiceProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const uiLang = TEXT_LANGS.find((code) => i18n.resolvedLanguage?.startsWith(code)) ?? 'ru';
   const nameOf = (item: NotificationText) => {
-    const name = item.kind === 'letter' ? t(`noticeTexts.letters.${item.key}`) : t(`notifications.types.${item.key}.title`);
+    // A notice is named by its own standard heading; what is filled in later is shown as «…».
+    const title = item.kind === 'letter' ? t(`noticeTexts.letters.${item.key}`) : (item.standard[uiLang]?.title ?? item.key).replace(/\{\{\w+\}\}/g, '…');
+    const name = item.key.startsWith('escalation_') ? t('noticeTexts.escalation', { name: title }) : title;
     return item.custom && Object.keys(item.custom).length > 0 ? `${name} ✓` : name;
   };
   return (

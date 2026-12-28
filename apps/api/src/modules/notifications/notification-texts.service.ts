@@ -4,6 +4,7 @@ import { loadCustomTexts, TEXT_LANGS, type CustomText, type CustomTexts, type Te
 import { LETTER_TEXTS, LETTERS_WITH_LINK, type LetterKey } from '../../common/letter-texts.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
+import { APP_NOTICE_TEXTS } from './app-notice-texts.js';
 import { NOTICE_TEXTS } from './notice-texts.js';
 import type { NotificationTextInput } from './notification-texts.schemas.js';
 
@@ -27,13 +28,18 @@ function standardTexts(): Omit<NotificationText, 'custom'>[] {
     required: LETTERS_WITH_LINK.includes(key) ? ['link'] : [],
     standard: LETTER_TEXTS[key] as Record<TextLang, CustomText>,
   }));
-  const notices = (Object.keys(NOTICE_TEXTS.ru) as (keyof typeof NOTICE_TEXTS.ru)[]).map((key) => ({
+  return [...letters, ...noticesOf(NOTICE_TEXTS), ...noticesOf(APP_NOTICE_TEXTS)];
+}
+
+type NoticeList = Record<TextLang, Readonly<Record<string, { title: string; message: string }>>>;
+
+function noticesOf(list: NoticeList) {
+  return Object.keys(list.ru).map((key) => ({
     key, kind: 'notice' as const,
-    placeholders: namesIn(TEXT_LANGS.flatMap((lang) => [NOTICE_TEXTS[lang][key].title, NOTICE_TEXTS[lang][key].message])),
-    required: [],
-    standard: Object.fromEntries(TEXT_LANGS.map((lang) => [lang, { title: NOTICE_TEXTS[lang][key].title, body: NOTICE_TEXTS[lang][key].message }])) as Record<TextLang, CustomText>,
+    placeholders: namesIn(TEXT_LANGS.flatMap((lang) => [list[lang][key]!.title, list[lang][key]!.message])),
+    required: [] as string[],
+    standard: Object.fromEntries(TEXT_LANGS.map((lang) => [lang, { title: list[lang][key]!.title, body: list[lang][key]!.message }])) as Record<TextLang, CustomText>,
   }));
-  return [...letters, ...notices];
 }
 
 /** Stage 28.10: the administrator's own wording of letters and notices, over the standard one. */

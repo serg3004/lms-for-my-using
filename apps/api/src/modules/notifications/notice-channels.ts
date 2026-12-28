@@ -51,6 +51,7 @@ export function allowsNotice(matrix: PreferenceMatrix, channel: NoticeChannel, t
 }
 
 export async function wantsNotice(prisma: PrismaService, organizationId: string, userId: string, channel: NoticeChannel, type: string): Promise<boolean> {
+  if (NOTICE_COLUMNS[type] === undefined) return true; // Nothing to ask: this kind has no switch.
   const matrices = await noticeMatrices(prisma, organizationId, [userId]);
   return allowsNotice(matrices.get(userId) ?? DEFAULT_MATRIX, channel, type);
 }

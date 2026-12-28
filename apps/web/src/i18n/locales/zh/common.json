@@ -71,6 +71,7 @@
     "placeholders": "自动填入：",
     "required": "正文中必须保留：",
     "startFromStandard": "以默认文字为基础",
+    "escalation": "升级提醒：{{name}}",
     "reset": "恢复默认",
     "saved": "已保存。",
     "loadError": "无法加载文字。",
