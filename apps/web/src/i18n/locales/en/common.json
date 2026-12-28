@@ -5061,6 +5061,11 @@
     }
   },
   "assessments": {
+    "game": {
+      "lives": "Lives: {{count}}",
+      "combo": "Combo ×{{count}}",
+      "over": "No lives left. Finish the test."
+    },
     "survey": {
       "thanks": "Thank you! Your answers are saved.",
       "toList": "To my tests",
@@ -5105,6 +5110,8 @@
     "markForReturn": "Mark for review",
     "resumeAttempt": "Resume test",
     "policy": {
+      "gameModeHint": "Three lives and a combo: each answer is checked at once, the third mistake ends the test",
+      "gameMode": "Game mode",
       "unlimited": "Unlimited",
       "opensAt": "Open from",
       "closesAt": "Open until",

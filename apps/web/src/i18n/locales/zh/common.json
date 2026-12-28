@@ -5061,6 +5061,11 @@
     }
   },
   "assessments": {
+    "game": {
+      "lives": "生命值：{{count}}",
+      "combo": "连击 ×{{count}}",
+      "over": "生命值已用完，请结束测试。"
+    },
     "survey": {
       "thanks": "谢谢！您的回答已保存。",
       "toList": "返回我的测试",
@@ -5105,6 +5110,8 @@
     "markForReturn": "标记以便返回",
     "resumeAttempt": "继续测验",
     "policy": {
+      "gameModeHint": "三条生命和连击：每题立即判分，第三次答错测试结束",
+      "gameMode": "游戏模式",
       "unlimited": "不限次数",
       "opensAt": "开放时间",
       "closesAt": "截止时间",

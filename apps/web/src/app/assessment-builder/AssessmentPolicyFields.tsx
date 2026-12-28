@@ -27,12 +27,13 @@ export function AssessmentPolicyFields({ policy, onChange, legacyReveal, group }
 }) {
   const { t } = useTranslation();
   const label = (key: string) => t(`assessments.policy.${key}`);
-  const checkbox = (field: 'showFeedback' | 'oneQuestion' | 'preventBacktracking') =>
+  const checkbox = (field: 'showFeedback' | 'oneQuestion' | 'preventBacktracking' | 'gameMode') =>
     <CheckField key={field} label={label(field)} hint={label(`${field}Hint`)}>
       <input type="checkbox" checked={policy[field] ?? (field === 'oneQuestion')}
         disabled={field === 'oneQuestion' && (policy.preventBacktracking || policy.incorrectAnswer === 'immediate')}
         onChange={(event) => onChange({ ...policy, [field]: event.target.checked,
-          ...((field === 'preventBacktracking' && event.target.checked) ? { oneQuestion: true } : {}) })} />
+          ...((field === 'preventBacktracking' && event.target.checked) ? { oneQuestion: true } : {}),
+          ...((field === 'gameMode' && event.target.checked) ? { oneQuestion: true, incorrectAnswer: 'immediate' as const } : {}) })} />
     </CheckField>;
   return group === 'run' ? <>
     {(['opensAt', 'closesAt'] as const).map((field) => <FormField key={field} id={field} label={label(field)}>
@@ -54,12 +55,13 @@ export function AssessmentPolicyFields({ policy, onChange, legacyReveal, group }
     <FormField id="incorrectAnswer" label={label('incorrectAnswer')} hint={label('immediateHint')}>
       <select id="incorrectAnswer" value={policy.incorrectAnswer ?? 'never'}
         onChange={(event) => onChange({ ...policy, incorrectAnswer: event.target.value as AssessmentPolicy['incorrectAnswer'],
-          ...(event.target.value === 'immediate' ? { oneQuestion: true } : {}) })}>
+          ...(event.target.value === 'immediate' ? { oneQuestion: true } : { gameMode: undefined }) })}>
         {['never', 'immediate', 'review'].map((value) => <option key={value} value={value}>{label(value)}</option>)}
       </select>
     </FormField>
     {checkbox('oneQuestion')}
     {checkbox('preventBacktracking')}
+    {checkbox('gameMode')}
   </> : <>
     <FormField id="answerVisibility" label={label('answerVisibility')} hint={label('lastHint')}>
       <select id="answerVisibility" value={policy.answerVisibility ?? (legacyReveal ? 'submitted' : 'never')}

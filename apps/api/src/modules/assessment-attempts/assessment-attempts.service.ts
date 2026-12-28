@@ -24,6 +24,7 @@ import {
 
 export { buildAttemptResultNotification } from '../../common/assessment-recording.js';
 import { recordCompletedAssessment } from '../../common/assessment-recording.js';
+import { assertGameGoesOn, gameQuestions, gameResume } from './assessment-game.js';
 
 const bankSnapshotSchema = z.array(frozenAssessmentQuestionSchema.omit({ assessment: true }));
 
@@ -97,7 +98,6 @@ const attemptAnswerSelect = {
   createdAt: true,
   updatedAt: true,
 } as const;
-
 @Injectable()
 export class AssessmentAttemptsService {
   constructor(private readonly prisma: PrismaService, private readonly teamScope: ManagerTeamScope = new ManagerTeamScope()) {}
@@ -286,7 +286,6 @@ export class AssessmentAttemptsService {
         : null;
       if ((assessment.timeLimitMinutes || locked || assessment.bankSampleSize || input.attemptId) && !active) throw new BadRequestException('Attempt was not started — call the start endpoint first');
       if (!active) await this.ensureAttemptAllowed(tx, scope, assessment.maxAttempts, policy);
-
       const questions = active?.bankQuestionSnapshot
         ? bankSnapshotSchema.parse(active.bankQuestionSnapshot)
         : await this.getQuestions(assessmentId, organizationId, tx);
@@ -301,7 +300,8 @@ export class AssessmentAttemptsService {
       }
       const answers = locked ? z.array(assessmentAnswerSchema).parse(active?.lockedAnswers ?? []) : input.answers;
       const survey = assessment.mode === 'survey';
-      const graded = gradeAssessmentAnswers(questions, answers, survey, policy.multipleAnswerScoring === 'partial');
+      const scored = gameQuestions(policy, questions, answers);
+      const graded = gradeAssessmentAnswers(scored, answers, survey, policy.multipleAnswerScoring === 'partial');
       const score = graded.reduce((sum, answer) => sum + answer.score, 0);
       const maxScore = survey ? 0 : questions.reduce((sum, question) => sum + question.points, 0);
       const completedAt = new Date();
@@ -311,7 +311,7 @@ export class AssessmentAttemptsService {
 
       return recordCompletedAssessment(tx,
         { organizationId, assessmentId, userId, ...location, score, maxScore, percentage, passed, completedAt, status: 'completed', ...(graded.some((answer) => answer.reviewPending) ? { reviewPassingScore: expired ? 101 : assessment.passingScore } : {}) },
-        freezeGradedAnswers(questions, graded, assessment), location.courseId, assessment.title, active?.id,
+        freezeGradedAnswers(scored, graded, assessment), location.courseId, assessment.title, active?.id,
         policy.attemptPolicy && !survey ? async () => effectiveAssessmentResult(policy.attemptPolicy!,
           await tx.assessmentAttempt.findMany({ where: completedAssessmentAttempts(scope), orderBy: assessmentAttemptOrder,
             select: { id: true, percentage: true, passed: true } }), assessment.passingScore) : undefined, survey);
@@ -337,7 +337,6 @@ export class AssessmentAttemptsService {
       if (!active || (current.timeLimitMinutes && Date.now() - active.startedAt.getTime() >= current.timeLimitMinutes * 60000)) {
         throw new BadRequestException('Assessment has no active attempt');
       }
-
       const questions = active.bankQuestionSnapshot
         ? bankSnapshotSchema.parse(active.bankQuestionSnapshot)
         : await this.getQuestions(assessmentId, organizationId, tx);
@@ -390,6 +389,7 @@ export class AssessmentAttemptsService {
       const previous = saved.find((answer) => answer.questionId === input.questionId);
       const question = previous ? ordered.find(({ id }) => id === previous.questionId) : ordered[saved.length];
       if (!question || question.id !== input.questionId) throw new BadRequestException('Answer the current assessment question first');
+      assertGameGoesOn(policy, ordered, saved, Boolean(previous));
 
       const answer = previous ?? input;
       const [grade] = gradeAssessmentAnswers([question], [answer], current.mode === 'survey', policy.multipleAnswerScoring === 'partial');
@@ -478,7 +478,6 @@ export class AssessmentAttemptsService {
       if (!existing) throw new NotFoundException('Assessment attempt not found');
       return this.getAttempt(existing.id, { id: userId, organizationId, roles: ['learner'] });
     }
-
     if (draft || assessment.policy || assessment.bankSampleSize) {
       if (!draft) await this.finalizeExpiredAttempts(assessmentId, organizationId, assessment.timeLimitMinutes);
       const active = await this.prisma.$transaction(async (tx) => {
@@ -519,6 +518,7 @@ export class AssessmentAttemptsService {
       return {
         ...attempt,
         lockedAnswers: z.array(draftAssessmentAnswerSchema).parse(active.lockedAnswers ?? []),
+        ...gameResume(assessment.policy, active.bankQuestionSnapshot, active.lockedAnswers),
         ...(returnedRows.length ? { returned: returnedRows.map((row) => ({ questionId: row.questionId, comment: row.reviewComment ?? '' })) } : {}),
         ...(active.bankQuestionSnapshot ? { questions: publicSample(active.bankQuestionSnapshot, assessmentId, organizationId, userId, assessment.randomizeOrder) } : {}),
       };
