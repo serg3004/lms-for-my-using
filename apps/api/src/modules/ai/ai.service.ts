@@ -186,13 +186,26 @@ export class AiService {
     }
   }
 
-  /** Titles only: what the organization allows the helper to read, never the content of a material or any personal data. */
+  /** Totals of the whole organization, with no names: how many assignments are done or overdue and how the tests went. */
+  private async results(organizationId: string): Promise<string[]> {
+    const live = { organizationId, deletedAt: null };
+    const [completed, open, overdue, tests] = await Promise.all([
+      this.prisma.assignment.count({ where: { ...live, status: 'completed' } }),
+      this.prisma.assignment.count({ where: { ...live, status: 'assigned' } }),
+      this.prisma.assignment.count({ where: { ...live, status: 'assigned', dueAt: { lt: new Date() } } }),
+      this.prisma.assessmentAttempt.aggregate({ where: { organizationId, status: 'completed' }, _avg: { percentage: true }, _count: true }),
+    ]);
+    return [`results: assignments completed ${completed}, open ${open}, of them overdue ${overdue}; test attempts ${tests._count}, average score ${Math.round(tests._avg.percentage ?? 0)}%`];
+  }
+
+  /** Titles and totals only: what the organization allows the helper to read, never the content of a material or any personal data. */
   private async context(organizationId: string, profile: AiProfile): Promise<string> {
     const [courses, materials] = await Promise.all([
       profile.sources.courses ? this.prisma.course.findMany({ where: { organizationId, deletedAt: null }, select: { title: true }, orderBy: { title: 'asc' }, take: CONTEXT_TITLES }) : [],
       profile.sources.materials ? this.prisma.courseMaterial.findMany({ where: { organizationId, deletedAt: null }, select: { title: true }, orderBy: { title: 'asc' }, take: CONTEXT_TITLES }) : [],
     ]);
-    const lines = [...courses.map((item) => `course: ${item.title}`), ...materials.map((item) => `material: ${item.title}`)];
+    const results = profile.sources.results ? await this.results(organizationId) : [];
+    const lines = [...results, ...courses.map((item) => `course: ${item.title}`), ...materials.map((item) => `material: ${item.title}`)];
     return lines.join('\n');
   }
 

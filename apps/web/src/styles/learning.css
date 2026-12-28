@@ -543,6 +543,8 @@ a.as-person:hover b { color: var(--color-primary); }
 .rs-av .ds-avatar { width: 28px; height: 28px; font-size: 0.68rem; }
 .rs-table td { font-variant-numeric: tabular-nums; }
 .rs-table td > small { display: block; color: var(--color-text-muted); font-size: 0.76rem; font-weight: 600; }
+/* Stage 28.10: the test name opens the report of the attempt. */
+.rs-table a.rs-report-link { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
 .rs-table td.lr-end .lr-iconbtn { margin-left: 6px; }
 .rs-share { min-width: 150px; }
 .as-progress b.rs-bar--ok { background: var(--color-success); }

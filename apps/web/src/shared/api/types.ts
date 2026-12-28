@@ -49,6 +49,8 @@ export type CurrentUser = RightChanged & {
   status: string;
   locale: string;
   timezone: string;
+  /** Stage 28.10: the chosen colour of the avatar circle (0-7). */
+  avatarColor?: number | null;
   /** PR 489: a temporary password was used; only the change-password screen is available until it is set. */
   mustChangePassword?: boolean;
   /** PR 506: set only for a kiosk session opened by a badge. */
@@ -62,7 +64,7 @@ export type CurrentUser = RightChanged & {
   helper?: HelperPrefs;
 };
 
-export type UserPreferencesInput = { locale?: string; helper?: HelperPrefs };
+export type UserPreferencesInput = { locale?: string; helper?: HelperPrefs; avatarColor?: number };
 
 export type LoginResponse = {
   accessToken: string;
@@ -93,6 +95,7 @@ export type CourseSummary = {
   coverIcon?: string | null; coverUpdatedAt?: string | null; // Stage 28.4: coverUpdatedAt is when the course's own picture was set (null: none)
   strictOrder?: boolean;
   certValidMonths?: number | null;
+  selfEnrollmentEnabled?: boolean;
   createdAt: string;
   updatedAt: string;
   _count?: { lessons: number };
@@ -395,14 +398,7 @@ export type UserSummary = {
   status: string;
 };
 
-export type NotificationSummary = {
-  id: string;
-  type: string;
-  data: Record<string, unknown>;
-  link: string | null;
-  readAt: string | null;
-  createdAt: string;
-};
+export type { NotificationSummary } from './notificationSummary.js';
 
 export type ChecklistScaleLevel = {
   level: number;

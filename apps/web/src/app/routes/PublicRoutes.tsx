@@ -14,6 +14,7 @@ const PasswordResetPage = lazy(() => import('../PasswordResetPage.js').then((m) 
 const WorkplaceLandingPage = lazy(() => import('../WorkplaceLandingPage.js').then((m) => ({ default: m.WorkplaceLandingPage })));
 const PublicChecklistPage = lazy(() => import('../PublicChecklistPage.js').then((m) => ({ default: m.PublicChecklistPage })));
 const ProfilePage = lazy(() => import('../ProfilePage.js').then((m) => ({ default: m.ProfilePage })));
+const VerifyCertificatePage = lazy(() => import('../VerifyCertificatePage.js').then((m) => ({ default: m.VerifyCertificatePage })));
 const PublicHomePage = lazy(() => import('../PublicHomePage.js').then((m) => ({ default: m.PublicHomePage })));
 
 export function PublicRoutes() {
@@ -25,6 +26,8 @@ export function PublicRoutes() {
     <Route path="/employee-card" element={<EmployeeCardPage />} />
     <Route path="/activate" element={<ActivatePage />} />
     <Route path="/install" element={<InstallPage />} />
+    <Route path="/verify" element={<VerifyCertificatePage />} />
+    <Route path="/verify/:code" element={<VerifyCertificatePage />} />
     <Route path="/password-reset" element={<PasswordResetPage />} />
     <Route path="/invitation" element={<PasswordResetPage mode="invitation" />} />
     <Route path="/c/:token" element={<PublicChecklistPage />} />

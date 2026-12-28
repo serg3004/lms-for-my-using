@@ -1,6 +1,7 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
 import { readAssessmentPolicy } from '../../common/assessment-policy.js';
+import { extraAttempts } from '../../common/attempt-grants.js';
 import { observeReport } from '../../common/observability/metrics.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import type { TeamScopeActor } from '../manager-team-scope/public.js';
@@ -20,6 +21,8 @@ export type AttemptReport = {
   scoring: 'all_or_nothing' | 'partial';
   /** True when the test was edited after the attempt, so the current test differs from what the employee saw. */
   changedSince: boolean;
+  /** Stage 28.10: the attempt limit of the test and what was added for this person; null when the test has no limit. */
+  limit: { maxAttempts: number; extraAttempts: number } | null;
   questions: ReportQuestion[];
 };
 
@@ -34,24 +37,48 @@ const fullName = ({ firstName, lastName }: { firstName: string; lastName: string
 export class AssessmentAttemptReportService {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** The attempts this person may open a report of. */
+  private visibleWhere(attemptId: string, actor: TeamScopeActor) {
+    const { organizationId } = actor;
+    return {
+      id: attemptId, organizationId, deletedAt: null, status: { in: ['completed' as const, 'pending_review' as const] },
+      assessment: { organizationId, deletedAt: null, mode: 'graded' as const },
+      ...(actor.roles.includes('admin') ? {} : { OR: [
+        { assessment: { createdBy: actor.id } },
+        { course: { organizationId, deletedAt: null, instructors: { some: { instructorId: actor.id, organizationId, deletedAt: null } } } },
+      ] }),
+    };
+  }
+
+  /** Stage 28.10: one more attempt of this test for the person of this report, above the limit of the test. */
+  async grantExtraAttempt(attemptId: string, actor: TeamScopeActor) {
+    const { organizationId } = actor;
+    const attempt = await this.prisma.assessmentAttempt.findFirst({
+      where: this.visibleWhere(attemptId, actor),
+      select: { userId: true, assessmentId: true, user: { select: { email: true } }, assessment: { select: { title: true, maxAttempts: true } } },
+    });
+    if (!attempt) throw new NotFoundException('Assessment attempt not found');
+    if (!attempt.assessment.maxAttempts) throw new BadRequestException('This test has no attempt limit');
+    await this.prisma.$transaction([
+      this.prisma.assessmentAttemptGrant.create({ data: { organizationId, assessmentId: attempt.assessmentId, userId: attempt.userId, grantedBy: actor.id } }),
+      this.prisma.auditLog.create({ data: {
+        organizationId, actorId: actor.id, action: 'assessment.attempt_granted', targetType: 'assessment', targetId: attempt.assessmentId,
+        summary: `${attempt.user.email} got one more attempt of the test ${attempt.assessment.title}`,
+      } }),
+    ]);
+    return { maxAttempts: attempt.assessment.maxAttempts, extraAttempts: await extraAttempts(this.prisma, organizationId, attempt.assessmentId, attempt.userId) };
+  }
+
   async report(attemptId: string, actor: TeamScopeActor): Promise<AttemptReport> {
     const { organizationId } = actor;
-    const admin = actor.roles.includes('admin');
     const attempt = await this.prisma.assessmentAttempt.findFirst({
-      where: {
-        id: attemptId, organizationId, deletedAt: null, status: { in: ['completed', 'pending_review'] },
-        assessment: { organizationId, deletedAt: null, mode: 'graded' },
-        ...(admin ? {} : { OR: [
-          { assessment: { createdBy: actor.id } },
-          { course: { organizationId, deletedAt: null, instructors: { some: { instructorId: actor.id, organizationId, deletedAt: null } } } },
-        ] }),
-      },
+      where: this.visibleWhere(attemptId, actor),
       select: {
         id: true, assessmentId: true, placementId: true, userId: true, status: true, passed: true, score: true, maxScore: true, percentage: true,
         startedAt: true, completedAt: true, createdAt: true,
         organization: { select: { name: true } },
         user: { select: { id: true, email: true, firstName: true, lastName: true } },
-        assessment: { select: { id: true, title: true, passingScore: true, policy: true, bankSampleSize: true } },
+        assessment: { select: { id: true, title: true, passingScore: true, policy: true, bankSampleSize: true, maxAttempts: true } },
         answers: {
           where: { deletedAt: null },
           select: {
@@ -109,6 +136,9 @@ export class AssessmentAttemptReportService {
       organization: { name: attempt.organization.name },
       scoring: readAssessmentPolicy(savedPolicy === undefined ? policy : savedPolicy).multipleAnswerScoring === 'partial' ? 'partial' : 'all_or_nothing',
       changedSince,
+      limit: attempt.assessment.maxAttempts
+        ? { maxAttempts: attempt.assessment.maxAttempts, extraAttempts: await extraAttempts(this.prisma, organizationId, attempt.assessmentId, attempt.userId) }
+        : null,
       questions,
     };
   }

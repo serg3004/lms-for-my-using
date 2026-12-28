@@ -139,7 +139,10 @@ export class Badges {
    * One scan. A token nobody knows answers like a real one that wants a PIN, and every refusal after that is the same, so the
    * answer does not tell which part was wrong. Failed PINs are counted per badge and lock it for the organization's lock time.
    */
-  async login(token: string, pin: string | undefined, context: { record: (user: { id: string; organizationId: string }, outcome: 'failed' | 'locked') => Promise<void> }): Promise<BadgeLoginResult> {
+  async login(token: string, pin: string | undefined, context: {
+    record: (user: { id: string; organizationId: string }, outcome: 'failed' | 'locked') => Promise<void>;
+    allow: (organizationId: string) => Promise<void>;
+  }): Promise<BadgeLoginResult> {
     const badge = tokenShape.test(token)
       ? await this.prisma.userBadge.findFirst({
           where: { tokenHash: hash(token), state: 'active' },
@@ -151,6 +154,7 @@ export class Badges {
       throw invalid();
     }
     const person = badge.user;
+    await context.allow(person.organizationId);
     const policy = await loadBadgePolicy(this.prisma, person.organizationId);
     if (policy.pinRequired && pin === undefined) return { status: 'pinRequired' };
     if (person.deletedAt || !(await this.mayUse(person))) throw invalid();

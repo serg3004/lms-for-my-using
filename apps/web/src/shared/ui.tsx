@@ -285,38 +285,7 @@ export function ProgressBar({ value, max = 100, size = 'md', label }: ProgressBa
 
 // ── Avatar ───────────────────────────────────────────────────────────────────
 
-type AvatarSize = 'sm' | 'md' | 'lg';
-
-type AvatarProps = {
-  firstName: string;
-  lastName?: string;
-  size?: AvatarSize;
-};
-
-const AVATAR_PALETTE = ['#2563eb', '#047857', '#7c3aed', '#c2410c', '#be185d'];
-
-function avatarColor(name: string): string {
-  let h = 0;
-  for (let i = 0; i < name.length; i++) h = (name.charCodeAt(i) + ((h << 5) - h)) | 0;
-  return AVATAR_PALETTE[Math.abs(h) % AVATAR_PALETTE.length];
-}
-
-export function Avatar({ firstName, lastName, size = 'md', decorative = false }: AvatarProps & { decorative?: boolean }) {
-  const initials = `${firstName[0] ?? ''}${lastName?.[0] ?? ''}`.toUpperCase();
-  if (decorative) {
-    // The initials are drawn by CSS, so they are not part of the visible text of a button that holds the avatar.
-    return <span aria-hidden="true" className={`ds-avatar ds-avatar--${size} ds-avatar--drawn`} data-initials={initials} style={{ background: avatarColor(`${firstName}${lastName ?? ''}`) }} />;
-  }
-  return (
-    <span
-      aria-label={[firstName, lastName].filter(Boolean).join(' ')}
-      className={`ds-avatar ds-avatar--${size}`}
-      style={{ background: avatarColor(`${firstName}${lastName ?? ''}`) }}
-    >
-      {initials}
-    </span>
-  );
-}
+export { Avatar, AVATAR_GRADIENTS } from './avatar.js';
 
 // ── StatCard ─────────────────────────────────────────────────────────────────
 

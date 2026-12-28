@@ -111,7 +111,7 @@ describe('learner page smoke rendering', () => {
   it('renders courses happy path without crashing', () => {
     useFirstCallReadyState({
       status: 'loaded',
-      data: [
+      data: { open: [], mine: [
         {
           id: 'course-1',
           title: 'MVP Onboarding Course',
@@ -124,7 +124,7 @@ describe('learner page smoke rendering', () => {
           status: 'progress',
           colorIndex: 0,
         },
-      ],
+      ] },
     });
 
     const html = renderToStaticMarkup(<MemoryRouter><LearnerCoursesPage /></MemoryRouter>);

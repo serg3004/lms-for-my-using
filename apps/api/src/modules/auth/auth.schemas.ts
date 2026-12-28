@@ -100,7 +100,8 @@ export const supportedLocaleSchema = z.enum(['ru', 'en', 'kk', 'zh']);
 export const updatePreferencesSchema = z.object({
   locale: supportedLocaleSchema.optional(),
   helper: helperPrefsSchema.optional(),
-}).strict().refine((value) => value.locale !== undefined || value.helper !== undefined, { message: 'Nothing to change' });
+  avatarColor: z.number().int().min(0).max(7).optional(),
+}).strict().refine((value) => value.locale !== undefined || value.helper !== undefined || value.avatarColor !== undefined, { message: 'Nothing to change' });
 
 export const currentUserSchema = z.object({
   id: z.guid(),
@@ -117,6 +118,8 @@ export const currentUserSchema = z.object({
   givenRight: z.string().optional(),
   locale: z.string(),
   timezone: z.string(),
+  /** Stage 28.10: the colour the person chose for their avatar circle. */
+  avatarColor: z.number().int().min(0).max(7).nullable().optional(),
   /** PR 489: set by a temporary password; until the user sets their own, only changing it and signing out work. */
   mustChangePassword: z.boolean(),
   /** PR 506: set only for a kiosk session opened by a badge. */
@@ -147,3 +150,8 @@ export type InvitationAcceptInput = z.infer<typeof invitationAcceptSchema>;
 export type UpdatePreferencesInput = z.infer<typeof updatePreferencesSchema>;
 export type CurrentUser = z.infer<typeof currentUserSchema>;
 export type { UserRole } from '@lms/shared/types/api';
+
+/** Stage 28.10: «Sign in with Google». */
+export const googleLoginSchema = z.object({ organizationId: z.string().trim().min(1).max(200), idToken: z.string().min(20).max(4096), nonce: z.string().min(16).max(128) }).strict();
+export type GoogleLoginInput = z.infer<typeof googleLoginSchema>;
+export const googleSettingsSchema = z.object({ clientId: z.union([z.literal(''), z.string().trim().max(200).regex(/^[\w-]+\.apps\.googleusercontent\.com$/)]) }).strict();

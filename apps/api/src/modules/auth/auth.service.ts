@@ -9,6 +9,9 @@ import { createRefreshToken } from './auth.refresh-tokens.js';
 import { refreshTokenLifetimeMs } from './auth.lifecycle.js';
 import { ensureIdentityUser } from './account-switch.js';
 import { hashPassword, verifyPassword } from './passwords.js';
+import { loadCustomTexts } from '../../common/custom-texts.js';
+import { currentUserSelect, loginUserSelect, signedInRecord, type CurrentUserRecord, type LoginUserRecord } from './current-user-record.js';
+import { passwordDaysLeft } from './password-days-left.js';
 import { buildPasswordChangedMail } from './password-changed-mail.js';
 import { buildInvitationMail, createInvitationToken, hashInvitationToken, invitationLifetimeDays, invitationLifetimeMs, announceJoined } from './user-invitation.js';
 import { currentTime } from '../../common/clock.js';
@@ -37,40 +40,11 @@ import { createPasswordResetToken, hashPasswordResetToken, PasswordResetDelivery
 type ActivationQr = NonNullable<IdentityActivationInput['qr']>;
 const invalidActivationQr = () => new BadRequestException({ error: { code: 'BAD_REQUEST', message: 'Invalid activation QR', details: [{ code: 'ACTIVATION_QR_INVALID', message: 'Invalid activation QR' }] } });
 
-const currentUserSelect = {
-  id: true,
-  organizationId: true,
-  email: true,
-  firstName: true,
-  lastName: true,
-  middleName: true,
-  position: true,
-  shift: true,
-  phone: true,
-  status: true,
-  locale: true,
-  timezone: true,
-  mustChangePassword: true,
-  uiPrefs: true,
-} as const;
-
-const loginUserSelect = {
-  ...currentUserSelect,
-  passwordHash: true,
-  temporaryPasswordExpiresAt: true,
-  temporaryPasswordUsedAt: true,
-  loginLockedUntil: true,
-  passwordChangedAt: true,
-  createdAt: true,
-} as const;
-
 const invitationResendIntervalMs = 60_000;
 const invitationOrder = [{ createdAt: 'desc' }, { sendCount: 'desc' }, { id: 'desc' }] satisfies Prisma.UserInvitationOrderByWithRelationInput[];
 
-type SessionResult = { accessToken: string; refreshToken: string; tokenType: string; user: CurrentUser };
+export type SessionResult = { accessToken: string; refreshToken: string; tokenType: string; user: CurrentUser };
 export type TwoFactorChallenge = { twoFactor: 'verify' | 'setup'; challengeToken: string };
-
-type LoginUserRecord = Prisma.UserGetPayload<{ select: typeof loginUserSelect }>;
 
 type InvitationUser = { id: string; organizationId: string; email: string; firstName: string; locale: string };
 
@@ -84,8 +58,6 @@ const logoutAccepted = {
 } as const;
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-type CurrentUserRecord = Omit<CurrentUser, 'roles' | 'helper'> & { uiPrefs?: unknown };
 
 function invalidCredentialsException() {
   return new UnauthorizedException({
@@ -230,21 +202,7 @@ export class AuthService {
     const mustChangePassword = user.mustChangePassword || (await this.passwordExpired(user));
     if (mustChangePassword && !user.mustChangePassword) await this.prisma.user.update({ where: { id: user.id }, data: { mustChangePassword: true } });
 
-    return this.withRoles({
-      id: user.id,
-      organizationId: user.organizationId,
-      email: user.email,
-      firstName: user.firstName,
-      lastName: user.lastName,
-      middleName: user.middleName,
-      position: user.position,
-      shift: user.shift,
-      phone: user.phone,
-      status: user.status,
-      locale: user.locale,
-      timezone: user.timezone,
-      mustChangePassword,
-    });
+    return this.withRoles(signedInRecord(user, mustChangePassword));
   }
 
   private async passwordExpired(user: Pick<LoginUserRecord, 'organizationId' | 'passwordChangedAt' | 'createdAt'>) {
@@ -254,8 +212,13 @@ export class AuthService {
     return Date.now() - since > maxAgeDays * 24 * 60 * 60 * 1000;
   }
 
+  /** Stage 28.10: how many days the password of the signed-in person still lasts; null when the organization sets no term. */
+  async passwordExpiry(accessToken: string) {
+    return passwordDaysLeft(this.prisma, await this.verifiedClaims(accessToken));
+  }
+
   /** Stage 27.19: an organization may let people sign in only from listed addresses; checked before the account is looked up. */
-  private async assertIpAllowed(organizationId: string, context: ClientContext | undefined) {
+  async assertIpAllowed(organizationId: string, context: ClientContext | undefined) {
     const { allowedIpRanges } = await loadSecurityPolicy(this.prisma, organizationId);
     if (ipAllowed(context?.ip, allowedIpRanges)) return;
     loginProtection.inc({ event: 'blocked' });
@@ -267,7 +230,7 @@ export class AuthService {
     const organizationId = await this.resolveLoginOrganizationId(input.organizationId).catch(() => null);
     const user = organizationId && await this.prisma.user.findFirst({
       where: { organizationId, email: input.email, status: 'active', deletedAt: null },
-      select: { id: true, organizationId: true, email: true },
+      select: { id: true, organizationId: true, email: true, locale: true },
     });
 
     if (user) {
@@ -284,7 +247,7 @@ export class AuthService {
       ]);
 
       // Delivery failures are deliberately hidden so account existence cannot be inferred.
-      await this.passwordResetDelivery?.send({ ...user, token: reset.token, expiresAt }).catch(() => undefined);
+      await this.passwordResetDelivery?.send({ ...user, token: reset.token, expiresAt }, await loadCustomTexts(this.prisma, user.organizationId)).catch(() => undefined);
     }
 
     return logoutAccepted;
@@ -295,7 +258,7 @@ export class AuthService {
    * already-checked user. The link goes to the user's email when mail is set up; otherwise (or if sending
    * fails) the caller gets it once to hand over, because nobody else can read it afterwards.
    */
-  async issuePasswordResetFor(user: { id: string; organizationId: string; email: string }) {
+  async issuePasswordResetFor(user: { id: string; organizationId: string; email: string; locale?: string }) {
     const reset = createPasswordResetToken();
     const expiresAt = new Date(Date.now() + passwordResetLifetimeMs);
     await this.prisma.$transaction([
@@ -304,7 +267,7 @@ export class AuthService {
     ]);
     let delivered = false;
     if (this.passwordResetDelivery?.checkReadiness() === 'ok') {
-      delivered = await this.passwordResetDelivery.send({ ...user, token: reset.token, expiresAt }).then(() => true, () => false);
+      delivered = await this.passwordResetDelivery.send({ ...user, token: reset.token, expiresAt }, await loadCustomTexts(this.prisma, user.organizationId)).then(() => true, () => false);
     }
     const frontend = (process.env['FRONTEND_URL'] ?? '').replace(/\/+$/, '');
     return { delivered, expiresAt, ...(delivered ? {} : { resetUrl: `${frontend}/password-reset?token=${reset.token}` }) };
@@ -401,7 +364,7 @@ export class AuthService {
           organizationName: organization?.name ?? '',
           link,
           days: invitationLifetimeDays,
-        });
+        }, await loadCustomTexts(this.prisma, user.organizationId));
         await sendMail({ to: user.email, ...mailText });
         delivered = true;
       } catch {
@@ -776,7 +739,7 @@ export class AuthService {
     });
 
     if (isMailConfigured()) {
-      await sendMail({ to: user.email, ...buildPasswordChangedMail(user.locale, { firstName: user.firstName, at: now }) }).catch(() => {
+      await sendMail({ to: user.email, ...buildPasswordChangedMail(user.locale, { firstName: user.firstName, at: now }, await loadCustomTexts(this.prisma, user.organizationId)) }).catch(() => {
         // Never log the error text or the address: provider errors can embed them.
         this.logger.warn('Password changed notification failed');
       });
@@ -809,6 +772,29 @@ export class AuthService {
   }
 
   /**
+   * Stage 28.10: a sign-in whose address was proved outside (Google). It passes the gates of a password sign-in: the lock and the
+   * second step; a password that has to be changed is changed first. The caller has already checked the address list.
+   */
+  async signInByProvedEmail(organizationId: string, email: string | null, context?: ClientContext): Promise<SessionResult | TwoFactorChallenge> {
+    const found = email ? await this.prisma.user.findFirst({
+      where: { organizationId, email: { equals: email, mode: 'insensitive' }, status: 'active', deletedAt: null, organization: { status: { not: 'archived' } } },
+      select: loginUserSelect,
+    }) : null;
+    if (!found) throw invalidCredentialsException();
+    if (this.lockout.isLocked(found)) {
+      await this.journal.record(found, 'blocked', context);
+      throw invalidCredentialsException();
+    }
+    if (found.mustChangePassword || (await this.passwordExpired(found))) {
+      throw new ForbiddenException(codedError('FORBIDDEN', 'AUTH_PASSWORD_FIRST', 'Sign in with the password and change it first'));
+    }
+    const user = await this.withRoles(signedInRecord(found, false));
+    const step = await this.twoFactor.next(user, user.roles);
+    if (step) return { twoFactor: step, challengeToken: await signChallenge(user.id, user.organizationId, step) };
+    return this.openSession(user, context);
+  }
+
+  /**
    * Stage 27.21: the account owner moves into another space of the account. The answer is a new session of their own row in that space
    * (created on the first visit); the previous session stays valid, so another tab keeps working. Only the owner, never a view-only or kiosk session.
    */
@@ -818,6 +804,7 @@ export class AuthService {
     if (!identity) throw new ForbiddenException('Only the account owner can switch spaces');
     const target = await this.prisma.organization.findFirst({ where: { id: organizationId, accountId: identity.accountId, status: 'active', deletedAt: null }, select: { id: true, name: true } });
     if (!target) throw new NotFoundException('Space not found');
+    await this.assertIpAllowed(target.id, context); // The list of the space being entered applies, as at a password sign-in there.
     const person = await ensureIdentityUser(this.prisma, identity.id, target.id);
     const record = await this.prisma.user.findFirst({ where: { id: person.id, organizationId: target.id, status: 'active', deletedAt: null }, select: currentUserSelect });
     if (!record) throw invalidCredentialsException();
@@ -972,6 +959,7 @@ export class AuthService {
     if (result.status !== 'approved') return result;
     const record = await this.prisma.user.findFirst({ where: { id: result.userId, status: 'active', deletedAt: null }, select: { ...currentUserSelect, locale: true } });
     if (!record) return { status: 'denied' as const };
+    await this.assertIpAllowed(record.organizationId, context);
     const user = await this.withRoles(record);
     const policy = await loadQrLoginPolicy(this.prisma, user.organizationId);
     const session = await this.startSession(user, context, { hours: policy.sessionHours });
@@ -1005,6 +993,8 @@ export class AuthService {
   async badgeLogin(token: string, pin: string | undefined, context?: ClientContext) {
     const result = await this.badges.login(token, pin, {
       record: async (person, outcome) => { await this.journal.record(person, outcome, context); },
+      // Before the PIN is compared: from a foreign address the answer must not tell whether the PIN was right.
+      allow: (organizationId) => this.assertIpAllowed(organizationId, context),
     });
     if (result.status === 'pinRequired') return result;
     const record = await this.prisma.user.findFirst({ where: { id: result.userId, status: 'active', deletedAt: null }, select: currentUserSelect });
@@ -1169,7 +1159,7 @@ export class AuthService {
   async updatePreferences(userId: string, organizationId: string, input: UpdatePreferencesInput) {
     const user = await this.prisma.user.update({
       where: { id: userId, organizationId },
-      data: { ...(input.locale ? { locale: input.locale } : {}), ...(input.helper ? { uiPrefs: input.helper } : {}) },
+      data: { ...(input.locale ? { locale: input.locale } : {}), ...(input.helper ? { uiPrefs: input.helper } : {}), ...(input.avatarColor === undefined ? {} : { avatarColor: input.avatarColor }) },
       select: currentUserSelect,
     });
 
@@ -1209,7 +1199,7 @@ export class AuthService {
     }
   }
 
-  private async resolveLoginOrganizationId(organizationIdOrSlug: string) {
+  async resolveLoginOrganizationId(organizationIdOrSlug: string) {
     const normalizedOrganizationIdOrSlug = organizationIdOrSlug.trim().toLowerCase();
 
     if (uuidPattern.test(normalizedOrganizationIdOrSlug)) {

@@ -18,6 +18,8 @@ walk(['Выполнил по инструкции, фото приложено.'
 walk(['Магазин Абай Мега Сарыарка Хан Шатыр Шымкент Плаза Караганда', 'Склад Алматы-Север Астана Колл-центр Офис Атырау', 'Касса зона приёмки рабочее место Павлодар']);
 // The auto-assignment rules of the demo organization (stage 28.8).
 walk(['Адаптация для всех новых сотрудников', 'Кассирам: курс по кассе при переводе']);
+// The name of the AI assistant of the demo organization (stage 28.10), written by the demo seed.
+walk(['Лумо']);
 walk(['Русский', 'English', 'Қазақша', '中文', 'Идея и разработка: Сергей Афанасов', 'LearnSpace']);
 
 export const allowedWords = new Set(words(strings.join(' ')));

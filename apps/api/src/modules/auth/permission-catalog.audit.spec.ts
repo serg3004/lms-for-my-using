@@ -23,11 +23,12 @@ const catalogFiles = [
 
 /** Role-protected controllers outside the seven areas: kept on system roles, not given to custom roles in this version. */
 const outsideCatalog: Record<string, string> = {
+  'auth/google-settings': 'turning on sign-in with Google stays with the administrator, like the other sign-in settings',
   'ai/': 'AI settings and usage stay with the administrator; asking for a draft is for authors (same roles as creating lessons) and not delegated in this version',
   'assignment-rules/': 'rules that assign courses by themselves stay with the administrator, like the organization structure',
   'assignments/': 'assignments are a separate area; not part of the first version',
   'audit-log/': 'security: the audit journal stays with the administrator',
-  'changelog/': 'what is new in the product is read by the administrator',
+  'changelog/': 'what is new in the product is read by the staff',
   'certificates/': 'certificates are a separate area; not part of the first version',
   'custom-roles/': 'managing roles and granting them is never delegated (role.manage)',
   'department-managers/': 'organization structure stays with the administrator',

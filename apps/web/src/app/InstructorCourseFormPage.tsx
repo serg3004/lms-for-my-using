@@ -2,6 +2,7 @@ import { ImportLongreadDialog } from '../features/longread-library/LongreadExcha
 import { getOrganizationFeatures } from '../shared/api/organizations.js';
 import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { CourseFeedbackPanel } from '../features/course-feedback/CourseFeedbackPanel.js';
 import { useTranslation } from 'react-i18next';
 
 import { ApiClientError, createCourse, getCourse, getCurrentUser, updateCourse } from '../shared/apiClient.js';
@@ -13,27 +14,19 @@ import { RichTextField } from '../shared/RichTextField.js';
 import { clearFieldError, hasValidationErrors, type FormValidationErrors } from '../shared/formValidation.js';
 import { lessonSlug } from '../shared/lessonSlug.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
+import { type FormState, type InstructorCourseFormData, type LessonField, type LessonDialogState, type InstructorCourseFormPageProps } from './instructorCourseForm.js';
 
-type Mode = 'create' | 'edit';
-
-type FormState = {
-  title: string;
-  slug: string;
-  description: string;
-  category: string;
-  durationMinutes: string;
-  status: string;
-};
-
-type InstructorCourseFormData = { organizationId: string; firstName: string; lastName: string | null; lessons: LessonSummary[]; updatedAt: string | null };
-
-type LessonField = 'title';
-type LessonDialogState = { status: 'idle' } | { status: 'submitting' } | { status: 'error'; message: string };
-
-type InstructorCourseFormPageProps = {
-  mode: Mode;
-  courseId?: string;
-};
+/** The fields of the form filled with what the course holds. */
+function formOf(course: Awaited<ReturnType<typeof getCourse>>) {
+  return {
+    title: course.title,
+    slug: course.slug,
+    description: course.description ?? '',
+    category: course.category ?? '',
+    durationMinutes: course.durationMinutes != null ? String(course.durationMinutes) : '',
+    status: course.status,
+  };
+}
 
 export function InstructorCourseFormPage({ mode, courseId }: InstructorCourseFormPageProps) {
   const { t, i18n } = useTranslation();
@@ -63,14 +56,7 @@ export function InstructorCourseFormPage({ mode, courseId }: InstructorCourseFor
 
       if (mode === 'edit' && courseId) {
         const [course, courseLessons] = await Promise.all([getCourse(courseId), listLessons(courseId)]);
-        setForm({
-          title: course.title,
-          slug: course.slug,
-          description: course.description ?? '',
-          category: course.category ?? '',
-          durationMinutes: course.durationMinutes != null ? String(course.durationMinutes) : '',
-          status: course.status,
-        });
+        setForm(formOf(course));
         lessons = [...courseLessons].sort((a, b) => a.order - b.order);
         updatedAt = course.updatedAt;
       }
@@ -357,6 +343,7 @@ export function InstructorCourseFormPage({ mode, courseId }: InstructorCourseFor
           </div>
         </form>
       )}
+      <CourseFeedbackPanel courseId={courseId} />
 
       {importingLongread && <ImportLongreadDialog onClose={() => setImportingLongread(false)} onImported={({ id }) => {
         setImportingLongread(false);

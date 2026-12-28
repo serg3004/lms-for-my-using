@@ -71,7 +71,7 @@ export class AssessmentsController {
   @ObjectAccessScope('assessment', 'id', 'open')
   @CourseScope('param', 'id', 'assessment')
   getAssessment(@Param('id') assessmentId: string, @Req() request: AuthenticatedRequest) {
-    return this.assessmentsService.getAssessment(assessmentId, request.currentUser!.organizationId);
+    return this.assessmentsService.getAssessment(assessmentId, request.currentUser!.organizationId, request.currentUser!);
   }
 
   @Post()

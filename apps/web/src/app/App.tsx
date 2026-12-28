@@ -15,6 +15,7 @@ import { UNDONE_EVENT } from '../shared/shell/undo.js';
 import { UndoToast } from '../shared/shell/UndoToast.js';
 import { SessionProvider } from '../shared/session.js';
 import { HelperLayer } from '../features/helper/HelperLayer.js';
+import { PasswordExpiryNotice } from '../features/password-expiry/PasswordExpiryNotice.js';
 import { ViewAsBanner } from '../features/view-as/ViewAsBanner.js';
 
 export { getRootNavigationItems } from './navigationPolicy.js';
@@ -34,6 +35,7 @@ export function App() {
   return (
     <SessionProvider authenticated={isAuthenticatedShell}>
     <ViewAsBanner />
+    {isAuthenticatedShell ? <PasswordExpiryNotice /> : null}
     {isAuthenticatedShell ? <HelperLayer /> : null}
     {isAuthenticatedShell ? <UndoToast /> : null}
     {isAuthenticatedShell ? <OfflineStrip /> : null}

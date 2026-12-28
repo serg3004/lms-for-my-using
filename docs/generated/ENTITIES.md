@@ -18,6 +18,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `AssessmentAssignment` |
 | `AssessmentAttempt` |
 | `AssessmentAttemptAnswer` |
+| `AssessmentAttemptGrant` |
 | `AssessmentEditorPresence` |
 | `AssessmentFeedbackResponse` |
 | `AssessmentFeedbackTemplate` |
@@ -63,6 +64,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `CourseMaterial` |
 | `CourseMaterialLink` |
 | `CoursePrerequisite` |
+| `CourseRating` |
 | `CustomRole` |
 | `CustomRolePermission` |
 | `Department` |
@@ -76,6 +78,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `Group` |
 | `GroupMember` |
 | `Lesson` |
+| `LessonQuestion` |
 | `LibraryFolder` |
 | `LoginAttempt` |
 | `LoginEvent` |

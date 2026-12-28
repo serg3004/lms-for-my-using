@@ -3,6 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 
 import { currentTime } from '../../common/clock.js';
+import { expectedAssignee } from '../../common/expected-assignee.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
 import { MAX_EXPORT_ROWS, serializeReportCsv } from '../checklists/public.js';
@@ -45,7 +46,7 @@ export class BiExportService {
     const owned = Object.keys(people).length > 0 ? { user: people } : {};
     const assigned = await this.orgScope.assignment(actor);
     const [overdue, employees, certificates, readings, checks] = await Promise.all([
-      this.prisma.assignment.count({ where: { ...live, ...assigned, status: 'assigned', dueAt: { lt: now } } }),
+      this.prisma.assignment.count({ where: { AND: [{ ...live, ...assigned, status: 'assigned', dueAt: { lt: now } }, expectedAssignee] } }),
       this.prisma.user.count({ where: { ...live, ...people } }),
       this.prisma.certificate.count({ where: { ...live, ...owned, status: 'issued' } }),
       this.prisma.longreadReading.count({ where: { organizationId, ...owned } }),

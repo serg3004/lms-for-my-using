@@ -5,6 +5,7 @@ import { isTelegramConfigured, telegramGateway } from '../../common/telegram/tel
 import { WorkerLoop } from '../../common/worker-loop.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { resolveMessageLocale } from './escalation-texts.js';
+import { loadCustomTexts, textLang, type CustomTexts } from '../../common/custom-texts.js';
 import { NOTICE_COLUMNS, allowsNotice, noticeMatrices } from './notice-channels.js';
 import { NOTICE_TEXTS } from './notice-texts.js';
 
@@ -25,10 +26,12 @@ const MAILED_AT_SOURCE = new Set([
   'checklist_session_scheduled',
 ]);
 
-function noticeText(locale: string | null, type: string, data: unknown): { title: string; message: string } | null {
+function noticeText(locale: string | null, type: string, data: unknown, own: CustomTexts): { title: string; message: string } | null {
   const texts: Record<string, { title: string; message: string }> = NOTICE_TEXTS[resolveMessageLocale(locale)];
-  const text = texts[type];
-  if (!text) return null;
+  const standard = texts[type];
+  if (!standard) return null;
+  const changed = own[type]?.[textLang(locale)];
+  const text = { title: changed?.title || standard.title, message: changed?.body || standard.message };
   const values = data && typeof data === 'object' && !Array.isArray(data) ? (data as Record<string, unknown>) : {};
   const fill = (template: string) => template.replace(/\{\{(\w+)\}\}/g, (_match, key: string) => {
     const value = values[key];
@@ -73,7 +76,7 @@ export class NoticeDispatchScheduler extends WorkerLoop {
   }
 
   private async deliver(notice: { organizationId: string; userId: string; type: string; data: unknown; link: string | null; user: { email: string; locale: string | null } }): Promise<number> {
-    const text = noticeText(notice.user.locale, notice.type, notice.data);
+    const text = noticeText(notice.user.locale, notice.type, notice.data, await loadCustomTexts(this.prisma, notice.organizationId));
     if (!text) return 0;
     const matrix = (await noticeMatrices(this.prisma, notice.organizationId, [notice.userId])).get(notice.userId);
     if (!matrix) return 0;

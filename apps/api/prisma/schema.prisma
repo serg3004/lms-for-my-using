@@ -372,6 +372,10 @@ enum ChecklistScaleStatus {
 }
 
 model Organization {
+  /// Stage 28.10: the own certificate form (texts, accent, logo and signature as small data URLs).
+  certificateDesign Json? @map("certificate_design")
+  /// Stage 28.10: own texts of letters and notices: {key: {ru|en|kk|zh: {title?, body?}}}; a missing one is the standard.
+  noticeTexts       Json?   @map("notice_texts")
   assessmentTheme Json? @map("assessment_theme")
   activationQrCode           String?                     @unique @map("activation_qr_code")
   id                         String                      @id @default(uuid()) @db.Uuid
@@ -432,6 +436,8 @@ model Organization {
   allowedIpRanges            String[]                    @default([]) @map("allowed_ip_ranges")
   /// Stage 27.19: whether people see their own active sessions on the profile.
   showUserSessions           Boolean                     @default(true) @map("show_user_sessions")
+  /// Stage 28.10: the public client ID of «Sign in with Google»; empty = the button is not shown.
+  googleClientId             String?                     @map("google_client_id")
   userTwoFactors             UserTwoFactor[]
   createdAt                  DateTime                    @default(now()) @map("created_at") @db.Timestamptz
   updatedAt                  DateTime                    @updatedAt @map("updated_at") @db.Timestamptz
@@ -464,6 +470,7 @@ model Organization {
   departmentMemberships      DepartmentMembership[]
   departmentManagers         DepartmentManager[]
   departmentTeamMembers      DepartmentTeamMember[]
+  attemptGrants              AssessmentAttemptGrant[]
   orgSyncSettings            OrgSyncSettings?
   reportingLines             ReportingLine[]
   positions                  Position[]
@@ -547,6 +554,8 @@ model Organization {
   checklistAnalyticsDashboardLayouts ChecklistAnalyticsDashboardLayout[]
   workSubmissions             WorkSubmission[]
   undoEntries                        UndoEntry[]
+  courseRatings CourseRating[]
+  lessonQuestions LessonQuestion[]
 
   @@index([accountId])
   @@map("organizations")
@@ -584,6 +593,8 @@ model User {
   status                     UserStatus                 @default(active)
   /// Stage 27.20: what the person chose in «Помощник, эффекты и звук» (helperPrefsSchema); null = the defaults.
   uiPrefs                    Json?                      @map("ui_prefs")
+  /// Stage 28.10: the chosen colour of the avatar circle (0-7); null = chosen by the name.
+  avatarColor                Int?                       @map("avatar_color")
   /// Stage 27.21: the same person in the several spaces of one account (one user row per organization, linked here).
   accountIdentityId          String?                    @map("account_identity_id") @db.Uuid
   accountIdentity            AccountIdentity?           @relation(fields: [accountIdentityId], references: [id], onDelete: SetNull)
@@ -641,6 +652,7 @@ model User {
   departmentMemberships      DepartmentMembership[]
   departmentManagers         DepartmentManager[]
   departmentTeamMembers      DepartmentTeamMember[]
+  attemptGrants              AssessmentAttemptGrant[]
   reportingLinesAsEmployee   ReportingLine[]            @relation("ReportingLineEmployee")
   reportingLinesAsManager    ReportingLine[]            @relation("ReportingLineManager")
   notifications              Notification[]
@@ -680,6 +692,8 @@ model User {
   longreadLinkAccess    LongreadLinkAccess[]
   longreadReaderMarks   LongreadReaderMark[]
   workSubmissions            WorkSubmission[]
+  courseRatings CourseRating[]
+  lessonQuestionsAsked LessonQuestion[] @relation("LessonQuestionAuthor")
 
   @@unique([organizationId, email])
   @@unique([id, organizationId])
@@ -1189,6 +1203,8 @@ model Course {
   folderId String?        @map("folder_id") @db.Uuid
   folder   LibraryFolder? @relation("CourseFolder", fields: [organizationId, folderId], references: [organizationId, id], onDelete: Restrict)
   workSubmissions WorkSubmission[]
+  ratings               CourseRating[]
+  lessonQuestions       LessonQuestion[]
 
   @@unique([organizationId, slug])
   @@index([organizationId, status])
@@ -1260,6 +1276,7 @@ model Lesson {
 
   assessmentPlacements AssessmentPlacement[]
   workSubmissions WorkSubmission[]
+  learnerQuestions      LessonQuestion[]
 
   @@unique([courseId, slug])
   @@index([organizationId, courseId, status])
@@ -1487,6 +1504,7 @@ model Assessment {
   standaloneTokenHash   String?                @map("standalone_token_hash")
   policy                Json?                  @map("policy")
   editorDraft           Json?                  @map("editor_draft")
+  attemptGrants                  AssessmentAttemptGrant[]
 
   @@unique([courseId, slug])
   @@index([organizationId, status])
@@ -3906,4 +3924,61 @@ model UndoEntry {
 
   @@index([createdAt])
   @@map("undo_entries")
+}
+
+/// Stage 28.10: one extra attempt of a test given to one person, above the limit of the test.
+model AssessmentAttemptGrant {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  assessmentId   String       @map("assessment_id") @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  grantedBy      String       @map("granted_by") @db.Uuid
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  assessment     Assessment   @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@index([organizationId, userId, assessmentId])
+  @@map("assessment_attempt_grants")
+}
+
+/// Stage 28.10: the mark one learner gave a course (1-5 stars) and what they wrote about it.
+model CourseRating {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  courseId       String       @map("course_id") @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  score          Int
+  comment        String?
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  course         Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, userId])
+  @@index([organizationId, courseId])
+  @@map("course_ratings")
+}
+
+/// Stage 28.10: a learner's question about a lesson and the answer of the course's author.
+model LessonQuestion {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  courseId       String       @map("course_id") @db.Uuid
+  lessonId       String       @map("lesson_id") @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  question       String
+  answer         String?
+  answeredById   String?      @map("answered_by_id") @db.Uuid
+  answeredAt     DateTime?    @map("answered_at") @db.Timestamptz
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  course         Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lesson         Lesson       @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  user           User         @relation("LessonQuestionAuthor", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, courseId, answeredAt])
+  @@index([lessonId, userId])
+  @@map("lesson_questions")
 }

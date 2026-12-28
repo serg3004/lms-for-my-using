@@ -8,7 +8,7 @@ export const protectedPathPrefixes = ['/learn', '/admin', '/manager', '/instruct
 /** Pages the reference gives to the administrator only. */
 const ADMINISTRATOR_ONLY = ['/admin/departments', '/admin/positions', '/admin/org-structure-tools', '/admin/user-fields', '/admin/users/import', '/admin/roles', '/admin/custom-roles', '/admin/password-policy', '/admin/security', '/admin/audit-log', '/admin/appearance', '/admin/ai', '/admin/escalation', '/admin/spaces', '/admin/assignment-rules', '/admin/competencies', '/admin/position-courses'];
 /** Stages 28.2–28.7: the pages of «Главное», «Обучение», «Люди», «Аналитика» and «Рабочие места» for the instructor and the mentor. */
-const STAFF_PAGES = ['/admin', '/admin/bi', '/admin/courses', '/admin/lessons', '/admin/certificates', '/admin/materials', '/admin/material-projects', '/admin/users', '/admin/assignments', '/admin/results', '/admin/reviews', '/admin/employee-card', '/admin/team', '/admin/badge', '/admin/workplaces', '/admin/notifications', '/admin/analytics', '/admin/reports', '/admin/geo-map'];
+const STAFF_PAGES = ['/admin', '/admin/bi', '/admin/courses', '/admin/lessons', '/admin/certificates', '/admin/materials', '/admin/material-projects', '/admin/users', '/admin/assignments', '/admin/results', '/admin/reviews', '/admin/employee-card', '/admin/team', '/admin/badge', '/admin/workplaces', '/admin/notifications', '/admin/analytics', '/admin/reports', '/admin/geo-map', '/admin/whats-new'];
 /** The instructor also works inside these (the builder of a course, a lesson, a project of materials). */
 const INSTRUCTOR_SECTIONS = ['/admin/courses', '/admin/lessons', '/admin/materials', '/admin/material-projects'];
 

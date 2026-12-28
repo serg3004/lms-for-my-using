@@ -1,6 +1,7 @@
 import { localizeLongread, longreadLanguageSchema, longreadLanguages, type LongreadLanguage } from '@lms/shared/longread-translations';
 import { learningHistorySchema, type VersionLearning } from '@lms/shared/longread-progress';
 import { Prisma } from '@prisma/client';
+import { raisedSnapshot } from '../../common/attempt-grants.js';
 import { completionState, completionView, chapterAccessible } from './longread-completion.js';
 import { captureExerciseQuestions, publicExerciseQuestion } from './longread-exercise-snapshot.js';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
@@ -78,7 +79,7 @@ export class LongreadReaderService {
   }
 
   private async visit(place: ReadPlace, actor: ReaderActor, input: { chapter?: string; language?: LongreadLanguage; version?: number; headingIndex?: number | null; scrollFraction?: number; mode?: 'navigate' | 'bookmark'; action?: 'continue' | 'complete'; blockId?: string; offline?: LongreadPositionInput['offline'] }) {
-    const snapshot = await this.snapshot(place, actor);
+    const snapshot = await raisedSnapshot(this.prisma, actor, await this.snapshot(place, actor));
     const { translations, ...settings } = snapshot.settings;
     const requested = input.language ?? longreadLanguageSchema.safeParse(actor.locale).data ?? translations?.primary;
     const language = translations && requested ? (translations.versions[requested] ? requested : translations.primary) : undefined;

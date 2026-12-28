@@ -43,9 +43,11 @@ export type NavIconName =
   | 'cap'
   | 'qr'
   | 'shield'
+  | 'building'
   | 'help';
 
 const ICON_PATHS: Record<NavIconName, ReactNode> = {
+  building: <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 13v.01M9 17v.01" />,
   dashboard: <path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z" />,
   courses: <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" />,
   lessons: <path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9" />,
@@ -136,7 +138,7 @@ const ICON_BY_HREF: Record<string, NavIconName> = {
   '/admin/notifications': 'bell',
   '/admin/escalation': 'bell',
   '/admin/workplaces': 'qr',
-  '/admin/spaces': 'cap',
+  '/admin/spaces': 'building',
   '/admin/geo-map': 'map',
   '/admin/positions': 'sitemap',
   '/admin/assignment-rules': 'sparkle',

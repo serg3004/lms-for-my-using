@@ -51,6 +51,7 @@ export type UpdateCourseInput = {
   coverIcon?: string | null;
   strictOrder?: boolean;
   certValidMonths?: number | null;
+  selfEnrollmentEnabled?: boolean;
 };
 
 export function createCourse(input: CreateCourseInput) {
@@ -123,3 +124,9 @@ export function removeCourseInstructor(courseId: string, instructorId: string) {
 export function setCourseStatus(courseId: string, status: 'draft' | 'published' | 'archived') {
   return apiRequest<CourseSummary>(`${getCoursePath(courseId)}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
 }
+
+/** Stage 28.10: a course that allows self-enrollment and is not yet the person's. */
+export type EnrollableCourse = { id: string; title: string; description: string | null; lessons: number };
+
+export const listSelfEnrollment = () => apiRequest<EnrollableCourse[]>(`${coursesPath}/self-enrollment`);
+export const enrollSelf = (courseId: string) => apiRequest<{ enrolled: true }>(`${getCoursePath(courseId)}/self-enrollment`, { method: 'POST' });

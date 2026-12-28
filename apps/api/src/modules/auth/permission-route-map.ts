@@ -1,6 +1,7 @@
 import type { PermissionActionKey } from '@lms/shared/permission-catalog';
 import { analyticsRoutes } from './permission-route-map.analytics.js';
 import { checklistSelfRoutes } from './permission-route-map.checklist-self.js';
+import { courseRoutes } from './permission-route-map.courses.js';
 import { longreadEntityRoutes } from './permission-route-map.longreads.js';
 
 /** PR 479: the catalog action(s) each role-protected endpoint needs (two actions: a holder of either is let in); `permission-catalog.audit.spec.ts` checks the table. */
@@ -242,9 +243,6 @@ export const permissionRouteMap: Readonly<Record<string, readonly PermissionActi
   'CourseMaterialsController.updateCourseMaterial': ['material.edit'],
   'CourseMaterialsController.updateCourseMaterialStatus': ['material.edit'],
   'CourseMaterialsController.uploadMaterialFile': ['material.edit'],
-  'CourseCoverController.getCoverFile': ['course.read'],
-  'CourseCoverController.removeCover': ['course.edit'],
-  'CourseCoverController.uploadCover': ['course.edit'],
   'CoursesController.addInstructor': ['course.edit'],
   'CoursesController.createCourse': ['course.edit'],
   'CoursesController.deleteCourse': ['course.edit'],
@@ -317,7 +315,7 @@ export const permissionRouteMap: Readonly<Record<string, readonly PermissionActi
   'LongreadOverviewController.createDashboard': ['longread.edit', 'user.update'],
   'LongreadOverviewController.updateDashboard': ['longread.edit', 'user.update'],
   'LongreadOverviewController.deleteDashboard': ['longread.edit', 'user.update'],
-  ...longreadEntityRoutes, ...analyticsRoutes, ...checklistSelfRoutes,
+  ...longreadEntityRoutes, ...analyticsRoutes, ...checklistSelfRoutes, ...courseRoutes,
   'ManagerController.getTeamSummary': ['report.team.read', 'report.team.view'],
   'ManagerController.sendOverdueReminders': ['report.team.read'],
   'ReportsController.exportCourseAnalytics': ['report.course.read'],

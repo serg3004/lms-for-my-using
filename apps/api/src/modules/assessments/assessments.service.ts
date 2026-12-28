@@ -3,6 +3,7 @@ import { assessmentPresentationSchema, assessmentThemeSchema, type AssessmentThe
 import { randomUUID } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { withViewerLimit, type AttemptViewer } from '../../common/attempt-grants.js';
 import { frozenAssessmentQuestionSchema } from '../../common/assessment-frozen.js';
 import { documentWhere, refreshPublishedAssessmentExercises } from '../longreads/public.js';
 import { validateQuestionDefinition } from '../../common/assessment-question-definition.js';
@@ -82,13 +83,9 @@ export class AssessmentsService {
     return queryAssessmentLibrary(this.prisma, organizationId, actor.id, courseScoped, query, await hiddenFolderIds(this.prisma, organizationId, actor));
   }
 
-  async getAssessment(assessmentId: string, organizationId: string) {
+  async getAssessment(assessmentId: string, organizationId: string, viewer?: AttemptViewer) {
     const assessment = await this.prisma.assessment.findFirst({
-      where: {
-        id: assessmentId,
-        organizationId,
-        deletedAt: null,
-      },
+      where: { id: assessmentId, organizationId, deletedAt: null },
       select: assessmentSelect,
     });
 
@@ -96,7 +93,7 @@ export class AssessmentsService {
       throw new NotFoundException('Assessment not found');
     }
 
-    return assessment;
+    return viewer ? withViewerLimit(this.prisma, assessmentId, assessment, viewer) : assessment;
   }
 
   async createAssessment(input: CreateAssessmentInput, createdBy?: string) {

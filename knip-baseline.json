@@ -406,7 +406,6 @@
       ["exports", "apps/web/src/shared/LoginLanguageMenu.tsx", "LANGUAGE_KEY"],
       ["exports", "apps/web/src/shared/PreviewDeviceSwitch.tsx", "PREVIEW_DEVICE_WIDTH"],
       ["types", "apps/web/src/shared/api/auditLog.ts", "AuditLogActor"],
-      ["types", "apps/web/src/shared/api/changelog.ts", "ChangelogSection"],
       ["exports", "apps/web/src/shared/api/checklists.ts", "getChecklistCoverUrl"],
       ["types", "apps/web/src/shared/api/checklists.ts", "ChecklistItemResultSummary"],
       ["types", "apps/web/src/shared/api/courseAnalytics.ts", "CourseAnalyticsSummary"],

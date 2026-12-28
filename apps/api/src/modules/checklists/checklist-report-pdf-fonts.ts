@@ -17,7 +17,9 @@ export type PdfFontWeight = 400 | 700;
 type Face = { file: string; ranges: Array<[number, number]> };
 
 const require = createRequire(import.meta.url);
-const PACKAGES = ['@fontsource/noto-sans', '@fontsource/noto-sans-sc'] as const;
+// The later package wins where both claim a letter: the Latin and Cyrillic files of Noto Sans come last, because the
+// Chinese package claims Cyrillic letters it has no glyph for (the Kazakh «і» printed as an empty box).
+const PACKAGES = ['@fontsource/noto-sans-sc', '@fontsource/noto-sans'] as const;
 const REPLACEMENT = '?';
 
 function parseRange(token: string): [number, number] | null {

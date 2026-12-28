@@ -3,6 +3,7 @@ import { publicLongreadProgress } from '@lms/shared/longread-progress';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 
+import { expectedAssignee } from '../../common/expected-assignee.js';
 import { orgReportQueryDuration } from '../../common/observability/metrics.js';
 import { observeOrgDuration } from '../../common/observability/org-observability.js';
 import { observeReport } from '../../common/observability/metrics.js';
@@ -62,7 +63,7 @@ export class ReportsService {
         ...baseWhere,
         status: 'assigned' as const,
         dueAt: { lt: new Date() },
-        AND: [{ user: populationUserWhere }, scopedAssignmentWhere],
+        AND: [{ user: populationUserWhere }, scopedAssignmentWhere, expectedAssignee],
       };
     } else {
       progressWhere = { ...baseWhere, ...this.teamScope.userOwnedResource(actor) };
@@ -71,7 +72,7 @@ export class ReportsService {
         ...baseWhere,
         status: 'assigned' as const,
         dueAt: { lt: new Date() },
-        ...this.teamScope.assignment(actor),
+        ...this.teamScope.assignment(actor), AND: [expectedAssignee],
       };
     }
 

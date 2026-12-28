@@ -6,12 +6,14 @@ import { EscalationController } from './escalation.controller.js';
 import { EscalationScheduler } from './escalation.scheduler.js';
 import { EscalationService } from './escalation.service.js';
 import { NoticeDispatchScheduler } from './notice-dispatch.scheduler.js';
+import { NotificationTextsController } from './notification-texts.controller.js';
+import { NotificationTextsService } from './notification-texts.service.js';
 import { NotificationsController } from './notifications.controller.js';
 import { NotificationsService } from './notifications.service.js';
 
 @Module({
   imports: [AuthModule, DatabaseModule],
-  controllers: [NotificationsController, EscalationController],
-  providers: [NotificationsService, EscalationService, EscalationScheduler, NoticeDispatchScheduler],
+  controllers: [NotificationsController, EscalationController, NotificationTextsController],
+  providers: [NotificationsService, NotificationTextsService, EscalationService, EscalationScheduler, NoticeDispatchScheduler],
 })
 export class NotificationsModule {}

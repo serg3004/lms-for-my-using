@@ -1,0 +1,20 @@
+/** The routes that are limited more tightly than the rest: each one can be used to guess a secret. */
+export const sensitiveRateLimitedRoutes = new Set([
+  '/api/v1/auth/login',
+  '/api/v1/auth/login/2fa',
+  '/api/v1/auth/login/2fa/setup',
+  '/api/v1/auth/login/2fa/confirm',
+  '/api/v1/auth/password-reset/request',
+  '/api/v1/auth/password-reset/confirm',
+  '/api/v1/auth/invitation/accept',
+  '/api/v1/auth/activate',
+  '/api/v1/auth/activate/qr',
+  '/api/v1/auth/qr/start',
+  '/api/v1/auth/badge/login',
+  '/api/v1/employee-card/anonymous-scan',
+  '/api/v1/employee-card/open',
+  '/api/v1/auth/change-password',
+  '/api/v1/organizations/register',
+  '/api/v1/certificate-check',
+  '/api/v1/auth/google/login',
+]);

@@ -17,8 +17,7 @@ import {
   summarizeCourses,
   summarizeUser,
   type CourseAnalyticsInput,
-  type CourseUserRow,
-} from './course-analytics.js';
+  type CourseUserRow, settleRows } from './course-analytics.js';
 import { coursesExportRows, courseExportRows, exportLocale, SHEET_NAMES, userExportRows } from './course-analytics-export.js';
 import type { CourseAnalyticsExportQuery, CourseAnalyticsQuery } from './reports.schemas.js';
 
@@ -217,7 +216,7 @@ export class CourseAnalyticsService {
       ...(instructorOnly ? { instructors: { some: { instructorId: actor.id, organizationId, deletedAt: null } } } : {}),
     };
     const courses = await this.prisma.course.findMany({ where: courseWhere, select: { id: true, title: true, status: true, createdAt: true }, orderBy: [{ title: 'asc' }, { id: 'asc' }] });
-    const empty = { courses, rows: [] as CourseUserRow[], users: new Map<string, UserInfo>(), truncated: false, field: presentation ? { label: presentation.label, values: await presentation.values([]) } : undefined };
+    const empty = { courses, rows: [] as CourseUserRow[], users: new Map<string, UserInfo>(), archived: new Set<string>(), truncated: false, field: presentation ? { label: presentation.label, values: await presentation.values([]) } : undefined };
     if (courses.length === 0) return empty;
     const courseIds = courses.map((course) => course.id);
 
@@ -278,9 +277,9 @@ export class CourseAnalyticsService {
 
     const userRows = await this.prisma.user.findMany({
       where: { AND: [userWhere, { id: { in: candidateIds } }] },
-      select: { id: true, firstName: true, lastName: true, email: true, createdAt: true },
+      select: { id: true, firstName: true, lastName: true, email: true, createdAt: true, status: true },
     });
-    const users = new Map<string, UserInfo>(userRows.map((user) => [user.id, user]));
+    const users = new Map<string, UserInfo>(userRows.map((user) => [user.id, { id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email, createdAt: user.createdAt }]));
     const allowed = expanded.filter((row) => users.has(row.userId));
     const seen = new Set<string>();
     let truncated = false;
@@ -315,9 +314,9 @@ export class CourseAnalyticsService {
     const rows = buildCourseUserRows({ now: currentTime(), assignments: limited, lessons, progress,
       assessments: assessments.flatMap(({ assessmentId, courseId }) => courseId ? [{ id: assessmentId, courseId }] : []),
       attempts, certificates });
-    rows.sort((a, b) => `${users.get(a.userId)?.lastName ?? ''}${users.get(a.userId)?.firstName ?? ''}`.localeCompare(`${users.get(b.userId)?.lastName ?? ''}${users.get(b.userId)?.firstName ?? ''}`, 'ru') || a.courseId.localeCompare(b.courseId));
+    const archived = settleRows(rows, userRows);
     const field = presentation ? { label: presentation.label, values: await presentation.values(userIds) } : undefined;
-    return { courses, rows, users, truncated, field };
+    return { courses, rows, users, archived, truncated, field };
   }
 
   private async departmentPopulation(organizationId: string, departmentId: string, includeDescendants: boolean): Promise<Prisma.UserWhereInput> {

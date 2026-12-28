@@ -138,6 +138,10 @@ describe('report library — database (stage 27.12)', () => {
         expect(table.rows.every((row) => row.length === table.head.length)).toBe(true);
       }
     }
+    await prisma.auditLog.create({ data: { organizationId: org, actorId: admin.id, action: 'user.card_checked', targetType: 'user', targetId: ann.id, summary: 'Checked' } });
+    const marks = await library.run(admin, { kind: 'mrk', config }, 'en');
+    expect(marks.head).toEqual(['Time', 'Full name', 'Department', 'Marked by']);
+    expect(marks.rows).toEqual([[expect.stringMatching(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/), expect.stringContaining(ann.firstName), expect.any(String), expect.stringContaining(admin.firstName)]]);
     const users = await library.run(admin, { kind: 'users', config }, 'en');
     expect(users.head[0]).toBe('Full name');
     expect(users.rows).toHaveLength(4);

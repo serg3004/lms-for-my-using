@@ -1,4 +1,155 @@
 {
+  "profilePage": {
+    "tab": {
+      "me": "个人资料",
+      "security": "安全",
+      "notifications": "通知",
+      "sessions": "会话"
+    },
+    "eyebrow": "账户",
+    "subtitle": "您的资料、语言、安全和通知。",
+    "lastName": "姓",
+    "firstName": "名",
+    "avatarColor": "头像颜色",
+    "colorN": "颜色 {{n}}",
+    "namesRequired": "请填写姓、名和邮箱。",
+    "emailTaken": "未保存：该邮箱已被使用，或资料已在别处修改。",
+    "summary": "账户信息",
+    "active": "启用中",
+    "since": "加入时间",
+    "rights": "已授权限",
+    "rightsOf": "{{count}} / {{total}}",
+    "passwordLeft": "当前密码还可使用 {{count}} 天。"
+  },
+  "googleLogin": {
+    "button": "使用 Google 登录",
+    "title": "Google 登录",
+    "hint": "员工使用与本系统邮箱相同的 Google 账号登录。免费的客户端 ID 创建步骤：",
+    "step1": "打开",
+    "step2": "Create credentials → OAuth client ID → 类型选择 “Web application”。",
+    "step3": "在 “Authorized redirect URIs” 中添加地址：",
+    "step4": "复制 Client ID 并粘贴到下面。",
+    "clientId": "客户端 ID（Client ID）",
+    "clientIdHint": "留空即关闭此登录方式。",
+    "on": "Google 登录已开启。",
+    "off": "Google 登录已关闭。",
+    "badId": "这不是 Google 客户端 ID，它应以 .apps.googleusercontent.com 结尾",
+    "loadError": "无法加载设置。",
+    "saveError": "无法保存。",
+    "noAccount": "该组织中没有使用此 Google 邮箱的账户。",
+    "passwordFirst": "请先用密码登录并修改密码，之后即可使用 Google 登录。"
+  },
+  "feedback": {
+    "ratingTitle": "课程评分",
+    "average": "平均 {{average}} 分（满分 5，评分数：{{total}}）",
+    "noRatings": "暂无评分。",
+    "yourScore": "您的评分",
+    "stars": "星级：{{value}}",
+    "comment": "喜欢之处或改进建议",
+    "rate": "评分",
+    "rated": "谢谢，评分已保存。",
+    "startFirst": "开始学习后即可评分。",
+    "saveError": "保存失败，请重试。",
+    "questionsTitle": "课时提问",
+    "waiting": "尚未回复。",
+    "askPlaceholder": "本课时哪里不明白？",
+    "ask": "提问",
+    "panelTitle": "评分与提问",
+    "learnerQuestions": "学员提问",
+    "noQuestions": "暂无提问。",
+    "answer": "您的回复",
+    "reply": "回复"
+  },
+  "noticeTexts": {
+    "window": "邮件与通知文字",
+    "text": "邮件或通知",
+    "language": "语言",
+    "subject": "邮件主题",
+    "heading": "标题",
+    "body": "正文",
+    "hint": "留空则使用默认文字。",
+    "placeholders": "自动填入：",
+    "required": "正文中必须保留：",
+    "startFromStandard": "以默认文字为基础",
+    "reset": "恢复默认",
+    "saved": "已保存。",
+    "loadError": "无法加载文字。",
+    "saveError": "无法保存文字。",
+    "refused": "文字未被接受。只能使用以下占位符，且必填项必须保留：{{names}}",
+    "kind": {
+      "letter": "邮件",
+      "notice": "通知"
+    },
+    "letters": {
+      "mail_invitation": "邀请",
+      "mail_password_reset": "重置密码",
+      "mail_password_changed": "密码已更改",
+      "mail_login_locked": "登录已暂时锁定",
+      "mail_new_sign_in": "二维码登录",
+      "mail_certificate_expiring": "证书即将到期",
+      "mail_install_link": "安装应用",
+      "mail_session_link": "已分配检查"
+    }
+  },
+  "portal": {
+    "enroll": {
+      "title": "可报名课程",
+      "hint": "您可以自行报名学习的课程。",
+      "action": "报名",
+      "lessons": "课时数：{{total}}",
+      "error": "报名失败，请刷新页面后重试。"
+    }
+  },
+  "certCheck": {
+    "status": {
+      "valid": "证书真实有效",
+      "expired": "证书真实，但已过期",
+      "revoked": "证书已撤销"
+    },
+    "title": "证书验证",
+    "hint": "请输入证书底部印刷的编号。",
+    "number": "证书编号",
+    "check": "验证",
+    "notFound": "没有此编号的证书。",
+    "tooMany": "查询过于频繁，请稍后再试。",
+    "error": "暂时无法验证，请重试。",
+    "holder": "持证人",
+    "course": "课程",
+    "organization": "组织",
+    "issuedAt": "颁发日期",
+    "validUntil": "有效期至",
+    "forever": "长期有效"
+  },
+  "certForm": {
+    "more": "更多操作",
+    "window": "证书模板",
+    "title": "标题",
+    "titlePh": "结业证书",
+    "hint": "留空则使用员工语言的默认文字。模板适用于所有证书，包括已颁发的证书。",
+    "preview": "下载样张",
+    "lead": "姓名前的文字",
+    "leadPh": "兹证明",
+    "action": "课程前的文字",
+    "actionPh": "已顺利完成以下课程",
+    "signerName": "签署人",
+    "signerNamePh": "姓名",
+    "signerTitle": "签署人职务",
+    "signerTitlePh": "总经理",
+    "accent": "主题色",
+    "logo": "徽标",
+    "signature": "签名图片",
+    "remove": "移除图片",
+    "pictureError": "图片无法使用，请选择 PNG 或 JPEG 文件。",
+    "loadError": "无法加载模板。",
+    "previewError": "无法生成样张。",
+    "saveError": "无法保存模板。"
+  },
+  "passwordExpiry": {
+    "soon": "您的密码将在 {{count}} 天后过期",
+    "today": "您的密码今天过期",
+    "change": "修改密码",
+    "close": "隐藏"
+  },
   "longreadLibraryAnalytics": {
     "title": "长文分析",
     "subtitle": "员工如何阅读长文：浏览量、读完率、停留位置。",
@@ -1314,6 +1465,7 @@
       "searchPlaceholder": "学员或课程",
       "showList": "显示列表",
       "source": {
+        "self": "自行报名",
         "manual": "手动",
         "rule": "规则",
         "recert": "续证",
@@ -1619,6 +1771,7 @@
       }
     },
     "courseConditions": {
+      "selfEnrollment": "学员可以自行报名",
       "title": "条件",
       "prerequisites": "需先完成这些课程",
       "noOthers": "暂无其他课程。",
@@ -2698,9 +2851,19 @@
       }
     },
     "whatsNew": {
-      "eyebrow": "产品",
+      "updates": "更新",
+      "more": "显示更多",
+      "installTitle": "安装应用",
+      "installText": "在手机浏览器中打开平台，选择“添加到主屏幕”。出现图标后即可像普通应用一样打开。",
+      "installButton": "查看安装说明",
+      "offlineTitle": "离线阅读",
+      "offlineEmpty": "尚未向您分配长文。课程章节可在章节页面中保存。",
+      "offlineUnavailable": "此浏览器无法保存页面供离线阅读。",
+      "offlineSave": "保存到设备",
+      "offlineSaved": "已保存到设备",
+      "eyebrow": "帮助",
       "title": "新功能",
-      "subtitle": "应用有哪些变化，以及需要告诉员工什么。",
+      "subtitle": "平台的最新变化，以及在手机上安装应用。",
       "loading": "正在加载更新……",
       "sessionExpired": "会话已过期，请重新登录。",
       "loadError": "无法加载更新列表。",
@@ -5459,6 +5622,14 @@
     "markAllRead": "全部标记为已读",
     "loadError": "无法加载通知。",
     "types": {
+      "lesson_question": {
+        "title": "课时提问",
+        "message": "{{learnerName}}：关于课程“{{courseTitle}}”课时“{{lessonTitle}}”的提问。"
+      },
+      "lesson_answer": {
+        "title": "您的提问已回复",
+        "message": "课时“{{lessonTitle}}”有新的回复。"
+      },
       "escalation_overdue": {
         "title": "培训已逾期",
         "message": "已逾期：{{name}}，课程“{{title}}”，截止 {{date}}。"
@@ -5913,19 +6084,9 @@
   },
   "profile": {
     "title": "个人资料",
-    "subtitle": "个人信息和用户偏好设置。",
-    "identityTitle": "个人信息",
-    "name": "姓名",
-    "email": "电子邮箱",
+    "email": "邮箱",
     "position": "职位",
-    "notSpecified": "未指定",
-    "readonlyHint": "如需更改个人信息，请联系管理员。",
-    "preferencesTitle": "偏好设置",
     "language": "界面语言",
-    "save": "保存偏好设置",
-    "saving": "正在保存…",
-    "saved": "偏好设置已保存。",
-    "saveError": "无法保存偏好设置，请重试。",
     "loading": "正在加载个人资料…",
     "loadError": "无法加载个人资料。"
   },
@@ -7747,6 +7908,9 @@
     }
   },
   "attemptReport": {
+    "grant": "再给一次机会",
+    "granted": "已额外给予该员工的次数：{{count}}",
+    "grantError": "无法增加次数，请重试。",
     "title": "作答报告",
     "back": "返回测验结果",
     "error": "未找到该报告，或您无权查看。",

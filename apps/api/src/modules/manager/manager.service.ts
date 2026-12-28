@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { expectedAssignee, withoutArchived } from '../../common/expected-assignee.js';
 import { currentTime } from '../../common/clock.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { ManagerTeamScope, normalizeActor } from '../manager-team-scope/public.js';
@@ -104,7 +105,7 @@ export class ManagerService {
       dueAt: string;
     }[] = [];
 
-    for (const assignment of assignmentRows) {
+    for (const assignment of withoutArchived(assignmentRows, teamUsers)) {
       if (assignment.status === 'completed' || !assignment.dueAt) continue;
 
       if (assignment.dueAt < now) {
@@ -187,6 +188,7 @@ export class ManagerService {
         deletedAt: null,
         status: 'assigned',
         dueAt: { lt: now },
+        AND: [expectedAssignee],
       },
       select: {
         id: true,

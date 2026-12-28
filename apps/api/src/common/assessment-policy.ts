@@ -31,3 +31,6 @@ export function completedAssessmentAttempts(where: Prisma.AssessmentAttemptWhere
 }
 
 export const assessmentAttemptOrder = [{ completedAt: 'desc' }, { id: 'desc' }] satisfies Prisma.AssessmentAttemptOrderByWithRelationInput[];
+
+/** The limit of attempts includes the extra ones given to one person; readers of the policy take that from here too. */
+export { grantedFor, limitReached, withRaisedLimit } from './attempt-grants.js';

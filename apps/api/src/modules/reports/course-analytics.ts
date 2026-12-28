@@ -226,3 +226,16 @@ export function personFilters(organizationId: string, query: { role?: UserRole; 
     ...(query.groupId ? [{ groupMemberships: { some: { organizationId, groupId: query.groupId, deletedAt: null } } }] : []),
   ];
 }
+
+/**
+ * Rows in the order of the people's names. A dismissed person is not late with anything: their results stay, the «overdue» mark goes.
+ * Returns who is dismissed.
+ */
+export function settleRows(rows: CourseUserRow[], people: readonly { id: string; firstName: string; lastName: string; status: string }[]) {
+  const byId = new Map(people.map((person) => [person.id, person]));
+  const archived = new Set(people.filter((person) => person.status === 'archived').map((person) => person.id));
+  for (const row of rows) if (archived.has(row.userId)) row.overdue = false;
+  const name = (userId: string) => `${byId.get(userId)?.lastName ?? ''}${byId.get(userId)?.firstName ?? ''}`;
+  rows.sort((a, b) => name(a.userId).localeCompare(name(b.userId), 'ru') || a.courseId.localeCompare(b.courseId));
+  return archived;
+}

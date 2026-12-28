@@ -3,6 +3,7 @@ import { ForbiddenException, Injectable, NotFoundException, type OnModuleInit } 
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
+import { extraAttemptsByAssessment, withExtraAttempts } from '../../common/attempt-grants.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { BackgroundJobsService } from '../background-jobs/public.js';
 import { getSubtreeDepartmentIds } from '../departments/public.js';
@@ -74,7 +75,9 @@ export class StandaloneAssessmentsService implements OnModuleInit {
         },
       },
     });
-    return assessments.map(({ id, title, courseId, mode, maxAttempts, passingScore, standaloneAssignments, attempts: allAttempts, _count }) => {
+    const extra = await extraAttemptsByAssessment(this.prisma, organizationId, userId);
+    return assessments.map(({ id, title, courseId, mode, maxAttempts: limit, passingScore, standaloneAssignments, attempts: allAttempts, _count }) => {
+      const maxAttempts = withExtraAttempts(limit, extra.get(id) ?? 0);
       const attempts = allAttempts.filter((attempt) => attempt.courseId === courseId && (courseId !== null || attempt.longreadRevisionId === null));
       return {
         assessment: { id, title, courseId, mode, maxAttempts, passingScore },

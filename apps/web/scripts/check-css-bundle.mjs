@@ -65,7 +65,8 @@ const assetDirectory = new URL('../dist/assets/', import.meta.url);
 // Raised 320000 -> 328000 B in stage 28.7 (owner approved 2026-12-27): the workplace, notification and escalation screens and windows as in the reference.
 // Raised 328000 -> 336000 B in stage 28.8 (owner approved 2026-12-27): the organisation screen with its tabs, positions, automatic rules and user fields as in the reference.
 // Raised 336000 -> 352000 B in stage 28.9 (owner approved 2026-12-28): the rights matrix, roles, password policy, audit journal and security screens as in the reference.
-const maximumCssBytes = 352_000;
+// Raised 352000 -> 376000 B in stage 28.10 (owner approved 2026-12-28): the system and account screens and the new features added with them.
+const maximumCssBytes = 376_000;
 
 const cssAssets = (await readdir(assetDirectory)).filter((file) => file.endsWith('.css'));
 

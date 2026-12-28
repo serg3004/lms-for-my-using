@@ -1,4 +1,155 @@
 {
+  "profilePage": {
+    "tab": {
+      "me": "Personal data",
+      "security": "Security",
+      "notifications": "Notifications",
+      "sessions": "Sessions"
+    },
+    "eyebrow": "Account",
+    "subtitle": "Your data, language, security and notifications.",
+    "lastName": "Last name",
+    "firstName": "First name",
+    "avatarColor": "Avatar colour",
+    "colorN": "Colour {{n}}",
+    "namesRequired": "Fill in the last name, first name and e-mail.",
+    "emailTaken": "The data was not saved: this e-mail is already used, or the profile was changed elsewhere.",
+    "summary": "About the account",
+    "active": "Active",
+    "since": "In the system since",
+    "rights": "Rights granted",
+    "rightsOf": "{{count}} of {{total}}",
+    "passwordLeft": "The present password works for another {{count}} days."
+  },
+  "googleLogin": {
+    "button": "Sign in with Google",
+    "title": "Sign-in with Google",
+    "hint": "People sign in with the Google account whose address is the same as their address here. Create a free client ID:",
+    "step1": "Open",
+    "step2": "Create credentials → OAuth client ID → type “Web application”.",
+    "step3": "In “Authorized redirect URIs” add the address:",
+    "step4": "Copy the client ID and paste it below.",
+    "clientId": "Client ID",
+    "clientIdHint": "Leave empty to turn the sign-in off.",
+    "on": "Sign-in with Google is on.",
+    "off": "Sign-in with Google is off.",
+    "badId": "This is not a Google client ID. It ends with .apps.googleusercontent.com",
+    "loadError": "Unable to load the setting.",
+    "saveError": "Unable to save.",
+    "noAccount": "There is no account with this Google address in the organization.",
+    "passwordFirst": "Sign in with your password first and change it, then Google sign-in will work."
+  },
+  "feedback": {
+    "ratingTitle": "Course rating",
+    "average": "Average {{average}} of 5 (ratings: {{total}})",
+    "noRatings": "No ratings yet.",
+    "yourScore": "Your rating",
+    "stars": "Stars: {{value}}",
+    "comment": "What to improve or what you liked",
+    "rate": "Rate",
+    "rated": "Thank you, your rating is saved.",
+    "startFirst": "You can rate the course after you start it.",
+    "saveError": "Unable to save. Try again.",
+    "questionsTitle": "Questions about the lesson",
+    "waiting": "The answer has not come yet.",
+    "askPlaceholder": "What is unclear in this lesson?",
+    "ask": "Ask a question",
+    "panelTitle": "Ratings and questions",
+    "learnerQuestions": "Learners' questions",
+    "noQuestions": "No questions yet.",
+    "answer": "Your answer",
+    "reply": "Reply"
+  },
+  "noticeTexts": {
+    "window": "Texts of letters and notices",
+    "text": "Letter or notice",
+    "language": "Language",
+    "subject": "Subject of the letter",
+    "heading": "Title",
+    "body": "Text",
+    "hint": "Leave a field empty to keep the standard wording.",
+    "placeholders": "Filled in automatically:",
+    "required": "Must stay in the text:",
+    "startFromStandard": "Start from the standard text",
+    "reset": "Return the standard",
+    "saved": "Saved.",
+    "loadError": "Unable to load the texts.",
+    "saveError": "Unable to save the text.",
+    "refused": "The text was not accepted. You may use only these, and the required ones must stay: {{names}}",
+    "kind": {
+      "letter": "Letters",
+      "notice": "Notifications"
+    },
+    "letters": {
+      "mail_invitation": "Invitation",
+      "mail_password_reset": "Password recovery",
+      "mail_password_changed": "Password changed",
+      "mail_login_locked": "Sign-in blocked",
+      "mail_new_sign_in": "Sign-in by QR code",
+      "mail_certificate_expiring": "Certificate is about to expire",
+      "mail_install_link": "Install the app",
+      "mail_session_link": "A check is assigned"
+    }
+  },
+  "portal": {
+    "enroll": {
+      "title": "Open for enrollment",
+      "hint": "Courses you can take up on your own.",
+      "action": "Enroll",
+      "lessons": "Lessons: {{total}}",
+      "error": "Unable to enroll. Refresh the page and try again."
+    }
+  },
+  "certCheck": {
+    "status": {
+      "valid": "The certificate is real and valid",
+      "expired": "The certificate is real, its term has ended",
+      "revoked": "The certificate was revoked"
+    },
+    "title": "Check a certificate",
+    "hint": "Enter the number printed at the bottom of the certificate.",
+    "number": "Certificate number",
+    "check": "Check",
+    "notFound": "There is no certificate with this number.",
+    "tooMany": "Too many checks in a row. Wait a minute and try again.",
+    "error": "Unable to check right now. Try again.",
+    "holder": "Issued to",
+    "course": "Course",
+    "organization": "Organization",
+    "issuedAt": "Issued on",
+    "validUntil": "Valid until",
+    "forever": "No end date"
+  },
+  "certForm": {
+    "more": "More actions",
+    "window": "Certificate form",
+    "title": "Heading",
+    "titlePh": "CERTIFICATE OF COMPLETION",
+    "hint": "Leave a field empty to keep the standard text in the person's language. The form applies to every certificate, including those already issued.",
+    "preview": "Download a sample",
+    "lead": "Line before the name",
+    "leadPh": "This certificate is presented to",
+    "action": "Line before the course",
+    "actionPh": "for successfully completing",
+    "signerName": "Who signs",
+    "signerNamePh": "Name and surname",
+    "signerTitle": "Position of the signer",
+    "signerTitlePh": "Director",
+    "accent": "Accent colour",
+    "logo": "Logo",
+    "signature": "Signature picture",
+    "remove": "Remove the picture",
+    "pictureError": "This picture does not fit. Choose a PNG or JPEG file.",
+    "loadError": "Unable to load the form.",
+    "previewError": "Unable to make the sample.",
+    "saveError": "Unable to save the form."
+  },
+  "passwordExpiry": {
+    "soon": "Days left before your password expires: {{count}}",
+    "today": "Your password expires today",
+    "change": "Change password",
+    "close": "Hide"
+  },
   "longreadLibraryAnalytics": {
     "title": "Longread analytics",
     "subtitle": "How employees read longreads: views, completion, where they stop.",
@@ -1314,6 +1465,7 @@
       "searchPlaceholder": "Learner or course",
       "showList": "Show list",
       "source": {
+        "self": "Self-enrollment",
         "manual": "Manual",
         "rule": "Rule",
         "recert": "Renewal",
@@ -1619,6 +1771,7 @@
       }
     },
     "courseConditions": {
+      "selfEnrollment": "Learners can enroll themselves",
       "title": "Conditions",
       "prerequisites": "Pass these courses first",
       "noOthers": "There are no other courses yet.",
@@ -2698,9 +2851,19 @@
       }
     },
     "whatsNew": {
-      "eyebrow": "Product",
+      "updates": "Updates",
+      "more": "Show more",
+      "installTitle": "Install the app",
+      "installText": "Open the platform in the phone browser and choose “Add to Home Screen”. An icon appears, and it opens like a normal app.",
+      "installButton": "Show instructions",
+      "offlineTitle": "Read without the internet",
+      "offlineEmpty": "No longreads are assigned to you yet. A chapter of a course can be saved from the chapter itself.",
+      "offlineUnavailable": "This browser cannot save pages for reading without the internet.",
+      "offlineSave": "Save to this device",
+      "offlineSaved": "Saved on this device",
+      "eyebrow": "Help",
       "title": "What's new",
-      "subtitle": "What changed in the app and what to tell your staff.",
+      "subtitle": "Recent changes of the platform and installing the app on a phone.",
       "loading": "Loading changes...",
       "sessionExpired": "Your session expired. Sign in again.",
       "loadError": "Unable to load the list of changes.",
@@ -5459,6 +5622,14 @@
     "markAllRead": "Mark all as read",
     "loadError": "Unable to load notifications.",
     "types": {
+      "lesson_question": {
+        "title": "Question about a lesson",
+        "message": "{{learnerName}}: a question about the lesson “{{lessonTitle}}” of the course “{{courseTitle}}”."
+      },
+      "lesson_answer": {
+        "title": "Your question is answered",
+        "message": "There is an answer about the lesson “{{lessonTitle}}”."
+      },
       "escalation_overdue": {
         "title": "Training is overdue",
         "message": "Overdue: {{name}}, course \"{{title}}\", was due {{date}}."
@@ -5913,19 +6084,9 @@
   },
   "profile": {
     "title": "Profile",
-    "subtitle": "Personal details and user preferences.",
-    "identityTitle": "Personal details",
-    "name": "Name",
-    "email": "Email",
+    "email": "E-mail",
     "position": "Position",
-    "notSpecified": "Not specified",
-    "readonlyHint": "Contact an administrator to change your personal details.",
-    "preferencesTitle": "Preferences",
     "language": "Interface language",
-    "save": "Save preferences",
-    "saving": "Saving…",
-    "saved": "Preferences saved.",
-    "saveError": "Could not save preferences. Try again.",
     "loading": "Loading profile…",
     "loadError": "Could not load profile."
   },
@@ -7747,6 +7908,9 @@
     }
   },
   "attemptReport": {
+    "grant": "Give one more attempt",
+    "granted": "Extra attempts given to this person: {{count}}",
+    "grantError": "The attempt could not be given. Try again.",
     "title": "Attempt report",
     "back": "Back to the test results",
     "error": "The report was not found or is not open to you.",

@@ -102,6 +102,14 @@ export async function putCopy(copy: ChapterCopy) {
   }
 }
 
+/** Removes every saved chapter of one longread of this account. */
+export async function removeLessonCopies(owner: string, lessonId: string) {
+  const keys = (await readCopies(owner)).filter((copy) => (copy.data.lessonId as string) === lessonId).map((copy) => copy.key);
+  await write(['chapters'], (transaction) => {
+    if (offlineOwner() === owner) keys.forEach((key) => transaction.objectStore('chapters').delete(key));
+  });
+}
+
 export function removeCopies(owner: string) {
   return write(['chapters'], (transaction) => {
     if (offlineOwner() === owner) transaction.objectStore('chapters').clear();

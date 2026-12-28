@@ -35,13 +35,18 @@
 | `AssessmentFoldersController` | Папки тестов / Assessment folders / Тест қалталары / 测验文件夹 |
 | `AssessmentImagesController` | Файлы тестов / Assessment files / Тест файлдары / 测验文件 |
 | `AssessmentsController` | Тесты / Assessments / Тесттер / 测验 |
+| `CertificateCheckController` | Проверка сертификата по номеру только своей организации / Certificate check by number within the session organization only / Сертификатты нөмірі бойынша тексеру тек өз ұйымында / 按编号核验证书仅限本组织 |
 | `ChecklistFoldersController` | Папки чек-листов / Checklist folders / Чек-парақ қалталары / 检查表文件夹 |
 | `ChecklistsController` | Чек-листы и отчёты / Checklists and reports / Чек-парақтар мен есептер / 检查表与报表 |
 | `CourseCoverController` | Картинка-обложка курса / Course cover picture / Курс мұқабасының суреті / 课程封面图片 |
+| `CourseFeedbackController` | Оценки курсов и вопросы по урокам только своей организации / Course ratings and lesson questions of the session organization only / Курс бағалары мен сабақ сұрақтары тек өз ұйымында / 课程评分和课时提问仅限本组织 |
 | `CourseMaterialsController` | Материалы курсов / Course materials / Курс материалдары / 课程资料 |
 | `CoursesController` | Курсы / Courses / Курстар / 课程 |
+| `GoogleLoginController` | Публичный вход через Google: организация берётся из запроса, отдаётся только её идентификатор клиента / Public Google sign-in of the organization named in the request, only its client ID is answered / Сұраудағы ұйымның Google арқылы кіруі, тек клиент идентификаторы беріледі / 按请求中的组织进行 Google 登录，仅返回其客户端标识 |
+| `GoogleSettingsController` | Настройка входа через Google только своей организации / Sign in with Google settings of the session organization only / Google арқылы кіру баптауы тек өз ұйымында / Google 登录设置仅限本组织 |
 | `LibraryFoldersController` | Папки библиотеки / Library folders / Кітапхана қалталары / 资料库文件夹 |
 | `MaterialProjectsController` | Проекты учебных материалов / Learning material projects / Оқу материалдарының жобалары / 学习资料项目 |
+| `NotificationTextsController` | Свои тексты писем и уведомлений только своей организации / Own wording of letters and notices of the session organization only / Хаттар мен хабарламалардың өз мәтіндері тек өз ұйымында / 自定义邮件和通知文字仅限本组织 |
 | `ObjectAccessController` | Доступ к объекту / Access to an object / Нысанға қолжетімділік / 对象访问权限 |
 | `LongreadEntityController` | Лонгриды / Longreads / Лонгридтер / 长文 |
 | `LongreadOverviewController` | Аналитика лонгридов / Longread analytics / Лонгрид аналитикасы / 长文分析 |

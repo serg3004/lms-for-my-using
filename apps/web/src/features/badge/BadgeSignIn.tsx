@@ -5,11 +5,12 @@ import { Link } from 'react-router-dom';
 import { badgeLogin } from '../../shared/api/badge.js';
 import type { CurrentUser } from '../../shared/api/types.js';
 import { ApiClientError } from '../../shared/apiClient.js';
+import { isAddressRefused } from '../../shared/apiErrorFeedback.js';
 import { badgeTokenFrom } from './badgeToken.js';
 import { useQrCamera } from './useQrCamera.js';
 
 type Step = 'scan' | 'checking' | 'pin';
-type Problem = 'invalid' | 'error' | 'camera' | 'unsupported' | null;
+type Problem = 'invalid' | 'error' | 'camera' | 'unsupported' | 'address' | null;
 
 const target = { minHeight: 56, minWidth: 56, fontSize: '1.25rem', cursor: 'pointer' } as const;
 
@@ -39,7 +40,7 @@ export function BadgeSignIn({ onSignedIn, initialToken = null, scanMs = 300 }: {
       setStep('pin');
     } catch (error) {
       const status = error instanceof ApiClientError ? error.status : 0;
-      setProblem(status === 401 ? 'invalid' : 'error');
+      setProblem(isAddressRefused(error) ? 'address' : status === 401 ? 'invalid' : 'error');
       if (status === 401 && secret !== undefined) { setToken(value); setPin(''); setStep('pin'); } else { setToken(null); setStep('scan'); }
     }
   }, []);
@@ -70,7 +71,7 @@ export function BadgeSignIn({ onSignedIn, initialToken = null, scanMs = 300 }: {
     if (token && pin.length >= 4) void submit(token, pin);
   }
 
-  const message = problem ? t(problem === 'invalid' && step === 'pin' ? 'badge.pin.wrong' : `badge.scan.${problem === 'camera' ? 'cameraDenied' : problem === 'unsupported' ? 'cameraUnsupported' : problem}`) : null;
+  const message = problem === 'address' ? t('securityPage.ipNotAllowed') : problem ? t(problem === 'invalid' && step === 'pin' ? 'badge.pin.wrong' : `badge.scan.${problem === 'camera' ? 'cameraDenied' : problem === 'unsupported' ? 'cameraUnsupported' : problem}`) : null;
   return (
     <div style={{ display: 'grid', gap: '1rem' }}>
       {step === 'checking' && <p role="status">{t('badge.scan.checking')}</p>}

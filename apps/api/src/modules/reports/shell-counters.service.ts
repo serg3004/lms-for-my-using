@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { currentTime } from '../../common/clock.js';
+import { expectedAssignee } from '../../common/expected-assignee.js';
 import { PrismaService } from '../../database/prisma.service.js';
 
 const GIB = 1024 ** 3;
@@ -24,7 +25,7 @@ export class ShellCountersService {
     const live = { organizationId, deletedAt: null } as const;
     const [invitedUsers, overdueAssignments, reviewsPending, materials, voiceNotes, photos] = await Promise.all([
       this.prisma.user.count({ where: { ...live, status: 'invited' } }),
-      this.prisma.assignment.count({ where: { ...live, status: 'assigned', dueAt: { lt: currentTime() } } }),
+      this.prisma.assignment.count({ where: { ...live, status: 'assigned', dueAt: { lt: currentTime() }, AND: [expectedAssignee] } }),
       this.prisma.assessmentAttempt.count({ where: { ...live, status: 'pending_review' } }),
       this.prisma.courseMaterial.aggregate({ where: live, _sum: { sizeBytes: true } }),
       this.prisma.checklistVoiceNote.aggregate({ where: { organizationId }, _sum: { sizeBytes: true } }),

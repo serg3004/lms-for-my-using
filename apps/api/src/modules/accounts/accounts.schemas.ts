@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-export const SPACE_COLORS = ['#4f46e5', '#0ea5e9', '#14b8a6', '#22c55e', '#eab308', '#f97316', '#ef4444', '#ec4899', '#a855f7', '#64748b', '#0f766e', '#b45309'] as const;
+/** The eight colours of the reference first, then the ones spaces were made with before. */
+export const SPACE_COLORS = ['#4f46e5', '#067647', '#b54708', '#c11574', '#0e7090', '#6941c6', '#b42318', '#344054', '#0ea5e9', '#14b8a6', '#22c55e', '#eab308', '#f97316', '#ef4444', '#ec4899', '#a855f7', '#64748b', '#0f766e', '#b45309'] as const;
 
 const color = z.string().regex(/^#[0-9a-fA-F]{6}$/).transform((value) => value.toLowerCase());
 

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { EditSpaceDialog, NewSpaceDialog } from '../features/spaces/SpaceDialogs.js';
 import { AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
 import { archiveSpace, listSpaces, restoreSpace, SPACE_COLORS, switchSpace, type Space } from '../shared/api/accounts.js';
+import { isAddressRefused } from '../shared/apiErrorFeedback.js';
 import { LineIcon } from '../shared/lineIcons.js';
 import { Avatar, Button, ConfirmDialog, PageState } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
@@ -15,6 +16,25 @@ function inkFor(color: string): '#fff' | '#172033' {
 }
 
 type Modal = { kind: 'new' } | { kind: 'edit'; id: string } | null;
+
+/** The top bar sends here when a space refuses this network address. */
+function useRefusedAddressNotice(setNotice: (text: string) => void) {
+  const { t } = useTranslation();
+  const refused = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('refused') === 'address';
+  useEffect(() => { if (refused) setNotice(t('securityPage.ipNotAllowed')); }, [refused, setNotice, t]);
+}
+
+/** The coloured top of a card: the first letter and whether this space is the open one or archived. */
+function CardHead({ space }: { space: Space }) {
+  const { t } = useTranslation();
+  const ink = inkFor(space.color);
+  return (
+    <div className={ink === '#fff' ? 'sp-card__head' : 'sp-card__head sp-card__head--light'} style={{ background: space.color, color: ink }}>
+      <b aria-hidden="true">{space.name.slice(0, 1).toUpperCase()}</b>
+      {space.current ? <span className="sp-card__chip"><LineIcon name="check" size={13} />{t('spaces.here')}</span> : space.archived ? <span className="sp-card__chip">{t('spaces.archived')}</span> : null}
+    </div>
+  );
+}
 
 function Content() {
   const { t } = useTranslation();
@@ -28,6 +48,7 @@ function Content() {
   const [entering, setEntering] = useState<string | null>(null);
   const opensNew = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('new') === '1';
   useEffect(() => { if (opensNew) setModal({ kind: 'new' }); }, [opensNew]);
+  useRefusedAddressNotice(setNotice);
 
   async function enter(space: Space) {
     setEntering(space.id);
@@ -35,9 +56,9 @@ function Content() {
     try {
       await switchSpace(space.id);
       window.location.assign('/admin');
-    } catch {
+    } catch (error) {
       setEntering(null);
-      setNotice(t('spaces.switchError'));
+      setNotice(t(isAddressRefused(error) ? 'securityPage.ipNotAllowed' : 'spaces.switchError'));
     }
   }
 
@@ -72,15 +93,12 @@ function Content() {
   return (
     <div className="es-page">
       <AdminPageHeader eyebrow={t('spaces.eyebrow')} primary={data.isOwner ? <Button disabled={!data.canCreate} onClick={() => setModal({ kind: 'new' })} type="button"><LineIcon name="plus" size={16} /> {t('spaces.newButton')}</Button> : undefined} subtitle={t('spaces.subtitle')} title={t('spaces.title')} />
-      <p className="sp-info"><LineIcon name="key" size={16} />{data.isOwner ? t('spaces.ownerLine') : t('spaces.onlyYours')}</p>
+      <p className="sp-info"><LineIcon name="bot" size={16} />{data.isOwner ? t('spaces.ownerLine') : t('spaces.onlyYours')}</p>
       {notice ? <p className="rp-note rp-note--error" role="alert">{notice}</p> : null}
       <ul className="sp-grid">
         {data.spaces.map((space) => (
           <li className={`sp-card${space.current ? ' sp-card--current' : ''}${space.archived ? ' sp-card--archived' : ''}`} key={space.id}>
-            <div className="sp-card__head" style={{ background: space.color, color: inkFor(space.color) }}>
-              <b aria-hidden="true">{space.name.slice(0, 1).toUpperCase()}</b>
-              {space.current ? <span className="sp-card__chip"><LineIcon name="check" size={13} />{t('spaces.here')}</span> : space.archived ? <span className="sp-card__chip">{t('spaces.archived')}</span> : null}
-            </div>
+            <CardHead space={space} />
             <div className="sp-card__body">
               <h2>{space.name}</h2>
               <dl className="sp-stats">

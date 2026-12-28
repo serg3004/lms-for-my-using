@@ -1,5 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { RichText } from '../shared/RichText.js';
+import { LessonQuestionsCard } from '../features/course-feedback/LessonQuestionsCard.js';
+import { LessonNotReady } from './LessonNotReady.js';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -82,35 +84,12 @@ export function LearnerLessonDetailPage({ lessonId }: { lessonId: string }) {
     }
   }
 
-  if (loadState.status === 'loading') {
-    return <PageState message={t('lessonDetail.loading')} variant="loading" />;
-  }
-
-  if (loadState.status === 'unauthenticated') {
-    return (
-      <PageState
-        title={t('lessonDetail.title')}
-        message={loadState.message}
-        variant="error"
-        action={<a href="/login">{t('login.navLink')}</a>}
-      />
-    );
-  }
-
-  if (loadState.status === 'error' || loadState.status === 'notFound') {
-    return (
-      <PageState
-        title={t('lessonDetail.title')}
-        message={loadState.message}
-        variant="error"
-        action={<a href="/learn/courses">{t('courses.navLink')}</a>}
-      />
-    );
-  }
+  if (loadState.status !== 'loaded') return <LessonNotReady state={loadState} />;
 
   const { lesson, course, allLessons, completedIds } = loadState.data;
   if (lesson.type === 'longread') return <Suspense fallback={<PageState variant="loading" message={t('lessonDetail.loading')} />}>
     <LongreadLessonReader key={lesson.id} lessonId={lesson.id} title={lesson.title} courseId={course.id} courseTitle={course.title} />
+    <LessonQuestionsCard key={`q-${lesson.id}`} lessonId={lesson.id} />
   </Suspense>;
   const sortedLessons = [...allLessons].sort((a, b) => a.order - b.order);
   const currentIndex = sortedLessons.findIndex((l) => l.id === lesson.id);
@@ -241,6 +220,8 @@ export function LearnerLessonDetailPage({ lessonId }: { lessonId: string }) {
                   : t('lessonDetail.completeAction')}
             </button>
           </div>
+
+          <LessonQuestionsCard key={lesson.id} lessonId={lesson.id} />
         </article>
 
         {/* Right sidebar */}

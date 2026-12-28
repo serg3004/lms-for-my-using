@@ -11,6 +11,7 @@ import { BiExportService } from '../modules/reports/bi-export.service.js';
 import { CourseAnalyticsService } from '../modules/reports/course-analytics.service.js';
 import { ProgressReportService } from '../modules/reports/progress-report.service.js';
 import { ReportLibraryService } from '../modules/reports/report-library.service.js';
+import { ShellCountersService } from '../modules/reports/shell-counters.service.js';
 import type { UploadService } from '../modules/upload/public.js';
 import { assertSafeTestDatabase } from './database-test-safety.js';
 
@@ -86,6 +87,16 @@ describe('administrator home and BI export — database (stage 27.13)', () => {
     expect(foreign.kpi.users.total).toBe(1);
     expect(foreign.onboarding).toEqual({ structure: false, people: false, course: false, assignment: false });
     expect(foreign.attention.overdueAssignmentIds).toEqual([]);
+  });
+
+  it('stops waiting for the work of an archived person, without losing what they did', async () => {
+    await prisma.user.update({ where: { id: ben.id }, data: { status: 'archived' } });
+    const data = await home.home(admin, {});
+    expect(data.attention).toMatchObject({ overdue: 0, overdueAssignmentIds: [] });
+    expect(data.deadlines).toEqual([]);
+    expect(data.funnel).toMatchObject({ assigned: 2, passed: 1 });
+    expect((await bi.summary(admin)).tiles.overdue).toBe(0);
+    expect((await new ShellCountersService(prisma).counters(org)).overdueAssignments).toBe(0);
   });
 
   it('reports six checks and never throws', async () => {

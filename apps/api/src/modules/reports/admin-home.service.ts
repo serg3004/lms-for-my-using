@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import { currentTime } from '../../common/clock.js';
+import { expectedAssignee } from '../../common/expected-assignee.js';
 import { isBrevoConfigured } from '../../common/mail/brevo.js';
 import { isResendConfigured } from '../../common/mail/resend.js';
 import { isSmtpConfigured } from '../../common/mail/smtp.js';
@@ -86,13 +87,13 @@ export class AdminHomeService {
       this.prisma.position.count({ where: { organizationId, archivedAt: null } }),
       this.prisma.assignment.count({ where: { ...live, status: { not: 'cancelled' } } }),
       this.prisma.assignment.findMany({ where: { ...live, status: { not: 'cancelled' }, createdAt: { gte: from, lte: to } }, select: { createdAt: true }, take: 20_000 }),
-      this.prisma.assignment.findMany({ where: { ...live, status: 'assigned', dueAt: { lt: now } }, select: { id: true }, orderBy: [{ dueAt: 'asc' }, { id: 'asc' }], take: REMINDER_LIMIT }),
+      this.prisma.assignment.findMany({ where: { ...live, status: 'assigned', dueAt: { lt: now }, AND: [expectedAssignee] }, select: { id: true }, orderBy: [{ dueAt: 'asc' }, { id: 'asc' }], take: REMINDER_LIMIT }),
       this.prisma.user.findMany({ where: live, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], take: 6, select: { id: true, firstName: true, lastName: true, email: true, createdAt: true } }),
       this.prisma.certificate.findMany({ where: { ...live, status: 'issued' }, orderBy: [{ issuedAt: 'desc' }, { id: 'asc' }], take: 6, select: { id: true, issuedAt: true, user: { select: { firstName: true, lastName: true, email: true } }, course: { select: { title: true } } } }),
       this.prisma.assignment.findMany({ where: { ...live, status: { not: 'cancelled' } }, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], take: 6, select: { id: true, createdAt: true, user: { select: { firstName: true, lastName: true, email: true } }, course: { select: { title: true } } } }),
       this.workplaces.outOfZoneCount(organizationId, 30),
     ]);
-    const overdueCount = await this.prisma.assignment.count({ where: { ...live, status: 'assigned', dueAt: { lt: now } } });
+    const overdueCount = await this.prisma.assignment.count({ where: { ...live, status: 'assigned', dueAt: { lt: now }, AND: [expectedAssignee] } });
 
     const rows = data.rows;
     const titles = new Map(data.courses.map((course) => [course.id, course.title]));
@@ -123,7 +124,7 @@ export class AdminHomeService {
 
     const horizon = now.getTime() + DEADLINE_DAYS * DAY_MS;
     const deadlines = rows
-      .filter((row) => row.status !== 'completed' && row.dueAt && row.dueAt.getTime() <= horizon)
+      .filter((row) => row.status !== 'completed' && row.dueAt && row.dueAt.getTime() <= horizon && !data.archived.has(row.userId))
       .sort((a, b) => a.dueAt!.getTime() - b.dueAt!.getTime() || a.userId.localeCompare(b.userId))
       .slice(0, 6)
       .map((row) => ({ userId: row.userId, name: personName(data.users.get(row.userId)), courseId: row.courseId, course: titles.get(row.courseId) ?? '', dueAt: row.dueAt, percent: row.lessonsPercent, overdue: row.overdue }));

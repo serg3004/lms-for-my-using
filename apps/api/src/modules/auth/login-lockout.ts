@@ -5,6 +5,7 @@ import { loadLoginProtection } from '../../common/login-protection.js';
 import { notifyAdmins } from '../../common/notify-admins.js';
 import { loginProtection } from '../../common/observability/metrics.js';
 import { PrismaService } from '../../database/prisma.service.js';
+import { loadCustomTexts } from '../../common/custom-texts.js';
 import { buildLoginLockedMail } from './login-locked-mail.js';
 
 type LockUser = { id: string; organizationId: string; firstName: string; locale: string; email: string; loginLockedUntil: Date | null };
@@ -63,7 +64,7 @@ export class LoginLockout {
       this.logger.error('Failed to tell the administrators about the login lock');
     });
     if (isMailConfigured()) {
-      await sendMail({ to: user.email, ...buildLoginLockedMail(user.locale, { firstName: user.firstName, minutes: policy.lockMinutes }) }).catch(() => {
+      await sendMail({ to: user.email, ...buildLoginLockedMail(user.locale, { firstName: user.firstName, minutes: policy.lockMinutes }, await loadCustomTexts(this.prisma, user.organizationId)) }).catch(() => {
         // Never log the error text or the address: provider errors can embed them.
         this.logger.warn('Login lock notification failed');
       });

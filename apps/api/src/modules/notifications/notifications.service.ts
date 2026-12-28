@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
+import { loadCustomTexts } from '../../common/custom-texts.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { hiddenInApp, noticeMatrices } from './notice-channels.js';
 
@@ -17,13 +18,16 @@ export class NotificationsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async listNotifications(userId: string, organizationId: string, limit = 20, cursor?: string) {
-    return this.prisma.notification.findMany({
+    const rows = await this.prisma.notification.findMany({
       where: { userId, organizationId, ...(await this.shownInApp(userId, organizationId)) },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: limit,
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
       select: notificationSelect,
     });
+    // Stage 28.10: the organization's own wording travels with the notice; the screen picks its language.
+    const own = await loadCustomTexts(this.prisma, organizationId);
+    return rows.map((row) => (own[row.type] ? { ...row, custom: own[row.type] } : row));
   }
 
   async countUnread(userId: string, organizationId: string) {

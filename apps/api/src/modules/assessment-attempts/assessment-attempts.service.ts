@@ -4,7 +4,7 @@ import type { Prisma } from '@prisma/client';
 import { assessmentAnswerSchema, draftAssessmentAnswerSchema, questionDefinitionSchema, type AssessmentAnswer } from '@lms/shared/assessment-question-types';
 import { requiresLockedAnswers, type AssessmentPolicy } from '@lms/shared/assessment-policy';
 import { z } from 'zod';
-import { assertAssessmentWindow, assessmentAttemptOrder, completedAssessmentAttempts, effectiveAssessmentResult, readAssessmentPolicy } from '../../common/assessment-policy.js';
+import { assertAssessmentWindow, assessmentAttemptOrder, completedAssessmentAttempts, effectiveAssessmentResult, readAssessmentPolicy, limitReached } from '../../common/assessment-policy.js';
 import { publicAnswerKey } from '../../common/assessment-answer-key.js';
 import { seededShuffle } from '../../common/seeded-shuffle.js';
 import { frozenAssessmentQuestionSchema, publicAttemptContext } from '../../common/assessment-frozen.js';
@@ -407,10 +407,10 @@ export class AssessmentAttemptsService {
     return this.loadAssessmentForAttempt(assessmentId, organizationId, tx);
   }
 
-  private async ensureAttemptAllowed(db: Prisma.TransactionClient, scope: Prisma.AssessmentAttemptWhereInput,
+  private async ensureAttemptAllowed(db: Prisma.TransactionClient, scope: { organizationId: string; assessmentId: string; userId: string; placementId: string | null; longreadRevisionId: null },
     maxAttempts: number | null, policy: AssessmentPolicy) {
     const completed = { ...completedAssessmentAttempts(scope), status: { in: ['completed', 'pending_review'] as ('completed' | 'pending_review')[] } };
-    if (maxAttempts && await db.assessmentAttempt.count({ where: completed }) >= maxAttempts) {
+    if (maxAttempts && await limitReached(db, await db.assessmentAttempt.count({ where: completed }), maxAttempts, scope)) {
       throw new BadRequestException('Assessment attempts limit reached');
     }
     if (policy.cooldownHours) {
@@ -697,7 +697,7 @@ export class AssessmentAttemptsService {
       },
     });
 
-    if (attemptsCount >= maxAttempts) {
+    if (await limitReached(db, attemptsCount, maxAttempts, { organizationId, assessmentId, userId })) {
       throw new BadRequestException('Assessment attempts limit reached');
     }
   }

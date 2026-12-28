@@ -12,12 +12,12 @@ import { UploadService, validateUploadFile } from '../upload/public.js';
 import { processProfilePhoto } from './profile-photo.js';
 import { PROFILE_PHOTO_MAX_BYTES, PROFILE_PHOTO_MIME_TYPES, type UpdateOwnProfileInput } from './profile.schemas.js';
 
-const profileSelect = { phone: true, locale: true, timezone: true, aboutMe: true, photoMimeType: true, profileVersion: true } as const;
+const profileSelect = { phone: true, locale: true, timezone: true, aboutMe: true, photoMimeType: true, profileVersion: true, createdAt: true } as const;
 
-type ProfileRow = { phone: string | null; locale: string; timezone: string; aboutMe: string | null; photoMimeType: string | null; profileVersion: number };
+type ProfileRow = { phone: string | null; locale: string; timezone: string; aboutMe: string | null; photoMimeType: string | null; profileVersion: number; createdAt?: Date };
 
 function toProfile(row: ProfileRow) {
-  return { phone: row.phone, locale: row.locale, timezone: row.timezone, aboutMe: row.aboutMe, hasPhoto: row.photoMimeType !== null, version: row.profileVersion };
+  return { phone: row.phone, locale: row.locale, timezone: row.timezone, aboutMe: row.aboutMe, hasPhoto: row.photoMimeType !== null, version: row.profileVersion, createdAt: row.createdAt?.toISOString() ?? null };
 }
 
 /** PR 496: a person's own profile: the few fields they may edit, their photo, and who may see the photo. */

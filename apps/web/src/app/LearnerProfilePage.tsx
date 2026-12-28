@@ -3,85 +3,60 @@ import { useTranslation } from 'react-i18next';
 
 import { CardViewsCard } from '../features/badge/CardViewsCard.js';
 import { MyBadgeCard } from '../features/badge/MyBadgeCard.js';
-import { supportedLocales } from '../i18n/index.js';
-import { updateCurrentUserPreferences } from '../shared/apiClient.js';
-import { ChangePasswordForm } from '../shared/ChangePasswordForm.js';
+import { ChannelsCard } from '../features/notification-channels/ChannelsCard.js';
+import { ProfileSummaryCard } from '../features/profile/ProfileSummaryCard.js';
 import { TwoFactorCard } from '../features/two-factor/TwoFactorCard.js';
+import { listOwnSessions } from '../shared/api/auth.js';
+import { ChangePasswordForm } from '../shared/ChangePasswordForm.js';
 import { MyDevicesCard } from '../shared/MyDevicesCard.js';
 import { OwnProfileCard } from '../shared/OwnProfileCard.js';
 import { useSession } from '../shared/session.js';
+import { useUrlState } from '../shared/urlState.js';
 
-const localeNames = { ru: 'Русский', en: 'English', kk: 'Қазақша', zh: '中文' } as const;
+const TABS = ['me', 'security', 'notifications', 'sessions'] as const;
+type Tab = (typeof TABS)[number];
 
+/** Stage 28.10: the profile as in the reference: the person's card on the side and four tabs. */
 export function LearnerProfilePage() {
-  const { t, i18n } = useTranslation();
-  const { currentUser, status, refreshUser } = useSession();
-  const [locale, setLocale] = useState('ru');
-  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const { t } = useTranslation();
+  const { currentUser, status } = useSession();
+  const [tab, setTab] = useUrlState<Tab>('tab', 'me', TABS);
+  const [sessions, setSessions] = useState<number | null>(null);
+  const own = currentUser?.id;
 
   useEffect(() => {
-    if (currentUser) setLocale(supportedLocales.includes(currentUser.locale as typeof supportedLocales[number]) ? currentUser.locale : 'ru');
-  }, [currentUser]);
+    if (!own) return;
+    listOwnSessions().then((items) => setSessions(items.length)).catch(() => setSessions(null));
+  }, [own, tab]);
 
   if (status === 'loading' || status === 'idle') return <div className="learner-profile__state" role="status">{t('profile.loading')}</div>;
   if (!currentUser) return <div className="learner-profile__state" role="alert">{t('profile.loadError')}</div>;
 
-  async function savePreferences() {
-    setSaveState('saving');
-    try {
-      const previousLocale = i18n.resolvedLanguage ?? i18n.language;
-      await i18n.changeLanguage(locale);
-      try {
-        await updateCurrentUserPreferences({ locale });
-        await refreshUser();
-        setSaveState('saved');
-      } catch (error) {
-        await i18n.changeLanguage(previousLocale);
-        throw error;
-      }
-    } catch {
-      setSaveState('error');
-    }
-  }
-
-  const fullName = [currentUser.firstName, currentUser.middleName, currentUser.lastName].filter(Boolean).join(' ');
-
   return (
-    <section className="learner-profile" aria-labelledby="learner-profile-title">
-      <header>
-        <h1 id="learner-profile-title">{t('profile.title')}</h1>
-        <p>{t('profile.subtitle')}</p>
-      </header>
-      <div className="learner-profile__card">
-        <h2>{t('profile.identityTitle')}</h2>
-        <dl className="learner-profile__identity">
-          <div><dt>{t('profile.name')}</dt><dd>{fullName}</dd></div>
-          <div><dt>{t('profile.email')}</dt><dd>{currentUser.email}</dd></div>
-          <div><dt>{t('profile.position')}</dt><dd>{currentUser.position || t('profile.notSpecified')}</dd></div>
-          <div><dt>{t('security.profileRoles')}</dt><dd>{currentUser.roles.map((role) => t(`admin.roles.options.${role}`, role)).join(', ') || t('profile.notSpecified')}</dd></div>
-        </dl>
-        <p className="learner-profile__readonly">{t('profile.readonlyHint')}</p>
-      </div>
-      <form className="learner-profile__card" onSubmit={(event) => { event.preventDefault(); void savePreferences(); }}>
-        <h2>{t('profile.preferencesTitle')}</h2>
-        <label htmlFor="profile-locale">{t('profile.language')}</label>
-        <select id="profile-locale" value={locale} onChange={(event) => { setLocale(event.target.value); setSaveState('idle'); }}>
-          {supportedLocales.map((value) => <option key={value} value={value}>{localeNames[value]}</option>)}
-        </select>
-        <div className="learner-profile__actions">
-          <button disabled={saveState === 'saving' || locale === currentUser.locale} type="submit">
-            {saveState === 'saving' ? t('profile.saving') : t('profile.save')}
-          </button>
-          {saveState === 'saved' ? <span role="status">{t('profile.saved')}</span> : null}
-          {saveState === 'error' ? <span role="alert">{t('profile.saveError')}</span> : null}
+    <div className="learner-profile pp-page lk-page" aria-labelledby="learner-profile-title" role="region">
+      <header className="admin-topbar">
+        <div>
+          <p className="admin-topbar__eyebrow">{t('profilePage.eyebrow')}</p>
+          <h1 id="learner-profile-title">{t('profile.title')}</h1>
+          <p>{t('profilePage.subtitle')}</p>
         </div>
-      </form>
-      <OwnProfileCard />
-      <MyBadgeCard />
-      <CardViewsCard />
-      <ChangePasswordForm />
-      <TwoFactorCard />
-      <MyDevicesCard />
-    </section>
+      </header>
+      <div aria-label={t('profile.title')} className="as-seg lk-tabs" role="tablist">
+        {TABS.map((id) => (
+          <button aria-controls="profile-panel" aria-selected={tab === id} className={tab === id ? 'as-seg__on' : undefined} id={`profile-tab-${id}`} key={id} onClick={() => setTab(id)} role="tab" type="button">
+            {t(`profilePage.tab.${id}`)}{id === 'sessions' && sessions !== null ? <em className="pf-count"> {sessions}</em> : null}
+          </button>
+        ))}
+      </div>
+      <div className="pf-split">
+        <ProfileSummaryCard user={currentUser} />
+        <div aria-labelledby={`profile-tab-${tab}`} className="pf-main" id="profile-panel" role="tabpanel">
+          {tab === 'me' ? <><OwnProfileCard /><MyBadgeCard /><CardViewsCard className="learner-profile__card" /></> : null}
+          {tab === 'security' ? <><ChangePasswordForm showTerm /><TwoFactorCard /></> : null}
+          {tab === 'notifications' ? <ChannelsCard /> : null}
+          {tab === 'sessions' ? <MyDevicesCard /> : null}
+        </div>
+      </div>
+    </div>
   );
 }

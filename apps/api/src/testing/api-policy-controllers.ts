@@ -12,6 +12,9 @@ import { AssignmentsController } from '../modules/assignments/assignments.contro
 import { AuditLogController } from '../modules/audit-log/audit-log.controller.js';
 import { ChangelogController } from '../modules/changelog/changelog.controller.js';
 import { AuthController } from '../modules/auth/auth.controller.js';
+import { GoogleLoginController } from '../modules/auth/google-login.controller.js';
+import { GoogleSettingsController } from '../modules/auth/google-settings.controller.js';
+import { CertificateCheckController } from '../modules/certificates/certificate-check.controller.js';
 import { CertificatesController } from '../modules/certificates/certificates.controller.js';
 import { ChecklistFoldersController } from '../modules/checklists/checklist-folders.controller.js';
 import { ChecklistPublicController } from '../modules/checklists/checklist-public.controller.js';
@@ -50,7 +53,9 @@ import { MembershipsController } from '../modules/memberships/memberships.contro
 import { AccountsController } from '../modules/accounts/accounts.controller.js';
 import { UndoController } from '../modules/undo/undo.controller.js';
 import { WorkplacesController } from '../modules/workplaces/workplaces.controller.js';
+import { CourseFeedbackController } from '../modules/courses/course-feedback.controller.js';
 import { EscalationController } from '../modules/notifications/escalation.controller.js';
+import { NotificationTextsController } from '../modules/notifications/notification-texts.controller.js';
 import { NotificationsController } from '../modules/notifications/notifications.controller.js';
 import { OpenApiController } from '../modules/openapi/openapi.controller.js';
 import { OrgExternalReferencesController } from '../modules/org-external-references/org-external-references.controller.js';
@@ -91,6 +96,9 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'audit-log/audit-log.controller.ts', Controller: AuditLogController },
   { file: 'changelog/changelog.controller.ts', Controller: ChangelogController },
   { file: 'auth/auth.controller.ts', Controller: AuthController },
+  { file: 'auth/google-login.controller.ts', Controller: GoogleLoginController },
+  { file: 'auth/google-settings.controller.ts', Controller: GoogleSettingsController },
+  { file: 'certificates/certificate-check.controller.ts', Controller: CertificateCheckController },
   { file: 'certificates/certificates.controller.ts', Controller: CertificatesController },
   { file: 'checklists/checklist-folders.controller.ts', Controller: ChecklistFoldersController },
   { file: 'checklists/checklist-public.controller.ts', Controller: ChecklistPublicController },
@@ -125,7 +133,9 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'manager/manager.controller.ts', Controller: ManagerController },
   { file: 'memberships/memberships.controller.ts', Controller: MembershipsController },
   { file: 'notifications/notifications.controller.ts', Controller: NotificationsController },
+  { file: 'courses/course-feedback.controller.ts', Controller: CourseFeedbackController },
   { file: 'notifications/escalation.controller.ts', Controller: EscalationController },
+  { file: 'notifications/notification-texts.controller.ts', Controller: NotificationTextsController },
   { file: 'undo/undo.controller.ts', Controller: UndoController },
   { file: 'workplaces/workplaces.controller.ts', Controller: WorkplacesController },
   { file: 'accounts/accounts.controller.ts', Controller: AccountsController },
