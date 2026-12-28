@@ -261,4 +261,21 @@ describe('QR badge of an employee — database', () => {
     expect((await scan(token, items[0]!.pin)).status).toBe(201);
     expect(learnerEmail).toContain('learner');
   });
+
+  it('refuses a scan from an address outside the list, before the PIN is compared', async () => {
+    const { items } = await issue([learnerId]);
+    const { token, pin } = items[0]!;
+    await prisma.organization.update({ where: { id: organizationId }, data: { allowedIpRanges: ['203.0.113.0/24'] } });
+    try {
+      // The right PIN and a wrong one answer the same: the address alone decides.
+      for (const secret of [pin, pin === '0000' ? '1111' : '0000', undefined]) {
+        const response = await scan(token, secret);
+        expect(response.status).toBe(403);
+        expect(JSON.stringify(await response.json())).toContain('AUTH_IP_NOT_ALLOWED');
+      }
+    } finally {
+      await prisma.organization.update({ where: { id: organizationId }, data: { allowedIpRanges: [] } });
+    }
+    expect((await scan(token, pin)).status).toBe(201);
+  });
 });

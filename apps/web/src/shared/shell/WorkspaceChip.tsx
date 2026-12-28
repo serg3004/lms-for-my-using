@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { listSpaces, switchSpace, type Space } from '../api/accounts.js';
+import { isAddressRefused } from '../apiErrorFeedback.js';
 import { getOrganization } from '../api/organizations.js';
 import { Menu } from '../ui.js';
 import { ShellIcon } from './ShellIcon.js';
@@ -27,7 +28,10 @@ export function WorkspaceChip({ organizationId }: { organizationId?: string }) {
     try {
       await switchSpace(space.id);
       window.location.assign('/admin');
-    } catch { /* the menu stays; the Spaces page explains the failure */ }
+    } catch (error) {
+      if (isAddressRefused(error)) window.location.assign('/admin/spaces?refused=address');
+      /* otherwise the menu stays; the Spaces page explains the failure */
+    }
   }
   return (
     <Menu align="start" ariaLabel={t('spaces.chip.label', { name: info?.name ?? BRAND_NAME })} buttonClassName="shell-workspace" className="shell-workspace-menu" label={<>{dot}{name}<ShellIcon name="chevron" /></>}>

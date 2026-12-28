@@ -818,6 +818,7 @@ export class AuthService {
     if (!identity) throw new ForbiddenException('Only the account owner can switch spaces');
     const target = await this.prisma.organization.findFirst({ where: { id: organizationId, accountId: identity.accountId, status: 'active', deletedAt: null }, select: { id: true, name: true } });
     if (!target) throw new NotFoundException('Space not found');
+    await this.assertIpAllowed(target.id, context); // The list of the space being entered applies, as at a password sign-in there.
     const person = await ensureIdentityUser(this.prisma, identity.id, target.id);
     const record = await this.prisma.user.findFirst({ where: { id: person.id, organizationId: target.id, status: 'active', deletedAt: null }, select: currentUserSelect });
     if (!record) throw invalidCredentialsException();
@@ -972,6 +973,7 @@ export class AuthService {
     if (result.status !== 'approved') return result;
     const record = await this.prisma.user.findFirst({ where: { id: result.userId, status: 'active', deletedAt: null }, select: { ...currentUserSelect, locale: true } });
     if (!record) return { status: 'denied' as const };
+    await this.assertIpAllowed(record.organizationId, context);
     const user = await this.withRoles(record);
     const policy = await loadQrLoginPolicy(this.prisma, user.organizationId);
     const session = await this.startSession(user, context, { hours: policy.sessionHours });
@@ -1005,6 +1007,8 @@ export class AuthService {
   async badgeLogin(token: string, pin: string | undefined, context?: ClientContext) {
     const result = await this.badges.login(token, pin, {
       record: async (person, outcome) => { await this.journal.record(person, outcome, context); },
+      // Before the PIN is compared: from a foreign address the answer must not tell whether the PIN was right.
+      allow: (organizationId) => this.assertIpAllowed(organizationId, context),
     });
     if (result.status === 'pinRequired') return result;
     const record = await this.prisma.user.findFirst({ where: { id: result.userId, status: 'active', deletedAt: null }, select: currentUserSelect });

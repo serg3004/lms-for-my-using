@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { EditSpaceDialog, NewSpaceDialog } from '../features/spaces/SpaceDialogs.js';
 import { AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
 import { archiveSpace, listSpaces, restoreSpace, SPACE_COLORS, switchSpace, type Space } from '../shared/api/accounts.js';
+import { isAddressRefused } from '../shared/apiErrorFeedback.js';
 import { LineIcon } from '../shared/lineIcons.js';
 import { Avatar, Button, ConfirmDialog, PageState } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
@@ -28,6 +29,9 @@ function Content() {
   const [entering, setEntering] = useState<string | null>(null);
   const opensNew = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('new') === '1';
   useEffect(() => { if (opensNew) setModal({ kind: 'new' }); }, [opensNew]);
+  // The top bar sends here when a space refuses this network address.
+  const refused = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('refused') === 'address';
+  useEffect(() => { if (refused) setNotice(t('securityPage.ipNotAllowed')); }, [refused, t]);
 
   async function enter(space: Space) {
     setEntering(space.id);
@@ -35,9 +39,9 @@ function Content() {
     try {
       await switchSpace(space.id);
       window.location.assign('/admin');
-    } catch {
+    } catch (error) {
       setEntering(null);
-      setNotice(t('spaces.switchError'));
+      setNotice(t(isAddressRefused(error) ? 'securityPage.ipNotAllowed' : 'spaces.switchError'));
     }
   }
 
