@@ -17,7 +17,7 @@ import { FeedbackReport } from '../../features/assessment-feedback/FeedbackRepor
 import type { AssessmentSummary } from '../../shared/api/types.js';
 
 const places = ['standalone', 'course', 'longread'] as const;
-const cards = ['passRate', 'average', 'duration', 'distribution', 'difficulty', 'traps', 'trend', 'departments', 'employees'] as const;
+const cards = ['passRate', 'average', 'duration', 'distribution', 'difficulty', 'traps', 'trend', 'departments', 'employees', 'topics'] as const;
 type CardId = typeof cards[number];
 type CardSetting = { id: CardId; enabled: boolean };
 type Choice = { id: string; name: string };
@@ -27,6 +27,7 @@ type Analytics = {
   title: string; folderId: string | null; count: number; passed: number; places: Record<typeof places[number], number>;
   average: number | null; duration: number | null; distribution: number[];
   questions: Array<{ id: string; text: string | null; total: number; correct: number; trap: { text: string | null; count: number } | null }>;
+  topics?: Array<{ name: string; total: number; correct: number }>;
   dates: Metric[]; departments: Metric[]; leaders: Metric[]; lagging: Metric[];
   filters: { departments: Choice[]; employees: Choice[]; groups: Choice[] };
   rows: Attempt[]; pageSize: number;
@@ -80,6 +81,10 @@ function AnalyticsCards({ data, stored, onSaved }: { data: Analytics; stored: Ca
     departments: data.departments.map(({ id, name, value, count }) => <Bar key={id} label={name || t('assessmentAnalytics.noDepartment')}
       value={value} hint={String(count)} color={rateColor(value)} />),
     employees: <><h3>{t('assessmentAnalytics.leaders')}</h3>{metrics(data.leaders)}{data.lagging.length > 0 && <><h3>{t('assessmentAnalytics.lagging')}</h3>{metrics(data.lagging)}</>}</>,
+    topics: data.topics?.length ? data.topics.map(({ name, total, correct }) => {
+      const value = Math.round(100 * correct / total);
+      return <Bar key={name} label={name} value={value} hint={`${correct}/${total}`} color={rateColor(value)} />;
+    }) : <p>{t('assessmentAnalytics.noTopics')}</p>,
   };
 
   return <>

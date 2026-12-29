@@ -57,7 +57,7 @@ const assessmentSelect = {
 
 const assessmentRevisionQuestionSelect = {
   id: true, type: true, title: true, text: true, imageUrl: true, material: true, order: true, points: true,
-  scoringMode: true, definition: true, correctFeedback: true, incorrectFeedback: true,
+  scoringMode: true, definition: true, correctFeedback: true, incorrectFeedback: true, topic: true,
   options: { where: { deletedAt: null }, orderBy: [{ order: 'asc' }, { id: 'asc' }],
     select: { id: true, text: true, imageUrl: true, material: true, order: true, isCorrect: true } },
 } as const satisfies Prisma.AssessmentQuestionSelect;
@@ -138,8 +138,8 @@ export class AssessmentsService {
       const { questions, isLongreadExercise, courseId, folderId, title, description, material, mode, passingScore, maxAttempts,
         timeLimitMinutes, availableAfterCourseCompletion, passMessage, failMessage, showCorrectAnswers, randomizeOrder } = source;
       const draft = source.editorDraft == null ? null : assessmentEditorContentSchema.parse(source.editorDraft);
-      const copiedQuestions = draft?.questions.map(({ type, title, text, imageUrl, material, points, definition, scoringMode, options, correctFeedback, incorrectFeedback }, order) => ({
-        type, title, text, imageUrl, material, points, definition, scoringMode, order, correctFeedback, incorrectFeedback,
+      const copiedQuestions = draft?.questions.map(({ type, title, text, imageUrl, material, points, definition, scoringMode, options, correctFeedback, incorrectFeedback, topic }, order) => ({
+        type, title, text, imageUrl, material, points, definition, scoringMode, order, correctFeedback, incorrectFeedback, topic,
         options: options.map(({ text, imageUrl, material, isCorrect }, order) => ({ text, imageUrl, material, isCorrect, order })),
       })) ?? questions;
       return tx.assessment.create({

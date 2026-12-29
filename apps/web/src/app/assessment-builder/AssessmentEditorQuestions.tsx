@@ -1,22 +1,17 @@
 import { AssessmentMaterialField } from '../../features/assessment-materials/AssessmentMaterial.js';
-import { questionTypeSchema, scoringModeSchema, surveyQuestionTypes, type QuestionType } from '@lms/shared/assessment-question-types';
+import { questionTypeSchema, surveyQuestionTypes, type QuestionType } from '@lms/shared/assessment-question-types';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormField } from '../../shared/adminPage.js';
 import { Button } from '../../shared/ui.js';
 import { AssessmentDefinitionFields } from './AssessmentTypeEditors.js';
+import { QuestionExtras, TopicList } from './QuestionExtras.js';
 import { emptyQuestionDefinition, surveyQuestionDefinition } from '../../features/longread-exercises/question-author-model.js';
 import { RichTextField } from '../../shared/RichTextField.js';
 import { copyEditorQuestion, displayQuestionTitle, moveEditorItem, newEditorQuestion, retitleQuestion, type EditorQuestion } from './editorModel.js'; import { StudioQuick } from '../../features/studio/StudioAddPanel.js'; import '../../features/studio/studio.css';
 
 const dragType = 'application/x-lms-assessment-item';
 const optionLabels = { single_choice: 'singleChoice', multiple_choice: 'multipleChoice', true_false: 'trueFalse' } as const;
-const scoringLabels = {
-  all_or_nothing: 'allOrNothing',
-  proportional: 'partialScoring',
-  proportional_with_penalty: 'penaltyScoring',
-  per_option: 'perOptionScoring',
-} as const;
 
 function ReorderList<T extends { id: string }>({ items, onChange, children }: {
   items: T[];
@@ -271,26 +266,11 @@ export function AssessmentEditorQuestions({ questions, onChange, onPreview, sing
             </FormField>
           </details>
         </section>}
-        {/* PR 621: rare fields are folded; every one says what it does. */}
-        {!survey && <details className="assessment-editor-more">
-          <summary>{t('admin.assessmentBuilder.editor.extras')}</summary>
-          <div className="assessment-editor-more__body">
-            <FormField id={`${question.id}-points`} label={t('admin.assessmentBuilder.points')} hint={t('admin.assessmentBuilder.editor.hints.points')}>
-              <input id={`${question.id}-points`} type="number" min={1} value={question.points || ''}
-                onChange={(event) => changeQuestion(question.id, { points: Number(event.target.value) })} />
-            </FormField>
-            <FormField id={`${question.id}-scoring`} label={t('longreadExercises.scoringMode')} hint={t('admin.assessmentBuilder.editor.hints.scoring')}>
-              <select id={`${question.id}-scoring`} value={question.scoringMode} onChange={(event) =>
-                changeQuestion(question.id, { scoringMode: scoringModeSchema.parse(event.target.value) })}>
-                {scoringModeSchema.options.map((mode) => <option key={mode} value={mode}>{t(`longreadExercises.${scoringLabels[mode]}`)}</option>)}
-              </select>
-            </FormField>
-            {/* PR 632: the feedback of a question is not edited here any more; the saved texts stay in the data. */}
-          </div>
-        </details>}
+        {!survey && <QuestionExtras question={question} onChange={(patch) => changeQuestion(question.id, patch)} />}
         </>}
       </div>}
     </ReorderList>
+    <TopicList questions={questions} />
     {!single && <div className="assessment-editor-side">
       {/* PR 620: one "+ New question" button opens the list of types, each with a short hint. */}
       <details className="admin-card assessment-editor-add" ref={addRef}>

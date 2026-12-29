@@ -1,5 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
-import { projectQuestionDefinition, questionDefinitionSchema, questionResponseSchema, normalizeQuestionText, type QuestionDefinition, type QuestionType, type QuestionScoringMode, type PublicQuestionDefinition } from '@lms/shared/assessment-question-types';
+import { projectQuestionDefinition, questionDefinitionSchema, questionResponseSchema, normalizeQuestionText, type QuestionDefinition, type QuestionType, type QuestionScoringMode, type PublicQuestionDefinition, type QuestionResponse } from '@lms/shared/assessment-question-types';
+import { zoneContains } from '@lms/shared/assessment-zones';
 import { seededShuffle } from './seeded-shuffle.js';
 
 export function validateQuestionDefinition(type: QuestionType, raw: unknown): QuestionDefinition | null {
@@ -16,6 +17,16 @@ export function publicQuestionDefinition(definition: QuestionDefinition, seed: s
   return projectQuestionDefinition(definition, (items, group) => seededShuffle(items, `${seed}:${group}`));
 }
 
+/** A question with one right-or-wrong answer (no partial credit); null for the questions that are made of several items. */
+function atomicAnswer(definition: QuestionDefinition, response: QuestionResponse): boolean | null {
+  if (definition.type === 'true_false' && response.type === 'true_false') return response.value === definition.correctAnswer;
+  if (definition.type === 'short_answer' && response.type === 'short_answer') return definition.acceptedAnswers.some((answer) => normalizeQuestionText(answer, definition) === normalizeQuestionText(response.text, definition));
+  if (definition.type === 'hotspot' && response.type === 'hotspot') return definition.zones.some((zone) => zoneContains(zone, response.point));
+  if (definition.type !== 'numeric' || response.type !== 'numeric') return null;
+  // A hair of room for decimals that have no exact binary form (0.3 - 0.1 against a tolerance of 0.2).
+  return Math.abs(response.value - definition.answer) <= definition.tolerance + Number.EPSILON * 8 * Math.max(1, Math.abs(definition.answer));
+}
+
 export function gradeDefinedQuestion(type: QuestionType, rawDefinition: unknown, rawResponse: unknown, points: number, mode: QuestionScoringMode) {
   const definition = validateQuestionDefinition(type, rawDefinition);
   const parsed = questionResponseSchema.safeParse(rawResponse);
@@ -27,8 +38,8 @@ export function gradeDefinedQuestion(type: QuestionType, rawDefinition: unknown,
   const fullSet = (actual: string[], expected: string[]) => actual.length === expected.length && new Set(actual).size === actual.length && actual.every((id) => expected.includes(id));
   const invalid = () => { throw new BadRequestException('Response must contain every question item exactly once'); };
   let correct: number; let total = 1;
-  if (definition.type === 'true_false' && response.type === 'true_false') correct = Number(response.value === definition.correctAnswer);
-  else if (definition.type === 'short_answer' && response.type === 'short_answer') correct = Number(definition.acceptedAnswers.some((answer) => normalizeQuestionText(answer, definition) === normalizeQuestionText(response.text, definition)));
+  const atomic = atomicAnswer(definition, response);
+  if (atomic !== null) correct = Number(atomic);
   else if (definition.type === 'matching' && response.type === 'matching') {
     // PR 539: extra right-hand answers exist, so only the left side must be complete; each answer is used at most once.
     const used = response.pairs.map((pair) => pair.rightId);

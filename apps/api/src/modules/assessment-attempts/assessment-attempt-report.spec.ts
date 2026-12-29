@@ -75,7 +75,7 @@ describe('attempt report questions (PR 571)', () => {
 describe('attempt report PDF (PR 571)', () => {
   const report = (count: number): AttemptReport => ({
     attempt: { id: guid(1), status: 'completed', passed: true, score: count, maxScore: count, percentage: 100, startedAt: new Date('2026-11-28T10:00:00Z'),
-      completedAt: new Date('2026-11-28T10:20:00Z'), durationSeconds: 1200, correct: count, total: count, passingScore: 80, number: 1, of: 2 },
+      completedAt: new Date('2026-11-28T10:20:00Z'), durationSeconds: 1200, correct: count, total: count, passingScore: 80, number: 1, of: 2, leaves: count ? { count: 2, seconds: 75 } : null },
     assessment: { id: guid(2), title: 'Fire safety' }, employee: { id: guid(3), name: 'Иванов Иван', email: 'a@example.test', department: 'Цех 1' },
     organization: { name: 'ООО «Пример»' }, scoring: 'partial', changedSince: true,
     questions: buildReportQuestions(Array.from({ length: count }, (_, index) => answer({

@@ -2,6 +2,8 @@ import type { QuestionDefinition } from '@lms/shared/assessment-question-types';
 import { useTranslation } from 'react-i18next';
 import { CardSortAuthor } from '../../features/longread-exercises/CardSortQuestion.js';
 import { ImageDropAuthor } from '../../features/longread-exercises/ImageDropQuestion.js';
+import { HotspotAuthor } from '../../features/longread-exercises/HotspotQuestion.js';
+import { NumericAuthor } from '../../features/longread-exercises/NumericQuestion.js';
 import { Button } from '../../shared/ui.js';
 
 // PR 621: the editors of the typed questions of a test. They write the same definitions as the forms of longread exercises,
@@ -22,10 +24,18 @@ function AddButton({ label, disabled, onClick }: { label: string; disabled?: boo
   return <Button type="button" size="sm" variant="secondary" disabled={disabled} onClick={onClick}>+ {label}</Button>;
 }
 
-export function AssessmentDefinitionFields({ definition: d, onChange: patch }: { definition: QuestionDefinition; onChange: (definition: QuestionDefinition) => void }) {
-  const { t } = useTranslation();
+type Own = Extract<QuestionDefinition, { type: 'image_drop' | 'card_sort' | 'hotspot' | 'numeric' }>;
+/** Kinds whose editor is shared with the longread exercises. */
+function ownEditor(d: Own, patch: (definition: QuestionDefinition) => void) {
   if (d.type === 'image_drop') return <ImageDropAuthor definition={d} onChange={patch} />;
   if (d.type === 'card_sort') return <CardSortAuthor definition={d} onChange={patch} />;
+  if (d.type === 'hotspot') return <HotspotAuthor definition={d} onChange={patch} />;
+  return <NumericAuthor definition={d} onChange={patch} />;
+}
+
+export function AssessmentDefinitionFields({ definition: d, onChange: patch }: { definition: QuestionDefinition; onChange: (definition: QuestionDefinition) => void }) {
+  const { t } = useTranslation();
+  if (d.type === 'image_drop' || d.type === 'card_sort' || d.type === 'hotspot' || d.type === 'numeric') return ownEditor(d, patch);
   if (d.type === 'true_false') {
     return <label className="assessment-editor-field">{t('longreadExercises.correctAnswer')}
       <select value={String(d.correctAnswer)} onChange={(event) => patch({ ...d, correctAnswer: event.target.value === 'true' })}>

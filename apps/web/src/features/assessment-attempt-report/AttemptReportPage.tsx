@@ -13,6 +13,7 @@ export type AttemptReportData = {
   attempt: {
     id: string; status: string; passed: boolean; score: number; maxScore: number; percentage: number; startedAt: string; completedAt: string | null;
     durationSeconds: number | null; correct: number; total: number; passingScore: number; number: number; of: number;
+    leaves?: { count: number; seconds: number } | null;
   };
   assessment: { id: string; title: string };
   employee: { id: string; name: string; email: string; department: string | null };
@@ -89,6 +90,11 @@ function ExtraAttempt({ attemptId, limit }: { attemptId: string; limit: AttemptR
   );
 }
 
+/** Stage 28.11: returns to the page during the test, only for a test that records them. */
+function leaveFacts(leaves: { count: number; seconds: number } | null | undefined, label: (key: string, values?: Record<string, unknown>) => string): [string, string][] {
+  return leaves ? [[label('leaves'), `${leaves.count} · ${label('minutes', { minutes: Math.floor(leaves.seconds / 60), seconds: leaves.seconds % 60 })}`]] : [];
+}
+
 /**
  * PR 571: the report of one attempt of an employee: the header with the numbers of the attempt, then every question as the
  * employee saw it, with the right answer next to the given one. It is open to the administrator, the creator of the test and
@@ -116,7 +122,7 @@ export function AttemptReport({ attemptId }: { attemptId: string }) {
     [label('employee'), employee.name || employee.email], [label('department'), employee.department ?? '—'], [label('test'), assessment.title],
     [label('attempt'), label('attemptOf', { number: attempt.number, of: attempt.of })], [label('date'), date(attempt.completedAt ?? attempt.startedAt)], [label('statusLabel'), label(status)],
     [label('percent'), `${attempt.percentage}%`], [label('passing'), `${attempt.passingScore}%`], [label('score'), `${attempt.score} / ${attempt.maxScore}`], [label('time'), duration],
-    [label('scoring'), label(data.scoring === 'partial' ? 'partial' : 'allOrNothing')],
+    [label('scoring'), label(data.scoring === 'partial' ? 'partial' : 'allOrNothing')], ...leaveFacts(attempt.leaves, label),
   ];
 
   return <section style={{ display: 'grid', gap: 16, minWidth: 0 }} data-testid="attempt-report">

@@ -3,13 +3,13 @@ import { z } from 'zod';
 
 import { frozenAssessmentQuestionSchema } from '../../common/assessment-frozen.js';
 
-const frozenQuestionFields = frozenAssessmentQuestionSchema.pick({ title: true, text: true, options: true });
+const frozenQuestionFields = frozenAssessmentQuestionSchema.pick({ title: true, text: true, options: true, topic: true });
 const analyticsAnswerSnapshot = z.object({ question: z.object(frozenQuestionFields.shape) });
 
 export const assessmentAnalyticsCards = z.array(z.object({
-  id: z.enum(['passRate', 'average', 'distribution', 'difficulty', 'traps', 'duration', 'trend', 'departments', 'employees']),
+  id: z.enum(['passRate', 'average', 'distribution', 'difficulty', 'traps', 'duration', 'trend', 'departments', 'employees', 'topics']),
   enabled: z.boolean(),
-})).max(9).refine((cards) => new Set(cards.map(({ id }) => id)).size === cards.length);
+})).max(10).refine((cards) => new Set(cards.map(({ id }) => id)).size === cards.length);
 
 export const assessmentAnalyticsQuery = z.object({
   place: z.enum(['all', 'standalone', 'course', 'longread']).default('all'),
@@ -51,7 +51,7 @@ export const assessmentAnalyticsSelect = {
 
 type Attempt = Prisma.AssessmentAttemptGetPayload<{ select: typeof assessmentAnalyticsSelect }>;
 type Option = { id: string; text: string | null; isCorrect: boolean };
-type Question = { id: string; title: string; text: string | null; options: Option[] };
+type Question = { id: string; title: string; text: string | null; topic?: string | null; options: Option[] };
 
 export function analyticsPlace(attempt: Pick<Attempt, 'longreadRevisionId' | 'courseId' | 'placementId'>): 'standalone' | 'course' | 'longread' {
   if (attempt.longreadRevisionId) return 'longread';
@@ -67,6 +67,19 @@ function addScore<Key>(groups: Map<Key, { name: string; count: number; sum: numb
 
 function averages<Key>(groups: Map<Key, { name: string; count: number; sum: number }>) {
   return [...groups].map(([id, { name, count, sum }]) => ({ id, name, count, value: Math.round(sum / count) }));
+}
+
+/** Stage 28.11: right answers by topic, the weakest first. */
+function topicRates(questions: Iterable<{ topic?: string | null; total: number; correct: number }>) {
+  const topics = new Map<string, { total: number; correct: number }>();
+  for (const question of questions) {
+    const name = question.topic?.trim();
+    if (!name) continue;
+    const found = topics.get(name) ?? { total: 0, correct: 0 };
+    topics.set(name, { total: found.total + question.total, correct: found.correct + question.correct });
+  }
+  return [...topics].map(([name, value]) => ({ name, ...value }))
+    .sort((left, right) => left.correct / left.total - right.correct / right.total || left.name.localeCompare(right.name));
 }
 
 export type AssessmentAnalyticsAnswer = {
@@ -93,7 +106,7 @@ export async function summarizeAssessment(
   const departmentOptions = new Map<string, string>();
   const groupOptions = new Map<string, string>();
   const employeeOptions = new Map<string, string>();
-  const questions = new Map<string, { text: string | null; total: number; correct: number; wrong: Map<string, { text: string | null; count: number }> }>();
+  const questions = new Map<string, { topic?: string | null; text: string | null; total: number; correct: number; wrong: Map<string, { text: string | null; count: number }> }>();
   const legacy = new Map(legacyQuestions.map((question) => [question.id, question]));
   const pageSize = 25;
   const rows = [];
@@ -142,7 +155,7 @@ export async function summarizeAssessment(
   for (const answer of answers) {
     const snapshot = answer.frozenQuestion === null ? null : analyticsAnswerSnapshot.safeParse(answer.frozenQuestion);
     const question = snapshot?.success ? snapshot.data.question : legacy.get(answer.questionId);
-    const stats = questions.get(answer.questionId) ?? { text: question?.title || question?.text || null, total: 0, correct: 0, wrong: new Map() };
+    const stats = questions.get(answer.questionId) ?? { text: question?.title || question?.text || null, total: 0, correct: 0, wrong: new Map(), topic: question?.topic };
     stats.total += answer.count;
     stats.correct += answer.isCorrect ? answer.count : 0;
     const selected = Array.isArray(answer.selectedOptionIds) ? answer.selectedOptionIds : [answer.selectedOptionId];
@@ -165,7 +178,7 @@ export async function summarizeAssessment(
     leaders: ranking.slice(0, 5),
     // PR 584: an employee is either a leader or lagging, never both, so a small group shows only the leaders.
     lagging: ranking.slice(Math.max(5, ranking.length - 5)).reverse(),
-    questions: [...questions].map(([id, { text, total, correct, wrong }]) => ({
+    topics: topicRates(questions.values()), questions: [...questions].map(([id, { text, total, correct, wrong }]) => ({
       id, text, total, correct,
       trap: [...wrong].sort(([a, left], [b, right]) => right.count - left.count || a.localeCompare(b))[0]?.[1] ?? null,
     })),

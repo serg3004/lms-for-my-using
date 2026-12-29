@@ -386,6 +386,10 @@ The contracts live in one file per area in [`api/`](./api/). Every section title
 
 [`api/assessments.md`](./api/assessments.md#assessment-folders-pr-524)
 
+#### Test limits, topics and new question types (stage 28.11)
+
+[`api/assessments.md`](./api/assessments.md#test-limits-topics-and-new-question-types-stage-2811)
+
 ### Reports and analytics
 
 #### Course and user analytics (PR 473)

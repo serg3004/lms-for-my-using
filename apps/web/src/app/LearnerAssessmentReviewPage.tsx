@@ -1,5 +1,4 @@
 import { AnswerStatusList, AttemptSummary } from './assessment-taking/AttemptSummary.js';
-import { AssessmentMaterial } from '../features/assessment-materials/AssessmentMaterial.js';
 import { useTranslation } from 'react-i18next';
 import { RichText, plainText } from '../shared/RichText.js';
 
@@ -7,7 +6,8 @@ import { AssessmentAttemptResult, getAttemptResult } from '../shared/apiClient.j
 import { AttemptFeedback } from '../features/assessment-feedback/AttemptFeedback.js';
 import { PageState } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
-import { ownAnswerText, reviewedCorrectText } from '../features/longread-exercises/answer-text.js';
+import { ownAnswerText } from '../features/longread-exercises/answer-text.js';
+import { ResultBreakdown } from './assessment-taking/ResultBreakdown.js';
 
 type AssessmentReviewData = { result: AssessmentAttemptResult };
 
@@ -93,41 +93,7 @@ export function LearnerAssessmentReviewPage({ attemptId }: { attemptId: string }
         })}</p>}
       </div>
 
-      {result.answers.length > 0 ? (
-        <section className="learner-quiz__breakdown">
-          <h2>{t('assessments.resultBreakdown')}</h2>
-          <ol className="learner-quiz__breakdown-list">
-            {result.answers
-              .slice()
-              .sort((a, b) => a.question.order - b.question.order)
-              .map((answer) => (
-                <li key={answer.id} className={`learner-quiz__breakdown-item ${answer.isCorrect ? 'learner-quiz__breakdown-item--correct' : 'learner-quiz__breakdown-item--wrong'}`}>
-                  <div className="learner-quiz__breakdown-icon">{answer.isCorrect ? '✓' : '✗'}</div>
-                  <div className="learner-quiz__breakdown-body">
-                    <p className="learner-quiz__breakdown-question">{answer.question.title}</p>
-                    <AssessmentMaterial value={answer.question.material} />
-                    {(answer.question.options ?? []).map((option) => <AssessmentMaterial key={option.id} value={option.material} />)}
-                    <p className="learner-quiz__breakdown-answer">
-                      <span className="learner-quiz__breakdown-answer-label">{t('assessments.resultYourAnswer')}:</span>{' '}
-                      {ownAnswerText(answer, t)}
-                    </p>
-                    {answer.reviewComment && <p style={{ whiteSpace: 'pre-wrap' }}>{answer.reviewComment}</p>}
-                    {answer.feedback && <RichText value={answer.feedback} />}
-                    {!answer.isCorrect && (answer.correctDefinition || answer.correctOptions?.length) ? (
-                      <p className="learner-quiz__breakdown-answer learner-quiz__breakdown-answer--correct">
-                        <span className="learner-quiz__breakdown-answer-label">{t('assessments.resultCorrectAnswer')}:</span>{' '}
-                        {reviewedCorrectText(answer, t)}
-                      </p>
-                    ) : null}
-                    <p className="learner-quiz__breakdown-points">
-                      {answer.score} / {answer.question.points} {t(answer.isCorrect ? 'assessments.resultCorrect' : answer.score > 0 ? 'assessments.resultPartial' : 'assessments.resultIncorrect')}
-                    </p>
-                  </div>
-                </li>
-              ))}
-          </ol>
-        </section>
-      ) : null}
+      <ResultBreakdown answers={result.answers} />
 
       </>}
       {/* PR 544: the form about the test stays available from the attempt until it is sent. */}

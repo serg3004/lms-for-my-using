@@ -10,6 +10,7 @@ module.exports = {
     '^@lms/shared/longread-translations$': '<rootDir>/../../packages/shared/src/longread-translations.ts',
     '^@lms/shared/longread-exercises$': '<rootDir>/../../packages/shared/src/longread-exercises.ts',
     '^@lms/shared/assessment-policy$': '<rootDir>/../../packages/shared/src/assessment-policy.ts',
+    '^@lms/shared/assessment-zones$': '<rootDir>/../../packages/shared/src/assessment-zones.ts',
     '^@lms/shared/feedback-form$': '<rootDir>/../../packages/shared/src/feedback-form.ts',
     '^@lms/shared/assessment-presentation$': '<rootDir>/../../packages/shared/src/assessment-presentation.ts',
     '^@lms/shared/assessment-question-types$': '<rootDir>/../../packages/shared/src/assessment-question-types.ts',
@@ -31,6 +32,7 @@ module.exports = {
   roots: ['<rootDir>/src'],
   testPathIgnorePatterns: [
     '/src/integration/notice-channels\\.database\\.spec\\.ts$',
+    '/src/integration/assessment-test-limits\\.database\\.spec\\.ts$',
     '/src/integration/undo\\.database\\.spec\\.ts$',
     '/src/integration/org-insights\\.database\\.spec\\.ts$',
     '/src/integration/org-workspace\\.database\\.spec\\.ts$',

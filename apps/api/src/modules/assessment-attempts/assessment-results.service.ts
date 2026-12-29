@@ -12,6 +12,7 @@ import type { UserRole } from '../auth/public.js';
 import { isOrgWideGrant } from '../auth/public.js';
 import { assessmentAnalyticsCards, assessmentAnalyticsPeriod, assessmentAnalyticsSelect, summarizeAssessment, type AssessmentAnalyticsAnswer, type AssessmentAnalyticsQuery } from './assessment-analytics.js';
 import { attemptScope } from './attempt-scope.js';
+import { answerMarks, type AttemptResultInput } from './assessment-result-input.js';
 import { ManagerTeamScope, isManagerTeamScoped, normalizeActor } from '../manager-team-scope/public.js';
 import type { TeamScopeActor } from '../manager-team-scope/public.js';
 
@@ -76,6 +77,7 @@ const attemptResultDetailSelect = {
       reviewComment: true,
       isCorrect: true,
       score: true,
+      timedOut: true,
       createdAt: true,
       updatedAt: true,
       question: {
@@ -88,6 +90,7 @@ const attemptResultDetailSelect = {
           incorrectFeedback: true,
           points: true,
           order: true,
+          topic: true,
           options: {
             where: { deletedAt: null, isCorrect: true },
             select: { id: true, text: true, imageUrl: true, material: true },
@@ -104,77 +107,6 @@ const attemptResultDetailSelect = {
     },
   },
 } as const satisfies Prisma.AssessmentAttemptSelect;
-
-type AttemptResultInput = {
-  id: string;
-  longreadMetadata?: unknown;
-  longreadRevisionId?: string | null;
-  organizationId: string;
-  assessmentId: string;
-  placementId: string | null;
-  courseId: string | null;
-  userId: string;
-  status: string;
-  score: number;
-  maxScore: number;
-  percentage: number;
-  passed: boolean;
-  startedAt: Date;
-  completedAt: Date | null;
-  createdAt: Date;
-  updatedAt: Date;
-  assessment: {
-    id: string;
-    title: string;
-    slug: string;
-    mode?: 'graded' | 'survey';
-    passingScore: number;
-    passMessage: string | null;
-    failMessage: string | null;
-    presentation?: unknown;
-    showCorrectAnswers: boolean;
-    policy?: unknown;
-    maxAttempts?: number | null;
-  };
-  user: {
-    id: string;
-    email: string;
-    firstName: string;
-    lastName: string;
-  };
-  answers?: {
-    id: string;
-    questionId: string;
-    selectedOptionId: string | null;
-    selectedOptionIds: unknown;
-    response?: unknown;
-    frozenQuestion?: unknown;
-    reviewPending?: boolean;
-    reviewComment?: string | null;
-    isCorrect: boolean;
-    score: number;
-    createdAt: Date;
-    updatedAt: Date;
-    question: {
-      id: string;
-      title: string;
-      type: string;
-      definition?: unknown;
-      material?: string | null;
-      correctFeedback?: string | null;
-      incorrectFeedback?: string | null;
-      points: number;
-      order: number;
-      options: { id: string; text: string | null; imageUrl: string | null; material?: string | null }[];
-    };
-    selectedOption: {
-      id: string;
-      text: string | null;
-      imageUrl: string | null;
-      material?: string | null;
-    } | null;
-  }[];
-};
 
 @Injectable()
 export class AssessmentResultsService {
@@ -317,7 +249,7 @@ export class AssessmentResultsService {
       }),
       exportView && exportView !== 'questions' ? [] : this.prisma.assessmentQuestion.findMany({
         where: { assessmentId, organizationId },
-        select: { id: true, title: true, text: true, options: { select: { id: true, text: true, isCorrect: true } } },
+        select: { id: true, title: true, text: true, topic: true, options: { select: { id: true, text: true, isCorrect: true } } },
       }),
     ]);
     const summary = await summarizeAssessment(attempts, legacyQuestions, query, (attemptIds) => exportView && exportView !== 'questions' ? Promise.resolve([]) :
@@ -481,9 +413,9 @@ export class AssessmentResultsService {
           const feedback = question[feedbackKey] === undefined ? answer.question[feedbackKey] : question[feedbackKey];
           return {
             id: answer.id, questionId: answer.questionId, selectedOptionId: answer.selectedOptionId, selectedOptionIds: answer.selectedOptionIds,
-            ...(answer.response ? { response: answer.response } : {}), isCorrect: answer.isCorrect, score: answer.score,
-            ...(answer.reviewPending ? { reviewPending: true } : {}), ...(answer.reviewComment ? { reviewComment: answer.reviewComment } : {}), createdAt: answer.createdAt, updatedAt: answer.updatedAt,
-            question: { id: question.id, title: question.title, type: question.type, points: question.points, material: question.material, order: question.order,
+            ...answerMarks(answer), isCorrect: answer.isCorrect, score: answer.score,
+            createdAt: answer.createdAt, updatedAt: answer.updatedAt,
+            question: { id: question.id, title: question.title, type: question.type, points: question.points, material: question.material, order: question.order, topic: question.topic ?? answer.question.topic,
               ...(frozen ? { options: frozen.question.options.map(({ id, text, imageUrl, material }) => ({ id, text, imageUrl, material })) } : {}),
               ...(definition.success && definition.data.type === question.type ? { definition: publicQuestionDefinition(definition.data, `result:${answer.id}`) } : {}) },
             ...(attempt.status === 'completed' && policy.showFeedback ? { feedback } : {}),

@@ -25,6 +25,8 @@ export type EditorQuestion = {
   options: EditorOption[];
   correctFeedback?: string | null;
   incorrectFeedback?: string | null;
+  /** Stage 28.11: what the question checks; results are summed up by topic. */
+  topic?: string | null;
 };
 
 export type EditorSettings = Omit<ValidAssessmentForm, 'slug' | 'status' | 'timeLimitMinutes'> & {

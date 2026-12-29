@@ -14,6 +14,7 @@ module.exports = {
     '<rootDir>/src/integration/assessment-feedback.database.spec.ts',
     '<rootDir>/src/integration/assessment-attempt-report.database.spec.ts',
     '<rootDir>/src/integration/assessment-acceptance.database.spec.ts',
+    '<rootDir>/src/integration/assessment-test-limits.database.spec.ts',
     '<rootDir>/src/integration/assessment-description.database.spec.ts',
     '<rootDir>/src/integration/assessment-description.database.spec.ts',
     '<rootDir>/src/integration/assessment-folders.database.spec.ts',

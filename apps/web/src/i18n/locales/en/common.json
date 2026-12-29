@@ -2881,6 +2881,7 @@
         "sampleResult": "Your result and the correct answers, if the settings allow them."
       },
       "editor": {
+        "topic": "Question topic",
         "main": "Basics",
         "questions": "Questions",
         "settings": "Settings",
@@ -2938,6 +2939,7 @@
         "byLink": "Insert by link",
         "extras": "More: points and feedback",
         "hints": {
+          "topic": "Topics show what the team knows poorly.",
           "points": "How many points the employee gets for a fully correct answer.",
           "scoring": "\"All or nothing\": points only for a fully correct answer. \"Proportional\": part of the points for each correct choice.",
           "correctFeedback": "Shown after a correct answer when feedback is on in the test settings.",
@@ -5353,6 +5355,26 @@
     }
   },
   "assessments": {
+    "watch": {
+      "questionTime_one": "{{count}} second left for this question",
+      "questionTime_few": "{{count}} seconds left for this question",
+      "questionTime_many": "{{count}} seconds left for this question",
+      "questionTime_other": "{{count}} seconds left for this question",
+      "carried_one": "{{count}} question is counted from the last attempt",
+      "carried_few": "{{count}} questions are counted from the last attempt",
+      "carried_many": "{{count}} questions are counted from the last attempt",
+      "carried_other": "{{count}} questions are counted from the last attempt",
+      "tracked": "Leaving the page during the test is recorded.",
+      "leaves_one": "{{count}} leave recorded.",
+      "leaves_few": "{{count}} leaves recorded.",
+      "leaves_many": "{{count}} leaves recorded.",
+      "leaves_other": "{{count}} leaves recorded."
+    },
+    "topics": {
+      "title": "By topic",
+      "weak": "weak topic",
+      "right": "{{right}} of {{total}} right"
+    },
     "game": {
       "lives": "Lives: {{count}}",
       "combo": "Combo ×{{count}}",
@@ -5402,6 +5424,12 @@
     "markForReturn": "Mark for review",
     "resumeAttempt": "Resume test",
     "policy": {
+      "questionSeconds": "Time per question (seconds)",
+      "questionSecondsHint": "From 5 to 3600. Questions come one at a time; when the time is up the answer does not count.",
+      "retakeMistakesOnly": "Retake only mistakes",
+      "retakeMistakesOnlyHint": "A new attempt keeps only the questions answered wrong; right answers are counted again.",
+      "trackPageLeaves": "Record leaving the page",
+      "trackPageLeavesHint": "The attempt keeps how many times and for how long the employee left the test page.",
       "gameModeHint": "Three lives and a combo: each answer is checked at once, the third mistake ends the test",
       "gameMode": "Game mode",
       "unlimited": "Unlimited",
@@ -7930,6 +7958,19 @@
     "embedInvalid": "The source was not accepted. Use an HTTPS link of YouTube, Vimeo or RuTube, or a safe iframe of these providers."
   },
   "longreadExercises": {
+    "hotspotHelp": "Choose a picture and outline the place to tap. A tap on the picture adds a zone. The employee does not see the zones.",
+    "hotspotPlay": "Tap the right place on the picture.",
+    "hotspotMarked": "Marked: {{x}}% from the left, {{y}}% from the top",
+    "hotspotNone": "No place is marked yet",
+    "hotspotByNumbers": "Set it with numbers, without tapping the picture",
+    "hotspotRight": "The right place is outlined on the picture",
+    "numericAnswer": "Right number",
+    "numericTolerance": "Allowed difference ±",
+    "numericUnit": "Unit",
+    "numericInvalid": "Enter a number, for example 12 or 3.5",
+    "numericYour": "Your number",
+    "numericYourWithUnit": "Your number ({{unit}})",
+    "timedOut": "Time ran out",
     "editor": "Longread exercise",
     "practice": "Practice",
     "graded": "Part of final test",
@@ -8066,6 +8107,8 @@
     "unsorted": "Not sorted yet",
     "cardCategoryLabel": "Category for the card “{{card}}”",
     "types": {
+      "hotspot": "Spot on a picture",
+      "numeric": "Number",
       "single_choice": "Single choice",
       "multiple_choice": "Multiple choice",
       "true_false": "True / false",
@@ -8427,6 +8470,7 @@
     }
   },
   "attemptReport": {
+    "leaves": "Left the page",
     "grant": "Give one more attempt",
     "granted": "Extra attempts given to this person: {{count}}",
     "grantError": "The attempt could not be given. Try again.",
@@ -8515,6 +8559,8 @@
     "error": "Could not export the report"
   },
   "assessmentAnalytics": {
+    "topics": "By topic",
+    "noTopics": "The questions of this test have no topics yet.",
     "save": "Save",
     "title": "Assessment analytics",
     "details": "Attempt details",

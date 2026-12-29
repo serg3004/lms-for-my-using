@@ -16,7 +16,8 @@ export function gameState(policy: AssessmentPolicy | null | undefined, questions
 /** May the test be handed in: every question answered (and checked, where answers lock), or the game is lost. */
 export function readyToSubmit(game: Game | null, locked: boolean, questions: readonly { id: string }[], recorded: Record<string, RecordedAssessmentAnswer>, answered: number) {
   if (game?.over) return true;
-  return answered === questions.length && (!locked || questions.every((question) => recorded[question.id]));
+  // Where answers lock, a checked question is done even without an answer: its time may have run out.
+  return locked ? questions.every((question) => recorded[question.id]) : answered === questions.length;
 }
 
 /** What is sent: everything, or only the checked answers of a lost game. */

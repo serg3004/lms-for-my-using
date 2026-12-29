@@ -28,7 +28,7 @@ type StagedFile = ExchangeFile & { newId: string; key: string };
 
 const questionSelect = {
   id: true, type: true, title: true, text: true, imageUrl: true, material: true, order: true,
-  points: true, scoringMode: true, definition: true, correctFeedback: true, incorrectFeedback: true,
+  points: true, scoringMode: true, definition: true, correctFeedback: true, incorrectFeedback: true, topic: true,
   options: {
     where: { deletedAt: null }, orderBy: [{ order: 'asc' }, { id: 'asc' }],
     select: { id: true, text: true, imageUrl: true, material: true, isCorrect: true, order: true },

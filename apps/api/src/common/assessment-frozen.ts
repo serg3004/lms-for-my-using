@@ -8,6 +8,7 @@ export const frozenAssessmentQuestionSchema = z.object({
   points: z.number().int().min(1), scoringMode: scoringModeSchema, definition: questionDefinitionSchema.nullable(),
   correctFeedback: z.string().nullable().optional(),
   incorrectFeedback: z.string().nullable().optional(),
+  topic: z.string().nullable().optional(),
   options: z.array(z.object({ id: z.guid(), text: z.string().nullable(), imageUrl: z.string().nullable(), material: z.string().nullable().optional(), isCorrect: z.boolean(), order: z.number().int() }).strict()),
   assessment: z.object({ id: z.guid(), title: z.string(), passingScore: z.number().int().min(0).max(100), maxAttempts: z.number().int().min(1).nullable() }).strict(),
 }).strict();

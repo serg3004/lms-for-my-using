@@ -136,6 +136,8 @@ a defined type to a legacy option type requires explicitly clearing `definition:
 | `short_answer` | `{type:"short_answer",acceptedAnswers:[string],caseSensitive,whitespace}` | `{type:"short_answer",text:string}` |
 | `image_drop` (PR 539) | `{type:"image_drop",background:material,objects:[{id,text}],zones:[{id,shape:"rect"\|"ellipse",x,y,width,height}],correctPairs:[{zoneId,objectId}]}` | `{type:"image_drop",placements:[{zoneId,objectId}]}` |
 | `card_sort` (PR 539) | `{type:"card_sort",categories:[{id,text}],cards:[{id,text,image?}],correctPlacements:[{cardId,categoryId}]}` | `{type:"card_sort",placements:[{cardId,categoryId}]}` |
+| `hotspot` (stage 28.11) | `{type:"hotspot",background:material,zones:[{id,shape,x,y,width,height,points?}]}` | `{type:"hotspot",point:{x,y}}` |
+| `numeric` (stage 28.11) | `{type:"numeric",answer,tolerance,unit?}` | `{type:"numeric",value}` |
 
 PR 539: `image_drop` and `card_sort` are two more defined types (migration `20261128140000_assessment_image_drop_card_sort`
 adds the enum values and extends the typed-response check). `background` and a card `image` are the stored string of an
@@ -199,6 +201,30 @@ explicit unsupported-question state rather than interpreting a new type as a rad
 starting a timed attempt. Their existing three option-based types continue unchanged. The seven-type
 longread editor/reader integration and immutable question snapshots are described in PR 389 below; PR 388 grades
 against the server's current persisted question, as existing standalone assessments do.
+
+## Test limits, topics and new question types (stage 28.11)
+
+**Question types.** `hotspot` is answered by a place on the picture: `x`, `y` are percentages of it; the answer is right inside
+any of 1–10 zones. The learner projection carries only `background`, never the zones. `numeric` is right within
+`answer ± tolerance` (equal numbers that differ only by floating-point rounding count as equal); the projection carries only
+`unit`. Both are all-or-nothing in every scoring mode. Migration `20261231101100_assessment_tests_stage_28_11`.
+
+**Topic.** A question may carry `topic` (up to 80 characters). Results and the review group answers by topic; a topic with less
+than 70 % right answers is marked weak. `GET /assessments/:assessmentId/analytics` returns `topics: [{name,total,correct}]`,
+weakest first, and the analytics layout accepts the card `topics`.
+
+**Policy** (`assessment.policy`): `questionSeconds` (5–3600) locks answers and asks one question at a time;
+`retakeMistakesOnly` makes a new attempt after a failed one ask only what was answered wrong; `trackPageLeaves` records
+returns to the page.
+
+- `POST /attempts/:id/question` (own running attempt) starts the time of the question on screen and returns `{secondsLeft}`.
+  Opening it again does not give the time back. An answer sent more than 10 seconds after the time ran out is kept as
+  `{questionId, timedOut: true}`: no score, shown as «time ran out».
+- `POST /attempts/:id/page-leave` `{awaySeconds: 0..86400}` adds one leave; `{recorded:false}` when the test does not record
+  them. The attempt report (screen and PDF) shows the count and the time away. Both calls need `assessmentAttemptsCreate`.
+- With `retakeMistakesOnly` the right answers of the last failed attempt that are still right for the current questions are
+  counted again: the start response omits those questions and returns `carriedCount`. If every question would be carried, the
+  whole test is taken again.
 
 ## Assessment folders (PR 524)
 

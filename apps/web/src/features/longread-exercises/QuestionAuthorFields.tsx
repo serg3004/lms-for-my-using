@@ -1,6 +1,8 @@
 import { AssessmentMaterialField } from '../assessment-materials/AssessmentMaterial.js';
 import { CardSortAuthor } from './CardSortQuestion.js';
 import { ImageDropAuthor } from './ImageDropQuestion.js';
+import { HotspotAuthor } from './HotspotQuestion.js';
+import { NumericAuthor } from './NumericQuestion.js';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { QuestionDefinition } from '@lms/shared/assessment-question-types';
@@ -61,6 +63,8 @@ export function QuestionDefinitionFields({ definition: d, onChange: patch }: { d
     </>}
     {d.type === 'image_drop' && <ImageDropAuthor definition={d} onChange={patch} />}
     {d.type === 'card_sort' && <CardSortAuthor definition={d} onChange={patch} />}
+    {d.type === 'hotspot' && <HotspotAuthor definition={d} onChange={patch} />}
+    {d.type === 'numeric' && <NumericAuthor definition={d} onChange={patch} />}
     {d.type === 'ordering' && <>
       <p>{t('longreadExercises.orderingHelp')}</p>
       {d.correctOrder.map((itemId, index) => <div key={itemId} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>

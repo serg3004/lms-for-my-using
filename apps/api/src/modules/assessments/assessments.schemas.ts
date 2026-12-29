@@ -125,6 +125,8 @@ const editorQuestionSchema = z.object({
   options: z.array(editorOptionSchema),
   correctFeedback: richTextSchema(2000).nullable().optional(),
   incorrectFeedback: richTextSchema(2000).nullable().optional(),
+  /** Stage 28.11: what the question checks, in the author's words. */
+  topic: z.string().trim().max(80).nullable().optional(),
 });
 
 export const assessmentEditorContentSchema = z.object({

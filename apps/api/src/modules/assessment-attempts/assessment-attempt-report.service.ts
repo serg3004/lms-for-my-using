@@ -13,6 +13,8 @@ export type AttemptReport = {
     id: string; status: string; passed: boolean; score: number; maxScore: number; percentage: number;
     startedAt: Date; completedAt: Date | null; durationSeconds: number | null;
     correct: number; total: number; passingScore: number; number: number; of: number;
+    /** Stage 28.11: returns to the page during the test; null when the test does not record them. */
+    leaves: { count: number; seconds: number } | null;
   };
   assessment: { id: string; title: string };
   employee: { id: string; name: string; email: string; department: string | null };
@@ -25,6 +27,10 @@ export type AttemptReport = {
   limit: { maxAttempts: number; extraAttempts: number } | null;
   questions: ReportQuestion[];
 };
+
+/** Null when the test does not record leaving the page and nothing was recorded. */
+const pageLeaves = (policy: { trackPageLeaves?: boolean }, attempt: { pageLeaves: number; awaySeconds: number }) =>
+  policy.trackPageLeaves || attempt.pageLeaves ? { count: attempt.pageLeaves, seconds: attempt.awaySeconds } : null;
 
 const fullName = ({ firstName, lastName }: { firstName: string; lastName: string }) => `${lastName} ${firstName}`.trim();
 
@@ -75,7 +81,7 @@ export class AssessmentAttemptReportService {
       where: this.visibleWhere(attemptId, actor),
       select: {
         id: true, assessmentId: true, placementId: true, userId: true, status: true, passed: true, score: true, maxScore: true, percentage: true,
-        startedAt: true, completedAt: true, createdAt: true,
+        startedAt: true, completedAt: true, createdAt: true, pageLeaves: true, awaySeconds: true,
         organization: { select: { name: true } },
         user: { select: { id: true, email: true, firstName: true, lastName: true } },
         assessment: { select: { id: true, title: true, passingScore: true, policy: true, bankSampleSize: true, maxAttempts: true } },
@@ -128,7 +134,7 @@ export class AssessmentAttemptReportService {
         startedAt: attempt.startedAt, completedAt: attempt.completedAt,
         durationSeconds: attempt.completedAt ? Math.max(0, Math.round((attempt.completedAt.getTime() - attempt.startedAt.getTime()) / 1000)) : null,
         correct: questions.filter((question) => question.status === 'correct').length, total: questions.length,
-        passingScore: attempt.assessment.passingScore,
+        passingScore: attempt.assessment.passingScore, leaves: pageLeaves(policy, attempt),
         number: Math.max(1, history.findIndex(({ id }) => id === attempt.id) + 1), of: Math.max(1, history.length),
       },
       assessment: { id: attempt.assessment.id, title: attempt.assessment.title },

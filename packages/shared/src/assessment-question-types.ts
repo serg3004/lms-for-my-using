@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { assessmentMaterialSchema, readAssessmentMaterial } from './longread-media.js';
 
-export const questionTypeSchema = z.enum(['single_choice', 'multiple_choice', 'true_false', 'matching', 'ordering', 'fill_blank', 'short_answer', 'image_drop', 'card_sort']);
+export const questionTypeSchema = z.enum(['single_choice', 'multiple_choice', 'true_false', 'matching', 'ordering', 'fill_blank', 'short_answer', 'image_drop', 'card_sort', 'hotspot', 'numeric']);
 /** PR 540: a survey asks for opinions, so it offers choice and free-text questions only. */
 export const surveyQuestionTypes: readonly QuestionType[] = ['single_choice', 'multiple_choice', 'short_answer'];
 export const scoringModeSchema = z.enum(['all_or_nothing', 'proportional', 'proportional_with_penalty', 'per_option']);
@@ -33,6 +33,9 @@ const dropObject = z.object({ id, text: z.string().trim().max(2000).refine(valid
   .refine((value) => value.text.length > 0 || value.image !== undefined, 'An object needs text or an image');
 const zonePair = z.object({ zoneId: id, objectId: id }).strict();
 const cardPlacement = z.object({ cardId: id, categoryId: id }).strict();
+const click = z.object({ x: percent, y: percent }).strict();
+const number = z.number().finite().min(-1e12).max(1e12);
+const unit = z.string().trim().max(20).refine(validUnicode, 'Use well-formed Unicode without NUL');
 const textPolicy = { caseSensitive: z.boolean(), whitespace: z.enum(['exact', 'trim', 'collapse']) };
 const answerVariants = z.array(text.refine((value) => value.length > 0, 'Answer variant cannot be empty')).max(50);
 const variants = answerVariants.min(1);
@@ -42,6 +45,7 @@ export function normalizeQuestionText(value: string, policy: { caseSensitive: bo
   if (policy.whitespace === 'collapse') normalized = normalized.trim().replace(/\s+/gu, ' ');
   return policy.caseSensitive ? normalized : normalized.toLowerCase();
 }
+const uniqueIds = (items: { id: string }[]) => new Set(items.map((value) => value.id)).size === items.length;
 export const questionDefinitionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('true_false'), correctAnswer: z.boolean() }).strict(),
   z.object({ type: z.literal('matching'), left: z.array(item).min(2).max(50), right: z.array(item).min(2).max(50), correctPairs: z.array(pair).min(2).max(50) }).strict(),
@@ -50,22 +54,24 @@ export const questionDefinitionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('short_answer'), acceptedAnswers: answerVariants, manualReview: z.boolean().optional(), ...textPolicy }).strict(),
   z.object({ type: z.literal('image_drop'), background: imageMaterial, objects: z.array(dropObject).min(1).max(30), zones: z.array(zone).min(1).max(30), correctPairs: z.array(zonePair).min(1).max(30) }).strict(),
   z.object({ type: z.literal('card_sort'), categories: z.array(item).min(2).max(4), cards: z.array(card).min(2).max(50), correctPlacements: z.array(cardPlacement).min(2).max(50) }).strict(),
+  // Stage 28.11: the answer is a tap on the picture; it is right inside any of the zones, which the learner never sees.
+  z.object({ type: z.literal('hotspot'), background: imageMaterial, zones: z.array(zone).min(1).max(10).refine(uniqueIds, 'Zone ids must be unique') }).strict(),
+  z.object({ type: z.literal('numeric'), answer: number, tolerance: z.number().finite().min(0).max(1e12), unit: unit.optional() }).strict(),
 ]).superRefine((definition, ctx) => {
   const issue = () => ctx.addIssue({ code: 'custom', message: 'Definition requires unique ids, a complete bijection/permutation, and distinct nonempty normalized answer variants' });
   const sameSet = (actual: string[], expected: string[]) => actual.length === expected.length && new Set(actual).size === actual.length && actual.every((value) => expected.includes(value));
-  const unique = (items: { id: string }[]) => new Set(items.map((value) => value.id)).size === items.length;
   // PR 539: `right` may hold extra answers that match nothing (distractors); every left item still has exactly one answer.
-  if (definition.type === 'matching' && (!unique(definition.left) || !unique(definition.right) || !sameSet(definition.correctPairs.map((value) => value.leftId), definition.left.map((value) => value.id))
+  if (definition.type === 'matching' && (!uniqueIds(definition.left) || !uniqueIds(definition.right) || !sameSet(definition.correctPairs.map((value) => value.leftId), definition.left.map((value) => value.id))
     || new Set(definition.correctPairs.map((value) => value.rightId)).size !== definition.correctPairs.length || definition.correctPairs.some((value) => !definition.right.some((item) => item.id === value.rightId)))) issue();
   if (definition.type === 'image_drop') {
     const zoneIds = definition.zones.map((value) => value.id);
-    if (!unique(definition.zones) || !unique(definition.objects) || !sameSet(definition.correctPairs.map((value) => value.zoneId), zoneIds)
+    if (!uniqueIds(definition.zones) || !uniqueIds(definition.objects) || !sameSet(definition.correctPairs.map((value) => value.zoneId), zoneIds)
       || definition.correctPairs.some((value) => !definition.objects.some((object) => object.id === value.objectId))) issue();
   }
-  if (definition.type === 'card_sort' && (!unique(definition.categories) || !unique(definition.cards) || !sameSet(definition.correctPlacements.map((value) => value.cardId), definition.cards.map((value) => value.id))
+  if (definition.type === 'card_sort' && (!uniqueIds(definition.categories) || !uniqueIds(definition.cards) || !sameSet(definition.correctPlacements.map((value) => value.cardId), definition.cards.map((value) => value.id))
     || definition.correctPlacements.some((value) => !definition.categories.some((category) => category.id === value.categoryId)))) issue();
-  if (definition.type === 'ordering' && (!unique(definition.items) || !sameSet(definition.correctOrder, definition.items.map((value) => value.id)))) issue();
-  if (definition.type === 'fill_blank' && !unique(definition.blanks)) issue();
+  if (definition.type === 'ordering' && (!uniqueIds(definition.items) || !sameSet(definition.correctOrder, definition.items.map((value) => value.id)))) issue();
+  if (definition.type === 'fill_blank' && !uniqueIds(definition.blanks)) issue();
   if (definition.type === 'fill_blank' || definition.type === 'short_answer') {
     if (definition.type === 'short_answer' && !definition.manualReview && !definition.acceptedAnswers.length) issue();
     const groups = definition.type === 'fill_blank' ? definition.blanks.map((blank) => blank.acceptedAnswers) : [definition.acceptedAnswers];
@@ -84,6 +90,8 @@ export const questionResponseSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('short_answer'), text }).strict(),
   z.object({ type: z.literal('image_drop'), placements: z.array(zonePair).min(1).max(30) }).strict(),
   z.object({ type: z.literal('card_sort'), placements: z.array(cardPlacement).min(2).max(50) }).strict(),
+  z.object({ type: z.literal('hotspot'), point: click }).strict(),
+  z.object({ type: z.literal('numeric'), value: number }).strict(),
 ]);
 export type QuestionResponse = z.infer<typeof questionResponseSchema>;
 export type PublicQuestionDefinition =
@@ -93,14 +101,18 @@ export type PublicQuestionDefinition =
   | { type: 'fill_blank'; blanks: { id: string }[]; caseSensitive: boolean; whitespace: 'exact' | 'trim' | 'collapse' }
   | { type: 'short_answer'; manualReview?: boolean; caseSensitive: boolean; whitespace: 'exact' | 'trim' | 'collapse' }
   | { type: 'image_drop'; background: string; objects: { id: string; text: string; image?: string }[]; zones: { id: string; shape: 'rect' | 'ellipse' | 'polygon'; x: number; y: number; width: number; height: number; points?: { x: number; y: number }[] }[] }
-  | { type: 'card_sort'; categories: { id: string; text: string }[]; cards: { id: string; text: string; image?: string }[] };
+  | { type: 'card_sort'; categories: { id: string; text: string }[]; cards: { id: string; text: string; image?: string }[] }
+  | { type: 'hotspot'; background: string }
+  | { type: 'numeric'; unit?: string };
 
 export const assessmentAnswerSchema = z.object({
   questionId: z.guid(),
   selectedOptionId: z.guid().optional(),
   selectedOptionIds: z.array(z.guid()).min(1).optional(),
   response: questionResponseSchema.optional(),
-}).strict().refine((value) => [value.selectedOptionId, value.selectedOptionIds, value.response].filter((field) => field !== undefined).length === 1, { message: 'Answer requires exactly one format' });
+  /** Stage 28.11: the time of this question ran out, so it has no answer and counts as wrong. */
+  timedOut: z.literal(true).optional(),
+}).strict().refine((value) => [value.selectedOptionId, value.selectedOptionIds, value.response, value.timedOut].filter((field) => field !== undefined).length === 1, { message: 'Answer requires exactly one format' });
 export type AssessmentAnswer = z.infer<typeof assessmentAnswerSchema>;
 
 export const draftAssessmentAnswerSchema = z.union([
@@ -124,6 +136,8 @@ export const publicQuestionDefinitionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('short_answer'), manualReview: z.boolean().optional(), ...textPolicy }).strict(),
   z.object({ type: z.literal('image_drop'), background: imageMaterial, objects: z.array(dropObject), zones: z.array(zone) }).strict(),
   z.object({ type: z.literal('card_sort'), categories: z.array(item), cards: z.array(card) }).strict(),
+  z.object({ type: z.literal('hotspot'), background: imageMaterial }).strict(),
+  z.object({ type: z.literal('numeric'), unit: unit.optional() }).strict(),
 ]);
 
 /** Explicit allowlist: no answer key can enter the learner's quiz projection. */
@@ -139,5 +153,7 @@ export function projectQuestionDefinition(
     case 'short_answer': return { type: definition.type, ...(definition.manualReview ? { manualReview: true } : {}), caseSensitive: definition.caseSensitive, whitespace: definition.whitespace };
     case 'image_drop': return { type: definition.type, background: definition.background, objects: arrange(definition.objects, 'objects'), zones: definition.zones };
     case 'card_sort': return { type: definition.type, categories: definition.categories, cards: arrange(definition.cards, 'cards') };
+    case 'hotspot': return { type: definition.type, background: definition.background };
+    case 'numeric': return { type: definition.type, ...(definition.unit ? { unit: definition.unit } : {}) };
   }
 }

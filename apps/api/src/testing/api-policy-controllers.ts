@@ -1,5 +1,6 @@
 import { AssignmentRulesController } from '../modules/assignment-rules/assignment-rules.controller.js';
 import { AiController } from '../modules/ai/ai.controller.js';
+import { AssessmentAttemptWatchController } from '../modules/assessment-attempts/assessment-attempt-watch.controller.js';
 import { AssessmentAttemptsController } from '../modules/assessment-attempts/assessment-attempts.controller.js';
 import { AssessmentQuestionsController } from '../modules/assessment-questions/assessment-questions.controller.js';
 import { AssessmentFoldersController } from '../modules/assessments/assessment-folders.controller.js';
@@ -85,6 +86,7 @@ export type ControllerEntry = { file: string; Controller: ControllerClass };
 export type EndpointHandler = (...args: never[]) => unknown;
 
 export const controllerEntries: ControllerEntry[] = [
+  { file: 'assessment-attempts/assessment-attempt-watch.controller.ts', Controller: AssessmentAttemptWatchController },
   { file: 'assessment-attempts/assessment-attempts.controller.ts', Controller: AssessmentAttemptsController },
   { file: 'assessment-questions/assessment-questions.controller.ts', Controller: AssessmentQuestionsController },
   { file: 'assessments/assessment-feedback-templates.controller.ts', Controller: AssessmentFeedbackTemplatesController },
