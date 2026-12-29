@@ -32,7 +32,7 @@ import { isNoteRequired, parseNoteAnswers } from './checklist-item-note.js';
 import { isNumberItem, withNumberAnswer } from './checklist-number-answer.js';
 import { assertSigned, clearSignature, presentSignature, saveSignature, SIGNATURE_SELECT } from './checklist-signature.js';
 import { ITEM_ANSWER_SELECT, itemCopyData } from './checklist-item-fields.js';
-import { createFailedItemTasks } from './checklist-task-rules.js';
+import { afterCheck } from './checklist-remediation.js';
 import { assertTaskAssignee, TASK_SELECT, taskSettings } from './checklist-task-settings.js';
 import type { ChecklistRuntime, ChecklistSnapshotItem, ChecklistSnapshotItemGroup, ChecklistSnapshotItemScale } from './checklist-runtime-types.js';
 import { GUEST_USER_EMAIL } from './checklist-public-access.js';
@@ -2828,7 +2828,7 @@ export class ChecklistsService {
       showNumbering?: boolean;
       showPointsToLearner?: boolean;
       signatureRequired?: boolean;
-      taskOnFail?: boolean; taskDueDays?: number; taskAssigneeId?: string | null;
+      taskOnFail?: boolean; taskDueDays?: number; taskAssigneeId?: string | null; remedialLongreadId?: string | null; remedialDueDays?: number; remedialRecheck?: boolean;
       itemGroups?: ChecklistSnapshotItemGroup[];
     },
     items: ChecklistSnapshotItem[],
@@ -3204,7 +3204,7 @@ export class ChecklistsService {
 
     await assertSigned(this.prisma, instanceId, organizationId, checklist.signatureRequired);
     const updated = await this.recomputeInstance(instanceId, organizationId, { finish: true });
-    await createFailedItemTasks(this.prisma, organizationId, instanceId, requesterId);
+    await this.prisma.$transaction((tx) => afterCheck(tx, organizationId, instanceId, requesterId));
     await this.auditLog.record({
       organizationId,
       actorId: requesterId,

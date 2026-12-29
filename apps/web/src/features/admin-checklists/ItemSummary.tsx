@@ -15,6 +15,7 @@ function limits(item: ChecklistItemSummary, t: TFunction) {
 
 function partsOf(item: ChecklistItemSummary, options: NoteAnswerOption[], t: TFunction) {
   const parts: string[] = [];
+  if (item.remedialLongreadId) parts.push(t('remediation.itemChip', 'Own lesson for a mistake'));
   if (item.descriptionEnabled) parts.push(t('admin.checklists.itemDetails.summaryDescription', 'Description'));
   if (item.noteRule === 'always') parts.push(t('admin.checklists.itemDetails.summaryAlways', 'Explanation: always'));
   if (item.noteRule === 'on_answers') {

@@ -24,7 +24,7 @@ function mount(onSave = vi.fn(async () => undefined), extra: Partial<ChecklistIt
 }
 const click = (element: Element) => act(() => { (element as HTMLElement).click(); });
 const select = (value: string) => act(() => {
-  const field = [...document.querySelectorAll('select')].at(-1)!; // the explanation rule; the first one is how the criterion is answered
+  const field = [...document.querySelectorAll('select')].find((element) => element.querySelector('option[value="on_answers"]'))!; // the explanation rule, among the other choices of the dialog
   Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')!.set!.call(field, value);
   field.dispatchEvent(new Event('change', { bubbles: true }));
 });

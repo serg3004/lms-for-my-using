@@ -236,7 +236,7 @@ export const importLongreadFile = (file: File) => {
 export const redeemLongreadExchangeCode = (code: string) =>
   apiRequest<{ id: string; title: string }>('/longreads/exchange/redeem', { method: 'POST', body: JSON.stringify({ code }) }, UPLOAD_TIMEOUT_MS);
 
-export type LongreadAssignmentSource = 'manual' | 'rule' | 'catalog';
+export type LongreadAssignmentSource = 'manual' | 'rule' | 'catalog' | 'remedial';
 export type LongreadRuleTarget = 'department' | 'group' | 'role';
 export type LongreadRuleInput = { target: LongreadRuleTarget; targetId: string; dueDays: number };
 export type LongreadCatalogSettings = {

@@ -11,10 +11,11 @@ import { NOTE_ANSWER_UNCHECKED } from '../../app/checklistItemNote.js';
 import { CHECK_ROW } from '../../shared/checkField.js';
 import { answerDraft, answerPatch, ItemAnswerSettings, limitsReversed } from './ItemAnswerSettings.js';
 import { ItemExplanationSettings, noteDraft, noteIncomplete, notePatch, type NoteAnswerOption } from './ItemExplanationSettings.js';
+import { ItemLesson } from '../remediation/ItemLesson.js';
 
 export type { NoteAnswerOption };
 
-type Patch = Pick<ChecklistItemSummary, 'description' | 'descriptionEnabled' | 'noteRule' | 'noteAnswers' | 'noteRequired' | 'noteQuestion' | 'answerKind' | 'numberMin' | 'numberMax' | 'unit'>;
+type Patch = Pick<ChecklistItemSummary, 'description' | 'descriptionEnabled' | 'noteRule' | 'noteAnswers' | 'noteRequired' | 'noteQuestion' | 'answerKind' | 'numberMin' | 'numberMax' | 'unit' | 'remedialLongreadId'>;
 
 export function noteAnswerOptions(levels: { value: number; label: string }[] | null, t: TFunction): NoteAnswerOption[] {
   if (levels && levels.length > 0) return levels.map((level) => ({ value: String(level.value), label: level.label }));
@@ -39,6 +40,7 @@ export function ItemDetailsDialog({ item, options, open, onClose, onSave, applyC
   const [description, setDescription] = useState(item.description ?? '');
   const [note, setNote] = useState(() => noteDraft(item));
   const [answer, setAnswer] = useState(() => answerDraft(item));
+  const [lesson, setLesson] = useState(item.remedialLongreadId ?? null);
   // A measured number has one outcome that may ask for words: it is outside its limits (stored as "not ticked").
   const noteOptions = answer.kind === 'number' ? [{ value: NOTE_ANSWER_UNCHECKED, label: t('checklists.answerKind.outside') }] : options;
   const [saving, setSaving] = useState(false);
@@ -52,6 +54,7 @@ export function ItemDetailsDialog({ item, options, open, onClose, onSave, applyC
     description: description.trim() === '' ? null : description.trim(),
     ...notePatch(note, noteOptions, item),
     ...answerPatch(answer, item),
+    ...(lesson === (item.remedialLongreadId ?? null) ? {} : { remedialLongreadId: lesson }),
   });
 
   async function save() {
@@ -96,6 +99,7 @@ export function ItemDetailsDialog({ item, options, open, onClose, onSave, applyC
         <RichDescriptionEditor label={t('admin.checklists.itemDetails.descriptionLabel', 'What to check and how to assess it')} value={description} onChange={setDescription} />
       )}
       <ItemExplanationSettings draft={note} options={noteOptions} onChange={setNote} t={t} />
+      <ItemLesson value={lesson} onChange={setLesson} />
       {onApplyAll && applyCount > 0 && (
         <div style={{ margin: '12px 0' }}>
           <Button disabled={saving || needAnswer} onClick={() => setConfirmApply(true)} type="button" variant="secondary">

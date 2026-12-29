@@ -2,6 +2,8 @@ import type { EffectiveAssessmentResult } from '@lms/shared/assessment-policy';
 import { ConflictException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
+import { openTestRemediations } from './remediation.js';
+
 export function buildAttemptResultNotification(assessmentTitle: string, assessmentId: string, passed: boolean, percentage: number) {
   return { type: passed ? 'assessment_passed' : 'assessment_failed', data: { assessmentTitle, percentage }, link: `/learn/assessments/${assessmentId}` };
 }
@@ -46,5 +48,6 @@ export async function publishAssessmentResult(tx: Prisma.TransactionClient,
     if (data.longreadRevisionId && data.countsTowardResults !== false) notification.link = `/learn/attempts/${attemptId}`;
     if (reviewLink) notification.link = reviewLink;
     await tx.notification.create({ data: { organizationId: data.organizationId, userId: data.userId, ...notification } });
+    await openTestRemediations(tx, data, attemptId, passed);
   }
 }

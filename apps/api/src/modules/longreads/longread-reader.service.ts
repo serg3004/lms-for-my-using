@@ -5,8 +5,9 @@ import { certifyReading } from '../../common/longread-certificate.js';
 import { raisedSnapshot } from '../../common/attempt-grants.js';
 import { completionState, completionView, chapterAccessible } from './longread-completion.js';
 import { captureExerciseQuestions, publicExerciseQuestion } from './longread-exercise-snapshot.js';
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, Optional, UnprocessableEntityException } from '@nestjs/common';
 import { isLearnerOnly, isOrgWideGrant, type CurrentUser } from '../auth/public.js';
+import { RemediationRecheckService } from '../checklists/public.js';
 import { LearningTargetResolverService } from '../learning-targets/public.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { countOutcome, longreadEvents } from '../../common/observability/metrics.js';
@@ -26,7 +27,7 @@ const lessonOf = (place: ReadPlace) => (typeof place === 'string' ? place : 'les
 
 @Injectable()
 export class LongreadReaderService {
-  constructor(private readonly prisma: PrismaService, private readonly versions: LongreadVersionsService, private readonly drafts: LongreadsService, private readonly learningTargets: LearningTargetResolverService = new LearningTargetResolverService(prisma)) {}
+  constructor(private readonly prisma: PrismaService, private readonly versions: LongreadVersionsService, private readonly drafts: LongreadsService, private readonly learningTargets: LearningTargetResolverService = new LearningTargetResolverService(prisma), @Optional() private readonly rechecks?: RemediationRecheckService) {}
 
   /**
    * Who may read: in a course, the person the course is open to; on its own, the person it was given to or who opened its link. Everyone else
@@ -79,7 +80,15 @@ export class LongreadReaderService {
     return countOutcome(longreadEvents, 'chapter_completed', () => this.visit(lessonId, actor, { ...input, action: input.blockId ? 'continue' : 'complete' }));
   }
 
-  private async visit(place: ReadPlace, actor: ReaderActor, input: { chapter?: string; language?: LongreadLanguage; version?: number; headingIndex?: number | null; scrollFraction?: number; mode?: 'navigate' | 'bookmark'; action?: 'continue' | 'complete'; blockId?: string; offline?: LongreadPositionInput['offline'] }) {
+  private async visit(...[place, actor, input]: Parameters<LongreadReaderService['record']>) {
+    const view = await this.record(place, actor, input);
+    // Plan 28.11 (1): a lesson given after a mistake has been read, so the repeat can be offered.
+    const longreadId = standaloneOf(place);
+    if (longreadId && view.completion.completed) await this.rechecks?.onRead(actor.organizationId, actor.id, longreadId);
+    return view;
+  }
+
+  private async record(place: ReadPlace, actor: ReaderActor, input: { chapter?: string; language?: LongreadLanguage; version?: number; headingIndex?: number | null; scrollFraction?: number; mode?: 'navigate' | 'bookmark'; action?: 'continue' | 'complete'; blockId?: string; offline?: LongreadPositionInput['offline'] }) {
     const snapshot = await raisedSnapshot(this.prisma, actor, await this.snapshot(place, actor));
     const { translations, ...settings } = snapshot.settings;
     const requested = input.language ?? longreadLanguageSchema.safeParse(actor.locale).data ?? translations?.primary;

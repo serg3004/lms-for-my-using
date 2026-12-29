@@ -2,6 +2,7 @@ import type { AssessmentPolicy } from '@lms/shared/assessment-policy';
 import type { QuestionDefinition, QuestionScoringMode, QuestionType } from '@lms/shared/assessment-question-types';
 import type { AssessmentSummary } from '../../shared/api/types.js';
 import type { ValidAssessmentForm } from './model.js';
+import type { TestRemedial } from '../../features/remediation/remedial.js';
 
 export type EditorOption = {
   id: string;
@@ -34,11 +35,12 @@ export type EditorSettings = Omit<ValidAssessmentForm, 'slug' | 'status' | 'time
   material?: string | null;
   policy?: AssessmentPolicy;
   presentation?: NonNullable<AssessmentSummary['presentation']>;
+  remedial?: TestRemedial | null;
 };
 
 export type EditorContent = { settings: EditorSettings; questions: EditorQuestion[] };
 export type EditorDocument = {
-  assessment: AssessmentSummary & { randomizeOrder: boolean };
+  assessment: AssessmentSummary & { randomizeOrder: boolean; remedial?: TestRemedial | null; isLongreadExercise?: boolean };
   questions: EditorQuestion[];
   draft: EditorContent | null;
   hasAttempts?: boolean;

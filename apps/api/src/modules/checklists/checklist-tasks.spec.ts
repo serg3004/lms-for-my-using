@@ -81,7 +81,7 @@ describe('tasks of a finished check', () => {
   });
 
   it('keeps the settings of a sheet and checks the chosen person', async () => {
-    expect(taskSettings({})).toEqual({ taskOnFail: false, taskDueDays: 3, taskAssigneeId: null });
+    expect(taskSettings({})).toEqual({ taskOnFail: false, taskDueDays: 3, taskAssigneeId: null, remedialLongreadId: null, remedialDueDays: 7, remedialRecheck: true });
     const prisma = (found: unknown) => ({ user: { findFirst: jest.fn(async () => found) } }) as unknown as PrismaService;
     await expect(assertTaskAssignee(prisma(null), 'o', 'u')).rejects.toThrow(BadRequestException);
     await expect(assertTaskAssignee(prisma({ id: 'u' }), 'o', 'u')).resolves.toBeUndefined();

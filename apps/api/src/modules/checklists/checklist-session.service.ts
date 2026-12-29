@@ -39,7 +39,7 @@ import { exportSessionReportPdf } from './checklist-session-report-pdf-export.js
 import { freezeReportSettings, loadEffectiveSettings, readFrozenReportSettings } from './checklist-settings-overrides.js';
 import { notifySessionChange } from './checklist-session-notifications.js';
 import { assertSessionSigned, reportSignature, SIGNATURE_SELECT } from './checklist-signature.js';
-import { createFailedItemTasks } from './checklist-task-rules.js';
+import { afterCheck } from './checklist-remediation.js';
 import { ACTIVE_ASSIGNMENT_CONFLICT_MESSAGE, ChecklistsService } from './checklists.service.js';
 import type {
   BulkCreateChecklistSessionInput,
@@ -1145,7 +1145,7 @@ export class ChecklistSessionService {
 
       await tx.checklistSessionEvent.create({ data: { organizationId, sessionId, eventType: event, actorUserId: actorId } });
 
-      if (action === 'complete') await Promise.all([notifySessionChange(tx, session, 'checklist_session_completed'), createFailedItemTasks(tx, organizationId, session.instanceId, actorId)]);
+      if (action === 'complete') await Promise.all([notifySessionChange(tx, session, 'checklist_session_completed'), afterCheck(tx, organizationId, session.instanceId, actorId)]);
 
       const presented = present(await tx.checklistSession.findUniqueOrThrow({ where: { id: sessionId } }));
       await this.recordIdempotentResponse(tx, organizationId, idempotencyScope, idempotencyKey, presented);

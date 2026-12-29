@@ -562,6 +562,7 @@ model Organization {
   longreadSavedBlocks   LongreadSavedBlock[]
   checklistTasks ChecklistTask[]
   checklistSchedules ChecklistSchedule[]
+  remediations Remediation[]
 
   @@index([accountId])
   @@map("organizations")
@@ -1461,6 +1462,7 @@ model Progress {
 
 model Assessment {
   presentation Json?
+  remedial Json?
   id                             String               @id @default(uuid()) @db.Uuid
   organizationId                 String               @map("organization_id") @db.Uuid
   courseId                       String?              @map("course_id") @db.Uuid
@@ -1920,6 +1922,9 @@ model Checklist {
   taskOnFail                   Boolean                       @default(false) @map("task_on_fail")
   taskDueDays                  Int                           @default(3) @map("task_due_days")
   taskAssigneeId               String?                       @map("task_assignee_id") @db.Uuid
+  remedialLongreadId String? @map("remedial_longread_id") @db.Uuid
+  remedialDueDays Int @default(7) @map("remedial_due_days")
+  remedialRecheck Boolean @default(true) @map("remedial_recheck")
   schedule       ChecklistSchedule?
   // PR 405: configurable "Feedback" section (optional root title, sections, text/choice fields). Null =
   // the built-in three fields (strengths, development areas, next steps). Frozen into the instance
@@ -2094,6 +2099,7 @@ model ChecklistItem {
   unit               String?
   /// Plan 28.11 (9): a follow-up question; when set it names the explanation field opened by `noteRule`.
   noteQuestion       String?               @map("note_question")
+  remedialLongreadId String?               @map("remedial_longread_id") @db.Uuid
   createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz
   updatedAt          DateTime              @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt          DateTime?             @map("deleted_at") @db.Timestamptz
@@ -3010,6 +3016,7 @@ enum LongreadAssignmentSource {
   manual
   rule
   catalog
+  remedial
 }
 
 enum LongreadRuleTarget {
@@ -4143,4 +4150,25 @@ model LessonQuestion {
   @@index([organizationId, courseId, answeredAt])
   @@index([lessonId, userId])
   @@map("lesson_questions")
+}
+
+/// Plan 28.11 (1): a lesson given after a mistake in a test or a check, and the repeat that follows it.
+model Remediation {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  longreadId     String       @map("longread_id") @db.Uuid
+  assessmentId   String?      @map("assessment_id") @db.Uuid
+  checklistId    String?      @map("checklist_id") @db.Uuid
+  /// The attempt or the check in which the mistake was made.
+  sourceId       String       @map("source_id") @db.Uuid
+  recheck        Boolean      @default(true)
+  readAt         DateTime?    @map("read_at") @db.Timestamptz
+  recheckedAt    DateTime?    @map("rechecked_at") @db.Timestamptz
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceId, longreadId])
+  @@index([organizationId, userId, longreadId, readAt])
+  @@map("remediations")
 }

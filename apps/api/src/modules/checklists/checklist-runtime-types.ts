@@ -73,6 +73,7 @@ export type ChecklistRuntime = {
   showPointsToLearner?: boolean;
   signatureRequired?: boolean;
   taskOnFail?: boolean; taskDueDays?: number; taskAssigneeId?: string | null; // plan 28.11 (6)
+  remedialLongreadId?: string | null; remedialDueDays?: number; remedialRecheck?: boolean; // plan 28.11 (1)
   itemGroups?: ChecklistSnapshotItemGroup[];
   items: ChecklistSnapshotItem[];
 };

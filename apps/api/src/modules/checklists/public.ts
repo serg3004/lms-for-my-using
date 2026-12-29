@@ -11,3 +11,5 @@ export { PdfFontBook } from './checklist-report-pdf-fonts.js';
 
 // Stage 28.6: the check map shows a viewer only the sheets the checklist analytics shows them.
 export { ChecklistSheetAnalytics } from './checklist-sheet-analytics.js';
+export { ChecklistsModule } from './checklists.module.js';
+export { RemediationRecheckService } from './remediation-recheck.service.js';

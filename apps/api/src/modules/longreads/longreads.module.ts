@@ -41,9 +41,10 @@ import { LongreadScheduleController } from './longread-schedule.controller.js';
 import { LongreadScheduleScheduler } from './longread-schedule.scheduler.js';
 import { LongreadScheduleService } from './longread-schedule.service.js';
 import { ObjectAccessModule } from '../object-access/public.js';
+import { ChecklistsModule } from '../checklists/public.js';
 
 @Module({
-  imports: [ObjectAccessModule, AuthModule, BackgroundJobsModule, CourseMaterialsModule, UploadModule],
+  imports: [ObjectAccessModule, AuthModule, BackgroundJobsModule, ChecklistsModule, CourseMaterialsModule, UploadModule],
   controllers: [LongreadOverviewController, LongreadInteractionsController, LongreadReactionsController, LongreadCommentsController, LongreadSavedBlocksController, LongreadScheduleController, LongreadsController, LongreadAssignmentsController, LongreadAccessController, LongreadEntityController, LongreadExchangeController, LongreadEntityFilesController, LongreadFilesController],
   providers: [LongreadOverviewService, LongreadInteractionsService, LongreadReactionsService, LongreadCommentsService, LongreadSavedBlocksService, LongreadScheduleService, LongreadScheduleScheduler, LongreadAccessService, LongreadAnalyticsService, LongreadAssignmentsService, LongreadEntityService, LongreadTemplatesService, LongreadExchangeService, LongreadExercisesService, LongreadQuestionBankService, LongreadFilesService, LongreadPicturesService, LongreadsService, LongreadVersionsService, LongreadReaderService, LongreadMarksService, LongreadProgressService],
   exports: [LongreadsService],

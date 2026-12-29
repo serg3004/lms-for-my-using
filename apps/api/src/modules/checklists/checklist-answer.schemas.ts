@@ -8,6 +8,7 @@ export const itemAnswerShape = {
   numberMax: z.number().min(-1_000_000).max(1_000_000).nullable(),
   unit: z.string().trim().max(20).nullable(),
   noteQuestion: z.string().trim().max(300).nullable(),
+  remedialLongreadId: z.guid().nullable(),
 };
 
 export const numberLimitsInOrder = (input: { numberMin?: number | null; numberMax?: number | null }) =>
@@ -32,4 +33,8 @@ export const taskSettingsShape = {
   taskOnFail: z.boolean(),
   taskDueDays: z.number().int().min(1).max(365),
   taskAssigneeId: z.guid().nullable(),
+  // Plan 28.11 (1): the lesson given when a criterion without its own lesson did not pass.
+  remedialLongreadId: z.guid().nullable(),
+  remedialDueDays: z.number().int().min(1).max(365),
+  remedialRecheck: z.boolean(),
 };
