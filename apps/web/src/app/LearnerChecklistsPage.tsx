@@ -13,8 +13,8 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { ApiClientError } from '../shared/apiClient.js';
 import { CHECKLIST_PHOTO_ACCEPT, checklistPhotoErrorMessage, checklistPhotoHint, validateChecklistPhoto } from '../shared/checklistPhoto.js';
-import { listChecklistsTransferredFromMe, listFreeChecklists, listMyChecklistInstances, startFreeChecklist } from '../shared/api/checklists.js';
-import { signedInTakingApi } from './signedInTakingApi.js';
+import { listChecklistsTransferredFromMe, listFreeChecklists, startFreeChecklist } from '../shared/api/checklists.js';
+import { signedInTakingApi } from './signedInTakingApi.js'; import { readMyInstances } from '../shared/offline/checklistOffline.js';
 import type { ChecklistVoiceNote } from '../shared/api/checklists.js';
 import { ChecklistVoiceNotes } from './ChecklistVoiceNotes.js';
 import { useVoiceSettings, type ChecklistVoiceApi } from './checklistVoice.js';
@@ -84,7 +84,7 @@ export function LearnerChecklistsPage({ linkedSessionId, onLinkedSessionBack, op
   const { state: loadState, refresh } = useAsyncData<LearnerChecklistsData>(
     async () => {
       // PR 477: the "Handed over" list is a convenience; the page works without it.
-      const [instances, free, transferred] = await Promise.all([listMyChecklistInstances(), listFreeChecklists().catch(() => null), listChecklistsTransferredFromMe().catch(() => [])]);
+      const [instances, free, transferred] = await Promise.all([readMyInstances(), listFreeChecklists().catch(() => null), listChecklistsTransferredFromMe().catch(() => [])]);
       return { instances, free, transferred };
     },
     [t],

@@ -6386,6 +6386,14 @@
     "submittedBy": "Submitted by {{label}} (link or QR)"
   },
   "checklists": {
+    "offline": {
+      "waiting": "Answers are kept on the device and wait for the network: {{count}}. They will be sent by themselves.",
+      "sendNow": "Send now",
+      "rejected": "The server did not accept some answers: {{message}}",
+      "ok": "Got it",
+      "finishLater": "No network: the answers are kept on the device. The check can be finished once they are sent.",
+      "notKept": "No network, and this check is not kept on the device yet. Try again when the connection is back."
+    },
     "schedule": {
       "title": "Repeat on a schedule",
       "hint": "The check assigns itself to the chosen people on the chosen days. It is saved at once, apart from the settings of the sheet.",

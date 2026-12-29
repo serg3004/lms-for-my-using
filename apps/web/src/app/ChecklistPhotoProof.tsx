@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import type { TFunction } from 'i18next';
-import { getChecklistItemPhotoBlob } from '../shared/api/checklists.js';
+import { photoBlob } from '../shared/offline/checklistOffline.js';
 import { Button, Dialog } from '../shared/ui.js';
 import { useProtectedImage } from '../shared/useProtectedImage.js';
 
@@ -23,7 +23,7 @@ type Props = {
 export function ChecklistPhotoProof({ instanceId, itemId, fileName, canChange, onReplace, onRemove, t }: Props) {
   const [open, setOpen] = useState(false);
   const titleId = useId();
-  const image = useProtectedImage(open ? () => getChecklistItemPhotoBlob(instanceId, itemId) : null, open ? `${instanceId}:${itemId}:${fileName}` : null);
+  const image = useProtectedImage(open ? () => photoBlob(instanceId, itemId) : null, open ? `${instanceId}:${itemId}:${fileName}` : null);
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
       <span aria-hidden="true" style={{ color: 'var(--color-success, #16a34a)', fontWeight: 700 }}>✓</span>

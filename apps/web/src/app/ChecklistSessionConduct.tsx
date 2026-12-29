@@ -11,7 +11,7 @@ import type { TFunction } from 'i18next';
 import { ApiClientError } from '../shared/apiClient.js';
 import { uploadChecklistItemPhotoWithProgress } from '../shared/apiClient.js';
 import { CHECKLIST_PHOTO_ACCEPT, checklistPhotoErrorMessage, checklistPhotoHint, validateChecklistPhoto } from '../shared/checklistPhoto.js';
-import { clearChecklistItemAnswer, getChecklistInstance, removeChecklistItemPhoto, skipChecklistItem, submitChecklistItemResult } from '../shared/api/checklists.js';
+import { answerItem, attachPhoto, clearAnswer, readInstance, removePhoto as removeItemPhoto, requireSynced, skipItem } from '../shared/offline/checklistOffline.js';
 import { conductVoiceApi } from './conductVoiceApi.js';
 import { ConductSignature, needsSignature } from './ConductSignature.js';
 import type { ChecklistVoiceNote, ChecklistVoiceSettings } from '../shared/api/checklists.js';
@@ -179,7 +179,7 @@ export function canCompleteSession(status: string, allowFinishIncomplete: boolea
 
 export async function fetchConductData(sessionId: string): Promise<ConductData> {
   const session = await getConductChecklistSession(sessionId);
-  const instance = await getChecklistInstance(session.instanceId);
+  const instance = await readInstance(session.instanceId);
   return { session, instance };
 }
 
@@ -287,7 +287,7 @@ export function ConductScreen({
   async function transition(action: 'start' | 'pause' | 'resume' | 'complete') {
     const idempotencyKey = crypto.randomUUID();
     await runMutation(
-      async () => {
+      async () => { if (action === 'complete') await requireSynced(session.instanceId);
         // Stage 27.18: where the place is required, it is taken BEFORE the check is sent and a refusal stops the sending.
         if (action === 'complete' && session.locationCapturePolicy === 'required') {
           const outcome = await captureLocationBestEffort(session.id, 'end', session.locationCapturePolicy);
@@ -767,7 +767,7 @@ function CriterionCard({
   function clear() {
     setHeldAnswer(null);
     setCleared(true);
-    void run(() => clearChecklistItemAnswer(instanceId, item.id));
+    void run(() => clearAnswer(instanceId, item.id));
   }
   function choose(input: { checked?: boolean; scaleLevel?: number }) {
     setCleared(false);
@@ -776,7 +776,7 @@ function CriterionCard({
       return;
     }
     setHeldAnswer(null);
-    void run(() => submitChecklistItemResult(instanceId, item.id, comment !== (result?.comment ?? '') ? { ...input, comment } : input));
+    void run(() => answerItem(instanceId, item.id, comment !== (result?.comment ?? '') ? { ...input, comment } : input));
   }
 
   return (
@@ -821,7 +821,7 @@ function CriterionCard({
           onClick={() => {
             const held = heldAnswer;
             setHeldAnswer(null);
-            void run(() => submitChecklistItemResult(instanceId, item.id, held ? { ...held, comment } : { comment }));
+            void run(() => answerItem(instanceId, item.id, held ? { ...held, comment } : { comment }));
           }}
           style={{ marginTop: 6, minHeight: 44 }}
         >
@@ -852,7 +852,7 @@ function CriterionCard({
           size="sm"
           variant="ghost"
           disabled={!canAct}
-          onClick={() => void run(() => skipChecklistItem(instanceId, item.id, {}))}
+          onClick={() => void run(() => skipItem(instanceId, item.id, {}))}
           style={{ marginTop: 10, minHeight: 44 }}
         >
           {t('checklistSessions.conduct.skip', 'Skip')}
@@ -910,7 +910,7 @@ function PhotoAttachment({
     setProgress(0);
     onUploadingChange(true);
     try {
-      const updated = (await uploadChecklistItemPhotoWithProgress(instanceId, item.id, file, setProgress)) as ChecklistInstanceSummary;
+      const updated = await attachPhoto(instanceId, item.id, file, () => uploadChecklistItemPhotoWithProgress(instanceId, item.id, file, setProgress));
       onUploaded(updated);
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 409) onConflict();
@@ -927,7 +927,7 @@ function PhotoAttachment({
   async function removePhoto() {
     onUploadingChange(true);
     try {
-      onUploaded(await removeChecklistItemPhoto(instanceId, item.id));
+      onUploaded(await removeItemPhoto(instanceId, item.id));
     } catch (err) {
       onError(err instanceof ApiClientError ? err.message : t('checklists.photoRemoveError', 'Unable to remove this photo.'));
     } finally {
