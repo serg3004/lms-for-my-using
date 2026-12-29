@@ -1250,3 +1250,7 @@ Apply before deploying the API, in this order: `20261231100000_attempt_grants` (
 ### 20261231100600_longread_reactions (stage 28.11)
 
 Apply `20261231100600_longread_reactions` before deploying the API. It creates the empty table `longread_reactions` (one emoji per person under a «Реакция» block, removed with the longread or the account); no existing row is touched. On application rollback keep the table: the previous API ignores it.
+
+### 20261231100700_longread_block_comments (stage 28.11)
+
+Apply `20261231100700_longread_block_comments` before deploying the API. It creates the empty table `longread_block_comments` (colleagues' comments on blocks of a longread draft, removed with the longread, the organization or the author's account); no existing row is touched. On application rollback keep the table: the previous API ignores it.

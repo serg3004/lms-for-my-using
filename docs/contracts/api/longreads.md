@@ -884,6 +884,11 @@ are unchanged.
 - A `reaction` block holds a question of up to 300 characters and two to six emoji. `GET /longreads/:id/reactions` and `/lessons/:lessonId/longread/reactions` return, for every reaction block of the published version, the counts per emoji and the caller's own emoji, separately for each place (a course or reading on its own).
 - `PUT /longreads/:id/reactions/:blockId` and the lesson variant take `{ "emoji": "👍" }` or `{ "emoji": null }`: one emoji per person per block. An emoji the block does not offer is rejected. Both routes need reading access (`longread.read`). Reactions are removed together with the longread or the account.
 
+## Longread block comments
+
+- `GET /longreads/:id/comments` returns up to 500 comments of the draft, oldest first: `id`, `blockId`, `author` (name), `text`, `createdAt`, `resolvedAt`, `canDelete`. A comment of a removed block stays in the list.
+- `POST /longreads/:id/comments` takes `{ "blockId", "text" }` (1–2000 characters); the block must belong to the draft. `PUT /longreads/:id/comments/:commentId` takes `{ "resolved": true|false }`. `DELETE` removes a comment: the author their own, an administrator any. All four need editing access (`longread.edit`) and answer with the whole list.
+
 ## Longread templates (PR 598)
 
 - `GET /longreads/templates?language=ru|en|kk|zh` returns `builtIn` (ready-made templates in the requested language: id `builtin:<name>`, name, description, accent, icon, `art` — the built-in illustration that stands for the template, chapter count, up to 8 chapter titles, a text preview of up to 160 characters) and `organization` (the templates of the caller's organization, newest first, each with `canDelete`). Ready-made templates are code data and have no table; since stage 28.11 there are eight (`instruction`, `regulation`, `onboarding`, `case`, `fire`, `service`, `product`, `security`), built from illustrations and visual blocks.

@@ -1,4 +1,21 @@
 {
+  "longreadComments": {
+    "title": "Discussion",
+    "menu": "Discussion (open: {{count}})",
+    "block": "Comments on the block",
+    "openAt": "Open comments: {{count}}",
+    "empty": "No comments yet. Be the first to write.",
+    "none": "No comments yet. To write one, open the menu of a block.",
+    "resolved": "resolved",
+    "resolve": "Mark as resolved",
+    "reopen": "Reopen",
+    "delete": "Delete",
+    "new": "New comment",
+    "placeholder": "What should be fixed…",
+    "add": "Add the comment",
+    "failed": "That did not work. Check the connection and try again.",
+    "removedBlock": "The block was removed"
+  },
   "longreadGlossary": {
     "title": "Glossary: {{count}}",
     "hint": "The reader presses a word in the text and sees what it means. List other forms of the word through commas.",

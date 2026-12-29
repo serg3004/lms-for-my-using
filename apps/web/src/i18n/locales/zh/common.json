@@ -1,4 +1,21 @@
 {
+  "longreadComments": {
+    "title": "讨论",
+    "menu": "讨论（未解决：{{count}}）",
+    "block": "区块评论",
+    "openAt": "未解决的评论：{{count}}",
+    "empty": "还没有评论，来写第一条吧。",
+    "none": "还没有评论。要发表评论，请打开某个区块的菜单。",
+    "resolved": "已解决",
+    "resolve": "标记为已解决",
+    "reopen": "重新打开",
+    "delete": "删除",
+    "new": "新评论",
+    "placeholder": "需要修改什么…",
+    "add": "发表评论",
+    "failed": "操作失败。请检查网络后重试。",
+    "removedBlock": "区块已删除"
+  },
   "longreadGlossary": {
     "title": "词汇表：{{count}}",
     "hint": "读者点击正文中的词语即可看到解释。词语的其他形式请用英文逗号分隔。",

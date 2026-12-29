@@ -556,6 +556,7 @@ model Organization {
   undoEntries                        UndoEntry[]
   courseRatings CourseRating[]
   lessonQuestions LessonQuestion[]
+  longreadBlockComments LongreadBlockComment[]
 
   @@index([accountId])
   @@map("organizations")
@@ -695,6 +696,7 @@ model User {
   workSubmissions            WorkSubmission[]
   courseRatings CourseRating[]
   lessonQuestionsAsked LessonQuestion[] @relation("LessonQuestionAuthor")
+  longreadBlockComments LongreadBlockComment[]
 
   @@unique([organizationId, email])
   @@unique([id, organizationId])
@@ -2891,6 +2893,7 @@ model LongreadDocument {
   publishedRevisionId String?            @unique @map("published_revision_id") @db.Uuid
   files               CourseMaterial[]
   chapters            LongreadChapter[]
+  comments            LongreadBlockComment[]
   revisions           LongreadRevision[] @relation("RevisionDocument")
   publishedRevision   LongreadRevision?  @relation("PublishedRevision", fields: [publishedRevisionId], references: [id], onDelete: SetNull)
 
@@ -3435,6 +3438,26 @@ model LongreadReaction {
   @@id([longreadId, place, blockId, userId])
   @@index([userId])
   @@map("longread_reactions")
+}
+
+/// A colleague's remark on a block of the draft. The block id has no foreign key: a comment outlives a removed block.
+model LongreadBlockComment {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  documentId     String           @map("document_id") @db.Uuid
+  blockId        String           @map("block_id") @db.Uuid
+  authorId       String           @map("author_id") @db.Uuid
+  text           String           @db.VarChar(2000)
+  resolvedAt     DateTime?        @map("resolved_at") @db.Timestamptz
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  document       LongreadDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  author         User             @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([documentId, createdAt])
+  @@index([organizationId])
+  @@index([authorId])
+  @@map("longread_block_comments")
 }
 
 /// PR 598: a longread template of the organization: the structure, settings and look of a longread, without files, tests, results or people.

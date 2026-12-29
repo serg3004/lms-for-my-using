@@ -46,6 +46,7 @@ import { LongreadEntityFilesController } from '../modules/longreads/longread-ent
 import { LongreadExchangeController } from '../modules/longreads/longread-exchange.controller.js';
 import { LongreadInteractionsController } from '../modules/longreads/longread-interactions.controller.js';
 import { LongreadReactionsController } from '../modules/longreads/longread-reactions.controller.js';
+import { LongreadCommentsController } from '../modules/longreads/longread-comments.controller.js';
 import { LongreadOverviewController } from '../modules/longreads/longread-overview.controller.js';
 import { LongreadsController } from '../modules/longreads/longreads.controller.js';
 import { ManagerController } from '../modules/manager/manager.controller.js';
@@ -132,6 +133,7 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'longreads/longread-exchange.controller.ts', Controller: LongreadExchangeController },
   { file: 'longreads/longread-interactions.controller.ts', Controller: LongreadInteractionsController },
   { file: 'longreads/longread-reactions.controller.ts', Controller: LongreadReactionsController },
+  { file: 'longreads/longread-comments.controller.ts', Controller: LongreadCommentsController },
   { file: 'manager/manager.controller.ts', Controller: ManagerController },
   { file: 'memberships/memberships.controller.ts', Controller: MembershipsController },
   { file: 'notifications/notifications.controller.ts', Controller: NotificationsController },
