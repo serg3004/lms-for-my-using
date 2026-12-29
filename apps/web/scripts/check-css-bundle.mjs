@@ -67,7 +67,8 @@ const assetDirectory = new URL('../dist/assets/', import.meta.url);
 // Raised 336000 -> 352000 B in stage 28.9 (owner approved 2026-12-28): the rights matrix, roles, password policy, audit journal and security screens as in the reference.
 // Raised 352000 -> 376000 B in stage 28.10 (owner approved 2026-12-28): the system and account screens and the new features added with them.
 // Raised 376000 -> 408000 B in stage 28.11 (owner approved 2026-12-28): the longread, test and checklist features added in the studio.
-const maximumCssBytes = 408_000;
+// Lowered 408000 -> 380000 B in «Порядок в стилях» (stage 28.11): unused rules removed.
+const maximumCssBytes = 380_000;
 
 const cssAssets = (await readdir(assetDirectory)).filter((file) => file.endsWith('.css'));
 

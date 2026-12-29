@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1351 · Fixed · Строка критерия чек-листа на узком телефоне
+
+- RU · На телефоне шириной 320 строка критерия в редакторе чек-листа больше не обрезается: стрелки и кнопки строки стоят друг под другом.
+- EN · On a phone 320 pixels wide the criterion row of the checklist editor is no longer cut off: the arrows and the row buttons stack.
+- KK · Ені 320 телефонда чек-парақ редакторындағы критерий жолы енді қиылмайды: жол бағыттауыштары мен батырмалары бірінің астына бірі орналасады.
+- ZH · 在 320 像素宽的手机上，检查表编辑器的评分项行不再被截断：箭头和行内按钮上下排列。
+
 ## PR 1350 · Added · Лонгрид: диаграммы, схемы, фото 360°, библиотека картинок, готовые стили и новые шаблоны
 
 - RU · В лонгриде появились блоки «Диаграмма» (столбики, круг, линия), «Схема» (процесс, цикл, пирамида), «Карточки со значками», «Фото 360°» с точками перехода и «Иллюстрация». В любом поле картинки можно взять одну из 18 иллюстраций или картинку из другого лонгрида, обрезать и повернуть её. Во вкладке «Оформление» — готовые стили в один клик, четыре макета и новые шрифты. У списков есть галочки, стрелки и звёздочки, у разделителей — точки, волна и наклонные линии, у цитаты — фото автора. Вместо четырёх заготовок — восемь наполненных шаблонов на четырёх языках.

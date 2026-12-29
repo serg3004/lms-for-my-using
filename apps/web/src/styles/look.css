@@ -12,7 +12,6 @@
 .lk-chip{min-block-size:44px;padding:0 14px;border-radius:999px;font-weight:600}
 .lk-card[aria-pressed=true],.lk-chip[aria-pressed=true]{border-color:var(--color-primary);background:var(--color-primary);color:#fff}
 .lk-card[aria-pressed=true] small{color:inherit}
-.lk-big{margin:0;font-size:1.5rem;font-weight:700}
 .ai-spark{inline-size:100%;block-size:40px}
 html[data-density=compact] :is(th,td){padding-block:.4rem}
 html[data-density=loose] :is(th,td){padding-block:1.05rem}
