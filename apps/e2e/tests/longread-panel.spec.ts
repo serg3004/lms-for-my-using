@@ -78,14 +78,13 @@ test('PR 639: the panel is always there: «Блок не выбран» with a w
   await expect.poll(() => server.snapshot().chapters[0]!.hidden).toBe(true);
 });
 
-test('PR 639: the settings of a video, a task and a gallery are in the panel, the page shows what the reader sees', async ({ page }) => {
+test('PR 639: the fields of a video, a task and a gallery are inside their block, general settings are in the panel', async ({ page }) => {
   const server = longreadEditorServer(); await server.attach(page);
   await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: '2. Практика', exact: true }).click();
   for (const [type, label] of [['video', 'Источник видео'], ['gallery', 'Вид'], ['continue', 'Условие продолжения']] as const) {
     await addLongreadBlock(page, type);
-    const panel = page.locator('#lr-block-settings');
-    await expect(panel.getByLabel(label, { exact: true }).first()).toBeVisible();
-    await expect(page.locator('.lr-canvas').getByLabel(label, { exact: true })).toHaveCount(0);
+    await expect(page.locator('.lr-canvas .lr-block-fields').getByLabel(label, { exact: true }).first()).toBeVisible();
+    await expect(page.locator('#lr-block-settings').getByLabel(label, { exact: true })).toHaveCount(0);
   }
 });
 

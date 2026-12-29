@@ -2,7 +2,6 @@ import { ReactionEditor } from '../longread-reactions/ReactionEditor.js';
 import { ScenarioEditor } from '../longread-scenario/ScenarioEditor.js';
 import { ArtworkEditor, ChartEditor, DiagramEditor, IconCardsEditor } from '../longread-graphics/GraphicsEditors.js';
 import { PanoramaEditor } from '../longread-graphics/PanoramaEditor.js';
-import { CharacterEditor } from '../longread-character/Character.js';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ANIMATION_KINDS, ANIMATION_LOOPS, MARKER_ICONS, MAX_LOOP_VIDEO_SECONDS, type LongreadAnimation, MAX_DIALOGUE_CHARACTERS, MAX_DIALOGUE_LINES, MAX_FLASHCARDS, MAX_MARKERS, MAX_TIMELINE_EVENTS, type LongreadDialogue, type LongreadFlashcards, type LongreadImageText, type LongreadLinkPreview, type LongreadMarkedImage, type LongreadTimeline } from '@lms/shared/longread-visual';
@@ -83,10 +82,10 @@ function FlashcardsEditor({ content, onChange }: Props) {
   return <div>
     <label htmlFor={`${id}-n`}>{t('longreadVisual.perRow')}</label>
     <select id={`${id}-n`} value={value.perRow} onChange={(event) => set({ perRow: Number(event.target.value) })}>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}</select>
-    {value.cards.map((card, index) => <Row key={card.id} index={index} total={value.cards.length} removeDisabled={value.cards.length <= 1} onMove={(delta) => set({ cards: moved(value.cards, index, delta) })} onRemove={() => set({ cards: value.cards.filter((item) => item.id !== card.id) })}>
+    <div className="lr-card-grid">{value.cards.map((card, index) => <Row key={card.id} index={index} total={value.cards.length} removeDisabled={value.cards.length <= 1} onMove={(delta) => set({ cards: moved(value.cards, index, delta) })} onRemove={() => set({ cards: value.cards.filter((item) => item.id !== card.id) })}>
       {text(t('longreadVisual.front'), `${id}-f${card.id}`, card.front, 300, (front) => update(card.id, { front }))}
       {text(t('longreadVisual.back'), `${id}-b${card.id}`, card.back, 600, (back) => update(card.id, { back }))}
-    </Row>)}
+    </Row>)}</div>
     <button type="button" className={btn} disabled={value.cards.length >= MAX_FLASHCARDS} onClick={() => set({ cards: [...value.cards, { id: newId(), front: t('longreadVisual.new.front', { number: value.cards.length + 1 }), back: t('longreadVisual.new.back', { number: value.cards.length + 1 }) }] })}>{t('longreadVisual.addCard')}</button>
   </div>;
 }
@@ -183,8 +182,14 @@ function AnimationEditor({ lessonId, content, onChange }: Props) {
 }
 
 /** The editor of one of the six new blocks. A block whose content does not pass the strict rules is still shown, so the author can correct it. */
+/** A character saved before they were removed: there is nothing to set, only to delete the block. */
+function RemovedEditor() {
+  const { t } = useTranslation();
+  return <p role="note">{t('longreadCharacter.removed')}</p>;
+}
+
 export function VisualEditor(props: Props) {
-  const editor = { markedimage: MarkedImageEditor, imagetext: ImageTextEditor, timeline: TimelineEditor, flashcards: FlashcardsEditor, linkpreview: LinkPreviewEditor, dialogue: DialogueEditor, animation: AnimationEditor, character: CharacterEditor, gallery: GalleryEditor, beforeafter: BeforeAfterEditor, counters: CountersEditor, stepsimage: StepsImageEditor, reaction: ReactionEditor, chart: ChartEditor, diagram: DiagramEditor, iconcards: IconCardsEditor, panorama: PanoramaEditor, artwork: ArtworkEditor, scenario: ScenarioEditor }[props.type];
+  const editor = { markedimage: MarkedImageEditor, imagetext: ImageTextEditor, timeline: TimelineEditor, flashcards: FlashcardsEditor, linkpreview: LinkPreviewEditor, dialogue: DialogueEditor, animation: AnimationEditor, character: RemovedEditor, gallery: GalleryEditor, beforeafter: BeforeAfterEditor, counters: CountersEditor, stepsimage: StepsImageEditor, reaction: ReactionEditor, chart: ChartEditor, diagram: DiagramEditor, iconcards: IconCardsEditor, panorama: PanoramaEditor, artwork: ArtworkEditor, scenario: ScenarioEditor }[props.type];
   const Editor = editor;
   return <LongreadMediaContext.Provider value={{ lessonId: props.lessonId, version: null }}><Editor {...props} /></LongreadMediaContext.Provider>;
 }

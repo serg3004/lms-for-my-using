@@ -20,8 +20,11 @@
   .lr-motion-bar { position: sticky; inset-block-start: var(--lr-sticky-top, 0px); z-index: 5; block-size: 3px; background: color-mix(in srgb, var(--color-primary) 15%, transparent) }
   .lr-motion-bar > div { block-size: 100%; background: var(--color-primary); transform-origin: left; transform: scaleX(var(--lr-progress, 0)) }
   [dir='rtl'] .lr-motion-bar > div { transform-origin: right }
-  .lr-sticky-title > h2[data-chapter-title] { position: sticky; inset-block-start: calc(var(--lr-sticky-top, 0px) + 3px); z-index: 4; margin: 0; padding-block: 8px; background: var(--color-background) }
-  .lr-motion-pause { margin: 0 }
+  /* The name of the chapter stays on screen once its big head is scrolled away. */
+  .lr-sticky-name { position: sticky; inset-block-start: calc(var(--lr-sticky-top, 0px) + 3px); z-index: 4; block-size: 0; font-weight: 700 }
+  .lr-sticky-name > span { display: block; visibility: hidden; padding: 8px 14px; border-radius: 0 0 12px 12px; background: var(--color-surface); box-shadow: var(--shadow-card) }
+  .lr-sticky-name[data-shown] > span { visibility: visible }
+  .lr-motion-pause { margin: 0; text-align: end }
   @media (prefers-reduced-motion: reduce), print {
     [data-lr-state] { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important }
     [data-lr-parallax] img { transform: none }
@@ -29,6 +32,6 @@
   [data-lr-paused] [data-lr-state] { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important }
   [data-lr-paused] [data-lr-parallax] img { transform: none }
   @media print {
-    .lr-sticky-title > h2[data-chapter-title] { position: static }
+    .lr-sticky-name { display: none }
   }
 }

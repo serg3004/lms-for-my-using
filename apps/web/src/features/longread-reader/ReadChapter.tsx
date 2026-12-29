@@ -1,10 +1,9 @@
 import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 
-function chapterSpeech(article: HTMLElement): string {
-  const title = article.querySelector('[data-chapter-title]')?.textContent;
+function chapterSpeech(article: HTMLElement, title: string): string {
   const body = article.querySelector('.lr-chapter-body');
-  const pieces = [title ?? '', '\n'];
+  const pieces = [title, '\n'];
   if (!body) return pieces.join('');
   const content = document.createTreeWalker(body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
@@ -24,7 +23,7 @@ function chapterSpeech(article: HTMLElement): string {
   return pieces.join('');
 }
 
-export function ReadChapter({ article }: { article: RefObject<HTMLElement | null> }) {
+export function ReadChapter({ article, title }: { article: RefObject<HTMLElement | null>; title: string }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.resolvedLanguage ?? i18n.language ?? '';
   const id = useId();
@@ -80,7 +79,7 @@ export function ReadChapter({ article }: { article: RefObject<HTMLElement | null
   }
 
   function start() {
-    const text = article.current ? chapterSpeech(article.current) : '';
+    const text = article.current ? chapterSpeech(article.current, title) : '';
     passages.current = text.match(/.{1,200}(?:[.!?。！？]|\s+|$)|.{1,200}/gu) ?? [];
     position.current = 0;
     speak(rate);

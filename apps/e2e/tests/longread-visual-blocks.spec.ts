@@ -74,7 +74,7 @@ test('a mark is put and moved right on the picture of the page', async ({ page }
   const server = await longreadFileServer().editor(page, { empty: true });
   await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: '2. Практика', exact: true }).click();
   await addLongreadBlock(page, 'markedimage');
-  const settings = page.locator('#lr-block-settings');
+  const settings = page.locator('#lr-block-settings, .lr-block-fields');
   await settings.getByRole('button', { name: 'Выбрать из загруженных', exact: true }).click();
   await settings.getByRole('button', { name: /equipment\.png/ }).first().click();
   // The picture is on the page once, not once more among the settings.

@@ -1,5 +1,3 @@
-import { characterContentSchema } from '@lms/shared/longread-visual';
-import { Character } from '../longread-character/Character.js';
 import { BlockAppearance } from '../longread-theme/BlockAppearance.js';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +13,7 @@ const groups = {
   text: ['paragraph', 'heading', 'divider', 'code'],
   lists: ['list'],
   callouts: ['quote', 'note'],
-  media: ['image', 'character', 'animation', 'gallery', 'beforeafter', 'imagetext', 'markedimage', 'audio', 'video', 'embed', 'attachments', 'linkpreview'],
+  media: ['image', 'animation', 'gallery', 'beforeafter', 'imagetext', 'markedimage', 'audio', 'video', 'embed', 'attachments', 'linkpreview'],
   layout: ['section', 'columns', 'table'],
   graphics: ['chart', 'diagram', 'iconcards', 'panorama', 'artwork'],
   interactive: ['tabs', 'accordion', 'timeline', 'flashcards', 'counters', 'stepsimage', 'dialogue', 'scenario', 'reaction', 'exercise', 'continue'],
@@ -79,10 +77,6 @@ export function PageBlock({ block, t, preview = false }: { block: EditorBlock; t
       <span className={`admin-btn admin-btn--${block.content.color === 'danger' || block.content.color === 'secondary' ? block.content.color : 'primary'}`}>{String(block.content.label || t('longreadProgress.continue'))}</span>
     </BlockAppearance>;
   }
-  if (preview && block.type === 'character') {
-    const character = characterContentSchema.safeParse(block.content);
-    return character.success ? <Character value={character.data} preview still /> : null;
-  }
   const icon = mediaIcons[block.type];
   if (icon && (preview || block.type === 'exercise')) {
     return <BlockAppearance settings={block.settings}>
@@ -113,15 +107,15 @@ function GalleryCards({ entries, onPick, t }: { entries: AddableBlockType[]; onP
 }
 
 function GalleryCard({ type, onPick, t }: { type: AddableBlockType; onPick: (type: AddableBlockType) => void; t: TFunction }) {
-  const name = t(`longread.types.${type}`);
+  const name = t(`longread.types.${type}`), hint = t(`longreadCanvas.hints.${type}`);
   return <li>
-    <button type="button" aria-label={name} data-block-type={type} onClick={() => onPick(type)}>
+    <button type="button" data-block-type={type} onClick={() => onPick(type)}>
       <span className="lr-gallery-sample" aria-hidden="true">
         {type === 'divider' && <hr />}
         <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[type]} /></svg>
       </span>
-      <span className="lr-gallery-name" aria-hidden="true">{name}</span>
-      <span className="lr-gallery-hint">{t(`longreadCanvas.hints.${type}`)}</span>
+      <span className="lr-gallery-name">{name}</span>{' '}
+      <span className="lr-gallery-hint">{hint}</span>
     </button>
   </li>;
 }

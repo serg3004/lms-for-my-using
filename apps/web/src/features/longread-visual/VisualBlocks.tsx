@@ -1,7 +1,6 @@
-import { Character } from '../longread-character/Character.js';
 import { lazy, Suspense, useId, useState, type ComponentType, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { LongreadAnimation, LongreadCharacter, LongreadDialogue, LongreadFlashcards, LongreadImageText, LongreadLinkPreview, LongreadMarkedImage, LongreadPanorama, LongreadTimeline } from '@lms/shared/longread-visual';
+import type { LongreadAnimation, LongreadDialogue, LongreadFlashcards, LongreadImageText, LongreadLinkPreview, LongreadMarkedImage, LongreadPanorama, LongreadTimeline } from '@lms/shared/longread-visual';
 import { RichText, plainText } from '../../shared/RichText.js';
 import { Picture } from './Picture.js';
 import { ReactionView } from '../longread-reactions/ReactionView.js';
@@ -124,8 +123,9 @@ function DialogueView({ content, showAll }: { content: LongreadDialogue; showAll
   </div>;
 }
 
-function CharacterView({ content }: { content: LongreadCharacter }) {
-  return <Character value={content} />;
+/** Drawn characters were removed from the longread; a block saved earlier stays in the data and shows nothing. */
+function CharacterView() {
+  return null;
 }
 
 /** The blocks drawn by one view from their checked payload. */

@@ -27,6 +27,21 @@ function pinnedTop(section: HTMLElement, port: { top: number }): number {
   return 0;
 }
 
+/** How much of the article has been read, on the bar. */
+function showProgress(bar: HTMLElement | null, article: HTMLElement) {
+  const port = scrollPort(article), box = article.getBoundingClientRect();
+  const ratio = box.height <= port.height ? 1 : clamp((port.top - box.top) / (box.height - port.height), 0, 1);
+  bar?.style.setProperty('--lr-progress', String(ratio));
+}
+
+/** The kept name of the chapter appears when the head of the page is scrolled away. */
+function showName(name: HTMLElement | null, section: HTMLElement, top: number) {
+  const title = section.querySelector('[data-chapter-title]');
+  if (!name || !title) return;
+  name.firstElementChild!.textContent = title.textContent;
+  name.toggleAttribute('data-shown', title.getBoundingClientRect().bottom < top);
+}
+
 /**
  * PR 588: all the moving parts of a reader, loaded only when an author turned animations on (so other readers do not pay for them).
  * The blocks carry plain `data-lr-*` attributes and stay readable without this code; here they are hidden only while below the fold
@@ -34,7 +49,7 @@ function pinnedTop(section: HTMLElement, port: { top: number }): number {
  */
 export default function MotionLayer({ root, motion, chapter, media = false }: { root: RefObject<HTMLElement | null>; motion: LongreadMotion | null; chapter: string; media?: boolean }) {
   const { t } = useTranslation();
-  const bar = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null), name = useRef<HTMLDivElement>(null);
   const paused = useReadingPaused(), [moving, setMoving] = useState(false);
   useEffect(() => { root.current?.toggleAttribute('data-lr-paused', paused); }, [paused, root]);
   useEffect(() => {
@@ -61,11 +76,8 @@ export default function MotionLayer({ root, motion, chapter, media = false }: { 
     const update = () => {
       frame = 0;
       if (article && motion?.enabled && (motion.progressBar || motion.stickyTitle)) section.style.setProperty('--lr-sticky-top', `${pinnedTop(section, scrollPort(article))}px`);
-      if (motion?.enabled && motion.progressBar && bar.current && article) {
-        const port = scrollPort(article), box = article.getBoundingClientRect();
-        const ratio = box.height <= port.height ? 1 : clamp((port.top - box.top) / (box.height - port.height), 0, 1);
-        bar.current.style.setProperty('--lr-progress', String(ratio));
-      }
+      if (motion?.enabled && motion.progressBar && article) showProgress(bar.current, article);
+      if (article) showName(name.current, section, scrollPort(article).top);
       for (const element of shifted) {
         const port = scrollPort(element), box = element.getBoundingClientRect();
         element.style.setProperty('--lr-shift', `${clamp((port.top + port.height / 2 - (box.top + box.height / 2)) * 0.08, -24, 24)}px`);
@@ -85,6 +97,7 @@ export default function MotionLayer({ root, motion, chapter, media = false }: { 
   }, [root, motion, chapter, paused, media]);
   return <>
     {motion?.enabled && motion.progressBar && <div className="lr-motion-bar lr-no-print" aria-hidden="true"><div ref={bar} /></div>}
+    {motion?.enabled && motion.stickyTitle && <div className="lr-sticky-name lr-no-print" ref={name} aria-hidden="true"><span /></div>}
     {(moving || paused) && <p className="lr-motion-pause lr-no-print">
       <button type="button" className="admin-btn admin-btn--secondary" aria-pressed={paused}
         onClick={() => setReadingPaused(!paused)}>

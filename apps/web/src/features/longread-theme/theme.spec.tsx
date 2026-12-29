@@ -6,7 +6,8 @@ import { accentReadable, chapterBackgroundReadable } from '@lms/shared/longread-
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { documentValid, editableBlock } from '../longread-editor/model.js';
 import { presetFontFiles } from './presetFonts.js';
-import { ACCENT_SWATCHES, BACKGROUND_SWATCHES, ChapterBackground, THEME_PRESETS, ThemePanel } from './ThemePanel.js';
+import { ACCENT_SWATCHES, BACKGROUND_SWATCHES, ChapterBackground, ThemePanel } from './ThemePanel.js';
+import { THEME_PRESETS } from './presets.js';
 import { readBackground, readTheme, safeFontUrl, themeProps } from './model.js';
 import { TEMPLATE_IDS, buildTemplate, type TemplateTexts } from './templates.js';
 

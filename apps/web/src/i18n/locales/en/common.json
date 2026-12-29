@@ -6904,6 +6904,11 @@
     "success": "Editing access granted."
   },
   "longreadCanvas": {
+    "moveUp": "Move block “{{name}}” up",
+    "moveDown": "Move block “{{name}}” down",
+    "copyBlock": "Copy block “{{name}}”",
+    "removeBlock": "Delete block “{{name}}”",
+    "here": "here",
     "allGroups": "All",
     "groupsLabel": "Block groups",
     "hints": {
@@ -7761,10 +7766,6 @@
     "pause": "Pause animation"
   },
   "longreadCharacter": {
-    "person": "Person",
-    "worker": "Worker in a hard hat",
-    "smiley": "Smiley",
-    "robot": "Robot",
     "run": "Runs",
     "walk": "Walks",
     "wave": "Waves",
@@ -7779,21 +7780,11 @@
     "sway": "Sways",
     "wink": "Winks",
     "spin": "Spins",
-    "heroLabel": "Character",
     "actionLabel": "Action",
-    "direction": "Direction",
-    "left": "Left",
-    "right": "Right",
-    "repeat": "Repeat",
-    "once": "Once",
-    "loop": "Loop",
-    "trigger": "Start",
-    "visible": "When visible",
-    "click": "On click",
-    "options": "Characters and AI animation",
-    "replace": "Replace with character",
+    "options": "AI picture animation",
     "generate": "Animate your picture",
-    "accept": "Accept animation"
+    "accept": "Accept animation",
+    "removed": "Characters were removed from the longread: learners do not see this block. Delete it."
   },
   "longreadAnimation": {
     "title": "Animation",
@@ -9018,6 +9009,22 @@
     }
   },
   "longreadPanel": {
+    "oneClick": "One-click style",
+    "blockColor": "Block colour",
+    "colors": {
+      "none": "Plain",
+      "surface": "Light",
+      "muted": "Grey",
+      "accent": "Tinted"
+    },
+    "readiness": "Ready {{ready}} of {{total}}",
+    "missing": {
+      "cover": "no cover",
+      "blocks": "fewer than four blocks",
+      "check": "no knowledge check",
+      "marks": "a picture has no marks",
+      "title": "no title"
+    },
     "tabsLabel": "Properties panel",
     "block": "Block",
     "reading": "Reading",
@@ -9033,7 +9040,6 @@
     "checkFailed": "The longread could not be checked. Close the window and try again.",
     "blocking": "Publishing is blocked by:",
     "missingImage": "The following images have no alternative text.",
-    "settingsAside": "This is what the reader will see. Block settings are on the right.",
     "thisChapter": "This chapter",
     "chapterName": "Name of this chapter",
     "hideChapter": "Hide the chapter from readers",

@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1355 · Changed · Лонгрид: новый вид редактора и чтения, удобное окно блоков, новые эффекты, без человечков
+
+- RU · Редактор лонгрида и страница чтения оформлены заново: у блока свои кнопки прямо на карточке, «+ сюда» между блоками, оформление в один клик, крупная обложка при чтении. Окно добавления блока компактное и по группам, появились новые эффекты. Исправлено: фото в просмотре черновика, остановка анимаций, прокрутка боковых панелей, двойные картинки. Нарисованные человечки убраны: добавить их больше нельзя, а в старых лонгридах читатели их не видят.
+- EN · The longread editor and the reading page have a new look: each block has its buttons on its card, «+ here» between blocks, one-click styles, a large cover while reading. The block window is compact and grouped, and there are new effects. Fixed: photos in a draft preview, stopping animations, side panel scrolling, doubled pictures. Drawn characters are removed: they can no longer be added, and readers of older longreads do not see them.
+- KK · Лонгрид редакторы мен оқу беті жаңадан безендірілді: блок түймелері карточканың өзінде, блоктар арасында «+» бар, бір басумен безендіру, оқу кезінде үлкен мұқаба. Блок қосу терезесі ықшам әрі топтарға бөлінген, жаңа эффектілер қосылды. Түзетілді: жоба алдын ала қарауындағы фотолар, анимацияларды тоқтату, бүйір панельдерді айналдыру, қосарланған суреттер. Салынған кейіпкерлер алынды: оларды енді қосуға болмайды, ескі лонгридтерде оқырмандар оларды көрмейді.
+- ZH · 长文编辑器和阅读页采用新外观：每个模块的按钮就在卡片上，模块之间可点“+”插入，一键套用样式，阅读时显示大封面。添加模块窗口更紧凑并按组排列，新增多种效果。已修复：草稿预览中的照片、停止动画、侧边栏滚动、图片重复显示。已移除手绘卡通人物：无法再添加，旧长文中的人物读者也看不到。
+
 ## PR 1354 · Added · Тесты: вопросы «место на картинке» и «число», темы, пересдача ошибок, время на вопрос
 
 - RU · В тесте и в заданиях лонгрида есть вопросы «Место на картинке» и «Число». У вопроса можно указать тему: после теста и в аналитике видно, что знают плохо. В настройках теста можно включить время на вопрос, пересдачу только ошибок и учёт ухода со страницы. Администратору: перед выкладкой API применить миграцию.

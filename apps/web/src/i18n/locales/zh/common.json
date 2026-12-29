@@ -6904,6 +6904,11 @@
     "success": "已授予编辑权限。"
   },
   "longreadCanvas": {
+    "moveUp": "上移区块“{{name}}”",
+    "moveDown": "下移区块“{{name}}”",
+    "copyBlock": "复制区块“{{name}}”",
+    "removeBlock": "删除区块“{{name}}”",
+    "here": "插到这里",
     "allGroups": "全部",
     "groupsLabel": "区块分组",
     "hints": {
@@ -7761,10 +7766,6 @@
     "pause": "暂停动画"
   },
   "longreadCharacter": {
-    "person": "小人",
-    "worker": "戴安全帽的员工",
-    "smiley": "笑脸",
-    "robot": "机器人",
     "run": "跑步",
     "walk": "走路",
     "wave": "挥手",
@@ -7779,21 +7780,11 @@
     "sway": "摇摆",
     "wink": "眨眼",
     "spin": "旋转",
-    "heroLabel": "角色",
     "actionLabel": "动作",
-    "direction": "方向",
-    "left": "向左",
-    "right": "向右",
-    "repeat": "重复",
-    "once": "一次",
-    "loop": "循环",
-    "trigger": "开始方式",
-    "visible": "进入视野时",
-    "click": "点击时",
-    "options": "角色与 AI 动画",
-    "replace": "替换为角色",
+    "options": "AI 图片动画",
     "generate": "让自己的图片动起来",
-    "accept": "采用动画"
+    "accept": "采用动画",
+    "removed": "长文中已移除卡通人物：学员看不到此模块，请将其删除。"
   },
   "longreadAnimation": {
     "title": "动画",
@@ -9018,6 +9009,22 @@
     }
   },
   "longreadPanel": {
+    "oneClick": "一键样式",
+    "blockColor": "区块颜色",
+    "colors": {
+      "none": "默认",
+      "surface": "浅色",
+      "muted": "灰色",
+      "accent": "彩色"
+    },
+    "readiness": "完成度 {{ready}}/{{total}}",
+    "missing": {
+      "cover": "没有封面",
+      "blocks": "少于四个区块",
+      "check": "没有知识检查",
+      "marks": "图片上没有标记",
+      "title": "没有标题"
+    },
     "tabsLabel": "属性面板",
     "block": "区块",
     "reading": "阅读",
@@ -9033,7 +9040,6 @@
     "checkFailed": "无法检查长文。请关闭窗口后重试。",
     "blocking": "以下问题阻止发布：",
     "missingImage": "以下图片没有替代文字。",
-    "settingsAside": "读者将看到这样的效果。区块设置在右侧。",
     "thisChapter": "本章",
     "chapterName": "本章名称",
     "hideChapter": "对读者隐藏本章",

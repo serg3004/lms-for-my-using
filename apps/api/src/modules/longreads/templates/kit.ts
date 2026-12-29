@@ -43,7 +43,6 @@ export function templateKit() {
       const characters = names.map((name, index) => ({ id: id(), name, color: ['#2563EB', '#B45309'][index] }));
       return block('dialogue', { stepByStep: true, characters, lines: lines.map((line, index) => ({ id: id(), characterId: characters[index % characters.length]!.id, text: line })) });
     },
-    walker: (action: 'wave' | 'walk' | 'think' | 'thumbsUp' | 'celebrate', alt: string) => block('character', { hero: 'worker', action, alt, width: 30 }),
     reaction: (question: string) => block('reaction', { question, emojis: ['👍', '🤔', '❓'] }),
     counters: (values: readonly number[], rows: Rows) => block('counters', { items: rows.map((row, index) => ({ id: id(), value: values[index], suffix: row[0], label: row[1] })) }),
   };
