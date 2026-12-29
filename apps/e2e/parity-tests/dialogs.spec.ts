@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Page, Request } from '@playwright/test';
 import { test } from './lib/signed-in.js';
 import { settle } from './lib/baseline.js';
 import { allModesMissing, lookAtAllModes } from './lib/look.js';
@@ -12,6 +12,19 @@ import { appRoutes, dialogs, openers, sizes, type Opener, type RefScreen } from 
 // (three sizes, four theme modes).
 const dialogOpen = (page: Page) => page.locator('[role=dialog], dialog[open]').first();
 
+/** Counts the requests to the server from now on; the returned call waits until all of them are answered and the screen is redrawn. */
+function answers(page: Page) {
+  const pending = new Set<Request>();
+  const started = (request: Request) => { if (request.resourceType() === 'fetch' || request.resourceType() === 'xhr') pending.add(request); };
+  const ended = (request: Request) => pending.delete(request);
+  page.on('request', started).on('requestfinished', ended).on('requestfailed', ended);
+  return async () => {
+    for (let waited = 0; pending.size > 0 && waited < 10_000; waited += 100) await page.waitForTimeout(100);
+    page.off('request', started).off('requestfinished', ended).off('requestfailed', ended);
+    await page.waitForTimeout(250);
+  };
+}
+
 /** Opens the window; returns what is wrong when it cannot be opened. */
 async function open(page: Page, opener: Opener): Promise<string | null> {
   if (!opener.steps) return 'нет входа: ' + (opener.note ?? 'не описан');
@@ -20,11 +33,15 @@ async function open(page: Page, opener: Opener): Promise<string | null> {
   if (mock) await page.route(mock.url, (route) => route.fulfill({ json: route.request().method() === 'GET' ? mock.body : route.request().postDataJSON() }));
   await openApp(page, appRoutes[opener.view]!);
   if ((await routeState(page)) === 'notFound') return 'страница, с которой открывается окно, не найдена (404)';
+  const answered = answers(page);
   for (const step of opener.steps) {
     if (!(await clickLabel(page, step))) return `нет кнопки «${typeof step === 'string' ? step : step.key}»`;
   }
-  await dialogOpen(page).waitFor({ state: 'visible', timeout: 3000 }).catch(() => undefined);
-  if (!(await dialogOpen(page).isVisible().catch(() => false))) return 'окно не открылось';
+  // The last click may ask the server first: a report is made, then its window replaces the one it was ordered in. Look only after the answer.
+  await answered();
+  // One check only: between the two windows there is a moment with none open, and a second look could fall into it.
+  const shown = await dialogOpen(page).waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false);
+  if (!shown) return 'окно не открылось';
   // A window that reads its data after it opens marks itself busy: it is looked at only when the data is there.
   await page.waitForFunction(() => !document.querySelector(':is([role=dialog], dialog[open]) :is([aria-busy="true"], .ui-state--loading)'), undefined, { timeout: 10_000 }).catch(() => undefined);
 
