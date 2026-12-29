@@ -109,13 +109,13 @@ function GalleryCards({ entries, onPick, t }: { entries: AddableBlockType[]; onP
 function GalleryCard({ type, onPick, t }: { type: AddableBlockType; onPick: (type: AddableBlockType) => void; t: TFunction }) {
   const name = t(`longread.types.${type}`), hint = t(`longreadCanvas.hints.${type}`);
   return <li>
-    <button type="button" data-block-type={type} onClick={() => onPick(type)}>
+    <button type="button" aria-label={name} aria-description={hint} data-block-type={type} onClick={() => onPick(type)}>
       <span className="lr-gallery-sample" aria-hidden="true">
         {type === 'divider' && <hr />}
         <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[type]} /></svg>
       </span>
-      <span className="lr-gallery-name">{name}</span>{' '}
-      <span className="lr-gallery-hint">{hint}</span>
+      <span className="lr-gallery-name" aria-hidden="true">{name}</span>
+      <span className="lr-gallery-hint" data-hint={hint} />
     </button>
   </li>;
 }

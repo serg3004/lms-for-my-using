@@ -133,6 +133,8 @@
   .lr-gallery-sample hr { inline-size: 60%; margin: 0; border: 0; border-top: 2px solid currentColor; }
   .lr-gallery-sample hr + svg { display: none; }
   .lr-gallery-name { align-self: end; font-size: .875rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+  /* The hint is drawn by the styles and read as the description, so the name of the card stays the name of the block. */
+  .lr-gallery-hint::before { content: attr(data-hint) / ''; }
   .lr-gallery-hint { display: block; font-size: .75rem; line-height: 1.3; color: var(--color-text-muted); overflow-wrap: anywhere; }
   .lr-media-sample { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; background: var(--color-background); border-radius: 6px; }
   .lr-media-sample span { font-size: 1.25rem; }
