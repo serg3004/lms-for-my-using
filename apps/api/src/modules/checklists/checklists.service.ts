@@ -3,6 +3,7 @@ import { plainText } from '@lms/shared/rich-text';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { sanitizeAppearance } from '@lms/shared/checklist-appearance';
+import { resolveBulkRecipients } from './checklist-bulk-recipients.js';
 import { assertSelfCheckPlaceAndPhoto, startableBy } from './checklist-self-place.js';
 import { kindAppearance } from './checklist-appearance.js';
 import { PrismaService } from '../../database/prisma.service.js';
@@ -68,7 +69,6 @@ import {
   UpdateChecklistItemGroupInput,
   UpdateChecklistLayoutInput,
   UpdateChecklistItemInput,
-  MAX_BULK_CHECKLIST_RECIPIENTS,
 } from './checklists.schemas.js';
 import {
   CHECKLIST_EXPIRED_MESSAGE,
@@ -1527,55 +1527,7 @@ export class ChecklistsService {
       throw new BadRequestException('Cannot assign a checklist that is not published');
     }
 
-    const userTargetIds = input.targets.filter((target) => target.type === 'user').map((target) => target.id);
-    const groupTargetIds = input.targets.filter((target) => target.type === 'group').map((target) => target.id);
-    const includeManagerTeam = input.targets.some((target) => target.type === 'manager_team');
-    const managerScoped = actorRoles.includes('manager') && !actorRoles.some((role) => role === 'admin' || role === 'instructor');
-
-    const managedGroups = await this.prisma.managerGroup.findMany({
-      where: { organizationId, managerId: assignedBy, deletedAt: null },
-      select: { groupId: true },
-    });
-    const managedGroupIds = managedGroups.map(({ groupId }) => groupId);
-    if (managerScoped && groupTargetIds.some((id) => !managedGroupIds.includes(id))) {
-      throw new ForbiddenException('You can only assign checklists to groups you manage');
-    }
-
-    const requestedGroupIds = [...new Set([...groupTargetIds, ...(includeManagerTeam ? managedGroupIds : [])])];
-    const groups = requestedGroupIds.length === 0 ? [] : await this.prisma.group.findMany({
-      where: { id: { in: requestedGroupIds }, organizationId, status: 'active', deletedAt: null },
-      select: { id: true },
-    });
-    if (groups.length !== requestedGroupIds.length) {
-      throw new BadRequestException('One or more target groups are invalid');
-    }
-
-    const membershipGroupIds = [...new Set([...requestedGroupIds, ...(managerScoped ? managedGroupIds : [])])];
-    const memberships = membershipGroupIds.length === 0 ? [] : await this.prisma.groupMember.findMany({
-      where: { organizationId, groupId: { in: membershipGroupIds }, deletedAt: null },
-      select: { userId: true, groupId: true },
-    });
-    const recipientIds = new Set(userTargetIds);
-    memberships.filter(({ groupId }) => requestedGroupIds.includes(groupId)).forEach(({ userId }) => recipientIds.add(userId));
-    if (recipientIds.size === 0) throw new BadRequestException('Bulk assignment resolved to no recipients');
-    if (recipientIds.size > MAX_BULK_CHECKLIST_RECIPIENTS) {
-      throw new BadRequestException(`Bulk assignment is limited to ${MAX_BULK_CHECKLIST_RECIPIENTS} recipients`);
-    }
-
-    const orderedRecipientIds = [...recipientIds].sort();
-    const users = orderedRecipientIds.length === 0 ? [] : await this.prisma.user.findMany({
-      where: { id: { in: orderedRecipientIds }, organizationId, status: 'active', deletedAt: null },
-      select: { id: true },
-    });
-    if (users.length !== orderedRecipientIds.length) {
-      throw new BadRequestException('One or more target users are invalid');
-    }
-    if (managerScoped) {
-      const managedMemberIds = new Set(memberships.filter(({ groupId }) => managedGroupIds.includes(groupId)).map(({ userId }) => userId));
-      if (orderedRecipientIds.some((id) => !managedMemberIds.has(id))) {
-        throw new ForbiddenException('You can only assign checklists to users in groups you manage');
-      }
-    }
+    const orderedRecipientIds = await resolveBulkRecipients(this.prisma, organizationId, input.targets, assignedBy, actorRoles);
 
     const items = await this.prisma.checklistItem.findMany({
       where: { checklistId, organizationId, deletedAt: null }, orderBy: { order: 'asc' },

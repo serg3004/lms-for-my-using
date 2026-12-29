@@ -20,10 +20,13 @@ import { ChecklistsController } from './checklists.controller.js';
 import { ChecklistsService } from './checklists.service.js';
 import { ChecklistTasksController } from './checklist-tasks.controller.js';
 import { ChecklistTasksService } from './checklist-tasks.service.js';
+import { ChecklistSchedulesController } from './checklist-schedules.controller.js';
+import { ChecklistSchedulesService } from './checklist-schedules.service.js';
+import { ChecklistScheduleWorker } from './checklist-schedule.worker.js';
 import { ObjectAccessModule } from '../object-access/public.js';
 @Module({
   imports: [ObjectAccessModule, AuthModule, DatabaseModule, UploadModule],
-  controllers: [ChecklistSelfController, ChecklistsController, ChecklistFoldersController, ChecklistPublicController, ChecklistTasksController],
+  controllers: [ChecklistSelfController, ChecklistsController, ChecklistFoldersController, ChecklistPublicController, ChecklistTasksController, ChecklistSchedulesController],
   providers: [
     ChecklistsService,
     ChecklistPublicService,
@@ -31,6 +34,8 @@ import { ObjectAccessModule } from '../object-access/public.js';
     ChecklistReviewAccessService,
     ChecklistSelfPlaceService,
     ChecklistTasksService,
+    ChecklistSchedulesService,
+    ChecklistScheduleWorker,
     ChecklistWorkplaceSettingsService,
     ChecklistSessionService,
     ChecklistScaleService,

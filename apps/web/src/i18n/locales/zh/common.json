@@ -6123,6 +6123,7 @@
     "markAllRead": "全部标记为已读",
     "loadError": "无法加载通知。",
     "types": {
+      "checklist_scheduled": {"title": "新的定期检查", "message": "已向您分配检查“{{checklistTitle}}”。请打开并按时完成。"},
       "checklist_task_assigned": {
         "title": "检查后的整改任务",
         "message": "请整改检查发现的问题。截止日期：{{dueDate}}。"

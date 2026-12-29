@@ -12,6 +12,7 @@ export const NOTICE_COLUMNS: Readonly<Record<string, 0 | 1 | 2>> = {
   checklist_instance_transferred: 0,
   checklist_session_rescheduled: 0,
   checklist_session_scheduled: 0,
+  checklist_scheduled: 0,
   checklist_task_assigned: 0,
   longread_assigned: 0,
   longread_reset: 0,

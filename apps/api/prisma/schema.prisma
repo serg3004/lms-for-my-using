@@ -561,6 +561,7 @@ model Organization {
   longreadBlockComments LongreadBlockComment[]
   longreadSavedBlocks   LongreadSavedBlock[]
   checklistTasks ChecklistTask[]
+  checklistSchedules ChecklistSchedule[]
 
   @@index([accountId])
   @@map("organizations")
@@ -1919,6 +1920,7 @@ model Checklist {
   taskOnFail                   Boolean                       @default(false) @map("task_on_fail")
   taskDueDays                  Int                           @default(3) @map("task_due_days")
   taskAssigneeId               String?                       @map("task_assignee_id") @db.Uuid
+  schedule       ChecklistSchedule?
   // PR 405: configurable "Feedback" section (optional root title, sections, text/choice fields). Null =
   // the built-in three fields (strengths, development areas, next steps). Frozen into the instance
   // snapshot together with the answer sets it references.
@@ -2248,6 +2250,33 @@ model ChecklistTask {
   @@index([organizationId, assigneeId, status])
   @@index([organizationId, status, dueAt])
   @@map("checklist_tasks")
+}
+
+/// Plan 28.11 (7): a checklist that repeats — on chosen weekdays or once a month — is assigned to the same people by itself.
+model ChecklistSchedule {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  checklistId    String       @unique @map("checklist_id") @db.Uuid
+  createdById    String       @map("created_by_id") @db.Uuid
+  targets        Json
+  frequency      String       @default("weekly")
+  weekdays       Int[]
+  monthDay       Int?         @map("month_day")
+  time           String
+  timezone       String
+  dueHours       Int          @default(24) @map("due_hours")
+  active         Boolean      @default(true)
+  lastRunOn      String?      @map("last_run_on")
+  lastRunAt      DateTime?    @map("last_run_at") @db.Timestamptz
+  lastCreated    Int?         @map("last_created")
+  lastFailed     Boolean      @default(false) @map("last_failed")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  checklist      Checklist    @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+
+  @@index([active])
+  @@map("checklist_schedules")
 }
 
 /// PR 509: a short voice recording attached to a comment of a check. The storage key and MIME type are private (never in an
