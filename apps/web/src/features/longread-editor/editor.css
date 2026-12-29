@@ -83,6 +83,11 @@
   .lr-tag { display: inline-flex; align-items: center; min-width: 0; border-radius: 999px; background: var(--color-surface-muted); }
   .lr-editor .lr-tag button { min-width: 0; min-height: 40px; flex-basis: auto; padding: 0 12px; border: 0; background: transparent; box-shadow: none; color: var(--color-text); font: inherit; font-size: .8125rem; font-weight: 700; cursor: pointer; }
   .lr-editor .lr-tag .lr-drag { cursor: grab; padding-inline-end: 0; }
+  /* On a phone the handle and the name of a block are touched with a finger. */
+  @media (width < 760px) {
+    .lr-editor .lr-tag button { min-height: 44px; }
+    .lr-editor .lr-tag .lr-drag { min-width: 44px; }
+  }
   .lr-block-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; }
   .lr-tool-row { display: flex; gap: 6px; align-items: center; margin-inline-start: auto; }
   .lr-editor .lr-tool { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); color: var(--color-text); cursor: pointer; }
