@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1354 · Added · Тесты: вопросы «место на картинке» и «число», темы, пересдача ошибок, время на вопрос
+
+- RU · В тесте и в заданиях лонгрида есть вопросы «Место на картинке» и «Число». У вопроса можно указать тему: после теста и в аналитике видно, что знают плохо. В настройках теста можно включить время на вопрос, пересдачу только ошибок и учёт ухода со страницы. Администратору: перед выкладкой API применить миграцию.
+- EN · Tests and longread exercises get «spot on a picture» and «number» questions. A question can have a topic: the result and the analytics show what people know poorly. A test can limit the time per question, make the next attempt ask only the mistakes and record leaving the page. Administrators: apply the migration before deploying the API.
+- KK · Тест пен лонгрид тапсырмаларында «Суреттегі орын» және «Сан» сұрақтары бар. Сұраққа тақырып қоюға болады: нәтижеде және аналитикада нені нашар білетіні көрінеді. Тест баптауларында сұраққа уақыт, тек қателерді қайта тапсыру және беттен шығуды есепке алу қосылады. Әкімшіге: API жарияламас бұрын миграцияны қолданыңыз.
+- ZH · 测试和长文练习新增“图片上的位置”和“数字”题型。题目可设置主题：成绩和分析中可看出哪些内容掌握得不好。测试可设置每题时间、只重做错题以及记录离开页面。管理员请在发布 API 前执行数据库迁移。
+
 ## PR 1352 · Added · Лонгрид: сценарии с выбором, вопросы в видео, комментарии, словарик, свои блоки, расписание и сертификат
 
 - RU · В лонгриде есть блок «Сценарий с выбором», вопросы прямо внутри видео, комментарии коллег у блоков до публикации и словарик терминов. Свой блок или раздел можно сохранить и вставить в другой лонгрид, публикацию — назначить на нужное время, а за самостоятельное прохождение — выдавать сертификат. Администратору: команда очистки хранилища больше не удаляет файлы, которые не являются материалами (обложки, фото, логотипы); расписание работает при включённых фоновых задачах.

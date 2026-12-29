@@ -18,24 +18,11 @@ export function CheckField({ label, hint, children }: { label: string; hint: str
   </div>;
 }
 
-/** PR 624: `run` is how the test is taken (window, pause, attempts, order of questions); `extra` is what is shown after the answers. */
-export function AssessmentPolicyFields({ policy, onChange, legacyReveal, group }: {
-  policy: AssessmentPolicy;
-  onChange: (policy: AssessmentPolicy) => void;
-  legacyReveal: boolean;
-  group: 'run' | 'extra';
-}) {
+/** When the test is open and how long to wait between attempts. */
+function WindowFields({ policy, onChange }: { policy: AssessmentPolicy; onChange: (policy: AssessmentPolicy) => void }) {
   const { t } = useTranslation();
   const label = (key: string) => t(`assessments.policy.${key}`);
-  const checkbox = (field: 'showFeedback' | 'oneQuestion' | 'preventBacktracking' | 'gameMode') =>
-    <CheckField key={field} label={label(field)} hint={label(`${field}Hint`)}>
-      <input type="checkbox" checked={policy[field] ?? (field === 'oneQuestion')}
-        disabled={field === 'oneQuestion' && (policy.preventBacktracking || policy.incorrectAnswer === 'immediate')}
-        onChange={(event) => onChange({ ...policy, [field]: event.target.checked,
-          ...((field === 'preventBacktracking' && event.target.checked) ? { oneQuestion: true } : {}),
-          ...((field === 'gameMode' && event.target.checked) ? { oneQuestion: true, incorrectAnswer: 'immediate' as const } : {}) })} />
-    </CheckField>;
-  return group === 'run' ? <>
+  return <>
     {(['opensAt', 'closesAt'] as const).map((field) => <FormField key={field} id={field} label={label(field)}>
       <input id={field} type="datetime-local" value={localDateTime(policy[field])} onChange={(event) => {
         const date = new Date(event.target.value);
@@ -46,6 +33,38 @@ export function AssessmentPolicyFields({ policy, onChange, legacyReveal, group }
       <input id="cooldownHours" type="number" min={0} max={2147483647} value={policy.cooldownHours ?? ''}
         onChange={(event) => onChange({ ...policy, cooldownHours: event.target.value === '' ? undefined : event.target.valueAsNumber })} />
     </FormField>
+  </>;
+}
+
+/** Stage 28.11: the seconds for each question; with them the questions come one at a time. */
+function QuestionTimeField({ policy, onChange }: { policy: AssessmentPolicy; onChange: (policy: AssessmentPolicy) => void }) {
+  const { t } = useTranslation();
+  return <FormField id="questionSeconds" label={t('assessments.policy.questionSeconds')} hint={t('assessments.policy.questionSecondsHint')}>
+    <input id="questionSeconds" type="number" min={5} max={3600} value={policy.questionSeconds ?? ''}
+      onChange={(event) => onChange({ ...policy, ...(event.target.value === '' ? { questionSeconds: undefined }
+        : { questionSeconds: event.target.valueAsNumber, oneQuestion: true }) })} />
+  </FormField>;
+}
+
+/** PR 624: `run` is how the test is taken (window, pause, attempts, order of questions); `extra` is what is shown after the answers. */
+export function AssessmentPolicyFields({ policy, onChange, legacyReveal, group }: {
+  policy: AssessmentPolicy;
+  onChange: (policy: AssessmentPolicy) => void;
+  legacyReveal: boolean;
+  group: 'run' | 'extra';
+}) {
+  const { t } = useTranslation();
+  const label = (key: string) => t(`assessments.policy.${key}`);
+  const checkbox = (field: 'showFeedback' | 'oneQuestion' | 'preventBacktracking' | 'gameMode' | 'retakeMistakesOnly' | 'trackPageLeaves') =>
+    <CheckField key={field} label={label(field)} hint={label(`${field}Hint`)}>
+      <input type="checkbox" checked={policy[field] ?? (field === 'oneQuestion')}
+        disabled={field === 'oneQuestion' && Boolean(policy.preventBacktracking || policy.questionSeconds || policy.incorrectAnswer === 'immediate')}
+        onChange={(event) => onChange({ ...policy, [field]: event.target.checked,
+          ...((field === 'preventBacktracking' && event.target.checked) ? { oneQuestion: true } : {}),
+          ...((field === 'gameMode' && event.target.checked) ? { oneQuestion: true, incorrectAnswer: 'immediate' as const } : {}) })} />
+    </CheckField>;
+  return group === 'run' ? <>
+    <WindowFields policy={policy} onChange={onChange} />
     <FormField id="attemptPolicy" label={label('attemptPolicy')}>
       <select id="attemptPolicy" value={policy.attemptPolicy ?? ''} onChange={(event) =>
         onChange({ ...policy, attemptPolicy: (event.target.value || undefined) as AssessmentPolicy['attemptPolicy'] })}>
@@ -62,6 +81,9 @@ export function AssessmentPolicyFields({ policy, onChange, legacyReveal, group }
     {checkbox('oneQuestion')}
     {checkbox('preventBacktracking')}
     {checkbox('gameMode')}
+    <QuestionTimeField policy={policy} onChange={onChange} />
+    {checkbox('retakeMistakesOnly')}
+    {checkbox('trackPageLeaves')}
   </> : <>
     <FormField id="answerVisibility" label={label('answerVisibility')} hint={label('lastHint')}>
       <select id="answerVisibility" value={policy.answerVisibility ?? (legacyReveal ? 'submitted' : 'never')}

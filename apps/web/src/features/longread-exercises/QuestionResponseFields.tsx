@@ -2,6 +2,8 @@ import { AssessmentMaterial } from '../assessment-materials/AssessmentMaterial.j
 import { Fragment, useId } from 'react';
 import { CardSortResponse } from './CardSortQuestion.js';
 import { ImageDropResponse } from './ImageDropQuestion.js';
+import { HotspotResponse } from './HotspotQuestion.js';
+import { NumericResponse } from './NumericQuestion.js';
 import { useTranslation } from 'react-i18next';
 import type { AssessmentAnswer, QuestionResponse } from '@lms/shared/assessment-question-types';
 import type { PublicExerciseQuestion } from '@lms/shared/longread-exercises';
@@ -14,7 +16,8 @@ export function exerciseAnswerComplete(question: ResponseQuestion, answer: Asses
   if (!question.definition) return question.type === 'multiple_choice' ? !!answer.selectedOptionIds?.length : !!answer.selectedOptionId;
   const response = answer.response, definition = question.definition;
   if (!response || response.type !== definition.type) return false;
-  if (response.type === 'true_false' || response.type === 'short_answer') return true;
+  // One value is a complete answer; a number also has to be a number already.
+  if (['true_false', 'short_answer', 'hotspot', 'numeric'].includes(response.type)) return response.type !== 'numeric' || Number.isFinite(response.value);
   if (response.type === 'matching' && definition.type === 'matching') return response.pairs.length === definition.left.length && new Set(response.pairs.map((pair) => pair.rightId)).size === response.pairs.length;
   if (response.type === 'image_drop' && definition.type === 'image_drop') return definition.zones.every((zone) => response.placements.some((placement) => placement.zoneId === zone.id));
   if (response.type === 'card_sort' && definition.type === 'card_sort') return definition.cards.every((card) => response.placements.some((placement) => placement.cardId === card.id));
@@ -50,6 +53,8 @@ export function QuestionResponseFields({ question, answer, onChange, disabled = 
     })}</div>}
     {definition?.type === 'image_drop' && <ImageDropResponse definition={definition} response={response} onChange={set} id={id} />}
     {definition?.type === 'card_sort' && <CardSortResponse definition={definition} response={response} onChange={set} id={id} />}
+    {definition?.type === 'hotspot' && <HotspotResponse definition={definition} response={response} onChange={set} />}
+    {definition?.type === 'numeric' && <NumericResponse definition={definition} response={response} onChange={set} />}
     {definition?.type === 'fill_blank' && <div style={{ display: 'grid', gap: 12 }}>{definition.blanks.map((blank, index) => <div key={blank.id}>
       <label htmlFor={`${id}-blank-${index}`}>{t('longreadExercises.blank', { id: index + 1 })}</label>
       <input id={`${id}-blank-${index}`} style={control} maxLength={4000} value={response?.type === 'fill_blank' ? response.blanks.find((value) => value.blankId === blank.id)?.value ?? '' : ''} onChange={(event) => set({ type: 'fill_blank', blanks: definition.blanks.map((item) => ({ blankId: item.id, value: item.id === blank.id ? event.target.value : response?.type === 'fill_blank' ? response.blanks.find((value) => value.blankId === item.id)?.value ?? '' : '' })) })} />

@@ -22,9 +22,9 @@ function write<T>(path: string, body: unknown, method = 'POST') {
 }
 
 function questionContent(question: EditorQuestion): Content {
-  const { title, type, text, imageUrl, material, points, definition, scoringMode, options, correctFeedback, incorrectFeedback } = question;
+  const { title, type, text, imageUrl, material, points, definition, scoringMode, options, correctFeedback, incorrectFeedback, topic } = question;
   return {
-    title, type, text, imageUrl, material, points, definition, scoringMode, correctFeedback, incorrectFeedback,
+    title, type, text, imageUrl, material, points, definition, scoringMode, correctFeedback, incorrectFeedback, topic,
     options: options.map(({ text, imageUrl, material, isCorrect }) => ({ text, imageUrl, material, isCorrect })),
   };
 }

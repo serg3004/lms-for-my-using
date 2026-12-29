@@ -3,7 +3,7 @@
 > **Статус:** `CURRENT`. Короткий контракт: состояния, правила, ошибки, права. Подробности (форматы вопросов, оценивание, аналитика, выгрузки, размещения, назначения) уже описаны в [`api/assessments.md`](../api/assessments.md) и сюда не копируются; подготовка к выгрузке во внешние форматы: [`ASSESSMENT_EXPORT_MAPPING.md`](../ASSESSMENT_EXPORT_MAPPING.md). Маршруты и схемы: рантайм OpenAPI и контроллеры. Карта моделей: [`DOMAIN_MODEL_MAP.md`](../DOMAIN_MODEL_MAP.md), раздел 8.
 
 **Модули:** `assessments`, `assessment-questions`, `assessment-attempts`.
-**Контроллеры:** `assessments/assessments.controller.ts`, `assessments/standalone-assessments.controller.ts`, `assessments/assessment-folders.controller.ts`, `assessments/assessment-images.controller.ts`, `assessments/assessment-feedback-templates.controller.ts`, `assessment-questions/assessment-questions.controller.ts`, `assessment-attempts/assessment-attempts.controller.ts`.
+**Контроллеры:** `assessments/assessments.controller.ts`, `assessments/standalone-assessments.controller.ts`, `assessments/assessment-folders.controller.ts`, `assessments/assessment-images.controller.ts`, `assessments/assessment-feedback-templates.controller.ts`, `assessment-questions/assessment-questions.controller.ts`, `assessment-attempts/assessment-attempts.controller.ts`, `assessment-attempts/assessment-attempt-watch.controller.ts`.
 
 ## Состояния
 
@@ -12,7 +12,7 @@
 | Тест (`AssessmentStatus`) | `draft`, `published`, `archived` | `PATCH /assessments/:id/status` |
 | Режим теста (`AssessmentMode`) | `graded` (оценивается), `survey` (опрос) | задаётся при создании; при наличии попыток менять нельзя |
 | Попытка (`AssessmentAttemptStatus`) | `in_progress`, `completed`, `pending_review` | `…/attempts/start`, ответы, `…/attempts` (завершение); `pending_review` ждёт ручной проверки ответа, её выполняет `POST /assessment-reviews/:id` |
-| Тип вопроса (`AssessmentQuestionType`) | `single_choice`, `multiple_choice`, `true_false`, `matching`, `ordering`, `fill_blank`, `short_answer`, `image_drop`, `card_sort` | при создании вопроса |
+| Тип вопроса (`AssessmentQuestionType`) | `single_choice`, `multiple_choice`, `true_false`, `matching`, `ordering`, `fill_blank`, `short_answer`, `image_drop`, `card_sort`, `hotspot`, `numeric` | при создании вопроса |
 | Способ оценки вопроса | `all_or_nothing`, `proportional`, `proportional_with_penalty`, `per_option` | при создании и правке |
 
 ## Правила
@@ -24,6 +24,7 @@
 - Банк вопросов, выборка вопросов из папки банка, привязка вопроса к банку и отвязка: правки банка требуют просмотра применений.
 - Авторов у теста несколько: создатель, соавторы и те, кто назначает; менять создателя может только администратор, менять соавторов и назначающих только автор.
 - Назначение теста вне курса идёт через «самостоятельные назначения» (по человеку, по ссылке); размещения теста в курсе и в лонгриде: [`api/assessments.md`](../api/assessments.md).
+- Этап 28.11: вопросы «место на картинке» (`hotspot`) и «число» (`numeric`), тема у вопроса, время на вопрос, пересдача только ошибок, учёт ухода со страницы: [`api/assessments.md`](../api/assessments.md#test-limits-topics-and-new-question-types-stage-2811).
 - Метрики попыток: `lms_assessment_attempts_total` (начато, завершено); завершение с исходом `error` значит, что ответы не удалось проверить или записать, и это сигнал [`LmsAssessmentCompletionErrors`](../../runbooks/SLO_ALERTS.md).
 
 ## Ошибки

@@ -27,6 +27,9 @@ export type QuestionWithOptions = AssessmentQuestion & { options: AssessmentOpti
 export type SelectedAnswer = string | string[] | QuestionResponse;
 export type SelectedAnswers = Record<string, SelectedAnswer>;
 
+/** Stands for the answer of a question whose time ran out. */
+export const TIMED_OUT = 'timed_out';
+
 export function selectedIds(value: SelectedAnswer | undefined): string[] {
   return Array.isArray(value) ? value : [];
 }
@@ -42,6 +45,7 @@ export function supportsTakingQuestion(question: QuestionWithOptions): boolean {
 }
 
 export function isQuestionAnswered(question: QuestionWithOptions, value: SelectedAnswer | undefined): boolean {
+  if (value === TIMED_OUT) return true;
   if (question.definition) {
     return typeof value === 'object' && !Array.isArray(value)
       && exerciseAnswerComplete(question, { questionId: question.id, response: value });
@@ -52,6 +56,7 @@ export function isQuestionAnswered(question: QuestionWithOptions, value: Selecte
 export function buildAssessmentAnswers(questions: QuestionWithOptions[], selected: SelectedAnswers) {
   return questions.map((question) => {
     const value = selected[question.id];
+    if (value === TIMED_OUT) return { questionId: question.id, timedOut: true as const };
     if (!supportsOptionQuestion(question)) {
       if (!question.definition || typeof value !== 'object' || Array.isArray(value) || !isQuestionAnswered(question, value)) {
         throw new Error('This question requires a typed response');

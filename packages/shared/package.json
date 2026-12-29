@@ -84,6 +84,11 @@
       "development": "./src/assessment-policy.ts",
       "import": "./dist/assessment-policy.js"
     },
+    "./assessment-zones": {
+      "types": "./src/assessment-zones.ts",
+      "development": "./src/assessment-zones.ts",
+      "import": "./dist/assessment-zones.js"
+    },
     "./assessment-question-types": {
       "types": "./src/assessment-question-types.ts",
       "development": "./src/assessment-question-types.ts",

@@ -1,30 +1,12 @@
 import type { PermissionActionKey } from '@lms/shared/permission-catalog';
 import { analyticsRoutes } from './permission-route-map.analytics.js';
 import { checklistSelfRoutes } from './permission-route-map.checklist-self.js';
+import { attemptRoutes } from './permission-route-map.attempts.js';
 import { courseRoutes } from './permission-route-map.courses.js';
 import { longreadEntityRoutes } from './permission-route-map.longreads.js';
 /** PR 479: the catalog action(s) each role-protected endpoint needs (two actions: a holder of either is let in); `permission-catalog.audit.spec.ts` checks the table. */
 export const permissionRouteMap: Readonly<Record<string, readonly PermissionActionKey[]>> = {
-  'AssessmentAttemptsController.createAttempt': ['assessment.attempt.start'],
-  'AssessmentAttemptsController.downloadAnalyticsExport': ['assessment.attempt.read'],
-  'AssessmentAttemptsController.getAnalyticsExportStatus': ['assessment.attempt.read'],
-  'AssessmentAttemptsController.startAnalyticsExport': ['assessment.attempt.read'],
-  'AssessmentAttemptsController.getAnalyticsLayout': ['assessment.attempt.read'],
-  'AssessmentAttemptsController.getAssessmentAnalytics': ['assessment.attempt.read'],
-  'AssessmentAttemptsController.getAssessmentReport': ['assessment.attempt.read'],
-  'AssessmentAttemptsController.getSurveyReport': ['assessment.attempt.read'],
-  'AssessmentAttemptsController.exportSurveyReport': ['assessment.attempt.read'],
-  'AssessmentAttemptsController.getAttempt': ['assessment.attempt.read'],
-  'AssessmentAttemptsController.getAttemptResult': ['assessment.attempt.result.read'],
-  'AssessmentAttemptsController.listAssessmentResults': ['assessment.attempt.read'],
-  'AssessmentAttemptsController.listAttempts': ['assessment.attempt.read'],
-  'AssessmentAttemptsController.previewAttempt': ['assessment.author'],
-  'AssessmentAttemptsController.reviewQueue': ['assessment.answer.review'],
-  'AssessmentAttemptsController.reviewAnswer': ['assessment.answer.review'],
-  'AssessmentAttemptsController.returnAnswer': ['assessment.answer.review'],
-  'AssessmentAttemptsController.recordAnswer': ['assessment.attempt.start'],
-  'AssessmentAttemptsController.saveAnalyticsLayout': ['assessment.attempt.read'],
-  'AssessmentAttemptsController.startAttempt': ['assessment.attempt.start'],
+  ...attemptRoutes,
   'AssessmentQuestionsController.sampleBankQuestions': ['assessment.question.edit'],
   'AssessmentQuestionsController.getBankQuestion': ['assessment.question.edit'],
   'AssessmentQuestionsController.importBankQuestions': ['assessment.question.edit'],
@@ -75,11 +57,6 @@ export const permissionRouteMap: Readonly<Record<string, readonly PermissionActi
   'AssessmentFeedbackTemplatesController.update': ['assessment.author'],
   'AssessmentFeedbackTemplatesController.copy': ['assessment.author'],
   'AssessmentFeedbackTemplatesController.remove': ['assessment.author'],
-  'AssessmentAttemptsController.getAttemptFeedback': ['assessment.attempt.result.read'],
-  'AssessmentAttemptsController.submitAttemptFeedback': ['assessment.attempt.result.read'],
-  'AssessmentAttemptsController.getFeedbackReport': ['assessment.attempt.read'],
-  'AssessmentAttemptsController.getAttemptReport': ['assessment.author'],
-  'AssessmentAttemptsController.getAttemptReportPdf': ['assessment.author'],
   'AssessmentsController.previewEditor': ['assessment.author'],
   'AssessmentsController.getAssessment': ['assessment.read'],
   'AssessmentsController.listAssessments': ['assessment.read'],

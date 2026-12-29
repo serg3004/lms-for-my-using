@@ -23,6 +23,7 @@ export type GradedAnswer = {
   isCorrect: boolean;
   score: number;
   reviewPending?: boolean;
+  timedOut?: true;
 };
 
 /**
@@ -44,6 +45,8 @@ export function gradeAssessmentAnswers(questions: QuestionWithOptions[], answers
     if (!answer) {
       throw new BadRequestException('All assessment questions must be answered');
     }
+
+    if (answer.timedOut) return { questionId: question.id, timedOut: true as const, isCorrect: false, score: 0 };
 
     return survey ? surveyAnswer(question, answer) : gradeAnswer(withTestScoring(question, partialMultiple), answer);
   });

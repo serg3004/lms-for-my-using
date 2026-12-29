@@ -1263,6 +1263,10 @@ Apply `20261231100800_longread_saved_blocks` before deploying the API. It create
 
 Apply `20261231100900_longread_publish_schedule` before deploying the API. It adds the nullable columns `publish_at` and `publish_by_id` to `longread_documents` with an index; no existing row is changed. Planned publications are carried out by the worker process (`BACKGROUND_JOBS_RUN_WORKER=true`). On application rollback keep the columns: the previous API ignores them and nothing is published by itself.
 
+### 20261231101100_assessment_tests_stage_28_11 (stage 28.11)
+
+Apply `20261231101100_assessment_tests_stage_28_11` before deploying the API. It adds the question types `hotspot` and `numeric`, the nullable column `assessment_questions.topic`, the columns `carried_answers`, `question_started_at`, `page_leaves`, `away_seconds` of `assessment_attempts` (the counters start at 0), `assessment_attempt_answers.timed_out` (false) and replaces the check of the answer format so that an answer whose time ran out has no selection. No existing row changes its meaning. On application rollback keep the columns: the previous API ignores them, but it cannot read questions of the two new types or answers marked `timed_out`, so archive such tests first.
+
 ### 20261231101000_longread_certificates (stage 28.11)
 
 Apply `20261231101000_longread_certificates` before deploying the API. It makes `certificates.course_id` nullable and adds `certificates.longread_id` with a foreign key, a unique index per reader and a check that exactly one of the two is filled; existing rows already satisfy it. On application rollback keep the change: the previous API reads only course certificates correctly, so delete longread certificates first if any were issued (`DELETE FROM certificates WHERE longread_id IS NOT NULL`, after a backup).

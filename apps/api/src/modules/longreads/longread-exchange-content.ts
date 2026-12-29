@@ -23,6 +23,7 @@ export function mapQuestionImages(question: ExchangeQuestion, map: (id: string) 
   }
   function definition(value: QuestionDefinition | null): QuestionDefinition | null {
     if (value?.type === 'image_drop') return { ...value, background: material(value.background)!, objects: value.objects.map((item) => ({ ...item, image: material(item.image) ?? undefined })) };
+    if (value?.type === 'hotspot') return { ...value, background: material(value.background)! };
     if (value?.type === 'card_sort') return { ...value, cards: value.cards.map((item) => ({ ...item, image: material(item.image) ?? undefined })) };
     return value;
   }

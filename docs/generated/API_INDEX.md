@@ -107,6 +107,8 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/attempts/{id}/extra-attempt` | `AssessmentAttempts` | `bearer` |
 | `GET` | `/api/v1/attempts/{id}/feedback` | `AssessmentAttempts` | `bearer` |
 | `POST` | `/api/v1/attempts/{id}/feedback` | `AssessmentAttempts` | `bearer` |
+| `POST` | `/api/v1/attempts/{id}/page-leave` | `AssessmentAttemptWatch` | `bearer` |
+| `POST` | `/api/v1/attempts/{id}/question` | `AssessmentAttemptWatch` | `bearer` |
 | `GET` | `/api/v1/attempts/{id}/report` | `AssessmentAttempts` | `bearer` |
 | `GET` | `/api/v1/attempts/{id}/report/pdf` | `AssessmentAttempts` | `bearer` |
 | `GET` | `/api/v1/attempts/{id}/result` | `AssessmentAttempts` | `bearer` |

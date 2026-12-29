@@ -14,10 +14,12 @@ import { AssessmentSurveyReportService } from './assessment-survey-report.servic
 import { AssessmentFeedbackResponsesService } from './assessment-feedback-responses.service.js';
 import { AssessmentAttemptReportService } from './assessment-attempt-report.service.js';
 import { AssessmentManualReviewService } from './assessment-manual-review.service.js';
+import { AssessmentAttemptWatchController } from './assessment-attempt-watch.controller.js';
+import { AssessmentAttemptWatchService } from './assessment-attempt-watch.service.js';
 
 @Module({
   imports: [AuthModule, DatabaseModule, AssessmentsModule, BackgroundJobsModule],
-  controllers: [AssessmentAttemptsController],
-  providers: [AssessmentManualReviewService, AssessmentAttemptsService, AssessmentResultsService, AssessmentExportsService, AssessmentSurveyReportService, AssessmentFeedbackResponsesService, AssessmentAttemptReportService],
+  controllers: [AssessmentAttemptsController, AssessmentAttemptWatchController],
+  providers: [AssessmentManualReviewService, AssessmentAttemptsService, AssessmentResultsService, AssessmentExportsService, AssessmentSurveyReportService, AssessmentFeedbackResponsesService, AssessmentAttemptReportService, AssessmentAttemptWatchService],
 })
 export class AssessmentAttemptsModule {}

@@ -33,3 +33,15 @@ describe('assessment analytics ranking (PR 584)', () => {
     expect(result.lagging.map(({ id }) => id)).toEqual(['u11', 'u10', 'u9', 'u8', 'u7']);
   });
 });
+
+describe('assessment analytics by topic (stage 28.11)', () => {
+  const question = (id: string, topic: string | null) => ({ id, title: id, text: null, topic, options: [] });
+  const answered = (questionId: string, isCorrect: boolean, count: number) =>
+    ({ questionId, isCorrect, count, selectedOptionId: null, selectedOptionIds: null, frozenQuestion: null });
+
+  it('sums the questions of one topic, the weakest first, and leaves out questions without a topic', async () => {
+    const result = await summarizeAssessment(attempts(4), [question('a', 'Касса'), question('b', 'Склад'), question('c', 'Склад'), question('d', null)], query,
+      async () => [answered('a', true, 4), answered('b', true, 1), answered('b', false, 3), answered('c', true, 3), answered('c', false, 1), answered('d', false, 4)]);
+    expect(result.topics).toEqual([{ name: 'Склад', total: 8, correct: 4 }, { name: 'Касса', total: 4, correct: 4 }]);
+  });
+});

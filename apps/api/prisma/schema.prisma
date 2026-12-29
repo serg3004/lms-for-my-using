@@ -165,6 +165,8 @@ enum AssessmentQuestionType {
   short_answer
   image_drop
   card_sort
+  hotspot
+  numeric
 }
 
 enum AssessmentQuestionScoringMode {
@@ -1696,6 +1698,8 @@ model AssessmentQuestion {
   bankSampleCandidate Boolean @default(false) @map("bank_sample_candidate")
   bankEntryId    String? @map("bank_entry_id") @db.Uuid
   bankEntry      QuestionBankEntry? @relation(fields: [bankEntryId], references: [id], onDelete: Restrict)
+  /// Stage 28.11: what the question checks; results are summed by it.
+  topic          String?
   options        AssessmentAnswerOption[]
   attemptAnswers AssessmentAttemptAnswer[]
 
@@ -1774,6 +1778,12 @@ model AssessmentAttempt {
   reviewRemindedAt    DateTime?                 @map("review_reminded_at") @db.Timestamptz
   lockedAnswers       Json?                     @map("locked_answers")
   longreadMetadata    Json?                     @map("longread_metadata")
+  /// Stage 28.11: the right answers of the attempt before, counted again when only the mistakes are retaken.
+  carriedAnswers      Json?                     @map("carried_answers")
+  /// Stage 28.11: when the employee saw the question that has its own time limit; null until they open the next one.
+  questionStartedAt   DateTime?                 @map("question_started_at") @db.Timestamptz
+  pageLeaves          Int                       @default(0) @map("page_leaves")
+  awaySeconds         Int                       @default(0) @map("away_seconds")
 
   @@unique([userId, courseId, longreadRevisionId, longreadBlockId, longreadSequence], map: "assessment_lr_sequence_key")
   @@unique([userId, courseId, longreadRevisionId, longreadBlockId, longreadRequestId], map: "assessment_lr_request_key")
@@ -1804,6 +1814,7 @@ model AssessmentAttemptAnswer {
   reviewedBy        String?                 @map("reviewed_by") @db.Uuid
   isCorrect         Boolean                 @default(false) @map("is_correct")
   score             Int                     @default(0)
+  timedOut          Boolean                 @default(false) @map("timed_out")
   createdAt         DateTime                @default(now()) @map("created_at") @db.Timestamptz
   updatedAt         DateTime                @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt         DateTime?               @map("deleted_at") @db.Timestamptz

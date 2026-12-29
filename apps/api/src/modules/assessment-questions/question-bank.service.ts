@@ -17,7 +17,7 @@ export const bankContentSchema = createAssessmentQuestionSchema.omit({ organizat
     isCorrect: z.boolean(),
   }).refine((option) => option.text || option.imageUrl || option.material)).max(100),
   correctFeedback: z.string().max(2000).nullable().optional(),
-  incorrectFeedback: z.string().max(2000).nullable().optional(),
+  incorrectFeedback: z.string().max(2000).nullable().optional(), topic: z.string().trim().max(80).nullable().optional(),
 });
 type BankContent = z.infer<typeof bankContentSchema>;
 
@@ -35,7 +35,7 @@ function placementData(content: BankContent) {
   return {
     title: content.title, type: content.type, text: content.text ?? null, imageUrl: content.imageUrl ?? null, material: content.material ?? null,
     scoringMode: content.scoringMode, definition: content.definition ?? Prisma.DbNull,
-    correctFeedback: content.correctFeedback ?? null, incorrectFeedback: content.incorrectFeedback ?? null,
+    correctFeedback: content.correctFeedback ?? null, incorrectFeedback: content.incorrectFeedback ?? null, topic: content.topic || null,
   };
 }
 
@@ -200,11 +200,11 @@ export class QuestionBankService {
       const draft = z.looseObject({ questions: z.array(z.unknown()) }).safeParse(assessment.editorDraft);
       const data: Prisma.AssessmentUncheckedUpdateInput = { updatedAt: new Date() };
       if (draft.success) {
-        const { id: questionId, title, type, text, imageUrl, material, points, scoringMode, correctFeedback, incorrectFeedback, definition, options } = linked;
+        const { id: questionId, title, type, text, imageUrl, material, points, scoringMode, correctFeedback, incorrectFeedback, topic, definition, options } = linked;
         data.editorDraft = {
           ...draft.data,
           questions: [...draft.data.questions, { id: questionId, title, type, text, imageUrl, material, points, scoringMode,
-            correctFeedback, incorrectFeedback, definition, options }],
+            correctFeedback, incorrectFeedback, topic, definition, options }],
         } as Prisma.InputJsonValue;
       }
       await tx.assessment.update({ where: { id: assessmentId }, data });

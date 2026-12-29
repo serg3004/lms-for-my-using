@@ -2881,6 +2881,7 @@
         "sampleResult": "你的成绩；如果设置允许，还有正确答案。"
       },
       "editor": {
+        "topic": "题目主题",
         "main": "基本信息",
         "questions": "题目",
         "settings": "设置",
@@ -2938,6 +2939,7 @@
         "byLink": "通过链接插入",
         "extras": "更多：分值与反馈",
         "hints": {
+          "topic": "按主题可看出团队哪些内容掌握得不好。",
           "points": "员工完全答对可获得的分数。",
           "scoring": "“全对才得分”：只有完全答对才得分。“按比例”：每个正确选择得部分分数。",
           "correctFeedback": "测试设置中开启反馈时，在答对后显示。",
@@ -5353,6 +5355,26 @@
     }
   },
   "assessments": {
+    "watch": {
+      "questionTime_one": "本题还剩 {{count}} 秒",
+      "questionTime_few": "本题还剩 {{count}} 秒",
+      "questionTime_many": "本题还剩 {{count}} 秒",
+      "questionTime_other": "本题还剩 {{count}} 秒",
+      "carried_one": "已沿用上次作答的 {{count}} 道题",
+      "carried_few": "已沿用上次作答的 {{count}} 道题",
+      "carried_many": "已沿用上次作答的 {{count}} 道题",
+      "carried_other": "已沿用上次作答的 {{count}} 道题",
+      "tracked": "测试期间离开页面会被记录。",
+      "leaves_one": "已记录离开 {{count}} 次。",
+      "leaves_few": "已记录离开 {{count}} 次。",
+      "leaves_many": "已记录离开 {{count}} 次。",
+      "leaves_other": "已记录离开 {{count}} 次。"
+    },
+    "topics": {
+      "title": "按主题",
+      "weak": "薄弱主题",
+      "right": "共 {{total}} 题，答对 {{right}} 题"
+    },
     "game": {
       "lives": "生命值：{{count}}",
       "combo": "连击 ×{{count}}",
@@ -5402,6 +5424,12 @@
     "markForReturn": "标记以便返回",
     "resumeAttempt": "继续测验",
     "policy": {
+      "questionSeconds": "每题时间（秒）",
+      "questionSecondsHint": "5 到 3600。题目逐题显示，时间到后该题不计分。",
+      "retakeMistakesOnly": "只重做错题",
+      "retakeMistakesOnlyHint": "下次作答只保留答错的题目，答对的题目自动计分。",
+      "trackPageLeaves": "记录离开页面",
+      "trackPageLeavesHint": "记录员工离开测试页面的次数和时长。",
       "gameModeHint": "三条生命和连击：每题立即判分，第三次答错测试结束",
       "gameMode": "游戏模式",
       "unlimited": "不限次数",
@@ -7930,6 +7958,19 @@
     "embedInvalid": "来源未被接受。请使用 YouTube、Vimeo 或 RuTube 的 HTTPS 链接，或这些服务的安全 iframe。"
   },
   "longreadExercises": {
+    "hotspotHelp": "选择图片并圈出应点击的位置。点击图片可添加区域。员工看不到这些区域。",
+    "hotspotPlay": "点击图片上的正确位置。",
+    "hotspotMarked": "已标记：距左 {{x}}%，距上 {{y}}%",
+    "hotspotNone": "尚未标记位置",
+    "hotspotByNumbers": "不点击图片，用数字指定",
+    "hotspotRight": "正确位置已在图片上圈出",
+    "numericAnswer": "正确数值",
+    "numericTolerance": "允许误差 ±",
+    "numericUnit": "单位",
+    "numericInvalid": "请输入数字，例如 12 或 3.5",
+    "numericYour": "你的数值",
+    "numericYourWithUnit": "你的数值（{{unit}}）",
+    "timedOut": "时间已到",
     "editor": "长文练习",
     "practice": "练习",
     "graded": "计入最终测试",
@@ -8066,6 +8107,8 @@
     "unsorted": "尚未分类",
     "cardCategoryLabel": "卡片“{{card}}”的类别",
     "types": {
+      "hotspot": "图片上的位置",
+      "numeric": "数字",
       "single_choice": "单选题",
       "multiple_choice": "多选题",
       "true_false": "判断题",
@@ -8427,6 +8470,7 @@
     }
   },
   "attemptReport": {
+    "leaves": "离开页面",
     "grant": "再给一次机会",
     "granted": "已额外给予该员工的次数：{{count}}",
     "grantError": "无法增加次数，请重试。",
@@ -8515,6 +8559,8 @@
     "error": "无法导出报告"
   },
   "assessmentAnalytics": {
+    "topics": "按主题",
+    "noTopics": "此测试的题目尚未设置主题。",
     "save": "保存",
     "title": "测验分析",
     "details": "作答详情",

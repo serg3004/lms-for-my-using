@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { publicQuestionDefinition } from '../../common/assessment-question-definition.js';
 import type { Prisma } from '@prisma/client';
-import { assessmentAnswerSchema, draftAssessmentAnswerSchema, questionDefinitionSchema, type AssessmentAnswer } from '@lms/shared/assessment-question-types';
+import { assessmentAnswerSchema, draftAssessmentAnswerSchema, type AssessmentAnswer } from '@lms/shared/assessment-question-types';
 import { requiresLockedAnswers, type AssessmentPolicy } from '@lms/shared/assessment-policy';
 import { z } from 'zod';
 import { assertAssessmentWindow, assessmentAttemptOrder, completedAssessmentAttempts, effectiveAssessmentResult, readAssessmentPolicy, limitReached } from '../../common/assessment-policy.js';
@@ -25,6 +25,8 @@ import {
 export { buildAttemptResultNotification } from '../../common/assessment-recording.js';
 import { recordCompletedAssessment } from '../../common/assessment-recording.js';
 import { assertGameGoesOn, gameQuestions, gameResume } from './assessment-game.js';
+import { askedAndCarried, carriedData, notCarried, readCarried, timedAnswer, withCarried } from './assessment-attempt-extras.js';
+import { assertDraftAnswer } from './assessment-draft-answer.js';
 
 const bankSnapshotSchema = z.array(frozenAssessmentQuestionSchema.omit({ assessment: true }));
 
@@ -40,6 +42,13 @@ function publicSample(snapshot: unknown, assessmentId: string, organizationId: s
       ...(definition ? { definition: publicQuestionDefinition(definition, key) } : {}),
     };
   });
+}
+
+/** The questions of an attempt as the learner gets them: those counted from the attempt before are not asked again. */
+function learnerQuestions(active: { bankQuestionSnapshot: unknown; carriedAnswers: unknown }, assessmentId: string, organizationId: string, userId: string, shuffle: boolean) {
+  const carried = readCarried(active.carriedAnswers);
+  const questions = notCarried(publicSample(active.bankQuestionSnapshot, assessmentId, organizationId, userId, shuffle), carried);
+  return { questions, ...(carried.length ? { carriedCount: carried.length } : {}) };
 }
 
 function freezeGradedAnswers(
@@ -282,7 +291,7 @@ export class AssessmentAttemptsService {
       if (locked && !input.attemptId) throw new BadRequestException('A locked assessment submission requires the attempt ID');
       const active = assessment.timeLimitMinutes || locked || assessment.bankSampleSize || input.attemptId
         ? await tx.assessmentAttempt.findFirst({ where: { ...scope, ...(input.attemptId ? { id: input.attemptId } : {}), status: 'in_progress', deletedAt: null },
-          select: { id: true, startedAt: true, lockedAnswers: true, bankQuestionSnapshot: true } })
+          select: { id: true, startedAt: true, lockedAnswers: true, bankQuestionSnapshot: true, carriedAnswers: true } })
         : null;
       if ((assessment.timeLimitMinutes || locked || assessment.bankSampleSize || input.attemptId) && !active) throw new BadRequestException('Attempt was not started — call the start endpoint first');
       if (!active) await this.ensureAttemptAllowed(tx, scope, assessment.maxAttempts, policy);
@@ -298,9 +307,10 @@ export class AssessmentAttemptsService {
         });
         return active.id;
       }
-      const answers = locked ? z.array(assessmentAnswerSchema).parse(active?.lockedAnswers ?? []) : input.answers;
+      const carried = readCarried(active?.carriedAnswers);
+      const answers = withCarried(carried, locked ? z.array(assessmentAnswerSchema).parse(active?.lockedAnswers ?? []) : input.answers);
       const survey = assessment.mode === 'survey';
-      const scored = gameQuestions(policy, questions, answers);
+      const scored = askedAndCarried(questions, gameQuestions(policy, notCarried(questions, carried), answers), carried);
       const graded = gradeAssessmentAnswers(scored, answers, survey, policy.multipleAnswerScoring === 'partial');
       const score = graded.reduce((sum, answer) => sum + answer.score, 0);
       const maxScore = survey ? 0 : questions.reduce((sum, question) => sum + question.points, 0);
@@ -332,7 +342,7 @@ export class AssessmentAttemptsService {
       const locked = requiresLockedAnswers(policy);
       const active = await tx.assessmentAttempt.findFirst({
         where: { id: attemptId, assessmentId, userId, organizationId, placementId: location.placementId, longreadRevisionId: null, status: 'in_progress', deletedAt: null },
-        select: { id: true, startedAt: true, lockedAnswers: true, bankQuestionSnapshot: true },
+        select: { id: true, startedAt: true, lockedAnswers: true, bankQuestionSnapshot: true, carriedAnswers: true, questionStartedAt: true },
       });
       if (!active || (current.timeLimitMinutes && Date.now() - active.startedAt.getTime() >= current.timeLimitMinutes * 60000)) {
         throw new BadRequestException('Assessment has no active attempt');
@@ -340,44 +350,15 @@ export class AssessmentAttemptsService {
       const questions = active.bankQuestionSnapshot
         ? bankSnapshotSchema.parse(active.bankQuestionSnapshot)
         : await this.getQuestions(assessmentId, organizationId, tx);
-      const ordered = current.randomizeOrder && !active.bankQuestionSnapshot ? seededShuffle([...questions], `${assessmentId}:${userId}`) : questions;
+      const shuffled = current.randomizeOrder && !active.bankQuestionSnapshot ? seededShuffle([...questions], `${assessmentId}:${userId}`) : questions;
+      const ordered = notCarried(shuffled, readCarried(active.carriedAnswers));
       const saved: AssessmentAnswer[] = z.array(draftAssessmentAnswerSchema).parse(active.lockedAnswers ?? []);
       if (!locked) {
         const question = questions.find(({ id }) => id === input.questionId);
         if (!question) throw new BadRequestException('Answer question does not belong to assessment');
         const next = saved.filter(({ questionId }) => questionId !== question.id);
         if (!('clear' in input)) {
-          const definition = questionDefinitionSchema.safeParse(question.definition).data;
-          const response = input.response;
-          if (response?.type === 'matching' && definition?.type === 'matching') {
-            const left = new Set(response.pairs.map((pair) => pair.leftId));
-            const right = new Set(response.pairs.map((pair) => pair.rightId));
-            if (left.size !== response.pairs.length || right.size !== response.pairs.length
-              || [...left].some((id) => !definition.left.some((item) => item.id === id))
-              || [...right].some((id) => !definition.right.some((item) => item.id === id))) {
-              throw new BadRequestException('Invalid matching draft');
-            }
-          } else if (response?.type === 'ordering' && definition?.type === 'ordering') {
-            const picked = response.itemIds.filter(Boolean);
-            if (response.itemIds.length > definition.items.length || new Set(picked).size !== picked.length
-              || picked.some((id) => !definition.items.some((item) => item.id === id))) {
-              throw new BadRequestException('Invalid ordering draft');
-            }
-          } else if (response?.type === 'image_drop' && definition?.type === 'image_drop') {
-            const zones = response.placements.map((placement) => placement.zoneId);
-            if (new Set(zones).size !== zones.length || zones.some((id) => !definition.zones.some((zone) => zone.id === id))
-              || response.placements.some((placement) => !definition.objects.some((object) => object.id === placement.objectId))) {
-              throw new BadRequestException('Invalid image drop draft');
-            }
-          } else if (response?.type === 'card_sort' && definition?.type === 'card_sort') {
-            const cards = response.placements.map((placement) => placement.cardId);
-            if (new Set(cards).size !== cards.length || cards.some((id) => !definition.cards.some((item) => item.id === id))
-              || response.placements.some((placement) => !definition.categories.some((category) => category.id === placement.categoryId))) {
-              throw new BadRequestException('Invalid card sort draft');
-            }
-          } else {
-            gradeAssessmentAnswers([question], [input], current.mode === 'survey', policy.multipleAnswerScoring === 'partial');
-          }
+          assertDraftAnswer(question, input, current.mode === 'survey', policy.multipleAnswerScoring === 'partial');
           next.push(input);
         }
         await tx.assessmentAttempt.updateMany({
@@ -391,9 +372,9 @@ export class AssessmentAttemptsService {
       if (!question || question.id !== input.questionId) throw new BadRequestException('Answer the current assessment question first');
       assertGameGoesOn(policy, ordered, saved, Boolean(previous));
 
-      const answer = previous ?? input;
+      const answer = previous ?? timedAnswer(policy, active.questionStartedAt, input);
       const [grade] = gradeAssessmentAnswers([question], [answer], current.mode === 'survey', policy.multipleAnswerScoring === 'partial');
-      if (!previous) await tx.assessmentAttempt.update({ where: { id: active.id }, data: { lockedAnswers: [...saved, input] } });
+      if (!previous) await tx.assessmentAttempt.update({ where: { id: active.id }, data: { lockedAnswers: [...saved, answer], questionStartedAt: null } });
       if (current.mode === 'survey') return { answer };
       if (grade.reviewPending || policy.incorrectAnswer !== 'immediate') return { answer };
       return { answer, isCorrect: grade.isCorrect,
@@ -487,14 +468,14 @@ export class AssessmentAttemptsService {
         const scope = { assessmentId, userId, organizationId, placementId: location.placementId, longreadRevisionId: null };
         const existing = await tx.assessmentAttempt.findFirst({
           where: { ...scope, status: 'in_progress', deletedAt: null },
-          select: { id: true, lockedAnswers: true, bankQuestionSnapshot: true },
+          select: { id: true, lockedAnswers: true, bankQuestionSnapshot: true, carriedAnswers: true },
         });
         if (existing?.bankQuestionSnapshot) return existing;
         if (existing) {
           const bankQuestionSnapshot = await this.snapshotQuestions(tx, assessmentId, organizationId, userId, current.randomizeOrder);
           return tx.assessmentAttempt.update({
             where: { id: existing.id }, data: { bankQuestionSnapshot, maxScore: bankQuestionSnapshot.reduce((sum, question) => sum + question.points, 0) },
-            select: { id: true, lockedAnswers: true, bankQuestionSnapshot: true },
+            select: { id: true, lockedAnswers: true, bankQuestionSnapshot: true, carriedAnswers: true },
           });
         }
         await this.ensureAttemptAllowed(tx, scope, current.maxAttempts, policy);
@@ -504,9 +485,9 @@ export class AssessmentAttemptsService {
           : await this.snapshotQuestions(tx, assessmentId, organizationId, userId, current.randomizeOrder);
         return tx.assessmentAttempt.create({
           data: { ...(id ? { id } : {}), organizationId, assessmentId, userId, ...location, status: 'in_progress', startedAt: new Date(),
-            bankQuestionSnapshot, maxScore: bankQuestionSnapshot.reduce((sum, question) => sum + question.points, 0),
+            bankQuestionSnapshot, maxScore: bankQuestionSnapshot.reduce((sum, question) => sum + question.points, 0), ...(await carriedData(tx, scope, bankQuestionSnapshot, policy)),
           },
-          select: { id: true, lockedAnswers: true, bankQuestionSnapshot: true },
+          select: { id: true, lockedAnswers: true, bankQuestionSnapshot: true, carriedAnswers: true },
         });
       });
       const attempt = await this.getAttempt(active.id, { id: userId, organizationId, roles: ['learner'] });
@@ -520,7 +501,7 @@ export class AssessmentAttemptsService {
         lockedAnswers: z.array(draftAssessmentAnswerSchema).parse(active.lockedAnswers ?? []),
         ...gameResume(assessment.policy, active.bankQuestionSnapshot, active.lockedAnswers),
         ...(returnedRows.length ? { returned: returnedRows.map((row) => ({ questionId: row.questionId, comment: row.reviewComment ?? '' })) } : {}),
-        ...(active.bankQuestionSnapshot ? { questions: publicSample(active.bankQuestionSnapshot, assessmentId, organizationId, userId, assessment.randomizeOrder) } : {}),
+        ...(active.bankQuestionSnapshot ? learnerQuestions(active, assessmentId, organizationId, userId, assessment.randomizeOrder) : {}),
       };
     }
 
@@ -740,6 +721,7 @@ export class AssessmentAttemptsService {
         definition: true,
         correctFeedback: true,
         incorrectFeedback: true,
+        topic: true,
         options: {
           where: { deletedAt: null },
           orderBy: [{ order: 'asc' }, { id: 'asc' }],

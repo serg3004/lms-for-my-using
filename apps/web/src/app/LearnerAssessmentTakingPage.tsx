@@ -3,6 +3,8 @@ import { Navigate } from 'react-router-dom';
 import { AssessmentMaterial } from '../features/assessment-materials/AssessmentMaterial.js';
 import { useAssessmentDraft } from './assessment-taking/draft.js';
 import { AnswerStatusList, AttemptSummary } from './assessment-taking/AttemptSummary.js';
+import { useTestWatch } from './assessment-taking/watch.js';
+import { ResultBreakdown } from './assessment-taking/ResultBreakdown.js';
 import { requiresLockedAnswers } from '@lms/shared/assessment-policy';
 import { recordAssessmentAnswer } from '../shared/api/assessments.js';
 import type { RecordedAssessmentAnswer } from '../shared/api/types.js';
@@ -10,7 +12,6 @@ import { correctAnswerText } from '../features/longread-exercises/answer-text.js
 import { assessmentTokenQuery } from '../shared/api/assessments.js';
 import { type CSSProperties, type FormEvent, useEffect, useRef, useState } from 'react';
 import { QuestionResponseFields } from '../features/longread-exercises/QuestionResponseFields.js';
-import { ownAnswerText, reviewedCorrectText } from '../features/longread-exercises/answer-text.js';
 import { RichText, plainText } from '../shared/RichText.js';
 import { useTranslation } from 'react-i18next';
 import { GameBar, gameState, handedIn, needsCheck, readyToSubmit, restoredRecords, showsSubmit } from '../features/assessment-game/GameBar.js';
@@ -32,11 +33,11 @@ import {
   buildAssessmentAnswers,
   computeSecondsLeft,
   countAnsweredQuestions,
-  getAnswerOutcome,
   getAssessmentOptionLabel,
   getAssessmentSubmitErrorKey,
   selectedIds,
   supportsTakingQuestion,
+  TIMED_OUT,
   isQuestionAnswered,
   type QuestionWithOptions,
   type SelectedAnswers,
@@ -136,7 +137,7 @@ export function LearnerAssessmentTakingPage({ assessmentId, token, preview }: { 
           setMarked([]);
         }
         const answers = attempt.lockedAnswers ?? [];
-        const restored = Object.fromEntries(answers.map((answer) => [answer.questionId, answer.response ?? answer.selectedOptionIds ?? answer.selectedOptionId ?? '']));
+        const restored = Object.fromEntries(answers.map((answer) => [answer.questionId, answer.timedOut ? TIMED_OUT : answer.response ?? answer.selectedOptionIds ?? answer.selectedOptionId ?? '']));
         const local = restoreDraft.current(attempt.id);
         setSelected(draftLocked ? { ...local, ...restored } : { ...restored, ...local });
         if (draftLocked) {
@@ -212,18 +213,24 @@ export function LearnerAssessmentTakingPage({ assessmentId, token, preview }: { 
     changeAnswer(questionId, checked ? [...current, optionId] : current.filter((id) => id !== optionId));
   }
 
-  async function checkAnswer(question: QuestionWithOptions) {
-    if (checking || recorded[question.id] || !sessionReady || (!preview && !attemptId) || !isQuestionAnswered(question, selected[question.id])) return;
+  const watchNotices = useTestWatch({ loadState, submit: submitState.status, started: sessionReady, locked: draftLocked,
+    question: draftQuestions?.[currentIndex], recorded, attemptId, preview: !!preview, onTimeout: (question) => void checkAnswer(question, true) });
+
+  async function checkAnswer(question: QuestionWithOptions, timedOut = false) {
+    if (checking || recorded[question.id] || !sessionReady || (!preview && !attemptId) || (!timedOut && !isQuestionAnswered(question, selected[question.id]))) return;
     setChecking(true);
     setSubmitState({ status: 'idle' });
     try {
+      const given = timedOut ? { ...selected, [question.id]: TIMED_OUT } : selected;
       const result = preview
-        ? await preview.recordAnswer(question, selected)
-        : await recordAssessmentAnswer(assessmentId, attemptId!, buildAssessmentAnswers([question], selected)[0], token);
+        ? await preview.recordAnswer(question, given)
+        : await recordAssessmentAnswer(assessmentId, attemptId!, buildAssessmentAnswers([question], given)[0], token);
       setRecorded((previous) => ({ ...previous, [question.id]: result }));
       draft.acknowledge(question.id);
       const answer = result.answer;
-      setSelected((previous) => ({ ...previous, [question.id]: answer.response ?? answer.selectedOptionIds ?? answer.selectedOptionId ?? '' }));
+      setSelected((previous) => ({ ...previous, [question.id]: answer.timedOut ? TIMED_OUT : answer.response ?? answer.selectedOptionIds ?? answer.selectedOptionId ?? '' }));
+      // Without a verdict to read there is nothing to stay for once the time is out.
+      if (answer.timedOut && result.isCorrect === undefined) setCurrentIndex((index) => Math.min((draftQuestions?.length ?? 1) - 1, index + 1));
     } catch (error) {
       setSubmitState({ status: 'error', message: t(!preview && error instanceof TypeError
         ? 'assessments.saveInterrupted' : getAssessmentSubmitErrorKey(error)) });
@@ -431,45 +438,7 @@ export function LearnerAssessmentTakingPage({ assessmentId, token, preview }: { 
           </span>
         </div>
 
-        {result.answers.length > 0 ? (
-          <section className="learner-quiz__breakdown">
-            <h2>{t('assessments.resultBreakdown')}</h2>
-            <ol className="learner-quiz__breakdown-list">
-              {result.answers
-                .slice()
-                .sort((a, b) => a.question.order - b.question.order)
-                .map((answer) => {
-                  const outcome = getAnswerOutcome(answer);
-                  const outcomeIcon = { correct: '✓', partial: '½', incorrect: '✗' }[outcome];
-                  const outcomeLabel = { correct: t('assessments.resultCorrect'), partial: t('assessments.resultPartial'), incorrect: t('assessments.resultIncorrect') }[outcome];
-                  return (
-                    <li key={answer.id} className={`learner-quiz__breakdown-item learner-quiz__breakdown-item--${outcome}`}>
-                      <div className="learner-quiz__breakdown-icon">{outcomeIcon}</div>
-                      <div className="learner-quiz__breakdown-body">
-                        <p className="learner-quiz__breakdown-question">{answer.question.title}</p>
-                        <AssessmentMaterial value={answer.question.material} />
-                        {(answer.question.options ?? []).map((option) => <AssessmentMaterial key={option.id} value={option.material} />)}
-                        <p className="learner-quiz__breakdown-answer">
-                          <span className="learner-quiz__breakdown-answer-label">{t('assessments.resultYourAnswer')}:</span>{' '}
-                          {ownAnswerText(answer, t)}
-                        </p>
-                        {answer.feedback && <RichText value={answer.feedback} />}
-                        {outcome !== 'correct' && (answer.correctDefinition || answer.correctOptions?.length) ? (
-                          <p className="learner-quiz__breakdown-answer learner-quiz__breakdown-answer--correct">
-                            <span className="learner-quiz__breakdown-answer-label">{t('assessments.resultCorrectAnswer')}:</span>{' '}
-                            {reviewedCorrectText(answer, t)}
-                          </p>
-                        ) : null}
-                        <p className="learner-quiz__breakdown-points">
-                          {answer.score} / {answer.question.points} {outcomeLabel}
-                        </p>
-                      </div>
-                    </li>
-                  );
-                })}
-            </ol>
-          </section>
-        ) : null}
+        <ResultBreakdown answers={result.answers} />
 
         {/* PR 544: the short form about the test; it never changes the result above. */}
         {!preview && result.id && <AttemptFeedback attemptId={result.id} />}
@@ -537,6 +506,7 @@ export function LearnerAssessmentTakingPage({ assessmentId, token, preview }: { 
           <a href="#assessment-question-navigator" style={{ ...touchTarget, display: 'inline-flex', alignItems: 'center' }}>{t('assessments.questionNavTitle')}</a>
         </div>
         <GameBar game={game} />
+        {watchNotices}
         {draft.failed && <div role="status">
           {t('assessments.saveInterrupted')}{' '}
           <button className="learner-btn learner-btn--secondary" style={touchTarget} type="button" onClick={draft.retry}>{t('assessments.retrySave')}</button>

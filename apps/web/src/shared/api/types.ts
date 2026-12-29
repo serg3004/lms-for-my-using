@@ -4,7 +4,7 @@ import type { AssessmentPresentation } from '@lms/shared/assessment-presentation
 import type { AssessmentPolicy, EffectiveAssessmentResult } from '@lms/shared/assessment-policy';
 import type { Appearance } from '@lms/shared/checklist-appearance';
 import type { FeedbackLayout, FeedbackConfig, FeedbackAnswers, FeedbackAnswersPatch, FeedbackAnswerOption } from '@lms/shared/checklist-feedback';
-import type { QuestionDefinition, QuestionResponse, PublicQuestionDefinition } from '@lms/shared/assessment-question-types';
+import type { QuestionDefinition } from '@lms/shared/assessment-question-types';
 import type { RightChanged, UserRole } from '@lms/shared/types/api';
 
 export type { ApiErrorDetail, ApiErrorResponse, PaginatedResponse, UserRole } from '@lms/shared/types/api';
@@ -288,34 +288,8 @@ export type CreateLessonCompletionInput = {
   userId: string;
 };
 
-export type CreateAttemptAnswerInput = {
-  questionId: string;
-  response?: QuestionResponse;
-  selectedOptionId?: string;
-  selectedOptionIds?: string[];
-};
-
-export type RecordedAssessmentAnswer = Pick<AttemptAnswerResult, 'correctDefinition' | 'correctOptions' | 'feedback'> & {
-  answer: CreateAttemptAnswerInput;
-  isCorrect?: boolean;
-};
-
-export type AttemptAnswerResult = {
-  reviewComment?: string;
-  feedback?: string | null;
-  id: string;
-  response?: QuestionResponse;
-  correctDefinition?: QuestionDefinition;
-  questionId: string;
-  selectedOptionId: string | null;
-  selectedOptionIds: unknown;
-  isCorrect: boolean;
-  score: number;
-  question: { id: string; title: string; type: string; points: number; order: number; material?: string | null; definition?: PublicQuestionDefinition; options?: { id: string; text: string | null; imageUrl: string | null; material?: string | null }[] };
-  selectedOption: { id: string; text: string | null; imageUrl: string | null; material?: string | null } | null;
-  /** Only present when the assessment author enabled showCorrectAnswers. */
-  correctOptions?: { id: string; text: string | null; imageUrl: string | null; material?: string | null }[];
-};
+import type { AttemptAnswerResult, CreateAttemptAnswerInput } from './attemptAnswerTypes.js';
+export type { AttemptAnswerResult, CreateAttemptAnswerInput, RecordedAssessmentAnswer } from './attemptAnswerTypes.js';
 
 export type AssessmentQuestionSummary = {
   id: string;
@@ -335,6 +309,8 @@ export type AssessmentAttemptSummary = {
   effectiveResult?: EffectiveAssessmentResult;
   lockedAnswers?: CreateAttemptAnswerInput[];
   marks?: Record<string, boolean>;
+  /** Stage 28.11: how many right answers of the attempt before are counted without asking again. */
+  carriedCount?: number;
   /** 27.11: reviewer comments on answers sent back for rework. */
   returned?: { questionId: string; comment: string }[];
   id: string;

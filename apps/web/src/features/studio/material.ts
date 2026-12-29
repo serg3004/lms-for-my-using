@@ -87,6 +87,7 @@ function readQuestion(value: unknown): MaterialQuestion | null {
     points: Math.min(100, Math.max(1, whole(value.points, 1))),
     correctFeedback: text(value.correctFeedback),
     incorrectFeedback: text(value.incorrectFeedback),
+    topic: text(value.topic, 80),
     options: (value.options as Json[]).map((option) => ({ text: text(option.text), imageUrl: text(option.imageUrl), material: text(option.material, 20000), isCorrect: option.isCorrect === true })),
   };
 }
