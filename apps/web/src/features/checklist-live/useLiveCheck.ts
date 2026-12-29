@@ -56,7 +56,7 @@ export function useLiveCheck(checklist: ChecklistSummary, userId: string, onFini
   }
   return {
     instance, percent, busy, waiting, error, finish,
-    answer: (itemId: string, input: { checked?: boolean; scaleLevel?: number; comment?: string }) => void run((id) => submitChecklistItemResult(id, itemId, input)),
+    answer: (itemId: string, input: { checked?: boolean; scaleLevel?: number; numberValue?: number; comment?: string }) => void run((id) => submitChecklistItemResult(id, itemId, input)),
     clear: (itemId: string) => void run((id) => clearChecklistItemAnswer(id, itemId)),
     skip: (itemId: string) => void run((id) => skipChecklistItem(id, itemId)),
   };

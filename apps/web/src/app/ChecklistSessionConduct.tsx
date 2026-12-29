@@ -35,6 +35,7 @@ import { CHECKLIST_SESSION_STATUS_BADGE_VARIANT } from '../shared/checklistStatu
 import { Avatar, Badge, Button, InlineFeedback, PageState, ProgressBar } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { CriterionOptions, yesNoOptions } from '../shared/CriterionOptions.js';
+import { measureOf } from './checklistNumber.js';
 import { PastSessions } from './ChecklistSessionHistory.js';
 import { ChecklistConductOverview } from './ChecklistConductOverview.js';
 import { ChecklistItemDescription, RichFillField } from './ChecklistItemNote.js';
@@ -740,7 +741,7 @@ function CriterionCard({
   const [error, setError] = useState<string | null>(null);
   const [cleared, setCleared] = useState(false);
   const [heldAnswer, setHeldAnswer] = useState<{ checked?: boolean; scaleLevel?: number } | null>(null);
-  const hasScale = Boolean(item.scale) || scoringMode === 'scale';
+  const hasScale = item.answerKind !== 'number' && (Boolean(item.scale) || scoringMode === 'scale');
   const shownAnswer = heldAnswer ? pendingAnswer(heldAnswer) : checklistResultToAnswer(result);
   const hasVoice = voiceNotes.length > 0;
   const noteRequired = isNoteRequired(item, shownAnswer, hasScale);
@@ -766,7 +767,7 @@ function CriterionCard({
   const canAct = editable && !busy;
   const levelList: { value: number; label: string; description?: string; points: number; color?: string }[] | null = item.scale
     ? item.scale.levels.map((level) => ({ value: level.value, label: level.label, description: 'description' in level && typeof level.description === 'string' ? level.description : undefined, points: level.score ?? 0, color: level.color }))
-    : scoringMode === 'scale'
+    : scoringMode === 'scale' && item.answerKind !== 'number'
       ? (scaleLevels ?? []).map((level) => ({ value: level.level, label: level.label, description: level.description, points: level.points ?? 0, color: level.color }))
       : null;
   const hasAnswer = result?.answerState === 'answered' || (result?.answerState === undefined && (result?.checked === true || result?.scaleLevel != null));
@@ -803,14 +804,14 @@ function CriterionCard({
         selectedKey={levelList ? result?.scaleLevel ?? null : result?.checked ? 1 : result?.answerState === 'answered' ? 0 : null}
         disabled={!canAct} canClear={hasAnswer} clearLabel={t('checklistSessions.conduct.clearAnswer', 'Clear answer')}
         onChoose={(key) => choose(levelList ? { scaleLevel: key } : { checked: key === 1 })}
-        onClear={clear}
+        onClear={clear} measure={measureOf(item, result, choose)}
       />
       {cleared && !hasAnswer && <p role="status" className="admin-form__hint">{t('checklistSessions.conduct.answerCleared', 'Answer cleared: the criterion is unanswered again.')}</p>}
 
       <div style={{ marginTop: 12 }}>
         <RichFillField
           id={`conduct-comment-${item.id}`}
-          label={noteRequired ? t('checklists.noteRequired', 'Explanation (required)') : t('checklistSessions.conduct.comment', 'Comment')}
+          label={item.noteQuestion || (noteRequired ? t('checklists.noteRequired', 'Explanation (required)') : t('checklistSessions.conduct.comment', 'Comment'))}
           hint={heldAnswer ? t('checklists.notePending', 'Fill in the explanation and save it: your answer is saved together with it.') : undefined}
           required={noteRequired}
           value={comment}

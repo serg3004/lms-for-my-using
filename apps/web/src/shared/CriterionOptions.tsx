@@ -6,6 +6,7 @@ import type { ChecklistScoringMode } from './api/types.js';
 import { DEFAULT_LEVEL_COLORS, defaultLevelColor, levelPaint, NEUTRAL_LEVEL_COLOR } from './levelPaint.js';
 import { RichDescription } from './RichDescription.js';
 import { Button } from './ui.js';
+import { NumberAnswer, type Measure } from './NumberAnswer.js';
 
 /**
  * PR 448: the answer area of one criterion, the same in the preview, in the sheet a learner fills in and in a session an observer conducts.
@@ -22,14 +23,20 @@ export function yesNoOptions(t: TFunction, points: number): CriterionOption[] {
   ];
 }
 
-export function CriterionOptions({ text, number, required, options, selectedKey, scoringMode, disabled = false, canClear, clearLabel, onChoose, onClear }: {
+export function CriterionOptions({ text, number, required, options, selectedKey, scoringMode, disabled = false, canClear, clearLabel, onChoose, onClear, measure }: {
   text: string; number: string; required: boolean;
   options: CriterionOption[]; selectedKey: number | null; scoringMode: ChecklistScoringMode;
   disabled?: boolean; canClear: boolean; clearLabel: string;
   onChoose: (key: number) => void; onClear: () => void;
+  /** A measured number replaces the list of answers. */
+  measure?: Measure;
 }) {
   const name = useId();
   const bestPoints = Math.max(0, ...options.map((option) => option.points));
+  if (measure) return <>
+    <NumberAnswer label={checklistLabel(text, number)} measure={measure} disabled={disabled} />
+    {canClear && <Button type="button" size="sm" variant="ghost" disabled={disabled} onClick={onClear}>{clearLabel}</Button>}
+  </>;
   return <>
     <div role="radiogroup" aria-required={required} aria-label={checklistLabel(text, number)} style={{ display: 'grid', gap: 6, marginBottom: 12 }}>
       {options.map((option) => {

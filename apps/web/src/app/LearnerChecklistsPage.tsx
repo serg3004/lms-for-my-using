@@ -4,6 +4,7 @@ import { AppearanceBlock, itemCardStyle } from '../shared/AppearanceBlock.js';
 import { checklistLabel, checklistNumbers } from '@lms/shared/checklist-numbering';
 import { RichDescription } from '../shared/RichDescription.js';
 import { CriterionOptions, yesNoOptions } from '../shared/CriterionOptions.js';
+import { measureOf } from './checklistNumber.js';
 import { ObserverSessionsBlock } from './ObserverSessionsBlock.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, ReactNode } from 'react';
@@ -302,7 +303,7 @@ function without<T>(record: Record<string, T>, key: string): Record<string, T> {
  * screen the guest operations of a public link, so a guest answers with exactly the same component and the same rules.
  */
 export type ChecklistTakingApi = {
-  submit: (instanceId: string, itemId: string, input: { checked?: boolean; scaleLevel?: number; photoUrl?: string; comment?: string }) => Promise<unknown>;
+  submit: (instanceId: string, itemId: string, input: { checked?: boolean; scaleLevel?: number; numberValue?: number; photoUrl?: string; comment?: string }) => Promise<unknown>;
   uploadPhoto: (instanceId: string, itemId: string, file: File) => Promise<unknown>;
   removePhoto: (instanceId: string, itemId: string) => Promise<unknown>;
   finish: (instanceId: string) => Promise<unknown>;
@@ -378,7 +379,7 @@ export function ChecklistTaking({
     }
   }
   /** An answer that needs a required explanation waits for it; otherwise it is saved at once (with the typed explanation, if any). */
-  function choose(item: ChecklistItemSummary, input: { checked?: boolean; scaleLevel?: number }, hasScale: boolean) {
+  function choose(item: ChecklistItemSummary, input: { checked?: boolean; scaleLevel?: number; numberValue?: number }, hasScale: boolean) {
     const typed = noteDrafts[item.id];
     const note = typed ?? resultFor(item.id)?.comment ?? '';
     if (isNoteRequired(item, pendingAnswer(input), hasScale) && !note.trim() && !voiceItemIds.has(item.id)) {
@@ -488,7 +489,7 @@ export function ChecklistTaking({
                 selectedKey={levels !== null ? result?.scaleLevel ?? null : result?.checked ? 1 : result?.answerState === 'answered' ? 0 : null}
                 disabled={!editable || submitting === item.id} canClear={false} clearLabel=""
                 onChoose={(key) => choose(item, levels !== null ? { scaleLevel: key } : { checked: key === 1 }, levels !== null)}
-                onClear={() => undefined}
+                onClear={() => undefined} measure={measureOf(item, result, (answer) => choose(item, answer, false))}
               />
               {(() => {
                 const held = pendingAnswers[item.id];
@@ -498,7 +499,7 @@ export function ChecklistTaking({
                 const text = noteDrafts[item.id] ?? result?.comment ?? '';
                 return (
                   <div style={{ marginTop: 10 }}>
-                    <ChecklistNoteField
+                    <ChecklistNoteField question={item.noteQuestion}
                       disabled={!editable || submitting === item.id}
                       hint={held ? t('checklists.notePending', 'Fill in the explanation and save it: your answer is saved together with it.') : undefined}
                       id={`note-${item.id}`}

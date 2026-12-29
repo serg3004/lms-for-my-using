@@ -413,6 +413,12 @@ export type ChecklistItemSummary = {
   noteRule?: 'off' | 'always' | 'on_answers';
   noteAnswers?: string[] | null;
   noteRequired?: boolean;
+  // Plan 28.11 (9): a number answer with its limits, and a follow-up question that names the explanation field.
+  answerKind?: 'mark' | 'number';
+  numberMin?: number | null;
+  numberMax?: number | null;
+  unit?: string | null;
+  noteQuestion?: string | null;
   // PR 293: the item's per-criterion reusable scale, resolved once at assignment time and frozen
   // into the instance's checklist -- readers use this directly, never `scaleId` against the live
   // scale library (which may have moved on since).
@@ -560,6 +566,7 @@ export type ChecklistSummary = {
   allowSkipAll?: boolean;
   showNumbering?: boolean;
   showPointsToLearner?: boolean;
+  signatureRequired?: boolean;
   // PR 437 -- optional: older payloads read as true (the pictures are shown).
   showSheetPhotos?: boolean;
   // PR 353 -- optional because older payloads never carried it (read as 'assigned').
@@ -630,6 +637,7 @@ export type ChecklistItemResultSummary = {
   itemId: string;
   checked: boolean;
   scaleLevel: number | null;
+  numberValue?: number | null;
   points?: number;
   photoUrl: string | null;
   photoFileName: string | null;
@@ -653,6 +661,10 @@ export type ChecklistInstanceSummary = {
   /** PR 468: a pass through the public link or QR code; `userId` is then the organization's service user, not a person. */
   isGuest?: boolean;
   guestName?: string | null;
+  /** Plan 28.11 (9): the signature of the checked person (a small PNG data URL). */
+  signature?: string | null;
+  signerName?: string | null;
+  signedAt?: string | null;
   assignedBy: string | null;
   reviewerId: string | null;
   reviewAssignedAt: string | null;
