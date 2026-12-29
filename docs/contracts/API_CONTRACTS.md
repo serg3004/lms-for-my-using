@@ -248,6 +248,10 @@ The contracts live in one file per area in [`api/`](./api/). Every section title
 
 [`api/longreads.md`](./api/longreads.md#longread-assignment-link-and-my-materials-pr-552)
 
+#### Lesson after a mistake (stage 28.11)
+
+[`api/longreads.md`](./api/longreads.md#lesson-after-a-mistake-stage-2811)
+
 #### Longread assignment rules and catalog (PR 595)
 
 [`api/longreads.md`](./api/longreads.md#longread-assignment-rules-and-catalog-pr-595)
