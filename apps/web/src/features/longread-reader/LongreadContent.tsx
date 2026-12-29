@@ -13,6 +13,7 @@ import type { ReaderBlock } from '../../shared/api/longreads.js';
 import { compositeTypes, type Run } from '../longread-editor/model.js';
 import { MAX_CONTAINER_DEPTH, MAX_ITEMS, MAX_SLOT_BLOCKS, tableValid, type ColumnsContent, type ItemsContent, type TableContent } from '../longread-editor/composite.js';
 import { Tabs } from '../../shared/ui.js';
+import { Terms } from '../../shared/terms.js';
 import { headingId, runsValid, safeBlock, type ListContent } from './model.js';
 import { isMarkable, MarkableBlock } from './ReaderTools.js';
 import { dividerClass, markerClass, QuoteAuthor } from './variants.js';
@@ -22,7 +23,8 @@ const textStyle: CSSProperties = { overflowWrap: 'anywhere', whiteSpace: 'pre-wr
 const alignStyle = (align?: string): CSSProperties => align ? { textAlign: align as CSSProperties['textAlign'] } : {};
 function Runs({ runs, navigate }: { runs: Run[]; navigate: (chapter: string) => void }) {
   return <>{runs.map((run, index) => {
-    let node: ReactNode = run.text;
+    // A link is pressed to follow it, so its words are not explained.
+    let node: ReactNode = run.href ? run.text : <Terms text={run.text} />;
     if (run.color || run.size || run.uppercase) node = <span style={{ color: run.color, fontSize: run.size, textTransform: run.uppercase ? 'uppercase' : undefined }}>{node}</span>;
     if (run.bold) node = <strong>{node}</strong>;
     if (run.italic) node = <em>{node}</em>;

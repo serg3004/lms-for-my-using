@@ -1,4 +1,13 @@
 {
+  "longreadGlossary": {
+    "title": "Glossary: {{count}}",
+    "hint": "The reader presses a word in the text and sees what it means. List other forms of the word through commas.",
+    "term": "Term",
+    "definition": "Explanation",
+    "remove": "Remove the term",
+    "add": "Add a term",
+    "close": "Got it"
+  },
   "longreadVideoQuestions": {
     "title": "Questions in the video: {{count}}",
     "hint": "The video stops at the given second and asks the question.",

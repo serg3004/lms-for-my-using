@@ -84,6 +84,8 @@ export const longreadSettingsSchema = z.object({
   translations: longreadTranslationsSchema.optional(),
   languageVersions: z.partialRecord(z.enum(['ru', 'en', 'kk', 'zh']), languageVersionSchema).optional(),
   allowCopy: z.boolean().default(true),
+  /** Words explained on press. A row still being typed may be empty; readers see only finished ones. */
+  glossary: z.array(z.object({ term: z.string().max(200), definition: z.string().max(500) }).strict()).max(100).optional(),
   allowPrint: z.boolean().default(false),
   slides: z.boolean().optional(),
   chapterTransition: z.enum(['none', 'fade']).optional(),

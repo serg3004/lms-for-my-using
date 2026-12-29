@@ -4,6 +4,7 @@ import { MARK_COLORS, MAX_MARK_NOTE_LENGTH, type LongreadMark } from '@lms/share
 import type { ReaderChapter } from '../../shared/api/longreads.js';
 import { notesDocument, type MarksState } from './marks.js';
 import { documentBlocks, excerpt, MAX_HITS, MIN_QUERY, searchLongread, type TextBlock } from './search.js';
+export { GlossaryProvider } from '../../shared/terms.js';
 
 /** PR 593: set by the reader (never by the preview); a block shows its mark buttons only when it is there. */
 export const ReaderMarksContext = createContext<MarksState | null>(null);

@@ -1,4 +1,13 @@
 {
+  "longreadGlossary": {
+    "title": "词汇表：{{count}}",
+    "hint": "读者点击正文中的词语即可看到解释。词语的其他形式请用英文逗号分隔。",
+    "term": "术语",
+    "definition": "解释",
+    "remove": "删除术语",
+    "add": "添加术语",
+    "close": "知道了"
+  },
   "longreadVideoQuestions": {
     "title": "视频中的问题：{{count}}",
     "hint": "视频会在指定的秒数暂停并提问。",
