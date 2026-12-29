@@ -63,7 +63,7 @@ import { ChecklistModuleSettingsBlock } from './ChecklistModuleSettings.js';
 import { ChecklistPreviewDialog } from './ChecklistPreviewDialog.js';
 import { ChecklistSettingsForm } from './ChecklistSettingsForm.js';
 import { ChecklistBuilderTabs, builderTabFromHash, type BuilderTab } from './ChecklistBuilderTabs.js';
-import { ItemDetailsDialog, noteAnswerOptions, type NoteAnswerOption } from './ItemDetailsDialog.js';
+import { ItemDetailsDialog, noteAnswerOptions, type NoteAnswerOption } from './ItemDetailsDialog.js'; import { AfterCheckCard } from './AfterCheckCard.js'; import { ItemSummary } from './ItemSummary.js'; import { taskForm } from '../checklist-tasks/taskForm.js';
 import { ScaleManagerDialog } from './ScaleManagerDialog.js';
 import {
   applyContextFieldPatch,
@@ -179,7 +179,7 @@ export function ChecklistBuilder({
   const [allowSkipAll, setAllowSkipAll] = useState(checklist.allowSkipAll ?? false);
   const [showNumbering, setShowNumbering] = useState(checklist.showNumbering ?? true);
   const [showSheetPhotos, setShowSheetPhotos] = useState(checklist.showSheetPhotos ?? true);
-  const [showPointsToLearner, setShowPointsToLearner] = useState(checklist.showPointsToLearner ?? false);
+  const [showPointsToLearner, setShowPointsToLearner] = useState(checklist.showPointsToLearner ?? false);  const [signatureRequired, setSignatureRequired] = useState(checklist.signatureRequired === true); const [tasks, setTasks] = useState(() => taskForm(checklist));
   const [accessMode, setAccessMode] = useState<ChecklistAccessMode>(checklist.accessMode ?? 'assigned');
   const [pinned, setPinned] = useState(checklist.pinned ?? false);
   // PR 362в: the creator and admins decide who may edit; everyone else sees the sheet read-only when it is closed.
@@ -217,7 +217,7 @@ export function ChecklistBuilder({
     title: checklist.title, description: checklist.description ?? '', scoringMode: checklist.scoringMode, passThreshold: checklist.passThreshold,
     requiresReview: checklist.requiresReview, scaleLevels: checklist.scaleLevels ?? createDefaultScale(t), defaultLocationCapturePolicy: checklist.defaultLocationCapturePolicy ?? '',
     preSessionVisibility: checklist.preSessionVisibility ?? 'structure_only', allowFinishIncomplete: checklist.allowFinishIncomplete ?? false, forbidGalleryPhotos: checklist.forbidGalleryPhotos ?? false, dictationMode: checklist.dictationMode ?? 'inherit', voiceNotesMode: checklist.voiceNotesMode ?? 'inherit',
-    feedbackLayout: checklist.feedbackLayout ?? null, appearance: sanitizeAppearance(checklist.appearance), feedbackEnabled: checklist.feedbackEnabled ?? true, feedbackRequired: checklist.feedbackRequired ?? false, allowSkipAll: checklist.allowSkipAll ?? false, showNumbering: checklist.showNumbering ?? true, showSheetPhotos: checklist.showSheetPhotos ?? true, showPointsToLearner: checklist.showPointsToLearner ?? false,
+    feedbackLayout: checklist.feedbackLayout ?? null, appearance: sanitizeAppearance(checklist.appearance), feedbackEnabled: checklist.feedbackEnabled ?? true, feedbackRequired: checklist.feedbackRequired ?? false, allowSkipAll: checklist.allowSkipAll ?? false, showNumbering: checklist.showNumbering ?? true, showSheetPhotos: checklist.showSheetPhotos ?? true, showPointsToLearner: checklist.showPointsToLearner ?? false, signatureRequired: checklist.signatureRequired === true, tasks: taskForm(checklist),
     accessMode: checklist.accessMode ?? 'assigned', pinned: (checklist.accessMode ?? 'assigned') === 'free' && (checklist.pinned ?? false),
     allowEditByAll: canManageEditAccess ? (checklist.allowEditByAll ?? true) : undefined,
     moduleSettings: storedModuleSettings,
@@ -258,7 +258,7 @@ export function ChecklistBuilder({
     listChecklistItemGroups(checklist.id).then(setItemGroups).catch(() => setItemGroups([]));
     listChecklistScales().then(setScales).catch(() => setScales([]));
   }, [checklist.id]);
-  const settingsPayload = buildChecklistSettingsPayload({ title, description, scoringMode, passThreshold, requiresReview, scaleLevels, defaultLocationCapturePolicy, preSessionVisibility, allowFinishIncomplete, forbidGalleryPhotos, dictationMode, voiceNotesMode, feedbackLayout, appearance, feedbackEnabled, feedbackRequired, allowSkipAll, showNumbering, showSheetPhotos, showPointsToLearner, accessMode, pinned, allowEditByAll: canManageEditAccess ? allowEditByAll : undefined, moduleSettings });
+  const settingsPayload = buildChecklistSettingsPayload({ title, description, scoringMode, passThreshold, requiresReview, scaleLevels, defaultLocationCapturePolicy, preSessionVisibility, allowFinishIncomplete, forbidGalleryPhotos, dictationMode, voiceNotesMode, feedbackLayout, appearance, feedbackEnabled, feedbackRequired, allowSkipAll, showNumbering, showSheetPhotos, showPointsToLearner, signatureRequired, tasks, accessMode, pinned, allowEditByAll: canManageEditAccess ? allowEditByAll : undefined, moduleSettings });
   const hasUnsavedChanges = JSON.stringify(settingsPayload) !== savedSnapshot;
   function settingsErrorMessage(error: unknown) {
     return error instanceof ApiClientError && error.status === 409
@@ -321,7 +321,7 @@ export function ChecklistBuilder({
     setAllowSkipAll(checklist.allowSkipAll ?? false);
     setShowNumbering(checklist.showNumbering ?? true);
     setShowSheetPhotos(checklist.showSheetPhotos ?? true);
-    setShowPointsToLearner(checklist.showPointsToLearner ?? false);
+    setShowPointsToLearner(checklist.showPointsToLearner ?? false); setSignatureRequired(checklist.signatureRequired === true); setTasks(taskForm(checklist));
     setAccessMode(checklist.accessMode ?? 'assigned');
     setPinned(checklist.pinned ?? false);
     setAllowEditByAll(checklist.allowEditByAll ?? true);
@@ -534,17 +534,6 @@ export function ChecklistBuilder({
     if (own) return noteAnswerOptions(own, t);
     if (scoringMode === 'scale') return noteAnswerOptions(scaleLevels.map((level) => ({ value: level.level, label: level.label })), t);
     return noteAnswerOptions(null, t);
-  }
-  function describeItemDetails(item: ChecklistItemSummary) {
-    const parts: string[] = [];
-    if (item.descriptionEnabled) parts.push(t('admin.checklists.itemDetails.summaryDescription', 'Description'));
-    if (item.noteRule === 'always') parts.push(t('admin.checklists.itemDetails.summaryAlways', 'Explanation: always'));
-    if (item.noteRule === 'on_answers') {
-      const labels = noteOptionsFor(item).filter((option) => item.noteAnswers?.includes(option.value)).map((option) => option.label).join(', ');
-      parts.push(t('admin.checklists.itemDetails.summaryOnAnswers', 'Explanation: {{answers}}', { answers: labels }));
-    }
-    if (item.noteRule && item.noteRule !== 'off' && item.noteRequired) parts.push(t('admin.checklists.itemDetails.summaryRequired', 'required'));
-    return parts.join(' · ');
   }
   function rowMenuContent() {
     const target = rowMenu.state?.target;
@@ -955,7 +944,7 @@ export function ChecklistBuilder({
                           </button>
                         </Menu>
                         </span>
-                        {describeItemDetails(item) && <p className="admin-criteria-row__meta">{describeItemDetails(item)}</p>}
+                        <ItemSummary item={item} options={noteOptionsFor(item)} scaled={Boolean(item.scaleId) || scoringMode === 'scale'} disabled={!canEdit} onOpen={() => setDetailsItemId(item.id)} t={t} />
                       </>)}</SortableBox>
                     ))}
                     </ItemsSortable>
@@ -1178,7 +1167,7 @@ export function ChecklistBuilder({
                 onChange={setFeedbackRequired}
               />
             )}
-        </ChecklistSettingsForm>
+        </ChecklistSettingsForm><AfterCheckCard checklistId={checklist.id} status={checklist.status} roles={currentUser?.roles} disabled={!canEdit} signatureRequired={signatureRequired} onSignature={setSignatureRequired} tasks={tasks} onTasks={setTasks} />
         <ChecklistSettingsForm>
           <h3>{t('admin.checklists.settingsTab.locationModule', 'Location and module')}</h3>
                       <ChecklistCheckboxOption

@@ -5,6 +5,7 @@ import type { AuditLogService } from '../audit-log/public.js';
 import { withoutLearnerPoints } from './checklist-learner-result.js';
 import { exportSessionReportPdf } from './checklist-session-report-pdf-export.js';
 import { buildSessionReport, type ChecklistSessionReport, type ReportPerson } from './checklist-session-report.js';
+import { reportSignature, SIGNATURE_SELECT } from './checklist-signature.js';
 import { freezeReportSettings, loadEffectiveSettings, readFrozenReportSettings } from './checklist-settings-overrides.js';
 import type { TransferHistoryRow } from './checklist-instance-transfer.js';
 import type { ChecklistsService } from './checklists.service.js';
@@ -57,7 +58,7 @@ export class ChecklistInstanceReport {
       where: { id: instanceId, organizationId, deletedAt: null },
       select: {
         id: true, userId: true, status: true, guestName: true, checklistId: true, totalScore: true, maxScore: true, percentage: true,
-        passed: true, scored: true, completedAt: true, createdAt: true, reportSettings: true, session: { select: { id: true } },
+        passed: true, scored: true, completedAt: true, createdAt: true, reportSettings: true, session: { select: { id: true } }, ...SIGNATURE_SELECT,
         user: {
           select: {
             id: true, firstName: true, lastName: true, email: true, timezone: true,
@@ -102,7 +103,7 @@ export class ChecklistInstanceReport {
       settings: frozen ?? freezeReportSettings(effective!),
       visible: true,
       pointsVisible,
-      voiceNotes,
+      voiceNotes, signature: reportSignature(row),
       locationCaptures: [],
     });
 

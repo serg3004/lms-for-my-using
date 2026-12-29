@@ -68,7 +68,7 @@ test.describe('Criterion description and explanation (PR 415)', () => {
     const dialog = page.getByRole('dialog', { name: 'Критерий: описание и пояснение' });
     await dialog.getByRole('switch').check();
     await dialog.getByRole('textbox').fill('Ценники совпадают с кассой');
-    await dialog.getByRole('combobox').selectOption('on_answers');
+    await dialog.getByLabel('Поле пояснения').selectOption('on_answers');
     await expect(dialog.getByRole('button', { name: 'Сохранить' })).toBeDisabled();
     await dialog.getByLabel('Не выполнено', { exact: true }).check();
     await dialog.getByLabel(/Пояснение обязательно/).check();
@@ -77,7 +77,9 @@ test.describe('Criterion description and explanation (PR 415)', () => {
     expect(server.calls.find((call) => call.path === '/checklist-items/i1')?.body).toEqual({
       descriptionEnabled: true, description: 'Ценники совпадают с кассой', noteRule: 'on_answers', noteAnswers: ['unchecked'], noteRequired: true,
     });
-    await expect(page.getByText('Описание · Пояснение: Не выполнено · обязательно')).toBeVisible();
+    for (const tag of ['Ответ: да / нет', 'Описание', 'Пояснение: Не выполнено', 'обязательно']) {
+      await expect(page.locator('.admin-criteria-row__meta').getByText(tag, { exact: true })).toBeVisible();
+    }
   });
 });
 
@@ -140,7 +142,7 @@ test.describe('Explanation while filling a sheet (PR 415)', () => {
       await page.getByRole('menuitem', { name: 'Описание и пояснение…' }).click();
       const dialog = page.getByRole('dialog', { name: 'Критерий: описание и пояснение' });
       await dialog.getByRole('switch').check();
-      await dialog.getByRole('combobox').selectOption('on_answers');
+      await dialog.getByLabel('Поле пояснения').selectOption('on_answers');
       const rows = await dialog.locator('label:has(input[type="checkbox"])').evaluateAll((labels) => labels.map((label) => {
         const box = label.querySelector('input')!.getBoundingClientRect();
         const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT, { acceptNode: (node) => (node.textContent?.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });

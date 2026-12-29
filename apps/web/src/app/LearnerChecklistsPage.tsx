@@ -4,15 +4,17 @@ import { AppearanceBlock, itemCardStyle } from '../shared/AppearanceBlock.js';
 import { checklistLabel, checklistNumbers } from '@lms/shared/checklist-numbering';
 import { RichDescription } from '../shared/RichDescription.js';
 import { CriterionOptions, yesNoOptions } from '../shared/CriterionOptions.js';
+import { measureOf } from './checklistNumber.js';
+import { ChecklistTasksPanel } from '../features/checklist-tasks/ChecklistTasksPanel.js';
 import { ObserverSessionsBlock } from './ObserverSessionsBlock.js';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { ApiClientError } from '../shared/apiClient.js';
 import { CHECKLIST_PHOTO_ACCEPT, checklistPhotoErrorMessage, checklistPhotoHint, validateChecklistPhoto } from '../shared/checklistPhoto.js';
-import { listChecklistsTransferredFromMe, listFreeChecklists, listMyChecklistInstances, startFreeChecklist } from '../shared/api/checklists.js';
-import { signedInTakingApi } from './signedInTakingApi.js';
+import { listChecklistsTransferredFromMe, listFreeChecklists, startFreeChecklist } from '../shared/api/checklists.js';
+import { signedInTakingApi } from './signedInTakingApi.js'; import { readMyInstances } from '../shared/offline/checklistOffline.js'; import { criterionAnchor, FillProgress } from '../features/checklist-fill/FillProgress.js'; import { FillHeading, FillSection } from '../features/checklist-fill/FillHeading.js'; import { fillState } from '../features/checklist-fill/fillState.js';
 import type { ChecklistVoiceNote } from '../shared/api/checklists.js';
 import { ChecklistVoiceNotes } from './ChecklistVoiceNotes.js';
 import { useVoiceSettings, type ChecklistVoiceApi } from './checklistVoice.js';
@@ -26,7 +28,7 @@ import { ChecklistItemDescription, ChecklistNoteField } from './ChecklistItemNot
 import { isNoteOffered, isNoteRequired, pendingAnswer } from './checklistItemNote.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { ChecklistPhotoProof } from './ChecklistPhotoProof.js';
-import { ChecklistFinishBar } from './ChecklistFinishBar.js';
+import { ChecklistFinishBlock } from './ChecklistFinishBar.js';
 import { selfCheckBlockMessage, useSitePhotoRequired } from '../features/checklists-self/selfCheckPlace.js';
 import { ChecklistInstancePreview } from './ChecklistInstancePreview.js';
 import { ChecklistTransferButton, ChecklistTransferHistory } from './ChecklistTransfer.js';
@@ -79,11 +81,10 @@ type LearnerChecklistsData = { instances: ChecklistInstanceSummary[]; free: Free
 export function LearnerChecklistsPage({ linkedSessionId, onLinkedSessionBack, openInstanceId: initialOpenInstanceId }: { linkedSessionId?: string | null; onLinkedSessionBack?: () => void; openInstanceId?: string | null } = {}) {
   const { t } = useTranslation();
   const [openInstanceId, setOpenInstanceId] = useState<string | null>(initialOpenInstanceId ?? null);
-
   const { state: loadState, refresh } = useAsyncData<LearnerChecklistsData>(
     async () => {
       // PR 477: the "Handed over" list is a convenience; the page works without it.
-      const [instances, free, transferred] = await Promise.all([listMyChecklistInstances(), listFreeChecklists().catch(() => null), listChecklistsTransferredFromMe().catch(() => [])]);
+      const [instances, free, transferred] = await Promise.all([readMyInstances(), listFreeChecklists().catch(() => null), listChecklistsTransferredFromMe().catch(() => [])]);
       return { instances, free, transferred };
     },
     [t],
@@ -180,14 +181,14 @@ export function LearnerChecklistsPage({ linkedSessionId, onLinkedSessionBack, op
 
   if (open && previewInstanceId === open.id) {
     return (
-      <main style={{ padding: 32, maxWidth: 860, margin: '0 auto' }}>
+      <main style={{ width: '100%', boxSizing: 'border-box', padding: 'clamp(12px, 3vw, 32px)' }}>
         <ChecklistInstancePreview instanceId={open.id} onBack={() => setPreviewInstanceId(null)} t={t} />
       </main>
     );
   }
   if (open) {
     return (
-      <main style={{ padding: 32, maxWidth: 860, margin: '0 auto' }}>
+      <main style={{ width: '100%', boxSizing: 'border-box', padding: 'clamp(12px, 3vw, 32px)' }}>
         <ChecklistTaking
           instance={open}
           onBack={() => setOpenInstanceId(null)}
@@ -200,9 +201,9 @@ export function LearnerChecklistsPage({ linkedSessionId, onLinkedSessionBack, op
     );
   }
   return (
-    <main style={{ padding: 32, maxWidth: 860, margin: '0 auto' }}>
+    <main style={{ width: '100%', boxSizing: 'border-box', padding: 'clamp(12px, 3vw, 32px)' }}>
       <h1 style={{ color: COLORS.text }}>{t('checklists.title', 'Checklists')}</h1>
-      <p style={{ color: COLORS.muted }}>{t('checklists.subtitle', 'Checklists assigned to you — complete them and attach photos where required.')}</p>
+      <p style={{ color: COLORS.muted }}>{t('checklists.subtitle', 'Checklists assigned to you — complete them and attach photos where required.')}</p><ChecklistTasksPanel />
       {rows.length === 0 && <PageState message={t('checklists.empty', 'There are no checklists available to you yet.')} />}
       {freeChecklists === null && (
         <p role="status" style={{ color: COLORS.muted }}>{t('checklists.free.loadError', 'Unable to load free checklists.')}</p>
@@ -302,10 +303,10 @@ function without<T>(record: Record<string, T>, key: string): Record<string, T> {
  * screen the guest operations of a public link, so a guest answers with exactly the same component and the same rules.
  */
 export type ChecklistTakingApi = {
-  submit: (instanceId: string, itemId: string, input: { checked?: boolean; scaleLevel?: number; photoUrl?: string; comment?: string }) => Promise<unknown>;
+  submit: (instanceId: string, itemId: string, input: { checked?: boolean; scaleLevel?: number; numberValue?: number; photoUrl?: string; comment?: string }) => Promise<unknown>;
   uploadPhoto: (instanceId: string, itemId: string, file: File) => Promise<unknown>;
   removePhoto: (instanceId: string, itemId: string) => Promise<unknown>;
-  finish: (instanceId: string) => Promise<unknown>;
+  finish: (instanceId: string) => Promise<unknown>; sign?: (instanceId: string, input: { signature: string; signerName: string }) => Promise<unknown>;
   /** PR 510: voice recordings of the comment; without it the "Record sound" control is not drawn. */
   voice?: ChecklistVoiceApi;
 };
@@ -338,12 +339,11 @@ export function ChecklistTaking({
 }) {
   const checklist = instance.checklist;
   const [submitting, setSubmitting] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null); const [onlyOpen, setOnlyOpen] = useState(false);
   // PR 415: the explanation being typed, and an answer held back until a required explanation is filled.
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
   const [pendingAnswers, setPendingAnswers] = useState<Record<string, { checked?: boolean; scaleLevel?: number }>>({});
-  // PR 510: the voice recordings of this check; a recording counts as the explanation of its criterion.
-  const [voiceNotes, setVoiceNotes] = useState<ChecklistVoiceNote[]>([]);
+  const [voiceNotes, setVoiceNotes] = useState<ChecklistVoiceNote[]>([]); // PR 510: a recording counts as the explanation of its criterion
   const voiceApi = api.voice;
   const voiceSettings = useVoiceSettings(voiceApi, instance.id);
   const reloadVoice = useCallback(async () => {
@@ -363,6 +363,7 @@ export function ChecklistTaking({
     voiceItemIds,
   );
   const editable = instance.status === 'assigned' || instance.status === 'in_progress';
+  const stateOf = (item: ChecklistItemSummary) => fillState(item, resultFor(item.id), checklistItemLevels(item, checklist.scoringMode, checklist.scaleLevels), checklist.scoringMode);
   async function submit(item: ChecklistItemSummary, input: { checked?: boolean; scaleLevel?: number; photoUrl?: string; comment?: string }) {
     setSubmitting(item.id);
     setError(null);
@@ -378,7 +379,7 @@ export function ChecklistTaking({
     }
   }
   /** An answer that needs a required explanation waits for it; otherwise it is saved at once (with the typed explanation, if any). */
-  function choose(item: ChecklistItemSummary, input: { checked?: boolean; scaleLevel?: number }, hasScale: boolean) {
+  function choose(item: ChecklistItemSummary, input: { checked?: boolean; scaleLevel?: number; numberValue?: number }, hasScale: boolean) {
     const typed = noteDrafts[item.id];
     const note = typed ?? resultFor(item.id)?.comment ?? '';
     if (isNoteRequired(item, pendingAnswer(input), hasScale) && !note.trim() && !voiceItemIds.has(item.id)) {
@@ -445,41 +446,30 @@ export function ChecklistTaking({
           {t('checklists.expiredReason', 'This checklist expired at its deadline and can no longer be changed.')}
         </p>
       )}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '16px 0' }}>
-        <div style={{ flex: 1, height: 8, borderRadius: 999, background: COLORS.soft, overflow: 'hidden' }}>
-          <div style={{ height: '100%', background: COLORS.primary, width: `${requiredCount ? (completedRequired / requiredCount) * 100 : 0}%` }} />
-        </div>
-        <span style={{ fontSize: 12.5, color: COLORS.muted, fontWeight: 600, whiteSpace: 'nowrap' }}>
-          {t('checklists.requiredProgress', '{{completed}} / {{total}} required', {
-            completed: completedRequired,
-            total: requiredCount,
-          })}
-        </span>
-      </div>
+      <FillProgress states={checklist.items.map((item) => ({ id: item.id, state: stateOf(item) }))} required={{ completed: completedRequired, total: requiredCount }}
+        editable={editable} onlyOpen={onlyOpen} onOnlyOpen={setOnlyOpen} tasks={checklist.taskOnFail === true} />
       {error && <p style={{ color: 'var(--color-danger)' }} role="alert">{error}</p>}
-      <div style={{ display: 'grid', gap: 12 }}>
-        {checklist.items.map((item) => {
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start' }}>
+        {checklist.items.filter((item) => !onlyOpen || !editable || stateOf(item) === 'open' || pendingAnswers[item.id]).map((item, index, shown) => {
           const result = resultFor(item.id);
+          const section = item.groupId && item.groupId !== shown[index - 1]?.groupId ? checklist.itemGroups?.find((group) => group.id === item.groupId) : undefined;
           const levels = checklistItemLevels(item, checklist.scoringMode, checklist.scaleLevels);
           const isDone = isChecklistAnswerComplete(item, checklist.scoringMode, checklistResultToAnswer(result, voiceItemIds.has(item.id)));
           return (
+            <Fragment key={item.id}>
+            {section && <FillSection title={section.title} />}
             <div
-              key={item.id}
+              id={criterionAnchor(item.id)}
               style={itemCardStyle(checklist.appearance, item.id, {
                 border: `1px solid ${COLORS.border}`,
                 background: COLORS.surface,
                 borderRadius: 14,
                 padding: 16,
+                flex: '1 1 min(100%, 560px)',
+                minWidth: 0,
               }, COLORS.success, isDone)}
             >
-              <p style={{ fontWeight: 600, marginTop: 0 }}>
-                {checklistLabel(item.text, numbering.itemNumbers.get(item.id), checklist.showNumbering)}{' '}
-                <span style={{ color: isDone ? COLORS.text : COLORS.muted, fontSize: 12, fontWeight: 500 }}>
-                  {item.isRequired
-                    ? t('checklists.requiredItem', 'Required')
-                    : t('checklists.optionalItem', 'Optional')}
-                </span>
-              </p>
+              <FillHeading label={checklistLabel(item.text, numbering.itemNumbers.get(item.id), checklist.showNumbering)} required={item.isRequired} state={stateOf(item)} />
               <ChecklistItemDescription item={item} t={t} />
               {/* PR 448: the answer area is the one shared component, the same as in the preview and in the conduct screen. */}
               <CriterionOptions
@@ -488,7 +478,7 @@ export function ChecklistTaking({
                 selectedKey={levels !== null ? result?.scaleLevel ?? null : result?.checked ? 1 : result?.answerState === 'answered' ? 0 : null}
                 disabled={!editable || submitting === item.id} canClear={false} clearLabel=""
                 onChoose={(key) => choose(item, levels !== null ? { scaleLevel: key } : { checked: key === 1 }, levels !== null)}
-                onClear={() => undefined}
+                onClear={() => undefined} measure={measureOf(item, result, (answer) => choose(item, answer, false))}
               />
               {(() => {
                 const held = pendingAnswers[item.id];
@@ -498,7 +488,7 @@ export function ChecklistTaking({
                 const text = noteDrafts[item.id] ?? result?.comment ?? '';
                 return (
                   <div style={{ marginTop: 10 }}>
-                    <ChecklistNoteField
+                    <ChecklistNoteField question={item.noteQuestion}
                       disabled={!editable || submitting === item.id}
                       hint={held ? t('checklists.notePending', 'Fill in the explanation and save it: your answer is saved together with it.') : undefined}
                       id={`note-${item.id}`}
@@ -548,6 +538,7 @@ export function ChecklistTaking({
                 />
               )}
             </div>
+            </Fragment>
           );
         })}
       </div>
@@ -557,7 +548,7 @@ export function ChecklistTaking({
       {editable && onTransferred && <ChecklistTransferButton instanceId={instance.id} expectedUpdatedAt={instance.updatedAt} onTransferred={onTransferred} t={t} />}
       {onTransferred && <ChecklistTransferHistory instanceId={instance.id} t={t} />}
       {editable && beforeFinish}
-      {editable && <ChecklistFinishBar requiresReview={checklist.requiresReview === true} missing={missingTitles} onFinish={finish} t={t} />}
+      <ChecklistFinishBlock instance={instance} editable={editable} sign={api.sign} onSigned={onUpdated} missing={missingTitles} onFinish={finish} t={t} />
       {instance.status === 'completed' && checklist.scoringMode === 'none' && (
         <div style={{ marginTop: 20, borderRadius: 14, padding: '16px 18px', background: COLORS.successSoft, color: 'var(--color-success)' }}>
           {t('checklists.finishedNoPointsDone', 'The check is completed')}

@@ -2,7 +2,8 @@ import { analyticsFieldFilter } from '../user-fields/public.js';
 import { plainText } from '@lms/shared/rich-text';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { sanitizeAppearance, type Appearance } from '@lms/shared/checklist-appearance';
+import { sanitizeAppearance } from '@lms/shared/checklist-appearance';
+import { resolveBulkRecipients } from './checklist-bulk-recipients.js';
 import { assertSelfCheckPlaceAndPhoto, startableBy } from './checklist-self-place.js';
 import { kindAppearance } from './checklist-appearance.js';
 import { PrismaService } from '../../database/prisma.service.js';
@@ -11,7 +12,7 @@ import { MAX_BUFFERED_UPLOAD_SIZE_BYTES, MAX_VOICE_NOTE_BYTES, UploadService } f
 import { withResolvedLevelColors } from './checklist-colors.js';
 import { ChecklistScaleService } from './checklist-scale.service.js';
 import { ChecklistAnswerSetService } from './checklist-answer-set.service.js';
-import { parseFeedbackLayout, pickAnswerSets, type FeedbackAnswerSetSnapshot, type FeedbackLayout } from './checklist-feedback-layout.js';
+import { parseFeedbackLayout, pickAnswerSets } from './checklist-feedback-layout.js';
 import { performanceBand, type ManagerPerformanceBand } from './checklist-performance-band.js';
 import { managerExportRows, employeeExportRows, exportLocale, MAX_EXPORT_ROWS, serializeReportCsv, viewEmployees } from './checklist-report-csv.js';
 import { ChecklistOrgTemplates } from './checklist-org-templates.js';
@@ -28,6 +29,12 @@ import { ChecklistBulkActions, type ChecklistBulkAction } from './checklist-bulk
 import { ChecklistPublicAccess, markGuestPassesDisabled, publicAccessOffData } from './checklist-public-access.js';
 import { visibleFolderIds, type FolderActor } from './checklist-folder-tree.js';
 import { isNoteRequired, parseNoteAnswers } from './checklist-item-note.js';
+import { isNumberItem, withNumberAnswer } from './checklist-number-answer.js';
+import { assertSigned, clearSignature, presentSignature, saveSignature, SIGNATURE_SELECT } from './checklist-signature.js';
+import { ITEM_ANSWER_SELECT, itemCopyData } from './checklist-item-fields.js';
+import { createFailedItemTasks } from './checklist-task-rules.js';
+import { assertTaskAssignee, TASK_SELECT, taskSettings } from './checklist-task-settings.js';
+import type { ChecklistRuntime, ChecklistSnapshotItem, ChecklistSnapshotItemGroup, ChecklistSnapshotItemScale } from './checklist-runtime-types.js';
 import { GUEST_USER_EMAIL } from './checklist-public-access.js';
 import { ChecklistResultDeletion } from './checklist-result-deletion.js';
 import { ChecklistInstanceReport, type InstanceReportViewer } from './checklist-instance-report.js';
@@ -62,7 +69,6 @@ import {
   UpdateChecklistItemGroupInput,
   UpdateChecklistLayoutInput,
   UpdateChecklistItemInput,
-  MAX_BULK_CHECKLIST_RECIPIENTS,
 } from './checklists.schemas.js';
 import {
   CHECKLIST_EXPIRED_MESSAGE,
@@ -150,6 +156,8 @@ const checklistSelect = {
   allowSkipAll: true,
   showNumbering: true,
   showPointsToLearner: true,
+  signatureRequired: true,
+  ...TASK_SELECT,
   showSheetPhotos: true,
   accessMode: true,
   pinned: true,
@@ -193,6 +201,7 @@ const checklistWithItemsSelect = {
       noteRule: true,
       noteAnswers: true,
       noteRequired: true,
+      ...ITEM_ANSWER_SELECT,
       groupId: true,
     },
   },
@@ -229,12 +238,14 @@ const instanceSelect = {
 const instanceWithResultsSelect = {
   ...instanceSelect,
   checklist: { select: checklistWithItemsSelect },
+  ...SIGNATURE_SELECT,
   results: {
     select: {
       id: true,
       itemId: true,
       checked: true,
       scaleLevel: true,
+      numberValue: true,
       points: true,
       photoUrl: true,
       photoFileName: true,
@@ -254,13 +265,14 @@ const instanceWithSnapshotSelect = {
   snapshotVersion: true,
 } as const;
 
-type ItemScaleRef = { scale?: ChecklistSnapshotItemScale | null };
+type ItemScaleRef = { scale?: ChecklistSnapshotItemScale | null; answerKind?: string | null };
 type ScoringItem = ItemScaleRef & { id: string; points: number; isRequired: boolean; weight?: number };
 type CompletionItem = ItemScaleRef & { id: string; isRequired: boolean; photoRequired: boolean; autoSkipUnanswered?: boolean; noteRule?: string; noteAnswers?: unknown; noteRequired?: boolean };
 type CompletionResult = {
   itemId: string;
   checked: boolean;
   scaleLevel: number | null;
+  numberValue?: number | null;
   points?: number;
   photoObjectKey: string | null;
   reviewStatus: string;
@@ -268,74 +280,6 @@ type CompletionResult = {
   comment?: string | null;
   /** PR 510: the criterion has a voice recording, which counts as the explanation of the answer. */
   hasVoice?: boolean;
-};
-type ChecklistSnapshotItemScale = {
-  id: string;
-  name: string;
-  // `color` is frozen with the levels (PR 369б); snapshots taken earlier have none and read as the default.
-  levels: Array<{ value: number; label: string; score: number; color?: string }>;
-};
-type ChecklistSnapshotItemGroup = { id: string; checklistId: string; title: string; order: number };
-type ChecklistSnapshotItem = {
-  id: string;
-  checklistId: string;
-  order: number;
-  text: string;
-  points: number;
-  isRequired: boolean;
-  photoRequired: boolean;
-  // Optional: snapshots taken before PR 290 don't have these — every reader falls back to the
-  // pre-PR-290 defaults (weight 1, not skippable) rather than throwing on old in-flight instances.
-  weight?: number;
-  allowSkip?: boolean;
-  autoSkipUnanswered?: boolean;
-  // PR 293: raw FK plus the resolved scale payload as it looked at snapshot time -- both optional
-  // since snapshots taken before PR 293 (and any item that never referenced a scale) have neither.
-  // Readers must use `scale` (the immutable copy), never re-resolve `scaleId` against the live
-  // ChecklistScale table, or an edited/archived scale would silently change a historical instance.
-  scaleId?: string | null;
-  scale?: ChecklistSnapshotItemScale | null;
-  groupId?: string | null;
-  // PR 415 -- optional: older snapshots have none and read as "description off, no explanation rule".
-  description?: string | null;
-  descriptionEnabled?: boolean;
-  noteRule?: string;
-  noteAnswers?: Prisma.JsonValue | null;
-  noteRequired?: boolean;
-};
-type ChecklistRuntime = {
-  id: string;
-  organizationId: string;
-  title: string;
-  description: string | null;
-  status: string;
-  scoringMode: string;
-  passThreshold: number;
-  scaleLevels: ScaleLevel[] | null;
-  requiresReview: boolean;
-  // PR 296 observation-sheet builder settings -- optional because a snapshot built before this PR
-  // never had them; new snapshots freeze them here so a later edit to the live checklist can't
-  // retroactively change what an already-assigned instance's observer sees, same as scaleLevels.
-  contextFields?: ContextField[] | null;
-  defaultLocationCapturePolicy?: string | null;
-  preSessionVisibility?: string;
-  // PR 330 -- optional for the same reason: older snapshots never had them and read as false.
-  allowFinishIncomplete?: boolean;
-  forbidGalleryPhotos?: boolean;
-  // PR 368 -- optional too: older snapshots read as feedback on, optional, no sheet-level skip.
-  feedbackEnabled?: boolean;
-  feedbackRequired?: boolean;
-  // PR 405 -- optional: older snapshots read as the classic three text fields. The answer sets are the
-  // options of the choice fields as they were when the instance was assigned.
-  feedbackLayout?: FeedbackLayout | null;
-  feedbackAnswerSets?: Record<string, FeedbackAnswerSetSnapshot>;
-  // PR 422 -- optional: older snapshots read as the standard look.
-  appearance?: Appearance | null;
-  allowSkipAll?: boolean;
-  showNumbering?: boolean;
-  showPointsToLearner?: boolean;
-  itemGroups?: ChecklistSnapshotItemGroup[];
-  items: ChecklistSnapshotItem[];
 };
 type ChecklistTemplateSnapshot = {
   version: typeof CHECKLIST_SNAPSHOT_VERSION;
@@ -794,6 +738,7 @@ export class ChecklistsService {
     if (!checklist) {
       throw new NotFoundException('Checklist not found');
     }
+    await assertTaskAssignee(this.prisma, organizationId, input.taskAssigneeId);
     await this.assertInputModesAllowed(organizationId, input, checklist);
 
     assertFeedbackSettingsConsistent(input.feedbackEnabled ?? checklist.feedbackEnabled ?? true, input.feedbackRequired ?? checklist.feedbackRequired ?? false);
@@ -938,6 +883,7 @@ export class ChecklistsService {
           allowSkipAll: source.allowSkipAll,
           showNumbering: source.showNumbering,
           showPointsToLearner: source.showPointsToLearner,
+          signatureRequired: source.signatureRequired, ...taskSettings(source),
           showSheetPhotos: source.showSheetPhotos,
           // PR 366: only an administrator's copy of a free checklist stays free.
           accessMode: keepFreeAccess ? source.accessMode : 'assigned',
@@ -975,19 +921,7 @@ export class ChecklistsService {
             checklistId: created.id,
             groupId: item.groupId ? groupIds.get(item.groupId) ?? null : null,
             order: item.order,
-            text: item.text,
-            points: item.points,
-            isRequired: item.isRequired,
-            photoRequired: item.photoRequired,
-            weight: item.weight,
-            allowSkip: item.allowSkip,
-            autoSkipUnanswered: item.autoSkipUnanswered,
-            scaleId: item.scaleId,
-            description: item.description,
-            descriptionEnabled: item.descriptionEnabled,
-            noteRule: item.noteRule,
-            noteAnswers: item.noteAnswers === null ? Prisma.DbNull : (item.noteAnswers as Prisma.InputJsonValue),
-            noteRequired: item.noteRequired,
+            ...itemCopyData(item),
           },
         });
       }
@@ -1314,19 +1248,7 @@ export class ChecklistsService {
             checklistId: item.checklistId,
             groupId: newGroup.id,
             order: itemCount + index,
-            text: item.text,
-            points: item.points,
-            isRequired: item.isRequired,
-            photoRequired: item.photoRequired,
-            weight: item.weight,
-            allowSkip: item.allowSkip,
-            autoSkipUnanswered: item.autoSkipUnanswered,
-            scaleId: item.scaleId,
-            description: item.description,
-            descriptionEnabled: item.descriptionEnabled,
-            noteRule: item.noteRule,
-            noteAnswers: item.noteAnswers === null ? Prisma.DbNull : (item.noteAnswers as Prisma.InputJsonValue),
-            noteRequired: item.noteRequired,
+            ...itemCopyData(item),
           },
         });
       }
@@ -1534,6 +1456,7 @@ export class ChecklistsService {
         noteRule: true,
         noteAnswers: true,
         noteRequired: true,
+        ...ITEM_ANSWER_SELECT,
         groupId: true,
       },
     });
@@ -1604,59 +1527,11 @@ export class ChecklistsService {
       throw new BadRequestException('Cannot assign a checklist that is not published');
     }
 
-    const userTargetIds = input.targets.filter((target) => target.type === 'user').map((target) => target.id);
-    const groupTargetIds = input.targets.filter((target) => target.type === 'group').map((target) => target.id);
-    const includeManagerTeam = input.targets.some((target) => target.type === 'manager_team');
-    const managerScoped = actorRoles.includes('manager') && !actorRoles.some((role) => role === 'admin' || role === 'instructor');
-
-    const managedGroups = await this.prisma.managerGroup.findMany({
-      where: { organizationId, managerId: assignedBy, deletedAt: null },
-      select: { groupId: true },
-    });
-    const managedGroupIds = managedGroups.map(({ groupId }) => groupId);
-    if (managerScoped && groupTargetIds.some((id) => !managedGroupIds.includes(id))) {
-      throw new ForbiddenException('You can only assign checklists to groups you manage');
-    }
-
-    const requestedGroupIds = [...new Set([...groupTargetIds, ...(includeManagerTeam ? managedGroupIds : [])])];
-    const groups = requestedGroupIds.length === 0 ? [] : await this.prisma.group.findMany({
-      where: { id: { in: requestedGroupIds }, organizationId, status: 'active', deletedAt: null },
-      select: { id: true },
-    });
-    if (groups.length !== requestedGroupIds.length) {
-      throw new BadRequestException('One or more target groups are invalid');
-    }
-
-    const membershipGroupIds = [...new Set([...requestedGroupIds, ...(managerScoped ? managedGroupIds : [])])];
-    const memberships = membershipGroupIds.length === 0 ? [] : await this.prisma.groupMember.findMany({
-      where: { organizationId, groupId: { in: membershipGroupIds }, deletedAt: null },
-      select: { userId: true, groupId: true },
-    });
-    const recipientIds = new Set(userTargetIds);
-    memberships.filter(({ groupId }) => requestedGroupIds.includes(groupId)).forEach(({ userId }) => recipientIds.add(userId));
-    if (recipientIds.size === 0) throw new BadRequestException('Bulk assignment resolved to no recipients');
-    if (recipientIds.size > MAX_BULK_CHECKLIST_RECIPIENTS) {
-      throw new BadRequestException(`Bulk assignment is limited to ${MAX_BULK_CHECKLIST_RECIPIENTS} recipients`);
-    }
-
-    const orderedRecipientIds = [...recipientIds].sort();
-    const users = orderedRecipientIds.length === 0 ? [] : await this.prisma.user.findMany({
-      where: { id: { in: orderedRecipientIds }, organizationId, status: 'active', deletedAt: null },
-      select: { id: true },
-    });
-    if (users.length !== orderedRecipientIds.length) {
-      throw new BadRequestException('One or more target users are invalid');
-    }
-    if (managerScoped) {
-      const managedMemberIds = new Set(memberships.filter(({ groupId }) => managedGroupIds.includes(groupId)).map(({ userId }) => userId));
-      if (orderedRecipientIds.some((id) => !managedMemberIds.has(id))) {
-        throw new ForbiddenException('You can only assign checklists to users in groups you manage');
-      }
-    }
+    const orderedRecipientIds = await resolveBulkRecipients(this.prisma, organizationId, input.targets, assignedBy, actorRoles);
 
     const items = await this.prisma.checklistItem.findMany({
       where: { checklistId, organizationId, deletedAt: null }, orderBy: { order: 'asc' },
-      select: { id: true, checklistId: true, order: true, text: true, points: true, isRequired: true, photoRequired: true, weight: true, allowSkip: true, autoSkipUnanswered: true, scaleId: true, description: true, descriptionEnabled: true, noteRule: true, noteAnswers: true, noteRequired: true, groupId: true },
+      select: { id: true, checklistId: true, order: true, text: true, points: true, isRequired: true, photoRequired: true, weight: true, allowSkip: true, autoSkipUnanswered: true, scaleId: true, description: true, descriptionEnabled: true, noteRule: true, noteAnswers: true, noteRequired: true, ...ITEM_ANSWER_SELECT, groupId: true },
     });
     const itemsWithScale = await this.attachItemScales(this.prisma, organizationId, items);
     const runtimeChecklist = await this.withFeedbackAnswerSets(this.toRuntimeChecklist(checklist, itemsWithScale), organizationId);
@@ -2270,7 +2145,7 @@ export class ChecklistsService {
     const checklist = await this.resolveRuntimeChecklist(instance, organizationId);
     const results = await client.checklistItemResult.findMany({
       where: { instanceId },
-      select: { itemId: true, checked: true, scaleLevel: true, points: true, photoObjectKey: true, reviewStatus: true, answerState: true, comment: true },
+      select: { itemId: true, checked: true, scaleLevel: true, numberValue: true, points: true, photoObjectKey: true, reviewStatus: true, answerState: true, comment: true },
     });
     const itemIds = new Set(checklist.items.map((item) => item.id));
     const relevantResults = results.filter((result) => itemIds.has(result.itemId));
@@ -2311,7 +2186,7 @@ export class ChecklistsService {
     const results = await this.prisma.checklistItemResult.findMany({
       where: { instanceId },
       select: {
-        itemId: true, checked: true, scaleLevel: true, points: true, comment: true, photoObjectKey: true,
+        itemId: true, checked: true, scaleLevel: true, numberValue: true, points: true, comment: true, photoObjectKey: true,
         photoFileName: true, reviewStatus: true, answerState: true,
       },
     });
@@ -2404,6 +2279,7 @@ export class ChecklistsService {
         checklistId: true,
         templateSnapshot: true,
         snapshotVersion: true,
+        signedAt: true,
         session: { select: { observerId: true, deletedAt: true } },
       },
     });
@@ -2421,6 +2297,7 @@ export class ChecklistsService {
       throw new NotFoundException('Checklist item not found');
     }
 
+    input = withNumberAnswer(item, input);
     const answersCriterion = input.checked !== undefined || input.scaleLevel !== undefined;
     // PR 415: an explanation the criterion requires for this answer must come with it (or already be on file).
     // Criteria without a rule (all of them before this PR) cost no extra read.
@@ -2450,6 +2327,7 @@ export class ChecklistsService {
         itemId,
         checked: input.checked ?? false,
         scaleLevel: input.scaleLevel,
+        numberValue: input.numberValue,
         points,
         photoUrl: input.photoUrl,
         comment: input.comment,
@@ -2462,6 +2340,7 @@ export class ChecklistsService {
         ...(answersCriterion ? {
           checked: input.checked ?? false,
           scaleLevel: input.scaleLevel,
+          numberValue: input.numberValue ?? null,
           points,
           answerState: 'answered',
           reviewStatus: 'pending',
@@ -2471,6 +2350,7 @@ export class ChecklistsService {
       },
     });
 
+    if (answersCriterion && instance.signedAt) await clearSignature(this.prisma, instanceId, organizationId);
     const updated = await this.recomputeInstance(instanceId, organizationId);
     await this.recordMutationEvents(organizationId, instanceId, requesterId, itemId, 'item_answered', instance.status, updated.status);
     return updated;
@@ -2497,6 +2377,7 @@ export class ChecklistsService {
         checklistId: true,
         templateSnapshot: true,
         snapshotVersion: true,
+        signedAt: true,
         session: { select: { observerId: true, deletedAt: true } },
       },
     });
@@ -2521,6 +2402,7 @@ export class ChecklistsService {
       data: {
         checked: false,
         scaleLevel: null,
+        numberValue: null,
         points: 0,
         answerState: 'unanswered',
         reviewStatus: 'pending',
@@ -2528,6 +2410,7 @@ export class ChecklistsService {
         reviewedAt: null,
       },
     });
+    if (instance.signedAt) await clearSignature(this.prisma, instanceId, organizationId);
 
     const updated = await this.recomputeInstance(instanceId, organizationId);
     await this.recordMutationEvents(organizationId, instanceId, requesterId, itemId, 'item_answered', instance.status, updated.status);
@@ -2552,6 +2435,7 @@ export class ChecklistsService {
         checklistId: true,
         templateSnapshot: true,
         snapshotVersion: true,
+        signedAt: true,
         session: { select: { observerId: true, deletedAt: true } },
       },
     });
@@ -2611,6 +2495,7 @@ export class ChecklistsService {
       await this.uploadService.deleteObject(existing.photoObjectKey).catch(() => undefined);
     }
 
+    if (instance.signedAt) await clearSignature(this.prisma, instanceId, organizationId);
     const updated = await this.recomputeInstance(instanceId, organizationId);
     await this.recordMutationEvents(organizationId, instanceId, requesterId, itemId, 'item_answered', instance.status, updated.status);
     return updated;
@@ -2894,12 +2779,13 @@ export class ChecklistsService {
    * (at assignment, or when regenerating a legacy pre-snapshot instance's runtime view), so a
    * later edit or archival of the scale can never retroactively change an existing instance.
    */
-  private async attachItemScales<T extends { scaleId: string | null }>(
+  private async attachItemScales<T extends { scaleId: string | null; answerKind?: string }>(
     db: Prisma.TransactionClient | PrismaService,
     organizationId: string,
     items: T[],
   ): Promise<(T & { scale: ChecklistSnapshotItemScale | null })[]> {
-    const scaleIds = [...new Set(items.map((item) => item.scaleId).filter((id): id is string => id != null))];
+    const scaleOf = (item: T) => (item.answerKind === 'number' ? null : item.scaleId); // a measured number is not answered by a scale
+    const scaleIds = [...new Set(items.map(scaleOf).filter((id): id is string => id != null))];
     const scaleMap = new Map<string, ChecklistSnapshotItemScale>();
     if (scaleIds.length > 0) {
       const scales = await db.checklistScale.findMany({
@@ -2915,7 +2801,7 @@ export class ChecklistsService {
       }
     }
 
-    return items.map((item) => ({ ...item, scale: item.scaleId ? (scaleMap.get(item.scaleId) ?? null) : null }));
+    return items.map((item) => ({ ...item, scale: scaleMap.get(scaleOf(item) ?? '') ?? null }));
   }
 
   private toRuntimeChecklist(
@@ -2941,6 +2827,8 @@ export class ChecklistsService {
       allowSkipAll?: boolean;
       showNumbering?: boolean;
       showPointsToLearner?: boolean;
+      signatureRequired?: boolean;
+      taskOnFail?: boolean; taskDueDays?: number; taskAssigneeId?: string | null;
       itemGroups?: ChecklistSnapshotItemGroup[];
     },
     items: ChecklistSnapshotItem[],
@@ -2967,6 +2855,7 @@ export class ChecklistsService {
       allowSkipAll: checklist.allowSkipAll,
       showNumbering: checklist.showNumbering ?? true,
       showPointsToLearner: checklist.showPointsToLearner ?? false,
+      signatureRequired: checklist.signatureRequired ?? false, ...taskSettings(checklist),
       itemGroups: checklist.itemGroups?.map((group) => ({ ...group })),
       items: items.map((item) => ({ ...item })),
     };
@@ -3083,6 +2972,7 @@ export class ChecklistsService {
           noteRule: true,
           noteAnswers: true,
           noteRequired: true,
+          ...ITEM_ANSWER_SELECT,
           groupId: true,
         },
       }),
@@ -3113,6 +3003,7 @@ export class ChecklistsService {
           allowSkipAll: snapshot.checklist.allowSkipAll ?? false,
           showNumbering: snapshot.checklist.showNumbering ?? true,
           showPointsToLearner: snapshot.checklist.showPointsToLearner ?? false,
+          signatureRequired: snapshot.checklist.signatureRequired ?? false, ...taskSettings(snapshot.checklist),
         }
       : instance.checklist;
 
@@ -3136,6 +3027,7 @@ export class ChecklistsService {
       dueAt: instance.dueAt,
       submittedAt: instance.submittedAt,
       completedAt: instance.completedAt,
+      ...presentSignature(instance),
       createdAt: instance.createdAt,
       updatedAt: instance.updatedAt,
       checklist,
@@ -3144,6 +3036,7 @@ export class ChecklistsService {
   }
 
   private itemScaleLevels(item: ItemScaleRef, scoringMode: string, scaleLevels: ScaleLevel[] | null): ScaleLevel[] | null {
+    if (isNumberItem(item)) return null;
     if (item.scale) return item.scale.levels.map((level) => ({ level: level.value, label: level.label, points: level.score }));
     return scoringMode === 'scale' ? scaleLevels ?? [] : null;
   }
@@ -3211,6 +3104,7 @@ export class ChecklistsService {
 
   private hasValidAnswer(scoringMode: string, result: CompletionResult | undefined, item?: ItemScaleRef) {
     if (!result || result.answerState === 'skipped') return false;
+    if (isNumberItem(item)) return result.checked;
     if (item?.scale) return item.scale.levels.some((level) => level.value === result.scaleLevel);
     return scoringMode === 'scale' ? result.scaleLevel !== null : result.checked;
   }
@@ -3223,7 +3117,8 @@ export class ChecklistsService {
       return true;
     }
 
-    const hasAnswer = this.hasValidAnswer(scoringMode, result, item);
+    // A measured number outside the limits is an answer too: it does not pass, but the criterion is not left empty.
+    const hasAnswer = isNumberItem(item) ? typeof result?.numberValue === 'number' : this.hasValidAnswer(scoringMode, result, item);
 
     if (!hasAnswer) {
       return !item.isRequired;
@@ -3279,6 +3174,13 @@ export class ChecklistsService {
    * missing ones are returned in a 409 so the screen can list them. A sheet with `requiresReview` goes to
    * review ("Send for review") instead of completed.
    */
+  /** Plan 28.11 (9): the signature of the checked person, taken on the screen of whoever fills the sheet, before it is finished. */
+  async signInstance(instanceId: string, organizationId: string, requesterId: string, isPrivileged: boolean, input: { signature: string; signerName: string }) {
+    await this.assertInstanceWritable(instanceId, organizationId, requesterId, isPrivileged);
+    await saveSignature(this.prisma, instanceId, organizationId, input);
+    return this.getInstance(instanceId, organizationId);
+  }
+
   async finishInstance(instanceId: string, organizationId: string, requesterId: string, isPrivileged: boolean) {
     const instance = await this.prisma.checklistInstance.findFirst({
       where: { id: instanceId, organizationId },
@@ -3292,7 +3194,7 @@ export class ChecklistsService {
     const checklist = await this.resolveRuntimeChecklist(instance, organizationId);
     const results = await this.prisma.checklistItemResult.findMany({
       where: { instanceId },
-      select: { itemId: true, checked: true, scaleLevel: true, points: true, photoObjectKey: true, reviewStatus: true, answerState: true, comment: true },
+      select: { itemId: true, checked: true, scaleLevel: true, numberValue: true, points: true, photoObjectKey: true, reviewStatus: true, answerState: true, comment: true },
     });
     const voiceItems = await this.itemsWithVoice(instanceId);
     const byItem = new Map<string, CompletionResult>(results.map((result) => [result.itemId, { ...result, hasVoice: voiceItems.has(result.itemId) }]));
@@ -3300,7 +3202,9 @@ export class ChecklistsService {
     if (missing.length > 0) throw new ConflictException({ message: 'Required criteria are not answered', missingItemIds: missing });
     if (instance.userId === requesterId) await assertSelfCheckPlaceAndPhoto(this.prisma, organizationId, instanceId, instance.checklistId); // the executor is on the spot; someone closing another's sheet cannot give its place
 
+    await assertSigned(this.prisma, instanceId, organizationId, checklist.signatureRequired);
     const updated = await this.recomputeInstance(instanceId, organizationId, { finish: true });
+    await createFailedItemTasks(this.prisma, organizationId, instanceId, requesterId);
     await this.auditLog.record({
       organizationId,
       actorId: requesterId,

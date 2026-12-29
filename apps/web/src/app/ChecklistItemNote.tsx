@@ -44,8 +44,10 @@ export function RichFillField({ id, label, value, onChange, disabled, hint, requ
 }
 
 /** PR 415: the explanation field that a criterion's rule offers (stored as the result's comment). */
-export function ChecklistNoteField({ id, required, value, disabled, onChange, hint, t, dictation = true }: {
+export function ChecklistNoteField({ id, question, required, value, disabled, onChange, hint, t, dictation = true }: {
   id: string;
+  /** A follow-up question of the criterion names the field. */
+  question?: string | null;
   required: boolean;
   value: string;
   disabled?: boolean;
@@ -60,7 +62,7 @@ export function ChecklistNoteField({ id, required, value, disabled, onChange, hi
       disabled={disabled}
       hint={hint}
       id={id}
-      label={required ? t('checklists.noteRequired', 'Explanation (required)') : t('checklists.note', 'Explanation')}
+      label={question || (required ? t('checklists.noteRequired', 'Explanation (required)') : t('checklists.note', 'Explanation'))}
       maxLength={1000}
       onChange={onChange}
       required={required}

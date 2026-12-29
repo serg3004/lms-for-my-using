@@ -213,6 +213,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/checklist-instances/{instanceId}/items/{itemId}/voice-notes` | `Checklists` | `bearer` |
 | `GET` | `/api/v1/checklist-instances/{instanceId}/place` | `ChecklistSelf` | `bearer` |
 | `POST` | `/api/v1/checklist-instances/{instanceId}/place` | `ChecklistSelf` | `bearer` |
+| `POST` | `/api/v1/checklist-instances/{instanceId}/signature` | `ChecklistSelf` | `bearer` |
 | `POST` | `/api/v1/checklist-instances/{instanceId}/transfer` | `Checklists` | `bearer` |
 | `GET` | `/api/v1/checklist-instances/{instanceId}/transfer-candidates` | `Checklists` | `bearer` |
 | `GET` | `/api/v1/checklist-instances/{instanceId}/voice-notes` | `Checklists` | `bearer` |
@@ -267,6 +268,11 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/checklist-sessions/{id}/resume` | `Checklists` | `bearer` |
 | `GET` | `/api/v1/checklist-sessions/{id}/score-revisions` | `Checklists` | `bearer` |
 | `POST` | `/api/v1/checklist-sessions/{id}/start` | `Checklists` | `bearer` |
+| `GET` | `/api/v1/checklist-tasks` | `ChecklistTasks` | `bearer` |
+| `POST` | `/api/v1/checklist-tasks/{taskId}/done` | `ChecklistTasks` | `bearer` |
+| `GET` | `/api/v1/checklist-tasks/{taskId}/photo` | `ChecklistTasks` | `bearer` |
+| `POST` | `/api/v1/checklist-tasks/{taskId}/photo` | `ChecklistTasks` | `bearer` |
+| `POST` | `/api/v1/checklist-tasks/{taskId}/review` | `ChecklistTasks` | `bearer` |
 | `GET` | `/api/v1/checklist-templates` | `Checklists` | `bearer` |
 | `GET` | `/api/v1/checklists` | `Checklists` | `bearer` |
 | `POST` | `/api/v1/checklists` | `Checklists` | `bearer` |
@@ -298,6 +304,9 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/checklists/{checklistId}/items` | `Checklists` | `bearer` |
 | `POST` | `/api/v1/checklists/{checklistId}/items` | `Checklists` | `bearer` |
 | `PUT` | `/api/v1/checklists/{checklistId}/layout` | `Checklists` | `bearer` |
+| `GET` | `/api/v1/checklists/{checklistId}/schedule` | `ChecklistSchedules` | `bearer` |
+| `PUT` | `/api/v1/checklists/{checklistId}/schedule` | `ChecklistSchedules` | `bearer` |
+| `DELETE` | `/api/v1/checklists/{checklistId}/schedule` | `ChecklistSchedules` | `bearer` |
 | `GET` | `/api/v1/checklists/{id}` | `Checklists` | `bearer` |
 | `PATCH` | `/api/v1/checklists/{id}` | `Checklists` | `bearer` |
 | `DELETE` | `/api/v1/checklists/{id}` | `Checklists` | `bearer` |
@@ -715,6 +724,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/public/checklists/{token}/passes/{instanceId}/items/{itemId}/photo` | `ChecklistPublic` | `bearer` |
 | `POST` | `/api/v1/public/checklists/{token}/passes/{instanceId}/items/{itemId}/skip` | `ChecklistPublic` | `bearer` |
 | `POST` | `/api/v1/public/checklists/{token}/passes/{instanceId}/items/{itemId}/voice-notes` | `ChecklistPublic` | `bearer` |
+| `POST` | `/api/v1/public/checklists/{token}/passes/{instanceId}/signature` | `ChecklistPublic` | `bearer` |
 | `GET` | `/api/v1/public/checklists/{token}/passes/{instanceId}/voice-notes` | `ChecklistPublic` | `bearer` |
 | `DELETE` | `/api/v1/public/checklists/{token}/passes/{instanceId}/voice-notes/{noteId}` | `ChecklistPublic` | `bearer` |
 | `GET` | `/api/v1/public/checklists/{token}/passes/{instanceId}/voice-notes/{noteId}/file` | `ChecklistPublic` | `bearer` |

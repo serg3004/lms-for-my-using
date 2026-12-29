@@ -3,12 +3,14 @@ import { useTranslation } from 'react-i18next';
 
 import { completeBlockMessage } from '../../shared/checklistBlockMessage.js';
 import { apiErrorText } from '../../shared/apiValidationMessage.js';
-import { assignChecklist, clearChecklistItemAnswer, finishChecklistInstance, getChecklistInstance, listInstancesForChecklist, skipChecklistItem, startFreeChecklist, submitChecklistItemResult } from '../../shared/api/checklists.js';
+import { assignChecklist, startFreeChecklist } from '../../shared/api/checklists.js';
+import type { ChecklistSignatureInput } from '../../shared/api/checklistSignature.js';
+import { answerItem, clearAnswer, finishCheck, readInstance, readSheetInstances, signCheck, skipItem } from '../../shared/offline/checklistOffline.js';
 import type { ChecklistInstanceSummary, ChecklistSummary } from '../../shared/api/types.js';
 
 /** My unfinished check of the sheet, and whether an earlier one still waits for its review (until then no new one starts). */
 async function myChecks(checklistId: string, userId: string) {
-  const mine = (await listInstancesForChecklist(checklistId)).filter((item) => item.userId === userId);
+  const mine = (await readSheetInstances(checklistId)).filter((item) => item.userId === userId);
   const open = mine.find((item) => item.status === 'assigned' || item.status === 'in_progress') ?? null;
   return { open, waiting: !open && mine.some((item) => item.status === 'submitted') };
 }
@@ -35,7 +37,7 @@ export function useLiveCheck(checklist: ChecklistSummary, userId: string, onFini
       if (!current) {
         // A check that has just been started comes without its answers: it is read back before it is shown.
         current = (await myChecks(checklist.id, userId)).open
-          ?? await getChecklistInstance((await (checklist.accessMode === 'free' ? startFreeChecklist(checklist.id) : assignChecklist(checklist.id, userId))).id);
+          ?? await readInstance((await (checklist.accessMode === 'free' ? startFreeChecklist(checklist.id) : assignChecklist(checklist.id, userId))).id);
         setInstance(current);
       }
       setInstance(await change(current.id));
@@ -47,7 +49,7 @@ export function useLiveCheck(checklist: ChecklistSummary, userId: string, onFini
     if (!instance) return;
     setBusy(true); setError(null);
     try {
-      const done = await finishChecklistInstance(instance.id);
+      const done = await finishCheck(instance.id);
       setPercent(done.percentage ?? 0); setInstance(null); setWaiting(done.status === 'submitted'); onFinished();
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : '';
@@ -56,8 +58,9 @@ export function useLiveCheck(checklist: ChecklistSummary, userId: string, onFini
   }
   return {
     instance, percent, busy, waiting, error, finish,
-    answer: (itemId: string, input: { checked?: boolean; scaleLevel?: number; comment?: string }) => void run((id) => submitChecklistItemResult(id, itemId, input)),
-    clear: (itemId: string) => void run((id) => clearChecklistItemAnswer(id, itemId)),
-    skip: (itemId: string) => void run((id) => skipChecklistItem(id, itemId)),
+    sign: async (input: ChecklistSignatureInput) => { await run((id) => signCheck(id, input)); },
+    answer: (itemId: string, input: { checked?: boolean; scaleLevel?: number; numberValue?: number; comment?: string }) => void run((id) => answerItem(id, itemId, input)),
+    clear: (itemId: string) => void run((id) => clearAnswer(id, itemId)),
+    skip: (itemId: string) => void run((id) => skipItem(id, itemId)),
   };
 }

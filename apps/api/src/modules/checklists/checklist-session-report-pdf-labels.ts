@@ -16,6 +16,8 @@ export type PdfLabels = {
   statuses: Record<string, string>; review: Record<string, string>;
   /** PR 478: the report of a self-filled check. */
   titleInstance: string; transfers: string; transferNote: string; someone: string;
+  /** Plan 28.11 (9). */
+  signature: string;
 };
 
 export const PDF_LABELS: Record<PdfLocale, PdfLabels> = {
@@ -32,7 +34,7 @@ export const PDF_LABELS: Record<PdfLocale, PdfLabels> = {
     hidden: 'Результат пока скрыт от сотрудника.', page: (page, pages) => `Стр. ${page} из ${pages}`, empty: 'нет данных',
     statuses: { scheduled: 'Запланирована', in_progress: 'В процессе', paused: 'На паузе', completed: 'Завершена', cancelled: 'Отменена', assigned: 'Назначена', submitted: 'Отправлена', expired: 'Просрочена' },
     review: { pending: 'На проверке', approved: 'Принято', rejected: 'Отклонено' },
-    titleInstance: 'Отчёт по проверке', transfers: 'История передач', transferNote: 'Заметка', someone: 'Сотрудник',
+    titleInstance: 'Отчёт по проверке', signature: 'Подпись проверяемого', transfers: 'История передач', transferNote: 'Заметка', someone: 'Сотрудник',
   },
   en: {
     title: 'Session report', checklist: 'Checklist', learner: 'Employee', observer: 'Observer', department: 'Department', status: 'Status',
@@ -47,7 +49,7 @@ export const PDF_LABELS: Record<PdfLocale, PdfLabels> = {
     hidden: 'The result is still hidden from the employee.', page: (page, pages) => `Page ${page} of ${pages}`, empty: 'no data',
     statuses: { scheduled: 'Scheduled', in_progress: 'In progress', paused: 'Paused', completed: 'Completed', cancelled: 'Cancelled', assigned: 'Assigned', submitted: 'Submitted', expired: 'Expired' },
     review: { pending: 'Pending review', approved: 'Approved', rejected: 'Rejected' },
-    titleInstance: 'Check report', transfers: 'Hand-over history', transferNote: 'Note', someone: 'Employee',
+    titleInstance: 'Check report', signature: 'Signature of the checked person', transfers: 'Hand-over history', transferNote: 'Note', someone: 'Employee',
   },
   kk: {
     title: 'Сессия есебі', checklist: 'Чек-лист', learner: 'Қызметкер', observer: 'Бақылаушы', department: 'Бөлім', status: 'Мәртебе',
@@ -62,7 +64,7 @@ export const PDF_LABELS: Record<PdfLocale, PdfLabels> = {
     hidden: 'Нәтиже қызметкерден әзірге жасырылған.', page: (page, pages) => `${page} / ${pages} бет`, empty: 'дерек жоқ',
     statuses: { scheduled: 'Жоспарланған', in_progress: 'Жүріп жатыр', paused: 'Тоқтатылған', completed: 'Аяқталған', cancelled: 'Бас тартылған', assigned: 'Тағайындалған', submitted: 'Жіберілген', expired: 'Мерзімі өткен' },
     review: { pending: 'Тексерілуде', approved: 'Қабылданды', rejected: 'Қабылданбады' },
-    titleInstance: 'Тексеру есебі', transfers: 'Тапсыру тарихы', transferNote: 'Ескертпе', someone: 'Қызметкер',
+    titleInstance: 'Тексеру есебі', signature: 'Тексерілушінің қолы', transfers: 'Тапсыру тарихы', transferNote: 'Ескертпе', someone: 'Қызметкер',
   },
   zh: {
     title: '会话报告', checklist: '清单', learner: '员工', observer: '观察员', department: '部门', status: '状态',
@@ -77,6 +79,6 @@ export const PDF_LABELS: Record<PdfLocale, PdfLabels> = {
     hidden: '结果暂未向员工公开。', page: (page, pages) => `第 ${page} 页，共 ${pages} 页`, empty: '无数据',
     statuses: { scheduled: '已计划', in_progress: '进行中', paused: '已暂停', completed: '已完成', cancelled: '已取消', assigned: '已分配', submitted: '已提交', expired: '已过期' },
     review: { pending: '待审核', approved: '已通过', rejected: '已驳回' },
-    titleInstance: '检查报告', transfers: '交接记录', transferNote: '备注', someone: '员工',
+    titleInstance: '检查报告', signature: '被检查人签名', transfers: '交接记录', transferNote: '备注', someone: '员工',
   },
 };

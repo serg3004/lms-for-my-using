@@ -11,10 +11,12 @@ import type { TFunction } from 'i18next';
 import { ApiClientError } from '../shared/apiClient.js';
 import { uploadChecklistItemPhotoWithProgress } from '../shared/apiClient.js';
 import { CHECKLIST_PHOTO_ACCEPT, checklistPhotoErrorMessage, checklistPhotoHint, validateChecklistPhoto } from '../shared/checklistPhoto.js';
-import { clearChecklistItemAnswer, getChecklistInstance, getChecklistVoiceNoteBlob, getChecklistVoiceSettings, listChecklistVoiceNotes, removeChecklistItemPhoto, removeChecklistVoiceNote, skipChecklistItem, submitChecklistItemResult, uploadChecklistVoiceNote } from '../shared/api/checklists.js';
+import { answerItem, attachPhoto, clearAnswer, readInstance, removePhoto as removeItemPhoto, requireSynced, skipItem } from '../shared/offline/checklistOffline.js';
+import { conductVoiceApi } from './conductVoiceApi.js';
+import { ConductSignature, needsSignature } from './ConductSignature.js';
 import type { ChecklistVoiceNote, ChecklistVoiceSettings } from '../shared/api/checklists.js';
 import { ChecklistVoiceNotes } from './ChecklistVoiceNotes.js';
-import { useVoiceSettings, type ChecklistVoiceApi } from './checklistVoice.js';
+import { useVoiceSettings } from './checklistVoice.js';
 import { ChecklistPhotoProof } from './ChecklistPhotoProof.js';
 import {
   captureChecklistSessionLocation,
@@ -35,6 +37,7 @@ import { CHECKLIST_SESSION_STATUS_BADGE_VARIANT } from '../shared/checklistStatu
 import { Avatar, Badge, Button, InlineFeedback, PageState, ProgressBar } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { CriterionOptions, yesNoOptions } from '../shared/CriterionOptions.js';
+import { measureOf } from './checklistNumber.js';
 import { PastSessions } from './ChecklistSessionHistory.js';
 import { ChecklistConductOverview } from './ChecklistConductOverview.js';
 import { ChecklistItemDescription, RichFillField } from './ChecklistItemNote.js';
@@ -176,7 +179,7 @@ export function canCompleteSession(status: string, allowFinishIncomplete: boolea
 
 export async function fetchConductData(sessionId: string): Promise<ConductData> {
   const session = await getConductChecklistSession(sessionId);
-  const instance = await getChecklistInstance(session.instanceId);
+  const instance = await readInstance(session.instanceId);
   return { session, instance };
 }
 
@@ -220,15 +223,6 @@ export function ChecklistSessionConduct({ sessionId, onBack, t }: { sessionId: s
 
   return <ConductScreen data={state.data} onBack={onBack} onReload={reload} onMutate={mutate} t={t} />;
 }
-
-/** PR 510: the observer records for the session's own check, the same way as the executor of a self-filled one. */
-const conductVoiceApi: ChecklistVoiceApi = {
-  list: (instanceId) => listChecklistVoiceNotes(instanceId),
-  upload: (instanceId, itemId, blob, durationMs, replaceId) => uploadChecklistVoiceNote(instanceId, itemId, blob, durationMs, replaceId),
-  blob: (instanceId, noteId) => getChecklistVoiceNoteBlob(instanceId, noteId),
-  remove: (instanceId, noteId) => removeChecklistVoiceNote(instanceId, noteId),
-  settings: (instanceId) => getChecklistVoiceSettings(instanceId),
-};
 
 export function ConductScreen({
   data,
@@ -276,7 +270,6 @@ export function ConductScreen({
   const [cardBusy, setCardBusy] = useState(false);
   const contextFields = [...(session.contextFieldsSnapshot ?? checklist?.contextFields ?? [])].sort((a, b) => a.order - b.order);
   const [contextValues, setContextValues] = useState<Record<string, string>>(session.contextValues ?? {});
-
   useEffect(() => setContextValues(session.contextValues ?? {}), [session.contextValues]);
 
   if (!checklist) return null;
@@ -294,7 +287,7 @@ export function ConductScreen({
   async function transition(action: 'start' | 'pause' | 'resume' | 'complete') {
     const idempotencyKey = crypto.randomUUID();
     await runMutation(
-      async () => {
+      async () => { if (action === 'complete') await requireSynced(session.instanceId);
         // Stage 27.18: where the place is required, it is taken BEFORE the check is sent and a refusal stops the sending.
         if (action === 'complete' && session.locationCapturePolicy === 'required') {
           const outcome = await captureLocationBestEffort(session.id, 'end', session.locationCapturePolicy);
@@ -571,6 +564,7 @@ export function ConductScreen({
                 </p>
               )}
 
+              {isLastStep && <ConductSignature instance={instance} editable={editable} disabled={navigationLocked} onSigned={(updated) => onMutate((current) => ({ ...current, instance: updated }))} />}
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginTop: 16 }}>
                 <Button
                   type="button"
@@ -591,7 +585,7 @@ export function ConductScreen({
                   </Button>
                 )}
                 {isLastStep ? (
-                  <Button type="button" disabled={navigationLocked || !canComplete} onClick={() => void transition('complete')} style={{ flex: 1, minHeight: 44 }}>
+                  <Button type="button" disabled={navigationLocked || !canComplete || needsSignature(instance)} onClick={() => void transition('complete')} style={{ flex: 1, minHeight: 44 }}>
                     {t('checklistSessions.conduct.complete', 'Complete')}
                   </Button>
                 ) : (
@@ -740,7 +734,7 @@ function CriterionCard({
   const [error, setError] = useState<string | null>(null);
   const [cleared, setCleared] = useState(false);
   const [heldAnswer, setHeldAnswer] = useState<{ checked?: boolean; scaleLevel?: number } | null>(null);
-  const hasScale = Boolean(item.scale) || scoringMode === 'scale';
+  const hasScale = item.answerKind !== 'number' && (Boolean(item.scale) || scoringMode === 'scale');
   const shownAnswer = heldAnswer ? pendingAnswer(heldAnswer) : checklistResultToAnswer(result);
   const hasVoice = voiceNotes.length > 0;
   const noteRequired = isNoteRequired(item, shownAnswer, hasScale);
@@ -766,14 +760,14 @@ function CriterionCard({
   const canAct = editable && !busy;
   const levelList: { value: number; label: string; description?: string; points: number; color?: string }[] | null = item.scale
     ? item.scale.levels.map((level) => ({ value: level.value, label: level.label, description: 'description' in level && typeof level.description === 'string' ? level.description : undefined, points: level.score ?? 0, color: level.color }))
-    : scoringMode === 'scale'
+    : scoringMode === 'scale' && item.answerKind !== 'number'
       ? (scaleLevels ?? []).map((level) => ({ value: level.level, label: level.label, description: level.description, points: level.points ?? 0, color: level.color }))
       : null;
   const hasAnswer = result?.answerState === 'answered' || (result?.answerState === undefined && (result?.checked === true || result?.scaleLevel != null));
   function clear() {
     setHeldAnswer(null);
     setCleared(true);
-    void run(() => clearChecklistItemAnswer(instanceId, item.id));
+    void run(() => clearAnswer(instanceId, item.id));
   }
   function choose(input: { checked?: boolean; scaleLevel?: number }) {
     setCleared(false);
@@ -782,7 +776,7 @@ function CriterionCard({
       return;
     }
     setHeldAnswer(null);
-    void run(() => submitChecklistItemResult(instanceId, item.id, comment !== (result?.comment ?? '') ? { ...input, comment } : input));
+    void run(() => answerItem(instanceId, item.id, comment !== (result?.comment ?? '') ? { ...input, comment } : input));
   }
 
   return (
@@ -803,14 +797,14 @@ function CriterionCard({
         selectedKey={levelList ? result?.scaleLevel ?? null : result?.checked ? 1 : result?.answerState === 'answered' ? 0 : null}
         disabled={!canAct} canClear={hasAnswer} clearLabel={t('checklistSessions.conduct.clearAnswer', 'Clear answer')}
         onChoose={(key) => choose(levelList ? { scaleLevel: key } : { checked: key === 1 })}
-        onClear={clear}
+        onClear={clear} measure={measureOf(item, result, choose)}
       />
       {cleared && !hasAnswer && <p role="status" className="admin-form__hint">{t('checklistSessions.conduct.answerCleared', 'Answer cleared: the criterion is unanswered again.')}</p>}
 
       <div style={{ marginTop: 12 }}>
         <RichFillField
           id={`conduct-comment-${item.id}`}
-          label={noteRequired ? t('checklists.noteRequired', 'Explanation (required)') : t('checklistSessions.conduct.comment', 'Comment')}
+          label={item.noteQuestion || (noteRequired ? t('checklists.noteRequired', 'Explanation (required)') : t('checklistSessions.conduct.comment', 'Comment'))}
           hint={heldAnswer ? t('checklists.notePending', 'Fill in the explanation and save it: your answer is saved together with it.') : undefined}
           required={noteRequired}
           value={comment}
@@ -827,7 +821,7 @@ function CriterionCard({
           onClick={() => {
             const held = heldAnswer;
             setHeldAnswer(null);
-            void run(() => submitChecklistItemResult(instanceId, item.id, held ? { ...held, comment } : { comment }));
+            void run(() => answerItem(instanceId, item.id, held ? { ...held, comment } : { comment }));
           }}
           style={{ marginTop: 6, minHeight: 44 }}
         >
@@ -858,7 +852,7 @@ function CriterionCard({
           size="sm"
           variant="ghost"
           disabled={!canAct}
-          onClick={() => void run(() => skipChecklistItem(instanceId, item.id, {}))}
+          onClick={() => void run(() => skipItem(instanceId, item.id, {}))}
           style={{ marginTop: 10, minHeight: 44 }}
         >
           {t('checklistSessions.conduct.skip', 'Skip')}
@@ -916,7 +910,7 @@ function PhotoAttachment({
     setProgress(0);
     onUploadingChange(true);
     try {
-      const updated = (await uploadChecklistItemPhotoWithProgress(instanceId, item.id, file, setProgress)) as ChecklistInstanceSummary;
+      const updated = await attachPhoto(instanceId, item.id, file, () => uploadChecklistItemPhotoWithProgress(instanceId, item.id, file, setProgress));
       onUploaded(updated);
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 409) onConflict();
@@ -933,7 +927,7 @@ function PhotoAttachment({
   async function removePhoto() {
     onUploadingChange(true);
     try {
-      onUploaded(await removeChecklistItemPhoto(instanceId, item.id));
+      onUploaded(await removeItemPhoto(instanceId, item.id));
     } catch (err) {
       onError(err instanceof ApiClientError ? err.message : t('checklists.photoRemoveError', 'Unable to remove this photo.'));
     } finally {

@@ -36,6 +36,8 @@ export const attachPublicPhoto = (token: string, instanceId: string, itemId: str
 };
 export const finishPublicChecklist = (token: string, instanceId: string, passKey: string, input: { captchaChallenge: string; captchaCode: string }) => apiRequest<ChecklistInstanceSummary>(`${passBase(token, instanceId)}/finish`, withKey(passKey, json('POST', input)));
 
+export const signPublicChecklist = (token: string, instanceId: string, passKey: string, input: { signature: string; signerName: string }) => apiRequest<ChecklistInstanceSummary>(`${passBase(token, instanceId)}/signature`, withKey(passKey, json('POST', input)));
+
 /** PR 510: the guest's voice recordings, by the pass key like the photo. */
 const voiceBase = (token: string, instanceId: string) => `${passBase(token, instanceId)}/voice-notes`;
 export const getPublicVoiceSettings = (token: string, instanceId: string, passKey: string) => apiRequest<ChecklistVoiceSettings>(`${passBase(token, instanceId)}/voice-settings`, withKey(passKey));

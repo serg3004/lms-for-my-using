@@ -6123,6 +6123,23 @@
     "markAllRead": "Mark all as read",
     "loadError": "Unable to load notifications.",
     "types": {
+      "checklist_scheduled": {"title": "A scheduled check", "message": "The check “{{checklistTitle}}” has been assigned to you. Open it and do it in time."},
+      "checklist_task_assigned": {
+        "title": "A task after a check",
+        "message": "You have to fix what a check found. Due: {{dueDate}}."
+      },
+      "checklist_task_done": {
+        "title": "A check task is done",
+        "message": "The assignee marked the task as done. Look at it and accept it."
+      },
+      "checklist_task_accepted": {
+        "title": "Task accepted",
+        "message": "Your task after a check has been accepted."
+      },
+      "checklist_task_returned": {
+        "title": "Task sent back",
+        "message": "A task after a check was sent back. Open it to read the comment."
+      },
       "longread_schedule_failed": {
         "title": "The longread was not published on time",
         "message": "The longread “{{longreadTitle}}” was not published at the planned time. Open it to see what is in the way."
@@ -6369,6 +6386,136 @@
     "submittedBy": "Submitted by {{label}} (link or QR)"
   },
   "checklists": {
+    "deadline": {
+      "expired": "Expired · {{date}}",
+      "soon": "Due soon · {{date}}",
+      "due": "Due · {{date}}"
+    },
+    "afterCheck": {
+      "title": "Signature, tasks and repeat"
+    },
+    "after": {
+      "title": "Signature, tasks and repeat"
+    },
+    "summary": {
+      "answer": "Answer: {{answer}}",
+      "scale": "a scale",
+      "yesNo": "yes / no",
+      "number": "Number",
+      "from": "from {{value}}",
+      "upTo": "up to {{value}}",
+      "question": "Follow-up: {{question}}"
+    },
+    "fill": {
+      "answered": "Answered {{answered}} of {{total}}",
+      "failed": "Findings: {{count}}",
+      "failedTasks": "Findings: {{count}}, each becomes a task",
+      "progress": "How many criteria are answered",
+      "onlyOpen": "Only unanswered",
+      "next": "To the next unanswered",
+      "all": "Everything is answered"
+    },
+    "offline": {
+      "waiting": "Answers are kept on the device and wait for the network: {{count}}. They will be sent by themselves.",
+      "sendNow": "Send now",
+      "rejected": "The server did not accept some answers: {{message}}",
+      "ok": "Got it",
+      "finishLater": "No network: the answers are kept on the device. The check can be finished once they are sent.",
+      "notKept": "No network, and this check is not kept on the device yet. Try again when the connection is back."
+    },
+    "schedule": {
+      "title": "Repeat on a schedule",
+      "hint": "The check assigns itself to the chosen people on the chosen days. It is saved at once, apart from the settings of the sheet.",
+      "loadError": "Could not load the schedule.",
+      "saveError": "Could not save the schedule.",
+      "draft": "The schedule starts working once the sheet is published.",
+      "save": "Save the schedule",
+      "saved": "The schedule is saved.",
+      "next": "Next assignment: {{date}} at {{time}}",
+      "last": "Last time ({{date}}) assigned: {{count}}",
+      "failed": "The last assignment did not go through. Check that the sheet is published and the people and groups are still there, then save the schedule again.",
+      "days": "Days of the week",
+      "everyDay": "Every day",
+      "workdays": "Weekdays",
+      "frequency": "How often",
+      "weekly": "On days of the week",
+      "monthly": "Once a month",
+      "monthDay": "Day of the month",
+      "time": "Time ({{zone}})",
+      "dueHours": "Hours to complete",
+      "who": "Who to assign",
+      "search": "Find an employee",
+      "addPerson": "Add an employee",
+      "addGroup": "Add a group",
+      "addTeam": "Add my team",
+      "myTeam": "My team",
+      "choose": "Choose",
+      "remove": "Remove: {{name}}",
+      "unknown": "Removed participant"
+    },
+    "tasks": {
+      "settings": {
+        "on": "Create a task for a failed criterion",
+        "onHint": "When the check is finished, every «no», number outside the limits or lowest rating becomes a task with a due date. Applies to assignments made after you save.",
+        "days": "Days to fix it",
+        "search": "Find an employee",
+        "assignee": "Who gets the task",
+        "checked": "The person who was checked",
+        "chosen": "The chosen employee"
+      },
+      "title": "Tasks after checks: {{count}}",
+      "accepted": "Accepted: {{count}}",
+      "due": "Due: {{date}}",
+      "overdue": "Overdue: was due {{date}}",
+      "note": "Remark: {{note}}",
+      "returned": "Sent back: {{comment}}",
+      "done": "Done: {{text}}",
+      "what": "What was done",
+      "redo": "What to redo (to send back)",
+      "photo": "Photo after fixing",
+      "photoAlt": "Photo after fixing",
+      "markDone": "Mark as done",
+      "accept": "Accept",
+      "sendBack": "Send back",
+      "error": "Unable to save.",
+      "status": {
+        "open": "To do",
+        "done": "To accept",
+        "accepted": "Accepted"
+      }
+    },
+    "answerKind": {
+      "label": "How the criterion is answered",
+      "mark": "A mark or a rating",
+      "number": "A number (temperature, weight, quantity)",
+      "min": "Normal from",
+      "max": "Normal to",
+      "unit": "Unit (°C, kg)",
+      "hint": "A number within the limits counts, outside them it does not. An empty limit is not checked.",
+      "reversed": "The lower limit is above the upper one.",
+      "outside": "The number is outside the limits",
+      "question": "Follow-up question (optional)",
+      "questionExample": "For example: what exactly is wrong?"
+    },
+    "sign": {
+      "setting": "Signature of the checked person before finishing",
+      "settingHint": "The check cannot be finished until the checked person has signed on the screen. Applies to assignments made after you save.",
+      "title": "Signature of the checked person",
+      "name": "Name of the person signing",
+      "hint": "Sign inside the frame with a finger or the mouse. If you cannot draw, press “Write the name”.",
+      "save": "Sign",
+      "clear": "Clear",
+      "typed": "Write the name",
+      "again": "Sign again",
+      "done": "Signature: {{name}}",
+      "needed": "Sign the sheet to finish the check."
+    },
+    "number": {
+      "value": "Value",
+      "range": "Normal: from {{from}} to {{to}} {{unit}}",
+      "ok": "Within limits",
+      "bad": "Outside limits"
+    },
     "navLink": "Checklists",
     "sessionExpired": "Your session has expired. Please sign in again.",
     "loadError": "Unable to load your checklists.",

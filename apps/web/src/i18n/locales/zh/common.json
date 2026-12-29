@@ -6123,6 +6123,23 @@
     "markAllRead": "全部标记为已读",
     "loadError": "无法加载通知。",
     "types": {
+      "checklist_scheduled": {"title": "新的定期检查", "message": "已向您分配检查“{{checklistTitle}}”。请打开并按时完成。"},
+      "checklist_task_assigned": {
+        "title": "检查后的整改任务",
+        "message": "请整改检查发现的问题。截止日期：{{dueDate}}。"
+      },
+      "checklist_task_done": {
+        "title": "检查任务已完成",
+        "message": "执行人已将任务标记为完成。请查看并确认。"
+      },
+      "checklist_task_accepted": {
+        "title": "任务已通过",
+        "message": "您的整改任务已通过。"
+      },
+      "checklist_task_returned": {
+        "title": "任务被退回",
+        "message": "整改任务被退回。请打开查看意见。"
+      },
       "longread_schedule_failed": {
         "title": "长文未按时发布",
         "message": "长文“{{longreadTitle}}”未能在设定时间发布。请打开查看原因。"
@@ -6369,6 +6386,136 @@
     "submittedBy": "提交人：{{label}}（链接或二维码）"
   },
   "checklists": {
+    "deadline": {
+      "expired": "已过期 · {{date}}",
+      "soon": "即将到期 · {{date}}",
+      "due": "截止 · {{date}}"
+    },
+    "afterCheck": {
+      "title": "签名、任务与重复"
+    },
+    "after": {
+      "title": "签名、任务与重复"
+    },
+    "summary": {
+      "answer": "回答方式：{{answer}}",
+      "scale": "量表",
+      "yesNo": "是 / 否",
+      "number": "数值",
+      "from": "不低于 {{value}}",
+      "upTo": "不超过 {{value}}",
+      "question": "追问：{{question}}"
+    },
+    "fill": {
+      "answered": "已回答 {{answered}}/{{total}}",
+      "failed": "问题项：{{count}}",
+      "failedTasks": "问题项：{{count}}，将生成任务",
+      "progress": "已回答的项目数",
+      "onlyOpen": "仅看未回答",
+      "next": "下一个未回答",
+      "all": "全部已回答"
+    },
+    "offline": {
+      "waiting": "答案已保存在本设备，等待网络：{{count}}。联网后会自动发送。",
+      "sendNow": "立即发送",
+      "rejected": "服务器未接受部分答案：{{message}}",
+      "ok": "知道了",
+      "finishLater": "没有网络：答案已保存在本设备。发送完成后才能结束检查。",
+      "notKept": "没有网络，且该检查尚未保存在本设备。请联网后重试。"
+    },
+    "schedule": {
+      "title": "按计划重复",
+      "hint": "检查会在选定日期自动分配给选定人员。单独立即保存，与表格设置无关。",
+      "loadError": "无法加载计划。",
+      "saveError": "无法保存计划。",
+      "draft": "表格发布后计划才会生效。",
+      "save": "保存计划",
+      "saved": "计划已保存。",
+      "next": "下次分配：{{date}} {{time}}",
+      "last": "上次（{{date}}）分配：{{count}}",
+      "failed": "上次分配未成功。请确认表格已发布、人员和小组仍然存在，然后重新保存计划。",
+      "days": "星期",
+      "everyDay": "每天",
+      "workdays": "工作日",
+      "frequency": "频率",
+      "weekly": "按星期",
+      "monthly": "每月一次",
+      "monthDay": "每月几号",
+      "time": "时间（{{zone}}）",
+      "dueHours": "完成时限（小时）",
+      "who": "分配给谁",
+      "search": "查找员工",
+      "addPerson": "添加员工",
+      "addGroup": "添加小组",
+      "addTeam": "添加我的团队",
+      "myTeam": "我的团队",
+      "choose": "请选择",
+      "remove": "移除：{{name}}",
+      "unknown": "已删除的成员"
+    },
+    "tasks": {
+      "settings": {
+        "on": "为未通过的项目创建任务",
+        "onHint": "检查完成时，每个“否”、超出范围的数值或最低评分都会生成一个带截止日期的任务。适用于保存后分配的任务。",
+        "days": "整改期限（天）",
+        "search": "查找员工",
+        "assignee": "任务分配给",
+        "checked": "被检查人",
+        "chosen": "已选员工"
+      },
+      "title": "检查任务：{{count}}",
+      "accepted": "已通过：{{count}}",
+      "due": "截止日期：{{date}}",
+      "overdue": "已逾期：截止日期为 {{date}}",
+      "note": "问题：{{note}}",
+      "returned": "退回原因：{{comment}}",
+      "done": "处理结果：{{text}}",
+      "what": "处理说明",
+      "redo": "需要重做的内容（退回时填写）",
+      "photo": "整改后照片",
+      "photoAlt": "整改后照片",
+      "markDone": "标记为已完成",
+      "accept": "通过",
+      "sendBack": "退回",
+      "error": "无法保存。",
+      "status": {
+        "open": "待处理",
+        "done": "待确认",
+        "accepted": "已通过"
+      }
+    },
+    "answerKind": {
+      "label": "此项如何回答",
+      "mark": "勾选或评分",
+      "number": "数值（温度、重量、数量）",
+      "min": "正常下限",
+      "max": "正常上限",
+      "unit": "单位（°C、kg）",
+      "hint": "数值在范围内记为通过，超出则不通过。留空的限值不检查。",
+      "reversed": "下限大于上限。",
+      "outside": "数值超出范围",
+      "question": "追问（选填）",
+      "questionExample": "例如：具体哪里有问题？"
+    },
+    "sign": {
+      "setting": "完成前需被检查人签名",
+      "settingHint": "被检查人在屏幕上签名后才能完成检查。适用于保存后分配的任务。",
+      "title": "被检查人签名",
+      "name": "签名人姓名",
+      "hint": "请用手指或鼠标在框内签名。如无法手写，请点击“填写姓名”。",
+      "save": "签名",
+      "clear": "清除",
+      "typed": "填写姓名",
+      "again": "重新签名",
+      "done": "签名：{{name}}",
+      "needed": "请先签名，再完成检查。"
+    },
+    "number": {
+      "value": "数值",
+      "range": "正常范围：{{from}} 至 {{to}} {{unit}}",
+      "ok": "正常",
+      "bad": "超出范围"
+    },
     "navLink": "检查清单",
     "title": "检查清单",
     "sessionExpired": "会话已过期，请重新登录。",

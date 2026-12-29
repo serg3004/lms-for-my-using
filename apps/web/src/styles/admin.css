@@ -1190,6 +1190,7 @@ html .admin-hamburger {
 .admin-criteria-table {
   display: flex;
   flex-direction: column;
+  gap: 8px;
   container-type: inline-size;
 }
 
@@ -1323,19 +1324,40 @@ html .admin-hamburger {
     display: none;
   }
 
-  .admin-criteria-row,
-  .admin-criteria-table--no-points .admin-criteria-row {
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
+  .admin-criteria-row:not(.admin-criteria-row--head),
+  .admin-criteria-table--no-points .admin-criteria-row:not(.admin-criteria-row--head) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
   }
 
-  .admin-criteria-row__text,
-  .admin-criteria-row__name {
+  .admin-criteria-row__text {
     grid-column: 1 / -1;
   }
 
+  .admin-criteria-row__name {
+    order: 2;
+    flex: 1 0 100%;
+  }
+
+  /* 28.11 part 5: the settings of an item are labelled tiles, as many in a line as fit. */
   .admin-criteria-cell {
-    grid-column: span 2;
-    align-items: stretch;
+    order: 3;
+    flex: 1 1 86px;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    background: var(--color-surface-muted);
+  }
+
+  .admin-criteria-cell--scale {
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .admin-criteria-cell--scale:has(select) {
+    flex: 2 1 220px;
   }
 
   .admin-criteria-cell > span[aria-hidden='true'],
@@ -1344,9 +1366,13 @@ html .admin-hamburger {
   }
 
   .admin-criteria-row__menu {
-    grid-column: 4;
-    grid-row: 1;
-    justify-self: end;
+    order: 1;
+    margin-inline-start: auto;
+  }
+
+  .admin-criteria-row__meta {
+    order: 4;
+    flex-basis: 100%;
   }
 
   .admin-criteria-row__order {
@@ -1699,7 +1725,17 @@ html .admin-hamburger {
 }
 
 /* PR 415: what a criterion's description and explanation rule are set to. */
-.admin-criteria-row__meta { grid-column: 1 / -1; margin: 0; font-size: 12px; color: var(--color-text-muted); }
+.admin-criteria-row__meta { grid-column: 3 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font-size: 12px; color: var(--color-text-muted); }
+.admin-criteria-chip { min-width: 0; padding: 3px 10px; border-radius: 999px; background: var(--color-surface-muted); overflow-wrap: anywhere; }
+.admin-criteria-answer { min-height: 32px; padding: 3px 12px; border: 1px solid color-mix(in srgb, var(--color-primary) 35%, var(--color-border)); border-radius: 999px; background: color-mix(in srgb, var(--color-primary) 8%, transparent); color: var(--color-text); font: inherit; font-weight: 700; text-align: start; cursor: pointer; }
+.admin-criteria-answer:disabled { cursor: default; opacity: .7; }
+.admin-criteria-table .admin-criteria-row:not(.admin-criteria-row--head) { border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface); }
+.admin-criteria-table .admin-criteria-row:not(.admin-criteria-row--head):hover { box-shadow: var(--shadow-card); }
+.admin-criteria-table .admin-criteria-row:not(.admin-criteria-row--head):focus-within { border-color: var(--color-primary); }
+.admin-criteria-table .admin-criteria-row--head { border-bottom: 0; border-radius: 10px; }
+.admin-group-card__actions .admin-btn:not(.admin-btn--primary),
+.admin-criteria-row__menu .admin-btn { border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); box-shadow: none; }
+@media (max-width: 860px) { .admin-criteria-answer { min-height: 44px; } }
 
 /* PR 435: tab strip of the sheet editor; Save and its status stay on the right on both tabs. */
 .admin-builder-tabbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; margin: 0 0 20px; border-bottom: 1px solid var(--color-border); }

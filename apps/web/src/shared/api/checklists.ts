@@ -370,7 +370,7 @@ export function finishChecklistInstance(instanceId: string) {
 export function submitChecklistItemResult(
   instanceId: string,
   itemId: string,
-  input: { checked?: boolean; scaleLevel?: number; photoUrl?: string; comment?: string },
+  input: { checked?: boolean; scaleLevel?: number; numberValue?: number; photoUrl?: string; comment?: string },
 ) {
   return apiRequest<ChecklistInstanceSummary>(
     `/checklist-instances/${encodeURIComponent(instanceId)}/items/${encodeURIComponent(itemId)}`,

@@ -47,6 +47,7 @@ import type {
   ChecklistSummary,
 } from '../shared/api/types.js';
 import { useUrlSort, useUrlState } from '../shared/urlState.js';
+import { ChecklistTasksPanel } from '../features/checklist-tasks/ChecklistTasksPanel.js';
 type AdminChecklistsData = { checklists: ChecklistSummary[]; folders?: ChecklistFolder[]; folderTotal?: number };
 /**
  * PR 362: the same builder also serves the instructor and the mentor (`variant="observer"`) inside their own
@@ -111,8 +112,7 @@ export function AdminChecklistsPage({ variant = 'admin' }: { variant?: 'admin' |
   );
   // Declared after useAsyncData so the smoke spec's positional useState mocks keep their numbering.
   const [templatesOpen, setTemplatesOpen] = useState(false);
-  // PR 394: bulk selection. It is cleared whenever the search or the status filter changes, so an action never
-  // reaches a checklist the user can no longer see.
+  // PR 394: bulk selection, cleared when the search or the status filter changes: no action reaches a hidden checklist.
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(() => new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkDeleteTargets, setBulkDeleteTargets] = useState<ChecklistSummary[] | null>(null);
@@ -421,7 +421,7 @@ export function AdminChecklistsPage({ variant = 'admin' }: { variant?: 'admin' |
           />
           </div>
         }
-      />
+      /><ChecklistTasksPanel />
       {variant === 'observer' ? <ObserverSessionsNav current="library" /> : <ChecklistsTabs current="checklists" />}
       {statusError && (
         <div className="ui-state ui-state--error admin-inline-banner" role="alert">

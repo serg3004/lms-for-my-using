@@ -38,6 +38,8 @@ import { buildSessionReport, type ReportPerson } from './checklist-session-repor
 import { exportSessionReportPdf } from './checklist-session-report-pdf-export.js';
 import { freezeReportSettings, loadEffectiveSettings, readFrozenReportSettings } from './checklist-settings-overrides.js';
 import { notifySessionChange } from './checklist-session-notifications.js';
+import { assertSessionSigned, reportSignature, SIGNATURE_SELECT } from './checklist-signature.js';
+import { createFailedItemTasks } from './checklist-task-rules.js';
 import { ACTIVE_ASSIGNMENT_CONFLICT_MESSAGE, ChecklistsService } from './checklists.service.js';
 import type {
   BulkCreateChecklistSessionInput,
@@ -731,7 +733,7 @@ export class ChecklistSessionService {
         select: {
           instance: {
             select: {
-              totalScore: true, maxScore: true, completedAt: true, reportSettings: true,
+              totalScore: true, maxScore: true, completedAt: true, reportSettings: true, ...SIGNATURE_SELECT,
               user: { select: { departmentMemberships: primaryDepartment } },
             },
           },
@@ -782,7 +784,7 @@ export class ChecklistSessionService {
       visible: masked.result.visible,
       pointsVisible: !viewer.isLearnerOnly || masked.observerId === actor.id || breakdown.checklist.showPointsToLearner === true,
       feedbackConfig: masked.feedback,
-      voiceNotes,
+      voiceNotes, signature: reportSignature(extra.instance),
       locationCaptures: captures as Array<{ capturePoint: string; status: string; capturedAt: Date; latitude?: number | null; longitude?: number | null; accuracyMeters?: number | null }>,
     });
   }
@@ -1098,9 +1100,8 @@ export class ChecklistSessionService {
         }
       }
 
-      // Stage 27.18: where the organization asks for it, a check cannot be sent without the place (policy `required`) or
-      // without a photo made during it. These run before anything is written, so a refused completion changes nothing.
-      if (action === 'complete') await this.assertPlaceAndPhoto(tx, session);
+      // Stage 27.18, plan 28.11 (9): no sending without the required place, photo or signature; checked before anything is written.
+      if (action === 'complete') await Promise.all([this.assertPlaceAndPhoto(tx, session), assertSessionSigned(tx, session.instanceId, organizationId)]);
 
       // PR 330: on a checklist that allows finishing incomplete, unanswered criteria are recorded as
       // skipped before the session closes. It runs after every check above that can still reject the
@@ -1109,7 +1110,6 @@ export class ChecklistSessionService {
         await this.checklistsService.finishIncompleteInstance(session.instanceId, organizationId);
       }
 
-      // PR 369: a session that has not started yet picks up the current levels of edited scales.
       if (action === 'start') {
         await this.checklistsService.refreshScaleSnapshot(session.instanceId, organizationId);
       }
@@ -1145,7 +1145,7 @@ export class ChecklistSessionService {
 
       await tx.checklistSessionEvent.create({ data: { organizationId, sessionId, eventType: event, actorUserId: actorId } });
 
-      if (action === 'complete') await notifySessionChange(tx, session, 'checklist_session_completed');
+      if (action === 'complete') await Promise.all([notifySessionChange(tx, session, 'checklist_session_completed'), createFailedItemTasks(tx, organizationId, session.instanceId, actorId)]);
 
       const presented = present(await tx.checklistSession.findUniqueOrThrow({ where: { id: sessionId } }));
       await this.recordIdempotentResponse(tx, organizationId, idempotencyScope, idempotencyKey, presented);

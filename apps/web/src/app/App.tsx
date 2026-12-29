@@ -10,7 +10,7 @@ import { LearnerRoutes } from './routes/LearnerRoutes.js';
 import { ManagerRoutes } from './routes/ManagerRoutes.js';
 import { MentorRoutes } from './routes/MentorRoutes.js';
 import { PublicRoutes } from './routes/PublicRoutes.js';
-import { OfflineStrip, RouteLoading } from '../shared/shell/RouteStates.js';
+import { OfflineStrip, RouteLoading } from '../shared/shell/RouteStates.js'; import { OutboxBanner } from '../shared/offline/OutboxBanner.js';
 import { UNDONE_EVENT } from '../shared/shell/undo.js';
 import { UndoToast } from '../shared/shell/UndoToast.js';
 import { SessionProvider } from '../shared/session.js';
@@ -38,7 +38,7 @@ export function App() {
     {isAuthenticatedShell ? <PasswordExpiryNotice /> : null}
     {isAuthenticatedShell ? <HelperLayer /> : null}
     {isAuthenticatedShell ? <UndoToast /> : null}
-    {isAuthenticatedShell ? <OfflineStrip /> : null}
+    {isAuthenticatedShell ? <><OfflineStrip /><OutboxBanner /></> : null}
     <ProtectedRoute protectedPathPrefixes={[...protectedPathPrefixes]} canAccess={canAccess}>
       <RouteErrorBoundary key={restored}>
         <Suspense fallback={<RouteLoading />}>

@@ -11,7 +11,7 @@ import { ApiClientError } from '../shared/apiClient.js';
 import { getCurrentUser } from '../shared/api/auth.js';
 import {
   attachPublicPhoto,
-  finishPublicChecklist,
+  finishPublicChecklist, signPublicChecklist,
   getPublicCaptcha,
   getPublicVoiceNoteBlob,
   getPublicVoiceSettings,
@@ -301,8 +301,7 @@ function PassScreen({ front, token, pass, instance, onInstance, onRestart, t }: 
   const { captcha, code, setCode, refresh } = useCaptcha(token, editable);
   const codeRef = useRef(code);
   const captchaRef = useRef(captcha);
-  codeRef.current = code;
-  captchaRef.current = captcha;
+  codeRef.current = code; captchaRef.current = captcha;
 
   const api = useMemo<ChecklistTakingApi>(() => ({
     submit: (_instanceId, itemId, input) => submitPublicItem(token, pass.instanceId, itemId, pass.passKey, input),
@@ -315,6 +314,7 @@ function PassScreen({ front, token, pass, instance, onInstance, onRestart, t }: 
       settings: () => getPublicVoiceSettings(token, pass.instanceId, pass.passKey),
     },
     removePhoto: () => Promise.reject(new ApiClientError(t('publicChecklist.photoNoRemove', 'A photo cannot be removed here; attach another one instead.'), 400)),
+    sign: (_instanceId, input) => signPublicChecklist(token, pass.instanceId, pass.passKey, input),
     finish: async () => {
       const current = captchaRef.current;
       const typed = codeRef.current.trim();

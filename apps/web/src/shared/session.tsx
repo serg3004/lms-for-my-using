@@ -6,7 +6,7 @@ import { ApiClientError } from './apiClient.js';
 import { getCurrentUser } from './api/auth.js';
 import type { CurrentUser } from './api/types.js';
 import i18next from 'i18next';
-import { DEFAULT_LOCALE, supportedLocales } from '../i18n/index.js';
+import { DEFAULT_LOCALE, supportedLocales } from '../i18n/index.js'; import { flushOutbox } from './offline/checklistOffline.js'; import { setOutboxOwner } from './offline/outbox.js';
 
 type SessionStatus = 'idle' | 'loading' | 'authenticated' | 'error';
 
@@ -68,9 +68,9 @@ export function SessionProvider({ authenticated, children }: { authenticated: bo
   useEffect(() => {
     if (!authenticated || !currentUser || currentUser.viewAs) return;
     const sync = () => {
-      if (document.visibilityState === 'visible') void syncOfflineProgress(currentUser.id);
+      if (document.visibilityState === 'visible') { void syncOfflineProgress(currentUser.id); void flushOutbox(); }
     };
-    window.addEventListener('online', sync);
+    setOutboxOwner(currentUser.id); window.addEventListener('online', sync);
     document.addEventListener('visibilitychange', sync);
     sync();
     return () => {

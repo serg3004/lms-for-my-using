@@ -1,3 +1,4 @@
+import { SignatureBlock } from '../../shared/SignatureBlock.js';
 import { RichText } from '../../shared/RichText.js';
 import { checklistLabel } from '@lms/shared/checklist-numbering';
 import { RichDescription } from '../../shared/RichDescription.js';
@@ -5,7 +6,6 @@ import { isCustomFeedback } from '@lms/shared/checklist-feedback';
 import { FeedbackReadOnly } from '../checklist-feedback/FeedbackFields.js';
 import type { ReactNode } from 'react';
 import type { TFunction } from 'i18next';
-
 import { useProtectedImage } from '../../shared/useProtectedImage.js';
 import { getChecklistItemPhotoBlob } from '../../shared/api/checklists.js';
 import type { ChecklistInstanceReport, ChecklistReportHighlight, ChecklistReportPerson, ChecklistSessionReport } from '../../shared/api/types.js';
@@ -270,7 +270,7 @@ export function ReportSummary({ report, t }: { report: Report; t: TFunction }) {
           <ReportTotal summary={report.summary} t={t} />
           {report.feedbackForm && isCustomFeedback(report.feedbackForm.layout) ? <div className="admin-card"><FeedbackReadOnly config={report.feedbackForm} answers={report.feedbackForm.answers} t={t} /></div> : report.feedback && <ReportFeedback feedback={report.feedback} t={t} />}
           <ReportFeedbackVoice report={report} t={t} />
-          {report.summary?.scoringMode !== 'none' && <ReportGroups groups={report.groups} showNumbering={report.checklist.showNumbering} t={t} />}
+          {report.summary?.scoringMode !== 'none' && <ReportGroups groups={report.groups} showNumbering={report.checklist.showNumbering} t={t} />}{report.signature && <SignatureBlock signature={report.signature.image} signerName={report.signature.signerName} signedAt={report.signature.signedAt} />}
         </>
       )}
     </>

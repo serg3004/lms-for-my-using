@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { TFunction } from 'i18next';
 import { Button, ConfirmDialog } from '../shared/ui.js';
+import { SignatureBlock } from '../shared/SignatureBlock.js';
+import type { ChecklistInstanceSummary } from '../shared/api/types.js';
 
 type Props = {
   /** The sheet goes to an instructor instead of being completed. */
@@ -8,6 +10,8 @@ type Props = {
   /** The required criteria that still block finishing; only their number is shown (PR 449). */
   missing: string[];
   onFinish: () => Promise<void>;
+  /** Plan 28.11 (9): the sheet asks for a signature and has none yet. */
+  unsigned?: boolean;
   t: TFunction;
 };
 
@@ -16,11 +20,11 @@ type Props = {
  * criterion is answered; otherwise it is disabled and one line says how many are left. Finishing asks
  * for confirmation because answers cannot be changed afterwards.
  */
-export function ChecklistFinishBar({ requiresReview, missing, onFinish, t }: Props) {
+export function ChecklistFinishBar({ requiresReview, missing, onFinish, unsigned = false, t }: Props) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const label = requiresReview ? t('checklists.sendForReview', 'Send for review') : t('checklists.finishCheck', 'Finish the check');
-  const blocked = missing.length > 0;
+  const blocked = missing.length > 0 || unsigned;
   async function confirm() {
     setBusy(true);
     try {
@@ -32,11 +36,12 @@ export function ChecklistFinishBar({ requiresReview, missing, onFinish, t }: Pro
   }
   return (
     <div style={{ marginTop: 20 }}>
-      {blocked && (
+      {missing.length > 0 && (
         <p id="finish-missing" role="status" style={{ fontSize: 13, fontWeight: 600, margin: '0 0 8px' }}>
           {t('checklists.finishRemaining', 'Left to answer: {{count}}', { count: missing.length })}
         </p>
       )}
+      {missing.length === 0 && unsigned && <p id="finish-missing" role="status" style={{ fontSize: 13, fontWeight: 600, margin: '0 0 8px' }}>{t('checklists.sign.needed')}</p>}
       <Button type="button" disabled={blocked} aria-describedby={blocked ? 'finish-missing' : undefined} style={{ minHeight: 44 }} onClick={() => setConfirming(true)}>{label}</Button>
       <ConfirmDialog
         open={confirming}
@@ -52,4 +57,19 @@ export function ChecklistFinishBar({ requiresReview, missing, onFinish, t }: Pro
       />
     </div>
   );
+}
+
+/** The end of a filled sheet: the signature it asks for, then the finish button. A finished one shows what was signed. */
+export function ChecklistFinishBlock({ instance, editable, sign, onSigned, ...bar }: Omit<Props, 'requiresReview' | 'unsigned'> & {
+  instance: ChecklistInstanceSummary;
+  editable: boolean;
+  sign?: (instanceId: string, input: { signature: string; signerName: string }) => Promise<unknown>;
+  onSigned: () => Promise<void>;
+}) {
+  const required = instance.checklist?.signatureRequired === true;
+  return <>
+    <SignatureBlock signature={instance.signature} signerName={instance.signerName} signedAt={instance.signedAt}
+      onSign={editable && required && sign ? async (input) => { await sign(instance.id, input); await onSigned(); } : undefined} />
+    {editable && <ChecklistFinishBar {...bar} requiresReview={instance.checklist?.requiresReview === true} unsigned={required && !instance.signature} />}
+  </>;
 }

@@ -289,6 +289,7 @@ export type CreateLessonCompletionInput = {
 };
 
 import type { AttemptAnswerResult, CreateAttemptAnswerInput } from './attemptAnswerTypes.js';
+import type { ChecklistAnswerFields, ChecklistReportSignature, ChecklistSignatureFields } from './checklistAnswerTypes.js';
 export type { AttemptAnswerResult, CreateAttemptAnswerInput, RecordedAssessmentAnswer } from './attemptAnswerTypes.js';
 
 export type AssessmentQuestionSummary = {
@@ -390,7 +391,7 @@ export type ChecklistStatus = 'draft' | 'published' | 'archived';
 export type ChecklistInstanceStatus = 'assigned' | 'in_progress' | 'submitted' | 'completed' | 'expired';
 export type ChecklistReviewStatus = 'pending' | 'approved' | 'rejected';
 
-export type ChecklistItemSummary = {
+export type ChecklistItemSummary = ChecklistAnswerFields & {
   id: string;
   checklistId: string;
   order: number;
@@ -414,8 +415,7 @@ export type ChecklistItemSummary = {
   noteAnswers?: string[] | null;
   noteRequired?: boolean;
   // PR 293: the item's per-criterion reusable scale, resolved once at assignment time and frozen
-  // into the instance's checklist -- readers use this directly, never `scaleId` against the live
-  // scale library (which may have moved on since).
+  // into the instance's checklist -- readers use this directly, never `scaleId` against the live scale library (which may have moved on since).
   scale?: { id: string; name: string; levels: ChecklistScaleLevelSummary[] } | null;
 };
 
@@ -559,7 +559,7 @@ export type ChecklistSummary = {
   feedbackRequired?: boolean;
   allowSkipAll?: boolean;
   showNumbering?: boolean;
-  showPointsToLearner?: boolean;
+  showPointsToLearner?: boolean; signatureRequired?: boolean; taskOnFail?: boolean; taskDueDays?: number; taskAssigneeId?: string | null;
   // PR 437 -- optional: older payloads read as true (the pictures are shown).
   showSheetPhotos?: boolean;
   // PR 353 -- optional because older payloads never carried it (read as 'assigned').
@@ -629,7 +629,7 @@ export type ChecklistItemResultSummary = {
   id: string;
   itemId: string;
   checked: boolean;
-  scaleLevel: number | null;
+  scaleLevel: number | null; numberValue?: number | null;
   points?: number;
   photoUrl: string | null;
   photoFileName: string | null;
@@ -645,7 +645,7 @@ export type ChecklistItemResultSummary = {
   answerState?: ChecklistItemResultAnswerState;
 };
 
-export type ChecklistInstanceSummary = {
+export type ChecklistInstanceSummary = ChecklistSignatureFields & {
   id: string;
   organizationId: string;
   checklistId: string;
@@ -840,7 +840,7 @@ export type ChecklistReportPerson = {
 };
 
 export type ChecklistReportVoiceStat = { count: number; seconds: number };
-export type ChecklistSessionReport = {
+export type ChecklistSessionReport = ChecklistReportSignature & {
   pointsVisible?: boolean;
   sessionId: string;
   instanceId: string;

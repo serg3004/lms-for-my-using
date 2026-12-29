@@ -11,6 +11,7 @@ import { hasChecklistPhotoEvidence } from './checklistPhotoEvidence.js';
 export type ChecklistAnswerState = {
   checked?: boolean;
   scaleLevel?: number | null;
+  numberValue?: number | null;
   hasPhoto?: boolean;
   /** PR 415: the explanation (the result's comment). */
   comment?: string | null;
@@ -18,28 +19,30 @@ export type ChecklistAnswerState = {
   hasVoice?: boolean;
 };
 
-export function checklistItemLevels(item: Pick<ChecklistItemSummary, 'scale'>, scoringMode: ChecklistScoringMode, levels: ChecklistScaleLevel[] | null): ChecklistScaleLevel[] | null {
+export function checklistItemLevels(item: Pick<ChecklistItemSummary, 'scale' | 'answerKind'>, scoringMode: ChecklistScoringMode, levels: ChecklistScaleLevel[] | null): ChecklistScaleLevel[] | null {
+  if (item.answerKind === 'number') return null;
   if (item.scale) return item.scale.levels.map((level) => ({ level: level.value, label: level.label, points: level.score, ...(level.color ? { color: level.color } : {}) }));
   return scoringMode === 'scale' ? levels ?? [] : null;
 }
 
-export function hasChecklistAnswer(scoringMode: ChecklistScoringMode, answer: ChecklistAnswerState | undefined, item?: Pick<ChecklistItemSummary, 'scale'>) {
+export function hasChecklistAnswer(scoringMode: ChecklistScoringMode, answer: ChecklistAnswerState | undefined, item?: Pick<ChecklistItemSummary, 'scale' | 'answerKind'>) {
   if (!answer) return false;
+  if (item?.answerKind === 'number') return typeof answer.numberValue === 'number';
   if (item?.scale) return item.scale.levels.some((level) => level.value === answer.scaleLevel);
   return scoringMode === 'scale' ? answer.scaleLevel != null : answer.checked === true;
 }
 
 /** PR 415: a required explanation that the answer needs and that is still empty. */
 export function isChecklistNoteMissing(
-  item: Pick<ChecklistItemSummary, 'scale'> & NoteItem,
+  item: Pick<ChecklistItemSummary, 'scale' | 'answerKind'> & NoteItem,
   scoringMode: ChecklistScoringMode,
   answer: ChecklistAnswerState | undefined,
 ) {
-  return isNoteRequired(item, answer, Boolean(item.scale) || scoringMode === 'scale') && !(answer?.comment ?? '').trim() && answer?.hasVoice !== true;
+  return isNoteRequired(item, answer, item.answerKind !== 'number' && (Boolean(item.scale) || scoringMode === 'scale')) && !(answer?.comment ?? '').trim() && answer?.hasVoice !== true;
 }
 
 export function isChecklistAnswerComplete(
-  item: Pick<ChecklistItemSummary, 'photoRequired' | 'scale'> & NoteItem,
+  item: Pick<ChecklistItemSummary, 'photoRequired' | 'scale' | 'answerKind'> & NoteItem,
   scoringMode: ChecklistScoringMode,
   answer: ChecklistAnswerState | undefined,
 ) {
@@ -49,7 +52,7 @@ export function isChecklistAnswerComplete(
 }
 
 export function isChecklistRequirementSatisfied(
-  item: Pick<ChecklistItemSummary, 'isRequired' | 'photoRequired' | 'scale'> & NoteItem,
+  item: Pick<ChecklistItemSummary, 'isRequired' | 'photoRequired' | 'scale' | 'answerKind'> & NoteItem,
   scoringMode: ChecklistScoringMode,
   answer: ChecklistAnswerState | undefined,
 ) {
@@ -63,6 +66,7 @@ export function checklistResultToAnswer(result: ChecklistItemResultSummary | und
     ...(hasVoice ? { hasVoice } : {}),
     checked: result.checked,
     scaleLevel: result.scaleLevel,
+    numberValue: result.numberValue,
     hasPhoto: hasChecklistPhotoEvidence(result),
     comment: result.comment,
   };

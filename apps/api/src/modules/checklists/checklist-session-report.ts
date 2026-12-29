@@ -6,6 +6,8 @@ import {
 } from './checklist-colors.js';
 import { readFeedbackAnswers, type FeedbackAnswerSetSnapshot, type FeedbackLayout } from './checklist-feedback-layout.js';
 import { performanceBand } from './checklist-performance-band.js';
+import { numberLabel } from './checklist-number-answer.js';
+import type { ReportSignature } from './checklist-signature.js';
 import type { ChecklistsService } from './checklists.service.js';
 
 type Breakdown = Awaited<ReturnType<ChecklistsService['getScoreBreakdown']>>;
@@ -47,6 +49,8 @@ export type SessionReportInput = {
   feedbackConfig?: { layout: FeedbackLayout; answerSets: Record<string, FeedbackAnswerSetSnapshot> } | null;
   /** PR 512: the voice recordings of the check; the report shows how many there are and how long, the player fetches the audio itself. */
   voiceNotes?: ReportVoiceNote[];
+  /** Plan 28.11 (9): the signature of the checked person. */
+  signature?: ReportSignature | null;
 };
 
 /** PR 512: one voice recording as the report needs it (no storage fields, only the length). */
@@ -153,7 +157,7 @@ export function buildSessionReport(input: SessionReportInput) {
       state,
       score: state === 'skipped' || withoutPoints ? null : round2(earned),
       maxScore: state === 'skipped' || withoutPoints ? null : round2(max),
-      levelLabel: level ? level.label : null,
+      levelLabel: level ? level.label : numberLabel(item, result?.numberValue),
       comment: result?.comment ?? null,
       voice: (() => {
         const own = voiceNotes.filter((note) => note.itemId === item.id);
@@ -201,7 +205,7 @@ export function buildSessionReport(input: SessionReportInput) {
     generalInfo: contextEntries(session),
     summary,
     groups,
-    criteria,
+    criteria, signature: input.signature ?? null,
     feedback: breakdown.checklist.feedbackEnabled
       ? { strengths: session.strengths, developmentAreas: session.developmentAreas, comment: session.nextSteps }
       : null,

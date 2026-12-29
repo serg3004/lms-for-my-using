@@ -62,6 +62,11 @@ describe('checklist session notification types resolve in every supported locale
     'checklist_session_completed',
     'checklist_session_observer_deactivated',
     'checklist_instance_transferred',
+    'checklist_scheduled',
+    'checklist_task_assigned',
+    'checklist_task_done',
+    'checklist_task_accepted',
+    'checklist_task_returned',
   ] as const;
 
   for (const locale of supportedLocales) {
