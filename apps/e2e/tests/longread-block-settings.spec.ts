@@ -9,13 +9,14 @@ test('block settings update the canvas immediately, persist and can be closed wi
   await server.attach(page);
   const block = page.locator('.lr-block').first();
   const trigger = block.locator('.lr-block-label');
-  const panel = page.locator('#lr-block-settings');
+  const panel = page.locator('#lr-block-settings, .lr-block-fields');
   await expect(block.locator('.lr-block-appearance')).toHaveCount(0);
 
   await trigger.focus();
   await page.keyboard.press('Enter');
   await expect(panel).toBeVisible();
   await expect(panel.getByRole('button', { name: 'Закрыть', exact: true })).toBeFocused();
+  await panel.getByText('Внешний вид блока', { exact: true }).click();
   await panel.getByLabel('Фон блока', { exact: true }).selectOption('accent');
   await panel.getByLabel('Верхний отступ').selectOption('large');
   await panel.getByRole('checkbox', { name: 'Рамка', exact: true }).check();
@@ -40,7 +41,7 @@ test('the author sees missing-image locations after publication and can mark the
   const server = await longreadFileServer().editor(page);
   const trigger = page.locator('.lr-block-label').first();
   await trigger.click();
-  const panel = page.locator('#lr-block-settings');
+  const panel = page.locator('#lr-block-settings, .lr-block-fields');
   const alt = panel.getByLabel('Альтернативный текст', { exact: true });
   await alt.fill('');
   await expect.poll(() => server.snapshot().chapters[0]?.blocks[0]?.content.alt).toBe('');

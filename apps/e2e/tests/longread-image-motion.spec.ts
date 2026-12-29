@@ -6,7 +6,7 @@ async function openAnimate(page: Page) {
   const files = longreadFileServer(), server = await files.editor(page);
   const block = page.getByRole('article', { name: '1. Изображение', exact: true });
   await block.getByRole('button', { name: '1. Изображение', exact: true }).click();
-  const panel = page.locator('#lr-block-settings');
+  const panel = page.locator('#lr-block-settings, .lr-block-fields');
   await panel.getByRole('button', { name: 'Анимировать', exact: true }).click();
   return { files, server, dialog: page.getByRole('dialog', { name: 'Анимировать картинку' }) };
 }
@@ -18,7 +18,7 @@ test('PR 591: three presses turn a picture into an animation, which can be remov
   await dialog.getByRole('button', { name: 'Сохранить', exact: true }).click();
   await expect(dialog).toBeHidden();
   await expect.poll(() => server.snapshot().chapters[0]!.blocks[0]!.content).toMatchObject({ motion: { mode: 'preset', preset: 'revealCircle', repeat: 'loop' } });
-  const panel = page.locator('#lr-block-settings');
+  const panel = page.locator('#lr-block-settings, .lr-block-fields');
   await panel.getByRole('button', { name: 'Изменить анимацию', exact: true }).click();
   await dialog.getByRole('button', { name: 'Убрать анимацию', exact: true }).click();
   await expect.poll(() => server.snapshot().chapters[0]!.blocks[0]!.content).not.toHaveProperty('motion');

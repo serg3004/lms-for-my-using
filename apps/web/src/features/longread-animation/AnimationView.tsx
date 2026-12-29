@@ -6,6 +6,7 @@ import { RichText, plainText } from '../../shared/RichText.js';
 import { useLongreadImageUrl } from '../longread-files/Media.js';
 
 import { reportReaderInteraction } from '../longread-reader/readerInteractionEvent.js';
+import { useWanted } from '../longread-motion/paused.js';
 
 const mediaStyle: CSSProperties = { display: 'block', inlineSize: '100%', maxInlineSize: '100%', blockSize: 'auto' };
 const reducedQuery = '(prefers-reduced-motion: reduce)';
@@ -25,7 +26,7 @@ export default function AnimationView({ content }: { content: LongreadAnimation 
   const [playing, setPlaying] = useState(false), [visible, setVisible] = useState(false), [chosen, setChosen] = useState<boolean | null>(null), [lottieFailed, setLottieFailed] = useState(false), [version, setVersion] = useState(0);
   const looping = content.loop === 'loop';
   // The author's setting follows the reader's own choice: «Play» or «Pause» wins until the page is left.
-  const wanted = chosen ?? (visible && !motionDiscouraged() && !figure.current?.closest('[data-lr-paused]'));
+  const wanted = useWanted(chosen, setChosen, visible && !motionDiscouraged());
 
   useEffect(() => {
     const node = figure.current;

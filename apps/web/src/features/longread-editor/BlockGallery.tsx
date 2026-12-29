@@ -1,5 +1,3 @@
-import { characterContentSchema } from '@lms/shared/longread-visual';
-import { Character } from '../longread-character/Character.js';
 import { BlockAppearance } from '../longread-theme/BlockAppearance.js';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +13,7 @@ const groups = {
   text: ['paragraph', 'heading', 'divider', 'code'],
   lists: ['list'],
   callouts: ['quote', 'note'],
-  media: ['image', 'character', 'animation', 'gallery', 'beforeafter', 'imagetext', 'markedimage', 'audio', 'video', 'embed', 'attachments', 'linkpreview'],
+  media: ['image', 'animation', 'gallery', 'beforeafter', 'imagetext', 'markedimage', 'audio', 'video', 'embed', 'attachments', 'linkpreview'],
   layout: ['section', 'columns', 'table'],
   graphics: ['chart', 'diagram', 'iconcards', 'panorama', 'artwork'],
   interactive: ['tabs', 'accordion', 'timeline', 'flashcards', 'counters', 'stepsimage', 'dialogue', 'scenario', 'reaction', 'exercise', 'continue'],
@@ -79,10 +77,6 @@ export function PageBlock({ block, t, preview = false }: { block: EditorBlock; t
       <span className={`admin-btn admin-btn--${block.content.color === 'danger' || block.content.color === 'secondary' ? block.content.color : 'primary'}`}>{String(block.content.label || t('longreadProgress.continue'))}</span>
     </BlockAppearance>;
   }
-  if (preview && block.type === 'character') {
-    const character = characterContentSchema.safeParse(block.content);
-    return character.success ? <Character value={character.data} preview still /> : null;
-  }
   const icon = mediaIcons[block.type];
   if (icon && (preview || block.type === 'exercise')) {
     return <BlockAppearance settings={block.settings}>
@@ -96,19 +90,32 @@ export function createBlock(type: AddableBlockType, t: TFunction) {
   return newBlock(type, (number) => t('longread.composite.newItem', { number }), (key, number) => t(`longreadVisual.new.${key}`, { number }));
 }
 
+/** A search looks through everything; without one the chosen group is shown alone, so it fits without scrolling. */
+function shownGroups(only: string, matches: (type: AddableBlockType) => boolean) {
+  return Object.entries(groups).filter(([group]) => only === 'all' || group === only)
+    .map(([group, entries]) => ({ group, entries: entries.filter(matches) })).filter(({ entries }) => entries.length);
+}
+
+function GroupChips({ chosen, onChoose, t }: { chosen: string; onChoose: (group: string) => void; t: TFunction }) {
+  return <div className="lr-gallery-chips" role="group" aria-label={t('longreadCanvas.groupsLabel')}>
+    {['all', ...Object.keys(groups)].map((group) => <button key={group} type="button" aria-pressed={group === chosen} onClick={() => onChoose(group)}>{t(group === 'all' ? 'longreadCanvas.allGroups' : `longreadCanvas.groups.${group}`)}</button>)}
+  </div>;
+}
+
 function GalleryCards({ entries, onPick, t }: { entries: AddableBlockType[]; onPick: (type: AddableBlockType) => void; t: TFunction }) {
   return <ul className="lr-gallery-grid">{entries.map((type) => <GalleryCard key={type} type={type} onPick={onPick} t={t} />)}</ul>;
 }
 
 function GalleryCard({ type, onPick, t }: { type: AddableBlockType; onPick: (type: AddableBlockType) => void; t: TFunction }) {
-  const name = t(`longread.types.${type}`);
+  const name = t(`longread.types.${type}`), hint = t(`longreadCanvas.hints.${type}`);
   return <li>
-    <button type="button" aria-label={name} data-block-type={type} onClick={() => onPick(type)}>
+    <button type="button" aria-label={name} aria-description={hint} data-block-type={type} onClick={() => onPick(type)}>
       <span className="lr-gallery-sample" aria-hidden="true">
         {type === 'divider' && <hr />}
         <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[type]} /></svg>
       </span>
       <span className="lr-gallery-name" aria-hidden="true">{name}</span>
+      <span className="lr-gallery-hint" data-hint={hint} />
     </button>
   </li>;
 }
@@ -116,11 +123,11 @@ function GalleryCard({ type, onPick, t }: { type: AddableBlockType; onPick: (typ
 export function BlockGallery({ open, onClose, onInsert, onInsertTemplate, templateRoom, tab: startTab = 'blocks', longreadId }: { longreadId?: string | null; tab?: 'blocks' | 'templates'; open: boolean; onClose: () => void; onInsert: (block: EditorBlock) => void; onInsertTemplate: (blocks: EditorBlock[]) => void; templateRoom: number }) {
   const { t, i18n } = useTranslation();
   const input = useRef<HTMLInputElement>(null), titleId = useId();
-  const [query, setQuery] = useState(''), [recent, setRecent] = useState(getRecent), [tab, setTab] = useState<'blocks' | 'templates' | 'saved'>('blocks');
+  const [query, setQuery] = useState(''), [recent, setRecent] = useState(getRecent), [tab, setTab] = useState<'blocks' | 'templates' | 'saved'>('blocks'), [only, setOnly] = useState('all');
   // The window opens on the tab it was asked for; inside it the person switches freely.
   useEffect(() => { if (open) setTab(startTab); }, [open, startTab]);
   const matches = (type: AddableBlockType) => t(`longread.types.${type}`).toLocaleLowerCase(i18n.resolvedLanguage).includes(query.trim().toLocaleLowerCase(i18n.resolvedLanguage));
-  const visible = Object.entries(groups).map(([group, entries]) => ({ group, entries: entries.filter(matches) })).filter(({ entries }) => entries.length);
+  const visible = shownGroups(query.trim() ? 'all' : only, matches), browsing = tab === 'blocks' && !query.trim();
   function pick(type: AddableBlockType) {
     const next = [type, ...recent.filter((entry) => entry !== type)].slice(0, 5);
     setRecent(next);
@@ -139,6 +146,7 @@ export function BlockGallery({ open, onClose, onInsert, onInsertTemplate, templa
             pick(visible[0]!.entries[0]!);
           }
         }} />
+        {browsing && <GroupChips chosen={only} onChoose={setOnly} t={t} />}
       </header>
       <div role="tabpanel" id="lr-gallery-panel" aria-labelledby={`lr-gallery-tab-${tab}`}>
       {tab === 'templates' && <><p>{t('longreadTheme.templates.help')}</p><ul className="lr-gallery-grid">{TEMPLATE_IDS.map((id) => <li key={id}>
@@ -148,7 +156,7 @@ export function BlockGallery({ open, onClose, onInsert, onInsertTemplate, templa
         </button>
       </li>)}</ul></>}
       {tab === 'saved' && longreadId && <SavedBlocksTab longreadId={longreadId} room={templateRoom} onInsert={onInsert} />}
-      {tab === 'blocks' && !query.trim() && recent.length > 0 && <><h3>{t('longreadCanvas.recent')}</h3><GalleryCards entries={recent} onPick={pick} t={t} /></>}
+      {browsing && only === 'all' && recent.length > 0 && <><h3>{t('longreadCanvas.recent')}</h3><GalleryCards entries={recent} onPick={pick} t={t} /></>}
       {tab === 'blocks' && visible.map(({ group, entries }) => <section key={group}><h3>{t(`longreadCanvas.groups.${group}`)}</h3><GalleryCards entries={entries} onPick={pick} t={t} /></section>)}
       {tab === 'blocks' && !visible.length && <p role="status">{t('longreadCanvas.noMatches')}</p>}
       </div>

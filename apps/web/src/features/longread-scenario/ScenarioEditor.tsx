@@ -4,7 +4,6 @@ import { MAX_SCENARIO_CHOICES, MAX_SCENARIO_STEPS, SCENARIO_OUTCOMES, type Longr
 
 import { btn, Image, Row, text, type Props } from '../longread-visual/editorParts.js';
 import { moved, newId, parseVisualBlock } from '../longread-visual/model.js';
-import { ScenarioView } from './ScenarioView.js';
 
 type Step = LongreadScenario['steps'][number];
 type Choice = Step['choices'][number];
@@ -49,6 +48,5 @@ export function ScenarioEditor({ lessonId, content, onChange }: Props) {
       <button type="button" className={btn} disabled={(step.choices ?? []).length >= MAX_SCENARIO_CHOICES} onClick={() => update(step.id, { choices: [...step.choices, { id: newId(), label: t('longreadScenario.label') + ` ${step.choices.length + 1}`, feedback: '', outcome: 'neutral', next: null }] })}>{t('longreadScenario.addChoice')}</button>
     </Row>)}
     <button type="button" className={btn} disabled={value.steps.length >= MAX_SCENARIO_STEPS} onClick={() => set([...value.steps, { id: newId(), speaker: '', text: t('longreadScenario.step', { number: value.steps.length + 1 }), fileId: null, alt: '', decorative: false, choices: [] }])}>{t('longreadScenario.addStep')}</button>
-    {parsed && <ScenarioView content={parsed} />}
   </div>;
 }

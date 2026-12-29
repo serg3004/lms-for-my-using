@@ -3,7 +3,7 @@ import { defineTemplate } from './define.js';
 const ru = {
   name: 'Онбординг', description: 'Первые дни нового сотрудника: компания, ценности, первая неделя, наставник и первые задачи.',
   c1: 'Добро пожаловать', picture: 'Приветствие нового коллеги', lead: 'Тепло поприветствуйте нового сотрудника и расскажите, чем занимается компания.',
-  waving: 'Коллега машет рукой в знак приветствия', numbers: [['лет', 'работаем (пример)'], ['чел.', 'в команде (пример)'], ['гор.', 'где мы есть (пример)']],
+  numbers: [['лет', 'работаем (пример)'], ['чел.', 'в команде (пример)'], ['гор.', 'где мы есть (пример)']],
   c2: 'Наши ценности', values: [['Забота', 'О клиенте и друг о друге'], ['Качество', 'Делаем так, как для себя'], ['Команда', 'Помогаем и спрашиваем']],
   saying: 'Нет глупых вопросов в первые недели.', author: 'Руководитель команды',
   c3: 'Первая неделя', team: 'Команда за общим столом', week: [['День 1', 'Знакомство', 'Команда, рабочее место, доступы.'], ['День 2', 'Правила', 'Инструктажи и внутренний порядок.'], ['День 3–4', 'Практика', 'Первые задачи вместе с наставником.'], ['День 5', 'Итоги', 'Разговор с руководителем о первой неделе.']],
@@ -15,7 +15,7 @@ const ru = {
 const en: typeof ru = {
   name: 'Onboarding', description: 'The first days of a new employee: the company, its values, the first week, a mentor and the first tasks.',
   c1: 'Welcome', picture: 'Welcoming a new colleague', lead: 'Welcome the new employee warmly and explain what the company does.',
-  waving: 'A colleague waves hello', numbers: [['yrs', 'in business (example)'], ['ppl', 'in the team (example)'], ['cities', 'where we are (example)']],
+  numbers: [['yrs', 'in business (example)'], ['ppl', 'in the team (example)'], ['cities', 'where we are (example)']],
   c2: 'Our values', values: [['Care', 'For customers and each other'], ['Quality', 'We do it as for ourselves'], ['Team', 'We help and we ask']],
   saying: 'There are no silly questions in the first weeks.', author: 'Team lead',
   c3: 'The first week', team: 'A team around one table', week: [['Day 1', 'Getting to know us', 'The team, your place, your access.'], ['Day 2', 'Rules', 'Briefings and house rules.'], ['Days 3–4', 'Practice', 'First tasks together with your mentor.'], ['Day 5', 'Summing up', 'A talk with your manager about the week.']],
@@ -27,7 +27,7 @@ const en: typeof ru = {
 const kk: typeof ru = {
   name: 'Онбординг', description: 'Жаңа қызметкердің алғашқы күндері: компания, құндылықтар, бірінші апта, тәлімгер және алғашқы тапсырмалар.',
   c1: 'Қош келдіңіз', picture: 'Жаңа әріптесті қарсы алу', lead: 'Жаңа қызметкерді жылы қарсы алып, компанияның немен айналысатынын айтыңыз.',
-  waving: 'Әріптес қол бұлғап амандасады', numbers: [['жыл', 'жұмыс істейміз (мысал)'], ['адам', 'командада (мысал)'], ['қала', 'біз бар жерлер (мысал)']],
+  numbers: [['жыл', 'жұмыс істейміз (мысал)'], ['адам', 'командада (мысал)'], ['қала', 'біз бар жерлер (мысал)']],
   c2: 'Біздің құндылықтар', values: [['Қамқорлық', 'Клиентке және бір-бірімізге'], ['Сапа', 'Өзімізге істегендей істейміз'], ['Команда', 'Көмектесеміз және сұраймыз']],
   saying: 'Алғашқы апталарда ақымақ сұрақ болмайды.', author: 'Команда басшысы',
   c3: 'Бірінші апта', team: 'Бір үстел басындағы команда', week: [['1-күн', 'Танысу', 'Команда, жұмыс орны, рұқсаттар.'], ['2-күн', 'Ережелер', 'Нұсқаулықтар және ішкі тәртіп.'], ['3–4-күн', 'Практика', 'Тәлімгермен бірге алғашқы тапсырмалар.'], ['5-күн', 'Қорытынды', 'Апта туралы басшымен әңгіме.']],
@@ -39,7 +39,7 @@ const kk: typeof ru = {
 const zh: typeof ru = {
   name: '入职引导', description: '新员工的最初几天：公司、价值观、第一周、导师和首批任务。',
   c1: '欢迎加入', picture: '欢迎新同事', lead: '热情欢迎新员工，并介绍公司做什么。',
-  waving: '同事挥手问好', numbers: [['年', '经营时间（示例）'], ['人', '团队人数（示例）'], ['城', '业务城市（示例）']],
+  numbers: [['年', '经营时间（示例）'], ['人', '团队人数（示例）'], ['城', '业务城市（示例）']],
   c2: '我们的价值观', values: [['关怀', '关心客户，也关心彼此'], ['品质', '像为自己做事一样'], ['团队', '互相帮助，敢于提问']],
   saying: '最初几周没有傻问题。', author: '团队负责人',
   c3: '第一周', team: '围坐在一起的团队', week: [['第1天', '认识大家', '团队、工位、权限。'], ['第2天', '规则', '培训和内部制度。'], ['第3–4天', '实践', '在导师陪同下完成首批任务。'], ['第5天', '总结', '与主管聊聊第一周。']],
@@ -53,7 +53,7 @@ export const onboarding = defineTemplate(
   { id: 'onboarding', accent: '#7A3E9D', icon: '👋', art: 'welcome', layout: 'magazine', headingFont: 'rubik', bodyFont: 'nunito' },
   { ru, en, kk, zh },
   (w, k) => [
-    k.chapter(w.c1, k.art('welcome', w.picture), k.text(w.lead), k.walker('wave', w.waving), k.counters([10, 50, 3], w.numbers)),
+    k.chapter(w.c1, k.art('welcome', w.picture), k.text(w.lead), k.counters([10, 50, 3], w.numbers)),
     k.chapter(w.c2, k.cards(['heart', 'star', 'users'], w.values), k.quote(w.saying, w.author)),
     k.chapter(w.c3, k.art('team', w.team, 60), k.timeline(w.week)),
     k.chapter(w.c4, k.dialogue(w.names, w.talk)),

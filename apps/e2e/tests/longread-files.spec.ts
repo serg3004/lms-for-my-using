@@ -18,7 +18,7 @@ test('image replacement keeps its caption/alt/geometry after saving and reloadin
   const files = longreadFileServer(), server = await files.editor(page);
   const block = page.getByRole('article', { name: '1. Изображение', exact: true });
   await block.getByRole('button', { name: '1. Изображение', exact: true }).click();
-  const panel = page.locator('#lr-block-settings');
+  const panel = page.locator('#lr-block-settings, .lr-block-fields');
   await panel.getByLabel('Альтернативный текст', { exact: false }).fill('Новая схема 123');
   await fillRich(page, panel.getByRole('textbox', { name: 'Подпись', exact: true }), 'Новая подпись'); await panel.getByLabel('Ширина, %').fill(''); await expect(panel.getByLabel('Ширина, %')).toBeVisible(); await panel.getByLabel('Ширина, %').fill('60');
   await panel.getByLabel('Расположение изображения', { exact: true }).selectOption('end');
@@ -42,7 +42,7 @@ test('document and chapter covers can be removed and remain removed after reload
 test('rejects 21 selected attachments before sending a request and accepts 20 without a document-wide cap', async ({ page }) => {
   const files = longreadFileServer(), server = await files.editor(page);
   await page.getByRole('button', { name: '2. Вложения', exact: true }).click();
-  const input = page.locator('#lr-block-settings').getByLabel('Добавить вложения');
+  const input = page.locator('#lr-block-settings, .lr-block-fields').getByLabel('Добавить вложения');
   await input.setInputFiles(Array.from({ length: 21 }, (_, i) => pdfFile(i))); await expect(page.getByRole('alert')).toContainText('от 1 до 20'); expect(files.batches).toHaveLength(0);
   await input.setInputFiles(Array.from({ length: 20 }, (_, i) => pdfFile(i)));
   await expect.poll(() => files.uploaded.length).toBe(20); expect(files.batches[0]).toHaveLength(20);
@@ -52,7 +52,7 @@ test('uses direct multipart upload above 8 MB with bounded parts and the longrea
   const files = longreadFileServer(); await files.editor(page);
   await page.getByRole('button', { name: '2. Вложения', exact: true }).click();
   const bytes = Buffer.alloc(9 * 1024 * 1024); bytes.write('%PDF-1.7\n');
-  await page.locator('#lr-block-settings').getByLabel('Добавить вложения').setInputFiles({ name: 'large.pdf', mimeType: 'application/pdf', buffer: bytes });
+  await page.locator('#lr-block-settings, .lr-block-fields').getByLabel('Добавить вложения').setInputFiles({ name: 'large.pdf', mimeType: 'application/pdf', buffer: bytes });
   await expect.poll(() => files.uploaded.length).toBe(1); expect(files.multipartParts.sort((a, b) => a - b)).toEqual([1024 * 1024, 8 * 1024 * 1024]);
 });
 test('author preview displays media and attachments without writing learning records', async ({ page }) => {
@@ -75,7 +75,7 @@ for (const width of [375, 768, 1440]) test(`media is responsive in RTL at ${widt
 for (const [locale, label] of [['en', 'Replace image'], ['kk', 'Суретті ауыстыру'], ['zh', '更换图片']] as const) test(`media controls are localized in ${locale}`, async ({ page }) => {
   await longreadFileServer().editor(page, { locale });
   await page.locator('.lr-block-label').first().click();
-  await expect(page.locator('#lr-block-settings').getByLabel(label)).toBeVisible();
+  await expect(page.locator('#lr-block-settings, .lr-block-fields').getByLabel(label)).toBeVisible();
 });
 
 for (const role of ['admin', 'instructor'] as const) test(`${role} attachment controls fit 375px after fonts load`, async ({ page }) => {

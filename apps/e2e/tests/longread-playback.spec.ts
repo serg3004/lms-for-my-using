@@ -200,8 +200,8 @@ test('PR 636: a RuTube link is resolved and opens only after a click with the ca
   await page.getByLabel('Ссылка YouTube, Vimeo, RuTube или код iframe', { exact: true }).fill('https://rutube.ru/video/0123456789abcdef0123456789abcdef/');
   await page.getByRole('button', { name: 'Применить источник', exact: true }).click();
   await expect.poll(() => JSON.stringify(editor.snapshot())).toContain('0123456789abcdef0123456789abcdef');
-  await page.locator('#lr-block-settings').getByRole('button', { name: 'Загрузить видео RuTube', exact: true }).click();
-  await expect(page.locator('#lr-block-settings iframe').first()).toHaveAttribute('src', 'https://rutube.ru/play/embed/0123456789abcdef0123456789abcdef');
+  await page.locator('#lr-block-settings, .lr-block-fields').getByRole('button', { name: 'Загрузить видео RuTube', exact: true }).click();
+  await expect(page.locator('.lr-block-fields iframe, #lr-block-settings iframe').first()).toHaveAttribute('src', 'https://rutube.ru/play/embed/0123456789abcdef0123456789abcdef');
 });
 
 test('PR 636: a video has a drop zone, a cancel button while uploading and a frame for the poster', async ({ page }) => {

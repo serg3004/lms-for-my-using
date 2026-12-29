@@ -146,3 +146,9 @@ function compositeValid(block: EditorBlock): boolean {
   return slots.every((slot) => slot.length <= MAX_SLOT_BLOCKS && slot.every((nested) => nestedValid(nested, 1))) && countNested(slots.flat()) <= MAX_NESTED_BLOCKS
     && [...(content.columns ?? []), ...(content.items ?? [])].every((entry) => unique(entry.id));
 }
+
+/** The blocks with a copy put right after the one it was made from. */
+export function insertAfter(blocks: EditorBlock[], key: string, block: EditorBlock): EditorBlock[] {
+  const position = blocks.findIndex((item) => item.key === key) + 1;
+  return [...blocks.slice(0, position), block, ...blocks.slice(position)];
+}

@@ -68,7 +68,8 @@ const assetDirectory = new URL('../dist/assets/', import.meta.url);
 // Raised 352000 -> 376000 B in stage 28.10 (owner approved 2026-12-28): the system and account screens and the new features added with them.
 // Raised 376000 -> 408000 B in stage 28.11 (owner approved 2026-12-28): the longread, test and checklist features added in the studio.
 // Lowered 408000 -> 380000 B in «Порядок в стилях» (stage 28.11): unused rules removed.
-const maximumCssBytes = 380_000;
+// Raised 380000 -> 392000 B (owner approved 2026-12-29): the new look of the longread editor and reading page.
+const maximumCssBytes = 392_000;
 
 const cssAssets = (await readdir(assetDirectory)).filter((file) => file.endsWith('.css'));
 

@@ -5,12 +5,13 @@ import { MediaPlaybackProvider } from '../longread-media/MediaPlayback.js';
 import { ThemeFontFaces } from '../longread-theme/FontFaces.js';
 import { readBackground, themeProps } from '../longread-theme/model.js';
 import { lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type TouchEvent } from 'react';
-import { MotionContext, readMotion } from '../longread-motion/model.js';
+import { chapterMoves, MotionContext, readMotion } from '../longread-motion/model.js';
 import { SkipLink } from '../../shared/ui.js';
 import { useTranslation } from 'react-i18next';
 import type { LongreadReaderDocument } from '../../shared/api/longreads.js';
 import { chapterContents, chapterHash, headingId, safeImage, type TocEntry } from './model.js';
 import './reader.css';
+import { heroImage, ReaderHero } from './ReaderHero.js';
 import { ChapterFeedback } from './ChapterFeedback.js';
 import { ReactionsProvider } from '../longread-reactions/ReactionsProvider.js';
 import { useReaderInteractions } from './useReaderInteractions.js';
@@ -152,7 +153,7 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
   const look = themeProps(data.settings.theme), motion = readMotion(data.settings.theme), background = readBackground(chapter.background);
   const wideChapter = chapter.blocks.some((block) => block.type === 'section' && block.schemaVersion === 1 && !block.hidden);
   const column = wideChapter ? chapterColumn : undefined;
-  const animated = Boolean(motion?.enabled) || chapter.blocks.some((block) => block.settings?.effect && block.settings.effect !== 'none');
+  const { media, animated } = chapterMoves(motion, chapter.blocks);
   const cover = (image: Parameters<typeof MediaImage>[0]['image']): ReactNode => motion?.enabled && motion.parallax ? <div data-lr-parallax=""><MediaImage image={image} /></div> : <MediaImage image={image} />;
   const completion = data.completion;
   const allowed = new Set(data.navigation.allowedAnchors);
@@ -161,6 +162,7 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
     ? data.chapters.find((item) => allowed.has(item.anchor) && !completed.has(item.anchor))
     : data.chapters.filter((item) => allowed.has(item.anchor)).at(-1);
   const canPrint = !data.preview && data.settings.allowPrint === true;
+  const hero = heroImage(data.settings.cover, chapter.cover);
   const lockedDescriptionId = `${tocId}-locked`;
   async function navigate(anchor: string, index?: number | null) {
     if (busy || !allowed.has(anchor)) return;
@@ -257,8 +259,10 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
     <p className="ui-visually-hidden lr-no-print" role="status" aria-atomic="true">
       {t('longreadAccessibility.chapterStatus', { title: chapter.title, status: t(`longreadReader.chapterStatus.${completed.has(chapter.anchor) ? 'completed' : 'available'}`) })}
     </p>
-    {animated && <Suspense fallback={null}><MotionLayer root={section} motion={motion} chapter={chapter.anchor} /></Suspense>}
-    {safeImage(data.settings.cover) && cover(data.settings.cover)}
+    {animated && <Suspense fallback={null}><MotionLayer root={section} motion={motion} chapter={chapter.anchor} media={media} /></Suspense>}
+    <ReaderHero picture={hero && cover(hero)} eyebrow={t('longreadPanel.chapterOf', { number: data.chapters.indexOf(chapter) + 1, total: data.chapters.length })}
+      title={chapter.title} titleId={titleId} titleRef={chapterTitle} keys={slides ? 'ArrowLeft ArrowRight' : undefined}
+      onKeyDown={handleSlideKey} onTouchStart={startSwipe} onTouchEnd={finishSwipe} onTouchCancel={() => { touchStart.current = null; }} />
     {data.preview && <p role="note" className="lr-reader-note lr-no-print">{t('longreadReader.previewNotice')}{completion && ` ${t('longreadReader.previewChecking')}`}</p>}
     <div className="lr-reader-bar lr-no-print">
       <ReadingPreferences {...reading} slides={slides} chapterReward={chapterReward} update={(patch) => {
@@ -269,7 +273,7 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
         <summary className="lr-reader-summary">{t('longreadMarks.panelTitle')}</summary>
         <ReaderMarksPanel chapters={data.chapters} title={chapter.title} state={marks} onGo={(anchor, blockId) => void goTo(anchor, blockId)} />
       </details>}
-      {!data.preview && <ReadChapter key={`${data.lessonId}:${data.version}:${chapter.anchor}`} article={article} />}
+      {!data.preview && <ReadChapter key={`${data.lessonId}:${data.version}:${chapter.anchor}`} article={article} title={chapter.title} />}
     </div>
     <div className={`lr-print-layout lr-reading-layout${slides ? ' lr-slides' : ''}`}>
       <div className="lr-reading-sidebar lr-no-print">
@@ -278,18 +282,14 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
           {sidebar}
         </details> : sidebar}
       </div>
-      <article className={`lr-print-article${wideChapter ? ' lr-wide' : ''}${motion?.enabled && motion.stickyTitle ? ' lr-sticky-title' : ''}`} ref={article} onKeyDown={handleSlideKey} onTouchStart={startSwipe} onTouchEnd={finishSwipe}
+      <article className={`lr-print-article${wideChapter ? ' lr-wide' : ''}`} ref={article} onKeyDown={handleSlideKey} onTouchStart={startSwipe} onTouchEnd={finishSwipe}
         onTouchCancel={() => { touchStart.current = null; }} style={{ ...sectionColorTokens, maxInlineSize: wideChapter ? 'none' : undefined }}>
         {slides && <p className="lr-no-print" style={column}>
           {t('longreadPresentation.slideNumber', { current: data.chapters.indexOf(chapter) + 1, total: data.chapters.length })}
         </p>}
-        <div className="lr-reader-banner">
-          <p className="lr-reader-eyebrow" aria-hidden="true">{t('longreadPanel.chapterOf', { number: data.chapters.indexOf(chapter) + 1, total: data.chapters.length })}</p>
-          <h2 ref={chapterTitle} id={titleId} data-chapter-title tabIndex={-1} aria-keyshortcuts={slides ? 'ArrowLeft ArrowRight' : undefined} style={column}>{chapter.title}</h2>
-        </div>
         {data.language?.available.includes(data.language.requested) && (data.language.fallbackCover || data.language.fallbackChapters.includes(chapter.anchor)) &&
           <p role="status" style={column}>{t('longreadTranslations.fallback', { language: t(`longreadTranslations.languages.${data.language.primary}`) })}</p>}
-        {safeImage(chapter.cover) && (wideChapter ? <div style={column}>{cover(chapter.cover)}</div> : cover(chapter.cover))}
+        {safeImage(chapter.cover) && chapter.cover !== hero && (wideChapter ? <div style={column}>{cover(chapter.cover)}</div> : cover(chapter.cover))}
         <div className={background ? 'lr-chapter-body lr-bg' : 'lr-chapter-body'} style={background ? { '--lr-bg': background } as CSSProperties : undefined}>
         {offline ? chapterBody : <ExerciseRuntime key={`${data.lessonId}:${data.version}:${data.preview}`} data={data} onPreviewAnswer={onPreviewAnswer}>{chapterBody}</ExerciseRuntime>}
         {!chapter.blocks.length && <p>{t('longreadReader.emptyChapter')}</p>}

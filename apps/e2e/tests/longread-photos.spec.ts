@@ -6,7 +6,7 @@ const png = readFileSync(new URL('../fixtures/assets/longread-safety.png', impor
 
 async function openImageSettings(page: import('@playwright/test').Page) {
   await page.getByRole('article', { name: '1. Изображение', exact: true }).getByRole('button', { name: '1. Изображение', exact: true }).click();
-  return page.locator('#lr-block-settings');
+  return page.locator('#lr-block-settings, .lr-block-fields');
 }
 
 test('a picture dropped on the zone is uploaded with progress and is shown at once (PR 635)', async ({ page }) => {

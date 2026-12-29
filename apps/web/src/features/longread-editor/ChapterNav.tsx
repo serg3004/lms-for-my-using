@@ -14,14 +14,10 @@ type Props = {
   blockKey: string | null;
   /** The name of the colleague who edits this chapter, if any. */
   editorOf: (key: string) => string | undefined;
-  canDuplicate: boolean;
   canAddBlock: boolean;
   onOpen: (chapter: EditorChapter) => void;
   onMove: (key: string, destination: number | string) => void;
   onAddChapter: (chapter: EditorChapter) => void;
-  onDuplicate: () => void;
-  onToggleHidden: () => void;
-  onDelete: () => void;
   onAddBlock: () => void;
   onQuickAdd: (block: EditorBlock) => void;
   onSelectBlock: (key: string) => void;
@@ -50,11 +46,5 @@ export function ChapterNav(props: Props) {
       </>}</SortableRow>)}</ol>
     </EditorSort>
     {button(t('longread.addChapter'), () => props.onAddChapter({ key: crypto.randomUUID(), title: t('longread.newChapter', { number: chapters.length + 1 }), hidden: false, blocks: [] }), chapters.length >= 200)}
-    <div className="lr-chapter-tools">
-      {button(t('longreadPanel.chapterCopy'), props.onDuplicate, !props.canDuplicate || locked)}
-      {button(t(chapter.hidden ? 'longread.show' : 'longread.hide'), props.onToggleHidden, locked)}
-      <button className="admin-btn admin-btn--danger" type="button" disabled={chapters.length === 1 || locked} onClick={props.onDelete}>{t('longread.delete')}</button>
-    </div>
-    <p className="lr-chapter-hint">{t('longreadPanel.orderHint')}</p>
   </nav>;
 }

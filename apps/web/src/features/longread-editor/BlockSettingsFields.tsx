@@ -16,7 +16,8 @@ export function BlockSettingsFields({ value = {}, onChange, motionOnly = false }
       </select>
     </div>
   );
-  return <>
+  // These are rarely needed, so they stay folded and the fields of the block itself are not buried under them.
+  return <details className="lr-look"><summary>{t('longreadBlockSettings.title')}</summary>
     {!motionOnly && <>
     {choice('background', BLOCK_BACKGROUNDS)}
     {value.background && <label>{t('longreadBlockSettings.backgroundOpacity', { percent: value.backgroundOpacity ?? 100 })}
@@ -47,5 +48,5 @@ export function BlockSettingsFields({ value = {}, onChange, motionOnly = false }
       <input type="checkbox" checked={value[key] ?? false} onChange={(event) => onChange({ ...value, [key]: event.target.checked })} />
       {' '}{t(`longreadBlockSettings.${key}`)}
     </label>)}
-  </>;
+  </details>;
 }

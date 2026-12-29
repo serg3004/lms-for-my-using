@@ -2,8 +2,7 @@ import { ReactionEditor } from '../longread-reactions/ReactionEditor.js';
 import { ScenarioEditor } from '../longread-scenario/ScenarioEditor.js';
 import { ArtworkEditor, ChartEditor, DiagramEditor, IconCardsEditor } from '../longread-graphics/GraphicsEditors.js';
 import { PanoramaEditor } from '../longread-graphics/PanoramaEditor.js';
-import { CharacterEditor } from '../longread-character/Character.js';
-import { useId, useRef, useState, type MouseEvent } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ANIMATION_KINDS, ANIMATION_LOOPS, MARKER_ICONS, MAX_LOOP_VIDEO_SECONDS, type LongreadAnimation, MAX_DIALOGUE_CHARACTERS, MAX_DIALOGUE_LINES, MAX_FLASHCARDS, MAX_MARKERS, MAX_TIMELINE_EVENTS, type LongreadDialogue, type LongreadFlashcards, type LongreadImageText, type LongreadLinkPreview, type LongreadMarkedImage, type LongreadTimeline } from '@lms/shared/longread-visual';
 import { RichTextField } from '../../shared/RichTextField.js';
@@ -13,28 +12,18 @@ import { LongreadMediaContext } from '../longread-files/Media.js';
 import { ICON_GLYPHS, moved, newId, parseVisualBlock, percent } from './model.js';
 import { BeforeAfterEditor, CountersEditor, GalleryEditor, StepsImageEditor } from '../longread-showcase/ShowcaseEditors.js';
 import { btn, Image, Row, text, type Props } from './editorParts.js';
-import { AnimationPreview, DialogueView, FlashcardsView, ImageTextView, LinkPreviewView, MarkedImageView, TimelineView } from './VisualBlocks.js';
 
 function MarkedImageEditor({ lessonId, content, onChange }: Props) {
-  const { t } = useTranslation(), id = useId(), stage = useRef<HTMLDivElement>(null);
-  const [selected, setSelected] = useState<string | null>(null);
+  const { t } = useTranslation(), id = useId();
   const value = parseVisualBlock('markedimage', content) ?? (content as unknown as LongreadMarkedImage);
   const set = (patch: Partial<LongreadMarkedImage>) => onChange({ ...content, ...patch });
   const update = (markerId: string, patch: Partial<LongreadMarkedImage['markers'][number]>) => set({ markers: value.markers.map((marker) => marker.id === markerId ? { ...marker, ...patch } : marker) });
-  const place = (event: MouseEvent<HTMLDivElement>) => {
-    const box = stage.current?.getBoundingClientRect(); if (!box || !box.width || !box.height || !selected || (event.target as HTMLElement).closest('button')) return;
-    update(selected, { x: percent(((event.clientX - box.left) / box.width) * 100), y: percent(((event.clientY - box.top) / box.height) * 100) });
-  };
   return <div>
-    <Image lessonId={lessonId} fileId={value.fileId} onPick={(fileId) => set({ fileId })} onRemove={() => set({ fileId: null })} />
+    <Image onPage lessonId={lessonId} fileId={value.fileId} onPick={(fileId) => set({ fileId })} onRemove={() => set({ fileId: null })} />
     {text(t('longreadFiles.alt'), `${id}-alt`, value.alt, 2000, (alt) => set({ alt }))}
     <RichTextField id={`${id}-caption`} label={t('longreadFiles.caption')} value={value.caption} maxLength={2000} onChange={(caption) => set({ caption })} />
-    <p>{t('longreadVisual.placeHint')}</p>
-    <button type="button" className={btn} disabled={value.markers.length >= MAX_MARKERS} onClick={() => { const marker = { id: newId(), x: 50, y: 50, label: t('longreadVisual.newMarker', { number: value.markers.length + 1 }), text: '', color: '#2563EB', icon: 'info' as const }; set({ markers: [...value.markers, marker] }); setSelected(marker.id); }}>{t('longreadVisual.addMarker')}</button>
-    {/* Placing a mark by clicking is the quick way; the X/Y fields below do the same without a pointer. */}
-    <div ref={stage} onClick={place} style={{ cursor: 'crosshair' }}><MarkedImageView content={value} /></div>
-    {value.markers.map((marker, index) => <Row key={marker.id} index={index} total={value.markers.length} onMove={(delta) => set({ markers: moved(value.markers, index, delta) })} onRemove={() => { set({ markers: value.markers.filter((item) => item.id !== marker.id) }); if (selected === marker.id) setSelected(null); }}>
-      <div><button type="button" className={btn} aria-pressed={selected === marker.id} onClick={() => setSelected(selected === marker.id ? null : marker.id)}>{t('longreadVisual.selectMarker')}</button></div>
+    <button type="button" className={btn} disabled={value.markers.length >= MAX_MARKERS} onClick={() => set({ markers: [...value.markers, { id: newId(), x: 50, y: 50, label: t('longreadVisual.newMarker', { number: value.markers.length + 1 }), text: '', color: '#2563EB', icon: 'info' as const }] })}>{t('longreadVisual.addMarker')}</button>
+    {value.markers.map((marker, index) => <Row key={marker.id} index={index} total={value.markers.length} onMove={(delta) => set({ markers: moved(value.markers, index, delta) })} onRemove={() => set({ markers: value.markers.filter((item) => item.id !== marker.id) })}>
       {text(t('longreadVisual.markerLabel'), `${id}-l${marker.id}`, marker.label, 100, (label) => update(marker.id, { label }))}
       <RichTextField id={`${id}-t${marker.id}`} label={t('longreadVisual.markerText')} value={marker.text} maxLength={1000} onChange={(next) => update(marker.id, { text: next })} />
       <label htmlFor={`${id}-x${marker.id}`}>X, %</label><input id={`${id}-x${marker.id}`} type="number" min={0} max={100} step={0.5} value={marker.x} onChange={(event) => update(marker.id, { x: percent(Number(event.target.value)) })} />
@@ -51,7 +40,7 @@ function ImageTextEditor({ lessonId, content, onChange }: Props) {
   const value = parseVisualBlock('imagetext', content) ?? (content as unknown as LongreadImageText);
   const set = (patch: Partial<LongreadImageText>) => onChange({ ...content, ...patch });
   return <div>
-    <Image lessonId={lessonId} fileId={value.fileId} onPick={(fileId) => set({ fileId })} onRemove={() => set({ fileId: null })} />
+    <Image onPage lessonId={lessonId} fileId={value.fileId} onPick={(fileId) => set({ fileId })} onRemove={() => set({ fileId: null })} />
     {text(t('longreadFiles.alt'), `${id}-alt`, value.alt, 2000, (alt) => set({ alt }))}
     {text(t('longreadVisual.imageTitle'), `${id}-title`, value.title, 200, (title) => set({ title }))}
     <RichTextField id={`${id}-body`} label={t('longreadVisual.imageBody')} value={value.body} maxLength={4000} onChange={(body) => set({ body })} />
@@ -65,7 +54,6 @@ function ImageTextEditor({ lessonId, content, onChange }: Props) {
     <input id={`${id}-shade`} type="range" min={0} max={80} step={5} value={value.shade} onChange={(event) => set({ shade: Number(event.target.value) })} />
     <label htmlFor={`${id}-height`}>{t('longreadVisual.height')}</label>
     <select id={`${id}-height`} value={value.height} onChange={(event) => set({ height: event.target.value as LongreadImageText['height'] })}>{(['small', 'medium', 'large'] as const).map((item) => <option key={item} value={item}>{t(`longreadVisual.heights.${item}`)}</option>)}</select>
-    <ImageTextView content={value} />
   </div>;
 }
 
@@ -83,7 +71,6 @@ function TimelineEditor({ content, onChange }: Props) {
       <RichTextField id={`${id}-x${event.id}`} label={t('longreadVisual.eventText')} value={event.text} maxLength={1000} onChange={(next) => update(event.id, { text: next })} />
     </Row>)}
     <button type="button" className={btn} disabled={value.events.length >= MAX_TIMELINE_EVENTS} onClick={() => set({ events: [...value.events, { id: newId(), label: t('longreadVisual.new.eventLabel', { number: value.events.length + 1 }), title: t('longreadVisual.new.eventTitle', { number: value.events.length + 1 }), text: '' }] })}>{t('longreadVisual.addEvent')}</button>
-    <TimelineView content={value} />
   </div>;
 }
 
@@ -95,12 +82,11 @@ function FlashcardsEditor({ content, onChange }: Props) {
   return <div>
     <label htmlFor={`${id}-n`}>{t('longreadVisual.perRow')}</label>
     <select id={`${id}-n`} value={value.perRow} onChange={(event) => set({ perRow: Number(event.target.value) })}>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}</select>
-    {value.cards.map((card, index) => <Row key={card.id} index={index} total={value.cards.length} removeDisabled={value.cards.length <= 1} onMove={(delta) => set({ cards: moved(value.cards, index, delta) })} onRemove={() => set({ cards: value.cards.filter((item) => item.id !== card.id) })}>
+    <div className="lr-card-grid">{value.cards.map((card, index) => <Row key={card.id} index={index} total={value.cards.length} removeDisabled={value.cards.length <= 1} onMove={(delta) => set({ cards: moved(value.cards, index, delta) })} onRemove={() => set({ cards: value.cards.filter((item) => item.id !== card.id) })}>
       {text(t('longreadVisual.front'), `${id}-f${card.id}`, card.front, 300, (front) => update(card.id, { front }))}
       {text(t('longreadVisual.back'), `${id}-b${card.id}`, card.back, 600, (back) => update(card.id, { back }))}
-    </Row>)}
+    </Row>)}</div>
     <button type="button" className={btn} disabled={value.cards.length >= MAX_FLASHCARDS} onClick={() => set({ cards: [...value.cards, { id: newId(), front: t('longreadVisual.new.front', { number: value.cards.length + 1 }), back: t('longreadVisual.new.back', { number: value.cards.length + 1 }) }] })}>{t('longreadVisual.addCard')}</button>
-    <FlashcardsView content={value} />
   </div>;
 }
 
@@ -125,7 +111,6 @@ function LinkPreviewEditor({ target, content, onChange }: Props) {
       <textarea id={`${id}-desc`} rows={3} maxLength={500} style={{ width: '100%' }} value={value.description} onChange={(event) => set({ description: event.target.value })} />
       {value.imageUrl && <button type="button" className={btn} onClick={() => set({ imageUrl: null })}>{t('longreadVisual.removeLinkImage')}</button>}
     </>}
-    <LinkPreviewView content={value} />
   </div>;
 }
 
@@ -152,7 +137,6 @@ function DialogueEditor({ content, onChange }: Props) {
       <textarea id={`${id}-x${line.id}`} rows={2} maxLength={600} style={{ width: '100%' }} value={line.text} onChange={(event) => updateLine(line.id, { text: event.target.value })} />
     </Row>)}
     <button type="button" className={btn} disabled={value.lines.length >= MAX_DIALOGUE_LINES} onClick={() => set({ lines: [...value.lines, { id: newId(), characterId: value.characters[value.lines.length % value.characters.length]!.id, text: t('longreadVisual.new.line', { number: value.lines.length + 1 }) }] })}>{t('longreadVisual.addLine')}</button>
-    <DialogueView content={value} showAll />
   </div>;
 }
 
@@ -194,13 +178,18 @@ function AnimationEditor({ lessonId, content, onChange }: Props) {
       {ANIMATION_LOOPS.map((loop) => <option key={loop} value={loop}>{t(`longreadAnimation.loops.${loop}`)}</option>)}
     </select>
     {value.kind === 'image' && <small>{t('longreadAnimation.imageLoopNote')}</small>}
-    <AnimationPreview content={value} />
   </div>;
 }
 
 /** The editor of one of the six new blocks. A block whose content does not pass the strict rules is still shown, so the author can correct it. */
+/** A character saved before they were removed: there is nothing to set, only to delete the block. */
+function RemovedEditor() {
+  const { t } = useTranslation();
+  return <p role="note">{t('longreadCharacter.removed')}</p>;
+}
+
 export function VisualEditor(props: Props) {
-  const editor = { markedimage: MarkedImageEditor, imagetext: ImageTextEditor, timeline: TimelineEditor, flashcards: FlashcardsEditor, linkpreview: LinkPreviewEditor, dialogue: DialogueEditor, animation: AnimationEditor, character: CharacterEditor, gallery: GalleryEditor, beforeafter: BeforeAfterEditor, counters: CountersEditor, stepsimage: StepsImageEditor, reaction: ReactionEditor, chart: ChartEditor, diagram: DiagramEditor, iconcards: IconCardsEditor, panorama: PanoramaEditor, artwork: ArtworkEditor, scenario: ScenarioEditor }[props.type];
+  const editor = { markedimage: MarkedImageEditor, imagetext: ImageTextEditor, timeline: TimelineEditor, flashcards: FlashcardsEditor, linkpreview: LinkPreviewEditor, dialogue: DialogueEditor, animation: AnimationEditor, character: RemovedEditor, gallery: GalleryEditor, beforeafter: BeforeAfterEditor, counters: CountersEditor, stepsimage: StepsImageEditor, reaction: ReactionEditor, chart: ChartEditor, diagram: DiagramEditor, iconcards: IconCardsEditor, panorama: PanoramaEditor, artwork: ArtworkEditor, scenario: ScenarioEditor }[props.type];
   const Editor = editor;
   return <LongreadMediaContext.Provider value={{ lessonId: props.lessonId, version: null }}><Editor {...props} /></LongreadMediaContext.Provider>;
 }

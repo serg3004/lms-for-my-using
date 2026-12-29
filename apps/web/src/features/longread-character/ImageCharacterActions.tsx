@@ -1,20 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CHARACTER_ACTIONS, CHARACTER_HEROES, characterContentSchema, type LongreadCharacter } from '@lms/shared/longread-visual';
+import { CHARACTER_ACTIONS, type LongreadCharacter } from '@lms/shared/longread-visual';
 import { requestAnimationDraft } from '../../shared/api/ai.js';
 import { createLongreadFiles, getLongreadFile, longreadPath, type LongreadImage } from '../../shared/api/longreads.js';
 import { uploadMaterialFileWithProgress } from '../../shared/apiClient.js';
 import { useAiFeature } from '../ai-assist/useAiFeature.js';
-import { Character } from './Character.js';
 
-export type ImageReplacement = (type: 'character' | 'animation', content: Record<string, unknown>) => void;
-
-function suggestHero(label: string): LongreadCharacter['hero'] {
-  if (/смайл|эмодзи|smil(?:ey|ie)|emoji|смайлик|笑脸|表情/u.test(label)) return 'smiley';
-  if (/каск|helmet|hard[\s_-]?hat|дулыға|安全帽/u.test(label)) return 'worker';
-  if (/robot|робот|机器人/u.test(label)) return 'robot';
-  return 'person';
-}
+export type ImageReplacement = (type: 'animation', content: Record<string, unknown>) => void;
 
 async function animationInput(url: string): Promise<string> {
   const response = await fetch(url, { signal: AbortSignal.timeout(20_000) });
@@ -39,8 +31,6 @@ async function animationInput(url: string): Promise<string> {
 export function ImageCharacterActions({ lessonId, image, url, onReplace }: { lessonId: string; image: LongreadImage; url: string; onReplace: ImageReplacement }) {
   const { t } = useTranslation();
   const allowed = useAiFeature('image_animation');
-  const [fileName, setFileName] = useState('');
-  const [chosenHero, setHero] = useState<LongreadCharacter['hero']>();
   const [action, setAction] = useState<LongreadCharacter['action']>('run');
   const [alt, setAlt] = useState(image.decorative ? '' : image.alt);
   const [draft, setDraft] = useState<File>();
@@ -51,14 +41,6 @@ export function ImageCharacterActions({ lessonId, image, url, onReplace }: { les
   const live = useRef(false);
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
   const [error, setError] = useState(false);
-  const hero = chosenHero ?? suggestHero(`${image.alt} ${fileName}`.toLowerCase());
-  const character = characterContentSchema.parse({ hero, action, alt: alt.trim() || t(`longreadCharacter.${hero}`) });
-  useEffect(() => {
-    if (!image.fileId) return;
-    const controller = new AbortController();
-    void getLongreadFile(lessonId, image.fileId, controller.signal).then((file) => setFileName(file.fileName)).catch(() => undefined);
-    return () => controller.abort();
-  }, [lessonId, image.fileId]);
   useEffect(() => {
     if (!draft) { setPreview(''); return; }
     const objectUrl = URL.createObjectURL(draft);
@@ -119,20 +101,16 @@ export function ImageCharacterActions({ lessonId, image, url, onReplace }: { les
     }
   }
 
+  if (!allowed) return null;
   return <details>
     <summary>{t('longreadCharacter.options')}</summary>
     <fieldset disabled={busy}>
-      <label>{t('longreadCharacter.heroLabel')} <select value={hero} onChange={(event) => setHero(event.target.value as LongreadCharacter['hero'])}>
-        {CHARACTER_HEROES.map((id) => <option key={id} value={id}>{t(`longreadCharacter.${id}`)}</option>)}
-      </select></label>
       <label>{t('longreadCharacter.actionLabel')} <select value={action} onChange={(event) => { setAction(event.target.value as LongreadCharacter['action']); setDraft(undefined); }}>
         {CHARACTER_ACTIONS.map((id) => <option key={id} value={id}>{t(`longreadCharacter.${id}`)}</option>)}
       </select></label>
       <label>{t('longreadFiles.alt')} <input value={alt} maxLength={2000} onChange={(event) => setAlt(event.target.value)} /></label>
-      <Character key={`${hero}:${action}`} value={character} preview />
-      <button type="button" className="admin-btn" onClick={() => onReplace('character', character)}>{t('longreadCharacter.replace')}</button>
-      {allowed && <button type="button" className="admin-btn" disabled={!url} onClick={() => void generate()}>{t('longreadCharacter.generate')}</button>}
-      {allowed && draft && preview && <>
+      <button type="button" className="admin-btn" disabled={!url} onClick={() => void generate()}>{t('longreadCharacter.generate')}</button>
+      {draft && preview && <>
         <p role="status">{t('ai.draftNote')}</p>
         <img className="lrc-ai-still" style={{ display: 'block', maxWidth: '100%' }} src={still} alt={alt} />
         {play && <img className="lrc-ai-live lr-no-print" style={{ display: 'block', maxWidth: '100%' }} src={preview} alt={alt} />}

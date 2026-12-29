@@ -1,7 +1,6 @@
-import { Character } from '../longread-character/Character.js';
 import { lazy, Suspense, useId, useState, type ComponentType, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { LongreadAnimation, LongreadCharacter, LongreadDialogue, LongreadFlashcards, LongreadImageText, LongreadLinkPreview, LongreadMarkedImage, LongreadPanorama, LongreadTimeline } from '@lms/shared/longread-visual';
+import type { LongreadAnimation, LongreadDialogue, LongreadFlashcards, LongreadImageText, LongreadLinkPreview, LongreadMarkedImage, LongreadPanorama, LongreadTimeline } from '@lms/shared/longread-visual';
 import { RichText, plainText } from '../../shared/RichText.js';
 import { Picture } from './Picture.js';
 import { ReactionView } from '../longread-reactions/ReactionView.js';
@@ -18,13 +17,13 @@ function Panorama({ content }: { content: LongreadPanorama }) {
   return <Suspense fallback={<p role="status">{t('longreadFiles.checking')}</p>}><PanoramaView content={content} /></Suspense>;
 }
 const AnimationView = lazy(() => import('../longread-animation/AnimationView.js'));
-export function AnimationPreview({ content }: { content: LongreadAnimation }) {
+function AnimationPreview({ content }: { content: LongreadAnimation }) {
   const { t } = useTranslation();
   return <Suspense fallback={<p role="status">{t('longreadFiles.checking')}</p>}><AnimationView content={content} /></Suspense>;
 }
 
 /** Marked image: round marks on the picture and the same marks as a list, so nothing depends on hovering or on aiming at a small dot. */
-export function MarkedImageView({ content }: { content: LongreadMarkedImage }) {
+function MarkedImageView({ content }: { content: LongreadMarkedImage }) {
   const { t } = useTranslation(); const [openId, setOpenId] = useState<string | null>(null); const id = useId();
   const open = content.markers.find((marker) => marker.id === openId) ?? null;
   const toggle = (markerId: string) => setOpenId((current) => current === markerId ? null : markerId);
@@ -47,7 +46,7 @@ export function MarkedImageView({ content }: { content: LongreadMarkedImage }) {
 
 const HEIGHTS = { small: 240, medium: 360, large: 480 } as const;
 /** Text on a picture; the shading under the text keeps it readable, and the same text is real text for screen readers. */
-export function ImageTextView({ content }: { content: LongreadImageText }) {
+function ImageTextView({ content }: { content: LongreadImageText }) {
   const shade = content.shade / 100;
   const veil = content.textColor === 'light' ? `rgba(0,0,0,${shade})` : `rgba(255,255,255,${shade})`;
   const align = { top: 'flex-start', center: 'center', bottom: 'flex-end' }[content.position];
@@ -63,7 +62,7 @@ export function ImageTextView({ content }: { content: LongreadImageText }) {
   </section>;
 }
 
-export function TimelineView({ content }: { content: LongreadTimeline }) {
+function TimelineView({ content }: { content: LongreadTimeline }) {
   const { t } = useTranslation();
   return <ol className={`lv-time lv-time--${content.orientation === 'vertical' ? 'v' : 'h'}`} aria-label={t('longread.types.timeline')} tabIndex={content.orientation === 'horizontal' ? 0 : undefined}>
     {content.events.map((event) => <li key={event.id}>
@@ -75,7 +74,7 @@ export function TimelineView({ content }: { content: LongreadTimeline }) {
 }
 
 /** Flash cards: a real button per card (keyboard, touch), the side is announced through `aria-pressed` and a text label. */
-export function FlashcardsView({ content }: { content: LongreadFlashcards }) {
+function FlashcardsView({ content }: { content: LongreadFlashcards }) {
   const { t } = useTranslation(); const [flipped, setFlipped] = useState<Set<string>>(new Set());
   const toggle = (cardId: string) => setFlipped((current) => { const next = new Set(current); if (!next.delete(cardId)) next.add(cardId); return next; });
   return <div className="lv-cards" style={{ '--lv-cols': content.perRow } as CSSProperties}>
@@ -87,7 +86,7 @@ export function FlashcardsView({ content }: { content: LongreadFlashcards }) {
   </div>;
 }
 
-export function LinkPreviewView({ content }: { content: LongreadLinkPreview }) {
+function LinkPreviewView({ content }: { content: LongreadLinkPreview }) {
   const { t } = useTranslation();
   if (!content.url) return <p className="lv-status">{t('longreadVisual.noLink')}</p>;
   const host = (() => { try { return new URL(content.url).hostname; } catch { return ''; } })();
@@ -103,7 +102,7 @@ export function LinkPreviewView({ content }: { content: LongreadLinkPreview }) {
 }
 
 /** Dialogue: the next line appears by a button (the lines are announced as they appear); all lines are shown at once when step by step is off. */
-export function DialogueView({ content, showAll }: { content: LongreadDialogue; showAll?: boolean }) {
+function DialogueView({ content, showAll }: { content: LongreadDialogue; showAll?: boolean }) {
   const { t } = useTranslation(); const [shown, setShown] = useState(1);
   const visible = content.stepByStep && !showAll ? content.lines.slice(0, shown) : content.lines;
   return <div className="lv-chat">
@@ -124,8 +123,9 @@ export function DialogueView({ content, showAll }: { content: LongreadDialogue; 
   </div>;
 }
 
-function CharacterView({ content }: { content: LongreadCharacter }) {
-  return <Character value={content} />;
+/** Drawn characters were removed from the longread; a block saved earlier stays in the data and shows nothing. */
+function CharacterView() {
+  return null;
 }
 
 /** The blocks drawn by one view from their checked payload. */

@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { ARTWORK_IDS, CHART_KINDS, DIAGRAM_KINDS, MAX_CHART_ITEMS, MAX_DIAGRAM_ITEMS, MAX_ICON_CARDS, MAX_PIE_ITEMS, type LongreadArtwork, type LongreadChart, type LongreadDiagram, type LongreadIconCards } from '@lms/shared/longread-visual';
 import { btn, Row, text, type Props } from '../longread-visual/editorParts.js';
 import { moved, newId, parseVisualBlock } from '../longread-visual/model.js';
-import { ArtworkView, ChartView, DiagramView, IconCardsView } from './GraphicsViews.js';
 import { IconPicker } from './IconPicker.js';
 import { RichTextField } from '../../shared/RichTextField.js';
 import { Artwork } from './Artwork.js';
@@ -37,7 +36,6 @@ export function ChartEditor({ content, onChange }: Props) {
       <input id={`${id}-v${item.id}`} type="number" min={0} step="any" value={item.value} onChange={(event) => rows.update(item.id, { value: Math.min(1_000_000_000, Math.max(0, Number(event.target.value) || 0)) })} />
     </Row>)}
     <button type="button" className={btn} disabled={value.items.length >= (value.kind === 'pie' ? MAX_PIE_ITEMS : MAX_CHART_ITEMS)} onClick={() => rows.add({ label: t('longreadVisual.new.chartLabel', { number: value.items.length + 1 }), value: 10 })}>{t('longreadGraphics.addNumber')}</button>
-    {parseVisualBlock('chart', content) && <ChartView content={value} />}
   </div>;
 }
 
@@ -55,7 +53,6 @@ export function DiagramEditor({ content, onChange }: Props) {
       {text(t('longreadGraphics.text'), `${id}-x${item.id}`, item.text, 300, (next) => rows.update(item.id, { text: next }))}
     </Row>)}
     <button type="button" className={btn} disabled={value.items.length >= MAX_DIAGRAM_ITEMS} onClick={() => rows.add({ title: t('longreadVisual.new.stepTitle', { number: value.items.length + 1 }), text: '' })}>{t('longreadGraphics.addStep')}</button>
-    {parseVisualBlock('diagram', content) && <DiagramView content={value} />}
   </div>;
 }
 
@@ -72,7 +69,6 @@ export function IconCardsEditor({ content, onChange }: Props) {
       {text(t('longreadGraphics.text'), `${id}-x${item.id}`, item.text, 400, (next) => rows.update(item.id, { text: next }))}
     </Row>)}
     <button type="button" className={btn} disabled={value.items.length >= MAX_ICON_CARDS} onClick={() => rows.add({ icon: 'star', title: t('longreadVisual.new.cardTitle', { number: value.items.length + 1 }), text: '' })}>{t('longreadGraphics.addCard')}</button>
-    {parseVisualBlock('iconcards', content) && <IconCardsView content={value} />}
   </div>;
 }
 
@@ -88,6 +84,5 @@ export function ArtworkEditor({ content, onChange }: Props) {
     <input id={`${id}-width`} type="number" min={20} max={100} value={value.width} onChange={(event) => set({ width: Math.min(100, Math.max(20, Math.round(Number(event.target.value) || 100))) })} />
     <label htmlFor={`${id}-align`}>{t('longreadFiles.align')}</label>
     <select id={`${id}-align`} value={value.align} onChange={(event) => set({ align: event.target.value as LongreadArtwork['align'] })}>{(['start', 'center', 'end'] as const).map((item) => <option key={item} value={item}>{t(`longreadFiles.${item}`)}</option>)}</select>
-    <ArtworkView content={value} />
   </div>;
 }

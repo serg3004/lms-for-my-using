@@ -23,3 +23,7 @@
 .am-error{color:#b91c1c;margin:0}
 .am-actions{display:flex;flex-wrap:wrap;gap:8px}
 .am-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+
+/* The AI animation draft: a still picture for people who asked for no motion. */
+@media (prefers-reduced-motion: reduce) { .lrc-ai-live, .lrc-ai-play { display: none !important; } }
+@media (prefers-reduced-motion: no-preference) { .lrc-ai-still:has(+ .lrc-ai-live) { display: none !important; } }

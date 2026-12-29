@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getLongreadPreview, type LongreadPreviewCheck, type LongreadPreviewState, type LongreadReaderDocument } from '../../shared/api/longreads.js';
 import { useAsyncData } from '../../shared/useAsyncData.js';
@@ -19,7 +19,9 @@ export default function LongreadPreview({ target, chapterId, device = 'desktop',
   const kept = useRef<LongreadPreviewState | undefined>(undefined);
   const { state, reload } = useAsyncData((signal) => getLongreadPreview(target, chapterId, signal, check ? {} : undefined), [target, chapterId, check], { error: t('longreadReader.previewError'), notFound: t('longreadReader.unavailable'), unauthenticated: t('longread.forbidden') });
   useEffect(() => { kept.current = state.status === 'loaded' ? state.data.previewState : undefined; setLocal(null); setFailed(false); }, [state]);
-  const data = state.status === 'loaded' ? local ?? state.data : null;
+  const loaded = state.status === 'loaded' ? local ?? state.data : null;
+  // The draft of a standalone longread names no lesson, and files and exercises are asked for by the address the editor uses.
+  const data = useMemo(() => loaded && { ...loaded, lessonId: target }, [loaded, target]);
   const current = data?.navigation.chapter;
 
   const step = useCallback(async (extra: Omit<LongreadPreviewCheck, 'state'>, headingIndex: number | null = null) => {

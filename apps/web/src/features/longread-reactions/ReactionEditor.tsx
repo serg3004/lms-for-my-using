@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { MAX_REACTION_EMOJIS, type LongreadReaction } from '@lms/shared/longread-visual';
 
 import { text, type Props } from '../longread-visual/editorParts.js';
-import { ReactionView } from './ReactionView.js';
 
 const choices = ['👍', '❤️', '🔥', '🤔', '🎉', '👏', '💡', '✅', '❓', '😀', '😮', '😢'];
 
@@ -21,6 +20,5 @@ export function ReactionEditor({ content, onChange }: Props) {
       {[...new Set([...choices, ...emojis])].map((emoji) => <button key={emoji} type="button" aria-pressed={emojis.includes(emoji)}
         disabled={emojis.includes(emoji) ? emojis.length <= 2 : emojis.length >= MAX_REACTION_EMOJIS} onClick={() => toggle(emoji)}>{emoji}</button>)}
     </fieldset>
-    <ReactionView content={{ question: value.question ?? '', emojis }} />
   </div>;
 }
