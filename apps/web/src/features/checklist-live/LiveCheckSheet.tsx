@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { ChecklistScaleSummary, ChecklistSummary } from '../../shared/api/types.js';
 import { plainText } from '../../shared/RichText.js';
-import { Button } from '../../shared/ui.js';
+import { LiveCheckEnd } from './LiveCheckEnd.js';
 import { LiveCheckItems } from './LiveCheckItems.js';
 import { answered } from './model.js';
 import { useLiveCheck } from './useLiveCheck.js';
@@ -23,6 +23,6 @@ export function LiveCheckSheet({ checklist, scales, userId, onFinished }: { chec
     {run.instance && requiredLeft > 0 && <p className="admin-form__hint">{t('liveCheck.requiredLeft')}</p>}
     {run.percent !== null && <p role="status">{t('liveCheck.finished', { percent: run.percent })}</p>}
     {run.waiting && <p className="admin-form__hint">{t('liveCheck.waiting')}</p>}
-    <Button type="button" variant="primary" disabled={run.busy || !run.instance || done === 0 || requiredLeft > 0} onClick={() => void run.finish()}>{t('liveCheck.finish')}</Button>
+    <LiveCheckEnd run={run} signing={(run.instance?.checklist ?? checklist).signatureRequired === true} ready={done > 0 && requiredLeft === 0} />
   </section>;
 }

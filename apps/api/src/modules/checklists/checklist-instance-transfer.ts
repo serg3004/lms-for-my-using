@@ -3,6 +3,7 @@ import type { Prisma } from '@prisma/client';
 
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
+import { UNSIGNED } from './checklist-signature.js';
 
 /**
  * PR 477: handing an unfinished self-filled check over to a colleague (a relay: one executor at a time).
@@ -66,7 +67,7 @@ export class ChecklistInstanceTransfer {
   private async load(instanceId: string, organizationId: string) {
     const instance = await this.prisma.checklistInstance.findFirst({
       where: { id: instanceId, organizationId, deletedAt: null },
-      select: { id: true, userId: true, status: true, guestName: true, updatedAt: true, session: { select: { id: true } } },
+      select: { id: true, userId: true, status: true, guestName: true, updatedAt: true, signedAt: true, session: { select: { id: true } } },
     });
     if (!instance) throw new NotFoundException('Checklist assignment not found');
     return instance;
@@ -117,7 +118,7 @@ export class ChecklistInstanceTransfer {
     const moved = await this.prisma.$transaction(async (tx) => {
       const claimed = await tx.checklistInstance.updateMany({
         where: { id: instanceId, organizationId, userId: instance.userId, status: { in: [...OPEN_INSTANCE_STATUSES] }, updatedAt: instance.updatedAt },
-        data: { userId: recipient.id },
+        data: { userId: recipient.id, ...(instance.signedAt ? UNSIGNED : {}) }, // the signature was of whoever handed the check over
       });
       if (claimed.count !== 1) return false;
       await tx.checklistInstanceEvent.create({

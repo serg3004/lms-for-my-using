@@ -1,4 +1,5 @@
 import { richTextSchema } from '@lms/shared/rich-text';
+import { itemAnswerShape, NUMBER_LIMITS_ISSUE, numberLimitsInOrder } from './checklist-answer.schemas.js';
 import { DESCRIPTION_MARKUP_LIMIT } from '@lms/shared/checklist-description';
 import { FOLDER_COLORS } from '@lms/shared/constants/folder-colors';
 import { z } from 'zod';
@@ -231,15 +232,6 @@ function itemNoteShape() {
   };
 }
 
-// Plan 28.11 (9): a number answer with its limits, and a follow-up question that names the explanation field.
-const itemAnswerShape = {
-  answerKind: z.enum(['mark', 'number']),
-  numberMin: z.number().min(-1_000_000).max(1_000_000).nullable(),
-  numberMax: z.number().min(-1_000_000).max(1_000_000).nullable(),
-  unit: z.string().trim().max(20).nullable(),
-  noteQuestion: z.string().trim().max(300).nullable(),
-};
-
 export const createChecklistItemSchema = z
   .object({
     text: richTextSchema(500, 1),
@@ -260,7 +252,7 @@ export const createChecklistItemSchema = z
     ...itemNoteShape(),
     ...z.object(itemAnswerShape).partial().shape,
   })
-  .refine(requiresAllowSkipForAutoSkip, AUTO_SKIP_REQUIRES_ALLOW_SKIP_ISSUE);
+  .refine(requiresAllowSkipForAutoSkip, AUTO_SKIP_REQUIRES_ALLOW_SKIP_ISSUE).refine(numberLimitsInOrder, NUMBER_LIMITS_ISSUE);
 export type CreateChecklistItemInput = z.infer<typeof createChecklistItemSchema>;
 
 // Note: the allowSkip/autoSkipUnanswered invariant above is intentionally NOT enforced here — a
@@ -286,7 +278,7 @@ export const updateChecklistItemSchema = z
     noteRequired: z.boolean(),
     ...itemAnswerShape,
   })
-  .partial();
+  .partial().refine(numberLimitsInOrder, NUMBER_LIMITS_ISSUE);
 export type UpdateChecklistItemInput = z.infer<typeof updateChecklistItemSchema>;
 
 // ---- PR 296: item groups ("Группы и критерии") ----
@@ -339,20 +331,6 @@ export const bulkAssignChecklistSchema = z.object({
   dueAt: z.string().datetime().optional(),
 }).strict();
 export type BulkAssignChecklistInput = z.infer<typeof bulkAssignChecklistSchema>;
-
-export const submitChecklistItemResultSchema = z
-  .object({
-    checked: z.boolean(),
-    scaleLevel: z.number().int().min(1),
-    photoUrl: z.string().trim().url().max(2000),
-    numberValue: z.number().min(-1_000_000).max(1_000_000),
-    comment: richTextSchema(1000),
-  })
-  .partial();
-export type SubmitChecklistItemResultInput = z.infer<typeof submitChecklistItemResultSchema>;
-
-export const signChecklistInstanceSchema = z.object({ signature: z.string().max(60_000), signerName: z.string().trim().min(1).max(120) }).strict();
-export type SignChecklistInstanceInput = z.infer<typeof signChecklistInstanceSchema>;
 
 export const reviewChecklistItemResultSchema = z.object({
   status: z.enum(['approved', 'rejected']),
@@ -883,3 +861,5 @@ export const checklistAnalyticsEmployeesQuerySchema = z.object({ search: z.strin
 
 /** PR 515: search among the employees a folder can be opened to. */
 export const checklistFolderShareCandidatesQuerySchema = z.object({ search: z.string().trim().max(100).optional() });
+
+export * from './checklist-answer.schemas.js';

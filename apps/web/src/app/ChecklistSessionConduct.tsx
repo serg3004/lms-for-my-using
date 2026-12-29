@@ -11,10 +11,12 @@ import type { TFunction } from 'i18next';
 import { ApiClientError } from '../shared/apiClient.js';
 import { uploadChecklistItemPhotoWithProgress } from '../shared/apiClient.js';
 import { CHECKLIST_PHOTO_ACCEPT, checklistPhotoErrorMessage, checklistPhotoHint, validateChecklistPhoto } from '../shared/checklistPhoto.js';
-import { clearChecklistItemAnswer, getChecklistInstance, getChecklistVoiceNoteBlob, getChecklistVoiceSettings, listChecklistVoiceNotes, removeChecklistItemPhoto, removeChecklistVoiceNote, skipChecklistItem, submitChecklistItemResult, uploadChecklistVoiceNote } from '../shared/api/checklists.js';
+import { clearChecklistItemAnswer, getChecklistInstance, removeChecklistItemPhoto, skipChecklistItem, submitChecklistItemResult } from '../shared/api/checklists.js';
+import { conductVoiceApi } from './conductVoiceApi.js';
+import { ConductSignature, needsSignature } from './ConductSignature.js';
 import type { ChecklistVoiceNote, ChecklistVoiceSettings } from '../shared/api/checklists.js';
 import { ChecklistVoiceNotes } from './ChecklistVoiceNotes.js';
-import { useVoiceSettings, type ChecklistVoiceApi } from './checklistVoice.js';
+import { useVoiceSettings } from './checklistVoice.js';
 import { ChecklistPhotoProof } from './ChecklistPhotoProof.js';
 import {
   captureChecklistSessionLocation,
@@ -222,15 +224,6 @@ export function ChecklistSessionConduct({ sessionId, onBack, t }: { sessionId: s
   return <ConductScreen data={state.data} onBack={onBack} onReload={reload} onMutate={mutate} t={t} />;
 }
 
-/** PR 510: the observer records for the session's own check, the same way as the executor of a self-filled one. */
-const conductVoiceApi: ChecklistVoiceApi = {
-  list: (instanceId) => listChecklistVoiceNotes(instanceId),
-  upload: (instanceId, itemId, blob, durationMs, replaceId) => uploadChecklistVoiceNote(instanceId, itemId, blob, durationMs, replaceId),
-  blob: (instanceId, noteId) => getChecklistVoiceNoteBlob(instanceId, noteId),
-  remove: (instanceId, noteId) => removeChecklistVoiceNote(instanceId, noteId),
-  settings: (instanceId) => getChecklistVoiceSettings(instanceId),
-};
-
 export function ConductScreen({
   data,
   onBack,
@@ -277,7 +270,6 @@ export function ConductScreen({
   const [cardBusy, setCardBusy] = useState(false);
   const contextFields = [...(session.contextFieldsSnapshot ?? checklist?.contextFields ?? [])].sort((a, b) => a.order - b.order);
   const [contextValues, setContextValues] = useState<Record<string, string>>(session.contextValues ?? {});
-
   useEffect(() => setContextValues(session.contextValues ?? {}), [session.contextValues]);
 
   if (!checklist) return null;
@@ -572,6 +564,7 @@ export function ConductScreen({
                 </p>
               )}
 
+              {isLastStep && <ConductSignature instance={instance} editable={editable} disabled={navigationLocked} onSigned={(updated) => onMutate((current) => ({ ...current, instance: updated }))} />}
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginTop: 16 }}>
                 <Button
                   type="button"
@@ -592,7 +585,7 @@ export function ConductScreen({
                   </Button>
                 )}
                 {isLastStep ? (
-                  <Button type="button" disabled={navigationLocked || !canComplete} onClick={() => void transition('complete')} style={{ flex: 1, minHeight: 44 }}>
+                  <Button type="button" disabled={navigationLocked || !canComplete || needsSignature(instance)} onClick={() => void transition('complete')} style={{ flex: 1, minHeight: 44 }}>
                     {t('checklistSessions.conduct.complete', 'Complete')}
                   </Button>
                 ) : (

@@ -27,7 +27,7 @@ import { ChecklistItemDescription, ChecklistNoteField } from './ChecklistItemNot
 import { isNoteOffered, isNoteRequired, pendingAnswer } from './checklistItemNote.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { ChecklistPhotoProof } from './ChecklistPhotoProof.js';
-import { ChecklistFinishBar } from './ChecklistFinishBar.js';
+import { ChecklistFinishBlock } from './ChecklistFinishBar.js';
 import { selfCheckBlockMessage, useSitePhotoRequired } from '../features/checklists-self/selfCheckPlace.js';
 import { ChecklistInstancePreview } from './ChecklistInstancePreview.js';
 import { ChecklistTransferButton, ChecklistTransferHistory } from './ChecklistTransfer.js';
@@ -306,7 +306,7 @@ export type ChecklistTakingApi = {
   submit: (instanceId: string, itemId: string, input: { checked?: boolean; scaleLevel?: number; numberValue?: number; photoUrl?: string; comment?: string }) => Promise<unknown>;
   uploadPhoto: (instanceId: string, itemId: string, file: File) => Promise<unknown>;
   removePhoto: (instanceId: string, itemId: string) => Promise<unknown>;
-  finish: (instanceId: string) => Promise<unknown>;
+  finish: (instanceId: string) => Promise<unknown>; sign?: (instanceId: string, input: { signature: string; signerName: string }) => Promise<unknown>;
   /** PR 510: voice recordings of the comment; without it the "Record sound" control is not drawn. */
   voice?: ChecklistVoiceApi;
 };
@@ -343,8 +343,7 @@ export function ChecklistTaking({
   // PR 415: the explanation being typed, and an answer held back until a required explanation is filled.
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
   const [pendingAnswers, setPendingAnswers] = useState<Record<string, { checked?: boolean; scaleLevel?: number }>>({});
-  // PR 510: the voice recordings of this check; a recording counts as the explanation of its criterion.
-  const [voiceNotes, setVoiceNotes] = useState<ChecklistVoiceNote[]>([]);
+  const [voiceNotes, setVoiceNotes] = useState<ChecklistVoiceNote[]>([]); // PR 510: a recording counts as the explanation of its criterion
   const voiceApi = api.voice;
   const voiceSettings = useVoiceSettings(voiceApi, instance.id);
   const reloadVoice = useCallback(async () => {
@@ -558,7 +557,7 @@ export function ChecklistTaking({
       {editable && onTransferred && <ChecklistTransferButton instanceId={instance.id} expectedUpdatedAt={instance.updatedAt} onTransferred={onTransferred} t={t} />}
       {onTransferred && <ChecklistTransferHistory instanceId={instance.id} t={t} />}
       {editable && beforeFinish}
-      {editable && <ChecklistFinishBar requiresReview={checklist.requiresReview === true} missing={missingTitles} onFinish={finish} t={t} />}
+      <ChecklistFinishBlock instance={instance} editable={editable} sign={api.sign} onSigned={onUpdated} missing={missingTitles} onFinish={finish} t={t} />
       {instance.status === 'completed' && checklist.scoringMode === 'none' && (
         <div style={{ marginTop: 20, borderRadius: 14, padding: '16px 18px', background: COLORS.successSoft, color: 'var(--color-success)' }}>
           {t('checklists.finishedNoPointsDone', 'The check is completed')}

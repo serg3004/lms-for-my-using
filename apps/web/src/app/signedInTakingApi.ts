@@ -9,6 +9,7 @@ import {
   uploadChecklistItemPhoto,
   uploadChecklistVoiceNote,
 } from '../shared/api/checklists.js';
+import { signChecklistInstance } from '../shared/api/checklistSignature.js';
 import { recordSelfCheckPlace } from '../features/checklists-self/selfCheckPlace.js';
 import type { ChecklistTakingApi } from './LearnerChecklistsPage.js';
 
@@ -17,6 +18,7 @@ export const signedInTakingApi: ChecklistTakingApi = {
   submit: (instanceId, itemId, input) => submitChecklistItemResult(instanceId, itemId, input),
   uploadPhoto: (instanceId, itemId, file) => uploadChecklistItemPhoto(instanceId, itemId, file),
   removePhoto: (instanceId, itemId) => removeChecklistItemPhoto(instanceId, itemId),
+  sign: (instanceId, input) => signChecklistInstance(instanceId, input),
   finish: async (instanceId) => {
     await recordSelfCheckPlace(instanceId);
     return finishChecklistInstance(instanceId);

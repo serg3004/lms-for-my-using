@@ -6369,6 +6369,38 @@
     "submittedBy": "提交人：{{label}}（链接或二维码）"
   },
   "checklists": {
+    "answerKind": {
+      "label": "此项如何回答",
+      "mark": "勾选或评分",
+      "number": "数值（温度、重量、数量）",
+      "min": "正常下限",
+      "max": "正常上限",
+      "unit": "单位（°C、kg）",
+      "hint": "数值在范围内记为通过，超出则不通过。留空的限值不检查。",
+      "reversed": "下限大于上限。",
+      "outside": "数值超出范围",
+      "question": "追问（选填）",
+      "questionExample": "例如：具体哪里有问题？"
+    },
+    "sign": {
+      "setting": "完成前需被检查人签名",
+      "settingHint": "被检查人在屏幕上签名后才能完成检查。适用于保存后分配的任务。",
+      "title": "被检查人签名",
+      "name": "签名人姓名",
+      "hint": "请用手指或鼠标在框内签名。如无法手写，请点击“填写姓名”。",
+      "save": "签名",
+      "clear": "清除",
+      "typed": "填写姓名",
+      "again": "重新签名",
+      "done": "签名：{{name}}",
+      "needed": "请先签名，再完成检查。"
+    },
+    "number": {
+      "value": "数值",
+      "range": "正常范围：{{from}} 至 {{to}} {{unit}}",
+      "ok": "正常",
+      "bad": "超出范围"
+    },
     "navLink": "检查清单",
     "title": "检查清单",
     "sessionExpired": "会话已过期，请重新登录。",

@@ -86,7 +86,7 @@ export function buildChecklistSettingsPayload(form: {
   showNumbering?: boolean;
   /** PR 437: false hides the sheet's extra pictures when the sheet is filled in. */
   showSheetPhotos?: boolean;
-  showPointsToLearner?: boolean;
+  showPointsToLearner?: boolean; signatureRequired?: boolean;
   accessMode: ChecklistAccessMode;
   pinned: boolean;
   /** Left out for people who may not change it (only the creator and admins can). */
@@ -115,7 +115,7 @@ export function buildChecklistSettingsPayload(form: {
     allowSkipAll: form.allowSkipAll ?? false,
     showNumbering: form.showNumbering ?? true,
     showSheetPhotos: form.showSheetPhotos ?? true,
-    showPointsToLearner: form.showPointsToLearner ?? false,
+    showPointsToLearner: form.showPointsToLearner ?? false, signatureRequired: form.signatureRequired === true,
     accessMode: form.accessMode,
     // Only a free checklist can be pinned; switching the mode back clears the pin in the same save.
     pinned: form.accessMode === 'free' && form.pinned,

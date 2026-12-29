@@ -53,7 +53,6 @@ import {
   checklistSessionTransitionSchema,
   reviewChecklistItemResultSchema,
   skipChecklistItemSchema,
-  signChecklistInstanceSchema,
   submitChecklistItemResultSchema,
   submitChecklistLocationCaptureSchema,
   submitChecklistSessionFeedbackSchema,
@@ -1022,18 +1021,6 @@ export class ChecklistsController {
   // A manager reaches only their team (the same scope as the review queue); everyone else must be the executor or an administrator, which the service checks.
   private async assertMayHandOver(user: NonNullable<AuthenticatedRequest['currentUser']>, instanceId: string) {
     if (!user.roles.includes('admin') && user.roles.includes('manager')) await this.reviewAccess.assertReviewerCanAccess(user, instanceId);
-  }
-  // Plan 28.11 (9): the checked person signs on the screen; the same people who may fill the sheet may hand it over to sign.
-  @Post('checklist-instances/:instanceId/signature')
-  @Roles(...rolePolicies.checklistItemResultsWrite, ...rolePolicies.checklistSessionsRunOwn)
-  async signInstance(@Param('instanceId') instanceId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
-    const input = signChecklistInstanceSchema.parse(body);
-    const user = request.currentUser!;
-    const isObserver = await this.reviewAccess.isAssignedObserver(user, instanceId);
-    if (!isObserver && !rolePolicies.checklistItemResultsWrite.some((role) => user.roles.includes(role))) throw new NotFoundException('Checklist assignment not found');
-    const isPrivileged = !isLearnerOnly(user.roles);
-    if (isPrivileged && !isObserver) await this.reviewAccess.assertReviewerCanAccess(user, instanceId);
-    return presentLearnerInstance(await this.checklistsService.signInstance(instanceId, user.organizationId, user.id, isPrivileged, input), isPrivileged);
   }
   // PR 406б: the explicit "Finish the check" of a self-filled sheet (a session is completed through its own route).
   @Post('checklist-instances/:instanceId/finish')

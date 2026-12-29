@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { completeBlockMessage } from '../../shared/checklistBlockMessage.js';
 import { apiErrorText } from '../../shared/apiValidationMessage.js';
 import { assignChecklist, clearChecklistItemAnswer, finishChecklistInstance, getChecklistInstance, listInstancesForChecklist, skipChecklistItem, startFreeChecklist, submitChecklistItemResult } from '../../shared/api/checklists.js';
+import { signChecklistInstance, type ChecklistSignatureInput } from '../../shared/api/checklistSignature.js';
 import type { ChecklistInstanceSummary, ChecklistSummary } from '../../shared/api/types.js';
 
 /** My unfinished check of the sheet, and whether an earlier one still waits for its review (until then no new one starts). */
@@ -56,6 +57,7 @@ export function useLiveCheck(checklist: ChecklistSummary, userId: string, onFini
   }
   return {
     instance, percent, busy, waiting, error, finish,
+    sign: async (input: ChecklistSignatureInput) => { await run((id) => signChecklistInstance(id, input)); },
     answer: (itemId: string, input: { checked?: boolean; scaleLevel?: number; numberValue?: number; comment?: string }) => void run((id) => submitChecklistItemResult(id, itemId, input)),
     clear: (itemId: string) => void run((id) => clearChecklistItemAnswer(id, itemId)),
     skip: (itemId: string) => void run((id) => skipChecklistItem(id, itemId)),

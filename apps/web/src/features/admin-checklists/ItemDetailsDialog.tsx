@@ -5,16 +5,16 @@ import type { TFunction } from 'i18next';
 
 import type { ChecklistItemSummary } from '../../shared/api/types.js';
 import { ConfirmDialog } from '../../shared/adminPage.js';
-import { Button, Dialog, Select } from '../../shared/ui.js';
+import { Button, Dialog } from '../../shared/ui.js';
 import { apiErrorText } from '../../shared/apiValidationMessage.js';
 import { NOTE_ANSWER_UNCHECKED } from '../../app/checklistItemNote.js';
-import { CHECK_BOX, CHECK_ROW } from '../../shared/checkField.js';
+import { CHECK_ROW } from '../../shared/checkField.js';
+import { answerDraft, answerPatch, ItemAnswerSettings, limitsReversed } from './ItemAnswerSettings.js';
+import { ItemExplanationSettings, noteDraft, noteIncomplete, notePatch, type NoteAnswerOption } from './ItemExplanationSettings.js';
 
+export type { NoteAnswerOption };
 
-/** One answer that can open the explanation: a level of the criterion's scale, or "not ticked" for a tick box. */
-export type NoteAnswerOption = { value: string; label: string };
-
-type Patch = Pick<ChecklistItemSummary, 'description' | 'descriptionEnabled' | 'noteRule' | 'noteAnswers' | 'noteRequired'>;
+type Patch = Pick<ChecklistItemSummary, 'description' | 'descriptionEnabled' | 'noteRule' | 'noteAnswers' | 'noteRequired' | 'noteQuestion' | 'answerKind' | 'numberMin' | 'numberMax' | 'unit'>;
 
 export function noteAnswerOptions(levels: { value: number; label: string }[] | null, t: TFunction): NoteAnswerOption[] {
   if (levels && levels.length > 0) return levels.map((level) => ({ value: String(level.value), label: level.label }));
@@ -37,21 +37,21 @@ export function ItemDetailsDialog({ item, options, open, onClose, onSave, applyC
   const titleId = useId();
   const [descriptionEnabled, setDescriptionEnabled] = useState(item.descriptionEnabled === true);
   const [description, setDescription] = useState(item.description ?? '');
-  const [rule, setRule] = useState<'off' | 'always' | 'on_answers'>(item.noteRule ?? 'off');
-  const [answers, setAnswers] = useState<string[]>(item.noteAnswers ?? []);
-  const [required, setRequired] = useState(item.noteRequired === true);
+  const [note, setNote] = useState(() => noteDraft(item));
+  const [answer, setAnswer] = useState(() => answerDraft(item));
+  // A measured number has one outcome that may ask for words: it is outside its limits (stored as "not ticked").
+  const noteOptions = answer.kind === 'number' ? [{ value: NOTE_ANSWER_UNCHECKED, label: t('checklists.answerKind.outside') }] : options;
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmApply, setConfirmApply] = useState(false);
   const [applied, setApplied] = useState<number | null>(null);
-  const needAnswer = rule === 'on_answers' && answers.length === 0;
+  const needAnswer = noteIncomplete(note, noteOptions) || limitsReversed(answer);
 
   const buildPatch = (): Patch => ({
     descriptionEnabled,
     description: description.trim() === '' ? null : description.trim(),
-    noteRule: rule,
-    noteAnswers: rule === 'on_answers' ? answers : null,
-    noteRequired: rule === 'off' ? false : required,
+    ...notePatch(note, noteOptions, item),
+    ...answerPatch(answer, item),
   });
 
   async function save() {
@@ -87,6 +87,7 @@ export function ItemDetailsDialog({ item, options, open, onClose, onSave, applyC
       <h2 id={titleId}>{t('admin.checklists.itemDetails.title', 'Criterion: description and explanation')}</h2>
       <p className="admin-form__hint"><RichText value={item.text} /></p>
       {error && <p className="learner-quiz__submit-error" role="alert">{error}</p>}
+      <ItemAnswerSettings draft={answer} onChange={setAnswer} t={t} />
       <label style={CHECK_ROW}>
         <input checked={descriptionEnabled} className="admin-switch" onChange={(event) => setDescriptionEnabled(event.target.checked)} role="switch" style={{ marginTop: 2, minHeight: 19, padding: 0 }} type="checkbox" />
         {t('admin.checklists.itemDetails.descriptionSwitch', 'Description (a hint for whoever fills the sheet)')}
@@ -94,38 +95,7 @@ export function ItemDetailsDialog({ item, options, open, onClose, onSave, applyC
       {descriptionEnabled && (
         <RichDescriptionEditor label={t('admin.checklists.itemDetails.descriptionLabel', 'What to check and how to assess it')} value={description} onChange={setDescription} />
       )}
-      <Select
-        label={t('admin.checklists.itemDetails.ruleLabel', 'Explanation field')}
-        onChange={(event) => setRule(event.target.value as typeof rule)}
-        value={rule}
-      >
-        <option value="off">{t('admin.checklists.itemDetails.ruleOff', 'Not needed')}</option>
-        <option value="always">{t('admin.checklists.itemDetails.ruleAlways', 'Always show')}</option>
-        <option value="on_answers">{t('admin.checklists.itemDetails.ruleOnAnswers', 'Show for chosen answers')}</option>
-      </Select>
-      {rule === 'on_answers' && (
-        <fieldset style={{ border: 0, padding: 0, margin: '12px 0' }}>
-          <legend>{t('admin.checklists.itemDetails.answersLegend', 'Show the field when the answer is')}</legend>
-          {options.map((option) => (
-            <label style={CHECK_ROW} key={option.value}>
-              <input
-                checked={answers.includes(option.value)}
-                onChange={(event) => setAnswers((current) => (event.target.checked ? [...current, option.value] : current.filter((value) => value !== option.value)))}
-                style={CHECK_BOX}
-                type="checkbox"
-              />
-              {option.label}
-            </label>
-          ))}
-          {needAnswer && <p className="admin-form__hint" role="alert">{t('admin.checklists.itemDetails.chooseAnswer', 'Choose at least one answer.')}</p>}
-        </fieldset>
-      )}
-      {rule !== 'off' && (
-        <label style={CHECK_ROW}>
-          <input checked={required} onChange={(event) => setRequired(event.target.checked)} style={CHECK_BOX} type="checkbox" />
-          {t('admin.checklists.itemDetails.required', 'The explanation is required (the answer is not accepted without it)')}
-        </label>
-      )}
+      <ItemExplanationSettings draft={note} options={noteOptions} onChange={setNote} t={t} />
       {onApplyAll && applyCount > 0 && (
         <div style={{ margin: '12px 0' }}>
           <Button disabled={saving || needAnswer} onClick={() => setConfirmApply(true)} type="button" variant="secondary">

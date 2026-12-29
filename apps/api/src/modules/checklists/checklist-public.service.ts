@@ -268,6 +268,11 @@ export class ChecklistPublicService {
     await this.checklists.removeVoiceNote(instanceId, noteId, sheet.organizationId, guestUserId, false);
   }
 
+  async sign(token: string, instanceId: string, passKey: string | undefined, input: { signature: string; signerName: string }) {
+    const { sheet, guestUserId } = await this.authorizePass(token, instanceId, passKey);
+    return presentGuestInstance(await this.checklists.signInstance(instanceId, sheet.organizationId, guestUserId, false, input));
+  }
+
   async finish(token: string, instanceId: string, passKey: string | undefined, input: FinishPublicChecklistInput) {
     const { sheet, guestUserId } = await this.authorizePass(token, instanceId, passKey);
     this.checkCaptcha(input.captchaChallenge, input.captchaCode);

@@ -6369,6 +6369,38 @@
     "submittedBy": "Submitted by {{label}} (link or QR)"
   },
   "checklists": {
+    "answerKind": {
+      "label": "How the criterion is answered",
+      "mark": "A mark or a rating",
+      "number": "A number (temperature, weight, quantity)",
+      "min": "Normal from",
+      "max": "Normal to",
+      "unit": "Unit (°C, kg)",
+      "hint": "A number within the limits counts, outside them it does not. An empty limit is not checked.",
+      "reversed": "The lower limit is above the upper one.",
+      "outside": "The number is outside the limits",
+      "question": "Follow-up question (optional)",
+      "questionExample": "For example: what exactly is wrong?"
+    },
+    "sign": {
+      "setting": "Signature of the checked person before finishing",
+      "settingHint": "The check cannot be finished until the checked person has signed on the screen. Applies to assignments made after you save.",
+      "title": "Signature of the checked person",
+      "name": "Name of the person signing",
+      "hint": "Sign inside the frame with a finger or the mouse. If you cannot draw, press “Write the name”.",
+      "save": "Sign",
+      "clear": "Clear",
+      "typed": "Write the name",
+      "again": "Sign again",
+      "done": "Signature: {{name}}",
+      "needed": "Sign the sheet to finish the check."
+    },
+    "number": {
+      "value": "Value",
+      "range": "Normal: from {{from}} to {{to}} {{unit}}",
+      "ok": "Within limits",
+      "bad": "Outside limits"
+    },
     "navLink": "Checklists",
     "sessionExpired": "Your session has expired. Please sign in again.",
     "loadError": "Unable to load your checklists.",

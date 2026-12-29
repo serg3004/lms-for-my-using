@@ -188,8 +188,14 @@ export function ChecklistPreviewDialog(props: PreviewProps) {
   );
 }
 
+/** The preview marks a measured number the way the server does: inside the limits it passes. */
+function previewMeasure(item: ChecklistItemSummary, answer: PreviewAnswer | undefined, onChange: (patch: PreviewAnswer) => void) {
+  if (item.answerKind !== 'number') return undefined;
+  return { min: item.numberMin, max: item.numberMax, unit: item.unit, value: answer?.numberValue ?? null, onSave: (numberValue: number, checked: boolean) => onChange({ numberValue, checked, skipped: false, answered: true }) };
+}
+
 /** PR 425: the patch that takes an answer back (the preview keeps only what was typed in the note). */
-const CLEARED_ANSWER: PreviewAnswer = { answered: false, skipped: false, checked: false, scaleLevel: undefined };
+const CLEARED_ANSWER: PreviewAnswer = { answered: false, skipped: false, checked: false, scaleLevel: undefined, numberValue: null };
 
 function PreviewCriterion({ item, number, answer, levels, scoringMode, allowSkip, cameraOnly, appearance, onChange, t }: {
   appearance?: Appearance | null;
@@ -212,8 +218,9 @@ function PreviewCriterion({ item, number, answer, levels, scoringMode, allowSkip
     <CriterionOptions text={item.text} number={number} required={item.isRequired} options={options} selectedKey={selectedKey} scoringMode={scoringMode}
       canClear={answer?.answered === true && !answer.skipped} clearLabel={t('checklistPreview.clearAnswer', 'Clear answer')}
       onChoose={(key) => onChange(levels ? { scaleLevel: key, skipped: false, answered: true } : { checked: key === 1, skipped: false, answered: true })}
-      onClear={() => onChange(CLEARED_ANSWER)} />
-    {noteShown && <ChecklistNoteField id={`${id}-note`} onChange={(value) => onChange({ comment: value })} required={isNoteRequired(item, answer, levels !== null)} t={t} value={answer?.comment ?? ''} />}
+      onClear={() => onChange(CLEARED_ANSWER)}
+      measure={previewMeasure(item, answer, onChange)} />
+    {noteShown && <ChecklistNoteField question={item.noteQuestion} id={`${id}-note`} onChange={(value) => onChange({ comment: value })} required={isNoteRequired(item, answer, levels !== null)} t={t} value={answer?.comment ?? ''} />}
     {allowSkip && <Button type="button" size="sm" variant="ghost" aria-pressed={answer?.skipped === true}
       onClick={() => onChange({ skipped: !answer?.skipped })}>{t('checklistSessions.conduct.skip', 'Skip')}</Button>}
     {item.photoRequired && <div>

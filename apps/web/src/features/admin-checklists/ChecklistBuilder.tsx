@@ -179,7 +179,7 @@ export function ChecklistBuilder({
   const [allowSkipAll, setAllowSkipAll] = useState(checklist.allowSkipAll ?? false);
   const [showNumbering, setShowNumbering] = useState(checklist.showNumbering ?? true);
   const [showSheetPhotos, setShowSheetPhotos] = useState(checklist.showSheetPhotos ?? true);
-  const [showPointsToLearner, setShowPointsToLearner] = useState(checklist.showPointsToLearner ?? false);
+  const [showPointsToLearner, setShowPointsToLearner] = useState(checklist.showPointsToLearner ?? false);  const [signatureRequired, setSignatureRequired] = useState(checklist.signatureRequired === true);
   const [accessMode, setAccessMode] = useState<ChecklistAccessMode>(checklist.accessMode ?? 'assigned');
   const [pinned, setPinned] = useState(checklist.pinned ?? false);
   // PR 362в: the creator and admins decide who may edit; everyone else sees the sheet read-only when it is closed.
@@ -217,7 +217,7 @@ export function ChecklistBuilder({
     title: checklist.title, description: checklist.description ?? '', scoringMode: checklist.scoringMode, passThreshold: checklist.passThreshold,
     requiresReview: checklist.requiresReview, scaleLevels: checklist.scaleLevels ?? createDefaultScale(t), defaultLocationCapturePolicy: checklist.defaultLocationCapturePolicy ?? '',
     preSessionVisibility: checklist.preSessionVisibility ?? 'structure_only', allowFinishIncomplete: checklist.allowFinishIncomplete ?? false, forbidGalleryPhotos: checklist.forbidGalleryPhotos ?? false, dictationMode: checklist.dictationMode ?? 'inherit', voiceNotesMode: checklist.voiceNotesMode ?? 'inherit',
-    feedbackLayout: checklist.feedbackLayout ?? null, appearance: sanitizeAppearance(checklist.appearance), feedbackEnabled: checklist.feedbackEnabled ?? true, feedbackRequired: checklist.feedbackRequired ?? false, allowSkipAll: checklist.allowSkipAll ?? false, showNumbering: checklist.showNumbering ?? true, showSheetPhotos: checklist.showSheetPhotos ?? true, showPointsToLearner: checklist.showPointsToLearner ?? false,
+    feedbackLayout: checklist.feedbackLayout ?? null, appearance: sanitizeAppearance(checklist.appearance), feedbackEnabled: checklist.feedbackEnabled ?? true, feedbackRequired: checklist.feedbackRequired ?? false, allowSkipAll: checklist.allowSkipAll ?? false, showNumbering: checklist.showNumbering ?? true, showSheetPhotos: checklist.showSheetPhotos ?? true, showPointsToLearner: checklist.showPointsToLearner ?? false, signatureRequired: checklist.signatureRequired === true,
     accessMode: checklist.accessMode ?? 'assigned', pinned: (checklist.accessMode ?? 'assigned') === 'free' && (checklist.pinned ?? false),
     allowEditByAll: canManageEditAccess ? (checklist.allowEditByAll ?? true) : undefined,
     moduleSettings: storedModuleSettings,
@@ -258,7 +258,7 @@ export function ChecklistBuilder({
     listChecklistItemGroups(checklist.id).then(setItemGroups).catch(() => setItemGroups([]));
     listChecklistScales().then(setScales).catch(() => setScales([]));
   }, [checklist.id]);
-  const settingsPayload = buildChecklistSettingsPayload({ title, description, scoringMode, passThreshold, requiresReview, scaleLevels, defaultLocationCapturePolicy, preSessionVisibility, allowFinishIncomplete, forbidGalleryPhotos, dictationMode, voiceNotesMode, feedbackLayout, appearance, feedbackEnabled, feedbackRequired, allowSkipAll, showNumbering, showSheetPhotos, showPointsToLearner, accessMode, pinned, allowEditByAll: canManageEditAccess ? allowEditByAll : undefined, moduleSettings });
+  const settingsPayload = buildChecklistSettingsPayload({ title, description, scoringMode, passThreshold, requiresReview, scaleLevels, defaultLocationCapturePolicy, preSessionVisibility, allowFinishIncomplete, forbidGalleryPhotos, dictationMode, voiceNotesMode, feedbackLayout, appearance, feedbackEnabled, feedbackRequired, allowSkipAll, showNumbering, showSheetPhotos, showPointsToLearner, signatureRequired, accessMode, pinned, allowEditByAll: canManageEditAccess ? allowEditByAll : undefined, moduleSettings });
   const hasUnsavedChanges = JSON.stringify(settingsPayload) !== savedSnapshot;
   function settingsErrorMessage(error: unknown) {
     return error instanceof ApiClientError && error.status === 409
@@ -321,7 +321,7 @@ export function ChecklistBuilder({
     setAllowSkipAll(checklist.allowSkipAll ?? false);
     setShowNumbering(checklist.showNumbering ?? true);
     setShowSheetPhotos(checklist.showSheetPhotos ?? true);
-    setShowPointsToLearner(checklist.showPointsToLearner ?? false);
+    setShowPointsToLearner(checklist.showPointsToLearner ?? false); setSignatureRequired(checklist.signatureRequired === true);
     setAccessMode(checklist.accessMode ?? 'assigned');
     setPinned(checklist.pinned ?? false);
     setAllowEditByAll(checklist.allowEditByAll ?? true);
@@ -1161,7 +1161,7 @@ export function ChecklistBuilder({
               checked={forbidGalleryPhotos}
               disabled={!canEdit}
               onChange={setForbidGalleryPhotos}
-            />
+            /><ChecklistCheckboxOption label={t('checklists.sign.setting')} hint={t('checklists.sign.settingHint')} checked={signatureRequired} disabled={!canEdit} onChange={setSignatureRequired} />
                       <ChecklistCheckboxOption
               label={t('admin.checklists.field.feedbackEnabled', 'Add a “Feedback” section')}
               hint={t('admin.checklists.feedbackEnabledHint', 'The observer leaves strengths, development areas and a comment at the end of the session.')}

@@ -20,3 +20,7 @@ export function withNumberAnswer<T extends { checked?: boolean; scaleLevel?: num
   }
   return { ...input, checked: isWithinLimits(item, input.numberValue), scaleLevel: undefined };
 }
+
+/** How the report words a measured number: «4,5 °C» stands where a scale answer has its label. */
+export const numberLabel = (item: { answerKind?: string | null; unit?: string | null }, value: number | null | undefined) =>
+  (isNumberItem(item) && typeof value === 'number' ? [value, item.unit].filter((part) => part !== null && part !== undefined && part !== '').join(' ') : null);

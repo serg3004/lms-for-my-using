@@ -6,7 +6,7 @@ import { AuthGuard, PublicAccess, Roles, RolesGuard, rolePolicies } from '../aut
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { MAX_BUFFERED_UPLOAD_SIZE_BYTES } from '../upload/public.js';
 import { ChecklistPublicService } from './checklist-public.service.js';
-import { finishPublicChecklistSchema, skipChecklistItemSchema, startPublicChecklistSchema, submitChecklistItemResultSchema } from './checklists.schemas.js';
+import { finishPublicChecklistSchema, signChecklistInstanceSchema, skipChecklistItemSchema, startPublicChecklistSchema, submitChecklistItemResultSchema } from './checklists.schemas.js';
 
 type VoiceFileResponse = { set(headers: Record<string, string>): VoiceFileResponse; status(code: number): VoiceFileResponse; send(body?: Buffer): VoiceFileResponse };
 
@@ -122,6 +122,12 @@ export class ChecklistPublicController {
   removeVoiceNote(@Param('token') token: string, @Param('instanceId') instanceId: string, @Param('noteId') noteId: string, @Headers('x-guest-pass') passKey: string | undefined) {
     assertUuid(noteId);
     return this.publicChecklists.removeVoiceNote(token, instanceId, noteId, passKey);
+  }
+
+  @Post(':token/passes/:instanceId/signature')
+  @PublicAccess()
+  sign(@Param('token') token: string, @Param('instanceId') instanceId: string, @Headers('x-guest-pass') passKey: string | undefined, @Body() body: unknown) {
+    return this.publicChecklists.sign(token, instanceId, passKey, signChecklistInstanceSchema.parse(body));
   }
 
   @Post(':token/passes/:instanceId/finish')

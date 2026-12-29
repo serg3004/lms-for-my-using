@@ -24,7 +24,7 @@ function mount(onSave = vi.fn(async () => undefined), extra: Partial<ChecklistIt
 }
 const click = (element: Element) => act(() => { (element as HTMLElement).click(); });
 const select = (value: string) => act(() => {
-  const field = document.querySelector('select')!;
+  const field = [...document.querySelectorAll('select')].at(-1)!; // the explanation rule; the first one is how the criterion is answered
   Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')!.set!.call(field, value);
   field.dispatchEvent(new Event('change', { bubbles: true }));
 });
@@ -99,5 +99,28 @@ describe('ItemDetailsDialog (PR 415)', () => {
   it('PR 457: no "Apply to all" button when no other criterion uses the scale', () => {
     mount(vi.fn(async () => undefined), { scaleId: 's1' }, { applyCount: 0, onApplyAll: vi.fn(async () => 0) });
     expect([...document.querySelectorAll('button')].some((button) => button.textContent?.startsWith('Apply to all'))).toBe(false);
+  });
+
+  it('plan 28.11 (9): turns a criterion into a number with limits and a follow-up question', async () => {
+    const { onSave } = mount();
+    const set = (field: HTMLInputElement | HTMLSelectElement, value: string) => act(() => {
+      Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), 'value')!.set!.call(field, value);
+      field.dispatchEvent(new Event(field instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }));
+    });
+    set(document.querySelector('select')!, 'number');
+    const fields = () => [...document.querySelectorAll<HTMLInputElement>('input[inputmode]')];
+    set(fields()[0]!, '6');
+    set(fields()[1]!, '2');
+    expect(saveButton().disabled).toBe(true); // the limits are the wrong way round
+    set(fields()[0]!, '2');
+    set(fields()[1]!, '6,5');
+    set(fields()[2]!, '°C');
+    select('on_answers');
+    const boxes = [...document.querySelectorAll<HTMLInputElement>('fieldset input[type="checkbox"]')];
+    expect(boxes).toHaveLength(1); // the only outcome that may ask for words: outside the limits
+    click(boxes[0]!);
+    set(document.querySelector<HTMLInputElement>('input[maxlength="300"]')!, 'Что случилось?');
+    await act(async () => { saveButton().click(); });
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ answerKind: 'number', numberMin: 2, numberMax: 6.5, unit: '°C', noteRule: 'on_answers', noteAnswers: ['unchecked'], noteQuestion: 'Что случилось?' }));
   });
 });

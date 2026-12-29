@@ -289,6 +289,7 @@ export type CreateLessonCompletionInput = {
 };
 
 import type { AttemptAnswerResult, CreateAttemptAnswerInput } from './attemptAnswerTypes.js';
+import type { ChecklistAnswerFields, ChecklistReportSignature, ChecklistSignatureFields } from './checklistAnswerTypes.js';
 export type { AttemptAnswerResult, CreateAttemptAnswerInput, RecordedAssessmentAnswer } from './attemptAnswerTypes.js';
 
 export type AssessmentQuestionSummary = {
@@ -390,7 +391,7 @@ export type ChecklistStatus = 'draft' | 'published' | 'archived';
 export type ChecklistInstanceStatus = 'assigned' | 'in_progress' | 'submitted' | 'completed' | 'expired';
 export type ChecklistReviewStatus = 'pending' | 'approved' | 'rejected';
 
-export type ChecklistItemSummary = {
+export type ChecklistItemSummary = ChecklistAnswerFields & {
   id: string;
   checklistId: string;
   order: number;
@@ -413,15 +414,8 @@ export type ChecklistItemSummary = {
   noteRule?: 'off' | 'always' | 'on_answers';
   noteAnswers?: string[] | null;
   noteRequired?: boolean;
-  // Plan 28.11 (9): a number answer with its limits, and a follow-up question that names the explanation field.
-  answerKind?: 'mark' | 'number';
-  numberMin?: number | null;
-  numberMax?: number | null;
-  unit?: string | null;
-  noteQuestion?: string | null;
   // PR 293: the item's per-criterion reusable scale, resolved once at assignment time and frozen
-  // into the instance's checklist -- readers use this directly, never `scaleId` against the live
-  // scale library (which may have moved on since).
+  // into the instance's checklist -- readers use this directly, never `scaleId` against the live scale library (which may have moved on since).
   scale?: { id: string; name: string; levels: ChecklistScaleLevelSummary[] } | null;
 };
 
@@ -565,8 +559,7 @@ export type ChecklistSummary = {
   feedbackRequired?: boolean;
   allowSkipAll?: boolean;
   showNumbering?: boolean;
-  showPointsToLearner?: boolean;
-  signatureRequired?: boolean;
+  showPointsToLearner?: boolean; signatureRequired?: boolean;
   // PR 437 -- optional: older payloads read as true (the pictures are shown).
   showSheetPhotos?: boolean;
   // PR 353 -- optional because older payloads never carried it (read as 'assigned').
@@ -636,8 +629,7 @@ export type ChecklistItemResultSummary = {
   id: string;
   itemId: string;
   checked: boolean;
-  scaleLevel: number | null;
-  numberValue?: number | null;
+  scaleLevel: number | null; numberValue?: number | null;
   points?: number;
   photoUrl: string | null;
   photoFileName: string | null;
@@ -653,7 +645,7 @@ export type ChecklistItemResultSummary = {
   answerState?: ChecklistItemResultAnswerState;
 };
 
-export type ChecklistInstanceSummary = {
+export type ChecklistInstanceSummary = ChecklistSignatureFields & {
   id: string;
   organizationId: string;
   checklistId: string;
@@ -661,10 +653,6 @@ export type ChecklistInstanceSummary = {
   /** PR 468: a pass through the public link or QR code; `userId` is then the organization's service user, not a person. */
   isGuest?: boolean;
   guestName?: string | null;
-  /** Plan 28.11 (9): the signature of the checked person (a small PNG data URL). */
-  signature?: string | null;
-  signerName?: string | null;
-  signedAt?: string | null;
   assignedBy: string | null;
   reviewerId: string | null;
   reviewAssignedAt: string | null;
@@ -852,7 +840,7 @@ export type ChecklistReportPerson = {
 };
 
 export type ChecklistReportVoiceStat = { count: number; seconds: number };
-export type ChecklistSessionReport = {
+export type ChecklistSessionReport = ChecklistReportSignature & {
   pointsVisible?: boolean;
   sessionId: string;
   instanceId: string;

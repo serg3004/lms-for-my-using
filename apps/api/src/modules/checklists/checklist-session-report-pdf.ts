@@ -5,6 +5,7 @@ import PDFDocument from 'pdfkit';
 
 import type { HighlightStyle } from './checklist-colors.js';
 import { alignLine } from './checklist-pdf-align.js';
+import { paintClosing } from './checklist-report-pdf-closing.js';
 import { PdfFontBook, type PdfFontWeight } from './checklist-report-pdf-fonts.js';
 import { PDF_LABELS, type PdfLabels, type PdfLocale } from './checklist-session-report-pdf-labels.js';
 import type { ChecklistSessionReport } from './checklist-session-report.js';
@@ -101,7 +102,7 @@ class ReportPainter {
       this.descriptions();
       this.omittedPhotosNote();
       this.feedback();
-      this.transfers();
+      this.closing();
     }
     this.footers();
   }
@@ -450,15 +451,12 @@ class ReportPainter {
   }
 
   /** PR 478: who handed the check to whom, in order. */
-  private transfers() {
-    const transfers = 'transfers' in this.report ? this.report.transfers : [];
-    if (transfers.length === 0) return;
-    this.section(this.labels.transfers);
-    for (const transfer of transfers) {
-      const line = `${this.date(transfer.at)}: ${transfer.from ?? this.labels.someone} → ${transfer.to ?? this.labels.someone}`;
-      this.paragraph(line, { size: 10 });
-      if (transfer.note) this.paragraph(`${this.labels.transferNote}: ${transfer.note}`, { size: 9, color: MUTED });
-    }
+  private closing() {
+    paintClosing(this.report, this.labels, {
+      section: (title) => this.section(title), date: (value) => this.date(value),
+      line: (value, muted) => this.paragraph(value, muted ? { size: 9, color: MUTED } : { size: 10 }),
+      picture: (image) => { this.ensureSpace(76); this.doc.image(image, PAGE.margin, this.y, { fit: [200, 70] }); this.y += 76; },
+    });
   }
 
   private feedback() {

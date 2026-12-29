@@ -6,6 +6,7 @@ import type { AuditLogService } from '../audit-log/public.js';
 import { kindAppearance } from './checklist-appearance.js';
 import { collectAnswerSetIds, dropMissingAnswerSets, parseFeedbackLayout } from './checklist-feedback-layout.js';
 import { overridesToColumns, presentOverrides, type ModuleSettingsOverridesView } from './checklist-settings-overrides.js';
+import { itemAnswerFields, type ItemAnswerFields } from './checklist-item-fields.js';
 
 export const MAX_ORG_TEMPLATES = 100;
 
@@ -14,8 +15,7 @@ type PayloadItem = {
   weight: number | null; allowSkip: boolean; autoSkipUnanswered: boolean; scaleId: string | null;
   // PR 415 -- optional: templates saved earlier have none.
   description?: string | null; descriptionEnabled?: boolean; noteRule?: string; noteAnswers?: Prisma.JsonValue | null; noteRequired?: boolean;
-  answerKind?: string; numberMin?: number | null; numberMax?: number | null; unit?: string | null; noteQuestion?: string | null;
-};
+} & ItemAnswerFields;
 /** Frozen copy of a checklist: settings, groups and criteria. Never references the source row. */
 export type ChecklistTemplatePayload = {
   scoringMode: 'sum_points' | 'all_required' | 'scale' | 'none';
@@ -46,6 +46,8 @@ export type ChecklistTemplatePayload = {
 };
 
 const summarySelect = { id: true, title: true, description: true, groupCount: true, itemCount: true, createdAt: true, updatedAt: true } as const;
+
+const learnerFlags = (payload: ChecklistTemplatePayload) => ({ showPointsToLearner: payload.showPointsToLearner ?? false, signatureRequired: payload.signatureRequired ?? false });
 
 /** PR 367: templates of the organization. Only an administrator changes them; everyone who builds sheets can start from one. */
 export class ChecklistOrgTemplates {
@@ -82,8 +84,7 @@ export class ChecklistOrgTemplates {
       allowSkipAll: source.allowSkipAll,
       appearance: kindAppearance(source.appearance) as Prisma.JsonValue | null,
       showNumbering: source.showNumbering,
-      showPointsToLearner: source.showPointsToLearner,
-      signatureRequired: source.signatureRequired,
+      showPointsToLearner: source.showPointsToLearner, signatureRequired: source.signatureRequired,
       showSheetPhotos: source.showSheetPhotos,
       moduleSettings: presentOverrides(source),
       groups: source.itemGroups.map((group) => ({ title: group.title, order: group.order })),
@@ -92,8 +93,7 @@ export class ChecklistOrgTemplates {
         isRequired: item.isRequired, photoRequired: item.photoRequired, weight: item.weight, allowSkip: item.allowSkip,
         autoSkipUnanswered: item.autoSkipUnanswered, scaleId: item.scaleId,
         description: item.description, descriptionEnabled: item.descriptionEnabled, noteRule: item.noteRule,
-        noteAnswers: (item.noteAnswers as Prisma.JsonValue | null) ?? null, noteRequired: item.noteRequired,
-        answerKind: item.answerKind, numberMin: item.numberMin, numberMax: item.numberMax, unit: item.unit, noteQuestion: item.noteQuestion,
+        noteAnswers: (item.noteAnswers as Prisma.JsonValue | null) ?? null, noteRequired: item.noteRequired, ...itemAnswerFields(item),
       })),
     };
     const created = await this.prisma.checklistTemplate.create({
@@ -172,8 +172,7 @@ export class ChecklistOrgTemplates {
           allowSkipAll: payload.allowSkipAll ?? false,
           ...(payload.appearance ? { appearance: kindAppearance(payload.appearance) ?? undefined } : {}),
           showNumbering: payload.showNumbering ?? true,
-          showPointsToLearner: payload.showPointsToLearner ?? false,
-          signatureRequired: payload.signatureRequired ?? false,
+          ...learnerFlags(payload),
           showSheetPhotos: payload.showSheetPhotos ?? true,
           ...(payload.moduleSettings ? overridesToColumns({ thresholds: payload.moduleSettings.thresholds, resultColors: payload.moduleSettings.resultColors, feedbackVisibility: payload.moduleSettings.feedbackVisibility, observers: payload.moduleSettings.observers }) as Prisma.ChecklistUncheckedCreateInput : {}),
           createdBy: actorId, folderId,
@@ -192,8 +191,7 @@ export class ChecklistOrgTemplates {
             weight: item.weight ?? undefined, allowSkip: item.allowSkip, autoSkipUnanswered: item.autoSkipUnanswered,
             scaleId: item.scaleId && liveScales.has(item.scaleId) ? item.scaleId : null,
             description: item.description ?? null, descriptionEnabled: item.descriptionEnabled ?? false, noteRule: item.noteRule ?? 'off',
-            noteAnswers: item.noteAnswers == null ? Prisma.DbNull : (item.noteAnswers as Prisma.InputJsonValue), noteRequired: item.noteRequired ?? false,
-            answerKind: item.answerKind ?? 'mark', numberMin: item.numberMin ?? null, numberMax: item.numberMax ?? null, unit: item.unit ?? null, noteQuestion: item.noteQuestion ?? null,
+            noteAnswers: item.noteAnswers == null ? Prisma.DbNull : (item.noteAnswers as Prisma.InputJsonValue), noteRequired: item.noteRequired ?? false, ...itemAnswerFields(item),
           },
         });
       }
