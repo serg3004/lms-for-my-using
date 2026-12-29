@@ -14,6 +14,7 @@ type PayloadItem = {
   weight: number | null; allowSkip: boolean; autoSkipUnanswered: boolean; scaleId: string | null;
   // PR 415 -- optional: templates saved earlier have none.
   description?: string | null; descriptionEnabled?: boolean; noteRule?: string; noteAnswers?: Prisma.JsonValue | null; noteRequired?: boolean;
+  answerKind?: string; numberMin?: number | null; numberMax?: number | null; unit?: string | null; noteQuestion?: string | null;
 };
 /** Frozen copy of a checklist: settings, groups and criteria. Never references the source row. */
 export type ChecklistTemplatePayload = {
@@ -36,6 +37,7 @@ export type ChecklistTemplatePayload = {
   appearance?: Prisma.JsonValue | null;
   showNumbering?: boolean;
   showPointsToLearner?: boolean;
+  signatureRequired?: boolean;
   showSheetPhotos?: boolean;
   // PR 397: per-sheet module-settings overrides; templates saved before it have none (= as in the organization).
   moduleSettings?: ModuleSettingsOverridesView;
@@ -81,6 +83,7 @@ export class ChecklistOrgTemplates {
       appearance: kindAppearance(source.appearance) as Prisma.JsonValue | null,
       showNumbering: source.showNumbering,
       showPointsToLearner: source.showPointsToLearner,
+      signatureRequired: source.signatureRequired,
       showSheetPhotos: source.showSheetPhotos,
       moduleSettings: presentOverrides(source),
       groups: source.itemGroups.map((group) => ({ title: group.title, order: group.order })),
@@ -90,6 +93,7 @@ export class ChecklistOrgTemplates {
         autoSkipUnanswered: item.autoSkipUnanswered, scaleId: item.scaleId,
         description: item.description, descriptionEnabled: item.descriptionEnabled, noteRule: item.noteRule,
         noteAnswers: (item.noteAnswers as Prisma.JsonValue | null) ?? null, noteRequired: item.noteRequired,
+        answerKind: item.answerKind, numberMin: item.numberMin, numberMax: item.numberMax, unit: item.unit, noteQuestion: item.noteQuestion,
       })),
     };
     const created = await this.prisma.checklistTemplate.create({
@@ -169,6 +173,7 @@ export class ChecklistOrgTemplates {
           ...(payload.appearance ? { appearance: kindAppearance(payload.appearance) ?? undefined } : {}),
           showNumbering: payload.showNumbering ?? true,
           showPointsToLearner: payload.showPointsToLearner ?? false,
+          signatureRequired: payload.signatureRequired ?? false,
           showSheetPhotos: payload.showSheetPhotos ?? true,
           ...(payload.moduleSettings ? overridesToColumns({ thresholds: payload.moduleSettings.thresholds, resultColors: payload.moduleSettings.resultColors, feedbackVisibility: payload.moduleSettings.feedbackVisibility, observers: payload.moduleSettings.observers }) as Prisma.ChecklistUncheckedCreateInput : {}),
           createdBy: actorId, folderId,
@@ -188,6 +193,7 @@ export class ChecklistOrgTemplates {
             scaleId: item.scaleId && liveScales.has(item.scaleId) ? item.scaleId : null,
             description: item.description ?? null, descriptionEnabled: item.descriptionEnabled ?? false, noteRule: item.noteRule ?? 'off',
             noteAnswers: item.noteAnswers == null ? Prisma.DbNull : (item.noteAnswers as Prisma.InputJsonValue), noteRequired: item.noteRequired ?? false,
+            answerKind: item.answerKind ?? 'mark', numberMin: item.numberMin ?? null, numberMax: item.numberMax ?? null, unit: item.unit ?? null, noteQuestion: item.noteQuestion ?? null,
           },
         });
       }

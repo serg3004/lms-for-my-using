@@ -127,6 +127,7 @@ export const createChecklistSchema = z.object({
   // PR 437: false hides the extra pictures of the sheet when it is filled in (the editor keeps them).
   showSheetPhotos: z.boolean().default(true),
   showPointsToLearner: z.boolean().default(false),
+  signatureRequired: z.boolean().default(false),
   accessMode: checklistAccessModeSchema.default('assigned'),
   allowEditByAll: z.boolean().default(false),
 });
@@ -197,6 +198,7 @@ export const updateChecklistSchema = z
     showNumbering: z.boolean(),
     showSheetPhotos: z.boolean(),
     showPointsToLearner: z.boolean(),
+    signatureRequired: z.boolean(),
     accessMode: checklistAccessModeSchema,
     pinned: z.boolean(),
     allowEditByAll: z.boolean(),
@@ -229,6 +231,15 @@ function itemNoteShape() {
   };
 }
 
+// Plan 28.11 (9): a number answer with its limits, and a follow-up question that names the explanation field.
+const itemAnswerShape = {
+  answerKind: z.enum(['mark', 'number']),
+  numberMin: z.number().min(-1_000_000).max(1_000_000).nullable(),
+  numberMax: z.number().min(-1_000_000).max(1_000_000).nullable(),
+  unit: z.string().trim().max(20).nullable(),
+  noteQuestion: z.string().trim().max(300).nullable(),
+};
+
 export const createChecklistItemSchema = z
   .object({
     text: richTextSchema(500, 1),
@@ -247,6 +258,7 @@ export const createChecklistItemSchema = z
     // belongs to the same checklist) is checked in the service.
     groupId: z.guid().optional(),
     ...itemNoteShape(),
+    ...z.object(itemAnswerShape).partial().shape,
   })
   .refine(requiresAllowSkipForAutoSkip, AUTO_SKIP_REQUIRES_ALLOW_SKIP_ISSUE);
 export type CreateChecklistItemInput = z.infer<typeof createChecklistItemSchema>;
@@ -272,6 +284,7 @@ export const updateChecklistItemSchema = z
     noteRule: z.enum(['off', 'always', 'on_answers']),
     noteAnswers: noteAnswersSchema.nullable(),
     noteRequired: z.boolean(),
+    ...itemAnswerShape,
   })
   .partial();
 export type UpdateChecklistItemInput = z.infer<typeof updateChecklistItemSchema>;
@@ -332,10 +345,14 @@ export const submitChecklistItemResultSchema = z
     checked: z.boolean(),
     scaleLevel: z.number().int().min(1),
     photoUrl: z.string().trim().url().max(2000),
+    numberValue: z.number().min(-1_000_000).max(1_000_000),
     comment: richTextSchema(1000),
   })
   .partial();
 export type SubmitChecklistItemResultInput = z.infer<typeof submitChecklistItemResultSchema>;
+
+export const signChecklistInstanceSchema = z.object({ signature: z.string().max(60_000), signerName: z.string().trim().min(1).max(120) }).strict();
+export type SignChecklistInstanceInput = z.infer<typeof signChecklistInstanceSchema>;
 
 export const reviewChecklistItemResultSchema = z.object({
   status: z.enum(['approved', 'rejected']),

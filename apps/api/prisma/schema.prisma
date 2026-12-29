@@ -1911,6 +1911,8 @@ model Checklist {
   showNumbering                Boolean                       @default(true) @map("show_numbering")
   showSheetPhotos              Boolean                       @default(true) @map("show_sheet_photos")
   showPointsToLearner          Boolean                       @default(false) @map("show_points_to_learner")
+  /// Plan 28.11 (9): the checked person signs the sheet before it is finished.
+  signatureRequired            Boolean                       @default(false) @map("signature_required")
   // PR 405: configurable "Feedback" section (optional root title, sections, text/choice fields). Null =
   // the built-in three fields (strengths, development areas, next steps). Frozen into the instance
   // snapshot together with the answer sets it references.
@@ -2077,6 +2079,13 @@ model ChecklistItem {
   noteRule           String                @default("off") @map("note_rule")
   noteAnswers        Json?                 @map("note_answers")
   noteRequired       Boolean               @default(false) @map("note_required")
+  /// Plan 28.11 (9): 'mark' — the usual answer; 'number' — a measured value (temperature), passing when it is within the limits.
+  answerKind         String                @default("mark") @map("answer_kind")
+  numberMin          Float?                @map("number_min")
+  numberMax          Float?                @map("number_max")
+  unit               String?
+  /// Plan 28.11 (9): a follow-up question; when set it names the explanation field opened by `noteRule`.
+  noteQuestion       String?               @map("note_question")
   createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz
   updatedAt          DateTime              @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt          DateTime?             @map("deleted_at") @db.Timestamptz
@@ -2120,6 +2129,10 @@ model ChecklistInstance {
   dueAt              DateTime?                @map("due_at") @db.Timestamptz
   submittedAt        DateTime?                @map("submitted_at") @db.Timestamptz
   completedAt        DateTime?                @map("completed_at") @db.Timestamptz
+  /// Plan 28.11 (9): the signature drawn by the checked person (a small PNG as a data URL), who signed and when.
+  signature          String?
+  signerName         String?                  @map("signer_name")
+  signedAt           DateTime?                @map("signed_at") @db.Timestamptz
   createdAt          DateTime                 @default(now()) @map("created_at") @db.Timestamptz
   updatedAt          DateTime                 @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt          DateTime?                @map("deleted_at") @db.Timestamptz
@@ -2171,6 +2184,7 @@ model ChecklistItemResult {
   instanceId     String                @map("instance_id") @db.Uuid
   itemId         String                @map("item_id") @db.Uuid
   checked        Boolean               @default(false)
+  numberValue    Float?                @map("number_value")
   scaleLevel     Int?                  @map("scale_level")
   points         Int                   @default(0)
   photoUrl       String?               @map("photo_url")
