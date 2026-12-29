@@ -142,7 +142,8 @@ export class LongreadVersionsService {
         republished = document.publishedRevisionId !== null;
       }
 
-      await tx.longreadDocument.update({ where: { id: document.id }, data: { publishedRevisionId: revision.id } });
+      // A version published by hand replaces a planned one.
+      await tx.longreadDocument.update({ where: { id: document.id }, data: { publishedRevisionId: revision.id, publishAt: null, publishById: null } });
       // Every course that shows this longread now offers the new version.
       const shown = [...new Set([...places.map((place) => place.lessonId), ...(lessonId ? [lessonId] : [])])];
       if (shown.length) await tx.lesson.updateMany({ where: { id: { in: shown }, organizationId }, data: { status: 'published' } });
@@ -168,7 +169,7 @@ export class LongreadVersionsService {
       const found = await tx.longreadDocument.findFirst({ where: documentScope(ref, organizationId), select: { id: true } });
       if (!found) throw new NotFoundException('Longread not found');
       await this.lockDocument(tx, found.id);
-      await tx.longreadDocument.update({ where: { id: found.id }, data: { publishedRevisionId: null } });
+      await tx.longreadDocument.update({ where: { id: found.id }, data: { publishedRevisionId: null, publishAt: null, publishById: null } });
       const places = await placementLessons(tx, organizationId, found.id, refLessonId(ref));
       const shown = [...new Set([...places.map((place) => place.lessonId), ...(refLessonId(ref) ? [refLessonId(ref)!] : [])])];
       if (shown.length) await tx.lesson.updateMany({ where: { id: { in: shown }, organizationId }, data: { status: 'draft' } });

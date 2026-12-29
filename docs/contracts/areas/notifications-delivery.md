@@ -60,6 +60,8 @@
 | `lesson_question` | Вопрос по уроку (инструкторам курса; без них администраторам) |
 | `longread_assigned` | Назначен лонгрид |
 | `longread_due_soon` | Приближается срок лонгрида |
+| `longread_schedule_failed` | Лонгрид не опубликовался в назначенное время |
+| `longread_schedule_published` | Лонгрид опубликован по расписанию |
 | `longread_feedback_question` | Вопрос о лонгриде |
 | `longread_feedback_reply` | Ответ автора лонгрида |
 | `longread_reset` | Прочитайте лонгрид заново |

@@ -1258,3 +1258,7 @@ Apply `20261231100700_longread_block_comments` before deploying the API. It crea
 ### 20261231100800_longread_saved_blocks (stage 28.11)
 
 Apply `20261231100800_longread_saved_blocks` before deploying the API. It creates the empty table `longread_saved_blocks`; no existing row is touched. Copies of the files of saved blocks are stored under the `saved-blocks/` prefix of the same bucket: include it in storage backups. On application rollback keep the table and the objects.
+
+### 20261231100900_longread_publish_schedule (stage 28.11)
+
+Apply `20261231100900_longread_publish_schedule` before deploying the API. It adds the nullable columns `publish_at` and `publish_by_id` to `longread_documents` with an index; no existing row is changed. Planned publications are carried out by the worker process (`BACKGROUND_JOBS_RUN_WORKER=true`). On application rollback keep the columns: the previous API ignores them and nothing is published by itself.

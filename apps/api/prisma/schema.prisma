@@ -2893,6 +2893,9 @@ model LongreadDocument {
   lastRevisionNumber  Int                @default(0) @map("last_revision_number")
   /// The version learners open; null while the longread is unpublished.
   publishedRevisionId String?            @unique @map("published_revision_id") @db.Uuid
+  /// When the draft is to be published by itself, and on whose word; both are empty when nothing is planned.
+  publishAt           DateTime?          @map("publish_at") @db.Timestamptz
+  publishById         String?            @map("publish_by_id") @db.Uuid
   files               CourseMaterial[]
   chapters            LongreadChapter[]
   comments            LongreadBlockComment[]
@@ -2900,6 +2903,7 @@ model LongreadDocument {
   publishedRevision   LongreadRevision?  @relation("PublishedRevision", fields: [publishedRevisionId], references: [id], onDelete: SetNull)
 
   @@index([organizationId])
+  @@index([publishAt])
   @@map("longread_documents")
 }
 

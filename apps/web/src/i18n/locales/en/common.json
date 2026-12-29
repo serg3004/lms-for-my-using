@@ -1,4 +1,14 @@
 {
+  "longreadSchedule": {
+    "title": "Publish later",
+    "when": "Date and time",
+    "plan": "Plan",
+    "planned": "Publishing is planned for {{date}}. The draft will be published as it is at that moment.",
+    "cancel": "Cancel the plan",
+    "failed": "The plan could not be changed. Check the connection and try again.",
+    "past": "Choose a time in the future, within a year.",
+    "blocked": "The draft cannot be published right now. Fix the remarks above before the planned time."
+  },
   "longreadSaved": {
     "tab": "My blocks",
     "help": "Blocks and sections kept through the block menu “Save to my blocks” appear here. All authors of the organization see them.",
@@ -6070,6 +6080,14 @@
     "markAllRead": "Mark all as read",
     "loadError": "Unable to load notifications.",
     "types": {
+      "longread_schedule_failed": {
+        "title": "The longread was not published on time",
+        "message": "The longread “{{longreadTitle}}” was not published at the planned time. Open it to see what is in the way."
+      },
+      "longread_schedule_published": {
+        "title": "Longread published as planned",
+        "message": "The longread “{{longreadTitle}}” was published at the planned time."
+      },
       "lesson_question": {
         "title": "Question about a lesson",
         "message": "{{learnerName}}: a question about the lesson “{{lessonTitle}}” of the course “{{courseTitle}}”."

@@ -896,6 +896,11 @@ are unchanged.
 - `POST /longreads/:id/saved-blocks/:savedId` copies the files into that longread and returns `{ type, schemaVersion, title, content, settings? }` with new inner ids; nothing changes in the draft until the editor saves it.
 - `DELETE /longread-saved-blocks/:savedId` removes a block and its copies: the author their own, an administrator any.
 
+## Planned publishing
+
+- `GET /longreads/:id/publish-schedule` returns `{ publishAt }` (`null` when nothing is planned). `PUT` takes `{ "publishAt": "<ISO time>" }` within the coming year and also returns `reasons` — what would stop publishing today. `DELETE` cancels. All need editing rights on the longread.
+- The worker process looks once a minute and publishes the draft as it is at that moment, on behalf of the person who chose the time. That person receives `longread_schedule_published` or `longread_schedule_failed`. Publishing or unpublishing by hand cancels the plan; a deleted or archived longread is not published.
+
 ## Longread templates (PR 598)
 
 - `GET /longreads/templates?language=ru|en|kk|zh` returns `builtIn` (ready-made templates in the requested language: id `builtin:<name>`, name, description, accent, icon, `art` — the built-in illustration that stands for the template, chapter count, up to 8 chapter titles, a text preview of up to 160 characters) and `organization` (the templates of the caller's organization, newest first, each with `canDelete`). Ready-made templates are code data and have no table; since stage 28.11 there are eight (`instruction`, `regulation`, `onboarding`, `case`, `fire`, `service`, `product`, `security`), built from illustrations and visual blocks.

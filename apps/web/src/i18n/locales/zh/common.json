@@ -1,4 +1,14 @@
 {
+  "longreadSchedule": {
+    "title": "稍后发布",
+    "when": "日期和时间",
+    "plan": "定时发布",
+    "planned": "已定于 {{date}} 发布。届时将按草稿当时的内容发布。",
+    "cancel": "取消定时",
+    "failed": "无法修改定时。请检查网络后重试。",
+    "past": "请选择一年以内的将来时间。",
+    "blocked": "当前草稿无法发布。请在设定时间之前处理上述问题。"
+  },
   "longreadSaved": {
     "tab": "我的区块",
     "help": "通过区块菜单“保存到我的区块”保存的区块和章节会出现在这里，组织内所有作者都能看到。",
@@ -6070,6 +6080,14 @@
     "markAllRead": "全部标记为已读",
     "loadError": "无法加载通知。",
     "types": {
+      "longread_schedule_failed": {
+        "title": "长文未按时发布",
+        "message": "长文“{{longreadTitle}}”未能在设定时间发布。请打开查看原因。"
+      },
+      "longread_schedule_published": {
+        "title": "长文已按时发布",
+        "message": "长文“{{longreadTitle}}”已在设定时间发布。"
+      },
       "lesson_question": {
         "title": "课时提问",
         "message": "{{learnerName}}：关于课程“{{courseTitle}}”课时“{{lessonTitle}}”的提问。"

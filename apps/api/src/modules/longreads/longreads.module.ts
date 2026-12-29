@@ -37,12 +37,15 @@ import { LongreadCommentsController } from './longread-comments.controller.js';
 import { LongreadCommentsService } from './longread-comments.service.js';
 import { LongreadSavedBlocksController } from './longread-saved-blocks.controller.js';
 import { LongreadSavedBlocksService } from './longread-saved-blocks.service.js';
+import { LongreadScheduleController } from './longread-schedule.controller.js';
+import { LongreadScheduleScheduler } from './longread-schedule.scheduler.js';
+import { LongreadScheduleService } from './longread-schedule.service.js';
 import { ObjectAccessModule } from '../object-access/public.js';
 
 @Module({
   imports: [ObjectAccessModule, AuthModule, BackgroundJobsModule, CourseMaterialsModule, UploadModule],
-  controllers: [LongreadOverviewController, LongreadInteractionsController, LongreadReactionsController, LongreadCommentsController, LongreadSavedBlocksController, LongreadsController, LongreadAssignmentsController, LongreadAccessController, LongreadEntityController, LongreadExchangeController, LongreadEntityFilesController, LongreadFilesController],
-  providers: [LongreadOverviewService, LongreadInteractionsService, LongreadReactionsService, LongreadCommentsService, LongreadSavedBlocksService, LongreadAccessService, LongreadAnalyticsService, LongreadAssignmentsService, LongreadEntityService, LongreadTemplatesService, LongreadExchangeService, LongreadExercisesService, LongreadQuestionBankService, LongreadFilesService, LongreadPicturesService, LongreadsService, LongreadVersionsService, LongreadReaderService, LongreadMarksService, LongreadProgressService],
+  controllers: [LongreadOverviewController, LongreadInteractionsController, LongreadReactionsController, LongreadCommentsController, LongreadSavedBlocksController, LongreadScheduleController, LongreadsController, LongreadAssignmentsController, LongreadAccessController, LongreadEntityController, LongreadExchangeController, LongreadEntityFilesController, LongreadFilesController],
+  providers: [LongreadOverviewService, LongreadInteractionsService, LongreadReactionsService, LongreadCommentsService, LongreadSavedBlocksService, LongreadScheduleService, LongreadScheduleScheduler, LongreadAccessService, LongreadAnalyticsService, LongreadAssignmentsService, LongreadEntityService, LongreadTemplatesService, LongreadExchangeService, LongreadExercisesService, LongreadQuestionBankService, LongreadFilesService, LongreadPicturesService, LongreadsService, LongreadVersionsService, LongreadReaderService, LongreadMarksService, LongreadProgressService],
   exports: [LongreadsService],
 })
 export class LongreadsModule {}

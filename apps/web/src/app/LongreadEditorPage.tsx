@@ -294,7 +294,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
     })} cover={settings.cover} value={settings.translations} onChange={(translations) => editor.change((doc) => ({
       ...doc, settings: { ...(doc.settings ?? initial.settings), translations },
     }))} onClose={() => setTranslationsOpen(false)} />}
-    <PublishDialog open={publishOpen} target={target} busy={publishing} onCancel={() => setPublishOpen(false)} onConfirm={publishNow} />
+    <PublishDialog open={publishOpen} target={target} longreadId={initial.longreadId} busy={publishing} onCancel={() => setPublishOpen(false)} onConfirm={publishNow} />
     {savingTemplate && initial.longreadId && <SaveTemplateDialog longreadId={initial.longreadId} defaultName={title} onClose={() => setSavingTemplate(false)} />}
     {sharing && exchangeId && <ShareLongreadDialog longreadId={exchangeId} onClose={() => setSharing(false)} />}
     <div role="status">

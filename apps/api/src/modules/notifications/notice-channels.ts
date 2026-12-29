@@ -14,6 +14,8 @@ export const NOTICE_COLUMNS: Readonly<Record<string, 0 | 1 | 2>> = {
   checklist_session_scheduled: 0,
   longread_assigned: 0,
   longread_reset: 0,
+  longread_schedule_failed: 1,
+  longread_schedule_published: 2,
   assessment_due_soon: 1,
   assessment_review_due: 1,
   assignment_due_changed: 1,

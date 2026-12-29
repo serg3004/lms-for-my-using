@@ -422,6 +422,10 @@ No role is added or removed.
 
 `GET /longread-saved-blocks`, `DELETE /longread-saved-blocks/:savedId`, `POST /longreads/:id/saved-blocks` and `POST /longreads/:id/saved-blocks/:savedId` are author routes (`longread.edit`). The list is shared by the authors of the organization; keeping and inserting also need editing rights on the named longread. Only the author of a saved block or an administrator may delete it. No role is added or removed.
 
+### Planned publishing of a longread (stage 28.11)
+
+`GET`, `PUT`, `DELETE /longreads/:id/publish-schedule` use the same rights as publishing by hand (`longread.edit`) plus the authoring check. At the planned time the worker publishes on behalf of the person who chose it and checks their rights again. No role is added or removed.
+
 ### Longread picture library and picture bytes (stage 28.11)
 
 `GET …/files?kind=image&scope=library` and `GET …/files/:fileId/content` (both the `longreads/:id` and the `lessons/:id/longread` forms)

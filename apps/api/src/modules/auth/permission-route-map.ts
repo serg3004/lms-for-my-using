@@ -285,6 +285,7 @@ export const permissionRouteMap: Readonly<Record<string, readonly PermissionActi
   'LongreadReactionsController.list': ['longread.read'], 'LongreadReactionsController.react': ['longread.read'],
   'LongreadCommentsController.list': ['longread.edit'], 'LongreadCommentsController.add': ['longread.edit'], 'LongreadCommentsController.resolve': ['longread.edit'], 'LongreadCommentsController.remove': ['longread.edit'],
   'LongreadSavedBlocksController.list': ['longread.edit'], 'LongreadSavedBlocksController.remove': ['longread.edit'], 'LongreadSavedBlocksController.save': ['longread.edit'], 'LongreadSavedBlocksController.use': ['longread.edit'],
+  'LongreadScheduleController.get': ['longread.edit'], 'LongreadScheduleController.set': ['longread.edit'], 'LongreadScheduleController.cancel': ['longread.edit'],
   'LongreadAccessController.catalog': ['longread.read'],
   'LongreadAccessController.enroll': ['longread.read'],
   'LongreadAccessController.settings': ['longread.rules.manage'],
