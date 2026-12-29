@@ -6834,6 +6834,12 @@
     "pause": "暂停动画",
     "resume": "恢复动画",
     "effects": {
+      "down": "从上方",
+      "zoom": "放大",
+      "flip": "翻转",
+      "turn": "旋转",
+      "blur": "由模糊到清晰",
+      "bounce": "弹跳",
       "none": "无",
       "fade": "淡入",
       "up": "自下而上",
@@ -6898,6 +6904,8 @@
     "success": "已授予编辑权限。"
   },
   "longreadCanvas": {
+    "allGroups": "全部",
+    "groupsLabel": "区块分组",
     "hints": {
       "paragraph": "用自己的话讲解的段落",
       "heading": "开始新的部分",

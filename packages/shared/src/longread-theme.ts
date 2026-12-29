@@ -47,7 +47,7 @@ export type FontChoice = z.infer<typeof fontChoiceSchema>;
 const systemFont: FontChoice = { kind: 'preset', preset: 'system' };
 
 /** PR 588: appearance animations. Everything is off unless the author turns it on; a longread without `motion` looks as before. */
-export const MOTION_EFFECTS = ['none', 'fade', 'up', 'left', 'right'] as const;
+export const MOTION_EFFECTS = ['none', 'fade', 'up', 'down', 'left', 'right', 'zoom', 'flip', 'turn', 'blur', 'bounce'] as const;
 export const MOTION_SPEEDS = ['slow', 'normal', 'fast'] as const;
 export const MAX_MOTION_DELAY = 5;
 export const longreadMotionSchema = z.object({

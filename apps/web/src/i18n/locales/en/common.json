@@ -6834,6 +6834,12 @@
     "pause": "Pause animations",
     "resume": "Resume animations",
     "effects": {
+      "down": "From above",
+      "zoom": "Zoom in",
+      "flip": "Flip",
+      "turn": "Turn",
+      "blur": "Out of blur",
+      "bounce": "Bounce",
       "none": "None",
       "fade": "Fade",
       "up": "From below",
@@ -6898,6 +6904,8 @@
     "success": "Editing access granted."
   },
   "longreadCanvas": {
+    "allGroups": "All",
+    "groupsLabel": "Block groups",
     "hints": {
       "paragraph": "A paragraph to explain in your own words",
       "heading": "Start a new section",
