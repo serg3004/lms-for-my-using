@@ -12,7 +12,7 @@ async function open(page: Parameters<typeof openTypedAssessment>[0], locale: 'ru
 test('the type list shows every type with a hint and adds a question with two empty options', async ({ page }) => {
   await open(page);
   await page.getByText('+ Новый вопрос', { exact: true }).click();
-  await expect(page.getByRole('menuitem')).toHaveCount(10);
+  await expect(page.getByRole('menuitem')).toHaveCount(12);
   await expect(page.getByRole('menuitem', { name: /^Один вариант/ })).toContainText('Выбрать один верный вариант');
   await page.getByRole('menuitem', { name: /^Один вариант/ }).click();
   const question = page.getByTestId('assessment-editor-questions').locator(':scope > ol > li').nth(1);
@@ -63,7 +63,7 @@ for (const locale of ['ru', 'en', 'kk', 'zh'] as const) test(`question rows and 
     expect(outside).toEqual([]);
   }
   await page.locator('details.assessment-editor-add summary').click();
-  await expect(page.locator('details.assessment-editor-add [role="menuitem"]')).toHaveCount(10);
+  await expect(page.locator('details.assessment-editor-add [role="menuitem"]')).toHaveCount(12);
   await page.setViewportSize({ width: 360, height: 900 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
