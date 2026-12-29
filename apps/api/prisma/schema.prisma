@@ -557,6 +557,7 @@ model Organization {
   courseRatings CourseRating[]
   lessonQuestions LessonQuestion[]
   longreadBlockComments LongreadBlockComment[]
+  longreadSavedBlocks   LongreadSavedBlock[]
 
   @@index([accountId])
   @@map("organizations")
@@ -697,6 +698,7 @@ model User {
   courseRatings CourseRating[]
   lessonQuestionsAsked LessonQuestion[] @relation("LessonQuestionAuthor")
   longreadBlockComments LongreadBlockComment[]
+  longreadSavedBlocks   LongreadSavedBlock[]
 
   @@unique([organizationId, email])
   @@unique([id, organizationId])
@@ -3458,6 +3460,23 @@ model LongreadBlockComment {
   @@index([organizationId])
   @@index([authorId])
   @@map("longread_block_comments")
+}
+
+/// A block (or a whole section) an author kept to put into other longreads. Its files are own copies under `saved-blocks/`.
+model LongreadSavedBlock {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  authorId       String?      @map("author_id") @db.Uuid
+  name           String       @db.VarChar(120)
+  block          Json
+  files          Json         @default("[]")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  author         User?        @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@index([authorId])
+  @@map("longread_saved_blocks")
 }
 
 /// PR 598: a longread template of the organization: the structure, settings and look of a longread, without files, tests, results or people.

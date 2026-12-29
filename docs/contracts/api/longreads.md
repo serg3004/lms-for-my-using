@@ -889,6 +889,13 @@ are unchanged.
 - `GET /longreads/:id/comments` returns up to 500 comments of the draft, oldest first: `id`, `blockId`, `author` (name), `text`, `createdAt`, `resolvedAt`, `canDelete`. A comment of a removed block stays in the list.
 - `POST /longreads/:id/comments` takes `{ "blockId", "text" }` (1–2000 characters); the block must belong to the draft. `PUT /longreads/:id/comments/:commentId` takes `{ "resolved": true|false }`. `DELETE` removes a comment: the author their own, an administrator any. All four need editing access (`longread.edit`) and answer with the whole list.
 
+## Saved longread blocks
+
+- `GET /longread-saved-blocks` lists up to 200 own blocks of the organization's authors, newest first: `id`, `name`, `type`, `author`, `createdAt`, `canDelete`.
+- `POST /longreads/:id/saved-blocks` takes `{ "blockId", "name" }` and keeps the block (a section with everything inside it too) with its own copies of the files under `saved-blocks/`. A block with a test is refused (`400`), as is a file that is not ready (`400`); the limit is 200 (`409`). The reason is in `error.details[0].code`: `longread_saved_block_test`, `longread_saved_block_file`, `longread_saved_blocks_limit`.
+- `POST /longreads/:id/saved-blocks/:savedId` copies the files into that longread and returns `{ type, schemaVersion, title, content, settings? }` with new inner ids; nothing changes in the draft until the editor saves it.
+- `DELETE /longread-saved-blocks/:savedId` removes a block and its copies: the author their own, an administrator any.
+
 ## Longread templates (PR 598)
 
 - `GET /longreads/templates?language=ru|en|kk|zh` returns `builtIn` (ready-made templates in the requested language: id `builtin:<name>`, name, description, accent, icon, `art` — the built-in illustration that stands for the template, chapter count, up to 8 chapter titles, a text preview of up to 160 characters) and `organization` (the templates of the caller's organization, newest first, each with `canDelete`). Ready-made templates are code data and have no table; since stage 28.11 there are eight (`instruction`, `regulation`, `onboarding`, `case`, `fire`, `service`, `product`, `security`), built from illustrations and visual blocks.

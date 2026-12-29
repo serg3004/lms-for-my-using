@@ -2,7 +2,7 @@ import { StudioModeBar } from '../features/studio/StudioFrame.js'; import { Long
 import { ChapterNav } from '../features/longread-editor/ChapterNav.js';
 import { LongreadCollaborators } from '../features/longread-library/LongreadCollaborators.js';
 import { useLongreadPresence } from '../features/longread-editor/useLongreadPresence.js';
-import { TranslationsDialog } from '../features/longread-editor/TranslationsDialog.js'; import { useBlockComments } from '../features/longread-comments/useBlockComments.js';
+import { TranslationsDialog } from '../features/longread-editor/TranslationsDialog.js'; import { useBlockComments } from '../features/longread-comments/useBlockComments.js'; import { useSaveBlock } from '../features/longread-saved/useSaveBlock.js';
 import { PublishDialog } from '../features/longread-editor/PublishDialog.js';
 import { PublishWarnings } from '../features/longread-editor/PublishWarnings.js';
 import { sectionColorTokens } from '../features/longread-reader/SectionBlock.js';
@@ -139,7 +139,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
   const look = themeProps(settings.theme);
   const background = readBackground(chapter.background);
   const [remove, setRemove] = useState<{ chapter: string; block?: string } | null>(null);
-  const [recovery, setRecovery] = useState<string | null>(null); const comments = useBlockComments(initial.longreadId);
+  const [recovery, setRecovery] = useState<string | null>(null); const comments = useBlockComments(initial.longreadId), keeper = useSaveBlock(initial.longreadId);
   const [preview, setPreview] = useState(() => Boolean(wantedChapter));
   const previewPrefs = usePreviewPrefs();
   const [checkConditions, setCheckConditions] = useState(false);
@@ -390,7 +390,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
                 onClick={() => selectBlock(block.key, true)}>{index + 1}. {label(block)}</button>
               {block.hidden && <StatusBadge>{t('longread.hidden')}</StatusBadge>}{comments.badge(editor.serverId(block.key))}
               <MoreMenu label={t('longreadCanvas.blockActions', { name: label(block) })}>
-                {menuAction(t('longread.properties'), () => selectBlock(block.key, true))}{initial.longreadId && menuAction(t('longreadComments.block'), () => comments.open(editor.serverId(block.key)!), !editor.serverId(block.key))}
+                {menuAction(t('longread.properties'), () => selectBlock(block.key, true))}{initial.longreadId && menuAction(t('longreadComments.block'), () => comments.open(editor.serverId(block.key)!), !editor.serverId(block.key))}{initial.longreadId && menuAction(t('longreadSaved.save'), () => keeper.open(editor.serverId(block.key)!, label(block)), !saved || !editor.serverId(block.key))}
                 {menuAction(t('longread.up'), () => moveBlock(block.key, -1), index === 0)}
                 {menuAction(t('longread.down'), () => moveBlock(block.key, 1), index === chapter.blocks.length - 1)}
                 {menuAction(t(block.hidden ? 'longread.show' : 'longread.hide'), () => updateBlock(block.key, (item) => ({ ...item, hidden: !item.hidden })))}
@@ -493,7 +493,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
         </aside>
       </div>
     </div>
-    {comments.dialog((id) => { const found = chapters.flatMap((item) => item.blocks).find((item) => editor.serverId(item.key) === id); return found && label(found); })}<BlockGallery {...gallery} open={gallery !== null} onClose={() => setGallery(null)} onInsert={insertFromGallery} onInsertTemplate={insertTemplate} templateRoom={available} />
+    {comments.dialog((id) => { const found = chapters.flatMap((item) => item.blocks).find((item) => editor.serverId(item.key) === id); return found && label(found); })}{keeper.dialog}<BlockGallery longreadId={initial.longreadId} {...gallery} open={gallery !== null} onClose={() => setGallery(null)} onInsert={insertFromGallery} onInsertTemplate={insertTemplate} templateRoom={available} />
     <ConfirmDialog open={!!remove} title={t('longread.deleteTitle')} message={t('longread.deleteMessage')} confirmLabel={t('longread.delete')} cancelLabel={t('longread.cancel')} danger onCancel={() => setRemove(null)} onConfirm={() => {
       if (!remove) return;
       if (remove.block ? blockLock(remove.block) : presence.lock('chapter', editor.serverId(remove.chapter))) { setRemove(null); return; }

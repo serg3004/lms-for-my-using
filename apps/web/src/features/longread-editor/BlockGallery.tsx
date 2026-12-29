@@ -9,6 +9,7 @@ import { templateBlocks } from '../longread-theme/templateBlocks.js';
 import { LongreadContent } from '../longread-reader/LongreadContent.js';
 import { type AddableBlockType, type EditorBlock, newBlock } from './model.js';
 import type { TFunction } from 'i18next';
+import { SavedBlocksTab } from '../longread-saved/SavedBlocksTab.js';
 
 const groups = {
   text: ['paragraph', 'heading', 'divider', 'code'],
@@ -112,10 +113,10 @@ function GalleryCard({ type, onPick, t }: { type: AddableBlockType; onPick: (typ
   </li>;
 }
 
-export function BlockGallery({ open, onClose, onInsert, onInsertTemplate, templateRoom, tab: startTab = 'blocks' }: { tab?: 'blocks' | 'templates'; open: boolean; onClose: () => void; onInsert: (block: EditorBlock) => void; onInsertTemplate: (blocks: EditorBlock[]) => void; templateRoom: number }) {
+export function BlockGallery({ open, onClose, onInsert, onInsertTemplate, templateRoom, tab: startTab = 'blocks', longreadId }: { longreadId?: string | null; tab?: 'blocks' | 'templates'; open: boolean; onClose: () => void; onInsert: (block: EditorBlock) => void; onInsertTemplate: (blocks: EditorBlock[]) => void; templateRoom: number }) {
   const { t, i18n } = useTranslation();
   const input = useRef<HTMLInputElement>(null), titleId = useId();
-  const [query, setQuery] = useState(''), [recent, setRecent] = useState(getRecent), [tab, setTab] = useState<'blocks' | 'templates'>('blocks');
+  const [query, setQuery] = useState(''), [recent, setRecent] = useState(getRecent), [tab, setTab] = useState<'blocks' | 'templates' | 'saved'>('blocks');
   // The window opens on the tab it was asked for; inside it the person switches freely.
   useEffect(() => { if (open) setTab(startTab); }, [open, startTab]);
   const matches = (type: AddableBlockType) => t(`longread.types.${type}`).toLocaleLowerCase(i18n.resolvedLanguage).includes(query.trim().toLocaleLowerCase(i18n.resolvedLanguage));
@@ -131,7 +132,7 @@ export function BlockGallery({ open, onClose, onInsert, onInsertTemplate, templa
     {open && <>
       <header className="lr-gallery-header">
         <div className="lr-gallery-title"><h2 id={titleId}>{t('longreadCanvas.gallery')}</h2><button className="ds-button ds-button--text ds-button--icon" type="button" aria-label={t('longread.close')} onClick={() => { setQuery(''); onClose(); }}>×</button></div>
-        <Tabs label={t('longreadCanvas.galleryTabs')} idPrefix="lr-gallery" value={tab} onChange={(key) => setTab(key as 'blocks' | 'templates')} tabs={[{ key: 'blocks', label: t('longreadCanvas.tabBlocks') }, { key: 'templates', label: t('longreadCanvas.tabTemplates') }]} />
+        <Tabs label={t('longreadCanvas.galleryTabs')} idPrefix="lr-gallery" value={tab} onChange={(key) => setTab(key as 'blocks' | 'templates' | 'saved')} tabs={[{ key: 'blocks', label: t('longreadCanvas.tabBlocks') }, { key: 'templates', label: t('longreadCanvas.tabTemplates') }, ...(longreadId ? [{ key: 'saved', label: t('longreadSaved.tab') }] : [])]} />
         <input ref={input} hidden={tab !== 'blocks'} type="search" value={query} aria-label={t('longreadCanvas.search')} placeholder={t('longreadCanvas.search')} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => {
           if (event.key === 'Enter' && visible.length === 1 && visible[0]!.entries.length === 1) {
             event.preventDefault();
@@ -146,6 +147,7 @@ export function BlockGallery({ open, onClose, onInsert, onInsertTemplate, templa
           <span className="lr-gallery-name" aria-hidden="true">{t(`longreadTheme.templates.names.${id}`)}</span>
         </button>
       </li>)}</ul></>}
+      {tab === 'saved' && longreadId && <SavedBlocksTab longreadId={longreadId} room={templateRoom} onInsert={onInsert} />}
       {tab === 'blocks' && !query.trim() && recent.length > 0 && <><h3>{t('longreadCanvas.recent')}</h3><GalleryCards entries={recent} onPick={pick} t={t} /></>}
       {tab === 'blocks' && visible.map(({ group, entries }) => <section key={group}><h3>{t(`longreadCanvas.groups.${group}`)}</h3><GalleryCards entries={entries} onPick={pick} t={t} /></section>)}
       {tab === 'blocks' && !visible.length && <p role="status">{t('longreadCanvas.noMatches')}</p>}

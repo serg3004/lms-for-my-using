@@ -1,4 +1,27 @@
 {
+  "longreadSaved": {
+    "tab": "My blocks",
+    "help": "Blocks and sections kept through the block menu “Save to my blocks” appear here. All authors of the organization see them.",
+    "empty": "No saved blocks yet.",
+    "insert": "Insert",
+    "insertNamed": "Insert “{{name}}”",
+    "delete": "Delete",
+    "deleteNamed": "Delete “{{name}}”",
+    "working": "Please wait…",
+    "loadFailed": "The list could not be loaded.",
+    "insertFailed": "The block could not be inserted. Check the connection and try again.",
+    "deleteFailed": "The block could not be deleted.",
+    "save": "Save to my blocks",
+    "name": "Name",
+    "confirm": "Save",
+    "saved": "The block is saved. It is on the “My blocks” tab of the add window.",
+    "errors": {
+      "test": "A block with a test cannot be saved: the test belongs to this longread.",
+      "file": "A file of this block is still being checked. Wait and try again.",
+      "limit": "There are already 200 saved blocks. Delete the ones you do not need.",
+      "other": "The block could not be saved."
+    }
+  },
   "longreadComments": {
     "title": "Discussion",
     "menu": "Discussion (open: {{count}})",

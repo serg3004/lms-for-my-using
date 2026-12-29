@@ -1254,3 +1254,7 @@ Apply `20261231100600_longread_reactions` before deploying the API. It creates t
 ### 20261231100700_longread_block_comments (stage 28.11)
 
 Apply `20261231100700_longread_block_comments` before deploying the API. It creates the empty table `longread_block_comments` (colleagues' comments on blocks of a longread draft, removed with the longread, the organization or the author's account); no existing row is touched. On application rollback keep the table: the previous API ignores it.
+
+### 20261231100800_longread_saved_blocks (stage 28.11)
+
+Apply `20261231100800_longread_saved_blocks` before deploying the API. It creates the empty table `longread_saved_blocks`; no existing row is touched. Copies of the files of saved blocks are stored under the `saved-blocks/` prefix of the same bucket: include it in storage backups. On application rollback keep the table and the objects.

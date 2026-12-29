@@ -118,8 +118,8 @@ export function readTemplateContent(stored: unknown): TemplateContent {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-/** A dialogue line names its speaker and a point of a 360° photo names the scene it leads to. */
-const ID_KEYS = new Set(['id', 'blockId', 'characterId', 'target']);
+/** A dialogue line names its speaker, a point of a 360° photo the scene it leads to and a scenario answer its next step. */
+const ID_KEYS = new Set(['id', 'blockId', 'characterId', 'target', 'next']);
 /** Every `id` inside block content (nested blocks, tabs, columns) is replaced, so two longreads made from one template share no id; what points at an id follows it. */
 export function withFreshIds<T>(value: T, make: () => string): T {
   const map = new Map<string, string>();

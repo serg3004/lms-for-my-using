@@ -418,6 +418,10 @@ No role is added or removed.
 
 `GET`, `POST /longreads/:id/comments` and `PUT`, `DELETE /longreads/:id/comments/:commentId` are author routes (`longread.edit`): the roles and the object rights that open the draft, then the authoring check of the longread. Only the author of a comment or an administrator may delete it. Readers never receive comments. No role is added or removed.
 
+### Saved longread blocks (stage 28.11)
+
+`GET /longread-saved-blocks`, `DELETE /longread-saved-blocks/:savedId`, `POST /longreads/:id/saved-blocks` and `POST /longreads/:id/saved-blocks/:savedId` are author routes (`longread.edit`). The list is shared by the authors of the organization; keeping and inserting also need editing rights on the named longread. Only the author of a saved block or an administrator may delete it. No role is added or removed.
+
 ### Longread picture library and picture bytes (stage 28.11)
 
 `GET …/files?kind=image&scope=library` and `GET …/files/:fileId/content` (both the `longreads/:id` and the `lessons/:id/longread` forms)

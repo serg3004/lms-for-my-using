@@ -1,4 +1,27 @@
 {
+  "longreadSaved": {
+    "tab": "我的区块",
+    "help": "通过区块菜单“保存到我的区块”保存的区块和章节会出现在这里，组织内所有作者都能看到。",
+    "empty": "还没有保存的区块。",
+    "insert": "插入",
+    "insertNamed": "插入“{{name}}”",
+    "delete": "删除",
+    "deleteNamed": "删除“{{name}}”",
+    "working": "请稍候…",
+    "loadFailed": "无法加载列表。",
+    "insertFailed": "无法插入区块。请检查网络后重试。",
+    "deleteFailed": "无法删除区块。",
+    "save": "保存到我的区块",
+    "name": "名称",
+    "confirm": "保存",
+    "saved": "区块已保存，可在添加窗口的“我的区块”标签中找到。",
+    "errors": {
+      "test": "含测验的区块无法保存：测验属于本长文。",
+      "file": "该区块的文件仍在检查中，请稍后重试。",
+      "limit": "已保存 200 个区块，请删除不需要的。",
+      "other": "无法保存区块。"
+    }
+  },
   "longreadComments": {
     "title": "讨论",
     "menu": "讨论（未解决：{{count}}）",

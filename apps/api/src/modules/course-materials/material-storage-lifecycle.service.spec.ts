@@ -19,6 +19,8 @@ describe('MaterialStorageLifecycleService', () => {
             { key: 'organizations/org/materials/live/file', lastModified: oldDate },
             { key: 'organizations/org/materials/orphan/file', lastModified: oldDate },
             { key: 'organizations/org/materials/new/file', lastModified: now },
+            { key: 'organizations/org/checklist-covers/c/file', lastModified: oldDate },
+            { key: 'organizations/org/users/u/photo/full', lastModified: oldDate },
           ],
     );
     const prisma = {
