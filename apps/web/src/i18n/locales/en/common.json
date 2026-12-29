@@ -1,4 +1,31 @@
 {
+  "longreadScenario": {
+    "title": "Scenario title",
+    "hint": "The scenario starts with the first step. For each answer say what happens next.",
+    "speaker": "Who speaks",
+    "situation": "Situation or line",
+    "picture": "Picture (optional)",
+    "choice": "Answer {{number}}",
+    "label": "Answer text",
+    "feedback": "What happens after this answer",
+    "outcome": "How good is the answer",
+    "then": "Next",
+    "end": "End of the scenario",
+    "addChoice": "Add an answer",
+    "removeChoice": "Remove the answer",
+    "addStep": "Add a step",
+    "step": "Step {{number}}",
+    "answer": "Your answer",
+    "you": "You",
+    "next": "Next",
+    "again": "Start over",
+    "score": "Right decisions: {{good}} of {{total}}.",
+    "outcomes": {
+      "neutral": "Not rated",
+      "good": "Good decision",
+      "bad": "Mistake"
+    }
+  },
   "longreadCrop": {
     "open": "Crop and rotate",
     "title": "Crop and rotate",
@@ -6900,6 +6927,7 @@
       "invalid": "Check chapter names, reader settings and content size. Changes have not been sent yet."
     },
     "types": {
+      "scenario": "Choice scenario",
       "artwork": "Illustration",
       "chart": "Chart",
       "diagram": "Diagram",
@@ -7736,6 +7764,13 @@
     "lineText": "Line text",
     "addLine": "Add line",
     "new": {
+      "scenarioClient": "Client",
+      "scenarioAsk": "Hello. I was promised delivery yesterday and the order is still not here.",
+      "scenarioGood": "Apologise and check the order",
+      "scenarioGoodWhy": "The client feels heard and waits calmly.",
+      "scenarioBad": "Say it is not your area",
+      "scenarioBadWhy": "The client is annoyed and asks for a manager.",
+      "scenarioThanks": "Thank you for sorting it out.",
       "chartLabel": "Value {{number}}",
       "cardTitle": "Card {{number}}",
       "sceneTitle": "Place {{number}}",

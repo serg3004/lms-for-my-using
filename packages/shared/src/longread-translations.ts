@@ -33,6 +33,7 @@ const specificLimits: Record<string, number> = {
   'beforeafter/label': 40, 'gallery/caption': 300, 'image/text': 100, 'reaction/question': 300,
   'chart/title': 150, 'chart/label': 60, 'chart/unit': 20, 'diagram/title': 80, 'diagram/text': 300, 'iconcards/title': 100, 'iconcards/text': 400,
   'panorama/title': 80, 'panorama/label': 60, 'panorama/text': 600,
+  'scenario/title': 150, 'scenario/speaker': 40, 'scenario/text': 1000, 'scenario/label': 200, 'scenario/feedback': 600,
 };
 /** A field of this name holds text; «question» only where a block type names its limit. */
 const translatable = (type: string, name: string) => textFields.has(name) || `${type}/${name}` in specificLimits;

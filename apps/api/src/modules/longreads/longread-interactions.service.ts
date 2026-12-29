@@ -26,7 +26,7 @@ const eventTypes: Record<string, string[]> = {
   clicked: ['accordion', 'tabs', 'exercise', 'gallery', 'beforeafter', 'linkpreview', 'video', 'embed', 'audio'],
   flipped: ['flashcards'],
   marker: ['markedimage'],
-  step: ['stepsimage', 'continue', 'dialogue', 'image'],
+  step: ['stepsimage', 'continue', 'dialogue', 'image', 'scenario'],
   animation: ['animation', 'image', 'character'],
 };
 const interactiveTypes = new Set(Object.values(eventTypes).flat());
