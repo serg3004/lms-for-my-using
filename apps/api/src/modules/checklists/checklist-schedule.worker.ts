@@ -3,7 +3,7 @@ import { Injectable, OnModuleInit } from '@nestjs/common';
 import { BackgroundJobsService } from '../background-jobs/public.js';
 import { ChecklistSchedulesService } from './checklist-schedules.service.js';
 
-export const CHECKLIST_SCHEDULE_JOB = 'checklists.run-schedules';
+const CHECKLIST_SCHEDULE_JOB = 'checklists.run-schedules';
 
 @Injectable()
 export class ChecklistScheduleWorker implements OnModuleInit {

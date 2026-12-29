@@ -6386,6 +6386,36 @@
     "submittedBy": "提交人：{{label}}（链接或二维码）"
   },
   "checklists": {
+    "schedule": {
+      "title": "按计划重复",
+      "hint": "检查会在选定日期自动分配给选定人员。单独立即保存，与表格设置无关。",
+      "loadError": "无法加载计划。",
+      "saveError": "无法保存计划。",
+      "draft": "表格发布后计划才会生效。",
+      "save": "保存计划",
+      "saved": "计划已保存。",
+      "next": "下次分配：{{date}} {{time}}",
+      "last": "上次（{{date}}）分配：{{count}}",
+      "failed": "上次分配未成功。请确认表格已发布、人员和小组仍然存在，然后重新保存计划。",
+      "days": "星期",
+      "everyDay": "每天",
+      "workdays": "工作日",
+      "frequency": "频率",
+      "weekly": "按星期",
+      "monthly": "每月一次",
+      "monthDay": "每月几号",
+      "time": "时间（{{zone}}）",
+      "dueHours": "完成时限（小时）",
+      "who": "分配给谁",
+      "search": "查找员工",
+      "addPerson": "添加员工",
+      "addGroup": "添加小组",
+      "addTeam": "添加我的团队",
+      "myTeam": "我的团队",
+      "choose": "请选择",
+      "remove": "移除：{{name}}",
+      "unknown": "已删除的成员"
+    },
     "tasks": {
       "settings": {
         "on": "为未通过的项目创建任务",

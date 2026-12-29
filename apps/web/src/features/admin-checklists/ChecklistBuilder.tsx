@@ -63,7 +63,7 @@ import { ChecklistModuleSettingsBlock } from './ChecklistModuleSettings.js';
 import { ChecklistPreviewDialog } from './ChecklistPreviewDialog.js';
 import { ChecklistSettingsForm } from './ChecklistSettingsForm.js';
 import { ChecklistBuilderTabs, builderTabFromHash, type BuilderTab } from './ChecklistBuilderTabs.js';
-import { ItemDetailsDialog, noteAnswerOptions, type NoteAnswerOption } from './ItemDetailsDialog.js'; import { TaskSettings } from '../checklist-tasks/TaskSettings.js'; import { taskForm } from '../checklist-tasks/taskForm.js';
+import { ItemDetailsDialog, noteAnswerOptions, type NoteAnswerOption } from './ItemDetailsDialog.js'; import { ScheduleCard } from '../checklist-schedule/ScheduleCard.js'; import { TaskSettings } from '../checklist-tasks/TaskSettings.js'; import { taskForm } from '../checklist-tasks/taskForm.js';
 import { ScaleManagerDialog } from './ScaleManagerDialog.js';
 import {
   applyContextFieldPatch,
@@ -1091,7 +1091,7 @@ export function ChecklistBuilder({
                 status={checklist.status}
                 title={checklist.title}
               />
-            )}
+            )}<ScheduleCard checklistId={checklist.id} status={checklist.status} roles={currentUser?.roles} />
                       <details>
               <summary>{t('admin.checklists.advancedTitle', 'Additional settings')}</summary>
                       <ChecklistCheckboxOption

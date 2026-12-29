@@ -6386,6 +6386,36 @@
     "submittedBy": "Submitted by {{label}} (link or QR)"
   },
   "checklists": {
+    "schedule": {
+      "title": "Repeat on a schedule",
+      "hint": "The check assigns itself to the chosen people on the chosen days. It is saved at once, apart from the settings of the sheet.",
+      "loadError": "Could not load the schedule.",
+      "saveError": "Could not save the schedule.",
+      "draft": "The schedule starts working once the sheet is published.",
+      "save": "Save the schedule",
+      "saved": "The schedule is saved.",
+      "next": "Next assignment: {{date}} at {{time}}",
+      "last": "Last time ({{date}}) assigned: {{count}}",
+      "failed": "The last assignment did not go through. Check that the sheet is published and the people and groups are still there, then save the schedule again.",
+      "days": "Days of the week",
+      "everyDay": "Every day",
+      "workdays": "Weekdays",
+      "frequency": "How often",
+      "weekly": "On days of the week",
+      "monthly": "Once a month",
+      "monthDay": "Day of the month",
+      "time": "Time ({{zone}})",
+      "dueHours": "Hours to complete",
+      "who": "Who to assign",
+      "search": "Find an employee",
+      "addPerson": "Add an employee",
+      "addGroup": "Add a group",
+      "addTeam": "Add my team",
+      "myTeam": "My team",
+      "choose": "Choose",
+      "remove": "Remove: {{name}}",
+      "unknown": "Removed participant"
+    },
     "tasks": {
       "settings": {
         "on": "Create a task for a failed criterion",
