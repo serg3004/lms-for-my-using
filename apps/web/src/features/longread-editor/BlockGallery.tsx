@@ -9,6 +9,7 @@ import { templateBlocks } from '../longread-theme/templateBlocks.js';
 import { LongreadContent } from '../longread-reader/LongreadContent.js';
 import { type AddableBlockType, type EditorBlock, newBlock } from './model.js';
 import type { TFunction } from 'i18next';
+import { SavedBlocksTab } from '../longread-saved/SavedBlocksTab.js';
 
 const groups = {
   text: ['paragraph', 'heading', 'divider', 'code'],
@@ -17,7 +18,7 @@ const groups = {
   media: ['image', 'character', 'animation', 'gallery', 'beforeafter', 'imagetext', 'markedimage', 'audio', 'video', 'embed', 'attachments', 'linkpreview'],
   layout: ['section', 'columns', 'table'],
   graphics: ['chart', 'diagram', 'iconcards', 'panorama', 'artwork'],
-  interactive: ['tabs', 'accordion', 'timeline', 'flashcards', 'counters', 'stepsimage', 'dialogue', 'reaction', 'exercise', 'continue'],
+  interactive: ['tabs', 'accordion', 'timeline', 'flashcards', 'counters', 'stepsimage', 'dialogue', 'scenario', 'reaction', 'exercise', 'continue'],
 } satisfies Record<string, AddableBlockType[]>;
 const recentKey = 'longread-blocks-recent';
 const types: string[] = Object.values(groups).flat();
@@ -67,6 +68,7 @@ const ICONS: Record<AddableBlockType, string> = {
   artwork: 'M4 5h16v14H4zM8.5 9.5a1.5 1.5 0 100 .01M4 17l5-5 4 4 3-3 4 4',
   stepsimage: 'M4 6h16M4 12h10M4 18h16M18 10l2 2-2 2',
   dialogue: 'M4 5h12v9H9l-4 3v-3H4zM20 9v8h-1v3l-4-3h-5',
+  scenario: 'M12 3v6M12 9L6 15M12 9l6 6M6 15v5M18 15v5M9 3h6',
   exercise: 'M12 17h.01M9.5 9a2.5 2.5 0 115 0c0 1.5-2.5 2-2.5 4M12 3a9 9 0 100 18 9 9 0 000-18z',
   continue: 'M5 12h14M13 6l6 6-6 6',
 };
@@ -111,10 +113,10 @@ function GalleryCard({ type, onPick, t }: { type: AddableBlockType; onPick: (typ
   </li>;
 }
 
-export function BlockGallery({ open, onClose, onInsert, onInsertTemplate, templateRoom, tab: startTab = 'blocks' }: { tab?: 'blocks' | 'templates'; open: boolean; onClose: () => void; onInsert: (block: EditorBlock) => void; onInsertTemplate: (blocks: EditorBlock[]) => void; templateRoom: number }) {
+export function BlockGallery({ open, onClose, onInsert, onInsertTemplate, templateRoom, tab: startTab = 'blocks', longreadId }: { longreadId?: string | null; tab?: 'blocks' | 'templates'; open: boolean; onClose: () => void; onInsert: (block: EditorBlock) => void; onInsertTemplate: (blocks: EditorBlock[]) => void; templateRoom: number }) {
   const { t, i18n } = useTranslation();
   const input = useRef<HTMLInputElement>(null), titleId = useId();
-  const [query, setQuery] = useState(''), [recent, setRecent] = useState(getRecent), [tab, setTab] = useState<'blocks' | 'templates'>('blocks');
+  const [query, setQuery] = useState(''), [recent, setRecent] = useState(getRecent), [tab, setTab] = useState<'blocks' | 'templates' | 'saved'>('blocks');
   // The window opens on the tab it was asked for; inside it the person switches freely.
   useEffect(() => { if (open) setTab(startTab); }, [open, startTab]);
   const matches = (type: AddableBlockType) => t(`longread.types.${type}`).toLocaleLowerCase(i18n.resolvedLanguage).includes(query.trim().toLocaleLowerCase(i18n.resolvedLanguage));
@@ -130,7 +132,7 @@ export function BlockGallery({ open, onClose, onInsert, onInsertTemplate, templa
     {open && <>
       <header className="lr-gallery-header">
         <div className="lr-gallery-title"><h2 id={titleId}>{t('longreadCanvas.gallery')}</h2><button className="ds-button ds-button--text ds-button--icon" type="button" aria-label={t('longread.close')} onClick={() => { setQuery(''); onClose(); }}>×</button></div>
-        <Tabs label={t('longreadCanvas.galleryTabs')} idPrefix="lr-gallery" value={tab} onChange={(key) => setTab(key as 'blocks' | 'templates')} tabs={[{ key: 'blocks', label: t('longreadCanvas.tabBlocks') }, { key: 'templates', label: t('longreadCanvas.tabTemplates') }]} />
+        <Tabs label={t('longreadCanvas.galleryTabs')} idPrefix="lr-gallery" value={tab} onChange={(key) => setTab(key as 'blocks' | 'templates' | 'saved')} tabs={[{ key: 'blocks', label: t('longreadCanvas.tabBlocks') }, { key: 'templates', label: t('longreadCanvas.tabTemplates') }, ...(longreadId ? [{ key: 'saved', label: t('longreadSaved.tab') }] : [])]} />
         <input ref={input} hidden={tab !== 'blocks'} type="search" value={query} aria-label={t('longreadCanvas.search')} placeholder={t('longreadCanvas.search')} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => {
           if (event.key === 'Enter' && visible.length === 1 && visible[0]!.entries.length === 1) {
             event.preventDefault();
@@ -145,6 +147,7 @@ export function BlockGallery({ open, onClose, onInsert, onInsertTemplate, templa
           <span className="lr-gallery-name" aria-hidden="true">{t(`longreadTheme.templates.names.${id}`)}</span>
         </button>
       </li>)}</ul></>}
+      {tab === 'saved' && longreadId && <SavedBlocksTab longreadId={longreadId} room={templateRoom} onInsert={onInsert} />}
       {tab === 'blocks' && !query.trim() && recent.length > 0 && <><h3>{t('longreadCanvas.recent')}</h3><GalleryCards entries={recent} onPick={pick} t={t} /></>}
       {tab === 'blocks' && visible.map(({ group, entries }) => <section key={group}><h3>{t(`longreadCanvas.groups.${group}`)}</h3><GalleryCards entries={entries} onPick={pick} t={t} /></section>)}
       {tab === 'blocks' && !visible.length && <p role="status">{t('longreadCanvas.noMatches')}</p>}

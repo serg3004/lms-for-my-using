@@ -88,6 +88,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `LongreadAssignmentRule` |
 | `LongreadAssignmentRuleRun` |
 | `LongreadBlock` |
+| `LongreadBlockComment` |
 | `LongreadChapter` |
 | `LongreadChapterFeedback` |
 | `LongreadDocument` |
@@ -101,6 +102,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `LongreadReaderMark` |
 | `LongreadReading` |
 | `LongreadRevision` |
+| `LongreadSavedBlock` |
 | `LongreadTemplate` |
 | `ManagerGroup` |
 | `MaterialFileDeletionAudit` |

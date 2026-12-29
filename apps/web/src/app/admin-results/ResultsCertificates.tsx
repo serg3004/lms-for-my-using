@@ -27,7 +27,7 @@ function Row({ item, data, onOpen, onCopy, onRevoke }: RowProps) {
     <tr>
       <td><b>{certificateNumber(item)}</b></td>
       <td><ResultPerson userId={item.userId} users={data.users} /></td>
-      <td className="rs-wide">{item.course?.title ?? findCourseTitle(data.courses, item.courseId)}</td>
+      <td className="rs-wide">{item.course?.title ?? findCourseTitle(data.courses, item.courseId ?? '')}</td>
       <td>{formatShortDate(item.issuedAt, i18n.language)}</td>
       <td><span className={`as-badge as-badge--${standing === 'valid' ? 'done' : standing === 'soon' ? 'progress' : 'overdue'}`}>{t(`learn.certs.standing.${standing}`)}</span></td>
       <td className="lr-end">

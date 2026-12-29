@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import { certificateTitle } from '../../common/longread-certificate.js';
 import { currentTime } from '../../common/clock.js';
 import { expectedAssignee } from '../../common/expected-assignee.js';
 import { isBrevoConfigured } from '../../common/mail/brevo.js';
@@ -89,7 +90,7 @@ export class AdminHomeService {
       this.prisma.assignment.findMany({ where: { ...live, status: { not: 'cancelled' }, createdAt: { gte: from, lte: to } }, select: { createdAt: true }, take: 20_000 }),
       this.prisma.assignment.findMany({ where: { ...live, status: 'assigned', dueAt: { lt: now }, AND: [expectedAssignee] }, select: { id: true }, orderBy: [{ dueAt: 'asc' }, { id: 'asc' }], take: REMINDER_LIMIT }),
       this.prisma.user.findMany({ where: live, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], take: 6, select: { id: true, firstName: true, lastName: true, email: true, createdAt: true } }),
-      this.prisma.certificate.findMany({ where: { ...live, status: 'issued' }, orderBy: [{ issuedAt: 'desc' }, { id: 'asc' }], take: 6, select: { id: true, issuedAt: true, user: { select: { firstName: true, lastName: true, email: true } }, course: { select: { title: true } } } }),
+      this.prisma.certificate.findMany({ where: { ...live, status: 'issued' }, orderBy: [{ issuedAt: 'desc' }, { id: 'asc' }], take: 6, select: { id: true, issuedAt: true, user: { select: { firstName: true, lastName: true, email: true } }, course: { select: { title: true } }, longread: { select: { title: true } } } }),
       this.prisma.assignment.findMany({ where: { ...live, status: { not: 'cancelled' } }, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], take: 6, select: { id: true, createdAt: true, user: { select: { firstName: true, lastName: true, email: true } }, course: { select: { title: true } } } }),
       this.workplaces.outOfZoneCount(organizationId, 30),
     ]);
@@ -131,7 +132,7 @@ export class AdminHomeService {
 
     const activity = [
       ...recentUsers.map((user) => ({ type: 'user_added' as const, group: 'people' as const, id: user.id, date: user.createdAt, name: personName(user), course: null as string | null })),
-      ...recentCertificates.map((item) => ({ type: 'certificate_issued' as const, group: 'certificates' as const, id: item.id, date: item.issuedAt, name: personName(item.user ?? undefined), course: item.course.title })),
+      ...recentCertificates.map((item) => ({ type: 'certificate_issued' as const, group: 'certificates' as const, id: item.id, date: item.issuedAt, name: personName(item.user ?? undefined), course: certificateTitle(item) })),
       ...recentAssignments.map((item) => ({ type: 'assignment_created' as const, group: 'learning' as const, id: item.id, date: item.createdAt, name: personName(item.user ?? undefined), course: item.course.title })),
       ...rows.filter((row) => row.status === 'completed' && row.completedAt).sort((a, b) => b.completedAt!.getTime() - a.completedAt!.getTime()).slice(0, 6)
         .map((row) => ({ type: 'course_completed' as const, group: 'learning' as const, id: `${row.courseId}:${row.userId}`, date: row.completedAt!, name: personName(data.users.get(row.userId)), course: titles.get(row.courseId) ?? '' })),

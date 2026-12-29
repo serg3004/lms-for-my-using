@@ -31,7 +31,7 @@ function exportTab(tab: TabKey, data: ResultsData, filters: AttemptFilters, t: T
   if (tab === 'courses') return downloadResultsCsv(data, t);
   if (tab !== 'certificates') return downloadAssessmentResultsCsv(filterAttempts(data, tab === 'attempts' ? filters : NO_ATTEMPT_FILTERS), data.users, t);
   const header = [t('admin.resultsView.certs.number', 'Number'), t('admin.results.col.learner', 'Learner'), t('admin.results.col.course', 'Course'), t('admin.results.col.issuedAt', 'Issued')];
-  const rows = data.certificates.map((item) => [certificateNumber(item), findUserLabel(data.users, item.userId), item.course?.title ?? findCourseTitle(data.courses, item.courseId), formatNullableDate(item.issuedAt, '—')]);
+  const rows = data.certificates.map((item) => [certificateNumber(item), findUserLabel(data.users, item.userId), item.course?.title ?? findCourseTitle(data.courses, item.courseId ?? ''), formatNullableDate(item.issuedAt, '—')]);
   downloadCsvFile(`certificates-${new Date().toISOString().slice(0, 10)}.csv`, toCsv([header, ...rows]));
 }
 

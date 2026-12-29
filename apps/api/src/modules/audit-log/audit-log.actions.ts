@@ -104,7 +104,7 @@ export type AuditLogAction =
   | 'longread.detached' | 'longread.deleted' | 'longread.template_saved' | 'longread.template_deleted'
   | 'longread.progress_reset'
   | 'longread.updated'
-  | 'longread.published'
+  | 'longread.published' | 'longread.publish_scheduled'
   | 'longread.unpublished'
   | 'longread.version_restored'
   | 'organization.features_updated'

@@ -313,7 +313,7 @@ export class CourseAnalyticsService {
 
     const rows = buildCourseUserRows({ now: currentTime(), assignments: limited, lessons, progress,
       assessments: assessments.flatMap(({ assessmentId, courseId }) => courseId ? [{ id: assessmentId, courseId }] : []),
-      attempts, certificates });
+      attempts, certificates: certificates.flatMap(({ courseId, ...certificate }) => courseId ? [{ ...certificate, courseId }] : []) });
     const archived = settleRows(rows, userRows);
     const field = presentation ? { label: presentation.label, values: await presentation.values(userIds) } : undefined;
     return { courses, rows, users, archived, truncated, field };

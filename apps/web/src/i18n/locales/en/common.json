@@ -1,4 +1,127 @@
 {
+  "longreadCertificate": {
+    "label": "Certificate for completion",
+    "none": "Do not issue",
+    "unlimited": "Issue, never expires",
+    "help": "Given to people who finish the longread on its own, not inside a course. Takes effect after publishing.",
+    "presentedTo": "This confirms that the material has been successfully studied",
+    "subject": "Longread",
+    "passed": "has successfully studied the material",
+    "reopened": "The material is open for a repeat pass",
+    "alreadyOpen": "The material is not finished yet and is already open",
+    "months_one": "Valid for {{count}} month",
+    "months_few": "Valid for {{count}} months",
+    "months_many": "Valid for {{count}} months",
+    "months_other": "Valid for {{count}} months"
+  },
+  "longreadSchedule": {
+    "title": "Publish later",
+    "when": "Date and time",
+    "plan": "Plan",
+    "planned": "Publishing is planned for {{date}}. The draft will be published as it is at that moment.",
+    "cancel": "Cancel the plan",
+    "failed": "The plan could not be changed. Check the connection and try again.",
+    "past": "Choose a time in the future, within a year.",
+    "blocked": "The draft cannot be published right now. Fix the remarks above before the planned time."
+  },
+  "longreadSaved": {
+    "tab": "My blocks",
+    "help": "Blocks and sections kept through the block menu “Save to my blocks” appear here. All authors of the organization see them.",
+    "empty": "No saved blocks yet.",
+    "insert": "Insert",
+    "insertNamed": "Insert “{{name}}”",
+    "delete": "Delete",
+    "deleteNamed": "Delete “{{name}}”",
+    "working": "Please wait…",
+    "loadFailed": "The list could not be loaded.",
+    "insertFailed": "The block could not be inserted. Check the connection and try again.",
+    "deleteFailed": "The block could not be deleted.",
+    "save": "Save to my blocks",
+    "name": "Name",
+    "confirm": "Save",
+    "saved": "The block is saved. It is on the “My blocks” tab of the add window.",
+    "errors": {
+      "test": "A block with a test cannot be saved: the test belongs to this longread.",
+      "file": "A file of this block is still being checked. Wait and try again.",
+      "limit": "There are already 200 saved blocks. Delete the ones you do not need.",
+      "other": "The block could not be saved."
+    }
+  },
+  "longreadComments": {
+    "title": "Discussion",
+    "menu": "Discussion (open: {{count}})",
+    "block": "Comments on the block",
+    "openAt": "Open comments: {{count}}",
+    "empty": "No comments yet. Be the first to write.",
+    "none": "No comments yet. To write one, open the menu of a block.",
+    "resolved": "resolved",
+    "resolve": "Mark as resolved",
+    "reopen": "Reopen",
+    "delete": "Delete",
+    "new": "New comment",
+    "placeholder": "What should be fixed…",
+    "add": "Add the comment",
+    "failed": "That did not work. Check the connection and try again.",
+    "removedBlock": "The block was removed"
+  },
+  "longreadGlossary": {
+    "title": "Glossary: {{count}}",
+    "hint": "The reader presses a word in the text and sees what it means. List other forms of the word through commas.",
+    "term": "Term",
+    "definition": "Explanation",
+    "remove": "Remove the term",
+    "add": "Add a term",
+    "close": "Got it"
+  },
+  "longreadVideoQuestions": {
+    "title": "Questions in the video: {{count}}",
+    "hint": "The video stops at the given second and asks the question.",
+    "number": "Video question {{number}}",
+    "minute": "Minute",
+    "second": "Second",
+    "fromPlayer": "Take the time from the player",
+    "question": "Question",
+    "answer": "Answer {{number}}",
+    "correct": "Correct",
+    "removeAnswer": "Remove the answer",
+    "addAnswer": "Add an answer",
+    "explanation": "Explanation after the answer (optional)",
+    "remove": "Remove the question",
+    "add": "Add a question to the video",
+    "newQuestion": "Question {{number}}",
+    "newAnswer": "Answer {{number}}",
+    "right": "Correct",
+    "wrong": "Not quite.",
+    "answerIs": "The right answer: {{answer}}",
+    "continue": "Keep watching"
+  },
+  "longreadScenario": {
+    "title": "Scenario title",
+    "hint": "The scenario starts with the first step. For each answer say what happens next.",
+    "speaker": "Who speaks",
+    "situation": "Situation or line",
+    "picture": "Picture (optional)",
+    "choice": "Answer {{number}}",
+    "label": "Answer text",
+    "feedback": "What happens after this answer",
+    "outcome": "How good is the answer",
+    "then": "Next",
+    "end": "End of the scenario",
+    "addChoice": "Add an answer",
+    "removeChoice": "Remove the answer",
+    "addStep": "Add a step",
+    "step": "Step {{number}}",
+    "answer": "Your answer",
+    "you": "You",
+    "next": "Next",
+    "again": "Start over",
+    "score": "Right decisions: {{good}} of {{total}}.",
+    "outcomes": {
+      "neutral": "Not rated",
+      "good": "Good decision",
+      "bad": "Mistake"
+    }
+  },
   "longreadCrop": {
     "open": "Crop and rotate",
     "title": "Crop and rotate",
@@ -5972,6 +6095,14 @@
     "markAllRead": "Mark all as read",
     "loadError": "Unable to load notifications.",
     "types": {
+      "longread_schedule_failed": {
+        "title": "The longread was not published on time",
+        "message": "The longread “{{longreadTitle}}” was not published at the planned time. Open it to see what is in the way."
+      },
+      "longread_schedule_published": {
+        "title": "Longread published as planned",
+        "message": "The longread “{{longreadTitle}}” was published at the planned time."
+      },
       "lesson_question": {
         "title": "Question about a lesson",
         "message": "{{learnerName}}: a question about the lesson “{{lessonTitle}}” of the course “{{courseTitle}}”."
@@ -5998,7 +6129,7 @@
       },
       "certificate_expiring": {
         "title": "Certificate is about to expire",
-        "message": "The certificate for the course \"{{courseTitle}}\" is valid for less than 30 more days. Take the course again."
+        "message": "The certificate \"{{courseTitle}}\" is valid for less than 30 more days. Take the training again."
       },
       "longread_feedback_question": {
         "title": "Question about a longread",
@@ -6900,6 +7031,7 @@
       "invalid": "Check chapter names, reader settings and content size. Changes have not been sent yet."
     },
     "types": {
+      "scenario": "Choice scenario",
       "artwork": "Illustration",
       "chart": "Chart",
       "diagram": "Diagram",
@@ -7736,6 +7868,13 @@
     "lineText": "Line text",
     "addLine": "Add line",
     "new": {
+      "scenarioClient": "Client",
+      "scenarioAsk": "Hello. I was promised delivery yesterday and the order is still not here.",
+      "scenarioGood": "Apologise and check the order",
+      "scenarioGoodWhy": "The client feels heard and waits calmly.",
+      "scenarioBad": "Say it is not your area",
+      "scenarioBadWhy": "The client is annoyed and asks for a manager.",
+      "scenarioThanks": "Thank you for sorting it out.",
       "chartLabel": "Value {{number}}",
       "cardTitle": "Card {{number}}",
       "sceneTitle": "Place {{number}}",

@@ -387,28 +387,21 @@ export class UploadService {
     return uploads;
   }
 
-  /** PR 355 follow-up: a copied checklist gets its own object, so replacing or removing one cover never touches the other. */
-  async copyChecklistCover(sourceKey: string, organizationId: string, checklistId: string): Promise<string> {
+  /** A server-side copy of one stored object under a new key, so removing either never touches the other. */
+  async copyObject(sourceKey: string, key: string): Promise<string> {
     const { s3, bucket } = this.requireStorage();
-    const key = `organizations/${organizationId}/checklist-covers/${checklistId}/${randomUUID()}`;
-    await s3.send(new CopyObjectCommand({
-      Bucket: bucket,
-      Key: key,
-      CopySource: `${bucket}/${encodeURIComponent(sourceKey).replace(/%2F/g, '/')}`,
-    }));
+    await s3.send(new CopyObjectCommand({ Bucket: bucket, Key: key, CopySource: `${bucket}/${encodeURIComponent(sourceKey).replace(/%2F/g, '/')}` }));
     return key;
   }
 
+  /** PR 355 follow-up: a copied checklist gets its own object, so replacing or removing one cover never touches the other. */
+  copyChecklistCover(sourceKey: string, organizationId: string, checklistId: string): Promise<string> {
+    return this.copyObject(sourceKey, `organizations/${organizationId}/checklist-covers/${checklistId}/${randomUUID()}`);
+  }
+
   /** PR 421: a copied checklist gets its own object for every extra picture. */
-  async copyChecklistSheetPhoto(sourceKey: string, organizationId: string, checklistId: string): Promise<string> {
-    const { s3, bucket } = this.requireStorage();
-    const key = `organizations/${organizationId}/checklist-photos/${checklistId}/${randomUUID()}`;
-    await s3.send(new CopyObjectCommand({
-      Bucket: bucket,
-      Key: key,
-      CopySource: `${bucket}/${encodeURIComponent(sourceKey).replace(/%2F/g, '/')}`,
-    }));
-    return key;
+  copyChecklistSheetPhoto(sourceKey: string, organizationId: string, checklistId: string): Promise<string> {
+    return this.copyObject(sourceKey, `organizations/${organizationId}/checklist-photos/${checklistId}/${randomUUID()}`);
   }
 
   private requireStorage(): { s3: S3Client; bucket: string } {

@@ -12,7 +12,8 @@ type PdfCertificate = {
   validUntil?: Date | null;
   assessmentResult?: unknown;
   organization?: { name: string };
-  course?: { title: string };
+  course?: { title: string } | null;
+  longreadId?: string | null;
   user?: { firstName: string; lastName: string; email: string; locale?: string | null };
 };
 
@@ -56,7 +57,7 @@ function headline(sheet: Sheet, certificate: PdfCertificate) {
   put(design.title || texts.title, { size: 30, color: '#172033', weight: 700, gap: 22 });
   put(design.lead || texts.lead, { size: 14, color: '#64748b', weight: 400, gap: 12 });
   put(learner, { size: 26, color: '#172033', weight: 700, gap: 16 });
-  put(design.action || texts.action, { size: 14, color: '#64748b', weight: 400, gap: 12 });
+  put(certificate.longreadId ? texts.longreadAction : design.action || texts.action, { size: 14, color: '#64748b', weight: 400, gap: 12 });
   put(certificate.course?.title ?? 'Course', { size: 21, color: accent, weight: 700, gap: 16 });
   const result = resultSchema.safeParse(certificate.assessmentResult);
   if (result.success) put(`${texts[result.data.policy]} · ${result.data.percentage}%`, { size: 12, color: '#475569', weight: 400, gap: 8 });

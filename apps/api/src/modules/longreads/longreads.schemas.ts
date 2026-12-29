@@ -84,6 +84,10 @@ export const longreadSettingsSchema = z.object({
   translations: longreadTranslationsSchema.optional(),
   languageVersions: z.partialRecord(z.enum(['ru', 'en', 'kk', 'zh']), languageVersionSchema).optional(),
   allowCopy: z.boolean().default(true),
+  /** Words explained on press. A row still being typed may be empty; readers see only finished ones. */
+  /** Stage 28.11: a certificate for reading the longread on its own; `months` of validity, 0 = unlimited. */
+  certificate: z.object({ months: z.number().int().min(0).max(120) }).strict().optional(),
+  glossary: z.array(z.object({ term: z.string().max(200), definition: z.string().max(500) }).strict()).max(100).optional(),
   allowPrint: z.boolean().default(false),
   slides: z.boolean().optional(),
   chapterTransition: z.enum(['none', 'fade']).optional(),

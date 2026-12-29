@@ -1,6 +1,7 @@
 import { localizeLongread, longreadLanguageSchema, longreadLanguages, type LongreadLanguage } from '@lms/shared/longread-translations';
 import { learningHistorySchema, type VersionLearning } from '@lms/shared/longread-progress';
 import { Prisma } from '@prisma/client';
+import { certifyReading } from '../../common/longread-certificate.js';
 import { raisedSnapshot } from '../../common/attempt-grants.js';
 import { completionState, completionView, chapterAccessible } from './longread-completion.js';
 import { captureExerciseQuestions, publicExerciseQuestion } from './longread-exercise-snapshot.js';
@@ -98,8 +99,7 @@ export class LongreadReaderService {
         ? await tx.longreadReading.findUniqueOrThrow({ where: { id: found.id }, include })
         : await tx.progress.findUniqueOrThrow({ where: { id: found.id }, include });
       if (!row.longreadRevision || row.longreadRevision.number !== snapshot.version) throw new ConflictException('Longread version changed');
-      const [clock] = await tx.$queryRaw<{ now: Date }[]>`SELECT clock_timestamp() AS now`;
-      const now = clock!.now;
+      const now = (await tx.$queryRaw<{ now: Date }[]>`SELECT clock_timestamp() AS now`)[0]!.now;
       const occurredAt = input.offline?.occurredAt;
       if (occurredAt !== undefined && occurredAt > now.getTime() + 60_000) throw new BadRequestException('Invalid offline reading time');
       const raw = row.longreadReadingState as { learning?: unknown; language?: LongreadLanguage; resetAt?: number } | null;
@@ -152,6 +152,7 @@ export class LongreadReaderService {
       };
       if (longreadId) await tx.longreadReading.update({ where: { id: row.id }, data });
       else await tx.progress.update({ where: { id: row.id }, data });
+      await certifyReading(tx, { actor, longreadId, completed: completion.completed, certificate: settings.certificate, state: raw });
       const feedbackEnabled = Boolean(longreadId ?? row.longreadRevision.document.longreadId);
       if (!translations || !requested) return { ...view, feedbackEnabled };
       // Localize the visible projection after the normal version, completion and access rules have run.

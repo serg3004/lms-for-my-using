@@ -15,7 +15,7 @@ function CertificateAnswer({ answer }: { answer: CertificateCheck }) {
   if (!answer.found) return <p role="status"><b>{t('certCheck.notFound')}</b></p>;
   const date = (value: string) => formatShortDate(value, i18n.language);
   const facts: [string, string][] = [
-    [t('certCheck.holder'), answer.holder], [t('certCheck.course'), answer.course], [t('certCheck.organization'), answer.organization],
+    [t('certCheck.holder'), answer.holder], [t(answer.longread ? 'longreadCertificate.subject' : 'certCheck.course'), answer.course], [t('certCheck.organization'), answer.organization],
     [t('certCheck.issuedAt'), date(answer.issuedAt)], [t('certCheck.validUntil'), answer.validUntil ? date(answer.validUntil) : t('certCheck.forever')],
     [t('certCheck.number'), answer.code],
   ];

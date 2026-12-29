@@ -19,7 +19,7 @@ import { ReadChapter } from './ReadChapter.js';
 import { sectionColorTokens } from './SectionBlock.js';
 import { chapterColumn, LongreadContent } from './LongreadContent.js';
 import { useReaderMarks } from './marks.js';
-import { ReaderMarksContext, ReaderMarksPanel, ReaderSearch } from './ReaderTools.js';
+import { GlossaryProvider, ReaderMarksContext, ReaderMarksPanel, ReaderSearch } from './ReaderTools.js';
 /** PR 588: the moving parts are a separate chunk, fetched only for longreads with animations turned on. */
 const MotionLayer = lazy(() => import('../longread-motion/MotionLayer.js'));
 const control: CSSProperties = { minHeight: 44, maxWidth: '100%' };
@@ -251,7 +251,7 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
       {canPrint && <button className="admin-btn admin-btn--secondary" style={control} type="button" disabled={busy} onClick={() => window.print()}>{t('longreadReader.printChapter')}</button>}
     </div>}
   </>;
-  return <MotionContext.Provider value={motion}><CompletionRuntime data={data} onUpdate={onUpdate} onPreviewAction={onPreviewAction} onCompleteOffline={onCompleteOffline}><MediaPlaybackProvider key={data.lessonId}><LongreadMediaContext.Provider value={{ lessonId: data.lessonId, version: data.version, offlineMedia }}><section ref={section} className={`longread-reader${look && !contrast ? ` ${look.className}` : look || easyFont ? ' lr-themed' : ''}`} dir={data.settings.direction} style={{ minWidth: 0, width: '100%', ...look?.style, ...readingStyles(reading.preferences), ...(contrast && { background: 'var(--color-background)', color: 'var(--color-text)' }) }} data-theme={contrast ? 'contrast' : undefined} aria-label={t('longreadReader.reader')}>
+  return <GlossaryProvider entries={data.settings.glossary}><MotionContext.Provider value={motion}><CompletionRuntime data={data} onUpdate={onUpdate} onPreviewAction={onPreviewAction} onCompleteOffline={onCompleteOffline}><MediaPlaybackProvider key={data.lessonId}><LongreadMediaContext.Provider value={{ lessonId: data.lessonId, version: data.version, offlineMedia }}><section ref={section} className={`longread-reader${look && !contrast ? ` ${look.className}` : look || easyFont ? ' lr-themed' : ''}`} dir={data.settings.direction} style={{ minWidth: 0, width: '100%', ...look?.style, ...readingStyles(reading.preferences), ...(contrast && { background: 'var(--color-background)', color: 'var(--color-text)' }) }} data-theme={contrast ? 'contrast' : undefined} aria-label={t('longreadReader.reader')}>
     <div className="lr-no-print"><SkipLink label={t('longreadAccessibility.skip')} targetId={titleId} /></div>
     <ThemeFontFaces theme={data.settings.theme} />
     <p className="ui-visually-hidden lr-no-print" role="status" aria-atomic="true">
@@ -304,5 +304,5 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
         </nav>
       </article>
     </div>
-  </section></LongreadMediaContext.Provider></MediaPlaybackProvider></CompletionRuntime></MotionContext.Provider>;
+  </section></LongreadMediaContext.Provider></MediaPlaybackProvider></CompletionRuntime></MotionContext.Provider></GlossaryProvider>;
 }

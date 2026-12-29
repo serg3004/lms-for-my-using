@@ -556,6 +556,8 @@ model Organization {
   undoEntries                        UndoEntry[]
   courseRatings CourseRating[]
   lessonQuestions LessonQuestion[]
+  longreadBlockComments LongreadBlockComment[]
+  longreadSavedBlocks   LongreadSavedBlock[]
 
   @@index([accountId])
   @@map("organizations")
@@ -695,6 +697,8 @@ model User {
   workSubmissions            WorkSubmission[]
   courseRatings CourseRating[]
   lessonQuestionsAsked LessonQuestion[] @relation("LessonQuestionAuthor")
+  longreadBlockComments LongreadBlockComment[]
+  longreadSavedBlocks   LongreadSavedBlock[]
 
   @@unique([organizationId, email])
   @@unique([id, organizationId])
@@ -1818,7 +1822,9 @@ model AssessmentAttemptAnswer {
 model Certificate {
   id                  String             @id @default(uuid()) @db.Uuid
   organizationId      String             @map("organization_id") @db.Uuid
-  courseId            String             @map("course_id") @db.Uuid
+  /// Null for a certificate of a standalone longread (stage 28.11): then `longreadId` is set.
+  courseId            String?            @map("course_id") @db.Uuid
+  longreadId          String?            @map("longread_id") @db.Uuid
   userId              String             @map("user_id") @db.Uuid
   assessmentResult    Json?               @map("assessment_result")
   assessmentAttemptId String?            @map("assessment_attempt_id") @db.Uuid
@@ -1833,15 +1839,18 @@ model Certificate {
   updatedAt           DateTime           @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt           DateTime?          @map("deleted_at") @db.Timestamptz
   organization        Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  course              Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  course              Course?            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  longread            Longread?          @relation(fields: [longreadId], references: [id], onDelete: Cascade)
   user                User               @relation(fields: [userId], references: [id], onDelete: Restrict)
   assessmentAttempt   AssessmentAttempt? @relation(fields: [assessmentAttemptId], references: [id], onDelete: SetNull)
 
   @@unique([organizationId, courseId, userId])
+  @@unique([organizationId, longreadId, userId])
   @@index([organizationId, status])
   @@index([organizationId, status, validUntil])
   @@index([organizationId, issuedAt, id])
   @@index([courseId])
+  @@index([longreadId])
   @@index([userId])
   @@index([assessmentAttemptId])
   @@index([issuedAt])
@@ -2889,12 +2898,17 @@ model LongreadDocument {
   lastRevisionNumber  Int                @default(0) @map("last_revision_number")
   /// The version learners open; null while the longread is unpublished.
   publishedRevisionId String?            @unique @map("published_revision_id") @db.Uuid
+  /// When the draft is to be published by itself, and on whose word; both are empty when nothing is planned.
+  publishAt           DateTime?          @map("publish_at") @db.Timestamptz
+  publishById         String?            @map("publish_by_id") @db.Uuid
   files               CourseMaterial[]
   chapters            LongreadChapter[]
+  comments            LongreadBlockComment[]
   revisions           LongreadRevision[] @relation("RevisionDocument")
   publishedRevision   LongreadRevision?  @relation("PublishedRevision", fields: [publishedRevisionId], references: [id], onDelete: SetNull)
 
   @@index([organizationId])
+  @@index([publishAt])
   @@map("longread_documents")
 }
 
@@ -2937,6 +2951,7 @@ model Longread {
   placements     LongreadPlacement[]
   exchangeCode   LongreadExchangeCode?
   readings       LongreadReading[]
+  certificates   Certificate[]
   assignments    LongreadAssignment[]
   catalogListed  Boolean             @default(false) @map("catalog_listed")
   catalogDescription String?         @map("catalog_description")
@@ -3435,6 +3450,43 @@ model LongreadReaction {
   @@id([longreadId, place, blockId, userId])
   @@index([userId])
   @@map("longread_reactions")
+}
+
+/// A colleague's remark on a block of the draft. The block id has no foreign key: a comment outlives a removed block.
+model LongreadBlockComment {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  documentId     String           @map("document_id") @db.Uuid
+  blockId        String           @map("block_id") @db.Uuid
+  authorId       String           @map("author_id") @db.Uuid
+  text           String           @db.VarChar(2000)
+  resolvedAt     DateTime?        @map("resolved_at") @db.Timestamptz
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  document       LongreadDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  author         User             @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([documentId, createdAt])
+  @@index([organizationId])
+  @@index([authorId])
+  @@map("longread_block_comments")
+}
+
+/// A block (or a whole section) an author kept to put into other longreads. Its files are own copies under `saved-blocks/`.
+model LongreadSavedBlock {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  authorId       String?      @map("author_id") @db.Uuid
+  name           String       @db.VarChar(120)
+  block          Json
+  files          Json         @default("[]")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  author         User?        @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@index([authorId])
+  @@map("longread_saved_blocks")
 }
 
 /// PR 598: a longread template of the organization: the structure, settings and look of a longread, without files, tests, results or people.

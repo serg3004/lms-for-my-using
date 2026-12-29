@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { z } from 'zod';
 
 import { currentTime } from '../../common/clock.js';
+import { certificateSubjects, reopenLongread, taughtCertificates, withSubject } from '../../common/longread-certificate.js';
 import { paginationQuerySchema } from '../../common/pagination.schema.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
@@ -29,10 +30,10 @@ export type CertificateListQuery = z.infer<typeof certificateListQuerySchema>;
 type Standing = 'valid' | 'soon' | 'expired';
 
 const select = {
-  id: true, organizationId: true, courseId: true, userId: true, assessmentAttemptId: true, status: true, issuedAt: true, validUntil: true,
+  id: true, organizationId: true, courseId: true, longreadId: true, userId: true, assessmentAttemptId: true, status: true, issuedAt: true, validUntil: true,
   revokedAt: true, createdAt: true, updatedAt: true,
   organization: { select: { id: true, name: true } },
-  course: { select: { id: true, title: true } },
+  ...certificateSubjects,
   user: { select: { id: true, email: true, firstName: true, lastName: true } },
 } as const;
 
@@ -52,7 +53,7 @@ function standingWhere(standing: Standing, now: Date) {
 function ownOrStaff(actor: TeamScopeActor, query: CertificateListQuery) {
   const staff = query.view === 'staff' && actor.roles.some((role: UserRole) => role === 'instructor' || role === 'mentor');
   if (!staff) return { userId: actor.id };
-  return isInstructorCourseScoped(actor) ? { course: { instructors: { some: { instructorId: actor.id, organizationId: actor.organizationId, deletedAt: null } } } } : {};
+  return isInstructorCourseScoped(actor) ? { AND: [{ OR: taughtCertificates(actor.id, { instructors: { some: { instructorId: actor.id, organizationId: actor.organizationId, deletedAt: null } } }) }] } : {};
 }
 
 @Injectable()
@@ -74,6 +75,7 @@ export class CertificateStandingService {
       { user: { lastName: { contains: text, mode: 'insensitive' as const } } },
       { user: { email: { contains: text, mode: 'insensitive' as const } } },
       { course: { title: { contains: text, mode: 'insensitive' as const } } },
+      { longread: { title: { contains: text, mode: 'insensitive' as const } } },
     ] } : {};
     const where = { AND: [base, search, query.standing ? standingWhere(query.standing, now) : {}] };
     const [items, total, all, valid, soon, expired] = await Promise.all([
@@ -82,21 +84,21 @@ export class CertificateStandingService {
       this.prisma.certificate.count({ where: base }),
       ...(['valid', 'soon', 'expired'] as const).map((standing) => this.prisma.certificate.count({ where: { AND: [base, standingWhere(standing, now)] } })),
     ]);
-    return { items: items.map((item) => ({ ...item, verificationCode: certificateVerificationCode(item.id) })), page: query.page, pageSize: query.pageSize, total, counts: { all, valid, soon, expired } };
+    return { items: items.map((item) => ({ ...withSubject(item), verificationCode: certificateVerificationCode(item.id) })), page: query.page, pageSize: query.pageSize, total, counts: { all, valid, soon, expired } };
   }
 
   /** Reminds everyone whose certificate ends within 30 days or has ended. A person who got the same reminder in the last day is skipped. */
   async remindAll(organizationId: string) {
     const now = currentTime();
     const due = await this.prisma.certificate.findMany({
-      where: { organizationId, deletedAt: null, course: { deletedAt: null }, user: { deletedAt: null, status: 'active' }, OR: [standingWhere('soon', now), standingWhere('expired', now)] },
-      select: { id: true, organizationId: true, courseId: true, userId: true, validUntil: true, course: { select: { title: true } }, user: { select: { email: true, firstName: true, locale: true } } },
+      where: { organizationId, deletedAt: null, user: { deletedAt: null, status: 'active' }, AND: [{ OR: [{ course: { deletedAt: null } }, { longread: { deletedAt: null } }] }, { OR: [standingWhere('soon', now), standingWhere('expired', now)] }] },
+      select: { id: true, organizationId: true, courseId: true, longreadId: true, userId: true, validUntil: true, course: { select: { title: true } }, longread: { select: { title: true } }, user: { select: { email: true, firstName: true, locale: true } } },
     });
     let notified = 0;
     for (const certificate of due) {
       if (!certificate.validUntil) continue;
       const recent = await this.prisma.notification.findFirst({
-        where: { organizationId, userId: certificate.userId, type: 'certificate_expiring', createdAt: { gt: new Date(now.getTime() - REMINDER_PAUSE_MS) }, data: { path: ['courseId'], equals: certificate.courseId } },
+        where: { organizationId, userId: certificate.userId, type: 'certificate_expiring', createdAt: { gt: new Date(now.getTime() - REMINDER_PAUSE_MS) }, data: certificate.courseId ? { path: ['courseId'], equals: certificate.courseId } : { path: ['longreadId'], equals: certificate.longreadId ?? '' } },
         select: { id: true },
       });
       if (recent) continue;
@@ -111,8 +113,11 @@ export class CertificateStandingService {
   async reassign(certificateId: string, actor: TeamScopeActor) {
     const certificate = await this.certificates.getCertificate(certificateId, actor);
     const now = currentTime();
+    const { longreadId, courseId } = certificate;
+    if (longreadId) return { created: await reopenLongread(this.prisma, { ...certificate, longreadId }) };
+    if (!courseId) throw new NotFoundException('Certificate subject not found');
     const open = await this.prisma.assignment.findFirst({
-      where: { organizationId: certificate.organizationId, courseId: certificate.courseId, userId: certificate.userId, deletedAt: null, status: 'assigned' },
+      where: { organizationId: certificate.organizationId, courseId, userId: certificate.userId, deletedAt: null, status: 'assigned' },
       select: { id: true },
     });
     if (open) return { created: false };
@@ -120,12 +125,12 @@ export class CertificateStandingService {
     const lapsed = certificate.status === 'expired' || (certificate.validUntil != null && certificate.validUntil <= now);
     if (lapsed) {
       await this.prisma.progress.updateMany({
-        where: { organizationId: certificate.organizationId, courseId: certificate.courseId, userId: certificate.userId, deletedAt: null, status: 'completed' },
+        where: { organizationId: certificate.organizationId, courseId, userId: certificate.userId, deletedAt: null, status: 'completed' },
         data: { status: 'in_progress', completedAt: null },
       });
     }
     await this.prisma.assignment.create({
-      data: { organizationId: certificate.organizationId, courseId: certificate.courseId, userId: certificate.userId, source: 'recert', dueAt: new Date(now.getTime() + REASSIGN_DAYS * DAY_MS) },
+      data: { organizationId: certificate.organizationId, courseId, userId: certificate.userId, source: 'recert', dueAt: new Date(now.getTime() + REASSIGN_DAYS * DAY_MS) },
     });
     return { created: true };
   }
@@ -137,7 +142,7 @@ export class CertificateStandingService {
     await this.prisma.certificate.update({ where: { id: certificate.id }, data: { status: 'revoked', revokedAt: currentTime() } });
     await this.auditLog.record({
       organizationId: certificate.organizationId, actorId: actor.id || null, action: 'certificate.revoked', targetType: 'certificate', targetId: certificate.id,
-      summary: 'Revoked certificate', metadata: { courseId: certificate.courseId, userId: certificate.userId },
+      summary: 'Revoked certificate', metadata: { courseId: certificate.courseId, longreadId: certificate.longreadId, userId: certificate.userId },
     });
     return { revoked: true };
   }

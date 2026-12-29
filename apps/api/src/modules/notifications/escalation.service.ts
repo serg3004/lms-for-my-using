@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
+import { certificateTitle } from '../../common/longread-certificate.js';
 import { loadCustomTexts } from '../../common/custom-texts.js';
 import { isMailConfigured, sendMail } from '../../common/mail/mailer.js';
 import { isTelegramConfigured, telegramGateway } from '../../common/telegram/telegram.js';
@@ -172,12 +173,12 @@ export class EscalationService {
       return rows.map((row) => ({ key: `instance:${row.id}`, personId: row.userId, data: { name: fullName(row.user), title: row.checklist.title, date: dateText(row.completedAt ?? now), score: row.percentage }, link: `/admin/checklist-sessions` }));
     }
     const rows = await this.prisma.certificate.findMany({
-      where: { organizationId, deletedAt: null, status: 'issued', validUntil: { gt: now, lte: new Date(now.getTime() + delay * DAY_MS) }, course: { deletedAt: null }, user: { status: 'active', deletedAt: null } },
+      where: { organizationId, deletedAt: null, status: 'issued', validUntil: { gt: now, lte: new Date(now.getTime() + delay * DAY_MS) }, OR: [{ course: { deletedAt: null } }, { longread: { deletedAt: null } }], user: { status: 'active', deletedAt: null } },
       orderBy: { validUntil: 'asc' }, take: MAX_SUBJECTS_PER_RULE,
-      select: { id: true, userId: true, validUntil: true, course: { select: { title: true } }, user: { select: { firstName: true, lastName: true } } },
+      select: { id: true, userId: true, validUntil: true, course: { select: { title: true } }, longread: { select: { title: true } }, user: { select: { firstName: true, lastName: true } } },
     });
     return rows.flatMap((row) => (row.validUntil
-      ? [{ key: `certificate:${row.id}:${dateText(row.validUntil)}`, personId: row.userId, data: { name: fullName(row.user), title: row.course.title, date: dateText(row.validUntil), score: null }, link: '/admin/certificates' }]
+      ? [{ key: `certificate:${row.id}:${dateText(row.validUntil)}`, personId: row.userId, data: { name: fullName(row.user), title: certificateTitle(row), date: dateText(row.validUntil), score: null }, link: '/admin/certificates' }]
       : []));
   }
 

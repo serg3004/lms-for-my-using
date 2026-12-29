@@ -1,4 +1,5 @@
 import { ReactionEditor } from '../longread-reactions/ReactionEditor.js';
+import { ScenarioEditor } from '../longread-scenario/ScenarioEditor.js';
 import { ArtworkEditor, ChartEditor, DiagramEditor, IconCardsEditor } from '../longread-graphics/GraphicsEditors.js';
 import { PanoramaEditor } from '../longread-graphics/PanoramaEditor.js';
 import { CharacterEditor } from '../longread-character/Character.js';
@@ -199,7 +200,7 @@ function AnimationEditor({ lessonId, content, onChange }: Props) {
 
 /** The editor of one of the six new blocks. A block whose content does not pass the strict rules is still shown, so the author can correct it. */
 export function VisualEditor(props: Props) {
-  const editor = { markedimage: MarkedImageEditor, imagetext: ImageTextEditor, timeline: TimelineEditor, flashcards: FlashcardsEditor, linkpreview: LinkPreviewEditor, dialogue: DialogueEditor, animation: AnimationEditor, character: CharacterEditor, gallery: GalleryEditor, beforeafter: BeforeAfterEditor, counters: CountersEditor, stepsimage: StepsImageEditor, reaction: ReactionEditor, chart: ChartEditor, diagram: DiagramEditor, iconcards: IconCardsEditor, panorama: PanoramaEditor, artwork: ArtworkEditor }[props.type];
+  const editor = { markedimage: MarkedImageEditor, imagetext: ImageTextEditor, timeline: TimelineEditor, flashcards: FlashcardsEditor, linkpreview: LinkPreviewEditor, dialogue: DialogueEditor, animation: AnimationEditor, character: CharacterEditor, gallery: GalleryEditor, beforeafter: BeforeAfterEditor, counters: CountersEditor, stepsimage: StepsImageEditor, reaction: ReactionEditor, chart: ChartEditor, diagram: DiagramEditor, iconcards: IconCardsEditor, panorama: PanoramaEditor, artwork: ArtworkEditor, scenario: ScenarioEditor }[props.type];
   const Editor = editor;
   return <LongreadMediaContext.Provider value={{ lessonId: props.lessonId, version: null }}><Editor {...props} /></LongreadMediaContext.Provider>;
 }

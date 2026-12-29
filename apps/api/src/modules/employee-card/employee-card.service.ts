@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
+import { certificateTitle } from '../../common/longread-certificate.js';
 import { cardBlocks, loadEmployeeCardBlocks, type CardBlock } from '../../common/employee-card.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
@@ -108,8 +109,8 @@ export class EmployeeCardService {
       card.courses = rows.map((row) => ({ title: row.course.title, status: datedStatus(row.status === 'completed', row.dueAt, now), ...(detail && row.dueAt ? { dueAt: row.dueAt.toISOString() } : {}) }));
     }
     if (blocks.includes('certificates')) {
-      const rows = await this.prisma.certificate.findMany({ where, orderBy: [{ issuedAt: 'desc' }, { id: 'asc' }], take: listLimit, select: { status: true, issuedAt: true, course: { select: { title: true } } } });
-      card.certificates = rows.map((row) => ({ title: row.course.title, status: row.status === 'revoked' ? 'revoked' : row.status === 'expired' ? 'expired' : 'valid', issuedAt: row.issuedAt.toISOString() }));
+      const rows = await this.prisma.certificate.findMany({ where, orderBy: [{ issuedAt: 'desc' }, { id: 'asc' }], take: listLimit, select: { status: true, issuedAt: true, course: { select: { title: true } }, longread: { select: { title: true } } } });
+      card.certificates = rows.map((row) => ({ title: certificateTitle(row), status: row.status === 'revoked' ? 'revoked' : row.status === 'expired' ? 'expired' : 'valid', issuedAt: row.issuedAt.toISOString() }));
     }
     if (blocks.includes('checklists')) {
       const rows = await this.prisma.checklistInstance.findMany({

@@ -2,6 +2,7 @@ import { CoursePrerequisitesService } from '../course-prerequisites/public.js';
 import { publicLongreadProgress } from '@lms/shared/longread-progress';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 
+import { certificateSubjects, certificateTitle } from '../../common/longread-certificate.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { isLearnerOnly } from '../auth/public.js';
 import { LearningTargetResolverService } from '../learning-targets/public.js';
@@ -257,9 +258,8 @@ export class ProgressService {
       this.prisma.certificate.findMany({
         where: { organizationId, userId, deletedAt: null, status: 'issued' },
         select: {
-          id: true,
-          issuedAt: true,
-          course: { select: { id: true, title: true } },
+          id: true, issuedAt: true,
+          ...certificateSubjects,
         },
       }),
     ]);
@@ -376,8 +376,8 @@ export class ProgressService {
       })),
       ...certificatesInPeriod.map((certificate) => ({
         type: 'certificate_issued' as const,
-        courseId: certificate.course.id,
-        courseTitle: certificate.course.title,
+        courseId: certificate.course?.id ?? null,
+        courseTitle: certificateTitle(certificate),
         date: certificate.issuedAt.toISOString(),
       })),
     ]

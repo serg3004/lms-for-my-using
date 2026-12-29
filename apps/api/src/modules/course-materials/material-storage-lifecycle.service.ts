@@ -11,6 +11,8 @@ export type LifecycleCleanupResult = {
   deleted: string[];
 };
 
+const MATERIAL_KEY = /^(?:quarantine\/)?organizations\/[^/]+\/materials\//;
+
 @Injectable()
 export class MaterialStorageLifecycleService {
   constructor(
@@ -34,7 +36,8 @@ export class MaterialStorageLifecycleService {
       this.uploads.listObjects('quarantine/organizations/'),
     ])).flat();
     const candidates = objects
-      .filter((object) => object.lastModified.getTime() < cutoff && !referenced.has(object.key))
+      // Only material files are listed in this table: covers, photos, logos and submissions belong to other records.
+      .filter((object) => MATERIAL_KEY.test(object.key) && object.lastModified.getTime() < cutoff && !referenced.has(object.key))
       .map((object) => object.key);
 
     if (!dryRun) {

@@ -414,6 +414,22 @@ read permissions and team/course filters apply to the server-written version/cha
 access only (catalog action `longread.read`): whoever may read the published longread may see the counts and press one emoji of their own.
 No role is added or removed.
 
+### Longread block comments (stage 28.11)
+
+`GET`, `POST /longreads/:id/comments` and `PUT`, `DELETE /longreads/:id/comments/:commentId` are author routes (`longread.edit`): the roles and the object rights that open the draft, then the authoring check of the longread. Only the author of a comment or an administrator may delete it. Readers never receive comments. No role is added or removed.
+
+### Saved longread blocks (stage 28.11)
+
+`GET /longread-saved-blocks`, `DELETE /longread-saved-blocks/:savedId`, `POST /longreads/:id/saved-blocks` and `POST /longreads/:id/saved-blocks/:savedId` are author routes (`longread.edit`). The list is shared by the authors of the organization; keeping and inserting also need editing rights on the named longread. Only the author of a saved block or an administrator may delete it. No role is added or removed.
+
+### Certificates of standalone longreads (stage 28.11)
+
+No route or role is added. An instructor's certificate list, and access to one certificate, include longreads they created, co-author or use in a course they teach.
+
+### Planned publishing of a longread (stage 28.11)
+
+`GET`, `PUT`, `DELETE /longreads/:id/publish-schedule` use the same rights as publishing by hand (`longread.edit`) plus the authoring check. At the planned time the worker publishes on behalf of the person who chose it and checks their rights again. No role is added or removed.
+
 ### Longread picture library and picture bytes (stage 28.11)
 
 `GET …/files?kind=image&scope=library` and `GET …/files/:fileId/content` (both the `longreads/:id` and the `lessons/:id/longread` forms)

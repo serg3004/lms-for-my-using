@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { checkLongreadPublish, type LongreadPublishCheck } from '../../shared/api/longreads.js';
 import { Dialog } from '../../shared/ui.js';
 import { PublishWarnings } from './PublishWarnings.js';
+import { ScheduleSection } from './ScheduleSection.js';
 
 /** PR 639: asks the server what publishing would do, shows blocking reasons and accessibility remarks, and publishes only on the author's word. */
-export function PublishDialog({ open, target, busy, onCancel, onConfirm }: { open: boolean; target: string; busy: boolean; onCancel: () => void; onConfirm: () => void }) {
+export function PublishDialog({ open, target, longreadId, busy, onCancel, onConfirm }: { open: boolean; target: string; longreadId?: string | null; busy: boolean; onCancel: () => void; onConfirm: () => void }) {
   const { t } = useTranslation(), titleId = useId(), cancel = useRef<HTMLButtonElement>(null);
   const [state, setState] = useState<{ status: 'loading' } | { status: 'error' } | { status: 'ready'; check: LongreadPublishCheck }>({ status: 'loading' });
   useEffect(() => {
@@ -30,6 +31,7 @@ export function PublishDialog({ open, target, busy, onCancel, onConfirm }: { ope
         {check?.incompleteLanguages?.length ? <ul>{check.incompleteLanguages.map(({ language, missing }) => <li key={language}>
           {t('longreadTranslations.incomplete', { language: t(`longreadTranslations.languages.${language}`), count: missing })}</li>)}</ul> : null}
       </div>
+      {longreadId && <ScheduleSection longreadId={longreadId} />}
       <div className="ds-dialog__actions">
         <button className="admin-btn admin-btn--secondary" type="button" ref={cancel} onClick={onCancel}>{t('longread.cancel')}</button>
         <button className="admin-btn admin-btn--primary" type="button" disabled={busy || !check || !check.ok} onClick={onConfirm}>{t('longreadPanel.confirm')}</button>

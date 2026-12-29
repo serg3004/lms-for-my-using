@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getLongreadQuestionBank, type LongreadDraft } from '../../shared/api/longreads.js';
+import { GlossaryEditor } from './GlossaryEditor.js';
 type Settings = LongreadDraft['settings'];
 /** PR 555: `target` is the longread (or lesson) id used to list the tests the longread may be graded by. */
 export function ReaderSettings({ settings, onChange, target, inline = false }: { settings: Settings; onChange: (patch: Partial<Settings>) => void; target?: string; inline?: boolean }) {
@@ -45,6 +46,11 @@ export function ReaderSettings({ settings, onChange, target, inline = false }: {
       <label><input style={{ width: 'auto' }} type="checkbox" checked={settings.chapterReward === true} onChange={(event) => onChange({ chapterReward: event.target.checked })} /> {t('longreadPresentation.reward')}</label>
       <label><input style={{ width: 'auto' }} type="checkbox" checked={settings.allowCopy} onChange={(event) => onChange({ allowCopy: event.target.checked })} /> {t('longreadReader.allowCopy')}</label>
       <label><input style={{ width: 'auto' }} type="checkbox" checked={settings.allowPrint === true} onChange={(event) => onChange({ allowPrint: event.target.checked })} /> {t('longreadReader.allowPrint')}</label>
+      <div><label htmlFor="lr-certificate">{t('longreadCertificate.label')}</label><select id="lr-certificate" aria-describedby="lr-certificate-help" value={settings.certificate?.months ?? ''} onChange={(event) => onChange({ certificate: event.target.value === '' ? undefined : { months: Number(event.target.value) } })}>
+        <option value="">{t('longreadCertificate.none')}</option><option value={0}>{t('longreadCertificate.unlimited')}</option>
+        {[6, 12, 24, 36].map((months) => <option key={months} value={months}>{t('longreadCertificate.months', { count: months })}</option>)}
+      </select><p id="lr-certificate-help">{t('longreadCertificate.help')}</p></div>
+      <GlossaryEditor value={settings.glossary ?? []} onChange={(glossary) => onChange({ glossary })} />
     </div>;
   if (inline) return fields;
   return <details className="admin-card" style={{ marginBlock: 16 }}>

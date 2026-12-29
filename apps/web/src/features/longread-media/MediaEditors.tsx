@@ -5,6 +5,7 @@ import { MAX_LONGREAD_TRANSCRIPT_LENGTH, vttCueText, type LongreadAudio, type Lo
 import { resolveLongreadEmbed } from '../../shared/api/longreads.js';
 import { FileStatus, UploadPicker } from '../longread-files/FileEditors.js';
 import { LongreadMediaContext, MediaImage } from '../longread-files/Media.js';
+import { VideoQuestionsEditor } from './VideoQuestionsEditor.js';
 import { MediaPlayer, EmbeddedVideo } from './MediaPlayback.js';
 import { uploadPosterFrame } from './posterFrame.js';
 
@@ -63,11 +64,12 @@ export function VideoEditor({ lessonId, content, onChange }: Props) {
   const { t } = useTranslation(), id = useId();
   const [framing, setFraming] = useState(false), [frameFailed, setFrameFailed] = useState(false);
   const latest = useRef({ content, onChange }); latest.current = { content, onChange };
+  const preview = useRef<HTMLDivElement>(null);
   if (!['file', 'url'].includes(String(content.source)) || typeof content.caption !== 'string' || typeof content.width !== 'number') return <p>{t('longread.unknownMessage')}</p>;
   const video = content as LongreadVideo;
   return <div>
     <label htmlFor={`${id}-source`}>{t('longreadMedia.source')}</label>
-    <select id={`${id}-source`} value={video.source} style={{ minHeight: 44, maxWidth: '100%' }} onChange={(event) => onChange({ caption: video.caption, width: video.width, poster: video.poster, ...(video.transcript && { transcript: video.transcript }), ...(event.target.value === 'file' ? { source: 'file', fileId: null } : { source: 'url', url: '' }) })}>
+    <select id={`${id}-source`} value={video.source} style={{ minHeight: 44, maxWidth: '100%' }} onChange={(event) => onChange({ caption: video.caption, width: video.width, poster: video.poster, ...(video.transcript && { transcript: video.transcript }), ...(video.questions && { questions: video.questions }), ...(event.target.value === 'file' ? { source: 'file', fileId: null } : { source: 'url', url: '' }) })}>
       <option value="file">{t('longreadMedia.fileSource')}</option><option value="url">{t('longreadMedia.urlSource')}</option>
     </select>
     {video.source === 'file' ? <>
@@ -91,7 +93,8 @@ export function VideoEditor({ lessonId, content, onChange }: Props) {
     <RichTextField id={`${id}-caption`} label={t('longreadFiles.caption')} value={video.caption} maxLength={2000} onChange={(next) => onChange({ ...content, caption: next })} />
     <label htmlFor={`${id}-width`}>{t('longreadFiles.width')}</label><input id={`${id}-width`} type="number" min={10} max={100} value={video.width} onChange={(event) => onChange({ ...content, width: Number(event.target.value) })} />
     <TranscriptEditor content={content} onChange={onChange} />
-    <LongreadMediaContext.Provider value={{ lessonId, version: null }}><MediaPlayer type="video" content={video} /></LongreadMediaContext.Provider>
+    <div ref={preview}><LongreadMediaContext.Provider value={{ lessonId, version: null }}><MediaPlayer type="video" content={video} /></LongreadMediaContext.Provider></div>
+    <VideoQuestionsEditor questions={video.questions ?? []} currentTime={() => preview.current?.querySelector('video')?.currentTime ?? 0} onChange={(questions) => onChange({ ...content, questions })} />
   </div>;
 }
 

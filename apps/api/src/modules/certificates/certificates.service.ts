@@ -1,6 +1,8 @@
 import { assessmentAttemptOrder, completedAssessmentAttempts, effectiveAssessmentResult, readAssessmentPolicy } from '../../common/assessment-policy.js';
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 
+import { certificateSubjects, reopenLongread, withSubject } from '../../common/longread-certificate.js';
+
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
 import type { UserRole } from '../auth/public.js';
@@ -9,6 +11,7 @@ import type { TeamScopeActor } from '../manager-team-scope/public.js';
 import type { IssueCertificateInput } from './certificates.schemas.js';
 import { renderWithForm } from './certificate-form.service.js';
 import { notifyExpiringCertificates } from './certificate-expiry-notice.js';
+import type { CertificateRow } from './certificate-row.js';
 
 const privilegedCertificateRoles: UserRole[] = ['admin', 'manager', 'instructor'];
 
@@ -16,6 +19,7 @@ const certificateSelect = {
   id: true,
   organizationId: true,
   courseId: true,
+  longreadId: true,
   userId: true,
   assessmentAttemptId: true,
   assessmentResult: true,
@@ -31,12 +35,7 @@ const certificateSelect = {
       name: true,
     },
   },
-  course: {
-    select: {
-      id: true,
-      title: true,
-    },
-  },
+  ...certificateSubjects,
   user: {
     select: {
       id: true,
@@ -46,35 +45,6 @@ const certificateSelect = {
     },
   },
 } as const;
-
-type CertificateRow = {
-  id: string;
-  organizationId: string;
-  courseId: string;
-  userId: string;
-  assessmentAttemptId: string | null;
-  assessmentResult?: unknown;
-  status: string;
-  issuedAt: Date;
-  validUntil?: Date | null;
-  revokedAt: Date | null;
-  createdAt: Date;
-  updatedAt: Date;
-  organization?: {
-    id: string;
-    name: string;
-  };
-  course?: {
-    id: string;
-    title: string;
-  };
-  user?: {
-    id: string;
-    email: string;
-    firstName: string;
-    lastName: string;
-  };
-};
 
 type CertificatePrisma = PrismaService & {
   certificate: {
@@ -112,7 +82,7 @@ export class CertificatesService {
       this.certificatesPrisma.certificate.findMany({ where, orderBy: { issuedAt: 'desc' }, skip, take: pageSize, select: certificateSelect }),
       this.certificatesPrisma.certificate.count({ where }),
     ]);
-    return { items, page, pageSize, total };
+    return { items: items.map(withSubject), page, pageSize, total };
   }
 
   async getCertificate(certificateId: string, actorOrId: TeamScopeActor | string, legacyOrganizationId?: string) {
@@ -136,7 +106,7 @@ export class CertificatesService {
 
     await this.ensureCertificateAccess(certificate.userId, actor.id, organizationId, actor);
 
-    return certificate;
+    return withSubject(certificate);
   }
 
   async getCertificatePdf(certificateId: string, actor: TeamScopeActor) {
@@ -165,7 +135,7 @@ export class CertificatesService {
     // Stage 27.6: a certificate whose validity ran out is renewed by a repeat pass; any other existing one is returned as it is.
     const renewing = existingCertificate !== null && isLapsed(existingCertificate, new Date());
     if (existingCertificate && !renewing) {
-      return existingCertificate;
+      return withSubject(existingCertificate);
     }
 
     const assessmentAttempt = await this.findPassedAssessmentAttempt(input, renewing ? existingCertificate.validUntil ?? existingCertificate.issuedAt : undefined);
@@ -203,7 +173,7 @@ export class CertificatesService {
       metadata: { courseId: input.courseId, userId: input.userId },
     });
 
-    return created;
+    return withSubject(created);
   }
 
   /**
@@ -220,11 +190,17 @@ export class CertificatesService {
     });
     const horizon = new Date(now.getTime() + leadDays * 86_400_000);
     const due = await this.prisma.certificate.findMany({
-      where: { ...orgFilter, deletedAt: null, validUntil: { not: null, lte: horizon }, status: { in: ['issued', 'expired'] }, course: { deletedAt: null } },
-      select: { id: true, organizationId: true, courseId: true, userId: true, status: true, validUntil: true, issuedAt: true },
+      where: { ...orgFilter, deletedAt: null, validUntil: { not: null, lte: horizon }, status: { in: ['issued', 'expired'] }, OR: [{ course: { deletedAt: null } }, { longread: { deletedAt: null } }] },
+      select: { id: true, organizationId: true, courseId: true, longreadId: true, userId: true, status: true, validUntil: true, issuedAt: true },
     });
     let assignments = 0;
     for (const certificate of due) {
+      // A longread is opened again ahead of the end, like the repeat assignment of a course: once for each certificate.
+      if (certificate.longreadId) {
+        if (await reopenLongread(this.prisma, { ...certificate, longreadId: certificate.longreadId }, certificate.issuedAt)) assignments += 1;
+        continue;
+      }
+      if (!certificate.courseId) continue;
       const open = await this.prisma.assignment.findFirst({
         where: { organizationId: certificate.organizationId, courseId: certificate.courseId, userId: certificate.userId, source: 'recert', deletedAt: null, status: 'assigned', createdAt: { gte: certificate.issuedAt } },
         select: { id: true },

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { certificateTitle } from '../../common/longread-certificate.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import type { CurrentUser } from '../auth/public.js';
 
@@ -50,7 +51,7 @@ export class LearnerDashboardService {
         where,
         orderBy: [{ issuedAt: 'desc' }, { id: 'asc' }],
         take: RECENT_ACTIVITY_LIMIT,
-        select: { id: true, issuedAt: true, course: { select: { id: true, title: true } } },
+        select: { id: true, issuedAt: true, course: { select: { id: true, title: true } }, longread: { select: { title: true } } },
       }),
       this.prisma.progress.findMany({
         where: { ...where, completedAt: { not: null } },
@@ -79,7 +80,7 @@ export class LearnerDashboardService {
         type: 'certificate_issued' as const,
         id: certificate.id,
         date: certificate.issuedAt.toISOString(),
-        courseTitle: certificate.course.title,
+        courseTitle: certificateTitle(certificate),
       })),
     ]
       .sort((left, right) => (left.date < right.date ? 1 : -1))

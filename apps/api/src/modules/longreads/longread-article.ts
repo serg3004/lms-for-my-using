@@ -30,7 +30,7 @@ export const ARTICLE_RULES: Readonly<Record<string, ArticleRule>> = {
   section: 'flattened', columns: 'flattened', tabs: 'flattened', accordion: 'flattened',
   flashcards: 'described', timeline: 'described', markedimage: 'described', imagetext: 'described', dialogue: 'described', animation: 'described', character: 'described',
   gallery: 'described', beforeafter: 'described', counters: 'described', stepsimage: 'described', chart: 'described', diagram: 'described', iconcards: 'described', panorama: 'described', artwork: 'described',
-  linkpreview: 'described', embed: 'described', exercise: 'described', reaction: 'described',
+  linkpreview: 'described', embed: 'described', exercise: 'described', reaction: 'described', scenario: 'described',
   continue: 'dropped',
 };
 
@@ -71,6 +71,13 @@ const DESCRIBED: Record<string, (content: Record<string, unknown>) => ArticleSec
   panorama: (content) => [list(false, asArray(content['scenes']).map((scene) => join(text(scene['title']), asArray(scene['points']).map((point) => join(text(point['label']), text(point['text']))).join('; '))))],
   artwork: (content) => { const words = join(text(content['alt']), text(content['caption'])); return words ? [para(words)] : []; },
   reaction: (content) => [para([content['question'], ...(Array.isArray(content['emojis']) ? content['emojis'] : [])].map(text).join(' '))],
+  scenario: (content) => [
+    ...(text(content['title']) ? [para(text(content['title']))] : []),
+    list(true, asArray(content['steps']).map((step) => [
+      text(step['speaker']) ? `${text(step['speaker'])}: ${text(step['text'])}` : text(step['text']),
+      asArray(step['choices']).map((choice) => `${text(choice['label'])}${text(choice['feedback']) ? ` (${text(choice['feedback'])})` : ''}`).join('; '),
+    ].filter(Boolean).join(' — '))),
+  ],
 };
 
 function convert(block: Source, language: ArticleLanguage, report: Article['report'], section: number, out: ArticleBlock[]): void {

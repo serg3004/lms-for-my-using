@@ -88,12 +88,12 @@ function containsBlock(block: SnapshotBlock, match: (block: SnapshotBlock) => bo
   return !block.hidden && (match(block) || childGroups(block).some((group) => group.some((child) => containsBlock(child, match))));
 }
 
-/** PR 594: the pictures inside one block of a gallery, «before and after» or steps, each judged like a single picture. */
+/** PR 594: the pictures inside one block of a gallery, «before and after», steps or a scenario, each judged like a single picture. */
 function groupedImages(block: SnapshotBlock): unknown[] {
   const content = block.content as Record<string, unknown> | undefined;
   if (block.type === 'gallery') return Array.isArray(content?.items) ? content.items : [];
   if (block.type === 'beforeafter') return [content?.before, content?.after];
-  if (block.type === 'stepsimage') return Array.isArray(content?.steps) ? content.steps : [];
+  if (block.type === 'stepsimage' || block.type === 'scenario') return Array.isArray(content?.steps) ? content.steps : [];
   if (block.type === 'panorama') return Array.isArray(content?.scenes) ? content.scenes : [];
   return [];
 }

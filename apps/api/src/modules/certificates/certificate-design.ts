@@ -27,10 +27,10 @@ export function readCertificateDesign(value: unknown): CertificateDesign {
 }
 
 export const CERTIFICATE_TEXTS = {
-  ru: { title: 'СЕРТИФИКАТ', lead: 'Настоящим подтверждается, что', action: 'успешно завершил(а) обучение по курсу', issued: 'Выдан', validUntil: 'Действует до', check: 'Проверить', revoked: 'ОТОЗВАН', best: 'Лучшая попытка', latest: 'Последняя попытка', average: 'Среднее по попыткам', tag: 'ru-RU' },
-  en: { title: 'CERTIFICATE OF COMPLETION', lead: 'This certificate is presented to', action: 'for successfully completing', issued: 'Issued', validUntil: 'Valid until', check: 'Check', revoked: 'REVOKED', best: 'Best attempt', latest: 'Latest attempt', average: 'Average of attempts', tag: 'en' },
-  kk: { title: 'СЕРТИФИКАТ', lead: 'Осы сертификат мынаған беріледі', action: 'курсты сәтті аяқтағаны үшін', issued: 'Берілген күні', validUntil: 'Жарамды мерзімі', check: 'Тексеру', revoked: 'ҚАЙТАРЫЛДЫ', best: 'Ең үздік әрекет', latest: 'Соңғы әрекет', average: 'Әрекеттердің орташасы', tag: 'kk-KZ' },
-  zh: { title: '结业证书', lead: '兹证明', action: '已顺利完成以下课程', issued: '颁发日期', validUntil: '有效期至', check: '验证', revoked: '已撤销', best: '最佳成绩', latest: '最近一次', average: '平均成绩', tag: 'zh-CN' },
+  ru: { title: 'СЕРТИФИКАТ', lead: 'Настоящим подтверждается, что', action: 'успешно завершил(а) обучение по курсу', longreadAction: 'успешно изучил(а) материал', issued: 'Выдан', validUntil: 'Действует до', check: 'Проверить', revoked: 'ОТОЗВАН', best: 'Лучшая попытка', latest: 'Последняя попытка', average: 'Среднее по попыткам', tag: 'ru-RU' },
+  en: { title: 'CERTIFICATE OF COMPLETION', lead: 'This certificate is presented to', action: 'for successfully completing', longreadAction: 'for successfully studying', issued: 'Issued', validUntil: 'Valid until', check: 'Check', revoked: 'REVOKED', best: 'Best attempt', latest: 'Latest attempt', average: 'Average of attempts', tag: 'en' },
+  kk: { title: 'СЕРТИФИКАТ', lead: 'Осы сертификат мынаған беріледі', action: 'курсты сәтті аяқтағаны үшін', longreadAction: 'материалды сәтті меңгергені үшін', issued: 'Берілген күні', validUntil: 'Жарамды мерзімі', check: 'Тексеру', revoked: 'ҚАЙТАРЫЛДЫ', best: 'Ең үздік әрекет', latest: 'Соңғы әрекет', average: 'Әрекеттердің орташасы', tag: 'kk-KZ' },
+  zh: { title: '结业证书', lead: '兹证明', action: '已顺利完成以下课程', longreadAction: '已顺利学完以下资料', issued: '颁发日期', validUntil: '有效期至', check: '验证', revoked: '已撤销', best: '最佳成绩', latest: '最近一次', average: '平均成绩', tag: 'zh-CN' },
 } as const;
 
 export const certificateLanguage = (locale: string | null | undefined): keyof typeof CERTIFICATE_TEXTS => {

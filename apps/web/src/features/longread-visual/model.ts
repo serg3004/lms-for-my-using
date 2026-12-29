@@ -31,6 +31,12 @@ const STARTERS: Record<VisualBlockType, (text: Starter) => Record<string, unknow
   iconcards: (text) => ({ perRow: 3, items: numbered(['shield', 'clock', 'star'], (icon, n) => ({ icon, title: text('cardTitle', n), text: '' })) }),
   artwork: () => ({ art: 'safety', alt: '', caption: '', width: 60, align: 'center' }),
   panorama: (text) => ({ scenes: [{ id: newId(), title: text('sceneTitle', 1), ...noPicture, points: [] }], caption: '' }),
+  scenario: (text) => {
+    const end = newId();
+    const answer = (key: 'scenarioGood' | 'scenarioBad', outcome: 'good' | 'bad', next: string | null) => ({ id: newId(), label: text(key, 1), feedback: text(`${key}Why`, 1), outcome, next });
+    const step = (id: string, key: string, choices: unknown[]) => ({ id, speaker: text('scenarioClient', 1), text: text(key, 1), choices });
+    return { title: '', steps: [step(newId(), 'scenarioAsk', [answer('scenarioGood', 'good', end), answer('scenarioBad', 'bad', null)]), step(end, 'scenarioThanks', [])] };
+  },
   linkpreview: () => ({ url: null, title: '', description: '', siteName: '', imageUrl: null }),
   dialogue: (text) => {
     const a = newId(), b = newId();

@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1352 · Added · Лонгрид: сценарии с выбором, вопросы в видео, комментарии, словарик, свои блоки, расписание и сертификат
+
+- RU · В лонгриде есть блок «Сценарий с выбором», вопросы прямо внутри видео, комментарии коллег у блоков до публикации и словарик терминов. Свой блок или раздел можно сохранить и вставить в другой лонгрид, публикацию — назначить на нужное время, а за самостоятельное прохождение — выдавать сертификат. Администратору: команда очистки хранилища больше не удаляет файлы, которые не являются материалами (обложки, фото, логотипы); расписание работает при включённых фоновых задачах.
+- EN · Longreads get a choice scenario block, questions inside videos, colleagues' comments at blocks before publishing and a glossary. An own block or section can be saved and put into another longread, publishing can be planned for a chosen time, and finishing a longread on its own can give a certificate. For administrators: the storage clean-up command no longer removes files that are not materials (covers, photos, logos); planned publishing needs background jobs to be on.
+- KK · Лонгридте «Таңдауы бар сценарий» блогы, бейне ішіндегі сұрақтар, жарияланғанға дейін блоктардағы әріптестердің пікірлері және терминдер сөздігі бар. Өз блогыңызды не бөлімді сақтап, басқа лонгридке кірістіруге, жариялауды белгіленген уақытқа қоюға, лонгридті бөлек өткені үшін сертификат беруге болады. Әкімшіге: қойманы тазалау командасы материал емес файлдарды (мұқабалар, фотолар, логотиптер) енді өшірмейді; кесте фондық тапсырмалар қосулы болғанда жұмыс істейді.
+- ZH · 长文新增“选择情景”模块、视频内提问、发布前同事在模块上的评论以及术语表。可将自己的模块或章节保存并插入其他长文，可定时发布，单独完成长文可颁发证书。管理员请注意：存储清理命令不再删除非资料文件（封面、照片、徽标）；定时发布需开启后台任务。
+
 ## PR 1351 · Fixed · Строка критерия чек-листа на узком телефоне
 
 - RU · На телефоне шириной 320 строка критерия в редакторе чек-листа больше не обрезается: стрелки и кнопки строки стоят друг под другом.

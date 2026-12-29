@@ -18,7 +18,7 @@ export function certificateActions(t: TFunction, toast: Toast, done: { onRevoked
     async reassign(item: CertificateSummary) {
       try {
         const { created } = await reassignCertificate(item.id);
-        toast.show(created ? t('learn.certs.reassigned') : t('learn.certs.alreadyAssigned'), created ? 'success' : 'warning');
+        toast.show(created ? t(item.longreadId ? 'longreadCertificate.reopened' : 'learn.certs.reassigned') : t(item.longreadId ? 'longreadCertificate.alreadyOpen' : 'learn.certs.alreadyAssigned'), created ? 'success' : 'warning');
         await done.reload();
       } catch { failed(); }
     },

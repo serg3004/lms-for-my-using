@@ -7,7 +7,7 @@ export type CertificateDesign = {
 
 export type CertificateCheck =
   | { found: false }
-  | { found: true; code: string; holder: string; course: string; organization: string; issuedAt: string; validUntil: string | null; status: 'valid' | 'expired' | 'revoked' };
+  | { found: true; code: string; holder: string; course: string; longread?: true; organization: string; issuedAt: string; validUntil: string | null; status: 'valid' | 'expired' | 'revoked' };
 
 export const getCertificateDesign = () => apiRequest<CertificateDesign>('/certificates/design');
 export const saveCertificateDesign = (design: CertificateDesign) => apiRequest<CertificateDesign>('/certificates/design', { method: 'PUT', body: JSON.stringify(design) });

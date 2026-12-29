@@ -1250,3 +1250,19 @@ Apply before deploying the API, in this order: `20261231100000_attempt_grants` (
 ### 20261231100600_longread_reactions (stage 28.11)
 
 Apply `20261231100600_longread_reactions` before deploying the API. It creates the empty table `longread_reactions` (one emoji per person under a «Реакция» block, removed with the longread or the account); no existing row is touched. On application rollback keep the table: the previous API ignores it.
+
+### 20261231100700_longread_block_comments (stage 28.11)
+
+Apply `20261231100700_longread_block_comments` before deploying the API. It creates the empty table `longread_block_comments` (colleagues' comments on blocks of a longread draft, removed with the longread, the organization or the author's account); no existing row is touched. On application rollback keep the table: the previous API ignores it.
+
+### 20261231100800_longread_saved_blocks (stage 28.11)
+
+Apply `20261231100800_longread_saved_blocks` before deploying the API. It creates the empty table `longread_saved_blocks`; no existing row is touched. Copies of the files of saved blocks are stored under the `saved-blocks/` prefix of the same bucket: include it in storage backups. On application rollback keep the table and the objects.
+
+### 20261231100900_longread_publish_schedule (stage 28.11)
+
+Apply `20261231100900_longread_publish_schedule` before deploying the API. It adds the nullable columns `publish_at` and `publish_by_id` to `longread_documents` with an index; no existing row is changed. Planned publications are carried out by the worker process (`BACKGROUND_JOBS_RUN_WORKER=true`). On application rollback keep the columns: the previous API ignores them and nothing is published by itself.
+
+### 20261231101000_longread_certificates (stage 28.11)
+
+Apply `20261231101000_longread_certificates` before deploying the API. It makes `certificates.course_id` nullable and adds `certificates.longread_id` with a foreign key, a unique index per reader and a check that exactly one of the two is filled; existing rows already satisfy it. On application rollback keep the change: the previous API reads only course certificates correctly, so delete longread certificates first if any were issued (`DELETE FROM certificates WHERE longread_id IS NOT NULL`, after a backup).

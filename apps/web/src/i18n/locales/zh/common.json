@@ -1,4 +1,127 @@
 {
+  "longreadCertificate": {
+    "label": "完成后颁发证书",
+    "none": "不颁发",
+    "unlimited": "颁发，长期有效",
+    "help": "颁发给单独完成长文（不在课程内）的人。发布后生效。",
+    "presentedTo": "兹证明已顺利学完本资料",
+    "subject": "长文",
+    "passed": "已顺利学完该资料",
+    "reopened": "该资料已重新开放学习",
+    "alreadyOpen": "该资料尚未学完，目前已开放",
+    "months_one": "有效期 {{count}} 个月",
+    "months_few": "有效期 {{count}} 个月",
+    "months_many": "有效期 {{count}} 个月",
+    "months_other": "有效期 {{count}} 个月"
+  },
+  "longreadSchedule": {
+    "title": "稍后发布",
+    "when": "日期和时间",
+    "plan": "定时发布",
+    "planned": "已定于 {{date}} 发布。届时将按草稿当时的内容发布。",
+    "cancel": "取消定时",
+    "failed": "无法修改定时。请检查网络后重试。",
+    "past": "请选择一年以内的将来时间。",
+    "blocked": "当前草稿无法发布。请在设定时间之前处理上述问题。"
+  },
+  "longreadSaved": {
+    "tab": "我的区块",
+    "help": "通过区块菜单“保存到我的区块”保存的区块和章节会出现在这里，组织内所有作者都能看到。",
+    "empty": "还没有保存的区块。",
+    "insert": "插入",
+    "insertNamed": "插入“{{name}}”",
+    "delete": "删除",
+    "deleteNamed": "删除“{{name}}”",
+    "working": "请稍候…",
+    "loadFailed": "无法加载列表。",
+    "insertFailed": "无法插入区块。请检查网络后重试。",
+    "deleteFailed": "无法删除区块。",
+    "save": "保存到我的区块",
+    "name": "名称",
+    "confirm": "保存",
+    "saved": "区块已保存，可在添加窗口的“我的区块”标签中找到。",
+    "errors": {
+      "test": "含测验的区块无法保存：测验属于本长文。",
+      "file": "该区块的文件仍在检查中，请稍后重试。",
+      "limit": "已保存 200 个区块，请删除不需要的。",
+      "other": "无法保存区块。"
+    }
+  },
+  "longreadComments": {
+    "title": "讨论",
+    "menu": "讨论（未解决：{{count}}）",
+    "block": "区块评论",
+    "openAt": "未解决的评论：{{count}}",
+    "empty": "还没有评论，来写第一条吧。",
+    "none": "还没有评论。要发表评论，请打开某个区块的菜单。",
+    "resolved": "已解决",
+    "resolve": "标记为已解决",
+    "reopen": "重新打开",
+    "delete": "删除",
+    "new": "新评论",
+    "placeholder": "需要修改什么…",
+    "add": "发表评论",
+    "failed": "操作失败。请检查网络后重试。",
+    "removedBlock": "区块已删除"
+  },
+  "longreadGlossary": {
+    "title": "词汇表：{{count}}",
+    "hint": "读者点击正文中的词语即可看到解释。词语的其他形式请用英文逗号分隔。",
+    "term": "术语",
+    "definition": "解释",
+    "remove": "删除术语",
+    "add": "添加术语",
+    "close": "知道了"
+  },
+  "longreadVideoQuestions": {
+    "title": "视频中的问题：{{count}}",
+    "hint": "视频会在指定的秒数暂停并提问。",
+    "number": "视频问题 {{number}}",
+    "minute": "分",
+    "second": "秒",
+    "fromPlayer": "从播放器取时间",
+    "question": "问题",
+    "answer": "回答 {{number}}",
+    "correct": "正确答案",
+    "removeAnswer": "删除回答",
+    "addAnswer": "添加回答",
+    "explanation": "回答后的说明（可选）",
+    "remove": "删除问题",
+    "add": "在视频中添加问题",
+    "newQuestion": "问题 {{number}}",
+    "newAnswer": "回答 {{number}}",
+    "right": "回答正确",
+    "wrong": "回答错误。",
+    "answerIs": "正确答案：{{answer}}",
+    "continue": "继续观看"
+  },
+  "longreadScenario": {
+    "title": "情景名称",
+    "hint": "情景从第一步开始。请为每个回答指定接下来发生什么。",
+    "speaker": "谁在说话",
+    "situation": "情景或台词",
+    "picture": "图片（可选）",
+    "choice": "回答 {{number}}",
+    "label": "回答内容",
+    "feedback": "这样回答之后会怎样",
+    "outcome": "回答评价",
+    "then": "接下来",
+    "end": "情景结束",
+    "addChoice": "添加回答",
+    "removeChoice": "删除回答",
+    "addStep": "添加步骤",
+    "step": "步骤 {{number}}",
+    "answer": "你的回答",
+    "you": "你",
+    "next": "下一步",
+    "again": "重新开始",
+    "score": "正确决定：{{total}} 个中 {{good}} 个。",
+    "outcomes": {
+      "neutral": "不评价",
+      "good": "正确决定",
+      "bad": "错误"
+    }
+  },
   "longreadCrop": {
     "open": "裁剪和旋转",
     "title": "裁剪和旋转",
@@ -5972,6 +6095,14 @@
     "markAllRead": "全部标记为已读",
     "loadError": "无法加载通知。",
     "types": {
+      "longread_schedule_failed": {
+        "title": "长文未按时发布",
+        "message": "长文“{{longreadTitle}}”未能在设定时间发布。请打开查看原因。"
+      },
+      "longread_schedule_published": {
+        "title": "长文已按时发布",
+        "message": "长文“{{longreadTitle}}”已在设定时间发布。"
+      },
       "lesson_question": {
         "title": "课时提问",
         "message": "{{learnerName}}：关于课程“{{courseTitle}}”课时“{{lessonTitle}}”的提问。"
@@ -5998,7 +6129,7 @@
       },
       "certificate_expiring": {
         "title": "证书即将到期",
-        "message": "课程“{{courseTitle}}”的证书有效期不足 30 天。请重新学习课程。"
+        "message": "“{{courseTitle}}”的证书有效期不足 30 天。请重新学习。"
       },
       "longread_feedback_question": {
         "title": "关于长文的问题",
@@ -6900,6 +7031,7 @@
       "invalid": "请检查章节名称、阅读设置和内容大小。更改尚未发送。"
     },
     "types": {
+      "scenario": "情景选择",
       "artwork": "插图",
       "chart": "图表",
       "diagram": "示意图",
@@ -7736,6 +7868,13 @@
     "lineText": "台词内容",
     "addLine": "添加台词",
     "new": {
+      "scenarioClient": "客户",
+      "scenarioAsk": "您好。说好昨天送到，可订单到现在还没到。",
+      "scenarioGood": "道歉并查询订单",
+      "scenarioGoodWhy": "客户感到被重视，安心等待答复。",
+      "scenarioBad": "说这不归您管",
+      "scenarioBadWhy": "客户很生气，要求找主管。",
+      "scenarioThanks": "谢谢您帮我解决。",
       "chartLabel": "指标 {{number}}",
       "cardTitle": "卡片 {{number}}",
       "sceneTitle": "地点 {{number}}",
