@@ -97,6 +97,13 @@ describe('the repeat after the lesson (plan 28.11, 1)', () => {
     expect(prisma.notification.create).not.toHaveBeenCalled();
   });
 
+  it('never fails the reading: an unexpected error leaves the lesson open for the next visit', async () => {
+    const { checklists, prisma, service } = recheckClient([row({ checklistId: 'sheet' })]);
+    checklists.assignChecklist.mockRejectedValueOnce(new Error('database is away'));
+    await expect(service.onRead(ORG, 'user', 'lesson', now)).resolves.toBeUndefined();
+    expect(prisma.remediation.updateMany).toHaveBeenLastCalledWith({ where: { organizationId: ORG, sourceId: 'source', longreadId: 'lesson' }, data: { readAt: null, recheckedAt: null } });
+  });
+
   it('asks the observer to repeat a check they led', async () => {
     const { checklists, prisma, service } = recheckClient([row({ checklistId: 'sheet' })], { session: true });
     await service.onRead(ORG, 'user', 'lesson', now);

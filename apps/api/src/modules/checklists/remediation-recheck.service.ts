@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import type { Remediation } from '@prisma/client';
 
 import { limitReached } from '../../common/attempt-grants.js';
@@ -11,13 +11,23 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** Plan 28.11 (1): when every lesson of a mistake has been read, the test is opened again or the check is repeated. */
 @Injectable()
 export class RemediationRecheckService {
+  private readonly logger = new Logger(RemediationRecheckService.name);
+
   constructor(private readonly prisma: PrismaService, private readonly checklists: ChecklistsService) {}
 
   async onRead(organizationId: string, userId: string, longreadId: string, now = new Date()) {
     const open = await this.prisma.remediation.findMany({ where: { organizationId, userId, longreadId, readAt: null } });
     if (open.length === 0) return;
     await this.prisma.remediation.updateMany({ where: { organizationId, id: { in: open.map((row) => row.id) } }, data: { readAt: now } });
-    for (const sourceId of new Set(open.map((row) => row.sourceId))) await this.recheck(organizationId, sourceId, now);
+    for (const sourceId of new Set(open.map((row) => row.sourceId))) {
+      try {
+        await this.recheck(organizationId, sourceId, now);
+      } catch (error) {
+        // Reading must not fail because the repeat could not be opened; the lesson stays open and it is tried on the next visit.
+        this.logger.error(`Could not open the repeat of ${sourceId}`, error instanceof Error ? error.stack : String(error));
+        await this.prisma.remediation.updateMany({ where: { organizationId, sourceId, longreadId }, data: { readAt: null, recheckedAt: null } });
+      }
+    }
   }
 
   private async recheck(organizationId: string, sourceId: string, now: Date) {
@@ -70,8 +80,8 @@ export class RemediationRecheckService {
     try {
       await this.checklists.assignChecklist(checklistId, organizationId, { userId, dueAt: dueAt.toISOString() }, assignedBy);
     } catch (error) {
-      // Already assigned again, or the sheet is no longer published: nothing to add.
-      if (error instanceof BadRequestException) return;
+      // Already assigned again, or the sheet or the person is gone: nothing to add.
+      if (error instanceof BadRequestException || error instanceof NotFoundException) return;
       throw error;
     }
     await this.notify(organizationId, userId, 'remedial_recheck', '/learn/checklists', { title });
