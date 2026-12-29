@@ -109,7 +109,7 @@
 
 ## 9. Чек-листы
 
-Модели: `Checklist`, `ChecklistFolder`, `ChecklistItemGroup`, `ChecklistItem`, `ChecklistTemplate`, `ChecklistScale`, `ChecklistScaleLevel`, `ChecklistAnswerSet`, `ChecklistInstance`, `ChecklistInstanceLocation`, `ChecklistInstanceEvent`, `ChecklistItemResult`, `ChecklistPhoto`, `ChecklistVoiceNote`, `ChecklistLocationCapture`, `ChecklistWorkplaceSettings`, `Workplace`, `ChecklistSession`, `ChecklistSessionEvent`, `ChecklistScoreRevision`, `ChecklistSessionReminder`, `ChecklistIdempotencyKey`, `ChecklistAnalyticsFilterSet`, `ChecklistAnalyticsDashboardLayout`.
+Модели: `Checklist`, `ChecklistFolder`, `ChecklistItemGroup`, `ChecklistItem`, `ChecklistTemplate`, `ChecklistScale`, `ChecklistScaleLevel`, `ChecklistAnswerSet`, `ChecklistInstance`, `ChecklistInstanceLocation`, `ChecklistInstanceEvent`, `ChecklistItemResult`, `ChecklistPhoto`, `ChecklistVoiceNote`, `ChecklistTask`, `ChecklistSchedule`, `ChecklistLocationCapture`, `ChecklistWorkplaceSettings`, `Workplace`, `ChecklistSession`, `ChecklistSessionEvent`, `ChecklistScoreRevision`, `ChecklistSessionReminder`, `ChecklistIdempotencyKey`, `ChecklistAnalyticsFilterSet`, `ChecklistAnalyticsDashboardLayout`.
 
 Контракт области: [`api/checklist-sessions.md`](./api/checklist-sessions.md) и соседние файлы `api/checklist-*.md`.
 

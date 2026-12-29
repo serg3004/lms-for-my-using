@@ -50,10 +50,12 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `ChecklistPhoto` |
 | `ChecklistScale` |
 | `ChecklistScaleLevel` |
+| `ChecklistSchedule` |
 | `ChecklistScoreRevision` |
 | `ChecklistSession` |
 | `ChecklistSessionEvent` |
 | `ChecklistSessionReminder` |
+| `ChecklistTask` |
 | `ChecklistTemplate` |
 | `ChecklistVoiceNote` |
 | `ChecklistWorkplaceSettings` |

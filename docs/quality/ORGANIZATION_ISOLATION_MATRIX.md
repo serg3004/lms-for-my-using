@@ -75,6 +75,8 @@
 | `CertificatesController` | Сертификаты / Certificates / Сертификаттар / 证书 |
 | `ChangelogController` | Публикация списка изменений продукта / Product changelog publication / Өнім өзгерістерінің тізімін жариялау / 产品更新日志发布 |
 | `ChecklistSelfController` | Место своей проверки: проверка ищется по организации и исполнителю из сессии / Place of a self-filled check: found by the organization and executor of the session / Өз тексеруінің орны: сессиядағы ұйым мен орындаушы бойынша ізделеді / 自查地点：按会话中的组织和执行人查找 |
+| `ChecklistSchedulesController` | Повтор чек-листа: расписание ищется по организации из сессии, получатели — только своей организации / Checklist repeat: the schedule is found by the session organization, recipients only of that organization / Чек-листті қайталау: кесте сессиядағы ұйым бойынша ізделеді, алушылар тек өз ұйымынан / 检查表重复计划：按会话组织查找，接收人仅限本组织 |
+| `ChecklistTasksController` | Задачи по замечаниям проверки: поиск по организации из сессии, видят исполнитель, проверявший и их руководитель / Tasks for findings: looked up by the session organization; seen by the assignee, the inspector and their manager / Тексеру ескертулері бойынша тапсырмалар: сессиядағы ұйым бойынша ізделеді / 检查问题任务：按会话组织查找，执行人、检查人及其主管可见 |
 | `ChecklistPublicController` | Гостевой доступ по ключу без учётной записи организации / Guest key access without an organization account / Ұйым тіркелгісінсіз кілтпен кіру / 无组织账号的访客密钥访问 |
 | `CustomRolesController` | Настройка ролей / Role configuration / Рөлдерді баптау / 角色配置 |
 | `RoleRightsController` | Матрица прав и роли только своей организации / Rights matrix and roles of the session organization only / Құқықтар кестесі мен рөлдер тек өз ұйымында / 权限矩阵和角色仅限本组织 |
