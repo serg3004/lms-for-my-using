@@ -96,7 +96,7 @@ export function FileStatus({ lessonId, fileId, onDelete }: { lessonId: string; f
     }
     void load(); return () => { controller.abort(); clearTimeout(timer); };
   }, [lessonId, fileId, retry]);
-  return <><span role="status" style={{ overflowWrap: 'anywhere' }}>{error ? <>{t('longreadFiles.unavailable')} <button type="button" onClick={() => setRetry((n) => n + 1)}>{t('longread.retry')}</button></> : `${file?.fileName ?? ''} · ${file?.scanStatus === 'rejected' ? t(`longreadFiles.problem.${rejectionProblem(file.scanReason)}`) : file?.scanStatus === 'available' && file.scanReason === 'builtin' ? t('longreadFiles.scan.builtin') : t(`longreadFiles.scan.${file?.scanStatus ?? 'pending'}`)}`}</span>; {onDelete && <DeleteFileButton lessonId={lessonId} fileId={fileId} onDeleted={onDelete} />}</>;
+  return <><span role="status" style={{ overflowWrap: 'anywhere' }}>{error ? <>{t('longreadFiles.unavailable')} <button type="button" onClick={() => setRetry((n) => n + 1)}>{t('longread.retry')}</button></> : `${file?.fileName ?? ''} · ${file?.scanStatus === 'rejected' ? t(`longreadFiles.problem.${rejectionProblem(file.scanReason)}`) : file?.scanStatus === 'available' && file.scanReason === 'builtin' ? t('longreadFiles.scan.builtin') : t(`longreadFiles.scan.${file?.scanStatus ?? 'pending'}`)}`}</span> {onDelete && <DeleteFileButton lessonId={lessonId} fileId={fileId} onDeleted={onDelete} />}</>;
 }
 const AnimateDialog = lazy(() => import('../longread-image-motion/AnimateDialog.js'));
 export function ImageFields({ lessonId, image, onChange, onReplace, inBlockSettings = false }: { lessonId: string; image: LongreadImage; inBlockSettings?: boolean; onReplace?: ImageReplacement; onChange: (patch: Partial<LongreadImage>) => void }) {

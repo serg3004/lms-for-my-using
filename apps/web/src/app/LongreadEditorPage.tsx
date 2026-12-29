@@ -39,7 +39,8 @@ import { AudioEditor, VideoEditor, EmbedEditor } from '../features/longread-medi
 import { MediaPlaybackProvider } from '../features/longread-media/MediaPlayback.js';
 import { compositeTypes, copyBlock, editableBlock, type EditorBlock, type EditorChapter } from '../features/longread-editor/model.js';
 import { RichTextEditor } from '../features/longread-editor/RichTextEditor.js';
-import { BlockGallery, PageBlock } from '../features/longread-editor/BlockGallery.js';
+import { BlockGallery } from '../features/longread-editor/BlockGallery.js';
+import { ReadingBlock } from '../features/longread-editor/ReadingBlock.js';
 import { EditorSort, reorder, SortableRow } from '../features/longread-editor/EditorSort.js';
 import { LongreadMediaContext, MediaImage } from '../features/longread-files/Media.js';
 import { ThemeFontFaces } from '../features/longread-theme/FontFaces.js'; import { VariantFields } from '../features/longread-editor/VariantFields.js';
@@ -408,14 +409,9 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
             </div>
             <BlockAppearance settings={block.key === blockKey || !editableBlock(block) ? block.settings : undefined}>
             {!editableBlock(block) ? <p>{t('longread.unknownMessage')}</p>
-            : block.key !== blockKey || blockLock(block.key) || inPanel(block.type) ? <div className="lr-block-reading">
-              <div inert={!['paragraph', 'heading', 'list', 'quote', 'note', 'divider', 'table'].includes(block.type)}><PageBlock block={block} t={t} /></div>
-              {!blockLock(block.key) && <button className="lr-edit-hit" type="button" tabIndex={-1} aria-hidden="true" onClick={() => {
-                selectBlock(block.key);
-                if (!inPanel(block.type)) requestAnimationFrame(() => focusBlock(block.key));
-              }} />}
-              {block.key === blockKey && inPanel(block.type) && <small className="lr-block-hint">{t('longreadPanel.settingsAside')}</small>}
-            </div>
+            : block.key !== blockKey || blockLock(block.key) || inPanel(block.type) ? <ReadingBlock block={block} t={t} locked={!!blockLock(block.key)} live={block.key === blockKey && inPanel(block.type)}
+              onChange={(content) => updateBlock(block.key, (item) => ({ ...item, content }))}
+              onSelect={() => { selectBlock(block.key); if (!inPanel(block.type)) requestAnimationFrame(() => focusBlock(block.key)); }} />
             : block.type === 'image' ? <MediaImage image={{ ...block.content as unknown as LongreadImage, align: block.settings?.align ?? (block.content.align as LongreadImage['align']) }} />
             : block.type === 'divider' ? <hr />
             : block.type === 'code' ? <>

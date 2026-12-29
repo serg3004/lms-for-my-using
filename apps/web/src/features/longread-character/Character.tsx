@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CHARACTER_ACTIONS, CHARACTER_HEROES, characterContentSchema, type LongreadCharacter } from '@lms/shared/longread-visual';
 import { reportReaderInteraction } from '../longread-reader/readerInteractionEvent.js';
+import { useWanted } from '../longread-motion/paused.js';
 import './character.css';
 
 export function Character({ value, preview = false, still = false }: { value: LongreadCharacter; preview?: boolean; still?: boolean }) {
@@ -16,8 +17,8 @@ export function Character({ value, preview = false, still = false }: { value: Lo
     observer.observe(figure.current);
     return () => observer.disconnect();
   }, [still]);
-  const [ended, setEnded] = useState(false);
-  const playing = !still && !ended && visible && (choice ?? (preview || value.trigger === 'visible'));
+  const [ended, setEnded] = useState(false), wanted = useWanted(choice, setChoice, preview || value.trigger === 'visible');
+  const playing = !still && !ended && visible && wanted;
   const faceOnly = value.hero === 'smiley';
   const happy = ['smile', 'celebrate', 'thumbsUp', 'wink'].includes(value.action);
   const duration = value.action === 'run' ? 0.35 : value.action === 'walk' ? 1.15 : 0.8;
@@ -104,15 +105,14 @@ export function CharacterEditor({ content, onChange }: { content: Record<string,
   return <div>
     <fieldset className="lrc-choices">
       <legend>{t('longreadCharacter.heroLabel')}</legend>
-      {CHARACTER_HEROES.map((hero) => <button key={hero} type="button" className="admin-btn" aria-pressed={hero === value.hero}
+      {CHARACTER_HEROES.map((hero) => <button key={hero} type="button" className="admin-btn admin-btn--secondary" aria-pressed={hero === value.hero}
         onClick={() => set({ hero, alt: rawAlt === t('longreadVisual.new.hero') || rawAlt === t(`longreadCharacter.${value.hero}`) ? t(`longreadCharacter.${hero}`) : rawAlt })}>{t(`longreadCharacter.${hero}`)}</button>)}
     </fieldset>
     <fieldset className="lrc-choices">
       <legend>{t('longreadCharacter.actionLabel')}</legend>
-      {CHARACTER_ACTIONS.map((action) => <button key={action} type="button" className="admin-btn" aria-pressed={action === value.action}
+      {CHARACTER_ACTIONS.map((action) => <button key={action} type="button" className="admin-btn admin-btn--secondary" aria-pressed={action === value.action}
         onClick={() => set({ action })}>{t(`longreadCharacter.${action}`)}</button>)}
     </fieldset>
-    <Character key={`${value.hero}:${value.action}`} value={value} preview />
     <label>{t('longreadCharacter.direction')} <select value={value.direction} onChange={(event) => set({ direction: event.target.value as LongreadCharacter['direction'] })}>
       <option value="left">{t('longreadCharacter.left')}</option><option value="right">{t('longreadCharacter.right')}</option>
     </select></label>

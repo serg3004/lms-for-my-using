@@ -5,7 +5,7 @@ import { MediaPlaybackProvider } from '../longread-media/MediaPlayback.js';
 import { ThemeFontFaces } from '../longread-theme/FontFaces.js';
 import { readBackground, themeProps } from '../longread-theme/model.js';
 import { lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type TouchEvent } from 'react';
-import { MotionContext, readMotion } from '../longread-motion/model.js';
+import { chapterMoves, MotionContext, readMotion } from '../longread-motion/model.js';
 import { SkipLink } from '../../shared/ui.js';
 import { useTranslation } from 'react-i18next';
 import type { LongreadReaderDocument } from '../../shared/api/longreads.js';
@@ -152,7 +152,7 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
   const look = themeProps(data.settings.theme), motion = readMotion(data.settings.theme), background = readBackground(chapter.background);
   const wideChapter = chapter.blocks.some((block) => block.type === 'section' && block.schemaVersion === 1 && !block.hidden);
   const column = wideChapter ? chapterColumn : undefined;
-  const animated = Boolean(motion?.enabled) || chapter.blocks.some((block) => block.settings?.effect && block.settings.effect !== 'none');
+  const { media, animated } = chapterMoves(motion, chapter.blocks);
   const cover = (image: Parameters<typeof MediaImage>[0]['image']): ReactNode => motion?.enabled && motion.parallax ? <div data-lr-parallax=""><MediaImage image={image} /></div> : <MediaImage image={image} />;
   const completion = data.completion;
   const allowed = new Set(data.navigation.allowedAnchors);
@@ -257,7 +257,7 @@ export function LongreadReader({ data, busy = false, onNavigate, onBookmark, onU
     <p className="ui-visually-hidden lr-no-print" role="status" aria-atomic="true">
       {t('longreadAccessibility.chapterStatus', { title: chapter.title, status: t(`longreadReader.chapterStatus.${completed.has(chapter.anchor) ? 'completed' : 'available'}`) })}
     </p>
-    {animated && <Suspense fallback={null}><MotionLayer root={section} motion={motion} chapter={chapter.anchor} /></Suspense>}
+    {animated && <Suspense fallback={null}><MotionLayer root={section} motion={motion} chapter={chapter.anchor} media={media} /></Suspense>}
     {safeImage(data.settings.cover) && cover(data.settings.cover)}
     {data.preview && <p role="note" className="lr-reader-note lr-no-print">{t('longreadReader.previewNotice')}{completion && ` ${t('longreadReader.previewChecking')}`}</p>}
     <div className="lr-reader-bar lr-no-print">

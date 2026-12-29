@@ -11,4 +11,4 @@
 @media (prefers-reduced-motion:no-preference){.lrc-ai-still:has(+.lrc-ai-live){display:none!important}}
 .lrc-choices{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
 .lrc-choices button{min-height:44px;white-space:normal}
-.lrc-choices [aria-pressed=true]{outline:2px solid var(--color-primary);outline-offset:-2px}
+.lrc-choices button[aria-pressed=true]{background:var(--color-primary);border-color:var(--color-primary);color:#fff}

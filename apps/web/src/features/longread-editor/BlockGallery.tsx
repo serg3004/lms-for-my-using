@@ -109,6 +109,7 @@ function GalleryCard({ type, onPick, t }: { type: AddableBlockType; onPick: (typ
         <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[type]} /></svg>
       </span>
       <span className="lr-gallery-name" aria-hidden="true">{name}</span>
+      <span className="lr-gallery-hint">{t(`longreadCanvas.hints.${type}`)}</span>
     </button>
   </li>;
 }

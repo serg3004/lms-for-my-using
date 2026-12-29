@@ -6,7 +6,6 @@ import { LongreadMediaContext, useLongreadImageUrl } from '../longread-files/Med
 import { btn, Image, Row, text, type Props } from '../longread-visual/editorParts.js';
 import { moved, newId, parseVisualBlock } from '../longread-visual/model.js';
 import { angles, flat } from './panorama.js';
-import PanoramaView from './PanoramaView.js';
 import './graphics.css';
 
 type Scene = LongreadPanorama['scenes'][number];
@@ -64,6 +63,5 @@ export function PanoramaEditor({ lessonId, content, onChange }: Props) {
     </Row>)}
     <button type="button" className={btn} disabled={value.scenes.length >= MAX_PANORAMA_SCENES} onClick={() => set([...value.scenes, { id: newId(), title: t('longreadVisual.new.sceneTitle', { number: value.scenes.length + 1 }), fileId: null, alt: '', points: [] }])}>{t('longreadGraphics.addScene')}</button>
     <RichTextField id={`${id}-caption`} label={t('longreadFiles.caption')} value={value.caption} maxLength={2000} onChange={(caption) => onChange({ ...content, caption })} />
-    <LongreadMediaContext.Provider value={{ lessonId, version: null }}>{parseVisualBlock('panorama', content) && <PanoramaView content={value} />}</LongreadMediaContext.Provider>
   </div>;
 }

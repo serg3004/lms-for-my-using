@@ -117,9 +117,16 @@
   /* PR 640: the reader as in the mockup (cover of the chapter, card with progress and chapter statuses, bottom bar). */
   .lr-reader-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .75rem; }
   .lr-reader-version { padding: 2px 9px; border-radius: 999px; background: var(--color-surface-muted); color: var(--color-text-muted); font-size: .75rem; font-weight: 700; }
-  .lr-reader-bar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+  .lr-reader-bar { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: flex-start; gap: .5rem; }
   .lr-reader-bar > details { flex: 0 0 auto; }
-  .lr-reader-bar > details[open] { flex: 1 0 100%; padding: 14px; border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-card); }
+  /* An open panel is a compact card at its button, not a band across the whole page. */
+  .lr-reader-bar > details[open] { flex: 0 1 22rem; min-width: 0; padding: 14px; border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-card); }
+  .lr-reading-preferences[open] label { margin-block-start: 10px; font-size: .875rem; }
+  .lr-reading-preferences select { inline-size: 100%; }
+  .lr-reading-preferences label:has(input[type='checkbox']) { display: flex; align-items: center; gap: 10px; min-block-size: 44px; margin-block-start: 0; }
+  .lr-reading-preferences input[type='checkbox'] { inline-size: 1.25rem; block-size: 1.25rem; min-block-size: 0; flex: none; }
+  /* Blocks the author has not filled in yet say so only in the editor; a reader sees nothing. */
+  .lr-reading-layout .lr-empty { display: none; }
   .lr-reader-bar summary { display: inline-flex; align-items: center; padding: .3rem .7rem; border-radius: var(--radius-sm); background: var(--color-surface); box-shadow: var(--shadow-button); font-size: .8125rem; font-weight: 600; list-style: none; }
   .lr-reader-bar summary::-webkit-details-marker { display: none; }
   .lr-reader-bar .lr-marks-panel > h3 { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }

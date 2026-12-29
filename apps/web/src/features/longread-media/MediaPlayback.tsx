@@ -72,6 +72,10 @@ function useCaptionTrack(text?: string) {
 
 const timeLabel = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 const buttonStyle: CSSProperties = { minHeight: 44, minWidth: 44, maxWidth: '100%', whiteSpace: 'normal', overflowWrap: 'anywhere' };
+/** A player with nothing to play is not shown to a reader: these classes hide the empty frame on the reading page. */
+const missing = (fileId: unknown, source: unknown) => !fileId && !source;
+const stageClass = (empty: boolean) => empty ? 'lr-video-stage lr-empty' : 'lr-video-stage';
+
 export function MediaPlayer({ type, content }: { type: 'audio' | 'video'; content: LongreadAudio | LongreadVideo }) {
   const { t } = useTranslation(), id = useId();
   const vtt = content.transcript?.kind === 'vtt' ? content.transcript.text : undefined;
@@ -83,7 +87,7 @@ export function MediaPlayer({ type, content }: { type: 'audio' | 'video'; conten
   const file = useMediaFile(fileId), poster = useMediaFile(video?.poster?.fileId ?? null);
   const external = video?.source === 'url' ? canonicalVideoUrl(video.url) ?? '' : '';
   const offline = useContext(LongreadMediaContext)?.offlineMedia;
-  const source = external ? offline ? offline[external]?.url ?? '' : external : file.url;
+  const source = external ? offline ? offline[external]?.url ?? '' : external : file.url, empty = missing(fileId, source);
   const element = useRef<HTMLMediaElement | null>(null);
   const bind = useCallback((node: HTMLMediaElement | null) => { element.current = node; }, []);
   const [playing, setPlaying] = useState(false), [error, setError] = useState(false);
@@ -134,12 +138,12 @@ export function MediaPlayer({ type, content }: { type: 'audio' | 'video'; conten
     <MediaTranscript transcript={content.transcript} />
   </figure>;
   return <figure style={{ width: video ? `${video.width}%` : '100%', maxWidth: '100%', minWidth: 0, marginBlock: 16, marginInline: 'auto', overflowWrap: 'anywhere' }}>
-    {type === 'audio' ? <audio {...mediaProps} /> : <div className="lr-video-stage"><video {...mediaProps} controls playsInline poster={poster.url || undefined} style={{ display: 'block', width: '100%', maxWidth: '100%', aspectRatio: '16 / 9', background: '#111' }}>
+    {type === 'audio' ? <audio {...mediaProps} /> : <div className={stageClass(empty)}><video {...mediaProps} controls playsInline poster={poster.url || undefined} style={{ display: 'block', width: '100%', maxWidth: '100%', aspectRatio: '16 / 9', background: '#111' }}>
       {captions && source && <track kind="captions" label={t('longreadAccessibility.captions')} src={captions} />}
     </video>{ask.card}</div>}
     {file.loading && !source && <p role="status">{t('longreadFiles.checking')}</p>}
-    {!fileId && !source && <p role="status">{t('longreadMedia.noSource')}</p>}
-    {type === 'audio' && <div role="group" aria-label={t('longreadMedia.audioControls')} style={{ display: 'grid', gap: 12, padding: 12, border: '1px solid var(--color-border)', borderRadius: 12 }}>
+    {empty && <p className="lr-empty" role="status">{t('longreadMedia.noSource')}</p>}
+    {type === 'audio' && !empty && <div role="group" aria-label={t('longreadMedia.audioControls')} style={{ display: 'grid', gap: 12, padding: 12, border: '1px solid var(--color-border)', borderRadius: 12 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         <button type="button" className="admin-btn admin-btn--secondary" style={buttonStyle} disabled={!source || file.loading} onClick={() => playing ? element.current?.pause() : play()}>{t(playing ? 'longreadMedia.pause' : 'longreadMedia.play')}</button>
         <button type="button" className="admin-btn admin-btn--secondary" style={buttonStyle} disabled={!duration} onClick={() => seek(position - 15)}>{t('longreadMedia.back15')}</button>
@@ -168,7 +172,7 @@ export function EmbeddedVideo({ content }: { content: LongreadEmbed }) {
     if (!open || loaded) return;
     const timer = setTimeout(() => setFailed(true), 15000); return () => clearTimeout(timer);
   }, [open, loaded, attempt]);
-  if (!source) return <p>{t('longreadMedia.noSource')}</p>;
+  if (!source) return <p className="lr-empty">{t('longreadMedia.noSource')}</p>;
   return <figure style={{ width: `${content.width}%`, maxWidth: '100%', minWidth: 0, marginBlock: 16, marginInline: 'auto', overflowWrap: 'anywhere' }}>
     {!open ? <button type="button" className="admin-btn admin-btn--secondary" style={buttonStyle} onClick={() => setOpen(true)}>{t('longreadMedia.loadEmbed', { provider: ({ youtube: 'YouTube', vimeo: 'Vimeo', rutube: 'RuTube' })[source.provider] })}</button> : <iframe key={attempt} src={embedUrl(source)} title={content.caption || t('longreadMedia.embeddedVideo')} sandbox="allow-scripts allow-same-origin allow-presentation" allow="fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" onLoad={() => { setLoaded(true); setFailed(false); }} onError={() => setFailed(true)} style={{ display: 'block', width: '100%', maxWidth: '100%', border: 0, aspectRatio: '16 / 9' }} />}
     {failed && <div role="alert"><p>{t('longreadMedia.embedUnavailable')}</p><button type="button" className="admin-btn admin-btn--secondary" style={buttonStyle} onClick={() => { setLoaded(false); setFailed(false); setAttempt((value) => value + 1); }}>{t('longread.retry')}</button></div>}

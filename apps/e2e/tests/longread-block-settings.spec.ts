@@ -16,6 +16,7 @@ test('block settings update the canvas immediately, persist and can be closed wi
   await page.keyboard.press('Enter');
   await expect(panel).toBeVisible();
   await expect(panel.getByRole('button', { name: 'Закрыть', exact: true })).toBeFocused();
+  await panel.getByText('Внешний вид блока', { exact: true }).click();
   await panel.getByLabel('Фон блока', { exact: true }).selectOption('accent');
   await panel.getByLabel('Верхний отступ').selectOption('large');
   await panel.getByRole('checkbox', { name: 'Рамка', exact: true }).check();

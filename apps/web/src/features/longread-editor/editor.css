@@ -18,7 +18,9 @@
   .lr-canvas { padding: clamp(12px, 3vw, 32px); border-radius: 12px; overflow-wrap: anywhere; }
   .lr-chapter-nav, .lr-inspector { padding: 12px; border: 1px solid var(--color-border); border-radius: 12px; }
   .lr-chapter-nav h2, .lr-inspector h2, .lr-gallery h3 { font-size: 1rem; margin-block: 0 8px; }
-  .lr-inspector:has(.lr-block-settings:not([hidden])) { position: sticky; inset-block-start: 12px; max-height: calc(100dvh - 24px); overflow: auto; }
+  /* Both side panels stay on screen while the page scrolls, below the pinned top bar. */
+  @media (width >= 760px) { .lr-chapter-nav { position: sticky; inset-block-start: 5rem; max-height: calc(100dvh - 6rem); overflow: auto; } }
+  .lr-inspector:has(.lr-block-settings:not([hidden])) { position: sticky; inset-block-start: 5rem; max-height: calc(100dvh - 6rem); overflow: auto; }
   /* The three tabs fit the narrow panel; in a longer language they wrap instead of being cut. */
   .lr-inspector > .admin-org-tabs { flex-wrap: wrap; margin-block-end: 12px; }
   .lr-inspector .admin-org-tabs__tab { flex: 1 1 auto; min-width: 44px; padding-inline: 4px; font-size: .8125rem; }
@@ -27,6 +29,11 @@
   .lr-block-settings-heading button { min-width: 44px; font-size: 1.25rem; }
   .lr-inspector input:not([type='checkbox']), .lr-inspector select { width: 100%; min-width: 0; }
   .lr-inspector label { display: block; margin-block-start: 10px; overflow-wrap: anywhere; }
+  .lr-inspector label:has(> input[type='checkbox']) { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+  .lr-inspector input[type='checkbox'] { width: auto; margin: 0; flex: 0 0 auto; }
+  .lr-look { margin-block-start: 16px; border: 1px solid var(--color-border); border-radius: 12px; padding: 0 12px; }
+  .lr-look[open] { padding-block-end: 12px; }
+  .lr-look summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 600; }
   .lr-chapter-nav { display: block; }
   .lr-chapters { list-style: none; margin-block: 0 8px; padding: 0; }
   .lr-chapter-row { display: flex; align-items: center; }
@@ -89,14 +96,15 @@
   .lr-gallery h3 { margin-block: 20px 8px; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--color-text-muted); }
   .lr-gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 0; margin-block: 0 8px; list-style: none; }
   .lr-gallery-grid > li { display: grid; min-width: 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
-  .lr-gallery-grid > li > button { display: grid; grid-template-rows: 64px auto; inline-size: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; color: inherit; text-align: start; cursor: pointer; }
+  .lr-gallery-grid > li > button { display: grid; grid-template-rows: 64px auto 1fr; align-content: start; inline-size: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; color: inherit; text-align: start; cursor: pointer; }
   .lr-gallery-grid > li > button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
   .lr-gallery-grid > li:has(> button:hover:not(:disabled)) { border-color: var(--color-primary); box-shadow: 0 6px 18px rgba(79, 70, 229, .18); }
   .lr-gallery-grid > li > button:disabled { opacity: .5; cursor: not-allowed; }
   .lr-gallery-sample { display: grid; place-items: center; color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface)); overflow: hidden; }
   .lr-gallery-sample hr { inline-size: 40%; margin: 0; border: 0; border-top: 2px solid currentColor; }
   .lr-gallery-sample hr + svg { display: none; }
-  .lr-gallery-name { padding: 10px 12px; font-size: .875rem; font-weight: 600; overflow-wrap: anywhere; }
+  .lr-gallery-name { padding: 10px 12px 2px; font-size: .875rem; font-weight: 600; overflow-wrap: anywhere; }
+  .lr-gallery-hint { display: block; padding: 0 12px 12px; font-size: .8125rem; line-height: 1.4; color: var(--color-text-muted); overflow-wrap: anywhere; }
   .lr-media-sample { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; background: var(--color-background); border-radius: 6px; }
   .lr-media-sample span { font-size: 1.25rem; }
   .lr-preview-toolbar {
@@ -173,6 +181,10 @@
     .lr-block > div { scroll-margin-block-start: 64px; }
     .lr-block-settings-heading { position: sticky; inset-block-start: 0; z-index: 1; }
     .lr-chapters { max-height: 10rem; overflow-y: auto; }
+  }
+  /* The sheet of block settings lies under the bottom navigation, so its end is left free for the last fields to scroll out from under it. */
+  @media (width <= 860px) {
+    .lr-inspector:has(.lr-block-settings:not([hidden])) { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); scroll-padding-block-end: calc(76px + env(safe-area-inset-bottom, 0px)); }
   }
   @media (prefers-reduced-motion: reduce) {
     .lr-block-actions, .lr-block, .lr-chapter-row { transition: none !important; }

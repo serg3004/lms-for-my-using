@@ -27,3 +27,9 @@ export function motionBlocked(): boolean {
   } catch { return false; }
 }
 export const PAUSE_KEY = 'lms.longreadMotionPaused';
+
+/** Whether a chapter needs the «stop animations» button. Characters, animations and moving pictures move without any setting. */
+export function chapterMoves(motion: { enabled?: boolean } | null | undefined, blocks: { settings?: { effect?: string } | null }[]) {
+  const media = /"type":"(character|animation)"|"motion":\{/.test(JSON.stringify(blocks));
+  return { media, animated: media || Boolean(motion?.enabled) || blocks.some((block) => block.settings?.effect && block.settings.effect !== 'none') };
+}

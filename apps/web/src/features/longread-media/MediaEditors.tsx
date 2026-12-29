@@ -56,7 +56,7 @@ export function AudioEditor({ lessonId, content, onChange }: Props) {
     {typeof content.fileId === 'string' && <><FileStatus lessonId={lessonId} fileId={content.fileId} onDelete={() => onChange({ ...content, fileId: null })} /><button className="admin-btn admin-btn--secondary" type="button" onClick={() => onChange({ ...content, fileId: null })}>{t('longreadMedia.remove')}</button></>}
     <RichTextField id={`${id}-caption`} label={t('longreadFiles.caption')} value={content.caption} maxLength={2000} onChange={(next) => onChange({ ...content, caption: next })} />
     <TranscriptEditor content={content} onChange={onChange} />
-    <LongreadMediaContext.Provider value={{ lessonId, version: null }}><MediaPlayer type="audio" content={content as LongreadAudio} /></LongreadMediaContext.Provider>
+    {content.fileId && <LongreadMediaContext.Provider value={{ lessonId, version: null }}><MediaPlayer type="audio" content={content as LongreadAudio} /></LongreadMediaContext.Provider>}
   </div>;
 }
 
@@ -93,7 +93,8 @@ export function VideoEditor({ lessonId, content, onChange }: Props) {
     <RichTextField id={`${id}-caption`} label={t('longreadFiles.caption')} value={video.caption} maxLength={2000} onChange={(next) => onChange({ ...content, caption: next })} />
     <label htmlFor={`${id}-width`}>{t('longreadFiles.width')}</label><input id={`${id}-width`} type="number" min={10} max={100} value={video.width} onChange={(event) => onChange({ ...content, width: Number(event.target.value) })} />
     <TranscriptEditor content={content} onChange={onChange} />
-    <div ref={preview}><LongreadMediaContext.Provider value={{ lessonId, version: null }}><MediaPlayer type="video" content={video} /></LongreadMediaContext.Provider></div>
+    {/* The video is played here to read the time of a question from it, so there is nothing to show until it has a source. */}
+    {(video.source === 'url' ? video.url : video.fileId) && <div ref={preview}><LongreadMediaContext.Provider value={{ lessonId, version: null }}><MediaPlayer type="video" content={video} /></LongreadMediaContext.Provider></div>}
     <VideoQuestionsEditor questions={video.questions ?? []} currentTime={() => preview.current?.querySelector('video')?.currentTime ?? 0} onChange={(questions) => onChange({ ...content, questions })} />
   </div>;
 }

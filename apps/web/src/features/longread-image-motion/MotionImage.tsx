@@ -5,6 +5,7 @@ import type { LongreadImageMotion } from '@lms/shared/longread-visual';
 import { clipPathOf, originOf, PART_KINDS, PART_STAGGER_MS, PRESET_KINDS, STEP_MS, stepTransform, timingOf } from './motion.js';
 import { reportReaderInteraction } from '../longread-reader/readerInteractionEvent.js';
 import './motion-image.css';
+import { useWanted } from '../longread-motion/paused.js';
 
 const reducedQuery = '(prefers-reduced-motion: reduce)';
 /** The system asks for less motion, or the connection saves data: nothing starts by itself and the end state is shown. */
@@ -27,7 +28,7 @@ export default function MotionImage({ url, alt, motion, compact = false, onError
   const [lowMotion] = useState(discouraged);
   const steps = motion.steps.length, inSteps = motion.mode === 'steps';
   const still = choice === null && lowMotion;
-  const playing = choice ?? (visible && !lowMotion);
+  const playing = useWanted(choice, setChoice, visible && !lowMotion);
   const key = JSON.stringify(motion);
 
   useEffect(() => {

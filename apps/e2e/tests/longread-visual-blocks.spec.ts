@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { addLongreadBlock, longreadEditorServer, longreadLessonId } from '../fixtures/longread-editor.js';
+import { longreadFileServer } from '../fixtures/longread-files.js';
 
 const types = { timeline: 'Таймлайн', flashcards: 'Флеш-карточки', markedimage: 'Маркированное изображение', imagetext: 'Текст на изображении', linkpreview: 'Ссылка с превью', dialogue: 'Диалог' };
 
@@ -23,7 +24,9 @@ test('PR 556: an author edits a timeline and flash cards, and a card flips by bu
   await page.getByLabel('Оборотная сторона', { exact: true }).first().fill('Остановить работу');
   await page.getByRole('button', { name: 'Добавить карточку', exact: true }).click();
   await expect.poll(() => server.snapshot().chapters[1]!.blocks[0]?.content).toMatchObject({ cards: [{ front: 'Что делать при тревоге?', back: 'Остановить работу' }, {}, { front: 'Вопрос 3' }] });
-  const card = page.locator('#lr-block-settings button.lv-card').first();
+  // The settings hold only the fields; the chosen block on the page is the live one, so the card turns over there.
+  await expect(page.locator('#lr-block-settings button.lv-card')).toHaveCount(0);
+  const card = page.locator('.lr-canvas button.lv-card').first();
   await expect(card).toContainText('Что делать при тревоге?');
   await card.click(); await expect(card).toHaveAttribute('aria-pressed', 'true'); await expect(card).toContainText('Остановить работу');
 });
@@ -65,4 +68,28 @@ test('PR 594: the four showing blocks are added valid from the start and edited'
   await expect.poll(() => blocks()[3]?.content).toMatchObject({ steps: [{ title: 'Шаг 1' }, { title: 'Шаг 2' }, { title: 'Шаг 3' }] });
   await page.getByRole('button', { name: 'Добавить шаг', exact: true }).click();
   await expect.poll(() => (blocks()[3]!.content as { steps: unknown[] }).steps.length).toBe(4);
+});
+
+test('a mark is put and moved right on the picture of the page', async ({ page }) => {
+  const server = await longreadFileServer().editor(page, { empty: true });
+  await page.getByRole('navigation', { name: 'Главы', exact: true }).getByRole('button', { name: '2. Практика', exact: true }).click();
+  await addLongreadBlock(page, 'markedimage');
+  const settings = page.locator('#lr-block-settings');
+  await settings.getByRole('button', { name: 'Выбрать из загруженных', exact: true }).click();
+  await settings.getByRole('button', { name: /equipment\.png/ }).first().click();
+  // The picture is on the page once, not once more among the settings.
+  await expect(settings.locator('.lv-marked, .lv-stage')).toHaveCount(0);
+  const stage = page.locator('.lr-canvas .lv-placer'), picture = stage.locator('img');
+  await expect.poll(() => picture.evaluate((node) => (node as HTMLImageElement).naturalWidth).catch(() => 0)).toBeGreaterThan(0);
+  await picture.scrollIntoViewIfNeeded();
+  const box = (await stage.boundingBox())!;
+  await stage.click({ position: { x: box.width * 0.25, y: box.height * 0.5 } });
+  const markers = () => (server.snapshot().chapters[1]!.blocks[0]?.content as { markers: { x: number; y: number }[] } | undefined)?.markers ?? [];
+  await expect.poll(() => markers().length).toBe(1);
+  expect(markers()[0]!.x).toBeCloseTo(25, 0);
+  const dot = stage.getByRole('button').first(), from = (await dot.boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2); await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.75, from.y + from.height / 2, { steps: 4 }); await page.mouse.up();
+  await expect.poll(() => markers()[0]!.x).toBeGreaterThan(60);
+  expect(markers()).toHaveLength(1);
 });

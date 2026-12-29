@@ -66,7 +66,7 @@ export function MediaImage({ image }: { image: LongreadImage }) {
   const { t } = useTranslation();
   const { url, animated, error, broken, failed, retry } = useLongreadImageUrl(image.fileId);
   const setRetry = retry; const fileId = image.fileId;
-  if (!fileId) return <p>{t('longreadFiles.noImage')}</p>;
+  if (!fileId) return <p className="lr-empty">{t('longreadFiles.noImage')}</p>;
   return <figure style={{ width: `${image.width}%`, maxWidth: '100%', marginBlock: 16, marginInlineStart: image.align === 'start' ? 0 : 'auto', marginInlineEnd: image.align === 'end' ? 0 : 'auto', overflowWrap: 'anywhere' }}>
     {url && hasMotion(image.motion) ? <Suspense fallback={<img src={url} alt={image.decorative ? '' : image.alt} style={{ display: 'block', width: '100%', height: 'auto' }} />}><MotionImage url={url} alt={image.decorative ? '' : image.alt} motion={image.motion} onError={failed} /></Suspense>
       : url ? <img className={animated ? 'lr-no-print' : undefined} src={url} alt={image.decorative ? '' : image.alt} loading="lazy" decoding="async" style={{ display: 'block', width: '100%', maxWidth: '100%', height: 'auto' }} onError={failed} />
