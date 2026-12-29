@@ -1270,3 +1270,8 @@ Apply `20261231101100_assessment_tests_stage_28_11` before deploying the API. It
 ### 20261231101000_longread_certificates (stage 28.11)
 
 Apply `20261231101000_longread_certificates` before deploying the API. It makes `certificates.course_id` nullable and adds `certificates.longread_id` with a foreign key, a unique index per reader and a check that exactly one of the two is filled; existing rows already satisfy it. On application rollback keep the change: the previous API reads only course certificates correctly, so delete longread certificates first if any were issued (`DELETE FROM certificates WHERE longread_id IS NOT NULL`, after a backup).
+
+### 20261231101200_checklist_follow_ups, 20261231101300_checklist_tasks, 20261231101400_checklist_schedules (stage 28.11)
+
+Apply all three before deploying the API. The first adds the answer kind of a criterion (`mark` by default) with its limits, unit and follow-up question, the measured number of an answer and the signature of a check. The second adds three settings to `checklists` (tasks are off by default) and the table `checklist_tasks`. The third adds the table `checklist_schedules`. No existing row changes its meaning. Schedules are run by the worker process (`BACKGROUND_JOBS_RUN_WORKER=true`). On application rollback keep the columns and tables: the previous API ignores them, a number criterion is then answered as a plain yes or no, and nothing is assigned by itself.
+
