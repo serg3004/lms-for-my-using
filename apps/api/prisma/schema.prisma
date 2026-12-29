@@ -560,6 +560,7 @@ model Organization {
   lessonQuestions LessonQuestion[]
   longreadBlockComments LongreadBlockComment[]
   longreadSavedBlocks   LongreadSavedBlock[]
+  checklistTasks ChecklistTask[]
 
   @@index([accountId])
   @@map("organizations")
@@ -701,6 +702,7 @@ model User {
   lessonQuestionsAsked LessonQuestion[] @relation("LessonQuestionAuthor")
   longreadBlockComments LongreadBlockComment[]
   longreadSavedBlocks   LongreadSavedBlock[]
+  checklistTasks ChecklistTask[] @relation("ChecklistTaskAssignee")
 
   @@unique([organizationId, email])
   @@unique([id, organizationId])
@@ -1913,6 +1915,10 @@ model Checklist {
   showPointsToLearner          Boolean                       @default(false) @map("show_points_to_learner")
   /// Plan 28.11 (9): the checked person signs the sheet before it is finished.
   signatureRequired            Boolean                       @default(false) @map("signature_required")
+  /// Plan 28.11 (6): a criterion that did not pass becomes a task. Without an assignee it goes to the checked person.
+  taskOnFail                   Boolean                       @default(false) @map("task_on_fail")
+  taskDueDays                  Int                           @default(3) @map("task_due_days")
+  taskAssigneeId               String?                       @map("task_assignee_id") @db.Uuid
   // PR 405: configurable "Feedback" section (optional root title, sections, text/choice fields). Null =
   // the built-in three fields (strengths, development areas, next steps). Frozen into the instance
   // snapshot together with the answer sets it references.
@@ -2152,6 +2158,7 @@ model ChecklistInstance {
   place              ChecklistInstanceLocation?
   session            ChecklistSession?
   scoreRevisions     ChecklistScoreRevision[]
+  tasks ChecklistTask[]
 
   @@index([organizationId, status])
   @@index([organizationId, reviewerId, status])
@@ -2210,6 +2217,37 @@ model ChecklistItemResult {
   @@index([instanceId])
   @@index([itemId])
   @@map("checklist_item_results")
+}
+
+/// Plan 28.11 (6): what has to be fixed after a check. `status`: open -> done (the assignee) -> accepted (a reviewer), or back to open.
+model ChecklistTask {
+  id             String            @id @default(uuid()) @db.Uuid
+  organizationId String            @map("organization_id") @db.Uuid
+  instanceId     String            @map("instance_id") @db.Uuid
+  itemId         String            @map("item_id") @db.Uuid
+  title          String
+  note           String?
+  assigneeId     String            @map("assignee_id") @db.Uuid
+  createdById    String            @map("created_by_id") @db.Uuid
+  dueAt          DateTime          @map("due_at") @db.Timestamptz
+  status         String            @default("open")
+  resolution     String?
+  photoObjectKey String?           @map("photo_object_key")
+  photoMimeType  String?           @map("photo_mime_type")
+  resolvedAt     DateTime?         @map("resolved_at") @db.Timestamptz
+  reviewedById   String?           @map("reviewed_by_id") @db.Uuid
+  reviewedAt     DateTime?         @map("reviewed_at") @db.Timestamptz
+  reviewComment  String?           @map("review_comment")
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime          @updatedAt @map("updated_at") @db.Timestamptz
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  instance       ChecklistInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+  assignee       User              @relation("ChecklistTaskAssignee", fields: [assigneeId], references: [id], onDelete: Restrict)
+
+  @@unique([instanceId, itemId])
+  @@index([organizationId, assigneeId, status])
+  @@index([organizationId, status, dueAt])
+  @@map("checklist_tasks")
 }
 
 /// PR 509: a short voice recording attached to a comment of a check. The storage key and MIME type are private (never in an

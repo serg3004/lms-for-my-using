@@ -1,5 +1,5 @@
 import { richTextSchema } from '@lms/shared/rich-text';
-import { itemAnswerShape, NUMBER_LIMITS_ISSUE, numberLimitsInOrder } from './checklist-answer.schemas.js';
+import { itemAnswerShape, NUMBER_LIMITS_ISSUE, numberLimitsInOrder, taskSettingsShape } from './checklist-answer.schemas.js';
 import { DESCRIPTION_MARKUP_LIMIT } from '@lms/shared/checklist-description';
 import { FOLDER_COLORS } from '@lms/shared/constants/folder-colors';
 import { z } from 'zod';
@@ -128,7 +128,7 @@ export const createChecklistSchema = z.object({
   // PR 437: false hides the extra pictures of the sheet when it is filled in (the editor keeps them).
   showSheetPhotos: z.boolean().default(true),
   showPointsToLearner: z.boolean().default(false),
-  signatureRequired: z.boolean().default(false),
+  signatureRequired: z.boolean().default(false), ...z.object(taskSettingsShape).partial().shape,
   accessMode: checklistAccessModeSchema.default('assigned'),
   allowEditByAll: z.boolean().default(false),
 });
@@ -199,7 +199,7 @@ export const updateChecklistSchema = z
     showNumbering: z.boolean(),
     showSheetPhotos: z.boolean(),
     showPointsToLearner: z.boolean(),
-    signatureRequired: z.boolean(),
+    signatureRequired: z.boolean(), ...taskSettingsShape,
     accessMode: checklistAccessModeSchema,
     pinned: z.boolean(),
     allowEditByAll: z.boolean(),

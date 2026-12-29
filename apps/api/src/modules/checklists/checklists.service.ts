@@ -31,6 +31,8 @@ import { isNoteRequired, parseNoteAnswers } from './checklist-item-note.js';
 import { isNumberItem, withNumberAnswer } from './checklist-number-answer.js';
 import { assertSigned, clearSignature, presentSignature, saveSignature, SIGNATURE_SELECT } from './checklist-signature.js';
 import { ITEM_ANSWER_SELECT, itemCopyData } from './checklist-item-fields.js';
+import { createFailedItemTasks } from './checklist-task-rules.js';
+import { assertTaskAssignee, TASK_SELECT, taskSettings } from './checklist-task-settings.js';
 import type { ChecklistRuntime, ChecklistSnapshotItem, ChecklistSnapshotItemGroup, ChecklistSnapshotItemScale } from './checklist-runtime-types.js';
 import { GUEST_USER_EMAIL } from './checklist-public-access.js';
 import { ChecklistResultDeletion } from './checklist-result-deletion.js';
@@ -155,6 +157,7 @@ const checklistSelect = {
   showNumbering: true,
   showPointsToLearner: true,
   signatureRequired: true,
+  ...TASK_SELECT,
   showSheetPhotos: true,
   accessMode: true,
   pinned: true,
@@ -735,6 +738,7 @@ export class ChecklistsService {
     if (!checklist) {
       throw new NotFoundException('Checklist not found');
     }
+    await assertTaskAssignee(this.prisma, organizationId, input.taskAssigneeId);
     await this.assertInputModesAllowed(organizationId, input, checklist);
 
     assertFeedbackSettingsConsistent(input.feedbackEnabled ?? checklist.feedbackEnabled ?? true, input.feedbackRequired ?? checklist.feedbackRequired ?? false);
@@ -879,7 +883,7 @@ export class ChecklistsService {
           allowSkipAll: source.allowSkipAll,
           showNumbering: source.showNumbering,
           showPointsToLearner: source.showPointsToLearner,
-          signatureRequired: source.signatureRequired,
+          signatureRequired: source.signatureRequired, ...taskSettings(source),
           showSheetPhotos: source.showSheetPhotos,
           // PR 366: only an administrator's copy of a free checklist stays free.
           accessMode: keepFreeAccess ? source.accessMode : 'assigned',
@@ -2872,6 +2876,7 @@ export class ChecklistsService {
       showNumbering?: boolean;
       showPointsToLearner?: boolean;
       signatureRequired?: boolean;
+      taskOnFail?: boolean; taskDueDays?: number; taskAssigneeId?: string | null;
       itemGroups?: ChecklistSnapshotItemGroup[];
     },
     items: ChecklistSnapshotItem[],
@@ -2898,7 +2903,7 @@ export class ChecklistsService {
       allowSkipAll: checklist.allowSkipAll,
       showNumbering: checklist.showNumbering ?? true,
       showPointsToLearner: checklist.showPointsToLearner ?? false,
-      signatureRequired: checklist.signatureRequired ?? false,
+      signatureRequired: checklist.signatureRequired ?? false, ...taskSettings(checklist),
       itemGroups: checklist.itemGroups?.map((group) => ({ ...group })),
       items: items.map((item) => ({ ...item })),
     };
@@ -3046,7 +3051,7 @@ export class ChecklistsService {
           allowSkipAll: snapshot.checklist.allowSkipAll ?? false,
           showNumbering: snapshot.checklist.showNumbering ?? true,
           showPointsToLearner: snapshot.checklist.showPointsToLearner ?? false,
-          signatureRequired: snapshot.checklist.signatureRequired ?? false,
+          signatureRequired: snapshot.checklist.signatureRequired ?? false, ...taskSettings(snapshot.checklist),
         }
       : instance.checklist;
 
@@ -3247,6 +3252,7 @@ export class ChecklistsService {
 
     await assertSigned(this.prisma, instanceId, organizationId, checklist.signatureRequired);
     const updated = await this.recomputeInstance(instanceId, organizationId, { finish: true });
+    await createFailedItemTasks(this.prisma, organizationId, instanceId, requesterId);
     await this.auditLog.record({
       organizationId,
       actorId: requesterId,

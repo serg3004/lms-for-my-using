@@ -6123,6 +6123,22 @@
     "markAllRead": "全部标记为已读",
     "loadError": "无法加载通知。",
     "types": {
+      "checklist_task_assigned": {
+        "title": "检查后的整改任务",
+        "message": "请整改检查发现的问题。截止日期：{{dueDate}}。"
+      },
+      "checklist_task_done": {
+        "title": "检查任务已完成",
+        "message": "执行人已将任务标记为完成。请查看并确认。"
+      },
+      "checklist_task_accepted": {
+        "title": "任务已通过",
+        "message": "您的整改任务已通过。"
+      },
+      "checklist_task_returned": {
+        "title": "任务被退回",
+        "message": "整改任务被退回。请打开查看意见。"
+      },
       "longread_schedule_failed": {
         "title": "长文未按时发布",
         "message": "长文“{{longreadTitle}}”未能在设定时间发布。请打开查看原因。"
@@ -6369,6 +6385,37 @@
     "submittedBy": "提交人：{{label}}（链接或二维码）"
   },
   "checklists": {
+    "tasks": {
+      "settings": {
+        "on": "为未通过的项目创建任务",
+        "onHint": "检查完成时，每个“否”、超出范围的数值或最低评分都会生成一个带截止日期的任务。适用于保存后分配的任务。",
+        "days": "整改期限（天）",
+        "search": "查找员工",
+        "assignee": "任务分配给",
+        "checked": "被检查人",
+        "chosen": "已选员工"
+      },
+      "title": "检查任务：{{count}}",
+      "accepted": "已通过：{{count}}",
+      "due": "截止日期：{{date}}",
+      "overdue": "已逾期：截止日期为 {{date}}",
+      "note": "问题：{{note}}",
+      "returned": "退回原因：{{comment}}",
+      "done": "处理结果：{{text}}",
+      "what": "处理说明",
+      "redo": "需要重做的内容（退回时填写）",
+      "photo": "整改后照片",
+      "photoAlt": "整改后照片",
+      "markDone": "标记为已完成",
+      "accept": "通过",
+      "sendBack": "退回",
+      "error": "无法保存。",
+      "status": {
+        "open": "待处理",
+        "done": "待确认",
+        "accepted": "已通过"
+      }
+    },
     "answerKind": {
       "label": "此项如何回答",
       "mark": "勾选或评分",

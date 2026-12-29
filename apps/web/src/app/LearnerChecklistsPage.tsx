@@ -5,6 +5,7 @@ import { checklistLabel, checklistNumbers } from '@lms/shared/checklist-numberin
 import { RichDescription } from '../shared/RichDescription.js';
 import { CriterionOptions, yesNoOptions } from '../shared/CriterionOptions.js';
 import { measureOf } from './checklistNumber.js';
+import { ChecklistTasksPanel } from '../features/checklist-tasks/ChecklistTasksPanel.js';
 import { ObserverSessionsBlock } from './ObserverSessionsBlock.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, ReactNode } from 'react';
@@ -80,7 +81,6 @@ type LearnerChecklistsData = { instances: ChecklistInstanceSummary[]; free: Free
 export function LearnerChecklistsPage({ linkedSessionId, onLinkedSessionBack, openInstanceId: initialOpenInstanceId }: { linkedSessionId?: string | null; onLinkedSessionBack?: () => void; openInstanceId?: string | null } = {}) {
   const { t } = useTranslation();
   const [openInstanceId, setOpenInstanceId] = useState<string | null>(initialOpenInstanceId ?? null);
-
   const { state: loadState, refresh } = useAsyncData<LearnerChecklistsData>(
     async () => {
       // PR 477: the "Handed over" list is a convenience; the page works without it.
@@ -203,7 +203,7 @@ export function LearnerChecklistsPage({ linkedSessionId, onLinkedSessionBack, op
   return (
     <main style={{ padding: 32, maxWidth: 860, margin: '0 auto' }}>
       <h1 style={{ color: COLORS.text }}>{t('checklists.title', 'Checklists')}</h1>
-      <p style={{ color: COLORS.muted }}>{t('checklists.subtitle', 'Checklists assigned to you — complete them and attach photos where required.')}</p>
+      <p style={{ color: COLORS.muted }}>{t('checklists.subtitle', 'Checklists assigned to you — complete them and attach photos where required.')}</p><ChecklistTasksPanel />
       {rows.length === 0 && <PageState message={t('checklists.empty', 'There are no checklists available to you yet.')} />}
       {freeChecklists === null && (
         <p role="status" style={{ color: COLORS.muted }}>{t('checklists.free.loadError', 'Unable to load free checklists.')}</p>

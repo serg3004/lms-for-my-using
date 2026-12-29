@@ -18,16 +18,19 @@ import { ChecklistSelfController } from './checklist-self.controller.js';
 import { ChecklistSelfPlaceService } from './checklist-self-place.service.js';
 import { ChecklistsController } from './checklists.controller.js';
 import { ChecklistsService } from './checklists.service.js';
+import { ChecklistTasksController } from './checklist-tasks.controller.js';
+import { ChecklistTasksService } from './checklist-tasks.service.js';
 import { ObjectAccessModule } from '../object-access/public.js';
 @Module({
   imports: [ObjectAccessModule, AuthModule, DatabaseModule, UploadModule],
-  controllers: [ChecklistSelfController, ChecklistsController, ChecklistFoldersController, ChecklistPublicController],
+  controllers: [ChecklistSelfController, ChecklistsController, ChecklistFoldersController, ChecklistPublicController, ChecklistTasksController],
   providers: [
     ChecklistsService,
     ChecklistPublicService,
     ChecklistFoldersService,
     ChecklistReviewAccessService,
     ChecklistSelfPlaceService,
+    ChecklistTasksService,
     ChecklistWorkplaceSettingsService,
     ChecklistSessionService,
     ChecklistScaleService,

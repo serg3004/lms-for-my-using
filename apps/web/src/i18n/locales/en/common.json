@@ -6123,6 +6123,22 @@
     "markAllRead": "Mark all as read",
     "loadError": "Unable to load notifications.",
     "types": {
+      "checklist_task_assigned": {
+        "title": "A task after a check",
+        "message": "You have to fix what a check found. Due: {{dueDate}}."
+      },
+      "checklist_task_done": {
+        "title": "A check task is done",
+        "message": "The assignee marked the task as done. Look at it and accept it."
+      },
+      "checklist_task_accepted": {
+        "title": "Task accepted",
+        "message": "Your task after a check has been accepted."
+      },
+      "checklist_task_returned": {
+        "title": "Task sent back",
+        "message": "A task after a check was sent back. Open it to read the comment."
+      },
       "longread_schedule_failed": {
         "title": "The longread was not published on time",
         "message": "The longread “{{longreadTitle}}” was not published at the planned time. Open it to see what is in the way."
@@ -6369,6 +6385,37 @@
     "submittedBy": "Submitted by {{label}} (link or QR)"
   },
   "checklists": {
+    "tasks": {
+      "settings": {
+        "on": "Create a task for a failed criterion",
+        "onHint": "When the check is finished, every «no», number outside the limits or lowest rating becomes a task with a due date. Applies to assignments made after you save.",
+        "days": "Days to fix it",
+        "search": "Find an employee",
+        "assignee": "Who gets the task",
+        "checked": "The person who was checked",
+        "chosen": "The chosen employee"
+      },
+      "title": "Tasks after checks: {{count}}",
+      "accepted": "Accepted: {{count}}",
+      "due": "Due: {{date}}",
+      "overdue": "Overdue: was due {{date}}",
+      "note": "Remark: {{note}}",
+      "returned": "Sent back: {{comment}}",
+      "done": "Done: {{text}}",
+      "what": "What was done",
+      "redo": "What to redo (to send back)",
+      "photo": "Photo after fixing",
+      "photoAlt": "Photo after fixing",
+      "markDone": "Mark as done",
+      "accept": "Accept",
+      "sendBack": "Send back",
+      "error": "Unable to save.",
+      "status": {
+        "open": "To do",
+        "done": "To accept",
+        "accepted": "Accepted"
+      }
+    },
     "answerKind": {
       "label": "How the criterion is answered",
       "mark": "A mark or a rating",

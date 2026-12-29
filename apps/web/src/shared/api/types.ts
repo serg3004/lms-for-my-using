@@ -559,7 +559,7 @@ export type ChecklistSummary = {
   feedbackRequired?: boolean;
   allowSkipAll?: boolean;
   showNumbering?: boolean;
-  showPointsToLearner?: boolean; signatureRequired?: boolean;
+  showPointsToLearner?: boolean; signatureRequired?: boolean; taskOnFail?: boolean; taskDueDays?: number; taskAssigneeId?: string | null;
   // PR 437 -- optional: older payloads read as true (the pictures are shown).
   showSheetPhotos?: boolean;
   // PR 353 -- optional because older payloads never carried it (read as 'assigned').

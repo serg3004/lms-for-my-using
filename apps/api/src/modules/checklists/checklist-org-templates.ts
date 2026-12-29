@@ -7,6 +7,7 @@ import { kindAppearance } from './checklist-appearance.js';
 import { collectAnswerSetIds, dropMissingAnswerSets, parseFeedbackLayout } from './checklist-feedback-layout.js';
 import { overridesToColumns, presentOverrides, type ModuleSettingsOverridesView } from './checklist-settings-overrides.js';
 import { itemAnswerFields, type ItemAnswerFields } from './checklist-item-fields.js';
+import { taskSettings } from './checklist-task-settings.js';
 
 export const MAX_ORG_TEMPLATES = 100;
 
@@ -37,7 +38,7 @@ export type ChecklistTemplatePayload = {
   appearance?: Prisma.JsonValue | null;
   showNumbering?: boolean;
   showPointsToLearner?: boolean;
-  signatureRequired?: boolean;
+  signatureRequired?: boolean; taskOnFail?: boolean; taskDueDays?: number; taskAssigneeId?: string | null;
   showSheetPhotos?: boolean;
   // PR 397: per-sheet module-settings overrides; templates saved before it have none (= as in the organization).
   moduleSettings?: ModuleSettingsOverridesView;
@@ -47,7 +48,7 @@ export type ChecklistTemplatePayload = {
 
 const summarySelect = { id: true, title: true, description: true, groupCount: true, itemCount: true, createdAt: true, updatedAt: true } as const;
 
-const learnerFlags = (payload: ChecklistTemplatePayload) => ({ showPointsToLearner: payload.showPointsToLearner ?? false, signatureRequired: payload.signatureRequired ?? false });
+const learnerFlags = (payload: ChecklistTemplatePayload) => ({ showPointsToLearner: payload.showPointsToLearner ?? false, signatureRequired: payload.signatureRequired ?? false, ...taskSettings(payload) });
 
 /** PR 367: templates of the organization. Only an administrator changes them; everyone who builds sheets can start from one. */
 export class ChecklistOrgTemplates {
@@ -84,7 +85,7 @@ export class ChecklistOrgTemplates {
       allowSkipAll: source.allowSkipAll,
       appearance: kindAppearance(source.appearance) as Prisma.JsonValue | null,
       showNumbering: source.showNumbering,
-      showPointsToLearner: source.showPointsToLearner, signatureRequired: source.signatureRequired,
+      showPointsToLearner: source.showPointsToLearner, signatureRequired: source.signatureRequired, ...taskSettings(source),
       showSheetPhotos: source.showSheetPhotos,
       moduleSettings: presentOverrides(source),
       groups: source.itemGroups.map((group) => ({ title: group.title, order: group.order })),

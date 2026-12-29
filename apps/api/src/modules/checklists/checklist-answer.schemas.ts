@@ -26,3 +26,10 @@ export const submitChecklistItemResultSchema = z
 export type SubmitChecklistItemResultInput = z.infer<typeof submitChecklistItemResultSchema>;
 
 export const signChecklistInstanceSchema = z.object({ signature: z.string().max(60_000), signerName: z.string().trim().min(1).max(120) }).strict();
+
+// Plan 28.11 (6): what a sheet does with a criterion that did not pass. `null` = the task goes to the checked person.
+export const taskSettingsShape = {
+  taskOnFail: z.boolean(),
+  taskDueDays: z.number().int().min(1).max(365),
+  taskAssigneeId: z.guid().nullable(),
+};
