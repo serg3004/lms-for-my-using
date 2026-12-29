@@ -5,10 +5,11 @@ import { z } from 'zod';
 import { AuthGuard, Roles, RolesGuard, rolePolicies, type AuthenticatedRequest } from '../auth/public.js';
 import { MAX_BUFFERED_UPLOAD_SIZE_BYTES } from '../upload/public.js';
 import { LongreadEntityService } from './longread-entity.service.js';
+import { LongreadPicturesService } from './longread-pictures.service.js';
 import { createLongreadFilesSchema, LongreadFilesService, offlineFileQuerySchema } from './longread-files.service.js';
 
 const completeSchema = z.object({ parts: z.array(z.object({ partNumber: z.number().int().min(1).max(7), etag: z.string().min(1).max(256) }).strict()).min(1).max(7) }).strict();
-const listSchema = z.object({ kind: z.literal('image') }).strict();
+const listSchema = z.object({ kind: z.literal('image'), scope: z.literal('library').optional() }).strict();
 const downloadSchema = z.object({ version: z.coerce.number().int().positive().optional(), courseId: z.string().uuid().optional() }).strict();
 
 /**
@@ -18,19 +19,19 @@ const downloadSchema = z.object({ version: z.coerce.number().int().positive().op
 @Controller('longreads/:id/files')
 @UseGuards(AuthGuard, RolesGuard)
 export class LongreadEntityFilesController {
-  constructor(private readonly files: LongreadFilesService, private readonly entities: LongreadEntityService) {}
+  constructor(private readonly files: LongreadFilesService, private readonly entities: LongreadEntityService, private readonly pictures: LongreadPicturesService) {}
 
   @Post() @Roles(...rolePolicies.lessonsCreate)
   async create(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) {
     await this.entities.assertAuthor(id, req.currentUser!);
     return this.files.create({ longreadId: id }, req.currentUser!.organizationId, createLongreadFilesSchema.parse(body));
   }
-  /** PR 635: "choose from uploaded": the checked pictures of this longread. */
+  /** PR 635: "choose from uploaded": the checked pictures of this longread, or with `scope=library` of every longread the person edits. */
   @Get() @Roles(...rolePolicies.lessonsCreate)
   async list(@Param('id', ParseUUIDPipe) id: string, @Query() query: unknown, @Req() req: AuthenticatedRequest) {
-    listSchema.parse(query);
+    const { scope } = listSchema.parse(query);
     await this.entities.assertAuthor(id, req.currentUser!);
-    return this.files.listImages({ longreadId: id }, req.currentUser!.organizationId);
+    return scope ? this.pictures.library(req.currentUser!) : this.files.listImages({ longreadId: id }, req.currentUser!.organizationId);
   }
   @Get(':fileId') @Roles(...rolePolicies.lessonsCreate)
   async get(@Param('id', ParseUUIDPipe) id: string, @Param('fileId', ParseUUIDPipe) fileId: string, @Req() req: AuthenticatedRequest) {
@@ -49,6 +50,12 @@ export class LongreadEntityFilesController {
     if (!file) throw new BadRequestException('No file provided');
     await this.entities.assertAuthor(id, req.currentUser!);
     return this.files.upload({ longreadId: id }, fileId, req.currentUser!.organizationId, file);
+  }
+  /** The bytes of a picture, for its author: cropping, and taking it from one longread into another. */
+  @Get(':fileId/content') @Header('Cache-Control', 'private, no-store') @Roles(...rolePolicies.lessonsCreate)
+  async content(@Param('id', ParseUUIDPipe) id: string, @Param('fileId', ParseUUIDPipe) fileId: string, @Req() req: AuthenticatedRequest) {
+    await this.entities.assertAuthor(id, req.currentUser!);
+    return this.pictures.content({ longreadId: id }, fileId, req.currentUser!.organizationId);
   }
   @Post(':fileId/multipart') @Roles(...rolePolicies.lessonsCreate)
   async initiate(@Param('id', ParseUUIDPipe) id: string, @Param('fileId', ParseUUIDPipe) fileId: string, @Req() req: AuthenticatedRequest) {

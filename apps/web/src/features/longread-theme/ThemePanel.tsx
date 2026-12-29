@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { appearanceContrast } from '@lms/shared/checklist-appearance';
-import { accentReadable, longreadThemeSchema, chapterBackgroundReadable, DEFAULT_LONGREAD_THEME, FONT_PRESETS, THEME_MIN_CONTRAST, THEME_PAPER, type FontChoice, type FontPreset, type LongreadTheme } from '@lms/shared/longread-theme';
+import { accentReadable, longreadThemeSchema, chapterBackgroundReadable, DEFAULT_LONGREAD_THEME, FONT_PRESETS, THEME_LAYOUTS, THEME_MIN_CONTRAST, THEME_PAPER, type ThemeLayout, type FontChoice, type FontPreset, type LongreadTheme } from '@lms/shared/longread-theme';
 import { saveDefaultLongreadTheme } from '../../shared/api/longreads.js';
 import { ColorField } from '../../shared/ColorField.js';
 import { FileStatus, UploadPicker } from '../longread-files/FileEditors.js';
@@ -12,15 +12,40 @@ import { MotionFields } from '../longread-motion/MotionFields.js';
 
 /** Quick accent colours: every one reads on white (AA). */
 export const ACCENT_SWATCHES = ['#1565C0', '#2E7D32', '#C62828', '#6A1B9A', '#00695C', '#8D4B00'] as const;
-/** Ready-made looks of a longread: its own accent and fonts, independent of the appearance of the whole LMS. */
+/** Ready-made styles of a whole longread: the layout, the fonts and the colours in one click. The look of the LMS is not touched. */
 export const THEME_PRESETS = [
-  { key: 'indigo', accent: '#4F46E5', heading: 'system', body: 'system' },
-  { key: 'blue', accent: '#1565C0', heading: 'system', body: 'system' },
-  { key: 'green', accent: '#2E7D32', heading: 'rounded', body: 'system' },
-  { key: 'warm', accent: '#8D4B00', heading: 'serif', body: 'serif', page: '#FFF8EE', text: '#2E2418', title: '#7A4100' },
-  { key: 'berry', accent: '#6A1B9A', heading: 'serif', body: 'system', page: '#FBF5FF', text: '#241530', title: '#6A1B9A' },
-  { key: 'strict', accent: '#00695C', heading: 'mono', body: 'system' },
-] as { key: string; accent: string; heading: FontPreset; body: FontPreset; page?: string; text?: string; title?: string }[];
+  { key: 'indigo', accent: '#4F46E5', heading: 'system', body: 'system', layout: 'classic' },
+  { key: 'blue', accent: '#1565C0', heading: 'system', body: 'system', layout: 'classic' },
+  { key: 'green', accent: '#2E7D32', heading: 'rounded', body: 'system', layout: 'classic' },
+  { key: 'warm', accent: '#8D4B00', heading: 'serif', body: 'serif', layout: 'classic', page: '#FFF8EE', text: '#2E2418', title: '#7A4100' },
+  { key: 'berry', accent: '#6A1B9A', heading: 'serif', body: 'system', layout: 'classic', page: '#FBF5FF', text: '#241530', title: '#6A1B9A' },
+  { key: 'strict', accent: '#00695C', heading: 'mono', body: 'system', layout: 'classic' },
+  { key: 'magazine', accent: '#B3261E', heading: 'merriweather', body: 'lora', layout: 'magazine' },
+  { key: 'cards', accent: '#0B5CAD', heading: 'manrope', body: 'manrope', layout: 'cards', page: '#F1F7FF', text: '#1B2A41' },
+  { key: 'focus', accent: '#1B5E20', heading: 'merriweather', body: 'merriweather', layout: 'focus' },
+  { key: 'bold', accent: '#A84300', heading: 'montserrat', body: 'rubik', layout: 'magazine', page: '#FFF8EE', text: '#2E2418', title: '#7A4100' },
+] as { key: string; accent: string; heading: FontPreset; body: FontPreset; layout: ThemeLayout; page?: string; text?: string; title?: string }[];
+type Preset = (typeof THEME_PRESETS)[number];
+const applied = (theme: LongreadTheme, preset: Preset): LongreadTheme => ({ ...theme, accent: preset.accent, layout: preset.layout, headingFont: { kind: 'preset', preset: preset.heading }, bodyFont: { kind: 'preset', preset: preset.body }, pageBackground: preset.page ?? null, textColor: preset.text ?? null, headingColor: preset.title ?? null });
+const chosen = (theme: LongreadTheme, preset: Preset) => (theme.accent ?? '').toUpperCase() === preset.accent.toUpperCase() && (theme.layout ?? 'classic') === preset.layout && theme.headingFont.kind === 'preset' && theme.headingFont.preset === preset.heading;
+
+function Styles({ theme, onChange }: { theme: LongreadTheme; onChange: (theme: LongreadTheme) => void }) {
+  const { t } = useTranslation(), id = useId();
+  return <>
+    <div role="group" aria-label={t('longreadTheme.presetsLabel')} className="lr-theme__row">
+      {THEME_PRESETS.map((preset) => <button key={preset.key} type="button" className="ds-button ds-button--secondary ds-button--sm" aria-pressed={chosen(theme, preset)} onClick={() => onChange(applied(theme, preset))}>
+        <span aria-hidden="true" style={{ display: 'inline-block', inlineSize: 12, blockSize: 12, borderRadius: 6, marginInlineEnd: 6, background: preset.accent }} />{t(`longreadTheme.presets.${preset.key}`)}
+      </button>)}
+    </div>
+    <div className="lr-theme__row">
+      <label htmlFor={id}>{t('longreadTheme.layout')}</label>
+      <select id={id} value={theme.layout ?? 'classic'} onChange={(event) => onChange({ ...theme, layout: event.target.value as ThemeLayout })}>
+        {THEME_LAYOUTS.map((layout) => <option key={layout} value={layout}>{t(`longreadTheme.layouts.${layout}`)}</option>)}
+      </select>
+    </div>
+  </>;
+}
+
 /** Light tints for a chapter background: dark page text stays readable on every one. */
 export const BACKGROUND_SWATCHES = ['#FFF4E0', '#E8F5E9', '#E3F2FD', '#F3E5F5', '#FFEBEE', '#F5F5F5'] as const;
 
@@ -75,12 +100,7 @@ export function ThemePanel({ lessonId, theme, canSetDefault, onChange }: { lesso
   return <details className="admin-card lr-theme" style={{ marginBlock: 12, minWidth: 0 }}>
     <summary style={{ minHeight: 44 }}>{t('longreadTheme.title')}</summary>
     <p>{t('longreadTheme.help')}</p>
-    <div role="group" aria-label={t('longreadTheme.presetsLabel')} className="lr-theme__row">
-      {THEME_PRESETS.map((preset) => <button key={preset.key} type="button" className="ds-button ds-button--secondary ds-button--sm" aria-pressed={(current.accent ?? '').toUpperCase() === preset.accent.toUpperCase() && current.headingFont.kind === 'preset' && current.headingFont.preset === preset.heading}
-        onClick={() => onChange({ ...current, accent: preset.accent, headingFont: { kind: 'preset', preset: preset.heading }, bodyFont: { kind: 'preset', preset: preset.body }, pageBackground: preset.page ?? null, textColor: preset.text ?? null, headingColor: preset.title ?? null })}>
-        <span aria-hidden="true" style={{ display: 'inline-block', inlineSize: 12, blockSize: 12, borderRadius: 6, marginInlineEnd: 6, background: preset.accent }} />{t(`longreadTheme.presets.${preset.key}`)}
-      </button>)}
-    </div>
+    <Styles theme={current} onChange={onChange} />
     <ColorField label={t('longreadTheme.accent')} showLabel value={current.accent ?? undefined} swatches={ACCENT_SWATCHES} fallback="#1565C0"
       onChange={(color) => { if (accentReadable(color)) { setRejected(null); onChange({ ...current, accent: color }); } else setRejected(color); }}
       onUnset={() => { setRejected(null); onChange({ ...current, accent: null }); }} />

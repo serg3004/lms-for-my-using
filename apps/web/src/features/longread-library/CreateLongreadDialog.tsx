@@ -4,6 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { createLongread, deleteLongreadTemplate, listLongreadTemplates, type LongreadTemplates } from '../../shared/api/longreads.js';
 import { Dialog } from '../../shared/ui.js';
 import { templateLanguage } from './templateLanguage.js';
+import { TemplateCover } from './TemplateCover.js';
+
+/** The template chosen on the «Templates» tab is brought into view in the list of the window. */
+const show = (node: HTMLElement | null) => node?.scrollIntoView?.({ block: 'nearest' });
 
 /**
  * PR 551: "Create a longread" outside any course. Asks only for the title and puts the new longread into the open
@@ -60,9 +64,9 @@ export function CreateLongreadDialog({ open, folderId, initialTemplateId = '', o
               <span><strong>{t('admin.longreadList.templateBlank', 'Blank longread')}</strong><small>{t('admin.longreadList.templateBlankHint', 'One empty chapter.')}</small></span>
             </label>
             {templates.builtIn.map((item) => (
-              <label className="lr-template" key={item.id} style={{ '--lr-template-accent': item.accent } as CSSProperties}>
+              <label className="lr-template" key={item.id} ref={item.id === initialTemplateId ? show : undefined} style={{ '--lr-template-accent': item.accent } as CSSProperties}>
                 <input type="radio" name={`${id}-template`} checked={templateId === item.id} onChange={() => setTemplateId(item.id)} />
-                <span className="lr-template__cover" aria-hidden="true">{item.icon}</span>
+                <TemplateCover art={item.art} accent={item.accent} icon={item.icon} />
                 <span><strong>{item.name}</strong><small>{t('admin.longreadList.templateChapters', { count: item.chapterCount, defaultValue: '{{count}} chapters' })} · {item.description}</small></span>
               </label>
             ))}
@@ -71,7 +75,7 @@ export function CreateLongreadDialog({ open, folderId, initialTemplateId = '', o
               <div className="lr-template-row" key={item.id}>
                 <label className="lr-template">
                   <input type="radio" name={`${id}-template`} checked={templateId === item.id} onChange={() => setTemplateId(item.id)} />
-                  <span className="lr-template__cover" aria-hidden="true">📄</span>
+                  <TemplateCover />
                   <span><strong>{item.name}</strong><small>{t('admin.longreadList.templateChapters', { count: item.chapterCount, defaultValue: '{{count}} chapters' })}{item.description ? ` · ${item.description}` : ''}</small>{item.preview && <small>{item.preview}</small>}</span>
                 </label>
                 {item.canDelete && <button className="admin-btn admin-btn--secondary" type="button" onClick={() => void removeTemplate(item.id)}>{t('admin.longreadList.templateDelete', 'Delete template')}</button>}

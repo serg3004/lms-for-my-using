@@ -1,0 +1,75 @@
+/* Stage 28.11: charts, diagrams, cards with icons and the look around a photo. Kept small: the CSS budget is tight. */
+@layer features {
+  .lg-chart,.lg-diagram,.lg-cards,.lg-pano{margin:16px 0;min-width:0}
+  .lg-chart figcaption{font-weight:700;margin-bottom:8px}
+  .lg-chart ul,.lg-cards,.lg-diagram ol{list-style:none;padding:0}
+  .lg-bars{display:grid;gap:10px}
+  .lg-bars li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;overflow-wrap:anywhere}
+  .lg-bars i{grid-column:1/-1;height:14px;width:var(--lg-share);min-width:2px;border-radius:0 4px 4px 0;background:var(--color-primary)}
+  .lg-pie{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+  .lg-pie svg{width:180px;max-width:100%}
+  .lg-slice{stroke:var(--color-surface);stroke-width:1}
+  .lg-pie ul{flex:1;min-width:200px;display:grid;gap:6px}
+  .lg-pie li{display:flex;gap:8px;align-items:center}
+  .lg-pie li i{width:12px;height:12px;border-radius:3px;flex:none}
+  .lg-pie li b{margin-inline-start:auto;text-align:end}
+  .lg-line__plot{position:relative;direction:ltr}
+  .lg-line__plot svg{display:block;width:100%;height:180px}
+  .lg-line__plot path{fill:none;vector-effect:non-scaling-stroke}
+  .lg-axis{stroke:var(--color-border);stroke-width:1px}
+  .lg-trend{stroke:var(--color-primary);stroke-width:2px}
+  .lg-line__plot i{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--color-primary);box-shadow:0 0 0 2px var(--color-surface)}
+  .lg-line ul{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}
+  .lg-line li{display:grid;justify-items:center}
+  .lg-diagram ol{display:grid;gap:8px;margin:0;counter-reset:lg}
+  .lg-diagram li{counter-increment:lg}
+  .lg-diagram li>div{border:2px solid var(--color-primary);border-radius:12px;padding:10px 14px;background:var(--color-surface);overflow-wrap:anywhere}
+  .lg-diagram strong::before{content:counter(lg) '. '}
+  .lg-diagram p{margin:4px 0 0}
+  .lg-diagram--process ol,.lg-diagram--cycle ol{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px 26px}
+  .lg-diagram--process li,.lg-diagram--cycle li{position:relative;display:grid}
+  .lg-diagram--process li:not(:last-child)::after,.lg-diagram--cycle li::after{content:'→';position:absolute;inset-inline-end:-20px;inset-block-start:calc(50% - .7em);color:var(--color-primary);font-weight:700}
+  .lg-diagram--cycle li>div{border-radius:28px}
+  .lg-diagram--cycle li:last-child::after{content:'↻'}
+  .lg-again{margin:8px 0 0;color:var(--color-text-muted)}
+  .lg-diagram--pyramid ol{justify-items:center;gap:4px}
+  .lg-diagram--pyramid li{width:calc(45% + var(--lg-step) * .55);text-align:center}
+  .lg-diagram--pyramid li>div{border-radius:6px;background:color-mix(in srgb,var(--color-primary) 10%,var(--color-surface))}
+  .lg-cards{display:grid;grid-template-columns:repeat(var(--lg-cols),minmax(0,1fr));gap:12px}
+  .lg-cards li{border:1px solid var(--color-border);border-radius:14px;padding:14px;background:var(--color-surface);overflow-wrap:anywhere}
+  .lg-cards strong{display:block}
+  .lg-cards p{margin:6px 0 0}
+  .lg-icon{display:inline-flex;padding:10px;margin-bottom:8px;border-radius:12px;color:var(--color-primary);background:color-mix(in srgb,var(--color-primary) 12%,var(--color-surface))}
+  .lg-pano__view{position:relative;height:360px;overflow:hidden;border-radius:12px;background:#111;touch-action:pan-y;cursor:grab;direction:ltr}
+  .lg-pano__view canvas{display:block;width:100%;height:100%}
+  .lg-pano__point{position:absolute;translate:-50% -50%;width:max-content;max-width:160px;min-height:44px;padding:6px 12px;border:2px solid #fff;border-radius:22px;background:var(--color-primary);color:var(--color-on-primary,#fff);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+  .lg-pano__scenes,.lg-pano__turns,.lg-pano__list{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;padding:0;list-style:none}
+  .lg-pano__scenes button,.lg-pano__turns button,.lg-pano__list button{min-width:44px;min-height:44px}
+  .lg-pano__panel{border:1px solid var(--color-border);border-radius:12px;padding:12px}
+  .lg-placer{position:relative;cursor:crosshair;direction:ltr}
+  .lg-placer img{display:block;width:100%;height:auto}
+  .lg-placer span{position:absolute;translate:-50% -50%;width:24px;height:24px;display:grid;place-items:center;border:2px solid #fff;border-radius:50%;background:var(--color-primary);color:#fff;font-size:.75rem;pointer-events:none}
+  .lg-placer span[data-on]{outline:3px solid var(--color-primary)}
+  .lg-picker>button{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+  .lg-picker>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:8px;max-height:220px;overflow:auto}
+  .lg-picker>div button{min-height:44px;display:grid;place-items:center;border:1px solid var(--color-border);border-radius:8px;background:var(--color-surface);color:inherit;cursor:pointer}
+  .lg-picker>div button[aria-pressed=true]{border-color:var(--color-primary);background:var(--color-selected)}
+  @media print{.lg-pano__view,.lg-pano__turns{display:none}}
+  .lg-art{display:block;width:100%;height:auto;border-radius:12px}
+  .lg-artwork figcaption{margin-block-start:8px;color:var(--color-text-muted)}
+  .lg-library{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;padding:0;list-style:none;max-height:360px;overflow:auto}
+  .lg-library button{display:flex;flex-direction:column;gap:4px;width:100%;height:100%;padding:6px;text-align:center;overflow-wrap:anywhere}
+  .lg-library button[aria-pressed=true]{outline:3px solid var(--color-primary)}
+  .lg-library img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px}
+  @media (width<700px){
+    .lg-pano__view{height:280px}
+    .lg-cards{grid-template-columns:minmax(0,1fr)}
+    .lg-diagram--process ol,.lg-diagram--cycle ol{grid-template-columns:minmax(0,1fr)}
+    .lg-diagram--process li:not(:last-child)::after,.lg-diagram--cycle li:not(:last-child)::after{content:'↓';inset-inline-end:50%;inset-block-start:auto;inset-block-end:-18px}
+    .lg-diagram--cycle li:last-child::after{content:none}
+    .lg-diagram--pyramid li{width:calc(70% + var(--lg-step) * .3)}
+  }
+  .lg-crop canvas{display:block;max-width:100%;height:auto;margin:12px auto;touch-action:none;cursor:crosshair}
+  .lg-crop-sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 16px;margin-block:12px}
+  .lg-crop-sides input{width:100%}
+}

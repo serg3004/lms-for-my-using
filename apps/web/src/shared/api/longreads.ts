@@ -7,6 +7,7 @@ import type { EmbedSource } from '@lms/shared/longread-media';
 import type { LongreadImageMotion, LongreadLinkPreview } from '@lms/shared/longread-visual';
 import type { LongreadMark, LongreadMarkInput } from '@lms/shared/longread-progress';
 import type { LongreadBlockSettings, LongreadPublishWarning, LongreadTheme } from '@lms/shared/longread-theme';
+import type { ArtworkId } from '@lms/shared/longread-visual';
 
 export type LongreadBlock = {
   id: string; type: string; schemaVersion: number; known: boolean;
@@ -64,7 +65,7 @@ export const createLongread = (title: string, folderId?: string | null, template
 export type TemplateLanguage = 'ru' | 'en' | 'kk' | 'zh';
 type TemplateOutline = { id: string; name: string; description: string | null; chapterCount: number; chapterTitles: string[]; preview: string };
 export type LongreadTemplates = {
-  builtIn: (TemplateOutline & { accent: string; icon: string })[];
+  builtIn: (TemplateOutline & { accent: string; icon: string; art?: ArtworkId })[];
   organization: (TemplateOutline & { createdAt: string; canDelete: boolean })[];
 };
 export const listLongreadTemplates = (language: TemplateLanguage, signal?: AbortSignal) => apiRequest<LongreadTemplates>(`/longreads/templates?${new URLSearchParams({ language })}`, { signal });
@@ -125,6 +126,11 @@ export type LongreadFile = { id: string; fileName: string; mimeType: string; siz
 export const createLongreadFiles = (id: string, files: { fileName: string; mimeType: string; sizeBytes: number }[]) => apiRequest<LongreadFile[]>(`${longreadPath(id)}/files`, { method: 'POST', body: JSON.stringify({ files }) });
 /** PR 635: "choose from uploaded": the checked pictures of this longread, newest first. */
 export const listLongreadImages = (id: string, signal?: AbortSignal) => apiRequest<LongreadFile[]>(`${longreadPath(id)}/files?kind=image`, { signal });
+/** The common library: checked pictures of every longread the person may edit. */
+export type LibraryPicture = LongreadFile & { longreadId: string; longreadTitle: string };
+export const listPictureLibrary = (id: string, signal?: AbortSignal) => apiRequest<LibraryPicture[]>(`${longreadPath(id)}/files?kind=image&scope=library`, { signal });
+/** The bytes of a checked picture, for its author. */
+export const getPictureBytes = (id: string, fileId: string, signal?: AbortSignal) => apiDownloadRequest(`${longreadPath(id)}/files/${encodeURIComponent(fileId)}/content`, 60_000, { cache: 'no-store', signal });
 export const getLongreadFile = (id: string, fileId: string, signal?: AbortSignal) => apiRequest<LongreadFile>(`${longreadPath(id)}/files/${encodeURIComponent(fileId)}`, { signal });
 export const deleteLongreadFile = (id: string, fileId: string) => apiRequest<{ id: string }>(`${longreadPath(id)}/files/${encodeURIComponent(fileId)}`, { method: 'DELETE' });
 export const getLongreadFileUrl = (id: string, fileId: string, version: number | null, signal?: AbortSignal) => apiRequest<{ url: string; expiresIn: number; fileName: string; mimeType: string; sizeBytes: number; animated?: boolean }>(`${longreadPath(id)}/files/${encodeURIComponent(fileId)}/${version === null ? 'preview' : `download?version=${version}`}`, { signal });

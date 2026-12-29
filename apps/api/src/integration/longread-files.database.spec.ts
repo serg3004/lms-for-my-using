@@ -1,6 +1,7 @@
 /// <reference types="jest" />
 import { jest } from '@jest/globals';
 import { randomUUID } from 'node:crypto';
+import { Readable } from 'node:stream';
 import { BadRequestException, ConflictException, ForbiddenException, NotFoundException, UnprocessableEntityException, type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { PrismaService } from '../database/prisma.service.js';
@@ -14,6 +15,7 @@ import { LongreadsService } from '../modules/longreads/longreads.service.js';
 import { LongreadVersionsService } from '../modules/longreads/longread-versions.service.js';
 import { LongreadReaderService } from '../modules/longreads/longread-reader.service.js';
 import { LongreadFilesService } from '../modules/longreads/longread-files.service.js';
+import { LongreadPicturesService } from '../modules/longreads/longread-pictures.service.js';
 import { LongreadFilesController } from '../modules/longreads/longread-files.controller.js';
 import { LongreadsController } from '../modules/longreads/longreads.controller.js';
 import { LongreadFileCleanupService } from '../modules/longreads/longread-file-cleanup.service.js';
@@ -62,6 +64,7 @@ describe('longread files, scan pipeline, immutable references and live download 
       getObjectRange: async (key: string, start: number, end: number) => { if (end - start >= 1024 * 1024) throw new Error('Unbounded read'); inspected.push(end - start + 1); return objects.get(key)!.subarray(start, end + 1); },
       promoteQuarantinedObject: async (key: string, organizationId: string, id: string) => { const next = `organizations/${organizationId}/materials/${id}/${randomUUID()}`; objects.set(next, objects.get(key)!); objects.delete(key); return next; },
       deleteObject: async (key: string) => { deleted.push(key); objects.delete(key); },
+      getObjectStream: async (key: string) => Readable.from(objects.get(key)!),
       getInlinePresignedUrl: async (key: string) => `https://files.example.invalid/${key}?inline=1`,
       getPresignedUrl: async (key: string) => `https://files.example.invalid/${key}?attachment=1`,
       createQuarantineObjectKey: (organizationId: string, id: string) => `quarantine/organizations/${organizationId}/materials/${id}/${randomUUID()}`,
@@ -70,7 +73,7 @@ describe('longread files, scan pipeline, immutable references and live download 
       listObjects: async (prefix: string) => [...objects.keys()].filter((key) => key.startsWith(prefix)).map((key) => ({ key, lastModified: new Date('2020-01-01') })),
     } as unknown as UploadService;
     drafts = new LongreadsService(prisma); versions = new LongreadVersionsService(prisma, drafts); reader = new LongreadReaderService(prisma, versions, drafts); materials = new CourseMaterialsService(prisma); scanner = new MaterialMalwareScanService(prisma, storage);
-    files = new LongreadFilesService(prisma, drafts, reader, storage, materials, scanner, new MaterialMultipartUploadService(prisma, storage, materials, scanner)); controller = new LongreadFilesController(files);
+    files = new LongreadFilesService(prisma, drafts, reader, storage, materials, scanner, new MaterialMultipartUploadService(prisma, storage, materials, scanner)); controller = new LongreadFilesController(files, new LongreadPicturesService(prisma, new CourseAccessPolicy(prisma), storage));
     process.env['MALWARE_SCANNER_URL'] = 'https://scanner.example.invalid'; process.env['MALWARE_SCANNER_CALLBACK_SECRET'] = randomUUID();
     jest.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 200 }));
   });
@@ -146,6 +149,17 @@ describe('longread files, scan pipeline, immutable references and live download 
     expect((await drafts.getDraft(lessonId, org)).chapters.every((chapter) => !chapter.background)).toBe(true);
     const restored = await versions.restoreVersion(lessonId, org, 1, cleared.revision, admin.id);
     expect(restored.settings.theme).toEqual(theme); expect(restored.chapters[0]!.background).toBe('#FFF4E0');
+  });
+  it('offers the pictures of the longreads a person edits, and gives their bytes only for a checked picture', async () => {
+    const id = await clean(), pending = await create('later.png');
+    const pictures = new LongreadPicturesService(prisma, new CourseAccessPolicy(prisma), storage);
+    await expect(pictures.library(admin)).resolves.toEqual([expect.objectContaining({ id, longreadTitle: 'Media lesson', fileName: 'picture.png' })]);
+    await expect(pictures.library(instructor)).resolves.toHaveLength(1);
+    await expect(pictures.library(outsiderInstructor)).resolves.toEqual([]);
+    await expect(pictures.library(foreign)).resolves.toEqual([]);
+    await expect(pictures.content(lessonId, id, org)).resolves.toBeDefined();
+    await expect(pictures.content(lessonId, pending.id, org)).rejects.toThrow(NotFoundException);
+    await expect(pictures.content(lessonId, id, otherOrg)).rejects.toThrow(NotFoundException);
   });
   it('uses real role/course guards and draft file preview does not create learning records', async () => {
     const id = await clean();

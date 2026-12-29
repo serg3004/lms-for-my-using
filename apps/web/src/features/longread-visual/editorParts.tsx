@@ -29,7 +29,7 @@ export function Image({ lessonId, fileId, onPick, onRemove }: { lessonId: string
   return <LongreadMediaContext.Provider value={{ lessonId, version: null }}>
     {fileId && <ImageThumb fileId={fileId} />}
     <UploadPicker lessonId={lessonId} image onCreated={(files) => onPick(files[0]!.id)} />
-    <UploadedPicker lessonId={lessonId} onPick={onPick} />
+    <UploadedPicker lessonId={lessonId} current={fileId} onPick={onPick} />
     {fileId && <><FileStatus lessonId={lessonId} fileId={fileId} onDelete={onRemove} /><button type="button" className={btn} style={{ minHeight: 44 }} onClick={onRemove}>{t('longreadMedia.remove')}</button></>}
   </LongreadMediaContext.Provider>;
 }

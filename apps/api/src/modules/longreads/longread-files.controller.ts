@@ -5,19 +5,23 @@ import { z } from 'zod';
 import { AuthGuard, Roles, RolesGuard, rolePolicies, type AuthenticatedRequest } from '../auth/public.js';
 import { CourseAccessGuard, CourseScope } from '../course-access/public.js';
 import { MAX_BUFFERED_UPLOAD_SIZE_BYTES } from '../upload/public.js';
+import { LongreadPicturesService } from './longread-pictures.service.js';
 import { createLongreadFilesSchema, LongreadFilesService, offlineFileQuerySchema } from './longread-files.service.js';
 const completeSchema = z.object({ parts: z.array(z.object({ partNumber: z.number().int().min(1).max(7), etag: z.string().min(1).max(256) }).strict()).min(1).max(7) }).strict();
-const listSchema = z.object({ kind: z.literal('image') }).strict();
+const listSchema = z.object({ kind: z.literal('image'), scope: z.literal('library').optional() }).strict();
 const versionSchema = z.object({ version: z.coerce.number().int().positive().optional() }).strict();
 @Controller('lessons/:id/longread/files')
 @UseGuards(AuthGuard, RolesGuard, CourseAccessGuard)
 export class LongreadFilesController {
-  constructor(private readonly files: LongreadFilesService) {}
+  constructor(private readonly files: LongreadFilesService, private readonly pictures: LongreadPicturesService) {}
   @Post() @Roles(...rolePolicies.lessonsCreate) @CourseScope('param', 'id', 'lesson')
   create(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() req: AuthenticatedRequest) { return this.files.create(id, req.currentUser!.organizationId, createLongreadFilesSchema.parse(body)); }
-  /** PR 635: "choose from uploaded": the checked pictures of this longread. */
+  /** PR 635: "choose from uploaded": the checked pictures of this longread, or with `scope=library` of every longread the person edits. */
   @Get() @Roles(...rolePolicies.lessonsCreate) @CourseScope('param', 'id', 'lesson')
-  list(@Param('id', ParseUUIDPipe) id: string, @Query() query: unknown, @Req() req: AuthenticatedRequest) { listSchema.parse(query); return this.files.listImages(id, req.currentUser!.organizationId); }
+  list(@Param('id', ParseUUIDPipe) id: string, @Query() query: unknown, @Req() req: AuthenticatedRequest) { return listSchema.parse(query).scope ? this.pictures.library(req.currentUser!) : this.files.listImages(id, req.currentUser!.organizationId); }
+  /** The bytes of a picture, for its author: cropping in the editor. */
+  @Get(':fileId/content') @Header('Cache-Control', 'private, no-store') @Roles(...rolePolicies.lessonsCreate) @CourseScope('param', 'id', 'lesson')
+  content(@Param('id', ParseUUIDPipe) id: string, @Param('fileId', ParseUUIDPipe) fileId: string, @Req() req: AuthenticatedRequest) { return this.pictures.content(id, fileId, req.currentUser!.organizationId); }
   @Get(':fileId') @Roles(...rolePolicies.lessonsCreate) @CourseScope('param', 'id', 'lesson')
   get(@Param('id', ParseUUIDPipe) id: string, @Param('fileId', ParseUUIDPipe) fileId: string, @Req() req: AuthenticatedRequest) { return this.files.get(id, fileId, req.currentUser!.organizationId); }
   /** An unused uploaded file (also one stuck in the check) can be removed by an author. */

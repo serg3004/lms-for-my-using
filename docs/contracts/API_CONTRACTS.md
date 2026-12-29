@@ -232,6 +232,10 @@ The contracts live in one file per area in [`api/`](./api/). Every section title
 
 [`api/longreads.md`](./api/longreads.md#longread-files-and-exercises-without-a-course-pr-549)
 
+#### Picture library and picture bytes (stage 28.11)
+
+[`api/longreads.md`](./api/longreads.md#picture-library-and-picture-bytes-stage-2811)
+
 #### Longread list and folders (PR 550)
 
 [`api/longreads.md`](./api/longreads.md#longread-list-and-folders-pr-550)
@@ -255,6 +259,10 @@ The contracts live in one file per area in [`api/`](./api/). Every section title
 #### Longread visual blocks and link preview (PR 556)
 
 [`api/longreads.md`](./api/longreads.md#longread-visual-blocks-and-link-preview-pr-556)
+
+#### Charts, diagrams, cards, 360° photo and illustrations (stage 28.11)
+
+[`api/longreads.md`](./api/longreads.md#charts-diagrams-cards-360-photo-and-illustrations-stage-2811)
 
 #### Longread showing blocks (PR 594)
 

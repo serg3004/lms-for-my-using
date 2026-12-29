@@ -31,6 +31,7 @@
       "project": ["**/*.{ts,tsx,js,mjs,cjs}"]
     },
     "apps/web": {
+      "ignoreDependencies": ["@fontsource-variable/(literata|lora|merriweather|montserrat|nunito|rubik)"],
       "entry": ["src/main.tsx", "src/offline-reader.tsx", "public/{sw,theme-init}.js"],
       "project": ["*.{ts,js,mjs,cjs}", "{src,scripts,public}/**/*.{ts,tsx,js,jsx,mjs,cjs}"]
     },

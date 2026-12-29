@@ -40,9 +40,10 @@ const alignSchema = z.enum(BLOCK_ALIGNS).optional();
 
 const paragraphSchema = z.object({ runs: runsSchema, align: alignSchema }).strict();
 const headingSchema = z.object({ excludeFromToc: z.boolean().optional(), level: z.union([z.literal(1), z.literal(2), z.literal(3)]), runs: runsSchema, align: alignSchema }).strict();
-const quoteSchema = z.object({ runs: runsSchema, caption: richTextSchema(500).optional(), align: alignSchema }).strict();
+/** A quote may carry the photo of its author: an ordinary picture of this longread. */
+const quoteSchema = z.object({ runs: runsSchema, caption: richTextSchema(500).optional(), align: alignSchema, photo: z.object({ fileId: z.guid() }).strict().nullable().optional() }).strict();
 const noteSchema = z.object({ runs: runsSchema, tone: z.enum(['info', 'success', 'warning', 'danger']).default('info'), align: alignSchema }).strict();
-const dividerSchema = z.object({}).strict();
+const dividerSchema = z.object({ style: z.enum(['dots', 'wave', 'slant']).optional() }).strict();
 const codeSchema = z.object({ language: z.string().trim().max(40).default('javascript'), code: z.string().max(50_000) }).strict();
 
 export const blockTypeSchema = z.string().regex(/^[a-z][a-z0-9_]{0,39}$/, 'Block type must be a lowercase identifier');
@@ -50,6 +51,8 @@ export const blockTypeSchema = z.string().regex(/^[a-z][a-z0-9_]{0,39}$/, 'Block
 export const MAX_LIST_DEPTH = 3;
 const listSchema = z.object({
   ordered: z.boolean().default(false),
+  /** The sign before the items of an unordered list; absent means the usual dot. */
+  marker: z.enum(['check', 'arrow', 'star']).optional(),
   align: alignSchema,
   items: z.array(z.object({
     level: z.number().int().min(1).max(MAX_LIST_DEPTH),

@@ -94,6 +94,7 @@ function groupedImages(block: SnapshotBlock): unknown[] {
   if (block.type === 'gallery') return Array.isArray(content?.items) ? content.items : [];
   if (block.type === 'beforeafter') return [content?.before, content?.after];
   if (block.type === 'stepsimage') return Array.isArray(content?.steps) ? content.steps : [];
+  if (block.type === 'panorama') return Array.isArray(content?.scenes) ? content.scenes : [];
   return [];
 }
 

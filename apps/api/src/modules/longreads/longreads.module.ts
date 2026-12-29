@@ -3,6 +3,7 @@ import { LongreadQuestionBankService } from './longread-question-bank.service.js
 import { CourseMaterialsModule } from '../course-materials/course-materials.module.js';
 import { UploadModule } from '../upload/upload.module.js';
 import { LongreadFilesService } from './longread-files.service.js';
+import { LongreadPicturesService } from './longread-pictures.service.js';
 import { LongreadFilesController } from './longread-files.controller.js';
 import { LongreadEntityFilesController } from './longread-entity-files.controller.js';
 import { LongreadProgressService } from './longread-progress.service.js';
@@ -37,7 +38,7 @@ import { ObjectAccessModule } from '../object-access/public.js';
 @Module({
   imports: [ObjectAccessModule, AuthModule, BackgroundJobsModule, CourseMaterialsModule, UploadModule],
   controllers: [LongreadOverviewController, LongreadInteractionsController, LongreadReactionsController, LongreadsController, LongreadAssignmentsController, LongreadAccessController, LongreadEntityController, LongreadExchangeController, LongreadEntityFilesController, LongreadFilesController],
-  providers: [LongreadOverviewService, LongreadInteractionsService, LongreadReactionsService, LongreadAccessService, LongreadAnalyticsService, LongreadAssignmentsService, LongreadEntityService, LongreadTemplatesService, LongreadExchangeService, LongreadExercisesService, LongreadQuestionBankService, LongreadFilesService, LongreadsService, LongreadVersionsService, LongreadReaderService, LongreadMarksService, LongreadProgressService],
+  providers: [LongreadOverviewService, LongreadInteractionsService, LongreadReactionsService, LongreadAccessService, LongreadAnalyticsService, LongreadAssignmentsService, LongreadEntityService, LongreadTemplatesService, LongreadExchangeService, LongreadExercisesService, LongreadQuestionBankService, LongreadFilesService, LongreadPicturesService, LongreadsService, LongreadVersionsService, LongreadReaderService, LongreadMarksService, LongreadProgressService],
   exports: [LongreadsService],
 })
 export class LongreadsModule {}

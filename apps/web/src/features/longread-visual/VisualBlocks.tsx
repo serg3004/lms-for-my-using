@@ -1,15 +1,21 @@
 import { Character } from '../longread-character/Character.js';
 import { lazy, Suspense, useId, useState, type ComponentType, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { LongreadAnimation, LongreadCharacter, LongreadDialogue, LongreadFlashcards, LongreadImageText, LongreadLinkPreview, LongreadMarkedImage, LongreadTimeline } from '@lms/shared/longread-visual';
+import type { LongreadAnimation, LongreadCharacter, LongreadDialogue, LongreadFlashcards, LongreadImageText, LongreadLinkPreview, LongreadMarkedImage, LongreadPanorama, LongreadTimeline } from '@lms/shared/longread-visual';
 import { RichText, plainText } from '../../shared/RichText.js';
 import { Picture } from './Picture.js';
 import { ReactionView } from '../longread-reactions/ReactionView.js';
+import { ArtworkView, ChartView, DiagramView, IconCardsView } from '../longread-graphics/GraphicsViews.js';
 import { ICON_GLYPHS, parseVisualBlock, type VisualBlockType } from './model.js';
 import './visual.css';
 
 /** PR 590: the player and its CSS are a separate chunk; the Lottie library is fetched only for a Lottie animation. */
 const ShowcaseView = lazy(() => import('../longread-showcase/ShowcaseView.js'));
+const PanoramaView = lazy(() => import('../longread-graphics/PanoramaView.js'));
+function Panorama({ content }: { content: LongreadPanorama }) {
+  const { t } = useTranslation();
+  return <Suspense fallback={<p role="status">{t('longreadFiles.checking')}</p>}><PanoramaView content={content} /></Suspense>;
+}
 const AnimationView = lazy(() => import('../longread-animation/AnimationView.js'));
 export function AnimationPreview({ content }: { content: LongreadAnimation }) {
   const { t } = useTranslation();
@@ -125,6 +131,7 @@ function CharacterView({ content }: { content: LongreadCharacter }) {
 const VIEWS = {
   markedimage: MarkedImageView, imagetext: ImageTextView, timeline: TimelineView, flashcards: FlashcardsView, linkpreview: LinkPreviewView,
   reaction: ReactionView, character: CharacterView, animation: AnimationPreview,
+  chart: ChartView, diagram: DiagramView, iconcards: IconCardsView, panorama: Panorama, artwork: ArtworkView,
 };
 
 /** The reader and the editor preview: one entry for all new block types; null when the payload does not pass the strict rules. */

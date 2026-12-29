@@ -253,6 +253,15 @@ Files, images, audio, video and exercises hang on the longread itself, not on a 
 - `Assessment` and `AssessmentPlacement` carry `longreadId`; `POST /assessments/:id/placements` accepts `{ longreadId, blockId }` with no
   `courseId`/`lessonId`. The result of a longread exercise has `longread: { lessonId: string | null, longreadId, version }`.
 
+## Picture library and picture bytes (stage 28.11)
+
+- `GET /longreads/:id/files?kind=image&scope=library` (and `GET /lessons/:id/longread/files?kind=image&scope=library`) lists checked pictures
+  of the organization's other longreads, newest first, at most 60: `[{ id, longreadId, longreadTitle, fileName, mimeType, sizeBytes }]`.
+  An instructor sees only the pictures of longreads they may edit. Without `scope` the list is unchanged.
+- `GET /longreads/:id/files/:fileId/content` (and the `lessons/:id/longread` form) returns the bytes of a checked picture to an author of
+  that longread, `Cache-Control: private, no-store`. The editor uses it to copy a picture from the library and to crop or rotate one; the
+  result is uploaded as a new file through the usual upload and virus scan, and the original stays.
+
 ## Longread list and folders (PR 550)
 
 - `GET /longreads` lists longreads: `[{ id, title, folderId, createdBy, createdAt, updatedAt, published, courses: [{ id, title }] }]`
@@ -340,6 +349,22 @@ blocks only; they cannot be nested in columns, tabs or an accordion. Rich-text f
   stored values; it opens the page in a new tab (`rel="noopener noreferrer nofollow"`) and loads the picture with no referrer.
 - `dialogue`: `{ stepByStep: boolean, characters: [{ id, name, color }] (1–6), lines: [{ id, characterId, text }] (1–60) }`;
   every line must belong to a character of the same dialogue.
+
+## Charts, diagrams, cards, 360° photo and illustrations (stage 28.11)
+
+Five more visual block types (top level only, schema version 1, strict):
+
+- `chart`: `{ kind: bar|pie|line, title ≤ 150, unit ≤ 20, items: [{ id, label 1–60, value 0–1 000 000 000 }] }`; 1–12 items; a line needs
+  two points; a circle takes up to eight parts and needs a number above zero.
+- `diagram`: `{ kind: process|cycle|pyramid, items: [{ id, title 1–80, text ≤ 300 }] }`; 2–8 items.
+- `iconcards`: `{ perRow: 2–4, items: [{ id, icon, title 1–100, text ≤ 400 }] }`; 1–12 cards; `icon` is one of the built-in names.
+- `panorama`: `{ scenes: [{ id, title 1–80, fileId: uuid|null, alt, points: [{ id, yaw -180…180, pitch -85…85, label 1–60, text ≤ 600,
+  target: scene id|null }] }], caption }`; 1–8 scenes with at most 12 points each; a point leads only to a scene of the same block.
+- `artwork`: `{ art, alt ≤ 2000, caption, width: 20–100, align: start|center|end }`; `art` is one of the platform's own illustrations,
+  so the block holds no file. An empty `alt` marks the picture as decoration.
+
+Text blocks gained optional looks: `list` `marker: check|arrow|star` (unordered lists), `divider` `style: dots|wave|slant`, `quote`
+`photo: { fileId } | null` (a picture of the same longread; a template keeps the words and drops the photo).
 
 ## Longread showing blocks (PR 594)
 
@@ -443,10 +468,13 @@ AI requests use the organization's consent, limits and journal. The server invok
 Everything is data (a colour, a preset name, a file id); the reader turns it into CSS variables by allowlist. No CSS or HTML is stored.
 
 - The longread settings may carry `theme: { accent: '#RRGGBB' | null, headingFont, bodyFont }` (strict). A font is
-  `{ kind: 'preset', preset: 'system' | 'serif' | 'rounded' | 'mono' }` or
+  `{ kind: 'preset', preset: 'system' | 'serif' | 'rounded' | 'mono' | 'manrope' | 'inter' | 'montserrat' | 'rubik' | 'nunito' | 'merriweather' | 'lora' | 'literata' }`
+  (the named fonts are shipped with the web application, with Cyrillic and Kazakh letters) or
   `{ kind: 'custom', fileId, name (1–80), rightsConfirmed: true }`: the author confirms the right to use the font, and a custom font
   cannot be saved without it. The accent must read on white (WCAG AA, contrast at least 4.5), otherwise 400. On the dark page the
   reader lightens the accent until it reads there too; in the high-contrast mode the mode's own colours win.
+- Stage 28.11: the theme may carry `layout: 'classic' | 'magazine' | 'cards' | 'focus'` (left out = `classic`), how chapters and blocks
+  are arranged on the page. The editor's ready styles set the layout, fonts and accent together.
 - PR 588: the theme may also carry a strict `motion: { enabled, effect, speed, parallax, progressBar, stickyTitle }` (all optional with
   defaults `false`, `fade`, `normal`, `false`, `false`, `false`; `effect` and `speed` as for a block). A longread without `motion` has no
   animations; a block's own `effect` wins over the longread default. The API only stores and returns it; the reader applies it.
@@ -858,8 +886,8 @@ are unchanged.
 
 ## Longread templates (PR 598)
 
-- `GET /longreads/templates?language=ru|en|kk|zh` returns `builtIn` (ready-made templates in the requested language: id `builtin:<name>`, name, description, accent, icon, chapter count, up to 8 chapter titles, a text preview of up to 160 characters) and `organization` (the templates of the caller's organization, newest first, each with `canDelete`). Ready-made templates are code data and have no table.
-- `POST /longreads` accepts `templateId` and `language` next to the title and folder. The longread gets the chapters, blocks, settings and look of the template with new chapter, block and anchor identifiers. It keeps no link to the template. An unknown, deleted or foreign template answers `404`.
+- `GET /longreads/templates?language=ru|en|kk|zh` returns `builtIn` (ready-made templates in the requested language: id `builtin:<name>`, name, description, accent, icon, `art` — the built-in illustration that stands for the template, chapter count, up to 8 chapter titles, a text preview of up to 160 characters) and `organization` (the templates of the caller's organization, newest first, each with `canDelete`). Ready-made templates are code data and have no table; since stage 28.11 there are eight (`instruction`, `regulation`, `onboarding`, `case`, `fire`, `service`, `product`, `security`), built from illustrations and visual blocks.
+- `POST /longreads` accepts `templateId` and `language` next to the title and folder. The longread gets the chapters, blocks, settings and look of the template with new chapter, block and anchor identifiers; inside block content new ids are given too, and what points at them (`characterId` of a dialogue line, `target` of a 360° point) follows. It keeps no link to the template. An unknown, deleted or foreign template answers `404`.
 - `POST /longreads/:id/template` saves the draft of a longread as an organization template (`name` up to 120 characters, optional `description` up to 500, `language` of the note placeholders). Whoever may edit the longread may save. A template holds no files, tests, results, progress, other language versions or cover: a block with a file or an exercise becomes a note in the author's language, a `continue` block that needs a test becomes a free one, and the settings drop translations, grading and custom fonts. Files are never copied. The limit is 200 templates per organization (`409`, code `longread_templates_limit`).
 - `DELETE /longreads/templates/:templateId` soft-deletes a template; the administrator may delete any, an instructor only their own. Longreads made from it stay as they are. All four routes use the same permission as creating a longread (`lessonsCreate`) and are audited as `longread.template_saved` and `longread.template_deleted`.
 

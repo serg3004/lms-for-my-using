@@ -11,14 +11,26 @@ export const THEME_PAPER = '#FFFFFF';
 export const THEME_DARK_PAPER = '#0F172A';
 /** WCAG AA for normal text. */
 export const THEME_MIN_CONTRAST = 4.5;
-export const FONT_PRESETS = ['system', 'serif', 'rounded', 'mono'] as const;
+/** The first four are the fonts of the device; the others ship with the platform and have Cyrillic and Kazakh letters. */
+export const FONT_PRESETS = ['system', 'serif', 'rounded', 'mono', 'manrope', 'inter', 'montserrat', 'rubik', 'nunito', 'merriweather', 'lora', 'literata'] as const;
 export type FontPreset = (typeof FONT_PRESETS)[number];
 export const FONT_PRESET_STACKS: Record<FontPreset, string> = {
   system: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif",
   serif: "Georgia, 'Noto Serif', 'Times New Roman', serif",
   rounded: "ui-rounded, 'Nunito', 'Segoe UI', system-ui, sans-serif",
   mono: "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+  manrope: "'lr-f-manrope', system-ui, sans-serif",
+  inter: "'lr-f-inter', system-ui, sans-serif",
+  montserrat: "'lr-f-montserrat', system-ui, sans-serif",
+  rubik: "'lr-f-rubik', system-ui, sans-serif",
+  nunito: "'lr-f-nunito', system-ui, sans-serif",
+  merriweather: "'lr-f-merriweather', Georgia, 'Noto Serif', serif",
+  lora: "'lr-f-lora', Georgia, 'Noto Serif', serif",
+  literata: "'lr-f-literata', Georgia, 'Noto Serif', serif",
 };
+/** The page of a longread: how chapters, headings and blocks are laid out. */
+export const THEME_LAYOUTS = ['classic', 'magazine', 'cards', 'focus'] as const;
+export type ThemeLayout = (typeof THEME_LAYOUTS)[number];
 /** A font the author uploaded; only WOFF2 and WOFF are accepted. */
 export const FONT_FILE_EXTENSIONS = ['woff2', 'woff'] as const;
 export const FONT_FILE_MIME_TYPES = ['font/woff2', 'font/woff'] as const;
@@ -56,6 +68,7 @@ export const longreadThemeSchema = z.object({
   textColor: hexColor.nullable().optional(),
   headingColor: hexColor.nullable().optional(),
   motion: longreadMotionSchema.optional(),
+  layout: z.enum(THEME_LAYOUTS).optional(),
   headingFont: fontChoiceSchema.default(systemFont),
   bodyFont: fontChoiceSchema.default(systemFont),
 }).strict().superRefine((theme, context) => {

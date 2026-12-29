@@ -14,7 +14,7 @@ import { ImportLongreadDialog } from '../features/longread-library/LongreadExcha
 import { CreateLongreadDialog } from '../features/longread-library/CreateLongreadDialog.js';
 import { SaveTemplateDialog } from '../features/longread-library/SaveTemplateDialog.js';
 import { templateLanguage } from '../features/longread-library/templateLanguage.js';
-import { FolderCreateMenu } from '../shared/folders/FolderCreateMenu.js';
+import { FolderCreateMenu } from '../shared/folders/FolderCreateMenu.js'; import { TemplateCover } from '../features/longread-library/TemplateCover.js';
 import { FolderLibraryTable, type FolderLibraryActions } from '../shared/folders/FolderLibraryTable.js';
 import { canAddSubfolder } from '../shared/folders/folderTree.js';
 import { useLibraryFolders } from '../shared/folders/useLibraryFolders.js';
@@ -187,9 +187,9 @@ export function AdminLongreadsPage() {
         {templates === null ? <p role="status">{t('admin.longreadList.templatesLoading')}</p> : [...templates.organization].length === 0 && templates.builtIn.length === 0 ? <p>{t('admin.longreadList.templatesEmpty')}</p>
           : <table className="admin-table"><thead><tr><th>{t('admin.longreadList.colTitle')}</th><th>{t('admin.longreadList.templateColChapters')}</th><th>{t('admin.longreadList.templateColKind')}</th><th /></tr></thead><tbody>
             {[...templates.builtIn.map((item) => ({ ...item, own: false, canDelete: false })), ...templates.organization.map((item) => ({ ...item, own: true }))].map((item) => <tr key={item.id}>
-              <td><strong>{item.name}</strong>{item.description && <small style={{ display: 'block', color: 'var(--color-text-muted)' }}>{item.description}</small>}</td>
+              <td><div style={{ display: 'flex', gap: 12, alignItems: 'center', minWidth: 0 }}><TemplateCover {...('art' in item ? item : {})} /><span><strong>{item.name}</strong>{item.description && <small style={{ display: 'block', color: 'var(--color-text-muted)' }}>{item.description}</small>}</span></div></td>
               <td>{item.chapterCount}</td><td>{item.own ? t('admin.longreadList.templateOwnKind') : t('admin.longreadList.templateBuiltIn')}</td>
-              <td className="td-actions" style={{ textAlign: 'end', whiteSpace: 'nowrap' }}>
+              <td style={{ textAlign: 'end', whiteSpace: 'nowrap' }}>
                 <Button variant="secondary" size="sm" type="button" onClick={() => { setTemplateFrom(item.id); setCreating(true); }}>{t('admin.longreadList.createFromTemplate')}</Button>
                 {item.canDelete && <Button variant="ghost" size="sm" type="button" onClick={() => void removeTemplate(item.id)}>{t('admin.longreadList.templateDelete')}</Button>}
               </td></tr>)}

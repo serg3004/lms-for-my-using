@@ -414,6 +414,12 @@ read permissions and team/course filters apply to the server-written version/cha
 access only (catalog action `longread.read`): whoever may read the published longread may see the counts and press one emoji of their own.
 No role is added or removed.
 
+### Longread picture library and picture bytes (stage 28.11)
+
+`GET …/files?kind=image&scope=library` and `GET …/files/:fileId/content` (both the `longreads/:id` and the `lessons/:id/longread` forms)
+are author routes (`longread.edit`). The library lists checked pictures of longreads in the organization; an instructor sees only those of
+longreads they created, co-author or teach. The content route gives the bytes of a picture of that same longread only. No role changes.
+
 ### Longread assignment rules and catalog (PR 595)
 
 The `longreadRulesManage` policy gives administrators and managers access to assignment rules and their history.
