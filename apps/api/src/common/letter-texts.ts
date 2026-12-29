@@ -34,10 +34,10 @@ export const LETTER_TEXTS = {
     zh: { title: '已通过二维码登录', body: '{{firstName}}，您好！\n\n您已确认在以下设备上通过二维码登录：{{device}}。\n\n如果不是您本人，请在个人资料中打开“我的设备”，结束该会话并修改密码。' },
   },
   mail_certificate_expiring: {
-    ru: { title: 'Срок сертификата заканчивается', body: 'Здравствуйте, {{firstName}}!\n\nСертификат по курсу «{{course}}» действует до {{date}}. Чтобы он не истёк, пройдите курс заново до этой даты:\n{{link}}' },
-    en: { title: 'Your certificate is about to expire', body: 'Hello, {{firstName}}!\n\nYour certificate for the course "{{course}}" is valid until {{date}}. To keep it, take the course again before that date:\n{{link}}' },
-    kk: { title: 'Сертификаттың мерзімі аяқталуға жақын', body: 'Сәлеметсіз бе, {{firstName}}!\n\n«{{course}}» курсы бойынша сертификат {{date}} дейін жарамды. Мерзімі өтпеу үшін курсты осы күнге дейін қайта өтіңіз:\n{{link}}' },
-    zh: { title: '证书即将到期', body: '{{firstName}}，您好！\n\n课程“{{course}}”的证书有效期至 {{date}}。为避免过期，请在该日期前重新学习课程：\n{{link}}' },
+    ru: { title: 'Срок сертификата заканчивается', body: 'Здравствуйте, {{firstName}}!\n\nСертификат «{{course}}» действует до {{date}}. Чтобы он не истёк, пройдите обучение заново до этой даты:\n{{link}}' },
+    en: { title: 'Your certificate is about to expire', body: 'Hello, {{firstName}}!\n\nYour certificate "{{course}}" is valid until {{date}}. To keep it, take the training again before that date:\n{{link}}' },
+    kk: { title: 'Сертификаттың мерзімі аяқталуға жақын', body: 'Сәлеметсіз бе, {{firstName}}!\n\n«{{course}}» сертификаты {{date}} дейін жарамды. Мерзімі өтпеу үшін оқуды осы күнге дейін қайта өтіңіз:\n{{link}}' },
+    zh: { title: '证书即将到期', body: '{{firstName}}，您好！\n\n“{{course}}”的证书有效期至 {{date}}。为避免过期，请在该日期前重新学习：\n{{link}}' },
   },
   mail_install_link: {
     ru: { title: 'Установка приложения', body: 'Здравствуйте, {{firstName}}!\n\nОткройте ссылку на телефоне: страница покажет, как установить приложение на экран «Домой»:\n{{link}}\n\nЕсли ссылка открылась внутри Telegram или почтового приложения, выберите «Открыть в браузере».' },

@@ -107,7 +107,7 @@ export function LearnerCertificateDetailPage({ certificateId }: { certificateId:
 
             <p className="learner-cert-card__type">{t('certificates.certType')}</p>
 
-            <p className="learner-cert-card__presented">{t('certificates.presentedTo')}</p>
+            <p className="learner-cert-card__presented">{t(certificate.longreadId ? 'longreadCertificate.presentedTo' : 'certificates.presentedTo')}</p>
 
             <h1 className="learner-cert-card__course">{courseTitle}</h1>
             {certificate.assessmentResult && <p>{t('assessments.policy.effective', {
@@ -142,7 +142,7 @@ export function LearnerCertificateDetailPage({ certificateId }: { certificateId:
                 <strong>{ownerName}</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: '14px' }}>
-                <span style={{ color: 'var(--color-text-muted)' }}>{t('certificates.courseLabel')}</span>
+                <span style={{ color: 'var(--color-text-muted)' }}>{t(certificate.longreadId ? 'longreadCertificate.subject' : 'certificates.courseLabel')}</span>
                 <strong>{courseTitle}</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: '14px' }}>
@@ -151,7 +151,7 @@ export function LearnerCertificateDetailPage({ certificateId }: { certificateId:
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: '14px' }}>
                 <span style={{ color: 'var(--color-text-muted)' }}>{t('certificates.validity')}</span>
-                <strong>{t('certificates.validityUnlimited')}</strong>
+                <strong>{certificate.validUntil ? formatIssuedAt(certificate.validUntil) : t('certificates.validityUnlimited')}</strong>
               </div>
             </div>
           </section>

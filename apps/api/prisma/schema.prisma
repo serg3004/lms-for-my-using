@@ -1822,7 +1822,9 @@ model AssessmentAttemptAnswer {
 model Certificate {
   id                  String             @id @default(uuid()) @db.Uuid
   organizationId      String             @map("organization_id") @db.Uuid
-  courseId            String             @map("course_id") @db.Uuid
+  /// Null for a certificate of a standalone longread (stage 28.11): then `longreadId` is set.
+  courseId            String?            @map("course_id") @db.Uuid
+  longreadId          String?            @map("longread_id") @db.Uuid
   userId              String             @map("user_id") @db.Uuid
   assessmentResult    Json?               @map("assessment_result")
   assessmentAttemptId String?            @map("assessment_attempt_id") @db.Uuid
@@ -1837,15 +1839,18 @@ model Certificate {
   updatedAt           DateTime           @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt           DateTime?          @map("deleted_at") @db.Timestamptz
   organization        Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  course              Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  course              Course?            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  longread            Longread?          @relation(fields: [longreadId], references: [id], onDelete: Cascade)
   user                User               @relation(fields: [userId], references: [id], onDelete: Restrict)
   assessmentAttempt   AssessmentAttempt? @relation(fields: [assessmentAttemptId], references: [id], onDelete: SetNull)
 
   @@unique([organizationId, courseId, userId])
+  @@unique([organizationId, longreadId, userId])
   @@index([organizationId, status])
   @@index([organizationId, status, validUntil])
   @@index([organizationId, issuedAt, id])
   @@index([courseId])
+  @@index([longreadId])
   @@index([userId])
   @@index([assessmentAttemptId])
   @@index([issuedAt])
@@ -2946,6 +2951,7 @@ model Longread {
   placements     LongreadPlacement[]
   exchangeCode   LongreadExchangeCode?
   readings       LongreadReading[]
+  certificates   Certificate[]
   assignments    LongreadAssignment[]
   catalogListed  Boolean             @default(false) @map("catalog_listed")
   catalogDescription String?         @map("catalog_description")

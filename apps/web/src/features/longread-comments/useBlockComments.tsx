@@ -25,7 +25,8 @@ export function useBlockComments(longreadId: string | null | undefined) {
   const open = (blockId: string | null) => { setShown({ blockId }); reload(); };
 
   return {
-    total: openCount(),
+    /** The entry of the editor's own menu; a lesson text without a longread has no discussion. */
+    menu: <T,>(action: (label: string, run: () => void) => T) => longreadId ? action(t('longreadComments.menu', { count: openCount() }), () => open(null)) : null,
     open,
     count: (blockId?: string) => blockId ? openCount(blockId) : 0,
     badge: (blockId?: string) => blockId && openCount(blockId)

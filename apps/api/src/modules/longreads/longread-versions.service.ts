@@ -142,7 +142,6 @@ export class LongreadVersionsService {
         republished = document.publishedRevisionId !== null;
       }
 
-      // A version published by hand replaces a planned one.
       await tx.longreadDocument.update({ where: { id: document.id }, data: { publishedRevisionId: revision.id, publishAt: null, publishById: null } });
       // Every course that shows this longread now offers the new version.
       const shown = [...new Set([...places.map((place) => place.lessonId), ...(lessonId ? [lessonId] : [])])];

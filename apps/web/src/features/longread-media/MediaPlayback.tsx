@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { canonicalVideoUrl, embedUrl, embedWatchUrl, vttCueText, type LongreadTranscript, type LongreadAudio, type LongreadVideo, type LongreadEmbed } from '@lms/shared/longread-media';
 import { getLongreadFile, getLongreadFileUrl } from '../../shared/api/longreads.js';
 import { LongreadMediaContext } from '../longread-files/Media.js';
-import { useVideoQuestions, VideoQuestionCard } from './VideoQuestions.js';
+import { useVideoQuestions } from './VideoQuestions.js';
 
 const PlaybackContext = createContext<{ rate: number; setRate: (rate: number) => void } | null>(null);
 export function MediaPlaybackProvider({ children }: { children: ReactNode }) {
@@ -89,8 +89,7 @@ export function MediaPlayer({ type, content }: { type: 'audio' | 'video'; conten
   const [playing, setPlaying] = useState(false), [error, setError] = useState(false);
   const [duration, setDuration] = useState(0), [position, setPosition] = useState(0);
   const [volume, setVolume] = useState(1), [muted, setMuted] = useState(false);
-  const restore = useRef<{ time: number; play: boolean } | null>(null), automaticRefresh = useRef(0);
-  const ask = useVideoQuestions(video?.questions, element);
+  const restore = useRef<{ time: number; play: boolean } | null>(null), automaticRefresh = useRef(0), ask = useVideoQuestions(video?.questions, element);
   useEffect(() => { if (element.current && type === 'audio') element.current.playbackRate = rate; }, [rate, type, source]);
   const externalUrl = video?.source === 'url' ? video.url : null;
   useEffect(() => { setError(false); setPlaying(false); setDuration(0); setPosition(0); restore.current = null; }, [fileId, externalUrl]);
@@ -128,7 +127,7 @@ export function MediaPlayer({ type, content }: { type: 'audio' | 'video'; conten
     },
     onDurationChange: () => { const value = element.current?.duration; if (value && Number.isFinite(value)) setDuration(value); },
     onTimeUpdate: () => { const time = element.current?.currentTime ?? 0; setPosition(time); ask.check(time); },
-    onPlay: () => { setPlaying(true); ask.check(element.current?.currentTime ?? 0); }, onPause: () => setPlaying(false), onEnded: () => { setPlaying(false); ask.check(0, true); }, onError: failed,
+    onPlay: () => { setPlaying(true); ask.check(); }, onPause: () => setPlaying(false), onEnded: () => { setPlaying(false); ask.check(0, true); }, onError: failed,
   };
   if (offline && !source) return <figure><p role="note">{t('longreadOffline.onlineMedia')}</p>
     {plainText(content.caption) && <RichText value={content.caption} />}
@@ -137,7 +136,7 @@ export function MediaPlayer({ type, content }: { type: 'audio' | 'video'; conten
   return <figure style={{ width: video ? `${video.width}%` : '100%', maxWidth: '100%', minWidth: 0, marginBlock: 16, marginInline: 'auto', overflowWrap: 'anywhere' }}>
     {type === 'audio' ? <audio {...mediaProps} /> : <div className="lr-video-stage"><video {...mediaProps} controls playsInline poster={poster.url || undefined} style={{ display: 'block', width: '100%', maxWidth: '100%', aspectRatio: '16 / 9', background: '#111' }}>
       {captions && source && <track kind="captions" label={t('longreadAccessibility.captions')} src={captions} />}
-    </video>{ask.active && <VideoQuestionCard key={ask.active.id} item={ask.active} onContinue={ask.close} />}</div>}
+    </video>{ask.card}</div>}
     {file.loading && !source && <p role="status">{t('longreadFiles.checking')}</p>}
     {!fileId && !source && <p role="status">{t('longreadMedia.noSource')}</p>}
     {type === 'audio' && <div role="group" aria-label={t('longreadMedia.audioControls')} style={{ display: 'grid', gap: 12, padding: 12, border: '1px solid var(--color-border)', borderRadius: 12 }}>

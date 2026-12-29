@@ -10,7 +10,7 @@ type Player = RefObject<HTMLMediaElement | null>;
 export function useVideoQuestions(questions: LongreadVideoQuestion[] | undefined, player: Player) {
   const [active, setActive] = useState<LongreadVideoQuestion | null>(null);
   const answered = useRef(new Set<string>());
-  function check(time: number, ended = false) {
+  function check(time = player.current?.currentTime ?? 0, ended = false) {
     const due = active ?? [...questions ?? []].sort((a, b) => a.at - b.at).find((item) => !answered.current.has(item.id) && (ended || item.at <= time));
     if (!due) return;
     const node = player.current as (HTMLVideoElement & { webkitExitFullscreen?: () => void }) | null;
@@ -26,10 +26,10 @@ export function useVideoQuestions(questions: LongreadVideoQuestion[] | undefined
     // A question at the very end must not start the video over.
     if (!player.current?.ended) void player.current?.play()?.catch(() => undefined);
   }
-  return { active, check, close };
+  return { card: active ? <VideoQuestionCard key={active.id} item={active} onContinue={close} /> : null, check };
 }
 
-export function VideoQuestionCard({ item, onContinue }: { item: LongreadVideoQuestion; onContinue: () => void }) {
+function VideoQuestionCard({ item, onContinue }: { item: LongreadVideoQuestion; onContinue: () => void }) {
   const { t } = useTranslation();
   const [picked, setPicked] = useState<string | null>(null);
   const card = useRef<HTMLDivElement>(null);

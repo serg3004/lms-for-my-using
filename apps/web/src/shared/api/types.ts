@@ -250,7 +250,7 @@ export type CertificateSummary = {
   assessmentResult?: EffectiveAssessmentResult | null;
   id: string;
   organizationId: string;
-  courseId: string;
+  courseId: string | null; /** Stage 28.11: set instead of `courseId`; `course` then holds the longread's id and title. */ longreadId?: string | null;
   userId: string;
   assessmentAttemptId: string | null;
   status: string;

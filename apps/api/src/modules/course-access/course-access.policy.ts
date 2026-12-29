@@ -3,6 +3,7 @@ import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service.js';
 import type { CurrentUser } from '../auth/public.js';
 import { ObjectAccessService } from '../object-access/public.js';
+import { taughtCertificates } from '../../common/longread-certificate.js';
 
 export type CourseScopedUser = Pick<CurrentUser, 'id' | 'organizationId' | 'roles'>;
 export type CourseResource = 'lesson' | 'material' | 'assessment' | 'question' | 'option' | 'assignment' | 'progress' | 'attempt' | 'certificate';
@@ -97,7 +98,7 @@ export class CourseAccessPolicy {
       case 'attempt':
         record = await this.prisma.assessmentAttempt.findFirst({ where: { ...where, course }, select: { id: true } });
         break;
-      case 'certificate': record = await this.prisma.certificate.findFirst({ where: { ...where, course }, select: { id: true } }); break;
+      case 'certificate': record = await this.prisma.certificate.findFirst({ where: { ...where, OR: taughtCertificates(user.id, course) }, select: { id: true } }); break;
       case 'question':
         record = await this.prisma.assessmentQuestion.findFirst({ where: { ...where, assessment: { course } }, select: { id: true } });
         break;

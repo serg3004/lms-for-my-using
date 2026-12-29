@@ -29,7 +29,7 @@ export function CertificateWindow({ certificate, locale, onClose, onRevoke }: { 
         <h3>{t('learn.certs.ofCompletion')}</h3>
         <small>{t('learn.certs.confirms')}</small>
         <b>{holder}</b>
-        <small>{t('learn.certs.passed')}</small>
+        <small>{t(certificate.longreadId ? 'longreadCertificate.passed' : 'learn.certs.passed')}</small>
         <b>«{certificate.course?.title ?? ''}»</b>
         <small>{formatShortDate(certificate.issuedAt, locale)} · № {code}</small>
       </div>

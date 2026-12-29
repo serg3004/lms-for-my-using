@@ -3,6 +3,7 @@ import { publicLongreadProgress } from '@lms/shared/longread-progress';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 
+import { certificateSubjects, withSubject } from '../../common/longread-certificate.js';
 import { expectedAssignee } from '../../common/expected-assignee.js';
 import { orgReportQueryDuration } from '../../common/observability/metrics.js';
 import { observeOrgDuration } from '../../common/observability/org-observability.js';
@@ -109,7 +110,7 @@ export class ReportsService {
             status: true,
             issuedAt: true,
             validUntil: true,
-            course: { select: { id: true, title: true } },
+            ...certificateSubjects,
             user: { select: { id: true, firstName: true, lastName: true, email: true } },
           },
         }),
@@ -142,7 +143,7 @@ export class ReportsService {
       return {
         ...(presentation ? { fieldColumn: presentation.label } : {}),
         progress: withField(progress.map(publicLongreadProgress)),
-        certificates: withField(certificates),
+        certificates: withField(certificates.map(withSubject)),
         overdueAssignments: withField(overdueAssignments),
         counts: {
           progressTotal,

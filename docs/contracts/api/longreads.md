@@ -901,6 +901,11 @@ are unchanged.
 - `GET /longreads/:id/publish-schedule` returns `{ publishAt }` (`null` when nothing is planned). `PUT` takes `{ "publishAt": "<ISO time>" }` within the coming year and also returns `reasons` — what would stop publishing today. `DELETE` cancels. All need editing rights on the longread.
 - The worker process looks once a minute and publishes the draft as it is at that moment, on behalf of the person who chose the time. That person receives `longread_schedule_published` or `longread_schedule_failed`. Publishing or unpublishing by hand cancels the plan; a deleted or archived longread is not published.
 
+## Certificate of a standalone longread
+
+- `settings.certificate = { months }` (0 = unlimited) is part of the published version. When a reader completes the longread on its own (not inside a course), a certificate is issued with `longreadId` instead of `courseId`; `course` in certificate responses then holds the longread's id and title.
+- It is renewed only by a pass started after it. Ahead of the end the expiry sweep reopens the reading once and notifies the reader (`longread_reset`); `POST /certificates/:id/reassign` does the same on request. Listing, PDF, verification and revoking work as for course certificates; an instructor sees those of the longreads they write or use.
+
 ## Longread templates (PR 598)
 
 - `GET /longreads/templates?language=ru|en|kk|zh` returns `builtIn` (ready-made templates in the requested language: id `builtin:<name>`, name, description, accent, icon, `art` — the built-in illustration that stands for the template, chapter count, up to 8 chapter titles, a text preview of up to 160 characters) and `organization` (the templates of the caller's organization, newest first, each with `canDelete`). Ready-made templates are code data and have no table; since stage 28.11 there are eight (`instruction`, `regulation`, `onboarding`, `case`, `fire`, `service`, `product`, `security`), built from illustrations and visual blocks.

@@ -277,7 +277,7 @@ function Editor({ initial, title, target, info: initialInfo, base, back, reload 
           {(['desktop', 'tablet', 'phone'] as const).map((item) => <button key={item} type="button" className="admin-btn admin-btn--secondary" aria-pressed={device === item} onClick={() => setDevice(item)}>{t(`longreadPanel.device.${item}`)}</button>)}
         </div>
         <Menu label={<>{t('longreadPanel.more')} ▾</>} ariaLabel={t('longreadPanel.moreLabel')} align="end" buttonClassName="admin-btn admin-btn--secondary">
-          {menuAction(t('longreadTranslations.title'), () => setTranslationsOpen(true), !saved)}{initial.longreadId && menuAction(t('longreadComments.menu', { count: comments.total }), () => comments.open(null))}
+          {menuAction(t('longreadTranslations.title'), () => setTranslationsOpen(true), !saved)}{comments.menu(menuAction)}
           {info && menuAction(t('admin.longreadAssign.open'), () => setAssigning(true))}
           {info && menuAction(t('longreadCollaboration.title'), () => setCollaborating(true))}
           {exchangeId && menuAction(t('longreadExchange.share'), () => setSharing(true), !saved)}

@@ -181,12 +181,12 @@ const TEMPLATES: Template[] = [
       const certificates = await context.prisma.certificate.findMany({
         where: { organizationId: context.organizationId, deletedAt: null, ...peopleIn(context), ...range(context, 'issuedAt') },
         orderBy: [{ issuedAt: 'desc' }, { id: 'asc' }], take: TAKE,
-        select: { userId: true, courseId: true, issuedAt: true, validUntil: true, status: true },
+        select: { userId: true, courseId: true, longread: { select: { title: true } }, issuedAt: true, validUntil: true, status: true },
       });
       const owners = await people(context, certificates.map((certificate) => certificate.userId));
-      const titles = await courseTitles(context, certificates.map((certificate) => certificate.courseId));
+      const titles = await courseTitles(context, certificates.flatMap((certificate) => certificate.courseId ? [certificate.courseId] : []));
       return cut(certificates.map((certificate) => ({
-        fullName: personName(owners.get(certificate.userId)), course: titles.get(certificate.courseId) ?? MISSING, issuedAt: day(certificate.issuedAt),
+        fullName: personName(owners.get(certificate.userId)), course: certificate.courseId ? titles.get(certificate.courseId) ?? MISSING : certificate.longread?.title ?? MISSING, issuedAt: day(certificate.issuedAt),
         validUntil: day(certificate.validUntil), status: label(`cert_${certificate.status}` as LabelKey, context.lang),
       })));
     },

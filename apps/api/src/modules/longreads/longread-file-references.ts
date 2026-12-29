@@ -27,7 +27,7 @@ export async function checkLongreadFiles(db: Pick<Prisma.TransactionClient, 'cou
     // PR 594 and stage 28.11: every picture of a gallery, both sides of «before and after», every place of a 360° look and every step of steps or a scenario is a file of this longread.
     const pictures = item.type === 'gallery' ? content?.items : item.type === 'panorama' ? content?.scenes : item.type === 'beforeafter' ? [content?.before, content?.after] : null;
     if (Array.isArray(pictures)) pictures.forEach((entry) => reference((entry as { fileId?: unknown } | undefined)?.fileId, images));
-    if (item.type === 'stepsimage' || item.type === 'scenario') { const steps = content?.steps; if (Array.isArray(steps)) steps.forEach((entry) => { const raw = (entry as { fileId?: string | null })?.fileId; if (raw) { const id = normalizeFileId(raw); if (id) images.add(id); else missing = true; } }); }
+    if (['stepsimage', 'scenario'].includes(String(item.type))) { const steps = content?.steps; if (Array.isArray(steps)) steps.forEach((entry) => { const raw = (entry as { fileId?: string | null })?.fileId; if (raw) { const id = normalizeFileId(raw); if (id) images.add(id); else missing = true; } }); }
     if (item.type === 'linkpreview' && !(content as { url?: unknown } | undefined)?.url) missing = true;
     if (item.type === 'attachments') { const files = (item.content as { files?: { fileId: string }[] })?.files; if (!Array.isArray(files) || !files.length) missing = true; if (Array.isArray(files)) files.forEach((file) => { const id = normalizeFileId(file?.fileId); if (id) attachments.add(id); else missing = true; }); }
     if (item.type === 'section') {

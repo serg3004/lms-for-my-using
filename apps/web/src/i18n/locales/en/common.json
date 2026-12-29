@@ -1,4 +1,19 @@
 {
+  "longreadCertificate": {
+    "label": "Certificate for completion",
+    "none": "Do not issue",
+    "unlimited": "Issue, never expires",
+    "help": "Given to people who finish the longread on its own, not inside a course. Takes effect after publishing.",
+    "presentedTo": "This confirms that the material has been successfully studied",
+    "subject": "Longread",
+    "passed": "has successfully studied the material",
+    "reopened": "The material is open for a repeat pass",
+    "alreadyOpen": "The material is not finished yet and is already open",
+    "months_one": "Valid for {{count}} month",
+    "months_few": "Valid for {{count}} months",
+    "months_many": "Valid for {{count}} months",
+    "months_other": "Valid for {{count}} months"
+  },
   "longreadSchedule": {
     "title": "Publish later",
     "when": "Date and time",
@@ -6114,7 +6129,7 @@
       },
       "certificate_expiring": {
         "title": "Certificate is about to expire",
-        "message": "The certificate for the course \"{{courseTitle}}\" is valid for less than 30 more days. Take the course again."
+        "message": "The certificate \"{{courseTitle}}\" is valid for less than 30 more days. Take the training again."
       },
       "longread_feedback_question": {
         "title": "Question about a longread",

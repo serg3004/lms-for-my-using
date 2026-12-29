@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
+import { certificateTitle } from '../../common/longread-certificate.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { ManagerTeamScope, type TeamScopeActor } from '../manager-team-scope/public.js';
 
@@ -49,12 +50,12 @@ export class EmployeeCardOverviewService {
       this.prisma.assignment.findMany({ where, orderBy: [{ dueAt: 'asc' }, { id: 'asc' }], take: 200, select: { id: true, courseId: true, status: true, dueAt: true, createdAt: true, updatedAt: true, course: { select: { title: true } } } }),
       this.prisma.progress.findMany({ where: { ...where, lessonId: { not: null }, status: 'completed', lesson: { status: 'published', deletedAt: null } }, select: { courseId: true } }),
       this.prisma.assessmentAttempt.findMany({ where: { ...where, countsTowardResults: true, completedAt: { not: null } }, orderBy: { completedAt: 'desc' }, take: historyLimit, select: { percentage: true, completedAt: true, assessment: { select: { title: true, mode: true } } } }),
-      this.prisma.certificate.findMany({ where: { ...where, status: { not: 'revoked' } }, orderBy: { issuedAt: 'desc' }, take: historyLimit, select: { issuedAt: true, course: { select: { title: true } } } }),
+      this.prisma.certificate.findMany({ where: { ...where, status: { not: 'revoked' } }, orderBy: { issuedAt: 'desc' }, take: historyLimit, select: { issuedAt: true, course: { select: { title: true } }, longread: { select: { title: true } } } }),
     ]);
 
     const courses = await this.courseRows(organizationId, assignments, progress);
     const graded = attempts.filter((row) => row.assessment.mode === 'graded');
-    const history = historyOf(assignments, certificates, attempts);
+    const history = historyOf(assignments, certificates.map((row) => ({ issuedAt: row.issuedAt, course: { title: certificateTitle(row) } })), attempts);
 
     return {
       subject: {

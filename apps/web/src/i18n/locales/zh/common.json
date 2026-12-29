@@ -1,4 +1,19 @@
 {
+  "longreadCertificate": {
+    "label": "完成后颁发证书",
+    "none": "不颁发",
+    "unlimited": "颁发，长期有效",
+    "help": "颁发给单独完成长文（不在课程内）的人。发布后生效。",
+    "presentedTo": "兹证明已顺利学完本资料",
+    "subject": "长文",
+    "passed": "已顺利学完该资料",
+    "reopened": "该资料已重新开放学习",
+    "alreadyOpen": "该资料尚未学完，目前已开放",
+    "months_one": "有效期 {{count}} 个月",
+    "months_few": "有效期 {{count}} 个月",
+    "months_many": "有效期 {{count}} 个月",
+    "months_other": "有效期 {{count}} 个月"
+  },
   "longreadSchedule": {
     "title": "稍后发布",
     "when": "日期和时间",
@@ -6114,7 +6129,7 @@
       },
       "certificate_expiring": {
         "title": "证书即将到期",
-        "message": "课程“{{courseTitle}}”的证书有效期不足 30 天。请重新学习课程。"
+        "message": "“{{courseTitle}}”的证书有效期不足 30 天。请重新学习。"
       },
       "longread_feedback_question": {
         "title": "关于长文的问题",

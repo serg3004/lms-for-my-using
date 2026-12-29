@@ -8,7 +8,7 @@ import { collectFileIds, UploadService } from '../upload/public.js';
 import { LongreadEntityService } from './longread-entity.service.js';
 import { withFreshIds } from './longread-template-content.js';
 
-export const MAX_SAVED_BLOCKS = 200;
+const MAX_SAVED_BLOCKS = 200;
 
 type SavedContent = { type: string; schemaVersion: number; title: string | null; content: Prisma.JsonObject; settings?: Prisma.JsonObject };
 type SavedFile = { id: string; fileName: string; mimeType: string; sizeBytes: number; key: string };
@@ -61,6 +61,16 @@ export class LongreadSavedBlocksService {
     }
   }
 
+  /** The files the block shows, all of them uploaded, checked and stored. */
+  private async readyFiles(organizationId: string, documentId: string, ids: string[]) {
+    const found = ids.length ? await this.prisma.courseMaterial.findMany({
+      where: { id: { in: ids }, organizationId, longreadDocumentId: documentId, deletedAt: null, status: 'active', scanStatus: 'available' },
+      select: { id: true, fileName: true, mimeType: true, sizeBytes: true, objectKey: true },
+    }) : [];
+    if (found.length !== ids.length || found.some((file) => !file.objectKey)) throw new BadRequestException(refusal('BAD_REQUEST', 'longread_saved_block_file', 'A file of this block is not ready yet'));
+    return found;
+  }
+
   /** Keeps a block of the draft with its own copies of the files, so later changes of the source do not reach it. */
   async save(user: CourseScopedUser, longreadId: string, input: { blockId: string; name: string }) {
     await this.entities.assertAuthor(longreadId, user);
@@ -80,13 +90,7 @@ export class LongreadSavedBlocksService {
       content: block.type === 'continue' && stored['mode'] !== 'free' ? { ...stored, mode: 'free' } : stored,
       ...(block.settings ? { settings: block.settings as Prisma.JsonObject } : {}),
     };
-    const ids = [...collectFileIds(saved)];
-    const found = ids.length ? await this.prisma.courseMaterial.findMany({
-      where: { id: { in: ids }, organizationId, longreadDocumentId: block.chapter.documentId, deletedAt: null, status: 'active', scanStatus: 'available' },
-      select: { id: true, fileName: true, mimeType: true, sizeBytes: true, objectKey: true },
-    }) : [];
-    if (found.length !== ids.length || found.some((file) => !file.objectKey)) throw new BadRequestException(refusal('BAD_REQUEST', 'longread_saved_block_file', 'A file of this block is not ready yet'));
-
+    const found = await this.readyFiles(organizationId, block.chapter.documentId, [...collectFileIds(saved)]);
     const id = randomUUID();
     const files: SavedFile[] = [];
     try {

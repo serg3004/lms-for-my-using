@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
+import { certificateTitle } from '../../common/longread-certificate.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
 import { certificateDesignSchema, readCertificateDesign, type CertificateDesign } from './certificate-design.js';
@@ -71,7 +72,7 @@ export class CertificateFormService {
       orderBy: { issuedAt: 'desc' },
       select: {
         id: true, status: true, issuedAt: true, validUntil: true,
-        organization: { select: { name: true } }, course: { select: { title: true } }, user: { select: { firstName: true, lastName: true } },
+        organization: { select: { name: true } }, longreadId: true, course: { select: { title: true } }, longread: { select: { title: true } }, user: { select: { firstName: true, lastName: true } },
       },
     });
     if (!certificate) return { found: false as const };
@@ -80,7 +81,8 @@ export class CertificateFormService {
       found: true as const,
       code: certificateVerificationCode(certificate.id),
       holder: `${certificate.user.firstName} ${certificate.user.lastName}`.trim(),
-      course: certificate.course.title,
+      course: certificateTitle(certificate),
+      ...(certificate.longreadId ? { longread: true as const } : {}),
       organization: certificate.organization.name,
       issuedAt: certificate.issuedAt,
       validUntil: certificate.validUntil,
