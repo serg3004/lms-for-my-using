@@ -1,4 +1,26 @@
 {
+  "longreadVideoQuestions": {
+    "title": "Questions in the video: {{count}}",
+    "hint": "The video stops at the given second and asks the question.",
+    "number": "Video question {{number}}",
+    "minute": "Minute",
+    "second": "Second",
+    "fromPlayer": "Take the time from the player",
+    "question": "Question",
+    "answer": "Answer {{number}}",
+    "correct": "Correct",
+    "removeAnswer": "Remove the answer",
+    "addAnswer": "Add an answer",
+    "explanation": "Explanation after the answer (optional)",
+    "remove": "Remove the question",
+    "add": "Add a question to the video",
+    "newQuestion": "Question {{number}}",
+    "newAnswer": "Answer {{number}}",
+    "right": "Correct",
+    "wrong": "Not quite.",
+    "answerIs": "The right answer: {{answer}}",
+    "continue": "Keep watching"
+  },
   "longreadScenario": {
     "title": "Scenario title",
     "hint": "The scenario starts with the first step. For each answer say what happens next.",

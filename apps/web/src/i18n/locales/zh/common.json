@@ -1,4 +1,26 @@
 {
+  "longreadVideoQuestions": {
+    "title": "视频中的问题：{{count}}",
+    "hint": "视频会在指定的秒数暂停并提问。",
+    "number": "视频问题 {{number}}",
+    "minute": "分",
+    "second": "秒",
+    "fromPlayer": "从播放器取时间",
+    "question": "问题",
+    "answer": "回答 {{number}}",
+    "correct": "正确答案",
+    "removeAnswer": "删除回答",
+    "addAnswer": "添加回答",
+    "explanation": "回答后的说明（可选）",
+    "remove": "删除问题",
+    "add": "在视频中添加问题",
+    "newQuestion": "问题 {{number}}",
+    "newAnswer": "回答 {{number}}",
+    "right": "回答正确",
+    "wrong": "回答错误。",
+    "answerIs": "正确答案：{{answer}}",
+    "continue": "继续观看"
+  },
   "longreadScenario": {
     "title": "情景名称",
     "hint": "情景从第一步开始。请为每个回答指定接下来发生什么。",

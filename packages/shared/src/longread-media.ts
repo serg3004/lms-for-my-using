@@ -70,7 +70,23 @@ export function vttCueText(text: string): string {
 }
 
 export const audioContentSchema = z.object({ fileId, caption: richTextSchema(2000).default(''), transcript: transcriptSchema.optional() }).strict();
-const videoPresentation = { ...presentation, transcript: transcriptSchema.optional(), poster: z.object({ fileId }).strict().nullable().default(null) };
+export const MAX_VIDEO_QUESTIONS = 20;
+export const MAX_VIDEO_ANSWERS = 4;
+/** A question that stops the video at its second. The answers are checked on the reader's screen and are not stored. */
+const videoQuestionSchema = z.object({
+  id: z.guid(),
+  at: z.number().int().min(0).max(86_400),
+  question: z.string().trim().min(1).max(300),
+  options: z.array(z.object({ id: z.guid(), label: z.string().trim().min(1).max(200), correct: z.boolean().default(false) }).strict()).min(2).max(MAX_VIDEO_ANSWERS),
+  explanation: z.string().trim().max(600).default(''),
+}).strict().superRefine((value, context) => {
+  if (value.options.filter((option) => option.correct).length !== 1) context.addIssue({ code: 'custom', path: ['options'], message: 'Exactly one answer must be correct' });
+  if (new Set(value.options.map((option) => option.id)).size !== value.options.length) context.addIssue({ code: 'custom', path: ['options'], message: 'Answer ids must be unique' });
+});
+export type LongreadVideoQuestion = z.infer<typeof videoQuestionSchema>;
+const videoQuestions = z.array(videoQuestionSchema).max(MAX_VIDEO_QUESTIONS)
+  .refine((items) => new Set(items.map((item) => item.id)).size === items.length, 'Question ids must be unique').optional();
+const videoPresentation = { ...presentation, transcript: transcriptSchema.optional(), questions: videoQuestions, poster: z.object({ fileId }).strict().nullable().default(null) };
 export const videoContentSchema = z.discriminatedUnion('source', [
   z.object({ source: z.literal('file'), fileId, ...videoPresentation }).strict(),
   z.object({ source: z.literal('url'), url: z.string().refine((raw) => canonicalVideoUrl(raw) !== null, 'Use a public HTTPS MP4/WebM URL').transform((raw) => canonicalVideoUrl(raw)!), ...videoPresentation }).strict(),
