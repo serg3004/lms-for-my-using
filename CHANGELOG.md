@@ -11,12 +11,12 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
-## PR 1351 · Changed · Приложение открывается быстрее
+## PR 1351 · Fixed · Строка критерия чек-листа на узком телефоне
 
-- RU · При первом открытии приложение загружает только те стили, что нужны на первом экране: около 74 КБ вместо 285 КБ, остальное приходит вместе с разделом. Вид экранов не изменился. На телефоне шириной 320 строка критерия в редакторе чек-листа больше не обрезается.
-- EN · On the first opening the app now loads only the styles of the first screen: about 74 KB instead of 285 KB, the rest arrives with each section. Screens look the same. On a phone 320 pixels wide the criterion row of the checklist editor is no longer cut off.
-- KK · Алғаш ашқанда қолданба тек бірінші экранның стильдерін жүктейді: 285 КБ орнына шамамен 74 КБ, қалғаны бөліммен бірге келеді. Экрандардың түрі өзгерген жоқ. Ені 320 телефонда чек-парақ редакторындағы критерий жолы енді қиылмайды.
-- ZH · 首次打开时，应用只加载首屏所需的样式：约 74 KB，而不是 285 KB，其余随各栏目加载。界面外观不变。在 320 像素宽的手机上，检查表编辑器的评分项行不再被截断。
+- RU · На телефоне шириной 320 строка критерия в редакторе чек-листа больше не обрезается: стрелки и кнопки строки стоят друг под другом.
+- EN · On a phone 320 pixels wide the criterion row of the checklist editor is no longer cut off: the arrows and the row buttons stack.
+- KK · Ені 320 телефонда чек-парақ редакторындағы критерий жолы енді қиылмайды: жол бағыттауыштары мен батырмалары бірінің астына бірі орналасады.
+- ZH · 在 320 像素宽的手机上，检查表编辑器的评分项行不再被截断：箭头和行内按钮上下排列。
 
 ## PR 1350 · Added · Лонгрид: диаграммы, схемы, фото 360°, библиотека картинок, готовые стили и новые шаблоны
 

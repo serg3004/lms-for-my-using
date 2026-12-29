@@ -88,28 +88,10 @@ test('the production CSS check rejects a build one byte over its budget', async 
   await Promise.all([mkdir(join(dir, 'scripts')), mkdir(assets, { recursive: true })]);
   await copyFile(new URL('./check-css-bundle.mjs', import.meta.url), checker);
   const css = join(assets, 'test.css');
-  await writeFile(join(assets, 'first.css'), '');
-  await writeFile(join(dir, 'dist', 'index.html'), '<link rel="stylesheet" crossorigin href="/assets/first.css">');
-  await writeFile(css, Buffer.alloc(390_000));
+  await writeFile(css, Buffer.alloc(380_000));
   assert.equal(spawnSync(process.execPath, [checker]).status, 0);
-  await writeFile(css, Buffer.alloc(390_000 + 1));
+  await writeFile(css, Buffer.alloc(380_000 + 1));
   const overBudget = spawnSync(process.execPath, [checker], { encoding: 'utf8' });
   assert.equal(overBudget.status, 1);
   assert.match(overBudget.stderr, /exceeds the .* budget by 1 B/);
-});
-
-test('the production CSS check rejects styles of the first opening over their own budget', async (t) => {
-  const dir = await mkdtemp(join(tmpdir(), 'web-css-first-'));
-  t.after(() => rm(dir, { recursive: true, force: true }));
-  const checker = join(dir, 'scripts', 'check-css-bundle.mjs');
-  const assets = join(dir, 'dist', 'assets');
-  await Promise.all([mkdir(join(dir, 'scripts')), mkdir(assets, { recursive: true })]);
-  await copyFile(new URL('./check-css-bundle.mjs', import.meta.url), checker);
-  await writeFile(join(dir, 'dist', 'index.html'), '<link rel="stylesheet" crossorigin href="/assets/first.css">');
-  await writeFile(join(assets, 'first.css'), Buffer.alloc(80_000));
-  assert.equal(spawnSync(process.execPath, [checker]).status, 0);
-  await writeFile(join(assets, 'first.css'), Buffer.alloc(80_000 + 1));
-  const overBudget = spawnSync(process.execPath, [checker], { encoding: 'utf8' });
-  assert.equal(overBudget.status, 1);
-  assert.match(overBudget.stderr, /first opening exceeds the .* budget by 1 B/);
 });
