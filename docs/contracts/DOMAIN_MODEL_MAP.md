@@ -70,6 +70,8 @@
 
 ## 6. Назначения, прогресс и сертификаты
 
+Сертификат относится либо к курсу, либо к лонгриду, прочитанному самостоятельно (этап 28.11): ровно одно из полей `courseId` и `longreadId` заполнено.
+
 Модели: `Assignment`, `Progress`, `Certificate`, `WorkSubmission`, `AssignmentRule`, `AssignmentRuleCourse`, `AssignmentRuleGrant`, `AssignmentRuleRun`.
 
 - Этап 27.9: правило автоназначения (`AssignmentRule`: когда сработать, подразделение с вложенными, должность, роль, срок, «снимать при переводе») со своими курсами (`AssignmentRuleCourse`); `AssignmentRuleGrant` хранит «правило дало человеку этот курс» и не даёт назначить повторно; `AssignmentRuleRun` — журнал запусков. Созданное правилом назначение — обычное `Assignment` с `source = 'rule'`.
@@ -118,7 +120,9 @@
 
 ## 10. Лонгриды
 
-Модели: `Longread`, `LongreadDocument`, `LongreadChapter`, `LongreadBlock`, `LongreadRevision`, `LongreadPlacement`, `LongreadAssignment`, `LongreadAssignmentRule`, `LongreadAssignmentRuleRun`, `LongreadLinkAccess`, `LongreadReading`, `LongreadProgressReset`, `LongreadReaderMark`, `LongreadExchangeCode`, `LongreadInteractionTotal`, `LongreadInteractionSession`, `LongreadChapterFeedback`, `LongreadReaction`, `LongreadTemplate`, `LongreadAnalyticsDashboard`.
+Модели: `Longread`, `LongreadDocument`, `LongreadChapter`, `LongreadBlock`, `LongreadRevision`, `LongreadPlacement`, `LongreadAssignment`, `LongreadAssignmentRule`, `LongreadAssignmentRuleRun`, `LongreadLinkAccess`, `LongreadReading`, `LongreadProgressReset`, `LongreadReaderMark`, `LongreadExchangeCode`, `LongreadInteractionTotal`, `LongreadInteractionSession`, `LongreadChapterFeedback`, `LongreadReaction`, `LongreadTemplate`, `LongreadAnalyticsDashboard`, `LongreadBlockComment`, `LongreadSavedBlock`.
+
+Комментарий к блоку (`LongreadBlockComment`, этап 28.11) виден только авторам черновика, читатели его не получают; удаляется вместе с лонгридом. Сохранённый блок (`LongreadSavedBlock`) принадлежит организации и хранит свои копии файлов, поэтому изменения и удаление исходного лонгрида его не затрагивают; удаляет автор или администратор.
 
 Дашборды аналитики лонгридов (`LongreadAnalyticsDashboard`, этап 27.16): принадлежат одному человеку в организации, хранят порядок, размер и скрытие карточек (`cards` JSON); дашборд с пустым именем основной, создаётся при первом открытии, последний удалить нельзя.
 

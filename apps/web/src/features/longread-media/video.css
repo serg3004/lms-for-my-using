@@ -1,5 +1,6 @@
 /* The question lies over the video; a tall question makes the stage taller instead of being cut off. */
 .lr-video-stage { display: grid; }
 .lr-video-stage > * { grid-area: 1 / 1; min-inline-size: 0; }
-.lr-video-question { display: grid; gap: 8px; align-content: center; padding: 16px; background: var(--color-surface); border: 2px solid var(--color-primary); border-radius: 12px; overflow-wrap: anywhere; }
+.lr-video-question { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: center; padding: 16px; background: var(--color-surface); border: 2px solid var(--color-primary); border-radius: 12px; overflow-wrap: anywhere; }
 .lr-video-question p { margin: 0; }
+.lr-video-question button { white-space: normal; }

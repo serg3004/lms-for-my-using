@@ -7,7 +7,7 @@ const issued = new Date('2027-01-01T00:00:00Z');
 const now = new Date('2027-06-15T00:00:00Z');
 
 function certificates(existing: { id: string; issuedAt: Date; revokedAt: Date | null } | null) {
-  return { certificate: { findFirst: jest.fn(async () => existing), createMany: jest.fn(async (_args: unknown) => ({ count: 1 })), update: jest.fn(async (_args: unknown) => ({})) } };
+  return { certificate: { findFirst: jest.fn(async () => existing), createMany: jest.fn<(args: unknown) => Promise<{ count: number }>>(async () => ({ count: 1 })), update: jest.fn(async () => ({})) } };
 }
 
 describe('longread certificate', () => {
@@ -33,8 +33,8 @@ describe('longread certificate', () => {
   });
 
   it('reopens a finished reading once and tells the reader', async () => {
-    const readings = { updateMany: jest.fn(async (_args: unknown) => ({ count: 1 })) };
-    const notification = { create: jest.fn(async (_args: unknown) => ({})) };
+    const readings = { updateMany: jest.fn<(args: unknown) => Promise<{ count: number }>>(async () => ({ count: 1 })) };
+    const notification = { create: jest.fn<(args: unknown) => Promise<object>>(async () => ({})) };
     const client = { longread: { findFirst: jest.fn(async () => ({ title: 'Safety' })) }, longreadReading: readings, notification };
     await expect(reopenLongread(client as never, holder, issued)).resolves.toBe(true);
     expect(readings.updateMany.mock.calls[0]![0]).toMatchObject({ where: { ...holder, status: 'completed', completedAt: { lte: issued } }, data: { status: 'in_progress', completedAt: null } });

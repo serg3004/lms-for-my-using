@@ -27,8 +27,8 @@ export function ScheduleSection({ longreadId }: { longreadId: string }) {
     send({ method: 'PUT', body: JSON.stringify({ publishAt: time.toISOString() }) });
   }
 
-  return <fieldset className="admin-card" style={{ minWidth: 0, marginBlock: 12, padding: 12 }}>
-    <legend>{t('longreadSchedule.title')}</legend>
+  return <div role="group" aria-labelledby={`${id}-title`} style={{ display: 'grid', gap: 8, justifyItems: 'start', borderTop: '1px solid var(--color-border)', marginBlock: 12, paddingTop: 12 }}>
+    <strong id={`${id}-title`}>{t('longreadSchedule.title')}</strong>
     {plan?.publishAt ? <>
       <p>{t('longreadSchedule.planned', { date: new Date(plan.publishAt).toLocaleString(i18n.resolvedLanguage) })}</p>
       {Boolean(plan.reasons?.length) && <p role="alert">{t('longreadSchedule.blocked')}</p>}
@@ -39,5 +39,5 @@ export function ScheduleSection({ longreadId }: { longreadId: string }) {
       <button type="button" className="admin-btn admin-btn--secondary" disabled={busy || !when || !plan} onClick={schedule}>{t('longreadSchedule.plan')}</button>
     </>}
     {problem && <p role="alert">{problem}</p>}
-  </fieldset>;
+  </div>;
 }

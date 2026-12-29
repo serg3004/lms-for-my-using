@@ -8,7 +8,7 @@ const row = { id: 'doc', organizationId: 'org', longreadId: 'l', draftRevision: 
 
 function subject(publish: () => Promise<unknown>, role = 'instructor') {
   const documents = { findMany: jest.fn(async () => [row]), findFirst: jest.fn(async () => ({ id: 'doc', publishAt: null })), update: jest.fn(), updateMany: jest.fn(async () => ({ count: 1 })) };
-  const notification = { create: jest.fn(async (_input: { data: { type: string; link: string } }) => undefined) };
+  const notification = { create: jest.fn<(input: { data: { type: string; link: string } }) => Promise<void>>(async () => undefined) };
   const prisma = {
     longreadDocument: documents, notification,
     longread: { findFirst: jest.fn(async () => ({ title: 'Safety' })) },
