@@ -19,7 +19,9 @@ import { CertificateCheckController } from '../modules/certificates/certificate-
 import { CertificatesController } from '../modules/certificates/certificates.controller.js';
 import { ChecklistFoldersController } from '../modules/checklists/checklist-folders.controller.js';
 import { ChecklistPublicController } from '../modules/checklists/checklist-public.controller.js';
+import { ChecklistSchedulesController } from '../modules/checklists/checklist-schedules.controller.js';
 import { ChecklistSelfController } from '../modules/checklists/checklist-self.controller.js';
+import { ChecklistTasksController } from '../modules/checklists/checklist-tasks.controller.js';
 import { ChecklistsController } from '../modules/checklists/checklists.controller.js';
 import { CourseMaterialsController } from '../modules/course-materials/course-materials.controller.js';
 import { CourseCoverController } from '../modules/courses/course-cover.controller.js';
@@ -108,7 +110,9 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'certificates/certificates.controller.ts', Controller: CertificatesController },
   { file: 'checklists/checklist-folders.controller.ts', Controller: ChecklistFoldersController },
   { file: 'checklists/checklist-public.controller.ts', Controller: ChecklistPublicController },
+  { file: 'checklists/checklist-schedules.controller.ts', Controller: ChecklistSchedulesController },
   { file: 'checklists/checklist-self.controller.ts', Controller: ChecklistSelfController },
+  { file: 'checklists/checklist-tasks.controller.ts', Controller: ChecklistTasksController },
   { file: 'checklists/checklists.controller.ts', Controller: ChecklistsController },
   { file: 'course-materials/course-materials.controller.ts', Controller: CourseMaterialsController },
   { file: 'course-materials/material-malware-scan.controller.ts', Controller: MaterialMalwareScanController },

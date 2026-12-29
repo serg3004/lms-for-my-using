@@ -6386,6 +6386,11 @@
     "submittedBy": "Submitted by {{label}} (link or QR)"
   },
   "checklists": {
+    "deadline": {
+      "expired": "Expired · {{date}}",
+      "soon": "Due soon · {{date}}",
+      "due": "Due · {{date}}"
+    },
     "afterCheck": {
       "title": "Signature, tasks and repeat"
     },
@@ -6393,6 +6398,9 @@
       "title": "Signature, tasks and repeat"
     },
     "summary": {
+      "answer": "Answer: {{answer}}",
+      "scale": "a scale",
+      "yesNo": "yes / no",
       "number": "Number",
       "from": "from {{value}}",
       "upTo": "up to {{value}}",

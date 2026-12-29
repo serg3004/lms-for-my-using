@@ -181,14 +181,14 @@ export function LearnerChecklistsPage({ linkedSessionId, onLinkedSessionBack, op
 
   if (open && previewInstanceId === open.id) {
     return (
-      <main style={{ padding: 32, maxWidth: 860, margin: '0 auto' }}>
+      <main style={{ width: '100%', boxSizing: 'border-box', padding: 'clamp(12px, 3vw, 32px)' }}>
         <ChecklistInstancePreview instanceId={open.id} onBack={() => setPreviewInstanceId(null)} t={t} />
       </main>
     );
   }
   if (open) {
     return (
-      <main style={{ padding: 32, maxWidth: 860, margin: '0 auto' }}>
+      <main style={{ width: '100%', boxSizing: 'border-box', padding: 'clamp(12px, 3vw, 32px)' }}>
         <ChecklistTaking
           instance={open}
           onBack={() => setOpenInstanceId(null)}
@@ -201,7 +201,7 @@ export function LearnerChecklistsPage({ linkedSessionId, onLinkedSessionBack, op
     );
   }
   return (
-    <main style={{ padding: 32, maxWidth: 860, margin: '0 auto' }}>
+    <main style={{ width: '100%', boxSizing: 'border-box', padding: 'clamp(12px, 3vw, 32px)' }}>
       <h1 style={{ color: COLORS.text }}>{t('checklists.title', 'Checklists')}</h1>
       <p style={{ color: COLORS.muted }}>{t('checklists.subtitle', 'Checklists assigned to you — complete them and attach photos where required.')}</p><ChecklistTasksPanel />
       {rows.length === 0 && <PageState message={t('checklists.empty', 'There are no checklists available to you yet.')} />}
@@ -449,7 +449,7 @@ export function ChecklistTaking({
       <FillProgress states={checklist.items.map((item) => ({ id: item.id, state: stateOf(item) }))} required={{ completed: completedRequired, total: requiredCount }}
         editable={editable} onlyOpen={onlyOpen} onOnlyOpen={setOnlyOpen} tasks={checklist.taskOnFail === true} />
       {error && <p style={{ color: 'var(--color-danger)' }} role="alert">{error}</p>}
-      <div style={{ display: 'grid', gap: 12 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start' }}>
         {checklist.items.filter((item) => !onlyOpen || !editable || stateOf(item) === 'open' || pendingAnswers[item.id]).map((item, index, shown) => {
           const result = resultFor(item.id);
           const section = item.groupId && item.groupId !== shown[index - 1]?.groupId ? checklist.itemGroups?.find((group) => group.id === item.groupId) : undefined;
@@ -465,6 +465,8 @@ export function ChecklistTaking({
                 background: COLORS.surface,
                 borderRadius: 14,
                 padding: 16,
+                flex: '1 1 min(100%, 560px)',
+                minWidth: 0,
               }, COLORS.success, isDone)}
             >
               <FillHeading label={checklistLabel(item.text, numbering.itemNumbers.get(item.id), checklist.showNumbering)} required={item.isRequired} state={stateOf(item)} />

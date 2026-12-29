@@ -944,7 +944,7 @@ export function ChecklistBuilder({
                           </button>
                         </Menu>
                         </span>
-                        <ItemSummary item={item} options={noteOptionsFor(item)} t={t} />
+                        <ItemSummary item={item} options={noteOptionsFor(item)} scaled={Boolean(item.scaleId) || scoringMode === 'scale'} disabled={!canEdit} onOpen={() => setDetailsItemId(item.id)} t={t} />
                       </>)}</SortableBox>
                     ))}
                     </ItemsSortable>

@@ -1,16 +1,19 @@
+import { useTranslation } from 'react-i18next';
+
 import type { ChecklistInstanceSummary } from '../shared/api/types.js';
 import { formatChecklistDueAt, getChecklistDeadlineState } from './checklistDeadline.js';
 
 export function ChecklistDeadlineMeta({ instance }: { instance: Pick<ChecklistInstanceSummary, 'status' | 'dueAt'> }) {
+  const { t } = useTranslation();
   const dueAt = formatChecklistDueAt(instance.dueAt);
   if (!dueAt) return null;
 
   const state = getChecklistDeadlineState(instance);
   const label = state === 'expired'
-    ? `Expired · ${dueAt}`
+    ? t('checklists.deadline.expired', 'Expired · {{date}}', { date: dueAt })
     : state === 'due_soon'
-      ? `Due soon · ${dueAt}`
-      : `Due · ${dueAt}`;
+      ? t('checklists.deadline.soon', 'Due soon · {{date}}', { date: dueAt })
+      : t('checklists.deadline.due', 'Due · {{date}}', { date: dueAt });
 
   return (
     <span

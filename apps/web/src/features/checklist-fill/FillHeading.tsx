@@ -25,5 +25,5 @@ export function FillHeading({ label, required, state }: { label: string; require
 
 /** The name of a section, before its first criterion on the screen. */
 export function FillSection({ title }: { title: string }) {
-  return <h2 style={{ margin: '12px 0 0', fontSize: 16, color: 'var(--color-text)' }}>{title}</h2>;
+  return <h2 style={{ flexBasis: '100%', margin: '12px 0 0', fontSize: 16, color: 'var(--color-text)' }}>{title}</h2>;
 }

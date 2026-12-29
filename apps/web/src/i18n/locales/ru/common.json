@@ -6340,6 +6340,11 @@
     "submittedBy": "Прислал(а) {{label}} (по ссылке или QR)"
   },
   "checklists": {
+    "deadline": {
+      "expired": "Срок вышел · {{date}}",
+      "soon": "Скоро срок · {{date}}",
+      "due": "Срок · {{date}}"
+    },
     "afterCheck": {
       "title": "Подпись, задачи и повтор"
     },
@@ -6347,6 +6352,9 @@
       "title": "Подпись, задачи и повтор"
     },
     "summary": {
+      "answer": "Ответ: {{answer}}",
+      "scale": "шкала",
+      "yesNo": "да / нет",
       "number": "Число",
       "from": "от {{value}}",
       "upTo": "до {{value}}",

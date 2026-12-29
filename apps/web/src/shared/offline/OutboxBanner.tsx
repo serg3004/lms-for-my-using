@@ -21,7 +21,8 @@ export function OutboxBanner() {
     return () => { window.removeEventListener('online', retry); window.clearInterval(timer); };
   }, [state.waiting]);
   if (state.waiting === 0 && !state.rejected) return null;
-  return <div className="shell-offline" role="status" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'center' }}>
+  // At the bottom, above the phone tab bar: the top is taken by the «no network» strip.
+  return <div className="shell-offline" role="status" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'center', top: 'auto', bottom: 'calc(env(safe-area-inset-bottom, 0px) + 72px)', borderTop: '1px solid var(--color-warning)' }}>
     {state.waiting > 0 && <><span>{t('checklists.offline.waiting', { count: state.waiting })}</span>
       <Button type="button" size="sm" variant="secondary" style={{ minHeight: 44 }} onClick={() => void flushOutbox()}>{t('checklists.offline.sendNow')}</Button></>}
     {state.rejected && <><span>{t('checklists.offline.rejected', { message: state.rejected })}</span>

@@ -5,7 +5,7 @@ import { PrismaService } from '../../database/prisma.service.js';
 import { rolePolicies } from '../auth/public.js';
 import { resolveBulkRecipients } from './checklist-bulk-recipients.js';
 import { isScheduleDue, localMoment, nextRunDate, type ScheduleRule } from './checklist-schedule-time.js';
-import type { SaveChecklistScheduleInput } from './checklist-schedule.schemas.js';
+import { isTeamTarget, type SaveChecklistScheduleInput } from './checklist-schedule.schemas.js';
 import { ChecklistsService } from './checklists.service.js';
 import type { BulkAssignChecklistInput } from './checklists.schemas.js';
 
@@ -96,7 +96,7 @@ export class ChecklistSchedulesService {
       this.prisma.group.findMany({ where: { ...live, id: { in: ids('group') } }, select: { id: true } }),
     ]);
     const found = new Set([...users, ...groups].map((entry) => entry.id));
-    return targets.filter((target) => target.type === 'manager_team' || found.has(target.id));
+    return targets.filter((target) => isTeamTarget(target) || found.has(target.id));
   }
 
   private async notify(row: Row, since: Date) {
@@ -122,7 +122,7 @@ export class ChecklistSchedulesService {
     return {
       active: row.active, frequency: row.frequency as 'weekly' | 'monthly', weekdays: row.weekdays, monthDay: row.monthDay,
       time: row.time, timezone: row.timezone, dueHours: row.dueHours,
-      targets: targets.map((target) => (target.type === 'manager_team' ? target : { ...target, name: names.get(target.id) ?? null })),
+      targets: targets.map((target) => (isTeamTarget(target) ? target : { ...target, name: names.get(target.id) ?? null })),
       lastRunAt: row.lastRunAt, lastCreated: row.lastCreated, lastFailed: row.lastFailed,
       nextRunOn: row.active ? nextRunDate(row as ScheduleRule, now) : null,
     };

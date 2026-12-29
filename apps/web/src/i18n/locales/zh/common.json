@@ -6386,6 +6386,11 @@
     "submittedBy": "提交人：{{label}}（链接或二维码）"
   },
   "checklists": {
+    "deadline": {
+      "expired": "已过期 · {{date}}",
+      "soon": "即将到期 · {{date}}",
+      "due": "截止 · {{date}}"
+    },
     "afterCheck": {
       "title": "签名、任务与重复"
     },
@@ -6393,6 +6398,9 @@
       "title": "签名、任务与重复"
     },
     "summary": {
+      "answer": "回答方式：{{answer}}",
+      "scale": "量表",
+      "yesNo": "是 / 否",
       "number": "数值",
       "from": "不低于 {{value}}",
       "upTo": "不超过 {{value}}",

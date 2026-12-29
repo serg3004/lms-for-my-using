@@ -40,8 +40,10 @@ export function CriterionOptions({ text, number, required, options, selectedKey,
   </>;
   // Up to five answers without descriptions stand side by side: big targets for a thumb.
   const tiles = options.length <= 5 && options.every((option) => !option.description);
+  // A tile is never narrower than its longest answer.
+  const tileMin = `max(6rem, ${Math.ceil(Math.max(0, ...options.map((option) => option.label.length)) * 1.15)}ch + 4rem)`;
   return <>
-    <div role="radiogroup" aria-required={required} aria-label={checklistLabel(text, number)} style={{ display: 'grid', gap: 8, marginBottom: 12, gridTemplateColumns: tiles ? 'repeat(auto-fit, minmax(min(7rem, 100%), 1fr))' : undefined }}>
+    <div role="radiogroup" aria-required={required} aria-label={checklistLabel(text, number)} style={{ display: 'grid', gap: 8, marginBottom: 12, gridTemplateColumns: tiles ? `repeat(auto-fit, minmax(min(${tileMin}, 100%), 1fr))` : undefined }}>
       {options.map((option) => {
         const selected = selectedKey === option.key;
         const color = scoringMode === 'none' ? NEUTRAL_LEVEL_COLOR : option.color ?? defaultLevelColor(option.points, bestPoints);

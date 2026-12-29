@@ -17,3 +17,7 @@ export const saveChecklistScheduleSchema = z.object({
   .refine((value) => value.frequency !== 'weekly' || value.weekdays.length > 0, { message: 'Choose at least one day of the week', path: ['weekdays'] })
   .refine((value) => value.frequency !== 'monthly' || value.monthDay !== null, { message: 'Choose the day of the month', path: ['monthDay'] });
 export type SaveChecklistScheduleInput = z.infer<typeof saveChecklistScheduleSchema>;
+
+type Target = SaveChecklistScheduleInput['targets'][number];
+/** «My team» of a manager: the one target without an id. */
+export const isTeamTarget = (target: Target): target is Extract<Target, { type: 'manager_team' }> => target.type === 'manager_team';
