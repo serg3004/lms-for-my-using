@@ -33,7 +33,7 @@
     "apps/web": {
       "ignoreDependencies": ["@fontsource-variable/(literata|lora|merriweather|montserrat|nunito|rubik)"],
       "entry": ["src/main.tsx", "src/offline-reader.tsx", "public/{sw,theme-init}.js"],
-      "project": ["*.{ts,js,mjs,cjs}", "{src,scripts,public}/**/*.{ts,tsx,js,jsx,mjs,cjs}"]
+      "project": ["*.{ts,js,mjs,cjs}", "{src,scripts,public,build}/**/*.{ts,tsx,js,jsx,mjs,cjs}"]
     },
     "packages/shared": {
       "entry": ["src/index.ts"],

@@ -1,4 +1,4 @@
-import { readdir, stat } from 'node:fs/promises';
+import { readdir, readFile, stat } from 'node:fs/promises';
 
 const assetDirectory = new URL('../dist/assets/', import.meta.url);
 // Bumped 80 KiB -> 84 KiB for PR 270 (Department Tree UI): the prior budget had only ~19 B of
@@ -67,7 +67,11 @@ const assetDirectory = new URL('../dist/assets/', import.meta.url);
 // Raised 336000 -> 352000 B in stage 28.9 (owner approved 2026-12-28): the rights matrix, roles, password policy, audit journal and security screens as in the reference.
 // Raised 352000 -> 376000 B in stage 28.10 (owner approved 2026-12-28): the system and account screens and the new features added with them.
 // Raised 376000 -> 408000 B in stage 28.11 (owner approved 2026-12-28): the longread, test and checklist features added in the studio.
-const maximumCssBytes = 408_000;
+// Lowered 408000 -> 390000 B in «Порядок в стилях» (stage 28.11): the shared stylesheet is split by screen (383550 B after the split).
+const maximumCssBytes = 390_000;
+// The styles that every screen waits for on the first opening (the stylesheets of index.html). Screens bring the rest with them
+// (build/split-styles.ts), so this is the number a person feels; it is kept low on purpose.
+const maximumFirstLoadCssBytes = 80_000;
 
 const cssAssets = (await readdir(assetDirectory)).filter((file) => file.endsWith('.css'));
 
@@ -86,6 +90,21 @@ const totalBytes = sizes.reduce((total, asset) => total + asset.bytes, 0);
 console.log(
   `CSS bundle: ${sizes.map(({ file, bytes }) => `${file} (${bytes} B)`).join(', ')}; total ${totalBytes} B`,
 );
+
+const html = await readFile(new URL('../index.html', assetDirectory), 'utf8');
+const firstLoad = [...html.matchAll(/<link rel="stylesheet"[^>]*href="\/assets\/([^"]+\.css)"/g)].map((match) => match[1]);
+
+if (firstLoad.length === 0) {
+  throw new Error('No stylesheet link was found in dist/index.html.');
+}
+
+const firstLoadBytes = sizes.filter(({ file }) => firstLoad.includes(file)).reduce((total, asset) => total + asset.bytes, 0);
+
+console.log(`CSS of the first opening: ${firstLoadBytes} B`);
+
+if (firstLoadBytes > maximumFirstLoadCssBytes) {
+  throw new Error(`CSS of the first opening exceeds the ${maximumFirstLoadCssBytes} B budget by ${firstLoadBytes - maximumFirstLoadCssBytes} B.`);
+}
 
 if (totalBytes > maximumCssBytes) {
   throw new Error(`CSS bundle exceeds the ${maximumCssBytes} B budget by ${totalBytes - maximumCssBytes} B.`);

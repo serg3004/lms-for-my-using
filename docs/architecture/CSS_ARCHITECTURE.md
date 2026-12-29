@@ -1,8 +1,28 @@
 # CSS architecture
 
-The web application has a single CSS entry point: `apps/web/src/styles/index.css`.
-Components and route modules must not import stylesheets directly. This prevents
-lazy-route loading order from changing the cascade.
+The shared styles of the web application are listed in one place:
+`apps/web/src/styles/index.css`. Components and route modules do not import these
+files; the build decides what each screen loads.
+
+## What a screen loads
+
+`apps/web/build/split-styles.ts` (a Vite plugin) splits the shared files by block,
+the class name before `__` or `--` (`.an-tile__value` belongs to `an-tile`):
+
+- a block that a module of the first screen mentions stays in `index.css`, as do
+  `tokens.css`, `global.css` and rules without a class;
+- every other block is taken out of `index.css` and imported by every module that
+  mentions it, so it arrives with the screens that use it;
+- blocks mentioned by exactly the same modules travel together, and a block that no
+  module mentions stays in `index.css`, so no rule is lost.
+
+Consequences for new code:
+
+- write the class name in a string of the module that renders it (a whole name or a
+  prefix ending in `-`, such as `an-tone-${tone}`);
+- a rule must not rely on file order to beat a rule of **another** block, because
+  the two files can arrive in either order: make the selector more specific
+  instead (`.admin-dialog.admin-user-dialog`).
 
 ## Cascade layers
 
@@ -33,6 +53,9 @@ Stylelint configuration rejects invalid declarations, duplicate selectors, IDs
 beyond the root-level allowance, and selectors above the agreed specificity
 ceiling. The guard verifies named-layer imports and unique token ownership.
 
-`pnpm --filter @lms/web build` also enforces a 110 KiB emitted-CSS budget (`apps/web/scripts/check-css-bundle.mjs`; raised from 100 KiB on 2026-11-24 after PR 520 left 14 B of headroom, history of bumps is in the script comments). Change
-the budget only with an explanation of the measured impact in the pull request.
+`pnpm --filter @lms/web build` also enforces two emitted-CSS budgets
+(`apps/web/scripts/check-css-bundle.mjs`, which holds the numbers and their
+history): one for all stylesheets together and a much lower one for the
+stylesheets of the first opening. Change a budget only with an explanation of the
+measured impact in the pull request.
 Responsive Playwright tests remain the visual-regression gate.
