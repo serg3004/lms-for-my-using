@@ -6386,6 +6386,27 @@
     "submittedBy": "提交人：{{label}}（链接或二维码）"
   },
   "checklists": {
+    "afterCheck": {
+      "title": "签名、任务与重复"
+    },
+    "after": {
+      "title": "签名、任务与重复"
+    },
+    "summary": {
+      "number": "数值",
+      "from": "不低于 {{value}}",
+      "upTo": "不超过 {{value}}",
+      "question": "追问：{{question}}"
+    },
+    "fill": {
+      "answered": "已回答 {{answered}}/{{total}}",
+      "failed": "问题项：{{count}}",
+      "failedTasks": "问题项：{{count}}，将生成任务",
+      "progress": "已回答的项目数",
+      "onlyOpen": "仅看未回答",
+      "next": "下一个未回答",
+      "all": "全部已回答"
+    },
     "offline": {
       "waiting": "答案已保存在本设备，等待网络：{{count}}。联网后会自动发送。",
       "sendNow": "立即发送",

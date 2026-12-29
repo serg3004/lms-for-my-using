@@ -6386,6 +6386,27 @@
     "submittedBy": "Submitted by {{label}} (link or QR)"
   },
   "checklists": {
+    "afterCheck": {
+      "title": "Signature, tasks and repeat"
+    },
+    "after": {
+      "title": "Signature, tasks and repeat"
+    },
+    "summary": {
+      "number": "Number",
+      "from": "from {{value}}",
+      "upTo": "up to {{value}}",
+      "question": "Follow-up: {{question}}"
+    },
+    "fill": {
+      "answered": "Answered {{answered}} of {{total}}",
+      "failed": "Findings: {{count}}",
+      "failedTasks": "Findings: {{count}}, each becomes a task",
+      "progress": "How many criteria are answered",
+      "onlyOpen": "Only unanswered",
+      "next": "To the next unanswered",
+      "all": "Everything is answered"
+    },
     "offline": {
       "waiting": "Answers are kept on the device and wait for the network: {{count}}. They will be sent by themselves.",
       "sendNow": "Send now",

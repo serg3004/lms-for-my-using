@@ -58,14 +58,14 @@ describe('checklists without a network (plan 28.11, 10)', () => {
     let shown = await answerItem('i', 'a', { checked: true });
     expect(result(shown, 'a')).toMatchObject({ checked: true, answerState: 'answered' });
     expect(shown.status).toBe('in_progress');
-    shown = await answerItem('i', 'a', { comment: 'мокро' });
+    await answerItem('i', 'a', { comment: 'мокро' });
     shown = await answerItem('i', 'n', { numberValue: 9 });
     expect(result(shown, 'n')).toMatchObject({ checked: false, numberValue: 9 });
     shown = await skipItem('i', 'n');
     expect(result(shown, 'n')).toMatchObject({ answerState: 'skipped' });
     shown = await clearAnswer('i', 'n');
     expect(result(shown, 'n')).toMatchObject({ answerState: 'unanswered' });
-    shown = await signCheck('i', { signature: 'data:image/png;base64,x', signerName: 'Анна' });
+    await signCheck('i', { signature: 'data:image/png;base64,x', signerName: 'Анна' });
     shown = await signCheck('i', { signature: 'data:image/png;base64,y', signerName: 'Анна' });
     expect(shown.signature).toBe('data:image/png;base64,y');
     // Two answers of one criterion became one; only the last signature stays.

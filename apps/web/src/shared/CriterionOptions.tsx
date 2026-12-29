@@ -10,8 +10,9 @@ import { NumberAnswer, type Measure } from './NumberAnswer.js';
 
 /**
  * PR 448: the answer area of one criterion, the same in the preview, in the sheet a learner fills in and in a session an observer conducts.
- * Options are a list with radios; the chosen one is washed with its level colour (own colour, else the default by score) and keeps a tick
- * and a thick border besides; choosing the chosen one again, or "Clear answer", takes the answer back. Inline styles only (the CSS budget is spent).
+ * Short answers are big buttons side by side, answers with a description a list; each is a radio. The chosen one is washed with its
+ * level colour (own colour, else the default by score) and keeps a tick and a thick border besides, the others carry a thin line of
+ * their colour; choosing the chosen one again, or "Clear answer", takes the answer back. Inline styles only (the CSS budget is spent).
  */
 export type CriterionOption = { key: number; label: string; description?: string; points: number; color?: string };
 
@@ -37,12 +38,15 @@ export function CriterionOptions({ text, number, required, options, selectedKey,
     <NumberAnswer label={checklistLabel(text, number)} measure={measure} disabled={disabled} />
     {canClear && <Button type="button" size="sm" variant="ghost" disabled={disabled} onClick={onClear}>{clearLabel}</Button>}
   </>;
+  // Up to five answers without descriptions stand side by side: big targets for a thumb.
+  const tiles = options.length <= 5 && options.every((option) => !option.description);
   return <>
-    <div role="radiogroup" aria-required={required} aria-label={checklistLabel(text, number)} style={{ display: 'grid', gap: 6, marginBottom: 12 }}>
+    <div role="radiogroup" aria-required={required} aria-label={checklistLabel(text, number)} style={{ display: 'grid', gap: 8, marginBottom: 12, gridTemplateColumns: tiles ? 'repeat(auto-fit, minmax(min(7rem, 100%), 1fr))' : undefined }}>
       {options.map((option) => {
         const selected = selectedKey === option.key;
-        const paint = selected ? levelPaint(scoringMode === 'none' ? NEUTRAL_LEVEL_COLOR : option.color ?? defaultLevelColor(option.points, bestPoints)) : null;
-        return <label key={option.key} data-selected={selected || undefined} style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44, cursor: disabled ? 'default' : 'pointer', boxSizing: 'border-box', padding: '4px 10px', borderRadius: 10, borderWidth: 2, borderStyle: 'solid', borderColor: 'transparent', ...paint, fontWeight: selected ? 600 : undefined }}>
+        const color = scoringMode === 'none' ? NEUTRAL_LEVEL_COLOR : option.color ?? defaultLevelColor(option.points, bestPoints);
+        const paint = selected ? levelPaint(color) : null;
+        return <label key={option.key} data-selected={selected || undefined} style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44, cursor: disabled ? 'default' : 'pointer', boxSizing: 'border-box', padding: tiles ? '14px 12px' : '4px 10px', borderRadius: 12, borderWidth: 2, borderStyle: 'solid', borderColor: 'transparent', background: 'var(--color-surface-muted)', boxShadow: selected ? undefined : `inset 0 -3px 0 ${color}`, ...paint, fontWeight: selected ? 600 : undefined }}>
           <input type="radio" style={{ width: 'auto', flex: 'none' }} name={name} checked={selected} disabled={disabled}
             onClick={() => { if (selected) onClear(); }}
             onChange={() => onChoose(option.key)} />

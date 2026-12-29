@@ -7,14 +7,14 @@ import { CriterionOptions, yesNoOptions } from '../shared/CriterionOptions.js';
 import { measureOf } from './checklistNumber.js';
 import { ChecklistTasksPanel } from '../features/checklist-tasks/ChecklistTasksPanel.js';
 import { ObserverSessionsBlock } from './ObserverSessionsBlock.js';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { ApiClientError } from '../shared/apiClient.js';
 import { CHECKLIST_PHOTO_ACCEPT, checklistPhotoErrorMessage, checklistPhotoHint, validateChecklistPhoto } from '../shared/checklistPhoto.js';
 import { listChecklistsTransferredFromMe, listFreeChecklists, startFreeChecklist } from '../shared/api/checklists.js';
-import { signedInTakingApi } from './signedInTakingApi.js'; import { readMyInstances } from '../shared/offline/checklistOffline.js';
+import { signedInTakingApi } from './signedInTakingApi.js'; import { readMyInstances } from '../shared/offline/checklistOffline.js'; import { criterionAnchor, FillProgress } from '../features/checklist-fill/FillProgress.js'; import { FillHeading, FillSection } from '../features/checklist-fill/FillHeading.js'; import { fillState } from '../features/checklist-fill/fillState.js';
 import type { ChecklistVoiceNote } from '../shared/api/checklists.js';
 import { ChecklistVoiceNotes } from './ChecklistVoiceNotes.js';
 import { useVoiceSettings, type ChecklistVoiceApi } from './checklistVoice.js';
@@ -339,7 +339,7 @@ export function ChecklistTaking({
 }) {
   const checklist = instance.checklist;
   const [submitting, setSubmitting] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null); const [onlyOpen, setOnlyOpen] = useState(false);
   // PR 415: the explanation being typed, and an answer held back until a required explanation is filled.
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
   const [pendingAnswers, setPendingAnswers] = useState<Record<string, { checked?: boolean; scaleLevel?: number }>>({});
@@ -363,6 +363,7 @@ export function ChecklistTaking({
     voiceItemIds,
   );
   const editable = instance.status === 'assigned' || instance.status === 'in_progress';
+  const stateOf = (item: ChecklistItemSummary) => fillState(item, resultFor(item.id), checklistItemLevels(item, checklist.scoringMode, checklist.scaleLevels), checklist.scoringMode);
   async function submit(item: ChecklistItemSummary, input: { checked?: boolean; scaleLevel?: number; photoUrl?: string; comment?: string }) {
     setSubmitting(item.id);
     setError(null);
@@ -445,26 +446,20 @@ export function ChecklistTaking({
           {t('checklists.expiredReason', 'This checklist expired at its deadline and can no longer be changed.')}
         </p>
       )}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '16px 0' }}>
-        <div style={{ flex: 1, height: 8, borderRadius: 999, background: COLORS.soft, overflow: 'hidden' }}>
-          <div style={{ height: '100%', background: COLORS.primary, width: `${requiredCount ? (completedRequired / requiredCount) * 100 : 0}%` }} />
-        </div>
-        <span style={{ fontSize: 12.5, color: COLORS.muted, fontWeight: 600, whiteSpace: 'nowrap' }}>
-          {t('checklists.requiredProgress', '{{completed}} / {{total}} required', {
-            completed: completedRequired,
-            total: requiredCount,
-          })}
-        </span>
-      </div>
+      <FillProgress states={checklist.items.map((item) => ({ id: item.id, state: stateOf(item) }))} required={{ completed: completedRequired, total: requiredCount }}
+        editable={editable} onlyOpen={onlyOpen} onOnlyOpen={setOnlyOpen} tasks={checklist.taskOnFail === true} />
       {error && <p style={{ color: 'var(--color-danger)' }} role="alert">{error}</p>}
       <div style={{ display: 'grid', gap: 12 }}>
-        {checklist.items.map((item) => {
+        {checklist.items.filter((item) => !onlyOpen || !editable || stateOf(item) === 'open' || pendingAnswers[item.id]).map((item, index, shown) => {
           const result = resultFor(item.id);
+          const section = item.groupId && item.groupId !== shown[index - 1]?.groupId ? checklist.itemGroups?.find((group) => group.id === item.groupId) : undefined;
           const levels = checklistItemLevels(item, checklist.scoringMode, checklist.scaleLevels);
           const isDone = isChecklistAnswerComplete(item, checklist.scoringMode, checklistResultToAnswer(result, voiceItemIds.has(item.id)));
           return (
+            <Fragment key={item.id}>
+            {section && <FillSection title={section.title} />}
             <div
-              key={item.id}
+              id={criterionAnchor(item.id)}
               style={itemCardStyle(checklist.appearance, item.id, {
                 border: `1px solid ${COLORS.border}`,
                 background: COLORS.surface,
@@ -472,14 +467,7 @@ export function ChecklistTaking({
                 padding: 16,
               }, COLORS.success, isDone)}
             >
-              <p style={{ fontWeight: 600, marginTop: 0 }}>
-                {checklistLabel(item.text, numbering.itemNumbers.get(item.id), checklist.showNumbering)}{' '}
-                <span style={{ color: isDone ? COLORS.text : COLORS.muted, fontSize: 12, fontWeight: 500 }}>
-                  {item.isRequired
-                    ? t('checklists.requiredItem', 'Required')
-                    : t('checklists.optionalItem', 'Optional')}
-                </span>
-              </p>
+              <FillHeading label={checklistLabel(item.text, numbering.itemNumbers.get(item.id), checklist.showNumbering)} required={item.isRequired} state={stateOf(item)} />
               <ChecklistItemDescription item={item} t={t} />
               {/* PR 448: the answer area is the one shared component, the same as in the preview and in the conduct screen. */}
               <CriterionOptions
@@ -548,6 +536,7 @@ export function ChecklistTaking({
                 />
               )}
             </div>
+            </Fragment>
           );
         })}
       </div>

@@ -63,7 +63,7 @@ import { ChecklistModuleSettingsBlock } from './ChecklistModuleSettings.js';
 import { ChecklistPreviewDialog } from './ChecklistPreviewDialog.js';
 import { ChecklistSettingsForm } from './ChecklistSettingsForm.js';
 import { ChecklistBuilderTabs, builderTabFromHash, type BuilderTab } from './ChecklistBuilderTabs.js';
-import { ItemDetailsDialog, noteAnswerOptions, type NoteAnswerOption } from './ItemDetailsDialog.js'; import { ScheduleCard } from '../checklist-schedule/ScheduleCard.js'; import { TaskSettings } from '../checklist-tasks/TaskSettings.js'; import { taskForm } from '../checklist-tasks/taskForm.js';
+import { ItemDetailsDialog, noteAnswerOptions, type NoteAnswerOption } from './ItemDetailsDialog.js'; import { AfterCheckCard } from './AfterCheckCard.js'; import { ItemSummary } from './ItemSummary.js'; import { taskForm } from '../checklist-tasks/taskForm.js';
 import { ScaleManagerDialog } from './ScaleManagerDialog.js';
 import {
   applyContextFieldPatch,
@@ -535,17 +535,6 @@ export function ChecklistBuilder({
     if (scoringMode === 'scale') return noteAnswerOptions(scaleLevels.map((level) => ({ value: level.level, label: level.label })), t);
     return noteAnswerOptions(null, t);
   }
-  function describeItemDetails(item: ChecklistItemSummary) {
-    const parts: string[] = [];
-    if (item.descriptionEnabled) parts.push(t('admin.checklists.itemDetails.summaryDescription', 'Description'));
-    if (item.noteRule === 'always') parts.push(t('admin.checklists.itemDetails.summaryAlways', 'Explanation: always'));
-    if (item.noteRule === 'on_answers') {
-      const labels = noteOptionsFor(item).filter((option) => item.noteAnswers?.includes(option.value)).map((option) => option.label).join(', ');
-      parts.push(t('admin.checklists.itemDetails.summaryOnAnswers', 'Explanation: {{answers}}', { answers: labels }));
-    }
-    if (item.noteRule && item.noteRule !== 'off' && item.noteRequired) parts.push(t('admin.checklists.itemDetails.summaryRequired', 'required'));
-    return parts.join(' · ');
-  }
   function rowMenuContent() {
     const target = rowMenu.state?.target;
     if (!target) return { label: '', items: null };
@@ -955,7 +944,7 @@ export function ChecklistBuilder({
                           </button>
                         </Menu>
                         </span>
-                        {describeItemDetails(item) && <p className="admin-criteria-row__meta">{describeItemDetails(item)}</p>}
+                        <ItemSummary item={item} options={noteOptionsFor(item)} t={t} />
                       </>)}</SortableBox>
                     ))}
                     </ItemsSortable>
@@ -1091,7 +1080,7 @@ export function ChecklistBuilder({
                 status={checklist.status}
                 title={checklist.title}
               />
-            )}<ScheduleCard checklistId={checklist.id} status={checklist.status} roles={currentUser?.roles} />
+            )}
                       <details>
               <summary>{t('admin.checklists.advancedTitle', 'Additional settings')}</summary>
                       <ChecklistCheckboxOption
@@ -1161,7 +1150,7 @@ export function ChecklistBuilder({
               checked={forbidGalleryPhotos}
               disabled={!canEdit}
               onChange={setForbidGalleryPhotos}
-            /><ChecklistCheckboxOption label={t('checklists.sign.setting')} hint={t('checklists.sign.settingHint')} checked={signatureRequired} disabled={!canEdit} onChange={setSignatureRequired} /><TaskSettings value={tasks} disabled={!canEdit} onChange={setTasks} />
+            />
                       <ChecklistCheckboxOption
               label={t('admin.checklists.field.feedbackEnabled', 'Add a “Feedback” section')}
               hint={t('admin.checklists.feedbackEnabledHint', 'The observer leaves strengths, development areas and a comment at the end of the session.')}
@@ -1178,7 +1167,7 @@ export function ChecklistBuilder({
                 onChange={setFeedbackRequired}
               />
             )}
-        </ChecklistSettingsForm>
+        </ChecklistSettingsForm><AfterCheckCard checklistId={checklist.id} status={checklist.status} roles={currentUser?.roles} disabled={!canEdit} signatureRequired={signatureRequired} onSignature={setSignatureRequired} tasks={tasks} onTasks={setTasks} />
         <ChecklistSettingsForm>
           <h3>{t('admin.checklists.settingsTab.locationModule', 'Location and module')}</h3>
                       <ChecklistCheckboxOption
