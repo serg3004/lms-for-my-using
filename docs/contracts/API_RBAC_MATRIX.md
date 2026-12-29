@@ -578,6 +578,10 @@ Covers of library cards (stage 27.16): `GET /object-covers?type=` uses `coursesC
 
 Longread library analytics (stage 27.16): `GET /longread-analytics/overview` and the dashboards routes `GET`, `POST /longread-analytics/dashboards`, `PATCH`, `DELETE /longread-analytics/dashboards/:id` use `lessonsCreate` and `usersUpdate` (administrator, manager, instructor) and the catalog actions `longread.edit` or `user.update`. An administrator and a manager see every longread (the manager only the people of the team); an instructor sees the longreads they wrote, co-authored or teach in a course. A dashboard belongs to its author and is never shown to anybody else; at most 10 per person, the last one cannot be deleted.
 
+## Watching a test attempt (stage 28.11)
+
+`POST /attempts/:id/question` (the clock of a question starts when the server shows it) and `POST /attempts/:id/page-leave` (leaving the tab is counted) need `assessment.attempt.start`, the same action as taking the test, and touch only the caller's own unfinished attempt; a foreign or finished attempt answers 404. Controller `AssessmentAttemptWatchController`; the routes of attempts are listed in `permission-route-map.attempts.ts`, which `permission-route-map.ts` includes. No role gained or lost a right.
+
 ## Appearance, AI helper and helper choice (stage 27.20)
 
 `POST /ai/ask` uses the new policy `aiAsk` (administrator, manager, instructor, mentor, learner): the route is open to every signed-in role and the organization narrows it in `AI settings → profile.roles` (administrators always pass); it always works inside the caller's organization and only reads titles of that organization's courses and materials. `GET/PUT /ai/settings` and `GET /ai/usage` stay administrator-only. `PATCH /auth/me/preferences` is authentication-only (the caller's own row, read from the access token). The appearance (`/organizations/:id/theme`) keeps its administrator-only write policy.
