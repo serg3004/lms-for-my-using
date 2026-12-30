@@ -627,6 +627,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/memberships/{id}` | `Memberships` | `bearer` |
 | `DELETE` | `/api/v1/memberships/{id}` | `Memberships` | `bearer` |
 | `GET` | `/api/v1/metrics` | `Metrics` | `bearer` |
+| `GET` | `/api/v1/my-courses` | `MyCourses` | `bearer` |
 | `GET` | `/api/v1/notification-preferences` | `Escalation` | `bearer` |
 | `PUT` | `/api/v1/notification-preferences` | `Escalation` | `bearer` |
 | `GET` | `/api/v1/notification-texts` | `NotificationTexts` | `bearer` |
@@ -644,6 +645,8 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/object-covers` | `ObjectAccess` | `bearer` |
 | `PUT` | `/api/v1/object-covers/{type}/{id}` | `ObjectAccess` | `bearer` |
 | `GET` | `/api/v1/object-history/{type}/{id}` | `ObjectAccess` | `bearer` |
+| `GET` | `/api/v1/open-materials` | `OpenMaterials` | `bearer` |
+| `GET` | `/api/v1/open-materials/{id}/download` | `OpenMaterials` | `bearer` |
 | `GET` | `/api/v1/openapi` | `OpenApi` | `public` |
 | `GET` | `/api/v1/org-external-references` | `OrgExternalReferences` | `bearer` |
 | `POST` | `/api/v1/org-external-references` | `OrgExternalReferences` | `bearer` |

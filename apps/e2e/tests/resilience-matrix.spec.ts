@@ -4,6 +4,8 @@ import { expect, test } from '../fixtures/isolated-test.js';
 
 const organization = 'demo-company';
 const password = 'Demo1234!';
+// The course list of the staff pages and the own courses of the portal.
+const myCourses = /\/api\/v1\/(my-)?courses\?/;
 
 // The backend's account-level login rate limit is a FIXED 60s window: the first
 // login request for an account starts the window, and it does not slide or
@@ -77,14 +79,14 @@ test.describe('critical frontend resilience matrix', () => {
         });
       });
 
-      await page.route('**/api/v1/courses?**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items: [], total: 0, page: 1, pageSize: 100 }) }));
+      await page.route(myCourses, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items: [], total: 0, page: 1, pageSize: 100 }) }));
       await page.reload();
       await expect(page.getByText('Вам пока не назначено курсов.')).toBeVisible();
       await expect(page.getByText('Нет предстоящих дедлайнов.')).toBeVisible();
       await expect(page.getByText('Активности пока нет.')).toBeVisible();
       expect(pageErrors).toEqual([]);
       await page.unroute('**/api/v1/learner-dashboard');
-      await page.unroute('**/api/v1/courses?**');
+      await page.unroute(myCourses);
     });
 
     for (const status of [404, 429, 500]) {

@@ -150,6 +150,9 @@ export type CourseMaterialSummary = {
   updatedAt: string;
 };
 
+/** What the portal shows of a material; `fromLibrary` marks one reached through the library and not through a course. */
+export type PortalMaterial = Pick<CourseMaterialSummary, 'id' | 'title' | 'description' | 'kind' | 'fileName' | 'fileUrl' | 'sizeBytes' | 'status'> & { fromLibrary?: boolean; ready?: boolean };
+
 export type ProgressSummary = {
   id: string;
   organizationId: string;

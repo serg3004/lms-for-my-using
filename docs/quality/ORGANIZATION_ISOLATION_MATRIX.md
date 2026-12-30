@@ -46,6 +46,8 @@
 | `GoogleLoginController` | Публичный вход через Google: организация берётся из запроса, отдаётся только её идентификатор клиента / Public Google sign-in of the organization named in the request, only its client ID is answered / Сұраудағы ұйымның Google арқылы кіруі, тек клиент идентификаторы беріледі / 按请求中的组织进行 Google 登录，仅返回其客户端标识 |
 | `GoogleSettingsController` | Настройка входа через Google только своей организации / Sign in with Google settings of the session organization only / Google арқылы кіру баптауы тек өз ұйымында / Google 登录设置仅限本组织 |
 | `LibraryFoldersController` | Папки библиотеки / Library folders / Кітапхана қалталары / 资料库文件夹 |
+| `MyCoursesController` | Только свои курсы в своей организации / Own courses in the session organization only / Өз ұйымындағы өз курстары ғана / 仅限本组织内本人的课程 |
+| `OpenMaterialsController` | Открытые человеку материалы своей организации / Materials of the session organization open to the person / Өз ұйымының адамға ашық материалдары / 仅限本组织内向本人开放的资料 |
 | `MaterialProjectsController` | Проекты учебных материалов / Learning material projects / Оқу материалдарының жобалары / 学习资料项目 |
 | `NotificationTextsController` | Свои тексты писем и уведомлений только своей организации / Own wording of letters and notices of the session organization only / Хаттар мен хабарламалардың өз мәтіндері тек өз ұйымында / 自定义邮件和通知文字仅限本组织 |
 | `ObjectAccessController` | Доступ к объекту / Access to an object / Нысанға қолжетімділік / 对象访问权限 |

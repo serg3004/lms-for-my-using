@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { listMyAssessments } from '../shared/api/assessments.js';
-import { listCourses } from '../shared/api/courses.js';
+import { listMyCourses } from '../shared/api/courses.js';
 import type { AssessmentSummary } from '../shared/api/types.js';
 import { AdminPageHeader } from '../shared/adminPage.js';
 import { ButtonLink, CARD, GRID } from '../shared/portalUi.js';
@@ -43,6 +43,10 @@ function getAssessmentHref(assessmentId: string) {
   return `/learn/assessments/${encodeURIComponent(assessmentId)}`;
 }
 
+/** Only the tests of the person: without a course, of their courses, or given to them with a date. */
+const isMine = (row: { assessment: { courseId: string | null }; dueAt?: string | null }, courses: ReadonlyMap<string, string>) =>
+  !row.assessment.courseId || courses.has(row.assessment.courseId) || Boolean(row.dueAt);
+
 type StatusFilter = 'all' | 'available' | 'completed' | 'inProgress' | 'pendingReview';
 
 export function LearnerAssessmentsPage() {
@@ -53,9 +57,9 @@ export function LearnerAssessmentsPage() {
 
   const { state: loadState } = useAsyncData<LearnerAssessmentsData>(
     async () => {
-      const [assessments, coursesResult] = await Promise.all([listMyAssessments(), listCourses({ page: 1, pageSize: 100 })]);
+      const [assessments, coursesResult] = await Promise.all([listMyAssessments(), listMyCourses()]);
       const courseTitleById = new Map(coursesResult.items.map((course) => [course.id, course.title]));
-      return { rows: assessments.map((row) => ({
+      return { rows: assessments.filter((row) => isMine(row, courseTitleById)).map((row) => ({
         ...row, courseTitle: (row.assessment.courseId && courseTitleById.get(row.assessment.courseId)) || '',
       })) };
     },

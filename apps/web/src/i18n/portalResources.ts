@@ -38,7 +38,7 @@ const en = {
   certificates: { window: 'Certificate', confirms: 'confirms that', passed: 'has successfully completed the course', passedLongread: 'has successfully studied', copy: 'Copy the number', copied: 'Number copied', page: 'Certificate page', title: 'Certificates', subtitle: 'Documents about the training you completed.', number: 'No. {{n}}', open: 'Open', revoked: 'Revoked' },
   materials: { about: 'Material for study.', download: 'Download',
     title: 'Materials', subtitle: 'Instructions, presentations and documents for your work.', search: 'Search a material', searchLabel: 'Search materials',
-    file: 'File', link: 'Link', empty: 'No materials found.', openError: 'Could not open the material. Try again.', mine: 'Given to me directly',
+    file: 'File', link: 'Link', empty: 'No materials found.', openError: 'Could not open the material. Try again.', notReady: 'The file is not uploaded yet or is still being checked.', mine: 'Given to me directly',
   },
   notifications: {
     title: 'Notifications', subtitle: 'Assignments, deadlines and results.', markAll: 'Mark all as read', empty: 'No notifications yet.', unread: 'Unread',
@@ -83,7 +83,7 @@ const ru: typeof en = {
   certificates: { window: 'Сертификат', confirms: 'подтверждает, что', passed: 'успешно прошёл(а) курс', passedLongread: 'успешно изучил(а) материал', copy: 'Скопировать номер', copied: 'Номер скопирован', page: 'Страница сертификата', title: 'Сертификаты', subtitle: 'Документы о пройденном обучении.', number: '№ {{n}}', open: 'Открыть', revoked: 'Отозван' },
   materials: { about: 'Материал для изучения.', download: 'Скачать',
     title: 'Материалы', subtitle: 'Инструкции, презентации и документы для вашей работы.', search: 'Поиск материала', searchLabel: 'Поиск материалов',
-    file: 'Файл', link: 'Ссылка', empty: 'Материалов не найдено.', openError: 'Не удалось открыть материал. Попробуйте ещё раз.', mine: 'Выданы мне напрямую',
+    file: 'Файл', link: 'Ссылка', empty: 'Материалов не найдено.', openError: 'Не удалось открыть материал. Попробуйте ещё раз.', notReady: 'Файл ещё не загружен или проверяется.', mine: 'Выданы мне напрямую',
   },
   notifications: {
     title: 'Уведомления', subtitle: 'Назначения, сроки и результаты.', markAll: 'Отметить все как прочитанные', empty: 'Уведомлений пока нет.', unread: 'Не прочитано',
@@ -128,7 +128,7 @@ const kk: typeof en = {
   certificates: { window: 'Сертификат', confirms: 'осы арқылы расталады:', passed: 'курсты сәтті аяқтады', passedLongread: 'материалды сәтті оқып шықты', copy: 'Нөмірді көшіру', copied: 'Нөмір көшірілді', page: 'Сертификат беті', title: 'Сертификаттар', subtitle: 'Өтілген оқу туралы құжаттар.', number: '№ {{n}}', open: 'Ашу', revoked: 'Кері қайтарылды' },
   materials: { about: 'Оқуға арналған материал.', download: 'Жүктеп алу',
     title: 'Материалдар', subtitle: 'Жұмысыңызға арналған нұсқаулықтар, презентациялар және құжаттар.', search: 'Материалды іздеу', searchLabel: 'Материалдарды іздеу',
-    file: 'Файл', link: 'Сілтеме', empty: 'Материал табылмады.', openError: 'Материалды ашу мүмкін болмады. Қайталап көріңіз.', mine: 'Маған тікелей берілгендер',
+    file: 'Файл', link: 'Сілтеме', empty: 'Материал табылмады.', openError: 'Материалды ашу мүмкін болмады. Қайталап көріңіз.', notReady: 'Файл әлі жүктелмеген немесе тексеріліп жатыр.', mine: 'Маған тікелей берілгендер',
   },
   notifications: {
     title: 'Хабарландырулар', subtitle: 'Тағайындаулар, мерзімдер және нәтижелер.', markAll: 'Барлығын оқылды деп белгілеу', empty: 'Хабарландыру әзірге жоқ.', unread: 'Оқылмаған',
@@ -173,7 +173,7 @@ const zh: typeof en = {
   certificates: { window: '证书', confirms: '兹证明', passed: '已顺利完成课程', passedLongread: '已顺利学完', copy: '复制编号', copied: '编号已复制', page: '证书页面', title: '证书', subtitle: '已完成培训的证明文件。', number: '编号 {{n}}', open: '打开', revoked: '已撤销' },
   materials: { about: '学习材料。', download: '下载',
     title: '资料', subtitle: '工作所需的说明、演示文稿和文件。', search: '搜索资料', searchLabel: '搜索资料',
-    file: '文件', link: '链接', empty: '没有找到资料。', openError: '无法打开资料，请重试。', mine: '直接发给我的',
+    file: '文件', link: '链接', empty: '没有找到资料。', openError: '无法打开资料，请重试。', notReady: '文件尚未上传或仍在检查中。', mine: '直接发给我的',
   },
   notifications: {
     title: '通知', subtitle: '分配、截止日期和结果。', markAll: '全部标为已读', empty: '暂无通知。', unread: '未读',

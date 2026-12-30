@@ -1,5 +1,5 @@
 import { listAssignments } from '../shared/api/assignments.js';
-import { getCourseCompletion, listCourses, listSelfEnrollment, type EnrollableCourse } from '../shared/api/courses.js';
+import { getCourseCompletion, listMyCourses, listSelfEnrollment, type EnrollableCourse } from '../shared/api/courses.js';
 import type { CourseCompletion, CourseSummary } from '../shared/api/types.js';
 
 type CourseWithProgress = CourseSummary & {
@@ -52,7 +52,7 @@ export async function loadPortalCourses(): Promise<PortalCourse[]> {
 /** The person's courses, and apart from them those they may enroll into themselves (stage 28.10). */
 export async function loadPortalShelf(): Promise<{ mine: PortalCourse[]; open: EnrollableCourse[] }> {
   const [listed, assignments, offered] = await Promise.all([
-    listCourses({ page: 1, pageSize: 100 }),
+    listMyCourses(),
     listAssignments({ page: 1, pageSize: 100 }).catch(() => ({ items: [] })),
     listSelfEnrollment().catch(() => []),
   ]);
@@ -61,10 +61,12 @@ export async function loadPortalShelf(): Promise<{ mine: PortalCourse[]; open: E
   const courses = { items: listed.items.filter((course) => !openIds.has(course.id)) };
   const completions = await Promise.all(courses.items.map((course) => getCourseCompletion(course.id).catch(() => EMPTY)));
   const dueByCourse = new Map<string, string>();
-  for (const assignment of assignments.items) {
-    if (assignment.status === 'completed' || !assignment.dueAt) continue;
+  // Open assignments first: a finished one gives its date only when the course has no open one.
+  const byOpenFirst = [...assignments.items].sort((a, b) => Number(a.status === 'completed') - Number(b.status === 'completed'));
+  for (const assignment of byOpenFirst) {
+    if (!assignment.dueAt) continue;
     const known = dueByCourse.get(assignment.courseId);
-    if (!known || assignment.dueAt < known) dueByCourse.set(assignment.courseId, assignment.dueAt);
+    if (!known || (assignment.status !== 'completed' && assignment.dueAt < known)) dueByCourse.set(assignment.courseId, assignment.dueAt);
   }
   const mine = mergeCourseProgress(courses.items, completions).map((course, index): PortalCourse => {
     const completion = course;

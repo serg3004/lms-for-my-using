@@ -8,39 +8,20 @@ import { useOptionalSession } from './session.js';
 
 /* ── LearnerPageLayout ────────────────────────────────────────────────────── */
 
-/** Stage 27.22: the menu of the portal as in the reference: «System» (profile) and «User portal» (the learner's pages). */
+/** Stage 27.22: the menu of the portal as in the reference: «System» (profile) and «User portal» (the learner's pages). The assignments page is left out (owner, 2026-12-30): it repeats «My courses» and opens by its address and from the deadlines. */
 const PORTAL_NAV_DEFS = [
-  { key: 'portal.nav.home', href: '/learn', exact: true },
-  { key: 'portal.nav.courses', href: '/learn/courses' },
-  { key: 'portal.nav.assignments', href: '/learn/assignments' },
-  { key: 'portal.nav.tests', href: '/learn/assessments' },
+  { key: 'portal.nav.home', href: '/learn', exact: true, id: 'portalHome' },
+  { key: 'portal.nav.courses', href: '/learn/courses', id: 'portalCourses' },
+  { key: 'portal.nav.tests', href: '/learn/assessments', id: 'portalTests' },
   { key: 'portal.nav.checklists', href: '/learn/checklists' },
   { key: 'portal.nav.progress', href: '/learn/progress' },
-  { key: 'portal.nav.certificates', href: '/learn/certificates' },
+  { key: 'portal.nav.certificates', href: '/learn/certificates', id: 'portalCertificates' },
   { key: 'portal.nav.materials', href: '/learn/materials' },
   { key: 'portal.nav.notifications', href: '/learn/notifications' },
 ] as const;
 
 /** PR 506: a session opened by a badge reaches only assigned work, so the menu shows only that. */
-const KIOSK_NAV_HREFS: readonly string[] = ['/learn', '/learn/courses', '/learn/assignments', '/learn/assessments', '/learn/checklists'];
-
-const LEARNER_MOBILE_NAV_DEFS = [
-  { key: 'nav.home', href: '/learn', icon: 'home' },
-  { key: 'courses.title', href: '/learn/courses', icon: 'courses' },
-  { key: 'notifications.bell', href: '/learn/notifications', icon: 'notifications' },
-  { key: 'learner.profileTitle', href: '/profile', icon: 'profile' },
-] as const;
-
-function MobileNavIcon({ icon }: { icon: (typeof LEARNER_MOBILE_NAV_DEFS)[number]['icon'] }) {
-  const paths = {
-    home: <path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3V10.5Z" />,
-    courses: <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 0 4 22V5.5Zm16 0A2.5 2.5 0 0 0 17.5 3H13v17h4.5a2.5 2.5 0 0 1 2.5 2V5.5Z" />,
-    notifications: <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Zm-8 12h4" />,
-    profile: <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0" />,
-  };
-
-  return <svg aria-hidden="true" className="learner-mobile-nav__icon" viewBox="0 0 24 24">{paths[icon]}</svg>;
-}
+const KIOSK_NAV_HREFS: readonly string[] = ['/learn', '/learn/courses', '/learn/assessments', '/learn/checklists'];
 
 type LearnerPageLayoutProps = {
   children: ReactNode;
@@ -64,22 +45,7 @@ export function LearnerPageLayout({ children, currentPath }: LearnerPageLayoutPr
     return () => window.removeEventListener(SESSION_ENDED_EVENT, back);
   }, [kiosk]);
 
-  const mobileNavigation = (
-    <nav className="learner-mobile-nav" aria-label={t('learner.mobileNavigation')}>
-      {LEARNER_MOBILE_NAV_DEFS.filter((item) => !kiosk || KIOSK_NAV_HREFS.includes(item.href)).map((item) => {
-        const isCurrent = item.href.startsWith('/')
-          && (path === item.href || (item.href !== '/learn' && path.startsWith(`${item.href}/`)));
-        return (
-          <a aria-current={isCurrent ? 'page' : undefined} className="learner-mobile-nav__link" href={item.href} key={item.href}>
-            <MobileNavIcon icon={item.icon} />
-            <span>{t(item.key)}</span>
-          </a>
-        );
-      })}
-    </nav>
-  );
-
-  const portalItems = PORTAL_NAV_DEFS.filter((item) => !kiosk || KIOSK_NAV_HREFS.includes(item.href)).map((item) => ({ label: t(item.key), href: item.href, ...('exact' in item ? { exact: true } : {}) }));
+  const portalItems = PORTAL_NAV_DEFS.filter((item) => !kiosk || KIOSK_NAV_HREFS.includes(item.href)).map((item) => ({ label: t(item.key), href: item.href, ...('id' in item ? { id: item.id } : {}), ...('exact' in item ? { exact: true } : {}) }));
   const sections = [
     { id: 'learner-system', label: t('portal.nav.system'), defaultOpen: true, items: kiosk ? [] : [{ label: t('portal.nav.profile'), href: '/profile' }] },
     { id: 'learner-portal', label: t('portal.nav.portal'), defaultOpen: true, items: portalItems },
@@ -91,7 +57,7 @@ export function LearnerPageLayout({ children, currentPath }: LearnerPageLayoutPr
       currentPath={path}
       currentUser={currentUser ? { firstName: currentUser.firstName, lastName: currentUser.lastName ?? undefined, email: currentUser.email } : undefined}
       navItems={[]}
-      portal={{ sections, homeHref: '/learn', roleLabel: t('portal.eyebrow'), settingsHref: '/profile', kiosk, below: mobileNavigation }}
+      portal={{ sections, homeHref: '/learn', roleLabel: t('portal.eyebrow'), settingsHref: '/profile', kiosk }}
       sidebarLabel={t('a11y.mainNavigation', 'Main navigation')}
     >
       {children}

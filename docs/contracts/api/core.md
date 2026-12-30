@@ -89,3 +89,7 @@ endpoint's own allowlisted fields is not itself a human-semantics/invariant chan
 does not require an edit here, as long as authorization/tenant-scoping is unchanged.
 Runtime OpenAPI and [`../generated/API_INDEX.md`](../../generated/API_INDEX.md) remain the
 route-shape authority.
+
+## My courses (portal)
+
+`GET /my-courses?page=&pageSize=` returns the caller's own courses with the same fields as `GET /courses`: courses assigned to them, to their group or department (including a department above with «everything below»), and courses they already started (lesson progress, test attempt or certificate). Draft courses are left out. Roles and catalog action are those of `GET /courses` (`course.read`). The portal pages «Мой портал», «Мои курсы» and «Мои тесты» use it.

@@ -37,7 +37,7 @@ export async function installPortalMocks(page: Page, locale: 'ru' | 'en' | 'kk' 
     const method = request.method();
     if (path === '/auth/me') return route.fulfill({ json: { id: userId, organizationId: orgId, firstName: 'Лена', lastName: 'Учеба', email: 'lena@example.invalid', roles: ['learner'], locale, timezone: 'UTC', status: 'active' } });
     if (path.endsWith('/theme')) return route.fulfill({ json: { themeSettings: {} } });
-    if (path === '/courses') return route.fulfill({ json: paged([course()]) });
+    if (/^\/(my-)?courses$/.test(path)) return route.fulfill({ json: paged([course()]) });
     if (path === `/courses/${courseId}`) return route.fulfill({ json: course() });
     if (path === `/courses/${courseId}/completion`) {
       return route.fulfill({ json: { courseId, userId, organizationId: orgId, totalLessons: 2, completedLessons: done.size, isCompleted: done.size === 2, percentage: done.size * 50 } });

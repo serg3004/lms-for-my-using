@@ -606,6 +606,7 @@ The manager, the instructor and the mentor have the pages of «Главное»,
 - `lessonsBoardRead` (`GET /lessons`, `GET /lessons/board`, catalog action `lesson.board.read`): admin, manager, instructor, mentor. An instructor gets the lessons of their own courses; a course narrowed to chosen people stays hidden from the others. `lessonsReadAll` is unchanged (admin).
 - `coursesRead`, `lessonsRead`, `courseMaterialsRead`, `certificatesRead` now include the mentor. A mentor and an instructor still get only their own certificates from `GET /certificates`.
 - `materialLibraryRead` (`GET /material-library`, its summary, `GET /materials/:id/usage`, catalog action `material.library.read`): admin, manager, instructor, mentor. Materials of a course narrowed to chosen people are left out of the list for the others.
+- `GET /open-materials` and its `/:id/download` (plan 28.12, owner decision «Все, кроме закрытых») use `courseMaterialsRead` / `material.read`: every role, the learner included, gets all non-archived library materials except those in folders closed to them and those that live only in courses closed to them.
 - `materialProjectsRead`: the reads of the material projects; the role inside a project still decides what is seen.
 
 The start page `/admin` shows a manager, an instructor and a mentor their own start page; their other `/admin/…` pages are limited to the list above (a manager also keeps the pages they had, except those the reference gives only to the administrator).

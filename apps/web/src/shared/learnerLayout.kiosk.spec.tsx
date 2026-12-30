@@ -44,7 +44,7 @@ describe('LearnerPageLayout in a kiosk session (PR 506)', () => {
   it('shows only assigned work in the menu, no profile or certificates, and a finish button instead of the account switcher', async () => {
     await show();
     const links = [...(host?.querySelectorAll('nav a') ?? [])].map((item) => item.getAttribute('href'));
-    expect(links).toEqual(expect.arrayContaining(['/learn', '/learn/assignments', '/learn/checklists']));
+    expect(links).toEqual(expect.arrayContaining(['/learn', '/learn/courses', '/learn/checklists']));
     expect(links).not.toContain('/profile');
     expect(links).not.toContain('/learn/certificates');
     expect(links).not.toContain('/learn/notifications');

@@ -162,13 +162,13 @@ Owner: `packages/shared/src/permission-catalog.ts`; the route table is `apps/api
 | `checklist.score.recalculate` | reviews | `team`, `department`, `organization` | yes | `checklist.instance.read` | `checklistScoreRecalculate` | `admin`, `manager`, `instructor`, `mentor` | 1 |
 | `assessment.attempt.read` | reviews | `own`, `team`, `department`, `organization` | yes | - | `assessmentAttemptsRead` | `admin`, `manager`, `instructor`, `mentor` | 13 |
 | `assessment.attempt.result.read` | reviews | `own`, `team`, `department`, `organization` | yes | - | `assessmentAttemptResultsRead` | `admin`, `manager`, `instructor`, `learner` | 3 |
-| `course.read` | courses | `own`, `organization` | yes | - | `coursesRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` | 14 |
+| `course.read` | courses | `own`, `organization` | yes | - | `coursesRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` | 15 |
 | `course.edit` | courses | `own`, `organization` | yes | `course.read` | `coursesCreate` | `admin`, `instructor` | 11 |
 | `lesson.read` | courses | `own`, `organization` | yes | - | `lessonsRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` | 2 |
 | `lesson.read.all` | courses | `organization` | yes | `lesson.read` | `lessonsReadAll` | `admin` | 2 |
 | `lesson.board.read` | courses | `organization`, `assigned` | yes | `lesson.read` | `lessonsBoardRead` | `admin`, `manager`, `instructor`, `mentor` | 2 |
 | `lesson.edit` | courses | `own`, `organization` | yes | `lesson.read` | `lessonsCreate` | `admin`, `instructor` | 5 |
-| `material.read` | courses | `own`, `organization` | yes | - | `courseMaterialsRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` | 3 |
+| `material.read` | courses | `own`, `organization` | yes | - | `courseMaterialsRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` | 5 |
 | `material.edit` | courses | `own`, `organization` | yes | `material.read` | `courseMaterialsCreate` | `admin`, `instructor` | 15 |
 | `material.library.read` | courses | `organization` | yes | `material.read` | `materialLibraryRead` | `admin`, `manager`, `instructor`, `mentor` | 3 |
 | `longread.read` | longreads | `own`, `organization` | yes | - | `lessonsRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` | 28 |
