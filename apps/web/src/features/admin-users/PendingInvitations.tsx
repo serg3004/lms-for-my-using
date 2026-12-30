@@ -109,7 +109,7 @@ function PendingInvitationsList({ busy, setBusy, organizationId, canEnableTelegr
 
   const columns: Column<Invitation>[] = [
     { key: 'name', label: t('admin.users.col.name'), priority: 'primary', render: nameOf },
-    { key: 'email', label: t('admin.users.col.email'), priority: 'secondary', render: (user) => user.email },
+    { key: 'email', label: t('admin.users.col.email'), priority: 'secondary', render: (user) => <span style={{ display: 'inline-block', minWidth: '14ch', overflowWrap: 'anywhere', whiteSpace: 'normal' }}>{user.email}</span> },
     { key: 'status', label: t('admin.users.col.status'), priority: 'primary', render: (user) =>
       <Badge variant={user.status === 'pending' ? 'info' : 'neutral'}>{t(`${keys}.states.${user.status}`)}</Badge> },
     { key: 'sentAt', label: t(`${keys}.sentAt`), priority: 'secondary', render: (user) => date(user.sentAt) },
