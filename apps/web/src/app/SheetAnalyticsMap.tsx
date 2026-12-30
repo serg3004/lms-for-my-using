@@ -133,9 +133,9 @@ function MapCanvas({ places, density, detailsHref, sessionPath, t }: { places: S
                 aria-pressed={isChosen}
                 onClick={() => setSelected(isChosen ? null : place.sessionId)}
                 onPointerDown={(event) => event.stopPropagation()}
-                style={{ background: density ? 'var(--color-primary)' : pointColor(place), border: '2px solid var(--color-surface)', borderRadius: '50%', boxShadow: isChosen ? '0 0 0 3px var(--color-primary)' : '0 1px 3px rgba(0,0,0,0.4)', cursor: 'pointer', height: density ? 12 : 18, left: x - (density ? 6 : 9), padding: 0, position: 'absolute', top: y - (density ? 6 : 9), width: density ? 12 : 18 }}
+                style={{ background: 'none', border: 0, cursor: 'pointer', display: 'grid', height: 28, left: x - 14, minHeight: 0, padding: 0, placeItems: 'center', position: 'absolute', top: y - 14, width: 28 }}
                 type="button"
-              />
+              ><span style={{ background: density ? 'var(--color-primary)' : pointColor(place), border: '2px solid var(--color-surface)', borderRadius: '50%', boxShadow: isChosen ? '0 0 0 3px var(--color-primary)' : '0 1px 3px rgba(0,0,0,0.4)', height: density ? 12 : 18, width: density ? 12 : 18 }} /></button>
             </span>
           );
         })}

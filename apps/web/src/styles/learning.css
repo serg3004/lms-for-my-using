@@ -227,6 +227,10 @@ html .lr-btn.ds-button--sm { padding: 6px 12px; border-radius: 10px; font-size: 
 .lr-frow .folder-glyph { inline-size: 26px; block-size: 26px; margin: 0; background: none; border-radius: 0; }
 .lr-frow .folder-glyph svg { width: 26px; height: 26px; }
 .lr-page td[data-priority="secondary"]:not(:first-child) { white-space: nowrap; }
+/* 28.13: on a small laptop or a tablet the columns sit closer, so the last one is not cut off. */
+@media (min-width: 761px) and (max-width: 1300px) { .lr-page .lr-table th, .lr-page .lr-table td, .lr-page .ds-data-table th, .lr-page .ds-data-table td, .checklist-library .ds-data-table th, .checklist-library .ds-data-table td { padding-inline: 10px; } }
+@media (min-width: 761px) and (max-width: 1300px) { .ds-data-table--dense th, .ds-data-table--dense td { padding-inline: 6px; } }
+@media (max-width: 400px) { [aria-labelledby="sheet-analytics-table"] .ds-data-table th, [aria-labelledby="sheet-analytics-table"] .ds-data-table td { padding-inline: 6px; } }
 .lr-page td .lr-badge--pri, .lr-page td .lr-badge { white-space: nowrap; }
 .lr-page--tasks .ds-data-table td { padding: 12px 16px; font-size: 1rem; line-height: normal; }
 .lr-page--tasks .ds-data-table th { font-size: 0.72rem; font-weight: 800; line-height: 1.5; }

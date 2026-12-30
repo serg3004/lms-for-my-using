@@ -263,7 +263,7 @@ function HeatBody({ heat: all, widget, onSlice, t }: { heat: number[][]; widget:
   const cellTitle = (day: number, block: number, count: number) => t('sheetAnalytics.heatCell', '{{day}}, {{from}}:00–{{to}}:00 — {{count}} done', { day: dayName(day), from: block * span, to: (block + 1) * span, count });
   return (
     <>
-      <div style={{ alignItems: 'center', color: 'var(--color-text-muted)', display: 'grid', fontSize: 11, gridTemplateColumns: `max-content repeat(${blocks}, minmax(24px, 1fr))`, overflowX: 'auto' }}>
+      <div style={{ alignItems: 'center', color: 'var(--color-text-muted)', display: 'grid', fontSize: 11, gridTemplateColumns: `max-content repeat(${blocks}, minmax(24px, 1fr))`, marginInline: -8, overflowX: 'auto' }}>
         <span aria-hidden="true" />
         {Array.from({ length: blocks }, (_, block) => <span aria-hidden="true" key={block} style={{ textAlign: 'center' }}>{block * span}</span>)}
         {heat.map((row, day) => (
