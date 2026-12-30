@@ -37,7 +37,7 @@ test('uses one author list request with server filters, sorting and pages at 360
   expect(calls).toHaveLength(1);
   expect(details).toEqual([]);
 
-  await page.getByPlaceholder('Find assessment').fill('Safety');
+  await page.getByPlaceholder('Search', { exact: true }).fill('Safety');
   await page.getByRole('combobox', { name: 'All statuses' }).selectOption('published');
   await page.getByRole('combobox', { name: 'Course', exact: true }).selectOption('course');
   await page.getByRole('combobox', { name: 'Folder', exact: true }).selectOption('folder');

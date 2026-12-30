@@ -306,7 +306,7 @@ export function ChecklistTable({ rows, statusLabels, scoringModeLabels, onStatus
   ] satisfies Column<LibraryRow>[];
   const cardsView = view === 'cards' && cover;
   const card = (checklist: ChecklistSummary) => <LibraryItemCard
-    href={`/admin/checklists/${encodeURIComponent(checklist.id)}`} title={plainText(checklist.title)} cover={cover!(checklist)}
+    href={`/admin/checklists?checklistId=${encodeURIComponent(checklist.id)}`} onOpen={() => onEdit(checklist)} title={plainText(checklist.title)} cover={cover!(checklist)}
     coverNode={checklist.coverUpdatedAt ? <ChecklistCover checklistId={checklist.id} coverUpdatedAt={checklist.coverUpdatedAt} title={checklist.title} ratio="auto" /> : undefined}
     status={statusLabels[checklist.status]} text={t('admin.checklists.col.items', 'Items') + ': ' + checklist.items.length}
     left={creatorName(checklist)} right={formatDate(checklist.createdAt, undefined, { dateStyle: 'medium' })}

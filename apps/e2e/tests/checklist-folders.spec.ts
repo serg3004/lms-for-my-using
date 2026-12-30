@@ -125,10 +125,10 @@ test.describe('Checklist library: one list of folders and checklists (PR 408)', 
     await expect(page.getByText('Без папки')).toBeVisible();
 
     // The search covers the whole library and adds the folder path.
-    await page.getByPlaceholder('Найти чек-лист').fill('смены');
+    await page.getByPlaceholder('Поиск').fill('смены');
     await expect(page.getByRole('row', { name: /Открытие смены/ })).toContainText('Магазин / Касса');
     await expect(page.getByText('Без папки')).toHaveCount(0);
-    await page.getByPlaceholder('Найти чек-лист').fill('');
+    await page.getByPlaceholder('Поиск').fill('');
 
     // Rename a folder from its row menu.
     await page.getByRole('row', { name: /Склад/ }).getByRole('button', { name: /Действия с папкой: Склад/ }).click();

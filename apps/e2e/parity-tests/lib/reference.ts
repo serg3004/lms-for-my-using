@@ -49,13 +49,30 @@ export function snapshotOf(screen: RefScreen, size: number, mode: Mode): string 
 export const layoutSize = (size: number) => (size === 390 ? '360' : String(size));
 
 /**
+ * The studio follows the table of rights of the reference (`PERMISSIONS.md`, `studio.use`: administrator, instructor), not the role list of its
+ * pictures (owner decision 2026-12-30). The mentor keeps checklists and checks. The manager keeps the pages they already open (nothing is taken
+ * away), and their menu keeps its own addresses of the studio (`/manager/…`).
+ */
+const CONTENT_STUDIO = { page: ['admin', 'manager', 'instructor'], menu: ['admin', 'instructor'] } as const;
+const CHECK_STUDIO = { page: ['admin', 'manager', 'instructor', 'mentor'], menu: ['admin', 'instructor', 'mentor'] } as const;
+const STUDIO_ROLES: Record<string, { page: readonly Role[]; menu: readonly Role[] }> = {
+  'st-longread': CONTENT_STUDIO,
+  'st-test': CONTENT_STUDIO,
+  'st-checklist': CHECK_STUDIO,
+  live: CHECK_STUDIO,
+};
+
+/**
  * Does the role have the screen in the reference? `roles` of a screen lists the roles that have a picture of it. A screen with no list belongs to the
  * owner of the account (the administrator), a portal screen (only the learner has a picture) is open to everyone because everyone can switch to the portal.
+ * Its menu item is in the menu of the portal only: the reference leaves the portal screens out of the staff menu (`NAVV` of the mockup).
  */
-export function sees(screen: RefScreen, role: Role): boolean {
+export function sees(screen: RefScreen, role: Role, where: 'page' | 'menu' = 'page'): boolean {
+  const studio = STUDIO_ROLES[screen.id];
+  if (studio) return studio[where].includes(role);
   const listed = Object.keys(screen.roles ?? {});
   if (listed.length === 0) return role === 'admin';
-  if (listed.length === 1 && listed[0] === 'learner') return true;
+  if (listed.length === 1 && listed[0] === 'learner') return where === 'page' || role === 'learner';
 
   return listed.includes(role);
 }

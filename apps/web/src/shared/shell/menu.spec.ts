@@ -9,6 +9,13 @@ const SECTION_ORDER = ['Аккаунт', 'Главное', 'Обучение', '
 
 beforeAll(async () => { await i18n.changeLanguage('ru'); });
 
+/** The builders of the administrator a role has in its studio. */
+const studio: Record<'manager' | 'instructor' | 'mentor', string[]> = {
+  manager: [],
+  instructor: ['/admin/longreads', '/admin/checklists', '/admin/assessments', '/admin/checklists/live'],
+  mentor: ['/admin/checklists', '/admin/checklists/live'],
+};
+
 describe('the menu of the common shell', () => {
   it('keeps the section order and names of the reference for the account owner', () => {
     const sections = buildShellSections(i18n.t.bind(i18n), 'admin', { isOwner: true });
@@ -40,8 +47,14 @@ describe('the menu of the common shell', () => {
     const shared = ['/profile', '/admin/whats-new', '/admin', '/admin/bi', '/admin/courses', '/admin/lessons', '/admin/certificates', '/admin/materials', '/admin/material-projects', '/admin/users', '/admin/assignments', '/admin/results', '/admin/reviews', '/admin/employee-card', '/admin/team', '/admin/badge', '/admin/workplaces', '/admin/notifications', '/admin/analytics', '/admin/reports', '/admin/geo-map'];
     for (const area of ['manager', 'instructor', 'mentor'] as const) {
       const items = buildShellSections(i18n.t.bind(i18n), area, { isOwner: false }).flatMap((section) => section.items);
-      expect(items.every((item) => item.href.startsWith(`/${area}`) || shared.includes(item.href))).toBe(true);
+      expect(items.every((item) => item.href.startsWith(`/${area}`) || shared.includes(item.href) || studio[area].includes(item.href))).toBe(true);
     }
+  });
+
+  it('gives the studio as the table of rights does: all of it to an instructor, checklists and checks to a mentor', () => {
+    const hrefs = (area: 'instructor' | 'mentor') => buildShellSections(i18n.t.bind(i18n), area).find((section) => section.id === 'studio')?.items.map((item) => item.href);
+    expect(hrefs('instructor')).toEqual(studio.instructor);
+    expect(hrefs('mentor')).toEqual(studio.mentor);
   });
 
   it('gives a shared page the menu of the person\'s own role', () => {

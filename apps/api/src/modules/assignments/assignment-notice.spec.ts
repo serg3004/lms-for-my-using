@@ -1,7 +1,7 @@
 import { jest } from '@jest/globals';
 
 import type { PrismaService } from '../../database/prisma.service.js';
-import { announceAssignment } from './assignment-notice.js';
+import { announceAssignment, recipientFilter } from './assignment-notice.js';
 
 const assignment = { id: 'a1', organizationId: 'o1', userId: 'u1', groupId: null, departmentId: null, course: { title: 'Охрана труда' } };
 
@@ -45,5 +45,15 @@ describe('the letter about a new course', () => {
     await announceAssignment(prisma({ assignment_new: { ru: { title: 'Новая учёба', body: 'Пройдите «{{courseTitle}}».' } } }), assignment);
 
     expect(sent[0]).toMatchObject({ subject: 'Новая учёба', text: 'Пройдите «Охрана труда».\nhttps://lms.example/learn/assignments/a1' });
+  });
+});
+
+describe('who a department assignment reaches', () => {
+  const toDepartment = { organizationId: 'o1', userId: null, groupId: null, departmentId: 'd1' };
+  const tree = { $queryRaw: () => Promise.resolve([{ id: 'd1' }, { id: 'd2' }]) } as unknown as PrismaService;
+
+  it('is the people of that department only, unless the departments under it were asked for', async () => {
+    await expect(recipientFilter(tree, toDepartment)).resolves.toEqual({ departmentMemberships: { some: { organizationId: 'o1', departmentId: { in: ['d1'] }, effectiveTo: null } } });
+    await expect(recipientFilter(tree, { ...toDepartment, includeDescendants: true })).resolves.toEqual({ departmentMemberships: { some: { organizationId: 'o1', departmentId: { in: ['d1', 'd2'] }, effectiveTo: null } } });
   });
 });

@@ -64,11 +64,12 @@ function DepartmentForm({ department }: { department: OrgDepartment }) {
 
 function OwnPeople({ department }: { department: OrgDepartment }) {
   const { t } = useTranslation();
-  const { index } = useOrg();
+  const { index, openTransfer } = useOrg();
   const own = index.people.filter((person) => person.departmentId === department.id);
   return (
     <>
       <h3 className="og-sec">{t('org.card.people')}</h3>
+      <div className="og-actions"><Button className="lr-btn" onClick={() => openTransfer([], department.id)} type="button" variant="secondary"><LineIcon name="plus" size={16} />{t('org.card.addPeople')}</Button></div>
       {own.length === 0 ? <p className="og-empty">{t('org.card.nobody')}</p> : (
         <ul className="og-people">
           {own.slice(0, OWN_SHOWN).map((person) => (

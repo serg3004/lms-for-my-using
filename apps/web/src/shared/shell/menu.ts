@@ -126,11 +126,18 @@ function managerEntries(t: TFunction): Entry[] {
   ];
 }
 
+/** The builders of the studio a role has: the pages of the administrator, under the same names. */
+function studioEntries(t: TFunction, ids: readonly string[]): Entry[] {
+  return adminEntries(t, false).filter((entry) => ids.includes(entry.id!));
+}
+
+/** The whole studio, as the table of rights of the reference gives it to an instructor (`studio.use`). */
 function instructorEntries(t: TFunction): Entry[] {
   return [
     ...staffEntries(t, 'instructor'),
     { section: 'learning', id: 'myCourses', label: t('instructor.navMyCourses'), href: '/instructor/courses', icon: 'courses' },
-    { section: 'studio', id: 'checklists', label: t('instructor.navChecklists'), href: '/instructor/checklists', icon: 'checklists' },
+    { section: 'people', id: 'checklistReview', label: t('checklistReview.title', 'Checklist review'), href: '/instructor/checklists', icon: 'assessments' },
+    ...studioEntries(t, ['longreads', 'checklists', 'assessments', 'sessions']),
     { section: 'system', id: 'profile', label: t('learner.profileTitle'), href: '/profile', icon: 'profile' },
     { section: 'help', id: 'whatsNew', label: t('admin.nav.whatsNew', "What's new"), href: '/admin/whats-new', icon: 'star' },
   ];
@@ -140,6 +147,8 @@ function mentorEntries(t: TFunction): Entry[] {
   return [
     ...staffEntries(t, 'mentor'),
     { section: 'people', id: 'checklistReview', label: t('checklistReview.title', 'Checklist review'), href: '/mentor', icon: 'assessments', exact: true },
+    // Owner decision 2026-12-30: of the studio a mentor has the checklists and the checks.
+    ...studioEntries(t, ['checklists', 'sessions']),
     { section: 'system', id: 'profile', label: t('learner.profileTitle'), href: '/profile', icon: 'profile' },
     { section: 'help', id: 'whatsNew', label: t('admin.nav.whatsNew', "What's new"), href: '/admin/whats-new', icon: 'star' },
   ];

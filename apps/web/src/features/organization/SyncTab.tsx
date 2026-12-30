@@ -47,6 +47,7 @@ function SyncCard() {
     <section className="hd-card">
       <header className="og-head"><div><h2>{t('org.sync.title')}</h2></div></header>
       <div className="og-body">
+        <p className="rp-note">{t('org.sync.note')}</p>
         <label className="og-field">{t('org.sync.source')}
           <select onChange={(event) => save({ source: event.target.value as SyncState['source'] })} value={sync.source}>
             {SOURCES.map((source) => <option key={source} value={source}>{t(`org.sync.sources.${source}`)}</option>)}

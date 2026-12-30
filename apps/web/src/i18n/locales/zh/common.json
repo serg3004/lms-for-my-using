@@ -1981,6 +1981,7 @@
       "searchPlaceholder": "学员或课程",
       "showList": "显示列表",
       "source": {
+        "position": "按职位",
         "self": "自行报名",
         "manual": "手动",
         "rule": "规则",
@@ -2331,6 +2332,9 @@
       "error": "无法对长文执行该操作。"
     },
     "longreadList": {
+      "statusAllPlain": "所有状态",
+      "statusPublishedPlain": "已发布",
+      "statusDraftPlain": "草稿",
       "tabs": {
         "library": "长文",
         "analytics": "分析"

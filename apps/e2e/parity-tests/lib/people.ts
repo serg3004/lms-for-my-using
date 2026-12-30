@@ -5,7 +5,7 @@ export const people: Record<Role, string> = {
   admin: 'aygerim.ahmetova@company.example',
   manager: 'daniyar.serikov@company.example',
   instructor: 'aleksey.petrov@company.example',
-  mentor: 'olga.smirnova@company.example',
+  mentor: 'erlan.zhumabaev@company.example',
   learner: 'timur.abdrahmanov@company.example',
 };
 

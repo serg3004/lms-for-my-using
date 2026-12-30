@@ -17,7 +17,7 @@ for (const role of roles) {
       await openApp(page, '/profile');
       const links = new Set(await page.locator('nav a[href], aside a[href]').evaluateAll((items) => items.map((item) => item.getAttribute('href') ?? '')));
       for (const view of views) {
-        const wanted = sees(view, role);
+        const wanted = sees(view, role, 'menu');
         const route = appRoutes[view.id]!;
         const gaps = wanted && !links.has(route) ? ['в меню нет пункта'] : !wanted && links.has(route) ? ['в меню лишний пункт'] : [];
         settle(`menu/${view.id}/${role}`, { gaps });

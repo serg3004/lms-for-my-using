@@ -26,6 +26,12 @@ describe('PasswordResetPage', () => {
     expect(html).not.toContain('id="reset-email"');
   });
 
+  it('keeps the organization of the invitation link for the sign-in page', () => {
+    const html = renderToStaticMarkup(<MemoryRouter initialEntries={[`/invitation?token=${'x'.repeat(43)}&org=empty-co`]}><PasswordResetPage mode="invitation" /></MemoryRouter>);
+
+    expect(html).toContain('href="/login?org=empty-co"');
+  });
+
   it('provides every reset state in all supported locales', () => {
     for (const locale of ['ru', 'en', 'kk', 'zh'] as const) {
       expect(passwordResetResources[locale].sent).toBeTruthy();

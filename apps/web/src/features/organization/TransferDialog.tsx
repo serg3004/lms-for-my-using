@@ -11,12 +11,13 @@ import { useOrg } from './orgContext.js';
 const SHOWN = 50;
 
 /** The people who can be moved, with a search and marks. */
-function PeoplePicker({ chosen, onToggle }: { chosen: ReadonlySet<string>; onToggle: (id: string) => void }) {
+function PeoplePicker({ chosen, onToggle, into }: { chosen: ReadonlySet<string>; onToggle: (id: string) => void; /** The department people are being added to: its own people are not offered. */ into?: string }) {
   const { t } = useTranslation();
   const { index } = useOrg();
   const [query, setQuery] = useState('');
   const wanted = query.trim().toLowerCase();
-  const found = index.people.filter((person) => person.status === 'active' && (!wanted || personName(person).toLowerCase().includes(wanted))).slice(0, SHOWN);
+  // An invited person who has not signed in yet can be placed too.
+  const found = index.people.filter((person) => (person.status === 'active' || person.status === 'invited') && (!into || person.departmentId !== into) && (!wanted || personName(person).toLowerCase().includes(wanted))).slice(0, SHOWN);
 
   return (
     <>
@@ -36,11 +37,11 @@ function PeoplePicker({ chosen, onToggle }: { chosen: ReadonlySet<string>; onTog
   );
 }
 
-/** «Перенос сотрудников»: where to, why and whom. */
-export function TransferDialog({ preselected, onClose }: { preselected: string[]; onClose: () => void }) {
+/** «Перенос сотрудников»: where to, why and whom. With `into` it is «Добавить сотрудников» of that department. */
+export function TransferDialog({ preselected, into, onClose }: { preselected: string[]; into?: string; onClose: () => void }) {
   const { t } = useTranslation();
   const { index, selectedId, act } = useOrg();
-  const [target, setTarget] = useState(() => departmentOptions(index).find((option) => option.id !== selectedId)?.id ?? selectedId ?? '');
+  const [target, setTarget] = useState(() => into ?? departmentOptions(index).find((option) => option.id !== selectedId)?.id ?? selectedId ?? '');
   const [note, setNote] = useState('');
   const [chosen, setChosen] = useState<Set<string>>(new Set(preselected));
   const [problem, setProblem] = useState<string | null>(null);
@@ -64,11 +65,11 @@ export function TransferDialog({ preselected, onClose }: { preselected: string[]
     <WindowFrame
       footer={<>
         <Button onClick={onClose} type="button" variant="secondary">{t('common.cancel', 'Cancel')}</Button>
-        <Button form="org-transfer" type="submit">{t('org.transfer.move')}</Button>
+        <Button form="org-transfer" type="submit">{t(into ? 'org.transfer.add' : 'org.transfer.move')}</Button>
       </>}
       onClose={onClose}
       open
-      title={t('org.transfer.title')}
+      title={t(into ? 'org.transfer.addTitle' : 'org.transfer.title')}
       wide
     >
       <form className="og-body og-flow" id="org-transfer" onSubmit={(event) => { void move(event); }} style={{ padding: 0 }}>
@@ -81,7 +82,7 @@ export function TransferDialog({ preselected, onClose }: { preselected: string[]
           </label>
           <label className="og-field og-lbl">{t('org.transfer.reason')}<input maxLength={300} onChange={(event) => setNote(event.target.value)} placeholder={t('org.transfer.reasonPlaceholder')} value={note} /></label>
         </div>
-        <PeoplePicker chosen={chosen} onToggle={toggle} />
+        <PeoplePicker chosen={chosen} into={into} onToggle={toggle} />
         <p className="og-msg">{t('org.transfer.chosen')} <b>{chosen.size}</b></p>
         {problem ? <p className="rp-note rp-note--error" role="alert">{problem}</p> : null}
       </form>

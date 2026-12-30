@@ -40,6 +40,31 @@ describe('ManagerService getTeamSummary', () => {
     });
   });
 
+  it('lists a person who was invited and has not signed in yet, and does not put a head into their own team', async () => {
+    const userWhere: unknown[] = [];
+    const prisma = {
+      user: {
+        findMany: async (args: { where: unknown }) => {
+          userWhere.push(args.where);
+          return [{ id: memberAId, firstName: 'Alex', lastName: 'A', email: 'a@demo.com', status: 'invited', memberships: [{ role: 'learner' }] }];
+        },
+      },
+      progress: { findMany: async () => [] },
+      assessmentAttempt: { findMany: async () => [] },
+      assignment: { findMany: async () => [{ id: 'own', userId: managerId, groupId: null, departmentId: 'dep', status: 'assigned', dueAt: daysFromNow(-1), course: { title: 'Own course' }, group: null }] },
+      lesson: { groupBy: async () => [] },
+      departmentManager: { findMany: async () => [] },
+      departmentTeamMember: { findMany: async () => [] },
+      $queryRaw: async () => [],
+    } as unknown as PrismaService;
+
+    const summary = await new ManagerService(prisma).getTeamSummary({ id: managerId, organizationId, roles: ['manager'] });
+
+    expect(summary.members).toEqual([expect.objectContaining({ userId: memberAId, learner: true, invited: true })]);
+    expect(userWhere[0]).toMatchObject({ NOT: { id: managerId } });
+    expect(summary.overdueCount).toBe(0);
+  });
+
   it('aggregates per-member completion, risk status, overdue and due-this-week counts', async () => {
     let assignmentWhere: unknown;
     const prisma = {
@@ -103,6 +128,7 @@ describe('ManagerService getTeamSummary', () => {
       lastName: 'A',
       email: 'a@demo.com',
       learner: false,
+      invited: false,
       activeCoursesCount: 1,
       overdueCount: 1,
       completionPercent: 100,
@@ -114,6 +140,7 @@ describe('ManagerService getTeamSummary', () => {
       lastName: 'B',
       email: 'b@demo.com',
       learner: false,
+      invited: false,
       activeCoursesCount: 1,
       overdueCount: 0,
       completionPercent: 25,

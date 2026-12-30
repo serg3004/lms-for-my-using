@@ -2,7 +2,7 @@ import { createHash, scryptSync } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 import { seedChecksAndReports } from './mockup-demo-checks.mjs';
-import { adminNotifications, escalationRules, joinDates, progressRows, workRows } from './mockup-demo-learning.mjs';
+import { adminNotifications, portalNotifications, escalationRules, joinDates, progressRows, workRows } from './mockup-demo-learning.mjs';
 import { seedOrganization } from './mockup-demo-org.mjs';
 import { seedStudio } from './mockup-demo-studio.mjs';
 
@@ -276,7 +276,7 @@ export async function seedMockupDemo(prisma) {
   // «Проверка работ»: the queue and the reviewed works of the reference
   await prisma.workSubmission.createMany({ data: workRows(data, demoId, org, admin), skipDuplicates: true });
   await prisma.progress.createMany({ data: progressRows(data, demoId, org), skipDuplicates: true });
-  await prisma.notification.createMany({ data: adminNotifications(data, demoId, org, admin), skipDuplicates: true });
+  await prisma.notification.createMany({ data: [...adminNotifications(data, demoId, org, admin), ...portalNotifications(data, demoId, org)], skipDuplicates: true });
   await prisma.escalationRule.createMany({ data: escalationRules(data, demoId, org, admin), skipDuplicates: true });
   // Stage 28.10: the helper as the reference shows it, agreed and switched on; no provider is connected by the demo.
   await prisma.organizationAiSettings.createMany({
@@ -286,7 +286,14 @@ export async function seedMockupDemo(prisma) {
     skipDuplicates: true,
   });
 
-  // Tests: one single-choice question each, then attempts
+  // Tests: one single-choice question each (a true statement, «Верно» / «Неверно»), then attempts
+  const questionTexts = {
+    t1: 'О нарушении правил нужно сообщить руководителю в тот же день.',
+    t2: 'Аварийные выходы и проходы к ним всегда должны быть свободны.',
+    t3: 'Возврат товара оформляется только по чеку или записи о покупке.',
+    t4: 'Возражение клиента сначала выслушивают до конца, а потом отвечают на него.',
+    t5: 'Тяжёлые коробки ставят на нижние полки стеллажа.',
+  };
   await prisma.assessment.createMany({
     data: data.tests.map((t) => ({
       id: demoId('assessment', t.id),
@@ -308,6 +315,7 @@ export async function seedMockupDemo(prisma) {
       assessmentId: demoId('assessment', t.id),
       type: 'single_choice',
       title: t.title,
+      text: questionTexts[t.id],
       order: 1,
       points: 100,
     })),

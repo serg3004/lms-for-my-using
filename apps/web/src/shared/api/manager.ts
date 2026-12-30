@@ -1,8 +1,8 @@
 import { apiRequest } from '../apiClient.js';
 
 export type ManagerTeamMember = {
-  /** An active account that only studies: «Моя команда» of the administrator lists these. */
-  learner?: boolean;
+  /** Only studies (active or invited): «Моя команда» of the administrator lists these; `invited` has not signed in yet. */
+  learner?: boolean; invited?: boolean;
   userId: string;
   firstName: string;
   lastName: string | null;

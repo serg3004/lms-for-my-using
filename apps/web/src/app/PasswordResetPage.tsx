@@ -21,7 +21,7 @@ export function PasswordResetPage({ mode = 'reset' }: { mode?: 'reset' | 'invita
   const token = searchParams.get('token')?.trim() ?? '';
   const invitation = mode === 'invitation';
   const [view, setView] = useState<View>(token.length >= 32 ? 'confirm' : token || invitation ? 'invalid' : 'request');
-  const [organizationId, setOrganizationId] = useState('');
+  const { organizationId, setOrganizationId, signIn } = useLinkedOrganization(searchParams.get('org'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [passwordConfirmation, setPasswordConfirmation] = useState('');
@@ -98,7 +98,7 @@ export function PasswordResetPage({ mode = 'reset' }: { mode?: 'reset' | 'invita
             <div className="password-reset-status__icon" aria-hidden="true">{view === 'success' ? '✓' : view === 'sent' ? '✉' : '!'}</div>
             <header className="login-header"><h2>{t(invitation && view !== 'sent' ? `passwordReset.invitation.${statusTitle}` : `passwordReset.${statusTitle}`)}</h2><p>{t(invitation && view !== 'sent' ? `passwordReset.invitation.${statusCopy}` : `passwordReset.${statusCopy}`)}</p></header>
             {view === 'invalid' && !invitation ? <Link className="login-form__submit password-reset-link" to="/password-reset">{t('passwordReset.retry')}</Link> : null}
-            <Link className="password-reset-secondary" to="/login">{t('passwordReset.backToLogin')}</Link>
+            <Link className="password-reset-secondary" to={signIn}>{t('passwordReset.backToLogin')}</Link>
           </div> : <>
             <header className="login-header"><h2>{t(view === 'confirm' ? (invitation ? 'passwordReset.invitation.confirmTitle' : 'passwordReset.confirmTitle') : 'passwordReset.requestTitle')}</h2><p>{t(view === 'confirm' ? (invitation ? 'passwordReset.invitation.confirmSubtitle' : 'passwordReset.confirmSubtitle') : 'passwordReset.requestSubtitle')}</p></header>
             <form className="login-form" onSubmit={view === 'confirm' ? submitPassword : submitRequest}>
@@ -112,13 +112,20 @@ export function PasswordResetPage({ mode = 'reset' }: { mode?: 'reset' | 'invita
               {passwordProblems.length ? <ul className="login-form__error" role="alert">{passwordProblems.map((problem) => <li key={problem}>{problem}</li>)}</ul> : null}
               {errorMessage ? <p className="login-form__error" role="alert">{t(errorMessage)}</p> : null}
               <button className="login-form__submit" disabled={isSubmitting} type="submit">{t(view === 'confirm' ? (isSubmitting ? 'passwordReset.submitting' : 'passwordReset.submit') : (isSubmitting ? 'passwordReset.requesting' : 'passwordReset.request'))}</button>
-              <Link className="password-reset-secondary" to="/login">{t('passwordReset.backToLogin')}</Link>
+              <Link className="password-reset-secondary" to={signIn}>{t('passwordReset.backToLogin')}</Link>
             </form>
           </>}
         </div>
       </section>
     </main>
   </>;
+}
+
+/** The organization of the link, or the one typed, so the sign-in page after it opens filled in. */
+function useLinkedOrganization(linked: string | null) {
+  const [organizationId, setOrganizationId] = useState(linked?.trim() ?? '');
+  const name = linked?.trim() || organizationId.trim();
+  return { organizationId, setOrganizationId, signIn: name ? `/login?org=${encodeURIComponent(name)}` : '/login' };
 }
 
 function ResetField({ id, label, error, children }: { id: string; label: string; error?: string; children: ReactElement<{ 'aria-describedby'?: string; 'aria-invalid'?: boolean; required?: boolean }> }) {

@@ -14,7 +14,7 @@ export function useOrgScreen(index: OrgIndex | null, refresh: () => Promise<unkn
   const toast = useToast();
   const [selected, setSelected] = useState<string | null>(null);
   const [newParent, setNewParent] = useState<{ parentId: string | null } | null>(null);
-  const [transfer, setTransfer] = useState<string[] | null>(null);
+  const [transfer, setTransfer] = useState<{ userIds: string[]; into?: string } | null>(null);
   const [revision, setRevision] = useState(0);
   const selectedId = selected && index?.byId.has(selected) ? selected : index?.children(null)[0]?.id ?? null;
 
@@ -38,7 +38,7 @@ export function useOrgScreen(index: OrgIndex | null, refresh: () => Promise<unkn
     selectedId,
     select: setSelected,
     openNewDepartment: (parentId) => setNewParent({ parentId }),
-    openTransfer: (userIds) => setTransfer(userIds ?? []),
+    openTransfer: (userIds, into) => setTransfer({ userIds: userIds ?? [], into }),
     act,
   } : null;
 

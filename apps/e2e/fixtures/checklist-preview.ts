@@ -1,5 +1,6 @@
 import { expect, type Page, type Route } from '@playwright/test';
 import type { ChecklistSummary } from '../../web/src/shared/api/types.js';
+import { showChecklistsAsTable } from './table-view.js';
 
 // Synthetic 5S sheet: matches the reference's structure, contains no owner's personal data.
 export function previewSheet(): ChecklistSummary {
@@ -63,6 +64,7 @@ export async function openPreviewBuilder(page: Page, sheet = previewSheet(), loc
     if (path === '/checklist-scales') return route.fulfill({ json: [] });
     return route.fulfill({ json: { items: [], total: 0, page: 1, pageSize: 20 } });
   });
+  await showChecklistsAsTable(page);
   await page.goto('/admin/checklists');
   if (page.viewportSize()!.width <= 860) await page.getByRole('button', { name: new RegExp(`${plainText(sheet.title)}$`) }).click();
   // The builder link is shared across locales; use its translated name from the actual locale.

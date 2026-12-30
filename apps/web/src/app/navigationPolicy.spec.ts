@@ -33,6 +33,17 @@ describe('navigationPolicy', () => {
     expect(canAccessPath('/admin/groups', { roles: ['manager'] })).toBe(true);
   });
 
+  it('28.14: opens the whole studio to an instructor and the checklists and checks to a mentor', () => {
+    for (const page of ['/admin/longreads', '/admin/longreads/l1', '/admin/assessments', '/admin/assessments/new', '/admin/checklists', '/admin/checklists/live']) {
+      expect(canAccessPath(page, { roles: ['instructor'] })).toBe(true);
+      expect(canAccessPath(page, { roles: ['learner'] })).toBe(false);
+    }
+    expect(canAccessPath('/admin/checklists', { roles: ['mentor'] })).toBe(true);
+    expect(canAccessPath('/admin/checklists/live', { roles: ['mentor'] })).toBe(true);
+    expect(canAccessPath('/admin/longreads', { roles: ['mentor'] })).toBe(false);
+    expect(canAccessPath('/admin/assessments', { roles: ['mentor'] })).toBe(false);
+  });
+
   it('limits manager and instructor workspaces to their matching roles', () => {
     expect(canAccessPath('/manager/team', { roles: ['manager'] })).toBe(true);
     expect(canAccessPath('/managerial', { roles: ['learner'] })).toBe(true);

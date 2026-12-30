@@ -53,18 +53,20 @@ export class AdminNoticesScheduler extends WorkerLoop {
       where: { status: { not: 'cancelled' }, deletedAt: null, dueAt: { gt: new Date(now.getTime() - ADMIN_NEWS_MS), lte: now }, course: { deletedAt: null, status: 'published' } },
       orderBy: [{ dueAt: 'asc' }, { id: 'asc' }],
       take: BATCH,
-      select: { id: true, organizationId: true, courseId: true, userId: true, groupId: true, departmentId: true },
+      select: { id: true, organizationId: true, courseId: true, userId: true, groupId: true, departmentId: true, includeDescendants: true },
     });
     const departments = new Map<string, { organizationId: string; name: string }>();
     for (const assignment of passed) {
+      const recipients = await recipientFilter(this.prisma, assignment);
+      // A department assignment counts only the departments it reaches, not other places the person also belongs to.
+      const reached = 'departmentMemberships' in recipients ? recipients.departmentMemberships!.some : { organizationId: assignment.organizationId, effectiveTo: null };
       const late = await this.prisma.departmentMembership.findMany({
         where: {
-          organizationId: assignment.organizationId, effectiveTo: null,
+          ...reached,
           user: {
-            deletedAt: null, status: 'active', ...recipientFilter(assignment),
+            deletedAt: null, status: 'active', ...recipients,
             progress: { none: { organizationId: assignment.organizationId, courseId: assignment.courseId, lessonId: null, deletedAt: null, status: 'completed' } },
           },
-          ...(assignment.departmentId ? { departmentId: assignment.departmentId } : {}),
         },
         select: { departmentId: true, department: { select: { name: true } } },
         distinct: ['departmentId'],

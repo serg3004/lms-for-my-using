@@ -2,10 +2,9 @@
 
 ## MVP boundaries
 
-The instructor workspace is a separate, authenticated frontend area. It is not
-an alternative admin interface: an instructor-only account cannot open
-`/admin/*`, and admin or manager roles do not implicitly grant access to
-`/instructor/*`.
+The instructor workspace is a separate, authenticated frontend area. Admin and
+manager roles do not implicitly grant access to `/instructor/*`. An instructor
+also opens selected `/admin/*` pages (see Access rules).
 
 Instructor course ownership is enforced by the API rather than by a client-side
 query parameter. For an instructor-only actor, course list queries are filtered
@@ -34,8 +33,11 @@ navigation section.
 
 - All `/instructor/*` routes require an authenticated user with the
   `instructor` role.
-- `/admin/*` accepts `admin` and `manager`; the `instructor` role alone is
-  explicitly rejected.
+- `/admin/*` is open to `admin` and `manager` (some pages to `admin` only). The
+  `instructor` role alone opens the shared staff pages and works in courses,
+  lessons, materials and the studio (longreads, tests, checklists and check
+  sessions). The `mentor` role alone opens the shared staff pages, the
+  checklists and the check sessions, not longreads and tests.
 - Course creation atomically creates the course and restores/creates the
   instructor ownership record for the instructor who created it.
 - Instructor-only course list, detail, mutation, and course-resource access is

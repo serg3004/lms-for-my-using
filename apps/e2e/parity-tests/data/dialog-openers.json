@@ -211,12 +211,13 @@
   ]
  },
  "lren": {
-  "view": "st-longread",
-  "steps": [
-   "Создать",
-   "Лонгрид"
-  ]
- },
+    "view": "st-longread",
+    "steps": [
+      "Онбординг",
+      "Действия с лонгридом",
+      "Переименовать"
+    ]
+  },
  "material": {
   "view": "materials",
   "steps": [

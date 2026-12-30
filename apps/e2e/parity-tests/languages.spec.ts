@@ -14,7 +14,7 @@ const withoutData = (line: string) => dataPhrases.reduce((text, phrase) => text.
 // Chinese is written without spaces, so a name next to it would stick to it: Han characters are taken out before the words are split.
 const own = (line: string) => words(withoutData(line).replace(/\p{Script=Han}/gu, ' ')).filter((word) => hasCyrillic(word) && !allowedWords.has(word));
 /** Words that are the same in Russian and Kazakh interface text. */
-const kazakhLoanwords = new Set(['сертификат', 'дашборд', 'аккаунт', 'аналитика', 'студия', 'профиль', 'лонгрид', 'материал', 'прогресс', 'экспорт', 'модель', 'режим', 'антивирус', 'мин', 'команда', 'телефон', 'файл', 'мб']);
+const kazakhLoanwords = new Set(['сертификат', 'дашборд', 'аккаунт', 'аналитика', 'студия', 'профиль', 'лонгрид', 'материал', 'прогресс', 'экспорт', 'модель', 'режим', 'антивирус', 'мин', 'команда', 'телефон', 'файл', 'мб', 'код']);
 const textLines = (text: string) => [...new Set(text.split('\n').map((line) => line.trim().replace(/\s+/g, ' ')).filter((line) => line.length > 1))];
 
 /** The lines of text of a screen in a language; null when the page does not exist. The language is the one in the person's profile, so the answer of "who am I" is changed. */

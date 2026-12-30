@@ -63,6 +63,7 @@ test('PR 506: when the session ends by itself, the screen returns to the badge s
 
   // The work was handed in (or the badge was reported lost): the next call is refused and cannot be renewed.
   state.sessionEnded = true;
-  await page.getByRole('link', { name: 'Мои курсы' }).first().click();
+  // A background request can be refused first and leave for the badge screen on its own, taking the link away mid-click.
+  await page.getByRole('link', { name: 'Мои курсы' }).first().click({ timeout: 5_000 }).catch(() => undefined);
   await expect(page).toHaveURL(/\/badge$/);
 });
