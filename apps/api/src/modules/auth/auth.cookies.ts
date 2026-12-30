@@ -21,6 +21,7 @@ export type AuthHeaders = {
   cookie?: HeaderValue;
   [csrfHeaderName]?: HeaderValue;
   'x-view-as'?: HeaderValue;
+  'x-lms-portal'?: HeaderValue;
 };
 
 export type AuthCookieResponse = {

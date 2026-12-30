@@ -15,7 +15,7 @@ const instructorSummarySelect = {
   email: true,
 } as const;
 
-const courseSelect = {
+export const courseSelect = {
   id: true,
   organizationId: true,
   title: true,

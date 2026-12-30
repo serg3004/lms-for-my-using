@@ -1,60 +1,16 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatDate } from '../shared/formatDate.js';
 import { listAssignments } from '../shared/api/assignments.js';
-import type { AssignmentSummary } from '../shared/api/types.js';
 import { renderLoadGate } from '../shared/listPage.js';
 import { Pagination } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { useUrlPage, useUrlState } from '../shared/urlState.js';
-
-type ExtendedAssignment = AssignmentSummary & {
-  courseTitle?: string | null;
-  course?: { title?: string | null } | null;
-  userName?: string | null;
-  groupName?: string | null;
-};
+import { dueTime, formatDueDate, getCourseTitle, getEffectiveStatus, isDueThisWeek, isOverdue, STATUS_BADGE, TYPE_BADGE, type ExtendedAssignment } from './learnerAssignments.js';
 
 type AssignmentsData = { assignments: ExtendedAssignment[]; total: number; pageSize: number };
 
 type StatusFilter = 'all' | 'assigned' | 'completed' | 'overdue';
 type TypeFilter = 'all' | 'course';
-
-function getCourseTitle(a: ExtendedAssignment) {
-  return a.courseTitle ?? a.course?.title ?? null;
-}
-
-function isOverdue(dueAt: string | null) {
-  return dueAt !== null && new Date(dueAt) < new Date();
-}
-
-function isDueThisWeek(dueAt: string | null) {
-  if (!dueAt) return false;
-  const due = new Date(dueAt);
-  const now = new Date();
-  const weekAhead = new Date(now);
-  weekAhead.setDate(now.getDate() + 7);
-  return due >= now && due <= weekAhead;
-}
-
-function formatDueDate(dueAt: string | null) {
-  if (!dueAt) return null;
-  return formatDate(dueAt, undefined, { day: 'numeric', month: 'long', year: 'numeric' });
-}
-
-function getEffectiveStatus(a: ExtendedAssignment): 'overdue' | 'completed' | 'assigned' {
-  if (a.status === 'completed') return 'completed';
-  if (isOverdue(a.dueAt)) return 'overdue';
-  return 'assigned';
-}
-
-const STATUS_BADGE = {
-  overdue:   { labelKey: 'assignments.statusBadgeUrgent',  bg: '#fef2f2', color: 'var(--color-danger)' },
-  assigned:  { labelKey: 'assignments.statusBadgeActive',  bg: 'var(--color-accent-soft)', color: 'var(--color-primary)' },
-  completed: { labelKey: 'assignments.statusBadgeDone',    bg: '#e9f8f2', color: '#0f9f6e' },
-} as const;
-
-const TYPE_BADGE = { labelKey: 'assignments.typeBadgeCourse', bg: 'var(--color-accent-soft)', color: 'var(--color-primary)' } as const;
 
 function Badge({ bg, color, label }: { bg: string; color: string; label: string }) {
   return (
@@ -98,12 +54,24 @@ function ProgressBar({ pct, success, label }: { pct: number; success?: boolean; 
   );
 }
 
+function Summary({ assignments }: { assignments: ExtendedAssignment[] }) {
+  const { t } = useTranslation();
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: '16px', marginBottom: '22px' }}>
+      <SummaryCard value={assignments.filter((a) => a.status !== 'completed').length} label={t('assignments.statsActive')} />
+      <SummaryCard value={assignments.filter((a) => isDueThisWeek(a.dueAt)).length} label={t('assignments.statsDueWeek')} />
+      <SummaryCard value={assignments.filter((a) => isOverdue(a.dueAt) && a.status !== 'completed').length} label={t('assignments.statsOverdue')} />
+      <SummaryCard value={assignments.filter((a) => a.status === 'completed').length} label={t('assignments.statsCompleted')} />
+    </div>
+  );
+}
+
 export function LearnerAssignmentsPage() {
   const { t } = useTranslation();
   const [page, setPage] = useUrlPage();
   const { state: loadState } = useAsyncData<AssignmentsData>(
     async () => {
-      const result = await listAssignments({ page, pageSize: 20 });
+      const result = await listAssignments({ page, pageSize: 100 });
       return { assignments: result.items as ExtendedAssignment[], total: result.total, pageSize: result.pageSize };
     },
     [page, t],
@@ -112,6 +80,7 @@ export function LearnerAssignmentsPage() {
   const [search, setSearch] = useUrlState('q', '');
   const [statusFilter, setStatusFilter] = useUrlState<StatusFilter>('status', 'all');
   const [typeFilter, setTypeFilter] = useUrlState<TypeFilter>('type', 'all');
+  const [sort, setSort] = useUrlState<'' | 'due'>('sort', '');
 
   const filtered = useMemo(() => {
     const all = loadState.status === 'loaded' ? loadState.data.assignments : [];
@@ -123,8 +92,8 @@ export function LearnerAssignmentsPage() {
       const matchesStatus = statusFilter === 'all' || effective === statusFilter;
       const matchesType = typeFilter === 'all' || typeFilter === 'course';
       return matchesSearch && matchesStatus && matchesType;
-    });
-  }, [loadState, search, statusFilter, typeFilter]);
+    }).sort((a, b) => (sort === 'due' ? dueTime(a) - dueTime(b) : 0));
+  }, [loadState, search, statusFilter, typeFilter, sort]);
 
   if (loadState.status !== 'loaded') {
     return renderLoadGate(loadState, t, {
@@ -134,11 +103,6 @@ export function LearnerAssignmentsPage() {
   }
 
   const { assignments, total, pageSize } = loadState.data;
-
-  const activeCount = assignments.filter((a) => a.status !== 'completed').length;
-  const dueThisWeek = assignments.filter((a) => isDueThisWeek(a.dueAt)).length;
-  const overdueCount = assignments.filter((a) => isOverdue(a.dueAt) && a.status !== 'completed').length;
-  const completedCount = assignments.filter((a) => a.status === 'completed').length;
 
   return (
     <>
@@ -157,13 +121,7 @@ export function LearnerAssignmentsPage() {
         </div>
       </div>
 
-      {/* Summary cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: '16px', marginBottom: '22px' }}>
-        <SummaryCard value={activeCount} label={t('assignments.statsActive')} />
-        <SummaryCard value={dueThisWeek} label={t('assignments.statsDueWeek')} />
-        <SummaryCard value={overdueCount} label={t('assignments.statsOverdue')} />
-        <SummaryCard value={completedCount} label={t('assignments.statsCompleted')} />
-      </div>
+      <Summary assignments={assignments} />
 
       {/* Toolbar */}
       <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap' }}>
@@ -198,8 +156,9 @@ export function LearnerAssignmentsPage() {
         <div style={{ flex: 1 }} />
         <button
           type="button"
-          style={{ height: '42px', border: '1px solid var(--color-border)', background: 'var(--color-surface)', borderRadius: '12px', padding: '0 13px', fontSize: '14px', cursor: 'pointer', color: 'var(--color-text)' }}
-          onClick={() => { /* sort by due date */ }}
+          aria-pressed={sort === 'due'}
+          style={{ height: '44px', border: `1px solid var(${sort === 'due' ? '--color-primary' : '--color-border'})`, background: sort === 'due' ? 'var(--color-accent-soft)' : 'var(--color-surface)', borderRadius: '12px', padding: '0 13px', fontSize: '14px', cursor: 'pointer', color: 'var(--color-text)' }}
+          onClick={() => setSort(sort === 'due' ? '' : 'due')}
         >
           {t('assignments.sortNearest', 'Сначала ближайшие')}
         </button>

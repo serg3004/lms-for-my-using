@@ -27,6 +27,7 @@ import { CourseMaterialsController } from '../modules/course-materials/course-ma
 import { CourseCoverController } from '../modules/courses/course-cover.controller.js';
 import { WorkSubmissionsController } from '../modules/work-submissions/work-submissions.controller.js';
 import { CoursesController } from '../modules/courses/courses.controller.js';
+import { MyCoursesController } from '../modules/courses/my-courses.controller.js';
 import { CustomRolesController } from '../modules/custom-roles/custom-roles.controller.js';
 import { RoleRightsController } from '../modules/custom-roles/role-rights.controller.js';
 import { MePermissionsController } from '../modules/custom-roles/me-permissions.controller.js';
@@ -56,6 +57,7 @@ import { LongreadOverviewController } from '../modules/longreads/longread-overvi
 import { LongreadsController } from '../modules/longreads/longreads.controller.js';
 import { ManagerController } from '../modules/manager/manager.controller.js';
 import { MaterialMalwareScanController } from '../modules/course-materials/material-malware-scan.controller.js';
+import { OpenMaterialsController } from '../modules/course-materials/open-materials.controller.js';
 import { MembershipsController } from '../modules/memberships/memberships.controller.js';
 import { AccountsController } from '../modules/accounts/accounts.controller.js';
 import { UndoController } from '../modules/undo/undo.controller.js';
@@ -116,9 +118,11 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'checklists/checklists.controller.ts', Controller: ChecklistsController },
   { file: 'course-materials/course-materials.controller.ts', Controller: CourseMaterialsController },
   { file: 'course-materials/material-malware-scan.controller.ts', Controller: MaterialMalwareScanController },
+  { file: 'course-materials/open-materials.controller.ts', Controller: OpenMaterialsController },
   { file: 'courses/course-cover.controller.ts', Controller: CourseCoverController },
   { file: 'work-submissions/work-submissions.controller.ts', Controller: WorkSubmissionsController },
   { file: 'courses/courses.controller.ts', Controller: CoursesController },
+  { file: 'courses/my-courses.controller.ts', Controller: MyCoursesController },
   { file: 'custom-roles/custom-roles.controller.ts', Controller: CustomRolesController },
   { file: 'custom-roles/role-rights.controller.ts', Controller: RoleRightsController },
   { file: 'custom-roles/me-permissions.controller.ts', Controller: MePermissionsController },

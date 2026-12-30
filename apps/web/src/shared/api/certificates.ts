@@ -1,4 +1,5 @@
-import { ApiClientError, apiRequest } from '../apiClient.js';
+import { ApiClientError, apiDownloadRequest, apiRequest } from '../apiClient.js';
+import { saveFile } from '../saveFile.js';
 
 import type { CertificateSummary, PaginatedResponse } from './types.js';
 
@@ -13,6 +14,12 @@ export function getCertificatePath(certificateId: string) {
 
 export function getCertificatePdfPath(certificateId: string) {
   return `/api/v1${getCertificatePath(certificateId)}/pdf`;
+}
+
+/** Plan 28.12: the PDF is fetched like any other call, so the portal gets the person's own certificate. */
+export async function downloadCertificatePdf(certificateId: string) {
+  const { blob, filename } = await apiDownloadRequest(`${getCertificatePath(certificateId)}/pdf`);
+  saveFile(blob, filename ?? `certificate-${certificateId}.pdf`);
 }
 
 export type CertificateListParams = { page?: number; pageSize?: number; standing?: 'valid' | 'soon' | 'expired'; q?: string; /** Stage 28.5: the results page asks for the certificates an instructor or a mentor may see. */ view?: 'staff' };

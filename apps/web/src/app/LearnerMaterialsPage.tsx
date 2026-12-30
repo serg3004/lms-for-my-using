@@ -2,9 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { listMyAssessments } from '../shared/api/assessments.js';
-import { listCourses } from '../shared/api/courses.js';
-import { getMaterialDownloadUrl, listCourseMaterials } from '../shared/api/materials.js';
-import type { CourseMaterialSummary } from '../shared/api/types.js';
+import type { PortalMaterial } from '../shared/api/types.js';
 import { AdminPageHeader } from '../shared/adminPage.js';
 import { CARD, GRID, PortalIcon } from '../shared/portalUi.js';
 import { offlineOwner, offlineReaderPath } from '../features/longread-offline/store.js';
@@ -12,24 +10,13 @@ import { LongreadCatalog } from '../features/longread-library/LongreadCatalog.js
 import { listMyLongreads, type LongreadAssignmentSource } from '../shared/api/longreads.js';
 import { Badge, DataTable, PageState, type Column } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
+import { PortalMaterialWindow } from './PortalMaterialWindow.js';
+import { loadPortalMaterials, openMaterial } from './portalMaterials.js';
 import { useUrlState } from '../shared/urlState.js';
 
 type Status = 'notStarted' | 'inProgress' | 'completed' | 'pendingReview';
-type Library = CourseMaterialSummary[];
+type Library = PortalMaterial[];
 type Row = { key: string; kind: 'longread' | 'assessment'; title: string; href: string; dueAt: string | null; status: Status; source?: LongreadAssignmentSource };
-
-/** The materials of the courses the person is on, each once (a library material can sit in several courses). */
-async function loadCourseMaterials(): Promise<Library> {
-  try {
-    const courses = await listCourses({ page: 1, pageSize: 100 });
-    const lists = await Promise.all(courses.items.map((course) => listCourseMaterials(course.id).catch(() => [] as Library)));
-    const seen = new Map<string, CourseMaterialSummary>();
-    for (const material of lists.flat()) if (material.status !== 'archived' && !seen.has(material.id)) seen.set(material.id, material);
-    return [...seen.values()];
-  } catch {
-    return [];
-  }
-}
 
 function sizeLabel(bytes: number | null, language: string): string {
   return `${new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format((bytes ?? 0) / (1024 * 1024))} ${language.startsWith('ru') || language.startsWith('kk') ? 'МБ' : 'MB'}`;
@@ -44,8 +31,9 @@ export function LearnerMaterialsPage() {
   const [catalogOpen, setCatalogOpen] = useState(false);
   const [query, setQuery] = useUrlState('q', '');
   const [openError, setOpenError] = useState(false);
+  const [viewed, setViewed] = useState<PortalMaterial | null>(null);
   const { state, refresh } = useAsyncData<{ rows: Row[]; library: Library }>(async () => {
-    const [longreads, assessments, library] = await Promise.all([listMyLongreads(), listMyAssessments(), loadCourseMaterials()]);
+    const [longreads, assessments, library] = await Promise.all([listMyLongreads(), listMyAssessments(), loadPortalMaterials()]);
     const rows: Row[] = [
       ...longreads.map((item): Row => ({
         key: `longread:${item.longreadId}`, kind: 'longread', title: item.title, href: `/learn/longreads/${encodeURIComponent(item.longreadId)}`, dueAt: item.dueAt, source: item.source ?? 'manual',
@@ -65,19 +53,6 @@ export function LearnerMaterialsPage() {
   const { rows, library } = state.data;
   const needle = query.trim().toLocaleLowerCase();
   const shown = library.filter((material) => !needle || material.title.toLocaleLowerCase().includes(needle));
-  async function openMaterial(material: CourseMaterialSummary) {
-    setOpenError(false);
-    if (material.kind === 'link' && material.fileUrl) { window.open(material.fileUrl, '_blank', 'noopener,noreferrer'); return; }
-    const tab = window.open('', '_blank');
-    if (tab) tab.opener = null;
-    try {
-      const { url } = await getMaterialDownloadUrl(material.id);
-      if (tab) tab.location.href = url; else window.open(url, '_blank', 'noopener');
-    } catch {
-      tab?.close();
-      setOpenError(true);
-    }
-  }
   const now = Date.now();
   const date = (value: string) => new Date(value).toLocaleString(i18n.language);
   const columns: Column<Row>[] = [
@@ -100,13 +75,13 @@ export function LearnerMaterialsPage() {
       type="search"
       value={query}
     />
-    {openError ? <p role="alert" style={{ color: 'var(--color-danger)' }}>{t('portal.materials.openError')}</p> : null}
+    {viewed ? <PortalMaterialWindow failed={openError} material={viewed} onClose={() => setViewed(null)} onOpen={() => { setOpenError(false); void openMaterial(viewed).catch(() => setOpenError(true)); }} /> : null}
     {shown.length === 0 ? <p style={{ color: 'var(--color-text-muted)' }}>{t('portal.materials.empty')}</p> : (
       <div style={{ ...GRID, marginBottom: 26 }}>
         {shown.map((material) => (
           <button
             key={material.id}
-            onClick={() => { void openMaterial(material); }}
+            onClick={() => { setOpenError(false); setViewed(material); }}
             style={{ ...CARD, padding: 14, display: 'grid', gap: 8, textAlign: 'left', cursor: 'pointer', color: 'var(--color-text)', font: 'inherit' }}
             type="button"
           >

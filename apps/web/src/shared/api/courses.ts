@@ -13,6 +13,11 @@ export function listCourses(params?: { page?: number; pageSize?: number; folderI
   return apiRequest<PaginatedResponse<CourseSummary>>(`${coursesPath}${qs}`);
 }
 
+/** Plan 28.12: the person's own courses — assigned or already started. */
+export function listMyCourses() {
+  return apiRequest<PaginatedResponse<CourseSummary>>('/my-courses?page=1&pageSize=100');
+}
+
 export function listCourseSummaries(params?: { page?: number; pageSize?: number }) {
   const qs = params ? `?${new URLSearchParams(Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)]))).toString()}` : '';
   return apiRequest<PaginatedResponse<InstructorCourseSummary>>(`${coursesPath}/summary${qs}`);

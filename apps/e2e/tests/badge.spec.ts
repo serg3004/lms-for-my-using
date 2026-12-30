@@ -23,7 +23,7 @@ test('PR 506: a scanned badge and the PIN open only assigned work, and finishing
 
   // The menu has only assigned work; no profile, no certificates; a large finish button.
   await expect(page.getByText('Вы вошли по бейджу', { exact: false })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Назначения' }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Мои курсы' }).first()).toBeVisible();
   await expect(page.locator('a[href="/profile"]')).toHaveCount(0);
   await expect(page.locator('a[href="/learn/certificates"]')).toHaveCount(0);
   await page.getByRole('button', { name: 'Закончить работу' }).click();
@@ -63,6 +63,6 @@ test('PR 506: when the session ends by itself, the screen returns to the badge s
 
   // The work was handed in (or the badge was reported lost): the next call is refused and cannot be renewed.
   state.sessionEnded = true;
-  await page.getByRole('link', { name: 'Назначения' }).first().click();
+  await page.getByRole('link', { name: 'Мои курсы' }).first().click();
   await expect(page).toHaveURL(/\/badge$/);
 });

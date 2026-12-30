@@ -16,6 +16,7 @@ export const attemptRoutes: Readonly<Record<string, readonly PermissionActionKey
   'AssessmentAttemptsController.getAttemptResult': ['assessment.attempt.result.read'],
   'AssessmentAttemptsController.listAssessmentResults': ['assessment.attempt.read'],
   'AssessmentAttemptsController.listAttempts': ['assessment.attempt.read'],
+  'AssessmentAttemptsController.myAttempts': ['assessment.read'],
   'AssessmentAttemptsController.previewAttempt': ['assessment.author'],
   'AssessmentAttemptsController.reviewQueue': ['assessment.answer.review'],
   'AssessmentAttemptsController.reviewAnswer': ['assessment.answer.review'],

@@ -25,6 +25,7 @@ module.exports = {
     '<rootDir>/src/integration/undo.database.spec.ts',
     '<rootDir>/src/integration/workplaces.database.spec.ts',
     '<rootDir>/src/integration/longread-overview.database.spec.ts',
+    '<rootDir>/src/integration/portal-own-courses.database.spec.ts',
     '<rootDir>/src/integration/api.database-smoke.spec.ts',
     '<rootDir>/src/integration/mockup-demo-seed.database.spec.ts',
     '<rootDir>/src/integration/course-prerequisites.database.spec.ts',

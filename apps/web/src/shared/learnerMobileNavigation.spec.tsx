@@ -5,32 +5,23 @@ import { describe, expect, it } from 'vitest';
 
 import { LearnerPageLayout } from './learnerPageLayout.js';
 
-describe('LearnerPageLayout mobile navigation', () => {
-  it('renders four primary destinations and identifies a nested active route', () => {
-    const html = renderToStaticMarkup(
-      <LearnerPageLayout currentPath="/learn/courses/course-1">
-        <p>Course</p>
-      </LearnerPageLayout>,
-    );
+const bar = (path: string) => {
+  const html = renderToStaticMarkup(<LearnerPageLayout currentPath={path}><p>Page</p></LearnerPageLayout>);
+  const start = html.indexOf('class="admin-bottomnav"');
+  expect(start).toBeGreaterThan(-1);
+  return html.slice(start, html.indexOf('</nav>', start));
+};
 
-    expect(html).toContain('class="learner-mobile-nav"');
-    expect(html).toMatch(/aria-label="(?:Learner navigation|Навигация ученика)"/);
-    expect(html).toContain('href="/learn"');
-    expect(html).toContain('href="/learn/courses"');
-    expect(html).toContain('href="/learn/notifications"');
-    expect(html).toContain('href="/profile"');
-    expect(html.match(/class="learner-mobile-nav__link"/g)).toHaveLength(4);
+describe('LearnerPageLayout mobile navigation', () => {
+  it('shows the bar of the reference: home, courses, tests, certificates and «More», marking a nested page', () => {
+    const html = bar('/learn/courses/course-1');
+
+    expect([...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1])).toEqual(['/learn', '/learn/courses', '/learn/assessments', '/learn/certificates']);
+    expect(html).toContain('<button type="button">');
     expect(html).toMatch(/aria-current="page"[^>]*href="\/learn\/courses"/);
   });
 
   it('does not mark Home active for unrelated learner routes', () => {
-    const html = renderToStaticMarkup(
-      <LearnerPageLayout currentPath="/learn/notifications">
-        <p>Notifications</p>
-      </LearnerPageLayout>,
-    );
-
-    expect(html).toMatch(/aria-current="page"[^>]*href="\/learn\/notifications"/);
-    expect(html).not.toMatch(/aria-current="page"[^>]*href="\/learn"/);
+    expect(bar('/learn/notifications')).not.toContain('aria-current="page"');
   });
 });

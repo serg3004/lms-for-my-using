@@ -421,10 +421,10 @@ describe('learner page smoke rendering', () => {
   });
 
   it('renders certificates happy path without crashing', () => {
-    // useState call order in LearnerCertificatesPage: useAsyncData's internal loadState is call 1
+    // useState call order in LearnerCertificatesPage: the opened certificate window is call 1, useAsyncData's loadState is call 2
     // (the status and year live in the address).
     useStateAtCalls({
-      1: {
+      2: {
         status: 'loaded',
         data: {
           certificates: [
@@ -481,6 +481,7 @@ describe('learner page smoke rendering', () => {
           courseId: 'course-1',
           title: 'Introduction to Safety',
           slug: 'intro-safety',
+          type: 'text',
           description: null,
           order: 1,
           status: 'published',
@@ -493,6 +494,7 @@ describe('learner page smoke rendering', () => {
           courseId: 'course-1',
           title: 'Fire Safety Basics',
           slug: 'fire-safety-basics',
+          type: 'text',
           description: null,
           order: 2,
           status: 'published',
@@ -505,6 +507,7 @@ describe('learner page smoke rendering', () => {
           courseId: 'course-1',
           title: 'Assessment',
           slug: 'assessment',
+          type: 'text',
           description: null,
           order: 3,
           status: 'published',

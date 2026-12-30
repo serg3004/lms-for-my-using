@@ -59,8 +59,12 @@ test('portal: a material of the course opens in a new tab and the search narrows
   await page.getByRole('searchbox').fill('положение');
   await expect(open).toBeVisible();
   await context.route(material.url, (route) => route.fulfill({ body: '<title>policy</title>', contentType: 'text/html' }));
-  const popup = page.waitForEvent('popup');
+  // Plan 28.12: the tile opens a window about the material; it is downloaded or opened from there.
   await open.click();
+  const card = page.getByRole('dialog', { name: material.title });
+  await expect(card.getByText('Материал для изучения.')).toBeVisible();
+  const popup = page.waitForEvent('popup');
+  await card.getByRole('button', { name: 'Открыть' }).click();
   expect((await popup).url()).toBe(material.url);
 });
 

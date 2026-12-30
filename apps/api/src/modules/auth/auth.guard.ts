@@ -5,6 +5,7 @@ import { CurrentUser } from './auth.schemas.js';
 import { AuthService } from './auth.service.js';
 import { isInspectorRoute, inspectorRestrictedBody } from './inspector-routes.js';
 import { isKioskRoute, kioskRestrictedBody } from './kiosk-routes.js';
+import { asPortalUser } from './portal.js';
 import { isViewAsReadMethod, viewAsReadOnlyBody, viewAsTokenFrom } from './view-as.js';
 
 export type AuthenticatedRequest = {
@@ -27,7 +28,7 @@ export class AuthGuard implements CanActivate {
     const accessToken = resolveAccessToken(request.headers);
 
     assertValidCsrf(request.headers, request.method, accessToken.source);
-    request.currentUser = await this.authService.getCurrentUser(accessToken.token, viewAsTokenFrom(request.headers));
+    request.currentUser = asPortalUser(await this.authService.getCurrentUser(accessToken.token, viewAsTokenFrom(request.headers)), request.headers);
 
     // Stage 27.7: an administrator looking at a colleague's screens (view only) reads, and nothing else.
     if (request.currentUser.viewAs && !isViewAsReadMethod(request.method)) {

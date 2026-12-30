@@ -44,9 +44,7 @@ export class RolesGuard implements CanActivate {
     const allowedByRole = membershipRoles.some((role) => allowedRoleSet.has(role));
     const { hasAllowedRole, currentUser, mutedRoleIds } = await applyRightMatrix(this.prisma, context, request, membershipRoles, { allowed: allowedRoleSet, allowedByRole });
 
-    const actions = this.effectivePermissions
-      ? enforcedActionsForRoute(context.getClass().name, context.getHandler().name)
-      : [];
+    const actions = this.customRoleActions(context, currentUser);
     if (actions.length === 0) {
       if (!hasAllowedRole) throw new ForbiddenException('Insufficient role');
       return true;
@@ -70,7 +68,15 @@ export class RolesGuard implements CanActivate {
     return true;
   }
 
-  private async getMembershipRoles(request: RoleLookupRequest, currentUser: CurrentUser) {
+  /** The actions a custom role may open here. A portal request is a learner's request: custom roles do not widen it. */
+  private customRoleActions(context: ExecutionContext, currentUser: CurrentUser) {
+    if (!this.effectivePermissions || currentUser.portal) return [];
+    return enforcedActionsForRoute(context.getClass().name, context.getHandler().name);
+  }
+
+  private async getMembershipRoles(request: RoleLookupRequest, currentUser: CurrentUser): Promise<readonly UserRole[]> {
+    // Plan 28.12: in the user portal a member of staff has the rights of a learner, not the rights of their membership.
+    if (currentUser.portal) return currentUser.roles;
     if (request[membershipRolesCacheKey]) {
       return request[membershipRolesCacheKey];
     }

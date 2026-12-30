@@ -66,6 +66,14 @@ export class AssessmentAttemptsController {
     return this.manualReview.returnAnswer(request.currentUser!, z.guid().parse(id), returnAnswerInput.parse(body));
   }
 
+  /** Plan 28.12: the person's own attempts for the test page of the portal. */
+  @Get('assessments/:assessmentId/my-attempts')
+  @Roles(...rolePolicies.assessmentsRead)
+  @CourseScope('param', 'assessmentId', 'assessment')
+  myAttempts(@Param('assessmentId') assessmentId: string, @Req() request: AuthenticatedRequest) {
+    return this.standalone.myAttempts(z.guid().parse(assessmentId), request.currentUser!.organizationId, request.currentUser!.id);
+  }
+
   @Get('assessments/:assessmentId/attempts')
   @Roles(...rolePolicies.assessmentAttemptsRead)
   @CourseScope('param', 'assessmentId', 'assessment')

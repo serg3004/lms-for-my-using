@@ -60,6 +60,10 @@ The contracts live in one file per area in [`api/`](./api/). Every section title
 
 [`api/core.md`](./api/core.md#list-query-evolution)
 
+#### My courses (portal)
+
+[`api/core.md`](./api/core.md#my-courses-portal)
+
 ### Organization structure
 
 #### Organization structure import and history

@@ -1,3 +1,4 @@
+import { scopedFetch } from './requestScope.js';
 import { offerServerUndo } from './shell/serverUndo.js';
 import { clearViewAs, readViewAs } from './viewAs.js';
 import type { ApiErrorCode, ApiErrorDetail, ApiErrorResponse } from '@lms/shared/types/api';
@@ -328,20 +329,13 @@ async function refreshAccessToken() {
   return refreshRequest;
 }
 
-/** Stage 27.7: while an administrator looks at a colleague's screens the view token rides on every call. */
-function withViewAs(path: string, headers: Headers) {
-  const view = readViewAs();
-  if (view && !path.startsWith('/auth/view-as/start')) headers.set('X-View-As', view.token);
-  return headers;
-}
-
 const viewAsAllowedWrites = ['/auth/view-as/end', '/auth/logout', '/auth/refresh'];
 
 async function executeApiRequest(path: string, init: RequestInit, signal: AbortSignal) {
-  return fetch(`${apiBasePath}${path}`, {
+  return scopedFetch(path, `${apiBasePath}${path}`, {
     ...init,
     credentials: init.credentials ?? 'same-origin',
-    headers: withViewAs(path, buildHeaders(init)),
+    headers: buildHeaders(init),
     signal,
   });
 }
@@ -459,7 +453,7 @@ export { listCourseMaterials, getMaterialDownloadUrl } from './api/materials.js'
 export { listProgress } from './api/progress.js';
 export { createAssignment, getAssignment, getAssignmentPath, listAssignments } from './api/assignments.js';
 export { createAssessmentAttempt, getAssessment, getAssessmentPath, getAttemptResult, listAssessments, startAssessmentAttempt } from './api/assessments.js';
-export { getCertificate, getCertificatePath, getCertificatePdfPath, issueCertificate, listCertificates } from './api/certificates.js';
+export { getCertificate, getCertificatePath, issueCertificate, listCertificates } from './api/certificates.js';
 export { getOrganization } from './api/organizations.js';
 export { getUnreadNotificationCount, listNotifications, markAllNotificationsAsRead, markNotificationAsRead } from './api/notifications.js';
 export { listMemberships } from './api/memberships.js';

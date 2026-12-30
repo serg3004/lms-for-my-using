@@ -54,6 +54,21 @@ export class StandaloneAssessmentsService implements OnModuleInit {
     throw new NotFoundException('Assessment not found');
   }
 
+  /** Plan 28.12: what the test page of the portal shows about the person's own attempts; nobody else's. */
+  async myAttempts(assessmentId: string, organizationId: string, userId: string) {
+    const assessment = await this.prisma.assessment.findFirst({
+      where: { id: assessmentId, organizationId, deletedAt: null },
+      select: { courseId: true, _count: { select: { questions: { where: { deletedAt: null } } } } },
+    });
+    if (!assessment) throw new NotFoundException('Assessment not found');
+    const attempts = await this.prisma.assessmentAttempt.findMany({
+      where: { assessmentId, organizationId, userId, courseId: assessment.courseId, longreadRevisionId: null, countsTowardResults: true, deletedAt: null },
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+      select: { id: true, status: true, score: true, maxScore: true, percentage: true, passed: true, startedAt: true, completedAt: true, createdAt: true },
+    });
+    return { questionCount: assessment._count.questions, attempts };
+  }
+
   async listMine(organizationId: string, userId: string) {
     const assessments = await this.prisma.assessment.findMany({
       where: {

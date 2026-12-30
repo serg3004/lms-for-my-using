@@ -1,4 +1,33 @@
 {
+  "lessonMaterials": {
+    "eyebrow": "课程材料",
+    "title": "课程材料",
+    "subtitleFor": "课时“{{lesson}}”的补充文档和文件。",
+    "loading": "正在加载课时材料…",
+    "sessionExpired": "会话已过期，请重新登录。",
+    "loadError": "无法加载课时材料，请稍后再试。",
+    "notFound": "未找到课时或材料。",
+    "empty": "未找到材料。请更改搜索或筛选条件。",
+    "availableTitle": "可用材料",
+    "searchPlaceholder": "查找材料",
+    "filterAll": "全部类型",
+    "filterPdf": "PDF",
+    "filterVideo": "视频",
+    "filterLink": "链接",
+    "filterFile": "文件",
+    "downloadable": "可下载",
+    "online": "在线",
+    "actionDownload": "下载",
+    "downloading": "正在加载…",
+    "downloadError": "无法获取下载链接，请稍后再试。",
+    "actionOpen": "打开",
+    "actionBack": "返回课时",
+    "summaryTitle": "摘要",
+    "summaryTotal": "材料总数",
+    "summaryDownloadable": "可下载",
+    "summaryOnline": "在线资源",
+    "note": "材料是课时的补充，不能代替主要内容。"
+  },
   "remediation": {
     "title": "出错后的课程",
     "testHint": "测评未通过时，会自动分配所选长文。",
@@ -5022,6 +5051,13 @@
     }
   },
   "courseDetail": {
+    "lessonsOf": "{{total}} 课时中已完成 {{done}}",
+    "continueWith": "继续：{{lesson}}",
+    "startWith": "开始：{{lesson}}",
+    "courseDone": "课程已完成",
+    "noLessons": "课程暂无课时。",
+    "lessonsTitle": "课时",
+    "toList": "返回课程列表",
     "title": "课程详情",
     "loading": "正在加载课程详情...",
     "authRequired": "请登录以查看课程详情。",
@@ -5672,6 +5708,7 @@
     "lessonId": "课时 ID"
   },
   "certificates": {
+    "downloadFailed": "无法下载文件，请重试。",
     "navLink": "证书",
     "title": "证书",
     "detailTitle": "证书详情",

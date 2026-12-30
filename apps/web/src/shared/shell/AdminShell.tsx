@@ -90,8 +90,6 @@ type PortalShell = {
   settingsHref: string;
   /** A badge session: no space or role switching, a notice instead, and sign-out returns to the scan. */
   kiosk?: boolean;
-  /** Extra navigation under the page (the phone bar). */
-  below?: ReactNode;
 };
 
 type AdminPageLayoutProps = {
@@ -122,9 +120,10 @@ function isTyping(target: EventTarget | null) {
 /** The first entries of the menu as a bar at the bottom of a phone, plus «More» that opens the whole menu. */
 function BottomBar({ sections, active, onMore }: { sections: readonly AdminSidebarSection[]; active: AdminSidebarNavItem | null; onMore: () => void }) {
   const { t } = useTranslation();
-  // The phone bar of the reference: the dashboard, the courses, the people and the assignments, then «More».
+  // The phone bar of the reference: the dashboard, the courses, the people and the assignments, then «More»; in the portal
+  // the home page, the courses, the tests and the certificates.
   const all = sections.flatMap((section) => section.items).filter((item) => item.href !== '/profile');
-  const wanted = ['dashboard', 'courses', 'users', 'assignments', 'team', 'reviews', 'checklistReview'];
+  const wanted = ['dashboard', 'courses', 'users', 'assignments', 'team', 'reviews', 'checklistReview', 'portalHome', 'portalCourses', 'portalTests', 'portalCertificates'];
   const picked = wanted.map((id) => all.find((item) => item.id === id)).filter((item): item is AdminSidebarNavItem => Boolean(item));
   const items = [...picked, ...all.filter((item) => !picked.includes(item))].slice(0, 4);
   return (
@@ -290,7 +289,7 @@ export function AdminPageLayout({ brandLabel, sidebarLabel, navItems, currentUse
       <main className="admin-shell" id="main-content" ref={mainRef} tabIndex={-1}>
         <div className="admin-shell__inner">{children}<AuthorshipNote /></div>
       </main>
-      {portal ? portal.below : <BottomBar active={markedItem} onMore={drawer.open} sections={navSections} />}
+      <BottomBar active={markedItem} onMore={drawer.open} sections={navSections} />
       {paletteOpen ? <CommandPalette onClose={() => setPaletteOpen(false)} onKeys={() => setKeysOpen(true)} onTour={() => setTourStep(0)} open searchData={isAdmin} sections={navSections} /> : null}
       {keysOpen ? <KeysDialog onClose={() => setKeysOpen(false)} open /> : null}
       {tourStep !== null ? <TourDialog onClose={() => setTourStep(null)} onStep={setTourStep} open step={tourStep} /> : null}

@@ -112,8 +112,8 @@ function standingPlace(at: HelperPos | null, corner: string, width: number, narr
   }
   return {
     ...(corner.endsWith('r') ? { right: 'max(12px, env(safe-area-inset-right, 0px))' } : { left: 'max(12px, env(safe-area-inset-right, 0px))' }),
-    // On a phone the bottom bar of the app is under it.
-    ...(corner.startsWith('b') ? { bottom: `calc(${narrow ? 84 : 12}px + env(safe-area-inset-bottom, 0px))` } : { top: '72px' }),
+    // The bottom bar of the app is under it: admin.css sets --hp-lift wherever that bar is on the screen.
+    ...(corner.startsWith('b') ? { bottom: `calc(12px + var(--hp-lift, ${narrow ? 72 : 0}px) + env(safe-area-inset-bottom, 0px))` } : { top: '72px' }),
   };
 }
 

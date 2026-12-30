@@ -1,7 +1,9 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CertificateSummary, listCertificates } from '../shared/apiClient.js';
+import { DownloadAllCertificates } from './CertificateDownloads.js';
+import { PortalCertificateWindow } from './PortalCertificateWindow.js';
 import { getReadableTitle } from '../shared/displayLabels.js';
 import { formatNullableDate } from '../shared/formatDate.js';
 import { AdminPageHeader } from '../shared/adminPage.js';
@@ -42,6 +44,7 @@ export function LearnerCertificatesPage() {
   const { t } = useTranslation();
   const [statusFilter, setStatusFilter] = useUrlState<StatusFilter>('status', 'all');
   const [yearFilter, setYearFilter] = useUrlState<string>('year', 'all');
+  const [opened, setOpened] = useState<{ id: string; number: string } | null>(null);
 
   const { state: loadState } = useAsyncData<LearnerCertificatesData>(
     async () => {
@@ -88,12 +91,6 @@ export function LearnerCertificatesPage() {
   }
 
 
-  function downloadAll() {
-    for (const certificate of filtered) {
-      window.open(getCertificateHref(certificate.id), '_blank', 'noopener,noreferrer');
-    }
-  }
-
   const field = { border: `1px solid ${COLORS.border}`, background: COLORS.surface, borderRadius: 10, padding: '9px 12px', width: 'auto', color: COLORS.text } as const;
 
   return (
@@ -111,7 +108,7 @@ export function LearnerCertificatesPage() {
           {years.map((year) => <option key={year} value={year}>{year}</option>)}
         </select>
         <div style={{ flex: 1 }} />
-        {filtered.length > 1 ? <button className="ds-button ds-button--secondary ds-button--sm" onClick={downloadAll} type="button">{t('certificates.downloadAll')}</button> : null}
+        {filtered.length > 1 ? <DownloadAllCertificates ids={filtered.map((certificate) => certificate.id)} /> : null}
       </div>
 
       {filtered.length === 0 ? (
@@ -136,12 +133,13 @@ export function LearnerCertificatesPage() {
                   {certificate.validUntil ? ` · ${t('certificates.validity')}: ${formatNullableDate(certificate.validUntil, '', undefined, { dateStyle: 'medium' })}` : ''}
                 </span>
                 {isIssued ? null : <span style={{ color: 'var(--color-danger)', fontSize: 12, fontWeight: 800 }}>{t('portal.certificates.revoked')}</span>}
-                <ButtonLink block href={getCertificateHref(certificate.id)}>{t('portal.certificates.open')}</ButtonLink>
+                <ButtonLink block href={getCertificateHref(certificate.id)} onOpen={() => setOpened({ id: certificate.id, number: shortId })}>{t('portal.certificates.open')}</ButtonLink>
               </article>
             );
           })}
         </div>
       )}
+      {opened ? <PortalCertificateWindow certificateId={opened.id} number={opened.number} onClose={() => setOpened(null)} /> : null}
     </>
   );
 }

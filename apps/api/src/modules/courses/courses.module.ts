@@ -13,10 +13,12 @@ import { CourseFeedbackService } from './course-feedback.service.js';
 import { CourseAssignmentStatsService } from './course-assignment-stats.service.js';
 import { CoursesController } from './courses.controller.js';
 import { CoursesService } from './courses.service.js';
+import { MyCoursesController } from './my-courses.controller.js';
+import { MyCoursesService } from './my-courses.service.js';
 
 @Module({
   imports: [AuthModule, CourseAccessModule, CoursePrerequisitesModule, ObjectAccessModule, UploadModule],
-  controllers: [CoursesController, CourseCoverController, CourseFeedbackController],
-  providers: [CoursesService, CourseAssignmentStatsService, CourseCoverService, CourseEnrollmentService, CourseFeedbackService],
+  controllers: [CoursesController, CourseCoverController, CourseFeedbackController, MyCoursesController],
+  providers: [CoursesService, CourseAssignmentStatsService, CourseCoverService, CourseEnrollmentService, CourseFeedbackService, MyCoursesService],
 })
 export class CoursesModule {}

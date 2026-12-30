@@ -566,7 +566,7 @@ async function installLearnerMocks(page: Page) {
     id: `visual-course-${index + 1}`, organizationId: 'visual-org', title, slug: `visual-course-${index + 1}`, description: null, category: null, durationMinutes: null,
     status: 'published', createdAt: stamp, updatedAt: stamp,
   }));
-  await page.route('**/api/v1/courses?**', (route) => route.fulfill({ json: { items: courses, total: courses.length, page: 1, pageSize: 100 } }));
+  await page.route(/\/api\/v1\/(my-)?courses\?/, (route) => route.fulfill({ json: { items: courses, total: courses.length, page: 1, pageSize: 100 } }));
   await page.route(/\/api\/v1\/courses\/visual-course-(\d)\/completion$/, (route) => {
     const index = Number(/visual-course-(\d)/.exec(route.request().url())![1]);
     const completed = [2, 5, 4][index - 1]!;
@@ -636,7 +636,7 @@ async function installManagerMocks(page: Page) {
       ],
     },
   }));
-  await page.route('**/api/v1/courses?*', (route) => route.fulfill({
+  await page.route(/\/api\/v1\/(my-)?courses\?/, (route) => route.fulfill({
     json: paginated([
       course({ id: 'course-1', title: 'Onboarding basics', status: 'published' }),
       course({ id: 'course-2', title: 'Safety at work', status: 'published' }),
@@ -698,7 +698,7 @@ async function installInstructorMocks(page: Page) {
       roles: ['instructor'],
     },
   }));
-  await page.route('**/api/v1/courses?*', (route) => route.fulfill({
+  await page.route(/\/api\/v1\/(my-)?courses\?/, (route) => route.fulfill({
     json: paginated([
       course({ id: 'course-1', title: 'Onboarding basics', status: 'published' }),
       course({ id: 'course-2', title: 'Draft course', status: 'draft' }),
