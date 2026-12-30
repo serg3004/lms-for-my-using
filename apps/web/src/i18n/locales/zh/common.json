@@ -5051,6 +5051,13 @@
     }
   },
   "courseDetail": {
+    "lessonsOf": "{{total}} 课时中已完成 {{done}}",
+    "continueWith": "继续：{{lesson}}",
+    "startWith": "开始：{{lesson}}",
+    "courseDone": "课程已完成",
+    "noLessons": "课程暂无课时。",
+    "lessonsTitle": "课时",
+    "toList": "返回课程列表",
     "title": "课程详情",
     "loading": "正在加载课程详情...",
     "authRequired": "请登录以查看课程详情。",

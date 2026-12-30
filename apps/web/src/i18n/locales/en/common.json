@@ -5051,6 +5051,13 @@
     }
   },
   "courseDetail": {
+    "lessonsOf": "{{done}} of {{total}} lessons",
+    "continueWith": "Continue: {{lesson}}",
+    "startWith": "Start: {{lesson}}",
+    "courseDone": "Course completed",
+    "noLessons": "The course has no lessons yet.",
+    "lessonsTitle": "Lessons",
+    "toList": "To the course list",
     "title": "Course details",
     "loading": "Loading course details...",
     "authRequired": "Sign in to view course details.",

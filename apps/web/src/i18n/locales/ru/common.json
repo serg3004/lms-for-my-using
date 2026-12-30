@@ -4993,6 +4993,13 @@
     }
   },
   "courseDetail": {
+    "lessonsOf": "{{done}} из {{total}} уроков",
+    "continueWith": "Продолжить: {{lesson}}",
+    "startWith": "Начать: {{lesson}}",
+    "courseDone": "Курс пройден",
+    "noLessons": "В курсе пока нет уроков.",
+    "lessonsTitle": "Уроки",
+    "toList": "К списку курсов",
     "title": "Детали курса",
     "loading": "Загрузка курса...",
     "authRequired": "Войдите, чтобы просмотреть курс.",

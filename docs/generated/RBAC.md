@@ -175,7 +175,7 @@ Owner: `packages/shared/src/permission-catalog.ts`; the route table is `apps/api
 | `longread.edit` | longreads | `own`, `organization` | yes | `longread.read` | `lessonsCreate` | `admin`, `instructor` | 93 |
 | `longread.rules.manage` | longreads | `team`, `department`, `organization` | no | `longread.read` | `longreadRulesManage` | `admin`, `manager` | 4 |
 | `longread.catalog.manage` | longreads | `organization` | no | `longread.read` | `longreadCatalogManage` | `admin` | 1 |
-| `assessment.read` | tests | `own`, `organization` | yes | - | `assessmentsRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` | 4 |
+| `assessment.read` | tests | `own`, `organization` | yes | - | `assessmentsRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` | 5 |
 | `assessment.author` | tests | `own`, `organization` | yes | `assessment.read` | `assessmentsCreate` | `admin`, `instructor` | 36 |
 | `assessment.question.read` | tests | `own`, `organization` | yes | - | `assessmentQuestionsRead` | `admin`, `manager`, `instructor` | 2 |
 | `assessment.question.edit` | tests | `own`, `organization` | yes | `assessment.question.read` | `assessmentQuestionsCreate` | `admin`, `instructor` | 13 |

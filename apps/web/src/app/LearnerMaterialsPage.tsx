@@ -12,6 +12,7 @@ import { LongreadCatalog } from '../features/longread-library/LongreadCatalog.js
 import { listMyLongreads, type LongreadAssignmentSource } from '../shared/api/longreads.js';
 import { Badge, DataTable, PageState, type Column } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
+import { PortalMaterialWindow } from './PortalMaterialWindow.js';
 import { useUrlState } from '../shared/urlState.js';
 
 type Status = 'notStarted' | 'inProgress' | 'completed' | 'pendingReview';
@@ -35,6 +36,20 @@ function sizeLabel(bytes: number | null, language: string): string {
   return `${new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format((bytes ?? 0) / (1024 * 1024))} ${language.startsWith('ru') || language.startsWith('kk') ? 'МБ' : 'MB'}`;
 }
 
+/** A link opens as it is; a file opens by a short-lived address, in a tab made at the click so the browser does not stop it. */
+async function openMaterial(material: CourseMaterialSummary) {
+  if (material.kind === 'link' && material.fileUrl) { window.open(material.fileUrl, '_blank', 'noopener,noreferrer'); return; }
+  const tab = window.open('', '_blank');
+  if (tab) tab.opener = null;
+  try {
+    const { url } = await getMaterialDownloadUrl(material.id);
+    if (tab) tab.location.href = url; else window.open(url, '_blank', 'noopener');
+  } catch (error) {
+    tab?.close();
+    throw error;
+  }
+}
+
 /**
  * PR 552: "My materials" — the longreads and the standalone tests given to the person directly, with the due date and where
  * they stand. What belongs to a course stays in the course.
@@ -44,6 +59,7 @@ export function LearnerMaterialsPage() {
   const [catalogOpen, setCatalogOpen] = useState(false);
   const [query, setQuery] = useUrlState('q', '');
   const [openError, setOpenError] = useState(false);
+  const [viewed, setViewed] = useState<CourseMaterialSummary | null>(null);
   const { state, refresh } = useAsyncData<{ rows: Row[]; library: Library }>(async () => {
     const [longreads, assessments, library] = await Promise.all([listMyLongreads(), listMyAssessments(), loadCourseMaterials()]);
     const rows: Row[] = [
@@ -65,19 +81,6 @@ export function LearnerMaterialsPage() {
   const { rows, library } = state.data;
   const needle = query.trim().toLocaleLowerCase();
   const shown = library.filter((material) => !needle || material.title.toLocaleLowerCase().includes(needle));
-  async function openMaterial(material: CourseMaterialSummary) {
-    setOpenError(false);
-    if (material.kind === 'link' && material.fileUrl) { window.open(material.fileUrl, '_blank', 'noopener,noreferrer'); return; }
-    const tab = window.open('', '_blank');
-    if (tab) tab.opener = null;
-    try {
-      const { url } = await getMaterialDownloadUrl(material.id);
-      if (tab) tab.location.href = url; else window.open(url, '_blank', 'noopener');
-    } catch {
-      tab?.close();
-      setOpenError(true);
-    }
-  }
   const now = Date.now();
   const date = (value: string) => new Date(value).toLocaleString(i18n.language);
   const columns: Column<Row>[] = [
@@ -100,13 +103,13 @@ export function LearnerMaterialsPage() {
       type="search"
       value={query}
     />
-    {openError ? <p role="alert" style={{ color: 'var(--color-danger)' }}>{t('portal.materials.openError')}</p> : null}
+    {viewed ? <PortalMaterialWindow failed={openError} material={viewed} onClose={() => setViewed(null)} onOpen={() => { setOpenError(false); void openMaterial(viewed).catch(() => setOpenError(true)); }} /> : null}
     {shown.length === 0 ? <p style={{ color: 'var(--color-text-muted)' }}>{t('portal.materials.empty')}</p> : (
       <div style={{ ...GRID, marginBottom: 26 }}>
         {shown.map((material) => (
           <button
             key={material.id}
-            onClick={() => { void openMaterial(material); }}
+            onClick={() => { setOpenError(false); setViewed(material); }}
             style={{ ...CARD, padding: 14, display: 'grid', gap: 8, textAlign: 'left', cursor: 'pointer', color: 'var(--color-text)', font: 'inherit' }}
             type="button"
           >

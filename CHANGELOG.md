@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1358 · Fixed · Портал ученика: тесты и свои курсы открываются, экраны и окна как в эталоне
+
+- RU · Ученик снова открывает тест по курсу из «Мои тесты». Руководитель, преподаватель и администратор видят в портале своё: курсы, тесты, назначения и сертификаты. Заработали материалы урока, «Сначала ближайшие» и «Скачать все». На главной есть «Сменить роль», страница курса показывает уроки, которые открываются нажатием, сертификат и материал открываются в окне.
+- EN · A learner opens a course test from “My tests” again. A manager, an instructor and an administrator see their own courses, tests, assignments and certificates in the portal. Lesson materials, “Nearest first” and “Download all” work now. The home page has “Switch role”, the course page lists lessons that open with a click, and certificates and materials open in a window.
+- KK · Оқушы «Менің тесттерім» бетінен курс тестін қайта аша алады. Жетекші, оқытушы және әкімші порталда өз курстарын, тесттерін, тапсырмаларын және сертификаттарын көреді. Сабақ материалдары, «Алдымен жақындары» және «Барлығын жүктеу» жұмыс істейді. Басты бетте «Рөлді ауыстыру» бар, курс бетіндегі сабақтар басқанда ашылады, сертификат пен материал терезеде ашылады.
+- ZH · 学员可以从“我的测试”重新打开课程测试。经理、讲师和管理员在门户中看到自己的课程、测试、任务和证书。课时材料、“最近优先”和“全部下载”现已可用。首页增加“切换角色”，课程页面的课时点击即可打开，证书和材料在窗口中查看。
+
 ## PR 1357 · Added · Урок после ошибки: сам назначается и открывает повторную проверку
 
 - RU · Если сотрудник не сдал тест или не прошёл пункт проверки, ему сам назначается нужный лонгрид со сроком. Урок выбирается в настройках теста (общий и по темам вопросов), в настройках чек-листа и у отдельного пункта. Когда урок прочитан, открывается повторная проверка: даётся ещё одна попытка теста или чек-лист назначается заново. Пока урок не выбран, ничего не меняется.

@@ -22,13 +22,14 @@ const CHIP_COLORS: Record<PortalCourseStatus, { bg: string; fg: string; bar: str
   progress: { bg: 'var(--color-warning-bg)', fg: 'var(--color-warning-text)', bar: 'var(--color-primary)' },
 };
 
-export function PortalIcon({ name, size = 22 }: { name: 'book' | 'ribbon' | 'file' | 'link' | 'check' | 'bell'; size?: number }) {
+export function PortalIcon({ name, size = 22 }: { name: 'book' | 'ribbon' | 'file' | 'link' | 'check' | 'bell' | 'clock'; size?: number }) {
   const paths = {
     book: <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Zm0 13a3 3 0 0 1 3-3h11M9 8h6" />,
     ribbon: <><circle cx="12" cy="9" r="5" /><path d="m9 13-1.5 8L12 18.5l4.5 2.5L15 13" /></>,
     file: <path d="M7 3h7l4 4v14H7V3Zm7 0v4h4" />,
     link: <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />,
     check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+    clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
     bell: <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Zm-8 12h4" />,
   };
   return <svg aria-hidden="true" fill="none" height={size} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width={size}>{paths[name]}</svg>;
@@ -48,11 +49,13 @@ export function Bar({ value, status }: { value: number; status: PortalCourseStat
   );
 }
 
-export function ButtonLink({ href, children, primary = false, block = false }: { href: string; children: ReactNode; primary?: boolean; block?: boolean }) {
+/** `onOpen` shows the thing in a window instead; the address still works for «open in a new tab». */
+export function ButtonLink({ href, children, primary = false, block = false, onOpen }: { href: string; children: ReactNode; primary?: boolean; block?: boolean; onOpen?: () => void }) {
   return (
     <a
       className={`ds-button ${primary ? 'ds-button--primary' : 'ds-button--secondary'} ds-button--sm`}
       href={href}
+      onClick={onOpen ? (event) => { if (event.ctrlKey || event.metaKey || event.shiftKey) return; event.preventDefault(); onOpen(); } : undefined}
       style={block ? { display: 'flex', justifyContent: 'center', width: '100%' } : undefined}
     >
       {children}

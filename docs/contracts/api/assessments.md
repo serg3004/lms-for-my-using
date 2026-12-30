@@ -19,6 +19,8 @@ The block is updated in the draft and takes effect when published. Published lon
 their frozen questions and results. Detaching preserves stored attempts and their placement IDs.
 
 `POST /assessments/:id/attempts` takes optional `placementId` in the body.
+
+`GET /assessments/:assessmentId/my-attempts` (plan 28.12, the roles that may read a test) answers `{ questionCount, attempts }` with the caller's own attempts that count towards results, newest first: `{ id, status, score, maxScore, percentage, passed, startedAt, completedAt, createdAt }`. It never returns another person's attempts, whatever the roles of the caller; a kiosk session may call it.
 The timed start endpoint takes it in the query string. Omission selects the original placement
 for older assessments or standalone mode for assessments created without a course.
 Explicit standalone submission uses JSON `null`, and timed start uses `?placementId=standalone`.

@@ -8,13 +8,14 @@ import { getLearnerDashboardSummary } from '../shared/api/learnerDashboard.js';
 import type { LearnerDashboardSummary } from '../shared/api/learnerDashboard.js';
 import { useSession } from '../shared/session.js';
 import { getReadableTitle } from '../shared/displayLabels.js';
-import { getCourseLessonsHref } from '../shared/learnerRoutes.js';
-import { Avatar, Card, PageState, SectionHeader } from '../shared/ui.js';
-import { Bar, ButtonLink, CARD, CourseCard, GRID, PortalIcon } from '../shared/portalUi.js';
+import { Card, PageState, SectionHeader } from '../shared/ui.js';
+import { CourseCard, GRID } from '../shared/portalUi.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { PinnedChecklistStartButton } from './PinnedChecklistStartButton.js';
 import { PinnedChecklistTiles } from './PinnedChecklistTiles.js';
-import { averageProgress, loadPortalCourses, pickContinueCourse, type PortalCourse } from './portalCourses.js';
+import { loadPortalCourses, type PortalCourse } from './portalCourses.js';
+import { PortalHero } from './PortalHero.js';
+import { PortalOverview } from './PortalOverview.js';
 
 type DeadlineItem = {
   id: string;
@@ -109,71 +110,10 @@ export function LearnerHomePage() {
 
   const { data } = loadState;
   const { courses } = data;
-  const current = pickContinueCourse(courses);
-  const done = courses.filter((course) => course.status === 'done').length;
-  const overdue = courses.filter((course) => course.status === 'overdue').length;
-  const inProgress = courses.length - done - overdue;
-  const average = averageProgress(courses);
-  const tiles = [
-    { icon: 'bell' as const, tone: 'var(--color-primary)', value: inProgress, label: t('portal.status.progress') },
-    { icon: 'bell' as const, tone: 'var(--color-danger)', value: overdue, label: t('portal.status.overdue') },
-    { icon: 'check' as const, tone: 'var(--color-success)', value: done, label: t('portal.status.done') },
-    { icon: 'ribbon' as const, tone: 'var(--color-warning)', value: data.certificatesCount, label: t('portal.home.certificates') },
-  ];
-  const radius = 44;
-  const circumference = 2 * Math.PI * radius;
-
   return (
     <>
-      <section
-        aria-label={t('portal.home.role')}
-        style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', padding: '22px 24px', borderRadius: 20, color: '#fff', background: 'linear-gradient(120deg, #4f46e5, #7c3aed)', marginBottom: 20 }}
-      >
-        <Avatar decorative firstName={data.firstName} lastName={data.lastName || undefined} size="md" />
-        <div style={{ flex: 1, minWidth: 200 }}>
-          <div style={{ fontSize: 12, opacity: 0.85 }}>{t('portal.home.hello')}</div>
-          <h1 style={{ margin: '2px 0', fontSize: 24, color: '#fff' }}>{[data.firstName, data.lastName].filter(Boolean).join(' ')}</h1>
-          <div style={{ fontSize: 13, opacity: 0.85 }}>{t('portal.home.role')}</div>
-        </div>
-      </section>
-
-      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginBottom: 26 }}>
-        <section aria-label={t('portal.home.overall')} style={{ ...CARD, flex: '1.6 1 320px', padding: 18, display: 'grid', gap: 14 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <div style={{ position: 'relative', width: 104, height: 104 }}>
-              <svg aria-hidden="true" height="104" viewBox="0 0 104 104" width="104">
-                <circle cx="52" cy="52" fill="none" r={radius} stroke="var(--color-surface-muted)" strokeWidth="9" />
-                <circle cx="52" cy="52" fill="none" r={radius} stroke="var(--color-primary)" strokeDasharray={`${(average / 100) * circumference} ${circumference}`} strokeLinecap="round" strokeWidth="9" transform="rotate(-90 52 52)" />
-              </svg>
-              <strong style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: 18 }}>{average}%</strong>
-            </div>
-            <div style={{ textAlign: 'right' }}>
-              <strong style={{ display: 'block', fontSize: 15 }}>{t('portal.home.overall')}</strong>
-              <span style={{ color: 'var(--color-text-muted)', fontSize: 12 }}>{t('portal.home.ofCourses', { done, total: courses.length })}</span>
-            </div>
-          </div>
-          <div style={{ background: 'var(--color-accent-soft)', borderRadius: 14, padding: 14, display: 'grid', gap: 8 }}>
-            <span style={{ color: 'color-mix(in srgb, var(--color-text-muted) 60%, var(--color-text))', fontSize: 12 }}>{t('portal.home.continueTitle')}</span>
-            {current ? (
-              <>
-                <strong>{current.title}</strong>
-                <Bar status={current.status} value={current.percentage} />
-                {current.dueAt ? <span style={{ fontSize: 13, color: 'color-mix(in srgb, var(--color-text-muted) 60%, var(--color-text))' }}>{t('portal.due')} <span style={{ color: current.status === 'overdue' ? 'var(--color-danger)' : 'var(--color-text)', fontWeight: 700 }}>{formatDate(current.dueAt, undefined, { dateStyle: 'short' })}</span></span> : null}
-                <ButtonLink block href={getCourseLessonsHref(current.id)} primary>{t('portal.continue')}</ButtonLink>
-              </>
-            ) : <span>{t('portal.home.nothingToContinue')}</span>}
-          </div>
-        </section>
-        <div style={{ flex: '1 1 280px', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
-          {tiles.map((tile) => (
-            <div key={tile.label} style={{ ...CARD, padding: 16, display: 'grid', gap: 6 }}>
-              <span style={{ color: tile.tone }}><PortalIcon name={tile.icon} size={20} /></span>
-              <strong style={{ fontSize: 26 }}>{tile.value}</strong>
-              <span style={{ color: 'var(--color-text-muted)', fontSize: 12 }}>{tile.label}</span>
-            </div>
-          ))}
-        </div>
-      </div>
+      <PortalHero firstName={data.firstName} lastName={data.lastName} />
+      <PortalOverview certificates={data.certificatesCount} courses={data.courses} />
 
       <h2 style={{ fontSize: 16, margin: '0 0 12px' }}>{t('portal.home.myCourses')}</h2>
       {courses.length === 0 ? <p style={{ color: 'var(--color-text-muted)' }}>{t('portal.home.noCourses')}</p> : (

@@ -5051,6 +5051,13 @@
     }
   },
   "courseDetail": {
+    "lessonsOf": "{{total}} сабақтың {{done}} өтілді",
+    "continueWith": "Жалғастыру: {{lesson}}",
+    "startWith": "Бастау: {{lesson}}",
+    "courseDone": "Курс өтілді",
+    "noLessons": "Курста әзірге сабақ жоқ.",
+    "lessonsTitle": "Сабақтар",
+    "toList": "Курстар тізіміне",
     "title": "Курс мәліметтері",
     "loading": "Курс мәліметтері жүктелуде...",
     "authRequired": "Курс мәліметтерін көру үшін кіріңіз.",

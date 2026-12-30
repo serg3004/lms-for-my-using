@@ -35,8 +35,8 @@ const en = {
     title: 'My tests', subtitle: 'Tests of your courses. The result appears at once.', best: 'Best: {{n}}%', passing: 'Passing: {{n}}%', notTaken: 'Not taken',
     take: 'Take', retake: 'Take again', resume: 'Resume', details: 'Details', answered: 'Answered', pending: 'Waiting for review', due: 'Due: {{date}}',
   },
-  certificates: { title: 'Certificates', subtitle: 'Documents about the training you completed.', number: 'No. {{n}}', open: 'Open', revoked: 'Revoked' },
-  materials: {
+  certificates: { window: 'Certificate', confirms: 'confirms that', passed: 'has successfully completed the course', passedLongread: 'has successfully studied', copy: 'Copy the number', copied: 'Number copied', page: 'Certificate page', title: 'Certificates', subtitle: 'Documents about the training you completed.', number: 'No. {{n}}', open: 'Open', revoked: 'Revoked' },
+  materials: { about: 'Material for study.', download: 'Download',
     title: 'Materials', subtitle: 'Instructions, presentations and documents for your work.', search: 'Search a material', searchLabel: 'Search materials',
     file: 'File', link: 'Link', empty: 'No materials found.', openError: 'Could not open the material. Try again.', mine: 'Given to me directly',
   },
@@ -80,8 +80,8 @@ const ru: typeof en = {
     title: 'Мои тесты', subtitle: 'Тесты по вашим курсам. Результат появляется сразу.', best: 'Лучший: {{n}}%', passing: 'Проходной: {{n}}%', notTaken: 'Не пройден',
     take: 'Пройти', retake: 'Пройти снова', resume: 'Продолжить', details: 'Подробнее', answered: 'Отвечено', pending: 'Ждёт проверки', due: 'Срок: {{date}}',
   },
-  certificates: { title: 'Сертификаты', subtitle: 'Документы о пройденном обучении.', number: '№ {{n}}', open: 'Открыть', revoked: 'Отозван' },
-  materials: {
+  certificates: { window: 'Сертификат', confirms: 'подтверждает, что', passed: 'успешно прошёл(а) курс', passedLongread: 'успешно изучил(а) материал', copy: 'Скопировать номер', copied: 'Номер скопирован', page: 'Страница сертификата', title: 'Сертификаты', subtitle: 'Документы о пройденном обучении.', number: '№ {{n}}', open: 'Открыть', revoked: 'Отозван' },
+  materials: { about: 'Материал для изучения.', download: 'Скачать',
     title: 'Материалы', subtitle: 'Инструкции, презентации и документы для вашей работы.', search: 'Поиск материала', searchLabel: 'Поиск материалов',
     file: 'Файл', link: 'Ссылка', empty: 'Материалов не найдено.', openError: 'Не удалось открыть материал. Попробуйте ещё раз.', mine: 'Выданы мне напрямую',
   },
@@ -125,8 +125,8 @@ const kk: typeof en = {
     title: 'Менің тесттерім', subtitle: 'Курстарыңыз бойынша тесттер. Нәтиже бірден шығады.', best: 'Ең жақсысы: {{n}}%', passing: 'Өту балы: {{n}}%', notTaken: 'Өтілмеген',
     take: 'Өту', retake: 'Қайта өту', resume: 'Жалғастыру', details: 'Толығырақ', answered: 'Жауап берілді', pending: 'Тексеруді күтуде', due: 'Мерзімі: {{date}}',
   },
-  certificates: { title: 'Сертификаттар', subtitle: 'Өтілген оқу туралы құжаттар.', number: '№ {{n}}', open: 'Ашу', revoked: 'Кері қайтарылды' },
-  materials: {
+  certificates: { window: 'Сертификат', confirms: 'осы арқылы расталады:', passed: 'курсты сәтті аяқтады', passedLongread: 'материалды сәтті оқып шықты', copy: 'Нөмірді көшіру', copied: 'Нөмір көшірілді', page: 'Сертификат беті', title: 'Сертификаттар', subtitle: 'Өтілген оқу туралы құжаттар.', number: '№ {{n}}', open: 'Ашу', revoked: 'Кері қайтарылды' },
+  materials: { about: 'Оқуға арналған материал.', download: 'Жүктеп алу',
     title: 'Материалдар', subtitle: 'Жұмысыңызға арналған нұсқаулықтар, презентациялар және құжаттар.', search: 'Материалды іздеу', searchLabel: 'Материалдарды іздеу',
     file: 'Файл', link: 'Сілтеме', empty: 'Материал табылмады.', openError: 'Материалды ашу мүмкін болмады. Қайталап көріңіз.', mine: 'Маған тікелей берілгендер',
   },
@@ -170,8 +170,8 @@ const zh: typeof en = {
     title: '我的测验', subtitle: '您课程的测验，结果立即显示。', best: '最好成绩：{{n}}%', passing: '及格线：{{n}}%', notTaken: '未参加',
     take: '参加', retake: '再次参加', resume: '继续', details: '详情', answered: '已回答', pending: '等待审核', due: '截止：{{date}}',
   },
-  certificates: { title: '证书', subtitle: '已完成培训的证明文件。', number: '编号 {{n}}', open: '打开', revoked: '已撤销' },
-  materials: {
+  certificates: { window: '证书', confirms: '兹证明', passed: '已顺利完成课程', passedLongread: '已顺利学完', copy: '复制编号', copied: '编号已复制', page: '证书页面', title: '证书', subtitle: '已完成培训的证明文件。', number: '编号 {{n}}', open: '打开', revoked: '已撤销' },
+  materials: { about: '学习材料。', download: '下载',
     title: '资料', subtitle: '工作所需的说明、演示文稿和文件。', search: '搜索资料', searchLabel: '搜索资料',
     file: '文件', link: '链接', empty: '没有找到资料。', openError: '无法打开资料，请重试。', mine: '直接发给我的',
   },
