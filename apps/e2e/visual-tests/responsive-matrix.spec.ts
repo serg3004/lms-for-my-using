@@ -33,6 +33,7 @@ import { installUserFieldsMocks } from '../fixtures/user-fields.js';
 import { installUserBulkMocks } from '../fixtures/user-bulk-actions.js';
 import { installUserProfileMocks } from '../fixtures/user-profile.js';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { showChecklistsAsTable } from '../fixtures/table-view.js';
 
 const widths = [320, 375, 768, 1024, 1280, 1440] as const;
 const height = 900;
@@ -1434,6 +1435,7 @@ for (const width of widths) {
 
     test('keeps the admin checklist builder responsive', async ({ page }) => {
       await installChecklistBuilderMocks(page);
+      await showChecklistsAsTable(page);
       await page.goto('/admin/checklists');
       await expect(page.getByRole('heading', { name: 'Чек-листы' })).toBeVisible();
       await expectNoPageOverflow(page);
@@ -1464,6 +1466,7 @@ for (const width of widths) {
 
     test('keeps the evaluation scale editor responsive', async ({ page }) => {
       await installChecklistBuilderMocks(page);
+      await showChecklistsAsTable(page);
       await page.goto('/admin/checklists');
       await expect(page.getByRole('heading', { name: 'Чек-листы' })).toBeVisible();
       if (width <= 860) await page.getByRole('button', { name: /Opening shift checklist$/ }).click();

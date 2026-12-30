@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { studioListsAsTables } from './fixtures/table-view.js';
 
 const ci = Boolean(process.env.CI);
 const nodeEnvironment = process.env.NODE_ENV ?? 'test';
@@ -48,6 +49,7 @@ export default defineConfig({
     : [['list'], ['html', { outputFolder: '../../playwright-report', open: 'never' }]],
   use: {
     baseURL: 'http://127.0.0.1:5173',
+    storageState: studioListsAsTables,
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
     video: 'retain-on-failure',

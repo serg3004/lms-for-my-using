@@ -45,6 +45,7 @@ describe('mockup demo seed (database)', () => {
       await prisma.assignment.deleteMany({ where });
       await prisma.courseMaterial.deleteMany({ where });
       await prisma.course.deleteMany({ where });
+      await prisma.longread.deleteMany({ where });
       await prisma.libraryFolder.deleteMany({ where });
       await prisma.groupMember.deleteMany({ where });
       await prisma.group.deleteMany({ where });
@@ -91,7 +92,8 @@ describe('mockup demo seed (database)', () => {
     expect(await prisma.checklistLocationCapture.count({ where })).toBe(await prisma.checklistInstance.count({ where }));
     expect(await prisma.checklistInstance.count({ where })).toBeGreaterThanOrEqual(20);
     expect(await prisma.reportSchedule.count({ where })).toBe(3);
-    expect(await prisma.notification.count({ where: { ...where, readAt: null } })).toBe(3);
+    // Three unread notices of the administrator and three of the person the portal screens are shown as.
+    expect(await prisma.notification.count({ where: { ...where, readAt: null } })).toBe(6);
     expect(want).toMatchObject({ users: 48, courses: 9, lessons: 34, assignments: 102, attempts: 69, certificates: 42 });
   });
 });
