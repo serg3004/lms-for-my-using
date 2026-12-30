@@ -3,7 +3,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { ChecklistFolder, ChecklistScoringMode, ChecklistStatus, ChecklistSummary } from '../../shared/api/types.js';
+import type { ChecklistSummary } from '../../shared/api/types.js';
 import { ChecklistTable } from './ChecklistTable.js';
 
 vi.mock('../../shared/ChecklistCover.js', () => ({ ChecklistCover: () => null }));
