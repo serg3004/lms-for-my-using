@@ -468,7 +468,7 @@
 .assessment-skin .ds-badge--published,
 .assessment-skin .ds-badge--done,
 .assessment-skin .ds-badge--success {
-  color: var(--color-success);
+  color: color-mix(in srgb, var(--color-success) 75%, var(--color-text));
 }
 
 .assessment-skin .ds-badge--draft {
