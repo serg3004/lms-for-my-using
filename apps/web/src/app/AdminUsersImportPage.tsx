@@ -44,7 +44,7 @@ export function AdminUsersImportPage() {
     <AdminPageHeader eyebrow={t('usersImport.eyebrow')} title={t('usersImport.title')} subtitle={t('people.import.pageSubtitle')} primary={<Button onClick={() => paste(t('people.import.pageSample'))} type="button" variant="secondary">{t('people.import.pasteSample')}</Button>} />
     <div className="split2">
     <section className="lr-card">
-      <div className="lr-ch"><h3>{t('people.import.list')}</h3></div>
+      <div className="lr-ch"><h2>{t('people.import.list')}</h2></div>
       <div className="lr-cb">
         <Textarea aria-label={t('people.import.listLabel')} disabled={busy} onChange={(event) => paste(event.target.value)} placeholder={t('people.import.pagePlaceholder')} rows={9} value={pasted} />
         {flow.phase !== 'done' ? <Button disabled={busy || (flow.phase !== 'empty' && ok.length === 0)} onClick={() => { if (ok.length) void flow.check(); else setNothing(true); }} type="button"><LineIcon name="check" size={16} /> {flow.phase === 'checking' ? t('usersImport.checking') : t('usersImport.check')}</Button> : null}

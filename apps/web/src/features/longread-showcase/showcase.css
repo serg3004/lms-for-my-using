@@ -12,7 +12,7 @@
   .sc-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-block:8px}
   .sc-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
   .sc-strip button{min-width:44px;min-height:44px;border:1px solid var(--color-border);border-radius:8px;background:none;color:inherit}
-  .sc-strip button[aria-current=true]{background:var(--color-primary);color:#fff;border-color:var(--color-primary)}
+  .sc-strip button[aria-current=true]{background:var(--color-primary);color:var(--color-on-primary);border-color:var(--color-primary)}
   .sc-viewer{max-width:min(96vw,1100px);max-height:96vh;border:0;border-radius:12px;padding:16px;overflow:auto}
   .sc-viewer::backdrop{background:#000c}
   .sc-viewer figure{margin:0}

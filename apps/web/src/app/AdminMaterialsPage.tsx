@@ -481,7 +481,7 @@ export function AdminMaterialsPage() {
               }
               right={
                 <select
-                  className="admin-status-select"
+                  aria-label={t('admin.materials.typeFilterLabel', 'Material type')} className="admin-status-select"
                   value={materialKindFilter}
                   onChange={(e) => setMaterialKindFilter(e.target.value as 'all' | 'file' | 'link')}
                 >

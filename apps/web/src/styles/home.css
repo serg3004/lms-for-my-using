@@ -35,13 +35,13 @@
 .hd-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
 .hd-kpi { position: relative; display: grid; gap: 2px; padding: 12px 14px; overflow: hidden; border-radius: 12px; background: var(--color-surface-muted); color: inherit; text-align: left; text-decoration: none; transition: 0.2s; }
 .hd-kpi:hover { transform: translateY(-3px); box-shadow: 0 18px 36px -18px rgb(79 70 229 / 40%); text-decoration: none; }
-.hd-kpi__head { display: flex; align-items: center; gap: 10px; height: 41.36px; color: var(--color-text-muted); font-size: 0.84rem; font-weight: 700; }
+.hd-kpi__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; min-height: 41.36px; color: var(--color-text-muted); font-size: 0.84rem; font-weight: 700; }
 .hd-kpi__icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--color-accent-soft); color: var(--color-primary); }
 .hd-kpi__foot { height: 52.64px; display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: nowrap; gap: 8px; }
 .hd-kpi__foot > * { min-width: 0; }
 .hd-kpi__value { display: block; height: 32px; font-size: 2rem; letter-spacing: -0.04em; line-height: 32px; }
 .hd-kpi__value small { color: var(--color-text-muted); font-size: 1rem; }
-.hd-delta { display: flex; align-items: center; gap: 4px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+.hd-delta { display: flex; align-items: center; gap: 4px; font-size: 0.72rem; font-weight: 700; }
 .hd-delta--up { color: var(--color-success); }
 .hd-delta--down { color: var(--color-danger); }
 .hd-delta--muted { color: var(--color-text-muted); }
@@ -116,7 +116,7 @@
 .hd-dot--warn { background: var(--color-warning); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-warning) 22%, transparent); }
 
 /* ── Deadlines and activity ──────────────────────────────────────────────── */
-.hd-deadlines { display: grid; gap: 8px; padding: 12px 20px 18px; }
+.hd-deadlines { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px 20px 18px; }
 .hd-deadlines__row { display: flex; align-items: center; gap: 12px; }
 .hd-deadlines__row > div { flex: 1; min-width: 0; }
 .hd-deadlines__row small { display: block; color: var(--color-text-muted); }
@@ -132,13 +132,18 @@
 
 /* ── Learning map ────────────────────────────────────────────────────────── */
 .hd-heat-wrap { overflow-x: auto; }
+@media (max-width: 600px) {
+  .hd-heat-wrap .hd-heat { min-width: 540px; }
+  .hd-heat-wrap .hd-heat tbody th, .hd-heat-wrap .hd-heat thead td:first-child { width: 110px; }
+}
 .hd-heat { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
 .hd-heat th { padding: 0; font-weight: 600; text-align: left; }
 .hd-heat thead th { overflow: hidden; align-self: end; color: var(--color-text-muted); font-size: 0.72rem; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 .hd-heat tbody th { width: 150px; overflow: hidden; font-size: 0.82rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .hd-heat thead td:first-child { width: 150px; }
 .hd-heat td { height: 34px; padding: 0; border-radius: 8px; font-size: 0.8rem; font-weight: 700; text-align: center; }
-.hd-heat__cell { background: color-mix(in srgb, var(--color-primary) calc(10% + var(--p) * 0.7%), transparent); }
+.hd-heat__cell { background: color-mix(in srgb, var(--color-primary) calc(8% + var(--p) * 0.5%), transparent); }
+:root[data-theme='contrast'] .hd-heat__cell { background: color-mix(in srgb, var(--color-primary) calc(6% + var(--p) * 0.25%), transparent); }
 .hd-heat__none { background: var(--color-surface-muted); color: var(--color-text-muted); }
 
 @media (max-width: 1100px) { .hd-grid--wide { grid-template-columns: minmax(0, 1fr); } }

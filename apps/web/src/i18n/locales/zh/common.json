@@ -1,5 +1,6 @@
 {
   "lessonMaterials": {
+    "filterLabel": "资料类型",
     "eyebrow": "课程材料",
     "title": "课程材料",
     "subtitleFor": "课时“{{lesson}}”的补充文档和文件。",
@@ -2815,6 +2816,7 @@
       "longreadEnabled": "为本组织启用长文阅读"
     },
     "materials": {
+      "typeFilterLabel": "资料类型",
       "connect": {
         "title": "从资料库连接资料",
         "none": "没有可连接的资料库资料。",
@@ -5230,6 +5232,7 @@
     "back": "我的材料"
   },
   "progress": {
+    "periodLabel": "时间范围",
     "navLink": "进度",
     "eyebrow": "学习分析",
     "title": "我的进度",
@@ -5280,6 +5283,7 @@
     "yesterday": "昨天"
   },
   "assignments": {
+    "typeFilterLabel": "任务类型",
     "navLink": "任务",
     "title": "我的任务",
     "subtitle": "跟踪截止日期并按时完成必修学习。",

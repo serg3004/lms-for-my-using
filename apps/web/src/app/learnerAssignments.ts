@@ -40,9 +40,9 @@ export function getEffectiveStatus(a: ExtendedAssignment): 'overdue' | 'complete
 }
 
 export const STATUS_BADGE = {
-  overdue:   { labelKey: 'assignments.statusBadgeUrgent',  bg: '#fef2f2', color: 'var(--color-danger)' },
+  overdue:   { labelKey: 'assignments.statusBadgeUrgent',  bg: 'var(--color-danger-soft)', color: 'var(--color-danger-text)' },
   assigned:  { labelKey: 'assignments.statusBadgeActive',  bg: 'var(--color-accent-soft)', color: 'var(--color-primary)' },
-  completed: { labelKey: 'assignments.statusBadgeDone',    bg: '#e9f8f2', color: '#0f9f6e' },
+  completed: { labelKey: 'assignments.statusBadgeDone',    bg: 'var(--color-success-bg)', color: 'var(--color-success)' },
 } as const;
 
 export const TYPE_BADGE = { labelKey: 'assignments.typeBadgeCourse', bg: 'var(--color-accent-soft)', color: 'var(--color-primary)' } as const;

@@ -104,7 +104,7 @@ export function LearnerAssignmentDetailPage({ assignmentId }: { assignmentId: st
 
   return (
     <>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '20px', alignItems: 'flex-start', marginBottom: '22px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '20px', alignItems: 'flex-start', marginBottom: '22px', flexWrap: 'wrap' }}>
         <div>
           <div style={{ color: COLORS.primary, fontWeight: 800, fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '8px' }}>
             {t('assignmentDetail.eyebrow')}
@@ -131,7 +131,7 @@ export function LearnerAssignmentDetailPage({ assignmentId }: { assignmentId: st
           boxShadow: '0 18px 45px rgba(67,56,202,.22)',
         }}
       >
-        <div style={{ display: 'grid', gridTemplateColumns: '1.4fr .6fr', gap: '24px', alignItems: 'center' }}>
+        <div className="ld-split ld-split--hero" style={{ '--ld-cols': '1.4fr .6fr' } as React.CSSProperties}>
           <div>
             <h2 style={{ margin: '0 0 12px', fontSize: '28px' }}>
               {t('assignmentDetail.heroTitle', { due: dueLabel })}
@@ -157,7 +157,7 @@ export function LearnerAssignmentDetailPage({ assignmentId }: { assignmentId: st
         </div>
       </section>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr .8fr', gap: '22px', alignItems: 'start' }}>
+      <div className="ld-split" style={{ '--ld-cols': '1.2fr .8fr' } as React.CSSProperties}>
         <article style={{ display: 'grid', gap: '22px' }}>
           <section style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: '18px', boxShadow: '0 8px 24px rgba(23,32,51,.05)', padding: '24px' }}>
             <h3 style={{ margin: '0 0 14px', fontSize: '20px', color: COLORS.text }}>{t('assignmentDetail.descriptionTitle')}</h3>
@@ -223,7 +223,7 @@ export function LearnerAssignmentDetailPage({ assignmentId }: { assignmentId: st
             {assessmentHref ? (
               <a
                 href={assessmentHref}
-                style={{ display: 'block', textAlign: 'center', width: '100%', border: `1px solid ${COLORS.primary}`, background: COLORS.primary, color: '#fff', borderRadius: '12px', padding: '13px 18px', fontWeight: 800, textDecoration: 'none', marginBottom: '10px' }}
+                style={{ display: 'block', textAlign: 'center', width: '100%', border: `1px solid ${COLORS.primary}`, background: COLORS.primary, color: 'var(--color-on-primary)', borderRadius: '12px', padding: '13px 18px', fontWeight: 800, textDecoration: 'none', marginBottom: '10px' }}
               >
                 {t('assessments.startBtn')}
               </a>

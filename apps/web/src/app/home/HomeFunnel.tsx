@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next';
 
 import type { AdminHome } from '../../shared/api/adminHome.js';
 
-const FUNNEL = [['assigned', '#6366f1'], ['started', '#0ea5e9'], ['passed', '#10b981'], ['certificates', '#f59e0b']] as const;
+// Each bar with the colour of its number: white on the dark bar, near black on the light ones (WCAG AA).
+const FUNNEL = [['assigned', '#4f46e5', '#ffffff'], ['started', '#0ea5e9', '#0b1020'], ['passed', '#10b981', '#0b1020'], ['certificates', '#f59e0b', '#0b1020']] as const;
 
 const share = (part: number, whole: number) => Math.round((part / Math.max(1, whole)) * 100);
 
@@ -13,13 +14,13 @@ export function HomeFunnel({ funnel }: { funnel: AdminHome['funnel'] }) {
     <section aria-labelledby="hm-funnel" className="hd-card">
       <div className="hd-card__head"><div><h2 className="hd-card__title" id="hm-funnel">{t('admin.home.funnel.title', 'Learning funnel')}</h2><small>{t('admin.home.funnel.hint')}</small></div></div>
       <div className="hd-funnel">
-        {FUNNEL.map(([key, color], index) => {
+        {FUNNEL.map(([key, color, ink], index) => {
           const value = funnel[key];
           const before = index > 0 ? funnel[FUNNEL[index - 1]![0]] : value;
           return (
             <div className="hd-funnel__row" key={key}>
               <b>{t(`admin.home.funnel.${key}`, key)}</b>
-              <span aria-hidden="true" className="hd-funnel__track"><i style={{ width: `${funnel.assigned ? Math.max(8, (value / funnel.assigned) * 100) : 0}%`, background: color }}>{value}</i></span>
+              <span aria-hidden="true" className="hd-funnel__track"><i style={{ width: `${funnel.assigned ? Math.max(8, (value / funnel.assigned) * 100) : 0}%`, background: color, color: ink }}>{value}</i></span>
               <small>{index > 0 ? `${share(value, before)}%` : '100%'}</small>
             </div>
           );

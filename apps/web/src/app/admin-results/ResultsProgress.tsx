@@ -37,7 +37,7 @@ function Overdue({ rows }: { rows: OverdueAssignment[] }) {
   const who = (item: OverdueAssignment) => item.user ? `${item.user.firstName} ${item.user.lastName}`.trim() || item.user.email : item.group?.name ?? '—';
   return (
     <section className="lr-card rs-card">
-      <header><h3>{t('admin.resultsView.overdueReport', 'Overdue assignments')}</h3></header>
+      <header><h2>{t('admin.resultsView.overdueReport', 'Overdue assignments')}</h2></header>
       <DataTable<OverdueAssignment>
         columns={[
           { key: 'target', label: t('admin.resultsView.col.learnerOrGroup', 'Learner or group'), priority: 'primary', render: who },
@@ -62,7 +62,7 @@ export function ProgressReport({ data }: { data: ResultsData }) {
     <>
       <section className="lr-card rs-card">
         <header className="rs-card__row">
-          <h3>{t('admin.resultsView.progressReport', 'Learner progress')}</h3>
+          <h2>{t('admin.resultsView.progressReport', 'Learner progress')}</h2>
           <Button disabled={data.progressItems.length === 0} onClick={() => downloadResultsCsv(data, t)} size="sm" type="button" variant="secondary">{t('admin.results.exportCsv', 'Export CSV')}</Button>
         </header>
         <DataTable<Progress>

@@ -42,3 +42,4 @@ Automated coverage is described in [`ACCESSIBILITY.md`](./ACCESSIBILITY.md). The
 | Date | Build/commit | Browser / AT | Viewport / zoom | Roles and pages | Result | Follow-up issue |
 | --- | --- | --- | --- | --- | --- | --- |
 | YYYY-MM-DD | `commit` | Browser, screen reader | Size, zoom | Scope | Pass/fail | URL or none |
+| 2026-12-30 | step 28.13 (PR 1359) | Chromium (scripted keyboard and axe); no screen reader | 320–1920 px, text spacing | All roles: screens, windows, four languages, light/dark/contrast, own organization colour | Pass after fixes for the scripted points; NVDA/VoiceOver, 200% zoom on a real device not run | `docs/product/future/OWNER_CHECKS.md` |

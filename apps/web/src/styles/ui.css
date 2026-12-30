@@ -219,6 +219,9 @@
 }
 
 .learner-breadcrumb a {
+  display: inline-block;
+  margin-block: -2px;
+  padding-block: 2px;
   color: var(--color-primary);
 }
 
@@ -487,7 +490,8 @@
 }
 
 .learner-quiz__question-title {
-  flex: 1;
+  flex: 1 1 10rem;
+  min-width: 0;
   margin: 0;
   font-size: 1rem;
   font-weight: 600;
@@ -552,6 +556,8 @@
 
 .learner-quiz__submit-row {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: flex-end;
 }
 
@@ -595,7 +601,7 @@
 
 .learner-quiz__result-passing {
   font-size: 0.875rem;
-  color: var(--color-text-muted);
+  color: var(--color-text);
 }
 
 .learner-quiz__breakdown {
@@ -1478,6 +1484,7 @@
 /* ── Table wrapper ───────────────────────────────────────────────────────── */
 
 .admin-table-wrap {
+  position: relative;
   border: 1px solid var(--color-card-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -1503,7 +1510,7 @@
 }
 
 .admin-table-wrap td {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   border-bottom-color: color-mix(in srgb, var(--color-border) 55%, transparent);
 }
 
@@ -1888,26 +1895,6 @@ input:focus-visible + .image-drop {
   text-align: center;
   color: var(--color-text-subtle);
   font-size: 0.875rem;
-}
-
-/* ── Modal overlay ────────────────────────────────────────────────────────── */
-
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(17, 24, 39, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  z-index: 100;
-}
-
-.modal-card {
-  width: 100%;
-  max-width: 420px;
-  max-height: 90vh;
-  overflow-y: auto;
 }
 
 /* ── Learner Course Detail (lcd-*) ────────────────────────────────────────── */

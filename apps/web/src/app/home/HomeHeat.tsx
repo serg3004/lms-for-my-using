@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { AdminHome } from '../../shared/api/adminHome.js';
+import { TableWrap } from '../../shared/tableWrap.js';
 
 /** «Карта обучения»: departments × courses, the average progress as a coloured cell (the number is always written; a pair without people is a dash). */
 export function HomeHeat({ heat }: { heat: AdminHome['heatmap'] }) {
@@ -12,7 +13,7 @@ export function HomeHeat({ heat }: { heat: AdminHome['heatmap'] }) {
       <div className="hd-card__head"><div><h2 className="hd-card__title" id="hm-heat">{t('admin.home.heat.title', 'Learning map')}</h2><small>{t('admin.home.heat.hint')}</small></div></div>
       <div className="hd-card__body">
         {empty ? <p className="hd-empty">{t('admin.home.heat.empty')}</p> : (
-          <div className="hd-heat-wrap">
+          <TableWrap className="hd-heat-wrap">
             <table className="hd-heat">
               <thead>
                 <tr><td />{heat.courses.map((course) => <th key={course.id} scope="col" title={course.title}>{course.title}</th>)}</tr>
@@ -29,7 +30,7 @@ export function HomeHeat({ heat }: { heat: AdminHome['heatmap'] }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableWrap>
         )}
       </div>
     </section>

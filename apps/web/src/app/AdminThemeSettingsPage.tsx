@@ -17,6 +17,7 @@ import {
   fetchOrganizationThemeSettings,
   getStoredThemeSettings,
   isHexColor,
+  readablePrimary,
   saveOrganizationThemeSettings,
   sidebarColors,
   uploadOrganizationThemeLogo,
@@ -43,26 +44,30 @@ function Segments<T extends string>({ label, values, current, name, onPick }: { 
   );
 }
 
-/** A small copy of the app that follows the draft: menu, button, card and link in the chosen colours. */
-/** Whether white letters on the chosen colour are readable. */
-function ContrastNote({ ratio, text }: { ratio: number; text: string }) {
-  const readable = ratio >= 4.5;
+/** Whether the chosen colour can be read as it is, and if not, which shade the app paints instead. */
+function ContrastNote({ colour }: { colour: string }) {
+  const { t } = useTranslation();
+  const hex = isHexColor(colour);
+  const shade = readablePrimary(colour);
+  const readable = hex && shade === colour.toLowerCase();
+  const text = !hex ? t('look.hexInvalid') : readable ? t('look.contrastOk', { ratio: contrastRatio(colour, '#ffffff').toFixed(1) }) : t('look.contrastBad', { shade });
   return <p className={`rp-note lk-contrast rp-note--${readable ? 'ok' : 'error'}`} role="status"><LineIcon name={readable ? 'check' : 'alert'} size={16} /><span>{text}</span></p>;
 }
 
+/** A small copy of the app that follows the draft: menu, button, card and link in the chosen colours. */
 function Preview({ settings }: { settings: ThemeSettings }) {
   const { t } = useTranslation();
   const look = resolved(settings);
-  const accent = look.colorPrimary;
-  const on = isHexColor(accent) && contrastRatio(accent, '#ffffff') < 4.5 ? '#0b1020' : '#ffffff';
-  const text: CSSProperties = { margin: 0 };
+  // The preview shows what the app will really paint: a colour too light for text is darkened.
+  const accent = readablePrimary(look.colorPrimary);
+  const text: CSSProperties = { margin: 0, color: 'inherit' };
   return (
     <section aria-label={t('look.previewTitle')} className="admin-card pp-sticky" style={{ display: 'grid', gap: 12 }}>
       <div><h2 style={{ margin: 0, fontSize: 16 }}>{t('look.previewTitle')}</h2><small className="rp-muted">{t('look.previewSub')}</small></div>
       <div aria-hidden="true" className="lk-preview" style={{ display: 'grid', gridTemplateColumns: '38% 1fr', border: `1px solid ${look.colorBorder}`, borderRadius: 12, overflow: 'hidden', background: look.colorBackground, color: look.colorText, fontSize: 12 }}>
         <div style={{ background: look.adminSidebarBackground, color: look.adminSidebarText, padding: 10, display: 'grid', gap: 6, alignContent: 'start' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700 }}>
-            <span style={{ background: accent, color: on, borderRadius: 6, padding: 4, display: 'grid' }}>{look.logoUrl ? <img alt="" height="16" src={look.logoUrl} width="16" /> : <ShellIcon name={look.icon ?? 'cap'} />}</span>
+            <span style={{ background: accent, color: '#ffffff', borderRadius: 6, padding: 4, display: 'grid' }}>{look.logoUrl ? <img alt="" height="16" src={look.logoUrl} width="16" /> : <ShellIcon name={look.icon ?? 'cap'} />}</span>
             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{look.platformName || '…'}</span>
           </div>
           {[t('look.previewDash'), t('look.previewCourses'), t('look.previewUsers')].map((item, index) => (
@@ -72,7 +77,7 @@ function Preview({ settings }: { settings: ThemeSettings }) {
         <div style={{ padding: 10, display: 'grid', gap: 8 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
             <b>{t('look.previewCourses')}</b>
-            <span style={{ background: accent, color: on, borderRadius: 9, padding: '6px 10px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: 6 }}><LineIcon name="plus" size={13} />{t('look.previewButton')}</span>
+            <span style={{ background: accent, color: '#ffffff', borderRadius: 9, padding: '6px 10px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: 6 }}><LineIcon name="plus" size={13} />{t('look.previewButton')}</span>
           </div>
           <div style={{ background: look.colorSurface, border: `1px solid ${look.colorBorder}`, borderRadius: 8, padding: 8, display: 'grid', gap: 4 }}>
             <b>{t('look.previewCourse')}</b>
@@ -165,8 +170,6 @@ export function AdminThemeSettingsPage() {
     try { await navigator.clipboard.writeText(exportText); setIoNote(t('look.copied')); } catch { setIoNote(t('look.copyFailed')); }
   }
 
-  const ratio = isHexColor(draft.colorPrimary) ? contrastRatio(draft.colorPrimary, '#ffffff') : 0;
-  const contrastText = ratio >= 4.5 ? t('look.contrastOk', { ratio: ratio.toFixed(1) }) : t('look.contrastBad', { ratio: ratio.toFixed(1) });
   const accent = isHexColor(draft.colorPrimary) ? draft.colorPrimary : defaultThemeSettings.colorPrimary;
 
   return (
@@ -224,7 +227,7 @@ export function AdminThemeSettingsPage() {
                       <input aria-label={t('look.hexLabel')} id="look-hex" maxLength={7} onChange={(event) => { const value = event.target.value; setHexText(value); if (isHexColor(value)) { patch({ colorPrimary: value.toLowerCase(), colorPrimaryHover: darken(value, 0.12) }); } else patch({ colorPrimary: value }); }} style={{ maxWidth: 140 }} value={hexText} />
                     </div>
                   </div>
-                  <ContrastNote ratio={ratio} text={isHexColor(draft.colorPrimary) ? contrastText : t('look.hexInvalid')} />
+                  <ContrastNote colour={draft.colorPrimary} />
                 </SettingsCard>
                 <SettingsCard title={t('look.viewTitle')}>
                   <Segments current={draft.colorMode ?? 'system'} label={t('look.defaultTheme')} name={(value) => t(`look.mode.${value}`)} onPick={(colorMode) => patch({ colorMode })} values={LOOK_COLOR_MODES} />

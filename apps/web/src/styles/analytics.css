@@ -90,7 +90,7 @@
 .an-heat th { padding: 2px 4px; color: var(--color-text-muted); font-weight: 700; }
 .an-heat tbody th { text-align: left; white-space: nowrap; }
 .an-heat td { min-width: 34px; height: 30px; border-radius: 6px; }
-.an-heat td.is-dark { color: #fff; }
+.an-heat td.is-dark { color: var(--color-on-primary); }
 
 .an-presets { display: flex; flex-wrap: wrap; gap: 8px; }
 .an-presets button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--color-border); border-radius: 99px; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
@@ -248,7 +248,7 @@
 @media (min-width: 376px) { .an-toolbar .ds-button { min-height: 0; } }
 
 /* «Карта проверок» with the measures of the reference. */
-.gm-filters .an-field { gap: 4px; font-size: 11.52px; font-weight: 700; line-height: 1.5; }
+.gm-filters .an-field { grid-template-columns: minmax(0, 1fr); gap: 4px; font-size: 11.52px; font-weight: 700; line-height: 1.5; }
 .gm-filters .an-field select { min-width: 140px; min-height: 0; height: 42px; padding: 10px 34px 10px 13px; border-radius: 12px; font-size: 14.72px; font-weight: 600; appearance: none; background: var(--color-surface) var(--select-chevron) no-repeat calc(100% - 12px) 50%; }
 .gm-filters .an-field:nth-of-type(1) select { width: 342px; max-width: 100%; }
 .gm-bar .an-actions { gap: 10px; }

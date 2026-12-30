@@ -107,7 +107,7 @@ export function DistributionDonut({ distribution, t }: { distribution: ManagerCh
 
   return (
     <Card>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
         <h2 style={{ margin: 0, fontSize: 16, color: COLORS.text }}>{t('manager.checklists.distributionTitle', 'Result distribution')}</h2>
         <button type="button" className="ds-button ds-button--ghost" onClick={() => setView(view === 'chart' ? 'table' : 'chart')}>
           {view === 'chart' ? t('manager.checklists.viewAsTable', 'View as table') : t('manager.checklists.viewAsChart', 'View as chart')}
@@ -168,7 +168,7 @@ export function TrendLine({ trend, t }: { trend: ManagerChecklistAnalytics['tren
 
   return (
     <Card>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
         <h2 style={{ margin: 0, fontSize: 16, color: COLORS.text }}>{t('manager.checklists.trendTitle', 'Average score trend')}</h2>
         <button type="button" className="ds-button ds-button--ghost" onClick={() => setView(view === 'chart' ? 'table' : 'chart')}>
           {view === 'chart' ? t('manager.checklists.viewAsTable', 'View as table') : t('manager.checklists.viewAsChart', 'View as chart')}

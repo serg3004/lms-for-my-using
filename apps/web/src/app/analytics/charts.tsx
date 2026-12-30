@@ -101,6 +101,9 @@ export function LineChart({ points, label, unit = '', height = 210 }: { points: 
   );
 }
 
+/** Cells above the middle are dark enough for white text, the others light enough for the ordinary text (WCAG AA). */
+const heatMix = (share: number) => Math.round(share > 0.55 ? 88 + ((share - 0.55) / 0.45) * 12 : 8 + share * 72);
+
 /** The table of two groupings: the darker the cell, the higher the value; a dot means no data. */
 export function HeatTable({ cols, rows, label }: { cols: string[]; rows: Array<{ key: string; cells: Array<number | null> }>; label: string }) {
   const max = Math.max(1, ...rows.flatMap((row) => row.cells.map((cell) => cell ?? 0)));
@@ -113,7 +116,7 @@ export function HeatTable({ cols, rows, label }: { cols: string[]; rows: Array<{
             <tr key={row.key}>
               <th scope="row">{row.key}</th>
               {row.cells.map((value, index) => (
-                <td className={value !== null && value / max > 0.55 ? 'is-dark' : undefined} key={cols[index]} style={value === null ? undefined : { background: `color-mix(in srgb, var(--color-primary) ${Math.round(8 + (value / max) * 72)}%, var(--color-surface))` }}>{value ?? '·'}</td>
+                <td className={value !== null && value / max > 0.55 ? 'is-dark' : undefined} key={cols[index]} style={value === null ? undefined : { background: `color-mix(in srgb, var(--color-primary) ${heatMix(value / max)}%, var(--color-surface))` }}>{value ?? '·'}</td>
               ))}
             </tr>
           ))}

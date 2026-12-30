@@ -14,7 +14,7 @@
   padding: 4px 14px;
   border-radius: 999px;
   background: var(--color-warning-bg, #fdf1de);
-  color: var(--color-warning, #8a4b05);
+  color: var(--color-warning-text, #8a4b05);
   font-size: 14px;
   font-weight: 600;
 }
@@ -22,13 +22,13 @@
 .attempt-summary--passed .attempt-summary__tag,
 .attempt-summary__tag--ok {
   background: var(--color-success-bg, #e3f5ec);
-  color: #11633e;
+  color: var(--color-success, #11633e);
 }
 
 .attempt-summary--failed .attempt-summary__tag,
 .attempt-summary__tag--bad {
-  background: #fbe7e7;
-  color: #9b2c2c;
+  background: var(--color-danger-bg, #fbe7e7);
+  color: var(--color-danger-text, #9b2c2c);
 }
 
 .attempt-summary__score {

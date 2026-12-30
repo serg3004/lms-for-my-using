@@ -48,7 +48,7 @@
   .lg-pano__panel{border:1px solid var(--color-border);border-radius:12px;padding:12px}
   .lg-placer{position:relative;cursor:crosshair;direction:ltr}
   .lg-placer img{display:block;width:100%;height:auto}
-  .lg-placer span{position:absolute;translate:-50% -50%;width:24px;height:24px;display:grid;place-items:center;border:2px solid #fff;border-radius:50%;background:var(--color-primary);color:#fff;font-size:.75rem;pointer-events:none}
+  .lg-placer span{position:absolute;translate:-50% -50%;width:24px;height:24px;display:grid;place-items:center;border:2px solid #fff;border-radius:50%;background:var(--color-primary);color:var(--color-on-primary);font-size:.75rem;pointer-events:none}
   .lg-placer span[data-on]{outline:3px solid var(--color-primary)}
   .lg-picker>button{display:inline-flex;align-items:center;gap:6px;min-height:44px}
   .lg-picker>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:8px;max-height:220px;overflow:auto}

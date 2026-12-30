@@ -468,11 +468,11 @@
 .assessment-skin .ds-badge--published,
 .assessment-skin .ds-badge--done,
 .assessment-skin .ds-badge--success {
-  color: #11633e;
+  color: var(--color-success);
 }
 
 .assessment-skin .ds-badge--draft {
-  color: #8a4b05;
+  color: var(--color-warning-text);
 }
 
 .assessment-skin button {
@@ -673,4 +673,10 @@
 
 .assessment-skin .assessment-editor-list > li > .admin-form {
   grid-template-columns: minmax(0, 1fr);
+}
+
+/* 28.13: the long button that picks an uploaded picture breaks its words on a narrow phone. */
+.assessment-skin .assessment-editor-material .admin-btn {
+  max-width: 100%;
+  white-space: normal;
 }

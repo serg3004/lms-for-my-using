@@ -30,7 +30,7 @@ const COLORS = {
   border: 'var(--color-border)',
   primary: 'var(--color-primary)',
   warningSoft: 'var(--color-warning-bg)',
-  warningText: '#8a4b05',
+  warningText: 'var(--color-warning-text)',
 };
 
 type MaterialType = 'pdf' | 'video' | 'link' | 'file';
@@ -183,7 +183,7 @@ export function LearnerLessonMaterialsPage({ lessonId }: { lessonId: string }) {
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.25fr) minmax(320px,.75fr)', gap: '22px', alignItems: 'start' }}>
+      <div className="ld-split" style={{ '--ld-cols': 'minmax(0,1.25fr) minmax(320px,.75fr)' } as React.CSSProperties}>
         <article
           style={{
             background: COLORS.surface,
@@ -227,7 +227,7 @@ export function LearnerLessonMaterialsPage({ lessonId }: { lessonId: string }) {
               }}
             />
             <select
-              value={typeFilter}
+              aria-label={t('lessonMaterials.filterLabel')} value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as 'all' | MaterialType)}
               style={{ border: `1px solid ${COLORS.border}`, background: COLORS.surface, borderRadius: '12px', padding: '11px 13px' }}
             >
@@ -385,7 +385,7 @@ export function LearnerLessonMaterialsPage({ lessonId }: { lessonId: string }) {
                 textAlign: 'center',
                 border: `1px solid ${COLORS.primary}`,
                 background: COLORS.primary,
-                color: '#fff',
+                color: 'var(--color-on-primary)',
                 borderRadius: '12px',
                 padding: '11px 14px',
                 fontWeight: 800,
@@ -405,7 +405,7 @@ export function LearnerLessonMaterialsPage({ lessonId }: { lessonId: string }) {
 const actionButtonStyle: React.CSSProperties = {
   border: `1px solid ${COLORS.primary}`,
   background: COLORS.primary,
-  color: '#fff',
+  color: 'var(--color-on-primary)',
   borderRadius: '12px',
   padding: '11px 14px',
   fontWeight: 800,

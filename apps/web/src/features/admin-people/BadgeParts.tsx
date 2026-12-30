@@ -13,7 +13,7 @@ export function BadgePreview({ subject, canIssue, code }: { subject: EmployeeOve
     <section aria-label={t('people.badge.cardLabel')} className="badge-preview">
       <strong className="badge-preview__brand"><LineIcon name="cap" size={18} /> {t('people.badge.brand')}</strong>
       <Avatar firstName={subject.firstName} lastName={subject.lastName ?? undefined} size="lg" />
-      <h3>{[subject.lastName, subject.firstName].filter(Boolean).join(' ')}</h3>
+      <h2>{[subject.lastName, subject.firstName].filter(Boolean).join(' ')}</h2>
       <small>{subject.position || subject.roles.map((role) => t(`admin.roles.options.${role}`, role)).join(', ')}</small>
       {code ? <img alt={t('badge.admin.imageLabel')} className="badge-preview__qr" height={160} src={code} width={160} /> : <p className="badge-preview__qr badge-preview__qr--empty">{t(canIssue ? 'people.badge.notIssued' : 'people.badge.cannotIssue')}</p>}
       {subject.email ? <small>{subject.email}</small> : null}
@@ -26,7 +26,7 @@ export function MarksCard({ marks, onScan, children }: { marks: Array<{ at: stri
   const { t } = useTranslation();
   return (
     <section className="lr-card">
-      <div className="lr-ch"><h3>{t('people.badge.markTitle')}</h3></div>
+      <div className="lr-ch"><h2>{t('people.badge.markTitle')}</h2></div>
       <div className="lr-cb">
         <p className="hnt"><LineIcon name="bot" size={16} /><span>{t('people.badge.markText')}</span></p>
         <Button onClick={onScan} type="button"><LineIcon name="check" size={16} /> {t('people.badge.scan')}</Button>

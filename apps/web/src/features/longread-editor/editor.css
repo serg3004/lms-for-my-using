@@ -46,10 +46,10 @@
   .lr-editor .lr-chapter-row button { background: transparent; border-color: transparent; box-shadow: none; }
   .lr-chapter-link { flex: 1; min-width: 0; justify-content: start; text-align: start; }
   .lr-chapter-link span { white-space: normal; overflow-wrap: anywhere; }
-  .lr-title { min-width: 0; margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+  .lr-title { flex: 1 1 18rem; min-width: 0; margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
   .lr-title input { width: 100%; border-color: transparent; background: transparent; font: inherit; font-weight: 800; padding: 4px 8px; }
   .lr-title input:is(:hover, :focus) { border-color: var(--color-border-strong); background: var(--color-surface); }
-  .lr-device { display: inline-flex; border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); overflow: hidden; background: var(--color-surface); }
+  .lr-device { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); overflow: hidden; background: var(--color-surface); }
   .lr-device button { border-radius: 0; box-shadow: none; background: none; color: var(--color-text-muted); font-weight: 600; }
   @media (width >= 760px) and (pointer: fine) {
     .lr-editor .studio :is(button, a):not(.studio-views > *, .studio-kinds > a) { min-height: 0; padding: 0.5rem 0.9rem; font-size: 0.875rem; box-shadow: var(--shadow-button); }
@@ -64,7 +64,7 @@
   .lr-fmt { display: flex; align-items: center; gap: 2px; margin: 0; padding: 3px; border-radius: var(--radius-sm); background: var(--admin-sidebar-background); color: var(--admin-sidebar-text); box-shadow: var(--shadow-card); }
   .lr-fmt:not([data-open], :focus-within) { position: absolute; inset-block-start: 0; opacity: 0; pointer-events: none; }
   .lr-fmt:is([data-open], :focus-within) { position: absolute; z-index: 5; inset-block-start: var(--lr-fmt-top, -2.75rem); inset-inline-start: var(--lr-fmt-left, 0); transform: translateY(calc(-100% - 8px)); }
-  .lr-editor .lr-fmt-button { min-width: 28px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 5px; background: none; color: inherit; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+  .lr-editor .lr-fmt-button { white-space: nowrap; min-width: 28px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 5px; background: none; color: inherit; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
   .lr-fmt-button:is(:hover, [aria-pressed='true']) { background: rgb(255 255 255 / 18%); }
   .lr-fmt-button:disabled { opacity: 0.5; cursor: not-allowed; }
   @media (width >= 760px) and (pointer: fine) { .lr-editor .lr-fmt-button { min-height: 28px; } }
@@ -121,7 +121,7 @@
   .lr-gallery h3 { margin-block: 20px 8px; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--color-text-muted); }
   .lr-gallery-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 8px; }
   .lr-gallery-chips button { min-height: 36px; padding: 6px 12px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: .8125rem; font-weight: 600; cursor: pointer; }
-  .lr-gallery-chips button[aria-pressed='true'] { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+  .lr-gallery-chips button[aria-pressed='true'] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
   .lr-gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 8px; padding: 0; margin-block: 0 8px; list-style: none; }
   .lr-gallery-grid > li { display: grid; min-width: 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
   .lr-gallery-grid > li > button { display: grid; grid-template-columns: 36px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 10px; align-content: center; inline-size: 100%; min-height: 56px; padding: 8px; border: 0; border-radius: inherit; background: transparent; color: var(--color-text); font: inherit; text-align: start; cursor: pointer; }

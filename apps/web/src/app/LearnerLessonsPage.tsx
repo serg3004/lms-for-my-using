@@ -102,7 +102,7 @@ export function LearnerLessonsPage({ courseId }: { courseId: string }) {
           boxShadow: '0 18px 45px rgba(67,56,202,.22)',
         }}
       >
-        <div style={{ display: 'grid', gridTemplateColumns: '1.4fr .6fr', gap: '24px', alignItems: 'center' }}>
+        <div className="ld-split ld-split--hero" style={{ '--ld-cols': '1.4fr .6fr' } as React.CSSProperties}>
           <div>
             <h2 style={{ margin: '0 0 12px', fontSize: '28px' }}>{loadState.data.courseTitle ?? t('lessons.title')}</h2>
             <p style={{ margin: 0, color: '#e0e7ff', lineHeight: 1.65 }}>
@@ -118,7 +118,7 @@ export function LearnerLessonsPage({ courseId }: { courseId: string }) {
         </div>
       </section>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.25fr) minmax(280px,.75fr)', gap: '22px', alignItems: 'start' }}>
+      <div className="ld-split" style={{ '--ld-cols': 'minmax(0,1.25fr) minmax(280px,.75fr)' } as React.CSSProperties}>
         <div className="ds-card" style={{ padding: '24px' }}>
           <h3 style={{ margin: '0 0 18px', fontSize: '18px', color: 'var(--color-text)' }}>{t('lessons.listTitle')}</h3>
           {publishedLessons.length === 0 ? (
@@ -199,7 +199,7 @@ export function LearnerLessonsPage({ courseId }: { courseId: string }) {
             {currentLesson ? (
               <a
                 href={getLessonHref(currentLesson.id)}
-                style={{ display: 'block', textAlign: 'center', border: `1px solid ${COLORS.primary}`, background: COLORS.primary, color: '#fff', borderRadius: '12px', padding: '13px 18px', fontWeight: 800, textDecoration: 'none' }}
+                style={{ display: 'block', textAlign: 'center', border: `1px solid ${COLORS.primary}`, background: COLORS.primary, color: 'var(--color-on-primary)', borderRadius: '12px', padding: '13px 18px', fontWeight: 800, textDecoration: 'none' }}
               >
                 {t('lessons.actionContinue')}
               </a>

@@ -24,7 +24,7 @@ export function CourseCard({ course, menu, t }: { course: AdminCourseSummary; me
       <span className={`course-card__status course-card__status--${course.status}`}>{courseStatusLabel(t, course.status)}</span>
       <div className="course-card__menu">{menu}</div>
       <div className="course-card__body">
-        <h3><a className="course-card__title" href={`/admin/courses/${course.id}`}>{course.title}</a></h3>
+        <h2><a className="course-card__title" href={`/admin/courses/${course.id}`}>{course.title}</a></h2>
         <p className="course-card__text">{course.description ? plainText(course.description) : '\u00a0'}</p>
         <span aria-hidden="true" className="course-card__bar"><i style={{ width: `${percent}%` }} /></span>
         <div className="course-card__meta">

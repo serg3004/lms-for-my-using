@@ -155,7 +155,7 @@ export function InstructorChecklistReviewsPage({ Layout = InstructorPageLayout }
         {!openInstance && (
           <Toolbar
             left={
-              <div role="tablist" aria-label={t('checklistReview.tabs.label', 'Review queue')} style={{ display: 'flex', gap: 8 }}>
+              <div role="tablist" aria-label={t('checklistReview.tabs.label', 'Review queue')} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {tabs.map(({ key, label }) => (
                   <Button
                     key={key}

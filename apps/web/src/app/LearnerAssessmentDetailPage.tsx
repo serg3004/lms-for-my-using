@@ -104,7 +104,7 @@ export function LearnerAssessmentDetailPage({ assessmentId }: { assessmentId: st
 
   return (
     <>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '20px', alignItems: 'flex-start', marginBottom: '22px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '20px', alignItems: 'flex-start', marginBottom: '22px', flexWrap: 'wrap' }}>
         <div>
           <div style={{ color: COLORS.primary, fontWeight: 800, fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '8px' }}>
             {t('assessments.eyebrow')}
@@ -130,7 +130,7 @@ export function LearnerAssessmentDetailPage({ assessmentId }: { assessmentId: st
           boxShadow: '0 18px 45px rgba(67,56,202,.22)',
         }}
       >
-        <div style={{ display: 'grid', gridTemplateColumns: '1.4fr .6fr', gap: '24px', alignItems: 'center' }}>
+        <div className="ld-split ld-split--hero" style={{ '--ld-cols': '1.4fr .6fr' } as React.CSSProperties}>
           <div>
             <h2 style={{ margin: '0 0 12px', fontSize: '30px' }}>{t('assessments.heroTitle')}</h2>
             <p style={{ margin: 0, color: '#e0e7ff', lineHeight: 1.65 }}>
@@ -144,7 +144,7 @@ export function LearnerAssessmentDetailPage({ assessmentId }: { assessmentId: st
         </div>
       </section>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr .8fr', gap: '22px', alignItems: 'start' }}>
+      <div className="ld-split" style={{ '--ld-cols': '1.2fr .8fr' } as React.CSSProperties}>
         <article style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: '18px', boxShadow: '0 8px 24px rgba(23,32,51,.05)', padding: '24px' }}>
           <h3 style={{ margin: '0 0 18px', fontSize: '20px', color: COLORS.text }}>{t('assessments.conditionsTitle')}</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: '12px', marginBottom: '24px' }}>
@@ -204,7 +204,7 @@ export function LearnerAssessmentDetailPage({ assessmentId }: { assessmentId: st
           {isAvailable && (active || attemptsRemaining === null || attemptsRemaining > 0) ? (
             <a
               href={takeHref}
-              style={{ display: 'block', textAlign: 'center', width: '100%', border: `1px solid ${COLORS.primary}`, background: COLORS.primary, color: '#fff', borderRadius: '12px', padding: '13px 18px', fontWeight: 800, textDecoration: 'none', marginBottom: '10px' }}
+              style={{ display: 'block', textAlign: 'center', width: '100%', border: `1px solid ${COLORS.primary}`, background: COLORS.primary, color: 'var(--color-on-primary)', borderRadius: '12px', padding: '13px 18px', fontWeight: 800, textDecoration: 'none', marginBottom: '10px' }}
             >
               {t('assessments.startBtn')}
             </a>
@@ -255,7 +255,7 @@ export function LearnerAssessmentDetailPage({ assessmentId }: { assessmentId: st
                       {attempt.status !== 'completed' ? (
                         <span style={{ color: COLORS.muted }}>{t(attempt.status === 'pending_review' ? 'assessmentReview.pending' : 'assessments.attemptsHistoryInProgress')}</span>
                       ) : (
-                        <span style={{ color: attempt.passed ? '#0f9f6e' : '#dc2626', fontWeight: 700 }}>
+                        <span style={{ color: attempt.passed ? 'var(--color-success)' : 'var(--color-danger)', fontWeight: 700 }}>
                           {attempt.passed ? t('assessments.resultPassed') : t('assessments.resultFailed')}
                         </span>
                       )}

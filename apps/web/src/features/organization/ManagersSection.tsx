@@ -38,7 +38,7 @@ function ManagersOfType({ departmentId, type, managers, onChanged }: { departmen
 
   return (
     <section aria-label={typeTitle}>
-      <h4 className="og-sec">{typeTitle}</h4>
+      <h3 className="og-sec">{typeTitle}</h3>
       <ul className="og-people">
         {rows.length === 0 ? <li className="og-muted">{t('org.more.noManagers')}</li> : rows.map((manager) => (
           <li key={manager.id}>
@@ -86,7 +86,7 @@ export function ManagersSection({ departmentId }: { departmentId: string }) {
   return (
     <>
       {TYPES.map((type) => <ManagersOfType departmentId={departmentId} key={type} managers={managers} onChanged={changed} type={type} />)}
-      <h4 className="og-sec">{t('org.more.modes')}</h4>
+      <h3 className="og-sec">{t('org.more.modes')}</h3>
       <div className="og-actions">
         {TYPES.map((type) => (
           <label className="og-field" key={type}>{t(`org.more.${type}`)}

@@ -68,7 +68,7 @@ function OwnPeople({ department }: { department: OrgDepartment }) {
   const own = index.people.filter((person) => person.departmentId === department.id);
   return (
     <>
-      <h4 className="og-sec">{t('org.card.people')}</h4>
+      <h3 className="og-sec">{t('org.card.people')}</h3>
       {own.length === 0 ? <p className="og-empty">{t('org.card.nobody')}</p> : (
         <ul className="og-people">
           {own.slice(0, OWN_SHOWN).map((person) => (

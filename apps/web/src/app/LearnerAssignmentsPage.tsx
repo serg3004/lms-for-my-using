@@ -46,7 +46,7 @@ function ProgressBar({ pct, success, label }: { pct: number; success?: boolean; 
       <div style={{ height: '9px', background: 'var(--color-surface-muted)', borderRadius: '999px', overflow: 'hidden' }}>
         <div style={{
           height: '100%', borderRadius: '999px', width: `${pct}%`,
-          background: success ? '#0f9f6e' : 'linear-gradient(90deg,#4f46e5,#7c3aed)',
+          background: success ? 'var(--color-success)' : 'linear-gradient(90deg,#4f46e5,#7c3aed)',
           transition: 'width .3s ease',
         }} />
       </div>
@@ -127,15 +127,16 @@ export function LearnerAssignmentsPage() {
       <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap' }}>
         <input
           type="search"
-          placeholder={t('assignments.searchPlaceholder')}
+          aria-label={t('assignments.searchPlaceholder')} placeholder={t('assignments.searchPlaceholder')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           style={{
             padding: '11px 14px', border: '1px solid var(--color-border)', borderRadius: '12px',
-            background: 'var(--color-surface-muted)', outline: 'none', fontSize: '14px', minWidth: '220px',
+            background: 'var(--color-surface-muted)', fontSize: '14px', minWidth: '220px',
           }}
         />
         <select
+          aria-label={t('assignments.status')}
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
           style={{ padding: '11px 13px', border: '1px solid var(--color-border)', background: 'var(--color-surface)', borderRadius: '12px', fontSize: '14px', color: 'var(--color-text)' }}
@@ -146,6 +147,7 @@ export function LearnerAssignmentsPage() {
           <option value="completed">{t('assignments.filterCompleted')}</option>
         </select>
         <select
+          aria-label={t('assignments.typeFilterLabel')}
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value as TypeFilter)}
           style={{ padding: '11px 13px', border: '1px solid var(--color-border)', background: 'var(--color-surface)', borderRadius: '12px', fontSize: '14px', color: 'var(--color-text)' }}
@@ -189,14 +191,12 @@ export function LearnerAssignmentsPage() {
 
             return (
               <a key={assignment.id} href={href} style={{ textDecoration: 'none', color: 'inherit' }}>
-                <article style={{
+                <article className="ld-split ld-split--hero" style={{
+                  '--ld-cols': 'minmax(0,1fr) 210px 160px',
                   background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: '20px',
                   boxShadow: '0 10px 28px rgba(23,32,51,.07)', padding: '20px',
-                  display: 'grid',
-                  gridTemplateColumns: 'minmax(0,1fr) 210px 160px',
-                  gap: '20px', alignItems: 'center',
                   transition: 'transform .16s ease, box-shadow .16s ease',
-                }}>
+                } as React.CSSProperties}>
                   {/* Main column */}
                   <div style={{ minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '8px' }}>
@@ -229,7 +229,7 @@ export function LearnerAssignmentsPage() {
                         {assignment.status === 'completed' ? t('assignments.completedAt') : t('assignments.dueAt')}
                       </div>
                       {dueDate ? (
-                        <strong style={{ fontSize: '15px', color: overdue ? '#dc2626' : 'var(--color-text)' }}>
+                        <strong style={{ fontSize: '15px', color: overdue ? 'var(--color-danger-text)' : 'var(--color-text)' }}>
                           {dueDate}
                         </strong>
                       ) : (
@@ -238,10 +238,10 @@ export function LearnerAssignmentsPage() {
                     </div>
                     <span style={{
                       display: 'inline-block', padding: '11px 14px',
-                      background: assignment.status === 'completed' ? '#fff' : 'var(--color-primary)',
-                      color: assignment.status === 'completed' ? 'var(--color-text)' : '#fff',
+                      background: assignment.status === 'completed' ? 'var(--color-surface)' : 'var(--color-primary)',
+                      color: assignment.status === 'completed' ? 'var(--color-text)' : 'var(--color-on-primary)',
                       borderRadius: '12px', fontSize: '14px', fontWeight: 800,
-                      border: assignment.status === 'completed' ? '1px solid #e3e8ef' : 'none',
+                      border: assignment.status === 'completed' ? '1px solid var(--color-border)' : 'none',
                       width: '100%', textAlign: 'center',
                     }}>
                       {assignment.status === 'completed' ? t('assignments.viewResult') : t('assignments.open')}

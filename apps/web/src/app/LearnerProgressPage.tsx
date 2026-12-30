@@ -157,7 +157,7 @@ export function LearnerProgressPage() {
 
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           <select
-            value={period}
+            aria-label={t('progress.periodLabel')} value={period}
             onChange={(e) => setPeriod(Number(e.target.value) as Period)}
             style={{ border: `1px solid ${COLORS.border}`, background: COLORS.surface, borderRadius: '12px', padding: '11px 13px', color: COLORS.text, fontSize: '14px' }}
           >
@@ -168,14 +168,14 @@ export function LearnerProgressPage() {
           <AchievementsButton /><button
             type="button"
             onClick={() => downloadProgressReport(data, t)}
-            style={{ border: `1px solid ${COLORS.primary}`, background: COLORS.primary, color: '#fff', borderRadius: '12px', padding: '11px 14px', fontWeight: 800, cursor: 'pointer', fontSize: '14px' }}
+            style={{ border: `1px solid ${COLORS.primary}`, background: COLORS.primary, color: 'var(--color-on-primary)', borderRadius: '12px', padding: '11px 14px', fontWeight: 800, cursor: 'pointer', fontSize: '14px' }}
           >
             {t('progress.downloadReport')}
           </button>
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: '16px', marginBottom: '22px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,150px),1fr))', gap: '16px', marginBottom: '22px' }}>
         <StatCard value={`${data.overallProgressPercent}%`} label={t('progress.stats.overallProgress')} />
         <StatCard value={data.lessonsCompletedCount} label={t('progress.stats.lessonsCompleted')} />
         <StatCard value={data.activeDaysCount} label={t('progress.stats.activeDays')} />
@@ -185,9 +185,9 @@ export function LearnerProgressPage() {
         />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.3fr) minmax(320px,.7fr)', gap: '22px', alignItems: 'start' }}>
+      <div className="ld-split" style={{ '--ld-cols': 'minmax(0,1.3fr) minmax(320px,.7fr)' } as React.CSSProperties}>
         <article style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: '20px', boxShadow: '0 8px 24px rgba(23,32,51,.05)', padding: '24px' }}>
-          <h3 style={{ margin: '0 0 18px', fontSize: '20px', color: COLORS.text }}>{t('progress.coursesTitle')}</h3>
+          <h2 style={{ margin: '0 0 18px', fontSize: '20px', color: COLORS.text }}>{t('progress.coursesTitle')}</h2>
 
           {data.courses.length === 0 ? (
             <p style={{ color: COLORS.muted, margin: 0 }}>{t('progress.coursesEmpty')}</p>
@@ -201,7 +201,7 @@ export function LearnerProgressPage() {
                   }}
                   >
                     <div>
-                      <h4 style={{ margin: '0 0 6px', fontSize: '17px', color: COLORS.text }}>{course.title}</h4>
+                      <h3 style={{ margin: '0 0 6px', fontSize: '17px', color: COLORS.text }}>{course.title}</h3>
                       <p style={{ margin: '0 0 12px', color: COLORS.muted, fontSize: '13px' }}>
                         {t('progress.lessonsProgress', { completed: course.completedLessons, total: course.totalLessons })}
                         {' · '}
@@ -226,7 +226,7 @@ export function LearnerProgressPage() {
 
         <aside>
           <section style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: '20px', boxShadow: '0 8px 24px rgba(23,32,51,.05)', padding: '24px' }}>
-            <h3 style={{ margin: '0 0 18px', fontSize: '20px', color: COLORS.text }}>{t('progress.weeklyGoalTitle')}</h3>
+            <h2 style={{ margin: '0 0 18px', fontSize: '20px', color: COLORS.text }}>{t('progress.weeklyGoalTitle')}</h2>
             <div style={{ display: 'grid', gap: '16px' }}>
               <div style={{
                 width: '150px', height: '150px', borderRadius: '50%', margin: '0 auto', display: 'grid', placeItems: 'center',
@@ -242,8 +242,8 @@ export function LearnerProgressPage() {
           </section>
 
           <section style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: '20px', boxShadow: '0 8px 24px rgba(23,32,51,.05)', padding: '24px', marginTop: '18px' }}>
-            <h3 style={{ margin: '0 0 18px', fontSize: '20px', color: COLORS.text }}>{t('progress.streakTitle')}</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: '8px' }}>
+            <h2 style={{ margin: '0 0 18px', fontSize: '20px', color: COLORS.text }}>{t('progress.streakTitle')}</h2>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,minmax(0,1fr))', gap: '8px' }}>
               {data.streak.map((day) => (
                 <div key={day.date} style={{ textAlign: 'center', color: COLORS.muted, fontSize: '11px' }}>
                   {streakDays[day.dayOfWeek]}
@@ -265,7 +265,7 @@ export function LearnerProgressPage() {
       </div>
 
       <section style={{ background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: '20px', boxShadow: '0 8px 24px rgba(23,32,51,.05)', padding: '24px', marginTop: '22px' }}>
-        <h3 style={{ margin: '0 0 18px', fontSize: '20px', color: COLORS.text }}>{t('progress.activityTitle')}</h3>
+        <h2 style={{ margin: '0 0 18px', fontSize: '20px', color: COLORS.text }}>{t('progress.activityTitle')}</h2>
 
         {data.recentActivity.length === 0 ? (
           <p style={{ color: COLORS.muted, margin: 0 }}>{t('progress.activityEmpty')}</p>
@@ -289,7 +289,7 @@ export function LearnerProgressPage() {
                   </div>
                   <div>
                     <p style={{ margin: 0, color: COLORS.text }}>{message}</p>
-                    <time style={{ display: 'block', marginTop: '5px', color: '#9ca3af', fontSize: '11px' }}>
+                    <time style={{ display: 'block', marginTop: '5px', color: COLORS.muted, fontSize: '11px' }}>
                       {formatActivityDate(item.date, t, i18n.resolvedLanguage ?? i18n.language)}
                     </time>
                   </div>

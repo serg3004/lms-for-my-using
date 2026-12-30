@@ -94,12 +94,12 @@ export function LearnerCertificateDetailPage({ certificateId }: { certificateId:
             {t('certificates.detailSubtitle')}
           </p>
         </div>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '9px 14px', borderRadius: '999px', background: isIssued ? '#e9f8f2' : '#fef2f2', color: isIssued ? '#0f9f6e' : '#dc2626', fontWeight: 800, fontSize: '13px', whiteSpace: 'nowrap' }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '9px 14px', borderRadius: '999px', background: isIssued ? 'var(--color-success-bg)' : 'var(--color-danger-bg)', color: isIssued ? 'var(--color-success)' : 'var(--color-danger-text)', fontWeight: 800, fontSize: '13px', whiteSpace: 'nowrap' }}>
           ● {isIssued ? t('certificates.statusIssued') : t('certificates.statusRevoked')}
         </div>
       </section>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.3fr) minmax(280px,.7fr)', gap: '22px', alignItems: 'start', width: '100%' }}>
+      <div className="ld-split" style={{ '--ld-cols': 'minmax(0,1.3fr) minmax(280px,.7fr)', width: '100%' } as React.CSSProperties}>
         <div>
           <div className="learner-cert-card" id="certificate">
             <div className="learner-cert-card__org">{organizationName}</div>

@@ -10,7 +10,7 @@
 .lk-card{display:grid;gap:2px;text-align:start;padding:10px 12px;border-radius:12px}
 .lk-card small{color:var(--color-text-muted)}
 .lk-chip{min-block-size:44px;padding:0 14px;border-radius:999px;font-weight:600}
-.lk-card[aria-pressed=true],.lk-chip[aria-pressed=true]{border-color:var(--color-primary);background:var(--color-primary);color:#fff}
+.lk-card[aria-pressed=true],.lk-chip[aria-pressed=true]{border-color:var(--color-primary);background:var(--color-primary);color:var(--color-on-primary)}
 .lk-card[aria-pressed=true] small{color:inherit}
 .ai-spark{inline-size:100%;block-size:40px}
 html[data-density=compact] :is(th,td){padding-block:.4rem}
@@ -45,10 +45,10 @@ html[data-fs=large]{font-size:18px}
 .hp-card--fx b{font-size:inherit}
 .hp-card__icon{font-size:1.5rem}
 .hp-row{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
-.hp-check{display:flex;gap:8px;align-items:center;margin-block-end:8px;font-weight:600;cursor:pointer}
+.hp-check{display:flex;gap:8px;align-items:center;min-block-size:24px;margin-block-end:8px;font-weight:600;cursor:pointer}
 .hp-check input{inline-size:18px;block-size:18px;min-block-size:0;margin:0;accent-color:var(--color-primary)}
 .hp-range{display:flex;gap:10px;align-items:center;font-size:.84rem;font-weight:700}
-.hp-range input{inline-size:150px;min-block-size:0;margin:0;padding:0;accent-color:var(--color-primary)}
+.hp-range input{inline-size:150px;min-block-size:24px;margin:0;padding:0;accent-color:var(--color-primary)}
 .hp-note{margin:10px 0;font-size:.85rem;font-weight:600;color:var(--color-text-muted)}
 .hp-emojis{display:flex;flex-wrap:wrap;gap:6px;margin-block-start:8px}
 .hp-emojis button{display:grid;place-items:center;inline-size:38px;block-size:38px;border:1.5px solid var(--color-border);border-radius:11px;background:var(--color-surface);color:var(--color-text);font-size:1.2rem;cursor:pointer;transition:transform .15s}
@@ -96,7 +96,7 @@ html[data-fs=large]{font-size:18px}
 .ai-chat-head>div{flex:1;min-width:0;display:grid}
 .ai-chat-head h2{margin:0;font-size:1rem}
 .ai-chat-head small{color:var(--color-text-muted)}
-.ai-chat-head__icon{display:grid;place-items:center;inline-size:40px;block-size:40px;border-radius:12px;background:var(--color-primary);color:#fff}
+.ai-chat-head__icon{display:grid;place-items:center;inline-size:40px;block-size:40px;border-radius:12px;background:var(--color-primary);color:var(--color-on-primary)}
 .lk-page .ai-chat-head .lk-pick{inline-size:36px;block-size:36px}
 .ai-greeting{margin:0 0 12px;padding:10px 13px;border-radius:14px;background:var(--color-surface-muted);max-width:88%}
 .lk-page .hp-send span{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
@@ -144,3 +144,5 @@ html[data-fs=large]{font-size:18px}
 .pf-main .learner-profile__card li:last-child{border-bottom:0}
 .pf-main li .admin-btn{margin-inline-start:10px}
 @media (max-width:600px){.pf-main .lr-table.nt-matrix{min-width:0}.pf-main .nt-matrix th,.pf-main .nt-matrix td{padding-inline:4px}.pf-main .nt-matrix thead th{font-size:.66rem;letter-spacing:0;text-transform:none;white-space:normal;hyphens:auto;overflow-wrap:break-word}.pf-main .nt-matrix tbody th{font-size:.82rem}}
+
+.lk-page .lk-pick:focus-visible{outline:3px solid var(--color-primary);outline-offset:5px}
