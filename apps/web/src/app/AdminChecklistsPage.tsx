@@ -60,7 +60,7 @@ export function AdminChecklistsPage({ variant = 'admin' }: { variant?: 'admin' |
   // PR 462: the selected checklists open in the analytics tab of the role (admin tab or the observer's one).
   const analyticsBase = variant === 'observer' ? sheetAnalyticsPath(currentUser) : '/admin/checklists/sheet-analytics';
   const [search, setSearch] = useUrlState('q', '');
-  const [view, setView] = useListView('checklists', 'table');
+  const [view, setView] = useListView('checklists');
   const covers = useObjectCovers('checklist');
   const [coverFor, setCoverFor] = useState<ChecklistSummary | null>(null);
   const [statusFilter, setStatusFilter] = useUrlState<'all' | ChecklistStatus>('status', 'all');
@@ -434,7 +434,7 @@ export function AdminChecklistsPage({ variant = 'admin' }: { variant?: 'admin' |
           {staleFolder && <div className="ui-state admin-inline-banner" role="status"><p>{t('admin.checklists.folders.staleFolder', 'The folder is hidden or deleted. Showing the root.')}</p></div>}
           <FolderBreadcrumbs folders={crumbs} label={t('admin.checklists.folders.crumbs', 'Folder path')} rootLabel={t('admin.checklists.folders.all', 'All checklists')} onSelect={selectFolder} />
           <Toolbar
-            left={<SearchInput value={search} onChange={changeSearch} placeholder={t('admin.checklists.searchPlaceholder', 'Find checklist')} />}
+            left={<SearchInput value={search} onChange={changeSearch} placeholder={t('admin.longreadList.search', 'Search')} />}
             right={
               <>
                 <select aria-label={t('admin.checklists.allStatuses', 'All statuses')} className="admin-status-select" value={statusFilter} onChange={(e) => changeStatusFilter(e.target.value as 'all' | ChecklistStatus)}>

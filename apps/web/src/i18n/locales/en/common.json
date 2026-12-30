@@ -1981,6 +1981,7 @@
       "searchPlaceholder": "Learner or course",
       "showList": "Show list",
       "source": {
+        "position": "By position",
         "self": "Self-enrollment",
         "manual": "Manual",
         "rule": "Rule",
@@ -2331,6 +2332,9 @@
       "error": "Unable to complete the action on the longread."
     },
     "longreadList": {
+      "statusAllPlain": "All statuses",
+      "statusPublishedPlain": "Published",
+      "statusDraftPlain": "Drafts",
       "tabs": {
         "library": "Longreads",
         "analytics": "Analytics"
@@ -2402,7 +2406,7 @@
       "createHint": "It is created without a course; you can use it in courses later.",
       "create": "Create",
       "createError": "Unable to create the longread.",
-      "filterStatus": "State",
+      "filterStatus": "Status",
       "statusAll": "All ({{count}})",
       "statusPublished": "Published ({{count}})",
       "statusDraft": "Drafts ({{count}})",

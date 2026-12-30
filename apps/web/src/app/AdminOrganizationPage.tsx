@@ -1,10 +1,12 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
 import { indexOrganization } from '../features/organization/model.js';
 import { OrgContext } from '../features/organization/orgContext.js';
 import { OrgSearch } from '../features/organization/OrgSearch.js';
+import { PasteStructure } from '../features/organization/PasteStructure.js';
+import { SetupGuide } from '../features/organization/SetupGuide.js';
 import { useOrgScreen } from '../features/organization/useOrgScreen.js';
 import { OrgTabs, ORG_TABS, type OrgTab } from '../features/organization/OrgTabs.js';
 import { DepartmentDialog } from '../features/organization/DepartmentDialog.js';
@@ -19,7 +21,7 @@ import { useAsyncData } from '../shared/useAsyncData.js';
 
 async function loadOrganization() {
   const [overview, counts, transfers, competencies] = await Promise.all([getOrgOverview(), getOrgStructureCounts(), getTransfers(), getCompetencies()]);
-  return { ...overview, groups: counts.groups, transfers: transfers.length, competencies: competencies.competencies.length };
+  return { ...overview, groups: counts.groups, positions: counts.positions, transfers: transfers.length, competencies: competencies.competencies.length };
 }
 
 function Content() {
@@ -31,6 +33,7 @@ function Content() {
   const data = state.status === 'loaded' ? state.data : null;
   const index = useMemo(() => (data ? indexOrganization(data.departments, data.people) : null), [data]);
   const { screen, newParent, setNewParent, transfer, setTransfer, revision, toast } = useOrgScreen(index, refresh);
+  const [pasting, setPasting] = useState(false);
 
   if (!data || !screen) {
     return <PageState message={state.status === 'loading' || state.status === 'loaded' ? t('org.loading') : state.message} title={t('org.title')} variant={state.status === 'loading' ? 'loading' : 'error'} />;
@@ -47,11 +50,13 @@ function Content() {
         primary={<>
           {chosen ? <Button onClick={() => access.open({ kind: 'access', type: 'department', id: chosen.id, title: chosen.name })} className="og-access" size="sm" type="button" variant="secondary"><LineIcon name="lock" size={16} />{t('org.access')}</Button> : null}
           <Button onClick={() => screen.openNewDepartment(null)} type="button" variant="secondary"><LineIcon name="plus" size={16} />{t('org.addTop')}</Button>
+          <Button onClick={() => setPasting(true)} type="button" variant="secondary"><LineIcon name="upload" size={16} />{t('org.paste.open')}</Button>
         </>}
         subtitle={t('org.subtitle')}
         title={t('org.title')}
       />
       <div className="og-page">
+        <SetupGuide onPaste={() => setPasting(true)} positions={data.positions} />
         <OrgSearch onFound={() => { if (!showsDepartment) open('tree'); }} />
         <OrgTabs
           counts={{ tree: screen.index.departments.length, groups: data.groups, hist: data.transfers, comp: data.competencies }}
@@ -63,7 +68,8 @@ function Content() {
         />
       </div>
       {newParent ? <DepartmentDialog onClose={() => setNewParent(null)} parentId={newParent.parentId} /> : null}
-      {transfer ? <TransferDialog onClose={() => setTransfer(null)} preselected={transfer} /> : null}
+      {pasting ? <PasteStructure onClose={() => setPasting(false)} onImported={() => { void refresh(); }} /> : null}
+      {transfer ? <TransferDialog into={transfer.into} onClose={() => setTransfer(null)} preselected={transfer.userIds} /> : null}
       {toast.node}
     </OrgContext.Provider>
   );

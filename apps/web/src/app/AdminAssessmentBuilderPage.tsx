@@ -31,7 +31,7 @@ export function AdminAssessmentBuilderPage() {
   const [resultsAssessment, setResultsAssessment] = useState<Assessment | null>(null);
   const [managedAssessment, setManagedAssessment] = useState<Assessment | null>(null);
   const libraryActions = useRef<AssessmentLibraryActions | null>(null);
-  const [view, setView] = useListView('assessments', 'table');
+  const [view, setView] = useListView('assessments');
   const covers = useObjectCovers('assessment');
   const [coverFor, setCoverFor] = useState<AssessmentListRow | null>(null);
   const standaloneDialogRef = useRef<HTMLDialogElement>(null);
@@ -173,7 +173,7 @@ export function AdminAssessmentBuilderPage() {
 
     <Toolbar
       left={<SearchInput value={list.search} onChange={(search) => list.set({ search }, true)}
-        placeholder={t('admin.assessmentBuilder.searchPlaceholder')} />}
+        placeholder={t('admin.longreadList.search', 'Search')} />}
       right={<>
         <div><select className="admin-status-select" aria-label={t('admin.assessmentBuilder.allStatuses')}
           value={list.status} onChange={(event) => list.set({ status: event.target.value })}>

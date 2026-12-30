@@ -92,6 +92,29 @@ export function adminNotifications(data, demoId, organizationId, adminId) {
   }));
 }
 
+/** What the portal of the reference shows «Серіков Данияр»: the latest first, three of them not read yet. */
+export function portalNotifications(data, demoId, organizationId) {
+  const now = demoNow(data);
+  const reader = data.users.find((user) => user.firstName === 'Данияр');
+  if (!reader) return [];
+  return [
+    ['work', 'work_accepted', 'Работа с кассой и возвраты', HOUR, false],
+    ['overdue', 'manager_overdue_reminder', 'Сервис и общение с клиентом', DAY, false],
+    ['leadership', 'assignment_new', 'Основы лидерства для смены', 20 * DAY, false],
+    ['service', 'assignment_new', 'Сервис и общение с клиентом', 22 * DAY, true],
+    ['cash', 'assignment_new', 'Работа с кассой и возвраты', 66 * DAY, true],
+  ].map(([key, type, courseTitle, age, read]) => ({
+    id: demoId('notification', `portal:${key}`),
+    organizationId,
+    userId: demoId('user', reader.id),
+    type,
+    data: { courseTitle },
+    link: '/learn/courses',
+    readAt: read ? new Date(now - age + HOUR) : null,
+    createdAt: new Date(now - age),
+  }));
+}
+
 /** The four rules of «Уведомления и эскалации» of the mockup. */
 export function escalationRules(data, demoId, organizationId, adminId) {
   const now = demoNow(data);

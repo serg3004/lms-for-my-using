@@ -24,11 +24,11 @@ const en = {
   },
   import: {
     note: { position_unknown: 'No such position in the catalog: its courses will not be assigned.', position_without_department: 'No department: position courses will not be assigned.' }, noteLines: 'Lines: {{lines}}.',
-    title: 'Import users', text: 'Paste rows from Excel or a CSV file. Columns: <b>Last name; First name; Email; Role; Department</b>. Everyone loaded gets an invitation by email.', data: 'Data',
+    title: 'Import users', text: 'Paste rows from Excel or a CSV file. Columns: <b>Last name; First name; Email; Role; Department; Position</b> (the position may be left out). Everyone loaded gets an invitation by email.', data: 'Data',
     placeholder: 'Ivanov;Peter;petr@company.example;Learner;Call centre', sample: 'Ivanov;Peter;petr@company.example;Learner;Call centre\nPetrova;Anna;anna@company.example;Manager;Sales', pasteSample: 'Paste an example', chooseFile: 'Choose a CSV file',
     load: 'Load', empty: 'No data to check yet.', rows: 'Rows', ready: 'Ready to load', withErrors: 'With errors', person: 'User', check: 'Check', created: 'Created', done: 'Done', list: 'List', listLabel: 'List of people',
-    pagePlaceholder: 'Ivanov;Peter;petr@company.example;Learner;Cashier', pageHint: 'Press “Check” and the result appears here.', pageSample: 'Ivanov;Peter;petr@company.example;Learner;Cashier\nPetrova;Anna;anna@company.example;Manager;Senior cashier',
-    resultTitle: 'Check result', pageSubtitle: 'Paste a list: last name; first name; email; role; position. We check it before the import.', fromFile: 'Load from a file',
+    pagePlaceholder: 'Ivanov;Peter;petr@company.example;Learner;Cashier;Sales', pageHint: 'Press “Check” and the result appears here.', pageSample: 'Ivanov;Peter;petr@company.example;Learner;Cashier;Sales\nPetrova;Anna;anna@company.example;Manager;Senior cashier;Sales',
+    resultTitle: 'Check result', pageSubtitle: 'Paste a list: last name; first name; email; role; position; department. We check it before the import.', fromFile: 'Load from a file',
   },
   card: {
     subtitle: 'Everything about a person on one screen: data, courses, results and history.', assign: 'Assign a course', badge: 'Badge and QR', loading: 'Loading the card…', error: 'Could not load the card of this person.', noPlace: 'No position or department',
@@ -44,7 +44,7 @@ const en = {
   team: {
     subtitle: 'People of your department: who is overdue and who needs help.', loading: 'Loading the team…', error: 'Could not load the team.', empty: 'There are no people in the team yet.',
     kpiLabel: 'Numbers of the team', kpiPeople: 'People', kpiLate: 'With overdue', kpiProgress: 'Average progress',
-    tableLabel: 'Team', colPerson: 'Person', colCourses: 'Courses', colProgress: 'Progress', colOverdue: 'Overdue', colActions: 'Actions', remind: 'Remind', remindFor: 'Remind {{name}} about overdue courses',
+    tableLabel: 'Team', invited: 'Has not signed in yet', colPerson: 'Person', colCourses: 'Courses', colProgress: 'Progress', colOverdue: 'Overdue', colActions: 'Actions', remind: 'Remind', remindFor: 'Remind {{name}} about overdue courses',
     reminded: 'The reminder was sent to {{name}}.', notSent: 'Could not send the reminder to {{name}}.',
   },
   badge: {
@@ -79,11 +79,11 @@ const ru: typeof en = {
   },
   import: {
     note: { position_unknown: 'Должности нет в справочнике: курсы не назначатся.', position_without_department: 'Нет подразделения: курсы должности не назначатся.' }, noteLines: 'Строки: {{lines}}.',
-    title: 'Импорт пользователей', text: 'Вставьте строки из Excel или файла CSV. Колонки: <b>Фамилия; Имя; Почта; Роль; Подразделение</b>. Каждый загруженный получит приглашение на почту.', data: 'Данные',
+    title: 'Импорт пользователей', text: 'Вставьте строки из Excel или файла CSV. Колонки: <b>Фамилия; Имя; Почта; Роль; Подразделение; Должность</b> (должность можно не писать). Каждый загруженный получит приглашение на почту.', data: 'Данные',
     placeholder: 'Иванов;Пётр;petr@company.example;Ученик;Колл-центр', sample: 'Иванов;Пётр;petr@company.example;Ученик;Колл-центр\nПетрова;Анна;anna@company.example;Менеджер;Продажи', pasteSample: 'Вставить пример', chooseFile: 'Выбрать файл CSV',
     load: 'Загрузить', empty: 'Пока нет данных для проверки.', rows: 'Строк', ready: 'Готовы к загрузке', withErrors: 'С ошибками', person: 'Пользователь', check: 'Проверить', created: 'Создано', done: 'Готово', list: 'Список', listLabel: 'Список людей',
-    pagePlaceholder: 'Иванов;Пётр;petr@company.example;Ученик;Кассир', pageHint: 'Нажмите «Проверить», и здесь появится результат.', pageSample: 'Иванов;Пётр;petr@company.example;Ученик;Кассир\nПетрова;Анна;anna@company.example;Менеджер;Старший кассир',
-    resultTitle: 'Результат проверки', pageSubtitle: 'Вставьте список: фамилия; имя; почта; роль; должность. Мы проверим его до импорта.', fromFile: 'Загрузить из файла',
+    pagePlaceholder: 'Иванов;Пётр;petr@company.example;Ученик;Кассир;Продажи', pageHint: 'Нажмите «Проверить», и здесь появится результат.', pageSample: 'Иванов;Пётр;petr@company.example;Ученик;Кассир;Продажи\nПетрова;Анна;anna@company.example;Менеджер;Старший кассир;Продажи',
+    resultTitle: 'Результат проверки', pageSubtitle: 'Вставьте список: фамилия; имя; почта; роль; должность; подразделение. Мы проверим его до импорта.', fromFile: 'Загрузить из файла',
   },
   card: {
     subtitle: 'Всё о человеке на одном экране: данные, курсы, результаты и история.', assign: 'Назначить курс', badge: 'Бейдж и QR', loading: 'Загружаем карточку…', error: 'Не удалось загрузить карточку этого человека.', noPlace: 'Должность и подразделение не указаны',
@@ -99,7 +99,7 @@ const ru: typeof en = {
   team: {
     subtitle: 'Сотрудники вашего подразделения: у кого просрочки и кому нужна помощь.', loading: 'Загружаем команду…', error: 'Не удалось загрузить команду.', empty: 'В команде пока никого нет.',
     kpiLabel: 'Цифры команды', kpiPeople: 'Сотрудников', kpiLate: 'С просрочками', kpiProgress: 'Средний прогресс',
-    tableLabel: 'Команда', colPerson: 'Сотрудник', colCourses: 'Курсов', colProgress: 'Прогресс', colOverdue: 'Просрочено', colActions: 'Действия', remind: 'Напомнить', remindFor: 'Напомнить {{name}} о просроченных курсах',
+    tableLabel: 'Команда', invited: 'Ещё не входил', colPerson: 'Сотрудник', colCourses: 'Курсов', colProgress: 'Прогресс', colOverdue: 'Просрочено', colActions: 'Действия', remind: 'Напомнить', remindFor: 'Напомнить {{name}} о просроченных курсах',
     reminded: 'Напоминание отправлено: {{name}}.', notSent: 'Не удалось отправить напоминание: {{name}}.',
   },
   badge: {
@@ -134,11 +134,11 @@ const kk: typeof en = {
   },
   import: {
     note: { position_unknown: 'Лауазым анықтамалықта жоқ: курстар тағайындалмайды.', position_without_department: 'Бөлімше жоқ: лауазым курстары тағайындалмайды.' }, noteLines: 'Жолдар: {{lines}}.',
-    title: 'Пайдаланушыларды импорттау', text: 'Excel немесе CSV файлынан жолдарды қойыңыз. Бағандар: <b>Тегі; Аты; Пошта; Рөл; Бөлімше</b>. Жүктелген әркім поштаға шақыру алады.', data: 'Деректер',
+    title: 'Пайдаланушыларды импорттау', text: 'Excel немесе CSV файлынан жолдарды қойыңыз. Бағандар: <b>Тегі; Аты; Пошта; Рөл; Бөлімше; Лауазым</b> (лауазымды жазбауға болады). Жүктелген әркім поштаға шақыру алады.', data: 'Деректер',
     placeholder: 'Иванов;Пётр;petr@company.example;Оқушы;Колл-орталық', sample: 'Иванов;Пётр;petr@company.example;Оқушы;Колл-орталық\nПетрова;Анна;anna@company.example;Менеджер;Сатылым', pasteSample: 'Мысалды қою', chooseFile: 'CSV файлын таңдау',
     load: 'Жүктеу', empty: 'Тексеретін деректер әзірге жоқ.', rows: 'Жолдар', ready: 'Жүктеуге дайын', withErrors: 'Қателермен', person: 'Пайдаланушы', check: 'Тексеру', created: 'Жасалды', done: 'Дайын', list: 'Тізім', listLabel: 'Адамдар тізімі',
-    pagePlaceholder: 'Иванов;Пётр;petr@company.example;Оқушы;Кассир', pageHint: '«Тексеру» түймесін басыңыз, нәтиже осында шығады.', pageSample: 'Иванов;Пётр;petr@company.example;Оқушы;Кассир\nПетрова;Анна;anna@company.example;Менеджер;Аға кассир',
-    resultTitle: 'Тексеру нәтижесі', pageSubtitle: 'Тізімді қойыңыз: тегі; аты; пошта; рөл; лауазым. Импорт алдында тексереміз.', fromFile: 'Файлдан жүктеу',
+    pagePlaceholder: 'Иванов;Пётр;petr@company.example;Оқушы;Кассир;Сатылым', pageHint: '«Тексеру» түймесін басыңыз, нәтиже осында шығады.', pageSample: 'Иванов;Пётр;petr@company.example;Оқушы;Кассир;Сатылым\nПетрова;Анна;anna@company.example;Менеджер;Аға кассир;Сатылым',
+    resultTitle: 'Тексеру нәтижесі', pageSubtitle: 'Тізімді қойыңыз: тегі; аты; пошта; рөл; лауазым; бөлімше. Импорт алдында тексереміз.', fromFile: 'Файлдан жүктеу',
   },
   card: {
     subtitle: 'Адам туралы бәрі бір экранда: деректер, курстар, нәтижелер және тарих.', assign: 'Курс тағайындау', badge: 'Бейдж және QR', loading: 'Карточка жүктелуде…', error: 'Бұл адамның карточкасын жүктеу мүмкін болмады.', noPlace: 'Лауазым мен бөлімше көрсетілмеген',
@@ -154,7 +154,7 @@ const kk: typeof en = {
   team: {
     subtitle: 'Бөлімшеңіздің қызметкерлері: кімде мерзімі өткені бар және кімге көмек керек.', loading: 'Команда жүктелуде…', error: 'Команданы жүктеу мүмкін болмады.', empty: 'Командада әзірге ешкім жоқ.',
     kpiLabel: 'Команда көрсеткіштері', kpiPeople: 'Қызметкерлер', kpiLate: 'Мерзімі өткендермен', kpiProgress: 'Орташа прогресс',
-    tableLabel: 'Команда', colPerson: 'Қызметкер', colCourses: 'Курстар', colProgress: 'Прогресс', colOverdue: 'Мерзімі өткен', colActions: 'Әрекеттер', remind: 'Еске салу', remindFor: '{{name}} адамына мерзімі өткен курстар туралы еске салу',
+    tableLabel: 'Команда', invited: 'Әлі кірмеген', colPerson: 'Қызметкер', colCourses: 'Курстар', colProgress: 'Прогресс', colOverdue: 'Мерзімі өткен', colActions: 'Әрекеттер', remind: 'Еске салу', remindFor: '{{name}} адамына мерзімі өткен курстар туралы еске салу',
     reminded: 'Еске салу жіберілді: {{name}}.', notSent: 'Еске салуды жіберу мүмкін болмады: {{name}}.',
   },
   badge: {
@@ -189,11 +189,11 @@ const zh: typeof en = {
   },
   import: {
     note: { position_unknown: '目录中没有该职位：不会分配课程。', position_without_department: '没有部门：不会分配职位课程。' }, noteLines: '行：{{lines}}。',
-    title: '导入用户', text: '粘贴来自 Excel 或 CSV 文件的行。列：<b>姓；名；邮箱；角色；部门</b>。每位导入的用户都会收到邮件邀请。', data: '数据',
+    title: '导入用户', text: '粘贴来自 Excel 或 CSV 文件的行。列：<b>姓；名；邮箱；角色；部门；职位</b>（职位可以不填）。每位导入的用户都会收到邮件邀请。', data: '数据',
     placeholder: '伊万诺夫;彼得;petr@company.example;学员;客服中心', sample: '伊万诺夫;彼得;petr@company.example;学员;客服中心\n彼得罗娃;安娜;anna@company.example;经理;销售', pasteSample: '粘贴示例', chooseFile: '选择 CSV 文件',
     load: '导入', empty: '暂无可检查的数据。', rows: '行数', ready: '可导入', withErrors: '有错误', person: '用户', check: '检查', created: '已创建', done: '完成', list: '列表', listLabel: '人员列表',
-    pagePlaceholder: '伊万诺夫;彼得;petr@company.example;学员;收银员', pageHint: '点击“检查”，结果将显示在这里。', pageSample: '伊万诺夫;彼得;petr@company.example;学员;收银员\n彼得罗娃;安娜;anna@company.example;经理;高级收银员',
-    resultTitle: '检查结果', pageSubtitle: '粘贴列表：姓；名；邮箱；角色；职位。导入前我们会先检查。', fromFile: '从文件加载',
+    pagePlaceholder: '伊万诺夫;彼得;petr@company.example;学员;收银员;销售', pageHint: '点击“检查”，结果将显示在这里。', pageSample: '伊万诺夫;彼得;petr@company.example;学员;收银员;销售\n彼得罗娃;安娜;anna@company.example;经理;高级收银员;销售',
+    resultTitle: '检查结果', pageSubtitle: '粘贴列表：姓；名；邮箱；角色；职位；部门。导入前我们会先检查。', fromFile: '从文件加载',
   },
   card: {
     subtitle: '一个屏幕了解一个人：资料、课程、成绩和历史。', assign: '分配课程', badge: '工牌与二维码', loading: '正在加载档案…', error: '无法加载此人的档案。', noPlace: '未填写职位和部门',
@@ -209,7 +209,7 @@ const zh: typeof en = {
   team: {
     subtitle: '您部门的员工：谁有逾期任务，谁需要帮助。', loading: '正在加载团队…', error: '无法加载团队。', empty: '团队中还没有人。',
     kpiLabel: '团队数据', kpiPeople: '员工', kpiLate: '有逾期', kpiProgress: '平均进度',
-    tableLabel: '团队', colPerson: '员工', colCourses: '课程数', colProgress: '进度', colOverdue: '逾期', colActions: '操作', remind: '提醒', remindFor: '提醒 {{name}} 完成逾期课程',
+    tableLabel: '团队', invited: '尚未登录', colPerson: '员工', colCourses: '课程数', colProgress: '进度', colOverdue: '逾期', colActions: '操作', remind: '提醒', remindFor: '提醒 {{name}} 完成逾期课程',
     reminded: '已向 {{name}} 发送提醒。', notSent: '无法向 {{name}} 发送提醒。',
   },
   badge: {

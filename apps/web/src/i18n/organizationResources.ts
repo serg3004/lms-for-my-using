@@ -1,6 +1,26 @@
 /** Stage 28.8: texts of the organisation screen: departments, chart, groups, history, team, competencies, places, import. */
 export const organizationResources = {
   "ru": {
+    "guide": {
+      "title": "С чего начать",
+      "lead": "Четыре шага. Блок пропадёт, когда всё будет сделано.",
+      "done": "Готово",
+      "addOne": "Добавить одно",
+      "openPositions": "Открыть должности",
+      "openImport": "Импортировать сотрудников",
+      "departments": "Создайте подразделения",
+      "departmentsHint": "По одному или сразу списком с отступами.",
+      "positions": "Заведите должности и курсы для них",
+      "positionsHint": "Курсы должности назначаются сотруднику сами.",
+      "people": "Добавьте сотрудников",
+      "peopleHint": "Вставьте список или загрузите файл: там можно сразу указать должность и подразделение.",
+      "heads": "Назначьте руководителей",
+      "headsHint": "Выберите подразделение в дереве и заполните поле «Руководитель»."
+    },
+    "paste": {
+      "open": "Вставить списком",
+      "title": "Подразделения списком"
+    },
     "roleWarning": {
       "text": "{{name}}: нет роли «Руководитель», поэтому команду и её результаты не видно.",
       "grant": "Дать роль «Руководитель»",
@@ -25,7 +45,9 @@ export const organizationResources = {
     "peopleTotal_many": "{{count}} сотрудников",
     "peopleTotal_other": "{{count}} сотрудника",
     "tree": {
-      "label": "Дерево подразделений"
+      "label": "Дерево подразделений",
+      "collapse": "Свернуть дерево",
+      "expand": "Развернуть дерево"
     },
     "tabs": {
       "label": "Разделы организации",
@@ -46,6 +68,7 @@ export const organizationResources = {
       "learner": "Сотрудник"
     },
     "card": {
+      "addPeople": "Добавить сотрудников",
       "saved": "Сохранено",
       "name": "Название",
       "parent": "Вышестоящее",
@@ -91,12 +114,13 @@ export const organizationResources = {
       "person": "Добавить: {{type}}",
       "choose": "Выберите…",
       "add": "Добавить",
-      "modes": "Наследование руководителей",
+      "modes": "Руководители во вложенных подразделениях",
       "keep": "Не менять",
       "modeLOCAL": "Только свои",
       "modeINHERIT": "Как у вышестоящего",
       "modeMERGE": "Свои и вышестоящие",
-      "saveModes": "Сохранить порядок"
+      "saveModes": "Сохранить порядок",
+      "headsHint": "Основной руководитель задаётся выше, в поле «Руководитель». Здесь только дополнительные: ещё один прямой, функциональный (по направлению работы) и то, переходят ли они на вложенные подразделения."
     },
     "types": {
       "title": "Типы подразделений",
@@ -136,7 +160,9 @@ export const organizationResources = {
       "chosen": "Выбрано:",
       "move": "Перенести",
       "choosePeople": "Отметьте хотя бы одного сотрудника.",
-      "done": "Сотрудники перенесены"
+      "done": "Сотрудники перенесены",
+      "addTitle": "Добавить сотрудников в подразделение",
+      "add": "Добавить"
     },
     "groups": {
       "add": "Создать группу",
@@ -216,8 +242,8 @@ export const organizationResources = {
       "codesOf": "QR-коды: {{name}} ({{count}})"
     },
     "sync": {
-      "title": "Синхронизация с каталогом",
-      "source": "Источник",
+      "title": "Проверка данных",
+      "source": "Откуда вы берёте данные",
       "sources": {
         "hr": "HR-система",
         "ad": "Active Directory / LDAP",
@@ -231,7 +257,7 @@ export const organizationResources = {
         "weekly": "Раз в неделю"
       },
       "auto": "Автоматическая проверка",
-      "autoHint": "По расписанию ищет расхождения в данных. Обмен с внешней системой настраивается отдельно.",
+      "autoHint": "По расписанию ищет пробелы в данных структуры.",
       "checkNow": "Проверить сейчас",
       "checked": "Проверка выполнена",
       "last": "Последняя проверка: {{date}}",
@@ -244,14 +270,15 @@ export const organizationResources = {
       "fine": "всё в порядке",
       "loadError": "Не удалось загрузить настройки синхронизации.",
       "linesTitle": "Импорт структуры списком",
-      "linesHint": "Одно подразделение в строке, уровни через « / ». Например: Магазины / Астана / Касса.",
+      "linesHint": "Одно подразделение в строке. Вложенные пишите с отступом (пробелами или табуляцией, можно скопировать из Excel) или через « / ».",
       "linesLabel": "Список подразделений",
-      "linesPlaceholder": "Магазины / Астана\nМагазины / Астана / Касса",
+      "linesPlaceholder": "Магазины\n  Астана\n    Касса\n    Склад\n  Алматы",
       "check": "Проверить",
       "create": "Создать подразделения",
       "created": "Подразделения созданы",
       "exists": "уже есть",
-      "willCreate": "будет создано"
+      "willCreate": "будет создано",
+      "note": "Обмен с 1С, Active Directory и другими системами не подключён. Здесь проверяются только данные самой структуры. Чтобы перенести данные из другой системы, загрузите файл ниже."
     },
     "pos": {
       "eyebrow": "Настройки",
@@ -317,6 +344,26 @@ export const organizationResources = {
     }
   },
   "en": {
+    "guide": {
+      "title": "Where to start",
+      "lead": "Four steps. This block goes away when all of them are done.",
+      "done": "Done",
+      "addOne": "Add one",
+      "openPositions": "Open job titles",
+      "openImport": "Import employees",
+      "departments": "Create the departments",
+      "departmentsHint": "One by one, or all at once as an indented list.",
+      "positions": "Add job titles and their courses",
+      "positionsHint": "The courses of a job title are assigned to the employee automatically.",
+      "people": "Add the employees",
+      "peopleHint": "Paste a list or load a file: the job title and the department can be named right there.",
+      "heads": "Appoint the heads",
+      "headsHint": "Choose a department in the tree and fill in «Head»."
+    },
+    "paste": {
+      "open": "Paste a list",
+      "title": "Departments from a list"
+    },
     "roleWarning": {
       "text": "{{name}} has no “Manager” role and so cannot see the team or its results.",
       "grant": "Give the “Manager” role",
@@ -339,7 +386,9 @@ export const organizationResources = {
     "peopleTotal_one": "{{count}} employee",
     "peopleTotal_other": "{{count}} employees",
     "tree": {
-      "label": "Department tree"
+      "label": "Department tree",
+      "collapse": "Collapse the tree",
+      "expand": "Expand the tree"
     },
     "tabs": {
       "label": "Organisation sections",
@@ -360,6 +409,7 @@ export const organizationResources = {
       "learner": "Employee"
     },
     "card": {
+      "addPeople": "Add employees",
       "saved": "Saved",
       "name": "Name",
       "parent": "Parent department",
@@ -405,12 +455,13 @@ export const organizationResources = {
       "person": "Add: {{type}}",
       "choose": "Choose…",
       "add": "Add",
-      "modes": "Manager inheritance",
+      "modes": "Heads in nested departments",
       "keep": "Do not change",
       "modeLOCAL": "Own only",
       "modeINHERIT": "As the parent",
       "modeMERGE": "Own and parent",
-      "saveModes": "Save inheritance"
+      "saveModes": "Save inheritance",
+      "headsHint": "The main head is set above, in «Head». Only additional ones are here: one more direct head, a functional head (for a line of work) and whether they pass to nested departments."
     },
     "types": {
       "title": "Department types",
@@ -450,7 +501,9 @@ export const organizationResources = {
       "chosen": "Selected:",
       "move": "Move",
       "choosePeople": "Tick at least one employee.",
-      "done": "Employees moved"
+      "done": "Employees moved",
+      "addTitle": "Add employees to the department",
+      "add": "Add"
     },
     "groups": {
       "add": "Create a group",
@@ -526,8 +579,8 @@ export const organizationResources = {
       "codesOf": "QR codes: {{name}} ({{count}})"
     },
     "sync": {
-      "title": "Directory synchronisation",
-      "source": "Source",
+      "title": "Data check",
+      "source": "Where your data comes from",
       "sources": {
         "hr": "HR system",
         "ad": "Active Directory / LDAP",
@@ -541,7 +594,7 @@ export const organizationResources = {
         "weekly": "Once a week"
       },
       "auto": "Automatic check",
-      "autoHint": "Looks for discrepancies on schedule. Exchange with the external system is set up separately.",
+      "autoHint": "Looks for gaps in the structure data on a schedule.",
       "checkNow": "Check now",
       "checked": "Check finished",
       "last": "Last check: {{date}}",
@@ -554,14 +607,15 @@ export const organizationResources = {
       "fine": "all fine",
       "loadError": "Unable to load the synchronisation settings.",
       "linesTitle": "Import the structure as a list",
-      "linesHint": "One department per line, levels divided by “ / ”. For example: Shops / Astana / Till.",
+      "linesHint": "One department on a line. Indent the nested ones (spaces or tabs, you can copy from Excel) or divide the levels by « / ».",
       "linesLabel": "List of departments",
-      "linesPlaceholder": "Shops / Astana\nShops / Astana / Till",
+      "linesPlaceholder": "Shops\n  Astana\n    Cash desk\n    Warehouse\n  Almaty",
       "check": "Check",
       "create": "Create departments",
       "created": "Departments created",
       "exists": "already exists",
-      "willCreate": "will be created"
+      "willCreate": "will be created",
+      "note": "No exchange with 1C, Active Directory or other systems is connected. Only the data of this structure is checked here. To bring data from another system, load a file below."
     },
     "pos": {
       "eyebrow": "Settings",
@@ -627,6 +681,26 @@ export const organizationResources = {
     }
   },
   "kk": {
+    "guide": {
+      "title": "Неден бастау керек",
+      "lead": "Төрт қадам. Бәрі орындалғанда бұл блок жоғалады.",
+      "done": "Дайын",
+      "addOne": "Біреуін қосу",
+      "openPositions": "Лауазымдарды ашу",
+      "openImport": "Қызметкерлерді импорттау",
+      "departments": "Бөлімшелерді құрыңыз",
+      "departmentsHint": "Бір-бірлеп немесе шегіністі тізіммен бірден.",
+      "positions": "Лауазымдар мен олардың курстарын қосыңыз",
+      "positionsHint": "Лауазым курстары қызметкерге өзі тағайындалады.",
+      "people": "Қызметкерлерді қосыңыз",
+      "peopleHint": "Тізімді қойыңыз немесе файл жүктеңіз: лауазым мен бөлімшені бірден көрсетуге болады.",
+      "heads": "Басшыларды тағайындаңыз",
+      "headsHint": "Ағаштан бөлімшені таңдап, «Басшы» өрісін толтырыңыз."
+    },
+    "paste": {
+      "open": "Тізіммен қою",
+      "title": "Тізімнен бөлімшелер"
+    },
     "roleWarning": {
       "text": "{{name}}: «Басшы» рөлі жоқ, сондықтан топ пен оның нәтижелері көрінбейді.",
       "grant": "«Басшы» рөлін беру",
@@ -647,7 +721,9 @@ export const organizationResources = {
     "structure": "Құрылым",
     "peopleTotal": "{{count}} қызметкер",
     "tree": {
-      "label": "Бөлімшелер ағашы"
+      "label": "Бөлімшелер ағашы",
+      "collapse": "Ағашты жию",
+      "expand": "Ағашты жаю"
     },
     "tabs": {
       "label": "Ұйым бөлімдері",
@@ -668,6 +744,7 @@ export const organizationResources = {
       "learner": "Қызметкер"
     },
     "card": {
+      "addPeople": "Қызметкер қосу",
       "saved": "Сақталды",
       "name": "Атауы",
       "parent": "Жоғары тұрған бөлімше",
@@ -713,12 +790,13 @@ export const organizationResources = {
       "person": "Қосу: {{type}}",
       "choose": "Таңдаңыз…",
       "add": "Қосу",
-      "modes": "Басшыларды мұралау",
+      "modes": "Ішкі бөлімшелердегі басшылар",
       "keep": "Өзгертпеу",
       "modeLOCAL": "Тек өзінікі",
       "modeINHERIT": "Жоғары тұрғандағыдай",
       "modeMERGE": "Өзінікі мен жоғарыдағы",
-      "saveModes": "Тәртіпті сақтау"
+      "saveModes": "Тәртіпті сақтау",
+      "headsHint": "Негізгі басшы жоғарыда, «Басшы» өрісінде беріледі. Мұнда тек қосымшалары: тағы бір тікелей басшы, функционалдық басшы (жұмыс бағыты бойынша) және олардың ішкі бөлімшелерге өтетіні."
     },
     "types": {
       "title": "Бөлімше түрлері",
@@ -758,7 +836,9 @@ export const organizationResources = {
       "chosen": "Таңдалды:",
       "move": "Ауыстыру",
       "choosePeople": "Кемінде бір қызметкерді белгілеңіз.",
-      "done": "Қызметкерлер ауыстырылды"
+      "done": "Қызметкерлер ауыстырылды",
+      "addTitle": "Бөлімшеге қызметкерлер қосу",
+      "add": "Қосу"
     },
     "groups": {
       "add": "Топ құру",
@@ -830,8 +910,8 @@ export const organizationResources = {
       "codesOf": "QR кодтары: {{name}} ({{count}})"
     },
     "sync": {
-      "title": "Каталогпен синхрондау",
-      "source": "Дереккөз",
+      "title": "Деректерді тексеру",
+      "source": "Деректерді қайдан аласыз",
       "sources": {
         "hr": "HR жүйесі",
         "ad": "Active Directory / LDAP",
@@ -845,7 +925,7 @@ export const organizationResources = {
         "weekly": "Аптасына бір рет"
       },
       "auto": "Автоматты тексеру",
-      "autoHint": "Кесте бойынша деректердегі сәйкессіздіктерді іздейді. Сыртқы жүйемен алмасу бөлек бапталады.",
+      "autoHint": "Кесте бойынша құрылым деректеріндегі олқылықтарды іздейді.",
       "checkNow": "Қазір тексеру",
       "checked": "Тексеру аяқталды",
       "last": "Соңғы тексеру: {{date}}",
@@ -858,14 +938,15 @@ export const organizationResources = {
       "fine": "бәрі дұрыс",
       "loadError": "Синхрондау баптауларын жүктеу мүмкін болмады.",
       "linesTitle": "Құрылымды тізіммен импорттау",
-      "linesHint": "Бір жолда бір бөлімше, деңгейлер « / » арқылы. Мысалы: Дүкендер / Астана / Касса.",
+      "linesHint": "Бір жолда бір бөлімше. Ішкі бөлімшелерді шегініспен жазыңыз (бос орын не табуляция, Excel-ден көшіруге болады) немесе « / » арқылы бөліңіз.",
       "linesLabel": "Бөлімшелер тізімі",
-      "linesPlaceholder": "Дүкендер / Астана\nДүкендер / Астана / Касса",
+      "linesPlaceholder": "Дүкендер\n  Астана\n    Касса\n    Қойма\n  Алматы",
       "check": "Тексеру",
       "create": "Бөлімшелерді құру",
       "created": "Бөлімшелер құрылды",
       "exists": "бұрыннан бар",
-      "willCreate": "құрылады"
+      "willCreate": "құрылады",
+      "note": "1С, Active Directory және басқа жүйелермен алмасу қосылмаған. Мұнда тек осы құрылымның деректері тексеріледі. Басқа жүйеден деректерді көшіру үшін төменде файл жүктеңіз."
     },
     "pos": {
       "eyebrow": "Баптаулар",
@@ -931,6 +1012,26 @@ export const organizationResources = {
     }
   },
   "zh": {
+    "guide": {
+      "title": "从哪里开始",
+      "lead": "共四步。全部完成后本区块会消失。",
+      "done": "已完成",
+      "addOne": "添加一个",
+      "openPositions": "打开职位",
+      "openImport": "导入员工",
+      "departments": "创建部门",
+      "departmentsHint": "逐个添加，或用缩进列表一次添加。",
+      "positions": "添加职位及其课程",
+      "positionsHint": "职位的课程会自动指派给员工。",
+      "people": "添加员工",
+      "peopleHint": "粘贴列表或上传文件，可同时填写职位和部门。",
+      "heads": "任命负责人",
+      "headsHint": "在树中选择部门并填写“负责人”。"
+    },
+    "paste": {
+      "open": "按列表粘贴",
+      "title": "从列表添加部门"
+    },
     "roleWarning": {
       "text": "{{name}} 没有“主管”角色，因此看不到团队及其成绩。",
       "grant": "授予“主管”角色",
@@ -951,7 +1052,9 @@ export const organizationResources = {
     "structure": "结构",
     "peopleTotal": "{{count}} 名员工",
     "tree": {
-      "label": "部门树"
+      "label": "部门树",
+      "collapse": "收起树",
+      "expand": "展开树"
     },
     "tabs": {
       "label": "组织分区",
@@ -972,6 +1075,7 @@ export const organizationResources = {
       "learner": "员工"
     },
     "card": {
+      "addPeople": "添加员工",
       "saved": "已保存",
       "name": "名称",
       "parent": "上级部门",
@@ -1017,12 +1121,13 @@ export const organizationResources = {
       "person": "添加：{{type}}",
       "choose": "请选择…",
       "add": "添加",
-      "modes": "主管继承方式",
+      "modes": "下级部门的负责人",
       "keep": "不更改",
       "modeLOCAL": "仅本部门",
       "modeINHERIT": "沿用上级",
       "modeMERGE": "本级加上级",
-      "saveModes": "保存继承方式"
+      "saveModes": "保存继承方式",
+      "headsHint": "主要负责人在上方“负责人”中设置。这里只是附加人员：另一位直属负责人、职能负责人（按业务线），以及他们是否适用于下级部门。"
     },
     "types": {
       "title": "部门类型",
@@ -1062,7 +1167,9 @@ export const organizationResources = {
       "chosen": "已选：",
       "move": "调动",
       "choosePeople": "请至少勾选一名员工。",
-      "done": "员工已调动"
+      "done": "员工已调动",
+      "addTitle": "向部门添加员工",
+      "add": "添加"
     },
     "groups": {
       "add": "创建小组",
@@ -1134,7 +1241,7 @@ export const organizationResources = {
       "codesOf": "二维码：{{name}}（{{count}}）"
     },
     "sync": {
-      "title": "目录同步",
+      "title": "数据检查",
       "source": "数据来源",
       "sources": {
         "hr": "HR 系统",
@@ -1149,7 +1256,7 @@ export const organizationResources = {
         "weekly": "每周一次"
       },
       "auto": "自动检查",
-      "autoHint": "按计划查找数据差异。与外部系统的数据交换需另行配置。",
+      "autoHint": "按计划查找结构数据中的缺漏。",
       "checkNow": "立即检查",
       "checked": "检查完成",
       "last": "上次检查：{{date}}",
@@ -1162,14 +1269,15 @@ export const organizationResources = {
       "fine": "一切正常",
       "loadError": "无法加载同步设置。",
       "linesTitle": "按清单导入结构",
-      "linesHint": "每行一个部门，层级用“ / ”分隔。例如：门店 / 阿斯塔纳 / 收银台。",
+      "linesHint": "每行一个部门。下级部门请缩进（空格或制表符，可从 Excel 复制），或用“ / ”分隔层级。",
       "linesLabel": "部门清单",
-      "linesPlaceholder": "门店 / 阿斯塔纳\n门店 / 阿斯塔纳 / 收银台",
+      "linesPlaceholder": "门店\n  阿斯塔纳\n    收银台\n    仓库\n  阿拉木图",
       "check": "检查",
       "create": "创建部门",
       "created": "部门已创建",
       "exists": "已存在",
-      "willCreate": "将创建"
+      "willCreate": "将创建",
+      "note": "未接入与 1C、Active Directory 或其他系统的数据交换。这里只检查本结构的数据。要从其他系统迁移数据，请在下方上传文件。"
     },
     "pos": {
       "eyebrow": "设置",

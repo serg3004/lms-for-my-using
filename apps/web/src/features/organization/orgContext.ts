@@ -11,7 +11,7 @@ export type OrgScreen = {
   /** Runs a change, shows its message or error and reads the data again; false when it failed. */
   act: (change: () => Promise<unknown>, done?: string) => Promise<boolean>;
   openNewDepartment: (parentId: string | null) => void;
-  openTransfer: (userIds?: string[]) => void;
+  openTransfer: (userIds?: string[], into?: string) => void;
 };
 
 export const OrgContext = createContext<OrgScreen | null>(null);

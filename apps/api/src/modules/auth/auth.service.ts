@@ -354,11 +354,11 @@ export class AuthService {
     token: string, expiresAt: Date, mail = true,
   ) {
     const frontend = (process.env['FRONTEND_URL'] ?? '').replace(/\/+$/, '');
-    const link = `${frontend}/invitation?token=${token}`;
+    const organization = await this.prisma.organization.findUnique({ where: { id: user.organizationId }, select: { name: true, slug: true } });
+    const link = `${frontend}/invitation?token=${token}${organization?.slug ? `&org=${encodeURIComponent(organization.slug)}` : ''}`; // the sign-in page opens filled in
     let delivered = false;
     if (mail && isMailConfigured()) {
       try {
-        const organization = await this.prisma.organization.findUnique({ where: { id: user.organizationId }, select: { name: true } });
         const mailText = buildInvitationMail(user.locale, {
           firstName: user.firstName,
           organizationName: organization?.name ?? '',

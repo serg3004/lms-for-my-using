@@ -3,10 +3,11 @@ import { Logger } from '@nestjs/common';
 import { loadCustomTexts, ownNotice } from '../../common/custom-texts.js';
 import { isMailConfigured, sendMail } from '../../common/mail/mailer.js';
 import type { PrismaService } from '../../database/prisma.service.js';
+import { getSubtreeDepartmentIds } from '../departments/public.js';
 import { allowsNotice, noticeMatrices } from '../notifications/public.js';
 
 type MessageLocale = 'ru' | 'en' | 'kk' | 'zh';
-type NewAssignment = { id: string; organizationId: string; userId: string | null; groupId: string | null; departmentId: string | null; course: { title: string } };
+type NewAssignment = { id: string; organizationId: string; userId: string | null; groupId: string | null; departmentId: string | null; includeDescendants?: boolean; course: { title: string } };
 
 const logger = new Logger('AssignmentNotice');
 
@@ -22,12 +23,14 @@ function messageLocale(locale: string | null): MessageLocale {
   return code === 'en' || code === 'kk' || code === 'zh' ? code : 'ru';
 }
 
-/** The people an assignment is for: its learner, the members of its group, or the current people of its department. */
-export function recipientFilter(assignment: Pick<NewAssignment, 'organizationId' | 'userId' | 'groupId' | 'departmentId'>) {
+/** The people an assignment is for: its learner, the members of its group, or the current people of its department and, when asked, of the departments under it. */
+export async function recipientFilter(prisma: PrismaService, assignment: Pick<NewAssignment, 'organizationId' | 'userId' | 'groupId' | 'departmentId' | 'includeDescendants'>) {
   const organizationId = assignment.organizationId;
   if (assignment.userId) return { id: assignment.userId };
   if (assignment.groupId) return { groupMemberships: { some: { organizationId, groupId: assignment.groupId, deletedAt: null } } };
-  return { departmentMemberships: { some: { organizationId, departmentId: assignment.departmentId ?? '', effectiveTo: null } } };
+  const departmentId = assignment.departmentId ?? '';
+  const departmentIds = assignment.includeDescendants && departmentId ? await getSubtreeDepartmentIds(prisma, [departmentId], organizationId) : [departmentId];
+  return { departmentMemberships: { some: { organizationId, departmentId: { in: departmentIds }, effectiveTo: null } } };
 }
 
 /**
@@ -36,7 +39,7 @@ export function recipientFilter(assignment: Pick<NewAssignment, 'organizationId'
  */
 export async function announceAssignment(prisma: PrismaService, assignment: NewAssignment): Promise<void> {
   const people = await prisma.user.findMany({
-    where: { organizationId: assignment.organizationId, deletedAt: null, status: 'active', ...recipientFilter(assignment) },
+    where: { organizationId: assignment.organizationId, deletedAt: null, status: 'active', ...(await recipientFilter(prisma, assignment)) },
     select: { id: true, email: true, firstName: true, locale: true },
   });
   if (people.length === 0) return;

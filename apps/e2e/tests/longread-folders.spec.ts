@@ -129,13 +129,13 @@ test.describe('Longread folders (PR 550)', () => {
     await page.goto('/admin/longreads');
     await expect(page.getByRole('row', { name: /Скрипты звонков/ })).toBeVisible();
 
-    // The list is asked for the root level; the state filter shows the counts of this level.
+    // The list is asked for the root level; with a folder on it the states carry no counts.
     expect(calls.find((call) => call.path.startsWith('/longreads?'))?.path).toContain('folderId=root');
-    await expect(page.getByLabel('Состояние').locator('option')).toHaveText(['Все (2)', 'Опубликованные (1)', 'Черновики (1)']);
-    await page.getByLabel('Состояние').selectOption('draft');
+    await expect(page.getByLabel('Статус').locator('option')).toHaveText(['Все статусы', 'Опубликованные', 'Черновики']);
+    await page.getByLabel('Статус').selectOption('draft');
     await expect(page.getByRole('row', { name: /Правила склада/ })).toHaveCount(0);
     await expect(page.getByRole('row', { name: /Скрипты звонков/ })).toBeVisible();
-    await page.getByLabel('Состояние').selectOption('');
+    await page.getByLabel('Статус').selectOption('');
 
     // A search looks through every folder.
     await page.getByPlaceholder('Поиск').fill('охрана');
@@ -173,9 +173,9 @@ test.describe('Longread folders (PR 550)', () => {
     await mockApi(page, state, calls);
     await page.goto('/admin/longreads');
     const filters = page.getByRole('search');
-    for (const name of ['Поиск лонгридов', 'Состояние', 'Курс', 'Сортировка']) await expect(filters.getByLabel(name).first()).toBeVisible();
+    for (const name of ['Поиск лонгридов', 'Статус', 'Курс', 'Сортировка']) await expect(filters.getByLabel(name).first()).toBeVisible();
     await expect(filters.getByRole('button', { name: 'Сбросить фильтры' })).toHaveCount(0);
-    await page.getByLabel('Состояние').selectOption('draft');
+    await page.getByLabel('Статус').selectOption('draft');
     await expect(page.getByRole('row', { name: /Охрана труда/ })).toHaveCount(0);
     await filters.getByRole('button', { name: 'Сбросить фильтры' }).click();
     await expect(page.getByRole('row', { name: /Охрана труда/ })).toBeVisible();

@@ -85,6 +85,7 @@ export function ManagersSection({ departmentId }: { departmentId: string }) {
 
   return (
     <>
+      <p className="og-muted">{t('org.more.headsHint')}</p>
       {TYPES.map((type) => <ManagersOfType departmentId={departmentId} key={type} managers={managers} onChanged={changed} type={type} />)}
       <h3 className="og-sec">{t('org.more.modes')}</h3>
       <div className="og-actions">

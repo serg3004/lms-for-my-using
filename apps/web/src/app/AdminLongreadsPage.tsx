@@ -10,10 +10,12 @@ import { archiveLongread, copyLongread, deleteLongread, deleteLongreadTemplate, 
 import { useRename } from '../features/studio/useRename.js';
 import { AttachToCourseDialog } from '../features/longread-library/AttachToCourseDialog.js';
 import { LongreadAssignDialog } from '../features/longread-library/LongreadAssignDialog.js';
+import { LongreadStatusFilter, type LongreadStatus as Status } from '../features/longread-library/LongreadStatusFilter.js';
 import { ImportLongreadDialog } from '../features/longread-library/LongreadExchangeDialogs.js';
 import { CreateLongreadDialog } from '../features/longread-library/CreateLongreadDialog.js';
 import { SaveTemplateDialog } from '../features/longread-library/SaveTemplateDialog.js';
 import { templateLanguage } from '../features/longread-library/templateLanguage.js';
+import { looksThroughAll } from '../features/longread-library/looksThroughAll.js';
 import { FolderCreateMenu } from '../shared/folders/FolderCreateMenu.js'; import { TemplateCover } from '../features/longread-library/TemplateCover.js';
 import { FolderLibraryTable, type FolderLibraryActions } from '../shared/folders/FolderLibraryTable.js';
 import { canAddSubfolder } from '../shared/folders/folderTree.js';
@@ -27,7 +29,6 @@ import { Badge, Button, ConfirmDialog, MoreMenu, Pagination, Tabs, type Column }
 import { useFirstPageOnChange, useSettledSearch, useUrlPage, useUrlState } from '../shared/urlState.js';
 
 const PAGE_SIZE = 50;
-type Status = '' | 'published' | 'draft';
 type Sort = 'title' | 'updatedAt' | 'createdAt';
 /** PR 637: the tabs of the library as in the mockup; «templates» lists the templates of the organization instead of longreads. */
 type Tab = 'all' | 'mine' | 'others' | 'templates' | 'archive';
@@ -44,7 +45,7 @@ export function AdminLongreadsPage() {
   const currentUser = useOptionalSession()?.currentUser;
   const library = useLibraryFolders('longread');
   const libraryActions = useRef<FolderLibraryActions>(null);
-  const [view, setView] = useListView('longreads', 'table');
+  const [view, setView] = useListView('longreads');
   const covers = useObjectCovers('longread');
   const [coverFor, setCoverFor] = useState<LongreadListItem | null>(null);
   const [list, setList] = useState<LongreadList | null>(null);
@@ -70,8 +71,7 @@ export function AdminLongreadsPage() {
 
   const libraryLoading = library.status === 'loading';
   const openFolderId = library.status === 'loaded' ? library.id : null;
-  /** A search or a course filter looks through the whole library; otherwise the list is the open folder. */
-  const wholeLibrary = term !== '' || courseId !== '' || tab === 'mine' || tab === 'others' || tab === 'archive';
+  const wholeLibrary = looksThroughAll({ term, courseId, status, openFolderId, tab });
   const folderId = !wholeLibrary && library.data ? (openFolderId ?? 'root') : undefined;
 
   useFirstPageOnChange([term, status, courseId, sort, folderId, tab].join('|'), setPage);
@@ -163,8 +163,6 @@ export function AdminLongreadsPage() {
   const tabStrip = <Tabs label={t('admin.longreadList.tabsLabel')} idPrefix="lr-library" value={tab} onChange={(key) => setTab(key as Tab)}
     tabs={(['all', 'mine', 'others', 'templates', 'archive'] as Tab[]).map((key) => ({ key, label: t(`admin.longreadList.tab_${key}`) }))} />;
   const filtered = term !== '' || status !== '' || courseId !== '' || sort !== 'updatedAt';
-  const counts = list?.counts;
-  const option = (value: Status, key: string, fallback: string, count: number | undefined) => <option value={value}>{t(key, { defaultValue: fallback, count: count ?? 0 })}</option>;
   return (
     <AdminPageLayout brandLabel={t('admin.navLink', 'Admin')} sidebarLabel={t('admin.sidebarLabel', 'Admin navigation')} navItems={[{ label: t('admin.longreadList.title', 'Longreads'), href: '/admin/longreads', isCurrent: true }]}>
       <PageTabs items={[{ href: '/admin/longreads', label: t('admin.longreadList.tabs.library', 'Longreads'), current: true }, { href: '/admin/longreads/analytics', label: t('admin.longreadList.tabs.analytics', 'Analytics') }]} />
@@ -202,13 +200,7 @@ export function AdminLongreadsPage() {
           <label style={{ display: 'grid', gap: 4, minWidth: 0 }}>{t('admin.longreadList.searchLabel', 'Search longreads')}
             <input type="search" value={search} maxLength={100} placeholder={t('admin.longreadList.search', 'Search')} onChange={(event) => setSearch(event.target.value)} />
           </label>
-          <label style={{ display: 'grid', gap: 4, minWidth: 0 }}>{t('admin.longreadList.filterStatus', 'State')}
-            <select value={status} onChange={(event) => setStatus(event.target.value as Status)}>
-              {option('', 'admin.longreadList.statusAll', 'All ({{count}})', counts?.all)}
-              {option('published', 'admin.longreadList.statusPublished', 'Published ({{count}})', counts?.published)}
-              {option('draft', 'admin.longreadList.statusDraft', 'Drafts ({{count}})', counts?.draft)}
-            </select>
-          </label>
+          <LongreadStatusFilter value={status} onChange={setStatus} counts={list?.counts} level={wholeLibrary ? undefined : openFolderId} folders={library.data?.folders} />
           <label style={{ display: 'grid', gap: 4, minWidth: 0 }}>{t('admin.longreadList.filterCourse', 'Course')}
             <select value={courseId} onChange={(event) => setCourseId(event.target.value)}>
               <option value="">{t('admin.longreadList.courseAll', 'All courses')}</option>

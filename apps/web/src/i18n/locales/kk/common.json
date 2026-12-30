@@ -1981,6 +1981,7 @@
       "searchPlaceholder": "Оқушы немесе курс",
       "showList": "Тізімді көрсету",
       "source": {
+        "position": "Лауазым бойынша",
         "self": "Өзі жазылған",
         "manual": "Қолмен",
         "rule": "Ереже",
@@ -2331,6 +2332,9 @@
       "error": "Лонгридпен әрекетті орындау мүмкін болмады."
     },
     "longreadList": {
+      "statusAllPlain": "Барлық күйлер",
+      "statusPublishedPlain": "Жарияланғандар",
+      "statusDraftPlain": "Жобалар",
       "tabs": {
         "library": "Лонгридтер",
         "analytics": "Аналитика"

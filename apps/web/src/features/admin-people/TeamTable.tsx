@@ -30,7 +30,7 @@ export function TeamTable({ members, busy, onRemind }: { members: TeamMember[]; 
               <td>
                 <span className="people-person">
                   <Avatar decorative firstName={member.firstName} lastName={member.lastName ?? undefined} size="sm" />
-                  <Link to={`/admin/employee-card?user=${encodeURIComponent(member.userId)}`}>{nameOf(member)}</Link>
+                  <span><Link to={`/admin/employee-card?user=${encodeURIComponent(member.userId)}`}>{nameOf(member)}</Link>{member.invited ? <small style={{ display: 'block', color: 'var(--color-text-muted)' }}>{t('people.team.invited')}</small> : null}</span>
                 </span>
               </td>
               <td>{member.activeCoursesCount}</td>

@@ -55,6 +55,16 @@ describe('rights changed on «Роли и права»', () => {
     expect(canAccessPath('/admin/lessons', user)).toBe(true);
   });
 
+  it('closes the builders of longreads and tests together with the right to use the studio, not the checklists', () => {
+    const user = holder('instructor', { revoked: ['studio.use'] });
+    expect(menuLinks(holder('instructor'), 'instructor')).toContain('/admin/longreads');
+    expect(menuLinks(user, 'instructor')).not.toContain('/admin/longreads');
+    expect(menuLinks(user, 'instructor')).not.toContain('/admin/assessments');
+    expect(menuLinks(user, 'instructor')).toContain('/admin/checklists');
+    expect(canAccessPath('/admin/assessments', user)).toBe(false);
+    expect(canAccessPath('/admin/checklists', user)).toBe(true);
+  });
+
   it('opens a page to the staff who were given the right, never to a learner', () => {
     const user = holder('mentor', { granted: ['studio.use'] });
     expect(canAccessPath('/admin/longreads', holder('mentor'))).toBe(false);

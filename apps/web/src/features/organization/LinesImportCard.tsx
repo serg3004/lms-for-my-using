@@ -7,7 +7,7 @@ import { Button } from '../../shared/ui.js';
 import { useOrg } from './orgContext.js';
 
 /** Departments typed as a list, one in a line, levels divided by « / ». */
-export function LinesImportCard({ onImported }: { onImported: () => void }) {
+export function LinesImportCard({ onImported, bare = false }: { onImported: () => void; /** Inside a window that has its own heading. */ bare?: boolean }) {
   const { t } = useTranslation();
   const { act } = useOrg();
   const [text, setText] = useState('');
@@ -23,9 +23,9 @@ export function LinesImportCard({ onImported }: { onImported: () => void }) {
   };
 
   return (
-    <section className="hd-card">
-      <header className="og-head"><div><h2>{t('org.sync.linesTitle')}</h2></div></header>
-      <div className="og-body">
+    <section className={bare ? undefined : 'hd-card'}>
+      {bare ? null : <header className="og-head"><div><h2>{t('org.sync.linesTitle')}</h2></div></header>}
+      <div className="og-body" style={bare ? { padding: 0 } : undefined}>
         <p className="og-muted">{t('org.sync.linesHint')}</p>
         <textarea aria-label={t('org.sync.linesLabel')} className="og-in" maxLength={20000} onChange={(event) => { setText(event.target.value); setResult(null); }} placeholder={t('org.sync.linesPlaceholder')} rows={7} value={text} />
         <div className="og-actions">

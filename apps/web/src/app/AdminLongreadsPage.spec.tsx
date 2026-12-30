@@ -48,6 +48,8 @@ async function openMenu(host: HTMLElement, id: string) {
 
 describe('AdminLongreadsPage (PR 550)', () => {
   beforeEach(() => {
+    // The library opens with cards, as the reference; these checks read the rows of the table.
+    localStorage.setItem('lms.view.longreads', 'table');
     const all = [longread('l1', 'Safety', 'f1', true, ['Course A', 'Course B']), longread('l2', 'Onboarding', null, false)];
     // The server filters; the mock does the same for the few parameters the page sends.
     api.listLongreads.mockImplementation(async (query: { search?: string; folderId?: string; status?: string }) => {
@@ -57,7 +59,7 @@ describe('AdminLongreadsPage (PR 550)', () => {
     api.listCourses.mockResolvedValue({ items: [{ id: 'c1', title: 'Course A' }], total: 1 });
     api.listLibraryFolders.mockResolvedValue({ folders: [folder], rootItemCount: 1, itemCount: 2 });
   });
-  afterEach(async () => { await act(async () => { mountedRoots.splice(0).forEach((root) => root.unmount()); }); document.body.innerHTML = ''; vi.clearAllMocks(); });
+  afterEach(async () => { await act(async () => { mountedRoots.splice(0).forEach((root) => root.unmount()); }); document.body.innerHTML = ''; localStorage.clear(); vi.clearAllMocks(); });
 
   it('shows the root level: the folder row and the longread that lies in no folder, with state and courses', async () => {
     const host = await mount();
@@ -92,16 +94,18 @@ describe('AdminLongreadsPage (PR 550)', () => {
     expect(Array.from(host.querySelectorAll('tbody tr')).map((tr) => tr.getAttribute('data-row-key'))).toEqual(['item:l1']);
   });
 
-  it('asks the server for the open folder at the root, and filters by state with the counts it returns', async () => {
+  it('asks the server for the open folder at the root, and filters by state across the whole library', async () => {
     const host = await mount();
     expect(api.listLongreads.mock.calls.at(-1)![0]).toMatchObject({ folderId: 'root', sort: 'updatedAt', page: 1, perPage: 50 });
-    const select = Array.from(host.querySelectorAll('label')).find((label) => label.textContent?.startsWith('Состояние'))!.querySelector('select')!;
-    expect(Array.from(select.options).map((option) => option.textContent)).toEqual(['Все (2)', 'Опубликованные (1)', 'Черновики (1)']);
+    const select = Array.from(host.querySelectorAll('label')).find((label) => label.textContent?.startsWith('Статус'))!.querySelector('select')!;
+    // With a folder on this level the server's counts would leave its longreads out, so the states carry no numbers.
+    expect(Array.from(select.options).map((option) => option.textContent)).toEqual(['Все статусы', 'Опубликованные', 'Черновики']);
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')!.set!.call(select, 'draft');
       select.dispatchEvent(new Event('change', { bubbles: true }));
     });
-    expect(api.listLongreads.mock.calls.at(-1)![0]).toMatchObject({ status: 'draft', folderId: 'root' });
+    expect(api.listLongreads.mock.calls.at(-1)![0]).toMatchObject({ status: 'draft' });
+    expect(api.listLongreads.mock.calls.at(-1)![0]).not.toHaveProperty('folderId');
   });
 
   it('offers to use a longread in a course from its row menu', async () => {
@@ -115,9 +119,9 @@ describe('AdminLongreadsPage (PR 550)', () => {
   it('names every filter with a visible label and offers to reset them', async () => {
     const host = await mount();
     const labels = Array.from(host.querySelectorAll('.lr-list-filters > label')).map((label) => label.firstChild?.textContent);
-    expect(labels).toEqual(['Поиск лонгридов', 'Состояние', 'Курс', 'Сортировка']);
+    expect(labels).toEqual(['Поиск лонгридов', 'Статус', 'Курс', 'Сортировка']);
     expect(Array.from(host.querySelectorAll('.lr-list-filters > button'))).toHaveLength(0);
-    const select = Array.from(host.querySelectorAll('label')).find((label) => label.textContent?.startsWith('Состояние'))!.querySelector('select')!;
+    const select = Array.from(host.querySelectorAll('label')).find((label) => label.textContent?.startsWith('Статус'))!.querySelector('select')!;
     await act(async () => { Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')!.set!.call(select, 'draft'); select.dispatchEvent(new Event('change', { bubbles: true })); });
     const reset = host.querySelector<HTMLButtonElement>('.lr-list-filters > button')!;
     expect(reset.textContent).toBe('Сбросить фильтры');

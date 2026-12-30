@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { expectedAssignee, withoutArchived } from '../../common/expected-assignee.js';
 import { currentTime } from '../../common/clock.js';
 import { PrismaService } from '../../database/prisma.service.js';
-import { ManagerTeamScope, normalizeActor } from '../manager-team-scope/public.js';
+import { ManagerTeamScope, isManagerTeamScoped, normalizeActor } from '../manager-team-scope/public.js';
 import type { TeamScopeActor } from '../manager-team-scope/public.js';
 import { OrganizationAccessScopeService } from '../organization-access-scope/public.js';
 
@@ -12,8 +12,14 @@ const RISK_COMPLETION_THRESHOLD = 50;
 const DUE_SOON_WINDOW_DAYS = 7;
 const UPCOMING_DEADLINES_LIMIT = 5;
 
-/** «Моя команда» of the administrator lists the people who study: active accounts with no other role. */
-const studies = (user: { status: string; memberships?: Array<{ role: string }> }) => user.status === 'active' && (user.memberships ?? []).every((membership) => membership.role === 'learner');
+/** A head's team does not include the head, although they belong to the department themselves. */
+const withoutHead = (actor: TeamScopeActor) => (isManagerTeamScoped(actor) ? { NOT: { id: actor.id } } : {});
+const withoutOwn = <T extends { userId: string | null }>(actor: TeamScopeActor, rows: T[]) => rows.filter((row) => !isManagerTeamScoped(actor) || row.userId !== actor.id);
+/** What the team screen needs to know about a person besides their numbers. */
+const standing = (user: { status: string; memberships?: Array<{ role: string }> }) => ({ learner: studies(user), invited: user.status === 'invited' });
+
+/** «Моя команда» lists the people who study: active accounts, and invited ones that have not signed in yet, with no other role. */
+const studies = (user: { status: string; memberships?: Array<{ role: string }> }) => (user.status === 'active' || user.status === 'invited') && (user.memberships ?? []).every((membership) => membership.role === 'learner');
 
 @Injectable()
 export class ManagerService {
@@ -32,7 +38,7 @@ export class ManagerService {
     const dueSoonAt = new Date(now.getTime() + DUE_SOON_WINDOW_DAYS * MS_PER_DAY);
 
     const teamUsers = await this.prisma.user.findMany({
-      where: { organizationId, ...(await this.orgAccessScope.user(actor)), deletedAt: null },
+      where: { organizationId, ...(await this.orgAccessScope.user(actor)), ...withoutHead(actor), deletedAt: null },
       select: { id: true, firstName: true, lastName: true, email: true, status: true, memberships: { select: { role: true } } },
       orderBy: { firstName: 'asc' },
     });
@@ -105,7 +111,7 @@ export class ManagerService {
       dueAt: string;
     }[] = [];
 
-    for (const assignment of withoutArchived(assignmentRows, teamUsers)) {
+    for (const assignment of withoutOwn(actor, withoutArchived(assignmentRows, teamUsers))) {
       if (assignment.status === 'completed' || !assignment.dueAt) continue;
 
       if (assignment.dueAt < now) {
@@ -154,7 +160,7 @@ export class ManagerService {
         userId: user.id,
         firstName: user.firstName,
         lastName: user.lastName,
-        email: user.email, learner: studies(user),
+        email: user.email, ...standing(user),
         activeCoursesCount: startedCourseIds.length, overdueCount,
         completionPercent,
         status,

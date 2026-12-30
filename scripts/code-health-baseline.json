@@ -147,7 +147,7 @@
     "apps/web/src/app/AdminEscalationPage.tsx": {"fnLines":113},
     "apps/web/src/app/AdminGroupsPage.tsx": {"fnLines":191},
     "apps/web/src/app/AdminLessonsPage.tsx": {"fnLines":96},
-    "apps/web/src/app/AdminLongreadsPage.tsx": {"fnLines":212,"complexity":35},
+    "apps/web/src/app/AdminLongreadsPage.tsx": {"fnLines":203,"complexity":32},
     "apps/web/src/app/AdminMaterialLibraryPage.tsx": {"fnLines":100},
     "apps/web/src/app/AdminMaterialProjectsPage.tsx": {"fnLines":71,"complexity":19},
     "apps/web/src/app/AdminMaterialsPage.tsx": {"lines":624,"fnLines":579,"complexity":26},

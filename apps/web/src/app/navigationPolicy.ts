@@ -9,8 +9,10 @@ export const protectedPathPrefixes = ['/learn', '/admin', '/manager', '/instruct
 const ADMINISTRATOR_ONLY = ['/admin/departments', '/admin/positions', '/admin/org-structure-tools', '/admin/user-fields', '/admin/users/import', '/admin/roles', '/admin/custom-roles', '/admin/password-policy', '/admin/security', '/admin/audit-log', '/admin/appearance', '/admin/ai', '/admin/escalation', '/admin/spaces', '/admin/assignment-rules', '/admin/competencies', '/admin/position-courses'];
 /** Stages 28.2–28.7: the pages of «Главное», «Обучение», «Люди», «Аналитика» and «Рабочие места» for the instructor and the mentor. */
 const STAFF_PAGES = ['/admin', '/admin/bi', '/admin/courses', '/admin/lessons', '/admin/certificates', '/admin/materials', '/admin/material-projects', '/admin/users', '/admin/assignments', '/admin/results', '/admin/reviews', '/admin/employee-card', '/admin/team', '/admin/badge', '/admin/workplaces', '/admin/notifications', '/admin/analytics', '/admin/reports', '/admin/geo-map', '/admin/whats-new'];
-/** The instructor also works inside these (the builder of a course, a lesson, a project of materials). */
-const INSTRUCTOR_SECTIONS = ['/admin/courses', '/admin/lessons', '/admin/materials', '/admin/material-projects'];
+/** The instructor also works inside these: the builder of a course, a lesson, a project of materials, and the whole studio. */
+const INSTRUCTOR_SECTIONS = ['/admin/courses', '/admin/lessons', '/admin/materials', '/admin/material-projects', '/admin/longreads', '/admin/assessments', '/admin/checklists'];
+/** Owner decision 2026-12-30: of the studio a mentor has the checklists and the checks, not the longreads and the tests. */
+const MENTOR_SECTIONS = ['/admin/checklists'];
 
 const under = (pathname: string, page: string) => pathname === page || pathname.startsWith(`${page}/`);
 
@@ -18,7 +20,7 @@ function canOpenStaffPage(pathname: string, roles: CurrentUser['roles']) {
   if (roles.includes('admin')) return true;
   if (roles.includes('manager')) return !ADMINISTRATOR_ONLY.some((page) => under(pathname, page));
   if (roles.includes('instructor')) return STAFF_PAGES.includes(pathname) || INSTRUCTOR_SECTIONS.some((page) => under(pathname, page));
-  return roles.includes('mentor') && STAFF_PAGES.includes(pathname);
+  return roles.includes('mentor') && (STAFF_PAGES.includes(pathname) || MENTOR_SECTIONS.some((page) => under(pathname, page)));
 }
 
 export function canAccessPath(pathname: string, user: Pick<CurrentUser, 'roles' | 'rights'>) {

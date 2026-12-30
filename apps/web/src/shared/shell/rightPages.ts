@@ -10,6 +10,8 @@ const VIEW_PAGES: Partial<Record<RightKey, readonly string[]>> = {
   'assign.view': ['/admin/assignments'],
   'res.view': ['/admin/results'],
   'mat.view': ['/admin/materials', '/admin/material-projects'],
+  // The API takes the builders of longreads and tests away with this right (`right-routes.ts`).
+  'studio.use': ['/admin/longreads', '/admin/assessments'],
 };
 
 /** The pages a right opens to a member of the staff whose role does not have them. */

@@ -28,14 +28,14 @@ export class AssignmentDueSoonScheduler extends WorkerLoop {
         where: { status: 'assigned', deletedAt: null, dueSoonNotifiedAt: null, dueAt: { gt: now, lte: new Date(now.getTime() + DUE_SOON_LEAD_MS) }, course: { deletedAt: null, status: 'published' } },
         orderBy: [{ dueAt: 'asc' }, { id: 'asc' }],
         take: BATCH,
-        select: { id: true, organizationId: true, courseId: true, userId: true, groupId: true, departmentId: true, dueAt: true, course: { select: { title: true } } },
+        select: { id: true, organizationId: true, courseId: true, userId: true, groupId: true, departmentId: true, includeDescendants: true, dueAt: true, course: { select: { title: true } } },
       });
       for (const assignment of due) {
         const claimed = await this.prisma.assignment.updateMany({ where: { id: assignment.id, dueSoonNotifiedAt: null }, data: { dueSoonNotifiedAt: now } });
         if (claimed.count !== 1 || !assignment.dueAt) continue;
         const people = await this.prisma.user.findMany({
           where: {
-            organizationId: assignment.organizationId, deletedAt: null, status: 'active', ...recipientFilter(assignment),
+            organizationId: assignment.organizationId, deletedAt: null, status: 'active', ...(await recipientFilter(this.prisma, assignment)),
             progress: { none: { organizationId: assignment.organizationId, courseId: assignment.courseId, lessonId: null, deletedAt: null, status: 'completed' } },
           },
           select: { id: true },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { checkRowsLocally, csvCell, formulaCellKey, parseCsv, serverProblem, tableToRows, templateRows, toApiRow, toCsv, type ImportRow } from './importFile.js';
+import { checkRowsLocally, csvCell, formulaCellKey, parseCsv, pasteTable, serverProblem, tableToRows, templateRows, toApiRow, toCsv, type ImportRow } from './importFile.js';
 
 const names = (column: string) => column;
 const rowsOf = (result: ReturnType<typeof tableToRows>) => ('rows' in result ? result.rows : []);
@@ -79,5 +79,13 @@ describe('export helpers', () => {
   it('maps known server messages and keeps unknown ones', () => {
     expect(serverProblem('Department not found')).toEqual({ key: 'departmentMissing' });
     expect(serverProblem('Something new')).toEqual({ key: 'raw', params: { message: 'Something new' } });
+  });
+});
+
+describe('pasted lines without a header', () => {
+  it('keeps both the job title and the department on the page, and in the window', () => {
+    const page = tableToRows(pasteTable('Иванов;Пётр;p@c.kz;Ученик;Кассир;Продажи', 'position'));
+    const inWindow = tableToRows(pasteTable('Иванов;Пётр;p@c.kz;Ученик;Продажи;Кассир', 'department'));
+    for (const result of [page, inWindow]) expect('rows' in result && result.rows[0]!.values).toMatchObject({ position: 'Кассир', department: 'Продажи' });
   });
 });
