@@ -24,6 +24,7 @@ import { ChecklistSchedulesController } from './checklist-schedules.controller.j
 import { ChecklistSchedulesService } from './checklist-schedules.service.js';
 import { ChecklistScheduleWorker } from './checklist-schedule.worker.js';
 import { ObjectAccessModule } from '../object-access/public.js';
+import { RemediationRecheckService } from './remediation-recheck.service.js';
 @Module({
   imports: [ObjectAccessModule, AuthModule, DatabaseModule, UploadModule],
   controllers: [ChecklistSelfController, ChecklistsController, ChecklistFoldersController, ChecklistPublicController, ChecklistTasksController, ChecklistSchedulesController],
@@ -43,6 +44,8 @@ import { ObjectAccessModule } from '../object-access/public.js';
     ChecklistDeadlineWorker,
     ChecklistSessionReminderDelivery,
     ChecklistSessionReminderWorker,
+    RemediationRecheckService,
   ],
+  exports: [RemediationRecheckService],
 })
 export class ChecklistsModule {}

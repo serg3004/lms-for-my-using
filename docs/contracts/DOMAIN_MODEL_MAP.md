@@ -109,7 +109,9 @@
 
 ## 9. Чек-листы
 
-Модели: `Checklist`, `ChecklistFolder`, `ChecklistItemGroup`, `ChecklistItem`, `ChecklistTemplate`, `ChecklistScale`, `ChecklistScaleLevel`, `ChecklistAnswerSet`, `ChecklistInstance`, `ChecklistInstanceLocation`, `ChecklistInstanceEvent`, `ChecklistItemResult`, `ChecklistPhoto`, `ChecklistVoiceNote`, `ChecklistTask`, `ChecklistSchedule`, `ChecklistLocationCapture`, `ChecklistWorkplaceSettings`, `Workplace`, `ChecklistSession`, `ChecklistSessionEvent`, `ChecklistScoreRevision`, `ChecklistSessionReminder`, `ChecklistIdempotencyKey`, `ChecklistAnalyticsFilterSet`, `ChecklistAnalyticsDashboardLayout`.
+Модели: `Checklist`, `ChecklistFolder`, `ChecklistItemGroup`, `ChecklistItem`, `ChecklistTemplate`, `ChecklistScale`, `ChecklistScaleLevel`, `ChecklistAnswerSet`, `ChecklistInstance`, `ChecklistInstanceLocation`, `ChecklistInstanceEvent`, `ChecklistItemResult`, `ChecklistPhoto`, `ChecklistVoiceNote`, `ChecklistTask`, `ChecklistSchedule`, `Remediation`, `ChecklistLocationCapture`, `ChecklistWorkplaceSettings`, `Workplace`, `ChecklistSession`, `ChecklistSessionEvent`, `ChecklistScoreRevision`, `ChecklistSessionReminder`, `ChecklistIdempotencyKey`, `ChecklistAnalyticsFilterSet`, `ChecklistAnalyticsDashboardLayout`.
+
+`Remediation` (этап 28.11): урок, выданный за ошибку в тесте или на проверке. Одна строка на ошибку и урок (`sourceId` — попытка или заполненный лист); `readAt` — урок прочитан, `recheckedAt` — повторная проверка открыта. Урок — опубликованный самостоятельный лонгрид, назначается строкой `LongreadAssignment` с источником `remedial`.
 
 Контракт области: [`api/checklist-sessions.md`](./api/checklist-sessions.md) и соседние файлы `api/checklist-*.md`.
 

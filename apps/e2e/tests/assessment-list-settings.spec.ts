@@ -34,12 +34,12 @@ test('rare actions moved into the menu: archive, copy, delete', async ({ page })
   for (const name of ['В архив', 'Копировать', 'Удалить', 'Предпросмотр', 'Назначения и ссылка']) await expect(page.getByRole('menuitem', { name })).toBeVisible();
 });
 
-test('settings are three groups and a block of co-authors, the save bar does not hide the last field', async ({ page }) => {
+test('settings are three groups, the lesson for a mistake and a block of co-authors, the save bar does not hide the last field', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 600 });
   await openTypedAssessment(page, { role: 'admin' });
   await page.goto(`/admin/assessments/${typedAssessmentId}/edit?tab=settings`);
   const headings = page.locator('.assessment-settings__group h3');
-  await expect(headings).toHaveText(['Основные', 'Прохождение', 'Дополнительные', 'Соавторы и создатель']);
+  await expect(headings).toHaveText(['Основные', 'Прохождение', 'Дополнительные', 'Урок после ошибки', 'Соавторы и создатель']);
   await page.getByLabel('Проходной балл').fill('80');
   await expect(page.locator('.assessment-editor-footer')).toBeVisible();
   const last = page.locator('.assessment-settings__group').nth(2).locator('input, select').last();

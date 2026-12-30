@@ -139,6 +139,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `QrLoginRequest` |
 | `QuestionBankEntry` |
 | `QuestionBankFolder` |
+| `Remediation` |
 | `ReportRun` |
 | `ReportSchedule` |
 | `ReportingLine` |
@@ -203,7 +204,7 @@ Canonical owner: `apps/api/prisma/schema.prisma` via Prisma DMMF.
 | `DepartmentTeamRole` | `deputy`, `hrbp`, `mentor`, `trainer` |
 | `GroupStatus` | `active`, `archived` |
 | `LessonStatus` | `draft`, `published`, `archived` |
-| `LongreadAssignmentSource` | `manual`, `rule`, `catalog` |
+| `LongreadAssignmentSource` | `manual`, `rule`, `catalog`, `remedial` |
 | `LongreadRuleTarget` | `department`, `group`, `role` |
 | `MalwareScanStatus` | `pending`, `scanning`, `available`, `rejected` |
 | `MultipartUploadStatus` | `pending`, `completed`, `aborted` |

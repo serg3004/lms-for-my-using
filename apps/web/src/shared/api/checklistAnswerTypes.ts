@@ -5,6 +5,8 @@ export type ChecklistAnswerFields = {
   numberMax?: number | null;
   unit?: string | null;
   noteQuestion?: string | null;
+  /** Plan 28.11 (1): the lesson of this criterion; without it the lesson of the sheet is given. */
+  remedialLongreadId?: string | null;
 };
 
 /** The signature of the checked person on a sheet (a small PNG data URL). */

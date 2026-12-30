@@ -1,14 +1,15 @@
 import { Prisma } from '@prisma/client';
 
 /** Plan 28.11 (9): the columns of a criterion that say how it is answered. */
-export const ITEM_ANSWER_SELECT = { answerKind: true, numberMin: true, numberMax: true, unit: true, noteQuestion: true } as const;
+export const ITEM_ANSWER_SELECT = { answerKind: true, numberMin: true, numberMax: true, unit: true, noteQuestion: true, remedialLongreadId: true } as const;
 
-export type ItemAnswerFields = { answerKind?: string; numberMin?: number | null; numberMax?: number | null; unit?: string | null; noteQuestion?: string | null };
+export type ItemAnswerFields = { answerKind?: string; numberMin?: number | null; numberMax?: number | null; unit?: string | null; noteQuestion?: string | null; remedialLongreadId?: string | null };
 
 /** Templates and snapshots saved earlier have none of them and read as an ordinary mark. */
 export const itemAnswerFields = (item: ItemAnswerFields) => ({
   answerKind: item.answerKind ?? 'mark', numberMin: item.numberMin ?? null, numberMax: item.numberMax ?? null,
   unit: item.unit ?? null, noteQuestion: item.noteQuestion ?? null,
+  remedialLongreadId: item.remedialLongreadId ?? null,
 });
 
 type CopiedItem = ItemAnswerFields & {

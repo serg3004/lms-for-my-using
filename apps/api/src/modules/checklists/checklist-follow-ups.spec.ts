@@ -39,7 +39,7 @@ describe('number answers (plan 28.11, 9)', () => {
     const base = { text: 'T', points: 1 };
     expect(createChecklistItemSchema.safeParse({ ...base, answerKind: 'number', numberMin: 6, numberMax: 2 }).success).toBe(false);
     expect(updateChecklistItemSchema.safeParse({ numberMin: 2, numberMax: 2 }).success).toBe(true);
-    expect(itemAnswerFields({})).toEqual({ answerKind: 'mark', numberMin: null, numberMax: null, unit: null, noteQuestion: null });
+    expect(itemAnswerFields({})).toEqual({ answerKind: 'mark', numberMin: null, numberMax: null, unit: null, noteQuestion: null, remedialLongreadId: null });
   });
 });
 

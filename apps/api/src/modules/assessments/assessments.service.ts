@@ -50,7 +50,7 @@ const assessmentSelect = {
   passMessage: true,
   failMessage: true,
   showCorrectAnswers: true,
-  randomizeOrder: true,
+  randomizeOrder: true, remedial: true,
   createdAt: true,
   updatedAt: true,
 } as const;
@@ -147,7 +147,7 @@ export class AssessmentsService {
           courseId, folderId, title, description, material, mode, passingScore, maxAttempts, timeLimitMinutes,
           availableAfterCourseCompletion, passMessage, failMessage, showCorrectAnswers, randomizeOrder,
           policy: source.policy ?? Prisma.DbNull,
-          presentation: source.presentation ?? Prisma.DbNull,
+          presentation: source.presentation ?? Prisma.DbNull, remedial: source.remedial ?? Prisma.DbNull,
           ...draft?.settings,
           organizationId, createdBy, slug: `copy-${randomUUID()}`, status: 'draft',
           // A copy is an independent assessment, even when the source came from a longread.

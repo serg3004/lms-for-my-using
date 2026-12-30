@@ -38,7 +38,7 @@ export type ChecklistTemplatePayload = {
   appearance?: Prisma.JsonValue | null;
   showNumbering?: boolean;
   showPointsToLearner?: boolean;
-  signatureRequired?: boolean; taskOnFail?: boolean; taskDueDays?: number; taskAssigneeId?: string | null;
+  signatureRequired?: boolean; taskOnFail?: boolean; taskDueDays?: number; taskAssigneeId?: string | null; remedialLongreadId?: string | null; remedialDueDays?: number; remedialRecheck?: boolean;
   showSheetPhotos?: boolean;
   // PR 397: per-sheet module-settings overrides; templates saved before it have none (= as in the organization).
   moduleSettings?: ModuleSettingsOverridesView;

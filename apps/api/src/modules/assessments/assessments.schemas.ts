@@ -6,6 +6,7 @@ import { assessmentAnswerSchema, questionDefinitionSchema, questionTypeSchema, s
 import { FOLDER_COLORS } from '@lms/shared/constants/folder-colors';
 import { richTextSchema } from '@lms/shared/rich-text';
 import { folderSharedUserIdsSchema } from '../../common/folder-share.js';
+import { testRemedialSchema } from '../../common/remediation.js';
 
 export const assessmentStatusSchema = z.enum(['draft', 'published', 'archived']);
 /** PR 540: a graded test, or an opinion survey (no points and no verdict). */
@@ -53,6 +54,7 @@ export const updateAssessmentSchema = z
     failMessage: richTextSchema(2000).nullable(),
     showCorrectAnswers: z.boolean(),
     randomizeOrder: z.boolean(),
+    remedial: testRemedialSchema, // plan 28.11 (1): the lesson given after a failed attempt
   })
   .partial();
 export type UpdateAssessmentInput = z.infer<typeof updateAssessmentSchema>;
@@ -132,6 +134,7 @@ const editorQuestionSchema = z.object({
 export const assessmentEditorContentSchema = z.object({
   settings: updateAssessmentSchema.omit({ status: true }).required().extend({
     material: assessmentMaterialSchema.nullable().optional(),
+    remedial: testRemedialSchema.nullish().transform((value) => value ?? undefined),
     // Drafts saved before PR 540 have no mode: they stay what the assessment already is.
     mode: assessmentModeSchema.optional(),
     policy: assessmentPolicySchema.optional(),

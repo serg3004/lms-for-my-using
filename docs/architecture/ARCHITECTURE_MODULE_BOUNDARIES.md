@@ -68,6 +68,8 @@ A module that validates untrusted input into a server-owned snapshot before a se
 
 The `longreads` module (PR 381) owns longread documents, the block registry and the organization flag check; the lessons module reaches it only through `longreads/public.js` (`LongreadsService.ensureEnabled`/`createForLesson`, called inside the lesson-creation transaction) and never touches its tables. The dependency points one way: longreads does not import lessons.
 
+Lessons after a mistake (stage 28.11): the rules live in `apps/api/src/common/remediation.ts`, called inside the transaction that records a failed attempt or a finished check. When a standalone longread is read to the end, `longreads` calls `RemediationRecheckService` through `checklists/public.js`; the repeat of a check needs the assignment rules of that module, which imports nothing from `longreads`.
+
 ## Database boundary
 
 `apps/api/prisma/schema.prisma` and migrations are the repository authority for database structure. Runtime database access should go through Prisma. Schema/migration changes require explicit migration scope and review with affected services, validation, tests and docs.

@@ -12,7 +12,7 @@ import { AssessmentStudioHead } from '../../features/studio/AssessmentStudioHead
 import { Badge, Button, ConfirmDialog, Menu, PageState } from '../../shared/ui.js';
 import { RichTextField } from '../../shared/RichTextField.js';
 import { EditorCoAuthors } from './EditorCoAuthors.js';
-import { EditorCreator } from './EditorCreator.js';
+import { EditorCreator } from './EditorCreator.js'; import { TestRemedialSettings } from '../../features/remediation/TestRemedialCard.js'; import { remedialSetting, savedRemedial } from '../../features/remediation/remedial.js';
 import { FeedbackFormEditor } from '../../features/assessment-feedback/FeedbackFormEditor.js';
 import { EditorPresence } from './EditorPresence.js';
 import { ApiClientError, apiRequest, getCurrentUser } from '../../shared/apiClient.js';
@@ -89,7 +89,7 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
   const [presentation, setPresentation] = useState<AssessmentPresentation | undefined>(
     initial ? initial.draft?.settings.presentation ?? initial.assessment.presentation ?? undefined : { titleScreen: true },
   );
-  const [baseline, setBaseline] = useState(() => JSON.stringify({ form, questions, policy, material, presentation }));
+  const [remedial, setRemedial] = useState(() => savedRemedial(initial)); const [baseline, setBaseline] = useState(() => JSON.stringify({ form, questions, policy, material, presentation, remedial }));
   const [revision, setRevision] = useState(initial?.assessment.updatedAt);
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [status, setStatus] = useState(initial?.assessment.status ?? 'draft');
@@ -107,7 +107,7 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
   const [placementDirty, setPlacementDirty] = useState(false);
   const [copying, setCopying] = useState(false);
   const bypassGuard = useRef(false);
-  const snapshot = JSON.stringify({ form, questions, policy, material, presentation });
+  const snapshot = JSON.stringify({ form, questions, policy, material, presentation, remedial });
   const dirty = snapshot !== baseline || placementDirty;
   const values = mapAssessmentForm(form, initial?.assessment.slug ?? 'assessment');
   let content: EditorContent | null = null;
@@ -121,7 +121,7 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
     content = {
       settings: { mode, title, description, material, presentation, passingScore, maxAttempts, timeLimitMinutes: timeLimitMinutes ?? null,
         availableAfterCourseCompletion, passMessage, failMessage, showCorrectAnswers, randomizeOrder,
-        ...(Object.keys(parsedPolicy.data).length ? { policy: parsedPolicy.data } : {}) },
+        ...(Object.keys(parsedPolicy.data).length ? { policy: parsedPolicy.data } : {}), ...remedialSetting(remedial) },
       // PR 620: there is no title field; every question gets one from its text, so the saved test and the preview are always valid.
       questions: questions.map((question, index) => ({ ...question, title: displayQuestionTitle(question, t('admin.assessmentBuilder.editor.questionNumber', { number: index + 1 })) })),
     };
@@ -366,7 +366,7 @@ function Editor({ initial, initialTab, listLink }: { initial: EditorDocument | n
           <h3>{label('settingsExtra')}</h3>
           <AssessmentPolicyFields group="extra" policy={policy} onChange={setPolicy} legacyReveal={form.showCorrectAnswers} />
         </section>}
-        {initial && <section className="assessment-card assessment-settings__group">
+        <TestRemedialSettings document={initial} survey={survey} questions={questions} value={remedial} onChange={setRemedial} />{initial && <section className="assessment-card assessment-settings__group">
           <h3>{label('settingsPeople')}</h3>
           <EditorCoAuthors assessmentId={initial.assessment.id} />
           <EditorCreator assessmentId={initial.assessment.id} />

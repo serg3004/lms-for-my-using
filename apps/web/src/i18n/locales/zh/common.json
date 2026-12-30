@@ -1,4 +1,24 @@
 {
+  "remediation": {
+    "title": "出错后的课程",
+    "testHint": "测评未通过时，会自动分配所选长文。",
+    "lesson": "出错时的课程",
+    "none": "不分配",
+    "same": "与任何错误相同",
+    "topic": "主题“{{topic}}”",
+    "days": "阅读课程的天数",
+    "recheck": "学完后重新测评",
+    "testRecheckHint": "课程读完且次数用完时，再给一次机会。",
+    "search": "查找课程",
+    "chosen": "已选课程",
+    "empty": "还没有已发布的长文。",
+    "sheetLesson": "有项目未通过时的课程",
+    "sheetHint": "被检查的员工会自动获得此长文。每个项目也可以单独选择课程。",
+    "sheetRecheckHint": "课程读完后会重新分配检查。由观察员进行的检查由观察员复查。",
+    "itemLesson": "此项未通过时的课程",
+    "itemSame": "与整张检查表相同",
+    "itemChip": "单独的出错课程"
+  },
   "longreadCertificate": {
     "label": "完成后颁发证书",
     "none": "不颁发",
@@ -5141,6 +5161,7 @@
     "error": "操作失败，请重试。",
     "retry": "重试",
     "sources": {
+      "remedial": "出错后",
       "manual": "手动分配",
       "rule": "按规则分配",
       "catalog": "从目录报名"
@@ -6123,6 +6144,18 @@
     "markAllRead": "全部标记为已读",
     "loadError": "无法加载通知。",
     "types": {
+      "remedial_assigned": {
+        "title": "出错后的课程",
+        "message": "请阅读“{{longreadTitle}}”：其中讲解了出错的内容。截止日期：{{dueDate}}。"
+      },
+      "remedial_recheck": {
+        "title": "可以重新测评了",
+        "message": "课程已读完。现在请再次完成“{{title}}”。"
+      },
+      "remedial_recheck_observer": {
+        "title": "该复查了",
+        "message": "员工已阅读出错后的课程。请再次进行检查“{{title}}”。"
+      },
       "checklist_scheduled": {"title": "新的定期检查", "message": "已向您分配检查“{{checklistTitle}}”。请打开并按时完成。"},
       "checklist_task_assigned": {
         "title": "检查后的整改任务",

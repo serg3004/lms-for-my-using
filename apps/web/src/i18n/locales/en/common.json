@@ -1,4 +1,24 @@
 {
+  "remediation": {
+    "title": "A lesson after a mistake",
+    "testHint": "A failed attempt assigns the chosen longread by itself.",
+    "lesson": "Lesson for a mistake",
+    "none": "Do not assign",
+    "same": "Same as for any mistake",
+    "topic": "Topic “{{topic}}”",
+    "days": "Days to read the lesson",
+    "recheck": "Test again after the lesson",
+    "testRecheckHint": "When the lesson is read and the attempts are used up, one more is given.",
+    "search": "Find a lesson",
+    "chosen": "Chosen lesson",
+    "empty": "There are no published longreads yet.",
+    "sheetLesson": "Lesson when something did not pass",
+    "sheetHint": "The checked employee gets this longread by itself. Any criterion can have its own lesson.",
+    "sheetRecheckHint": "When the lesson is read, the check is assigned again. A check led by an observer is repeated by the observer.",
+    "itemLesson": "Lesson when this criterion does not pass",
+    "itemSame": "Same as for the whole sheet",
+    "itemChip": "Own lesson for a mistake"
+  },
   "longreadCertificate": {
     "label": "Certificate for completion",
     "none": "Do not issue",
@@ -5141,6 +5161,7 @@
     "error": "The action failed. Try again.",
     "retry": "Retry",
     "sources": {
+      "remedial": "After a mistake",
       "manual": "Manual",
       "rule": "By rule",
       "catalog": "From catalog"
@@ -6123,6 +6144,18 @@
     "markAllRead": "Mark all as read",
     "loadError": "Unable to load notifications.",
     "types": {
+      "remedial_assigned": {
+        "title": "A lesson after a mistake",
+        "message": "Read “{{longreadTitle}}”: it covers what went wrong. Due: {{dueDate}}."
+      },
+      "remedial_recheck": {
+        "title": "You can try again",
+        "message": "The lesson is read. Now take “{{title}}” once more."
+      },
+      "remedial_recheck_observer": {
+        "title": "Time to repeat a check",
+        "message": "The employee has read the lesson after a mistake. Run the check “{{title}}” again."
+      },
       "checklist_scheduled": {"title": "A scheduled check", "message": "The check “{{checklistTitle}}” has been assigned to you. Open it and do it in time."},
       "checklist_task_assigned": {
         "title": "A task after a check",
