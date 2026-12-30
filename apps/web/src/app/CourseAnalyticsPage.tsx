@@ -160,7 +160,7 @@ function certificateLabel(t: TFunction, row: CourseAnalyticsUserRow) {
 }
 
 function dateCell(t: TFunction, value: string | null) {
-  return formatNullableDate(value, '—', undefined, { dateStyle: 'medium' });
+  return <span style={{ display: 'inline-block', minWidth: '5em', textWrap: 'balance' }}>{formatNullableDate(value, '—', undefined, { dateStyle: 'medium' })}</span>;
 }
 
 function State<T>({ state, children, Layout, currentPath, fallbackControls }: {

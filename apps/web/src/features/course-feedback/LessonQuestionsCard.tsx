@@ -31,7 +31,7 @@ export function LessonQuestionsCard({ lessonId }: { lessonId: string }) {
 
   return (
     <section aria-labelledby="lesson-questions" style={{ display: 'grid', gap: 10, marginTop: 24, borderTop: '1px solid var(--color-border)', paddingTop: 18 }}>
-      <h3 id="lesson-questions" style={{ margin: 0, fontSize: 16 }}>{t('feedback.questionsTitle')}</h3>
+      <h2 id="lesson-questions" style={{ margin: 0, fontSize: 16 }}>{t('feedback.questionsTitle')}</h2>
       {items.map((item) => (
         <div key={item.id} style={{ border: '1px solid var(--color-border)', borderRadius: 12, padding: 12, display: 'grid', gap: 6, overflowWrap: 'anywhere' }}>
           <p style={{ margin: 0, fontWeight: 700, whiteSpace: 'pre-line' }}>{item.question}</p>

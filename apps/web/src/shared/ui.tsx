@@ -14,6 +14,8 @@ import {
   type TextareaHTMLAttributes,
 } from 'react';
 
+import { TableWrap } from './tableWrap.js';
+
 type SkipLinkProps = { label: string; targetId?: string };
 
 export function SkipLink({ label, targetId = 'main-content' }: SkipLinkProps) {
@@ -334,13 +336,7 @@ export function SectionHeader({ title, actions }: SectionHeaderProps) {
 
 // ── TableWrap ─────────────────────────────────────────────────────────────────
 
-type TableWrapProps = {
-  children: ReactNode;
-};
-
-export function TableWrap({ children }: TableWrapProps) {
-  return <div className="admin-table-wrap">{children}</div>;
-}
+export { TableWrap };
 
 // ── Spinner ──────────────────────────────────────────────────────────────────
 

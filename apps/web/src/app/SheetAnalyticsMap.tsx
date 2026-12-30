@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 
 import { getSheetAnalyticsPlaces, type AnalyticsWidget, type SheetAnalyticsPlace, type SheetAnalyticsQuery } from '../shared/api/manager.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
-import { rateColor } from './SheetAnalyticsDashboard.js';
+import { rateColor, rateText } from './sheetRate.js';
 import { optionValue } from './SheetAnalyticsLayout.js';
 import { COARSE_ACCURACY_METERS, fitView, metersPerPixel, pan, toScreen, visibleTiles, zoomBy, type View } from './SheetAnalyticsMapGeometry.js';
 
@@ -37,7 +37,7 @@ function PlaceCard({ place, detailsHref, sessionPath, onClose, t }: { place: She
       </div>
       <span>{place.employee || '—'} · {new Date(place.at).toLocaleString()}</span>
       <span>
-        {t('sheetAnalytics.mapResult', 'Result')}: <strong style={{ color: pointColor(place) }}>{resultText(place, t)}</strong>
+        {t('sheetAnalytics.mapResult', 'Result')}: <strong style={{ color: rateText(place.percentage) }}>{resultText(place, t)}</strong>
         <span style={muted}> · {place.point === 'end' ? t('sheetAnalytics.mapPointEnd', 'place at the end') : t('sheetAnalytics.mapPointStart', 'place at the start')}
           {place.accuracyMeters !== null ? ` · ${t('sheetAnalytics.mapAccuracy', 'accuracy {{meters}} m', { meters: place.accuracyMeters })}` : ''}</span>
       </span>
@@ -133,9 +133,9 @@ function MapCanvas({ places, density, detailsHref, sessionPath, t }: { places: S
                 aria-pressed={isChosen}
                 onClick={() => setSelected(isChosen ? null : place.sessionId)}
                 onPointerDown={(event) => event.stopPropagation()}
-                style={{ background: density ? 'var(--color-primary)' : pointColor(place), border: '2px solid var(--color-surface)', borderRadius: '50%', boxShadow: isChosen ? '0 0 0 3px var(--color-primary)' : '0 1px 3px rgba(0,0,0,0.4)', cursor: 'pointer', height: density ? 12 : 18, left: x - (density ? 6 : 9), padding: 0, position: 'absolute', top: y - (density ? 6 : 9), width: density ? 12 : 18 }}
+                style={{ background: 'none', border: 0, cursor: 'pointer', display: 'grid', height: 28, left: x - 14, minHeight: 0, padding: 0, placeItems: 'center', position: 'absolute', top: y - 14, width: 28 }}
                 type="button"
-              />
+              ><span style={{ background: density ? 'var(--color-primary)' : pointColor(place), border: '2px solid var(--color-surface)', borderRadius: '50%', boxShadow: isChosen ? '0 0 0 3px var(--color-primary)' : '0 1px 3px rgba(0,0,0,0.4)', height: density ? 12 : 18, width: density ? 12 : 18 }} /></button>
             </span>
           );
         })}

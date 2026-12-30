@@ -2,6 +2,7 @@ import { LOOK_COLOR_MODES, LOOK_DENSITIES, LOOK_FONT_SIZES, LOOK_ICONS, LOOK_SID
 import { useSyncExternalStore } from 'react';
 
 import { apiRequest } from './apiClient.js';
+import { brandTheme, contrastRatio, darken, isHexColor, readablePrimary } from './brandColor.js';
 
 export type ThemeSettings = {
   colorPrimary: string;
@@ -152,29 +153,13 @@ export function pickLook(candidate: Record<string, unknown>): Partial<Pick<Theme
   return Object.fromEntries(Object.entries(look).filter(([, value]) => value !== undefined));
 }
 
+export { contrastRatio, darken, isHexColor, readablePrimary };
+
 /** The three sidebar colours of a sidebar style; «brand» is a mix of the main colour and a dark ground, so it follows the colour. */
 export function sidebarColors(style: LookSidebarStyle, primary: string): Pick<ThemeSettings, 'adminSidebarBackground' | 'adminSidebarText' | 'adminSidebarTextMuted'> {
-  if (style === 'brand') return { adminSidebarBackground: `color-mix(in srgb, ${primary} 52%, #0b1020)`, adminSidebarText: '#ffffff', adminSidebarTextMuted: '#e2e8f0' };
+  if (style === 'brand') return { adminSidebarBackground: `color-mix(in srgb, ${readablePrimary(primary)} 52%, #0b1020)`, adminSidebarText: '#ffffff', adminSidebarTextMuted: '#e2e8f0' };
   if (style === 'light') return { adminSidebarBackground: '#ffffff', adminSidebarText: '#172033', adminSidebarTextMuted: '#475467' };
   return { adminSidebarBackground: defaultThemeSettings.adminSidebarBackground, adminSidebarText: defaultThemeSettings.adminSidebarText, adminSidebarTextMuted: defaultThemeSettings.adminSidebarTextMuted };
-}
-
-const hexParts = (hex: string) => [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
-export const isHexColor = (value: string) => /^#[0-9a-f]{6}$/i.test(value);
-
-/** WCAG contrast ratio of two #rrggbb colours (1 to 21). */
-export function contrastRatio(first: string, second: string): number {
-  const luminance = (hex: string) => {
-    const [r = 0, g = 0, b = 0] = hexParts(hex).map((channel) => channel / 255).map((value) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  };
-  const [high = 0, low = 0] = [luminance(first), luminance(second)].sort((a, b) => b - a);
-  return (high + 0.05) / (low + 0.05);
-}
-
-/** A darker shade of a #rrggbb colour (`amount` 0 to 1), used for the hover colour. */
-export function darken(hex: string, amount: number): string {
-  return `#${hexParts(hex).map((channel) => Math.round(channel * (1 - amount)).toString(16).padStart(2, '0')).join('')}`;
 }
 
 /** Values that were the default before the "C + indigo" refresh (PR 566). A saved theme still holding one of them is treated as "not customised", so it follows the new default look. */
@@ -221,22 +206,25 @@ export function getOrganizationDefaultMode(): LookColorMode {
 
 /**
  * What the organisation really customised, per CSS variable, for one theme: a value to write, or `null` = leave it to the
- * stylesheet (light or dark tokens). In the dark theme the brand colour is lightened so it stays readable; the high-contrast
- * theme owns every colour, so no organisation colour may weaken its contrast (PR 578).
+ * stylesheet (light or dark tokens). The brand colour and the tints around it are derived so that they stay readable
+ * (plan 28.13); the high-contrast theme owns every colour, so no organisation colour may weaken its contrast (PR 578).
  */
 export function themeVariablesFor(settings: ThemeSettings, theme: 'light' | 'dark' | 'contrast'): Array<[string, string | null]> {
   const dark = theme === 'dark';
   const contrast = theme === 'contrast';
+  const brand = contrast || isDefaultValue('colorPrimary', settings.colorPrimary) ? null : brandTheme(settings.colorPrimary, settings.colorPrimaryHover, dark);
 
-  return (Object.entries(themeVariables) as Array<[CssThemeKey, string]>).map(([key, variable]): [string, string | null] => {
+  const own = (Object.entries(themeVariables) as Array<[CssThemeKey, string]>).map(([key, variable]): [string, string | null] => {
     const value = settings[key];
 
+    if (brand && key === 'colorPrimary') return [variable, brand.primary];
+    if (brand && key === 'colorPrimaryHover') return [variable, brand.hover];
     if (contrast || isDefaultValue(key, value) || (dark && lightOnlyKeys.has(key))) return [variable, null];
-    if (dark && key === 'colorPrimary') return [variable, `color-mix(in srgb, ${value} 60%, white)`];
-    if (dark && key === 'colorPrimaryHover') return [variable, `color-mix(in srgb, ${value} 45%, white)`];
 
     return [variable, value];
   });
+
+  return [...own, ['--color-accent-soft', brand?.soft ?? null], ['--color-accent-strong', brand?.strong ?? null], ['--color-accent-border', brand?.border ?? null]];
 }
 
 /**

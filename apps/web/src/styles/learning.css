@@ -106,7 +106,7 @@
 .lr-page > .lib-tabs, .lr-page > .admin-org-tabs { justify-self: start; max-width: 100%; }
 .lr-page > .admin-org-tabs, .lr-page .filter-chips { margin: 0; }
 .lr-page .lib-kpis, .lr-page .lib-toolbar { margin-bottom: 0; }
-.lr-page .checklist-library { display: grid; gap: 20px; align-content: start; }
+.lr-page .checklist-library { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-content: start; }
 .lr-page .checklist-library > :not(dialog) { margin: 0; }
 .lr-page .checklist-create-button { min-height: 0; padding: 9px 16px; }
 .lr-page .lib-select { width: auto; min-height: 0; padding: 10px 34px 10px 13px; appearance: none; background: var(--color-surface) var(--select-chevron) no-repeat calc(100% - 12px) 50%; }
@@ -134,7 +134,7 @@
 .lr-chips button[aria-pressed="true"] { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary, #fff); }
 .lr-chips .line-icon { width: 18px; height: 18px; }
 .lr-chips em { padding: 1px 7px; border-radius: 99px; background: var(--color-surface-secondary); color: var(--color-text-muted); font-size: 0.72rem; font-style: normal; }
-.lr-chips button[aria-pressed="true"] em { background: rgb(255 255 255 / 22%); color: #fff; }
+.lr-chips button[aria-pressed="true"] em { background: var(--color-on-primary); color: var(--color-primary); }
 .lr-mc { position: relative; display: flex; flex-direction: column; min-width: 0; height: 100%; overflow: hidden; border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface); box-shadow: var(--shadow-card); box-sizing: border-box; }
 .lr-mc__open { display: block; width: 100%; min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .lr-mc__cover { display: grid; place-items: center; height: 96px; color: #fff; }
@@ -227,6 +227,10 @@ html .lr-btn.ds-button--sm { padding: 6px 12px; border-radius: 10px; font-size: 
 .lr-frow .folder-glyph { inline-size: 26px; block-size: 26px; margin: 0; background: none; border-radius: 0; }
 .lr-frow .folder-glyph svg { width: 26px; height: 26px; }
 .lr-page td[data-priority="secondary"]:not(:first-child) { white-space: nowrap; }
+/* 28.13: on a small laptop or a tablet the columns sit closer, so the last one is not cut off. */
+@media (min-width: 761px) and (max-width: 1300px) { .lr-page .lr-table th, .lr-page .lr-table td, .lr-page .ds-data-table th, .lr-page .ds-data-table td, .checklist-library .ds-data-table th, .checklist-library .ds-data-table td { padding-inline: 10px; } }
+@media (min-width: 761px) and (max-width: 1300px) { .ds-data-table--dense th, .ds-data-table--dense td { padding-inline: 6px; } }
+@media (max-width: 400px) { [aria-labelledby="sheet-analytics-table"] .ds-data-table th, [aria-labelledby="sheet-analytics-table"] .ds-data-table td { padding-inline: 6px; } }
 .lr-page td .lr-badge--pri, .lr-page td .lr-badge { white-space: nowrap; }
 .lr-page--tasks .ds-data-table td { padding: 12px 16px; font-size: 1rem; line-height: normal; }
 .lr-page--tasks .ds-data-table th { font-size: 0.72rem; font-weight: 800; line-height: 1.5; }
@@ -398,13 +402,13 @@ html .lr-btn.ds-button--sm { padding: 6px 12px; border-radius: 10px; font-size: 
 .people-empty { color: var(--color-text-muted); }
 .people-person { display: flex; align-items: center; gap: 8px; }
 .people-person a { color: inherit; font-weight: 700; }
-.tw { overflow-x: auto; }
+.tw { position: relative; overflow-x: auto; }
 .tw > table { min-width: 680px; }
 .pgc { display: flex; align-items: center; gap: 8px; }
 .pgc .ds-progress { flex: 1; min-width: 80px; }
 .pgc .ds-progress__fill, .ucr .ds-progress__fill { background: linear-gradient(90deg, var(--color-primary), #9333ea); }
 .badge-preview { display: grid; justify-items: center; gap: 8px; max-width: 300px; padding: 20px; border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface); box-shadow: var(--shadow-card); text-align: center; }
-.badge-preview h3 { margin: 0; }
+.badge-preview h2 { margin: 0; font-size: 1.17em; }
 .badge-preview .ds-avatar--lg { width: 44px; height: 44px; font-size: 1rem; }
 .badge-preview small { color: var(--color-text-muted); }
 .badge-preview__brand { display: flex; align-items: center; gap: 8px; color: var(--color-primary); }
@@ -521,7 +525,7 @@ a.as-person:hover b { color: var(--color-primary); }
 #results-panel > .rs-overview { margin-top: 20px; }
 .rs-pair { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; }
 .rs-card > header { padding: 16px 20px 0; }
-.rs-card > header h3 { margin: 0; font-size: 1rem; letter-spacing: -0.01em; }
+.rs-card > header h2 { margin: 0; font-size: 1rem; line-height: 1.5; letter-spacing: -0.01em; }
 .rs-card > header small { display: block; color: var(--color-text-muted); }
 .rs-card__body { margin: 0; padding: 16px 20px 20px; }
 .rs-card__body p { margin: 10px 0 0; color: var(--color-text); line-height: 1.6; }
@@ -612,3 +616,19 @@ html .rv-bar .admin-org-tabs__tab { padding: 7px 14px; border-radius: 9px; font-
 .work-state--accepted { background: var(--color-success-bg); color: var(--color-success); }
 .work-state--returned { background: var(--color-warning-bg); color: var(--color-warning-text); }
 .work-state a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 800; }
+
+/* 28.13: the columns of the learner's pages stand one under another on a narrow screen. Each page names its own columns. */
+.ld-split { display: grid; grid-template-columns: var(--ld-cols); gap: 22px; align-items: start; }
+.ld-split--hero { gap: 24px; align-items: center; }
+@media (max-width: 900px) { .ld-split { grid-template-columns: minmax(0, 1fr); } }
+
+/* Eight columns on a laptop: tighter cells, so the actions stay on screen without splitting words. */
+@media (min-width: 761px) and (max-width: 1500px) {
+  .as-page .ds-data-table td, .as-page .ds-data-table th { padding-inline: 8px; }
+  .as-page .as-progress { min-width: 90px; }
+  .as-page .as-acts__progress { font-size: 0; }
+  .as-page .as-acts__progress svg { width: 16px; height: 16px; }
+}
+@media (min-width: 761px) and (max-width: 1300px) {
+  .lr-page--tasks .ds-data-table td { padding-inline: 8px; }
+}

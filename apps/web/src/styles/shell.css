@@ -115,9 +115,10 @@ html .admin-header-actions, html .hm-actions { gap: 8px; }
 
 .admin-layout .ds-button { gap: 8px; padding: 9px 16px; border: 1px solid var(--color-border-strong); border-radius: 12px; box-shadow: none; font-size: 0.88rem; font-weight: 700; line-height: 1.5; transition: border-color 0.15s, background-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.15s, filter 0.15s; }
 .admin-layout .ds-button:hover:not(:disabled) { border-color: var(--color-primary); color: var(--color-primary); transform: translateY(-1px); }
-.admin-layout .ds-button--primary { border-color: transparent; background: linear-gradient(135deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 70%, #9333ea)); box-shadow: 0 8px 18px -8px var(--color-primary); color: var(--color-on-primary); }
-.admin-layout .ds-button--primary:hover:not(:disabled) { background: linear-gradient(135deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 70%, #9333ea)); color: var(--color-on-primary); filter: brightness(1.08); }
-:root[data-theme='contrast'] .admin-layout .ds-button--primary { background: #0000b3; }
+.admin-layout .admin-btn { font-weight: 700; }
+.admin-layout :is(.ds-button--primary, .admin-btn--primary) { border-color: transparent; background: linear-gradient(135deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 70%, #9333ea)); box-shadow: 0 8px 18px -8px var(--color-primary); color: var(--color-on-primary); }
+.admin-layout :is(.ds-button--primary, .admin-btn--primary):hover:not(:disabled) { background: linear-gradient(135deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 70%, #9333ea)); color: var(--color-on-primary); filter: brightness(1.08); }
+:root[data-theme='contrast'] .admin-layout :is(.ds-button--primary, .admin-btn--primary) { background: #0000b3; }
 .admin-layout .ds-button--secondary { background: var(--color-surface); color: var(--color-text); }
 .admin-layout .ds-button--ghost { border-color: transparent; background: transparent; color: var(--color-text-muted); }
 .admin-layout .ds-button--ghost:hover:not(:disabled) { background: var(--color-accent-soft); border-color: transparent; }
@@ -158,3 +159,20 @@ html .admin-header-actions, html .hm-actions { gap: 8px; }
   html .admin-header-actions, html .hm-actions { width: 100%; }
   html .admin-header-actions .ds-button, html .hm-actions .ds-button { flex: 1 1 auto; justify-content: center; }
 }
+
+/* 28.13: on the narrowest phones the header has no room for the title of the screen; readers of the screen still hear it. */
+@media (max-width: 360px) {
+  html .admin-topheader .admin-breadcrumbs { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  html .admin-topheader .admin-hamburger { margin-inline-end: auto; }
+}
+
+/* 28.13: a link inside a sentence is told apart by more than its colour. */
+.admin-shell p > a:not([class]) { text-decoration: underline; }
+
+/* 28.13: small controls get a target of at least 24px (WCAG 2.5.8) without moving anything around them. */
+.admin-shell .an-sort { padding-block: 5px; margin-block: -5px; }
+.admin-shell .og-link, .admin-shell .people-person a { display: inline-block; padding-block: 2px; margin-block: -2px; }
+.admin-shell .pp-slider__row input[type='range'] { min-height: 24px; }
+.ds-window .lr-locks a { display: inline-block; min-height: 24px; }
+.admin-shell .ac-hint { position: relative; }
+.admin-shell .ac-hint::after { content: ''; position: absolute; inset: -5px; }

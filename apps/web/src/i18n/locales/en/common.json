@@ -1,5 +1,6 @@
 {
   "lessonMaterials": {
+    "filterLabel": "Material type",
     "eyebrow": "Lesson materials",
     "title": "Lesson materials",
     "subtitleFor": "Extra documents and files for the lesson “{{lesson}}”.",
@@ -2815,6 +2816,7 @@
       "longreadEnabled": "Longreads are enabled for this organization"
     },
     "materials": {
+      "typeFilterLabel": "Material type",
       "connect": {
         "title": "Connect a material from the library",
         "none": "There are no library materials to connect.",
@@ -5230,6 +5232,7 @@
     "back": "My materials"
   },
   "progress": {
+    "periodLabel": "Period",
     "navLink": "Progress",
     "eyebrow": "Learning analytics",
     "title": "My progress",
@@ -5280,6 +5283,7 @@
     "yesterday": "Yesterday"
   },
   "assignments": {
+    "typeFilterLabel": "Assignment type",
     "navLink": "Assignments",
     "title": "Assignments",
     "detailTitle": "Assignment details",

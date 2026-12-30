@@ -173,7 +173,7 @@ export function LearnerChecklistsPage({ linkedSessionId, onLinkedSessionBack, op
       type="button"
       disabled={startingId !== null}
       onClick={() => (checklist.activeInstanceId ? setOpenInstanceId(checklist.activeInstanceId) : startFree(checklist.id))}
-      style={{ border: 'none', borderRadius: 10, padding: '9px 16px', minHeight: 44, minWidth: 44, background: COLORS.primary, color: '#ffffff', fontWeight: 600, cursor: startingId !== null ? 'default' : 'pointer', opacity: startingId !== null ? 0.6 : 1 }}
+      style={{ border: 'none', borderRadius: 10, padding: '9px 16px', minHeight: 44, minWidth: 44, background: COLORS.primary, color: 'var(--color-on-primary)', fontWeight: 600, cursor: startingId !== null ? 'default' : 'pointer', opacity: startingId !== null ? 0.6 : 1 }}
     >
       {checklist.activeInstanceId ? t('checklists.free.continue', 'Continue') : t('checklists.free.start', 'Start')}
     </button>

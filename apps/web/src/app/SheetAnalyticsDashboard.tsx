@@ -6,18 +6,15 @@ import type { AnalyticsWidget, AnalyticsWidgetId, SheetAnalytics, SheetAnalytics
 import { StatCard, StatsGrid } from '../shared/ui.js';
 import { figureChange, optionValue, optionValues } from './SheetAnalyticsLayout.js';
 import { percent, ScaleLevelBars } from './SheetAnalyticsParts.js';
+import { rateColor, rateText } from './sheetRate.js';
+
+export { rateColor };
 
 /** PR 519/520: the bodies of the dashboard widgets; they only draw what the server counted. */
 
 const hidden = { border: 0, clip: 'rect(0 0 0 0)', height: 1, margin: -1, overflow: 'hidden', padding: 0, position: 'absolute', whiteSpace: 'nowrap', width: 1 } as const;
 const muted = { color: 'var(--color-text-muted)' } as const;
 const plainButton = { background: 'none', border: 0, color: 'inherit', cursor: 'pointer', font: 'inherit', padding: 0, textAlign: 'left', width: '100%' } as const;
-
-/** Exported for tests: green from 80, amber from 60, red below. */
-export function rateColor(value: number | null): string {
-  if (value === null) return 'var(--color-text-subtle)';
-  return value >= 80 ? 'var(--color-success)' : value >= 60 ? 'var(--color-warning)' : 'var(--color-danger)';
-}
 
 /** Exported for tests: "02.11" from an ISO date of a week's Monday. */
 export function weekLabel(isoDate: string): string {
@@ -40,7 +37,7 @@ export function Bar({ label, value, color, hint }: { label: string; value: numbe
   return (
     <div style={{ display: 'grid', gap: 4 }}>
       <div style={{ display: 'flex', gap: 12, justifyContent: 'space-between' }}>
-        <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{label}{hint ? <span style={muted}> · {hint}</span> : null}</span>
+        <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{label}{hint ? <span style={muted}> · {hint}</span> : null}</span>{' '}
         <strong>{value === null ? '—' : `${value}%`}</strong>
       </div>
       <div aria-hidden="true" style={{ background: 'var(--color-border)', borderRadius: 4, height: 8, overflow: 'hidden' }}>
@@ -145,11 +142,11 @@ function TrendBody({ trend, widget, t }: { trend: SheetAnalyticsSummary['trend']
   return (
     <>
       <AnalyticsTrendChart points={points.map(({ weekStart, value }) => ({ id: weekStart, label: weekLabel(weekStart), value }))} title={title} unit={unit} />
-      <table style={hidden}>
+      <div style={hidden}><table>
         <caption>{title}</caption>
         <thead><tr><th>{t('sheetAnalytics.week', 'Week of')}</th><th>{t('sheetAnalytics.fact', 'Done')}</th><th>{t('sheetAnalytics.average', 'Average score')}</th></tr></thead>
         <tbody>{trend.map((row) => <tr key={row.weekStart}><td>{weekLabel(row.weekStart)}</td><td>{row.completed}</td><td>{row.averagePercentage ?? '—'}</td></tr>)}</tbody>
-      </table>
+      </table></div>
     </>
   );
 }
@@ -165,7 +162,7 @@ function DepartmentsBody({ departments, widget, onPick, t }: { departments: Shee
         const name = row.name ?? t('sheetAnalytics.noDepartment', 'No department');
         const bar = <Bar color={rateColor(value(row))} hint={byAverage ? undefined : `${row.completed} / ${row.planned}`} label={name} value={value(row)} />;
         return row.id
-          ? <button aria-label={`${t('sheetAnalytics.onlyDepartment', 'Show only')}: ${name}`} key={row.id} onClick={() => onPick(row.id!)} style={plainButton} type="button">{bar}</button>
+          ? <button aria-label={`${name}${byAverage ? '' : ` · ${row.completed} / ${row.planned}`} ${value(row) === null ? '—' : `${value(row)}%`}. ${t('sheetAnalytics.onlyDepartment', 'Show only')}: ${name}`} key={row.id} onClick={() => onPick(row.id!)} style={plainButton} type="button">{bar}</button>
           : <div key="none">{bar}</div>;
       })}
     </>
@@ -242,7 +239,7 @@ function DonutBody({ data, widget, onSlice, t }: { data: SheetAnalytics; widget:
           return (
             <li key={row.key}>
               {row.slice
-                ? <button aria-label={`${t('sheetAnalytics.openDetails', 'Open details')}: ${row.name}`} onClick={() => onSlice(row.slice!)} style={{ ...plainButton, alignItems: 'center', display: 'flex', gap: 8, width: 'auto' }} type="button">{content}</button>
+                ? <button aria-label={`${row.name} ${row.share}% (${row.count}). ${t('sheetAnalytics.openDetails', 'Open details')}: ${row.name}`} onClick={() => onSlice(row.slice!)} style={{ ...plainButton, alignItems: 'center', display: 'flex', gap: 8, width: 'auto' }} type="button">{content}</button>
                 : <span style={{ alignItems: 'center', display: 'flex', gap: 8 }}>{content}</span>}
             </li>
           );
@@ -266,14 +263,14 @@ function HeatBody({ heat: all, widget, onSlice, t }: { heat: number[][]; widget:
   const cellTitle = (day: number, block: number, count: number) => t('sheetAnalytics.heatCell', '{{day}}, {{from}}:00–{{to}}:00 — {{count}} done', { day: dayName(day), from: block * span, to: (block + 1) * span, count });
   return (
     <>
-      <div style={{ alignItems: 'center', color: 'var(--color-text-muted)', display: 'grid', fontSize: 11, gap: 3, gridTemplateColumns: `30px repeat(${blocks}, minmax(0, 1fr))` }}>
+      <div style={{ alignItems: 'center', color: 'var(--color-text-muted)', display: 'grid', fontSize: 11, gridTemplateColumns: `max-content repeat(${blocks}, minmax(24px, 1fr))`, marginInline: -8, overflowX: 'auto' }}>
         <span aria-hidden="true" />
         {Array.from({ length: blocks }, (_, block) => <span aria-hidden="true" key={block} style={{ textAlign: 'center' }}>{block * span}</span>)}
         {heat.map((row, day) => (
           <div key={day} style={{ display: 'contents' }}>
-            <span aria-hidden="true">{dayName(day)}</span>
+            <span aria-hidden="true" style={{ paddingRight: 3 }}>{dayName(day)}</span>
             {row.map((count, block) => {
-              const style = { aspectRatio: '1.3', background: `color-mix(in srgb, var(--color-primary) ${heatStrength(count, max)}%, var(--color-surface-muted))`, border: 0, borderRadius: 4, padding: 0 } as const;
+              const style = { aspectRatio: '1.3', background: `color-mix(in srgb, var(--color-primary) ${heatStrength(count, max)}%, var(--color-surface-muted))`, border: '1px solid transparent', backgroundClip: 'padding-box', borderRadius: 5, minHeight: 24, minWidth: 0, padding: 0, width: '100%' } as const;
               return count > 0
                 ? <button aria-label={`${t('sheetAnalytics.openDetails', 'Open details')}: ${cellTitle(day, block, count)}`} key={block} onClick={() => onSlice(`slot:${day}:${block}`)} style={{ ...style, cursor: 'pointer' }} title={cellTitle(day, block, count)} type="button" />
                 : <span aria-hidden="true" key={block} style={style} title={cellTitle(day, block, count)} />;
@@ -286,11 +283,11 @@ function HeatBody({ heat: all, widget, onSlice, t }: { heat: number[][]; widget:
         <span style={{ background: 'linear-gradient(90deg, var(--color-surface-muted), var(--color-primary))', borderRadius: 4, flex: 1, height: 8 }} />
         <span>{t('sheetAnalytics.heatMore', 'more')}</span>
       </div>
-      <table style={hidden}>
+      <div style={hidden}><table>
         <caption>{title}</caption>
         <thead><tr><th />{Array.from({ length: blocks }, (_, block) => <th key={block}>{`${block * span}:00`}</th>)}</tr></thead>
         <tbody>{heat.map((row, day) => <tr key={day}><th>{dayName(day)}</th>{row.map((count, block) => <td key={block}>{count}</td>)}</tr>)}</tbody>
-      </table>
+      </table></div>
     </>
   );
 }
@@ -303,10 +300,10 @@ function PeopleBody({ people: all, widget, onPick, t }: { people: NonNullable<Sh
     <ol style={{ display: 'grid', gap: 4, listStyle: 'none', margin: 0, padding: 0 }}>
       {people.map((person, index) => (
         <li key={person.id}>
-          <button aria-label={`${t('sheetAnalytics.onlyEmployee', 'Show only')}: ${person.name}`} onClick={() => onPick(person.id)} style={{ ...plainButton, alignItems: 'center', display: 'grid', gap: 10, gridTemplateColumns: '24px minmax(0,1fr) auto', padding: '6px 4px' }} type="button">
-            <span aria-hidden="true" style={{ alignItems: 'center', background: 'var(--color-accent-muted)', borderRadius: '50%', color: 'var(--color-primary)', display: 'grid', fontSize: 12, fontWeight: 700, height: 24, placeItems: 'center', width: 24 }}>{index + 1}</span>
-            <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{person.name} <span style={muted}>· {t('sheetAnalytics.checksCount', 'checks')} {person.sessions}</span></span>
-            <strong style={{ color: rateColor(person.averagePercentage) }}>{person.averagePercentage}%</strong>
+          <button aria-label={`${index + 1} ${person.name} · ${t('sheetAnalytics.checksCount', 'checks')} ${person.sessions} ${person.averagePercentage}%. ${t('sheetAnalytics.onlyEmployee', 'Show only')}: ${person.name}`} onClick={() => onPick(person.id)} style={{ ...plainButton, alignItems: 'center', display: 'grid', gap: 10, gridTemplateColumns: '24px minmax(0,1fr) auto', padding: '6px 4px' }} type="button">
+            <span aria-hidden="true" style={{ alignItems: 'center', background: 'var(--color-accent-muted)', borderRadius: '50%', color: 'var(--color-primary)', display: 'grid', fontSize: 12, fontWeight: 700, height: 24, placeItems: 'center', width: 24 }}>{index + 1}</span>{' '}
+            <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{person.name} <span style={muted}>· {t('sheetAnalytics.checksCount', 'checks')} {person.sessions}</span></span>{' '}
+            <strong style={{ color: rateText(person.averagePercentage) }}>{person.averagePercentage}%</strong>
           </button>
         </li>
       ))}

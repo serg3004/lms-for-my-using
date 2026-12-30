@@ -1783,7 +1783,7 @@ html .admin-hamburger {
 /* PR 516: the scales / answer sets switch is a small segmented control, not a second tab strip. */
 .library-switch { display: inline-flex; margin-block: var(--space-3); padding: 2px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); }
 .library-switch__option { display: inline-flex; align-items: center; min-block-size: 44px; padding-inline: var(--space-4); border-radius: 999px; color: var(--color-text-muted); text-decoration: none; font-weight: 600; }
-.library-switch__option[aria-current="page"] { background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface)); color: var(--color-primary); }
+.library-switch__option[aria-current="page"] { background: color-mix(in srgb, var(--color-primary) 11%, var(--color-surface)); color: var(--color-primary); }
 .library-switch__option:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
 /* PR 517: the library of evaluation scales. */
@@ -1881,7 +1881,7 @@ html .admin-hamburger {
 .as-cal__day--today { border-color: var(--color-primary); }
 .as-cal__day--on { background: var(--color-info-soft); }
 /* Segmented buttons of the appearance page and the AI settings. */
-.as-seg { display: inline-flex; border: 1px solid var(--color-border); overflow: hidden; }
+.as-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--color-border); overflow: hidden; }
 .as-seg button { border: 0; padding: 0 14px; font: inherit; cursor: pointer; }
 html .as-seg { padding: 4px; gap: 4px; border-radius: 12px; background: var(--color-surface-muted); }
 html .as-seg button { min-height: 36px; border-radius: 9px; background: transparent; color: var(--color-text-muted); font-weight: 700; }
@@ -1913,7 +1913,7 @@ html .as-seg .as-seg__on { background: var(--color-surface); color: var(--color-
 .rp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .rp-table { width: 100%; border-collapse: collapse; }
 .rp-table th { white-space: nowrap; }
-.rp-table th, .rp-table td { padding: var(--space-2) var(--space-3); text-align: left; border-bottom: 1px solid var(--color-border); overflow-wrap: anywhere; }
+.rp-table th, .rp-table td { padding: var(--space-2) var(--space-3); text-align: left; border-bottom: 1px solid var(--color-border); overflow-wrap: break-word; }
 .rp-table th button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
 .hm-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 /* «Отчёт» opens a window, so it is a button: it keeps the height of the links beside it. */
@@ -1987,7 +1987,7 @@ html .hm-attention span { font-weight: 600; }
 .course-card__menu .ds-menu > button { position: relative; min-width: 0; width: 32px; min-height: 0; height: 32px; padding: 0; background: rgb(255 255 255 / 85%); color: #172033; border-radius: 10px; }
 .course-card__menu .ds-menu > button::after { content: ''; position: absolute; inset: -6px; }
 .course-card__body { display: grid; flex: 1; gap: 10px; padding: 14px 16px 16px; }
-.course-card__body h3 { margin: 0; font-size: 1rem; line-height: 1.3; }
+.course-card__body h2 { margin: 0; font-size: 1rem; line-height: 1.3; letter-spacing: normal; }
 .course-card__title { color: var(--color-text); font-weight: 700; text-decoration: none; }
 .course-card__title:hover { text-decoration: none; color: var(--color-primary); }
 .course-card__text { display: -webkit-box; overflow: hidden; margin: 0; color: var(--color-text-muted); font-size: 0.84rem; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
@@ -2075,7 +2075,7 @@ html .admin-builder-tabbar .admin-org-tabs { margin: 0 0 8px; }
 .lra-card__tools button { min-inline-size: 32px; min-block-size: 32px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); color: var(--color-text); cursor: pointer; }
 .lra-card__tools button:disabled { opacity: 0.4; cursor: not-allowed; }
 .lra-sizes { display: inline-flex; gap: 2px; }
-.lra-sizes button[aria-pressed='true'] { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.lra-sizes button[aria-pressed='true'] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
 .lra-hide { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
 .lra-card__body { padding: 16px 18px 18px; overflow-x: auto; }
 .lra-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; }
@@ -2134,7 +2134,7 @@ html .admin-builder-tabbar .admin-org-tabs { margin: 0 0 8px; }
 .nt-matrix-body { padding: 16px 20px 20px; }
 .nt-matrix-body > [role] { margin: 0 0 12px; }
 .nt-matrix thead td { border-bottom: 1px solid var(--color-border); background: var(--color-surface-muted); }
-.nt-matrix-wrap { overflow-x: auto; }
+.nt-matrix-wrap { position: relative; overflow-x: auto; }
 .lr-table.nt-matrix, .lr-table.es-table { min-width: 680px; }
 .nt-matrix tbody th, .es-table tbody th { background: transparent; font-size: 1rem; font-weight: 700; line-height: normal; text-align: left; text-transform: none; letter-spacing: normal; color: var(--color-text); white-space: normal; overflow-wrap: normal; word-break: normal; hyphens: manual; }
 .nt-matrix tbody tr:last-child th, .es-table tbody tr:last-child th { border-bottom: 0; }

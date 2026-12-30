@@ -105,11 +105,11 @@ export function LearnerLessonDetailPage({ lessonId }: { lessonId: string }) {
     text: 'var(--color-text)',
     muted: 'var(--color-text-muted)',
     border: 'var(--color-border)',
-    surface: '#fff',
+    surface: 'var(--color-surface)',
     primary: 'var(--color-primary)',
     primarySoft: 'var(--color-accent-soft)',
-    success: '#0f9f6e',
-    successSoft: '#e9f8f2',
+    success: 'var(--color-success)',
+    successSoft: 'var(--color-success-bg)',
     soft: 'var(--color-surface-muted)',
   };
 
@@ -152,7 +152,7 @@ export function LearnerLessonDetailPage({ lessonId }: { lessonId: string }) {
       </section>
 
       {/* 2-col layout */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.35fr) minmax(280px,.65fr)', gap: '22px', alignItems: 'start' }}>
+      <div className="ld-split" style={{ '--ld-cols': 'minmax(0,1.35fr) minmax(280px,.65fr)' } as React.CSSProperties}>
         {/* Left: main card */}
         <article style={{ ...cardStyle, padding: '24px' }}>
           {/* Video placeholder */}
@@ -208,7 +208,7 @@ export function LearnerLessonDetailPage({ lessonId }: { lessonId: string }) {
                 cursor: completionState.status === 'submitting' || isDone ? 'default' : 'pointer',
                 background: isDone ? C.successSoft : C.primary,
                 borderColor: isDone ? C.success : C.primary,
-                color: isDone ? C.success : '#fff',
+                color: isDone ? C.success : 'var(--color-on-primary)',
                 opacity: completionState.status === 'submitting' ? 0.6 : 1,
                 transition: 'opacity .15s',
               }}
@@ -228,21 +228,21 @@ export function LearnerLessonDetailPage({ lessonId }: { lessonId: string }) {
         <aside style={{ display: 'grid', gap: '16px', position: 'sticky', top: '98px' }}>
           {/* Progress card */}
           <section style={{ ...cardStyle, padding: '22px' }}>
-            <h3 style={{ margin: '0 0 14px', fontSize: '16px', fontWeight: 700, color: C.text }}>
+            <h2 style={{ margin: '0 0 14px', fontSize: '16px', fontWeight: 700, color: C.text }}>
               {t('lessonDetail.progressTitle')}
-            </h3>
+            </h2>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '13px', color: C.muted }}>
               <span>{t('lessons.heroProgress')}</span>
               <strong style={{ color: C.text }}>{completedCount} / {totalLessons}</strong>
             </div>
-            <ProgressBar value={progressPct} size="sm" />
+            <ProgressBar label={t('courseDetail.factsProgress')} value={progressPct} size="sm" />
           </section>
 
           {/* Contents card */}
           <section style={{ ...cardStyle, padding: '22px' }}>
-            <h3 style={{ margin: '0 0 12px', fontSize: '16px', fontWeight: 700, color: C.text }}>
+            <h2 style={{ margin: '0 0 12px', fontSize: '16px', fontWeight: 700, color: C.text }}>
               {t('lessonDetail.contentsTitle')}
-            </h3>
+            </h2>
             <div style={{ display: 'grid', gap: '8px' }}>
               {sortedLessons.map((l, idx) => {
                 const isActive = l.id === lesson.id;

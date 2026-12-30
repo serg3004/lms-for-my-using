@@ -73,6 +73,7 @@ function PendingInvitationsList({ busy, setBusy, organizationId, canEnableTelegr
 
   const format = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
   const date = (value: string | null) => value ? format.format(new Date(value)) : '—';
+  const dateCell = (value: string | null) => <span style={{ display: 'inline-block', minWidth: '7.5em', whiteSpace: 'normal' }}>{date(value)}</span>;
 
   async function run(action: 'resend' | 'revoke' | 'extend' | 'batch', users: Invitation[]) {
     const [user] = users;
@@ -109,12 +110,11 @@ function PendingInvitationsList({ busy, setBusy, organizationId, canEnableTelegr
 
   const columns: Column<Invitation>[] = [
     { key: 'name', label: t('admin.users.col.name'), priority: 'primary', render: nameOf },
-    { key: 'email', label: t('admin.users.col.email'), priority: 'secondary', render: (user) => user.email },
-    { key: 'status', label: t('admin.users.col.status'), priority: 'primary', render: (user) =>
-      <Badge variant={user.status === 'pending' ? 'info' : 'neutral'}>{t(`${keys}.states.${user.status}`)}</Badge> },
-    { key: 'sentAt', label: t(`${keys}.sentAt`), priority: 'secondary', render: (user) => date(user.sentAt) },
+    { key: 'email', label: t('admin.users.col.email'), priority: 'secondary', render: (user) => <span style={{ display: 'inline-block', minWidth: '22ch', overflowWrap: 'anywhere', whiteSpace: 'normal' }}>{user.email}</span> },
+    { key: 'status', label: t('admin.users.col.status'), priority: 'primary', render: (user) => <Badge variant={user.status === 'pending' ? 'info' : 'neutral'}>{t(`${keys}.states.${user.status}`)}</Badge> },
+    { key: 'sentAt', label: t(`${keys}.sentAt`), priority: 'secondary', render: (user) => dateCell(user.sentAt) },
     { key: 'sendCount', label: t(`${keys}.sendCount`), priority: 'secondary', render: (user) => user.sendCount },
-    { key: 'expiresAt', label: t(`${keys}.expiresAt`), priority: 'secondary', render: (user) => date(user.expiresAt) },
+    { key: 'expiresAt', label: t(`${keys}.expiresAt`), priority: 'secondary', render: (user) => dateCell(user.expiresAt) },
     {
       key: 'actions', label: t('admin.users.col.actions'), priority: 'secondary', render: (user) =>
         <div className="admin-table-actions">

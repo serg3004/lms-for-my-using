@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { getSheetAnalyticsSlice, type SheetAnalyticsSliceQuery, type SheetAnalyticsSliceRow } from '../shared/api/manager.js';
 import { DataTable, PageState, type Column } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
-import { rateColor } from './SheetAnalyticsDashboard.js';
+import { rateText } from './sheetRate.js';
 
 /** PR 520: the finished results behind a pie sector or a heat map cell, with the filters of the dashboard. */
 
@@ -28,7 +28,7 @@ export function SheetAnalyticsSlice({ query, sessionPath, detailsHref }: { query
     { key: 'sheet', label: t('sheetAnalytics.colSheet', 'Checklist'), priority: 'primary', render: (row) => <Link to={detailsHref(row.checklistId)}>{plainText(row.checklistTitle)}</Link> },
     { key: 'employee', label: t('sheetAnalytics.sliceEmployee', 'Employee'), priority: 'primary', render: (row) => row.employee || '—' },
     { key: 'department', label: t('sheetAnalytics.sliceDepartment', 'Department'), priority: 'tertiary', render: (row) => row.department ?? '—' },
-    { key: 'result', label: t('sheetAnalytics.sliceResult', 'Result'), priority: 'primary', align: 'end', render: (row) => (row.percentage === null ? '—' : <strong style={{ color: rateColor(row.percentage) }}>{row.percentage}%</strong>) },
+    { key: 'result', label: t('sheetAnalytics.sliceResult', 'Result'), priority: 'primary', align: 'end', render: (row) => (row.percentage === null ? '—' : <strong style={{ color: rateText(row.percentage) }}>{row.percentage}%</strong>) },
     { key: 'open', label: '', priority: 'secondary', align: 'end', render: (row) => (row.sessionId && sessionPath ? <Link to={sessionPath(row.sessionId)}>{t('sheetAnalytics.sliceOpen', 'Open')}</Link> : null) },
   ];
 

@@ -77,7 +77,9 @@ describe('theme settings', () => {
     // radiusLg 18px was the default before the refresh, so it follows the new default instead of being pinned.
     expect(removeProperty).toHaveBeenCalledWith('--radius-lg');
     expect(removeProperty).toHaveBeenCalledWith('--admin-sidebar-text');
-    expect(setProperty).toHaveBeenCalledTimes(1);
+    // Plan 28.13: the hover colour and the tints around the brand colour follow it.
+    expect(setProperty).toHaveBeenCalledWith('--color-accent-soft', 'color-mix(in srgb, #047857 11%, white)');
+    expect(setProperty.mock.calls.map(([variable]) => variable)).toEqual(['--color-primary', '--color-primary-hover', '--color-accent-soft', '--color-accent-strong', '--color-accent-border']);
   });
 
   it('keeps the dark tokens in the dark theme and lightens the brand colour', () => {

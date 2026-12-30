@@ -17,7 +17,7 @@ function Histogram({ data }: { data: ResultsData }) {
   const max = Math.max(1, ...buckets);
   return (
     <section className="lr-card rs-card">
-      <header><h3>{t('admin.resultsView.histogramTitle', 'Score distribution')}</h3><small>{t('admin.resultsView.histogramHint', 'All attempts of all tests')}</small></header>
+      <header><h2>{t('admin.resultsView.histogramTitle', 'Score distribution')}</h2><small>{t('admin.resultsView.histogramHint', 'All attempts of all tests')}</small></header>
       <div className="rs-card__body">
         <div aria-label={t('admin.resultsView.histogramTitle', 'Score distribution')} className="rs-hist" role="img">
           {buckets.map((count, index) => (
@@ -39,7 +39,7 @@ function NeedsHelp({ data, onRemind }: { data: ResultsData; onRemind?: (row: Nee
   const rows = needHelp(data.assessments, data.attempts);
   return (
     <section className="lr-card rs-card">
-      <header><h3>{t('admin.resultsView.needHelpTitle', 'Needs help')}</h3><small>{t('admin.resultsView.needHelpHint', 'The latest attempt is not passed')}</small></header>
+      <header><h2>{t('admin.resultsView.needHelpTitle', 'Needs help')}</h2><small>{t('admin.resultsView.needHelpHint', 'The latest attempt is not passed')}</small></header>
       <div className="rs-card__body">
         {rows.length === 0 ? <p>{t('admin.resultsView.needHelpEmpty', 'All latest attempts are passed.')}</p> : (
           <ul className="rs-help">
@@ -63,7 +63,7 @@ function Trend({ data }: { data: ResultsData }) {
   const name = t('admin.resultsView.trendSeries', 'Average score');
   return (
     <section className="lr-card rs-card">
-      <header><h3>{t('admin.resultsView.trendTitle', 'Average score over 90 days')}</h3></header>
+      <header><h2>{t('admin.resultsView.trendTitle', 'Average score over 90 days')}</h2></header>
       <div className="rs-card__body">
         {data.attempts.some((attempt) => attempt.completedAt)
           ? <ProgressChart dates={dates} label={t('admin.resultsView.trendTitle', 'Average score over 90 days')} lang={i18n.language} lines={[{ key: 'score', name, color: 'var(--color-primary)', values }]} />
@@ -77,7 +77,7 @@ function TestsTable({ data, onShowAttempts }: { data: ResultsData; onShowAttempt
   const { t } = useTranslation();
   return (
     <section className="lr-card rs-card">
-      <header><h3>{t('admin.resultsView.testsTitle', 'Tests')}</h3></header>
+      <header><h2>{t('admin.resultsView.testsTitle', 'Tests')}</h2></header>
       <table aria-label={t('admin.resultsView.testsTitle', 'Tests')} className="lr-table rs-table">
         <thead><tr>
           <th>{t('admin.resultsView.col.test', 'Test')}</th><th className="rs-wide">{t('admin.results.col.course', 'Course')}</th><th>{t('admin.resultsView.col.attempts', 'Attempts')}</th>

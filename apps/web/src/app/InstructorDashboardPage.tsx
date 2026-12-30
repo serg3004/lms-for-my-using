@@ -95,7 +95,7 @@ export function InstructorDashboardPage() {
 
   return (
     <InstructorPageLayout firstName={user.firstName} lastName={user.lastName ?? undefined}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
           <h1 style={{ margin: 0 }}>{t('instructor.dashboard.title')}</h1>
           <p style={{ margin: '4px 0 0', color: 'var(--color-text-muted)' }}>{t('instructor.dashboard.subtitle')}</p>

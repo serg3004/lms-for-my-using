@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatDate } from '../shared/formatDate.js';
 
@@ -6,7 +6,8 @@ import { createAssignment, listCourses, type CourseSummary } from '../shared/api
 import { getManagerTeamSummary, type ManagerTeamSummary } from '../shared/api/manager.js';
 import { useSession } from '../shared/session.js';
 import { ManagerPageLayout } from '../shared/managerLayout.js';
-import { Card, PageState, ProgressBar, StatCard, StatsGrid } from '../shared/ui.js';
+import { LineIcon } from '../shared/lineIcons.js';
+import { Card, Dialog, PageState, ProgressBar, StatCard, StatsGrid } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 
 type ManagerDashboardData = { summary: ManagerTeamSummary };
@@ -29,6 +30,7 @@ function AssignTrainingModal({
   const [dueAt, setDueAt] = useState('');
   const [status, setStatus] = useState<'idle' | 'submitting' | 'error'>('idle');
   const submitInFlight = useRef(false);
+  const titleId = useId();
 
   useEffect(() => {
     let isMounted = true;
@@ -64,10 +66,13 @@ function AssignTrainingModal({
   }
 
   return (
-    <div className="modal-overlay" role="dialog" aria-modal="true" aria-label={t('manager.dashboard.assign.title')}>
-      <Card className="modal-card">
-        <h3 style={{ margin: '0 0 16px' }}>{t('manager.dashboard.assign.title')}</h3>
-        <form onSubmit={(e) => { void handleSubmit(e); }} style={{ display: 'grid', gap: '14px' }}>
+    <Dialog className="ds-window" labelledBy={titleId} onClose={onClose} open>
+      <header className="ds-window__head">
+        <h2 id={titleId}>{t('manager.dashboard.assign.title')}</h2>
+        <button aria-label={t('common.close', 'Close')} className="ds-window__close" onClick={onClose} type="button"><LineIcon name="x" size={18} /></button>
+      </header>
+      <form onSubmit={(e) => { void handleSubmit(e); }}>
+        <div className="ds-window__body" style={{ display: 'grid', gap: '14px' }}>
           <label style={{ display: 'grid', gap: '6px' }}>
             <span>{t('manager.dashboard.assign.employeeLabel')}</span>
             <select className="ds-input" value={userId} onChange={(e) => setUserId(e.target.value)} required>
@@ -96,18 +101,17 @@ function AssignTrainingModal({
           </label>
 
           {status === 'error' ? <p role="alert" style={{ color: 'var(--color-danger)', margin: 0 }}>{t('manager.dashboard.assign.error')}</p> : null}
-
-          <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-            <button type="button" className="ds-button ds-button--secondary ds-button--sm" onClick={onClose}>
-              {t('manager.dashboard.assign.cancel')}
-            </button>
-            <button type="submit" className="ds-button ds-button--primary ds-button--sm" disabled={status === 'submitting' || !userId || !courseId}>
-              {t('manager.dashboard.assign.submit')}
-            </button>
-          </div>
-        </form>
-      </Card>
-    </div>
+        </div>
+        <footer className="ds-window__foot">
+          <button type="button" className="ds-button ds-button--secondary ds-button--md" onClick={onClose}>
+            {t('manager.dashboard.assign.cancel')}
+          </button>
+          <button type="submit" className="ds-button ds-button--primary ds-button--md" disabled={status === 'submitting' || !userId || !courseId}>
+            {t('manager.dashboard.assign.submit')}
+          </button>
+        </footer>
+      </form>
+    </Dialog>
   );
 }
 
@@ -177,7 +181,7 @@ export function ManagerDashboardPage() {
         <StatCard label={t('manager.dashboard.stats.attention')} value={summary.overdueCount} />
       </StatsGrid>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: '16px', marginTop: '20px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,200px),1fr))', gap: '16px', marginTop: '20px' }}>
         <Card>
           <h3 style={{ margin: '0 0 14px', fontSize: '17px' }}>{t('manager.dashboard.teamProgressTitle')}</h3>
           <ProgressBar value={summary.completionRate} max={100} label={t('manager.dashboard.stats.completion')} />

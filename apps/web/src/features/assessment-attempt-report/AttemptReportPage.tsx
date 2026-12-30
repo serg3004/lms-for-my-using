@@ -134,7 +134,7 @@ export function AttemptReport({ attemptId }: { attemptId: string }) {
           </div>)}
         </dl>
         <p style={{ margin: 0, fontWeight: 600 }} data-testid="attempt-report-correct">{label('correct', { correct: attempt.correct, total: attempt.total })}</p>
-        {data.changedSince && <p role="note" style={{ margin: 0, color: 'var(--color-warning)' }}>{label('changed')}</p>}
+        {data.changedSince && <p role="note" style={{ margin: 0, color: 'var(--color-warning-text)' }}>{label('changed')}</p>}
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
           <PdfDownload attemptId={attemptId} />
           <ExtraAttempt attemptId={attemptId} limit={data.limit} />
