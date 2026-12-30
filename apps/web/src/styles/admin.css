@@ -2396,6 +2396,7 @@ html .admin-builder-tabbar .admin-org-tabs { margin: 0 0 8px; }
   .admin-bottomnav span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .admin-bottomnav [aria-current="page"] { background: var(--color-accent-muted); color: var(--color-primary); }
   .admin-shell { padding-bottom: 76px; }
+  body:has(.admin-bottomnav) { --hp-lift: 72px; }
 }
 
 /* Stage 28.1: «Deleted — Undo» toast, lost-connection strip, loading and error screens of a route. */
