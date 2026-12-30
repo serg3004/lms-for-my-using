@@ -3,7 +3,6 @@ import { apiRequest } from '../apiClient.js';
 import type {
   AssessmentAttemptResult,
   AssessmentAttemptSummary,
-  AssessmentQuestionSummary,
   AssessmentSummary,
   CreateAttemptAnswerInput,
   RecordedAssessmentAnswer,
@@ -69,12 +68,9 @@ export function saveAssessmentDraftAnswer(assessmentId: string, attemptId: strin
   });
 }
 
-export function listAssessmentAttempts(assessmentId: string) {
-  return apiRequest<AssessmentAttemptSummary[]>(`${getAssessmentPath(assessmentId)}/attempts`);
-}
-
-export function listAssessmentQuestions(assessmentId: string) {
-  return apiRequest<AssessmentQuestionSummary[]>(`${getAssessmentPath(assessmentId)}/questions`);
+/** Plan 28.12: the person's own attempts and how many questions the test has; a learner may read this. */
+export function getMyAssessmentAttempts(assessmentId: string) {
+  return apiRequest<{ questionCount: number; attempts: AssessmentAttemptSummary[] }>(`${getAssessmentPath(assessmentId)}/my-attempts`);
 }
 
 export function getAttemptResult(attemptId: string) {

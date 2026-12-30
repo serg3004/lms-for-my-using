@@ -21,7 +21,8 @@ export async function applyRightMatrix(
 ) {
   const currentUser = request.currentUser!;
   const route = `${context.getClass().name}.${context.getHandler().name}`;
-  const rights = membershipRoles.includes('admin') ? [] : rightsOfRequest(route, request.body);
+  // Plan 28.12: a portal request is a plain learner's; a right given to the person must not widen what it shows.
+  const rights = membershipRoles.includes('admin') || currentUser.portal ? [] : rightsOfRequest(route, request.body);
   let answer = { hasAllowedRole: allowedByRole, currentUser, mutedRoleIds: [] as string[] };
   for (const right of rights) {
     const decision = await resolveRight(prisma, currentUser.organizationId, currentUser.id, membershipRoles, right);

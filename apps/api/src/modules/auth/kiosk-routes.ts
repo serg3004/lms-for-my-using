@@ -33,7 +33,7 @@ const routes: Array<[method: string, pattern: RegExp]> = [
   // Tests: taking an assigned test and seeing the person's own result.
   ['GET', /^\/assessments$/],
   ['GET', new RegExp(`^/assessments/${id}$`)],
-  ['GET', new RegExp(`^/assessments/${id}/(attempts|quiz)$`)],
+  ['GET', new RegExp(`^/assessments/${id}/(attempts|my-attempts|quiz)$`)],
   ['POST', new RegExp(`^/assessments/${id}/attempts(/start)?$`)],
   ['GET', new RegExp(`^/attempts/${id}(/result)?$`)],
   // Courses: reading a course and its lessons, exercises inside a lesson, progress.

@@ -2,22 +2,17 @@ import { AssessmentMaterial } from '../features/assessment-materials/AssessmentM
 import { useTranslation } from 'react-i18next';
 import { RichText, plainText } from '../shared/RichText.js';
 
-import { listAssessmentAttempts, listAssessmentQuestions } from '../shared/api/assessments.js';
-import { AssessmentSummary, getAssessment } from '../shared/apiClient.js';
+import { getMyAssessmentAttempts } from '../shared/api/assessments.js';
+import { AssessmentSummary, getAssessment, getCourse } from '../shared/apiClient.js';
 import type { AssessmentAttemptSummary } from '../shared/api/types.js';
-import { getReadableTitle } from '../shared/displayLabels.js';
 import { formatNullableDate } from '../shared/formatDate.js';
 import { getCourseHref } from '../shared/learnerRoutes.js';
 import { PageState } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 
-type ReadableAssessmentSummary = AssessmentSummary & {
-  courseTitle?: string | null;
-  course?: { title?: string | null } | null;
-};
-
 type AssessmentDetailData = {
-  assessment: ReadableAssessmentSummary;
+  assessment: AssessmentSummary;
+  courseTitle: string;
   questionCount?: number;
   attempts?: AssessmentAttemptSummary[];
 };
@@ -34,23 +29,29 @@ const COLORS = {
   primarySoft: 'var(--color-accent-soft)',
 };
 
-function getCourseTitle(assessment: ReadableAssessmentSummary, fallback: string) {
-  return getReadableTitle(assessment.courseTitle ?? assessment.course?.title, fallback);
+async function loadDetail(assessmentId: string): Promise<AssessmentDetailData> {
+  const [assessment, own] = await Promise.all([getAssessment(assessmentId), getMyAssessmentAttempts(assessmentId)]);
+  const course = assessment.courseId ? await getCourse(assessment.courseId).catch(() => null) : null;
+
+  return { assessment, courseTitle: course?.title?.trim() ?? '', questionCount: own.questionCount, attempts: own.attempts };
+}
+
+/** The test's own description, or a line naming the course it belongs to. */
+function Subtitle({ assessment, courseTitle }: { assessment: AssessmentSummary; courseTitle: string }) {
+  const { t } = useTranslation();
+  if (plainText(assessment.description ?? '')) return <RichText value={assessment.description ?? ''} />;
+  return <>{courseTitle && t('assessments.detailSubtitle', { course: courseTitle })}</>;
+}
+
+function CourseLink({ courseId, title }: { courseId: string | null; title: string }) {
+  return courseId && title ? <a href={getCourseHref(courseId)}>{title}</a> : null;
 }
 
 export function LearnerAssessmentDetailPage({ assessmentId }: { assessmentId: string }) {
   const { t } = useTranslation();
 
   const { state: loadState } = useAsyncData<AssessmentDetailData>(
-    async () => {
-      const assessment = await getAssessment(assessmentId);
-      const [questions, attempts] = await Promise.all([
-        listAssessmentQuestions(assessmentId),
-        listAssessmentAttempts(assessmentId),
-      ]);
-
-      return { assessment, questionCount: questions.length, attempts };
-    },
+    () => loadDetail(assessmentId),
     [assessmentId, t],
     {
       unauthenticated: t('assessments.sessionExpired'),
@@ -84,7 +85,7 @@ export function LearnerAssessmentDetailPage({ assessmentId }: { assessmentId: st
   }
 
   const { assessment } = loadState.data;
-  const courseTitle = getCourseTitle(assessment, 'Course');
+  const { courseTitle } = loadState.data;
   const questionCount = loadState.data.questionCount ?? 0;
   const attempts = loadState.data.attempts ?? [];
   const completedAttempts = attempts.filter((a) => a.status === 'completed');
@@ -110,7 +111,7 @@ export function LearnerAssessmentDetailPage({ assessmentId }: { assessmentId: st
           </div>
           <h1 style={{ margin: 0, fontSize: '38px', fontWeight: 800, color: COLORS.text, lineHeight: 1.2 }}>{assessment.title}</h1>
           <p style={{ margin: '10px 0 0', color: COLORS.muted, lineHeight: 1.6, maxWidth: '760px' }}>
-            {plainText(assessment.description ?? '') ? <RichText value={assessment.description ?? ''} /> : t('assessments.detailSubtitle', { course: courseTitle })}
+            <Subtitle assessment={assessment} courseTitle={courseTitle} />
           </p>
           <AssessmentMaterial value={assessment.material} />
         </div>
@@ -274,7 +275,7 @@ export function LearnerAssessmentDetailPage({ assessmentId }: { assessmentId: st
       ) : null}
 
       <nav style={{ marginTop: '18px' }}>
-        {assessment.courseId && <a href={getCourseHref(assessment.courseId)}>{courseTitle}</a>}
+        <CourseLink courseId={assessment.courseId} title={courseTitle} />
       </nav>
     </>
   );

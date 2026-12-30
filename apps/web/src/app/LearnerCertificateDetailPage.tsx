@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { formatDate } from '../shared/formatDate.js';
 
-import { getCertificate, getCertificatePdfPath } from '../shared/apiClient.js';
+import { getCertificate } from '../shared/apiClient.js';
+import { CertificatePdfLink } from './CertificateDownloads.js';
 import { useSession } from '../shared/session.js';
 import { getReadableTitle } from '../shared/displayLabels.js';
 import { PageState } from '../shared/ui.js';
@@ -159,9 +160,7 @@ export function LearnerCertificateDetailPage({ certificateId }: { certificateId:
           <section style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: '18px', boxShadow: '0 8px 24px rgba(23,32,51,.05)', padding: '24px' }}>
             <h3 style={{ margin: '0 0 16px', fontSize: '18px', color: 'var(--color-text)' }}>{t('certificates.actionsTitle')}</h3>
             <div style={{ display: 'grid', gap: '10px' }}>
-              <a className="learner-btn learner-btn--primary" href={getCertificatePdfPath(certificate.id)} download>
-                {t('certificates.downloadPdf')}
-              </a>
+              <CertificatePdfLink id={certificate.id} />
               <button className="learner-btn learner-btn--primary" type="button" onClick={() => window.print()}>
                 {t('certificates.printBtn')}
               </button>

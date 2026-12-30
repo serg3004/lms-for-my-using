@@ -1,4 +1,33 @@
 {
+  "lessonMaterials": {
+    "eyebrow": "Lesson materials",
+    "title": "Lesson materials",
+    "subtitleFor": "Extra documents and files for the lesson “{{lesson}}”.",
+    "loading": "Loading lesson materials…",
+    "sessionExpired": "Your session has expired. Sign in again.",
+    "loadError": "Unable to load the lesson materials. Try again later.",
+    "notFound": "The lesson or its materials were not found.",
+    "empty": "No materials found. Change the search or the filter.",
+    "availableTitle": "Available materials",
+    "searchPlaceholder": "Find a material",
+    "filterAll": "All types",
+    "filterPdf": "PDF",
+    "filterVideo": "Video",
+    "filterLink": "Links",
+    "filterFile": "File",
+    "downloadable": "Can be downloaded",
+    "online": "Online",
+    "actionDownload": "Download",
+    "downloading": "Loading…",
+    "downloadError": "Unable to get the download link. Try again later.",
+    "actionOpen": "Open",
+    "actionBack": "Back to the lesson",
+    "summaryTitle": "Summary",
+    "summaryTotal": "Materials in total",
+    "summaryDownloadable": "Available for download",
+    "summaryOnline": "Online resources",
+    "note": "Materials add to the lesson but do not replace its main content."
+  },
   "remediation": {
     "title": "A lesson after a mistake",
     "testHint": "A failed attempt assigns the chosen longread by itself.",
@@ -5672,6 +5701,7 @@
     "subtitleTaking": "Question {{current}} of {{total}} · passing score {{score}}%"
   },
   "certificates": {
+    "downloadFailed": "Unable to download the file. Try again.",
     "navLink": "Certificates",
     "title": "Certificates",
     "detailTitle": "Certificate details",

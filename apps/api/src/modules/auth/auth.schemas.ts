@@ -129,6 +129,8 @@ export const currentUserSchema = z.object({
   /** Stage 27.7: set only while an administrator looks at this person's screens (view only). */
   viewAs: z.object({ actorId: z.guid(), actorName: z.string() }).optional(),
   roles: z.array(userRoleSchema),
+  /** Plan 28.12: set when a member of staff is answered as a learner, for a request from the user portal. */
+  portal: z.boolean().optional(),
   /** Stage 27.20: the helper, click effect and sound the person chose; absent = the defaults. */
   helper: helperPrefsSchema.optional(),
 });

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CertificateSummary, listCertificates } from '../shared/apiClient.js';
+import { DownloadAllCertificates } from './CertificateDownloads.js';
 import { getReadableTitle } from '../shared/displayLabels.js';
 import { formatNullableDate } from '../shared/formatDate.js';
 import { AdminPageHeader } from '../shared/adminPage.js';
@@ -88,12 +89,6 @@ export function LearnerCertificatesPage() {
   }
 
 
-  function downloadAll() {
-    for (const certificate of filtered) {
-      window.open(getCertificateHref(certificate.id), '_blank', 'noopener,noreferrer');
-    }
-  }
-
   const field = { border: `1px solid ${COLORS.border}`, background: COLORS.surface, borderRadius: 10, padding: '9px 12px', width: 'auto', color: COLORS.text } as const;
 
   return (
@@ -111,7 +106,7 @@ export function LearnerCertificatesPage() {
           {years.map((year) => <option key={year} value={year}>{year}</option>)}
         </select>
         <div style={{ flex: 1 }} />
-        {filtered.length > 1 ? <button className="ds-button ds-button--secondary ds-button--sm" onClick={downloadAll} type="button">{t('certificates.downloadAll')}</button> : null}
+        {filtered.length > 1 ? <DownloadAllCertificates ids={filtered.map((certificate) => certificate.id)} /> : null}
       </div>
 
       {filtered.length === 0 ? (

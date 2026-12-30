@@ -4,7 +4,6 @@ import type { AssessmentPresentation } from '@lms/shared/assessment-presentation
 import type { AssessmentPolicy, EffectiveAssessmentResult } from '@lms/shared/assessment-policy';
 import type { Appearance } from '@lms/shared/checklist-appearance';
 import type { FeedbackLayout, FeedbackConfig, FeedbackAnswers, FeedbackAnswersPatch, FeedbackAnswerOption } from '@lms/shared/checklist-feedback';
-import type { QuestionDefinition } from '@lms/shared/assessment-question-types';
 import type { RightChanged, UserRole } from '@lms/shared/types/api';
 
 export type { ApiErrorDetail, ApiErrorResponse, PaginatedResponse, UserRole } from '@lms/shared/types/api';
@@ -292,18 +291,6 @@ import type { AttemptAnswerResult, CreateAttemptAnswerInput } from './attemptAns
 import type { ChecklistAnswerFields, ChecklistReportSignature, ChecklistSignatureFields } from './checklistAnswerTypes.js';
 export type { AttemptAnswerResult, CreateAttemptAnswerInput, RecordedAssessmentAnswer } from './attemptAnswerTypes.js';
 
-export type AssessmentQuestionSummary = {
-  id: string;
-  definition?: QuestionDefinition | null;
-  organizationId: string;
-  assessmentId: string;
-  type: string;
-  title: string;
-  text: string | null;
-  imageUrl: string | null;
-  points: number;
-  order: number;
-};
 export type AssessmentAttemptSummary = {
   /** PR 571: true when the viewer may open the report of this attempt. */
   reportAvailable?: boolean;

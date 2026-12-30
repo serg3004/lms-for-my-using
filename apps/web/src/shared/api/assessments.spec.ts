@@ -8,8 +8,7 @@ import {
   getAssessment,
   getAssessmentPath,
   getAttemptResult,
-  listAssessmentAttempts,
-  listAssessmentQuestions,
+  getMyAssessmentAttempts,
   listAssessments,
   startAssessmentAttempt,
 } from './assessments.js';
@@ -40,14 +39,9 @@ describe('assessments api requests', () => {
     expect(mocks.apiRequest).toHaveBeenCalledWith('/attempts/attempt-1/result');
   });
 
-  it('lists attempts for an assessment', () => {
-    listAssessmentAttempts('assessment-1');
-    expect(mocks.apiRequest).toHaveBeenCalledWith('/assessments/assessment-1/attempts');
-  });
-
-  it('lists questions for an assessment', () => {
-    listAssessmentQuestions('assessment-1');
-    expect(mocks.apiRequest).toHaveBeenCalledWith('/assessments/assessment-1/questions');
+  it("reads the person's own attempts of an assessment", () => {
+    getMyAssessmentAttempts('assessment-1');
+    expect(mocks.apiRequest).toHaveBeenCalledWith('/assessments/assessment-1/my-attempts');
   });
 
   it('starts a timed assessment attempt', () => {

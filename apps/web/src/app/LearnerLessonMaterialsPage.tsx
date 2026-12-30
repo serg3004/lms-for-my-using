@@ -82,16 +82,16 @@ export function LearnerLessonMaterialsPage({ lessonId }: { lessonId: string }) {
         }
 
         if (error instanceof ApiClientError && error.status === 401) {
-          setLoadState({ status: 'unauthenticated', message: t('materials.sessionExpired') });
+          setLoadState({ status: 'unauthenticated', message: t('lessonMaterials.sessionExpired') });
           return;
         }
 
         if (error instanceof ApiClientError && error.status === 404) {
-          setLoadState({ status: 'notFound', message: t('materials.notFound') });
+          setLoadState({ status: 'notFound', message: t('lessonMaterials.notFound') });
           return;
         }
 
-        setLoadState({ status: 'error', message: t('materials.loadError') });
+        setLoadState({ status: 'error', message: t('lessonMaterials.loadError') });
       }
     }
 
@@ -116,18 +116,18 @@ export function LearnerLessonMaterialsPage({ lessonId }: { lessonId: string }) {
   }, [loadState, query, typeFilter]);
 
   if (loadState.status === 'idle' || loadState.status === 'loading') {
-    return <PageState message={t('materials.loading')} variant="loading" />;
+    return <PageState message={t('lessonMaterials.loading')} variant="loading" />;
   }
 
   if (loadState.status === 'unauthenticated') {
     return (
-      <PageState title={t('materials.title')} message={loadState.message} variant="error" action={loginAction} />
+      <PageState title={t('lessonMaterials.title')} message={loadState.message} variant="error" action={loginAction} />
     );
   }
 
   if (loadState.status === 'notFound' || loadState.status === 'error') {
     return (
-      <PageState title={t('materials.title')} message={loadState.message} variant="error" action={coursesAction} />
+      <PageState title={t('lessonMaterials.title')} message={loadState.message} variant="error" action={coursesAction} />
     );
   }
 
@@ -150,7 +150,7 @@ export function LearnerLessonMaterialsPage({ lessonId }: { lessonId: string }) {
       }
     } catch {
       newTab?.close();
-      setDownloadError(t('materials.downloadError'));
+      setDownloadError(t('lessonMaterials.downloadError'));
     } finally {
       setDownloadingId(null);
     }
@@ -173,13 +173,13 @@ export function LearnerLessonMaterialsPage({ lessonId }: { lessonId: string }) {
             marginBottom: '8px',
           }}
         >
-          {t('materials.eyebrow')}
+          {t('lessonMaterials.eyebrow')}
         </div>
         <h1 style={{ margin: 0, fontSize: '38px', fontWeight: 800, color: COLORS.text, lineHeight: 1.2 }}>
-          {t('materials.title')}
+          {t('lessonMaterials.title')}
         </h1>
         <p style={{ margin: '10px 0 0', color: COLORS.muted, fontSize: '15px', maxWidth: '760px', lineHeight: 1.6 }}>
-          {t('materials.subtitleFor', { lesson: lesson.title })}
+          {t('lessonMaterials.subtitleFor', { lesson: lesson.title })}
         </p>
       </div>
 
@@ -193,7 +193,7 @@ export function LearnerLessonMaterialsPage({ lessonId }: { lessonId: string }) {
             padding: '24px',
           }}
         >
-          <h2 style={{ margin: '0 0 18px', fontSize: '20px', color: COLORS.text }}>{t('materials.availableTitle')}</h2>
+          <h2 style={{ margin: '0 0 18px', fontSize: '20px', color: COLORS.text }}>{t('lessonMaterials.availableTitle')}</h2>
 
           {downloadError ? (
             <div
@@ -216,7 +216,7 @@ export function LearnerLessonMaterialsPage({ lessonId }: { lessonId: string }) {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={t('materials.searchPlaceholder')}
+              placeholder={t('lessonMaterials.searchPlaceholder')}
               style={{
                 flex: 1,
                 minWidth: '220px',
@@ -231,10 +231,10 @@ export function LearnerLessonMaterialsPage({ lessonId }: { lessonId: string }) {
               onChange={(e) => setTypeFilter(e.target.value as 'all' | MaterialType)}
               style={{ border: `1px solid ${COLORS.border}`, background: COLORS.surface, borderRadius: '12px', padding: '11px 13px' }}
             >
-              <option value="all">{t('materials.filterAll')}</option>
-              <option value="pdf">{t('materials.filterPdf')}</option>
-              <option value="video">{t('materials.filterVideo')}</option>
-              <option value="link">{t('materials.filterLink')}</option>
+              <option value="all">{t('lessonMaterials.filterAll')}</option>
+              <option value="pdf">{t('lessonMaterials.filterPdf')}</option>
+              <option value="video">{t('lessonMaterials.filterVideo')}</option>
+              <option value="link">{t('lessonMaterials.filterLink')}</option>
             </select>
           </div>
 
@@ -248,7 +248,7 @@ export function LearnerLessonMaterialsPage({ lessonId }: { lessonId: string }) {
                 color: COLORS.muted,
               }}
             >
-              {t('materials.empty')}
+              {t('lessonMaterials.empty')}
             </div>
           ) : (
             <div style={{ display: 'grid', gap: '14px' }}>
@@ -291,10 +291,10 @@ export function LearnerLessonMaterialsPage({ lessonId }: { lessonId: string }) {
                         </p>
                       ) : null}
                       <div style={{ display: 'flex', gap: '8px', marginTop: '8px', flexWrap: 'wrap' }}>
-                        <span style={badgeStyle}>{t(`materials.filter${capitalize(type)}`)}</span>
+                        <span style={badgeStyle}>{t(`lessonMaterials.filter${capitalize(type)}`)}</span>
                         {size ? <span style={badgeStyle}>{size}</span> : null}
                         <span style={badgeStyle}>
-                          {material.kind === 'link' ? t('materials.online') : t('materials.downloadable')}
+                          {material.kind === 'link' ? t('lessonMaterials.online') : t('lessonMaterials.downloadable')}
                         </span>
                       </div>
                     </div>
@@ -305,7 +305,7 @@ export function LearnerLessonMaterialsPage({ lessonId }: { lessonId: string }) {
                         rel="noopener noreferrer"
                         style={actionButtonStyle}
                       >
-                        {t('materials.actionOpen')}
+                        {t('lessonMaterials.actionOpen')}
                       </a>
                     ) : (
                       <button
@@ -318,7 +318,7 @@ export function LearnerLessonMaterialsPage({ lessonId }: { lessonId: string }) {
                           opacity: downloadingId === material.id ? 0.7 : 1,
                         }}
                       >
-                        {downloadingId === material.id ? t('materials.downloading') : t('materials.actionDownload')}
+                        {downloadingId === material.id ? t('lessonMaterials.downloading') : t('lessonMaterials.actionDownload')}
                       </button>
                     )}
                   </article>
@@ -338,18 +338,18 @@ export function LearnerLessonMaterialsPage({ lessonId }: { lessonId: string }) {
               padding: '24px',
             }}
           >
-            <h3 style={{ margin: '0 0 18px', fontSize: '18px', color: COLORS.text }}>{t('materials.summaryTitle')}</h3>
+            <h3 style={{ margin: '0 0 18px', fontSize: '18px', color: COLORS.text }}>{t('lessonMaterials.summaryTitle')}</h3>
             <div style={{ display: 'grid', gap: '12px' }}>
               <div style={summaryRowStyle}>
-                <span style={{ color: COLORS.muted }}>{t('materials.summaryTotal')}</span>
+                <span style={{ color: COLORS.muted }}>{t('lessonMaterials.summaryTotal')}</span>
                 <strong>{materials.length}</strong>
               </div>
               <div style={{ ...summaryRowStyle, borderBottom: 'none', paddingBottom: 0 }}>
-                <span style={{ color: COLORS.muted }}>{t('materials.summaryDownloadable')}</span>
+                <span style={{ color: COLORS.muted }}>{t('lessonMaterials.summaryDownloadable')}</span>
                 <strong>{downloadableCount}</strong>
               </div>
               <div style={{ ...summaryRowStyle, borderBottom: 'none', paddingBottom: 0 }}>
-                <span style={{ color: COLORS.muted }}>{t('materials.summaryOnline')}</span>
+                <span style={{ color: COLORS.muted }}>{t('lessonMaterials.summaryOnline')}</span>
                 <strong>{onlineCount}</strong>
               </div>
             </div>
@@ -365,7 +365,7 @@ export function LearnerLessonMaterialsPage({ lessonId }: { lessonId: string }) {
             }}
           >
             <div style={{ padding: '14px', borderRadius: '14px', background: COLORS.warningSoft, color: COLORS.warningText, fontSize: '13px', lineHeight: 1.55 }}>
-              {t('materials.note')}
+              {t('lessonMaterials.note')}
             </div>
           </section>
 
@@ -393,7 +393,7 @@ export function LearnerLessonMaterialsPage({ lessonId }: { lessonId: string }) {
                 textDecoration: 'none',
               }}
             >
-              {t('materials.actionBack')}
+              {t('lessonMaterials.actionBack')}
             </a>
           </section>
         </aside>
