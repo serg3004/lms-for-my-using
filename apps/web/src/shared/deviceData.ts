@@ -24,13 +24,15 @@ export function forgetPerson() {
 
 /**
  * Another tab of the same browser signed out, or signed in as somebody else (or into another organization): this tab
- * still shows the previous person, so it starts over. A view-as tab only follows a sign-out.
+ * still shows the previous person, so it starts over. The tabs share one sign-in, so before that the server is asked
+ * who this tab is now; an answer that names the same person changes nothing. A view-as tab only follows a sign-out.
  */
-export function followSignIn(userId: string, viewing: boolean, startOver: () => void = () => window.location.reload()) {
+export function followSignIn(userId: string, viewing: boolean, whoNow: () => Promise<string>, startOver: () => void = () => window.location.reload()) {
   if (!viewing) safely(() => localStorage.setItem(SIGNED_IN_KEY, userId));
   const changed = (event: StorageEvent) => {
     if (event.key !== SIGNED_IN_KEY || event.newValue === null || event.newValue === userId) return;
-    if (!viewing || event.newValue === '') startOver();
+    if (event.newValue === '') startOver();
+    else if (!viewing) void whoNow().then((now) => { if (now !== userId) startOver(); }, () => startOver());
   };
   window.addEventListener('storage', changed);
   return () => window.removeEventListener('storage', changed);

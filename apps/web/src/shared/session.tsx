@@ -50,7 +50,7 @@ function loadUser(stale: () => boolean, set: Sinks) {
 function useSignedInTab(authenticated: boolean, currentUser: CurrentUser | null) {
   useEffect(() => {
     if (!currentUser) return;
-    return followSignIn(currentUser.id, Boolean(currentUser.viewAs));
+    return followSignIn(currentUser.id, Boolean(currentUser.viewAs), () => getCurrentUser().then((user) => user.id));
   }, [currentUser]);
 
   useEffect(() => {

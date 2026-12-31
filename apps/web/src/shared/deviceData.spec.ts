@@ -25,24 +25,40 @@ describe('what stays on the device after a person leaves', () => {
     expect(sessionStorage.length).toBe(0);
   });
 
-  it('starts a tab over when another tab signs out or signs in as somebody else', () => {
+  it('starts a tab over when another tab signs out or signs in as somebody else', async () => {
     const startOver = vi.fn();
-    const stop = followSignIn('anna', false, startOver);
+    const stop = followSignIn('anna', false, () => Promise.resolve('boris'), startOver);
     told('anna');
     told(null);
     expect(startOver).not.toHaveBeenCalled();
     told('');
     told('boris');
-    expect(startOver).toHaveBeenCalledTimes(2);
+    await vi.waitFor(() => expect(startOver).toHaveBeenCalledTimes(2));
     stop();
     told('');
     expect(startOver).toHaveBeenCalledTimes(2);
   });
 
+  it('keeps the tab while the server still knows it as the same person, and starts over when it is not let in', async () => {
+    const startOver = vi.fn();
+    const whoNow = vi.fn(() => Promise.resolve('anna'));
+    const stop = followSignIn('anna', false, whoNow, startOver);
+    told('boris');
+    await vi.waitFor(() => expect(whoNow).toHaveBeenCalled());
+    await Promise.resolve();
+    expect(startOver).not.toHaveBeenCalled();
+    whoNow.mockImplementation(() => Promise.reject(new Error('401')));
+    told('boris');
+    await vi.waitFor(() => expect(startOver).toHaveBeenCalledTimes(1));
+    stop();
+  });
+
   it('keeps a view-as tab open until a sign-out', () => {
     const startOver = vi.fn();
-    const stop = followSignIn('viewed', true, startOver);
+    const whoNow = vi.fn(() => Promise.resolve('administrator'));
+    const stop = followSignIn('viewed', true, whoNow, startOver);
     told('administrator');
+    expect(whoNow).not.toHaveBeenCalled();
     expect(startOver).not.toHaveBeenCalled();
     told('');
     expect(startOver).toHaveBeenCalledTimes(1);
