@@ -15,8 +15,8 @@ const NOBODY = '00000000-0000-4000-8000-000000000000';
 export async function readRecords(prisma: PrismaClient, schema: Schema, organizationId: string): Promise<Rows> {
   const rows: Rows = new Map([['organizations', [{ id: organizationId }]]]);
   for (const table of orgTables(schema).filter((name) => schema.columns.get(name)!.some((column) => column.name === 'id'))) {
-    const alive = schema.columns.get(table)!.some((column) => column.name === 'deleted_at') ? 'and deleted_at is null' : '';
-    const found = await prisma.$queryRawUnsafe<{ row: Row }[]>(`select to_jsonb(t) as row from "${table}" t where organization_id = '${organizationId}' ${alive}`);
+    const alive = schema.columns.get(table)!.some((column) => column.name === 'deleted_at');
+    const found = await prisma.$queryRaw<{ row: Row }[]>`select row from _sweep_rows(${table}, 'organization_id', ${organizationId}::uuid, ${alive}, null) as row`;
     if (found.length) rows.set(table, found.map((item) => item.row));
   }
   return rows;

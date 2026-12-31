@@ -8,7 +8,8 @@ import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
 import { hashPassword, type CurrentUser } from '../auth/public.js';
 import { UploadService } from '../upload/public.js';
-import { PERSON_DATA, type PersonTable } from './person-data.js';
+import { PERSON_DATA } from './person-data.js';
+import { aboutPerson } from './person-records.js';
 
 /** Never given out, whoever asks: what would let someone sign in as the person, or the address of a stored file. */
 const SECRET = /password|hash|secret|token|recovery|^jti$|object_?key/i;
@@ -19,10 +20,6 @@ const ADDRESS_DOMAIN = '@anonymized.invalid';
 type Row = Record<string, unknown>;
 
 const open = (row: Row) => Object.fromEntries(Object.entries(row).filter(([name]) => !SECRET.test(name)));
-
-/** The rows of one table that are about the person; table and column names come from the fixed map, never from a request. */
-const condition = (entry: PersonTable, organizationId: string, userId: string) =>
-  `${entry.global ? '' : `organization_id = '${organizationId}'::uuid and `}(${entry.columns.map((column) => `"${column}" = '${userId}'::uuid`).join(' or ')})`;
 
 @Injectable()
 export class UserDataService {
@@ -40,8 +37,9 @@ export class UserDataService {
     const person = await this.person(actor, userId);
     const records: Record<string, Row[]> = {};
     for (const entry of PERSON_DATA) {
-      const found = await this.prisma.$queryRawUnsafe<{ row: Row }[]>(`select to_jsonb(t) as row from "${entry.table}" t where ${condition(entry, actor.organizationId, person.id)} limit ${MOST_ROWS}`);
-      if (found.length) records[entry.table] = found.map((item) => open(item.row));
+      const { rows, where } = aboutPerson(this.prisma, entry, actor.organizationId, person.id);
+      const found = await rows.findMany({ where, take: MOST_ROWS });
+      if (found.length) records[entry.table] = found.map(open);
     }
     await this.auditLog.record({ organizationId: actor.organizationId, actorId: actor.id, action: 'user.data_exported', targetType: 'user', targetId: person.id, summary: 'The data of a person was exported' });
     return { exportedAt: new Date().toISOString(), profile: open(person as unknown as Row), records };
@@ -62,7 +60,8 @@ export class UserDataService {
 
   private async eraseRecords(transaction: Prisma.TransactionClient, organizationId: string, userId: string) {
     for (const entry of PERSON_DATA.filter((item) => item.erase)) {
-      await transaction.$executeRawUnsafe(`delete from "${entry.table}" where ${condition(entry, organizationId, userId)}`);
+      const { rows, where } = aboutPerson(transaction, entry, organizationId, userId);
+      await rows.deleteMany({ where });
     }
     // The signature is a drawing by the person's own hand; the result it stood under stays.
     await transaction.checklistInstance.updateMany({ where: { organizationId, userId }, data: { signature: null, signerName: null } });

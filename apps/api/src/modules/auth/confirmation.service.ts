@@ -36,7 +36,8 @@ export class ConfirmationService {
     const passwordRight = Boolean(person?.passwordHash) && (await verifyPassword(password, person!.passwordHash!));
     const codeNeeded = (await this.twoFactor.next(actor, [])) === 'verify';
     // The code is looked at only after the password, so a wrong password never spends a recovery code.
-    const right = passwordRight && (!codeNeeded || (code !== undefined && (await this.twoFactor.verifyCode(actor, code))));
+    // A missing code is checked like a wrong one: what was sent never decides whether the check runs.
+    const right = passwordRight && (!codeNeeded || (await this.twoFactor.verifyCode(actor, code ?? '')));
     if (!session || !right) {
       await this.journal(actor, 'auth.confirmation_failed', 'A confirmation of identity was refused');
       throw new BadRequestException(codedError('BAD_REQUEST', 'CONFIRMATION_FAILED', 'The password or the code is wrong'));

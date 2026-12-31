@@ -1,5 +1,7 @@
 import type { PrismaClient } from '@prisma/client';
 
+import { installSweepFunctions } from './sql.js';
+
 /**
  * What the database itself says about its tables. The organization isolation sweep builds its two organizations from
  * this, so a new table is covered the day it is added.
@@ -22,11 +24,11 @@ export const orgTables = (schema: Schema) => [...schema.columns.keys()].filter((
 type ColumnRow = { table_name: string; column_name: string; data_type: string; udt_name: string; is_nullable: string; column_default: string | null; character_maximum_length: number | null; is_generated: string };
 
 async function readColumns(prisma: PrismaClient) {
-  const rows = await prisma.$queryRawUnsafe<ColumnRow[]>(`
+  const rows = await prisma.$queryRaw<ColumnRow[]>`
     select c.table_name, c.column_name, c.data_type, c.udt_name, c.is_nullable, c.column_default, c.character_maximum_length::int, c.is_generated
     from information_schema.columns c join information_schema.tables t using (table_schema, table_name)
     where c.table_schema = 'public' and t.table_type = 'BASE TABLE' and c.table_name not like '\\_%'
-    order by c.table_name, c.ordinal_position`);
+    order by c.table_name, c.ordinal_position`;
   const columns = new Map<string, Column[]>();
   for (const row of rows) {
     const list = columns.get(row.table_name) ?? [];
@@ -36,18 +38,17 @@ async function readColumns(prisma: PrismaClient) {
   return columns;
 }
 
-const namesOf = (table: string, keys: string) => `(select array_agg(a.attname::text order by k.ord) from unnest(${keys}) with ordinality k(n, ord) join pg_attribute a on a.attrelid = ${table} and a.attnum = k.n)`;
-
 export async function readSchema(prisma: PrismaClient): Promise<Schema> {
+  await installSweepFunctions(prisma);
   const columns = await readColumns(prisma);
-  const foreignKeys = await prisma.$queryRawUnsafe<{ tbl: string; cols: string[]; ref: string; refcols: string[] }[]>(`
-    select conrelid::regclass::text as tbl, ${namesOf('conrelid', 'conkey')} as cols, confrelid::regclass::text as ref, ${namesOf('confrelid', 'confkey')} as refcols
-    from pg_constraint where contype = 'f' and connamespace = 'public'::regnamespace`);
-  const labels = await prisma.$queryRawUnsafe<{ name: string; labels: string[] }[]>(`
-    select t.typname::text as name, array_agg(e.enumlabel::text order by e.enumsortorder) as labels from pg_type t join pg_enum e on e.enumtypid = t.oid group by 1`);
-  const unique = await prisma.$queryRawUnsafe<{ tbl: string; cols: string[] }[]>(`
-    select i.indrelid::regclass::text as tbl, ${namesOf('i.indrelid', 'i.indkey')} as cols
-    from pg_index i join pg_class c on c.oid = i.indrelid where i.indisunique and not i.indisprimary and c.relnamespace = 'public'::regnamespace`);
+  const foreignKeys = await prisma.$queryRaw<{ tbl: string; cols: string[]; ref: string; refcols: string[] }[]>`
+    select conrelid::regclass::text as tbl, _sweep_names(conrelid, conkey) as cols, confrelid::regclass::text as ref, _sweep_names(confrelid, confkey) as refcols
+    from pg_constraint where contype = 'f' and connamespace = 'public'::regnamespace`;
+  const labels = await prisma.$queryRaw<{ name: string; labels: string[] }[]>`
+    select t.typname::text as name, array_agg(e.enumlabel::text order by e.enumsortorder) as labels from pg_type t join pg_enum e on e.enumtypid = t.oid group by 1`;
+  const unique = await prisma.$queryRaw<{ tbl: string; cols: string[] }[]>`
+    select i.indrelid::regclass::text as tbl, _sweep_names(i.indrelid, i.indkey::int2[]) as cols
+    from pg_index i join pg_class c on c.oid = i.indrelid where i.indisunique and not i.indisprimary and c.relnamespace = 'public'::regnamespace`;
   const clean = (name: string) => name.replace(/"/g, '');
   const globalUnique = new Map<string, string[][]>();
   for (const index of unique) {

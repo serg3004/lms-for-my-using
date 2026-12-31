@@ -7,6 +7,8 @@ import type { Route } from './routes.js';
 export type Call = { route: Route; url: string; body?: unknown; status: number; code: string | undefined; leak: string | undefined };
 export type World = {
   base: string;
+  /** The test's own HTTP client. */
+  http: (address: string, init: RequestInit) => Promise<Response>;
   role: string;
   userId: string;
   token: string;
@@ -45,7 +47,7 @@ function leaked(world: World, answer: string, sent: string, journal: boolean): s
 }
 
 async function send(world: World, route: Route, url: string, body: unknown): Promise<Call & { details: Detail[] }> {
-  const response = await fetch(`${world.base}${url}`, {
+  const response = await world.http(`${world.base}${url}`, {
     method: route.method,
     headers: { authorization: `Bearer ${world.token}`, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),

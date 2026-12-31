@@ -14,8 +14,8 @@ const isData = (schema: Schema, table: string) =>
   !NOT_FILLED.has(table) && (hasColumn(schema, table, 'organization_id') || schema.foreignKeys.some((key) => key.table === table && hasColumn(schema, key.ref, 'organization_id')));
 
 async function firstRow(db: Db, schema: Schema, table: string, organizationId: string): Promise<Record<string, unknown> | undefined> {
-  const where = table === 'organizations' ? `where id = '${organizationId}'` : hasColumn(schema, table, 'organization_id') ? `where organization_id = '${organizationId}'` : '';
-  const rows = await db.$queryRawUnsafe<{ row: Record<string, unknown> }[]>(`select to_jsonb(t) as row from "${table}" t ${where} limit 1`);
+  const column = table === 'organizations' ? 'id' : hasColumn(schema, table, 'organization_id') ? 'organization_id' : null;
+  const rows = await db.$queryRaw<{ row: Record<string, unknown> }[]>`select row from _sweep_rows(${table}, ${column}, ${column ? organizationId : null}::uuid, false, 1) as row`;
   return rows[0]?.row;
 }
 
@@ -67,15 +67,14 @@ async function rowFor(db: Db, schema: Schema, table: string, organizationId: str
   }
   const other = SECOND_USER[table];
   if (other) {
-    const users = await db.$queryRawUnsafe<{ id: string }[]>(`select id::text as id from users where organization_id = '${organizationId}' order by id offset 1 limit 1`);
+    const users = await db.$queryRaw<{ id: string }[]>`select id::text as id from users where organization_id = ${organizationId}::uuid order by id offset 1 limit 1`;
     row[other] = users[0]?.id;
   }
   return { ...row, ...CONTENT[table] };
 }
 
 export async function insertRow(db: Db, table: string, row: Record<string, unknown>) {
-  const names = Object.keys(row).map((name) => `"${name}"`).join(', ');
-  await db.$executeRawUnsafe(`insert into "${table}" (${names}) select ${names} from jsonb_populate_record(null::"${table}", $1::jsonb)`, JSON.stringify(row));
+  await db.$executeRaw`select _sweep_insert(${table}, ${JSON.stringify(row)}::jsonb)`;
 }
 
 async function fillTable(db: Db, schema: Schema, table: string, organizationId: string, seen: Set<string>) {

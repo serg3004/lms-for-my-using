@@ -50,7 +50,7 @@ describe('organization guard in the database', () => {
     const seen = new Error('rolled back');
     // The bad record is made with the triggers off and taken back with the whole transaction.
     await expect(prisma.$transaction(async (transaction) => {
-      await transaction.$executeRawUnsafe('set local session_replication_role = replica');
+      await transaction.$executeRaw`set local session_replication_role = replica`;
       await transaction.membership.create({ data: { organizationId: other, userId: user, role: 'learner' } });
       const report = await crossTenantReferences(transaction as PrismaClient);
       expect(report.checked).toBeGreaterThan(100);

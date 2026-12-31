@@ -4,6 +4,7 @@ import type { Prisma, PrismaClient } from '@prisma/client';
 
 import { insertRow } from './fill.js';
 import { hasColumn, orgTables, type Schema } from './schema.js';
+import { crossTenantReferences } from '../../database/tenant-references.js';
 
 /**
  * Two organizations for the sweep: the «victim» is the demo organization, the «attacker» its exact twin with other
@@ -18,24 +19,28 @@ const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
 const childKeys = (schema: Schema) => schema.foreignKeys.filter((key) => !hasColumn(schema, key.table, 'organization_id') && hasColumn(schema, key.ref, 'organization_id'));
 const childTables = (schema: Schema) => [...new Set(childKeys(schema).map((key) => key.table))].filter((table) => table !== 'organizations').sort();
 
-async function rows(prisma: PrismaClient, sql: string): Promise<Row[]> {
-  return (await prisma.$queryRawUnsafe<{ row: Row }[]>(sql)).map((item) => item.row);
+/** The records of one table whose column names the given record. */
+async function rows(prisma: PrismaClient, table: string, column: string, value: string): Promise<Row[]> {
+  return (await prisma.$queryRaw<{ row: Row }[]>`select row from _sweep_rows(${table}, ${column}, ${value}::uuid, false, null) as row`).map((item) => item.row);
+}
+
+/** The records of a table without an organization of its own, found through its parents. */
+async function childRows(prisma: PrismaClient, schema: Schema, table: string, organizationId: string): Promise<Row[]> {
+  const keys = childKeys(schema).filter((key) => key.table === table);
+  const [own, refs, referenced] = [keys.map((key) => key.columns[0]!), keys.map((key) => key.ref), keys.map((key) => key.refColumns[0]!)];
+  return (await prisma.$queryRaw<{ row: Row }[]>`select row from _sweep_children(${table}, ${own}, ${refs}, ${referenced}, ${organizationId}::uuid) as row`).map((item) => item.row);
 }
 
 /** Every record of one organization, table by table, the account above it included. */
 async function readOrganization(prisma: PrismaClient, schema: Schema, organizationId: string) {
   const all = new Map<string, Row[]>();
-  const [organization] = await rows(prisma, `select to_jsonb(t) as row from organizations t where id = '${organizationId}'`);
+  const [organization] = await rows(prisma, 'organizations', 'id', organizationId);
   all.set('organizations', [organization!]);
   const account = organization!['account_id'] as string;
-  all.set('accounts', await rows(prisma, `select to_jsonb(t) as row from accounts t where id = '${account}'`));
-  all.set('account_identities', await rows(prisma, `select to_jsonb(t) as row from account_identities t where account_id = '${account}'`));
-  for (const table of orgTables(schema)) all.set(table, await rows(prisma, `select to_jsonb(t) as row from "${table}" t where organization_id = '${organizationId}'`));
-  for (const table of childTables(schema)) {
-    const conditions = childKeys(schema).filter((key) => key.table === table)
-      .map((key) => `t."${key.columns[0]}" in (select "${key.refColumns[0]}" from "${key.ref}" where organization_id = '${organizationId}')`);
-    all.set(table, await rows(prisma, `select to_jsonb(t) as row from "${table}" t where ${conditions.join(' or ')}`));
-  }
+  all.set('accounts', await rows(prisma, 'accounts', 'id', account));
+  all.set('account_identities', await rows(prisma, 'account_identities', 'account_id', account));
+  for (const table of orgTables(schema)) all.set(table, await rows(prisma, table, 'organization_id', organizationId));
+  for (const table of childTables(schema)) all.set(table, await childRows(prisma, schema, table, organizationId));
   return all;
 }
 
@@ -54,7 +59,7 @@ function distinct(schema: Schema, table: string, row: Row, suffix: string) {
 async function unrestricted(prisma: PrismaClient, work: (db: Prisma.TransactionClient) => Promise<void>) {
   await prisma.$transaction(async (db) => {
     // The copy is inserted table by table in no particular order.
-    await db.$executeRawUnsafe('set local session_replication_role = replica');
+    await db.$executeRaw`set local session_replication_role = replica`;
     await work(db);
   }, { timeout: 300_000, maxWait: 30_000 });
 }
@@ -100,10 +105,9 @@ export async function markVictim(prisma: PrismaClient, schema: Schema, organizat
   const unmarked: string[] = [];
   for (const table of ['organizations', ...orgTables(schema)]) {
     for (const column of markable(schema, table)) {
-      const room = column.maxLength ? `left("${column.name}", ${column.maxLength - MARK.length - 1})` : `"${column.name}"`;
       const owner = table === 'organizations' ? 'id' : 'organization_id';
       // The mark goes first, so a shortened excerpt still carries it.
-      await prisma.$executeRawUnsafe(`update "${table}" set "${column.name}" = '${MARK} ' || ${room} where ${owner} = '${organizationId}' and "${column.name}" is not null`)
+      await prisma.$executeRaw`select _sweep_mark(${table}, ${column.name}, ${owner}, ${organizationId}::uuid, ${MARK}, ${column.maxLength}::int)`
         .catch(() => unmarked.push(`${table}.${column.name}`));
     }
   }
@@ -111,15 +115,8 @@ export async function markVictim(prisma: PrismaClient, schema: Schema, organizat
 }
 
 /** Records of the database that point at a record of another organization. */
-export async function crossOrganizationReferences(prisma: PrismaClient, schema: Schema): Promise<string[]> {
-  const found: string[] = [];
-  for (const key of schema.foreignKeys) {
-    if (!hasColumn(schema, key.table, 'organization_id') || !hasColumn(schema, key.ref, 'organization_id')) continue;
-    const on = key.columns.map((column, index) => `c."${column}" = p."${key.refColumns[index]}"`).join(' and ');
-    const [{ n }] = await prisma.$queryRawUnsafe<[{ n: number }]>(`select count(*)::int as n from "${key.table}" c join "${key.ref}" p on ${on} where c.organization_id <> p.organization_id`);
-    if (n > 0) found.push(`${key.table}(${key.columns.join(', ')}) -> ${key.ref}: ${n}`);
-  }
-  return found;
+export async function crossOrganizationReferences(prisma: PrismaClient): Promise<string[]> {
+  return (await crossTenantReferences(prisma)).found.map((key) => `${key.table}(${key.columns}) -> ${key.target}: ${key.rows}`);
 }
 
 /**
@@ -135,10 +132,9 @@ const OWN_LABELS: Record<string, (row: Record<string, unknown>) => unknown> = {
 export async function borrowedByAttacker(prisma: PrismaClient, schema: Schema, pair: Organizations): Promise<string[]> {
   const found: string[] = [];
   for (const table of orgTables(schema).filter((name) => name !== 'audit_logs')) {
-    const list = await prisma.$queryRawUnsafe<{ row: string }[]>(`select to_jsonb(t)::text as row from "${table}" t where organization_id = '${pair.attacker}'`);
-    for (const item of list) {
+    for (const item of await rows(prisma, table, 'organization_id', pair.attacker)) {
       const relabel = OWN_LABELS[table];
-      const row = relabel ? JSON.stringify(relabel(JSON.parse(item.row) as Record<string, unknown>)) : item.row;
+      const row = JSON.stringify(relabel ? relabel(item) : item);
       const borrowed = row.includes(MARK) ? MARK : [...row.matchAll(UUID)].map((match) => match[0]).find((id) => pair.victimIds.has(id));
       if (borrowed) found.push(`${table}: ${row.slice(0, 300)}`);
     }
@@ -148,41 +144,32 @@ export async function borrowedByAttacker(prisma: PrismaClient, schema: Schema, p
 
 /** Every write to a record of the victim is noted by the database itself. */
 export async function watchVictim(prisma: PrismaClient, schema: Schema, victim: string) {
-  await prisma.$executeRawUnsafe('create table if not exists _sweep_log (at serial, tbl text, op text)');
-  await prisma.$executeRawUnsafe(`create or replace function _sweep_watch() returns trigger language plpgsql as $$
-    declare owner text;
-    begin
-      owner := case when TG_OP = 'DELETE' then to_jsonb(old)->>TG_ARGV[1] else to_jsonb(new)->>TG_ARGV[1] end;
-      if owner = TG_ARGV[0] then insert into _sweep_log (tbl, op) values (TG_TABLE_NAME, TG_OP); end if;
-      return null;
-    end $$`);
+  await prisma.$executeRaw`create table if not exists _sweep_log (at serial, tbl text, op text)`;
   for (const table of ['organizations', ...orgTables(schema)]) {
     const owner = table === 'organizations' ? 'id' : 'organization_id';
-    await prisma.$executeRawUnsafe(`create trigger _sweep_watch after insert or update or delete on "${table}" for each row execute function _sweep_watch('${victim}', '${owner}')`);
+    await prisma.$executeRaw`select _sweep_attach(${table}, ${victim}, ${owner})`;
   }
 }
 
 export async function victimWrites(prisma: PrismaClient): Promise<string[]> {
-  const list = await prisma.$queryRawUnsafe<{ tbl: string; op: string }[]>('delete from _sweep_log returning tbl, op');
+  const list = await prisma.$queryRaw<{ tbl: string; op: string }[]>`delete from _sweep_log returning tbl, op`;
   return [...new Set(list.map((item) => `${item.op} ${item.tbl}`))];
 }
 
 export async function removeOrganizations(prisma: PrismaClient, schema: Schema, ids: string[]) {
-  const list = ids.map((id) => `'${id}'`).join(', ');
-  await prisma.$executeRawUnsafe('drop function if exists _sweep_watch() cascade');
-  await prisma.$executeRawUnsafe('drop table if exists _sweep_log');
-  const accounts = await prisma.$queryRawUnsafe<{ id: string }[]>(`select account_id as id from organizations where id in (${list}) and account_id is not null`);
+  await prisma.$executeRaw`drop function if exists _sweep_watch() cascade`;
+  await prisma.$executeRaw`drop table if exists _sweep_log`;
+  const found = await prisma.$queryRaw<{ id: string }[]>`select account_id::text as id from organizations where id = any(${ids}::uuid[]) and account_id is not null`;
+  const accounts = found.map((item) => item.id);
   await unrestricted(prisma, async (db) => {
     for (const table of childTables(schema)) {
       for (const key of childKeys(schema).filter((item) => item.table === table)) {
-        await db.$executeRawUnsafe(`delete from "${table}" where "${key.columns[0]}" in (select "${key.refColumns[0]}" from "${key.ref}" where organization_id in (${list}))`);
+        await db.$executeRaw`select _sweep_remove_children(${table}, ${key.columns[0]}, ${key.ref}, ${key.refColumns[0]}, ${ids}::uuid[])`;
       }
     }
-    for (const table of orgTables(schema)) await db.$executeRawUnsafe(`delete from "${table}" where organization_id in (${list})`);
-    await db.$executeRawUnsafe(`delete from organizations where id in (${list})`);
-    for (const { id } of accounts) {
-      await db.$executeRawUnsafe(`delete from account_identities where account_id = '${id}'`);
-      await db.$executeRawUnsafe(`delete from accounts where id = '${id}'`);
-    }
+    for (const table of orgTables(schema)) await db.$executeRaw`select _sweep_remove(${table}, 'organization_id', ${ids}::uuid[])`;
+    await db.$executeRaw`select _sweep_remove('organizations', 'id', ${ids}::uuid[])`;
+    await db.$executeRaw`select _sweep_remove('account_identities', 'account_id', ${accounts}::uuid[])`;
+    await db.$executeRaw`select _sweep_remove('accounts', 'id', ${accounts}::uuid[])`;
   });
 }

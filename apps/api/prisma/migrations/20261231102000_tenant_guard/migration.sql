@@ -71,3 +71,30 @@ CREATE TRIGGER user_custom_role_assignments_role_same_organization BEFORE INSERT
 
 CREATE TRIGGER lessons_course_same_organization BEFORE INSERT OR UPDATE OF course_id, organization_id ON lessons
   FOR EACH ROW EXECUTE FUNCTION assert_same_organization('course_id', 'courses');
+
+-- The read-only audit of `admin:tenant-audit`: every foreign key between two tables that carry an organization, and how
+-- many rows point at a row of another one. The names come from the catalogue and are quoted by `format`.
+CREATE FUNCTION cross_tenant_references() RETURNS TABLE (table_name text, column_names text, target_name text, row_count int) LANGUAGE plpgsql STABLE AS $$
+DECLARE
+  key record;
+  matching text;
+BEGIN
+  FOR key IN
+    SELECT c.conrelid::regclass AS child, c.confrelid::regclass AS parent,
+      (SELECT array_agg(a.attname::text ORDER BY k.n) FROM unnest(c.conkey) WITH ORDINALITY k(attnum, n) JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = k.attnum) AS own_columns,
+      (SELECT array_agg(a.attname::text ORDER BY k.n) FROM unnest(c.confkey) WITH ORDINALITY k(attnum, n) JOIN pg_attribute a ON a.attrelid = c.confrelid AND a.attnum = k.attnum) AS referenced
+    FROM pg_constraint c
+    WHERE c.contype = 'f' AND c.connamespace = current_schema()::regnamespace
+      AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = c.conrelid AND a.attname = 'organization_id' AND NOT a.attisdropped)
+      AND EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = c.confrelid AND a.attname = 'organization_id' AND NOT a.attisdropped)
+    ORDER BY c.conrelid::regclass::text, c.confrelid::regclass::text
+  LOOP
+    SELECT string_agg(format('c.%I = p.%I', pair.own, pair.other), ' AND ') INTO matching FROM unnest(key.own_columns, key.referenced) AS pair(own, other);
+    EXECUTE format('SELECT count(*)::int FROM %s c JOIN %s p ON %s WHERE c.organization_id <> p.organization_id', key.child, key.parent, matching) INTO row_count;
+    table_name := key.child::text;
+    column_names := array_to_string(key.own_columns, ', ');
+    target_name := key.parent::text;
+    RETURN NEXT;
+  END LOOP;
+END;
+$$;

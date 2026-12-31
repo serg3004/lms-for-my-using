@@ -105,7 +105,7 @@ describe('organization isolation: every address of the API (plan 28.17)', () => 
     const worlds = new Map<string, World>();
     for (const { role, user } of people) {
       const token = await signIn(base, organizationId, user.email);
-      const who: World = { base, role, userId: user.id, token, organizations: pair, victimRows: seenBy(theirs, '', (id) => id), ownRows: seenBy(own, user.id, (id) => original.get(id) ?? id) };
+      const who: World = { base, http: (address, init) => fetch(address, init), role, userId: user.id, token, organizations: pair, victimRows: seenBy(theirs, '', (id) => id), ownRows: seenBy(own, user.id, (id) => original.get(id) ?? id) };
       logins.set(who, () => signIn(base, organizationId, user.email));
       worlds.set(role, who);
     }
@@ -204,7 +204,7 @@ describe('organization isolation: every address of the API (plan 28.17)', () => 
       leaks: calls.filter((call) => call.leak).map((call) => `${line(call)} :: ${call.leak}`),
       writes,
       lostSignIn,
-      crossReferences: await crossOrganizationReferences(prisma, schema),
+      crossReferences: await crossOrganizationReferences(prisma),
       borrowed: await borrowedByAttacker(prisma, schema, pair),
       serverErrors: [...new Set(calls.filter((call) => call.status >= 500 && call.status !== 503).map((call) => `${call.route.method} ${call.route.path} ${call.status}`))],
     };
