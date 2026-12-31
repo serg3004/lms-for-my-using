@@ -162,6 +162,8 @@ Current integration включает:
 - quarantine cleanup on failure;
 - fail-closed behavior.
 
+Секрет ответа сканера сравнивается за постоянное время по SHA-256 обоих значений (этап 28.17).
+
 Если scanner URL/callback secret отсутствуют, binary upload не становится available: material остаётся/reaches rejected state и quarantine object удаляется according current flow.
 
 ### Live scanner

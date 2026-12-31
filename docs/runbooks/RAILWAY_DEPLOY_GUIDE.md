@@ -113,6 +113,8 @@ Canonical inventory — `.env.production.example` + current env validation.
 - `NODE_ENV=production`;
 - `TRUST_PROXY`.
 
+Регистрация новых организаций без входа закрыта по умолчанию (этап 28.17). `PUBLIC_ORGANIZATION_REGISTRATION` переменной `api` задавать не нужно; значение `open` снова открывает `POST /organizations/register`.
+
 ### Redis
 
 Preferred production mode — configured Redis. Решение владельца (DEC-INFRA-001, 2026-10-25): Redis обязателен; без него recurring-джобы (в т.ч. напоминания чек-листов) не исполняются. Нужны сервис Redis в Railway и `REDIS_URL` у `api`.
