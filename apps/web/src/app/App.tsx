@@ -13,6 +13,7 @@ import { PublicRoutes } from './routes/PublicRoutes.js';
 import { OfflineStrip, RouteLoading } from '../shared/shell/RouteStates.js'; import { OutboxBanner } from '../shared/offline/OutboxBanner.js';
 import { UNDONE_EVENT } from '../shared/shell/undo.js';
 import { UndoToast } from '../shared/shell/UndoToast.js';
+import { ConfirmIdentityWindow } from '../shared/ConfirmIdentityWindow.js';
 import { SessionProvider } from '../shared/session.js';
 import { HelperLayer } from '../features/helper/HelperLayer.js';
 import { PasswordExpiryNotice } from '../features/password-expiry/PasswordExpiryNotice.js';
@@ -38,6 +39,7 @@ export function App() {
     {isAuthenticatedShell ? <PasswordExpiryNotice /> : null}
     {isAuthenticatedShell ? <HelperLayer /> : null}
     {isAuthenticatedShell ? <UndoToast /> : null}
+    {isAuthenticatedShell ? <ConfirmIdentityWindow /> : null}
     {isAuthenticatedShell ? <><OfflineStrip /><OutboxBanner /></> : null}
     <ProtectedRoute protectedPathPrefixes={[...protectedPathPrefixes]} canAccess={canAccess}>
       <RouteErrorBoundary key={restored}>

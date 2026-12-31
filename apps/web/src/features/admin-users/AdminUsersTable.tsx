@@ -39,7 +39,16 @@ function StatusItem({ user, live, onToggle, onRestore }: { user: AdminUserSummar
   return <button className={live ? 'ds-menu__danger' : undefined} onClick={() => onToggle(user)} role="menuitem" type="button">{live ? t('admin.users.deactivate', 'Deactivate') : t('admin.users.activate', 'Activate')}</button>;
 }
 
-export function AdminUsersTable({ readOnly = false, extraFields = [], selection, batchActions, users, onEdit, onToggleStatus, onResetPassword, onTemporaryPassword, onResetTwoFactor, onTelegram, onLink, onRights, onArchive, onRestore, onViewAs }: { /** A person who may only look: a row opens the card, nothing is changed. */ readOnly?: boolean; /** Stage 27.7: an administrator opens a view-only look at this person's screens. */ onViewAs?: (u: AdminUserSummary) => void; /** PR 500: custom fields shown as extra columns. */ extraFields?: UserFieldView[]; selection?: DataTableSelection<AdminUserSummary>; batchActions?: ReactNode; users: AdminUserSummary[]; onArchive?: (u: AdminUserSummary) => void; onRestore?: (u: AdminUserSummary) => void; onEdit: (u: AdminUserSummary) => void; onToggleStatus: (u: AdminUserSummary) => void; onResetPassword: (u: AdminUserSummary) => void; onTemporaryPassword?: (u: AdminUserSummary) => void; onResetTwoFactor?: (u: AdminUserSummary) => void; onTelegram?: (u: AdminUserSummary) => void; /** PR 572: the install link by e-mail or Telegram. */ onLink?: (u: AdminUserSummary) => void; onRights?: (u: AdminUserSummary) => void }) {
+/** Plan 28.17: temporary access and the personal data of one person. */
+function GuardedItems({ user, live, onAccessTerm, onPersonData }: { user: AdminUserSummary; live: boolean; onAccessTerm?: (u: AdminUserSummary) => void; onPersonData?: (u: AdminUserSummary) => void }) {
+  const { t } = useTranslation('common');
+  return <>
+    {live && onAccessTerm ? <button onClick={() => onAccessTerm(user)} role="menuitem" type="button">{t('accessTerm.action')}</button> : null}
+    {onPersonData ? <button onClick={() => onPersonData(user)} role="menuitem" type="button">{t('personData.action')}</button> : null}
+  </>;
+}
+
+export function AdminUsersTable({ readOnly = false, extraFields = [], selection, batchActions, users, onEdit, onToggleStatus, onResetPassword, onTemporaryPassword, onResetTwoFactor, onTelegram, onLink, onRights, onArchive, onRestore, onViewAs, onPersonData, onAccessTerm }: { /** A person who may only look: a row opens the card, nothing is changed. */ readOnly?: boolean; /** Stage 27.7: an administrator opens a view-only look at this person's screens. */ onViewAs?: (u: AdminUserSummary) => void; /** PR 500: custom fields shown as extra columns. */ extraFields?: UserFieldView[]; selection?: DataTableSelection<AdminUserSummary>; batchActions?: ReactNode; users: AdminUserSummary[]; onArchive?: (u: AdminUserSummary) => void; onRestore?: (u: AdminUserSummary) => void; onEdit: (u: AdminUserSummary) => void; onToggleStatus: (u: AdminUserSummary) => void; onResetPassword: (u: AdminUserSummary) => void; onTemporaryPassword?: (u: AdminUserSummary) => void; onResetTwoFactor?: (u: AdminUserSummary) => void; onTelegram?: (u: AdminUserSummary) => void; /** PR 572: the install link by e-mail or Telegram. */ onLink?: (u: AdminUserSummary) => void; onRights?: (u: AdminUserSummary) => void; /** Plan 28.17: download or take away the data of the person. */ onPersonData?: (u: AdminUserSummary) => void; onAccessTerm?: (u: AdminUserSummary) => void }) {
   const { t, i18n } = useTranslation();
   const language = languageOf(i18n.language);
   const fieldColumns: Column<AdminUserSummary>[] = extraFields.map((field) => ({ key: `field:${field.key}`, label: fieldLabel(field, language), priority: 'secondary' as const, render: (u: AdminUserSummary) => displayValue(field, u.customFields?.[field.key], language, t('userFields.yes'), t('userFields.no')) || '—' }));
@@ -74,6 +83,7 @@ export function AdminUsersTable({ readOnly = false, extraFields = [], selection,
           {onViewAs && reachable ? <button onClick={() => onViewAs(u)} role="menuitem" type="button">{t('viewAs.action')}</button> : null}
           <a href={`/admin/users/${u.id}/logins`} role="menuitem">{t('security.journalLink')}</a>
           <a href={`/admin/results/courses/user/${u.id}`} role="menuitem">{t('courseAnalytics.userLink', 'Course report')}</a>
+          <GuardedItems live={live} onAccessTerm={onAccessTerm} onPersonData={onPersonData} user={u} />
           <StatusItem live={live} onRestore={onRestore} onToggle={onToggleStatus} user={u} />
           {u.status !== 'archived' && onArchive ? <button className="ds-menu__danger" onClick={() => onArchive(u)} role="menuitem" type="button">{t('security.archiveAction')}</button> : null}
         </MoreMenu>

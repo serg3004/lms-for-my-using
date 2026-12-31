@@ -11,6 +11,7 @@ import { LineIcon } from '../shared/lineIcons.js';
 import { Avatar, PageState, Pagination } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { useKeptText, useUrlPage, useUrlState } from '../shared/urlState.js';
+import { toCsv } from '../shared/csv.js';
 
 type AdminAuditLogData = {
   entries: AuditLogEntry[];
@@ -69,10 +70,9 @@ export function AdminAuditLogPage() {
     setExportState('busy');
     try {
       const { items } = await exportAuditLog(query());
-      const cell = (value: string) => `"${value.replace(/"/g, '""').replace(/^([=+\-@])/, "'$1")}"`;
-      const header = [t('admin.auditLog.columns.timestamp'), t('auditPage.actor'), t('admin.auditLog.columns.action'), t('auditPage.object'), t('admin.auditLog.columns.summary'), t('auditPage.ip')].map(cell).join(',');
-      const lines = items.map((row) => [row.createdAt, getActorLabel(row, t), getActionLabel(row.action, t), row.targetName ?? row.targetType, row.summary, row.ipMasked ?? ''].map(cell).join(','));
-      downloadCsvFile('audit-log.csv', `\uFEFF${[header, ...lines].join('\r\n')}`);
+      const header = [t('admin.auditLog.columns.timestamp'), t('auditPage.actor'), t('admin.auditLog.columns.action'), t('auditPage.object'), t('admin.auditLog.columns.summary'), t('auditPage.ip')];
+      const lines = items.map((row) => [row.createdAt, getActorLabel(row, t), getActionLabel(row.action, t), row.targetName ?? row.targetType, row.summary ?? '', row.ipMasked ?? '']);
+      downloadCsvFile('audit-log.csv', toCsv([header, ...lines]));
       setExportState('idle');
     } catch {
       setExportState('error');

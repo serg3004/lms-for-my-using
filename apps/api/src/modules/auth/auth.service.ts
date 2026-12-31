@@ -5,6 +5,7 @@ import { helperPrefsSchema } from '@lms/shared/helper';
 import { PrismaService } from '../../database/prisma.service.js';
 import { type CurrentUser, type ChangePasswordInput, type EmployeeLoginInput, type IdentityActivationInput, type InvitationAcceptInput, type LoginInput, type PasswordResetConfirmInput, type PasswordResetRequestInput, type UpdatePreferencesInput, type UserRole } from './auth.schemas.js';
 import { type JwtClaims, signJwt, verifyJwt } from './auth.tokens.js';
+import { sessionLimits } from './access-term.js';
 import { createRefreshToken } from './auth.refresh-tokens.js';
 import { refreshTokenLifetimeMs } from './auth.lifecycle.js';
 import { ensureIdentityUser } from './account-switch.js';
@@ -921,9 +922,8 @@ export class AuthService {
       email: user.email,
     });
     const refresh = createRefreshToken();
-    const refreshExpiresAt = badge
-      ? new Date(Date.now() + badge.idleMinutes * 60_000)
-      : qr ? new Date(Date.now() + qr.hours * 60 * 60 * 1000) : new Date(Date.now() + refreshTokenLifetimeMs);
+    const limits = await sessionLimits(this.prisma, user, { qr, badge }, { refreshMs: refreshTokenLifetimeMs, badgeHours: badgeSessionMaxHours });
+    if (!limits) throw invalidCredentialsException();
 
     await this.prisma.session.create({
       data: {
@@ -932,9 +932,8 @@ export class AuthService {
         organizationId: user.organizationId,
         expiresAt,
         refreshTokenHash: refresh.hash,
-        refreshExpiresAt,
-        ...(qr ? { viaQr: true, maxExpiresAt: refreshExpiresAt } : {}),
-        ...(badge ? { viaBadge: true, maxExpiresAt: new Date(Date.now() + badgeSessionMaxHours * 60 * 60 * 1000) } : {}),
+        refreshExpiresAt: limits.refreshExpiresAt,
+        ...limits.extra,
         ...this.journal.device(context),
       },
     });
@@ -1172,6 +1171,7 @@ export class AuthService {
         jti,
         revokedAt: null,
         expiresAt: { gt: new Date() },
+        OR: [{ maxExpiresAt: null }, { maxExpiresAt: { gt: new Date() } }],
       },
     });
 

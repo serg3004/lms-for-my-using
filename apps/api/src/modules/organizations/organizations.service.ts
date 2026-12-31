@@ -11,8 +11,9 @@ import { loadBadgePolicy, type BadgePolicy } from '../../common/badge.js';
 import { loadVoicePolicy, type VoicePolicy } from '../../common/voice-policy.js';
 import { loadQrLoginPolicy, type QrLoginPolicy } from '../../common/qr-login.js';
 import { assertPasswordPolicy, defaultPasswordPolicy } from '../../common/password-policy.js';
-import { hashPassword } from '../auth/public.js';
+import { hashPassword, type CurrentUser } from '../auth/public.js';
 import { UploadService } from '../upload/public.js';
+import { assertRegistrationOpen, ownerOrigin } from './new-organization.js';
 import type { StartBackgroundPage } from './organizations.schemas.js';
 import { BadgePolicyInput, CreateOrganizationInput, LoginProtectionInput, OrganizationFeaturesInput, PasswordPolicyInput, QrLoginPolicyInput, RegisterOrganizationInput, SecurityPolicyInput, ThemeSettingsInput, VoicePolicyInput } from './organizations.schemas.js';
 
@@ -137,16 +138,15 @@ export class OrganizationsService {
     return organization;
   }
 
-  async createOrganization(input: CreateOrganizationInput) {
+  async createOrganization(input: CreateOrganizationInput, actor: CurrentUser) {
+    const origin = await ownerOrigin(this.prisma, actor);
     await this.ensureOrganizationSlugIsAvailable(input.slug);
 
-    return this.prisma.organization.create({
-      data: input,
-      select: organizationSelect,
-    });
+    return this.prisma.organization.create({ data: { ...input, ...origin }, select: organizationSelect });
   }
 
   async registerOrganization(input: RegisterOrganizationInput) {
+    assertRegistrationOpen();
     await this.ensureOrganizationSlugIsAvailable(input.organization.slug);
     await this.ensureAdminEmailIsAvailable(input.admin.email);
 

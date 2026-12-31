@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Header, Param, ParseUUIDPipe, Post, Query, Req, StreamableFile, UseGuards } from '@nestjs/common';
 
-import { AuthGuard, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
+import { AuthGuard, Roles, RolesGuard, rolePolicies, RequiresConfirmation } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { LongreadAnalyticsService, analyticsExportSchema, analyticsQuerySchema } from './longread-analytics.service.js';
 import { LongreadAssignmentsService, longreadAssignmentInput, longreadLinkInput } from './longread-assignments.service.js';
@@ -72,6 +72,7 @@ export class LongreadAssignmentsController {
     return this.analytics.analytics(id, req.currentUser!, analyticsQuerySchema.parse(query));
   }
 
+  @RequiresConfirmation()
   @Get(':id/analytics/export')
   @Header('Cache-Control', 'private, no-store')
   @Roles(...rolePolicies.lessonsCreate, ...rolePolicies.usersUpdate)

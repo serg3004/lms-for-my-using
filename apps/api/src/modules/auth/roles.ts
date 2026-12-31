@@ -36,6 +36,8 @@ export const rolePolicies = {
   usersUpdate: ['admin', 'manager'],
   usersDeactivate: ['admin', 'manager'],
   usersResetPassword: ['admin', 'manager'],
+  /** Plan 28.17: exporting and erasing everything about a person is the administrator's alone. */
+  usersPersonalData: ['admin'],
   /** PR 484: role management is the administrator's alone (the `role.manage` capability is never delegable). */
   customRolesManage: ['admin'],
   /** PR 499: definitions of custom user fields are the administrator's. */

@@ -14,6 +14,7 @@ import { useOptionalSession } from '../shared/session.js';
 import { Button, PageState } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { useUrlFilters } from '../shared/urlState.js';
+import { AfterConfirmation } from '../shared/AfterConfirmation.js';
 
 type StateFilter = 'all' | GeoState;
 type Filters = { state: StateFilter; checklist: string; city: string; days: number };
@@ -82,7 +83,7 @@ function CsvOfChecks({ points, onClose }: { points: GeoPoint[]; onClose: () => v
     item.workplace?.name ?? '', item.checklistTitle, item.subjectName, item.observerName, item.at, `${item.percentage}%`,
     String(item.latitude), String(item.longitude), item.distanceMeters == null ? '' : String(item.distanceMeters), stateText(t, item.state),
   ]);
-  return <CsvWindow fileName="check-map" onClose={onClose} rows={[head, ...rows]} title={t('admin.geoMap.csvTitle')} />;
+  return <AfterConfirmation onRefused={onClose}><CsvWindow fileName="check-map" onClose={onClose} rows={[head, ...rows]} title={t('admin.geoMap.csvTitle')} /></AfterConfirmation>;
 }
 
 export function GeoMapContent() {

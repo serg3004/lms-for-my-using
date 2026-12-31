@@ -50,6 +50,8 @@ const apiEnvSchema = z
     OTEL_EXPORTER_OTLP_ENDPOINT: z.string().url().optional(),
     OTEL_SERVICE_NAME: z.string().trim().min(1).max(80).optional(),
     TRUST_PROXY: z.string().trim().min(1).optional(),
+    // Plan 28.17: creating an organization without signing in is closed unless the installation opens it.
+    PUBLIC_ORGANIZATION_REGISTRATION: z.enum(['open', 'closed']).optional(),
   })
   .superRefine((env, context) => {
     if (env.E2E_ACCOUNT_RATE_LIMIT_FACTOR !== undefined && env.NODE_ENV !== 'test') {

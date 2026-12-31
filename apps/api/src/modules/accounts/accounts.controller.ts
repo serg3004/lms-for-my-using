@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Req, UseGuards, Delete } from '@nestjs/common';
 
-import { AuthGuard, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
+import { AuthGuard, Roles, RolesGuard, rolePolicies, RequiresConfirmation } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { addSpaceAdminSchema, createSpaceSchema, updateSpaceSchema } from './accounts.schemas.js';
 import { AccountsService } from './accounts.service.js';
@@ -30,6 +30,7 @@ export class AccountsController {
     return this.accounts.update(request.currentUser!, id, updateSpaceSchema.parse(body));
   }
 
+  @RequiresConfirmation()
   @Post(':id/admins')
   @Roles(...rolePolicies.accountSpacesManage)
   addAdmin(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
@@ -37,6 +38,7 @@ export class AccountsController {
   }
 
   @Undoable('spaceAdmin')
+  @RequiresConfirmation()
   @Delete(':id/admins/:userId')
   @HttpCode(200)
   @Roles(...rolePolicies.accountSpacesManage)

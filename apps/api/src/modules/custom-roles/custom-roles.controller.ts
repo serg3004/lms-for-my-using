@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 
-import { AuthGuard, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
+import { AuthGuard, Roles, RolesGuard, rolePolicies, RequiresConfirmation } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { CustomRolesService } from './custom-roles.service.js';
 import { archiveCustomRoleSchema, createCustomRoleSchema, listCustomRolesQuerySchema, updateCustomRoleSchema } from './custom-roles.schemas.js';
@@ -39,6 +39,7 @@ export class CustomRolesController {
     return this.roles.getRole(request.currentUser!.organizationId, roleId);
   }
 
+  @RequiresConfirmation()
   @Patch(':id')
   @Roles(...rolePolicies.customRolesManage)
   update(@Req() request: AuthenticatedRequest, @Param('id') roleId: string, @Body() body: unknown) {
@@ -61,6 +62,7 @@ export class CustomRolesController {
     return this.roles.listAssignments(request.currentUser!.organizationId, roleId);
   }
 
+  @RequiresConfirmation()
   @Put(':id/assignments/:userId')
   @Roles(...rolePolicies.customRolesManage)
   assign(@Req() request: AuthenticatedRequest, @Param('id') roleId: string, @Param('userId') userId: string) {
@@ -69,6 +71,7 @@ export class CustomRolesController {
   }
 
   @Undoable('customRoleAssignment')
+  @RequiresConfirmation()
   @Delete(':id/assignments/:userId')
   @HttpCode(204)
   @Roles(...rolePolicies.customRolesManage)

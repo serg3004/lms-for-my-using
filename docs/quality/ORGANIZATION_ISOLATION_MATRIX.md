@@ -39,6 +39,7 @@
 | `CertificateCheckController` | Проверка сертификата по номеру только своей организации / Certificate check by number within the session organization only / Сертификатты нөмірі бойынша тексеру тек өз ұйымында / 按编号核验证书仅限本组织 |
 | `ChecklistFoldersController` | Папки чек-листов / Checklist folders / Чек-парақ қалталары / 检查表文件夹 |
 | `ChecklistsController` | Чек-листы и отчёты / Checklists and reports / Чек-парақтар мен есептер / 检查表与报表 |
+| `ConfirmationController` | Только свой сеанс / Own session only / Тек өз сеансы / 仅限本人会话 |
 | `CourseCoverController` | Картинка-обложка курса / Course cover picture / Курс мұқабасының суреті / 课程封面图片 |
 | `CourseFeedbackController` | Оценки курсов и вопросы по урокам только своей организации / Course ratings and lesson questions of the session organization only / Курс бағалары мен сабақ сұрақтары тек өз ұйымында / 课程评分和课时提问仅限本组织 |
 | `CourseMaterialsController` | Материалы курсов / Course materials / Курс материалдары / 课程资料 |
@@ -54,6 +55,7 @@
 | `LongreadEntityController` | Лонгриды / Longreads / Лонгридтер / 长文 |
 | `LongreadOverviewController` | Аналитика лонгридов / Longread analytics / Лонгрид аналитикасы / 长文分析 |
 | `EscalationController` | Эскалации и каналы уведомлений / Escalations and notification channels / Эскалациялар және хабарландыру арналары / 升级与通知渠道 |
+| `UserDataController` | Выгрузка, обезличивание и временный доступ только людей своей организации / Export, anonymizing and temporary access of people of the session organization only / Тек өз ұйымының адамдарын жүктеу, иесіздендіру және уақытша қатынасы / 仅限本组织人员的数据导出、匿名化和临时访问 |
 | `WorkplacesController` | QR рабочих мест и карта проверок / Workplace QR codes and the check map / Жұмыс орындарының QR кодтары және тексеру картасы / 工作场所二维码与检查地图 |
 | `LongreadEntityFilesController` | Файлы лонгридов / Longread files / Лонгрид файлдары / 长文文件 |
 | `LongreadExchangeController` | Экспорт лонгридов / Longread export / Лонгрид экспорты / 长文导出 |

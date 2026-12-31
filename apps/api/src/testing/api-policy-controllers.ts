@@ -13,6 +13,7 @@ import { AssignmentsController } from '../modules/assignments/assignments.contro
 import { AuditLogController } from '../modules/audit-log/audit-log.controller.js';
 import { ChangelogController } from '../modules/changelog/changelog.controller.js';
 import { AuthController } from '../modules/auth/auth.controller.js';
+import { ConfirmationController } from '../modules/auth/confirmation.controller.js';
 import { GoogleLoginController } from '../modules/auth/google-login.controller.js';
 import { GoogleSettingsController } from '../modules/auth/google-settings.controller.js';
 import { CertificateCheckController } from '../modules/certificates/certificate-check.controller.js';
@@ -82,6 +83,7 @@ import { BiPublicController } from '../modules/reports/bi-public.controller.js';
 import { ReportsController } from '../modules/reports/reports.controller.js';
 import { ProfileController } from '../modules/users/profile.controller.js';
 import { TelegramWebhookController } from '../modules/users/telegram-webhook.controller.js';
+import { UserDataController } from '../modules/users/user-data.controller.js';
 import { UsersController } from '../modules/users/users.controller.js';
 import { UserFieldsController } from '../modules/user-fields/user-fields.controller.js';
 
@@ -106,6 +108,7 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'audit-log/audit-log.controller.ts', Controller: AuditLogController },
   { file: 'changelog/changelog.controller.ts', Controller: ChangelogController },
   { file: 'auth/auth.controller.ts', Controller: AuthController },
+  { file: 'auth/confirmation.controller.ts', Controller: ConfirmationController },
   { file: 'auth/google-login.controller.ts', Controller: GoogleLoginController },
   { file: 'auth/google-settings.controller.ts', Controller: GoogleSettingsController },
   { file: 'certificates/certificate-check.controller.ts', Controller: CertificateCheckController },
@@ -174,6 +177,7 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'reports/reports.controller.ts', Controller: ReportsController },
   { file: 'users/profile.controller.ts', Controller: ProfileController },
   { file: 'users/telegram-webhook.controller.ts', Controller: TelegramWebhookController },
+  { file: 'users/user-data.controller.ts', Controller: UserDataController },
   { file: 'users/users.controller.ts', Controller: UsersController },
   { file: 'user-fields/user-fields.controller.ts', Controller: UserFieldsController },
 ];

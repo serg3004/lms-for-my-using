@@ -5,6 +5,7 @@ import { formatNullableDate } from '../../shared/formatDate.js';
 import { Button, DataTable, StatusBadge, type Column } from '../../shared/ui.js';
 import { downloadResultsCsv, findCourseTitle, findUserEmail, findUserLabel, progressPercent } from './resultsExport.js';
 import type { OverdueAssignment, Progress, ResultsData } from './types.js';
+import { afterConfirmation } from '../../shared/api/confirmation.js';
 
 function progressColumns(data: ResultsData, t: ReturnType<typeof useTranslation>['t']): Column<Progress>[] {
   const columns: Column<Progress>[] = [
@@ -63,7 +64,7 @@ export function ProgressReport({ data }: { data: ResultsData }) {
       <section className="lr-card rs-card">
         <header className="rs-card__row">
           <h2>{t('admin.resultsView.progressReport', 'Learner progress')}</h2>
-          <Button disabled={data.progressItems.length === 0} onClick={() => downloadResultsCsv(data, t)} size="sm" type="button" variant="secondary">{t('admin.results.exportCsv', 'Export CSV')}</Button>
+          <Button disabled={data.progressItems.length === 0} onClick={() => afterConfirmation(() => downloadResultsCsv(data, t))} size="sm" type="button" variant="secondary">{t('admin.results.exportCsv', 'Export CSV')}</Button>
         </header>
         <DataTable<Progress>
           columns={progressColumns(data, t)}

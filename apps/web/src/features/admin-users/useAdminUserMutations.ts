@@ -101,5 +101,5 @@ export function useAdminUserMutations(reload: () => Promise<void>) {
     }
   }
 
-  return { isSaving, saveUser, toggleStatus, setStatus, loadImpact, loadObserverSessions, resetPassword, issueTemporaryPassword };
+  return { isSaving, saveUser, toggleStatus, setStatus, loadImpact, loadObserverSessions, resetPassword, issueTemporaryPassword, reload };
 }

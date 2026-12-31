@@ -45,7 +45,8 @@ describe('OrganizationsController', () => {
       createOrganization,
     } as unknown as OrganizationsService);
 
-    const result = controller.createOrganization(createOrganizationInput);
+    const request = { currentUser: { id: 'owner', organizationId: 'space' } };
+    const result = controller.createOrganization(createOrganizationInput, request as never);
 
     expect(calls).toEqual([{
       ...createOrganizationInput,

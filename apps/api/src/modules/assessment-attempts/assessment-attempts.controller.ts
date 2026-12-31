@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { Body, Controller, ForbiddenException, Get, Header, HttpCode, Param, Post, Put, Query, Req, Res, StreamableFile, UseGuards } from '@nestjs/common';
 
-import { AuthGuard } from '../auth/public.js';
+import { AuthGuard, RequiresConfirmation } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { Roles, rolePolicies } from '../auth/public.js';
 import { RolesGuard } from '../auth/public.js';
@@ -107,6 +107,7 @@ export class AssessmentAttemptsController {
     return this.assessmentResultsService.getAssessmentAnalytics(z.guid().parse(assessmentId), request.currentUser!, assessmentAnalyticsQuery.parse(query));
   }
 
+  @RequiresConfirmation()
   @Post('assessments/:assessmentId/analytics/exports')
   @HttpCode(200)
   @Header('Cache-Control', 'private, no-store')

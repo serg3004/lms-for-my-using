@@ -1,6 +1,6 @@
 import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
 
-import { AuthGuard, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
+import { AuthGuard, Roles, RolesGuard, rolePolicies, RequiresConfirmation } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { auditLogQuerySchema } from './audit-log.schemas.js';
 import { AuditLogService } from './audit-log.service.js';
@@ -17,6 +17,7 @@ export class AuditLogController {
     return this.auditLogService.list(request.currentUser!.organizationId, parsed);
   }
 
+  @RequiresConfirmation()
   @Get('export')
   @Roles(...rolePolicies.auditLogRead)
   export(@Req() request: AuthenticatedRequest, @Query() query: unknown) {

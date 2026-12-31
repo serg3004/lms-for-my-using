@@ -10,6 +10,7 @@ import { ResultPerson, ScoreBar } from './resultsCells.js';
 import { downloadAssessmentResultsXlsx, findUserLabel } from './resultsExport.js';
 import type { AssessmentResult, ResultsData } from './types.js';
 import { useUrlPage } from '../../shared/urlState.js';
+import { afterConfirmation } from '../../shared/api/confirmation.js';
 
 const PER_PAGE = 12;
 
@@ -45,7 +46,7 @@ function Toolbar({ data, filters, rows, onChange }: ToolbarProps) {
         {results.map(([key, label]) => <button aria-pressed={filters.result === key} key={key} onClick={() => onChange({ ...filters, result: key })} type="button">{label}</button>)}
       </div>
       {dirty ? <Button onClick={() => onChange(NO_ATTEMPT_FILTERS)} size="sm" type="button" variant="text"><LineIcon name="x" size={16} /> {t('admin.resultsView.attempts.reset', 'Reset')}</Button> : null}
-      <Button disabled={rows.length === 0} onClick={() => void downloadAssessmentResultsXlsx(rows, data.users, t)} size="sm" type="button" variant="text"><LineIcon name="download" size={16} /> {t('admin.results.exportXlsx', 'Export Excel')}</Button>
+      <Button disabled={rows.length === 0} onClick={() => afterConfirmation(() => downloadAssessmentResultsXlsx(rows, data.users, t))} size="sm" type="button" variant="text"><LineIcon name="download" size={16} /> {t('admin.results.exportXlsx', 'Export Excel')}</Button>
     </div>
   );
 }

@@ -23,6 +23,7 @@ import { downloadAssessmentResultsCsv, downloadResultsCsv, findCourseTitle, find
 import type { ResultsData } from './admin-results/types.js';
 import { useResultsData } from './admin-results/useResultsData.js';
 import { useUrlFilters, useUrlState } from '../shared/urlState.js';
+import { afterConfirmation } from '../shared/api/confirmation.js';
 
 type TabKey = 'overview' | 'attempts' | 'courses' | 'certificates';
 
@@ -126,7 +127,7 @@ function ResultsBody({ data, field, reload }: BodyProps) {
         title={t('admin.results.title', 'Results')}
         action={
           <div className="admin-header-actions">
-            <Button onClick={() => exportTab(tab, data, filters, t)} type="button" variant="secondary"><LineIcon name="download" size={18} /> {t('admin.results.export', 'Export')}</Button>
+            <Button onClick={() => afterConfirmation(() => exportTab(tab, data, filters, t))} type="button" variant="secondary"><LineIcon name="download" size={18} /> {t('admin.results.export', 'Export')}</Button>
             {rights.issueCertificate ? <Button onClick={issue.show} type="button"><LineIcon name="award" size={18} /> {t('admin.results.issueCertTitle', 'Issue certificate')}</Button> : null}
           </div>
         }

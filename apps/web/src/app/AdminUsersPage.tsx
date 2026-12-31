@@ -31,6 +31,7 @@ import { useUserRowActions } from '../features/admin-users/useUserRowActions.js'
 import { UsersTabs, type UsersTab } from '../features/admin-users/UsersTabs.js';
 import { ImportWindow } from '../features/admin-users-import/ImportWindow.js';
 import { FieldColumnPicker, UserStatusTiles } from '../features/admin-users/UserListParts.js';
+import { AfterConfirmation } from '../shared/AfterConfirmation.js';
 
 const SHOWN_FIELDS_KEY = 'admin.users.shownFields';
 function readShownFields(): string[] {
@@ -76,7 +77,7 @@ export function AdminUsersPage() {
   const [errors, setErrors] = useState<FormValidationErrors<UserFormField>>({});
   const [inviteResult, setInviteResult] = useState<InvitationResult | null>(null);
   const isAdmin = usersQuery.state.status === 'loaded' && usersQuery.state.currentUser.roles.includes('admin');
-  const rows = useUserRowActions({ mutations, organizationId: usersQuery.state.status === 'loaded' ? usersQuery.state.currentUser.organizationId : null, canArchive: archives(isAdmin), canRestore: isAdmin, canEnableTelegram: isAdmin, say: setMessage });
+  const rows = useUserRowActions({ mutations, organizationId: usersQuery.state.status === 'loaded' ? usersQuery.state.currentUser.organizationId : null, canArchive: archives(isAdmin), canRestore: isAdmin, canEnableTelegram: isAdmin, canPersonData: isAdmin, say: setMessage });
 
   function open(next: UserFormMode, user?: AdminUserSummary) {
     setForm(user ? toEditUserForm(user) : { ...EMPTY_USER_FORM, role: 'learner' });
@@ -141,7 +142,7 @@ export function AdminUsersPage() {
     <BulkResultDialog report={bulk.report} names={bulk.names} onClose={bulk.closeReport} />
     <InvitationResultDialog result={inviteResult} onClose={() => setInviteResult(null)} />
     {rows.dialogs}
-    {popup === 'export' ? <ExportWindow fields={columnFields} filters={usersQuery.filters} onClose={() => setPopup(null)} /> : null}
+    {popup === 'export' ? <AfterConfirmation onRefused={() => setPopup(null)}><ExportWindow fields={columnFields} filters={usersQuery.filters} onClose={() => setPopup(null)} /></AfterConfirmation> : null}
     {popup === 'import' ? <ImportWindow onClose={() => setPopup(null)} onDone={() => { setPopup(null); void usersQuery.reload(); patchParams({ tab: 'invitations' }); }} organizationId={loadedState.currentUser.organizationId} /> : null}
     <AdminUserDialog badgeUserId={mode === 'edit' ? usersQuery.users.find((user) => user.id === form.id && user.status === 'active' && user.memberships.length > 0 && user.memberships.every(({ role }) => role === 'learner' || role === 'mentor' || role === 'instructor'))?.id : undefined} activationQrUserId={mode === 'edit' ? usersQuery.users.find((user) => user.id === form.id && user.status === 'invited')?.id : undefined} fields={userFields.fields} open={mode !== null} mode={mode ?? 'create'} form={form} errors={errors} message={message} isSaving={mutations.isSaving} onChange={setForm} onErrorsChange={setErrors} onSubmit={(event) => void submit(event)} onClose={close} />
   </AdminPageLayout>;

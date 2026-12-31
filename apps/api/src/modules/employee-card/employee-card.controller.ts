@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Req, Res, UseGuards } from '@nestjs/common';
 
-import { AuthGuard, AuthenticatedAccess, OrganizationScope, OrganizationScopeGuard, PublicAccess, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
+import { AuthGuard, AuthenticatedAccess, OrganizationScope, OrganizationScopeGuard, PublicAccess, Roles, RolesGuard, rolePolicies, RequiresConfirmation } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { cardPolicySchema, cardTokenSchema, createInspectorSchema } from './employee-card.schemas.js';
 import { EmployeeCardOverviewService } from './employee-card-overview.service.js';
@@ -99,6 +99,7 @@ export class EmployeeCardController {
     return this.card.listInspectors(request.currentUser!.organizationId);
   }
 
+  @RequiresConfirmation()
   @Post('inspectors')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles('admin')
@@ -107,6 +108,7 @@ export class EmployeeCardController {
   }
 
   @Undoable('inspector')
+  @RequiresConfirmation()
   @Delete('inspectors/:userId')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles('admin')

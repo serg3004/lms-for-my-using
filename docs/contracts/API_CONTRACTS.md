@@ -38,7 +38,7 @@ The contracts live in one file per area in [`api/`](./api/). Every section title
 
 **[Reports and analytics](./api/reports.md)** — Course and user analytics.
 
-**[Administrator tools](./api/admin.md)** — Changelog for administrators.
+**[Administrator tools](./api/admin.md)** — Changelog for administrators, confirmation of identity, personal data and temporary access.
 
 ## Sections
 
@@ -409,6 +409,10 @@ The contracts live in one file per area in [`api/`](./api/). Every section title
 #### Changelog for administrators (PR 603)
 
 [`api/admin.md`](./api/admin.md#changelog-for-administrators-pr-603)
+
+#### Confirmation of identity, personal data and temporary access (plan 28.17)
+
+[`api/admin.md`](./api/admin.md#confirmation-of-identity-personal-data-and-temporary-access-plan-2817)
 
 ## Product scope vs implementation
 

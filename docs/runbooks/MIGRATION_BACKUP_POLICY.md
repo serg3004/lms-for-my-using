@@ -1278,3 +1278,7 @@ Apply all three before deploying the API. The first adds the answer kind of a cr
 ### 20261231101500_remedial_lessons (stage 28.11)
 
 Apply `20261231101500_remedial_lessons` before deploying the API. It adds the value `remedial` of the assignment source, the nullable column `assessments.remedial`, the columns `remedial_longread_id`, `remedial_due_days`, `remedial_recheck` of `checklists`, `remedial_longread_id` of `checklist_items` and the empty table `remediations`; no existing row changes and nothing is assigned until a lesson is chosen. On application rollback keep them: the previous API ignores the columns and the table. It cannot read an assignment row with source `remedial`: before rolling back to it, change such rows to `manual`.
+
+### 20261231101600_session_confirmation, 20261231102000_tenant_guard, 20261231102100_access_term (stage 28.17)
+
+Apply all three before deploying the API. The first adds the nullable column `sessions.confirmed_at`. The third adds the nullable columns `users.access_until` and `users.access_ticket`. The second adds the function `assert_same_organization()` and `BEFORE INSERT OR UPDATE` triggers that refuse a row joining records of different organizations; existing rows are not checked or changed. Run `pnpm --filter @lms/api admin:tenant-audit` after the migration: it lists existing rows that cross organizations (none is expected), and such a row is refused only when it is next updated. On application rollback keep the columns; the triggers may stay, the previous API never writes such rows on purpose.

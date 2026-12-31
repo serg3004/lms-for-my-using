@@ -57,14 +57,19 @@ const outsideCatalog: Record<string, string> = {
 
 const inCatalog = (file: string) => catalogFiles.some((prefix) => file.startsWith(prefix));
 
-// Placement and organization theme management stay with administrators. Standalone assignment and links are no longer
+// Placement, organization theme and personal data management stay with administrators. Standalone assignment and links are no longer
 // here: since PR 584 the service decides per test (administrator, author, manager for their team, named roles and staff).
-const adminOnlyAssessmentRoutes = [
+const adminOnlyRoutes = [
   'AssessmentsController.setDefaultTheme',
   'AssessmentsController.attachPlacement',
   'AssessmentsController.detachPlacement',
   'AssessmentsController.listPlacements',
   'LongreadEntityController.saveDefaultTheme',
+  // Plan 28.17: everything about one person, and the term of their access, are never delegated to a custom role.
+  'UserDataController.export',
+  'UserDataController.forget',
+  'UserDataController.accessTerm',
+  'UserDataController.setAccessTerm',
 ];
 
 type Route = { id: string; file: string; roles: readonly UserRole[] };
@@ -76,15 +81,15 @@ const roleRoutes: Route[] = controllerEntries.flatMap(({ file, Controller }) =>
     return roles?.length ? [{ id: `${Controller.name}.${method}`, file, roles }] : [];
   }),
 );
-const catalogRoutes = roleRoutes.filter((route) => inCatalog(route.file) && !adminOnlyAssessmentRoutes.includes(route.id));
+const catalogRoutes = roleRoutes.filter((route) => inCatalog(route.file) && !adminOnlyRoutes.includes(route.id));
 
 describe('permission catalog (PR 479)', () => {
   it('maps every role-protected route of the seven areas to catalog actions, and nothing else', () => {
     expect(catalogRoutes.map((route) => route.id).sort()).toEqual(Object.keys(permissionRouteMap).sort());
   });
 
-  it('keeps assessment placements and organization themes restricted to administrators', () => {
-    for (const id of adminOnlyAssessmentRoutes) {
+  it('keeps assessment placements, organization themes and personal data restricted to administrators', () => {
+    for (const id of adminOnlyRoutes) {
       expect(roleRoutes.find((route) => route.id === id)?.roles).toEqual(['admin']);
       expect(Object.keys(permissionRouteMap)).not.toContain(id);
     }

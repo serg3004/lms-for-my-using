@@ -3,7 +3,7 @@ import { MAX_SESSION_IMPORT_BYTES, type SessionImportFile } from './checklist-se
 import { BadRequestException, Body, Controller, Logger, ForbiddenException, NotFoundException, Get, Headers, Param, ParseUUIDPipe, Patch, Post, Put, Delete, Query, Req, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
-import { AuthGuard } from '../auth/public.js';
+import { AuthGuard, RequiresConfirmation } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { isLearnerOnly, OrganizationScope, OrganizationScopeGuard, Roles, rolePolicies } from '../auth/public.js';
 import { RolesGuard } from '../auth/public.js';
@@ -240,7 +240,7 @@ export class ChecklistsController {
   }
 
   /** PR 463: the current view of the Analytics tab as CSV/XLSX (declared before `checklists/:id/...` so `analytics` is never read as an id). */
-  @Get('checklists/analytics/export')
+  @RequiresConfirmation() @Get('checklists/analytics/export')
   @Roles(...rolePolicies.checklistManagerAnalyticsRead)
   async exportAnalytics(@Query() rawQuery: unknown, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
@@ -307,7 +307,7 @@ export class ChecklistsController {
     );
   }
 
-  @Get('checklists/manager-analytics/export')
+  @RequiresConfirmation() @Get('checklists/manager-analytics/export')
   @Roles(...rolePolicies.checklistManagerAnalyticsRead)
   async exportManagerAnalytics(@Query() rawQuery: unknown, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
@@ -1272,7 +1272,7 @@ export class ChecklistsController {
       this.reviewAccess.observerActionScope(user), { isLearnerOnly: false, feedbackVisibility: 'live' });
   }
   // PR 336: registered before ':id' so 'export' is never swallowed as a session id.
-  @Get('checklist-sessions/export')
+  @RequiresConfirmation() @Get('checklist-sessions/export')
   @Roles(...rolePolicies.checklistSessionsManage)
   async exportSessions(@Query() rawQuery: unknown, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
@@ -1280,7 +1280,7 @@ export class ChecklistsController {
     const scope = await this.reviewAccess.sessionManagementScope(user);
     return this.sessions.exportCsv(user.organizationId, query, scope, { id: user.id, locale: user.locale });
   }
-  @Get('checklist-sessions/export/summary')
+  @RequiresConfirmation() @Get('checklist-sessions/export/summary')
   @Roles(...rolePolicies.checklistSessionsRead)
   async exportSessionSummary(@Query() rawQuery: unknown, @Req() request: AuthenticatedRequest) {
     const query = checklistSessionSummaryQuerySchema.parse(rawQuery);

@@ -5,6 +5,8 @@ import { useOptionalSession } from './session.js';
 import { getSecurityPolicy } from './api/security.js';
 import { listOwnSessions, logoutEverywhere, revokeOwnSession, type DeviceSession } from './api/auth.js';
 import { DeviceSessionList } from './DeviceSessionList.js';
+import { clearOfflineReading } from '../features/longread-offline/store.js';
+import { forgetPerson } from './deviceData.js';
 
 /** PR 494: "my devices" in the profile: where the person is signed in, end another session, or sign out everywhere. */
 export function MyDevicesCard({ className = 'learner-profile__card' }: { className?: string }) {
@@ -44,6 +46,8 @@ export function MyDevicesCard({ className = 'learner-profile__card' }: { classNa
     setLeaving(true);
     try {
       await logoutEverywhere();
+      await clearOfflineReading().catch(() => undefined);
+      forgetPerson();
       window.location.assign('/login');
     } catch {
       setError('all');
