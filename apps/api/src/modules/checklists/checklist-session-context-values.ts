@@ -19,14 +19,12 @@ export function contextValuesToStore(fields: ContextField[], values: Record<stri
   }
 
   // PR 428: only multi-line fields carry formatting; everything else is stored as typed.
-  const cleaned: Record<string, string> = {};
-  for (const [fieldId, value] of Object.entries(values)) {
+  return Object.fromEntries(Object.entries(values).map(([fieldId, value]) => {
     const rich = byId.get(fieldId)?.type === 'textarea';
     const stored = rich ? sanitizeDescription(value.trim()) : value;
     if (value.length > (rich ? DESCRIPTION_MARKUP_LIMIT : LIMIT) || (rich ? plainText(stored) : stored).length > LIMIT) {
       throw new BadRequestException(`Context value is too long: ${byId.get(fieldId)?.label}`);
     }
-    cleaned[fieldId] = rich && plainText(stored).trim() === '' ? '' : stored;
-  }
-  return cleaned;
+    return [fieldId, rich && plainText(stored).trim() === '' ? '' : stored];
+  })) as Record<string, string>;
 }
