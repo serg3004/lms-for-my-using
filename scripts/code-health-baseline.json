@@ -143,7 +143,6 @@
     "apps/web/src/app/AdminChecklistsPage.tsx": {"lines":543,"fnLines":485,"complexity":33},
     "apps/web/src/app/AdminCourseBuilderPage.tsx": {"lines":517,"fnLines":469,"complexity":20},
     "apps/web/src/app/AdminCoursesPage.tsx": {"fnLines":222},
-    "apps/web/src/app/AdminDepartmentUsersPage.tsx": {"lines":494,"fnLines":376,"complexity":23},
     "apps/web/src/app/AdminEscalationPage.tsx": {"fnLines":113},
     "apps/web/src/app/AdminGroupsPage.tsx": {"fnLines":191},
     "apps/web/src/app/AdminLessonsPage.tsx": {"fnLines":96},
