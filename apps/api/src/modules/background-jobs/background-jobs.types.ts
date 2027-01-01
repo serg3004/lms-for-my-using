@@ -47,6 +47,9 @@ export type JobContract = {
   oldestVersion?: number;
   /** An attempt that runs longer fails and is retried. Default 5 minutes. */
   timeoutMs?: number;
+  /** Attempts and first pause when the caller does not say: 5 and 1 second. */
+  attempts?: number;
+  backoffMs?: number;
 };
 
 export type QuarantineReason = 'unknown_job' | 'unsupported_version' | 'malformed_payload';

@@ -16,7 +16,9 @@ import { getTelemetryContext, resolveRequestId, runWithTelemetryContext } from '
 
 const DEFAULT_ATTEMPTS = 5;
 const DEFAULT_BACKOFF_MS = 1_000;
-const DEFAULT_CONTRACT: Required<JobContract> = { version: 1, oldestVersion: 1, timeoutMs: 5 * 60_000 };
+const DEFAULT_CONTRACT: Required<JobContract> = {
+  version: 1, oldestVersion: 1, timeoutMs: 5 * 60_000, attempts: DEFAULT_ATTEMPTS, backoffMs: DEFAULT_BACKOFF_MS,
+};
 
 @Injectable()
 export class BackgroundJobsService implements OnApplicationBootstrap, OnModuleDestroy {
@@ -60,11 +62,12 @@ export class BackgroundJobsService implements OnApplicationBootstrap, OnModuleDe
     data: BackgroundJobData,
     options: EnqueueBackgroundJobOptions,
   ): Promise<EnqueuedBackgroundJob> {
+    const contract = this.handlers.get(name)?.contract ?? DEFAULT_CONTRACT;
     return this.backend.enqueue(name, data, {
       idempotencyKey: options.idempotencyKey,
-      version: options.version ?? this.handlers.get(name)?.contract.version ?? DEFAULT_CONTRACT.version,
-      attempts: options.attempts ?? DEFAULT_ATTEMPTS,
-      backoffMs: options.backoffMs ?? DEFAULT_BACKOFF_MS,
+      version: options.version ?? contract.version,
+      attempts: options.attempts ?? contract.attempts,
+      backoffMs: options.backoffMs ?? contract.backoffMs,
       telemetryContext: options.telemetryContext ?? getTelemetryContext() ?? { requestId: resolveRequestId(undefined) },
     });
   }
