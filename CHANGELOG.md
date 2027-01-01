@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1362 · Security · Доступ ученика по прямым адресам, быстрое открытие сайта
+
+- RU · Ученик больше не открывает по прямой ссылке черновики уроков и курсов, их файлы и файлы из закрытых папок: вместо них показывается объяснение, почему недоступно. Лонгриды, сохранённые для чтения без интернета, удаляются, если доступ отозван. Сайт открывается быстрее: грузится только выбранный язык, а список «Пользователи» при возврате виден сразу. Администратору: если ученики должны читать урок, проверьте, что урок и курс опубликованы.
+- EN · Learners can no longer open draft lessons and courses, their files, or files of closed folders by a direct link: they see why it is unavailable. Longreads saved for offline reading are removed when access is taken away. The site opens faster because only the chosen language is loaded, and the “Users” list is shown at once when you come back to it. For administrators: make sure the lesson and the course are published if learners should read them.
+- KK · Оқушы енді жоба күйіндегі сабақтар мен курстарды, олардың файлдарын және жабық бумалардағы файлдарды тікелей сілтемемен аша алмайды: неге қолжетімсіз екені көрсетіледі. Интернетсіз оқуға сақталған лонгридтер қатынас қайтарып алынса жойылады. Тек таңдалған тіл жүктелетіндіктен сайт жылдам ашылады, ал «Пайдаланушылар» тізімі қайтып келгенде бірден көрінеді. Әкімшіге: оқушылар оқуы үшін сабақ пен курс жарияланғанын тексеріңіз.
+- ZH · 学员无法再通过直接链接打开草稿课时和课程、其文件以及已关闭文件夹中的文件，页面会说明为何不可用。当访问权限被收回时，为离线阅读保存的长文会被删除。网站只加载所选语言，打开更快；返回“用户”列表时立即显示。管理员：如需学员阅读，请确认课时和课程已发布。
+
 ## PR 1361 · Security · Права и защита данных: подтверждение паролем, личные данные, временный доступ
 
 - RU · Перед выдачей прав, блокировкой, сбросом пароля и выгрузками с людьми приложение заново спрашивает пароль, если вход был больше 10 минут назад. В меню сотрудника появились «Личные данные» (скачать, обезличить) и «Временный доступ» (срок до 30 дней по заявке, только с двухфакторным входом). Новые организации может добавить только владелец аккаунта, а регистрация организаций посторонними из интернета закрыта. Выгрузки в таблицы защищены от формул, выход очищает копии на устройстве и закрывает соседние вкладки. Администратору: чтобы снова открыть регистрацию, задайте `PUBLIC_ORGANIZATION_REGISTRATION=open`.
