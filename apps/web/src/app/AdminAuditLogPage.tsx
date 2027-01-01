@@ -133,7 +133,6 @@ export function AdminAuditLogPage() {
           subtitle={t('admin.auditLog.subtitle', 'A read-only record of who changed what, and when.')}
         />
 
-        <BackgroundJobsBlock onChange={() => void refresh()} />
         <label className="au-search">
           <LineIcon name="search" />
           <input aria-label={t('auditPage.search')} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder={t('auditPage.searchPlaceholder')} type="search" value={search} />
@@ -183,6 +182,7 @@ export function AdminAuditLogPage() {
         ) : <p className="au-shown" role="status">{t('admin.auditLog.empty', 'No audit events match these filters.')}</p>}
 
         <Pagination nextLabel={t('people.users.next')} prevLabel={t('people.users.prev')} page={page} pageSize={pageSize} total={total} onPage={setPage} label={t('admin.auditLog.paginationLabel', 'Audit log pages')} />
+        <BackgroundJobsBlock onChange={() => void refresh()} />
       </div>
     </AdminPageLayout>
   );

@@ -67,6 +67,7 @@ describe('organization isolation: every address of the API (plan 28.17)', () => 
   const attackers = new Map<string, World>();
   const controls = new Map<string, World>();
   const logins = new Map<World, () => Promise<string>>();
+  const signedIn = new Map<World, number>();
   const report = { fillFailures: [] as string[], unmarked: [] as string[] };
 
   /** A person of this role only, so that the requests really carry the rights of the role; the demo has none of some. */
@@ -84,6 +85,13 @@ describe('organization isolation: every address of the API (plan 28.17)', () => 
 
   /** Dangerous actions want a fresh confirmation; without it they would answer 403 and go untried. */
   const confirm = (who: World) => prisma.session.updateMany({ where: { userId: who.userId }, data: { confirmedAt: new Date() } });
+
+  /** An access token lives 15 minutes and a slow run takes longer: it is renewed before it can expire by itself. */
+  async function renewOld(who: World) {
+    if (Date.now() - signedIn.get(who)! < 10 * 60_000) return;
+    who.token = await logins.get(who)!();
+    signedIn.set(who, Date.now());
+  }
 
   /** A sweep that lost its sign-in would pass by asking nothing, so the request that ended it is named. */
   async function keepSignedIn(who: World, route: Route, found: string[]) {
@@ -107,6 +115,7 @@ describe('organization isolation: every address of the API (plan 28.17)', () => 
       const token = await signIn(base, organizationId, user.email);
       const who: World = { base, http: (address, init) => fetch(address, init), role, userId: user.id, token, organizations: pair, victimRows: seenBy(theirs, '', (id) => id), ownRows: seenBy(own, user.id, (id) => original.get(id) ?? id) };
       logins.set(who, () => signIn(base, organizationId, user.email));
+      signedIn.set(who, Date.now());
       worlds.set(role, who);
     }
     return worlds;
@@ -168,6 +177,7 @@ describe('organization isolation: every address of the API (plan 28.17)', () => 
     }
     for (const who of attackers.values()) {
       for (const group of together(routes)) {
+        await renewOld(who);
         await confirm(who);
         await Promise.all(group.map((route) => attack(who, route)));
         await noteWrites(group);
@@ -182,6 +192,7 @@ describe('organization isolation: every address of the API (plan 28.17)', () => 
       if (BY_SECRET.test(`${route.method} ${route.path}`) || ENDS_A_PERSON.test(route.path)) return;
       const own: Call[] = [];
       for (const who of byDoor) {
+        await renewOld(who);
         // The administrator's own probes may have signed the others out of the control organization: that is not a finding.
         await keepSignedIn(who, route, []);
         await confirm(who);
