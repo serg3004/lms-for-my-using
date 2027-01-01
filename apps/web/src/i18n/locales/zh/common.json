@@ -4361,6 +4361,7 @@
         "loadError": "无法加载设置。",
         "saveError": "无法保存设置。",
         "moduleEnabled": "为此组织启用模块",
+        "moduleEnabledHint": "关闭后无法安排和进行新的检查。过去的结果会保留。",
         "highPerformanceThreshold": "高绩效阈值",
         "lowThreshold": "低结果阈值",
         "lowThresholdHint": "低于该百分比的结果视为低。留空则不设置阈值。",
@@ -6966,6 +6967,7 @@
     "loadError": "无法加载个人资料。"
   },
   "checklistSessions": {
+    "off": "工作场所检查已关闭。无法安排和进行新的检查，过去的结果仍可查看。",
     "status": {
       "scheduled": "已计划",
       "in_progress": "进行中",

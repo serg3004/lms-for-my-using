@@ -102,6 +102,7 @@ module.exports = {
     '<rootDir>/src/integration/positions.database.spec.ts',
     '<rootDir>/src/integration/positions-contract.database.spec.ts',
     '<rootDir>/src/integration/content-access.database.spec.ts',
+    '<rootDir>/src/integration/workplace-checks-switch.database.spec.ts',
     '<rootDir>/src/integration/legacy-position-migration.database.spec.ts',
     '<rootDir>/src/integration/learning-targets.database.spec.ts',
     '<rootDir>/src/integration/organization-access-scope.database.spec.ts',

@@ -31,7 +31,7 @@ describe('ChecklistWorkplaceSettingsService', () => {
       await expect(service.getSettings(organizationId)).resolves.toEqual({
         organizationId,
         ...DEFAULT_OBSERVER_SELECTION,
-        moduleEnabled: false,
+        moduleEnabled: true,
         highPerformanceThreshold: 90,
         criticalThreshold: null,
         lowThreshold: null,

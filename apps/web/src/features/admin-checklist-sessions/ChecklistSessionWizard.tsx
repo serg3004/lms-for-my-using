@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 import { InlineFeedback, WizardDialog, type WizardStep } from '../../shared/ui.js';
+import { useWorkplaceChecksOn, WorkplaceChecksOffNotice } from '../../shared/WorkplaceChecksOff.js';
 import { SessionImportReport } from './SessionEmployeeImport.js';
 import { ChecklistStep } from './wizard/ChecklistStep.js';
 import { ConfirmStep } from './wizard/ConfirmStep.js';
@@ -33,13 +34,14 @@ export function ChecklistSessionWizard(props: WizardProps) {
   const { open, t } = props;
   const w = useSessionWizard(props);
   const Step = STEPS[w.step]!;
+  const switchedOn = useWorkplaceChecksOn();
   return (
     <WizardDialog
       busy={w.busy}
       cancelLabel={t('admin.checklists.sessions.wizard.cancel', 'Cancel')}
       backLabel={t('admin.checklists.sessions.wizard.back', 'Back')}
       currentStep={w.step}
-      nextDisabled={w.nextDisabled}
+      nextDisabled={w.nextDisabled || (!switchedOn && !w.result)}
       nextLabel={nextLabel(w, t)}
       onBack={w.back}
       onClose={w.close}
@@ -48,6 +50,7 @@ export function ChecklistSessionWizard(props: WizardProps) {
       steps={steps(t)}
       title={w.importMode ? t('sessionImport.title') : t('admin.checklists.sessions.wizard.title', 'New session')}
     >
+      <WorkplaceChecksOffNotice />
       {w.result ? <Outcome w={w} t={t} /> : <Step w={w} t={t} />}
     </WizardDialog>
   );

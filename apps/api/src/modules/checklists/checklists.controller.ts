@@ -14,6 +14,7 @@ import { ChecklistScaleService } from './checklist-scale.service.js';
 import { ChecklistSessionService } from './checklist-session.service.js';
 import type { ChecklistSessionAction, ChecklistSessionViewerContext } from './checklist-session.service.js';
 import { ChecklistWorkplaceSettingsService } from './checklist-workplace-settings.service.js';
+import { NeedsWorkplaceChecks } from './checklist-workplace-switch.js';
 import { listTemplates } from './checklist-templates.js';
 import { startChecklistSchema } from './checklist-start.schemas.js';
 import { voiceNoteFieldsSchema, type VoiceKind } from './checklist-voice-notes.js';
@@ -1217,7 +1218,7 @@ export class ChecklistsController {
   }
 
   // ---- Sessions (docs/architecture/adr/ADR_CHECKLIST_SESSION_OVERLAY.md, PR 289 lifecycle) ----
-  @Post('checklist-sessions')
+  @NeedsWorkplaceChecks() @Post('checklist-sessions')
   @Roles(...rolePolicies.checklistSessionsManage, ...rolePolicies.checklistSessionsCreateOwn)
   async createSession(@Body() body: unknown, @Req() request: AuthenticatedRequest) {
     const input = createChecklistSessionSchema.parse(body);
@@ -1226,7 +1227,7 @@ export class ChecklistsController {
     const learnerScope = await this.reviewAccess.participantLearnerScope(user);
     return this.sessions.create(user.organizationId, input, user.id, learnerScope);
   }
-  @Post('checklist-sessions/bulk')
+  @NeedsWorkplaceChecks() @Post('checklist-sessions/bulk')
   @Roles(...rolePolicies.checklistSessionsManage, ...rolePolicies.checklistSessionsCreateOwn)
   async bulkCreateSessions(@Body() body: unknown, @Req() request: AuthenticatedRequest) {
     const input = bulkCreateChecklistSessionSchema.parse(body);
@@ -1236,7 +1237,7 @@ export class ChecklistsController {
     const createOwn = !this.reviewAccess.canPickAnyObserver(user);
     return this.sessions.bulkCreate(user.organizationId, input, user.id, learnerScope, createOwn);
   }
-  @Post('checklist-sessions/import/preview')
+  @NeedsWorkplaceChecks() @Post('checklist-sessions/import/preview')
   @Roles(...rolePolicies.checklistSessionsImport)
   @UseInterceptors(FileInterceptor('file', { storage: memoryStorage(), limits: { fileSize: MAX_SESSION_IMPORT_BYTES, files: 1, fields: 0, parts: 1 } }))
   async previewSessionImport(@UploadedFile() file: SessionImportFile | undefined, @Req() request: AuthenticatedRequest) {
@@ -1244,7 +1245,7 @@ export class ChecklistsController {
     return this.sessions.previewImport(user.organizationId, file, await this.reviewAccess.participantLearnerScope(user));
   }
 
-  @Post('checklist-sessions/import')
+  @NeedsWorkplaceChecks() @Post('checklist-sessions/import')
   @Roles(...rolePolicies.checklistSessionsImport)
   @UseInterceptors(FileInterceptor('file', { storage: memoryStorage(), limits: { fileSize: MAX_SESSION_IMPORT_BYTES, fieldSize: 2048, files: 1, fields: 1, parts: 2 } }))
   async importSessions(@UploadedFile() file: SessionImportFile | undefined, @Body() body: { settings?: string }, @Req() request: AuthenticatedRequest) {
@@ -1255,7 +1256,6 @@ export class ChecklistsController {
     this.reviewAccess.assertSessionCreationObserver(user, input.observerId);
     return this.sessions.importSessions(user.organizationId, file, input, user.id, await this.reviewAccess.participantLearnerScope(user));
   }
-
   @Get('checklist-sessions')
   @Roles(...rolePolicies.checklistSessionsRead)
   async listSessions(@Query() rawQuery: unknown, @Req() request: AuthenticatedRequest) {
@@ -1346,7 +1346,7 @@ export class ChecklistsController {
     const scope = await this.reviewAccess.sessionScope(user);
     return this.presentLearnerHistory(await this.sessions.listEvents(sessionId, user.organizationId, scope), sessionId, user, scope);
   }
-  @Patch('checklist-sessions/:id')
+  @NeedsWorkplaceChecks() @Patch('checklist-sessions/:id')
   @Roles(...rolePolicies.checklistSessionsManage)
   async updateSession(@Param('id') sessionId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     const input = updateChecklistSessionSchema.parse(body);
@@ -1370,22 +1370,22 @@ export class ChecklistsController {
     const scope = await this.reviewAccess.sessionManagementScope(user);
     return this.sessions.sendMessageToParticipant(sessionId, user.organizationId, input.message, user.id, scope);
   }
-  @Post('checklist-sessions/:id/start')
+  @NeedsWorkplaceChecks() @Post('checklist-sessions/:id/start')
   @Roles(...rolePolicies.checklistSessionsRunOwn)
   transitionStart(@Param('id') sessionId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     return this.transitionSession('start', sessionId, body, request);
   }
-  @Post('checklist-sessions/:id/pause')
+  @NeedsWorkplaceChecks() @Post('checklist-sessions/:id/pause')
   @Roles(...rolePolicies.checklistSessionsRunOwn)
   transitionPause(@Param('id') sessionId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     return this.transitionSession('pause', sessionId, body, request);
   }
-  @Post('checklist-sessions/:id/resume')
+  @NeedsWorkplaceChecks() @Post('checklist-sessions/:id/resume')
   @Roles(...rolePolicies.checklistSessionsRunOwn)
   transitionResume(@Param('id') sessionId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     return this.transitionSession('resume', sessionId, body, request);
   }
-  @Post('checklist-sessions/:id/complete')
+  @NeedsWorkplaceChecks() @Post('checklist-sessions/:id/complete')
   @Roles(...rolePolicies.checklistSessionsRunOwn)
   transitionComplete(@Param('id') sessionId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     return this.transitionSession('complete', sessionId, body, request);
@@ -1395,7 +1395,7 @@ export class ChecklistsController {
   transitionCancel(@Param('id') sessionId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     return this.transitionSession('cancel', sessionId, body, request);
   }
-  @Post('checklist-sessions/:id/repeat')
+  @NeedsWorkplaceChecks() @Post('checklist-sessions/:id/repeat')
   @Roles(...rolePolicies.checklistSessionsManage)
   async repeatSession(@Param('id') sessionId: string, @Req() request: AuthenticatedRequest) {
     const user = request.currentUser!;
@@ -1404,7 +1404,7 @@ export class ChecklistsController {
   }
 
   // Observer unavailable is own-only for every role; reassignment keeps checklistSessionsManage.
-  @Post('checklist-sessions/:id/observer-unavailable')
+  @NeedsWorkplaceChecks() @Post('checklist-sessions/:id/observer-unavailable')
   @Roles(...rolePolicies.checklistSessionsRunOwn)
   async markObserverUnavailable(@Param('id') sessionId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     const input = markChecklistSessionObserverUnavailableSchema.parse(body);
@@ -1416,7 +1416,7 @@ export class ChecklistsController {
   }
 
   // ---- Structured feedback (PR 297 observer conduct screen) ----
-  @Patch('checklist-sessions/:id/feedback')
+  @NeedsWorkplaceChecks() @Patch('checklist-sessions/:id/feedback')
   @Roles(...rolePolicies.checklistSessionsRunOwn)
   async submitFeedback(@Param('id') sessionId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     const input = submitChecklistSessionFeedbackSchema.parse(body);
@@ -1425,7 +1425,7 @@ export class ChecklistsController {
     return this.sessions.submitFeedback(sessionId, user.organizationId, input, user.id, scope);
   }
 
-  @Patch('checklist-sessions/:id/context')
+  @NeedsWorkplaceChecks() @Patch('checklist-sessions/:id/context')
   @Roles(...rolePolicies.checklistSessionsRunOwn)
   async submitContext(@Param('id') sessionId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     const input = submitChecklistSessionContextSchema.parse(body);
@@ -1435,7 +1435,7 @@ export class ChecklistsController {
   }
 
   // ---- Geolocation capture (PR 290) ----
-  @Post('checklist-sessions/:id/location/:point')
+  @NeedsWorkplaceChecks() @Post('checklist-sessions/:id/location/:point')
   @Roles(...rolePolicies.checklistSessionsRunOwn)
   async captureLocation(
     @Param('id') sessionId: string,

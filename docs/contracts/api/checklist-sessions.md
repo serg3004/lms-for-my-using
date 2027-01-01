@@ -10,7 +10,8 @@ Workplace-training settings, session lifecycle, criteria and scoring, reminders,
 "workplace training session" mode (`docs/archive/completed-plans/CHECKLIST_WORKPLACE_TRAINING_IMPLEMENTATION_PLAN.md`,
 `docs/architecture/adr/ADR_CHECKLIST_SESSION_OVERLAY.md`). `organizationId` always comes from the
 authenticated caller, never a request parameter or body field. A tenant that has never written a
-settings row reads back documented safe defaults instead of a 404: `moduleEnabled=false`,
+settings row reads back documented safe defaults instead of a 404: `moduleEnabled=true` (switching it off closes
+scheduling and conducting, see `CHECKLIST_SESSION_WORKFLOW.md`; only an administrator may change it),
 `highPerformanceThreshold=90`, `criticalThreshold`/`lowThreshold` both `null`
 (`docs/status/OPEN_DECISIONS.md` DEC-CHKS-001 -- an unresolved owner decision, not an omission),
 `defaultGeolocationPolicy=off`, `feedbackVisibility=after_completion`. `PATCH` is a partial update:

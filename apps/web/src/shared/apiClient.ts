@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import { scopedFetch } from './requestScope.js'; import { withConfirmation } from './confirmIdentity.js';
 import { offerServerUndo } from './shell/serverUndo.js';
 import { clearViewAs, readViewAs } from './viewAs.js';
@@ -7,7 +8,6 @@ const apiBasePath = '/api/v1';
 const csrfTokenCookieName = 'lms_csrf_token';
 const csrfHeaderName = 'x-csrf-token';
 const unsafeMethods = new Set(['DELETE', 'PATCH', 'POST', 'PUT']);
-
 export class ApiClientError extends Error {
   readonly code: ApiErrorCode;
   readonly details: ApiErrorDetail[];
@@ -19,7 +19,7 @@ export class ApiClientError extends Error {
     response: ApiErrorResponse | null = null,
     readonly requestId: string | null = null,
   ) {
-    super(message);
+    super(response?.error.details?.[0]?.code === 'workplace_checks_off' ? i18n.t('checklistSessions.off') : message); // screens show it as it is
     this.name = 'ApiClientError';
     this.response = response;
     this.code = response?.error.code ?? 'HTTP_ERROR';

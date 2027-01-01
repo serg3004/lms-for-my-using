@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1363 · Changed · Проверки на рабочем месте можно выключить для всей организации
+
+- RU · Галочка «Модуль включён для этой организации» теперь действует: если её снять, новые проверки нельзя назначить, импортировать и провести, а напоминания о них не приходят. Прошлые результаты и отчёты остаются. Администратору: у всех организаций галочка включена, менять её может только администратор.
+- EN · The “Module enabled for this organization” checkbox now works: when it is cleared, new checks cannot be scheduled, imported or conducted, and reminders about them are not sent. Past results and reports stay. For administrators: the checkbox is on for every organization, and only an administrator can change it.
+- KK · «Модуль осы ұйым үшін қосылған» белгісі енді жұмыс істейді: оны алып тастаса, жаңа тексерулерді тағайындауға, импорттауға және өткізуге болмайды, олар туралы еске салулар келмейді. Бұрынғы нәтижелер мен есептер сақталады. Әкімшіге: белгі барлық ұйымда қосулы, оны тек әкімші өзгерте алады.
+- ZH · “为本组织启用模块”复选框现已生效：取消勾选后，无法安排、导入和进行新的检查，相关提醒也不再发送。过去的结果和报告保留。管理员：所有组织默认已勾选，只有管理员可以更改。
+
 ## PR 1362 · Security · Доступ ученика по прямым адресам, быстрое открытие сайта
 
 - RU · Ученик больше не открывает по прямой ссылке черновики уроков и курсов, их файлы и файлы из закрытых папок: вместо них показывается объяснение, почему недоступно. Лонгриды, сохранённые для чтения без интернета, удаляются, если доступ отозван. Сайт открывается быстрее: грузится только выбранный язык, а список «Пользователи» при возврате виден сразу. Администратору: если ученики должны читать урок, проверьте, что урок и курс опубликованы.

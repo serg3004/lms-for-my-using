@@ -3,6 +3,7 @@ import { LineIcon } from './lineIcons.js';
 import { useTranslation } from 'react-i18next';
 
 import { MoreMenu } from './ui.js';
+import { WorkplaceChecksOffNotice } from './WorkplaceChecksOff.js';
 
 export { AdminPageLayout, type AdminNavItem } from './shell/AdminShell.js';
 export { ShellIcon } from './shell/ShellIcon.js';
@@ -23,6 +24,7 @@ const CHECKLISTS_TABS: readonly { key: ChecklistsTabKey; href: string; labelKey:
 export function ChecklistsTabs({ current }: { current: ChecklistsTabKey }) {
   const { t } = useTranslation();
   return (
+    <>
     <nav aria-label={t('admin.checklists.tabsLabel', 'Checklist sections')} className="admin-org-tabs">
       {CHECKLISTS_TABS.map((tab) => (
         <a
@@ -35,6 +37,8 @@ export function ChecklistsTabs({ current }: { current: ChecklistsTabKey }) {
         </a>
       ))}
     </nav>
+    {current === 'sessions' && <WorkplaceChecksOffNotice />}
+    </>
   );
 }
 

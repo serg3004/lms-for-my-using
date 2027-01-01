@@ -5,6 +5,7 @@ import { BackgroundJobsService } from '../background-jobs/public.js';
 import type { BackgroundJob } from '../background-jobs/public.js';
 import { OutboxService } from '../outbox/public.js';
 import { ChecklistSessionReminderDelivery } from './checklist-session-reminder-delivery.js';
+import { workplaceChecksOn } from './checklist-workplace-switch.js';
 import { CHECKLIST_OBSERVER_DEACTIVATED_NOTIFY_JOB } from './checklist-observer-deactivation.js';
 import { CHECKLIST_SESSION_CHANGE_NOTIFY_JOB } from './checklist-session-notifications.js';
 import { CHECKLIST_INSTANCE_TRANSFER_NOTIFY_JOB } from './checklist-instance-transfer.js';
@@ -127,9 +128,9 @@ export class ChecklistSessionReminderWorker implements OnModuleInit {
     });
 
     // No session (cascade-deleted -- shouldn't normally race with a pending reminder, but this
-    // guards it) or a terminal session: suppress rather than send. Never a silent drop -- the row
-    // still records that this reminder was resolved, just not by sending.
-    if (!session || session.deletedAt || TERMINAL_SESSION_STATUSES.has(session.status)) {
+    // guards it), a terminal session or workplace checks switched off: suppress rather than send.
+    // Never a silent drop -- the row still records that this reminder was resolved, just not by sending.
+    if (!session || session.deletedAt || TERMINAL_SESSION_STATUSES.has(session.status) || !(await workplaceChecksOn(this.prisma, reminder.organizationId))) {
       await this.prisma.checklistSessionReminder.updateMany({
         where: { id: reminder.id, status: 'pending' },
         data: { status: 'suppressed' },
