@@ -3,6 +3,7 @@ const baseConfig = require('./jest.config.cjs');
 module.exports = {
   ...baseConfig,
   testMatch: [
+    '<rootDir>/src/integration/outbox-dead-events.database.spec.ts',
     '<rootDir>/src/integration/longread-exchange.database.spec.ts',
     '<rootDir>/src/integration/longread-reader-marks.database.spec.ts',
     '<rootDir>/src/integration/longread-templates.database.spec.ts',

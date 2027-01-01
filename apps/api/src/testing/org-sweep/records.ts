@@ -9,7 +9,7 @@ type Row = Record<string, unknown>;
 export type Rows = Map<string, Row[]>;
 
 /** Parameters that are words, not identifiers of records. */
-const LITERALS: Record<string, string> = { type: 'course', page: 'login', dataset: 'users', point: 'start', number: '1' };
+const LITERALS: Record<string, string> = { type: 'course', page: 'login', dataset: 'users', point: 'start', number: '1', source: 'outbox' };
 const NOBODY = '00000000-0000-4000-8000-000000000000';
 
 export async function readRecords(prisma: PrismaClient, schema: Schema, organizationId: string): Promise<Rows> {
