@@ -227,7 +227,6 @@
     "apps/web/src/features/admin-checklist-sessions/ReportVoice.tsx": {"params":6},
     "apps/web/src/features/admin-checklist-sessions/SessionReportView.tsx": {"lines":370,"fnLines":79,"complexity":24},
     "apps/web/src/features/admin-checklists/ChecklistBlockSettings.tsx": {"fnLines":89,"complexity":20},
-    "apps/web/src/features/admin-checklists/ChecklistBuilder.tsx": {"lines":1332,"fnLines":1228,"complexity":89},
     "apps/web/src/features/admin-checklists/ChecklistBulkBar.tsx": {"complexity":19},
     "apps/web/src/features/admin-checklists/ChecklistCoverField.tsx": {"fnLines":81},
     "apps/web/src/features/admin-checklists/ChecklistHelpTip.tsx": {"fnLines":70},
