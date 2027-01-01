@@ -41,8 +41,8 @@ type LevelCount = { value: number; label: string | null; labelKey: 'yes' | 'no' 
 type Metrics = { total: number; answered: number; skipped: number; scoreSum: number; scoreMax: number; scored: number; withNote: number; levels: Map<string, { kind: 'yes_no' | 'sheet' | 'scale'; name: string | null; levels: LevelCount[] }> };
 const emptyMetrics = (): Metrics => ({ total: 0, answered: 0, skipped: 0, scoreSum: 0, scoreMax: 0, scored: 0, withNote: 0, levels: new Map() });
 
-function bump(metrics: Metrics, key: string, kind: 'yes_no' | 'sheet' | 'scale', name: string | null, level: Omit<LevelCount, 'count'>) {
-  const block = metrics.levels.get(key) ?? { kind, name, levels: [] };
+function bump(metrics: Metrics, key: string, base: { kind: 'yes_no' | 'sheet' | 'scale'; name: string | null }, level: Omit<LevelCount, 'count'>) {
+  const block = metrics.levels.get(key) ?? { ...base, levels: [] };
   let entry = block.levels.find((candidate) => candidate.value === level.value && candidate.label === level.label);
   if (!entry) { entry = { ...level, count: 0 }; block.levels.push(entry); }
   entry.count += 1;
@@ -51,30 +51,49 @@ function bump(metrics: Metrics, key: string, kind: 'yes_no' | 'sheet' | 'scale',
 
 const hasText = (value: string | null | undefined) => typeof value === 'string' && value.trim().length > 0;
 
+/** How the sheet an instance was frozen from scores an answer. */
+type Scoring = { sheetId: string; mode: string | undefined; sheetLevels: SheetLevel[] };
+type Result = ItemAnalyticsRow['results'][number];
+
+function addScore(metrics: Metrics, score: number, max: number) {
+  metrics.scored += 1;
+  metrics.scoreSum += score;
+  metrics.scoreMax += max;
+}
+
+function addScaleAnswer(metrics: Metrics, scoring: Scoring, scale: NonNullable<SnapItem['scale']>, result: Result) {
+  const level = scale.levels.find((candidate) => candidate.value === result.scaleLevel);
+  if (!level) return;
+  bump(metrics, `scale:${scale.id}`, { kind: 'scale', name: scale.name }, { value: level.value, label: level.label, labelKey: null, color: level.color ?? null });
+  const max = Math.max(0, ...scale.levels.map((candidate) => candidate.score));
+  if (scoring.mode !== 'none' && max > 0) addScore(metrics, level.score, max);
+}
+
+function addSheetAnswer(metrics: Metrics, scoring: Scoring, result: Result) {
+  const level = scoring.sheetLevels.find((candidate) => candidate.level === result.scaleLevel);
+  if (!level) return;
+  bump(metrics, `sheet:${scoring.sheetId}`, { kind: 'sheet', name: null }, { value: level.level, label: level.label, labelKey: null, color: level.color ?? null });
+  const max = Math.max(0, ...scoring.sheetLevels.map((candidate) => candidate.points ?? 0));
+  if (max > 0) addScore(metrics, level.points ?? 0, max);
+}
+
+function addYesNoAnswer(metrics: Metrics, scoring: Scoring, item: SnapItem, result: Result) {
+  bump(metrics, 'yes_no', { kind: 'yes_no', name: null }, { value: result.checked ? 1 : 0, label: null, labelKey: result.checked ? 'yes' : 'no', color: null });
+  const points = item.points ?? 0;
+  if (scoring.mode !== 'none' && points > 0) addScore(metrics, result.points, points);
+}
+
 /** Adds one criterion's answer from one instance to the metrics. */
-function addAnswer(metrics: Metrics, sheetId: string, mode: string | undefined, sheetLevels: SheetLevel[], item: SnapItem, result: ItemAnalyticsRow['results'][number] | undefined) {
+function addAnswer(metrics: Metrics, scoring: Scoring, item: SnapItem, result: Result | undefined) {
   metrics.total += 1;
   if (!result) return;
   if (result.answerState === 'skipped') { metrics.skipped += 1; return; }
   if (result.answerState !== 'answered') return;
   metrics.answered += 1;
   if (hasText(result.comment) || hasText(result.reviewComment)) metrics.withNote += 1;
-  if (item.scale) {
-    const level = item.scale.levels.find((candidate) => candidate.value === result.scaleLevel);
-    if (!level) return;
-    bump(metrics, `scale:${item.scale.id}`, 'scale', item.scale.name, { value: level.value, label: level.label, labelKey: null, color: level.color ?? null });
-    const max = Math.max(0, ...item.scale.levels.map((candidate) => candidate.score));
-    if (mode !== 'none' && max > 0) { metrics.scored += 1; metrics.scoreSum += level.score; metrics.scoreMax += max; }
-  } else if (mode === 'scale') {
-    const level = sheetLevels.find((candidate) => candidate.level === result.scaleLevel);
-    if (!level) return;
-    bump(metrics, `sheet:${sheetId}`, 'sheet', null, { value: level.level, label: level.label, labelKey: null, color: level.color ?? null });
-    const max = Math.max(0, ...sheetLevels.map((candidate) => candidate.points ?? 0));
-    if (max > 0) { metrics.scored += 1; metrics.scoreSum += level.points ?? 0; metrics.scoreMax += max; }
-  } else {
-    bump(metrics, 'yes_no', 'yes_no', null, { value: result.checked ? 1 : 0, label: null, labelKey: result.checked ? 'yes' : 'no', color: null });
-    if (mode !== 'none' && (item.points ?? 0) > 0) { metrics.scored += 1; metrics.scoreSum += result.points; metrics.scoreMax += item.points ?? 0; }
-  }
+  if (item.scale) addScaleAnswer(metrics, scoring, item.scale, result);
+  else if (scoring.mode === 'scale') addSheetAnswer(metrics, scoring, result);
+  else addYesNoAnswer(metrics, scoring, item, result);
 }
 
 function present(metrics: Metrics) {
@@ -109,11 +128,12 @@ function buildCriteriaAndGroups(rows: readonly ItemAnalyticsRow[], sheetId: stri
       const entry = criteria.get(item.id) ?? { id: item.id, text: item.text ?? '', groupId, order: index, metrics: emptyMetrics() };
       // The newest frozen text wins (rows come newest first), a criterion removed from the sheet keeps its last text.
       if (!criteria.has(item.id)) criteria.set(item.id, entry);
-      addAnswer(entry.metrics, sheetId, checklist?.scoringMode, checklist?.scaleLevels ?? [], item, result);
+      const scoring = { sheetId, mode: checklist?.scoringMode, sheetLevels: checklist?.scaleLevels ?? [] };
+      addAnswer(entry.metrics, scoring, item, result);
       const group = groups.get(groupId) ?? { id: groupId, title: groupId ? groupTitles.get(groupId)?.title ?? null : null, order: groupId ? groupTitles.get(groupId)?.order ?? index : Number.MAX_SAFE_INTEGER, criteriaIds: new Set<string>(), metrics: emptyMetrics() };
       group.criteriaIds.add(item.id);
       groups.set(groupId, group);
-      addAnswer(group.metrics, sheetId, checklist?.scoringMode, checklist?.scaleLevels ?? [], item, result);
+      addAnswer(group.metrics, scoring, item, result);
     });
   }
   return {
@@ -122,31 +142,47 @@ function buildCriteriaAndGroups(rows: readonly ItemAnalyticsRow[], sheetId: stri
   };
 }
 
+type FeedbackFieldCount = { id: string; kind: 'text' | 'choice'; title: string; builtin: string | null; sessions: number; filled: number; options: Map<string, { id: string; name: string; count: number }> };
+type Checklist = NonNullable<NonNullable<Snapshot>['checklist']>;
+
+/** The fields the sheet asked for when the instance was frozen; the classic three when it had no layout of its own. */
+function feedbackFieldsOf(checklist: Checklist) {
+  const layout = (checklist.feedbackLayout ?? null) as FeedbackLayout | null;
+  return layout ? collectFeedbackFields(layout) : collectFeedbackFields({ fields: ['strengths', 'developmentAreas', 'nextSteps'].map((id) => ({ id, kind: 'text' as const, title: '', required: false, builtin: id as 'strengths' | 'developmentAreas' | 'nextSteps' })), sections: [] });
+}
+
+function chosenValues(answer: string | string[] | undefined) {
+  if (Array.isArray(answer)) return answer;
+  return typeof answer === 'string' && answer.trim() ? [answer] : [];
+}
+
+function countOptions(entry: FeedbackFieldCount, values: string[], set: FeedbackAnswerSetSnapshot | undefined) {
+  for (const optionId of values) {
+    const option = set?.options.find((candidate) => candidate.id === optionId);
+    const slot = entry.options.get(optionId) ?? { id: optionId, name: option?.name ?? optionId, count: 0 };
+    slot.count += 1;
+    entry.options.set(optionId, slot);
+  }
+}
+
+function addFeedback(fields: Map<string, FeedbackFieldCount>, row: ItemAnalyticsRow, checklist: Checklist) {
+  for (const field of feedbackFieldsOf(checklist)) {
+    const entry = fields.get(field.id) ?? { id: field.id, kind: field.kind, title: field.title, builtin: field.builtin ?? null, sessions: 0, filled: 0, options: new Map() };
+    entry.sessions += 1;
+    const values = chosenValues(row.feedbackAnswers[field.id]);
+    if (values.length > 0) entry.filled += 1;
+    if (field.kind === 'choice' && field.answerSetId) countOptions(entry, values, checklist.feedbackAnswerSets?.[field.answerSetId]);
+    fields.set(field.id, entry);
+  }
+}
+
 /** Feedback: per field of the frozen layouts, how many sessions filled it and how the chosen options spread. */
 function buildFeedback(rows: readonly ItemAnalyticsRow[]) {
-  const fields = new Map<string, { id: string; kind: 'text' | 'choice'; title: string; builtin: string | null; sessions: number; filled: number; options: Map<string, { id: string; name: string; count: number }> }>();
+  const fields = new Map<string, FeedbackFieldCount>();
   for (const row of rows) {
     const checklist = row.snapshot?.checklist;
     if (row.sessionId === null || !checklist || checklist.feedbackEnabled === false) continue;
-    const layout = (checklist.feedbackLayout ?? null) as FeedbackLayout | null;
-    const list = layout ? collectFeedbackFields(layout) : collectFeedbackFields({ fields: ['strengths', 'developmentAreas', 'nextSteps'].map((id) => ({ id, kind: 'text' as const, title: '', required: false, builtin: id as 'strengths' | 'developmentAreas' | 'nextSteps' })), sections: [] });
-    for (const field of list) {
-      const entry = fields.get(field.id) ?? { id: field.id, kind: field.kind, title: field.title, builtin: field.builtin ?? null, sessions: 0, filled: 0, options: new Map() };
-      entry.sessions += 1;
-      const answer = row.feedbackAnswers[field.id];
-      const values = Array.isArray(answer) ? answer : typeof answer === 'string' && answer.trim() ? [answer] : [];
-      if (values.length > 0) entry.filled += 1;
-      if (field.kind === 'choice' && field.answerSetId) {
-        const set = checklist.feedbackAnswerSets?.[field.answerSetId];
-        for (const optionId of values) {
-          const option = set?.options.find((candidate) => candidate.id === optionId);
-          const slot = entry.options.get(optionId) ?? { id: optionId, name: option?.name ?? optionId, count: 0 };
-          slot.count += 1;
-          entry.options.set(optionId, slot);
-        }
-      }
-      fields.set(field.id, entry);
-    }
+    addFeedback(fields, row, checklist);
   }
   return [...fields.values()].map((entry) => ({
     id: entry.id, kind: entry.kind, title: entry.title, builtin: entry.builtin,
@@ -158,7 +194,7 @@ function buildFeedback(rows: readonly ItemAnalyticsRow[]) {
 export const NOTES_PAGE_SIZE = 20;
 
 /** Notes: the per-criterion counts come from the criteria cut, the list is every note, newest first, paged. */
-function buildNotes(rows: readonly ItemAnalyticsRow[], sheetId: string, page: number, itemId?: string, pageSize = NOTES_PAGE_SIZE) {
+function buildNotes(rows: readonly ItemAnalyticsRow[], sheetId: string, { page = 1, itemId, pageSize = NOTES_PAGE_SIZE }: NotesPage) {
   const { criteria } = buildCriteriaAndGroups(rows, sheetId);
   const list: Array<{ sessionId: string | null; itemId: string; itemText: string; comment: string | null; reviewComment: string | null; voiceSeconds: number | null; at: string | null; employee: string; observer: string | null }> = [];
   for (const row of rows) {
@@ -177,13 +213,16 @@ function buildNotes(rows: readonly ItemAnalyticsRow[], sheetId: string, page: nu
   };
 }
 
+/** Which notes the caller wants: a page of them, optionally of one criterion. */
+export type NotesPage = { page?: number; itemId?: string; pageSize?: number };
+
 /** Pure: the requested cut of the prepared rows (rows arrive newest first). */
-export function buildItemAnalytics(by: ChecklistItemAnalyticsQuery['by'], rows: readonly ItemAnalyticsRow[], sheetId: string, page = 1, itemId?: string, pageSize = NOTES_PAGE_SIZE) {
+export function buildItemAnalytics(by: ChecklistItemAnalyticsQuery['by'], rows: readonly ItemAnalyticsRow[], sheetId: string, notes: NotesPage = {}) {
   const base = { by, instances: rows.length };
   if (by === 'criteria') return { ...base, criteria: buildCriteriaAndGroups(rows, sheetId).criteria };
   if (by === 'groups') return { ...base, groups: buildCriteriaAndGroups(rows, sheetId).groups };
   if (by === 'feedback') return { ...base, feedback: buildFeedback(rows) };
-  return { ...base, ...buildNotes(rows, sheetId, page, itemId, pageSize) };
+  return { ...base, ...buildNotes(rows, sheetId, notes) };
 }
 
 const MAX_ROWS = 5000;
@@ -194,7 +233,8 @@ export class ChecklistItemAnalytics {
   constructor(private readonly prisma: PrismaService, private readonly access: ChecklistSheetAnalytics) {}
 
   /** `allNotes` (PR 463, the export) returns the whole notes list in one page instead of 20. */
-  async items(organizationId: string, actor: FolderActor, userScope: Prisma.UserWhereInput, checklistId: string, query: ChecklistItemAnalyticsQuery, options: { allNotes?: boolean } = {}) {
+  async items(organizationId: string, actor: FolderActor, userScope: Prisma.UserWhereInput, sheetCut: { checklistId: string; allNotes?: boolean }, query: ChecklistItemAnalyticsQuery) {
+    const { checklistId } = sheetCut;
     const accessible = await this.access.accessible(organizationId, actor);
     // A sheet the viewer may not open is indistinguishable from one that does not exist.
     if (!accessible.some((sheet) => sheet.id === checklistId)) throw new NotFoundException('Checklist not found');
@@ -233,6 +273,7 @@ export class ChecklistItemAnalytics {
     ];
     // Newest first, so the latest frozen text of a criterion wins.
     rows.sort((a, b) => (b.finishedAt?.getTime() ?? 0) - (a.finishedAt?.getTime() ?? 0));
-    return { ...buildItemAnalytics(query.by, rows, checklistId, options.allNotes ? 1 : query.page, query.itemId, options.allNotes ? 1_000_000 : NOTES_PAGE_SIZE), period: { from: query.from, to: query.to }, truncated: sessions.length >= MAX_ROWS || selfDone.length >= MAX_ROWS };
+    const notes = { page: sheetCut.allNotes ? 1 : query.page, itemId: query.itemId, pageSize: sheetCut.allNotes ? 1_000_000 : NOTES_PAGE_SIZE };
+    return { ...buildItemAnalytics(query.by, rows, checklistId, notes), period: { from: query.from, to: query.to }, truncated: sessions.length >= MAX_ROWS || selfDone.length >= MAX_ROWS };
   }
 }

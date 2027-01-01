@@ -125,7 +125,7 @@ export class ChecklistsService {
   }
   /** PR 460: one sheet by criteria, groups, feedback fields or notes (404 for a sheet the viewer may not open). */
   getItemAnalytics(organizationId: string, actor: { id: string; roles: readonly string[] }, userScope: Prisma.UserWhereInput, checklistId: string, query: ChecklistItemAnalyticsQuery) {
-    return this.parts.itemAnalytics.items(organizationId, actor, userScope, checklistId, query);
+    return this.parts.itemAnalytics.items(organizationId, actor, userScope, { checklistId }, query);
   }
   /** PR 463: the current view of the Analytics tab as CSV/XLSX rows. */
   exportAnalytics(organizationId: string, actor: { id: string; roles: readonly string[]; locale?: string | null }, userScope: Prisma.UserWhereInput, query: ChecklistAnalyticsExportQuery) {

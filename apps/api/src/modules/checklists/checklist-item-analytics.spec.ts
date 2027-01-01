@@ -124,13 +124,13 @@ describe('buildItemAnalytics: notes (PR 460)', () => {
       sessionId: `s${index}`, finishedAt: new Date(Date.UTC(2026, 10, 1 + (index % 28), 9)),
       results: [result('i1', { comment: index % 5 === 0 ? null : `Заметка ${index}` }), result('i2', { reviewComment: index === 3 ? 'Проверено' : null })],
     }));
-    const first = buildItemAnalytics('notes', rows, SHEET, 1) as { criteria: Array<Rec>; notes: { total: number; items: Array<Rec>; pageSize: number } };
+    const first = buildItemAnalytics('notes', rows, SHEET, { page: 1 }) as { criteria: Array<Rec>; notes: { total: number; items: Array<Rec>; pageSize: number } };
     expect(first.notes.total).toBe(20 + 1);
     expect(first.notes.items).toHaveLength(20);
     expect(first.notes.items[0].at! >= first.notes.items[19].at!).toBe(true);
     expect(first.notes.items[0]).toMatchObject({ employee: 'Иванов Иван', observer: 'Петров Пётр' });
     expect(first.criteria.find((entry) => entry.id === 'i1')).toMatchObject({ answered: 25, withNote: 20, noteShare: 80 });
-    const second = buildItemAnalytics('notes', rows, SHEET, 2) as typeof first;
+    const second = buildItemAnalytics('notes', rows, SHEET, { page: 2 }) as typeof first;
     expect(second.notes.items).toHaveLength(1);
   });
   it('lists the notes of one criterion only when itemId is given (PR 462), the counts stay whole', () => {
@@ -138,7 +138,7 @@ describe('buildItemAnalytics: notes (PR 460)', () => {
       sessionId: `s${index}`, finishedAt: new Date(Date.UTC(2026, 10, 1 + index, 9)),
       results: [result('i1', { comment: `Заметка ${index}` }), result('i2', { reviewComment: index === 3 ? 'Проверено' : null })],
     }));
-    const out = buildItemAnalytics('notes', rows, SHEET, 1, 'i2') as { criteria: Array<Rec>; notes: { total: number; items: Array<Rec> } };
+    const out = buildItemAnalytics('notes', rows, SHEET, { page: 1, itemId: 'i2' }) as { criteria: Array<Rec>; notes: { total: number; items: Array<Rec> } };
     expect(out.notes.total).toBe(1);
     expect(out.notes.items).toHaveLength(1);
     expect(out.notes.items[0]).toMatchObject({ itemId: 'i2', reviewComment: 'Проверено' });
@@ -188,7 +188,7 @@ describe('ChecklistItemAnalytics (PR 460)', () => {
 
   it('answers 404 for a sheet in a closed foreign folder and reads nothing for it', async () => {
     const { service, sessionFind, instanceFind } = harness({ id: 'me', roles: ['instructor'] });
-    await expect(service.items('org', { id: 'me', roles: ['instructor'] }, {}, OTHER, query)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.items('org', { id: 'me', roles: ['instructor'] }, {}, { checklistId: OTHER }, query)).rejects.toBeInstanceOf(NotFoundException);
     expect(instanceFind).not.toHaveBeenCalled();
     // Only the observer lookup of the access rule ran.
     expect(sessionFind).toHaveBeenCalledTimes(1);
@@ -196,7 +196,7 @@ describe('ChecklistItemAnalytics (PR 460)', () => {
 
   it('lets an administrator open any sheet and applies the employee scope and observer filter to the sessions read', async () => {
     const { service, sessionFind, instanceFind } = harness({ id: 'admin', roles: ['admin'] });
-    const out = await service.items('org', { id: 'admin', roles: ['admin'] }, { organizationId: 'org' }, OTHER, { ...query, observerId: SHEET });
+    const out = await service.items('org', { id: 'admin', roles: ['admin'] }, { organizationId: 'org' }, { checklistId: OTHER }, { ...query, observerId: SHEET });
     expect(out).toMatchObject({ by: 'criteria', instances: 0, truncated: false });
     const call = JSON.stringify(sessionFind.mock.calls[0]);
     expect(call).toContain('"organizationId":"org"');
@@ -207,7 +207,7 @@ describe('ChecklistItemAnalytics (PR 460)', () => {
 
   it('keeps a manager inside their own team by passing the viewer scope to every read', async () => {
     const { service, sessionFind, instanceFind } = harness({ id: 'me', roles: ['manager'] });
-    await service.items('org', { id: 'me', roles: ['manager'] }, { id: { in: ['team-member'] } }, SHEET, query);
+    await service.items('org', { id: 'me', roles: ['manager'] }, { id: { in: ['team-member'] } }, { checklistId: SHEET }, query);
     expect(JSON.stringify(sessionFind.mock.calls[1])).toContain('team-member');
     expect(JSON.stringify(instanceFind.mock.calls[0])).toContain('team-member');
   });

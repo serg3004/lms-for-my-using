@@ -122,7 +122,7 @@ describe('ChecklistAnalyticsExport (PR 463)', () => {
   it('asks for the whole notes list, not one page', async () => {
     const { exporter, items } = harness();
     await exporter.export('org', actor, {}, q({ view: 'notes', checklistId: sheet, itemId: 'c1' }));
-    expect(items.items).toHaveBeenCalledWith('org', actor, {}, sheet, expect.objectContaining({ by: 'notes', itemId: 'c1' }), { allNotes: true });
+    expect(items.items).toHaveBeenCalledWith('org', actor, {}, { checklistId: sheet, allNotes: true }, expect.objectContaining({ by: 'notes', itemId: 'c1' }));
   });
   it('refuses an export over the row limit', async () => {
     const { exporter, sheets } = harness();

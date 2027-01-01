@@ -243,7 +243,7 @@ export class ChecklistAnalyticsExport {
       rowCount = overview.sheets.length;
     } else {
       const sheetId = query.checklistId!;
-      const cut = (by: 'criteria' | 'groups' | 'feedback' | 'notes') => this.items.items(organizationId, actor, userScope, sheetId, { ...filters, fieldFilters: query.fieldFilters, by, page: 1, itemId: query.itemId }, { allNotes: true }) as Promise<CutResult>;
+      const cut = (by: 'criteria' | 'groups' | 'feedback' | 'notes') => this.items.items(organizationId, actor, userScope, { checklistId: sheetId, allNotes: true }, { ...filters, fieldFilters: query.fieldFilters, by, page: 1, itemId: query.itemId }) as Promise<CutResult>;
       if (query.view === 'criteria' || query.view === 'groups') {
         const [main, groups] = await Promise.all([cut(query.view), query.view === 'criteria' ? cut('groups') : Promise.resolve(null)]);
         const source = (query.view === 'criteria' ? main.criteria : main.groups) as ItemRow[];
