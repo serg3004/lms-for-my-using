@@ -59,6 +59,10 @@
 
 Инструктор дополнительно ограничен своими курсами. Полная таблица: [`API_RBAC_MATRIX.md`](../API_RBAC_MATRIX.md) и [`generated/RBAC.md`](../../generated/RBAC.md).
 
+## Чтение учеником
+
+Ученик (и сотрудник в портале пользователя) не открывает и по прямому адресу: черновики курса и урока, курс «Только выбранным» без него, файлы только таких мест и файлы закрытой папки, нигде не прикреплённые. Ответ на любой отказ один: `404`, `details[0].code = content_unavailable`. Таблица: [`ADR_CONTENT_ACCESS.md`](../../architecture/adr/ADR_CONTENT_ACCESS.md).
+
 ## Связанное
 
 - Хранение файлов и загрузка: [`STORAGE_UPLOAD_STATUS.md`](../STORAGE_UPLOAD_STATUS.md).

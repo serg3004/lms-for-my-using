@@ -916,6 +916,7 @@ are unchanged.
 ## Offline longread chapters (PR 602)
 
 - `GET /lessons/:id/longread/files/:fileId/offline-content` streams media from a course chapter. `GET /longreads/:id/files/:fileId/offline-content` handles standalone reading. Both accept `version`, `chapter` and optional `language`. The file must have passed scanning and be referenced by the visible chapter content or reader settings of the pinned version. Responses carry `Cache-Control: private, no-store`.
+- `POST /longreads/offline-check` with `{ "places": ["<lessonId>" | "longread:<longreadId>"] }` (1 to 200) answers `{ "unavailable": [...] }`: the saved places the person may no longer read, by the same decisions as reading them online. Nothing is written. The client removes those copies; a failed request removes nothing (stage 28.19).
 - Both reader `PUT …/position` routes accept optional `scrollFraction` from 0 to 1. Offline replay supplies `offline.userId` and `offline.occurredAt` in Unix milliseconds. The server matches the user to the session and compares position timestamps under the progress row lock. Ordinary reads retain the language used for analytics, and an older offline position preserves the current position and language.
 - Replay with `offline.complete: true` uses the existing chapter completion rules. A repeated completion preserves its first completion time. Progress resets invalidate older offline events. The replay cannot submit exercises or pass a Continue gate.
 
