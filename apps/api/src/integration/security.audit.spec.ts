@@ -24,6 +24,9 @@ import { RedisHealthService } from '../modules/health/redis-health.service.js';
 import { UploadService } from '../modules/upload/upload.service.js';
 import { BACKGROUND_JOB_BACKEND } from '../modules/background-jobs/public.js';
 import { AuthController } from '../modules/auth/auth.controller.js';
+import { AuthCardsController } from '../modules/auth/auth-cards.controller.js';
+import { AuthRecoveryController } from '../modules/auth/auth-recovery.controller.js';
+import { AuthSecondFactorController } from '../modules/auth/auth-second-factor.controller.js';
 import { AuthService } from '../modules/auth/auth.service.js';
 import { MaterialMalwareScanController } from '../modules/course-materials/material-malware-scan.controller.js';
 import { MaterialMalwareScanService } from '../modules/course-materials/material-malware-scan.service.js';
@@ -125,6 +128,9 @@ describe('Security audit', () => {
         HealthController,
         ProtectedAuditController,
         AuthController,
+        AuthSecondFactorController,
+        AuthCardsController,
+        AuthRecoveryController,
         PublicOrganizationAuditController,
         MaterialMalwareScanController,
       ],

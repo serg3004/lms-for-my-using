@@ -12,7 +12,7 @@ export function viewerOf(actor: TeamScopeActor): FieldViewer {
 
 export type ImportUserData = Omit<CreateUserInput, 'organizationId' | 'password' | 'locale' | 'timezone'> & { password?: string | undefined; locale?: string | undefined; timezone?: string | undefined };
 
-export type ImportRowStatus = 'created' | 'valid' | 'skipped';
+type ImportRowStatus = 'created' | 'valid' | 'skipped';
 
 export type ImportRowReport = {
   index: number;

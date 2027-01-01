@@ -1,7 +1,10 @@
 import { Module } from '@nestjs/common';
 import { APP_INTERCEPTOR, Reflector } from '@nestjs/core';
 
+import { AuthCardsController } from './auth-cards.controller.js';
 import { AuthController } from './auth.controller.js';
+import { AuthRecoveryController } from './auth-recovery.controller.js';
+import { AuthSecondFactorController } from './auth-second-factor.controller.js';
 import { ConfirmationController } from './confirmation.controller.js';
 import { ConfirmationService } from './confirmation.service.js';
 import { GoogleLoginController } from './google-login.controller.js';
@@ -17,7 +20,7 @@ import { PasswordResetDelivery } from './password-reset.js';
 import { KioskFinishInterceptor } from './kiosk-finish.interceptor.js';
 
 @Module({
-  controllers: [AuthController, ConfirmationController, GoogleLoginController, GoogleSettingsController],
+  controllers: [AuthController, AuthSecondFactorController, AuthCardsController, AuthRecoveryController, ConfirmationController, GoogleLoginController, GoogleSettingsController],
   providers: [{ provide: APP_INTERCEPTOR, useClass: KioskFinishInterceptor }, AuthGuard, AuthService, AuthSessionStore, ConfirmationService, GoogleSignInService, OrganizationScopeGuard, PasswordResetDelivery, Reflector, RolesGuard, EffectivePermissionsLookup],
   exports: [AuthGuard, AuthService, AuthSessionStore, OrganizationScopeGuard, RolesGuard, EffectivePermissionsLookup],
 })

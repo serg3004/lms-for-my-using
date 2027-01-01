@@ -38,7 +38,7 @@ import { ChecklistAssignment } from './checklist-assignment.js';
 import { ChecklistFree } from './checklist-free.js';
 import { ChecklistManagerAnalytics } from './checklist-manager-analytics.js';
 
-export { MAX_PINNED_CHECKLISTS, PINNED_LIMIT_MESSAGE, ACTIVE_ASSIGNMENT_CONFLICT_MESSAGE, assertFeedbackSettingsConsistent, type ManagerAnalyticsEmployeeRow, type ManagerAnalyticsManagerRow, type ManagerAnalyticsDepartmentRow } from './checklist-selects.js';
+export { MAX_PINNED_CHECKLISTS, PINNED_LIMIT_MESSAGE, ACTIVE_ASSIGNMENT_CONFLICT_MESSAGE, assertFeedbackSettingsConsistent, type ManagerAnalyticsEmployeeRow } from './checklist-selects.js';
 
 @Injectable()
 export class ChecklistsService {

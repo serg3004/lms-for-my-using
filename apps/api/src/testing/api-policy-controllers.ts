@@ -13,6 +13,9 @@ import { AssignmentsController } from '../modules/assignments/assignments.contro
 import { AuditLogController } from '../modules/audit-log/audit-log.controller.js';
 import { ChangelogController } from '../modules/changelog/changelog.controller.js';
 import { AuthController } from '../modules/auth/auth.controller.js';
+import { AuthCardsController } from '../modules/auth/auth-cards.controller.js';
+import { AuthRecoveryController } from '../modules/auth/auth-recovery.controller.js';
+import { AuthSecondFactorController } from '../modules/auth/auth-second-factor.controller.js';
 import { ConfirmationController } from '../modules/auth/confirmation.controller.js';
 import { GoogleLoginController } from '../modules/auth/google-login.controller.js';
 import { GoogleSettingsController } from '../modules/auth/google-settings.controller.js';
@@ -117,6 +120,9 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'audit-log/audit-log.controller.ts', Controller: AuditLogController },
   { file: 'changelog/changelog.controller.ts', Controller: ChangelogController },
   { file: 'auth/auth.controller.ts', Controller: AuthController },
+  { file: 'auth/auth-cards.controller.ts', Controller: AuthCardsController },
+  { file: 'auth/auth-recovery.controller.ts', Controller: AuthRecoveryController },
+  { file: 'auth/auth-second-factor.controller.ts', Controller: AuthSecondFactorController },
   { file: 'auth/confirmation.controller.ts', Controller: ConfirmationController },
   { file: 'auth/google-login.controller.ts', Controller: GoogleLoginController },
   { file: 'auth/google-settings.controller.ts', Controller: GoogleSettingsController },

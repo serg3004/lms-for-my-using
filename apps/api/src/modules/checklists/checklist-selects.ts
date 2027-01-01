@@ -66,7 +66,7 @@ export type ManagerAnalyticsDepartmentRow = {
   noCompletionCount: number;
 };
 
-export const checklistSelect = {
+const checklistSelect = {
   id: true,
   organizationId: true,
   title: true,
@@ -170,7 +170,7 @@ export const instanceSelect = {
   updatedAt: true,
 } as const;
 
-export const instanceWithResultsSelect = {
+const instanceWithResultsSelect = {
   ...instanceSelect,
   checklist: { select: checklistWithItemsSelect },
   ...SIGNATURE_SELECT,

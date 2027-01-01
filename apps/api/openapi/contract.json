@@ -4294,7 +4294,7 @@
   },
   "/api/v1/auth/activate": {
    "post": {
-    "operationId": "AuthController_activateByIdentity",
+    "operationId": "AuthRecoveryController_activateByIdentity",
     "parameters": [],
     "responses": {
      "201": {
@@ -4321,7 +4321,7 @@
   },
   "/api/v1/auth/activate/qr": {
    "post": {
-    "operationId": "AuthController_inspectActivationQr",
+    "operationId": "AuthRecoveryController_inspectActivationQr",
     "parameters": [],
     "responses": {
      "201": {
@@ -4348,7 +4348,7 @@
   },
   "/api/v1/auth/badge/login": {
    "post": {
-    "operationId": "AuthController_badgeLogin",
+    "operationId": "AuthCardsController_badgeLogin",
     "parameters": [],
     "responses": {
      "201": {
@@ -4375,7 +4375,7 @@
   },
   "/api/v1/auth/change-password": {
    "post": {
-    "operationId": "AuthController_changePassword",
+    "operationId": "AuthRecoveryController_changePassword",
     "parameters": [],
     "responses": {
      "201": {
@@ -4580,7 +4580,7 @@
   },
   "/api/v1/auth/invitation/accept": {
    "post": {
-    "operationId": "AuthController_acceptInvitation",
+    "operationId": "AuthRecoveryController_acceptInvitation",
     "parameters": [],
     "responses": {
      "201": {
@@ -4669,7 +4669,7 @@
   },
   "/api/v1/auth/login/2fa/confirm": {
    "post": {
-    "operationId": "AuthController_twoFactorSetupFinish",
+    "operationId": "AuthSecondFactorController_twoFactorSetupFinish",
     "parameters": [],
     "responses": {
      "201": {
@@ -4700,7 +4700,7 @@
   },
   "/api/v1/auth/login/2fa/setup": {
    "post": {
-    "operationId": "AuthController_twoFactorSetupStart",
+    "operationId": "AuthSecondFactorController_twoFactorSetupStart",
     "parameters": [],
     "responses": {
      "201": {
@@ -4824,7 +4824,7 @@
   },
   "/api/v1/auth/me/badge": {
    "get": {
-    "operationId": "AuthController_ownBadge",
+    "operationId": "AuthCardsController_ownBadge",
     "parameters": [],
     "responses": {
      "200": {
@@ -4855,7 +4855,7 @@
   },
   "/api/v1/auth/me/badge/lost": {
    "post": {
-    "operationId": "AuthController_reportBadgeLost",
+    "operationId": "AuthCardsController_reportBadgeLost",
     "parameters": [],
     "responses": {
      "201": {
@@ -4886,7 +4886,7 @@
   },
   "/api/v1/auth/me/badge/pin": {
    "put": {
-    "operationId": "AuthController_changeBadgePin",
+    "operationId": "AuthCardsController_changeBadgePin",
     "parameters": [],
     "responses": {
      "200": {
@@ -5139,7 +5139,7 @@
   },
   "/api/v1/auth/me/two-factor": {
    "get": {
-    "operationId": "AuthController_twoFactorStatus",
+    "operationId": "AuthSecondFactorController_twoFactorStatus",
     "parameters": [],
     "responses": {
      "200": {
@@ -5170,7 +5170,7 @@
   },
   "/api/v1/auth/me/two-factor/confirm": {
    "post": {
-    "operationId": "AuthController_twoFactorEnrollFinish",
+    "operationId": "AuthSecondFactorController_twoFactorEnrollFinish",
     "parameters": [],
     "responses": {
      "201": {
@@ -5201,7 +5201,7 @@
   },
   "/api/v1/auth/me/two-factor/disable": {
    "post": {
-    "operationId": "AuthController_twoFactorDisable",
+    "operationId": "AuthSecondFactorController_twoFactorDisable",
     "parameters": [],
     "responses": {
      "201": {
@@ -5232,7 +5232,7 @@
   },
   "/api/v1/auth/me/two-factor/recovery-codes": {
    "post": {
-    "operationId": "AuthController_twoFactorNewRecoveryCodes",
+    "operationId": "AuthSecondFactorController_twoFactorNewRecoveryCodes",
     "parameters": [],
     "responses": {
      "201": {
@@ -5263,7 +5263,7 @@
   },
   "/api/v1/auth/me/two-factor/setup": {
    "post": {
-    "operationId": "AuthController_twoFactorEnrollStart",
+    "operationId": "AuthSecondFactorController_twoFactorEnrollStart",
     "parameters": [],
     "responses": {
      "201": {
@@ -5294,7 +5294,7 @@
   },
   "/api/v1/auth/password-expiry": {
    "get": {
-    "operationId": "AuthController_passwordExpiry",
+    "operationId": "AuthRecoveryController_passwordExpiry",
     "parameters": [],
     "responses": {
      "200": {
@@ -5325,7 +5325,7 @@
   },
   "/api/v1/auth/password-reset/confirm": {
    "post": {
-    "operationId": "AuthController_confirmPasswordReset[0]",
+    "operationId": "AuthRecoveryController_confirmPasswordReset[0]",
     "parameters": [],
     "responses": {
      "201": {
@@ -5352,7 +5352,7 @@
   },
   "/api/v1/auth/password-reset/request": {
    "post": {
-    "operationId": "AuthController_requestPasswordReset[0]",
+    "operationId": "AuthRecoveryController_requestPasswordReset[0]",
     "parameters": [],
     "responses": {
      "201": {
@@ -5379,7 +5379,7 @@
   },
   "/api/v1/auth/qr/approve": {
    "post": {
-    "operationId": "AuthController_qrApprove",
+    "operationId": "AuthCardsController_qrApprove",
     "parameters": [],
     "responses": {
      "201": {
@@ -5410,7 +5410,7 @@
   },
   "/api/v1/auth/qr/deny": {
    "post": {
-    "operationId": "AuthController_qrDeny",
+    "operationId": "AuthCardsController_qrDeny",
     "parameters": [],
     "responses": {
      "201": {
@@ -5441,7 +5441,7 @@
   },
   "/api/v1/auth/qr/inspect": {
    "post": {
-    "operationId": "AuthController_qrInspect",
+    "operationId": "AuthCardsController_qrInspect",
     "parameters": [],
     "responses": {
      "201": {
@@ -5472,7 +5472,7 @@
   },
   "/api/v1/auth/qr/start": {
    "post": {
-    "operationId": "AuthController_qrStart",
+    "operationId": "AuthCardsController_qrStart",
     "parameters": [],
     "responses": {
      "201": {
@@ -5499,7 +5499,7 @@
   },
   "/api/v1/auth/qr/status": {
    "post": {
-    "operationId": "AuthController_qrStatus",
+    "operationId": "AuthCardsController_qrStatus",
     "parameters": [],
     "responses": {
      "201": {
@@ -5553,7 +5553,7 @@
   },
   "/api/v1/auth/reset-password": {
    "post": {
-    "operationId": "AuthController_confirmPasswordReset[1]",
+    "operationId": "AuthRecoveryController_confirmPasswordReset[1]",
     "parameters": [],
     "responses": {
      "201": {
@@ -5580,7 +5580,7 @@
   },
   "/api/v1/auth/reset-password-request": {
    "post": {
-    "operationId": "AuthController_requestPasswordReset[1]",
+    "operationId": "AuthRecoveryController_requestPasswordReset[1]",
     "parameters": [],
     "responses": {
      "201": {
