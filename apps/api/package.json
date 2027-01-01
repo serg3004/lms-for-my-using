@@ -10,7 +10,7 @@
     "start:prod": "node dist/main.js",
     "build": "pnpm --filter @lms/shared build && nest build",
     "lint": "eslint \"src/**/*.ts\" && pnpm architecture:check && pnpm contract:check",
-    "contract:check": "node --test ../../scripts/api-contract-breaking.test.mjs && node ../../scripts/api-contract-breaking.mjs",
+    "contract:check": "node --test ../../scripts/api-contract-breaking.test.mjs && node ../../scripts/api-contract-breaking.mjs && node ../../scripts/api-types.mjs --check",
     "architecture:check": "node scripts/check-module-boundaries.mjs",
     "typecheck": "tsc --noEmit",
     "test": "NODE_OPTIONS=--experimental-vm-modules jest --passWithNoTests",

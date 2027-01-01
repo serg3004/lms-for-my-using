@@ -50,6 +50,13 @@ function apiTag(path: string, tags: unknown): string {
   return path.replace(/^\/api\/v1\/?/, '').split('/')[0] || 'root';
 }
 
+async function writeOutputs(directory: string, files: Record<string, string>, contract: string): Promise<void> {
+  for (const [name, content] of Object.entries(files)) {
+    await writeFile(resolve(directory, name), content, 'utf8');
+  }
+  await writeFile(resolve(process.cwd(), 'apps/api/openapi/contract.json'), contract, 'utf8');
+}
+
 async function generate(): Promise<void> {
   process.env['NODE_ENV'] ??= 'test';
   process.env['JWT_SECRET'] ??= 'docs-generation-jwt-secret-at-least-32-chars';
@@ -209,10 +216,7 @@ ${markdownTable(
     'ENTITIES.md': entitiesIndex,
   };
 
-  for (const [name, content] of Object.entries(files)) {
-    await writeFile(resolve(outputDirectory, name), content, 'utf8');
-  }
-  await writeFile(resolve(process.cwd(), 'apps/api/openapi/contract.json'), serializeContract(document), 'utf8');
+  await writeOutputs(outputDirectory, files, serializeContract(document));
 }
 
 await generate();

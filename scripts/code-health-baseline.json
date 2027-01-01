@@ -112,7 +112,7 @@
     "apps/api/src/modules/users/profile.service.ts": {"complexity":17},
     "apps/api/src/modules/users/users.controller.ts": {"lines":309},
     "apps/api/src/modules/users/users.service.ts": {"lines":1180,"fnLines":192,"complexity":49,"params":6},
-    "apps/api/src/scripts/generate-docs.ts": {"fnLines":162},
+    "apps/api/src/scripts/generate-docs.ts": {"fnLines":161},
     "apps/api/src/scripts/perf-org-structure-bench.ts": {"lines":545,"fnLines":168},
     "apps/api/src/scripts/smoke-test.ts": {"lines":357,"fnLines":242,"complexity":18},
     "apps/e2e/fixtures/assessment-typed-compat.ts": {"complexity":17},

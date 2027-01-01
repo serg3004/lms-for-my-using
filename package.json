@@ -38,7 +38,8 @@
     "compose:resources:test": "bash scripts/docker-compose-resources.test.sh",
     "release:gate": "node scripts/verify-release-gate.mjs",
     "release:gate:test": "node --test scripts/verify-release-gate.test.mjs",
-    "docs:generate": "pnpm --filter @lms/shared build && pnpm --filter @lms/api build && node apps/api/dist/scripts/generate-docs.js",
+    "contract:types": "node scripts/api-types.mjs",
+    "docs:generate": "pnpm --filter @lms/shared build && pnpm --filter @lms/api build && node apps/api/dist/scripts/generate-docs.js && node scripts/api-types.mjs",
     "docs:generate:check:test": "node --test scripts/check-generated-docs.test.mjs",
     "docs:generate:check": "pnpm docs:generate:check:test && node scripts/check-generated-docs.mjs",
     "docs:prototype:test": "node --test scripts/prototype-governance.test.mjs",
@@ -54,6 +55,7 @@
     "@playwright/test": "1.66.1",
     "globals": "^17.15.1",
     "knip": "6.58.0",
+    "openapi-typescript": "7.13.0",
     "turbo": "^2.11.17",
     "typescript-eslint": "^8.77.0"
   },

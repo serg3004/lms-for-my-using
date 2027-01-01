@@ -1,33 +1,26 @@
 import { apiRequest } from '../apiClient.js';
 
-import type { PaginatedResponse } from './types.js';
+import type { operations } from './generated/contract.js';
 
-export type PositionStatus = 'active' | 'archived';
+// The shapes come from the server's contract (plan 28.19), so a field renamed there fails the type check here.
+type Operation<Name extends keyof operations> = operations[Name];
+type Body<Name extends 'PositionsController_createPosition' | 'PositionsController_updatePosition'> = NonNullable<Operation<Name>['requestBody']>['content']['application/json'];
 
-export type Position = {
-  id: string;
-  organizationId: string;
-  code: string;
-  title: string;
-  description: string | null;
-  status: PositionStatus;
-  archivedAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-};
+export type Position = Operation<'PositionsController_getPosition'>['responses'][200]['content']['application/json'];
+export type PositionPage = Operation<'PositionsController_listPositions'>['responses'][200]['content']['application/json'];
+export type PositionQuery = NonNullable<Operation<'PositionsController_listPositions'>['parameters']['query']>;
+export type CreatePositionPayload = Body<'PositionsController_createPosition'>;
+export type UpdatePositionPayload = Body<'PositionsController_updatePosition'>;
 
-export type CreatePositionPayload = { organizationId: string; code: string; title: string; description?: string };
-export type UpdatePositionPayload = Partial<{ code: string; title: string; description: string | null }>;
-
-function listQuery(params: { page?: number; pageSize?: number; search?: string; status?: PositionStatus }) {
+function listQuery(params: PositionQuery) {
   const qs = new URLSearchParams(
     Object.entries(params).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => [k, String(v)]),
   ).toString();
   return qs ? `?${qs}` : '';
 }
 
-export function listPositions(params: { page?: number; pageSize?: number; search?: string; status?: PositionStatus } = {}) {
-  return apiRequest<PaginatedResponse<Position>>(`/positions${listQuery(params)}`);
+export function listPositions(params: PositionQuery = {}) {
+  return apiRequest<PositionPage>(`/positions${listQuery(params)}`);
 }
 
 export function getPosition(id: string) {

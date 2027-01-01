@@ -32,6 +32,7 @@ module.exports = {
   roots: ['<rootDir>/src'],
   testPathIgnorePatterns: [
     '/src/integration/organization-isolation-sweep\\.database\\.spec\\.ts$',
+    '/src/integration/positions-contract\\.database\\.spec\\.ts$',
     '/src/integration/user-data\\.database\\.spec\\.ts$',
     '/src/integration/tenant-guard\\.database\\.spec\\.ts$',
     '/src/integration/notice-channels\\.database\\.spec\\.ts$',

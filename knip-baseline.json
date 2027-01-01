@@ -276,7 +276,6 @@
       ["exports", "apps/api/src/modules/position-courses/position-courses.schemas.ts", "positionCourseStatusSchema"],
       ["types", "apps/api/src/modules/positions/legacy-position-migration.service.ts", "LegacyPositionInventoryEntry"],
       ["types", "apps/api/src/modules/positions/legacy-position-migration.service.ts", "LegacyPositionOutcomeStatus"],
-      ["exports", "apps/api/src/modules/positions/positions.schemas.ts", "positionStatusSchema"],
       ["exports", "apps/api/src/modules/progress/progress.schemas.ts", "progressStatusSchema"],
       ["types", "apps/api/src/modules/progress/progress.schemas.ts", "ProgressSummaryQuery"],
       ["exports", "apps/api/src/modules/reporting-lines/public.ts", "ReportingLinesService"],
