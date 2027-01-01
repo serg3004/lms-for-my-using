@@ -1,9 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { apiDownloadRequest, apiRequest } from '../../shared/apiClient.js';
+import { ApiClientError, apiDownloadRequest, apiRequest } from '../../shared/apiClient.js';
+import { formatDate } from '../../shared/formatDate.js';
 
-type JobStatus = { state: 'pending' | 'failed' | 'completed'; downloadUrl?: string };
+type JobStatus = { state: 'pending' | 'failed' | 'completed'; downloadUrl?: string; expiresAt?: string };
+type Failure = 'error' | 'tooLarge' | 'gone';
+
+/** 413: too many attempts for one file; 404: the prepared file has expired or the rights have changed. */
+function failureOf(error: unknown): Failure {
+  const status = error instanceof ApiClientError ? error.status : undefined;
+  return status === 413 ? 'tooLarge' : status === 404 ? 'gone' : 'error';
+}
 
 function saveFile(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -14,13 +22,23 @@ function saveFile(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1_000);
 }
 
+/** The prepared file and the moment after which it is no longer handed out. */
+function ReadyFile({ file, disabled, onDownload }: { file: { url: string; until?: string }; disabled: boolean; onDownload: () => void }) {
+  const { t } = useTranslation();
+  const time = file.until ? `${formatDate(file.until, undefined, { dateStyle: 'short' })} ${formatDate(file.until, undefined, { timeStyle: 'short' })}` : null;
+  return <>
+    <button type="button" className="ds-button ds-button--text" disabled={disabled} onClick={onDownload}>{t('assessmentExport.ready')}</button>
+    {time && <small>{t('assessmentExport.keptUntil', { time })}</small>}
+  </>;
+}
+
 export function AssessmentExportControls({ path, query, hasFolder }: { path: string; query: string; hasFolder: boolean }) {
   const { t, i18n } = useTranslation();
   const [view, setView] = useState('results');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<Failure>();
   const [job, setJob] = useState<string>();
-  const [ready, setReady] = useState<string>();
+  const [ready, setReady] = useState<{ url: string; until?: string }>();
 
   useEffect(() => {
     if (!job) return;
@@ -34,12 +52,12 @@ export function AssessmentExportControls({ path, query, hasFolder }: { path: str
           timer = setTimeout(() => void poll(), 2_000);
           return;
         }
-        setReady(result.downloadUrl);
-        setError(result.state === 'failed');
+        setReady(result.downloadUrl ? { url: result.downloadUrl, until: result.expiresAt } : undefined);
+        setError(result.state === 'failed' ? 'error' : undefined);
         setJob(undefined);
-      } catch {
+      } catch (reason) {
         if (!controller.signal.aborted) {
-          setError(true);
+          setError(failureOf(reason));
           setJob(undefined);
         }
       }
@@ -53,7 +71,7 @@ export function AssessmentExportControls({ path, query, hasFolder }: { path: str
 
   async function start(format: 'xlsx' | 'pdf') {
     setBusy(true);
-    setError(false);
+    setError(undefined);
     setReady(undefined);
     try {
       const language = (i18n.resolvedLanguage ?? 'en').split('-')[0]!;
@@ -70,8 +88,8 @@ export function AssessmentExportControls({ path, query, hasFolder }: { path: str
       } else {
         saveFile(file.blob, file.filename ?? `assessment.${format}`);
       }
-    } catch {
-      setError(true);
+    } catch (reason) {
+      setError(failureOf(reason) === 'tooLarge' ? 'tooLarge' : 'error');
     } finally {
       setBusy(false);
     }
@@ -79,12 +97,14 @@ export function AssessmentExportControls({ path, query, hasFolder }: { path: str
 
   async function download(url: string) {
     setBusy(true);
-    setError(false);
+    setError(undefined);
     try {
       const { blob, filename } = await apiDownloadRequest(url);
       saveFile(blob, filename ?? 'assessment');
-    } catch {
-      setError(true);
+    } catch (reason) {
+      const failure = failureOf(reason);
+      if (failure === 'gone') setReady(undefined);
+      setError(failure);
     } finally {
       setBusy(false);
     }
@@ -102,9 +122,7 @@ export function AssessmentExportControls({ path, query, hasFolder }: { path: str
       type="button" disabled={busy || Boolean(job)} onClick={() => void start(format)}
       aria-label={t('assessmentExport.download', { format: format.toUpperCase() })}>{format.toUpperCase()}</button>)}
     {(busy || job) && <span role="status">{t('assessmentExport.pending')}</span>}
-    {ready && <button type="button" className="ds-button ds-button--text" disabled={busy} onClick={() => void download(ready)}>
-      {t('assessmentExport.ready')}
-    </button>}
-    {error && <span role="alert">{t('assessmentExport.error')}</span>}
+    {ready && <ReadyFile disabled={busy} file={ready} onDownload={() => void download(ready.url)} />}
+    {error && <span role="alert">{t(`assessmentExport.${error}`)}</span>}
   </div>;
 }

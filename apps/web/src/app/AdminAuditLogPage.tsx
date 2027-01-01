@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 
+import { BackgroundJobsBlock } from '../features/background-jobs/BackgroundJobsBlock.js';
 import { formatDate } from '../shared/formatDate.js';
 import { auditActionKey } from '../i18n/auditActionKey.js';
 import { downloadCsvFile } from '../shared/downloadCsv.js';
@@ -84,7 +85,7 @@ export function AdminAuditLogPage() {
     { label: t('admin.auditLog.title', 'Audit log'), href: '/admin/audit-log', isCurrent: true },
   ];
 
-  const { state: loadState } = useAsyncData<AdminAuditLogData>(
+  const { state: loadState, refresh } = useAsyncData<AdminAuditLogData>(
     async () => {
       const [result, filterOptions] = await Promise.all([
         listAuditLog({ page, pageSize: 20, ...query() }),
@@ -116,7 +117,6 @@ export function AdminAuditLogPage() {
   }
 
   const { entries, total, pageSize, filterOptions } = loadState.data;
-
   const when = (value: string) => `${formatDate(value, undefined, { dateStyle: 'short' })} ${formatDate(value, undefined, { timeStyle: 'short' })}`;
 
   return (
@@ -182,6 +182,7 @@ export function AdminAuditLogPage() {
         ) : <p className="au-shown" role="status">{t('admin.auditLog.empty', 'No audit events match these filters.')}</p>}
 
         <Pagination nextLabel={t('people.users.next')} prevLabel={t('people.users.prev')} page={page} pageSize={pageSize} total={total} onPage={setPage} label={t('admin.auditLog.paginationLabel', 'Audit log pages')} />
+        <BackgroundJobsBlock onChange={() => void refresh()} />
       </div>
     </AdminPageLayout>
   );

@@ -2974,6 +2974,13 @@ model OutboxEvent {
   payload     Json
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
   publishedAt DateTime? @map("published_at") @db.Timestamptz
+  /// Stage 28.20: payload version the event was written with; the worker sets aside versions it cannot read.
+  version       Int       @default(1)
+  correlationId String?   @map("correlation_id")
+  /// Failed hand-overs to the queue; the event waits until `nextAttemptAt` and is set aside (`deadAt`) after the last one.
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime? @map("next_attempt_at") @db.Timestamptz
+  deadAt        DateTime? @map("dead_at") @db.Timestamptz
 
   @@index([publishedAt, createdAt])
   @@map("outbox_events")

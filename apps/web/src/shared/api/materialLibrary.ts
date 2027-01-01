@@ -5,7 +5,10 @@ export type MaterialType = (typeof MATERIAL_TYPES)[number];
 export type MaterialSummary = { total: number; archived: number; types: Record<MaterialType, number> };
 
 /** PR 582: a material of the library: it may belong to no course and be connected to several. */
-export type LibraryMaterial = {
+/** The check of the uploaded file; both are empty for a link and for a material without a file. */
+export type FileCheck = { scanStatus?: 'pending' | 'scanning' | 'available' | 'rejected' | null; scanReason?: string | null };
+
+export type LibraryMaterial = FileCheck & {
   id: string;
   title: string;
   kind: 'file' | 'link';

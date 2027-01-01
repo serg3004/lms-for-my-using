@@ -4294,7 +4294,7 @@
   },
   "/api/v1/auth/activate": {
    "post": {
-    "operationId": "AuthController_activateByIdentity",
+    "operationId": "AuthRecoveryController_activateByIdentity",
     "parameters": [],
     "responses": {
      "201": {
@@ -4321,7 +4321,7 @@
   },
   "/api/v1/auth/activate/qr": {
    "post": {
-    "operationId": "AuthController_inspectActivationQr",
+    "operationId": "AuthRecoveryController_inspectActivationQr",
     "parameters": [],
     "responses": {
      "201": {
@@ -4348,7 +4348,7 @@
   },
   "/api/v1/auth/badge/login": {
    "post": {
-    "operationId": "AuthController_badgeLogin",
+    "operationId": "AuthCardsController_badgeLogin",
     "parameters": [],
     "responses": {
      "201": {
@@ -4375,7 +4375,7 @@
   },
   "/api/v1/auth/change-password": {
    "post": {
-    "operationId": "AuthController_changePassword",
+    "operationId": "AuthRecoveryController_changePassword",
     "parameters": [],
     "responses": {
      "201": {
@@ -4580,7 +4580,7 @@
   },
   "/api/v1/auth/invitation/accept": {
    "post": {
-    "operationId": "AuthController_acceptInvitation",
+    "operationId": "AuthRecoveryController_acceptInvitation",
     "parameters": [],
     "responses": {
      "201": {
@@ -4669,7 +4669,7 @@
   },
   "/api/v1/auth/login/2fa/confirm": {
    "post": {
-    "operationId": "AuthController_twoFactorSetupFinish",
+    "operationId": "AuthSecondFactorController_twoFactorSetupFinish",
     "parameters": [],
     "responses": {
      "201": {
@@ -4700,7 +4700,7 @@
   },
   "/api/v1/auth/login/2fa/setup": {
    "post": {
-    "operationId": "AuthController_twoFactorSetupStart",
+    "operationId": "AuthSecondFactorController_twoFactorSetupStart",
     "parameters": [],
     "responses": {
      "201": {
@@ -4824,7 +4824,7 @@
   },
   "/api/v1/auth/me/badge": {
    "get": {
-    "operationId": "AuthController_ownBadge",
+    "operationId": "AuthCardsController_ownBadge",
     "parameters": [],
     "responses": {
      "200": {
@@ -4855,7 +4855,7 @@
   },
   "/api/v1/auth/me/badge/lost": {
    "post": {
-    "operationId": "AuthController_reportBadgeLost",
+    "operationId": "AuthCardsController_reportBadgeLost",
     "parameters": [],
     "responses": {
      "201": {
@@ -4886,7 +4886,7 @@
   },
   "/api/v1/auth/me/badge/pin": {
    "put": {
-    "operationId": "AuthController_changeBadgePin",
+    "operationId": "AuthCardsController_changeBadgePin",
     "parameters": [],
     "responses": {
      "200": {
@@ -5139,7 +5139,7 @@
   },
   "/api/v1/auth/me/two-factor": {
    "get": {
-    "operationId": "AuthController_twoFactorStatus",
+    "operationId": "AuthSecondFactorController_twoFactorStatus",
     "parameters": [],
     "responses": {
      "200": {
@@ -5170,7 +5170,7 @@
   },
   "/api/v1/auth/me/two-factor/confirm": {
    "post": {
-    "operationId": "AuthController_twoFactorEnrollFinish",
+    "operationId": "AuthSecondFactorController_twoFactorEnrollFinish",
     "parameters": [],
     "responses": {
      "201": {
@@ -5201,7 +5201,7 @@
   },
   "/api/v1/auth/me/two-factor/disable": {
    "post": {
-    "operationId": "AuthController_twoFactorDisable",
+    "operationId": "AuthSecondFactorController_twoFactorDisable",
     "parameters": [],
     "responses": {
      "201": {
@@ -5232,7 +5232,7 @@
   },
   "/api/v1/auth/me/two-factor/recovery-codes": {
    "post": {
-    "operationId": "AuthController_twoFactorNewRecoveryCodes",
+    "operationId": "AuthSecondFactorController_twoFactorNewRecoveryCodes",
     "parameters": [],
     "responses": {
      "201": {
@@ -5263,7 +5263,7 @@
   },
   "/api/v1/auth/me/two-factor/setup": {
    "post": {
-    "operationId": "AuthController_twoFactorEnrollStart",
+    "operationId": "AuthSecondFactorController_twoFactorEnrollStart",
     "parameters": [],
     "responses": {
      "201": {
@@ -5294,7 +5294,7 @@
   },
   "/api/v1/auth/password-expiry": {
    "get": {
-    "operationId": "AuthController_passwordExpiry",
+    "operationId": "AuthRecoveryController_passwordExpiry",
     "parameters": [],
     "responses": {
      "200": {
@@ -5325,7 +5325,7 @@
   },
   "/api/v1/auth/password-reset/confirm": {
    "post": {
-    "operationId": "AuthController_confirmPasswordReset[0]",
+    "operationId": "AuthRecoveryController_confirmPasswordReset[0]",
     "parameters": [],
     "responses": {
      "201": {
@@ -5352,7 +5352,7 @@
   },
   "/api/v1/auth/password-reset/request": {
    "post": {
-    "operationId": "AuthController_requestPasswordReset[0]",
+    "operationId": "AuthRecoveryController_requestPasswordReset[0]",
     "parameters": [],
     "responses": {
      "201": {
@@ -5379,7 +5379,7 @@
   },
   "/api/v1/auth/qr/approve": {
    "post": {
-    "operationId": "AuthController_qrApprove",
+    "operationId": "AuthCardsController_qrApprove",
     "parameters": [],
     "responses": {
      "201": {
@@ -5410,7 +5410,7 @@
   },
   "/api/v1/auth/qr/deny": {
    "post": {
-    "operationId": "AuthController_qrDeny",
+    "operationId": "AuthCardsController_qrDeny",
     "parameters": [],
     "responses": {
      "201": {
@@ -5441,7 +5441,7 @@
   },
   "/api/v1/auth/qr/inspect": {
    "post": {
-    "operationId": "AuthController_qrInspect",
+    "operationId": "AuthCardsController_qrInspect",
     "parameters": [],
     "responses": {
      "201": {
@@ -5472,7 +5472,7 @@
   },
   "/api/v1/auth/qr/start": {
    "post": {
-    "operationId": "AuthController_qrStart",
+    "operationId": "AuthCardsController_qrStart",
     "parameters": [],
     "responses": {
      "201": {
@@ -5499,7 +5499,7 @@
   },
   "/api/v1/auth/qr/status": {
    "post": {
-    "operationId": "AuthController_qrStatus",
+    "operationId": "AuthCardsController_qrStatus",
     "parameters": [],
     "responses": {
      "201": {
@@ -5553,7 +5553,7 @@
   },
   "/api/v1/auth/reset-password": {
    "post": {
-    "operationId": "AuthController_confirmPasswordReset[1]",
+    "operationId": "AuthRecoveryController_confirmPasswordReset[1]",
     "parameters": [],
     "responses": {
      "201": {
@@ -5580,7 +5580,7 @@
   },
   "/api/v1/auth/reset-password-request": {
    "post": {
-    "operationId": "AuthController_requestPasswordReset[1]",
+    "operationId": "AuthRecoveryController_requestPasswordReset[1]",
     "parameters": [],
     "responses": {
      "201": {
@@ -5695,6 +5695,161 @@
     ],
     "tags": [
      "Auth"
+    ]
+   }
+  },
+  "/api/v1/background-jobs": {
+   "get": {
+    "operationId": "JobMonitorController_overview",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     },
+     "400": {
+      "$ref": "#/components/responses/Error400"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error401"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error403"
+     },
+     "500": {
+      "$ref": "#/components/responses/Error500"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "tags": [
+     "JobMonitor"
+    ]
+   }
+  },
+  "/api/v1/background-jobs/storage": {
+   "get": {
+    "operationId": "StorageCheckController_report",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     },
+     "400": {
+      "$ref": "#/components/responses/Error400"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error401"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error403"
+     },
+     "500": {
+      "$ref": "#/components/responses/Error500"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "tags": [
+     "StorageCheck"
+    ]
+   }
+  },
+  "/api/v1/background-jobs/storage/cleanup": {
+   "post": {
+    "operationId": "StorageCheckController_cleanup",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": ""
+     },
+     "400": {
+      "$ref": "#/components/responses/Error400"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error401"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error403"
+     },
+     "500": {
+      "$ref": "#/components/responses/Error500"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "tags": [
+     "StorageCheck"
+    ]
+   }
+  },
+  "/api/v1/background-jobs/{source}/{id}": {
+   "delete": {
+    "operationId": "JobMonitorController_discard",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     },
+     "400": {
+      "$ref": "#/components/responses/Error400"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error401"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error403"
+     },
+     "500": {
+      "$ref": "#/components/responses/Error500"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "tags": [
+     "JobMonitor"
+    ]
+   }
+  },
+  "/api/v1/background-jobs/{source}/{id}/retry": {
+   "post": {
+    "operationId": "JobMonitorController_retry",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": ""
+     },
+     "400": {
+      "$ref": "#/components/responses/Error400"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error401"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error403"
+     },
+     "500": {
+      "$ref": "#/components/responses/Error500"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "tags": [
+     "JobMonitor"
     ]
    }
   },
@@ -6171,7 +6326,7 @@
   },
   "/api/v1/checklist-answer-sets": {
    "get": {
-    "operationId": "ChecklistsController_listAnswerSets",
+    "operationId": "ChecklistReferenceController_listAnswerSets",
     "parameters": [],
     "responses": {
      "200": {
@@ -6200,7 +6355,7 @@
     ]
    },
    "post": {
-    "operationId": "ChecklistsController_createAnswerSet",
+    "operationId": "ChecklistReferenceController_createAnswerSet",
     "parameters": [],
     "responses": {
      "201": {
@@ -6231,7 +6386,7 @@
   },
   "/api/v1/checklist-answer-sets/{id}": {
    "delete": {
-    "operationId": "ChecklistsController_deleteAnswerSet",
+    "operationId": "ChecklistReferenceController_deleteAnswerSet",
     "parameters": [
      {
       "in": "path",
@@ -6269,7 +6424,7 @@
     ]
    },
    "get": {
-    "operationId": "ChecklistsController_getAnswerSet",
+    "operationId": "ChecklistReferenceController_getAnswerSet",
     "parameters": [
      {
       "in": "path",
@@ -6307,7 +6462,7 @@
     ]
    },
    "patch": {
-    "operationId": "ChecklistsController_updateAnswerSet",
+    "operationId": "ChecklistReferenceController_updateAnswerSet",
     "parameters": [
      {
       "in": "path",
@@ -6347,7 +6502,7 @@
   },
   "/api/v1/checklist-answer-sets/{id}/archive": {
    "post": {
-    "operationId": "ChecklistsController_archiveAnswerSet",
+    "operationId": "ChecklistReferenceController_archiveAnswerSet",
     "parameters": [
      {
       "in": "path",
@@ -6387,7 +6542,7 @@
   },
   "/api/v1/checklist-answer-sets/{id}/copy": {
    "post": {
-    "operationId": "ChecklistsController_copyAnswerSet",
+    "operationId": "ChecklistReferenceController_copyAnswerSet",
     "parameters": [
      {
       "in": "path",
@@ -6667,7 +6822,7 @@
   },
   "/api/v1/checklist-instances/deleted-results": {
    "get": {
-    "operationId": "ChecklistsController_listDeletedResults",
+    "operationId": "ChecklistInstancesController_listDeletedResults",
     "parameters": [],
     "responses": {
      "200": {
@@ -6698,7 +6853,7 @@
   },
   "/api/v1/checklist-instances/mine": {
    "get": {
-    "operationId": "ChecklistsController_listMyInstances",
+    "operationId": "ChecklistInstancesController_listMyInstances",
     "parameters": [],
     "responses": {
      "200": {
@@ -6729,7 +6884,7 @@
   },
   "/api/v1/checklist-instances/pending-review": {
    "get": {
-    "operationId": "ChecklistsController_listPendingReview",
+    "operationId": "ChecklistInstancesController_listPendingReview",
     "parameters": [],
     "responses": {
      "200": {
@@ -6760,7 +6915,7 @@
   },
   "/api/v1/checklist-instances/review-queue": {
    "get": {
-    "operationId": "ChecklistsController_searchReviewQueue",
+    "operationId": "ChecklistInstancesController_searchReviewQueue",
     "parameters": [],
     "responses": {
      "200": {
@@ -6791,7 +6946,7 @@
   },
   "/api/v1/checklist-instances/transferred-from-me": {
    "get": {
-    "operationId": "ChecklistsController_listTransferredAway",
+    "operationId": "ChecklistInstancesController_listTransferredAway",
     "parameters": [],
     "responses": {
      "200": {
@@ -6822,7 +6977,7 @@
   },
   "/api/v1/checklist-instances/{id}": {
    "get": {
-    "operationId": "ChecklistsController_getInstance",
+    "operationId": "ChecklistInstancesController_getInstance",
     "parameters": [
      {
       "in": "path",
@@ -6862,7 +7017,7 @@
   },
   "/api/v1/checklist-instances/{id}/events": {
    "get": {
-    "operationId": "ChecklistsController_listEvents",
+    "operationId": "ChecklistInstancesController_listEvents",
     "parameters": [
      {
       "in": "path",
@@ -6902,7 +7057,7 @@
   },
   "/api/v1/checklist-instances/{id}/report": {
    "get": {
-    "operationId": "ChecklistsController_getInstanceReport",
+    "operationId": "ChecklistInstancesController_getInstanceReport",
     "parameters": [
      {
       "in": "path",
@@ -6942,7 +7097,7 @@
   },
   "/api/v1/checklist-instances/{id}/report.pdf": {
    "get": {
-    "operationId": "ChecklistsController_downloadInstanceReportPdf",
+    "operationId": "ChecklistInstancesController_downloadInstanceReportPdf",
     "parameters": [
      {
       "in": "path",
@@ -6982,7 +7137,7 @@
   },
   "/api/v1/checklist-instances/{id}/result": {
    "delete": {
-    "operationId": "ChecklistsController_deleteResult",
+    "operationId": "ChecklistInstancesController_deleteResult",
     "parameters": [
      {
       "in": "path",
@@ -7022,7 +7177,7 @@
   },
   "/api/v1/checklist-instances/{id}/result/restore": {
    "post": {
-    "operationId": "ChecklistsController_restoreResult",
+    "operationId": "ChecklistInstancesController_restoreResult",
     "parameters": [
      {
       "in": "path",
@@ -7062,7 +7217,7 @@
   },
   "/api/v1/checklist-instances/{id}/reviewer": {
    "patch": {
-    "operationId": "ChecklistsController_assignReviewer",
+    "operationId": "ChecklistInstancesController_assignReviewer",
     "parameters": [
      {
       "in": "path",
@@ -7102,7 +7257,7 @@
   },
   "/api/v1/checklist-instances/{id}/transfers": {
    "get": {
-    "operationId": "ChecklistsController_listTransferHistory",
+    "operationId": "ChecklistInstancesController_listTransferHistory",
     "parameters": [
      {
       "in": "path",
@@ -7142,7 +7297,7 @@
   },
   "/api/v1/checklist-instances/{instanceId}/finish": {
    "post": {
-    "operationId": "ChecklistsController_finishInstance",
+    "operationId": "ChecklistInstancesController_finishInstance",
     "parameters": [
      {
       "in": "path",
@@ -7182,7 +7337,7 @@
   },
   "/api/v1/checklist-instances/{instanceId}/items/{itemId}": {
    "patch": {
-    "operationId": "ChecklistsController_submitItemResult",
+    "operationId": "ChecklistAnswersController_submitItemResult",
     "parameters": [
      {
       "in": "path",
@@ -7230,7 +7385,7 @@
   },
   "/api/v1/checklist-instances/{instanceId}/items/{itemId}/answer": {
    "delete": {
-    "operationId": "ChecklistsController_clearItemAnswer",
+    "operationId": "ChecklistAnswersController_clearItemAnswer",
     "parameters": [
      {
       "in": "path",
@@ -7278,7 +7433,7 @@
   },
   "/api/v1/checklist-instances/{instanceId}/items/{itemId}/photo": {
    "delete": {
-    "operationId": "ChecklistsController_removeItemPhoto",
+    "operationId": "ChecklistAnswersController_removeItemPhoto",
     "parameters": [
      {
       "in": "path",
@@ -7324,7 +7479,7 @@
     ]
    },
    "get": {
-    "operationId": "ChecklistsController_getItemPhoto",
+    "operationId": "ChecklistAnswersController_getItemPhoto",
     "parameters": [
      {
       "in": "path",
@@ -7370,7 +7525,7 @@
     ]
    },
    "post": {
-    "operationId": "ChecklistsController_uploadItemPhoto",
+    "operationId": "ChecklistAnswersController_uploadItemPhoto",
     "parameters": [
      {
       "in": "path",
@@ -7418,7 +7573,7 @@
   },
   "/api/v1/checklist-instances/{instanceId}/items/{itemId}/photo/file": {
    "get": {
-    "operationId": "ChecklistsController_getItemPhotoFile",
+    "operationId": "ChecklistAnswersController_getItemPhotoFile",
     "parameters": [
      {
       "in": "path",
@@ -7466,7 +7621,7 @@
   },
   "/api/v1/checklist-instances/{instanceId}/items/{itemId}/review": {
    "post": {
-    "operationId": "ChecklistsController_reviewItemResult",
+    "operationId": "ChecklistInstancesController_reviewItemResult",
     "parameters": [
      {
       "in": "path",
@@ -7514,7 +7669,7 @@
   },
   "/api/v1/checklist-instances/{instanceId}/items/{itemId}/skip": {
    "post": {
-    "operationId": "ChecklistsController_skipItem",
+    "operationId": "ChecklistAnswersController_skipItem",
     "parameters": [
      {
       "in": "path",
@@ -7562,7 +7717,7 @@
   },
   "/api/v1/checklist-instances/{instanceId}/items/{itemId}/voice-notes": {
    "post": {
-    "operationId": "ChecklistsController_uploadVoiceNote",
+    "operationId": "ChecklistVoiceNotesController_uploadVoiceNote",
     "parameters": [
      {
       "in": "path",
@@ -7728,7 +7883,7 @@
   },
   "/api/v1/checklist-instances/{instanceId}/transfer": {
    "post": {
-    "operationId": "ChecklistsController_transferInstance",
+    "operationId": "ChecklistInstancesController_transferInstance",
     "parameters": [
      {
       "in": "path",
@@ -7768,7 +7923,7 @@
   },
   "/api/v1/checklist-instances/{instanceId}/transfer-candidates": {
    "get": {
-    "operationId": "ChecklistsController_transferCandidates",
+    "operationId": "ChecklistInstancesController_transferCandidates",
     "parameters": [
      {
       "in": "path",
@@ -7808,7 +7963,7 @@
   },
   "/api/v1/checklist-instances/{instanceId}/voice-notes": {
    "get": {
-    "operationId": "ChecklistsController_listVoiceNotes",
+    "operationId": "ChecklistVoiceNotesController_listVoiceNotes",
     "parameters": [
      {
       "in": "path",
@@ -7846,7 +8001,7 @@
     ]
    },
    "post": {
-    "operationId": "ChecklistsController_uploadSummaryVoiceNote",
+    "operationId": "ChecklistVoiceNotesController_uploadSummaryVoiceNote",
     "parameters": [
      {
       "in": "path",
@@ -7886,7 +8041,7 @@
   },
   "/api/v1/checklist-instances/{instanceId}/voice-notes/{noteId}": {
    "delete": {
-    "operationId": "ChecklistsController_removeVoiceNote",
+    "operationId": "ChecklistVoiceNotesController_removeVoiceNote",
     "parameters": [
      {
       "in": "path",
@@ -7934,7 +8089,7 @@
   },
   "/api/v1/checklist-instances/{instanceId}/voice-notes/{noteId}/file": {
    "get": {
-    "operationId": "ChecklistsController_getVoiceNoteFile",
+    "operationId": "ChecklistVoiceNotesController_getVoiceNoteFile",
     "parameters": [
      {
       "in": "path",
@@ -7982,7 +8137,7 @@
   },
   "/api/v1/checklist-instances/{instanceId}/voice-settings": {
    "get": {
-    "operationId": "ChecklistsController_getVoiceSettings",
+    "operationId": "ChecklistVoiceNotesController_getVoiceSettings",
     "parameters": [
      {
       "in": "path",
@@ -8022,7 +8177,7 @@
   },
   "/api/v1/checklist-item-groups/{id}": {
    "delete": {
-    "operationId": "ChecklistsController_deleteItemGroup",
+    "operationId": "ChecklistContentController_deleteItemGroup",
     "parameters": [
      {
       "in": "path",
@@ -8060,7 +8215,7 @@
     ]
    },
    "patch": {
-    "operationId": "ChecklistsController_updateItemGroup",
+    "operationId": "ChecklistContentController_updateItemGroup",
     "parameters": [
      {
       "in": "path",
@@ -8100,7 +8255,7 @@
   },
   "/api/v1/checklist-item-groups/{id}/copy": {
    "post": {
-    "operationId": "ChecklistsController_copyItemGroup",
+    "operationId": "ChecklistContentController_copyItemGroup",
     "parameters": [
      {
       "in": "path",
@@ -8140,7 +8295,7 @@
   },
   "/api/v1/checklist-items/{id}": {
    "delete": {
-    "operationId": "ChecklistsController_deleteItem",
+    "operationId": "ChecklistContentController_deleteItem",
     "parameters": [
      {
       "in": "path",
@@ -8178,7 +8333,7 @@
     ]
    },
    "patch": {
-    "operationId": "ChecklistsController_updateItem",
+    "operationId": "ChecklistContentController_updateItem",
     "parameters": [
      {
       "in": "path",
@@ -8218,7 +8373,7 @@
   },
   "/api/v1/checklist-items/{id}/apply-note-rule": {
    "post": {
-    "operationId": "ChecklistsController_applyNoteRule",
+    "operationId": "ChecklistContentController_applyNoteRule",
     "parameters": [
      {
       "in": "path",
@@ -8396,7 +8551,7 @@
   },
   "/api/v1/checklist-scales": {
    "get": {
-    "operationId": "ChecklistsController_listScales",
+    "operationId": "ChecklistReferenceController_listScales",
     "parameters": [],
     "responses": {
      "200": {
@@ -8425,7 +8580,7 @@
     ]
    },
    "post": {
-    "operationId": "ChecklistsController_createScale",
+    "operationId": "ChecklistReferenceController_createScale",
     "parameters": [],
     "responses": {
      "201": {
@@ -8456,7 +8611,7 @@
   },
   "/api/v1/checklist-scales/{id}": {
    "delete": {
-    "operationId": "ChecklistsController_deleteScale",
+    "operationId": "ChecklistReferenceController_deleteScale",
     "parameters": [
      {
       "in": "path",
@@ -8494,7 +8649,7 @@
     ]
    },
    "get": {
-    "operationId": "ChecklistsController_getScale",
+    "operationId": "ChecklistReferenceController_getScale",
     "parameters": [
      {
       "in": "path",
@@ -8532,7 +8687,7 @@
     ]
    },
    "patch": {
-    "operationId": "ChecklistsController_updateScale",
+    "operationId": "ChecklistReferenceController_updateScale",
     "parameters": [
      {
       "in": "path",
@@ -8572,7 +8727,7 @@
   },
   "/api/v1/checklist-scales/{id}/archive": {
    "post": {
-    "operationId": "ChecklistsController_archiveScale",
+    "operationId": "ChecklistReferenceController_archiveScale",
     "parameters": [
      {
       "in": "path",
@@ -8612,7 +8767,7 @@
   },
   "/api/v1/checklist-scales/{id}/copy": {
    "post": {
-    "operationId": "ChecklistsController_copyScale",
+    "operationId": "ChecklistReferenceController_copyScale",
     "parameters": [
      {
       "in": "path",
@@ -8652,7 +8807,7 @@
   },
   "/api/v1/checklist-sessions": {
    "get": {
-    "operationId": "ChecklistsController_listSessions",
+    "operationId": "ChecklistSessionsController_listSessions",
     "parameters": [],
     "responses": {
      "200": {
@@ -8681,7 +8836,7 @@
     ]
    },
    "post": {
-    "operationId": "ChecklistsController_createSession",
+    "operationId": "ChecklistSessionsController_createSession",
     "parameters": [],
     "responses": {
      "201": {
@@ -8712,7 +8867,7 @@
   },
   "/api/v1/checklist-sessions/bulk": {
    "post": {
-    "operationId": "ChecklistsController_bulkCreateSessions",
+    "operationId": "ChecklistSessionsController_bulkCreateSessions",
     "parameters": [],
     "responses": {
      "201": {
@@ -8743,7 +8898,7 @@
   },
   "/api/v1/checklist-sessions/export": {
    "get": {
-    "operationId": "ChecklistsController_exportSessions",
+    "operationId": "ChecklistSessionsController_exportSessions",
     "parameters": [],
     "responses": {
      "200": {
@@ -8774,7 +8929,7 @@
   },
   "/api/v1/checklist-sessions/export/summary": {
    "get": {
-    "operationId": "ChecklistsController_exportSessionSummary",
+    "operationId": "ChecklistSessionsController_exportSessionSummary",
     "parameters": [],
     "responses": {
      "200": {
@@ -8805,7 +8960,7 @@
   },
   "/api/v1/checklist-sessions/import": {
    "post": {
-    "operationId": "ChecklistsController_importSessions",
+    "operationId": "ChecklistSessionsController_importSessions",
     "parameters": [],
     "responses": {
      "201": {
@@ -8836,7 +8991,7 @@
   },
   "/api/v1/checklist-sessions/import/preview": {
    "post": {
-    "operationId": "ChecklistsController_previewSessionImport",
+    "operationId": "ChecklistSessionsController_previewSessionImport",
     "parameters": [],
     "responses": {
      "201": {
@@ -8867,7 +9022,7 @@
   },
   "/api/v1/checklist-sessions/participants": {
    "get": {
-    "operationId": "ChecklistsController_listSessionParticipants",
+    "operationId": "ChecklistSessionsController_listSessionParticipants",
     "parameters": [],
     "responses": {
      "200": {
@@ -8898,7 +9053,7 @@
   },
   "/api/v1/checklist-sessions/to-conduct": {
    "get": {
-    "operationId": "ChecklistsController_listOwnSessions",
+    "operationId": "ChecklistSessionsController_listOwnSessions",
     "parameters": [],
     "responses": {
      "200": {
@@ -8929,7 +9084,7 @@
   },
   "/api/v1/checklist-sessions/{id}": {
    "delete": {
-    "operationId": "ChecklistsController_deleteSession",
+    "operationId": "ChecklistSessionsController_deleteSession",
     "parameters": [
      {
       "in": "path",
@@ -8967,7 +9122,7 @@
     ]
    },
    "get": {
-    "operationId": "ChecklistsController_getSession",
+    "operationId": "ChecklistSessionsController_getSession",
     "parameters": [
      {
       "in": "path",
@@ -9005,7 +9160,7 @@
     ]
    },
    "patch": {
-    "operationId": "ChecklistsController_updateSession",
+    "operationId": "ChecklistSessionsController_updateSession",
     "parameters": [
      {
       "in": "path",
@@ -9045,7 +9200,7 @@
   },
   "/api/v1/checklist-sessions/{id}/cancel": {
    "post": {
-    "operationId": "ChecklistsController_transitionCancel",
+    "operationId": "ChecklistSessionConductController_transitionCancel",
     "parameters": [
      {
       "in": "path",
@@ -9085,7 +9240,7 @@
   },
   "/api/v1/checklist-sessions/{id}/complete": {
    "post": {
-    "operationId": "ChecklistsController_transitionComplete",
+    "operationId": "ChecklistSessionConductController_transitionComplete",
     "parameters": [
      {
       "in": "path",
@@ -9125,7 +9280,7 @@
   },
   "/api/v1/checklist-sessions/{id}/conduct": {
    "get": {
-    "operationId": "ChecklistsController_getConductSession",
+    "operationId": "ChecklistSessionsController_getConductSession",
     "parameters": [
      {
       "in": "path",
@@ -9165,7 +9320,7 @@
   },
   "/api/v1/checklist-sessions/{id}/context": {
    "patch": {
-    "operationId": "ChecklistsController_submitContext",
+    "operationId": "ChecklistSessionConductController_submitContext",
     "parameters": [
      {
       "in": "path",
@@ -9205,7 +9360,7 @@
   },
   "/api/v1/checklist-sessions/{id}/events": {
    "get": {
-    "operationId": "ChecklistsController_listSessionEvents",
+    "operationId": "ChecklistSessionsController_listSessionEvents",
     "parameters": [
      {
       "in": "path",
@@ -9245,7 +9400,7 @@
   },
   "/api/v1/checklist-sessions/{id}/feedback": {
    "patch": {
-    "operationId": "ChecklistsController_submitFeedback",
+    "operationId": "ChecklistSessionConductController_submitFeedback",
     "parameters": [
      {
       "in": "path",
@@ -9285,7 +9440,7 @@
   },
   "/api/v1/checklist-sessions/{id}/location": {
    "get": {
-    "operationId": "ChecklistsController_listLocationCaptures",
+    "operationId": "ChecklistSessionConductController_listLocationCaptures",
     "parameters": [
      {
       "in": "path",
@@ -9325,7 +9480,7 @@
   },
   "/api/v1/checklist-sessions/{id}/location/{point}": {
    "post": {
-    "operationId": "ChecklistsController_captureLocation",
+    "operationId": "ChecklistSessionConductController_captureLocation",
     "parameters": [
      {
       "in": "path",
@@ -9373,7 +9528,7 @@
   },
   "/api/v1/checklist-sessions/{id}/message": {
    "post": {
-    "operationId": "ChecklistsController_messageSessionParticipant",
+    "operationId": "ChecklistSessionsController_messageSessionParticipant",
     "parameters": [
      {
       "in": "path",
@@ -9413,7 +9568,7 @@
   },
   "/api/v1/checklist-sessions/{id}/observer-unavailable": {
    "post": {
-    "operationId": "ChecklistsController_markObserverUnavailable",
+    "operationId": "ChecklistSessionConductController_markObserverUnavailable",
     "parameters": [
      {
       "in": "path",
@@ -9453,7 +9608,7 @@
   },
   "/api/v1/checklist-sessions/{id}/pause": {
    "post": {
-    "operationId": "ChecklistsController_transitionPause",
+    "operationId": "ChecklistSessionConductController_transitionPause",
     "parameters": [
      {
       "in": "path",
@@ -9493,7 +9648,7 @@
   },
   "/api/v1/checklist-sessions/{id}/recalculate": {
    "post": {
-    "operationId": "ChecklistsController_recalculateScore",
+    "operationId": "ChecklistSessionConductController_recalculateScore",
     "parameters": [
      {
       "in": "path",
@@ -9533,7 +9688,7 @@
   },
   "/api/v1/checklist-sessions/{id}/repeat": {
    "post": {
-    "operationId": "ChecklistsController_repeatSession",
+    "operationId": "ChecklistSessionsController_repeatSession",
     "parameters": [
      {
       "in": "path",
@@ -9573,7 +9728,7 @@
   },
   "/api/v1/checklist-sessions/{id}/report": {
    "get": {
-    "operationId": "ChecklistsController_getSessionReport",
+    "operationId": "ChecklistSessionsController_getSessionReport",
     "parameters": [
      {
       "in": "path",
@@ -9613,7 +9768,7 @@
   },
   "/api/v1/checklist-sessions/{id}/report.pdf": {
    "get": {
-    "operationId": "ChecklistsController_downloadSessionReportPdf",
+    "operationId": "ChecklistSessionsController_downloadSessionReportPdf",
     "parameters": [
      {
       "in": "path",
@@ -9653,7 +9808,7 @@
   },
   "/api/v1/checklist-sessions/{id}/resume": {
    "post": {
-    "operationId": "ChecklistsController_transitionResume",
+    "operationId": "ChecklistSessionConductController_transitionResume",
     "parameters": [
      {
       "in": "path",
@@ -9693,7 +9848,7 @@
   },
   "/api/v1/checklist-sessions/{id}/score-revisions": {
    "get": {
-    "operationId": "ChecklistsController_listScoreRevisions",
+    "operationId": "ChecklistSessionsController_listScoreRevisions",
     "parameters": [
      {
       "in": "path",
@@ -9733,7 +9888,7 @@
   },
   "/api/v1/checklist-sessions/{id}/start": {
    "post": {
-    "operationId": "ChecklistsController_transitionStart",
+    "operationId": "ChecklistSessionConductController_transitionStart",
     "parameters": [
      {
       "in": "path",
@@ -10053,7 +10208,7 @@
   },
   "/api/v1/checklists/analytics": {
    "get": {
-    "operationId": "ChecklistsController_getAnalytics",
+    "operationId": "ChecklistAnalyticsController_getAnalytics",
     "parameters": [],
     "responses": {
      "200": {
@@ -10084,7 +10239,7 @@
   },
   "/api/v1/checklists/analytics/dashboard-layout": {
    "get": {
-    "operationId": "ChecklistsController_getAnalyticsDashboardLayout",
+    "operationId": "ChecklistAnalyticsController_getAnalyticsDashboardLayout",
     "parameters": [],
     "responses": {
      "200": {
@@ -10113,7 +10268,7 @@
     ]
    },
    "put": {
-    "operationId": "ChecklistsController_saveAnalyticsDashboardLayout",
+    "operationId": "ChecklistAnalyticsController_saveAnalyticsDashboardLayout",
     "parameters": [],
     "responses": {
      "200": {
@@ -10144,7 +10299,7 @@
   },
   "/api/v1/checklists/analytics/employees": {
    "get": {
-    "operationId": "ChecklistsController_listAnalyticsEmployees",
+    "operationId": "ChecklistAnalyticsController_listAnalyticsEmployees",
     "parameters": [],
     "responses": {
      "200": {
@@ -10175,7 +10330,7 @@
   },
   "/api/v1/checklists/analytics/export": {
    "get": {
-    "operationId": "ChecklistsController_exportAnalytics",
+    "operationId": "ChecklistAnalyticsController_exportAnalytics",
     "parameters": [],
     "responses": {
      "200": {
@@ -10206,7 +10361,7 @@
   },
   "/api/v1/checklists/analytics/filter-set": {
    "get": {
-    "operationId": "ChecklistsController_getAnalyticsFilterSet",
+    "operationId": "ChecklistAnalyticsController_getAnalyticsFilterSet",
     "parameters": [],
     "responses": {
      "200": {
@@ -10235,7 +10390,7 @@
     ]
    },
    "put": {
-    "operationId": "ChecklistsController_saveAnalyticsFilterSet",
+    "operationId": "ChecklistAnalyticsController_saveAnalyticsFilterSet",
     "parameters": [],
     "responses": {
      "200": {
@@ -10266,7 +10421,7 @@
   },
   "/api/v1/checklists/analytics/overview": {
    "get": {
-    "operationId": "ChecklistsController_getSheetAnalytics",
+    "operationId": "ChecklistAnalyticsController_getSheetAnalytics",
     "parameters": [],
     "responses": {
      "200": {
@@ -10297,7 +10452,7 @@
   },
   "/api/v1/checklists/analytics/places": {
    "get": {
-    "operationId": "ChecklistsController_listAnalyticsPlaces",
+    "operationId": "ChecklistAnalyticsController_listAnalyticsPlaces",
     "parameters": [],
     "responses": {
      "200": {
@@ -10328,7 +10483,7 @@
   },
   "/api/v1/checklists/analytics/sessions": {
    "get": {
-    "operationId": "ChecklistsController_listAnalyticsSlice",
+    "operationId": "ChecklistAnalyticsController_listAnalyticsSlice",
     "parameters": [],
     "responses": {
      "200": {
@@ -10359,7 +10514,7 @@
   },
   "/api/v1/checklists/analytics/sheets": {
    "get": {
-    "operationId": "ChecklistsController_listAnalyticsSheets",
+    "operationId": "ChecklistAnalyticsController_listAnalyticsSheets",
     "parameters": [],
     "responses": {
      "200": {
@@ -10545,7 +10700,7 @@
   },
   "/api/v1/checklists/manager-analytics": {
    "get": {
-    "operationId": "ChecklistsController_getManagerAnalytics",
+    "operationId": "ChecklistAnalyticsController_getManagerAnalytics",
     "parameters": [],
     "responses": {
      "200": {
@@ -10576,7 +10731,7 @@
   },
   "/api/v1/checklists/manager-analytics/export": {
    "get": {
-    "operationId": "ChecklistsController_exportManagerAnalytics",
+    "operationId": "ChecklistAnalyticsController_exportManagerAnalytics",
     "parameters": [],
     "responses": {
      "200": {
@@ -10667,7 +10822,7 @@
   },
   "/api/v1/checklists/{checklistId}/groups": {
    "get": {
-    "operationId": "ChecklistsController_listItemGroups",
+    "operationId": "ChecklistContentController_listItemGroups",
     "parameters": [
      {
       "in": "path",
@@ -10705,7 +10860,7 @@
     ]
    },
    "post": {
-    "operationId": "ChecklistsController_createItemGroup",
+    "operationId": "ChecklistContentController_createItemGroup",
     "parameters": [
      {
       "in": "path",
@@ -10745,7 +10900,7 @@
   },
   "/api/v1/checklists/{checklistId}/instances": {
    "get": {
-    "operationId": "ChecklistsController_listInstancesForChecklist",
+    "operationId": "ChecklistInstancesController_listInstancesForChecklist",
     "parameters": [
      {
       "in": "path",
@@ -10783,7 +10938,7 @@
     ]
    },
    "post": {
-    "operationId": "ChecklistsController_assignChecklist",
+    "operationId": "ChecklistInstancesController_assignChecklist",
     "parameters": [
      {
       "in": "path",
@@ -10823,7 +10978,7 @@
   },
   "/api/v1/checklists/{checklistId}/instances/bulk": {
    "post": {
-    "operationId": "ChecklistsController_bulkAssignChecklist",
+    "operationId": "ChecklistInstancesController_bulkAssignChecklist",
     "parameters": [
      {
       "in": "path",
@@ -10863,7 +11018,7 @@
   },
   "/api/v1/checklists/{checklistId}/items": {
    "get": {
-    "operationId": "ChecklistsController_listItems",
+    "operationId": "ChecklistContentController_listItems",
     "parameters": [
      {
       "in": "path",
@@ -10901,7 +11056,7 @@
     ]
    },
    "post": {
-    "operationId": "ChecklistsController_createItem",
+    "operationId": "ChecklistContentController_createItem",
     "parameters": [
      {
       "in": "path",
@@ -10941,7 +11096,7 @@
   },
   "/api/v1/checklists/{checklistId}/layout": {
    "put": {
-    "operationId": "ChecklistsController_updateLayout",
+    "operationId": "ChecklistContentController_updateLayout",
     "parameters": [
      {
       "in": "path",
@@ -11213,7 +11368,7 @@
   },
   "/api/v1/checklists/{id}/analytics/items": {
    "get": {
-    "operationId": "ChecklistsController_getItemAnalytics",
+    "operationId": "ChecklistAnalyticsController_getItemAnalytics",
     "parameters": [
      {
       "in": "path",
@@ -11293,7 +11448,7 @@
   },
   "/api/v1/checklists/{id}/cover": {
    "delete": {
-    "operationId": "ChecklistsController_removeCover",
+    "operationId": "ChecklistContentController_removeCover",
     "parameters": [
      {
       "in": "path",
@@ -11331,7 +11486,7 @@
     ]
    },
    "get": {
-    "operationId": "ChecklistsController_getCover",
+    "operationId": "ChecklistContentController_getCover",
     "parameters": [
      {
       "in": "path",
@@ -11369,7 +11524,7 @@
     ]
    },
    "post": {
-    "operationId": "ChecklistsController_uploadCover",
+    "operationId": "ChecklistContentController_uploadCover",
     "parameters": [
      {
       "in": "path",
@@ -11409,7 +11564,7 @@
   },
   "/api/v1/checklists/{id}/cover/file": {
    "get": {
-    "operationId": "ChecklistsController_getCoverFile",
+    "operationId": "ChecklistContentController_getCoverFile",
     "parameters": [
      {
       "in": "path",
@@ -11449,7 +11604,7 @@
   },
   "/api/v1/checklists/{id}/photos": {
    "post": {
-    "operationId": "ChecklistsController_uploadSheetPhoto",
+    "operationId": "ChecklistContentController_uploadSheetPhoto",
     "parameters": [
      {
       "in": "path",
@@ -11489,7 +11644,7 @@
   },
   "/api/v1/checklists/{id}/photos/order": {
    "put": {
-    "operationId": "ChecklistsController_reorderSheetPhotos",
+    "operationId": "ChecklistContentController_reorderSheetPhotos",
     "parameters": [
      {
       "in": "path",
@@ -11529,7 +11684,7 @@
   },
   "/api/v1/checklists/{id}/photos/{photoId}": {
    "delete": {
-    "operationId": "ChecklistsController_removeSheetPhoto",
+    "operationId": "ChecklistContentController_removeSheetPhoto",
     "parameters": [
      {
       "in": "path",
@@ -11575,7 +11730,7 @@
     ]
    },
    "patch": {
-    "operationId": "ChecklistsController_updateSheetPhoto",
+    "operationId": "ChecklistContentController_updateSheetPhoto",
     "parameters": [
      {
       "in": "path",
@@ -11623,7 +11778,7 @@
   },
   "/api/v1/checklists/{id}/photos/{photoId}/file": {
    "get": {
-    "operationId": "ChecklistsController_getSheetPhotoFile",
+    "operationId": "ChecklistContentController_getSheetPhotoFile",
     "parameters": [
      {
       "in": "path",

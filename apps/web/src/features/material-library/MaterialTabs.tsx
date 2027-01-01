@@ -6,6 +6,7 @@ import { formatShortDate } from '../../shared/formatDate.js';
 import { LineIcon } from '../../shared/lineIcons.js';
 import { Button } from '../../shared/ui.js';
 import { formatSize, KIND_LOOK } from './materialKinds.js';
+import { FileState } from './FileState.js';
 
 export type Choice = { id: string; title: string };
 
@@ -37,6 +38,7 @@ export function MaterialInfoTab({ material, draft, patch, folders, t }: {
         <dt>{t('learn.mat.kvType')}</dt><dd>{t(`learn.mat.type.${material.type}`)}</dd>
         <dt>{t('learn.mat.kvSize')}</dt><dd>{formatSize(material.sizeBytes, link, t)}</dd>
         {link ? <><dt>{t('learn.mat.kvAddress')}</dt><dd>{material.fileUrl}</dd></> : <><dt>{t('learn.mat.kvFile')}</dt><dd>{material.fileName ?? '—'}</dd></>}
+        {material.scanStatus ? <><dt>{t('learn.mat.kvCheck')}</dt><dd><FileState material={material} /></dd></> : null}
         <dt>{t('learn.mat.kvAdded')}</dt><dd>{formatShortDate(material.createdAt)}</dd>
         <dt>{t('learn.mat.kvStatus')}</dt><dd><span className={`lr-badge${material.status === 'archived' ? '' : ' lr-badge--ok'}`}>{material.status === 'archived' ? t('learn.mat.statusArchived') : t('learn.mat.statusActive')}</span></dd>
       </dl>

@@ -28,6 +28,7 @@ const outsideCatalog: Record<string, string> = {
   'assignment-rules/': 'rules that assign courses by themselves stay with the administrator, like the organization structure',
   'assignments/': 'assignments are a separate area; not part of the first version',
   'audit-log/': 'security: the audit journal stays with the administrator',
+  'job-monitor/': 'operations: failed background work is shown beside the audit journal and stays with the administrator',
   'changelog/': 'what is new in the product is read by the staff',
   'certificates/': 'certificates are a separate area; not part of the first version',
   'custom-roles/': 'managing roles and granting them is never delegated (role.manage)',

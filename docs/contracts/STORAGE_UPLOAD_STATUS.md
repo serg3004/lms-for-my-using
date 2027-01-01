@@ -80,9 +80,11 @@ Current storage architecture — S3-compatible и provider-neutral.
 | Buffered material upload | `implemented` | 8 MiB server-buffer limit, metadata/content/archive validation, quarantine и scan dispatch. |
 | Multipart initiate/complete/abort | `implemented` | DB-backed tenant/material-owned session, 8 MiB parts, 24-hour expiry, ordered ETags и actual-size check. |
 | Expired multipart cleanup | `implemented` | Dry-run по умолчанию; keyset pagination читает по 100 sessions, execute aborts с concurrency 5 и marks DB session aborted; отдельная ошибка остаётся pending для retry и не останавливает batch. |
-| Malware scan dispatch/callback | `implemented` | Authenticated callback, bounded dispatch timeout, fail-closed rejection and clean promotion. |
+| Malware scan dispatch/callback | `implemented` | Authenticated callback, bounded dispatch timeout, clean promotion only on a verdict. A scanner that does not answer is asked again for 24 hours while the file stays in quarantine (without a job queue the upload is rejected at once). |
+| Upload upkeep | `implemented` | Job `materials.upload-upkeep` every 5 minutes: rejects expired uploads and checks and deletes their objects, repeats unanswered checks, aborts abandoned multipart uploads. |
 | Orphan object cleanup | `implemented` | Сверяет normal/quarantine objects с DB references; dry-run по умолчанию. |
-| Automatic cleanup scheduling | `missing` | Команды существуют, но repository не создаёт cron/scheduler. Это deployment task. |
+| Automatic cleanup scheduling | `partial` | Worker сам убирает просроченные и брошенные загрузки (`materials.upload-upkeep`) и повторяет неудачное удаление (`storage.delete-object`). Лишние объекты материалов администратор сверяет и удаляет на экране «Фоновые задачи»; по расписанию они не удаляются. |
+| Reconciliation on screen | `implemented` | Объекты материалов своей организации против записей: лишние и пропавшие; удаление с подтверждением и записью в журнале. |
 | Live provider/CORS/scanner verification | `missing` | Не может быть реализовано repository code: требуется deployment evidence. |
 
 Детальный план закрытия deployment-зависимых пунктов, inventory env и оценка приведены в [`STORAGE_PLAN.md`](../runbooks/STORAGE_PLAN.md).

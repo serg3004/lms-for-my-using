@@ -114,6 +114,8 @@ export const rolePolicies = {
   courseAnalyticsRead: ['admin', 'manager', 'instructor'],
   learnerDashboardRead: ['admin', 'manager', 'instructor', 'learner'],
   auditLogRead: ['admin'],
+  /** Stage 28.20: failed background work is seen and re-run by the administrator only. */
+  backgroundJobs: ['admin'],
   // PR 603, stage 28.10: "What's new" is read by the staff, as in the reference.
   changelogRead: ['admin', 'manager', 'instructor', 'mentor'],
   notificationsRead: ['admin', 'manager', 'instructor', 'mentor', 'learner'],

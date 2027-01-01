@@ -128,28 +128,29 @@ export function normalizeFeedbackPatch(
   if (entries.length === 0) return {};
   if (!layout) throw new BadRequestException('The feedback section is switched off for this checklist');
   const fields = new Map(collectFeedbackFields(layout).map((field) => [field.id, field]));
-  const normalized: FeedbackAnswersPatch = {};
+  // A Map, not an object written by name: the names come from the request.
+  const normalized = new Map<string, FeedbackAnswersPatch[string]>();
   for (const [fieldId, value] of entries) {
     const field = fields.get(fieldId);
     if (!field) throw new BadRequestException(`Unknown feedback field: ${fieldId}`);
     if (value === null) {
-      normalized[fieldId] = null;
+      normalized.set(fieldId, null);
     } else if (field.kind === 'text') {
       if (typeof value !== 'string') throw new BadRequestException(`Feedback field expects text: ${fieldId}`);
       // PR 428: text answers may carry formatting; strip foreign markup, count visible characters.
       const text = sanitizeDescription(value.trim());
       if (value.length > DESCRIPTION_MARKUP_LIMIT || plainText(text).length > FEEDBACK_TEXT_MAX_LENGTH) throw new BadRequestException(`Feedback text is too long: ${fieldId}`);
-      normalized[fieldId] = plainText(text).trim() === '' ? null : text;
+      normalized.set(fieldId, plainText(text).trim() === '' ? null : text);
     } else {
       if (!Array.isArray(value)) throw new BadRequestException(`Feedback field expects a list of options: ${fieldId}`);
       const ids = [...new Set(value)];
       if (!field.multiple && ids.length > 1) throw new BadRequestException(`Feedback field accepts one option only: ${fieldId}`);
       const known = new Set((field.answerSetId ? answerSets?.[field.answerSetId]?.options : undefined)?.map((option) => option.id));
       if (ids.some((id) => !known.has(id))) throw new BadRequestException(`Unknown answer option for feedback field: ${fieldId}`);
-      normalized[fieldId] = ids.length === 0 ? null : ids;
+      normalized.set(fieldId, ids.length === 0 ? null : ids);
     }
   }
-  return normalized;
+  return Object.fromEntries(normalized);
 }
 
 export function applyFeedbackPatch(current: FeedbackAnswers, patch: FeedbackAnswersPatch): FeedbackAnswers {

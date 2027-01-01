@@ -5,6 +5,9 @@
  * must give nothing. A new address does not belong here by default: the sweep fails on it until it is reached or listed.
  */
 export const NOT_REACHABLE_ON_DEMO: ReadonlySet<string> = new Set([
+  // Stage 28.20: the demo has no failed background job; the organization scope is proven by outbox-dead-events.database.spec.
+  'POST /background-jobs/:source/:id/retry',
+  'DELETE /background-jobs/:source/:id',
   'POST /attempts/:id/question',
   'POST /attempts/:id/page-leave',
   'POST /assessment-reviews/:id',

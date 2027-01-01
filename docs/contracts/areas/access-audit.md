@@ -39,6 +39,7 @@
 | --- | --- |
 | `customRolesManage` | admin |
 | `auditLogRead` | admin |
+| `backgroundJobs` (the block of failed background jobs on the audit log screen) | admin |
 
 ## Связанное
 

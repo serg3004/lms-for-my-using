@@ -7766,7 +7766,8 @@
       "scanning": "扫描中",
       "available": "可供使用",
       "rejected": "已拒绝",
-      "builtin": "已通过内置检查"
+      "builtin": "已通过内置检查",
+      "waiting": "检查未响应，稍后将重新请求"
     },
     "deleteNamed": "删除文件“{{name}}”",
     "deleteFile": "删除文件",
@@ -8964,7 +8965,10 @@
     "download": "下载 {{format}}",
     "pending": "正在准备导出…",
     "ready": "下载文件",
-    "error": "无法导出报告"
+    "error": "无法导出报告",
+    "keptUntil": "文件可下载至 {{time}}",
+    "tooLarge": "结果过多，无法放入一个文件：请缩小时间范围或筛选条件。",
+    "gone": "文件已不可用：已过保存期限或您的权限已变更。请重新生成。"
   },
   "assessmentAnalytics": {
     "topics": "按主题",
@@ -9660,7 +9664,8 @@
       "linkWord": "链接",
       "addBtn": "添加",
       "tabMaterials": "资料",
-      "tabAnalytics": "分析"
+      "tabAnalytics": "分析",
+      "kvCheck": "文件检查"
     },
     "task": {
       "subtitle": "管理任务及其发布：视频、文本、测试、检查清单、实践。",
@@ -10669,7 +10674,10 @@
     "account_space_restored": "空间已恢复",
     "account_space_admin_added": "已添加空间管理员",
     "account_space_admin_removed": "已移除空间管理员",
-    "account_space_switched": "已切换空间"
+    "account_space_switched": "已切换空间",
+    "background_job_retried": "重新运行了后台任务",
+    "background_job_discarded": "移除了后台任务",
+    "material_storage_cleaned": "已从存储中删除多余文件"
   },
   "saveBar": {
     "label": "保存设置",
@@ -12772,5 +12780,65 @@
       "forbidden": "只有管理员可以管理角色。",
       "cancelled": "已撤销更改"
     }
+  },
+  "jobsPanel": {
+    "title": "后台任务",
+    "none": "没有失败的任务",
+    "failedCount_other": "{{count}} 个任务失败",
+    "queue": "排队：{{waiting}}，运行中：{{active}}，最久的已等待 {{seconds}} 秒。",
+    "unsent": "尚未进入队列：{{pending}}，最久 {{seconds}} 秒。",
+    "disabled": "此服务器未配置任务队列。",
+    "unavailable": "任务队列没有响应。",
+    "request": "请求 {{id}}",
+    "retry": "重新运行",
+    "discard": "移除",
+    "discardSure": "确认移除？",
+    "loadError": "无法加载后台任务。",
+    "actionError": "操作未成功，请重试。",
+    "columns": {
+      "job": "任务",
+      "reason": "原因",
+      "attempts": "尝试次数",
+      "when": "时间",
+      "actions": "操作"
+    },
+    "reasons": {
+      "unknown_job": "由系统的其他版本创建",
+      "unsupported_version": "当前版本无法读取的数据",
+      "malformed_payload": "任务数据已损坏",
+      "timeout": "执行时间过长",
+      "error": "因错误结束",
+      "not_queued": "无法加入队列"
+    },
+    "names": {
+      "longreads_interactions-cleanup": "清理长文标记",
+      "longreads_assignment-reminders": "已分配长文提醒",
+      "longreads_auto-assign": "长文自动分配",
+      "checklists_expire-overdue": "关闭逾期检查",
+      "checklists_session-change-notify": "观察场次变更通知",
+      "checklists_session-reminders-due": "查找到期的场次提醒",
+      "checklists_session-reminder-notify": "场次提醒邮件",
+      "checklists_run-schedules": "按计划发起检查",
+      "checklists_instance-transfer-notify": "检查移交通知",
+      "checklists_session-message-notify": "场次消息邮件",
+      "checklists_observer-deactivated-notify": "观察员停用通知",
+      "assessments_manual-review-reminders": "待批阅提醒",
+      "assessment_export": "导出测验结果",
+      "assessments_assignment-reminders": "已分配测验提醒",
+      "materials_upload-upkeep": "清理上传并重试文件检查",
+      "storage_delete-object": "从存储删除文件"
+    },
+    "failedCount_one": "{{count}} 个任务失败",
+    "failedCount_few": "{{count}} 个任务失败",
+    "failedCount_many": "{{count}} 个任务失败"
+  },
+  "storageCheck": {
+    "check": "将文件与存储进行核对",
+    "result": "已检查对象：{{checked}}。超过 {{days}} 天的多余对象：{{orphans}}。缺少文件的资料：{{missing}}。",
+    "deleted": "本次已删除：{{number}}。",
+    "missing": "存储中缺少以下资料的文件：{{titles}}",
+    "delete": "删除多余文件",
+    "deleteSure": "确认永久删除？",
+    "error": "无法核对：存储没有响应或未配置。"
   }
 }

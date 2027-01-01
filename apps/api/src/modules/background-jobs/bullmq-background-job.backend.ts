@@ -1,19 +1,26 @@
 import { Logger } from '@nestjs/common';
-import { Job, Queue, Worker } from 'bullmq';
+import { Job, Queue, UnrecoverableError, Worker } from 'bullmq';
 import { createHash } from 'node:crypto';
 import { jobs, queueDepth, redisErrors, retryExhausted } from '../../common/observability/metrics.js';
 
 import type { BackgroundJobBackend } from './background-job.backend.js';
 import { toBackgroundJob } from './background-job.backend.js';
+import { failureReason, QuarantinedJobError } from './job-errors.js';
 import type {
   BackgroundJobData,
   BackgroundJobHandler,
   BackgroundJobResult,
   EnqueuedBackgroundJob,
   EnqueueBackgroundJobOptions,
+  FailedBackgroundJob,
   RecurringBackgroundJobOptions,
 } from './background-jobs.types.js';
-type StoredJob = { data: BackgroundJobData; idempotencyKey: string; telemetryContext?: { requestId: string } };
+type StoredJob = { data: BackgroundJobData; idempotencyKey: string; version?: number; telemetryContext?: { requestId: string } };
+
+const FAILED_LIST_LIMIT = 1_000;
+const RESULT_LIFETIME_MS = 24 * 60 * 60_000;
+/** Exponential growth with a random half, so that a burst of failed jobs does not retry in one instant. */
+const backoff = (delay: number) => ({ type: 'exponential' as const, delay, jitter: 0.5 });
 
 export class BullMqBackgroundJobBackend implements BackgroundJobBackend {
   private readonly logger = new Logger(BullMqBackgroundJobBackend.name);
@@ -33,12 +40,12 @@ export class BullMqBackgroundJobBackend implements BackgroundJobBackend {
     if (this.worker) return;
     this.worker = new Worker<StoredJob>(
       this.queueName,
-      async (job) => processor(toBackgroundJob(job.id, job.name, job.data.data, job.attemptsMade, job.data.telemetryContext)),
+      async (job) => this.process(processor, job),
       { connection: { url: this.redisUrl }, concurrency: this.concurrency },
     );
     this.worker.on('failed', (job, error) => {
       if (job) jobs.inc({ name: job.name, outcome: 'failed' });
-      if (!job || job.attemptsMade < (job.opts.attempts ?? 1)) return;
+      if (!job || (job.attemptsMade < (job.opts.attempts ?? 1) && error.name !== 'UnrecoverableError')) return;
       retryExhausted.inc({ name: job.name });
       this.logger.error(`Background job ${job.id ?? 'unknown'} exhausted retries`, error.stack);
       void this.moveToDeadLetter(job, error).catch((deadLetterError: unknown) => {
@@ -63,10 +70,11 @@ export class BullMqBackgroundJobBackend implements BackgroundJobBackend {
     const id = createHash('sha256').update(`${name}:${options.idempotencyKey}`).digest('hex');
     const existing = await this.queue.getJob(id);
     if (existing) return { id, deduplicated: true };
-    await this.queue.add(name, { data, idempotencyKey: options.idempotencyKey, telemetryContext: options.telemetryContext }, {
+    const stored = { data, idempotencyKey: options.idempotencyKey, version: options.version, telemetryContext: options.telemetryContext };
+    await this.queue.add(name, stored, {
       jobId: id,
       attempts: options.attempts,
-      backoff: { type: 'exponential', delay: options.backoffMs },
+      backoff: backoff(options.backoffMs),
       removeOnComplete: { age: 24 * 60 * 60, count: 10_000 },
       removeOnFail: false,
     });
@@ -87,7 +95,7 @@ export class BullMqBackgroundJobBackend implements BackgroundJobBackend {
         data: { data, idempotencyKey: options.schedulerId },
         opts: {
           attempts: options.attempts,
-          backoff: { type: 'exponential', delay: options.backoffMs },
+          backoff: backoff(options.backoffMs),
           removeOnComplete: { age: 24 * 60 * 60, count: 10_000 },
           removeOnFail: false,
         },
@@ -101,12 +109,13 @@ export class BullMqBackgroundJobBackend implements BackgroundJobBackend {
 
   async getResult(name: string, id: string): Promise<BackgroundJobResult | null> {
     const job = await this.queue.getJob(id);
-    if (!job || job.name !== name || Date.now() - job.timestamp >= 24 * 60 * 60_000) return null;
+    if (!job || job.name !== name || Date.now() - job.timestamp >= RESULT_LIFETIME_MS) return null;
     const state = await job.getState();
     return {
       data: job.data.data,
       state: state === 'completed' || state === 'failed' ? state : 'pending',
       result: state === 'completed' ? job.returnvalue : undefined,
+      expiresAt: new Date(job.timestamp + RESULT_LIFETIME_MS),
     };
   }
 
@@ -122,12 +131,63 @@ export class BullMqBackgroundJobBackend implements BackgroundJobBackend {
       delayed: counts.delayed ?? 0,
       failed: counts.failed ?? 0,
       deadLetter: Object.values(deadLetterCounts).reduce((total, count) => total + count, 0),
+      oldestWaitingSeconds: await this.oldestWaitingSeconds(),
     };
     for (const state of ['waiting', 'active', 'delayed', 'failed'] as const) {
       queueDepth.set({ queue: 'background', state }, status[state]);
     }
     queueDepth.set({ queue: 'dead_letter', state: 'total' }, status.deadLetter);
     return status;
+  }
+
+  async listFailed(): Promise<FailedBackgroundJob[]> {
+    const failed = await this.queue.getFailed(0, FAILED_LIST_LIMIT - 1);
+    return failed.map((job) => ({
+      id: job.id ?? 'unknown',
+      name: job.name,
+      data: job.data.data,
+      attemptsMade: job.attemptsMade,
+      failedAt: job.finishedOn ? new Date(job.finishedOn) : null,
+      reason: failureReason(job.failedReason ?? ''),
+      requestId: job.data.telemetryContext?.requestId ?? null,
+    }));
+  }
+
+  async retry(id: string): Promise<boolean> {
+    const job = await this.failedJob(id);
+    if (!job) return false;
+    await job.retry('failed', { resetAttemptsMade: true });
+    // A second failure must be recorded again, and the record is keyed by the job id.
+    await this.deadLetterQueue.remove(`dead-${id}`);
+    return true;
+  }
+
+  async discard(id: string): Promise<boolean> {
+    const job = await this.failedJob(id);
+    if (!job) return false;
+    await job.remove();
+    await this.deadLetterQueue.remove(`dead-${id}`);
+    return true;
+  }
+
+  private async failedJob(id: string): Promise<Job<StoredJob> | null> {
+    const job = await this.queue.getJob(id);
+    return job && (await job.getState()) === 'failed' ? job : null;
+  }
+
+  private async process(processor: BackgroundJobHandler, job: Job<StoredJob>) {
+    const { data, version, telemetryContext } = job.data;
+    try {
+      return await processor(toBackgroundJob(job.id, job.name, data, { attemptsMade: job.attemptsMade, version, telemetryContext }));
+    } catch (error) {
+      if (error instanceof QuarantinedJobError) throw new UnrecoverableError(error.message);
+      throw error;
+    }
+  }
+
+  private async oldestWaitingSeconds(): Promise<number> {
+    const [oldest] = await this.queue.getWaiting(0, 0);
+    return oldest ? Math.max(0, Math.round((Date.now() - oldest.timestamp) / 1_000)) : 0;
   }
 
   private async moveToDeadLetter(job: Job<StoredJob>, error: Error): Promise<void> {

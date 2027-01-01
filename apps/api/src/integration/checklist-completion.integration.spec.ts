@@ -13,9 +13,9 @@ import { ChecklistAnswerSetService } from '../modules/checklists/checklist-answe
 import { ChecklistScaleService } from '../modules/checklists/checklist-scale.service.js';
 import { ChecklistSessionService } from '../modules/checklists/checklist-session.service.js';
 import { ChecklistWorkplaceSettingsService } from '../modules/checklists/checklist-workplace-settings.service.js';
-import { ChecklistsController } from '../modules/checklists/checklists.controller.js';
 import { ChecklistsService } from '../modules/checklists/checklists.service.js';
 import { UploadService } from '../modules/upload/public.js';
+import { checklistControllers } from '../testing/checklist-http.js';
 
 const organizationId = '11111111-1111-1111-1111-111111111111';
 const checklistId = '22222222-2222-2222-2222-222222222222';
@@ -170,7 +170,7 @@ describe('Checklist completion HTTP contract', () => {
     } as unknown as PrismaService;
 
     const moduleReference = await Test.createTestingModule({
-      controllers: [ChecklistsController],
+      controllers: [...checklistControllers],
       providers: [
         ChecklistsService,
         { provide: PrismaService, useValue: prisma },

@@ -1,21 +1,28 @@
 import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 
-import { outboxPublishErrors, setOutboxMetricsReader } from '../../common/observability/metrics.js';
+import { outboxPublishErrors, setOutboxMetricsReader } from '../../common/observability/outbox-metrics.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { BackgroundJobsService } from '../background-jobs/public.js';
+import { outboxOrigin } from './outbox-origin.js';
 import type { OutboxEventInput, OutboxMetrics } from './outbox.types.js';
 
 type ClaimedOutboxEvent = {
   id: string;
   topic: string;
   payload: Prisma.JsonValue;
+  version?: number;
+  attempts?: number;
+  correlation_id?: string | null;
   created_at: Date;
 };
 
 const DEFAULT_POLL_INTERVAL_MS = 1_000;
 const DEFAULT_BATCH_SIZE = 50;
 const DEFAULT_RETENTION_HOURS = 24 * 7;
+const MAX_PUBLISH_ATTEMPTS = 10;
+const FIRST_RETRY_MS = 5_000;
+const MAX_RETRY_MS = 15 * 60_000;
 
 @Injectable()
 export class OutboxService implements OnApplicationBootstrap, OnModuleDestroy {
@@ -39,7 +46,7 @@ export class OutboxService implements OnApplicationBootstrap, OnModuleDestroy {
     return this.prisma.$transaction(async (transaction) => operation(
       transaction,
       async (event) => {
-        await transaction.outboxEvent.create({ data: event });
+        await transaction.outboxEvent.create({ data: { ...event, ...outboxOrigin() } });
       },
     ));
   }
@@ -50,9 +57,9 @@ export class OutboxService implements OnApplicationBootstrap, OnModuleDestroy {
     try {
       let published = 0;
       for (let index = 0; index < batchSize; index++) {
-        const didPublish = await this.publishNext();
-        if (!didPublish) break;
-        published++;
+        const step = await this.publishNext();
+        if (step === 'empty') break;
+        if (step === 'published') published++;
       }
       return published;
     } finally {
@@ -61,17 +68,20 @@ export class OutboxService implements OnApplicationBootstrap, OnModuleDestroy {
   }
 
   async getMetrics(now = new Date()): Promise<OutboxMetrics> {
-    const [unpublishedCount, oldest] = await Promise.all([
-      this.prisma.outboxEvent.count({ where: { publishedAt: null } }),
+    const pending = { publishedAt: null, deadAt: null };
+    const [unpublishedCount, oldest, deadCount] = await Promise.all([
+      this.prisma.outboxEvent.count({ where: pending }),
       this.prisma.outboxEvent.findFirst({
-        where: { publishedAt: null },
+        where: pending,
         orderBy: { createdAt: 'asc' },
         select: { createdAt: true },
       }),
+      this.prisma.outboxEvent.count({ where: { publishedAt: null, deadAt: { not: null } } }),
     ]);
     const oldestUnpublishedAt = oldest?.createdAt ?? null;
     return {
       unpublishedCount,
+      deadCount,
       oldestUnpublishedAt,
       lagMilliseconds: oldestUnpublishedAt ? Math.max(0, now.getTime() - oldestUnpublishedAt.getTime()) : 0,
     };
@@ -85,12 +95,40 @@ export class OutboxService implements OnApplicationBootstrap, OnModuleDestroy {
     return result.count;
   }
 
+  /** Events that were set aside after the last attempt, of one organization. */
+  listDead(organizationId: string) {
+    return this.prisma.outboxEvent.findMany({
+      where: { ...this.deadOf(organizationId) },
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+      select: { id: true, topic: true, attempts: true, deadAt: true, correlationId: true },
+    });
+  }
+
+  /** Puts a set-aside event back in line; false when it is not one of this organization's. */
+  async retryDead(id: string, organizationId: string): Promise<boolean> {
+    const { count } = await this.prisma.outboxEvent.updateMany({
+      where: { id, ...this.deadOf(organizationId) },
+      data: { deadAt: null, nextAttemptAt: null, attempts: 0 },
+    });
+    return count === 1;
+  }
+
+  async discardDead(id: string, organizationId: string): Promise<boolean> {
+    const { count } = await this.prisma.outboxEvent.deleteMany({ where: { id, ...this.deadOf(organizationId) } });
+    return count === 1;
+  }
+
+  private deadOf(organizationId: string): Prisma.OutboxEventWhereInput {
+    return { publishedAt: null, deadAt: { not: null }, payload: { path: ['organizationId'], equals: organizationId } };
+  }
+
   /** Every process that serves `/metrics` reports the table's state at scrape time, not only the one that runs the worker. */
   private exposeMetrics(): void {
     setOutboxMetricsReader(async () => {
       try {
         const metrics = await this.getMetrics();
-        return { pending: metrics.unpublishedCount, oldestAgeSeconds: metrics.lagMilliseconds / 1_000 };
+        return { pending: metrics.unpublishedCount, dead: metrics.deadCount, oldestAgeSeconds: metrics.lagMilliseconds / 1_000 };
       } catch (error) {
         this.logger.warn('Outbox metrics could not be read', error);
         return null;
@@ -117,28 +155,62 @@ export class OutboxService implements OnApplicationBootstrap, OnModuleDestroy {
     while (this.publishing) await new Promise((resolve) => setTimeout(resolve, 10));
   }
 
-  private async publishNext(): Promise<boolean> {
+  private async publishNext(): Promise<'published' | 'deferred' | 'empty'> {
     return this.prisma.$transaction(async (transaction) => {
       const rows = await transaction.$queryRaw<ClaimedOutboxEvent[]>`
-        SELECT id, topic, payload, created_at
+        SELECT id, topic, payload, version, attempts, correlation_id, created_at
         FROM outbox_events
-        WHERE published_at IS NULL
+        WHERE published_at IS NULL AND dead_at IS NULL AND (next_attempt_at IS NULL OR next_attempt_at <= now())
         ORDER BY created_at ASC
         LIMIT 1
         FOR UPDATE SKIP LOCKED
       `;
       const event = rows[0];
-      if (!event) return false;
+      if (!event) return 'empty';
 
-      await this.backgroundJobs.enqueue(event.topic, event.payload as Record<string, unknown>, {
-        idempotencyKey: `outbox:${event.id}`,
-      });
+      try {
+        await this.enqueue(event);
+      } catch (error) {
+        // With the queue itself down every event would fail: leave them untouched and try the whole batch again later.
+        if (!(await this.queueIsUp())) throw error;
+        await this.defer(transaction, event, error);
+        return 'deferred';
+      }
       await transaction.outboxEvent.update({
         where: { id: event.id },
         data: { publishedAt: new Date() },
       });
-      return true;
+      return 'published';
     });
+  }
+
+  private enqueue(event: ClaimedOutboxEvent) {
+    return this.backgroundJobs.enqueue(event.topic, event.payload as Record<string, unknown>, {
+      idempotencyKey: `outbox:${event.id}`,
+      ...(event.version && event.version > 1 ? { version: event.version } : {}),
+      ...(event.correlation_id ? { telemetryContext: { requestId: event.correlation_id } } : {}),
+    });
+  }
+
+  private async queueIsUp(): Promise<boolean> {
+    try {
+      return (await this.backgroundJobs.getOperationalStatus()).status === 'ok';
+    } catch {
+      return false;
+    }
+  }
+
+  /** This one event waits longer each time, so the events behind it go on. */
+  private async defer(transaction: Prisma.TransactionClient, event: ClaimedOutboxEvent, error: unknown): Promise<void> {
+    const attempts = (event.attempts ?? 0) + 1;
+    const dead = attempts >= MAX_PUBLISH_ATTEMPTS;
+    const delay = Math.min(FIRST_RETRY_MS * 2 ** (attempts - 1), MAX_RETRY_MS) * (0.5 + Math.random() / 2);
+    await transaction.outboxEvent.update({
+      where: { id: event.id },
+      data: { attempts, nextAttemptAt: new Date(Date.now() + delay), ...(dead ? { deadAt: new Date() } : {}) },
+    });
+    outboxPublishErrors.inc();
+    this.logger.error({ eventId: event.id, topic: event.topic, attempts, dead }, error instanceof Error ? error.stack : String(error));
   }
 
   private async poll(): Promise<void> {

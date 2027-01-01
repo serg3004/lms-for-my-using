@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1364 · Added · Фоновые задачи на виду, сверка файлов и порядок в серверной части
+
+- RU · В «Журнале действий» появился блок «Фоновые задачи»: что не выполнилось (письмо, выгрузка, проверка файла), кнопки «Повторить» и «Убрать», отставание очереди. Там же «Сверить файлы с хранилищем»: лишние файлы удаляются после подтверждения. В материалах видно, проверяется ли файл. Выгрузка результатов тестов ограничена 20 000 попыток и показывает, до какого времени её можно скачать. Администратору: при обновлении применяется миграция базы, действий от вас не нужно.
+- EN · The audit log screen gained a “Background jobs” block: what did not run (an e-mail, an export, a file check), “Retry” and “Remove” buttons, and how far the queue is behind. It also has “Compare files with storage”: extra files are deleted after confirmation. Materials show whether a file is still being checked. A test results export is limited to 20,000 attempts and says until when it can be downloaded. For administrators: the update applies a database migration, nothing to do by hand.
+- KK · «Әрекеттер журналында» «Фондық тапсырмалар» блогы пайда болды: не орындалмағаны (хат, жүктеу, файлды тексеру), «Қайталау» және «Алып тастау» батырмалары, кезектің қаншалықты қалып қойғаны. Сол жерде «Файлдарды қоймамен салыстыру» бар: артық файлдар растаудан кейін жойылады. Материалдарда файлдың тексеріліп жатқаны көрінеді. Тест нәтижелерін жүктеу 20 000 әрекетпен шектелген және қашанға дейін жүктеп алуға болатынын көрсетеді. Әкімшіге: жаңарту кезінде дерекқор миграциясы қолданылады, қолмен ештеңе істеудің қажеті жоқ.
+- ZH · “操作日志”页面新增“后台任务”区块：显示未完成的任务（邮件、导出、文件检查），提供“重试”和“移除”按钮以及队列积压情况。其中还有“将文件与存储进行核对”：多余文件需确认后删除。资料中可看到文件是否仍在检查。测验结果导出上限为 20,000 次作答，并显示可下载的截止时间。管理员：更新时会执行数据库迁移，无需手动操作。
+
 ## PR 1363 · Changed · Проверки на рабочем месте можно выключить для всей организации
 
 - RU · Галочка «Модуль включён для этой организации» теперь действует: если её снять, новые проверки нельзя назначить, импортировать и провести, а напоминания о них не приходят. Прошлые результаты и отчёты остаются. Администратору: у всех организаций галочка включена, менять её может только администратор.

@@ -12,7 +12,7 @@
 | `progress`, `certificates`, `learner-dashboard` | [`learning-progress.md`](./learning-progress.md) |
 | `assessments`, `assessment-questions`, `assessment-attempts` | [`assessments.md`](./assessments.md) |
 | `assignments`, `assignment-rules`, `learning-targets`, `work-submissions` | [`assignments-targets.md`](./assignments-targets.md) |
-| `notifications`, `outbox`, `background-jobs` | [`notifications-delivery.md`](./notifications-delivery.md) |
+| `notifications`, `outbox`, `background-jobs`, `job-monitor` | [`notifications-delivery.md`](./notifications-delivery.md) |
 | `departments`, `department-memberships`, `department-managers`, `positions`, `reporting-lines`, `manager`, `manager-team-scope`, `organization-access-scope`, `org-structure-admin`, `org-external-references`, `groups` | [`org-structure.md`](./org-structure.md) |
 | `users`, `memberships`, `user-fields`, `organizations`, `employee-card`, `accounts` | [`users-accounts.md`](./users-accounts.md) |
 | `custom-roles`, `audit-log` | [`access-audit.md`](./access-audit.md) |

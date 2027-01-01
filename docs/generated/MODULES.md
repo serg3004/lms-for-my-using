@@ -30,6 +30,7 @@ Canonical owner: `apps/api/src/app.module.ts`.
 | `EmployeeCardModule` |
 | `GroupsModule` |
 | `HealthModule` |
+| `JobMonitorModule` |
 | `LearnerDashboardModule` |
 | `LearningTargetsModule` |
 | `LessonsModule` |

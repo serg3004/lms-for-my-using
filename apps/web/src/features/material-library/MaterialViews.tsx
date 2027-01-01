@@ -8,6 +8,7 @@ import { SearchInput, type Column } from '../../shared/ui.js';
 import { ViewSwitch } from '../../shared/libraryChrome.js';
 import { KindCover, KIND_LOOK, formatSize, materialSubtitle } from './materialKinds.js';
 import type { MaterialSort } from './materialFilters.js';
+import { FileState } from './FileState.js';
 
 function UsedBadge({ material, short = false, t }: { material: LibraryMaterial; short?: boolean; t: TFunction }) {
   const count = material.usedIn.length;
@@ -24,7 +25,7 @@ export function MaterialCard({ material, menu, onOpen, t }: { material: LibraryM
         <span className="lr-mc__body">
           <b>{material.title}</b>
           <small>{materialSubtitle(material, t)}</small>
-          <span className="lr-mc__foot"><UsedBadge material={material} t={t} /></span>
+          <span className="lr-mc__foot"><UsedBadge material={material} t={t} /> <FileState material={material} short /></span>
         </span>
       </button>
       <div className="lr-mc__menu">{menu}</div>
@@ -38,7 +39,7 @@ export function materialColumns(t: TFunction, folderName: (id: string | null) =>
     { key: 'title', priority: 'primary', label: t('learn.mat.colMaterial'), render: (material) => (
       <button className="lr-person" onClick={() => onOpen(material)} style={{ border: 0, background: 'none', padding: 0, minHeight: 0, color: 'inherit', font: 'inherit', textAlign: 'left', cursor: 'pointer' }} type="button">
         <KindCover className="lr-tile" type={material.type} />
-        <div><b>{material.title}</b><small>{t(`learn.mat.type.${material.type}`)}</small></div>
+        <div><b>{material.title}</b><small>{t(`learn.mat.type.${material.type}`)} <FileState material={material} short /></small></div>
       </button>
     ) },
     { key: 'folder', priority: 'secondary', label: t('learn.mat.colFolder'), render: (material) => folderName(material.folderId) },

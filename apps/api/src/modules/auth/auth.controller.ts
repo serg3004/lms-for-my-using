@@ -1,14 +1,6 @@
-import { Body, Controller, Delete, Get, Optional, Param, Patch, Post, Put, Req, Res, UnauthorizedException, UseInterceptors } from '@nestjs/common';
-
-import {
-  AuthHeaders,
-  assertValidCsrf,
-  clearAuthCookies,
-  createCsrfToken,
-  resolveAccessToken,
-  resolveRefreshToken,
-  setAuthCookies,
-} from './auth.cookies.js';
+import { ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Delete, Get, Optional, Param, Patch, Post, Req, Res, UnauthorizedException, UseInterceptors } from '@nestjs/common';
+import { assertValidCsrf, clearAuthCookies, createCsrfToken, resolveAccessToken, resolveRefreshToken, setAuthCookies } from './auth.cookies.js';
 import type { AuthCookieResponse } from './auth.cookies.js';
 import { AuthSessionStore } from './auth.session-store.js';
 import { AuthService } from './auth.service.js';
@@ -16,43 +8,18 @@ import { RightChangesInterceptor } from './right-changes.interceptor.js';
 import { refreshReuse } from '../../common/observability/metrics.js';
 import { AuthenticatedAccess, PublicAccess } from './roles.js';
 import { clientContext, sessionAnswer } from './session-answer.js';
-import {
-  EmployeeLoginInput,
-  LoginInput,
-  changePasswordSchema,
-  employeeLoginSchema,
-  identityActivationSchema,
-  activationQrSchema,
-  loginSchema,
-  badgeLoginSchema,
-  badgePinSchema,
-  qrCodeSchema,
-  viewAsStartSchema,
-  qrPollSchema,
-  invitationAcceptSchema,
-  passwordResetConfirmSchema,
-  passwordResetRequestSchema,
-  updatePreferencesSchema,
-  twoFactorChallengeSchema,
-  twoFactorCodeSchema,
-  switchOrganizationSchema,
-  twoFactorLoginSchema,
-  twoFactorPasswordSchema,
-} from './auth.schemas.js';
+import { EmployeeLoginInput, LoginInput, employeeLoginSchema, loginSchema, viewAsStartSchema, updatePreferencesSchema, switchOrganizationSchema, twoFactorLoginSchema } from './auth.schemas.js';
+import type { AuthRequest } from './auth-request.js';
 import { viewAsTokenFrom } from './view-as.js';
 
-type AuthRequest = {
-  headers: AuthHeaders & { 'user-agent'?: string | string[] | undefined };
-  method?: string;
-  ip?: string | undefined;
-};
-
+/** Signing in with a password, the session and the signed-in person. */
+@ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
     @Optional() private readonly sessionStore?: AuthSessionStore,
-   ) {}
+  ) {}
 
   @Post('login')
   @PublicAccess()
@@ -73,116 +40,6 @@ export class AuthController {
   async loginWithCode(@Body() body: unknown, @Req() request: AuthRequest, @Res({ passthrough: true }) response: AuthCookieResponse) {
     const input = twoFactorLoginSchema.parse(body);
     return sessionAnswer(await this.authService.loginWithCode(input.challengeToken, input.code, clientContext(request)), response);
-  }
-
-  @Post('login/2fa/setup')
-  @PublicAccess()
-  twoFactorSetupStart(@Body() body: unknown) {
-    return this.authService.twoFactorSetupStart(twoFactorChallengeSchema.parse(body).challengeToken);
-  }
-
-  @Post('login/2fa/confirm')
-  @PublicAccess()
-  async twoFactorSetupFinish(@Body() body: unknown, @Req() request: AuthRequest, @Res({ passthrough: true }) response: AuthCookieResponse) {
-    const input = twoFactorLoginSchema.parse(body);
-    const result = await this.authService.twoFactorSetupFinish(input.challengeToken, input.code, clientContext(request));
-    return { ...sessionAnswer(result, response), recoveryCodes: result.recoveryCodes };
-  }
-
-  @Get('me/two-factor')
-  @AuthenticatedAccess()
-  twoFactorStatus(@Req() request: AuthRequest) {
-    return this.authService.twoFactorStatus(resolveAccessToken(request.headers).token);
-  }
-
-  @Post('me/two-factor/setup')
-  @AuthenticatedAccess()
-  twoFactorEnrollStart(@Req() request: AuthRequest) {
-    const accessToken = resolveAccessToken(request.headers);
-    assertValidCsrf(request.headers, request.method, accessToken.source);
-    return this.authService.twoFactorEnrollStart(accessToken.token);
-  }
-
-  @Post('me/two-factor/confirm')
-  @AuthenticatedAccess()
-  twoFactorEnrollFinish(@Req() request: AuthRequest, @Body() body: unknown) {
-    const accessToken = resolveAccessToken(request.headers);
-    assertValidCsrf(request.headers, request.method, accessToken.source);
-    return this.authService.twoFactorEnrollFinish(accessToken.token, twoFactorCodeSchema.parse(body).code);
-  }
-
-  @Post('me/two-factor/disable')
-  @AuthenticatedAccess()
-  twoFactorDisable(@Req() request: AuthRequest, @Body() body: unknown) {
-    const accessToken = resolveAccessToken(request.headers);
-    assertValidCsrf(request.headers, request.method, accessToken.source);
-    return this.authService.twoFactorDisable(accessToken.token, twoFactorPasswordSchema.parse(body).password);
-  }
-
-  @Post('me/two-factor/recovery-codes')
-  @AuthenticatedAccess()
-  twoFactorNewRecoveryCodes(@Req() request: AuthRequest, @Body() body: unknown) {
-    const accessToken = resolveAccessToken(request.headers);
-    assertValidCsrf(request.headers, request.method, accessToken.source);
-    return this.authService.twoFactorNewRecoveryCodes(accessToken.token, twoFactorPasswordSchema.parse(body).password);
-  }
-
-  /** PR 505: a device without a password asks for a sign-in and shows the answer as a QR. */
-  @Post('qr/start')
-  @PublicAccess()
-  qrStart(@Req() request: AuthRequest) {
-    const userAgent = request.headers['user-agent'];
-    return this.authService.qrStart({ userAgent: typeof userAgent === 'string' ? userAgent : undefined, ip: request.ip });
-  }
-
-  /** The device asks whether the phone decided; its secret is in the body, never in a URL. */
-  @Post('qr/status')
-  @PublicAccess()
-  async qrStatus(@Body() body: unknown, @Req() request: AuthRequest, @Res({ passthrough: true }) response: AuthCookieResponse) {
-    const { pollToken } = qrPollSchema.parse(body);
-    const userAgent = request.headers['user-agent'];
-    const result = await this.authService.qrStatus(pollToken, { userAgent: typeof userAgent === 'string' ? userAgent : undefined, ip: request.ip });
-    if (result.status !== 'approved') return { status: result.status };
-    const csrfToken = createCsrfToken();
-    setAuthCookies(response, result.accessToken, csrfToken, result.refreshToken);
-    return { status: result.status, accessToken: result.accessToken, tokenType: result.tokenType, user: result.user, csrfToken };
-  }
-
-  @Post('qr/inspect')
-  @AuthenticatedAccess()
-  qrInspect(@Req() request: AuthRequest, @Body() body: unknown) {
-    const accessToken = resolveAccessToken(request.headers);
-    assertValidCsrf(request.headers, request.method, accessToken.source);
-    return this.authService.qrInspect(accessToken.token, qrCodeSchema.parse(body).code);
-  }
-
-  @Post('qr/approve')
-  @AuthenticatedAccess()
-  qrApprove(@Req() request: AuthRequest, @Body() body: unknown) {
-    const accessToken = resolveAccessToken(request.headers);
-    assertValidCsrf(request.headers, request.method, accessToken.source);
-    return this.authService.qrDecide(accessToken.token, qrCodeSchema.parse(body).code, 'approved');
-  }
-
-  @Post('qr/deny')
-  @AuthenticatedAccess()
-  qrDeny(@Req() request: AuthRequest, @Body() body: unknown) {
-    const accessToken = resolveAccessToken(request.headers);
-    assertValidCsrf(request.headers, request.method, accessToken.source);
-    return this.authService.qrDecide(accessToken.token, qrCodeSchema.parse(body).code, 'denied');
-  }
-
-  /** PR 506: a scan of the badge, then the PIN. The answer is "a PIN is needed", a kiosk session, or one refusal for everything else. */
-  @Post('badge/login')
-  @PublicAccess()
-  async badgeLogin(@Body() body: unknown, @Req() request: AuthRequest, @Res({ passthrough: true }) response: AuthCookieResponse) {
-    const { token, pin } = badgeLoginSchema.parse(body);
-    const userAgent = request.headers['user-agent'];
-    const result = await this.authService.badgeLogin(token, pin, { userAgent: typeof userAgent === 'string' ? userAgent : undefined, ip: request.ip });
-    if (result.status !== 'ok') return { status: result.status };
-    const csrfToken = createCsrfToken();
-    setAuthCookies(response, result.accessToken, csrfToken, result.refreshToken);
-    return { status: result.status, accessToken: result.accessToken, tokenType: result.tokenType, user: result.user, csrfToken };
   }
 
   @Post('refresh')
@@ -243,49 +100,6 @@ export class AuthController {
     return { accepted: true } as const;
   }
 
-  @Post(['password-reset/request', 'reset-password-request'])
-  @PublicAccess()
-  requestPasswordReset(@Body() body: unknown) {
-    const input = passwordResetRequestSchema.parse(body);
-    return this.authService.requestPasswordReset(input);
-  }
-
-  @Post(['password-reset/confirm', 'reset-password'])
-  @PublicAccess()
-  confirmPasswordReset(@Body() body: unknown) {
-    const input = passwordResetConfirmSchema.parse(body);
-    return this.authService.confirmPasswordReset(input);
-  }
-
-  @Post('activate/qr')
-  @PublicAccess()
-  inspectActivationQr(@Body() body: unknown) {
-    return this.authService.inspectActivationQr(activationQrSchema.parse(body));
-  }
-
-  @Post('activate')
-  @PublicAccess()
-  activateByIdentity(@Body() body: unknown) {
-    const input = identityActivationSchema.parse(body);
-    return this.authService.activateByIdentity(input);
-  }
-
-  @Post('invitation/accept')
-  @PublicAccess()
-  acceptInvitation(@Body() body: unknown) {
-    const input = invitationAcceptSchema.parse(body);
-    return this.authService.acceptInvitation(input);
-  }
-
-  @Post('change-password')
-  @AuthenticatedAccess()
-  changePassword(@Req() request: AuthRequest, @Body() body: unknown) {
-    const accessToken = resolveAccessToken(request.headers);
-    assertValidCsrf(request.headers, request.method, accessToken.source);
-    const input = changePasswordSchema.parse(body);
-    return this.authService.changePassword(accessToken.token, input);
-  }
-
   @Get('me/sessions')
   @AuthenticatedAccess()
   listOwnSessions(@Req() request: AuthRequest) {
@@ -298,35 +112,6 @@ export class AuthController {
     const accessToken = resolveAccessToken(request.headers);
     assertValidCsrf(request.headers, request.method, accessToken.source);
     return this.authService.revokeOwnSession(accessToken.token, sessionId);
-  }
-
-  @Get('me/badge')
-  @AuthenticatedAccess()
-  ownBadge(@Req() request: AuthRequest) {
-    return this.authService.ownBadgeState(resolveAccessToken(request.headers).token);
-  }
-
-  @Post('me/badge/lost')
-  @AuthenticatedAccess()
-  reportBadgeLost(@Req() request: AuthRequest) {
-    const accessToken = resolveAccessToken(request.headers);
-    assertValidCsrf(request.headers, request.method, accessToken.source);
-    return this.authService.reportOwnBadgeLost(accessToken.token);
-  }
-
-  @Put('me/badge/pin')
-  @AuthenticatedAccess()
-  changeBadgePin(@Req() request: AuthRequest, @Body() body: unknown) {
-    const accessToken = resolveAccessToken(request.headers);
-    assertValidCsrf(request.headers, request.method, accessToken.source);
-    return this.authService.changeOwnBadgePin(accessToken.token, badgePinSchema.parse(body).pin);
-  }
-
-  /** Stage 28.10: for the warning «the password expires soon». */
-  @Get('password-expiry')
-  @AuthenticatedAccess()
-  passwordExpiry(@Req() request: AuthRequest) {
-    return this.authService.passwordExpiry(resolveAccessToken(request.headers).token);
   }
 
   @Get('me')

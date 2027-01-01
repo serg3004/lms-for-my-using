@@ -31,6 +31,7 @@ module.exports = {
   },
   roots: ['<rootDir>/src'],
   testPathIgnorePatterns: [
+    '/src/integration/outbox-dead-events\\.database\\.spec\\.ts$',
     '/src/integration/organization-isolation-sweep\\.database\\.spec\\.ts$',
     '/src/integration/positions-contract\\.database\\.spec\\.ts$',
     '/src/integration/content-access\\.database\\.spec\\.ts$',

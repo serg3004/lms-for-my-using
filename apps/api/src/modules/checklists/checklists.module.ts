@@ -17,6 +17,14 @@ import { ChecklistPublicController } from './checklist-public.controller.js';
 import { ChecklistPublicService } from './checklist-public.service.js';
 import { ChecklistSelfController } from './checklist-self.controller.js';
 import { ChecklistSelfPlaceService } from './checklist-self-place.service.js';
+import { ChecklistAnalyticsController } from './checklist-analytics.controller.js';
+import { ChecklistContentController } from './checklist-content.controller.js';
+import { ChecklistReferenceController } from './checklist-reference.controller.js';
+import { ChecklistInstancesController } from './checklist-instances.controller.js';
+import { ChecklistAnswersController } from './checklist-answers.controller.js';
+import { ChecklistVoiceNotesController } from './checklist-voice-notes.controller.js';
+import { ChecklistSessionsController } from './checklist-sessions.controller.js';
+import { ChecklistSessionConductController } from './checklist-session-conduct.controller.js';
 import { ChecklistsController } from './checklists.controller.js';
 import { ChecklistsService } from './checklists.service.js';
 import { ChecklistTasksController } from './checklist-tasks.controller.js';
@@ -28,7 +36,7 @@ import { ObjectAccessModule } from '../object-access/public.js';
 import { RemediationRecheckService } from './remediation-recheck.service.js';
 @Module({
   imports: [ObjectAccessModule, AuthModule, DatabaseModule, UploadModule],
-  controllers: [ChecklistSelfController, ChecklistsController, ChecklistFoldersController, ChecklistPublicController, ChecklistTasksController, ChecklistSchedulesController],
+  controllers: [ChecklistSelfController, ChecklistAnalyticsController, ChecklistsController, ChecklistContentController, ChecklistReferenceController, ChecklistInstancesController, ChecklistAnswersController, ChecklistVoiceNotesController, ChecklistSessionsController, ChecklistSessionConductController, ChecklistFoldersController, ChecklistPublicController, ChecklistTasksController, ChecklistSchedulesController],
   providers: [
     ChecklistsService,
     ChecklistPublicService,

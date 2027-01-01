@@ -7,7 +7,6 @@ import { Reflector } from '@nestjs/core';
 import { PrismaService } from '../database/prisma.service.js';
 import { RolesGuard } from '../modules/auth/roles.guard.js';
 import type { AuthenticatedRequest, CurrentUser } from '../modules/auth/public.js';
-import { ChecklistsController } from '../modules/checklists/checklists.controller.js';
 import { ChecklistReviewAccessService } from '../modules/checklists/checklist-review-access.service.js';
 import { ChecklistWorkplaceSettingsService } from '../modules/checklists/checklist-workplace-settings.service.js';
 import { ChecklistSessionService } from '../modules/checklists/checklist-session.service.js';
@@ -15,11 +14,12 @@ import { ChecklistsService } from '../modules/checklists/checklists.service.js';
 import { OrganizationAccessScopeService } from '../modules/organization-access-scope/public.js';
 import type { UploadService } from '../modules/upload/public.js';
 import { assertSafeTestDatabase } from './database-test-safety.js';
+import { checklistHttp, checklistControllerOf, type ChecklistHttp } from '../testing/checklist-http.js';
 
 // PR 331/349 IDOR matrix: real membership guard + controller + scoped Prisma queries.
 describe('observer session creation and conduct access (PR 331/349) — database', () => {
   let prisma: PrismaService;
-  let controller: ChecklistsController;
+  let controller: ChecklistHttp;
   let sessions: ChecklistSessionService;
   let workplaceSettings: ChecklistWorkplaceSettingsService;
   let access: ChecklistReviewAccessService;
@@ -37,10 +37,10 @@ describe('observer session creation and conduct access (PR 331/349) — database
     await prisma.membership.createMany({ data: roles.map((role) => ({ organizationId: org, userId: created.id, role })) });
     return { ...created, roles };
   }
-  async function request(actor: CurrentUser, handler: keyof ChecklistsController): Promise<AuthenticatedRequest> {
+  async function request(actor: CurrentUser, handler: keyof ChecklistHttp): Promise<AuthenticatedRequest> {
     const req = { currentUser: actor } as AuthenticatedRequest;
     const context = {
-      getHandler: () => controller[handler], getClass: () => ChecklistsController,
+      getHandler: () => controller[handler], getClass: () => checklistControllerOf(handler),
       switchToHttp: () => ({ getRequest: () => req }),
     } as unknown as ExecutionContext;
     await new RolesGuard(prisma, new Reflector()).canActivate(context);
@@ -57,7 +57,7 @@ describe('observer session creation and conduct access (PR 331/349) — database
     access = new ChecklistReviewAccessService(prisma, new OrganizationAccessScopeService(prisma));
     sessions = new ChecklistSessionService(prisma, checklists);
     workplaceSettings = new ChecklistWorkplaceSettingsService(prisma);
-    controller = new ChecklistsController(checklists, {} as UploadService, access, workplaceSettings, sessions, undefined!);
+    controller = checklistHttp(checklists, {} as UploadService, access, workplaceSettings, sessions, undefined!);
   });
   afterAll(async () => { await prisma.$disconnect(); });
   beforeEach(async () => {

@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { Injectable, NotFoundException, type OnModuleInit } from '@nestjs/common';
+import { Injectable, NotFoundException, PayloadTooLargeException, type OnModuleInit } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
 import { observeReport } from '../../common/observability/metrics.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { isOrgWideGrant, isOwnOnlyGrant, markRequestScope } from '../auth/public.js';
-import { BackgroundJobsService } from '../background-jobs/public.js';
+import { BackgroundJobsService, QuarantinedJobError } from '../background-jobs/public.js';
 import { CourseAccessPolicy, isInstructorCourseScoped } from '../course-access/public.js';
 import { ManagerTeamScope, type TeamScopeActor } from '../manager-team-scope/public.js';
 import { assessmentAnalyticsPeriod, assessmentAnalyticsQuery } from './assessment-analytics.js';
@@ -16,6 +16,9 @@ import { attemptScope } from './attempt-scope.js';
 
 const JOB = 'assessment.export';
 const BACKGROUND_THRESHOLD = 500;
+/** One file holds at most this many attempts: more does not fit the memory of a worker. */
+const ATTEMPT_LIMIT = 20_000;
+const EXPORT_TIMEOUT_MS = 10 * 60_000;
 
 export const assessmentExportInput = z.object({
   format: z.enum(['xlsx', 'pdf']),
@@ -48,11 +51,14 @@ export class AssessmentExportsService implements OnModuleInit {
   onModuleInit() {
     this.jobs.registerHandler(JOB, async ({ data }) => {
       const { assessmentId, actor, scope, input } = data as ExportJob;
+      if (typeof assessmentId !== 'string' || !actor?.organizationId || !scope || !assessmentExportInput.safeParse(input).success) {
+        throw new QuarantinedJobError('malformed_payload');
+      }
       markRequestScope(actor, scope);
       const target = await this.target(assessmentId, actor, input.view);
       const { file, attemptIds } = await this.generate(target, actor, input);
       return { file: file.toString('base64'), attemptIds, assessmentIds: target.ids };
-    });
+    }, { timeoutMs: EXPORT_TIMEOUT_MS });
   }
 
   async start(assessmentId: string, actor: TeamScopeActor, input: ExportInput) {
@@ -64,8 +70,9 @@ export class AssessmentExportsService implements OnModuleInit {
         ...assessmentAnalyticsPeriod(filters),
         ...(filters.attemptId ? { id: filters.attemptId } : {}),
       },
-      take: BACKGROUND_THRESHOLD + 1,
+      take: ATTEMPT_LIMIT + 1,
     });
+    if (count > ATTEMPT_LIMIT) throw new PayloadTooLargeException(`One export holds at most ${ATTEMPT_LIMIT} attempts; narrow the period or the filters`);
     if (count > BACKGROUND_THRESHOLD || target.ids.length > 25) {
       const scope = { orgWide: isOrgWideGrant(actor), ownOnly: isOwnOnlyGrant(actor) };
       const { id } = await this.jobs.enqueue(JOB, {
@@ -80,7 +87,7 @@ export class AssessmentExportsService implements OnModuleInit {
 
   async status(assessmentId: string, id: string, actor: TeamScopeActor) {
     const job = await this.job(assessmentId, id, actor);
-    return { state: job.state };
+    return { state: job.state, expiresAt: job.expiresAt };
   }
 
   async download(assessmentId: string, id: string, actor: TeamScopeActor) {

@@ -6,7 +6,7 @@ import { jest } from '@jest/globals';
 
 import type { PrismaService } from '../../database/prisma.service.js';
 import { assertSessionWritable, WorkplaceChecksGuard, workplaceChecksOn } from './checklist-workplace-switch.js';
-import { ChecklistsController } from './checklists.controller.js';
+import { checklistRouteMethods } from '../../testing/checklist-http.js';
 
 const organizationId = '11111111-1111-4111-8111-111111111111';
 const prismaWith = (row: { moduleEnabled: boolean } | null) =>
@@ -45,8 +45,8 @@ describe('workplace checks switch', () => {
   });
 
   it('marks every route of a session as refused or as open when off, so a new one cannot be forgotten', () => {
-    const methods = ChecklistsController.prototype as unknown as Record<string, object>;
-    const sessionRoutes = Object.getOwnPropertyNames(methods)
+    const methods = checklistRouteMethods();
+    const sessionRoutes = Object.keys(methods)
       .filter((name) => String(Reflect.getMetadata(PATH_METADATA, methods[name]!) ?? '').startsWith('checklist-sessions'));
     const marked = sessionRoutes.filter((name) => (Reflect.getMetadata(GUARDS_METADATA, methods[name]!) as unknown[] | undefined)?.includes(WorkplaceChecksGuard));
 

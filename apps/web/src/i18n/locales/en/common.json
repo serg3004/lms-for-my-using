@@ -7766,7 +7766,8 @@
       "scanning": "Scanning",
       "available": "Ready to use",
       "rejected": "Rejected",
-      "builtin": "Checked by the built-in check"
+      "builtin": "Checked by the built-in check",
+      "waiting": "The check did not answer; it will be asked for again"
     },
     "deleteNamed": "Delete file “{{name}}”",
     "deleteFile": "Delete file",
@@ -8964,7 +8965,10 @@
     "download": "Download {{format}}",
     "pending": "Preparing export…",
     "ready": "Download file",
-    "error": "Could not export the report"
+    "error": "Could not export the report",
+    "keptUntil": "The file can be downloaded until {{time}}",
+    "tooLarge": "Too many results for one file: narrow the period or the filters.",
+    "gone": "The file is gone: it has expired or your rights have changed. Prepare it again."
   },
   "assessmentAnalytics": {
     "topics": "By topic",
@@ -9660,7 +9664,8 @@
       "linkWord": "Link",
       "addBtn": "Add",
       "tabMaterials": "Materials",
-      "tabAnalytics": "Analytics"
+      "tabAnalytics": "Analytics",
+      "kvCheck": "File check"
     },
     "task": {
       "subtitle": "Manage tasks and their publishing: videos, texts, tests, checklists, practice.",
@@ -10669,7 +10674,10 @@
     "account_space_restored": "Space restored",
     "account_space_admin_added": "Space administrator added",
     "account_space_admin_removed": "Space administrator removed",
-    "account_space_switched": "Switched to another space"
+    "account_space_switched": "Switched to another space",
+    "background_job_retried": "Ran a background job again",
+    "background_job_discarded": "Removed a background job",
+    "material_storage_cleaned": "Extra files deleted from storage"
   },
   "saveBar": {
     "label": "Save the settings",
@@ -12772,5 +12780,65 @@
       "forbidden": "Only an administrator can manage roles.",
       "cancelled": "Changes cancelled"
     }
+  },
+  "jobsPanel": {
+    "title": "Background jobs",
+    "none": "nothing failed",
+    "failedCount_one": "{{count}} job failed",
+    "failedCount_other": "{{count}} jobs failed",
+    "queue": "Waiting: {{waiting}}, running: {{active}}, the oldest has waited {{seconds}} s.",
+    "unsent": "Events not yet queued: {{pending}}, the oldest {{seconds}} s.",
+    "disabled": "The job queue is not set up on this server.",
+    "unavailable": "The job queue does not answer.",
+    "request": "request {{id}}",
+    "retry": "Run again",
+    "discard": "Remove",
+    "discardSure": "Remove for good?",
+    "loadError": "Unable to load the background jobs.",
+    "actionError": "That did not work. Try again.",
+    "columns": {
+      "job": "Job",
+      "reason": "Reason",
+      "attempts": "Attempts",
+      "when": "When",
+      "actions": "Actions"
+    },
+    "reasons": {
+      "unknown_job": "Queued by another version of the system",
+      "unsupported_version": "Data of a version this system cannot read",
+      "malformed_payload": "Damaged job data",
+      "timeout": "Took too long",
+      "error": "Failed with an error",
+      "not_queued": "Could not be queued"
+    },
+    "names": {
+      "longreads_interactions-cleanup": "Cleanup of longread marks",
+      "longreads_assignment-reminders": "Reminders about assigned longreads",
+      "longreads_auto-assign": "Automatic assignment of longreads",
+      "checklists_expire-overdue": "Closing overdue checks",
+      "checklists_session-change-notify": "Notice of a changed observation session",
+      "checklists_session-reminders-due": "Search for due session reminders",
+      "checklists_session-reminder-notify": "Session reminder email",
+      "checklists_run-schedules": "Checks by schedule",
+      "checklists_instance-transfer-notify": "Notice of a handed-over check",
+      "checklists_session-message-notify": "Session message email",
+      "checklists_observer-deactivated-notify": "Notice of a blocked observer",
+      "assessments_manual-review-reminders": "Reminders to check answers",
+      "assessment_export": "Export of test results",
+      "assessments_assignment-reminders": "Reminders about assigned tests",
+      "materials_upload-upkeep": "Upkeep of uploaded files",
+      "storage_delete-object": "Deletion of a file from storage"
+    },
+    "failedCount_few": "{{count}} jobs failed",
+    "failedCount_many": "{{count}} jobs failed"
+  },
+  "storageCheck": {
+    "check": "Compare files with storage",
+    "result": "Objects checked: {{checked}}. Extra ones older than {{days}} days: {{orphans}}. Materials without a file: {{missing}}.",
+    "deleted": "Deleted now: {{number}}.",
+    "missing": "No file in storage for: {{titles}}",
+    "delete": "Delete extra files",
+    "deleteSure": "Delete them for good?",
+    "error": "Could not compare: the storage does not answer or is not set up."
   }
 }

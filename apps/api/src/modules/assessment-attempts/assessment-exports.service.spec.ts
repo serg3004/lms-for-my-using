@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { NotFoundException } from '@nestjs/common';
+import { NotFoundException, PayloadTooLargeException } from '@nestjs/common';
 import type { PrismaService } from '../../database/prisma.service.js';
 import type { BackgroundJobsService } from '../background-jobs/public.js';
 import type { CourseAccessPolicy } from '../course-access/public.js';
@@ -32,6 +32,15 @@ describe('assessment export jobs', () => {
     const { service, enqueue, analytics } = setup();
     await expect(service.start('test', actor, input)).resolves.toEqual({ id: 'job' });
     expect(enqueue).toHaveBeenCalledWith('assessment.export', expect.objectContaining({ assessmentId: 'test', actor, input }), expect.anything());
+    expect(analytics).not.toHaveBeenCalled();
+  });
+
+  it('refuses a file with more attempts than a worker can hold, before queueing anything (stage 28.20)', async () => {
+    const { service, count, enqueue, analytics } = setup();
+    count.mockResolvedValueOnce(20_001);
+    await expect(service.start('test', actor, input)).rejects.toBeInstanceOf(PayloadTooLargeException);
+    expect(count).toHaveBeenCalledWith(expect.objectContaining({ take: 20_001 }));
+    expect(enqueue).not.toHaveBeenCalled();
     expect(analytics).not.toHaveBeenCalled();
   });
 

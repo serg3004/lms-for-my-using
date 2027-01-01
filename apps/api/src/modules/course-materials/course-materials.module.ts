@@ -10,13 +10,14 @@ import { MaterialMalwareScanController } from './material-malware-scan.controlle
 import { MaterialMalwareScanService } from './material-malware-scan.service.js';
 import { MaterialStorageLifecycleService } from './material-storage-lifecycle.service.js';
 import { MaterialMultipartUploadService } from './material-multipart-upload.service.js';
+import { MaterialUploadUpkeepService } from './material-upload-upkeep.service.js';
 import { OpenMaterialsController } from './open-materials.controller.js';
 import { OpenMaterialsService } from './open-materials.service.js';
 
 @Module({
   imports: [AuthModule, CourseAccessModule, UploadModule],
   controllers: [CourseMaterialsController, MaterialMalwareScanController, OpenMaterialsController],
-  providers: [StandaloneMaterialGuard, CourseMaterialsService, MaterialMalwareScanService, MaterialStorageLifecycleService, MaterialMultipartUploadService, OpenMaterialsService],
-  exports: [CourseMaterialsService, MaterialMalwareScanService, MaterialMultipartUploadService],
+  providers: [StandaloneMaterialGuard, CourseMaterialsService, MaterialMalwareScanService, MaterialStorageLifecycleService, MaterialMultipartUploadService, MaterialUploadUpkeepService, OpenMaterialsService],
+  exports: [CourseMaterialsService, MaterialMalwareScanService, MaterialMultipartUploadService, MaterialStorageLifecycleService],
 })
 export class CourseMaterialsModule {}

@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client';
+import { outboxOrigin } from '../outbox/public.js';
 
 export const CHECKLIST_OBSERVER_DEACTIVATED_NOTIFY_JOB = 'checklists.observer-deactivated-notify';
 export const CHECKLIST_OBSERVER_DEACTIVATED_TYPE = 'checklist_session_observer_deactivated';
@@ -34,6 +35,7 @@ export async function notifyObserverDeactivated(
       data: { observerId: input.observerId, sessionCount: input.sessionCount }, link,
     } });
     await tx.outboxEvent.create({ data: {
+      ...outboxOrigin(),
       topic: CHECKLIST_OBSERVER_DEACTIVATED_NOTIFY_JOB,
       payload: { organizationId: input.organizationId, notificationId: notification.id },
     } });

@@ -1,7 +1,7 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnModuleInit } from '@nestjs/common';
 
 import { PrismaService } from '../../database/prisma.service.js';
-import { BackgroundJobsService } from '../background-jobs/public.js';
+import { BackgroundJobsService, QuarantinedJobError } from '../background-jobs/public.js';
 import type { BackgroundJob } from '../background-jobs/public.js';
 import { OutboxService } from '../outbox/public.js';
 import { ChecklistSessionReminderDelivery } from './checklist-session-reminder-delivery.js';
@@ -40,8 +40,6 @@ const TERMINAL_SESSION_STATUSES = new Set(['completed', 'cancelled']);
  */
 @Injectable()
 export class ChecklistSessionReminderWorker implements OnModuleInit {
-  private readonly logger = new Logger(ChecklistSessionReminderWorker.name);
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly backgroundJobs: BackgroundJobsService,
@@ -69,24 +67,21 @@ export class ChecklistSessionReminderWorker implements OnModuleInit {
     this.backgroundJobs.registerHandler(CHECKLIST_SESSION_CHANGE_NOTIFY_JOB, async (job) => {
       const { organizationId, notificationId } = job.data;
       if (typeof organizationId !== 'string' || typeof notificationId !== 'string') {
-        this.logger.warn('Dropping malformed checklist session change notify payload');
-        return;
+        throw new QuarantinedJobError('malformed_payload');
       }
       await this.delivery.sendChange({ organizationId, notificationId });
     });
     this.backgroundJobs.registerHandler(CHECKLIST_INSTANCE_TRANSFER_NOTIFY_JOB, async (job) => {
       const { organizationId, notificationId } = job.data;
       if (typeof organizationId !== 'string' || typeof notificationId !== 'string') {
-        this.logger.warn('Dropping malformed instance transfer notify payload');
-        return;
+        throw new QuarantinedJobError('malformed_payload');
       }
       await this.delivery.sendInstanceTransferred({ organizationId, notificationId });
     });
     this.backgroundJobs.registerHandler(CHECKLIST_OBSERVER_DEACTIVATED_NOTIFY_JOB, async (job) => {
       const { organizationId, notificationId } = job.data;
       if (typeof organizationId !== 'string' || typeof notificationId !== 'string') {
-        this.logger.warn('Dropping malformed observer deactivated notify payload');
-        return;
+        throw new QuarantinedJobError('malformed_payload');
       }
       await this.delivery.sendObserverDeactivated({ organizationId, notificationId });
     });
@@ -195,8 +190,7 @@ export class ChecklistSessionReminderWorker implements OnModuleInit {
       typeof observerId !== 'string' ||
       (reminderType !== 'pre_start' && reminderType !== 'incomplete_after_start')
     ) {
-      this.logger.warn('Dropping malformed checklist session reminder notify payload');
-      return;
+      throw new QuarantinedJobError('malformed_payload');
     }
     await this.delivery.send({ organizationId, sessionId, observerId, reminderType });
   }
@@ -210,8 +204,7 @@ export class ChecklistSessionReminderWorker implements OnModuleInit {
       typeof checklistTitle !== 'string' ||
       typeof message !== 'string'
     ) {
-      this.logger.warn('Dropping malformed checklist session message notify payload');
-      return;
+      throw new QuarantinedJobError('malformed_payload');
     }
     await this.delivery.sendMessage({ organizationId, sessionId, recipientId, checklistTitle, message });
   }

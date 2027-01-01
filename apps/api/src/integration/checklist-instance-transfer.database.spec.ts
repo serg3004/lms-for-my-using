@@ -7,17 +7,17 @@ import { PrismaService } from '../database/prisma.service.js';
 import type { AuthenticatedRequest, CurrentUser } from '../modules/auth/public.js';
 import { CHECKLIST_INSTANCE_TRANSFER_NOTIFY_JOB, CHECKLIST_INSTANCE_TRANSFER_TYPE } from '../modules/checklists/checklist-instance-transfer.js';
 import { ChecklistReviewAccessService } from '../modules/checklists/checklist-review-access.service.js';
-import { ChecklistsController } from '../modules/checklists/checklists.controller.js';
 import { ChecklistsService } from '../modules/checklists/checklists.service.js';
 import { OrganizationAccessScopeService } from '../modules/organization-access-scope/public.js';
 import type { UploadService } from '../modules/upload/public.js';
 import { assertSafeTestDatabase } from './database-test-safety.js';
+import { checklistHttp, type ChecklistHttp } from '../testing/checklist-http.js';
 
 // PR 477: handing an unfinished self-filled check over to a colleague, on a real Postgres.
 describe('checklist instance hand-over — database', () => {
   let prisma: PrismaService;
   let service: ChecklistsService;
-  let controller: ChecklistsController;
+  let controller: ChecklistHttp;
   let organizationId: string;
   let foreignOrganizationId: string;
   let departmentId: string;
@@ -48,7 +48,7 @@ describe('checklist instance hand-over — database', () => {
     await prisma.$connect();
     service = new ChecklistsService(prisma, {} as UploadService);
     const access = new ChecklistReviewAccessService(prisma, new OrganizationAccessScopeService(prisma));
-    controller = new ChecklistsController(service, {} as UploadService, access, undefined!, undefined!, undefined!);
+    controller = checklistHttp(service, {} as UploadService, access, undefined!, undefined!, undefined!);
   });
   afterAll(async () => { await prisma.$disconnect(); });
   beforeEach(async () => {

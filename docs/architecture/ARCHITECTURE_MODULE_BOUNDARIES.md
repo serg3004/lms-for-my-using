@@ -110,6 +110,8 @@ Authorization changes require negative and positive tests at the owning layer.
 
 Assignment rules: the `assignment-rules` module (stage 27.9) owns `assignment_rules`, their courses, the per-person grants and the run log. The `users` and `department-memberships` modules call it only through `assignment-rules/public.ts` (`applyRulesAfterChange`) after a person is created, added to a department or moved; the call never fails the caller. The module reads people and departments through Prisma and the public entry points of `departments` (`getSubtreeDepartmentIds`) and `groups` (`matchGroupRule`), and creates ordinary assignments with `source = 'rule'`.
 
+Background job monitor: the `job-monitor` module (stage 28.20) is the only administrator-facing door to failed work. It reads the queue through `background-jobs/public.ts`, set-aside events through `outbox/public.ts` and the file comparison through `course-materials/public.ts`. None of the three depends on it, so the queue itself stays free of HTTP and of business modules.
+
 ## Testing and change placement
 
 Use the narrowest meaningful test for the changed layer. Cross-layer contract changes may legitimately touch API + Web + Prisma, but unrelated refactors should remain separate.

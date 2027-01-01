@@ -3,10 +3,14 @@ import { jest } from '@jest/globals';
 
 import type { PrismaService } from '../../database/prisma.service.js';
 import type { BackgroundJobsService } from '../background-jobs/public.js';
-import { metricsRegistry, outboxPublishErrors } from '../../common/observability/metrics.js';
+import { metricsRegistry } from '../../common/observability/metrics.js';
+import { outboxPublishErrors } from '../../common/observability/outbox-metrics.js';
 import { OutboxService } from './outbox.service.js';
 
-type StoredEvent = { id: string; topic: string; payload: Prisma.JsonObject; created_at: Date; publishedAt: Date | null };
+type StoredEvent = {
+  id: string; topic: string; payload: Prisma.JsonObject; created_at: Date; publishedAt: Date | null;
+  attempts?: number; nextAttemptAt?: Date | null; deadAt?: Date | null;
+};
 
 function createHarness() {
   const events: StoredEvent[] = [];
@@ -17,18 +21,19 @@ function createHarness() {
       create: jest.fn(async ({ data }: { data: { topic: string; payload: Prisma.JsonObject } }) => {
         events.push({ id: `event-${events.length + 1}`, ...data, created_at: new Date(), publishedAt: null });
       }),
-      update: jest.fn(async ({ where }: { where: { id: string } }) => {
+      update: jest.fn(async ({ where, data }: { where: { id: string }; data: Partial<StoredEvent> }) => {
+        const event = events.find(({ id }) => id === where.id);
+        if (data.attempts !== undefined) { Object.assign(event!, data); return; }
         if (failUpdateOnce) {
           failUpdateOnce = false;
           throw new Error('simulated crash after enqueue');
         }
-        const event = events.find(({ id }) => id === where.id);
         if (event) event.publishedAt = new Date();
       }),
     },
     $queryRaw: jest.fn(async () => events
-      .filter(({ publishedAt }) => publishedAt === null)
-      .map(({ id, topic, payload, created_at }) => ({ id, topic, payload, created_at }))
+      .filter(({ publishedAt, deadAt, nextAttemptAt }) => publishedAt === null && !deadAt && (!nextAttemptAt || nextAttemptAt <= new Date()))
+      .map(({ id, topic, payload, created_at, attempts }) => ({ id, topic, payload, created_at, attempts }))
       .slice(0, 1)),
   };
   const prisma = {
@@ -42,7 +47,8 @@ function createHarness() {
       }
     }),
     outboxEvent: {
-      count: jest.fn(async () => events.filter(({ publishedAt }) => publishedAt === null).length),
+      count: jest.fn(async ({ where }: { where: { deadAt: null | object } }) => events
+        .filter(({ publishedAt, deadAt }) => publishedAt === null && Boolean(deadAt) === (where.deadAt !== null)).length),
       findFirst: jest.fn(async () => {
         const event = events.find(({ publishedAt }) => publishedAt === null);
         return event ? { createdAt: event.created_at } : null;
@@ -50,11 +56,12 @@ function createHarness() {
       deleteMany: jest.fn(async () => ({ count: 0 })),
     },
   };
+  const getOperationalStatus = jest.fn(async () => ({ status: 'ok' as 'ok' | 'disabled' }));
   const service = new OutboxService(
     prisma as unknown as PrismaService,
-    { enqueue } as unknown as BackgroundJobsService,
+    { enqueue, getOperationalStatus } as unknown as BackgroundJobsService,
   );
-  return { service, events, enqueue, crashAfterEnqueue: () => { failUpdateOnce = true; } };
+  return { service, events, enqueue, getOperationalStatus, crashAfterEnqueue: () => { failUpdateOnce = true; } };
 }
 
 describe('OutboxService', () => {
@@ -109,6 +116,50 @@ describe('OutboxService', () => {
     expect(metrics.unpublishedCount).toBe(1);
     expect(metrics.oldestUnpublishedAt).toBeInstanceOf(Date);
     expect(metrics.lagMilliseconds).toBeGreaterThanOrEqual(2_000);
+  });
+
+  describe('an event the queue refuses (stage 28.20)', () => {
+    const emitTwo = async (service: OutboxService) => service.runInTransaction(async (_transaction, emit) => {
+      await emit({ topic: 'poison', payload: {} });
+      await emit({ topic: 'healthy', payload: {} });
+    });
+
+    it('waits longer on its own while the events behind it are handed over', async () => {
+      const { service, events, enqueue } = createHarness();
+      await emitTwo(service);
+      enqueue.mockRejectedValueOnce(new Error('payload refused'));
+
+      await expect(service.publishBatch()).resolves.toBe(1);
+
+      expect(events[0]).toMatchObject({ publishedAt: null, attempts: 1 });
+      expect(events[0]!.nextAttemptAt!.getTime()).toBeGreaterThan(Date.now());
+      expect(events[0]!.deadAt).toBeUndefined();
+      expect(events[1]!.publishedAt).toBeInstanceOf(Date);
+    });
+
+    it('is set aside after the last attempt and counted separately', async () => {
+      const { service, events, enqueue } = createHarness();
+      await emitTwo(service);
+      events[0]!.attempts = 9;
+      enqueue.mockRejectedValueOnce(new Error('payload refused'));
+
+      await service.publishBatch();
+
+      expect(events[0]!.deadAt).toBeInstanceOf(Date);
+      await expect(service.getMetrics()).resolves.toMatchObject({ unpublishedCount: 0, deadCount: 1 });
+    });
+
+    it('spends no attempt while the queue itself is down', async () => {
+      const { service, events, enqueue, getOperationalStatus } = createHarness();
+      await emitTwo(service);
+      enqueue.mockRejectedValueOnce(new Error('connection refused'));
+      getOperationalStatus.mockRejectedValueOnce(new Error('connection refused'));
+
+      await expect(service.publishBatch()).rejects.toThrow('connection refused');
+
+      expect(events[0]!.attempts).toBeUndefined();
+      expect(events[1]!.publishedAt).toBeNull();
+    });
   });
 
   describe('metrics (PR 604)', () => {

@@ -188,9 +188,9 @@ export class CourseMaterialsController {
   async deleteMaterialFile(@Param('id') materialId: string, @Req() request: AuthenticatedRequest) {
     const organizationId = request.currentUser!.organizationId;
     const material = await this.courseMaterialsService.getMaterialStorageReference(materialId, organizationId);
-    if (material.objectKey) await this.uploadService.deleteObject(material.objectKey);
-    if (material.quarantineKey) await this.uploadService.deleteObject(material.quarantineKey);
-    return this.courseMaterialsService.clearUploadedFile(materialId, organizationId, request.currentUser!.id);
+    const cleared = await this.courseMaterialsService.clearUploadedFile(materialId, organizationId, request.currentUser!.id);
+    await this.removeStored(material);
+    return cleared;
   }
 
   @Post('courses/:courseId/materials')
@@ -238,11 +238,16 @@ export class CourseMaterialsController {
   async deleteCourseMaterial(@Param('id') materialId: string, @Req() request: AuthenticatedRequest & KeepsFiles) {
     const organizationId = request.currentUser!.organizationId;
     const material = await this.courseMaterialsService.getMaterialStorageReference(materialId, organizationId);
+    const deleted = await this.courseMaterialsService.deleteCourseMaterial(materialId, organizationId);
     // While «Отменить» is possible the files stay; they are erased when it no longer is.
-    if (!request.undoKeepsFiles) {
-      if (material.objectKey) await this.uploadService.deleteObject(material.objectKey);
-      if (material.quarantineKey) await this.uploadService.deleteObject(material.quarantineKey);
+    if (!request.undoKeepsFiles) await this.removeStored(material);
+    return deleted;
+  }
+
+  /** The record is changed first; an object the storage refuses to delete now is deleted again by the job queue. */
+  private async removeStored({ objectKey, quarantineKey }: { objectKey: string | null; quarantineKey: string | null }) {
+    for (const key of [objectKey, quarantineKey]) {
+      if (key) await this.uploadService.deleteObject(key).catch(() => undefined);
     }
-    return this.courseMaterialsService.deleteCourseMaterial(materialId, organizationId);
   }
 }

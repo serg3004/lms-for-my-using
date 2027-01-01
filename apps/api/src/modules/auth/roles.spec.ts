@@ -181,6 +181,7 @@ describe('rolePolicies', () => {
     courseAnalyticsRead: ['admin', 'manager', 'instructor'],
     learnerDashboardRead: ['admin', 'manager', 'instructor', 'learner'],
     auditLogRead: ['admin'],
+    backgroundJobs: ['admin'],
     changelogRead: ['admin', 'manager', 'instructor', 'mentor'],
     notificationsRead: ['admin', 'manager', 'instructor', 'mentor', 'learner'],
     notificationsWrite: ['admin', 'manager', 'instructor', 'mentor', 'learner'],

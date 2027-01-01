@@ -1,8 +1,8 @@
 import { jest } from '@jest/globals';
 
 import type { AuthenticatedRequest } from '../auth/public.js';
-import { ChecklistsController } from './checklists.controller.js';
 import type { ChecklistsService } from './checklists.service.js';
+import { checklistHttp } from '../../testing/checklist-http.js';
 
 const learner = { currentUser: { id: 'u1', organizationId: 'org', roles: ['learner'] } } as unknown as AuthenticatedRequest;
 
@@ -21,7 +21,7 @@ describe('ChecklistsController image files', () => {
     getCoverFile: jest.fn(async () => ({ bytes, mimeType: 'image/png', version: 42 })),
     getItemPhotoFile: jest.fn(async () => ({ bytes, mimeType: 'image/jpeg', version: 'organizations/org/photo' })),
   };
-  const controller = new ChecklistsController(service as unknown as ChecklistsService, {} as never, { isAssignedObserver: async () => false } as never, {} as never);
+  const controller = checklistHttp(service as unknown as ChecklistsService, {} as never, { isAssignedObserver: async () => false } as never, {} as never);
 
   it('sends the cover bytes with a type, a private cache and an ETag', async () => {
     const response = makeResponse();

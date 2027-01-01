@@ -7766,7 +7766,8 @@
       "scanning": "Проверяется",
       "available": "Готов к использованию",
       "rejected": "Отклонён",
-      "builtin": "Проверен встроенной проверкой"
+      "builtin": "Проверен встроенной проверкой",
+      "waiting": "Проверка не ответила, запросим её снова"
     },
     "deleteNamed": "Удалить файл «{{name}}»",
     "deleteFile": "Удалить файл",
@@ -8964,7 +8965,10 @@
     "download": "Скачать {{format}}",
     "pending": "Готовим выгрузку…",
     "ready": "Скачать файл",
-    "error": "Не удалось выгрузить отчёт"
+    "error": "Не удалось выгрузить отчёт",
+    "keptUntil": "Файл можно скачать до {{time}}",
+    "tooLarge": "Слишком много результатов для одного файла: сузьте период или фильтры.",
+    "gone": "Файла больше нет: истёк срок хранения или изменились ваши права. Сформируйте его заново."
   },
   "assessmentAnalytics": {
     "topics": "По темам",
@@ -9660,7 +9664,8 @@
       "linkWord": "Ссылка",
       "addBtn": "Добавить",
       "tabMaterials": "Материалы",
-      "tabAnalytics": "Аналитика"
+      "tabAnalytics": "Аналитика",
+      "kvCheck": "Проверка файла"
     },
     "task": {
       "subtitle": "Управляйте заданиями и их публикацией: видео, тексты, тесты, чек-листы, практика.",
@@ -10669,7 +10674,10 @@
     "account_space_restored": "Пространство возвращено",
     "account_space_admin_added": "Добавлен администратор пространства",
     "account_space_admin_removed": "Снят администратор пространства",
-    "account_space_switched": "Переключение в пространство"
+    "account_space_switched": "Переключение в пространство",
+    "background_job_retried": "Фоновая задача запущена повторно",
+    "background_job_discarded": "Фоновая задача убрана",
+    "material_storage_cleaned": "Лишние файлы удалены из хранилища"
   },
   "saveBar": {
     "label": "Сохранение настроек",
@@ -12772,5 +12780,65 @@
       "forbidden": "Управлять ролями может только администратор.",
       "cancelled": "Изменения отменены"
     }
+  },
+  "jobsPanel": {
+    "title": "Фоновые задачи",
+    "none": "неудачных нет",
+    "failedCount_one": "{{count}} задача не выполнена",
+    "failedCount_few": "{{count}} задачи не выполнены",
+    "failedCount_many": "{{count}} задач не выполнено",
+    "failedCount_other": "{{count}} задач не выполнено",
+    "queue": "В очереди: {{waiting}}, выполняется: {{active}}, самая старая ждёт {{seconds}} с.",
+    "unsent": "Ещё не передано в очередь: {{pending}}, самое старое {{seconds}} с.",
+    "disabled": "Очередь задач на этом сервере не настроена.",
+    "unavailable": "Очередь задач не отвечает.",
+    "request": "запрос {{id}}",
+    "retry": "Повторить",
+    "discard": "Убрать",
+    "discardSure": "Точно убрать?",
+    "loadError": "Не удалось загрузить фоновые задачи.",
+    "actionError": "Не получилось. Попробуйте ещё раз.",
+    "columns": {
+      "job": "Задача",
+      "reason": "Причина",
+      "attempts": "Попыток",
+      "when": "Когда",
+      "actions": "Действия"
+    },
+    "reasons": {
+      "unknown_job": "Поставлена другой версией системы",
+      "unsupported_version": "Данные версии, которую эта сборка не читает",
+      "malformed_payload": "Данные задачи испорчены",
+      "timeout": "Выполнялась слишком долго",
+      "error": "Завершилась ошибкой",
+      "not_queued": "Не удалось поставить в очередь"
+    },
+    "names": {
+      "longreads_interactions-cleanup": "Уборка отметок лонгридов",
+      "longreads_assignment-reminders": "Напоминания о назначенных лонгридах",
+      "longreads_auto-assign": "Автоназначение лонгридов",
+      "checklists_expire-overdue": "Закрытие просроченных проверок",
+      "checklists_session-change-notify": "Письмо об изменении сессии наблюдения",
+      "checklists_session-reminders-due": "Поиск напоминаний о сессиях",
+      "checklists_session-reminder-notify": "Письмо-напоминание о сессии",
+      "checklists_run-schedules": "Проверки по расписанию",
+      "checklists_instance-transfer-notify": "Письмо о передаче проверки",
+      "checklists_session-message-notify": "Письмо с сообщением по сессии",
+      "checklists_observer-deactivated-notify": "Письмо о заблокированном наблюдателе",
+      "assessments_manual-review-reminders": "Напоминания о проверке ответов",
+      "assessment_export": "Выгрузка результатов тестов",
+      "assessments_assignment-reminders": "Напоминания о назначенных тестах",
+      "materials_upload-upkeep": "Уборка загрузок и повтор проверки файлов",
+      "storage_delete-object": "Удаление файла из хранилища"
+    }
+  },
+  "storageCheck": {
+    "check": "Сверить файлы с хранилищем",
+    "result": "Проверено объектов: {{checked}}. Лишних старше {{days}} дней: {{orphans}}. Материалов без файла: {{missing}}.",
+    "deleted": "Сейчас удалено: {{number}}.",
+    "missing": "В хранилище нет файла у материалов: {{titles}}",
+    "delete": "Удалить лишние файлы",
+    "deleteSure": "Удалить без возврата?",
+    "error": "Не удалось сверить: хранилище не отвечает или не настроено."
   }
 }
