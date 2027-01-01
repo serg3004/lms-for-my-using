@@ -304,7 +304,6 @@
     "apps/web/src/features/longread-reader/LongreadContent.tsx": {"complexity":38},
     "apps/web/src/features/longread-reader/LongreadLessonReader.tsx": {"fnLines":73,"complexity":27},
     "apps/web/src/features/longread-reader/LongreadPreview.tsx": {"complexity":17},
-    "apps/web/src/features/longread-reader/LongreadReader.tsx": {"lines":308,"fnLines":282,"complexity":65},
     "apps/web/src/features/longread-reader/ReadChapter.tsx": {"fnLines":95},
     "apps/web/src/features/longread-reader/SectionBlock.tsx": {"complexity":18},
     "apps/web/src/features/longread-reader/model.ts": {"complexity":34},
