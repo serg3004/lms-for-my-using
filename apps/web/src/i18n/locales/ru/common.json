@@ -10669,7 +10669,9 @@
     "account_space_restored": "Пространство возвращено",
     "account_space_admin_added": "Добавлен администратор пространства",
     "account_space_admin_removed": "Снят администратор пространства",
-    "account_space_switched": "Переключение в пространство"
+    "account_space_switched": "Переключение в пространство",
+    "background_job_retried": "Фоновая задача запущена повторно",
+    "background_job_discarded": "Фоновая задача убрана"
   },
   "saveBar": {
     "label": "Сохранение настроек",
@@ -12771,6 +12773,55 @@
       "loading": "Загрузка прав...",
       "forbidden": "Управлять ролями может только администратор.",
       "cancelled": "Изменения отменены"
+    }
+  },
+  "jobsPanel": {
+    "title": "Фоновые задачи",
+    "none": "неудачных нет",
+    "failedCount_one": "{{count}} задача не выполнена",
+    "failedCount_few": "{{count}} задачи не выполнены",
+    "failedCount_many": "{{count}} задач не выполнено",
+    "failedCount_other": "{{count}} задач не выполнено",
+    "queue": "В очереди: {{waiting}}, выполняется: {{active}}, самая старая ждёт {{seconds}} с.",
+    "unsent": "Ещё не передано в очередь: {{pending}}, самое старое {{seconds}} с.",
+    "disabled": "Очередь задач на этом сервере не настроена.",
+    "unavailable": "Очередь задач не отвечает.",
+    "request": "запрос {{id}}",
+    "retry": "Повторить",
+    "discard": "Убрать",
+    "discardSure": "Точно убрать?",
+    "loadError": "Не удалось загрузить фоновые задачи.",
+    "actionError": "Не получилось. Попробуйте ещё раз.",
+    "columns": {
+      "job": "Задача",
+      "reason": "Причина",
+      "attempts": "Попыток",
+      "when": "Когда",
+      "actions": "Действия"
+    },
+    "reasons": {
+      "unknown_job": "Поставлена другой версией системы",
+      "unsupported_version": "Данные версии, которую эта сборка не читает",
+      "malformed_payload": "Данные задачи испорчены",
+      "timeout": "Выполнялась слишком долго",
+      "error": "Завершилась ошибкой",
+      "not_queued": "Не удалось поставить в очередь"
+    },
+    "names": {
+      "longreads_interactions-cleanup": "Уборка отметок лонгридов",
+      "longreads_assignment-reminders": "Напоминания о назначенных лонгридах",
+      "longreads_auto-assign": "Автоназначение лонгридов",
+      "checklists_expire-overdue": "Закрытие просроченных проверок",
+      "checklists_session-change-notify": "Письмо об изменении сессии наблюдения",
+      "checklists_session-reminders-due": "Поиск напоминаний о сессиях",
+      "checklists_session-reminder-notify": "Письмо-напоминание о сессии",
+      "checklists_run-schedules": "Проверки по расписанию",
+      "checklists_instance-transfer-notify": "Письмо о передаче проверки",
+      "checklists_session-message-notify": "Письмо с сообщением по сессии",
+      "checklists_observer-deactivated-notify": "Письмо о заблокированном наблюдателе",
+      "assessments_manual-review-reminders": "Напоминания о проверке ответов",
+      "assessment_export": "Выгрузка результатов тестов",
+      "assessments_assignment-reminders": "Напоминания о назначенных тестах"
     }
   }
 }

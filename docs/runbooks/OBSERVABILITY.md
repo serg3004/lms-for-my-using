@@ -53,7 +53,8 @@ Every `lms_*` metric defined in the API code has one row here, and every row her
 | Background jobs | `lms_checklist_session_reminder_delivery_errors_total` | reason | Checklist session reminder delivery failures. |
 | Outbox (PR 604) | `lms_outbox_pending_events` | — | Events written but not yet handed to the queue; read from the table at each scrape. |
 | Outbox (PR 604) | `lms_outbox_oldest_pending_age_seconds` | — | Age of the oldest pending event; 0 when nothing waits. |
-| Outbox (PR 604) | `lms_outbox_publish_errors_total` | — | Polls that failed; events stay pending and are retried. |
+| Outbox (PR 604) | `lms_outbox_publish_errors_total` | — | Failed polls and refused events; the events are retried. |
+| Outbox (28.20) | `lms_outbox_dead_events` | — | Events set aside after the last attempt; alert when above 0. |
 | Messages (PR 604) | `lms_notification_deliveries_total` | channel (email, telegram), outcome (sent, failed, skipped) | Messages sent to people. `skipped` is a person without a mailbox. |
 | Longreads (PR 604) | `lms_longread_events_total` | event (published, chapter_opened, chapter_completed, mark_saved), outcome (ok, rejected, error) | Longread operations. `rejected` is a 4xx answer, `error` anything else. |
 | Tests (PR 604) | `lms_assessment_attempts_total` | event (started, completed), outcome (ok, rejected, error) | Test attempts. `completed` with `error` means answers could not be checked or recorded. |

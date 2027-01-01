@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { observeReport } from '../../common/observability/metrics.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { isOrgWideGrant, isOwnOnlyGrant, markRequestScope } from '../auth/public.js';
-import { BackgroundJobsService } from '../background-jobs/public.js';
+import { BackgroundJobsService, QuarantinedJobError } from '../background-jobs/public.js';
 import { CourseAccessPolicy, isInstructorCourseScoped } from '../course-access/public.js';
 import { ManagerTeamScope, type TeamScopeActor } from '../manager-team-scope/public.js';
 import { assessmentAnalyticsPeriod, assessmentAnalyticsQuery } from './assessment-analytics.js';
@@ -16,6 +16,7 @@ import { attemptScope } from './attempt-scope.js';
 
 const JOB = 'assessment.export';
 const BACKGROUND_THRESHOLD = 500;
+const EXPORT_TIMEOUT_MS = 10 * 60_000;
 
 export const assessmentExportInput = z.object({
   format: z.enum(['xlsx', 'pdf']),
@@ -48,11 +49,14 @@ export class AssessmentExportsService implements OnModuleInit {
   onModuleInit() {
     this.jobs.registerHandler(JOB, async ({ data }) => {
       const { assessmentId, actor, scope, input } = data as ExportJob;
+      if (typeof assessmentId !== 'string' || !actor?.organizationId || !scope || !assessmentExportInput.safeParse(input).success) {
+        throw new QuarantinedJobError('malformed_payload');
+      }
       markRequestScope(actor, scope);
       const target = await this.target(assessmentId, actor, input.view);
       const { file, attemptIds } = await this.generate(target, actor, input);
       return { file: file.toString('base64'), attemptIds, assessmentIds: target.ids };
-    });
+    }, { timeoutMs: EXPORT_TIMEOUT_MS });
   }
 
   async start(assessmentId: string, actor: TeamScopeActor, input: ExportInput) {

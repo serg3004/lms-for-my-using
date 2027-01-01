@@ -5698,6 +5698,99 @@
     ]
    }
   },
+  "/api/v1/background-jobs": {
+   "get": {
+    "operationId": "JobMonitorController_overview",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     },
+     "400": {
+      "$ref": "#/components/responses/Error400"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error401"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error403"
+     },
+     "500": {
+      "$ref": "#/components/responses/Error500"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "tags": [
+     "JobMonitor"
+    ]
+   }
+  },
+  "/api/v1/background-jobs/{source}/{id}": {
+   "delete": {
+    "operationId": "JobMonitorController_discard",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     },
+     "400": {
+      "$ref": "#/components/responses/Error400"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error401"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error403"
+     },
+     "500": {
+      "$ref": "#/components/responses/Error500"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "tags": [
+     "JobMonitor"
+    ]
+   }
+  },
+  "/api/v1/background-jobs/{source}/{id}/retry": {
+   "post": {
+    "operationId": "JobMonitorController_retry",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": ""
+     },
+     "400": {
+      "$ref": "#/components/responses/Error400"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error401"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error403"
+     },
+     "500": {
+      "$ref": "#/components/responses/Error500"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "tags": [
+     "JobMonitor"
+    ]
+   }
+  },
   "/api/v1/bi/export/{dataset}": {
    "get": {
     "operationId": "BiPublicController_exportDataset",

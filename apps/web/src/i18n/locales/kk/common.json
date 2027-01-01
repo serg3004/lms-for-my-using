@@ -10669,7 +10669,9 @@
     "account_space_restored": "Кеңістік қайтарылды",
     "account_space_admin_added": "Кеңістік әкімшісі қосылды",
     "account_space_admin_removed": "Кеңістік әкімшісі алынды",
-    "account_space_switched": "Басқа кеңістікке ауысу"
+    "account_space_switched": "Басқа кеңістікке ауысу",
+    "background_job_retried": "Фондық тапсырма қайта іске қосылды",
+    "background_job_discarded": "Фондық тапсырма алып тасталды"
   },
   "saveBar": {
     "label": "Баптауларды сақтау",
@@ -12772,5 +12774,54 @@
       "forbidden": "Рөлдерді тек әкімші басқара алады.",
       "cancelled": "Өзгерістер болдырылмады"
     }
+  },
+  "jobsPanel": {
+    "title": "Фондық тапсырмалар",
+    "none": "сәтсіз тапсырма жоқ",
+    "failedCount_one": "{{count}} тапсырма орындалмады",
+    "failedCount_other": "{{count}} тапсырма орындалмады",
+    "queue": "Кезекте: {{waiting}}, орындалуда: {{active}}, ең ескісі {{seconds}} с күтіп тұр.",
+    "unsent": "Кезекке әлі берілмегені: {{pending}}, ең ескісі {{seconds}} с.",
+    "disabled": "Бұл серверде тапсырмалар кезегі бапталмаған.",
+    "unavailable": "Тапсырмалар кезегі жауап бермейді.",
+    "request": "сұрау {{id}}",
+    "retry": "Қайталау",
+    "discard": "Алып тастау",
+    "discardSure": "Алып тастау керек пе?",
+    "loadError": "Фондық тапсырмаларды жүктеу мүмкін болмады.",
+    "actionError": "Болмады. Қайта көріңіз.",
+    "columns": {
+      "job": "Тапсырма",
+      "reason": "Себебі",
+      "attempts": "Әрекет саны",
+      "when": "Қашан",
+      "actions": "Әрекеттер"
+    },
+    "reasons": {
+      "unknown_job": "Жүйенің басқа нұсқасы қойған",
+      "unsupported_version": "Бұл нұсқа оқи алмайтын деректер",
+      "malformed_payload": "Тапсырма деректері бүлінген",
+      "timeout": "Тым ұзақ орындалды",
+      "error": "Қатемен аяқталды",
+      "not_queued": "Кезекке қою мүмкін болмады"
+    },
+    "names": {
+      "longreads_interactions-cleanup": "Лонгрид белгілерін тазалау",
+      "longreads_assignment-reminders": "Тағайындалған лонгридтер туралы еске салу",
+      "longreads_auto-assign": "Лонгридтерді автоматты тағайындау",
+      "checklists_expire-overdue": "Мерзімі өткен тексерулерді жабу",
+      "checklists_session-change-notify": "Бақылау сессиясы өзгергені туралы хат",
+      "checklists_session-reminders-due": "Сессия еске салғыштарын іздеу",
+      "checklists_session-reminder-notify": "Сессия туралы еске салу хаты",
+      "checklists_run-schedules": "Кесте бойынша тексерулер",
+      "checklists_instance-transfer-notify": "Тексеру тапсырылғаны туралы хат",
+      "checklists_session-message-notify": "Сессия бойынша хабарлама хаты",
+      "checklists_observer-deactivated-notify": "Бұғатталған бақылаушы туралы хат",
+      "assessments_manual-review-reminders": "Жауаптарды тексеру туралы еске салу",
+      "assessment_export": "Тест нәтижелерін жүктеу",
+      "assessments_assignment-reminders": "Тағайындалған тесттер туралы еске салу"
+    },
+    "failedCount_few": "{{count}} тапсырма орындалмады",
+    "failedCount_many": "{{count}} тапсырма орындалмады"
   }
 }

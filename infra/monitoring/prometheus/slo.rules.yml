@@ -83,6 +83,16 @@ groups:
           summary: "Outbox events are not reaching the queue"
           description: "The oldest outbox event waits more than 2 minutes or more than 500 events are pending."
           runbook_url: "https://github.com/serg3004/lms-for-my-using/blob/main/docs/runbooks/SLO_ALERTS.md"
+      - alert: LmsOutboxDeadEvents
+        expr: lms_outbox_dead_events > 0
+        for: 5m
+        labels:
+          severity: warning
+          owner: platform
+        annotations:
+          summary: "An outbox event was set aside and waits for a person"
+          description: "An event was refused ten times. Open the audit log screen, block of background jobs, and run it again or remove it."
+          runbook_url: "https://github.com/serg3004/lms-for-my-using/blob/main/docs/runbooks/INCIDENT_RESPONSE.md"
       - alert: LmsMessageDeliveryFailing
         expr: |
           sum by (channel) (increase(lms_notification_deliveries_total{outcome="failed"}[15m])) >= 5

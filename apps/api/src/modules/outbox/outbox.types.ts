@@ -7,6 +7,8 @@ export type OutboxEventInput = {
 
 export type OutboxMetrics = {
   unpublishedCount: number;
+  /** Events set aside after the last attempt; they wait for a person. */
+  deadCount: number;
   oldestUnpublishedAt: Date | null;
   lagMilliseconds: number;
 };

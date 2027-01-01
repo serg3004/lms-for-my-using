@@ -42,7 +42,7 @@ test('areas without a metric are listed as explicit exceptions with a reason', (
 test('SLO_ALERTS.md thresholds and the alert rules name the same PR 604 metrics', () => {
   const slo = readFileSync(join(root, 'docs/runbooks/SLO_ALERTS.md'), 'utf8');
   const rules = readFileSync(join(root, 'infra/monitoring/prometheus/slo.rules.yml'), 'utf8');
-  for (const alert of ['LmsOutboxBacklog', 'LmsMessageDeliveryFailing', 'LmsLongreadErrors', 'LmsAssessmentCompletionErrors', 'LmsReportSlow']) {
+  for (const alert of ['LmsOutboxBacklog', 'LmsOutboxDeadEvents', 'LmsMessageDeliveryFailing', 'LmsLongreadErrors', 'LmsAssessmentCompletionErrors', 'LmsReportSlow']) {
     assert.match(slo, new RegExp(alert, 'u'), `${alert} is missing from SLO_ALERTS.md`);
     assert.match(rules, new RegExp(`alert: ${alert}`, 'u'), `${alert} is missing from slo.rules.yml`);
   }

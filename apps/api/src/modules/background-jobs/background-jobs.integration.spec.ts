@@ -72,7 +72,7 @@ class InMemoryBackgroundJobBackend implements BackgroundJobBackend {
     for (let attempt = 0; attempt < job.options.attempts; attempt++) {
       this.executions.set(job.id, attempt + 1);
       try {
-        await this.processor(toBackgroundJob(job.id, job.name, job.data, attempt, job.options.telemetryContext));
+        await this.processor(toBackgroundJob(job.id, job.name, job.data, { attemptsMade: attempt, telemetryContext: job.options.telemetryContext }));
         return;
       } catch (error) {
         if (attempt + 1 === job.options.attempts) {

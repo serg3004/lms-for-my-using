@@ -4,6 +4,7 @@ import type { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
 import { UNSIGNED } from './checklist-signature.js';
+import { outboxOrigin } from '../outbox/public.js';
 
 /**
  * PR 477: handing an unfinished self-filled check over to a colleague (a relay: one executor at a time).
@@ -200,6 +201,7 @@ export async function notifyInstanceTransferred(
     data: { instanceId: input.instanceId }, link: `/learn/checklists?open=${encodeURIComponent(input.instanceId)}`,
   } });
   await tx.outboxEvent.create({ data: {
+    ...outboxOrigin(),
     topic: CHECKLIST_INSTANCE_TRANSFER_NOTIFY_JOB,
     payload: { organizationId: input.organizationId, notificationId: notification.id },
   } });

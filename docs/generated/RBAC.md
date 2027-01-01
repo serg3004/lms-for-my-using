@@ -36,6 +36,7 @@ Permissions owner: `apps/api/src/modules/auth/roles.ts` (`rolePolicies`). Role e
 | `assignmentsCreate` | `admin`, `manager`, `instructor` |
 | `assignmentsRead` | `admin`, `manager`, `instructor`, `mentor`, `learner` |
 | `auditLogRead` | `admin` |
+| `backgroundJobs` | `admin` |
 | `badgePolicy` | `admin` |
 | `badgesManage` | `admin`, `manager` |
 | `biSummaryRead` | `admin`, `manager`, `instructor`, `mentor` |

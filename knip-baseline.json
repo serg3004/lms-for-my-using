@@ -76,8 +76,6 @@
       ["exports", "apps/api/src/common/no-email.ts", "NO_EMAIL_DOMAIN"],
       ["exports", "apps/api/src/common/observability/metrics.ts", "httpDuration"],
       ["exports", "apps/api/src/common/observability/metrics.ts", "observeS3"],
-      ["exports", "apps/api/src/common/observability/metrics.ts", "outboxOldestPendingAge"],
-      ["exports", "apps/api/src/common/observability/metrics.ts", "outboxPendingEvents"],
       ["exports", "apps/api/src/common/password-policy.ts", "passwordMaxLength"],
       ["exports", "apps/api/src/common/qr-login.ts", "defaultQrLoginRoles"],
       ["exports", "apps/api/src/common/telemetry/telemetry-context.ts", "REQUEST_ID_HEADER"],

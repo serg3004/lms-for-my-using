@@ -9,3 +9,5 @@ export type {
   EnqueuedBackgroundJob,
   EnqueueBackgroundJobOptions,
 } from './background-jobs.types.js';
+export { QuarantinedJobError } from './job-errors.js';
+export type { FailedBackgroundJob, FailureReason } from './background-jobs.types.js';

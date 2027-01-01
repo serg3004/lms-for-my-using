@@ -9,6 +9,7 @@ import { notifySessionChange } from './checklist-session-notifications.js';
 import type { UpdateChecklistSessionInput } from './checklists.schemas.js';
 import { STALE_WRITE_MESSAGE, present } from './checklist-session-view.js';
 import type { ChecklistSessionOpening } from './checklist-session-opening.js';
+import { outboxOrigin } from '../outbox/public.js';
 
 type Changes = Omit<UpdateChecklistSessionInput, 'version'>;
 
@@ -183,6 +184,7 @@ export class ChecklistSessionChanges {
       });
       await tx.outboxEvent.create({
         data: {
+          ...outboxOrigin(),
           topic: CHECKLIST_SESSION_MESSAGE_NOTIFY_JOB,
           payload: { notificationId: notification.id, organizationId, sessionId, recipientId, checklistTitle: session.instance.checklist.title, message },
         },

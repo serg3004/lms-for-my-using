@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 
+import { BackgroundJobsBlock } from '../features/background-jobs/BackgroundJobsBlock.js';
 import { formatDate } from '../shared/formatDate.js';
 import { auditActionKey } from '../i18n/auditActionKey.js';
 import { downloadCsvFile } from '../shared/downloadCsv.js';
@@ -84,7 +85,7 @@ export function AdminAuditLogPage() {
     { label: t('admin.auditLog.title', 'Audit log'), href: '/admin/audit-log', isCurrent: true },
   ];
 
-  const { state: loadState } = useAsyncData<AdminAuditLogData>(
+  const { state: loadState, refresh } = useAsyncData<AdminAuditLogData>(
     async () => {
       const [result, filterOptions] = await Promise.all([
         listAuditLog({ page, pageSize: 20, ...query() }),
@@ -116,7 +117,6 @@ export function AdminAuditLogPage() {
   }
 
   const { entries, total, pageSize, filterOptions } = loadState.data;
-
   const when = (value: string) => `${formatDate(value, undefined, { dateStyle: 'short' })} ${formatDate(value, undefined, { timeStyle: 'short' })}`;
 
   return (
@@ -133,6 +133,7 @@ export function AdminAuditLogPage() {
           subtitle={t('admin.auditLog.subtitle', 'A read-only record of who changed what, and when.')}
         />
 
+        <BackgroundJobsBlock onChange={() => void refresh()} />
         <label className="au-search">
           <LineIcon name="search" />
           <input aria-label={t('auditPage.search')} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder={t('auditPage.searchPlaceholder')} type="search" value={search} />

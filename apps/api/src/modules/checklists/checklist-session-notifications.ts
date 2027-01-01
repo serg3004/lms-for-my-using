@@ -1,5 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import type { ChecklistSession, Prisma } from '@prisma/client';
+import { outboxOrigin } from '../outbox/public.js';
 
 export const CHECKLIST_SESSION_CHANGE_NOTIFY_JOB = 'checklists.session-change-notify';
 export const CHECKLIST_SESSION_CHANGE_TYPES = [
@@ -46,6 +47,7 @@ export async function notifySessionChange(
       data: { sessionId: session.id }, link: recipients.get(user.id)!,
     } });
     await tx.outboxEvent.create({ data: {
+      ...outboxOrigin(),
       topic: CHECKLIST_SESSION_CHANGE_NOTIFY_JOB,
       // The delivery adapter re-resolves all recipient/content data from this durable row.
       payload: { organizationId: session.organizationId, notificationId: notification.id },

@@ -228,13 +228,13 @@ describe('ChecklistSessionReminderWorker', () => {
       const base = { id: 'change-job', name: CHECKLIST_SESSION_CHANGE_NOTIFY_JOB, attemptsMade: 0 };
       await handler({ ...base, data: { organizationId, notificationId: 'notice', recipientId: 'forged-recipient', message: 'ignored' } });
       expect(delivery.sendChange).toHaveBeenCalledWith({ organizationId, notificationId: 'notice' });
-      await handler({ ...base, data: { organizationId } });
+      await expect(handler({ ...base, data: { organizationId } })).rejects.toThrow('quarantine:malformed_payload');
       expect(delivery.sendChange).toHaveBeenCalledTimes(1);
       delivery.sendChange.mockRejectedValueOnce(new Error('transient mail failure'));
       await expect(handler({ ...base, data: { organizationId, notificationId: 'notice' } })).rejects.toThrow('transient mail failure');
     });
 
-    it('forwards a participant message to the delivery adapter and drops a malformed one (PR 333)', async () => {
+    it('forwards a participant message to the delivery adapter and sets aside a malformed one (PR 333)', async () => {
       const { worker, backgroundJobs, delivery } = createHarness();
       worker.onModuleInit();
       const handler = backgroundJobs.handlers.get(CHECKLIST_SESSION_MESSAGE_NOTIFY_JOB)!;
@@ -245,16 +245,17 @@ describe('ChecklistSessionReminderWorker', () => {
       expect(delivery.sendMessage).toHaveBeenCalledWith(payload);
 
       delivery.sendMessage.mockClear();
-      await handler({ ...base, data: { organizationId, sessionId } });
+      await expect(handler({ ...base, data: { organizationId, sessionId } })).rejects.toThrow('quarantine:malformed_payload');
       expect(delivery.sendMessage).not.toHaveBeenCalled();
     });
 
-    it('drops a malformed payload without calling the delivery adapter (absence of email must not break the workflow)', async () => {
+    it('sets a malformed payload aside for review without calling the delivery adapter', async () => {
       const { worker, backgroundJobs, delivery } = createHarness();
       worker.onModuleInit();
       const handler = backgroundJobs.handlers.get(CHECKLIST_SESSION_REMINDER_NOTIFY_JOB)!;
 
-      await handler({ id: 'job-2', name: CHECKLIST_SESSION_REMINDER_NOTIFY_JOB, attemptsMade: 0, data: { sessionId } });
+      await expect(handler({ id: 'job-2', name: CHECKLIST_SESSION_REMINDER_NOTIFY_JOB, attemptsMade: 0, data: { sessionId } }))
+        .rejects.toThrow('quarantine:malformed_payload');
 
       expect(delivery.send).not.toHaveBeenCalled();
     });

@@ -158,42 +158,6 @@ export const orgReparentConflicts = new Counter({
   registers: [metricsRegistry],
 });
 
-/**
- * PR 604: transactional outbox. The two gauges are read from the table when Prometheus scrapes (`collect`), so they show the
- * real state in every process that serves `/metrics`. `OutboxService` registers the reader; before that they stay empty.
- */
-export type OutboxMetricsReader = () => Promise<{ pending: number; oldestAgeSeconds: number } | null>;
-let readOutboxMetrics: OutboxMetricsReader | null = null;
-export function setOutboxMetricsReader(reader: OutboxMetricsReader | null): void {
-  readOutboxMetrics = reader;
-}
-
-export const outboxPendingEvents = new Gauge({
-  name: 'lms_outbox_pending_events',
-  help: 'Outbox events written but not yet handed to the background queue.',
-  registers: [metricsRegistry],
-  async collect() {
-    const state = await readOutboxMetrics?.();
-    if (state) this.set(state.pending);
-  },
-});
-
-export const outboxOldestPendingAge = new Gauge({
-  name: 'lms_outbox_oldest_pending_age_seconds',
-  help: 'Age of the oldest outbox event that is still pending; 0 when nothing waits.',
-  registers: [metricsRegistry],
-  async collect() {
-    const state = await readOutboxMetrics?.();
-    if (state) this.set(state.oldestAgeSeconds);
-  },
-});
-
-export const outboxPublishErrors = new Counter({
-  name: 'lms_outbox_publish_errors_total',
-  help: 'Outbox polls that failed; the events stay pending and are retried.',
-  registers: [metricsRegistry],
-});
-
 /** PR 604: sending a message to a person. Channels and outcomes are fixed words; addresses, chats and texts are never labels. */
 export const notificationDeliveries = new Counter({
   name: 'lms_notification_deliveries_total',

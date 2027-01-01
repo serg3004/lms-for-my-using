@@ -163,6 +163,9 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/auth/switch-organization` | `Auth` | `bearer` |
 | `POST` | `/api/v1/auth/view-as/end` | `Auth` | `bearer` |
 | `POST` | `/api/v1/auth/view-as/start` | `Auth` | `bearer` |
+| `GET` | `/api/v1/background-jobs` | `JobMonitor` | `bearer` |
+| `DELETE` | `/api/v1/background-jobs/{source}/{id}` | `JobMonitor` | `bearer` |
+| `POST` | `/api/v1/background-jobs/{source}/{id}/retry` | `JobMonitor` | `bearer` |
 | `GET` | `/api/v1/bi/export/{dataset}` | `BiPublic` | `bearer` |
 | `POST` | `/api/v1/certificate-check` | `CertificateCheck` | `public` |
 | `GET` | `/api/v1/certificates` | `Certificates` | `bearer` |

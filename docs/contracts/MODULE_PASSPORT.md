@@ -54,6 +54,7 @@
 | `organization-access-scope` | 3 | [`areas/org-structure.md`](./areas/org-structure.md) | Access scope / Область доступа | `lms_org_scope_resolution_duration_seconds` |
 | `organizations` | 1 | [`areas/users-accounts.md`](./areas/users-accounts.md) | Organization | `HTTP` |
 | `outbox` | 11 | [`areas/notifications-delivery.md`](./areas/notifications-delivery.md) | Outbox | `lms_outbox_pending_events` |
+| `job-monitor` | 11 | [`areas/notifications-delivery.md`](./areas/notifications-delivery.md) | Background job / Фоновая задача | `HTTP` |
 | `position-courses` | 5 | [`areas/courses-lessons.md`](./areas/courses-lessons.md) | Position courses / Курсы должности | `HTTP` |
 | `positions` | 3 | [`areas/org-structure.md`](./areas/org-structure.md) | Position / Должность | `HTTP` |
 | `progress` | 6 | [`areas/learning-progress.md`](./areas/learning-progress.md) | Progress / Прохождение, Attempt / Попытка | `HTTP` |

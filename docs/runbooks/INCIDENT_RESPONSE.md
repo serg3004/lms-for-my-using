@@ -180,6 +180,17 @@ texts into the incident channel.
 3. Restart the worker process if jobs do not move; do not delete outbox rows by hand.
 4. Done when the oldest pending age is under 10 seconds and the depth falls for 15 minutes.
 
+### Background jobs fail or are set aside
+
+1. Open the audit log screen as an administrator: the block of background jobs names each failed job, the reason word,
+   the number of attempts and the request id to search for in the logs.
+2. `unsupported_version` or `unknown_job` right after a deploy or rollback means that a worker of another release read
+   the job. Bring all workers to one release first, then press "Run again". `malformed_payload` never succeeds: find the
+   code that queued it, then remove the job.
+3. `timeout` and `error`: fix the dependency that the log names, then press "Run again". Every handler may run twice
+   without a second effect; do not edit queue keys or outbox rows by hand.
+4. Done when the block shows nothing failed and `lms_outbox_dead_events` is 0.
+
 ### Report is not built
 
 1. Look at `lms_report_build_duration_seconds` by `report` and `outcome`. One report slow means its query; all reports
