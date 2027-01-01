@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
-import { apiRequest, type CurrentUser } from '../../shared/apiClient.js';
+import { ApiClientError, apiRequest, type CurrentUser } from '../../shared/apiClient.js';
 import type { PaginatedResponse } from '../../shared/api/types.js';
 import { useSession } from '../../shared/session.js';
 import { pageValue, urlPage, urlValue, useUrlParams } from '../../shared/urlState.js';
-import { useAsyncData } from '../../shared/useAsyncData.js';
+import { queryClient, useQueryScope } from '../../shared/query/client.js';
 import { EMPTY_USER_FILTERS, USER_ROLES, USER_STATUSES, userName, userRole, type AdminUserSummary, type AdminUsersFilters } from './model.js';
 
 export type AdminUsersLoadState =
@@ -57,27 +58,32 @@ export function useAdminUsers() {
     return () => clearTimeout(timer);
   }, [filters.query]);
 
-  const { state: asyncState, reload } = useAsyncData<AdminUsersData>(
-    async () => {
-      const result = await apiRequest<PaginatedResponse<AdminUserSummary>>(usersUrl(page, settledQuery.current, filters));
+  const scope = useQueryScope();
+  const url = usersUrl(page, settledQuery.current, filters);
+  const query = useQuery({
+    queryKey: [scope, 'users', url],
+    queryFn: async ({ signal }): Promise<AdminUsersData> => {
+      const result = await apiRequest<PaginatedResponse<AdminUserSummary>>(url, { signal });
       return { users: result.items, total: result.total, pageSize: result.pageSize };
     },
-    [page, t, settledQuery.current, filters.status, filters.role, filters.departmentId, filters.groupId, filters.fieldKey, filters.fieldValue],
-    {
-      unauthenticated: t('admin.users.sessionExpired', 'Your session expired. Sign in again.'),
-      error: t('admin.users.loadError', 'Unable to load users. Try again later.'),
-    },
-  );
+    placeholderData: keepPreviousData,
+    enabled: scope !== '',
+  }, queryClient);
 
-  // While a new filter loads, the page keeps showing the last rows: the search box must not disappear under the typing hand.
-  const lastData = useRef<AdminUsersData | null>(null);
-  if (asyncState.status === 'loaded') lastData.current = asyncState.data;
+  const { data, error } = query;
   const state: AdminUsersLoadState = useMemo(() => {
-    if (asyncState.status === 'loaded') return { status: 'loaded', ...asyncState.data, currentUser: currentUser! };
-    if (asyncState.status === 'loading' && lastData.current) return { status: 'loaded', ...lastData.current, currentUser: currentUser! };
-    if (asyncState.status === 'notFound') return { status: 'error', message: asyncState.message };
-    return asyncState;
-  }, [asyncState, currentUser]);
+    if (error) {
+      return error instanceof ApiClientError && error.status === 401
+        ? { status: 'unauthenticated', message: t('admin.users.sessionExpired', 'Your session expired. Sign in again.') }
+        : { status: 'error', message: t('admin.users.loadError', 'Unable to load users. Try again later.') };
+    }
+    return data ? { status: 'loaded', ...data, currentUser: currentUser! } : { status: 'loading' };
+  }, [data, error, currentUser, t]);
+  /** After a change: other pages and filters kept from before are out of date and are not shown again. */
+  const reload = async () => {
+    queryClient.removeQueries({ queryKey: [scope, 'users'], type: 'inactive' });
+    await query.refetch();
+  };
 
   const users = useMemo(() => state.status === 'loaded' ? filterAdminUsers(state.users, { ...filters, query: '', status: '', role: '' }) : [], [filters, state]);
 

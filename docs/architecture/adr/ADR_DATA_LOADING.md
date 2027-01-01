@@ -102,3 +102,28 @@ Two minor, deliberate behavior simplifications made during the second pass, both
 - If a page needs to force an error state from outside the normal load cycle (the way `LearnerAssessmentTakingPage.tsx`'s timer used to), don't grow `useAsyncData`'s API for it — keep that as page-local state and treat it as one more terminal branch in the render logic (see "Resolved holdout" above for the pattern).
 - `docs/contracts/RATE_LIMIT_FAILURE_POLICY.md`-style "source of truth" documents aren't needed here; this ADR plus `useAsyncData.ts`/`asyncData.ts` themselves are the reference.
 - No remaining candidates: every page identified in the PR 141 audit is now on `useAsyncData` (36 total), aside from the two intentionally-out-of-scope nested fetches noted above.
+## 2027-01-01: проба `@tanstack/react-query` (этап 28.19, V9 018) — ПРИНЯТО для списков, к которым возвращаются
+
+Проба на одном экране: список «Пользователи» (`features/admin-users/useAdminUsers.ts`). Замер: сборка сайта, настоящий сервер с демо-данными, ответ на `/users` задержан на 0,5 с, переходы внутри сайта.
+
+| | `useAsyncData` | с кэшем ответов |
+| --- | --- | --- |
+| Строки списка при первом открытии | 1,33 с | 1,32 с |
+| Строки при возврате с другого экрана | 0,79 с | 0,04 с |
+| Запросов `/users` за один возврат | 9 | 5 |
+| Загрузка при старте (сжатые скрипты) | 355 КБ | 355 КБ |
+| Скрипт экрана «Пользователи» (сжатый) | 17,8 КБ | 28,2 КБ |
+
+**Решение.** Принять для списков, на которые часто возвращаются; переведён только «Пользователи». Остальные экраны остаются на `useAsyncData`, пока нет замера, что им это нужно: переводить всё разом не надо.
+
+**Правила** (`apps/web/src/shared/query/client.ts`):
+- первая часть ключа всегда `организация:человек:роли`; при выходе и смене личности кэш стирается;
+- запрос идёт через `apiRequest` с `signal`; своего слоя входа и CSRF нет;
+- `staleTime: 0` (сохранённое показывается сразу и тут же перепрашивается), `gcTime` 5 минут, перепрос при фокусе окна выключен;
+- отказы 401, 403, 404, 422 и прочие 4xx не повторяются, при сбое сервера или сети одна повторная попытка;
+- после собственного изменения прежние страницы и отборы списка удаляются, а не показываются старыми;
+- кэш только в памяти, на устройство ничего не пишется.
+
+**Цена.** Плюс 10 КБ на первом таком экране; изменения, сделанные на другом экране, видны в списке через долю секунды после возврата, а не сразу.
+
+**Отменить:** вернуть `useAdminUsers.ts` на `useAsyncData`, удалить `shared/query/` и пакет.

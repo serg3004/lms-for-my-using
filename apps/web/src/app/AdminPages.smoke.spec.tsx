@@ -16,6 +16,14 @@ const sessionMocks = vi.hoisted(() => ({
   },
 }));
 
+// The users list reads through the cache of server answers (plan 28.19), not through useAsyncData.
+const usersAnswer = vi.hoisted(() => ({ data: undefined as unknown }));
+
+vi.mock('@tanstack/react-query', async () => ({
+  ...(await vi.importActual<typeof import('@tanstack/react-query')>('@tanstack/react-query')),
+  useQuery: () => ({ data: usersAnswer.data, error: null, refetch: async () => {} }),
+}));
+
 vi.mock('../shared/session.js', () => ({
   useSession: () => ({ currentUser: sessionMocks.currentUser, status: 'authenticated', refreshUser: vi.fn() }),
   useOptionalSession: () => ({ currentUser: sessionMocks.currentUser, status: 'authenticated', refreshUser: vi.fn() }),
@@ -82,6 +90,7 @@ function useStateAtCalls(overrides: Record<number, unknown>) {
 }
 
 afterEach(() => {
+  usersAnswer.data = undefined;
   reactMocks.useEffect.mockReset();
   reactMocks.useState.mockReset();
 });
@@ -219,37 +228,32 @@ describe('admin page smoke rendering', () => {
   });
 
   it('renders users happy path without crashing', () => {
-    // useState call order in useAdminUsers: 1) the typed search, 2) useAsyncData's internal state (page, status and role live in the address).
-    useStateAtCalls({
-      2: {
-        status: 'loaded',
-        data: {
-          currentUser,
-          total: 1,
-          pageSize: 20,
-          users: [
-            {
-              id: 'user-1',
-              organizationId: 'org-1',
-              email: 'admin@demo.com',
-              firstName: 'Admin',
-              lastName: 'User',
-              middleName: null,
-              position: null,
-              shift: null,
-              phone: null,
-              status: 'active',
-              locale: 'en',
-              timezone: 'UTC',
-              lastLoginAt: null,
-              createdAt: ts,
-              updatedAt: ts,
-              memberships: [{ role: 'admin' as const }],
-            },
-          ],
+    useLoadingState();
+    usersAnswer.data = {
+      currentUser,
+      total: 1,
+      pageSize: 20,
+      users: [
+        {
+          id: 'user-1',
+          organizationId: 'org-1',
+          email: 'admin@demo.com',
+          firstName: 'Admin',
+          lastName: 'User',
+          middleName: null,
+          position: null,
+          shift: null,
+          phone: null,
+          status: 'active',
+          locale: 'en',
+          timezone: 'UTC',
+          lastLoginAt: null,
+          createdAt: ts,
+          updatedAt: ts,
+          memberships: [{ role: 'admin' as const }],
         },
-      },
-    });
+      ],
+    };
 
     const html = renderToStaticMarkup(<MemoryRouter><AdminUsersPage /></MemoryRouter>);
 
