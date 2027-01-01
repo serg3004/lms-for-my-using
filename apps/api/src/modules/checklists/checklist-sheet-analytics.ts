@@ -14,7 +14,7 @@ import type { ChecklistAnalyticsSliceQuery, ChecklistSheetAnalyticsQuery } from 
  */
 
 export { accessibleAnalyticsSheetIds, analyticsEmployeeFilter } from './checklist-sheet-analytics-scope.js';
-export { buildSheetAnalytics, type AnalyticsInstance, type QueueRow, type ScaleBlock } from './checklist-sheet-analytics-totals.js';
+export { buildSheetAnalytics, type AnalyticsInstance } from './checklist-sheet-analytics-totals.js';
 
 /** Plain helper (built in ChecklistsService's constructor body, not injected). */
 export class ChecklistSheetAnalytics {

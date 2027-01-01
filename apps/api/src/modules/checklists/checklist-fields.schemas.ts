@@ -10,7 +10,6 @@ export const highlightColorSchema = z.string().regex(HIGHLIGHT_COLOR_PATTERN, 'c
 export const checklistStatusSchema = z.enum(['draft', 'published', 'archived']);
 export const checklistScoringModeSchema = z.enum(['sum_points', 'all_required', 'scale', 'none']);
 export const checklistInstanceStatusSchema = z.enum(['assigned', 'in_progress', 'submitted', 'completed', 'expired']);
-export const checklistReviewStatusSchema = z.enum(['pending', 'approved', 'rejected']);
 // Also used below by the PR 296 checklist-level defaultLocationCapturePolicy field, not just the
 // workplace-session settings section further down this file.
 /** PR 511: how one checklist refines what the organization allows. */
@@ -21,7 +20,7 @@ export const checklistGeolocationPolicySchema = z.enum(['off', 'optional', 'requ
 
 export const checklistPreSessionVisibilitySchema = z.enum(['full', 'structure_only', 'none']);
 export const checklistAccessModeSchema = z.enum(['assigned', 'free']);
-export const checklistContextFieldTypeSchema = z.enum(['text', 'textarea', 'date']);
+const checklistContextFieldTypeSchema = z.enum(['text', 'textarea', 'date']);
 
 export const contextFieldSchema = z.object({
   id: z.guid(),

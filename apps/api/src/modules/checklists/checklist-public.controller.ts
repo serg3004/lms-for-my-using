@@ -1,4 +1,5 @@
-import { BadRequestException, Body, Controller, Delete, Get, Headers, Param, Patch, Post, Req, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { applyDecorators, BadRequestException, Body, Controller, Delete, Get, Headers, Param, Patch, Post, Req, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiParam } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 
@@ -12,6 +13,8 @@ type VoiceFileResponse = { set(headers: Record<string, string>): VoiceFileRespon
 
 type PassItemPath = { token: string; instanceId: string; itemId: string };
 type PassNotePath = { token: string; instanceId: string; noteId: string };
+/** The path is read as one object; the names are listed here so the API description keeps them. */
+const ApiPathParams = (...names: string[]) => applyDecorators(...names.map((name) => ApiParam({ name, type: String })));
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const assertUuid = (value: string) => {
@@ -103,6 +106,7 @@ export class ChecklistPublicController {
 
   @Post(':token/passes/:instanceId/items/:itemId/voice-notes')
   @PublicAccess()
+  @ApiPathParams('token', 'instanceId', 'itemId')
   @UseInterceptors(FileInterceptor('file', { storage: memoryStorage(), limits: { fileSize: MAX_BUFFERED_UPLOAD_SIZE_BYTES } }))
   uploadVoiceNote(@Param() path: PassItemPath, @Headers('x-guest-pass') passKey: string | undefined, @UploadedFile() file: Express.Multer.File | undefined, @Body() body: unknown) {
     assertUuid(path.itemId);
@@ -111,6 +115,7 @@ export class ChecklistPublicController {
 
   @Get(':token/passes/:instanceId/voice-notes/:noteId/file')
   @PublicAccess()
+  @ApiPathParams('token', 'instanceId', 'noteId')
   async getVoiceNoteFile(@Param() path: PassNotePath, @Headers('x-guest-pass') passKey: string | undefined, @Headers('if-none-match') ifNoneMatch: string | undefined, @Res() response: VoiceFileResponse) {
     assertUuid(path.noteId);
     const file = await this.publicChecklists.getVoiceNoteFile(path.token, path.instanceId, path.noteId, passKey);

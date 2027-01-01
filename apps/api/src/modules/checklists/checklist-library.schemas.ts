@@ -10,9 +10,8 @@ import { highlightColorSchema } from './checklist-fields.schemas.js';
 // ChecklistItem.scaleId. Coexists with (does not replace) the checklist-level
 // scoringMode='scale' + Checklist.scaleLevels mechanism above -- see ADR_CHECKLIST_SESSION_OVERLAY.md.
 
-export const checklistScaleStatusSchema = z.enum(['active', 'archived']);
 
-export const checklistScaleLevelInputSchema = z.object({
+const checklistScaleLevelInputSchema = z.object({
   value: z.number().int().min(1),
   label: z.string().trim().min(1).max(80),
   score: z.number().int().min(0).max(1000),
@@ -69,7 +68,6 @@ export type UpdateChecklistScaleInput = z.infer<typeof updateChecklistScaleSchem
 // PR 343: "Make a copy" of a scale (the way to change an in-use one). The client sends the localized
 // copy name; without it the server falls back to "<name> (copy)".
 export const copyChecklistScaleSchema = z.object({ name: z.string().trim().min(1).max(255).optional() }).strict();
-export type CopyChecklistScaleInput = z.infer<typeof copyChecklistScaleSchema>;
 
 // ---- PR 405: reusable answer sets for choice fields of the feedback section ----
 // Not scales: options carry a name and an optional description only (no score, no colour).

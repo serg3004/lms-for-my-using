@@ -94,7 +94,6 @@ export type UpdateChecklistItemGroupInput = z.infer<typeof updateChecklistItemGr
 export const deleteChecklistItemGroupQuerySchema = z.object({
   items: z.enum(['delete', 'keep']).default('keep'),
 });
-export type DeleteChecklistItemGroupQuery = z.infer<typeof deleteChecklistItemGroupQuerySchema>;
 
 // PR 402: whole-layout reorder (drag-and-drop) — groups in order, each with its criteria, plus
 // the criteria that stay outside any group.

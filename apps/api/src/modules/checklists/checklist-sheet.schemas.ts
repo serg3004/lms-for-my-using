@@ -24,14 +24,13 @@ export const bulkChecklistActionSchema = z
     folderId: z.guid().nullable().optional(),
   })
   .refine((input) => input.action !== 'move' || input.folderId !== undefined, { message: 'folderId is required for move', path: ['folderId'] });
-export type BulkChecklistActionInput = z.infer<typeof bulkChecklistActionSchema>;
 
 // PR 395: checklist folders. Existence, visibility, depth and name clashes are checked in the service.
 const folderNameSchema = z.string().trim().min(1).max(255);
 /** PR 515: employees a folder is opened to by name; existence and role are checked in the service. */
 const folderSharedUsersSchema = z.array(z.guid()).max(200).transform((ids) => [...new Set(ids)]);
 /** PR 576: the roles a folder can be opened to (the administrator always sees every folder). */
-export const FOLDER_ACCESS_ROLES = ['manager', 'instructor', 'mentor'] as const;
+const FOLDER_ACCESS_ROLES = ['manager', 'instructor', 'mentor'] as const;
 const folderAccessRolesSchema = z.array(z.enum(FOLDER_ACCESS_ROLES)).max(FOLDER_ACCESS_ROLES.length).transform((roles) => [...new Set(roles)]);
 export const createChecklistFolderSchema = z.object({
   name: folderNameSchema,
@@ -121,7 +120,7 @@ export const createChecklistFromOrgTemplateSchema = z.object({ templateId: z.gui
 // PR 397: per-sheet overrides of the organization module settings. `null` returns a group to "as in the
 // organization"; the geolocation group is the sheet's own `defaultLocationCapturePolicy` (null = inherit).
 const feedbackVisibilityValues = z.enum(['after_completion', 'live']);
-export const checklistModuleSettingsSchema = z
+const checklistModuleSettingsSchema = z
   .object({
     thresholds: z.object({ high: z.number().int().min(0).max(100), low: z.number().int().min(0).max(100) }).strict().nullable(),
     resultColors: z.object({ low: highlightColorSchema, mid: highlightColorSchema, high: highlightColorSchema }).strict().nullable(),

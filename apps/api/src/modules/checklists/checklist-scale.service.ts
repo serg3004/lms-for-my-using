@@ -4,38 +4,11 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
 import { withResolvedLevelColors } from './checklist-colors.js';
-import { visibleFolderIds, type FolderActor } from './checklist-folder-tree.js';
+import type { FolderActor } from './checklist-folder-tree.js';
 import { defaultScaleDefinition } from './checklist-default-scale.js';
+import { keepKnownAnswers, noteData, scaleSelect } from './checklist-scale-fields.js';
+import { countUsingChecklists, findUsedScaleIds, withLibraryMetadata } from './checklist-scale-usage.js';
 import type { CreateChecklistScaleInput, UpdateChecklistScaleInput } from './checklists.schemas.js';
-
-/** PR 457: the stored columns for a scale's default explanation rule ("off" clears the answers and "required"). */
-function noteData(input: { noteRule?: string; noteAnswers?: string[]; noteRequired?: boolean }) {
-  if (input.noteRule !== 'on_answers') return { noteRule: 'off', noteAnswers: Prisma.DbNull, noteRequired: false };
-  return { noteRule: 'on_answers', noteAnswers: input.noteAnswers ?? [], noteRequired: input.noteRequired === true };
-}
-
-function keepKnownAnswers(stored: unknown, values: number[]): string[] {
-  const known = new Set(values.map(String));
-  return Array.isArray(stored) ? stored.filter((answer): answer is string => typeof answer === 'string' && known.has(answer)) : [];
-}
-
-const scaleSelect = {
-  id: true,
-  organizationId: true,
-  name: true,
-  status: true,
-  isDefault: true,
-  noteRule: true,
-  noteAnswers: true,
-  noteRequired: true,
-  createdBy: true,
-  createdAt: true,
-  updatedAt: true,
-  levels: {
-    orderBy: { value: 'asc' as const },
-    select: { id: true, value: true, label: true, score: true, color: true },
-  },
-} as const;
 
 /**
  * Tenant-scoped, reusable evaluation scale library (PR 293) -- create/edit/archive, plus hard delete
@@ -92,11 +65,12 @@ export class ChecklistScaleService {
       orderBy: [{ isDefault: 'desc' }, { status: 'asc' }, { name: 'asc' }],
       select: scaleSelect,
     });
-    const usedIds = await this.findUsedScaleIds(
+    const usedIds = await findUsedScaleIds(
+      this.prisma,
       organizationId,
       scales.map((scale) => scale.id),
     );
-    return this.withLibraryMetadata(scales.map((scale) => ({ ...scale, levels: withResolvedLevelColors(scale.levels), inUse: usedIds.has(scale.id) })), organizationId, actor);
+    return withLibraryMetadata(this.prisma, scales.map((scale) => ({ ...scale, levels: withResolvedLevelColors(scale.levels), inUse: usedIds.has(scale.id) })), organizationId, actor);
   }
 
   async get(scaleId: string, organizationId: string, actor?: FolderActor) {
@@ -105,8 +79,8 @@ export class ChecklistScaleService {
       select: scaleSelect,
     });
     if (!scale) throw new NotFoundException('Evaluation scale not found');
-    const usedIds = await this.findUsedScaleIds(organizationId, [scale.id]);
-    return (await this.withLibraryMetadata([{ ...scale, levels: withResolvedLevelColors(scale.levels), inUse: usedIds.has(scale.id) }], organizationId, actor))[0]!;
+    const usedIds = await findUsedScaleIds(this.prisma, organizationId, [scale.id]);
+    return (await withLibraryMetadata(this.prisma, [{ ...scale, levels: withResolvedLevelColors(scale.levels), inUse: usedIds.has(scale.id) }], organizationId, actor))[0]!;
   }
 
   async create(organizationId: string, input: CreateChecklistScaleInput, actorId: string) {
@@ -149,7 +123,7 @@ export class ChecklistScaleService {
     if (scale.status === 'archived') {
       throw new BadRequestException('Cannot modify an archived evaluation scale');
     }
-    const affectedChecklists = await this.countUsingChecklists(scaleId, organizationId);
+    const affectedChecklists = await countUsingChecklists(this.prisma, scaleId, organizationId);
 
     const updated = await this.prisma.$transaction(async (tx) => {
       if (input.levels) {
@@ -295,52 +269,10 @@ export class ChecklistScaleService {
     });
   }
 
-  /**
-   * "Used" means at least one ChecklistInstance exists for a checklist that has an item
-   * referencing this scale -- assignment is the moment a checklist's items (and, transitively,
-   * their scale references) get captured into an immutable templateSnapshot. This is a
-   * deliberately conservative proxy: it also blocks edits for a scale whose referencing item was
-   * later removed from a checklist that still has old instances, which is the safe direction to
-   * err in (a false "used" only costs the caller an archive+recreate, never risks corrupting a
-   * snapshot already taken).
-   */
   /** PR 344: the default scale is read-only for everyone; "Make a copy" is the way to customise it. */
   private assertNotDefault(scale: { isDefault: boolean }) {
     if (scale.isDefault) {
       throw new BadRequestException('The default evaluation scale cannot be changed, archived or deleted -- make a copy instead');
     }
-  }
-
-  /** Same "used" definition as `countUsingChecklists`, answered for many scales in one query. */
-  private async findUsedScaleIds(organizationId: string, scaleIds: string[]) {
-    if (scaleIds.length === 0) return new Set<string>();
-    const items = await this.prisma.checklistItem.findMany({
-      where: { organizationId, scaleId: { in: scaleIds }, checklist: { instances: { some: { organizationId } } } },
-      select: { scaleId: true },
-      distinct: ['scaleId'],
-    });
-    return new Set(items.flatMap((item) => (item.scaleId ? [item.scaleId] : [])));
-  }
-
-  /** PR 404: batch metadata; checklist names respect the same folder visibility as the library. */
-  private async withLibraryMetadata<T extends { id: string; createdBy: string | null }>(scales: T[], organizationId: string, actor?: FolderActor) {
-    const ids = scales.map((scale) => scale.id), authors = scales.flatMap((scale) => scale.createdBy ? [scale.createdBy] : []);
-    const [items, creators, folders] = await Promise.all([
-      this.prisma.checklistItem.findMany({ where: { organizationId, scaleId: { in: ids } }, select: { scaleId: true, checklist: { select: { id: true, title: true, folderId: true, deletedAt: true } } }, distinct: ['scaleId', 'checklistId'] }),
-      this.prisma.user.findMany({ where: { organizationId, id: { in: authors } }, select: { id: true, firstName: true, lastName: true } }),
-      actor && !actor.roles.includes('admin') ? this.prisma.checklistFolder.findMany({ where: { organizationId, deletedAt: null }, select: { id: true, parentId: true, createdBy: true, visibleToStaff: true, accessRoles: true, sharedUserIds: true } }) : [],
-    ]);
-    const visible = actor ? visibleFolderIds(folders, actor) : new Set<string>();
-    return scales.map((scale) => {
-      const uses = items.filter((item) => item.scaleId === scale.id);
-      const usedByChecklists = uses.filter((item) => actor && !item.checklist.deletedAt && (actor.roles.includes('admin') || item.checklist.folderId === null || visible.has(item.checklist.folderId))).map(({ checklist }) => ({ id: checklist.id, title: checklist.title }));
-      return { ...scale, creator: creators.find((user) => user.id === scale.createdBy) ?? null, usageCount: uses.length, usedByChecklists };
-    });
-  }
-
-  private countUsingChecklists(scaleId: string, organizationId: string) {
-    return this.prisma.checklist.count({
-      where: { organizationId, items: { some: { scaleId } }, instances: { some: { organizationId } } },
-    });
   }
 }

@@ -19,7 +19,7 @@ export type AnalyticsInstance = {
   results: ReadonlyArray<{ itemId: string; answerState: string; scaleLevel: number | null; checked: boolean; points: number }>;
 };
 
-export type ScaleBlock = {
+type ScaleBlock = {
   scaleKey: string;
   kind: 'yes_no' | 'sheet' | 'scale';
   name: string | null;

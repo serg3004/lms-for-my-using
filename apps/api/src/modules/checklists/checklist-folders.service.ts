@@ -1,12 +1,13 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
 
-import { assertFolderDepth, assertFolderNameFree, folderCycle, folderSkipReason } from '../../common/folder-rules.js';
+import { assertFolderDepth, assertFolderNameFree, folderCycle } from '../../common/folder-rules.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
+import { folderUpdateMetadata, nextAccessRoles, presentCreator, runFolderBulk, type FolderDeleteImpact } from './checklist-folder-parts.js';
 import { markGuestPassesDisabled } from './checklist-public-access.js';
 import {
   canManageFolder,
-  folderAccessMode,
   folderDepth,
   indexFolders,
   isAdmin,
@@ -21,14 +22,9 @@ import type { BulkChecklistFolderInput, CreateChecklistFolderInput, UpdateCheckl
 const LIBRARY_ROLES = ['admin', 'manager', 'instructor', 'mentor'] as const;
 const ACTIVE_INSTANCE_STATUSES = ['assigned', 'in_progress', 'submitted'] as const;
 const folderSelect = { id: true, parentId: true, name: true, color: true, visibleToStaff: true, accessRoles: true, sharedUserIds: true, createdBy: true, createdAt: true, creator: { select: { id: true, firstName: true, lastName: true, deletedAt: true } } } as const;
+type FolderRow = Prisma.ChecklistFolderGetPayload<{ select: typeof folderSelect }>;
 
-/** What deleting a folder removes; shown to the user before they confirm and returned after the deletion. */
-export type FolderDeleteImpact = {
-  folders: number;
-  checklists: number;
-  /** Sheets with active assignments: not deleted but turned into drafts and moved to the root. */
-  movedToDraft: Array<{ id: string; title: string }>;
-};
+export type { FolderDeleteImpact } from './checklist-folder-parts.js';
 
 /**
  * PR 395: the organization-wide folder tree of checklists. Folders are shared by the whole organization; the
@@ -93,37 +89,35 @@ export class ChecklistFoldersService {
     const all = await this.loadAll(organizationId);
     const folder = this.requireVisible(folderId, all, actor);
     this.requireManage(folder, actor);
-    const byId = indexFolders(all);
 
     const nextParentId = input.parentId === undefined ? folder.parentId : input.parentId;
     const nextName = input.name ?? folder.name;
-    if (nextParentId !== folder.parentId) {
-      if (nextParentId !== null) {
-        const target = this.requireVisible(nextParentId, all, actor);
-        this.requireManage(target, actor);
-        // Not into itself and not into one of its own descendants.
-        if (subtreeIds(folderId, all).includes(nextParentId)) throw folderCycle();
-        assertFolderDepth(folderDepth(nextParentId, byId) + subtreeHeight(folderId, all));
-      }
-    }
+    if (nextParentId !== folder.parentId && nextParentId !== null) this.assertCanMove(folderId, nextParentId, all, actor);
     if (nextParentId !== folder.parentId || nextName !== folder.name) assertFolderNameFree(all, nextParentId, nextName, folderId);
 
     if (input.sharedUserIds?.length) await this.assertShareable(organizationId, input.sharedUserIds, folder.sharedUserIds);
     const updated = await this.prisma.checklistFolder.update({
       where: { id: folderId, organizationId },
+      // Prisma leaves a column alone when its value is undefined.
       data: {
-        ...(input.color !== undefined ? { color: input.color } : {}),
-        ...(input.sharedUserIds !== undefined ? { sharedUserIds: input.sharedUserIds } : {}),
-        ...(input.name !== undefined ? { name: input.name } : {}),
-        ...(input.parentId !== undefined ? { parentId: input.parentId } : {}),
-        ...(input.visibleToStaff !== undefined ? { visibleToStaff: input.visibleToStaff } : {}),
-        // "All employees" and a list of roles exclude each other: choosing "all" empties the roles.
-        ...(input.accessRoles !== undefined || input.visibleToStaff === true ? { accessRoles: (input.visibleToStaff ?? folder.visibleToStaff) ? [] : input.accessRoles ?? folder.accessRoles } : {}),
+        color: input.color,
+        sharedUserIds: input.sharedUserIds,
+        name: input.name,
+        parentId: input.parentId,
+        visibleToStaff: input.visibleToStaff,
+        accessRoles: nextAccessRoles(input, folder),
       },
       select: folderSelect,
     });
-    if (audit) await this.auditLog.record({ organizationId, actorId: actor.id, action: 'checklist.folder_updated', targetType: 'checklist_folder', targetId: folderId, summary: `Updated checklist folder ${updated.name}`, metadata: { fields: Object.keys(input), ...(input.accessRoles !== undefined || input.visibleToStaff !== undefined ? { accessMode: folderAccessMode(updated), accessRoles: updated.accessRoles } : {}), ...(input.sharedUserIds !== undefined ? { sharedUserCount: input.sharedUserIds.length } : {}), ...(input.color !== undefined ? { color: input.color } : {}) } });
+    if (audit) await this.auditLog.record({ organizationId, actorId: actor.id, action: 'checklist.folder_updated', targetType: 'checklist_folder', targetId: folderId, summary: `Updated checklist folder ${updated.name}`, metadata: folderUpdateMetadata(input, updated) });
     return { ...updated, sharedUsers: await this.sharedUsers(organizationId, updated.sharedUserIds), creator: presentCreator(updated.creator), canManage: true };
+  }
+
+  /** Not into itself, not into one of its own descendants and not past the depth limit. */
+  private assertCanMove(folderId: string, parentId: string, all: readonly FolderRow[], actor: FolderActor) {
+    this.requireManage(this.requireVisible(parentId, all, actor), actor);
+    if (subtreeIds(folderId, all).includes(parentId)) throw folderCycle();
+    assertFolderDepth(folderDepth(parentId, indexFolders(all)) + subtreeHeight(folderId, all));
   }
 
   /** PR 515: employees a folder can be opened to by name: active staff of the organization who can use the library. */
@@ -211,29 +205,16 @@ export class ChecklistFoldersService {
     if (input.action === 'move' && input.parentId) this.requireManage(this.requireVisible(input.parentId, all, actor), actor);
     const ids = [...new Set(input.ids)];
     const ordered = input.action === 'delete' ? [...ids].sort((a, b) => folderDepth(a, indexFolders(all)) - folderDepth(b, indexFolders(all))) : ids;
-    const results = new Map<string, FolderBulkOutcome>();
-    const deleted = new Set<string>();
-    const summary: FolderDeleteImpact = { folders: 0, checklists: 0, movedToDraft: [] };
-    for (const id of ordered) {
-      try {
+    const { results, summary } = await runFolderBulk(ordered, input, {
+      managed: (id) => {
         const folder = this.requireVisible(id, all, actor);
         this.requireManage(folder, actor);
-        if (deleted.has(id)) { results.set(id, { id, result: 'skipped', reason: 'covered_by_parent' }); continue; }
-        if (input.action === 'move') {
-          if (folder.parentId === input.parentId) { results.set(id, { id, result: 'skipped', reason: 'already_in_folder' }); continue; }
-          await this.update(id, organizationId, actor, { parentId: input.parentId }, false);
-        } else {
-          const impact = await this.remove(id, organizationId, actor, false);
-          summary.folders += impact.folders; summary.checklists += impact.checklists; summary.movedToDraft.push(...impact.movedToDraft);
-          subtreeIds(id, all).forEach((descendant) => deleted.add(descendant));
-        }
-        results.set(id, { id, result: 'done' });
-      } catch (error) {
-        const reason = folderSkipReason(error);
-        if (!reason) throw error;
-        results.set(id, { id, result: 'skipped', reason });
-      }
-    }
+        return folder;
+      },
+      move: (id) => this.update(id, organizationId, actor, { parentId: input.parentId }, false),
+      remove: (id) => this.remove(id, organizationId, actor, false),
+      subtree: (id) => subtreeIds(id, all),
+    });
     const outcomes = ids.map((id) => results.get(id)!);
     const done = outcomes.filter((outcome) => outcome.result === 'done').length;
     await this.auditLog.record({ organizationId, actorId: actor.id, action: `checklist.folder_bulk_${input.action}`, targetType: 'checklist_folder', targetId: null, summary: `Bulk ${input.action}: ${done} folders`, metadata: { ids, done, skipped: ids.length - done, ...(input.action === 'delete' ? { folders: summary.folders, checklists: summary.checklists, movedToDraft: summary.movedToDraft.length } : {}) } });
@@ -275,10 +256,4 @@ export class ChecklistFoldersService {
       throw new ForbiddenException(isAdmin(actor) ? 'Not allowed' : 'Only the creator or an administrator can change this folder');
     }
   }
-}
-
-type FolderBulkOutcome = { id: string; result: 'done' } | { id: string; result: 'skipped'; reason: 'not_found' | 'forbidden' | 'name_conflict' | 'too_deep' | 'cycle' | 'already_in_folder' | 'covered_by_parent' };
-
-function presentCreator(creator: { id: string; firstName: string; lastName: string; deletedAt: Date | null } | null) {
-  return creator && !creator.deletedAt && (creator.firstName.trim() || creator.lastName.trim()) ? { id: creator.id, firstName: creator.firstName, lastName: creator.lastName } : null;
 }

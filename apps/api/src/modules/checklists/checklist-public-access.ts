@@ -82,6 +82,21 @@ export type PublicAccessState = {
   token: string | null;
 };
 
+/** The columns that differ from what is stored: an empty object means there is nothing to save and nothing to log. */
+function publicAccessChanges(sheet: StateRow, input: UpdateChecklistPublicAccessInput, actorId: string): Prisma.ChecklistUpdateInput {
+  const data: Prisma.ChecklistUpdateInput = {};
+  if (input.guestNameRequired !== undefined && input.guestNameRequired !== sheet.guestNameRequired) data.guestNameRequired = input.guestNameRequired;
+  if (input.guestPhotosAllowed !== undefined && input.guestPhotosAllowed !== sheet.guestPhotosAllowed) data.guestPhotosAllowed = input.guestPhotosAllowed;
+  if (input.dailyLimit !== undefined && input.dailyLimit !== sheet.publicDailyLimit) data.publicDailyLimit = input.dailyLimit;
+  const nextAccess = input.access ?? sheet.publicAccess;
+  if (nextAccess === sheet.publicAccess) return data;
+  data.publicAccess = nextAccess;
+  data.publicAccessChangedAt = new Date();
+  data.publicAccessChangedBy = actorId;
+  if (nextAccess !== 'off' && sheet.publicToken === null) data.publicToken = newPublicToken();
+  return data;
+}
+
 /** Plain helper (built in ChecklistsService's constructor body, not injected). */
 export class ChecklistPublicAccess {
   constructor(private readonly prisma: Pick<Prisma.TransactionClient, 'checklist' | 'user' | 'checklistInstance' | 'checklistInstanceEvent'>, private readonly auditLog: Pick<AuditLogService, 'record'>) {}
@@ -128,16 +143,7 @@ export class ChecklistPublicAccess {
     const nextAccess = input.access ?? sheet.publicAccess;
     if (nextAccess !== 'off' && !isEligibleForPublicAccess(sheet)) throw new BadRequestException('Only a published checklist with free access can be opened by a link');
     const accessChanged = nextAccess !== sheet.publicAccess;
-    const data: Prisma.ChecklistUpdateInput = {};
-    if (input.guestNameRequired !== undefined && input.guestNameRequired !== sheet.guestNameRequired) data.guestNameRequired = input.guestNameRequired;
-    if (input.guestPhotosAllowed !== undefined && input.guestPhotosAllowed !== sheet.guestPhotosAllowed) data.guestPhotosAllowed = input.guestPhotosAllowed;
-    if (input.dailyLimit !== undefined && input.dailyLimit !== sheet.publicDailyLimit) data.publicDailyLimit = input.dailyLimit;
-    if (accessChanged) {
-      data.publicAccess = nextAccess;
-      data.publicAccessChangedAt = new Date();
-      data.publicAccessChangedBy = actor.id;
-      if (nextAccess !== 'off' && sheet.publicToken === null) data.publicToken = newPublicToken();
-    }
+    const data = publicAccessChanges(sheet, input, actor.id);
     if (Object.keys(data).length === 0) return this.present(organizationId, sheet, actor);
 
     const updated = await this.write(organizationId, checklistId, data, storedAt);

@@ -1,54 +1,20 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
-import { Prisma, type ChecklistGeolocationPolicy, type ChecklistPreSessionVisibility } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 
 import type { PrismaService } from '../../database/prisma.service.js';
 import type { AuditLogService } from '../audit-log/public.js';
 import { kindAppearance } from './checklist-appearance.js';
 import { collectAnswerSetIds, dropMissingAnswerSets, parseFeedbackLayout } from './checklist-feedback-layout.js';
-import { overridesToColumns, presentOverrides, type ModuleSettingsOverridesView } from './checklist-settings-overrides.js';
-import { itemAnswerFields, type ItemAnswerFields } from './checklist-item-fields.js';
+import { writeChecklistFromTemplate } from './checklist-org-template-apply.js';
+import type { ChecklistTemplatePayload } from './checklist-org-template-payload.js';
+import { presentOverrides } from './checklist-settings-overrides.js';
+import { itemAnswerFields } from './checklist-item-fields.js';
 import { taskSettings } from './checklist-task-settings.js';
+
 
 export const MAX_ORG_TEMPLATES = 100;
 
-type PayloadItem = {
-  groupIndex: number | null; order: number; text: string; points: number; isRequired: boolean; photoRequired: boolean;
-  weight: number | null; allowSkip: boolean; autoSkipUnanswered: boolean; scaleId: string | null;
-  // PR 415 -- optional: templates saved earlier have none.
-  description?: string | null; descriptionEnabled?: boolean; noteRule?: string; noteAnswers?: Prisma.JsonValue | null; noteRequired?: boolean;
-} & ItemAnswerFields;
-/** Frozen copy of a checklist: settings, groups and criteria. Never references the source row. */
-export type ChecklistTemplatePayload = {
-  scoringMode: 'sum_points' | 'all_required' | 'scale' | 'none';
-  passThreshold: number;
-  scaleLevels: Prisma.JsonValue | null;
-  requiresReview: boolean;
-  contextFields: Prisma.JsonValue | null;
-  defaultLocationCapturePolicy: ChecklistGeolocationPolicy | null;
-  preSessionVisibility: ChecklistPreSessionVisibility;
-  allowFinishIncomplete: boolean;
-  forbidGalleryPhotos: boolean;
-  // PR 368: templates saved before it have no such keys and read as the defaults.
-  feedbackEnabled?: boolean;
-  feedbackRequired?: boolean;
-  // PR 405: configurable feedback section; templates saved before it have none (= the classic three fields).
-  feedbackLayout?: Prisma.JsonValue | null;
-  allowSkipAll?: boolean;
-  // PR 422: block appearance by kind; templates saved before it have none (= the standard look).
-  appearance?: Prisma.JsonValue | null;
-  showNumbering?: boolean;
-  showPointsToLearner?: boolean;
-  signatureRequired?: boolean; taskOnFail?: boolean; taskDueDays?: number; taskAssigneeId?: string | null; remedialLongreadId?: string | null; remedialDueDays?: number; remedialRecheck?: boolean;
-  showSheetPhotos?: boolean;
-  // PR 397: per-sheet module-settings overrides; templates saved before it have none (= as in the organization).
-  moduleSettings?: ModuleSettingsOverridesView;
-  groups: Array<{ title: string; order: number }>;
-  items: PayloadItem[];
-};
-
 const summarySelect = { id: true, title: true, description: true, groupCount: true, itemCount: true, createdAt: true, updatedAt: true } as const;
-
-const learnerFlags = (payload: ChecklistTemplatePayload) => ({ showPointsToLearner: payload.showPointsToLearner ?? false, signatureRequired: payload.signatureRequired ?? false, ...taskSettings(payload) });
 
 /** PR 367: templates of the organization. Only an administrator changes them; everyone who builds sheets can start from one. */
 export class ChecklistOrgTemplates {
@@ -143,65 +109,30 @@ export class ChecklistOrgTemplates {
     const template = await this.prisma.checklistTemplate.findFirst({ where: { id: templateId, organizationId, deletedAt: null } });
     if (!template) throw new NotFoundException('Checklist template not found');
     const payload = template.payload as unknown as ChecklistTemplatePayload;
-    const scaleIds = payload.items.map((item) => item.scaleId).filter((id): id is string => !!id);
-    // A scale deleted since the template was saved simply drops off the criterion.
-    const liveScales = new Set(
-      scaleIds.length ? (await this.prisma.checklistScale.findMany({ where: { organizationId, id: { in: scaleIds } }, select: { id: true } })).map((scale) => scale.id) : [],
-    );
-
-    // PR 405: answer sets deleted since the template was saved drop their choice fields.
-    const savedLayout = parseFeedbackLayout(payload.feedbackLayout);
-    const savedSetIds = collectAnswerSetIds(savedLayout);
-    const liveSetIds = new Set(
-      savedSetIds.length ? (await this.prisma.checklistAnswerSet.findMany({ where: { organizationId, id: { in: savedSetIds } }, select: { id: true } })).map((set) => set.id) : [],
-    );
-    const feedbackLayout = savedLayout ? dropMissingAnswerSets(savedLayout, liveSetIds) : null;
-
-    const checklistId = await this.prisma.$transaction(async (tx) => {
-      const created = await tx.checklist.create({
-        data: {
-          organizationId, title: template.title, description: template.description, status: 'draft',
-          scoringMode: payload.scoringMode, passThreshold: payload.passThreshold,
-          scaleLevels: (payload.scaleLevels as Prisma.InputJsonValue | null) ?? undefined,
-          requiresReview: payload.requiresReview,
-          contextFields: (payload.contextFields as Prisma.InputJsonValue | null) ?? undefined,
-          defaultLocationCapturePolicy: payload.defaultLocationCapturePolicy,
-          preSessionVisibility: payload.preSessionVisibility,
-          allowFinishIncomplete: payload.allowFinishIncomplete, forbidGalleryPhotos: payload.forbidGalleryPhotos,
-          feedbackEnabled: payload.feedbackEnabled ?? true, feedbackRequired: payload.feedbackRequired ?? false,
-          ...(feedbackLayout ? { feedbackLayout: feedbackLayout as unknown as Prisma.InputJsonValue } : {}),
-          allowSkipAll: payload.allowSkipAll ?? false,
-          ...(payload.appearance ? { appearance: kindAppearance(payload.appearance) ?? undefined } : {}),
-          showNumbering: payload.showNumbering ?? true,
-          ...learnerFlags(payload),
-          showSheetPhotos: payload.showSheetPhotos ?? true,
-          ...(payload.moduleSettings ? overridesToColumns({ thresholds: payload.moduleSettings.thresholds, resultColors: payload.moduleSettings.resultColors, feedbackVisibility: payload.moduleSettings.feedbackVisibility, observers: payload.moduleSettings.observers }) as Prisma.ChecklistUncheckedCreateInput : {}),
-          createdBy: actorId, folderId,
-        },
-        select: { id: true },
-      });
-      const groupIds: string[] = [];
-      for (const group of payload.groups) {
-        groupIds.push((await tx.checklistItemGroup.create({ data: { organizationId, checklistId: created.id, title: group.title, order: group.order }, select: { id: true } })).id);
-      }
-      for (const item of payload.items) {
-        await tx.checklistItem.create({
-          data: {
-            organizationId, checklistId: created.id, groupId: item.groupIndex === null ? null : groupIds[item.groupIndex] ?? null,
-            order: item.order, text: item.text, points: item.points, isRequired: item.isRequired, photoRequired: item.photoRequired,
-            weight: item.weight ?? undefined, allowSkip: item.allowSkip, autoSkipUnanswered: item.autoSkipUnanswered,
-            scaleId: item.scaleId && liveScales.has(item.scaleId) ? item.scaleId : null,
-            description: item.description ?? null, descriptionEnabled: item.descriptionEnabled ?? false, noteRule: item.noteRule ?? 'off',
-            noteAnswers: item.noteAnswers == null ? Prisma.DbNull : (item.noteAnswers as Prisma.InputJsonValue), noteRequired: item.noteRequired ?? false, ...itemAnswerFields(item),
-          },
-        });
-      }
-      return created.id;
-    });
+    const liveScales = await this.liveScaleIds(organizationId, payload);
+    const feedbackLayout = await this.liveFeedbackLayout(organizationId, payload);
+    const checklistId = await this.prisma.$transaction((tx) => writeChecklistFromTemplate(tx, { organizationId, actorId, folderId, template, payload, feedbackLayout, liveScales }));
     await this.auditLog.record({
       organizationId, actorId, action: 'checklist.created_from_org_template', targetType: 'checklist', targetId: checklistId,
       summary: `Created checklist from template ${template.title}`, metadata: { templateId },
     });
     return checklistId;
+  }
+
+  /** A scale deleted since the template was saved simply drops off the criterion. */
+  private async liveScaleIds(organizationId: string, payload: ChecklistTemplatePayload) {
+    const ids = payload.items.map((item) => item.scaleId).filter((id): id is string => !!id);
+    if (!ids.length) return new Set<string>();
+    const scales = await this.prisma.checklistScale.findMany({ where: { organizationId, id: { in: ids } }, select: { id: true } });
+    return new Set(scales.map((scale) => scale.id));
+  }
+
+  /** PR 405: answer sets deleted since the template was saved drop their choice fields. */
+  private async liveFeedbackLayout(organizationId: string, payload: ChecklistTemplatePayload) {
+    const saved = parseFeedbackLayout(payload.feedbackLayout);
+    if (!saved) return null;
+    const ids = collectAnswerSetIds(saved);
+    const sets = ids.length ? await this.prisma.checklistAnswerSet.findMany({ where: { organizationId, id: { in: ids } }, select: { id: true } }) : [];
+    return dropMissingAnswerSets(saved, new Set(sets.map((set) => set.id)));
   }
 }

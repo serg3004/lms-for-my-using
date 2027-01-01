@@ -14,7 +14,7 @@ export type ReportPerson = {
   department: { id: string; name: string } | null;
 };
 
-export type ReportLocationCapture = {
+type ReportLocationCapture = {
   capturePoint: string; status: string; capturedAt: Date;
   latitude?: number | null; longitude?: number | null; accuracyMeters?: number | null;
 };

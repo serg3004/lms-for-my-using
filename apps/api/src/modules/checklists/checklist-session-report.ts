@@ -3,7 +3,7 @@ import { buildCriteriaAndGroups, rangeColor, voiceStat } from './checklist-sessi
 import type { SessionReportInput } from './checklist-session-report.types.js';
 
 export { aggregateReportScores } from './checklist-session-report-scores.js';
-export type { ReportLocationCapture, ReportPerson, ReportVoiceNote, ReportVoiceStat, SessionReportInput } from './checklist-session-report.types.js';
+export type { ReportPerson, ReportVoiceNote, SessionReportInput } from './checklist-session-report.types.js';
 
 function contextEntries(session: SessionReportInput['session']) {
   const fields = Array.isArray(session.contextFieldsSnapshot) ? session.contextFieldsSnapshot : [];

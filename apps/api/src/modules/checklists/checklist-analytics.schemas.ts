@@ -110,7 +110,7 @@ export const checklistManagerAnalyticsExportQuerySchema = checklistManagerAnalyt
 export type ChecklistManagerAnalyticsExportQuery = z.infer<typeof checklistManagerAnalyticsExportQuerySchema>;
 
 // PR 518: the filters the analytics shows and their order; the same list is kept per user and as the organization default.
-export const ANALYTICS_FILTER_KEYS = ['period', 'sheets', 'department', 'employee', 'manager', 'userFields'] as const;
+const ANALYTICS_FILTER_KEYS = ['period', 'sheets', 'department', 'employee', 'manager', 'userFields'] as const;
 export const checklistAnalyticsFilterSetSchema = z.object({
   filters: z.array(z.enum(ANALYTICS_FILTER_KEYS)).max(ANALYTICS_FILTER_KEYS.length).refine((list) => new Set(list).size === list.length, { message: 'Duplicate filter' }),
   scope: z.enum(['user', 'organization']).default('user'),
@@ -120,10 +120,10 @@ export type ChecklistAnalyticsFilterSetInput = z.infer<typeof checklistAnalytics
 // each a list of widgets with a size and the source options the person picked for the card. `null` resets (user) or removes the default (organization).
 export const ANALYTICS_WIDGET_IDS = ['kpi', 'levels', 'donut', 'trend', 'depts', 'weak', 'heat', 'people', 'map'] as const;
 export const MAX_ANALYTICS_DASHBOARDS = 10;
-export const analyticsWidgetOptionsSchema = z.record(z.string().max(20), z.union([z.string().max(40), z.array(z.string().max(40)).max(10)]))
+const analyticsWidgetOptionsSchema = z.record(z.string().max(20), z.union([z.string().max(40), z.array(z.string().max(40)).max(10)]))
   .refine((options) => Object.keys(options).length <= 6, { message: 'Too many options' });
-export const analyticsWidgetSchema = z.object({ id: z.enum(ANALYTICS_WIDGET_IDS), size: z.enum(['S', 'M', 'L']), options: analyticsWidgetOptionsSchema.optional() }).strict();
-export const analyticsDashboardSchema = z.object({
+const analyticsWidgetSchema = z.object({ id: z.enum(ANALYTICS_WIDGET_IDS), size: z.enum(['S', 'M', 'L']), options: analyticsWidgetOptionsSchema.optional() }).strict();
+const analyticsDashboardSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]{1,24}$/),
   name: z.string().trim().max(60),
   widgets: z.array(analyticsWidgetSchema).max(ANALYTICS_WIDGET_IDS.length)

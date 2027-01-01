@@ -11,7 +11,7 @@ import { highlightColorSchema, checklistGeolocationPolicySchema } from './checkl
 // checklistGeolocationPolicySchema itself is declared near the top of this file (reused by the
 // PR 296 checklist-level defaultLocationCapturePolicy field above).
 
-export const checklistFeedbackVisibilitySchema = z.enum(['after_completion', 'live']);
+const checklistFeedbackVisibilitySchema = z.enum(['after_completion', 'live']);
 
 export const updateChecklistWorkplaceSettingsSchema = z
   .object({
@@ -46,7 +46,7 @@ export type UpdateChecklistWorkplaceSettingsInput = z.infer<typeof updateCheckli
 
 // ---- Sessions (docs/architecture/adr/ADR_CHECKLIST_SESSION_OVERLAY.md, PR 289 lifecycle) ----
 
-export const checklistSessionStatusSchema = z.enum(['scheduled', 'in_progress', 'paused', 'completed', 'cancelled']);
+const checklistSessionStatusSchema = z.enum(['scheduled', 'in_progress', 'paused', 'completed', 'cancelled']);
 
 // PR 301: an optional client-generated key (kept identical across a network retry of the exact
 // same request) that lets create/transition/recalculate detect "this is my own retry" and replay
@@ -87,17 +87,14 @@ export type UpdateChecklistSessionInput = z.infer<typeof updateChecklistSessionS
 export const checklistSessionTransitionSchema = z
   .object({ version: z.number().int().min(1), idempotencyKey: idempotencyKeySchema })
   .strict();
-export type ChecklistSessionTransitionInput = z.infer<typeof checklistSessionTransitionSchema>;
 
 // ---- PR 333: message to the session participant ----
 export const sendChecklistSessionMessageSchema = z.object({ message: z.string().trim().min(1).max(500) }).strict();
-export type SendChecklistSessionMessageInput = z.infer<typeof sendChecklistSessionMessageSchema>;
 
 // ---- PR 302: observer unavailable -- an orthogonal business flag, not a lifecycle transition ----
 export const markChecklistSessionObserverUnavailableSchema = z
   .object({ reason: z.string().trim().min(1).max(500), version: z.number().int().min(1) })
   .strict();
-export type MarkChecklistSessionObserverUnavailableInput = z.infer<typeof markChecklistSessionObserverUnavailableSchema>;
 
 // Structured feedback (PR 297 observer conduct screen): session-level, saved during/after the
 // observation. Every field optional so the observer can save partial progress (autosave) --
@@ -132,12 +129,11 @@ export type SubmitChecklistSessionContextInput = z.infer<typeof submitChecklistS
 // ---- PR 300: admin-only score recalculation, audited via ChecklistScoreRevision ----
 // `reason` is required (not merely encouraged) -- the plan explicitly calls for a required
 // reason on every recalculation, since it's an admin overriding a learner/observer-facing result.
-export const checklistScoreFormulaSchema = z.enum(['snapshot', 'criteria']);
+const checklistScoreFormulaSchema = z.enum(['snapshot', 'criteria']);
 export type ChecklistScoreFormula = z.infer<typeof checklistScoreFormulaSchema>;
 export const recalculateChecklistScoreSchema = z
   .object({ reason: z.string().trim().min(1).max(500), formula: checklistScoreFormulaSchema.optional(), idempotencyKey: idempotencyKeySchema })
   .strict();
-export type RecalculateChecklistScoreInput = z.infer<typeof recalculateChecklistScoreSchema>;
 
 export const checklistSessionQuerySchema = z.object({
   status: checklistSessionStatusSchema.optional(),
@@ -167,7 +163,7 @@ export type ChecklistSessionQuery = z.infer<typeof checklistSessionQuerySchema>;
 // ---- Criteria/skip/scoring v1 + geolocation (PR 290) ----
 
 export const checklistLocationCapturePointSchema = z.enum(['start', 'end']);
-export const checklistLocationCaptureStatusSchema = z.enum(['captured', 'denied', 'unavailable']);
+const checklistLocationCaptureStatusSchema = z.enum(['captured', 'denied', 'unavailable']);
 
 // `getCurrentPosition` (never `watchPosition`) is a client-side constraint this schema can't
 // enforce directly -- what it does enforce is the server-observable half of "start/end only, no
@@ -196,7 +192,7 @@ export type SubmitChecklistLocationCaptureInput = z.infer<typeof submitChecklist
 
 // ---- Admin API: bulk create, repeat, participant/checklist lookup (PR 292) ----
 
-export const MAX_BULK_CHECKLIST_SESSION_RECIPIENTS = 100;
+const MAX_BULK_CHECKLIST_SESSION_RECIPIENTS = 100;
 
 const recipientSessionScheduleSchema = z.object({
   learnerId: z.guid(),
@@ -247,7 +243,7 @@ export const importChecklistSessionsSchema = z.object({
 }).strict();
 export type ImportChecklistSessionsInput = z.infer<typeof importChecklistSessionsSchema>;
 
-export const checklistSessionParticipantRoleSchema = z.enum(['learner', 'observer']);
+const checklistSessionParticipantRoleSchema = z.enum(['learner', 'observer']);
 export const checklistSessionParticipantsQuerySchema = z.object({
   role: checklistSessionParticipantRoleSchema,
   // PR 397: with it the observer list follows that sheet's observer override.
