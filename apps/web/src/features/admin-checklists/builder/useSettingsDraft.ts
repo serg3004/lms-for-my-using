@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next';
 import type { ChecklistSummary } from '../../../shared/api/types.js';
 import { storedDraft, type SettingsDraft } from './settingsDraft.js';
 
-export type DraftSetters = { [K in keyof SettingsDraft]: Dispatch<SetStateAction<SettingsDraft[K]>> };
+type DraftSetters = { [K in keyof SettingsDraft]: Dispatch<SetStateAction<SettingsDraft[K]>> };
 
 function fieldSetter<K extends keyof SettingsDraft>(setDraft: Dispatch<SetStateAction<SettingsDraft>>, key: K) {
   return (value: SetStateAction<SettingsDraft[K]>) => setDraft((previous) => {

@@ -7,7 +7,7 @@ export type LearnerAssessmentTakingData = { assessment: AssessmentSummary; quest
 
 export type TakingResult = Partial<Pick<AssessmentAttemptResult, 'status' | 'id'>> & Pick<AssessmentAttemptResult, 'passed' | 'score' | 'maxScore' | 'percentage' | 'assessment' | 'answers' | 'effectiveResult'>;
 
-export type TakingPreview = LearnerAssessmentTakingData & {
+type TakingPreview = LearnerAssessmentTakingData & {
   startIndex: number;
   recordAnswer: (question: QuestionWithOptions, selected: SelectedAnswers) => Promise<RecordedAssessmentAnswer>;
   submit: (questions: QuestionWithOptions[], selected: SelectedAnswers) => Promise<TakingResult>;

@@ -8,7 +8,7 @@ import { useConductState } from './conduct/useConductState.js';
 
 export { completeBlockMessage } from '../shared/checklistBlockMessage.js';
 export { canCompleteSession, fetchConductData, formatElapsed, resolveConductStep, runMutation } from './conduct/conductModel.js';
-export { captureLocationBestEffort, describeGeoNotice, type GeoNotice, type LocationCaptureOutcome } from './conduct/location.js';
+export { captureLocationBestEffort, describeGeoNotice } from './conduct/location.js';
 
 /**
  * PR 297/319: mobile-first "Observer conducts a session" screen, reached from its own route
