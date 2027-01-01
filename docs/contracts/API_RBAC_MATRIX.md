@@ -628,3 +628,8 @@ The start page `/admin` shows a manager, an instructor and a mentor their own st
 - `POST /organizations/register` answers `403` unless the installation sets `PUBLIC_ORGANIZATION_REGISTRATION=open`.
 - The manager's site menu and pages do not include writing longreads (`/admin/longreads`, which the server refuses to a manager); the longread analytics page stays.
 - Two-organization isolation is checked for every route by [the sweep](../../apps/api/src/integration/organization-isolation-sweep.database.spec.ts); the database additionally refuses rows that join records of different organizations (`20261231102000_tenant_guard`).
+
+## Background jobs and file comparison (stage 28.20)
+
+`GET /background-jobs`, `POST /background-jobs/:source/:id/retry`, `DELETE /background-jobs/:source/:id`, `GET /background-jobs/storage` and `POST /background-jobs/storage/cleanup` use `rolePolicies.backgroundJobs`, which is the administrator only. They are outside the custom-role catalog. Everything is limited to the organization of the session; passes that belong to no organization are visible to every administrator, without their data. The cleanup deletes stored files, so it asks for a fresh confirmation of identity and is written to the audit log.
+
