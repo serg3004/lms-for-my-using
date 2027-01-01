@@ -53,6 +53,7 @@
 | `NotificationTextsController` | Свои тексты писем и уведомлений только своей организации / Own wording of letters and notices of the session organization only / Хаттар мен хабарламалардың өз мәтіндері тек өз ұйымында / 自定义邮件和通知文字仅限本组织 |
 | `ObjectAccessController` | Доступ к объекту / Access to an object / Нысанға қолжетімділік / 对象访问权限 |
 | `LongreadEntityController` | Лонгриды / Longreads / Лонгридтер / 长文 |
+| `LongreadOfflineCheckController` | Проверка сохранённых на устройстве лонгридов только своей организации / Check of longreads saved on a device, session organization only / Құрылғыда сақталған лонгридтерді тек өз ұйымында тексеру / 仅在本组织内核对设备上保存的长文 |
 | `LongreadOverviewController` | Аналитика лонгридов / Longread analytics / Лонгрид аналитикасы / 长文分析 |
 | `EscalationController` | Эскалации и каналы уведомлений / Escalations and notification channels / Эскалациялар және хабарландыру арналары / 升级与通知渠道 |
 | `UserDataController` | Выгрузка, обезличивание и временный доступ только людей своей организации / Export, anonymizing and temporary access of people of the session organization only / Тек өз ұйымының адамдарын жүктеу, иесіздендіру және уақытша қатынасы / 仅限本组织人员的数据导出、匿名化和临时访问 |

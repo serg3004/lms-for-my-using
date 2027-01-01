@@ -3,7 +3,8 @@
 const BY_NAME: Record<string, string[]> = {
   user: ['users'], learner: ['users'], observer: ['users'], assignee: ['users'], manager: ['users'], instructor: ['users'],
   mentor: ['users'], reviewer: ['users'], author: ['users'], owner: ['users'], head: ['users'], member: ['users'], actor: ['users'], employee: ['users'],
-  course: ['courses'], lesson: ['lessons'], material: ['course_materials'], file: ['course_materials'], upload: ['multipart_uploads'],
+  // `places`: the saved copies a device asks about, each a lesson or a standalone longread.
+  course: ['courses'], lesson: ['lessons'], place: ['lessons'], places: ['lessons'], material: ['course_materials'], file: ['course_materials'], upload: ['multipart_uploads'],
   assessment: ['assessments'], attempt: ['assessment_attempts'], question: ['assessment_questions'], option: ['assessment_answer_options'],
   checklist: ['checklists'], instance: ['checklist_instances'], item: ['checklist_items'], task: ['checklist_tasks'], note: ['checklist_voice_notes'],
   photo: ['checklist_photos'], scale: ['checklist_scales'], session: ['checklist_sessions', 'sessions'], workplace: ['workplaces'],
@@ -39,7 +40,7 @@ export function tablesOfField(name: string): string[] {
   return BY_NAME[word] ?? [];
 }
 
-export const isIdentifierField = (name: string) => /(Id|Ids)$/.test(name) || name === 'ids' || name === 'id';
+export const isIdentifierField = (name: string) => /(Id|Ids)$/.test(name) || name === 'ids' || name === 'id' || name === 'places';
 
 export function tablesOfParam(path: string, param: string, known: (table: string) => boolean): string[] {
   if (param !== 'id') return tablesOfField(param.endsWith('Id') ? param : `${param}Id`).filter(known);

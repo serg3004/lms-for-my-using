@@ -4,7 +4,13 @@ import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const repoRoot = resolve(import.meta.dirname, '..');
-const generatedFiles = ['API_INDEX.md', 'RBAC.md', 'MODULES.md', 'ENTITIES.md'];
+// Besides the pages: the API contract and the web types made from it (plan 28.19). The same generator writes them, so a
+// route or a described answer changed without them is found here.
+const generatedPaths = ['docs/generated', 'apps/api/openapi/contract.json', 'apps/web/src/shared/api/generated/contract.ts'];
+const generatedFiles = [
+  ...['API_INDEX.md', 'RBAC.md', 'MODULES.md', 'ENTITIES.md'].map((file) => `docs/generated/${file}`),
+  ...generatedPaths.slice(1),
+];
 
 function run(command, args) {
   const result = spawnSync(command, args, { cwd: repoRoot, encoding: 'utf8', stdio: 'inherit' });
@@ -13,7 +19,7 @@ function run(command, args) {
 
 function snapshot() {
   return Object.fromEntries(
-    generatedFiles.map((file) => [file, readFileSync(resolve(repoRoot, 'docs/generated', file), 'utf8')]),
+    generatedFiles.map((file) => [file, readFileSync(resolve(repoRoot, file), 'utf8')]),
   );
 }
 
@@ -28,7 +34,7 @@ run('node', ['apps/api/dist/scripts/generate-docs.js']);
 const second = snapshot();
 assert.deepEqual(second, first, 'docs generation must be idempotent');
 
-const diff = spawnSync('git', ['diff', '--exit-code', '--', 'docs/generated'], {
+const diff = spawnSync('git', ['diff', '--exit-code', '--', ...generatedPaths], {
   cwd: repoRoot,
   encoding: 'utf8',
 });

@@ -12,7 +12,7 @@
 
 ## Decision
 
-1. Всё описание закреплено в `apps/api/openapi/contract.json`. Его пишет `pnpm docs:generate`. Тест `apps/api/src/openapi/contract.spec.ts` не проходит, если файл разошёлся с кодом.
+1. Всё описание закреплено в `apps/api/openapi/contract.json`. Его пишет `pnpm docs:generate`. Проверка на GitHub (`pnpm docs:generate:check`, `scripts/check-generated-docs.mjs`) не проходит, если файл или сделанные из него типы сайта разошлись с кодом.
 2. Формы запросов и ответов берутся из тех же zod-схем, что проверяют запросы (`apps/api/src/openapi/zod-schema.ts`).
 3. `scripts/api-contract-breaking.mjs` (в `pnpm --filter @lms/api lint`) сравнивает описание с основной веткой и не пропускает: удалённый адрес, удалённое или ставшее другим поле ответа, новое обязательное поле запроса, переставшее приниматься значение. Намеренное изменение записывают с причиной в `apps/api/openapi/breaking-allowed.json`.
 4. Типы сайта делаются из описания (`pnpm contract:types`, `openapi-typescript`) в `apps/web/src/shared/api/generated/contract.ts`. Проверка не проходит, если файл устарел. Второго слоя запросов и авторизации нет: запросы по-прежнему идут через `apiRequest`.
