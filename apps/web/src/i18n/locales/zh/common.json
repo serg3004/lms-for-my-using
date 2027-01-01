@@ -9664,7 +9664,8 @@
       "linkWord": "链接",
       "addBtn": "添加",
       "tabMaterials": "资料",
-      "tabAnalytics": "分析"
+      "tabAnalytics": "分析",
+      "kvCheck": "文件检查"
     },
     "task": {
       "subtitle": "管理任务及其发布：视频、文本、测试、检查清单、实践。",

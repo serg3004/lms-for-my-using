@@ -9664,7 +9664,8 @@
       "linkWord": "Link",
       "addBtn": "Add",
       "tabMaterials": "Materials",
-      "tabAnalytics": "Analytics"
+      "tabAnalytics": "Analytics",
+      "kvCheck": "File check"
     },
     "task": {
       "subtitle": "Manage tasks and their publishing: videos, texts, tests, checklists, practice.",
