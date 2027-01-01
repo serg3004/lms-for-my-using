@@ -14,6 +14,9 @@ import { assertSafeTestDatabase } from './database-test-safety.js';
 // Plan 28.19 (V9 025): one scenario with the real API and two organizations — an employee reads a lesson and its file.
 const PASSWORD = 'Invite1!Invite';
 type Who = 'admin' | 'learner' | 'foreignAdmin' | 'foreignLearner';
+type Row = { id: string };
+/** The parts of the answers this scenario looks at; a list answers with an array or with `items`. */
+type Answer = Row[] & { id: string; url: string; total: number; items: Row[]; unavailable: string[]; error?: { code: string; details?: { code: string }[] } };
 
 describe('Content access — database', () => {
   let app: INestApplication;
@@ -31,11 +34,11 @@ describe('Content access — database', () => {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const text = await response.text();
-    return { status: response.status, body: (text.startsWith('{') || text.startsWith('[') ? JSON.parse(text) : text) as any, text };
+    return { status: response.status, body: (text.startsWith('{') || text.startsWith('[') ? JSON.parse(text) : {}) as Answer, text };
   }
 
   /** What a refusal says, without the parts that differ between any two requests. */
-  const refusal = (answer: { status: number; body: any }) => ({ status: answer.status, code: answer.body?.error?.code, reason: answer.body?.error?.details?.[0]?.code });
+  const refusal = (answer: { status: number; body: Answer }) => ({ status: answer.status, code: answer.body?.error?.code, reason: answer.body?.error?.details?.[0]?.code });
   const unavailable = { status: 404, code: 'NOT_FOUND', reason: 'content_unavailable' };
 
   async function person(organizationId: string, who: Who, role: 'admin' | 'learner') {
@@ -85,7 +88,7 @@ describe('Content access — database', () => {
     };
     // A longread lesson is made through the API: that is what creates its document.
     const created = await call('admin', 'POST', `/courses/${ids.course}/lessons`, { organizationId, title: 'Longread', slug: `longread-${run}`, type: 'longread' });
-    ids.longread = created.body.id as string;
+    ids.longread = created.body.id;
     await publish(ids.longread);
     ids.standalone = (await app.get<LongreadEntityService>(Entities).create({ id: adminId, organizationId, roles: ['admin'] } as never, 'Alone')).id;
     await publish({ longreadId: ids.standalone });
@@ -150,7 +153,7 @@ describe('Content access — database', () => {
     }
   });
 
-  const offline = async (who: Who) => (await call(who, 'POST', '/longreads/offline-check', { places: [ids.longread, `longread:${ids.standalone}`] })).body.unavailable as string[];
+  const offline = async (who: Who) => (await call(who, 'POST', '/longreads/offline-check', { places: [ids.longread, `longread:${ids.standalone}`] })).body.unavailable;
 
   it('lets the employee read the published lesson and its file', async () => {
     expect((await call('learner', 'GET', `/lessons/${ids.lesson}`)).status).toBe(200);
@@ -171,15 +174,15 @@ describe('Content access — database', () => {
 
   it('leaves drafts and narrowed courses out of lists and their totals', async () => {
     const lessons = await call('learner', 'GET', `/courses/${ids.course}/lessons`);
-    expect(lessons.body.map((lesson: { id: string }) => lesson.id).sort()).toEqual([ids.lesson, ids.longread].sort());
+    expect(lessons.body.map((lesson) => lesson.id).sort()).toEqual([ids.lesson, ids.longread].sort());
     const materials = await call('learner', 'GET', `/courses/${ids.course}/materials`);
-    expect(materials.body.map((material: { id: string }) => material.id)).toEqual([ids.file]);
+    expect(materials.body.map((material) => material.id)).toEqual([ids.file]);
     for (const path of ['/courses', '/courses/summary']) {
       const list = await call('learner', 'GET', path);
-      expect({ path, total: list.body.total, ids: list.body.items.map((item: { id: string }) => item.id) }).toEqual({ path, total: 1, ids: [ids.course] });
+      expect({ path, total: list.body.total, ids: list.body.items.map((item) => item.id) }).toEqual({ path, total: 1, ids: [ids.course] });
     }
     const library = await call('learner', 'GET', '/open-materials');
-    expect(library.body.map((material: { id: string }) => material.id).sort()).toEqual([ids.file, ids.libraryFile].sort());
+    expect(library.body.map((material) => material.id).sort()).toEqual([ids.file, ids.libraryFile].sort());
   });
 
   it('gives another organization nothing, and does not say whether the thing exists', async () => {

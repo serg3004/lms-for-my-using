@@ -22,7 +22,7 @@
     "apps/api/src/modules/assessment-questions/assessment-questions.service.ts": {"lines":320},
     "apps/api/src/modules/assessment-questions/question-bank.service.ts": {"lines":317},
     "apps/api/src/modules/assessments/assessment-folders.service.ts": {"complexity":19},
-    "apps/api/src/modules/assessments/assessment-library.query.ts": {"fnLines":96,"complexity":16,"params":6},
+    "apps/api/src/modules/assessments/assessment-library.query.ts": {"fnLines":96,"params":6},
     "apps/api/src/modules/assessments/assessment-sample.ts": {"fnLines":63},
     "apps/api/src/modules/assessments/assessments.service.ts": {"lines":630,"fnLines":141,"complexity":37},
     "apps/api/src/modules/assessments/standalone-assessments.service.ts": {"params":6},
