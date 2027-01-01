@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 
 import { formatDate } from '../shared/formatDate.js';
-import { auditActionKey } from '../i18n/securityPolicyResources.js';
+import { auditActionKey } from '../i18n/auditActionKey.js';
 import { downloadCsvFile } from '../shared/downloadCsv.js';
 import { exportAuditLog, getAuditLogFilterOptions, listAuditLog, type AuditLogEntry, type AuditLogFilterOptions } from '../shared/api/auditLog.js';
 import { AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';

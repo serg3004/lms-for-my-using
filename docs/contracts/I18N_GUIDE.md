@@ -26,11 +26,14 @@ Structure:
 
 ```text
 src/i18n/locales/
-  ru/
-  en/
-  kk/
-  zh/
+  ru/common.json
+  en/common.json
+  kk/common.json
+  zh/common.json
 ```
+
+Every text of the interface lives in these four files, and all four have the same keys (`locale-sync.spec.ts`).
+Russian is the default and the fallback, so it is part of the first download. The other languages are separate files that the app fetches when somebody switches to them (`src/i18n/index.ts`).
 
 Example:
 
@@ -53,11 +56,12 @@ inside components.
 Current implementation:
 
 ```text
-1. value stored in localStorage (set by the language switcher)
-2. i18next default language (ru)
+1. User.locale of the signed-in person (set by `shared/session.tsx`)
+2. value stored in localStorage (set by the language switcher)
+3. i18next default language (ru)
 ```
 
-`User.locale` is persisted in Postgres and returned by `GET /api/v1/auth/me`, but the frontend does not read it to set the UI language. There is no `organization`-level default locale — `Organization` has no locale/timezone fields. Wiring `user.locale` into the frontend's initial language selection is not implemented.
+There is no `organization`-level default locale: `Organization` has no locale/timezone fields.
 
 Fallback locale:
 

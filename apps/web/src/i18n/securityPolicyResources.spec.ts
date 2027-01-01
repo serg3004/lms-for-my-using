@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { auditActionKey, securityPolicyResources } from './securityPolicyResources.js';
+import { auditActionKey } from './auditActionKey.js';
+import { sections } from './textSections.js';
+
+const securityPolicyResources = sections('passwordPolicy', 'securityPage', 'twoFactor', 'auditPage', 'auditActions');
 
 function keys(value: Record<string, unknown>, prefix = ''): string[] {
   return Object.entries(value).flatMap(([key, entry]) => (typeof entry === 'object' && entry !== null ? keys(entry as Record<string, unknown>, `${prefix}${key}.`) : [`${prefix}${key}`]));

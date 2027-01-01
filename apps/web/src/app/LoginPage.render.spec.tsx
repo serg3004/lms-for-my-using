@@ -4,7 +4,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 
-import { loginResources } from '../i18n/loginResources';
+import { section } from '../i18n/textSections';
+
+const loginResources = section('login');
 import { getLoginErrorMessage } from '../shared/apiErrorFeedback';
 import { ApiClientError } from '../shared/apiClient';
 import { getLoginRedirectPath, LoginPage } from './LoginPage';
