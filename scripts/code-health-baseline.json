@@ -224,7 +224,6 @@
     "apps/web/src/app/materials/ConnectLibraryMaterial.tsx": {"fnLines":61},
     "apps/web/src/app/reports/ProgressTab.tsx": {"fnLines":67,"complexity":25},
     "apps/web/src/app/routes/AdminRoutes.tsx": {"fnLines":64},
-    "apps/web/src/features/admin-checklist-sessions/ChecklistSessionWizard.tsx": {"lines":573,"fnLines":489,"complexity":48},
     "apps/web/src/features/admin-checklist-sessions/ChecklistWorkplaceSettingsDialog.tsx": {"fnLines":175,"complexity":16},
     "apps/web/src/features/admin-checklist-sessions/EditSessionDialog.tsx": {"fnLines":100},
     "apps/web/src/features/admin-checklist-sessions/ObserverEligibilityFields.tsx": {"fnLines":117},
