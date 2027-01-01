@@ -176,9 +176,11 @@ describe('checklist session reminders — database', () => {
     const suppressed = await prisma.checklistSessionReminder.findUniqueOrThrow({ where: { id: reminder.id } });
     expect(suppressed.status).toBe('suppressed');
 
-    // Even if it were somehow still due, the worker would never send it now.
-    const sent = await worker.processDue(new Date(reminder.scheduledFor.getTime() + 1000));
-    expect(sent).toBe(0);
+    // Even if it were somehow still due, the worker would never send it now. The worker serves every organization of the
+    // shared test database, so what it sent is checked for this one, not by its total.
+    await worker.processDue(new Date(reminder.scheduledFor.getTime() + 1000));
+    await expect(prisma.checklistSessionReminder.findUniqueOrThrow({ where: { id: reminder.id } })).resolves.toMatchObject({ status: 'suppressed' });
+    await expect(prisma.notification.count({ where: { organizationId, type: 'checklist_session_incomplete_after_start_reminder' } })).resolves.toBe(0);
   });
 
   it('never sends a reminder for a terminal session, even if the row is still pending (defensive worker-side check)', async () => {
