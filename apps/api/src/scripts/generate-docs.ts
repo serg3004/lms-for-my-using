@@ -56,9 +56,10 @@ async function generate(): Promise<void> {
   process.env['DATABASE_URL'] ??= 'postgresql://docs:docs@127.0.0.1:5432/docs_generation';
   process.env['BACKGROUND_JOBS_RUN_WORKER'] = 'false';
 
-  const [{ AppModule }, { createOpenApiDocument }] = await Promise.all([
+  const [{ AppModule }, { createOpenApiDocument }, { serializeContract }] = await Promise.all([
     import('../app.module.js'),
     import('../openapi/swagger.js'),
+    import('../openapi/contract.js'),
   ]);
 
   const prismaRole = Prisma.dmmf.datamodel.enums.find((item) => item.name === 'UserRole');
@@ -110,7 +111,7 @@ async function generate(): Promise<void> {
 
   const apiIndex = `${GENERATED_NOTICE}# Generated API index
 
-Runtime authority: \`${API_PREFIX}/api-json\`. This committed file is only a compact method/path/tag/auth index; it is not a second OpenAPI/DTO contract.
+Runtime authority: \`${API_PREFIX}/api-json\`. This committed file is only a compact method/path/tag/auth index; the committed copy of the whole contract is \`apps/api/openapi/contract.json\`.
 
 ${markdownTable(
     ['Method', 'Path', 'Tag', 'Auth'],
@@ -211,6 +212,7 @@ ${markdownTable(
   for (const [name, content] of Object.entries(files)) {
     await writeFile(resolve(outputDirectory, name), content, 'utf8');
   }
+  await writeFile(resolve(process.cwd(), 'apps/api/openapi/contract.json'), serializeContract(document), 'utf8');
 }
 
 await generate();

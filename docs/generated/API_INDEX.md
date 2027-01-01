@@ -2,7 +2,7 @@
 
 # Generated API index
 
-Runtime authority: `/api/v1/api-json`. This committed file is only a compact method/path/tag/auth index; it is not a second OpenAPI/DTO contract.
+Runtime authority: `/api/v1/api-json`. This committed file is only a compact method/path/tag/auth index; the committed copy of the whole contract is `apps/api/openapi/contract.json`.
 
 | Method | Path | Tag | Auth |
 |---|---|---|---|

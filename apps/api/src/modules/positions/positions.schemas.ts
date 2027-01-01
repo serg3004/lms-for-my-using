@@ -31,3 +31,23 @@ export const listPositionsQuerySchema = paginationQuerySchema.extend({
   status: positionStatusSchema.optional(),
 });
 export type ListPositionsQuery = z.infer<typeof listPositionsQuerySchema>;
+
+/** What the routes answer with. The database test of the positions checks real answers against these. */
+export const positionResponseSchema = z.strictObject({
+  id: z.guid(),
+  organizationId: z.guid(),
+  code: z.string(),
+  title: z.string(),
+  description: z.string().nullable(),
+  status: positionStatusSchema,
+  archivedAt: z.iso.datetime().nullable(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+
+export const positionPageResponseSchema = z.strictObject({
+  items: z.array(positionResponseSchema),
+  page: z.int(),
+  pageSize: z.int(),
+  total: z.int(),
+});
