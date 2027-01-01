@@ -10676,7 +10676,8 @@
     "account_space_admin_removed": "已移除空间管理员",
     "account_space_switched": "已切换空间",
     "background_job_retried": "重新运行了后台任务",
-    "background_job_discarded": "移除了后台任务"
+    "background_job_discarded": "移除了后台任务",
+    "material_storage_cleaned": "已从存储中删除多余文件"
   },
   "saveBar": {
     "label": "保存设置",
@@ -12824,10 +12825,20 @@
       "assessments_manual-review-reminders": "待批阅提醒",
       "assessment_export": "导出测验结果",
       "assessments_assignment-reminders": "已分配测验提醒",
-      "materials_upload-upkeep": "清理上传并重试文件检查"
+      "materials_upload-upkeep": "清理上传并重试文件检查",
+      "storage_delete-object": "从存储删除文件"
     },
     "failedCount_one": "{{count}} 个任务失败",
     "failedCount_few": "{{count}} 个任务失败",
     "failedCount_many": "{{count}} 个任务失败"
+  },
+  "storageCheck": {
+    "check": "将文件与存储进行核对",
+    "result": "已检查对象：{{checked}}。超过 {{days}} 天的多余对象：{{orphans}}。缺少文件的资料：{{missing}}。",
+    "deleted": "本次已删除：{{number}}。",
+    "missing": "存储中缺少以下资料的文件：{{titles}}",
+    "delete": "删除多余文件",
+    "deleteSure": "确认永久删除？",
+    "error": "无法核对：存储没有响应或未配置。"
   }
 }

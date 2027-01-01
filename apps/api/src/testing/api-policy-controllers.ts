@@ -12,6 +12,7 @@ import { AssignmentProgressController } from '../modules/assignments/assignment-
 import { AssignmentsController } from '../modules/assignments/assignments.controller.js';
 import { AuditLogController } from '../modules/audit-log/audit-log.controller.js';
 import { JobMonitorController } from '../modules/job-monitor/job-monitor.controller.js';
+import { StorageCheckController } from '../modules/job-monitor/storage-check.controller.js';
 import { ChangelogController } from '../modules/changelog/changelog.controller.js';
 import { AuthController } from '../modules/auth/auth.controller.js';
 import { AuthCardsController } from '../modules/auth/auth-cards.controller.js';
@@ -120,6 +121,7 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'assignments/assignments.controller.ts', Controller: AssignmentsController },
   { file: 'audit-log/audit-log.controller.ts', Controller: AuditLogController },
   { file: 'job-monitor/job-monitor.controller.ts', Controller: JobMonitorController },
+  { file: 'job-monitor/storage-check.controller.ts', Controller: StorageCheckController },
   { file: 'changelog/changelog.controller.ts', Controller: ChangelogController },
   { file: 'auth/auth.controller.ts', Controller: AuthController },
   { file: 'auth/auth-cards.controller.ts', Controller: AuthCardsController },

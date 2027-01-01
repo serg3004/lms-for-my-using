@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { discardBackgroundJob, getBackgroundJobs, retryBackgroundJob, type BackgroundJobsOverview, type ProblemJob } from '../../shared/api/backgroundJobs.js';
 import { formatDate } from '../../shared/formatDate.js';
 import { useAsyncData } from '../../shared/useAsyncData.js';
+import { StorageCheck } from './StorageCheck.js';
 
 const nameKey = (name: string) => `jobsPanel.names.${name.replace(/\./g, '_')}`;
 const when = (value: string | null) => (value ? `${formatDate(value, undefined, { dateStyle: 'short' })} ${formatDate(value, undefined, { timeStyle: 'short' })}` : '—');
@@ -90,6 +91,7 @@ export function BackgroundJobsBlock({ onChange }: { onChange: () => void }) {
           </table>
         </div>
       ) : null}
+      <StorageCheck />
     </details>
   );
 }

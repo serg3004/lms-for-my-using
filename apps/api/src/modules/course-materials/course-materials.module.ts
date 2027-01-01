@@ -18,6 +18,6 @@ import { OpenMaterialsService } from './open-materials.service.js';
   imports: [AuthModule, CourseAccessModule, UploadModule],
   controllers: [CourseMaterialsController, MaterialMalwareScanController, OpenMaterialsController],
   providers: [StandaloneMaterialGuard, CourseMaterialsService, MaterialMalwareScanService, MaterialStorageLifecycleService, MaterialMultipartUploadService, MaterialUploadUpkeepService, OpenMaterialsService],
-  exports: [CourseMaterialsService, MaterialMalwareScanService, MaterialMultipartUploadService],
+  exports: [CourseMaterialsService, MaterialMalwareScanService, MaterialMultipartUploadService, MaterialStorageLifecycleService],
 })
 export class CourseMaterialsModule {}

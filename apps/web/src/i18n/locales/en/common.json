@@ -10676,7 +10676,8 @@
     "account_space_admin_removed": "Space administrator removed",
     "account_space_switched": "Switched to another space",
     "background_job_retried": "Ran a background job again",
-    "background_job_discarded": "Removed a background job"
+    "background_job_discarded": "Removed a background job",
+    "material_storage_cleaned": "Extra files deleted from storage"
   },
   "saveBar": {
     "label": "Save the settings",
@@ -12825,9 +12826,19 @@
       "assessments_manual-review-reminders": "Reminders to check answers",
       "assessment_export": "Export of test results",
       "assessments_assignment-reminders": "Reminders about assigned tests",
-      "materials_upload-upkeep": "Upkeep of uploaded files"
+      "materials_upload-upkeep": "Upkeep of uploaded files",
+      "storage_delete-object": "Deletion of a file from storage"
     },
     "failedCount_few": "{{count}} jobs failed",
     "failedCount_many": "{{count}} jobs failed"
+  },
+  "storageCheck": {
+    "check": "Compare files with storage",
+    "result": "Objects checked: {{checked}}. Extra ones older than {{days}} days: {{orphans}}. Materials without a file: {{missing}}.",
+    "deleted": "Deleted now: {{number}}.",
+    "missing": "No file in storage for: {{titles}}",
+    "delete": "Delete extra files",
+    "deleteSure": "Delete them for good?",
+    "error": "Could not compare: the storage does not answer or is not set up."
   }
 }

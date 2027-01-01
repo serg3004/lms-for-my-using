@@ -5729,6 +5729,68 @@
     ]
    }
   },
+  "/api/v1/background-jobs/storage": {
+   "get": {
+    "operationId": "StorageCheckController_report",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     },
+     "400": {
+      "$ref": "#/components/responses/Error400"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error401"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error403"
+     },
+     "500": {
+      "$ref": "#/components/responses/Error500"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "tags": [
+     "StorageCheck"
+    ]
+   }
+  },
+  "/api/v1/background-jobs/storage/cleanup": {
+   "post": {
+    "operationId": "StorageCheckController_cleanup",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": ""
+     },
+     "400": {
+      "$ref": "#/components/responses/Error400"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error401"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error403"
+     },
+     "500": {
+      "$ref": "#/components/responses/Error500"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "tags": [
+     "StorageCheck"
+    ]
+   }
+  },
   "/api/v1/background-jobs/{source}/{id}": {
    "delete": {
     "operationId": "JobMonitorController_discard",

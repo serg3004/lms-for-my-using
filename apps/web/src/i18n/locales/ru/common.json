@@ -10676,7 +10676,8 @@
     "account_space_admin_removed": "Снят администратор пространства",
     "account_space_switched": "Переключение в пространство",
     "background_job_retried": "Фоновая задача запущена повторно",
-    "background_job_discarded": "Фоновая задача убрана"
+    "background_job_discarded": "Фоновая задача убрана",
+    "material_storage_cleaned": "Лишние файлы удалены из хранилища"
   },
   "saveBar": {
     "label": "Сохранение настроек",
@@ -12827,7 +12828,17 @@
       "assessments_manual-review-reminders": "Напоминания о проверке ответов",
       "assessment_export": "Выгрузка результатов тестов",
       "assessments_assignment-reminders": "Напоминания о назначенных тестах",
-      "materials_upload-upkeep": "Уборка загрузок и повтор проверки файлов"
+      "materials_upload-upkeep": "Уборка загрузок и повтор проверки файлов",
+      "storage_delete-object": "Удаление файла из хранилища"
     }
+  },
+  "storageCheck": {
+    "check": "Сверить файлы с хранилищем",
+    "result": "Проверено объектов: {{checked}}. Лишних старше {{days}} дней: {{orphans}}. Материалов без файла: {{missing}}.",
+    "deleted": "Сейчас удалено: {{number}}.",
+    "missing": "В хранилище нет файла у материалов: {{titles}}",
+    "delete": "Удалить лишние файлы",
+    "deleteSure": "Удалить без возврата?",
+    "error": "Не удалось сверить: хранилище не отвечает или не настроено."
   }
 }

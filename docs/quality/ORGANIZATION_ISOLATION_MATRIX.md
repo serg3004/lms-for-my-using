@@ -39,6 +39,14 @@
 | `CertificateCheckController` | Проверка сертификата по номеру только своей организации / Certificate check by number within the session organization only / Сертификатты нөмірі бойынша тексеру тек өз ұйымында / 按编号核验证书仅限本组织 |
 | `ChecklistFoldersController` | Папки чек-листов / Checklist folders / Чек-парақ қалталары / 检查表文件夹 |
 | `ChecklistsController` | Чек-листы и отчёты / Checklists and reports / Чек-парақтар мен есептер / 检查表与报表 |
+| `ChecklistAnalyticsController` | Чек-листы и отчёты / Checklists and reports / Чек-парақтар мен есептер / 检查表与报表 |
+| `ChecklistAnswersController` | Чек-листы и отчёты / Checklists and reports / Чек-парақтар мен есептер / 检查表与报表 |
+| `ChecklistContentController` | Чек-листы и отчёты / Checklists and reports / Чек-парақтар мен есептер / 检查表与报表 |
+| `ChecklistInstancesController` | Чек-листы и отчёты / Checklists and reports / Чек-парақтар мен есептер / 检查表与报表 |
+| `ChecklistReferenceController` | Чек-листы и отчёты / Checklists and reports / Чек-парақтар мен есептер / 检查表与报表 |
+| `ChecklistSessionConductController` | Чек-листы и отчёты / Checklists and reports / Чек-парақтар мен есептер / 检查表与报表 |
+| `ChecklistSessionsController` | Чек-листы и отчёты / Checklists and reports / Чек-парақтар мен есептер / 检查表与报表 |
+| `ChecklistVoiceNotesController` | Чек-листы и отчёты / Checklists and reports / Чек-парақтар мен есептер / 检查表与报表 |
 | `ConfirmationController` | Только свой сеанс / Own session only / Тек өз сеансы / 仅限本人会话 |
 | `CourseCoverController` | Картинка-обложка курса / Course cover picture / Курс мұқабасының суреті / 课程封面图片 |
 | `CourseFeedbackController` | Оценки курсов и вопросы по урокам только своей организации / Course ratings and lesson questions of the session organization only / Курс бағалары мен сабақ сұрақтары тек өз ұйымында / 课程评分和课时提问仅限本组织 |
@@ -77,6 +85,9 @@
 | `AssignmentsController` | Назначение обучения / Learning assignments / Оқуды тағайындау / 学习任务分配 |
 | `AuditLogController` | Журнал аудита / Audit log / Аудит журналы / 审计日志 |
 | `AuthController` | Вход и сессии / Authentication and sessions / Кіру және сеанстар / 认证与会话 |
+| `AuthCardsController` | Вход и сессии / Authentication and sessions / Кіру және сеанстар / 认证与会话 |
+| `AuthRecoveryController` | Вход и сессии / Authentication and sessions / Кіру және сеанстар / 认证与会话 |
+| `AuthSecondFactorController` | Вход и сессии / Authentication and sessions / Кіру және сеанстар / 认证与会话 |
 | `CertificatesController` | Сертификаты / Certificates / Сертификаттар / 证书 |
 | `ChangelogController` | Публикация списка изменений продукта / Product changelog publication / Өнім өзгерістерінің тізімін жариялау / 产品更新日志发布 |
 | `ChecklistSelfController` | Место своей проверки: проверка ищется по организации и исполнителю из сессии / Place of a self-filled check: found by the organization and executor of the session / Өз тексеруінің орны: сессиядағы ұйым мен орындаушы бойынша ізделеді / 自查地点：按会话中的组织和执行人查找 |
@@ -90,6 +101,8 @@
 | `DepartmentsController` | Подразделения / Departments / Бөлімдер / 部门 |
 | `EmployeeCardController` | Карточка сотрудника и история структуры / Employee record and structure history / Қызметкер картасы және құрылым тарихы / 员工档案与组织结构历史 |
 | `GroupsController` | Учебные группы / Learning groups / Оқу топтары / 学习小组 |
+| `JobMonitorController` | Фоновые задачи своей организации и общие проходы / Own organization background jobs and system passes / Өз ұйымының фондық тапсырмалары мен ортақ өтулер / 本组织的后台任务与系统任务 |
+| `StorageCheckController` | Сверка файлов только своей организации / File comparison within the session organization only / Файлдарды салыстыру тек өз ұйымында / 仅核对本组织文件 |
 | `BiPublicController` | Выгрузка для BI по ключу организации / BI export by an organization key / Ұйым кілті бойынша BI жүктеу / 按组织密钥的 BI 导出 |
 | `HealthController` | Состояние сервиса / Service health / Қызмет күйі / 服务健康状态 |
 | `LearnerDashboardController` | Сводка личного обучения / Personal learning dashboard / Жеке оқу жиынтығы / 个人学习面板 |

@@ -18,7 +18,7 @@ export function failureReason(message: string): FailureReason {
 
 /**
  * Fails the attempt when the handler takes too long, so that it is retried and becomes visible. The abandoned work is not
- * stopped: every handler is safe to run again (see the job contract in docs/architecture/BACKGROUND_JOBS.md).
+ * stopped: every handler is safe to run again (see the job contract in docs/contracts/areas/notifications-delivery.md).
  */
 export function withTimeout<T>(work: Promise<T>, timeoutMs: number): Promise<T> {
   let timer: NodeJS.Timeout | undefined;

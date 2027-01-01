@@ -210,4 +210,5 @@ export type AuditLogAction =
   | 'workplace.deleted'
   | 'workplace.geo_rules_updated'
   | 'background_job.retried'
-  | 'background_job.discarded';
+  | 'background_job.discarded'
+  | 'material_storage.cleaned';

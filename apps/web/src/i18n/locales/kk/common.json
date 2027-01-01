@@ -10676,7 +10676,8 @@
     "account_space_admin_removed": "Кеңістік әкімшісі алынды",
     "account_space_switched": "Басқа кеңістікке ауысу",
     "background_job_retried": "Фондық тапсырма қайта іске қосылды",
-    "background_job_discarded": "Фондық тапсырма алып тасталды"
+    "background_job_discarded": "Фондық тапсырма алып тасталды",
+    "material_storage_cleaned": "Артық файлдар қоймадан жойылды"
   },
   "saveBar": {
     "label": "Баптауларды сақтау",
@@ -12825,9 +12826,19 @@
       "assessments_manual-review-reminders": "Жауаптарды тексеру туралы еске салу",
       "assessment_export": "Тест нәтижелерін жүктеу",
       "assessments_assignment-reminders": "Тағайындалған тесттер туралы еске салу",
-      "materials_upload-upkeep": "Жүктеулерді тазалау және файлдарды қайта тексеру"
+      "materials_upload-upkeep": "Жүктеулерді тазалау және файлдарды қайта тексеру",
+      "storage_delete-object": "Файлды қоймадан жою"
     },
     "failedCount_few": "{{count}} тапсырма орындалмады",
     "failedCount_many": "{{count}} тапсырма орындалмады"
+  },
+  "storageCheck": {
+    "check": "Файлдарды қоймамен салыстыру",
+    "result": "Тексерілген нысандар: {{checked}}. {{days}} күннен ескі артық нысандар: {{orphans}}. Файлы жоқ материалдар: {{missing}}.",
+    "deleted": "Қазір жойылды: {{number}}.",
+    "missing": "Қоймада файлы жоқ материалдар: {{titles}}",
+    "delete": "Артық файлдарды жою",
+    "deleteSure": "Қайтарусыз жою керек пе?",
+    "error": "Салыстыру мүмкін болмады: қойма жауап бермейді немесе бапталмаған."
   }
 }

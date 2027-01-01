@@ -1286,3 +1286,7 @@ Apply all three before deploying the API. The first adds the nullable column `se
 ### 20270101120000_workplace_checks_switch
 
 Apply `20270101120000_workplace_checks_switch` before deploying the API. It makes `checklist_workplace_settings.module_enabled` default to `true` and sets every stored `false` to `true`: the value now switches workplace checks off, and until this change it had no effect, so no organization loses a working module. The column does not change. On application rollback keep the change: the previous API ignores the value.
+
+### 20270101130000_outbox_delivery_state (stage 28.20)
+
+Apply `20270101130000_outbox_delivery_state` before deploying the API. It adds to `outbox_events` the columns `version` (1), `correlation_id`, `attempts` (0), `next_attempt_at` and `dead_at`; existing unsent events are delivered as before. On application rollback keep the columns: the previous API ignores them and sends the oldest event first again, including the ones set aside.
