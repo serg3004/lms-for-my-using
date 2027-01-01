@@ -1282,3 +1282,7 @@ Apply `20261231101500_remedial_lessons` before deploying the API. It adds the va
 ### 20261231101600_session_confirmation, 20261231102000_tenant_guard, 20261231102100_access_term (stage 28.17)
 
 Apply all three before deploying the API. The first adds the nullable column `sessions.confirmed_at`. The third adds the nullable columns `users.access_until` and `users.access_ticket`. The second adds the function `assert_same_organization()` and `BEFORE INSERT OR UPDATE` triggers that refuse a row joining records of different organizations; existing rows are not checked or changed. Run `pnpm --filter @lms/api admin:tenant-audit` after the migration: it lists existing rows that cross organizations (none is expected), and such a row is refused only when it is next updated. On application rollback keep the columns; the triggers may stay, the previous API never writes such rows on purpose.
+
+### 20270101120000_workplace_checks_switch
+
+Apply `20270101120000_workplace_checks_switch` before deploying the API. It makes `checklist_workplace_settings.module_enabled` default to `true` and sets every stored `false` to `true`: the value now switches workplace checks off, and until this change it had no effect, so no organization loses a working module. The column does not change. On application rollback keep the change: the previous API ignores the value.
