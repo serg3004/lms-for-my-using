@@ -207,7 +207,6 @@
     "apps/web/src/app/SheetItemAnalytics.tsx": {"lines":333,"fnLines":202,"complexity":48},
     "apps/web/src/app/admin-assignments/model.ts": {"complexity":18},
     "apps/web/src/app/assessment-builder/AssessmentAnalyticsPage.tsx": {"fnLines":132,"complexity":47},
-    "apps/web/src/app/assessment-builder/AssessmentEditorPage.tsx": {"lines":495,"fnLines":348,"complexity":100},
     "apps/web/src/app/assessment-builder/AssessmentEditorPreview.tsx": {"fnLines":114},
     "apps/web/src/app/assessment-builder/AssessmentEditorQuestions.tsx": {"fnLines":243,"complexity":23},
     "apps/web/src/app/assessment-builder/AssessmentExportControls.tsx": {"fnLines":94},
