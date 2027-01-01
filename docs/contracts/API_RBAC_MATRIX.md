@@ -610,3 +610,12 @@ The manager, the instructor and the mentor have the pages of «Главное»,
 - `materialProjectsRead`: the reads of the material projects; the role inside a project still decides what is seen.
 
 The start page `/admin` shows a manager, an instructor and a mentor their own start page; their other `/admin/…` pages are limited to the list above (a manager also keeps the pages they had, except those the reference gives only to the administrator).
+
+## Rights and protection (plan 28.17)
+
+- Confirmation of identity: routes marked `@RequiresConfirmation` answer `403` with `details[0].code = CONFIRMATION_REQUIRED` when the session was neither started nor confirmed in the last 10 minutes. The role and object checks run first, so a person without the right is refused as before. `GET`/`POST /auth/confirm` need only an authenticated session and concern only the caller's own session; five wrong answers in 10 minutes give `429`. It covers granting and revoking rights and roles, creating and importing people with a role above learner, suspending and archiving, password and second-factor resets, ending other people's sessions, and the exports that contain personal data.
+- Personal data: `GET /users/:id/data-export`, `POST /users/:id/anonymize`, `GET`/`PUT /users/:id/access-term` use `rolePolicies.usersPersonalData` (`admin` only, own organization; a custom role cannot grant it). Anonymizing refuses the caller, an account owner and a person who is still active; an access term cannot be set for the caller or an account owner and lasts at most 30 days.
+- `POST /organizations` is allowed only to the account owner (a `403` for every other administrator, and for view-as, kiosk and inspector sessions); the new organization belongs to the caller's account.
+- `POST /organizations/register` answers `403` unless the installation sets `PUBLIC_ORGANIZATION_REGISTRATION=open`.
+- The manager's site menu and pages do not include writing longreads (`/admin/longreads`, which the server refuses to a manager); the longread analytics page stays.
+- Two-organization isolation is checked for every route by [the sweep](../../apps/api/src/integration/organization-isolation-sweep.database.spec.ts); the database additionally refuses rows that join records of different organizations (`20261231102000_tenant_guard`).

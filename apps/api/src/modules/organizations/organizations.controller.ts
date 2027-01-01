@@ -69,10 +69,10 @@ export class OrganizationsController {
   @Post()
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(...rolePolicies.organizationsCreate)
-  createOrganization(@Body() body: unknown) {
+  createOrganization(@Body() body: unknown, @Req() request: AuthenticatedRequest) {
     const input: CreateOrganizationInput = createOrganizationSchema.parse(body);
 
-    return this.organizationsService.createOrganization(input);
+    return this.organizationsService.createOrganization(input, request.currentUser!);
   }
 
   @Get(':id/theme')

@@ -1,4 +1,45 @@
 {
+  "accessTerm": {
+    "action": "Temporary access",
+    "title": "Temporary access: {{name}}",
+    "hint": "For support on request: the person signs in only with a two-step code, and access closes by itself when the term ends. Open sessions end at once.",
+    "current": "Access until {{until}}, request: {{ticket}}",
+    "days": "For how many days (1 to 30)",
+    "ticket": "Request number or subject",
+    "save": "Set the term",
+    "clear": "Remove the limit",
+    "close": "Close",
+    "saved": "The term of access is set.",
+    "cleared": "The time limit was removed.",
+    "failed": "That did not work. Nothing was changed."
+  },
+  "personData": {
+    "action": "Personal data",
+    "title": "Personal data: {{name}}",
+    "hint": "Download everything kept about the person, or take the person out of the records. Learning results stay under an anonymous name.",
+    "activeFirst": "Block or archive the person first; after that the data can be anonymised.",
+    "download": "Download data",
+    "anonymize": "Anonymise",
+    "remove": "Anonymise and remove",
+    "anonymizeWarning": "Name, contacts, photo, voice notes, signatures, locations and sign-ins will be erased. Results stay without the name. This cannot be undone.",
+    "removeWarning": "All personal data will be erased and the person disappears from the lists. Results stay without the name. This cannot be undone.",
+    "anonymized": "The data was anonymised.",
+    "removed": "The person was anonymised and removed from the lists.",
+    "failed": "That did not work. Nothing was changed, you can try again.",
+    "close": "Close",
+    "back": "Back"
+  },
+  "confirmIdentity": {
+    "title": "Confirm that it is you",
+    "hint": "This changes rights, closes access or takes personal data out. Enter your password. If you sign in without one, sign out and sign in again.",
+    "password": "Password",
+    "code": "Code from the app or a recovery code",
+    "submit": "Confirm",
+    "cancel": "Cancel",
+    "wrong": "The password or the code is wrong.",
+    "wait": "Too many attempts. Wait 10 minutes.",
+    "failed": "Could not check. Try again."
+  },
   "lessonMaterials": {
     "filterLabel": "Material type",
     "eyebrow": "Lesson materials",

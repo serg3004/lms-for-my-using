@@ -15,10 +15,12 @@ const INSTRUCTOR_SECTIONS = ['/admin/courses', '/admin/lessons', '/admin/materia
 const MENTOR_SECTIONS = ['/admin/checklists'];
 
 const under = (pathname: string, page: string) => pathname === page || pathname.startsWith(`${page}/`);
+/** Plan 28.17: the server gives the longread library and builder to their authors, so a manager's cabinet has only the analytics of them. */
+const authorsOnly = (page: string) => under(page, '/admin/longreads') && !page.endsWith('/analytics');
 
 function canOpenStaffPage(pathname: string, roles: CurrentUser['roles']) {
   if (roles.includes('admin')) return true;
-  if (roles.includes('manager')) return !ADMINISTRATOR_ONLY.some((page) => under(pathname, page));
+  if (roles.includes('manager')) return !ADMINISTRATOR_ONLY.some((page) => under(pathname, page)) && (roles.includes('instructor') || !authorsOnly(pathname));
   if (roles.includes('instructor')) return STAFF_PAGES.includes(pathname) || INSTRUCTOR_SECTIONS.some((page) => under(pathname, page));
   return roles.includes('mentor') && (STAFF_PAGES.includes(pathname) || MENTOR_SECTIONS.some((page) => under(pathname, page)));
 }

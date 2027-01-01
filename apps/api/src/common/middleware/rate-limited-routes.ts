@@ -1,6 +1,7 @@
 /** The routes that are limited more tightly than the rest: each one can be used to guess a secret. */
 export const sensitiveRateLimitedRoutes = new Set([
   '/api/v1/auth/login',
+  '/api/v1/auth/confirm',
   '/api/v1/auth/login/2fa',
   '/api/v1/auth/login/2fa/setup',
   '/api/v1/auth/login/2fa/confirm',

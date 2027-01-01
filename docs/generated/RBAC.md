@@ -126,6 +126,7 @@ Permissions owner: `apps/api/src/modules/auth/roles.ts` (`rolePolicies`). Role e
 | `usersCreate` | `admin`, `manager` |
 | `usersDeactivate` | `admin`, `manager` |
 | `usersImport` | `admin`, `manager` |
+| `usersPersonalData` | `admin` |
 | `usersRead` | `admin`, `manager`, `instructor`, `mentor` |
 | `usersResetPassword` | `admin`, `manager` |
 | `usersUpdate` | `admin`, `manager` |

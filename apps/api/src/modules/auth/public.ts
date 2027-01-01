@@ -32,3 +32,4 @@ export { EMPLOYEE_NUMBER_KEY } from './employee-identity.js';
 
 export { markRequestScope } from './access-scope.js';
 export { ensureIdentityUser } from './account-switch.js';
+export { bulkClosesAccess, closesAccess, givesRole, RequiresConfirmation } from './confirmation.js';

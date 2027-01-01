@@ -191,17 +191,4 @@ export function templateRows(locale: 'en' | 'ru' | 'kk' | 'zh', fields: UserFiel
   return [[...importColumns.map((column) => texts.columns[column]), ...editable.map((field) => fieldLabel(field, locale))], [...importColumns.map((column) => texts.sample[column]), ...editable.map(() => '')]];
 }
 
-/** A text made harmless when a spreadsheet would read it as a formula. */
-export function formulaSafe(value: string): string {
-  return /^[=@\t\r]|^[+-](?!\d)/.test(value) ? `'${value}` : value;
-}
-
-/** A cell of an exported CSV: quoted, and made harmless when a spreadsheet would read it as a formula. */
-export function csvCell(value: string): string {
-  const safe = formulaSafe(value);
-  return /[",;\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
-}
-
-export function toCsv(rows: string[][]): string {
-  return `\uFEFF${rows.map((row) => row.map(csvCell).join(',')).join('\r\n')}\r\n`;
-}
+export { csvCell, formulaSafe, toCsv } from '../../shared/csv.js';

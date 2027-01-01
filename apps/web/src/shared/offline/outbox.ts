@@ -51,6 +51,12 @@ export function setOutboxOwner(owner: string) {
   if (readState().owner !== owner) writeState({ owner, instances: {}, lists: {} });
 }
 
+/** Nobody is signed in: the copies of checks go at once, the unsent answers still wait for their author. */
+export function dropOutboxCopies() {
+  const { owner, instances, lists } = readState();
+  if (owner || Object.keys(instances).length || Object.keys(lists).length) writeState({ owner: '', instances: {}, lists: {} });
+}
+
 export const ownOps = () => readState().ops.filter((op) => op.owner === readState().owner);
 export const pendingFor = (instanceId: string) => ownOps().filter((op) => op.instanceId === instanceId);
 

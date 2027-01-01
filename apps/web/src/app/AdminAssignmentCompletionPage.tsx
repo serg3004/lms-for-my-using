@@ -20,6 +20,7 @@ import { EMPTY_ASSIGNMENT_FILTERS, assigneeLabel, dayKey, describeAssignments, f
 import { useAssignmentActions, type AssignmentActions } from './admin-assignments/useAssignmentActions.js';
 import { useAssignmentsData, type AssignmentsData } from './admin-assignments/useAssignmentsData.js';
 import { useUrlFilters, useUrlState } from '../shared/urlState.js';
+import { afterConfirmation } from '../shared/api/confirmation.js';
 
 type BodyProps = { data: AssignmentsData; actions: AssignmentActions; reload: () => Promise<void> };
 
@@ -60,7 +61,7 @@ function AssignmentsBody({ data, actions, reload }: BodyProps) {
         title={t('admin.assignments.title', 'Assignments')}
         action={
           <div className="admin-header-actions">
-            <Button onClick={() => downloadCsvFile(`assignments-${dayKey(new Date())}.csv`, toCsv(exportRows(visible(), data.courses, nameOf, t)))} type="button" variant="secondary"><LineIcon name="download" size={18} /> {t('admin.assignmentsView.export', 'Export')}</Button>
+            <Button onClick={() => afterConfirmation(() => downloadCsvFile(`assignments-${dayKey(new Date())}.csv`, toCsv(exportRows(visible(), data.courses, nameOf, t))))} type="button" variant="secondary"><LineIcon name="download" size={18} /> {t('admin.assignmentsView.export', 'Export')}</Button>
             {rights.assign && overdue.length > 0 ? <Button disabled={actions.busy} onClick={() => actions.remind(overdue)} type="button" variant="secondary"><LineIcon name="bell" size={18} /> {t('admin.assignmentsView.remindOverdue', 'Remind overdue')}</Button> : null}
             {rights.assign ? <Button onClick={() => windows.assign({})} type="button"><LineIcon name="plus" size={18} /> {t('admin.assignments.create', 'Assign course')}</Button> : null}
           </div>

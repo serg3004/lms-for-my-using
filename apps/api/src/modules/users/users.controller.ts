@@ -2,7 +2,7 @@ import { paginationQuerySchema } from '../../common/pagination.schema.js';
 
 import { Body, Controller, Delete, Get, Header, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 
-import { AuthGuard } from '../auth/public.js';
+import { AuthGuard, RequiresConfirmation, bulkClosesAccess, closesAccess, givesRole } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { OrganizationScope } from '../auth/public.js';
 import { OrganizationScopeGuard } from '../auth/public.js';
@@ -50,7 +50,7 @@ export class UsersController {
   }
 
   /** PR 497: one action over many users, with a report per person. A manager is limited to their team and cannot archive. */
-  @Post('bulk-actions')
+  @RequiresConfirmation(bulkClosesAccess) @Post('bulk-actions')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(...rolePolicies.usersDeactivate)
   runBulkAction(@Req() request: AuthenticatedRequest, @Body() body: unknown) {
@@ -154,7 +154,7 @@ export class UsersController {
     return this.usersService.sendToTelegram(request.currentUser!, invitationUserIdSchema.parse(id), 'invitation');
   }
 
-  @Post(':id/telegram/temporary-password')
+  @RequiresConfirmation() @Post(':id/telegram/temporary-password')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(...rolePolicies.usersResetPassword)
   sendTemporaryPasswordToTelegram(@Req() request: AuthenticatedRequest, @Param('id') id: string) {
@@ -196,7 +196,7 @@ export class UsersController {
     return this.usersService.listLockedUsers(request.currentUser!);
   }
 
-  @Post(':id/two-factor/reset')
+  @RequiresConfirmation() @Post(':id/two-factor/reset')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(...rolePolicies.usersResetPassword)
   resetTwoFactor(@Param('id') userId: string, @Req() request: AuthenticatedRequest) {
@@ -210,14 +210,14 @@ export class UsersController {
     return this.usersService.getLoginHistory(userId, request.currentUser!);
   }
 
-  @Delete(':id/sessions/:sessionId')
+  @RequiresConfirmation() @Delete(':id/sessions/:sessionId')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(...rolePolicies.usersResetPassword)
   revokeUserSession(@Param('id') userId: string, @Param('sessionId') sessionId: string, @Req() request: AuthenticatedRequest) {
     return this.usersService.revokeUserSession(userId, sessionId, request.currentUser!);
   }
 
-  @Post(':id/sessions/revoke')
+  @RequiresConfirmation() @Post(':id/sessions/revoke')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(...rolePolicies.usersResetPassword)
   revokeAllUserSessions(@Param('id') userId: string, @Req() request: AuthenticatedRequest) {
@@ -238,7 +238,7 @@ export class UsersController {
     return this.usersService.getUser(userId, request.currentUser!);
   }
 
-  @Post('bulk')
+  @RequiresConfirmation(givesRole) @Post('bulk')
   @UseGuards(AuthGuard, RolesGuard, OrganizationScopeGuard)
   @Roles(...rolePolicies.usersCreate)
   @OrganizationScope('body', 'organizationId')
@@ -248,7 +248,7 @@ export class UsersController {
     return this.usersService.createBulkUsers(input, request.currentUser);
   }
 
-  @Post('import')
+  @RequiresConfirmation(givesRole) @Post('import')
   @UseGuards(AuthGuard, RolesGuard, OrganizationScopeGuard)
   @Roles(...rolePolicies.usersImport)
   @OrganizationScope('body', 'organizationId')
@@ -258,7 +258,7 @@ export class UsersController {
     return this.usersService.importUsers(input, request.currentUser);
   }
 
-  @Post()
+  @RequiresConfirmation(givesRole) @Post()
   @UseGuards(AuthGuard, RolesGuard, OrganizationScopeGuard)
   @Roles(...rolePolicies.usersCreate)
   @OrganizationScope('body', 'organizationId')
@@ -268,7 +268,7 @@ export class UsersController {
     return this.usersService.createUser(input, request.currentUser?.id ?? null, request.currentUser);
   }
 
-  @Patch(':id')
+  @RequiresConfirmation(givesRole) @Patch(':id')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(...rolePolicies.usersUpdate)
   updateUser(@Param('id') userId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
@@ -284,21 +284,21 @@ export class UsersController {
     return this.usersService.getObserverSessionImpact(userId, request.currentUser!);
   }
 
-  @Post(':id/reset-password')
+  @RequiresConfirmation() @Post(':id/reset-password')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(...rolePolicies.usersResetPassword)
   resetUserPassword(@Param('id') userId: string, @Req() request: AuthenticatedRequest) {
     return this.usersService.resetUserPassword(userId, request.currentUser!);
   }
 
-  @Post(':id/temporary-password')
+  @RequiresConfirmation() @Post(':id/temporary-password')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(...rolePolicies.usersResetPassword)
   issueTemporaryPassword(@Param('id') userId: string, @Req() request: AuthenticatedRequest) {
     return this.usersService.issueTemporaryPassword(userId, request.currentUser!);
   }
 
-  @Patch(':id/status')
+  @RequiresConfirmation(closesAccess) @Patch(':id/status')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(...rolePolicies.usersDeactivate)
   updateUserStatus(@Param('id') userId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {

@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, ForbiddenException, Get, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 
-import { AuthGuard, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
+import { AuthGuard, Roles, RolesGuard, rolePolicies, RequiresConfirmation } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { AdminHomeService } from './admin-home.service.js';
 import { BiExportService } from './bi-export.service.js';
@@ -83,6 +83,7 @@ export class ReportsController {
     return this.bi.summary(request.currentUser!);
   }
 
+  @RequiresConfirmation()
   @Get('bi/export/:dataset')
   @Roles(...rolePolicies.adminDashboardRead)
   async exportBi(@Param('dataset') dataset: string, @Query('lang') lang: unknown, @Req() request: AuthenticatedRequest) {
@@ -96,6 +97,7 @@ export class ReportsController {
     return this.bi.access(this.admin(request));
   }
 
+  @RequiresConfirmation()
   @Post('bi/access/enable')
   @Roles(...rolePolicies.adminDashboardRead)
   enableBiAccess(@Req() request: AuthenticatedRequest) {
@@ -115,6 +117,7 @@ export class ReportsController {
   }
 
   /** PR 475: the current view as CSV/XLSX rows, with the same scope and filters as the reads. */
+  @RequiresConfirmation()
   @Get('course-analytics/export')
   @Roles(...rolePolicies.courseAnalyticsRead)
   exportCourseAnalytics(@Query() query: unknown, @Req() request: AuthenticatedRequest) {
@@ -156,6 +159,7 @@ export class ReportsController {
   /** «res.export»: the manager may download the analysis of progress (team scope); the other reports stay with the administrator. */
   @Post('library/export')
   @Roles(...rolePolicies.reportsRead)
+  @RequiresConfirmation()
   exportReport(@Body() body: unknown, @Query('lang') lang: unknown, @Req() request: AuthenticatedRequest) {
     const input = exportReportSchema.parse(body);
     const actor = input.kind === 'progress' ? request.currentUser! : this.admin(request);

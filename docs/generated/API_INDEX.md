@@ -120,6 +120,8 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `POST` | `/api/v1/auth/activate/qr` | `Auth` | `public` |
 | `POST` | `/api/v1/auth/badge/login` | `Auth` | `public` |
 | `POST` | `/api/v1/auth/change-password` | `Auth` | `bearer` |
+| `GET` | `/api/v1/auth/confirm` | `Confirmation` | `bearer` |
+| `POST` | `/api/v1/auth/confirm` | `Confirmation` | `bearer` |
 | `GET` | `/api/v1/auth/google` | `GoogleLogin` | `public` |
 | `POST` | `/api/v1/auth/google/login` | `GoogleLogin` | `public` |
 | `GET` | `/api/v1/auth/google/settings` | `GoogleSettings` | `bearer` |
@@ -821,10 +823,14 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `GET` | `/api/v1/users/telegram-delivery` | `Users` | `bearer` |
 | `GET` | `/api/v1/users/{id}` | `Users` | `bearer` |
 | `PATCH` | `/api/v1/users/{id}` | `Users` | `bearer` |
+| `GET` | `/api/v1/users/{id}/access-term` | `UserData` | `bearer` |
+| `PUT` | `/api/v1/users/{id}/access-term` | `UserData` | `bearer` |
 | `DELETE` | `/api/v1/users/{id}/activation-qr` | `Users` | `bearer` |
+| `POST` | `/api/v1/users/{id}/anonymize` | `UserData` | `bearer` |
 | `GET` | `/api/v1/users/{id}/badge` | `Users` | `bearer` |
 | `DELETE` | `/api/v1/users/{id}/badge` | `Users` | `bearer` |
 | `POST` | `/api/v1/users/{id}/badge/pin-reset` | `Users` | `bearer` |
+| `GET` | `/api/v1/users/{id}/data-export` | `UserData` | `bearer` |
 | `GET` | `/api/v1/users/{id}/deliveries` | `Users` | `bearer` |
 | `GET` | `/api/v1/users/{id}/department-memberships` | `DepartmentMemberships` | `bearer` |
 | `POST` | `/api/v1/users/{id}/department-transfer` | `DepartmentMemberships` | `bearer` |

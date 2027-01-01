@@ -115,6 +115,7 @@ describe('rolePolicies', () => {
     usersUpdate: ['admin', 'manager'],
     usersDeactivate: ['admin', 'manager'],
     usersResetPassword: ['admin', 'manager'],
+    usersPersonalData: ['admin'],
     customRolesManage: ['admin'],
     userFieldsManage: ['admin'],
     membershipsRead: ['admin', 'manager'],

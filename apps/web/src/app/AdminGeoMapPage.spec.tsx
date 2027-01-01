@@ -9,6 +9,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const client = vi.hoisted(() => ({ apiRequest: vi.fn() }));
 vi.mock('../shared/apiClient.js', async (importOriginal) => ({ ...(await importOriginal<typeof import('../shared/apiClient.js')>()), apiRequest: client.apiRequest }));
+// The person has just signed in, so nothing is asked again.
+vi.mock('../shared/api/confirmation.js', () => ({ ensureConfirmed: () => Promise.resolve(true) }));
 vi.mock('../shared/session.js', () => ({
   useSession: () => ({ currentUser: { id: 'a1', organizationId: 'org1', email: 'a@example.test', firstName: 'Админ', lastName: 'Тест', roles: ['admin'] }, status: 'authenticated', refreshUser: vi.fn() }),
   useOptionalSession: () => null,

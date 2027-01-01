@@ -1,10 +1,11 @@
-import { ConflictException, Logger, NotFoundException } from '@nestjs/common';
+import { ConflictException, Logger, NotFoundException, UnauthorizedException } from '@nestjs/common';
 
 import { maskIp } from '../../common/device-info.js';
 import { getTelemetryContext } from '../../common/telemetry/telemetry-context.js';
 import { codedError } from '../../common/coded-error.js';
 import { loadSecurityPolicy } from '../../common/security-policy.js';
 import { PrismaService } from '../../database/prisma.service.js';
+import { accessTerm } from './access-term.js';
 import { decryptSecret, encryptSecret, hashRecoveryCode, looksLikeRecoveryCode, newRecoveryCodes, newTwoFactorSecret, otpauthUri, verifyTotp } from './two-factor.js';
 
 type Person = { id: string; organizationId: string };
@@ -30,8 +31,11 @@ export class TwoFactor {
 
   /** What the sign-in must do next: ask for a code, enrol an app first, or nothing. */
   async next(person: Person, roles: readonly string[]): Promise<'verify' | 'setup' | null> {
+    const term = await accessTerm(this.prisma, person);
+    // Plan 28.17: a finished term of access is refused like a wrong password, before any second step.
+    if (term && term <= new Date()) throw new UnauthorizedException({ error: { code: 'AUTH_INVALID_CREDENTIALS', message: 'Invalid credentials' } });
     if (await this.confirmed(person)) return 'verify';
-    return (await this.isRequired(person, roles)) ? 'setup' : null;
+    return term || (await this.isRequired(person, roles)) ? 'setup' : null;
   }
 
   async status(person: Person, roles: readonly string[]) {

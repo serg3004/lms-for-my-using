@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Req, UseGuards } from '@nestjs/common';
 
-import { AuthGuard } from '../auth/public.js';
+import { AuthGuard, RequiresConfirmation } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { OrganizationScope } from '../auth/public.js';
 import { OrganizationScopeGuard } from '../auth/public.js';
@@ -30,6 +30,7 @@ export class MembershipsController {
     return this.membershipsService.getMembership(membershipId, request.currentUser!.organizationId);
   }
 
+  @RequiresConfirmation()
   @Post()
   @UseGuards(AuthGuard, RolesGuard, OrganizationScopeGuard)
   @Roles(...rolePolicies.membershipsCreate)
@@ -41,6 +42,7 @@ export class MembershipsController {
   }
 
   @Undoable('membership')
+  @RequiresConfirmation()
   @Delete(':id')
   @HttpCode(204)
   @Roles(...rolePolicies.membershipsDelete)

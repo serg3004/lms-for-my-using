@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Param, Patch, Post, Put, Req, UseGuards } from '@nestjs/common';
 
-import { AuthGuard, Roles, RolesGuard, rolePolicies } from '../auth/public.js';
+import { AuthGuard, Roles, RolesGuard, rolePolicies, RequiresConfirmation } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
 import { RoleRightsService } from './role-rights.service.js';
 import { createRightsRoleSchema, editRightsRoleSchema, updateRoleRightsSchema } from './role-rights.schemas.js';
@@ -17,6 +17,7 @@ export class RoleRightsController {
     return this.rights.matrix(request.currentUser!.organizationId);
   }
 
+  @RequiresConfirmation()
   @Put()
   @Roles(...rolePolicies.customRolesManage)
   update(@Req() request: AuthenticatedRequest, @Body() body: unknown) {
@@ -24,6 +25,7 @@ export class RoleRightsController {
     return this.rights.update(user.organizationId, updateRoleRightsSchema.parse(body), user.id);
   }
 
+  @RequiresConfirmation()
   @Post('roles')
   @Roles(...rolePolicies.customRolesManage)
   createRole(@Req() request: AuthenticatedRequest, @Body() body: unknown) {
@@ -31,6 +33,7 @@ export class RoleRightsController {
     return this.rights.createRole(user.organizationId, createRightsRoleSchema.parse(body), user.id);
   }
 
+  @RequiresConfirmation()
   @Patch('roles/:id')
   @Roles(...rolePolicies.customRolesManage)
   editRole(@Req() request: AuthenticatedRequest, @Param('id') roleId: string, @Body() body: unknown) {

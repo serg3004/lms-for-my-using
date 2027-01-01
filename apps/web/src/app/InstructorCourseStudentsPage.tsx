@@ -14,6 +14,9 @@ import {
 import { InstructorPageLayout } from '../shared/instructorLayout.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { useKeptText, useUrlState } from '../shared/urlState.js';
+import { toCsv } from '../shared/csv.js';
+import { downloadCsvFile } from '../shared/downloadCsv.js';
+import { afterConfirmation } from '../shared/api/confirmation.js';
 
 type StudentRow = {
   userId: string;
@@ -67,7 +70,7 @@ export function buildStudentRows(
 }
 
 function downloadStudentsCsv(course: CourseSummary, students: StudentRow[], t: TFunction) {
-  const lines = [
+  const rows = [
     [
       t('instructor.courseStudents.colName'),
       t('instructor.courseStudents.colEmail'),
@@ -75,30 +78,17 @@ function downloadStudentsCsv(course: CourseSummary, students: StudentRow[], t: T
       t('instructor.courseStudents.colCompleted'),
       t('instructor.courseStudents.colInProgress'),
       t('instructor.courseStudents.colScore'),
-    ].join(','),
-    ...students.map((row) =>
-      [
-        row.name,
-        row.email,
-        row.status === 'completed' ? t('instructor.courseStudents.statusCompleted') : t('instructor.courseStudents.statusInProgress'),
-        String(row.lessonsCompleted),
-        String(row.lessonsInProgress),
-        row.avgScore != null ? `${row.avgScore}%` : '',
-      ]
-        .map((value) => `"${value.replace(/"/g, '""')}"`)
-        .join(','),
-    ),
-  ].join('\n');
-
-  const blob = new Blob([lines], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `${course.slug || course.id}-students.csv`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+    ],
+    ...students.map((row) => [
+      row.name,
+      row.email,
+      row.status === 'completed' ? t('instructor.courseStudents.statusCompleted') : t('instructor.courseStudents.statusInProgress'),
+      String(row.lessonsCompleted),
+      String(row.lessonsInProgress),
+      row.avgScore != null ? `${row.avgScore}%` : '',
+    ]),
+  ];
+  downloadCsvFile(`${course.slug || course.id}-students.csv`, toCsv(rows));
 }
 
 type InstructorCourseStudentsPageProps = {
@@ -190,7 +180,7 @@ export function InstructorCourseStudentsPage({ courseId }: InstructorCourseStude
         </select>
         <button
           type="button"
-          onClick={() => downloadStudentsCsv(course, filteredStudents, t)}
+          onClick={() => afterConfirmation(() => downloadStudentsCsv(course, filteredStudents, t))}
           style={{ border: `1px solid ${COLORS.border}`, background: COLORS.surface, borderRadius: '12px', padding: '11px 14px', fontWeight: 700, fontSize: '14px' }}
         >
           {t('instructor.courseStudents.export')}

@@ -1,4 +1,4 @@
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { jest } from '@jest/globals';
 
 import { PrismaService } from '../../database/prisma.service.js';
@@ -96,6 +96,7 @@ describe('OrganizationsService registration', () => {
     } as unknown as PrismaService;
 
     const service = new OrganizationsService(prisma, uploadService);
+    process.env['PUBLIC_ORGANIZATION_REGISTRATION'] = 'open';
 
     await expect(service.registerOrganization(createRegistrationInput())).resolves.toMatchObject({
       organization: {
@@ -136,8 +137,16 @@ describe('OrganizationsService registration', () => {
     } as unknown as PrismaService;
 
     const service = new OrganizationsService(prisma, uploadService);
+    process.env['PUBLIC_ORGANIZATION_REGISTRATION'] = 'open';
 
     await expect(service.registerOrganization(createRegistrationInput())).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it('keeps registration without a sign-in closed unless the installation opens it', async () => {
+    delete process.env['PUBLIC_ORGANIZATION_REGISTRATION'];
+    const service = new OrganizationsService({} as PrismaService, uploadService);
+
+    await expect(service.registerOrganization(createRegistrationInput())).rejects.toBeInstanceOf(ForbiddenException);
   });
 });
 
@@ -459,5 +468,28 @@ describe('Organization voice policy (PR 511)', () => {
     expect(() => voicePolicySchema.parse({ ...change, maxSeconds: 121 })).toThrow();
     expect(() => voicePolicySchema.parse({ ...change, perComment: 4 })).toThrow();
     expect(() => voicePolicySchema.parse({ ...change, extra: true })).toThrow();
+  });
+});
+
+describe('adding an organization (plan 28.17)', () => {
+  const input = createOrganizationSchema.parse({ name: 'Branch', slug: 'branch', plan: 'enterprise' });
+  const actor = { id: 'user-1', organizationId: 'space-1' } as never;
+  const service = (origin: unknown) => {
+    const create = jest.fn(({ data }: { data: unknown }) => Promise.resolve(data));
+    const prisma = { organization: { findFirst: jest.fn().mockResolvedValueOnce(origin).mockResolvedValue(null), findUnique: jest.fn().mockResolvedValue(null), create } };
+    return { create, run: () => new OrganizationsService(prisma as never, {} as never, {} as never).createOrganization(input, actor) };
+  };
+
+  it('refuses an administrator who does not own the account', async () => {
+    const { create, run } = service(null);
+
+    await expect(run()).rejects.toThrow('Only the account owner can add organizations');
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('puts the organization of the owner into the account, with the plan of the account', async () => {
+    const { run } = service({ accountId: 'account-1', plan: 'standard' });
+
+    await expect(run()).resolves.toMatchObject({ accountId: 'account-1', plan: 'standard', slug: 'branch' });
   });
 });

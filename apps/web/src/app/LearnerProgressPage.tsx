@@ -7,6 +7,8 @@ import type { ProgressSummaryReport } from '../shared/api/types.js';
 import { getCourseHref } from '../shared/learnerRoutes.js';
 import { PageState } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
+import { toCsv } from '../shared/csv.js';
+import { downloadCsvFile } from '../shared/downloadCsv.js';
 import { AchievementsButton } from '../features/achievements/AchievementsButton.js';
 
 type Period = 30 | 90 | 365;
@@ -69,35 +71,22 @@ function CourseProgressBar({ pct, success }: { pct: number; success?: boolean })
 }
 
 function downloadProgressReport(data: ProgressSummaryReport, t: TFunction) {
-  const lines = [
-    `${t('progress.stats.overallProgress')},${data.overallProgressPercent}%`,
-    `${t('progress.stats.lessonsCompleted')},${data.lessonsCompletedCount}`,
-    `${t('progress.stats.activeDays')},${data.activeDaysCount}`,
-    `${t('progress.stats.avgScore')},${data.avgAssessmentScore ?? ''}`,
-    '',
-    [t('progress.coursesTitle'), '', '', '', '', ''].join(','),
-    ...data.courses.map((course) =>
-      [
-        course.title,
-        `${course.completedLessons}/${course.totalLessons}`,
-        `${course.percentage}%`,
-        course.status === 'completed' ? t('progress.statusCompleted') : t('progress.statusInProgress'),
-        course.latestAssessmentScore !== null ? `${course.latestAssessmentScore}%` : '',
-      ]
-        .map((value) => `"${String(value).replace(/"/g, '""')}"`)
-        .join(','),
-    ),
-  ].join('\n');
-
-  const blob = new Blob([lines], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `progress-report-${new Date().toISOString().slice(0, 10)}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  const rows = [
+    [t('progress.stats.overallProgress'), `${data.overallProgressPercent}%`],
+    [t('progress.stats.lessonsCompleted'), String(data.lessonsCompletedCount)],
+    [t('progress.stats.activeDays'), String(data.activeDaysCount)],
+    [t('progress.stats.avgScore'), String(data.avgAssessmentScore ?? '')],
+    [],
+    [t('progress.coursesTitle'), '', '', '', ''],
+    ...data.courses.map((course) => [
+      course.title,
+      `${course.completedLessons}/${course.totalLessons}`,
+      `${course.percentage}%`,
+      course.status === 'completed' ? t('progress.statusCompleted') : t('progress.statusInProgress'),
+      course.latestAssessmentScore !== null ? `${course.latestAssessmentScore}%` : '',
+    ]),
+  ];
+  downloadCsvFile(`progress-report-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(rows));
 }
 export function LearnerProgressPage() {
   const { t, i18n } = useTranslation();

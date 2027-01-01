@@ -1,4 +1,4 @@
-import { scopedFetch } from './requestScope.js';
+import { scopedFetch } from './requestScope.js'; import { withConfirmation } from './confirmIdentity.js';
 import { offerServerUndo } from './shell/serverUndo.js';
 import { clearViewAs, readViewAs } from './viewAs.js';
 import type { ApiErrorCode, ApiErrorDetail, ApiErrorResponse } from '@lms/shared/types/api';
@@ -398,7 +398,7 @@ function failedResponseError(response: Response, body: unknown) {
 }
 
 export async function apiRequest<TResponse>(path: string, init: RequestInit = {}, timeoutMs = init.body instanceof FormData ? UPLOAD_TIMEOUT_MS : REQUEST_TIMEOUT_MS) {
-  const response = await apiResponse(path, init, timeoutMs);
+  const response = await withConfirmation(() => apiResponse(path, init, timeoutMs));
   const body = await parseJsonResponse(response);
   if (!response.ok) {
     throw failedResponseError(response, body);
@@ -409,7 +409,7 @@ export async function apiRequest<TResponse>(path: string, init: RequestInit = {}
 
 /** A binary download (PDF): the file as a Blob with the server's file name; failures carry the JSON error message. */
 export async function apiDownloadRequest(path: string, timeoutMs = REQUEST_TIMEOUT_MS, init: RequestInit = {}) {
-  const response = await apiResponse(path, init, timeoutMs);
+  const response = await withConfirmation(() => apiResponse(path, init, timeoutMs));
 
   if (!response.ok) {
     const text = await response.text();

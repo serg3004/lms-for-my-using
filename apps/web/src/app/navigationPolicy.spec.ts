@@ -44,6 +44,14 @@ describe('navigationPolicy', () => {
     expect(canAccessPath('/admin/assessments', { roles: ['mentor'] })).toBe(false);
   });
 
+  it('keeps the longread library and builder from a manager, whom the server refuses them, unless studio use is given', () => {
+    expect(canAccessPath('/admin/longreads', { roles: ['manager'] })).toBe(false);
+    expect(canAccessPath('/admin/longreads/abc', { roles: ['manager'] })).toBe(false);
+    expect(canAccessPath('/admin/longreads/analytics', { roles: ['manager'] })).toBe(true);
+    expect(canAccessPath('/admin/longreads', { roles: ['manager', 'instructor'] })).toBe(true);
+    expect(canAccessPath('/admin/longreads', { roles: ['manager'], rights: { granted: ['studio.use'], revoked: [] } })).toBe(true);
+  });
+
   it('limits manager and instructor workspaces to their matching roles', () => {
     expect(canAccessPath('/manager/team', { roles: ['manager'] })).toBe(true);
     expect(canAccessPath('/managerial', { roles: ['learner'] })).toBe(true);
