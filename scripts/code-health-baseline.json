@@ -194,7 +194,6 @@
     "apps/web/src/app/LearnerNotificationsPage.tsx": {"fnLines":109},
     "apps/web/src/app/LearnerProgressPage.tsx": {"fnLines":203},
     "apps/web/src/app/LoginPage.tsx": {"lines":458,"fnLines":341,"complexity":24},
-    "apps/web/src/app/LongreadEditorPage.tsx": {"lines":494,"fnLines":412,"complexity":91},
     "apps/web/src/app/ManagerChecklistsPage.tsx": {"lines":561,"fnLines":321,"complexity":39},
     "apps/web/src/app/ManagerDashboardPage.tsx": {"fnLines":112},
     "apps/web/src/app/ManagerOverduePage.tsx": {"fnLines":61},
