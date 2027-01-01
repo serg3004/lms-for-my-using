@@ -176,7 +176,6 @@
     "apps/web/src/app/InstructorDashboardPage.tsx": {"fnLines":84},
     "apps/web/src/app/LearnerAssessmentDetailPage.tsx": {"fnLines":233,"complexity":29},
     "apps/web/src/app/LearnerAssessmentReviewPage.tsx": {"fnLines":94,"complexity":22},
-    "apps/web/src/app/LearnerAssessmentTakingPage.tsx": {"lines":696,"fnLines":640,"complexity":91},
     "apps/web/src/app/LearnerAssessmentsPage.tsx": {"fnLines":121,"complexity":23},
     "apps/web/src/app/LearnerAssignmentDetailPage.tsx": {"fnLines":206,"complexity":19},
     "apps/web/src/app/LearnerAssignmentsPage.tsx": {"fnLines":192},
