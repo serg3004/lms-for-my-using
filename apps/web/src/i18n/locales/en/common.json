@@ -8964,7 +8964,10 @@
     "download": "Download {{format}}",
     "pending": "Preparing export…",
     "ready": "Download file",
-    "error": "Could not export the report"
+    "error": "Could not export the report",
+    "keptUntil": "The file can be downloaded until {{time}}",
+    "tooLarge": "Too many results for one file: narrow the period or the filters.",
+    "gone": "The file is gone: it has expired or your rights have changed. Prepare it again."
   },
   "assessmentAnalytics": {
     "topics": "By topic",

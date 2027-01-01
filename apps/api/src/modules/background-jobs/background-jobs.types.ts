@@ -35,6 +35,8 @@ export type BackgroundJobResult = {
   data: BackgroundJobData;
   state: 'pending' | 'failed' | 'completed';
   result?: unknown;
+  /** After this moment the result is no longer handed out. */
+  expiresAt?: Date;
 };
 
 /** What producers and workers of different releases have to agree on, per job name. */

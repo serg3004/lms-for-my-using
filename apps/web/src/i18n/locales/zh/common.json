@@ -8964,7 +8964,10 @@
     "download": "下载 {{format}}",
     "pending": "正在准备导出…",
     "ready": "下载文件",
-    "error": "无法导出报告"
+    "error": "无法导出报告",
+    "keptUntil": "文件可下载至 {{time}}",
+    "tooLarge": "结果过多，无法放入一个文件：请缩小时间范围或筛选条件。",
+    "gone": "文件已不可用：已过保存期限或您的权限已变更。请重新生成。"
   },
   "assessmentAnalytics": {
     "topics": "按主题",

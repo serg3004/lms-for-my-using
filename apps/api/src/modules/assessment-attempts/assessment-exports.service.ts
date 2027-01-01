@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { Injectable, NotFoundException, type OnModuleInit } from '@nestjs/common';
+import { Injectable, NotFoundException, PayloadTooLargeException, type OnModuleInit } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
@@ -16,6 +16,8 @@ import { attemptScope } from './attempt-scope.js';
 
 const JOB = 'assessment.export';
 const BACKGROUND_THRESHOLD = 500;
+/** One file holds at most this many attempts: more does not fit the memory of a worker. */
+const ATTEMPT_LIMIT = 20_000;
 const EXPORT_TIMEOUT_MS = 10 * 60_000;
 
 export const assessmentExportInput = z.object({
@@ -68,8 +70,9 @@ export class AssessmentExportsService implements OnModuleInit {
         ...assessmentAnalyticsPeriod(filters),
         ...(filters.attemptId ? { id: filters.attemptId } : {}),
       },
-      take: BACKGROUND_THRESHOLD + 1,
+      take: ATTEMPT_LIMIT + 1,
     });
+    if (count > ATTEMPT_LIMIT) throw new PayloadTooLargeException(`One export holds at most ${ATTEMPT_LIMIT} attempts; narrow the period or the filters`);
     if (count > BACKGROUND_THRESHOLD || target.ids.length > 25) {
       const scope = { orgWide: isOrgWideGrant(actor), ownOnly: isOwnOnlyGrant(actor) };
       const { id } = await this.jobs.enqueue(JOB, {
@@ -84,7 +87,7 @@ export class AssessmentExportsService implements OnModuleInit {
 
   async status(assessmentId: string, id: string, actor: TeamScopeActor) {
     const job = await this.job(assessmentId, id, actor);
-    return { state: job.state };
+    return { state: job.state, expiresAt: job.expiresAt };
   }
 
   async download(assessmentId: string, id: string, actor: TeamScopeActor) {

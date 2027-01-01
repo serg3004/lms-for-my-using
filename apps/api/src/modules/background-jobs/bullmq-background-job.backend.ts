@@ -18,6 +18,7 @@ import type {
 type StoredJob = { data: BackgroundJobData; idempotencyKey: string; version?: number; telemetryContext?: { requestId: string } };
 
 const FAILED_LIST_LIMIT = 1_000;
+const RESULT_LIFETIME_MS = 24 * 60 * 60_000;
 /** Exponential growth with a random half, so that a burst of failed jobs does not retry in one instant. */
 const backoff = (delay: number) => ({ type: 'exponential' as const, delay, jitter: 0.5 });
 
@@ -108,12 +109,13 @@ export class BullMqBackgroundJobBackend implements BackgroundJobBackend {
 
   async getResult(name: string, id: string): Promise<BackgroundJobResult | null> {
     const job = await this.queue.getJob(id);
-    if (!job || job.name !== name || Date.now() - job.timestamp >= 24 * 60 * 60_000) return null;
+    if (!job || job.name !== name || Date.now() - job.timestamp >= RESULT_LIFETIME_MS) return null;
     const state = await job.getState();
     return {
       data: job.data.data,
       state: state === 'completed' || state === 'failed' ? state : 'pending',
       result: state === 'completed' ? job.returnvalue : undefined,
+      expiresAt: new Date(job.timestamp + RESULT_LIFETIME_MS),
     };
   }
 
