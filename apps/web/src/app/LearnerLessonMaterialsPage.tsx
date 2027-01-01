@@ -1,14 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { RichText } from '../shared/RichText.js';
 import { useTranslation } from 'react-i18next';
-import {
-  ApiClientError,
-  CourseMaterialSummary,
-  LessonSummary,
-  getLesson,
-  getMaterialDownloadUrl,
-  listCourseMaterials,
-} from '../shared/apiClient.js';
+import { ApiClientError, CourseMaterialSummary, LessonSummary } from '../shared/apiClient.js';
+import { getLesson } from '../shared/api/lessons.js';
+import { getMaterialDownloadUrl, listCourseMaterials } from '../shared/api/materials.js';
 import { getLessonHref } from '../shared/learnerRoutes.js';
 import { PageState } from '../shared/ui.js';
 import { useUrlState } from '../shared/urlState.js';

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-import { getCurrentUser, type CurrentUser } from '../shared/apiClient.js';
+import { type CurrentUser } from '../shared/apiClient.js';
+import { getCurrentUser } from '../shared/api/auth.js';
 import { getRootNavigationItems } from '../shared/rootNavigation.js';
 import { supportedLocales } from '../i18n/index.js';
 import { SkipLink } from '../shared/ui.js';

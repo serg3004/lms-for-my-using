@@ -6,7 +6,7 @@ import { OrganizationScope } from '../auth/public.js';
 import { OrganizationScopeGuard } from '../auth/public.js';
 import { Roles, rolePolicies } from '../auth/public.js';
 import { RolesGuard } from '../auth/public.js';
-import { CourseAccessGuard, CourseAccessPolicy, CourseScope } from '../course-access/public.js';
+import { ContentAccessGuard, ContentRead, CourseAccessGuard, CourseAccessPolicy, CourseScope, isContentReader } from '../course-access/public.js';
 import {
   createLessonSchema,
   lessonListQuerySchema,
@@ -20,7 +20,7 @@ import { LessonsService } from './lessons.service.js';
 import { Undoable } from '../undo/public.js';
 
 @Controller()
-@UseGuards(AuthGuard, RolesGuard, CourseAccessGuard)
+@UseGuards(AuthGuard, RolesGuard, ContentAccessGuard, CourseAccessGuard)
 export class LessonsController {
   constructor(private readonly lessonsService: LessonsService, private readonly courseAccess: CourseAccessPolicy) {}
 
@@ -44,13 +44,16 @@ export class LessonsController {
   @Get('courses/:courseId/lessons')
   @Roles(...rolePolicies.lessonsRead)
   @CourseScope('param', 'courseId')
+  @ContentRead('course', 'courseId')
   listLessons(@Param('courseId') courseId: string, @Req() request: AuthenticatedRequest) {
-    return this.lessonsService.listLessons(courseId, request.currentUser!.organizationId);
+    const user = request.currentUser!;
+    return this.lessonsService.listLessons(courseId, user.organizationId, isContentReader(user));
   }
 
   @Get('lessons/:id')
   @Roles(...rolePolicies.lessonsRead)
   @CourseScope('param', 'id', 'lesson')
+  @ContentRead('lesson', 'id')
   getLesson(@Param('id') lessonId: string, @Req() request: AuthenticatedRequest) {
     return this.lessonsService.getLesson(lessonId, request.currentUser!.organizationId);
   }

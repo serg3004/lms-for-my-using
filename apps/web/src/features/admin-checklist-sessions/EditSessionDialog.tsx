@@ -6,7 +6,7 @@ import { listChecklistSessionParticipants, updateChecklistSession } from '../../
 import type { ChecklistSessionParticipant, ChecklistSessionSummary } from '../../shared/api/types.js';
 import { InlineFeedback, Input, WizardDialog } from '../../shared/ui.js';
 import { buildSessionUpdatePayload, excludeCurrentObserver, formatParticipantName, toDatetimeLocalValue } from './domain.js';
-import { useDebounced } from './ChecklistSessionWizard.js';
+import { useDebounced } from './wizard/useDebounced.js';
 
 type Props = {
   /** `null` closes the dialog -- same "controlled by the target row" pattern as ConfirmDialog's cancelTarget. */

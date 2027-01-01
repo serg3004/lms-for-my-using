@@ -5,7 +5,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CourseCoverPicker } from './CourseCover.js';
+import { CourseCoverPicker } from '../../shared/CourseCover.js';
 import { CourseDrawer } from './CourseDrawer.js';
 
 vi.mock('../../shared/api/courses.js', () => ({ getCourse: vi.fn().mockResolvedValue({ id: 'c1', title: 'Касса', description: null, color: 'green', coverIcon: 'shield' }) }));

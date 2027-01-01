@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { changeOwnBadgePin, getOwnBadge, reportOwnBadgeLost, type OwnBadge } from '../../shared/api/badge.js';
 import { formatDate } from '../../shared/formatDate.js';
-import { ConfirmDialog } from '../../shared/ui.js';
+import { ConfirmDialog } from '../../shared/ConfirmDialog.js';
 
 type Notice = 'pinSaved' | 'pinError' | 'lostDone' | 'lostError' | null;
 

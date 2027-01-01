@@ -27,7 +27,8 @@ export class LessonsService {
     return (await this.longreads.isEnabled(organizationId)) ? {} : { type: { not: 'longread' } };
   }
 
-  async listLessons(courseId: string, organizationId: string) {
+  /** A reader never sees the drafts of a course in its list (plan 28.19). */
+  async listLessons(courseId: string, organizationId: string, forReader = false) {
     await this.ensureCourseExists(courseId, organizationId);
 
     return this.prisma.lesson.findMany({
@@ -35,6 +36,7 @@ export class LessonsService {
         courseId,
         organizationId,
         deletedAt: null,
+        ...(forReader ? { status: { not: 'draft' as const } } : {}),
         ...(await this.hiddenTypes(organizationId)),
       },
       orderBy: [{ order: 'asc' }, { createdAt: 'desc' }],

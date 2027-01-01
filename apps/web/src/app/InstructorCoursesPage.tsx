@@ -2,7 +2,9 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-import { getCurrentUser, listCourseSummaries, type CurrentUser, type InstructorCourseSummary } from '../shared/apiClient.js';
+import { type CurrentUser, type InstructorCourseSummary } from '../shared/apiClient.js';
+import { getCurrentUser } from '../shared/api/auth.js';
+import { listCourseSummaries } from '../shared/api/courses.js';
 import { InstructorPageLayout } from '../shared/instructorLayout.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { useUrlState } from '../shared/urlState.js';

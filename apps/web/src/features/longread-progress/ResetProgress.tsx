@@ -5,7 +5,8 @@ import { listDepartments } from '../../shared/api/departments.js';
 import { resetLongreadProgress, type LongreadInfo } from '../../shared/api/longreads.js';
 import type { UserSummary } from '../../shared/api/types.js';
 import { listUsers } from '../../shared/api/users.js';
-import { Button, ConfirmDialog } from '../../shared/ui.js';
+import { Button } from '../../shared/ui.js';
+import { ConfirmDialog } from '../../shared/ConfirmDialog.js';
 import type { Department } from '../../shared/api/departments.js';
 
 /** PR 548: "make them read it again" for the chosen place, people and department. The administrator's tool. */

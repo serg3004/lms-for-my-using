@@ -4,7 +4,7 @@ import type { TFunction } from 'i18next';
 import { ApiClientError } from '../shared/apiClient.js';
 import { getChecklistItemPhotoBlob } from '../shared/api/checklists.js';
 import type { ChecklistItemResultSummary } from '../shared/api/types.js';
-import { hasChecklistPhotoEvidence } from './checklistPhotoEvidence.js';
+import { hasChecklistPhotoEvidence } from '../features/checklist-conduct/checklistPhotoEvidence.js';
 
 type EvidenceState =
   | { status: 'idle' }

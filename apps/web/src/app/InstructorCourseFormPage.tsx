@@ -5,7 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { CourseFeedbackPanel } from '../features/course-feedback/CourseFeedbackPanel.js';
 import { useTranslation } from 'react-i18next';
 
-import { ApiClientError, createCourse, getCourse, getCurrentUser, updateCourse } from '../shared/apiClient.js';
+import { ApiClientError } from '../shared/apiClient.js'; import { createCourse, getCourse, updateCourse } from '../shared/api/courses.js'; import { getCurrentUser } from '../shared/api/auth.js';
 import { createLesson, listLessons, updateLesson } from '../shared/api/lessons.js';
 import type { LessonSummary } from '../shared/api/types.js';
 import { InstructorPageLayout } from '../shared/instructorLayout.js';

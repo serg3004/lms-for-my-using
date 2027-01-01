@@ -65,6 +65,9 @@ function removeUnknown(body: Record<string, unknown>, detail: Detail): boolean {
 
 export type Fill = { ids: Ids; variant: number; fallback: string[] };
 
+/** A list of records under a name without `Ids` (`places`): one record, as the list that was asked for. */
+const asList = (value: unknown, detail: Detail) => (/expected array, received/.test(detail.message) && !Array.isArray(value) ? [value] : value);
+
 function correctOne(body: Record<string, unknown>, detail: Detail, fill: Fill): boolean {
   if (removeUnknown(body, detail)) return true;
   if (!detail.field) return false;
@@ -82,7 +85,7 @@ function correctOne(body: Record<string, unknown>, detail: Detail, fill: Fill): 
   const reference = (isIdentifierField(named) && !label) || /UUID|GUID/.test(detail.message) ? referenceValue(named, fill.ids, fill.variant, fill.fallback) : undefined;
   const value = reference ?? asked(detail);
   if (value === undefined) return false;
-  parent[key] = value;
+  parent[key] = asList(value, detail);
   return true;
 }
 

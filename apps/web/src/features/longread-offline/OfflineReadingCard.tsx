@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { getPublishedLongread, listMyLongreads, longreadTarget } from '../../shared/api/longreads.js';
 import { useSession } from '../../shared/session.js';
 import { downloadChapter } from './download.js';
-import { offlineOwner, OfflineLimitError, ownerUser, readCopies, removeLessonCopies, type ChapterCopy } from './store.js';
+import { offlineOwner, OfflineLimitError, ownerUser, readCopies, removeLessonCopies, type ChapterCopy } from '../../shared/offline/readingStore.js';
 
 type Item = { lessonId: string; title: string; path: string | null };
 

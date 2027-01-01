@@ -7,10 +7,10 @@ import { collectFeedbackFields, isCustomFeedback, firstMissingRequiredFeedback, 
 import { listChecklistAnswerSets } from '../../shared/api/checklists.js';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { TFunction } from 'i18next';
-import { ContextFields, CriterionHeading, FeedbackFields, type FeedbackDraft } from '../../app/ChecklistConductFields.js';
-import { checklistItemLevels } from '../../app/checklistCompletion.js';
-import { ChecklistItemDescription, ChecklistNoteField } from '../../app/ChecklistItemNote.js';
-import { isNoteOffered, isNoteRequired } from '../../app/checklistItemNote.js';
+import { ContextFields, CriterionHeading, FeedbackFields, type FeedbackDraft } from '../checklist-conduct/ChecklistConductFields.js';
+import { checklistItemLevels } from '../checklist-conduct/checklistCompletion.js';
+import { ChecklistItemDescription, ChecklistNoteField } from '../checklist-conduct/ChecklistItemNote.js';
+import { isNoteOffered, isNoteRequired } from '../checklist-conduct/checklistItemNote.js';
 import type { ChecklistItemGroup, ChecklistItemSummary, ChecklistPhotoSummary, ChecklistScaleLevel, ChecklistScoringMode, ContextField } from '../../shared/api/types.js';
 import { CHECKLIST_PHOTO_ACCEPT, checklistPhotoErrorMessage, validateChecklistPhoto } from '../../shared/checklistPhoto.js';
 import { ChecklistPhotoStrip } from '../../shared/ChecklistPhotoStrip.js';

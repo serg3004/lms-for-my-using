@@ -4,9 +4,9 @@ import type { FeedbackLayout } from '@lms/shared/checklist-feedback';
 import type { TFunction } from 'i18next';
 import type {
   ChecklistAnswerState,
-} from '../../app/checklistCompletion.js';
+} from '../checklist-conduct/checklistCompletion.js';
 import { HIGHLIGHT_COLOR_PATTERN } from '../../shared/ColorField.js';
-import { checklistItemLevels, isChecklistNoteMissing, isChecklistRequirementSatisfied } from '../../app/checklistCompletion.js'; import type { TaskForm } from '../checklist-tasks/taskForm.js';
+import { checklistItemLevels, isChecklistNoteMissing, isChecklistRequirementSatisfied } from '../checklist-conduct/checklistCompletion.js'; import type { TaskForm } from '../checklist-tasks/taskForm.js';
 import type {
   ChecklistAccessMode,
   ChecklistModuleSettings,

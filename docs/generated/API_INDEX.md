@@ -2,7 +2,7 @@
 
 # Generated API index
 
-Runtime authority: `/api/v1/api-json`. This committed file is only a compact method/path/tag/auth index; it is not a second OpenAPI/DTO contract.
+Runtime authority: `/api/v1/api-json`. This committed file is only a compact method/path/tag/auth index; the committed copy of the whole contract is `apps/api/openapi/contract.json`.
 
 | Method | Path | Tag | Auth |
 |---|---|---|---|
@@ -503,6 +503,7 @@ Runtime authority: `/api/v1/api-json`. This committed file is only a compact met
 | `PUT` | `/api/v1/longreads/default-theme` | `LongreadEntity` | `bearer` |
 | `POST` | `/api/v1/longreads/exchange/import` | `LongreadExchange` | `bearer` |
 | `POST` | `/api/v1/longreads/exchange/redeem` | `LongreadExchange` | `bearer` |
+| `POST` | `/api/v1/longreads/offline-check` | `LongreadOfflineCheck` | `bearer` |
 | `GET` | `/api/v1/longreads/standalone/assignable` | `LongreadAssignments` | `bearer` |
 | `GET` | `/api/v1/longreads/standalone/catalog` | `LongreadAccess` | `bearer` |
 | `GET` | `/api/v1/longreads/standalone/mine` | `LongreadAssignments` | `bearer` |

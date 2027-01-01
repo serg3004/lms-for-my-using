@@ -4,7 +4,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 
-import { passwordResetResources } from '../i18n/passwordResetResources.js';
+import { section } from '../i18n/textSections.js';
+
+const passwordResetResources = section('passwordReset');
 import { PasswordResetPage } from './PasswordResetPage.js';
 
 describe('PasswordResetPage', () => {

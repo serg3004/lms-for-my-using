@@ -35,3 +35,10 @@ export async function summarizeLibrary(prisma: PrismaService, organizationId: st
   });
   return summarizeMaterials(rows);
 }
+
+/** The files of a course, its own and the connected ones. A reader never sees those of draft lessons (plan 28.19). */
+export function placedInCourse(courseId: string, forReader = false) {
+  if (!forReader) return { OR: [{ courseId }, { links: { some: { courseId } } }] };
+  const shown = { OR: [{ lessonId: null }, { lesson: { status: { not: 'draft' as const } } }] };
+  return { OR: [{ courseId, AND: [shown] }, { links: { some: { courseId, ...shown } } }] };
+}

@@ -410,6 +410,15 @@ read permissions and team/course filters apply to the server-written version/cha
 
 `apps/e2e/tests/longread-acceptance.spec.ts` exercises the real HTTP guards and PostgreSQL: learners cannot read the draft, a foreign organization receives 404, and a disabled `longreadEnabled` hides the document. Publication rejects an unready attachment; invalid content and stale draft revisions do not modify the saved draft. The versioned learner result is checked after a second publication. The automated/owner acceptance boundary is documented in [LONGREAD_ACCEPTANCE.md](../quality/LONGREAD_ACCEPTANCE.md). No permissions are added by this test-only change.
 
+### Content access of a reader (stage 28.19)
+
+A learner, and a member of staff in the user portal, is refused drafts, courses narrowed away from them and library files of
+closed folders on the direct routes too: `GET /lessons/:id`, `GET /courses/:courseId/lessons`, `GET /courses/:courseId/materials`,
+`GET /materials/:id` and `/download`. The answer is `404` with `details[0].code = content_unavailable`, the same as for another
+organization. The roles of the routes did not change. `POST /longreads/offline-check` (`lessonsRead`, catalog action
+`longread.read`) names the saved longreads the person may no longer read. The decision table is in
+[ADR_CONTENT_ACCESS.md](../architecture/adr/ADR_CONTENT_ACCESS.md).
+
 ### Longread reactions (stage 28.11)
 
 `GET /longreads/:id/reactions`, `PUT /longreads/:id/reactions/:blockId` and the `lessons/:lessonId/longread/reactions` forms use reading

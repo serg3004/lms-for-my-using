@@ -2,7 +2,9 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatDate } from '../shared/formatDate.js';
 
-import { createAssignment, listCourses, type CourseSummary } from '../shared/apiClient.js';
+import { type CourseSummary } from '../shared/apiClient.js';
+import { createAssignment } from '../shared/api/assignments.js';
+import { listCourses } from '../shared/api/courses.js';
 import { getManagerTeamSummary, type ManagerTeamSummary } from '../shared/api/manager.js';
 import { useSession } from '../shared/session.js';
 import { ManagerPageLayout } from '../shared/managerLayout.js';

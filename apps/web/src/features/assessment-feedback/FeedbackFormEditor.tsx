@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import type { FeedbackForm, FeedbackQuestion } from '@lms/shared/feedback-form';
 
 import { apiRequest } from '../../shared/apiClient.js';
-import { Button, ConfirmDialog } from '../../shared/ui.js';
+import { Button } from '../../shared/ui.js';
+import { ConfirmDialog } from '../../shared/ConfirmDialog.js';
 import {
   changeKind, checkedFeedback, cloneForm, feedbackKinds, kindOf, moved, newId, newQuestion, starterForm,
   type FeedbackKind, type FeedbackState,

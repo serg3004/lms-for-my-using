@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { assessmentAccentContrast, assessmentButtonShapes, assessmentFonts, assessmentThemeSchema, type AssessmentPresentation } from '@lms/shared/assessment-presentation';
-import { apiRequest, getCurrentUser } from '../../shared/apiClient.js';
+import { apiRequest } from '../../shared/apiClient.js';
+import { getCurrentUser } from '../../shared/api/auth.js';
 import { ColorField } from '../../shared/ColorField.js';
 import { Button } from '../../shared/ui.js';
 import { FormField } from '../../shared/adminPage.js';

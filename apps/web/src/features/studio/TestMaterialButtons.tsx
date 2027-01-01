@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import type { EditorQuestion } from '../../app/assessment-builder/editorModel.js';
+import type { EditorQuestion } from './editorQuestion.js';
 import { MaterialButtons } from './MaterialButtons.js';
 import { exportTest, readTest, toEditorQuestions, type TestMaterial } from './material.js';
 import { testTemplates } from './templates.js';

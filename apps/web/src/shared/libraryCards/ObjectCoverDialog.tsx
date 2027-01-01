@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { CourseCover, CourseCoverPicker } from '../../features/course-cover/CourseCover.js';
+import { CourseCover, CourseCoverPicker } from '../CourseCover.js';
 import { Button, Dialog } from '../ui.js';
 import type { CoverLook } from './useObjectCovers.js';
 

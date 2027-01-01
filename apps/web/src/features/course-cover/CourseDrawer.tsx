@@ -8,7 +8,7 @@ import { useObjectDialogs } from '../../shared/objectAccess/ObjectDialogs.js';
 import { plainText } from '../../shared/RichText.js';
 import { SideDrawer } from '../../shared/SideDrawer.js';
 import { Badge, Button, PageState } from '../../shared/ui.js';
-import { CourseCover } from './CourseCover.js';
+import { CourseCover } from '../../shared/CourseCover.js';
 import { courseReadiness, groupModules } from './courseModules.js';
 
 /** Stage 27.5: the course opened beside the list: cover, readiness for publication, modules with lessons. Access and discussion (27.15) open as windows from the footer. */

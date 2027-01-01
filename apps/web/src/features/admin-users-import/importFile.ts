@@ -1,4 +1,7 @@
-import { usersImportResources } from '../../i18n/usersImportResources.js';
+import en from '../../i18n/locales/en/common.json';
+import kk from '../../i18n/locales/kk/common.json';
+import ru from '../../i18n/locales/ru/common.json';
+import zh from '../../i18n/locales/zh/common.json';
 import type { UserFieldView } from '../../shared/api/userFields.js';
 import { fieldLabel, headerNames, importCellValue } from '../user-fields/model.js';
 
@@ -19,9 +22,11 @@ export type Table = { rows: string[][]; formulaCells: Set<string> };
 export const formulaCellKey = (row: number, column: number) => `${row}:${column}`;
 
 const headerAliases = new Map<string, ImportColumn>();
+/** The column names and the sample line of the template in every language. */
+const templateTexts = { en: en.usersImport, ru: ru.usersImport, kk: kk.usersImport, zh: zh.usersImport };
 for (const column of importColumns) {
   headerAliases.set(column.toLowerCase(), column);
-  for (const locale of ['en', 'ru', 'kk', 'zh'] as const) headerAliases.set(usersImportResources[locale].columns[column].trim().toLowerCase(), column);
+  for (const locale of ['en', 'ru', 'kk', 'zh'] as const) headerAliases.set(templateTexts[locale].columns[column].trim().toLowerCase(), column);
 }
 
 /** PR 501: names of the optional column that lets a row without an email activate by employee number (not part of the template). */
@@ -186,7 +191,7 @@ export function toApiRow(row: ImportRow): Record<string, unknown> {
 
 /** Template rows: the header in the given language and one sample line. */
 export function templateRows(locale: 'en' | 'ru' | 'kk' | 'zh', fields: UserFieldView[] = []): string[][] {
-  const texts = usersImportResources[locale];
+  const texts = templateTexts[locale];
   const editable = fields.filter((field) => field.editable !== false);
   return [[...importColumns.map((column) => texts.columns[column]), ...editable.map((field) => fieldLabel(field, locale))], [...importColumns.map((column) => texts.sample[column]), ...editable.map(() => '')]];
 }

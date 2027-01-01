@@ -13,7 +13,7 @@ import { CourseCard, GRID } from '../shared/portalUi.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { PinnedChecklistStartButton } from './PinnedChecklistStartButton.js';
 import { PinnedChecklistTiles } from './PinnedChecklistTiles.js';
-import { loadPortalCourses, type PortalCourse } from './portalCourses.js';
+import { loadPortalCourses, type PortalCourse } from '../shared/portalCourses.js';
 import { PortalHero } from './PortalHero.js';
 import { PortalOverview } from './PortalOverview.js';
 

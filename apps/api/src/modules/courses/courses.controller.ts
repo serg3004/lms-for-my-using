@@ -36,6 +36,11 @@ export class CoursesController {
     private readonly enrollment: CourseEnrollmentService,
   ) {}
 
+  private async visibility(user: NonNullable<AuthenticatedRequest['currentUser']>) {
+    if (isOrgWideGrant(user)) return {};
+    return { hideDrafts: isLearnerOnly(user.roles), hiddenIds: await this.courseAccess.hiddenCourseIds(user) };
+  }
+
   @Get()
   @Roles(...rolePolicies.coursesRead)
   @UseInterceptors(ObjectAccessListInterceptor)
@@ -45,7 +50,7 @@ export class CoursesController {
     const user = request.currentUser!;
     const instructorId = this.courseAccess.isInstructorScoped(user) ? user.id : undefined;
     const wantsStats = typeof query === 'object' && query !== null && (query as Record<string, unknown>).stats === '1';
-    const listed = await this.coursesService.listCourses(user.organizationId, page, pageSize, instructorId, isLearnerOnly(user.roles) && !isOrgWideGrant(user), folderFilterOf(query));
+    const listed = await this.coursesService.listCourses(user.organizationId, page, pageSize, instructorId, await this.visibility(user), folderFilterOf(query));
     return wantsStats ? { ...listed, items: await this.assignmentStats.attach(user.organizationId, listed.items) } : listed;
   }
 
@@ -53,11 +58,11 @@ export class CoursesController {
   @Roles(...rolePolicies.coursesRead)
   @UseInterceptors(ObjectAccessListInterceptor)
   @ObjectAccessList('course')
-  listCourseSummaries(@Req() request: AuthenticatedRequest, @Query() query: unknown) {
+  async listCourseSummaries(@Req() request: AuthenticatedRequest, @Query() query: unknown) {
     const { page, pageSize } = paginationQuerySchema.parse(query);
     const user = request.currentUser!;
     const instructorId = this.courseAccess.isInstructorScoped(user) ? user.id : undefined;
-    return this.coursesService.listCourseSummaries(user.organizationId, page, pageSize, instructorId);
+    return this.coursesService.listCourseSummaries(user.organizationId, page, pageSize, instructorId, await this.visibility(user));
   }
 
   // Stage 28.10: declared before `:id` so the word is never read as an id.

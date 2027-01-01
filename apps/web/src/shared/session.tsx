@@ -1,13 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
-import { clearOfflineReading, offlineOwner, ownerUser } from '../features/longread-offline/store.js';
-import { syncOfflineProgress } from '../features/longread-offline/sync.js';
+import { clearOfflineReading, offlineOwner, ownerUser } from './offline/readingStore.js';
+import { syncOfflineProgress } from './offline/readingSync.js';
 import { ApiClientError } from './apiClient.js';
 import { getCurrentUser } from './api/auth.js';
 import { followSignIn } from './deviceData.js';
 import type { CurrentUser } from './api/types.js';
 import i18next from 'i18next';
 import { DEFAULT_LOCALE, supportedLocales } from '../i18n/index.js'; import { flushOutbox } from './offline/checklistOffline.js'; import { dropOutboxCopies, setOutboxOwner } from './offline/outbox.js';
+import { SIGNED_OUT_EVENT } from './signedOut.js';
 
 type SessionStatus = 'idle' | 'loading' | 'authenticated' | 'error';
 
@@ -96,6 +97,7 @@ export function SessionProvider({ authenticated, children }: { authenticated: bo
     setCurrentUser(null);
     setError(null);
     setStatus('idle');
+    window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
   }, []);
 
   useEffect(() => {

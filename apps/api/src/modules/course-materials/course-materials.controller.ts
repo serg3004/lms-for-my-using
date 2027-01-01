@@ -23,7 +23,7 @@ import { OrganizationScope } from '../auth/public.js';
 import { OrganizationScopeGuard } from '../auth/public.js';
 import { Roles, rolePolicies } from '../auth/public.js';
 import { RolesGuard } from '../auth/public.js';
-import { CourseAccessGuard, CourseAccessPolicy, CourseScope } from '../course-access/public.js';
+import { ContentAccessGuard, ContentRead, CourseAccessGuard, CourseAccessPolicy, CourseScope, isContentReader } from '../course-access/public.js';
 import {
   connectMaterialSchema,
   createCourseMaterialSchema,
@@ -43,7 +43,7 @@ import { completeMultipartUploadSchema, initiateMultipartUploadSchema } from './
 import { Undoable, type KeepsFiles } from '../undo/public.js';
 
 @Controller()
-@UseGuards(AuthGuard, RolesGuard, CourseAccessGuard, StandaloneMaterialGuard)
+@UseGuards(AuthGuard, RolesGuard, ContentAccessGuard, CourseAccessGuard, StandaloneMaterialGuard)
 export class CourseMaterialsController {
   constructor(
     private readonly courseMaterialsService: CourseMaterialsService,
@@ -126,13 +126,16 @@ export class CourseMaterialsController {
   @Get('courses/:courseId/materials')
   @Roles(...rolePolicies.courseMaterialsRead)
   @CourseScope('param', 'courseId')
+  @ContentRead('course', 'courseId')
   listCourseMaterials(@Param('courseId') courseId: string, @Req() request: AuthenticatedRequest) {
-    return this.courseMaterialsService.listCourseMaterials(courseId, request.currentUser!.organizationId);
+    const user = request.currentUser!;
+    return this.courseMaterialsService.listCourseMaterials(courseId, user.organizationId, isContentReader(user));
   }
 
   @Get('materials/:id')
   @Roles(...rolePolicies.courseMaterialsRead)
   @CourseScope('param', 'id', 'material')
+  @ContentRead('material', 'id')
   getCourseMaterial(@Param('id') materialId: string, @Req() request: AuthenticatedRequest) {
     return this.courseMaterialsService.getCourseMaterial(materialId, request.currentUser!.organizationId);
   }
@@ -140,6 +143,7 @@ export class CourseMaterialsController {
   @Get('materials/:id/download')
   @Roles(...rolePolicies.courseMaterialsRead)
   @CourseScope('param', 'id', 'material')
+  @ContentRead('material', 'id')
   async getMaterialDownload(@Param('id') materialId: string, @Req() request: AuthenticatedRequest) {
     const material = await this.courseMaterialsService.getMaterialStorageReference(
       materialId,

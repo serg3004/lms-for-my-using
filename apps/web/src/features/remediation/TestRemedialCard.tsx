@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { CheckField } from '../../app/assessment-builder/AssessmentPolicyFields.js';
+import { CheckField } from '../assessment-policy/AssessmentPolicyFields.js';
 import { FormField } from '../../shared/adminPage.js';
 import { LessonSearch, LessonSelect } from './LessonFields.js';
 import { emptyTestRemedial, lessonDays, type TestRemedial } from './remedial.js';

@@ -25,7 +25,8 @@ import { LibraryItemCard } from '../shared/libraryCards/LibraryItemCard.js';
 import { ObjectCoverDialog } from '../shared/libraryCards/ObjectCoverDialog.js';
 import { useObjectCovers } from '../shared/libraryCards/useObjectCovers.js';
 import { PageTabs, useListView, ViewSwitch } from '../shared/libraryChrome.js';
-import { Badge, Button, ConfirmDialog, MoreMenu, Pagination, Tabs, type Column } from '../shared/ui.js';
+import { Badge, Button, MoreMenu, Pagination, Tabs, type Column } from '../shared/ui.js';
+import { ConfirmDialog } from '../shared/ConfirmDialog.js';
 import { useFirstPageOnChange, useSettledSearch, useUrlPage, useUrlState } from '../shared/urlState.js';
 
 const PAGE_SIZE = 50;

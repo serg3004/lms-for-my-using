@@ -8,7 +8,8 @@ import { AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/a
 import { deleteWorkplace, listWorkplaces, workplaceLink, type Workplace } from '../shared/api/workplaces.js';
 import { LineIcon } from '../shared/lineIcons.js';
 import { useRights } from '../shared/rights.js';
-import { Button, ConfirmDialog } from '../shared/ui.js';
+import { Button } from '../shared/ui.js';
+import { ConfirmDialog } from '../shared/ConfirmDialog.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 
 type Modal = { kind: 'edit'; workplace: Workplace | null } | { kind: 'scan'; workplace: Workplace } | { kind: 'print' } | null;

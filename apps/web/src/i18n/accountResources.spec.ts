@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { accountResources } from './accountResources.js';
+import { section } from './textSections.js';
+
+const accountResources = section('account');
 
 describe('switch-account texts', () => {
   it('has the same keys in every language', () => {

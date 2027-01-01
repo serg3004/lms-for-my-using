@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 
-import { CourseCover } from '../../features/course-cover/CourseCover.js';
+import { CourseCover } from '../../shared/CourseCover.js';
 import { formatShortDate } from '../../shared/formatDate.js';
 import { LineIcon } from '../../shared/lineIcons.js';
 import { plainText } from '../../shared/RichText.js';

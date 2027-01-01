@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { CertificateSummary, listCertificates } from '../shared/apiClient.js';
+import { CertificateSummary } from '../shared/apiClient.js';
+import { listCertificates } from '../shared/api/certificates.js';
 import { DownloadAllCertificates } from './CertificateDownloads.js';
 import { PortalCertificateWindow } from './PortalCertificateWindow.js';
 import { getReadableTitle } from '../shared/displayLabels.js';

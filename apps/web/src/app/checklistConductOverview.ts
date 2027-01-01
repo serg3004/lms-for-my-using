@@ -5,8 +5,8 @@ import type {
   ChecklistItemSummary,
   ChecklistScoringMode,
 } from '../shared/api/types.js';
-import { checklistResultToAnswer, isChecklistAnswerComplete, isChecklistNoteMissing } from './checklistCompletion.js';
-import { hasChecklistPhotoEvidence } from './checklistPhotoEvidence.js';
+import { checklistResultToAnswer, isChecklistAnswerComplete, isChecklistNoteMissing } from '../features/checklist-conduct/checklistCompletion.js';
+import { hasChecklistPhotoEvidence } from '../features/checklist-conduct/checklistPhotoEvidence.js';
 
 /** Navigation state only: does not change required-item validation or scoring. */
 export function conductAnswerState(item: ChecklistItemSummary, result: ChecklistItemResultSummary | undefined, scoringMode: ChecklistScoringMode): ChecklistItemResultAnswerState {

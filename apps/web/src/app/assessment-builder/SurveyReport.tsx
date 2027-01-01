@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { apiDownloadRequest, apiRequest, getAssessmentPath } from '../../shared/apiClient.js';
+import { apiDownloadRequest, apiRequest } from '../../shared/apiClient.js';
+import { getAssessmentPath } from '../../shared/api/assessments.js';
 import { Card, PageState } from '../../shared/ui.js';
 import { useAsyncData } from '../../shared/useAsyncData.js';
-import { Bar } from '../SheetAnalyticsDashboard.js';
+import { Bar } from '../../features/sheet-analytics/SheetAnalyticsDashboard.js';
 
 export type SurveyReportData = {
   assessment: { id: string; title: string };

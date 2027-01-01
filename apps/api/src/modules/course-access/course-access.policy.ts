@@ -29,8 +29,13 @@ export class CourseAccessPolicy {
 
   /** Courses narrowed to chosen people that this person is not one of (none for an administrator). */
   async hiddenCourseIds(user: CourseScopedUser) {
+    return this.hiddenObjectIds(user, 'course');
+  }
+
+  /** The same for any kind of object that can be narrowed, so a list can leave them out before it counts. */
+  async hiddenObjectIds(user: CourseScopedUser, type: Parameters<ObjectAccessService['hiddenIds']>[1]) {
     const actor = { id: user.id, organizationId: user.organizationId, roles: user.roles };
-    return [...((await this.objectAccess?.hiddenIds(actor, 'course')) ?? [])];
+    return [...((await this.objectAccess?.hiddenIds(actor, type)) ?? [])];
   }
 
   /** The lessons a member of the staff may see in the list of tasks: an instructor those of their own courses, nobody those of a course narrowed away from them. */

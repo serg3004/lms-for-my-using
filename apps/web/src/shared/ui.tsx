@@ -708,7 +708,6 @@ export function Dialog({ open, onClose, labelledBy, describedBy, className, init
   </dialog>;
 }
 
-export { ConfirmDialog } from './ConfirmDialog.js';
 
 // ── WizardDialog (multi-step modal shell, PR 295) ──────────────────────────────
 //

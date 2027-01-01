@@ -50,15 +50,23 @@ function apiTag(path: string, tags: unknown): string {
   return path.replace(/^\/api\/v1\/?/, '').split('/')[0] || 'root';
 }
 
+async function writeOutputs(directory: string, files: Record<string, string>, contract: string): Promise<void> {
+  for (const [name, content] of Object.entries(files)) {
+    await writeFile(resolve(directory, name), content, 'utf8');
+  }
+  await writeFile(resolve(process.cwd(), 'apps/api/openapi/contract.json'), contract, 'utf8');
+}
+
 async function generate(): Promise<void> {
   process.env['NODE_ENV'] ??= 'test';
   process.env['JWT_SECRET'] ??= 'docs-generation-jwt-secret-at-least-32-chars';
   process.env['DATABASE_URL'] ??= 'postgresql://docs:docs@127.0.0.1:5432/docs_generation';
   process.env['BACKGROUND_JOBS_RUN_WORKER'] = 'false';
 
-  const [{ AppModule }, { createOpenApiDocument }] = await Promise.all([
+  const [{ AppModule }, { createOpenApiDocument }, { serializeContract }] = await Promise.all([
     import('../app.module.js'),
     import('../openapi/swagger.js'),
+    import('../openapi/contract.js'),
   ]);
 
   const prismaRole = Prisma.dmmf.datamodel.enums.find((item) => item.name === 'UserRole');
@@ -110,7 +118,7 @@ async function generate(): Promise<void> {
 
   const apiIndex = `${GENERATED_NOTICE}# Generated API index
 
-Runtime authority: \`${API_PREFIX}/api-json\`. This committed file is only a compact method/path/tag/auth index; it is not a second OpenAPI/DTO contract.
+Runtime authority: \`${API_PREFIX}/api-json\`. This committed file is only a compact method/path/tag/auth index; the committed copy of the whole contract is \`apps/api/openapi/contract.json\`.
 
 ${markdownTable(
     ['Method', 'Path', 'Tag', 'Auth'],
@@ -208,9 +216,7 @@ ${markdownTable(
     'ENTITIES.md': entitiesIndex,
   };
 
-  for (const [name, content] of Object.entries(files)) {
-    await writeFile(resolve(outputDirectory, name), content, 'utf8');
-  }
+  await writeOutputs(outputDirectory, files, serializeContract(document));
 }
 
 await generate();

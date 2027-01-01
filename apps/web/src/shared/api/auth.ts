@@ -1,4 +1,4 @@
-import { clearOfflineReading } from '../../features/longread-offline/store.js';
+import { clearOfflineReading } from '../offline/readingStore.js';
 import type { ActivationQr } from './types.js';
 import { apiRequest } from '../apiClient.js';
 import type { TwoFactorChallenge } from './security.js';

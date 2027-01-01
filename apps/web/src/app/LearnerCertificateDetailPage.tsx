@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { formatDate } from '../shared/formatDate.js';
 
-import { getCertificate } from '../shared/apiClient.js';
+import { getCertificate } from '../shared/api/certificates.js';
 import { CertificatePdfLink } from './CertificateDownloads.js';
 import { useSession } from '../shared/session.js';
 import { getReadableTitle } from '../shared/displayLabels.js';

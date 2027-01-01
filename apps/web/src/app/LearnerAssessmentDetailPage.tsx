@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { RichText, plainText } from '../shared/RichText.js';
 
 import { getMyAssessmentAttempts } from '../shared/api/assessments.js';
-import { AssessmentSummary, getAssessment, getCourse } from '../shared/apiClient.js';
+import { AssessmentSummary } from '../shared/apiClient.js';
+import { getAssessment } from '../shared/api/assessments.js';
+import { getCourse } from '../shared/api/courses.js';
 import type { AssessmentAttemptSummary } from '../shared/api/types.js';
 import { formatNullableDate } from '../shared/formatDate.js';
 import { getCourseHref } from '../shared/learnerRoutes.js';

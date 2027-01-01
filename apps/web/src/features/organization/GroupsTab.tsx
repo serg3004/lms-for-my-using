@@ -2,11 +2,11 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 
-import { GroupFormDialog, useGroupForm } from '../../app/admin-groups/GroupFormDialog.js';
-import { GroupMembersDialog } from '../../app/admin-groups/GroupMembersDialog.js';
-import { EMPTY_RULE_FORM, ruleFormFromGroup, ruleFromForm } from '../../app/admin-groups/GroupRuleFields.js';
-import { buildCreateGroupPayload, buildUpdateGroupPayload, initialCreateFormState, initialEditFormState, resolveGroupSaveErrorMessage, validateGroupName } from '../../app/admin-groups/model.js';
-import type { Group } from '../../app/admin-groups/types.js';
+import { GroupFormDialog, useGroupForm } from '../admin-groups/GroupFormDialog.js';
+import { GroupMembersDialog } from '../admin-groups/GroupMembersDialog.js';
+import { EMPTY_RULE_FORM, ruleFormFromGroup, ruleFromForm } from '../admin-groups/GroupRuleFields.js';
+import { buildCreateGroupPayload, buildUpdateGroupPayload, initialCreateFormState, initialEditFormState, resolveGroupSaveErrorMessage, validateGroupName } from '../admin-groups/model.js';
+import type { Group } from '../admin-groups/types.js';
 import { ApiClientError, apiRequest } from '../../shared/apiClient.js';
 import { syncDynamicGroup } from '../../shared/api/org-structure-admin.js';
 import { listPositions } from '../../shared/api/positions.js';

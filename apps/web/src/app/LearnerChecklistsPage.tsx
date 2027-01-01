@@ -4,7 +4,7 @@ import { AppearanceBlock, itemCardStyle } from '../shared/AppearanceBlock.js';
 import { checklistLabel, checklistNumbers } from '@lms/shared/checklist-numbering';
 import { RichDescription } from '../shared/RichDescription.js';
 import { CriterionOptions, yesNoOptions } from '../shared/CriterionOptions.js';
-import { measureOf } from './checklistNumber.js';
+import { measureOf } from '../features/checklist-conduct/checklistNumber.js';
 import { ChecklistTasksPanel } from '../features/checklist-tasks/ChecklistTasksPanel.js';
 import { ObserverSessionsBlock } from './ObserverSessionsBlock.js';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
@@ -16,16 +16,16 @@ import { CHECKLIST_PHOTO_ACCEPT, checklistPhotoErrorMessage, checklistPhotoHint,
 import { listChecklistsTransferredFromMe, listFreeChecklists, startFreeChecklist } from '../shared/api/checklists.js';
 import { signedInTakingApi } from './signedInTakingApi.js'; import { readMyInstances } from '../shared/offline/checklistOffline.js'; import { criterionAnchor, FillProgress } from '../features/checklist-fill/FillProgress.js'; import { FillHeading, FillSection } from '../features/checklist-fill/FillHeading.js'; import { fillState } from '../features/checklist-fill/fillState.js';
 import type { ChecklistVoiceNote } from '../shared/api/checklists.js';
-import { ChecklistVoiceNotes } from './ChecklistVoiceNotes.js';
-import { useVoiceSettings, type ChecklistVoiceApi } from './checklistVoice.js';
+import { ChecklistVoiceNotes } from '../features/checklist-conduct/ChecklistVoiceNotes.js';
+import { useVoiceSettings, type ChecklistVoiceApi } from '../features/checklist-conduct/checklistVoice.js';
 import type { ChecklistInstanceSummary, ChecklistItemResultSummary, ChecklistItemSummary, ChecklistTransferredAway, FreeChecklistSummary } from '../shared/api/types.js';
 import { ChecklistCover } from '../shared/ChecklistCover.js';
 import { ChecklistPhotoStrip } from '../shared/ChecklistPhotoStrip.js';
 import { ChecklistAccessBadge } from '../shared/checklistAccess.js';
 import { PinnedChecklistTiles } from './PinnedChecklistTiles.js';
 import { Button, PageState } from '../shared/ui.js';
-import { ChecklistItemDescription, ChecklistNoteField } from './ChecklistItemNote.js';
-import { isNoteOffered, isNoteRequired, pendingAnswer } from './checklistItemNote.js';
+import { ChecklistItemDescription, ChecklistNoteField } from '../features/checklist-conduct/ChecklistItemNote.js';
+import { isNoteOffered, isNoteRequired, pendingAnswer } from '../features/checklist-conduct/checklistItemNote.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { ChecklistPhotoProof } from './ChecklistPhotoProof.js';
 import { ChecklistFinishBlock } from './ChecklistFinishBar.js';
@@ -39,7 +39,7 @@ import {
   getRequiredChecklistProgress,
   isChecklistAnswerComplete,
   isChecklistRequirementSatisfied,
-} from './checklistCompletion.js';
+} from '../features/checklist-conduct/checklistCompletion.js';
 import { ChecklistDeadlineMeta } from './ChecklistDeadlineMeta.js';
 import { LearnerChecklistFilters, learnerRowTab, matchesSearch, tabFromHash } from './LearnerChecklistFilters.js';
 import type { LearnerListTab } from './LearnerChecklistFilters.js';

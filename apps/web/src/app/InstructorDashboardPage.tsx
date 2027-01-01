@@ -1,7 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import { getCurrentUser, listCourses, listProgress, type CourseSummary, type CurrentUser } from '../shared/apiClient.js';
+import { type CourseSummary, type CurrentUser } from '../shared/apiClient.js';
+import { getCurrentUser } from '../shared/api/auth.js';
+import { listCourses } from '../shared/api/courses.js';
+import { listProgress } from '../shared/api/progress.js';
 import type { ProgressSummary } from '../shared/api/types.js';
 import { InstructorPageLayout } from '../shared/instructorLayout.js';
 import { useAsyncData } from '../shared/useAsyncData.js';

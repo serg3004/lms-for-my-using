@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
-import { HelperButtons } from '../../features/helper/HelperButtons.js';
+import { HelperButtons } from '../helper/HelperButtons.js';
 import { AccountDialog } from '../accountDialog.js';
 import { AccountSwitcher } from '../accountSwitcher.js';
 import { AuthorshipNote } from '../AuthorshipNote.js';

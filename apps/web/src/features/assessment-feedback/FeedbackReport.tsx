@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FeedbackAnswers } from '@lms/shared/feedback-form';
 
-import { Bar } from '../../app/SheetAnalyticsDashboard.js';
-import { apiRequest, getAssessmentPath } from '../../shared/apiClient.js';
+import { Bar } from '../sheet-analytics/SheetAnalyticsDashboard.js';
+import { apiRequest } from '../../shared/apiClient.js';
+import { getAssessmentPath } from '../../shared/api/assessments.js';
 import { Card, PageState } from '../../shared/ui.js';
 import { useAsyncData } from '../../shared/useAsyncData.js';
 

@@ -5,7 +5,7 @@ import { useOptionalSession } from './session.js';
 import { getSecurityPolicy } from './api/security.js';
 import { listOwnSessions, logoutEverywhere, revokeOwnSession, type DeviceSession } from './api/auth.js';
 import { DeviceSessionList } from './DeviceSessionList.js';
-import { clearOfflineReading } from '../features/longread-offline/store.js';
+import { clearOfflineReading } from './offline/readingStore.js';
 import { forgetPerson } from './deviceData.js';
 
 /** PR 494: "my devices" in the profile: where the person is signed in, end another session, or sign out everywhere. */

@@ -39,28 +39,27 @@ describe('ChecklistSessionWizard', () => {
     expect(html).toContain('aria-current="step"');
   });
 
-  // PR 303: useState call order -- 1 step, 2 learnerSearch, 3 useDebounced(learnerSearch)'s own
-  // state, 4 learnerResults, 5 selectedLearners, 6 observerSearch, 7 useDebounced(observerSearch)'s
-  // own state, 8 observerResults, 9 selectedObserver, 10 checklists, 11 selectedChecklistId,
-  // 12 scheduleMode. Everything after 12 (scheduledAt, locationPolicy, submitting, ...) is left at
-  // its default, which is fine -- these two tests only care about step 2's schedule-mode branch.
+  // PR 303: useState call order -- 1 step; 2-7 learners (search, its debounced copy, results, selected,
+  // lookup, attempt); 8-11 observer (search, debounced, results, selected); 12-15 checklists (list,
+  // chosen id, loaded, failed); 16-21 schedule (mode, time, location, grouping, duration, drafts).
+  // What is not set keeps its default.
   it('shows the timezone line when scheduling for later', () => {
-    useStateAtCalls({ 1: 2, 12: 'later' });
+    useStateAtCalls({ 1: 2, 16: 'later' });
     const html = renderToStaticMarkup(<Wrapper />);
     expect(html).toContain('Часовой пояс:');
   });
 
   it('hides the timezone line for "start now" -- nothing for it to disambiguate', () => {
-    useStateAtCalls({ 1: 2, 12: 'now' });
+    useStateAtCalls({ 1: 2, 16: 'now' });
     const html = renderToStaticMarkup(<Wrapper />);
     expect(html).not.toContain('Часовой пояс:');
   });
 
   // PR 318: the picklist row's control used to render centred (global.css's `input { width: 100% }`
   // stretched the radio/checkbox itself), pushing the participant's name to the row's right edge
-  // and wrapping it. Call 8 is `observerResults` per the useState-order comment above.
+  // and wrapping it. Call 10 is the observer results per the useState-order comment above.
   it('renders each observer picklist row as name and email, not a single wrapped string', () => {
-    useStateAtCalls({ 8: [{ id: 'observer-1', firstName: 'Olga', lastName: 'Observer', email: 'olga@example.invalid', position: null }] });
+    useStateAtCalls({ 10: [{ id: 'observer-1', firstName: 'Olga', lastName: 'Observer', email: 'olga@example.invalid', position: null }] });
     const html = renderToStaticMarkup(<Wrapper />);
     expect(html).toContain('ds-wizard-dialog__picklist-name');
     expect(html).toContain('ds-wizard-dialog__picklist-email');
@@ -68,13 +67,12 @@ describe('ChecklistSessionWizard', () => {
     expect(html).toContain('olga@example.invalid');
   });
 
-  // PR 326: 5 selectedLearners (Map), 9 selectedObserver, 18 checklistsLoaded (declared after
-  // submitResult, so it doesn't shift the indices above).
+  // PR 326: 4 learner results, 5 selected learners (Map), 11 selected observer, 14 checklists loaded.
   const olga = { id: 'observer-1', firstName: 'Olga', lastName: 'Observer', email: 'olga@example.invalid', position: null };
   const leo = { id: 'learner-1', firstName: 'Leo', lastName: 'Learner', email: 'leo@example.invalid', position: null };
 
   it('shows the chosen observer as a card with a change button instead of the radio list (PR 326)', () => {
-    useStateAtCalls({ 8: [olga], 9: olga });
+    useStateAtCalls({ 10: [olga], 11: olga });
     const html = renderToStaticMarkup(<Wrapper />);
     expect(html).toContain('Olga Observer');
     expect(html).toContain('Сменить наблюдателя');
@@ -92,7 +90,7 @@ describe('ChecklistSessionWizard', () => {
   });
 
   it('never offers the chosen observer as an employee of the same session (PR 326)', () => {
-    useStateAtCalls({ 4: [olga, leo], 9: olga });
+    useStateAtCalls({ 4: [olga, leo], 11: olga });
     const html = renderToStaticMarkup(<Wrapper />);
     expect(html).toContain('Leo Learner');
     expect(html.match(/type="checkbox"/g)).toHaveLength(1);
@@ -114,7 +112,7 @@ describe('ChecklistSessionWizard', () => {
   });
 
   it('explains when there are no published checklists instead of an empty list (PR 326)', () => {
-    useStateAtCalls({ 1: 1, 18: true });
+    useStateAtCalls({ 1: 1, 14: true });
     const html = renderToStaticMarkup(<Wrapper />);
     expect(html).toContain('Опубликованных чек-листов пока нет');
   });

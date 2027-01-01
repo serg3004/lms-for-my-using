@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { formatDate } from '../shared/formatDate.js';
 import { getCourseLessonsHref } from '../shared/learnerRoutes.js';
 import { Bar, ButtonLink, CARD, PortalIcon } from '../shared/portalUi.js';
-import { averageProgress, pickContinueCourse, type PortalCourse } from './portalCourses.js';
+import { averageProgress, pickContinueCourse, type PortalCourse } from '../shared/portalCourses.js';
 import { PortalRing } from './PortalRing.js';
 
 const faint = 'color-mix(in srgb, var(--color-text-muted) 60%, var(--color-text))';

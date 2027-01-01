@@ -5,7 +5,7 @@ import { OpenCourses } from '../features/self-enrollment/OpenCourses.js';
 import { CourseCard, GRID } from '../shared/portalUi.js';
 import { renderLoadGate } from '../shared/listPage.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
-import { loadPortalShelf, type PortalCourseStatus } from './portalCourses.js';
+import { loadPortalShelf, type PortalCourseStatus } from '../shared/portalCourses.js';
 import { useUrlState } from '../shared/urlState.js';
 
 type StatusFilter = 'all' | PortalCourseStatus;

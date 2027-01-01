@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { unpublishLongread } from '../../shared/api/longreads.js';
-import { ConfirmDialog } from '../../shared/ui.js';
+import { ConfirmDialog } from '../../shared/ConfirmDialog.js';
 
 /** «Back to draft»: readers stop seeing the longread until it is published again; the draft itself stays. */
 export function LongreadDraftButton({ target, onDone }: { target: string; onDone: () => void }) {

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { lookAiResources } from './lookAiResources.js';
+import { sections } from './textSections.js';
+
+const lookAiResources = sections('saveBar', 'look', 'aiPage', 'helper', 'askHelper');
 
 function keys(value: Record<string, unknown>, prefix = ''): string[] {
   return Object.entries(value).flatMap(([key, entry]) => (typeof entry === 'object' && entry !== null ? keys(entry as Record<string, unknown>, `${prefix}${key}.`) : [`${prefix}${key}`]));

@@ -15,7 +15,7 @@ import {
 import { Button, Card, DataTable, PageState, StatCard, StatsGrid, type Column } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { SheetAnalyticsExport } from './SheetAnalyticsExport.js';
-import { percent, ScaleLevelBars } from './SheetAnalyticsParts.js';
+import { percent, ScaleLevelBars } from '../features/sheet-analytics/SheetAnalyticsParts.js';
 
 /**
  * PR 462: one sheet cut by criteria, groups, feedback fields and notes. It sits under the overview of the

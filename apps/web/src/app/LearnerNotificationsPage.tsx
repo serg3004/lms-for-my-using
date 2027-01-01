@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { listNotifications, markAllNotificationsAsRead, markNotificationAsRead } from '../shared/apiClient.js';
+import { listNotifications, markAllNotificationsAsRead, markNotificationAsRead } from '../shared/api/notifications.js';
 import type { NotificationSummary } from '../shared/apiClient.js';
 import { AdminPageHeader } from '../shared/adminPage.js';
 import { CARD, PortalIcon } from '../shared/portalUi.js';

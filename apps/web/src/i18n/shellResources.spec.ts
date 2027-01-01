@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { shellResources } from './shellResources.js';
+import { section } from './textSections.js';
+
+const shellResources = section('shell');
 
 function keys(value: Record<string, unknown>, prefix = ''): string[] {
   return Object.entries(value).flatMap(([key, entry]) => (typeof entry === 'object' && entry !== null ? keys(entry as Record<string, unknown>, `${prefix}${key}.`) : [`${prefix}${key}`]));

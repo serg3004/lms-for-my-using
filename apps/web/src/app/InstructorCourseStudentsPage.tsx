@@ -3,14 +3,10 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 
-import {
-  getCourse,
-  getCurrentUser,
-  listProgress,
-  type CourseSummary,
-  type CurrentUser,
-  type ProgressSummary,
-} from '../shared/apiClient.js';
+import { type CourseSummary, type CurrentUser, type ProgressSummary } from '../shared/apiClient.js';
+import { getCourse } from '../shared/api/courses.js';
+import { getCurrentUser } from '../shared/api/auth.js';
+import { listProgress } from '../shared/api/progress.js';
 import { InstructorPageLayout } from '../shared/instructorLayout.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { useKeptText, useUrlState } from '../shared/urlState.js';

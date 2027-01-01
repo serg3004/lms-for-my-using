@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState, type ComponentType, type ReactNode } 
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { ApiClientError, getCurrentUser } from '../shared/apiClient.js';
+import { ApiClientError } from '../shared/apiClient.js'; import { getCurrentUser } from '../shared/api/auth.js';
 import {
   assignChecklistReviewer,
   getChecklistAnalytics,
@@ -31,10 +31,10 @@ import { useAsyncData } from '../shared/useAsyncData.js';
 import { DictationButton } from '../shared/DictationButton.js';
 import { appendDictation } from '../shared/dictation.js';
 import { ChecklistDeadlineMeta } from './ChecklistDeadlineMeta.js';
-import { ChecklistVoiceNotes } from './ChecklistVoiceNotes.js';
-import { useVoiceSettings, type ChecklistVoiceApi } from './checklistVoice.js';
+import { ChecklistVoiceNotes } from '../features/checklist-conduct/ChecklistVoiceNotes.js';
+import { useVoiceSettings, type ChecklistVoiceApi } from '../features/checklist-conduct/checklistVoice.js';
 import { ChecklistReviewPhotoEvidence } from './ChecklistReviewPhotoEvidence.js';
-import { hasChecklistPhotoEvidence } from './checklistPhotoEvidence.js';
+import { hasChecklistPhotoEvidence } from '../features/checklist-conduct/checklistPhotoEvidence.js';
 type ChecklistReviewsLayout = ComponentType<{ children: ReactNode; firstName?: string; lastName?: string }>;
 type QueueTab = 'mine' | 'unassigned' | 'all';
 
