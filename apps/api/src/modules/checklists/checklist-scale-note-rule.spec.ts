@@ -41,7 +41,7 @@ function setup(options: { scale?: Record<string, unknown> | null; item?: Record<
     },
   };
   const service = new ChecklistsService(prisma as unknown as PrismaService);
-  jest.spyOn(service as unknown as { getChecklist: () => Promise<unknown> }, 'getChecklist').mockResolvedValue({ id: checklistId });
+  jest.spyOn((service as unknown as { library: { getChecklist: () => Promise<unknown> } }).library, 'getChecklist').mockResolvedValue({ id: checklistId });
   return { prisma, service };
 }
 

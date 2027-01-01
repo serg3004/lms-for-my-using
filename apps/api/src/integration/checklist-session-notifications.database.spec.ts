@@ -5,7 +5,6 @@ import { Reflector } from '@nestjs/core';
 import { PrismaService } from '../database/prisma.service.js';
 import { RolesGuard } from '../modules/auth/roles.guard.js';
 import type { AuthenticatedRequest, CurrentUser } from '../modules/auth/public.js';
-import { ChecklistsController } from '../modules/checklists/checklists.controller.js';
 import { ChecklistReviewAccessService } from '../modules/checklists/checklist-review-access.service.js';
 import { ChecklistSessionService } from '../modules/checklists/checklist-session.service.js';
 import { notifySessionChange, CHECKLIST_SESSION_CHANGE_NOTIFY_JOB } from '../modules/checklists/checklist-session-notifications.js';
@@ -13,12 +12,13 @@ import { ChecklistsService } from '../modules/checklists/checklists.service.js';
 import { OrganizationAccessScopeService } from '../modules/organization-access-scope/public.js';
 import type { UploadService } from '../modules/upload/public.js';
 import { assertSafeTestDatabase } from './database-test-safety.js';
+import { checklistHttp, checklistControllerOf, type ChecklistHttp } from '../testing/checklist-http.js';
 
 describe('session change notifications (PR 345) — database', () => {
   let prisma: PrismaService;
   let sessions: ChecklistSessionService;
   let access: ChecklistReviewAccessService;
-  let controller: ChecklistsController;
+  let controller: ChecklistHttp;
   let checklists: ChecklistsService;
   let organizationId: string;
   let foreignOrganizationId: string;
@@ -34,9 +34,9 @@ describe('session change notifications (PR 345) — database', () => {
     await prisma.membership.createMany({ data: roles.map((role) => ({ organizationId: org, userId: row.id, role })) });
     return { ...row, roles };
   }
-  async function request(actor: CurrentUser, handler: keyof ChecklistsController) {
+  async function request(actor: CurrentUser, handler: keyof ChecklistHttp) {
     const req = { currentUser: actor } as AuthenticatedRequest;
-    await new RolesGuard(prisma, new Reflector()).canActivate({ getHandler: () => controller[handler], getClass: () => ChecklistsController, switchToHttp: () => ({ getRequest: () => req }) } as unknown as ExecutionContext);
+    await new RolesGuard(prisma, new Reflector()).canActivate({ getHandler: () => controller[handler], getClass: () => checklistControllerOf(handler), switchToHttp: () => ({ getRequest: () => req }) } as unknown as ExecutionContext);
     return req;
   }
   async function assignment(userId = learner.id) {
@@ -53,7 +53,7 @@ describe('session change notifications (PR 345) — database', () => {
     checklists = new ChecklistsService(prisma, {} as UploadService);
     access = new ChecklistReviewAccessService(prisma, new OrganizationAccessScopeService(prisma));
     sessions = new ChecklistSessionService(prisma, checklists);
-    controller = new ChecklistsController(checklists, {} as UploadService, access, undefined!, sessions, undefined!);
+    controller = checklistHttp(checklists, {} as UploadService, access, undefined!, sessions, undefined!);
   });
   afterAll(async () => { await prisma.$disconnect(); });
   beforeEach(async () => {

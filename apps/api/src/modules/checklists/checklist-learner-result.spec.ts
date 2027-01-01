@@ -1,7 +1,7 @@
 import { jest } from '@jest/globals';
 import { presentLearnerInstance, presentLearnerReport, withoutLearnerPoints } from './checklist-learner-result.js';
-import { ChecklistsController } from './checklists.controller.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
+import { checklistHttp } from '../../testing/checklist-http.js';
 
 const instance = (showPointsToLearner = false, status = 'completed') => ({
   id: 'instance', userId: 'learner', status, totalScore: 71, maxScore: 79, percentage: 90, passed: true, scored: true,
@@ -45,7 +45,7 @@ function controller(observer = false) {
   const source = instance();
   const service = { getInstance: jest.fn(async () => source), listMyInstances: jest.fn(async () => [source]), finishInstance: jest.fn(async () => source), submitItemResult: jest.fn(async () => source), skipItem: jest.fn(async () => source), clearItemAnswer: jest.fn(async () => source) };
   const access = { isAssignedObserver: jest.fn(async () => observer), assertReviewerCanAccess: jest.fn(async () => undefined) };
-  return { source, target: new ChecklistsController(service as never, {} as never, access as never, {} as never, {} as never, {} as never, {} as never) };
+  return { source, target: checklistHttp(service as never, {} as never, access as never, {} as never, {} as never, {} as never, {} as never) };
 }
 const request = (roles: string[], id = 'learner') => ({ currentUser: { id, roles, organizationId: 'org' } }) as AuthenticatedRequest;
 
@@ -76,7 +76,7 @@ it('applies the learner projection to report and history endpoints, not just ord
     listEvents: jest.fn(async () => events), listScoreRevisions: jest.fn(async () => revisions),
     getReport: jest.fn(async () => ({ pointsVisible: false, summary: { percentage: 90, totalScore: 71, maxScore: 79 } })),
   };
-  const target = new ChecklistsController({ feedbackVisibilityOverrides: async () => new Map() } as never, {} as never,
+  const target = checklistHttp({ feedbackVisibilityOverrides: async () => new Map() } as never, {} as never,
     { sessionScope: async () => ({}) } as never, { getSettings: async () => ({ feedbackVisibility: 'live' }) } as never,
     sessions as never, {} as never, {} as never);
   const req = request(['learner']);

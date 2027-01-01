@@ -2,14 +2,14 @@ import { BadRequestException } from '@nestjs/common';
 import { jest } from '@jest/globals';
 
 import type { AuthenticatedRequest } from '../auth/public.js';
-import { ChecklistsController } from './checklists.controller.js';
 import type { ChecklistsService } from './checklists.service.js';
 import type { UploadService } from '../upload/public.js';
+import { checklistHttp } from '../../testing/checklist-http.js';
 
 const request = { currentUser: { id: 'u1', organizationId: 'org', roles: ['admin'] } } as unknown as AuthenticatedRequest;
 
 function makeController(checklistsService: Partial<ChecklistsService>, uploadService: Partial<UploadService>) {
-  return new ChecklistsController({ assertCanEdit: async () => undefined, ...checklistsService } as ChecklistsService, uploadService as UploadService, {} as never, {} as never, {} as never, {} as never);
+  return checklistHttp({ assertCanEdit: async () => undefined, ...checklistsService } as ChecklistsService, uploadService as UploadService, {} as never, {} as never, {} as never, {} as never);
 }
 
 function image(overrides: Partial<Express.Multer.File> = {}): Express.Multer.File {

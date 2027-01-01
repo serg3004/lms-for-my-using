@@ -11,7 +11,8 @@ import { accessibleAnalyticsSheetIds } from './checklist-sheet-analytics.js';
  */
 
 const root = resolve(process.cwd(), '../..');
-const controller = readFileSync(join(root, 'apps/api/src/modules/checklists/checklists.controller.ts'), 'utf8');
+const controller = readFileSync(join(root, 'apps/api/src/modules/checklists/checklist-analytics.controller.ts'), 'utf8');
+const moduleSource = readFileSync(join(root, 'apps/api/src/modules/checklists/checklists.module.ts'), 'utf8');
 
 describe('analytics tab: roles and routes (PR 463)', () => {
   it('opens the tab to administrator, manager, instructor and mentor only', () => {
@@ -32,6 +33,9 @@ describe('analytics tab: roles and routes (PR 463)', () => {
   });
   it('declares the export before the routes with an :id so "analytics" is never read as an id', () => {
     expect(controller.indexOf("@Get('checklists/analytics/export')")).toBeLessThan(controller.indexOf("@Get('checklists/:id/analytics/items')"));
+    // GET checklists/:id lives in another controller, so the analytics one has to be registered first.
+    const registered = /controllers: \[([^\]]+)\]/.exec(moduleSource)![1]!.split(',').map((name) => name.trim());
+    expect(registered.indexOf('ChecklistAnalyticsController')).toBeLessThan(registered.indexOf('ChecklistsController'));
   });
 });
 

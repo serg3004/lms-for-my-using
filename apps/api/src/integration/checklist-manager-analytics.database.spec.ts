@@ -5,7 +5,6 @@ import { ForbiddenException, type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { RolesGuard } from '../modules/auth/roles.guard.js';
 import type { AuthenticatedRequest } from '../modules/auth/public.js';
-import { ChecklistsController } from '../modules/checklists/checklists.controller.js';
 import { ChecklistWorkplaceSettingsService } from '../modules/checklists/checklist-workplace-settings.service.js';
 
 import { PrismaService } from '../database/prisma.service.js';
@@ -15,6 +14,7 @@ import { OrganizationAccessScopeService } from '../modules/organization-access-s
 import type { CurrentUser } from '../modules/auth/public.js';
 import type { UploadService } from '../modules/upload/public.js';
 import { assertSafeTestDatabase } from './database-test-safety.js';
+import { checklistHttp, checklistControllerOf } from '../testing/checklist-http.js';
 
 // PR 299 acceptance criteria, verified against real Postgres: the manager checklist analytics
 // endpoint scopes employees through OrganizationAccessScopeService (not a bare Group-only filter),
@@ -253,11 +253,11 @@ describe('manager checklist analytics (PR 299) — database', () => {
     return prisma.departmentMembership.create({ data: { organizationId, userId, departmentId, isPrimary: true } });
   }
   function controller() {
-    return new ChecklistsController(checklistsService, {} as UploadService, reviewAccess, new ChecklistWorkplaceSettingsService(prisma), undefined!, undefined!);
+    return checklistHttp(checklistsService, {} as UploadService, reviewAccess, new ChecklistWorkplaceSettingsService(prisma), undefined!, undefined!);
   }
   async function request(actor: CurrentUser, handler: 'getManagerAnalytics' | 'exportManagerAnalytics') {
     const req = { currentUser: actor } as AuthenticatedRequest;
-    const context = { getHandler: () => controller()[handler], getClass: () => ChecklistsController, switchToHttp: () => ({ getRequest: () => req }) } as unknown as ExecutionContext;
+    const context = { getHandler: () => controller()[handler], getClass: () => checklistControllerOf(handler), switchToHttp: () => ({ getRequest: () => req }) } as unknown as ExecutionContext;
     await new RolesGuard(prisma, new Reflector()).canActivate(context);
     return req;
   }

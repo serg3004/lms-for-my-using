@@ -18,7 +18,7 @@ describe('client and server checklist photo limits stay equal', () => {
   });
 
   it('accepts the same image types', () => {
-    const server = read('./checklists.controller.ts').match(/ALLOWED_ITEM_PHOTO_MIME_TYPES = new Set\(\[([^\]]+)\]\)/);
+    const server = read('./checklist-http.ts').match(/ALLOWED_ITEM_PHOTO_MIME_TYPES = new Set\(\[([^\]]+)\]\)/);
     const client = read('../../../../web/src/shared/checklistPhoto.ts').match(/CHECKLIST_PHOTO_TYPES = \[([^\]]+)\] as const/);
     expect(server && client).toBeTruthy();
     expect(quoted(client![1]!)).toEqual(quoted(server![1]!));

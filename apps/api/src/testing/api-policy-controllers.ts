@@ -18,6 +18,14 @@ import { GoogleLoginController } from '../modules/auth/google-login.controller.j
 import { GoogleSettingsController } from '../modules/auth/google-settings.controller.js';
 import { CertificateCheckController } from '../modules/certificates/certificate-check.controller.js';
 import { CertificatesController } from '../modules/certificates/certificates.controller.js';
+import { ChecklistAnalyticsController } from '../modules/checklists/checklist-analytics.controller.js';
+import { ChecklistContentController } from '../modules/checklists/checklist-content.controller.js';
+import { ChecklistReferenceController } from '../modules/checklists/checklist-reference.controller.js';
+import { ChecklistInstancesController } from '../modules/checklists/checklist-instances.controller.js';
+import { ChecklistAnswersController } from '../modules/checklists/checklist-answers.controller.js';
+import { ChecklistVoiceNotesController } from '../modules/checklists/checklist-voice-notes.controller.js';
+import { ChecklistSessionsController } from '../modules/checklists/checklist-sessions.controller.js';
+import { ChecklistSessionConductController } from '../modules/checklists/checklist-session-conduct.controller.js';
 import { ChecklistFoldersController } from '../modules/checklists/checklist-folders.controller.js';
 import { ChecklistPublicController } from '../modules/checklists/checklist-public.controller.js';
 import { ChecklistSchedulesController } from '../modules/checklists/checklist-schedules.controller.js';
@@ -119,7 +127,15 @@ export const controllerEntries: ControllerEntry[] = [
   { file: 'checklists/checklist-schedules.controller.ts', Controller: ChecklistSchedulesController },
   { file: 'checklists/checklist-self.controller.ts', Controller: ChecklistSelfController },
   { file: 'checklists/checklist-tasks.controller.ts', Controller: ChecklistTasksController },
+  { file: 'checklists/checklist-analytics.controller.ts', Controller: ChecklistAnalyticsController },
   { file: 'checklists/checklists.controller.ts', Controller: ChecklistsController },
+  { file: 'checklists/checklist-content.controller.ts', Controller: ChecklistContentController },
+  { file: 'checklists/checklist-reference.controller.ts', Controller: ChecklistReferenceController },
+  { file: 'checklists/checklist-instances.controller.ts', Controller: ChecklistInstancesController },
+  { file: 'checklists/checklist-answers.controller.ts', Controller: ChecklistAnswersController },
+  { file: 'checklists/checklist-voice-notes.controller.ts', Controller: ChecklistVoiceNotesController },
+  { file: 'checklists/checklist-sessions.controller.ts', Controller: ChecklistSessionsController },
+  { file: 'checklists/checklist-session-conduct.controller.ts', Controller: ChecklistSessionConductController },
   { file: 'course-materials/course-materials.controller.ts', Controller: CourseMaterialsController },
   { file: 'course-materials/material-malware-scan.controller.ts', Controller: MaterialMalwareScanController },
   { file: 'course-materials/open-materials.controller.ts', Controller: OpenMaterialsController },

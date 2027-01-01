@@ -22,7 +22,7 @@ function harness() {
   const audit = jest.fn<() => Promise<void>>().mockResolvedValue(undefined);
   const service = new ChecklistSessionService({ checklistSession: { findMany, count } } as unknown as PrismaService,
     {} as ChecklistsService, { recordRequired: audit } as unknown as AuditLogService);
-  const report = jest.spyOn(service, 'getReport').mockResolvedValue(visibleReport());
+  const report = jest.spyOn((service as unknown as { reports: Pick<ChecklistSessionService, 'getReport'> }).reports, 'getReport').mockResolvedValue(visibleReport());
   return { service, findMany, count, audit, report, selected };
 }
 const query = { ids: [fixture.report.sessionId], format: 'xlsx' as const };

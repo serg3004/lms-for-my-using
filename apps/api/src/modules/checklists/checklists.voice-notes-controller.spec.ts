@@ -2,11 +2,11 @@ import { BadRequestException, ForbiddenException, NotFoundException } from '@nes
 import { jest } from '@jest/globals';
 
 import type { AuthenticatedRequest } from '../auth/public.js';
-import { ChecklistsController } from './checklists.controller.js';
 import type { ChecklistReviewAccessService } from './checklist-review-access.service.js';
 import type { ChecklistWorkplaceSettingsService } from './checklist-workplace-settings.service.js';
 import type { ChecklistsService } from './checklists.service.js';
 import type { UploadService } from '../upload/public.js';
+import { checklistHttp } from '../../testing/checklist-http.js';
 
 const organizationId = '11111111-1111-1111-1111-111111111111';
 const instanceId = '22222222-2222-2222-2222-222222222222';
@@ -28,7 +28,7 @@ function makeController(overrides: {
   const uploadService = overrides.uploadService ?? {};
   const workplaceSettings = {};
 
-  return new ChecklistsController(
+  return checklistHttp(
     checklistsService as ChecklistsService,
     uploadService as UploadService,
     reviewAccess as ChecklistReviewAccessService,

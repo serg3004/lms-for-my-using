@@ -106,7 +106,7 @@ describe('custom roles on checklist routes (PR 481)', () => {
   });
 
   it('carries a checklist grant into the request as the built-in role of that scope, never admin', async () => {
-    const analytics = routes.find((candidate) => candidate.id === 'ChecklistsController.getManagerAnalytics')!;
+    const analytics = routes.find((candidate) => candidate.id === 'ChecklistAnalyticsController.getManagerAnalytics')!;
     for (const [scope, expected] of [['team', 'manager'], ['organization', 'instructor']] as const) {
       const guard = guardWith(['learner'], [{ state: 'active', permissions: [{ action: 'checklist.analytics.read', scope }] }]);
       const { context, request } = contextFor(analytics, user(['learner']));
