@@ -378,7 +378,7 @@
   gap: 16px;
 }
 
-.assessment-skin .assessment-settings__group > :is(h3, .assessment-check, .admin-form__hint, [role='textbox'], .rich-text-field, details, fieldset, section, ul, p),
+.assessment-skin .assessment-settings__group > :is(h3, .assessment-check, .admin-form__hint, [role='textbox'], details, fieldset, section, ul, p),
 .assessment-skin .assessment-settings__group > :has(> .rich-text-field__label) {
   grid-column: 1 / -1;
 }

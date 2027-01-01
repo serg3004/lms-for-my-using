@@ -13,34 +13,34 @@ describe('CoursesController summaries', () => {
     { roles: ['manager'], scoped: false, expectedInstructorId: undefined },
   ] as const)(
     'uses authenticated organization and instructor scope for $roles',
-    ({ roles, scoped, expectedInstructorId }) => {
+    async ({ roles, scoped, expectedInstructorId }) => {
       const listCourseSummaries = jest.fn();
       const service = { listCourseSummaries } as unknown as CoursesService;
-      const courseAccess = { isInstructorScoped: jest.fn(() => scoped) } as unknown as CourseAccessPolicy;
+      const courseAccess = { isInstructorScoped: jest.fn(() => scoped), hiddenCourseIds: jest.fn(async () => []) } as unknown as CourseAccessPolicy;
       const controller = new CoursesController(service, courseAccess);
       const request = {
         currentUser: { id: 'user-1', organizationId: 'org-1', roles },
       } as unknown as AuthenticatedRequest;
 
-      controller.listCourseSummaries(request, { page: '2', pageSize: '25' });
+      await controller.listCourseSummaries(request, { page: '2', pageSize: '25' });
 
       expect(courseAccess.isInstructorScoped).toHaveBeenCalledWith(request.currentUser);
-      expect(listCourseSummaries).toHaveBeenCalledWith('org-1', 2, 25, expectedInstructorId);
+      expect(listCourseSummaries).toHaveBeenCalledWith('org-1', 2, 25, expectedInstructorId, expect.any(Object));
     },
   );
 
-  it('applies instructor scope to the regular course list', () => {
+  it('applies instructor scope to the regular course list', async () => {
     const listCourses = jest.fn();
     const service = { listCourses } as unknown as CoursesService;
-    const courseAccess = { isInstructorScoped: jest.fn(() => true) } as unknown as CourseAccessPolicy;
+    const courseAccess = { isInstructorScoped: jest.fn(() => true), hiddenCourseIds: jest.fn(async () => ['closed']) } as unknown as CourseAccessPolicy;
     const controller = new CoursesController(service, courseAccess);
     const request = {
       currentUser: { id: 'user-1', organizationId: 'org-1', roles: ['instructor'] },
     } as unknown as AuthenticatedRequest;
 
-    controller.listCourses(request, {});
+    await controller.listCourses(request, {});
 
-    expect(listCourses).toHaveBeenCalledWith('org-1', 1, 20, 'user-1', false, undefined);
+    expect(listCourses).toHaveBeenCalledWith('org-1', 1, 20, 'user-1', { hideDrafts: false, hiddenIds: ['closed'] }, undefined);
   });
 
   it('checks course access before returning an individual course', async () => {

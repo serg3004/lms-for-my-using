@@ -84,7 +84,7 @@ export class LongreadEntityService {
     and.push(query.scope === 'archive' ? { archivedAt: { not: null } } : { archivedAt: null });
     if (query.scope === 'mine') and.push({ createdBy: user.id });
     if (query.scope === 'others') and.push({ OR: [{ createdBy: null }, { createdBy: { not: user.id } }] });
-    const base: Prisma.LongreadWhereInput = { organizationId: user.organizationId, deletedAt: null, AND: and };
+    const base: Prisma.LongreadWhereInput = { organizationId: user.organizationId, deletedAt: null, id: { notIn: await this.policy.hiddenObjectIds(user, 'longread') }, AND: and };
     const publishedWhere: Prisma.LongreadWhereInput = { document: { is: { publishedRevisionId: { not: null } } } };
     const draftWhere: Prisma.LongreadWhereInput = { NOT: publishedWhere };
     const where: Prisma.LongreadWhereInput = query.status === 'published' ? { ...base, AND: [...and, publishedWhere] } : query.status === 'draft' ? { ...base, AND: [...and, draftWhere] } : base;

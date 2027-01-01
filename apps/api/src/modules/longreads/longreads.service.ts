@@ -7,6 +7,7 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { Prisma } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 
+import { hasCapability } from '../../common/capabilities.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
 import { collectContentIds, COMPOSITE_BLOCK_TYPES, imageContentSchema, isKnownBlockType, LONGREAD_SCHEMA_VERSION, validateBlockContent } from './longread-blocks.js';
@@ -57,8 +58,7 @@ export class LongreadsService {
 
   /** Longread lessons can be created and opened only in organizations where the admin switched the feature on. */
   async isEnabled(organizationId: string, db: Pick<PrismaService, 'organization'> | Tx = this.prisma) {
-    const org = await db.organization.findFirst({ where: { id: organizationId }, select: { longreadEnabled: true } });
-    return org?.longreadEnabled === true;
+    return hasCapability(db, organizationId, 'longreads');
   }
 
   async ensureEnabled(organizationId: string, db: Pick<PrismaService, 'organization'> | Tx = this.prisma) {

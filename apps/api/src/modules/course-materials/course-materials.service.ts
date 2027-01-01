@@ -6,7 +6,7 @@ import { assertLibraryFolder } from '../../common/library-folder-check.js';
 import { releaseSlugOnDelete } from '../../common/soft-delete-slug.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { LEGACY_LIST_LIMIT } from '../../common/query-limits.js';
-import { materialTypeOf, openTo, summarizeLibrary } from './material-types.js';
+import { materialTypeOf, openTo, summarizeLibrary, placedInCourse } from './material-types.js';
 import { CreateCourseMaterialInput, CreateLibraryMaterialInput, UpdateCourseMaterialInput, UpdateCourseMaterialStatusInput } from './course-materials.schemas.js';
 
 const courseMaterialSelect = {
@@ -56,12 +56,12 @@ export class CourseMaterialsService {
     if (managed) throw new NotFoundException('Course material not found');
   }
 
-  async listCourseMaterials(courseId: string, organizationId: string) {
+  async listCourseMaterials(courseId: string, organizationId: string, forReader = false) {
     await this.ensureCourseExists(courseId, organizationId);
 
     const rows = await this.prisma.courseMaterial.findMany({
       where: {
-        OR: [{ courseId }, { links: { some: { courseId } } }],
+        ...placedInCourse(courseId, forReader),
         organizationId,
         longreadDocumentId: null,
         deletedAt: null,

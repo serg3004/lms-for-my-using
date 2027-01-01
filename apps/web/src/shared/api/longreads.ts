@@ -29,6 +29,8 @@ export type SaveLongread = {
 export const longreadTarget = (longreadId: string) => `longread:${longreadId}`;
 const entityPrefix = 'longread:';
 export const longreadPath = (id: string) => id.startsWith(entityPrefix) ? `/longreads/${encodeURIComponent(id.slice(entityPrefix.length))}` : `/lessons/${encodeURIComponent(id)}/longread`;
+/** Plan 28.19: which of the saved places are closed to the person now. */
+export const checkOfflinePlaces = (places: string[]) => apiRequest<{ unavailable: string[] }>('/longreads/offline-check', { method: 'POST', body: JSON.stringify({ places }) });
 const draftPath = (id: string) => id.startsWith(entityPrefix) ? `${longreadPath(id)}/draft` : longreadPath(id);
 export const resolveLongreadEmbed = (id: string, input: string) => apiRequest<EmbedSource>(`${longreadPath(id)}/embed/resolve`, { method: 'POST', body: JSON.stringify({ input }) });
 /** PR 557: the look new longreads start with; saving it is for administrators. */

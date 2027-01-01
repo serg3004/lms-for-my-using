@@ -55,7 +55,7 @@ export function LearnerLessonDetailPage({ lessonId }: { lessonId: string }) {
       return { lesson, course, allLessons, materials, completedIds };
     },
     [lessonId, t],
-    { unauthenticated: t('lessonDetail.sessionExpired'), error: t('lessonDetail.loadError') },
+    { unauthenticated: t('lessonDetail.sessionExpired'), error: t('lessonDetail.loadError'), notFound: t('lessonDetail.notFound') },
   );
 
   async function handleCompleteLesson(lesson: LessonSummary) {

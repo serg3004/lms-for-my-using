@@ -232,13 +232,24 @@ describe('CoursesService draft visibility', () => {
     const prisma = { course: { findMany, count } } as unknown as PrismaService;
     const service = new CoursesService(prisma, courseAccess);
 
-    await service.listCourses(organizationId, 1, 20, undefined, true);
+    await service.listCourses(organizationId, 1, 20, undefined, { hideDrafts: true });
 
     expect(findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { organizationId, deletedAt: null, status: { not: 'draft' } },
       }),
     );
+  });
+
+  it('listCourses counts only what the person may open', async () => {
+    const findMany = jest.fn(async () => []);
+    const count = jest.fn(async () => 0);
+    const prisma = { course: { findMany, count } } as unknown as PrismaService;
+    const service = new CoursesService(prisma, courseAccess);
+
+    await service.listCourses(organizationId, 1, 20, undefined, { hiddenIds: [courseId] });
+
+    expect(count).toHaveBeenCalledWith({ where: { organizationId, deletedAt: null, id: { notIn: [courseId] } } });
   });
 
   it('getCourse does not filter by status when hideDrafts is not set', async () => {

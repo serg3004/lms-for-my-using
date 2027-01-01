@@ -26,7 +26,7 @@ import { lockAssessmentFolders } from './assessment-folder-lock.js';
 import { describeAssessment, retitledDraft } from './assessment-description.js';
 import { assessmentCourseScope } from './assessment-author-scope.js';
 
-import { hiddenFolderIds } from './assessment-folder-access.js';
+import { hiddenFromLibrary } from './assessment-library.hidden.js';
 import { queryAssessmentLibrary } from './assessment-library.query.js';
 
 const assessmentSelect = {
@@ -80,7 +80,7 @@ export class AssessmentsService {
   }
 
   async listLibrary(organizationId: string, actor: { id: string; roles: readonly string[] }, courseScoped: boolean, query: AssessmentLibraryQuery) {
-    return queryAssessmentLibrary(this.prisma, organizationId, actor.id, courseScoped, query, await hiddenFolderIds(this.prisma, organizationId, actor));
+    return queryAssessmentLibrary(this.prisma, organizationId, actor.id, courseScoped, query, await hiddenFromLibrary(this.prisma, organizationId, actor));
   }
 
   async getAssessment(assessmentId: string, organizationId: string, viewer?: AttemptViewer) {

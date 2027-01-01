@@ -18427,6 +18427,37 @@
     ]
    }
   },
+  "/api/v1/longreads/offline-check": {
+   "post": {
+    "operationId": "LongreadOfflineCheckController_offlineCheck",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     },
+     "400": {
+      "$ref": "#/components/responses/Error400"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error401"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error403"
+     },
+     "500": {
+      "$ref": "#/components/responses/Error500"
+     }
+    },
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "tags": [
+     "LongreadOfflineCheck"
+    ]
+   }
+  },
   "/api/v1/longreads/standalone/assignable": {
    "get": {
     "operationId": "LongreadAssignmentsController_assignable",

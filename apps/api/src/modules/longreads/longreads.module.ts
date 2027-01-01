@@ -17,6 +17,8 @@ import { LongreadAnalyticsService } from './longread-analytics.service.js';
 import { LongreadOverviewController } from './longread-overview.controller.js';
 import { LongreadOverviewService } from './longread-overview.service.js';
 import { LongreadAccessController } from './longread-access.controller.js';
+import { LongreadOfflineCheckController } from './longread-offline-check.controller.js';
+import { LongreadOfflineCheckService } from './longread-offline-check.service.js';
 import { LongreadAccessService } from './longread-access.service.js';
 import { LongreadAssignmentsController } from './longread-assignments.controller.js';
 import { LongreadAssignmentsService } from './longread-assignments.service.js';
@@ -45,8 +47,8 @@ import { ChecklistsModule } from '../checklists/public.js';
 
 @Module({
   imports: [ObjectAccessModule, AuthModule, BackgroundJobsModule, ChecklistsModule, CourseMaterialsModule, UploadModule],
-  controllers: [LongreadOverviewController, LongreadInteractionsController, LongreadReactionsController, LongreadCommentsController, LongreadSavedBlocksController, LongreadScheduleController, LongreadsController, LongreadAssignmentsController, LongreadAccessController, LongreadEntityController, LongreadExchangeController, LongreadEntityFilesController, LongreadFilesController],
-  providers: [LongreadOverviewService, LongreadInteractionsService, LongreadReactionsService, LongreadCommentsService, LongreadSavedBlocksService, LongreadScheduleService, LongreadScheduleScheduler, LongreadAccessService, LongreadAnalyticsService, LongreadAssignmentsService, LongreadEntityService, LongreadTemplatesService, LongreadExchangeService, LongreadExercisesService, LongreadQuestionBankService, LongreadFilesService, LongreadPicturesService, LongreadsService, LongreadVersionsService, LongreadReaderService, LongreadMarksService, LongreadProgressService],
+  controllers: [LongreadOverviewController, LongreadInteractionsController, LongreadReactionsController, LongreadCommentsController, LongreadSavedBlocksController, LongreadScheduleController, LongreadsController, LongreadAssignmentsController, LongreadAccessController, LongreadOfflineCheckController, LongreadEntityController, LongreadExchangeController, LongreadEntityFilesController, LongreadFilesController],
+  providers: [LongreadOfflineCheckService, LongreadOverviewService, LongreadInteractionsService, LongreadReactionsService, LongreadCommentsService, LongreadSavedBlocksService, LongreadScheduleService, LongreadScheduleScheduler, LongreadAccessService, LongreadAnalyticsService, LongreadAssignmentsService, LongreadEntityService, LongreadTemplatesService, LongreadExchangeService, LongreadExercisesService, LongreadQuestionBankService, LongreadFilesService, LongreadPicturesService, LongreadsService, LongreadVersionsService, LongreadReaderService, LongreadMarksService, LongreadProgressService],
   exports: [LongreadsService],
 })
 export class LongreadsModule {}
