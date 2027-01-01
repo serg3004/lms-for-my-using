@@ -35,6 +35,18 @@ type Storage = {
 
 type WritableCheck = (instanceId: string, organizationId: string, requesterId: string, isPrivileged: boolean) => Promise<void>;
 
+type VoiceRules = {
+  /** The service's own writable-instance rule, the same one the answer photo follows. */
+  assertWritable: WritableCheck;
+  /** PR 512: a reviewer's comment can only be changed while the check waits for review (the rule of the review itself). */
+  assertReviewable?: (instanceId: string, organizationId: string) => Promise<void>;
+};
+
+/** Who acts on a recording, and in which organization. */
+export type VoiceActor = { organizationId: string; requesterId: string; isPrivileged: boolean };
+/** The comment a recording belongs to; `replaceId` is the author's earlier recording that makes way for it. */
+export type VoiceSlot = { instanceId: string; itemId: string | null; kind?: VoiceKind; replaceId?: string; durationMs?: number };
+
 /**
  * PR 509: voice recordings of the comment of one answer. Writing follows the answer photo exactly (`assertWritable` is
  * the service's own writable-instance rule: an observer for a session, the executor for a self-filled check, nothing
@@ -48,10 +60,8 @@ export class ChecklistVoiceNotes {
     private readonly prisma: PrismaService,
     private readonly storage: Storage,
     private readonly auditLog: AuditLogService,
-    private readonly assertWritable: WritableCheck,
+    private readonly rules: VoiceRules,
     private readonly maxBytes: number,
-    /** PR 512: a reviewer's comment can only be changed while the check waits for review (the rule of the review itself). */
-    private readonly assertReviewable: (instanceId: string, organizationId: string) => Promise<void> = async () => undefined,
   ) {}
 
   private async requireInstance(instanceId: string, organizationId: string) {
@@ -93,13 +103,14 @@ export class ChecklistVoiceNotes {
   }
 
   /** Who may write: a reviewer's comment follows the review (a reviewer, the check waits for it); the rest follows the answer. */
-  private async assertWriteAccess(place: VoiceKind['place'], instanceId: string, organizationId: string, requesterId: string, isPrivileged: boolean) {
+  private async assertWriteAccess(place: VoiceKind['place'], instanceId: string, actor: VoiceActor) {
+    const { organizationId, requesterId, isPrivileged } = actor;
     if (place === 'reviewer_comment') {
       if (!isPrivileged) throw new ForbiddenException('Only a reviewer can leave a voice comment on a review');
-      await this.assertReviewable(instanceId, organizationId);
+      await this.rules.assertReviewable?.(instanceId, organizationId);
       return;
     }
-    await this.assertWritable(instanceId, organizationId, requesterId, isPrivileged);
+    await this.rules.assertWritable(instanceId, organizationId, requesterId, isPrivileged);
   }
 
   /** Which place a recording is in, so the caller can pick the right kind of actor before it deletes it. */
@@ -117,31 +128,25 @@ export class ChecklistVoiceNotes {
   }
 
   /** Called before the file is stored, so a full comment does not leave an object behind. `replaceId` frees one place. */
-  async assertHasRoom(instanceId: string, itemId: string | null, organizationId: string, requesterId: string, isPrivileged: boolean, replaceId?: string, durationMs?: number, kind?: VoiceKind) {
-    const target = this.target(itemId, kind);
+  async assertHasRoom(slot: VoiceSlot, actor: VoiceActor) {
+    const { instanceId, replaceId, durationMs } = slot;
+    const { organizationId } = actor;
+    const target = this.target(slot.itemId, slot.kind);
     await this.requireInstance(instanceId, organizationId);
     const settings = await this.settings(instanceId, organizationId);
     this.assertAllowed(settings, durationMs);
-    await this.assertWriteAccess(target.place, instanceId, organizationId, requesterId, isPrivileged);
+    await this.assertWriteAccess(target.place, instanceId, actor);
     if (target.itemId) await this.assertItemOfCheck(this.prisma, instanceId, target.itemId, organizationId);
     const count = await this.prisma.checklistVoiceNote.count({ where: { instanceId, organizationId, itemId: target.itemId, place: target.place, field: target.field, ...(replaceId ? { id: { not: replaceId } } : {}) } });
     if (count >= settings.perComment) throw new ConflictException(`At most ${settings.perComment} voice recordings per comment`);
   }
 
   /** Stores the row for an already uploaded file; with `replaceId` the author's earlier recording is removed in the same step. */
-  async add(
-    instanceId: string,
-    itemId: string | null,
-    organizationId: string,
-    requesterId: string,
-    isPrivileged: boolean,
-    uploaded: { objectKey: string; mimeType: string; sizeBytes: number },
-    durationMs: number,
-    replaceId?: string,
-    kind?: VoiceKind,
-  ) {
-    const target = this.target(itemId, kind);
-    await this.assertWriteAccess(target.place, instanceId, organizationId, requesterId, isPrivileged);
+  async add(slot: VoiceSlot & { durationMs: number }, uploaded: { objectKey: string; mimeType: string; sizeBytes: number }, actor: VoiceActor) {
+    const { instanceId, durationMs, replaceId } = slot;
+    const { organizationId, requesterId } = actor;
+    const target = this.target(slot.itemId, slot.kind);
+    await this.assertWriteAccess(target.place, instanceId, actor);
     const settings = await this.settings(instanceId, organizationId);
     this.assertAllowed(settings, durationMs);
     let replacedKey: string | null = null;
@@ -174,7 +179,7 @@ export class ChecklistVoiceNotes {
     await this.requireInstance(instanceId, organizationId);
     const note = await this.prisma.checklistVoiceNote.findFirst({ where: { id: noteId, instanceId, organizationId }, select: { id: true, itemId: true, place: true, objectKey: true, createdBy: true } });
     if (!note) throw new NotFoundException('Voice recording not found');
-    await this.assertWriteAccess(note.place, instanceId, organizationId, requesterId, isPrivileged);
+    await this.assertWriteAccess(note.place, instanceId, { organizationId, requesterId, isPrivileged });
     if (note.createdBy !== requesterId) throw new ForbiddenException('Only the author can remove a voice recording');
     await this.prisma.checklistVoiceNote.delete({ where: { id: note.id } });
     await this.storage.deleteObject(note.objectKey).catch(() => undefined);

@@ -35,37 +35,37 @@ function setup(over: { count?: number; result?: unknown; note?: unknown; instanc
   const auditLog = { record: jest.fn(async () => undefined) };
   const assertWritable = jest.fn(over.writable ?? (async () => undefined));
   const assertReviewable = jest.fn(over.reviewable ?? (async () => undefined));
-  const notes = new ChecklistVoiceNotes(prisma as unknown as PrismaService, storage, auditLog as unknown as AuditLogService, assertWritable, 4 * 1024 * 1024, assertReviewable);
+  const notes = new ChecklistVoiceNotes(prisma as unknown as PrismaService, storage, auditLog as unknown as AuditLogService, { assertWritable, assertReviewable }, 4 * 1024 * 1024);
   return { notes, prisma, tx, storage, auditLog, assertWritable, assertReviewable };
 }
 
 describe('ChecklistVoiceNotes: organization and checklist settings (PR 511)', () => {
   it('refuses a recording when the organization has voice off, before any file is stored', async () => {
     const { notes } = setup({ organization: { voiceNotesEnabled: false } });
-    await expect(notes.assertHasRoom(instanceId, itemId, org, author, false)).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(notes.assertHasRoom({ instanceId, itemId }, { organizationId: org, requesterId: author, isPrivileged: false })).rejects.toBeInstanceOf(ForbiddenException);
   });
 
   it('refuses a recording when the checklist says off even though the organization allows it', async () => {
     const { notes } = setup({ instance: { id: instanceId, userId: author, checklist: { voiceNotesMode: 'off', dictationMode: 'inherit' } } });
-    await expect(notes.assertHasRoom(instanceId, itemId, org, author, false)).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(notes.assertHasRoom({ instanceId, itemId }, { organizationId: org, requesterId: author, isPrivileged: false })).rejects.toBeInstanceOf(ForbiddenException);
   });
 
   it('a checklist saying on does not open what the organization has closed', async () => {
     const { notes } = setup({ organization: { voiceNotesEnabled: false }, instance: { id: instanceId, userId: author, checklist: { voiceNotesMode: 'on', dictationMode: 'inherit' } } });
-    await expect(notes.assertHasRoom(instanceId, itemId, org, author, false)).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(notes.assertHasRoom({ instanceId, itemId }, { organizationId: org, requesterId: author, isPrivileged: false })).rejects.toBeInstanceOf(ForbiddenException);
   });
 
   it('refuses a recording longer than the organization allows and a comment over its limit', async () => {
     const { notes, tx } = setup({ organization: { voiceNoteMaxSeconds: 30, voiceNotesPerComment: 2 }, count: 2 });
-    await expect(notes.assertHasRoom(instanceId, itemId, org, author, false, undefined, 31_000)).rejects.toBeInstanceOf(BadRequestException);
-    await expect(notes.assertHasRoom(instanceId, itemId, org, author, false, undefined, 30_000)).rejects.toBeInstanceOf(ConflictException);
-    await expect(notes.add(instanceId, itemId, org, author, false, uploaded, 30_000)).rejects.toBeInstanceOf(ConflictException);
+    await expect(notes.assertHasRoom({ instanceId, itemId, durationMs: 31_000 }, { organizationId: org, requesterId: author, isPrivileged: false })).rejects.toBeInstanceOf(BadRequestException);
+    await expect(notes.assertHasRoom({ instanceId, itemId, durationMs: 30_000 }, { organizationId: org, requesterId: author, isPrivileged: false })).rejects.toBeInstanceOf(ConflictException);
+    await expect(notes.add({ instanceId, itemId, durationMs: 30_000 }, uploaded, { organizationId: org, requesterId: author, isPrivileged: false })).rejects.toBeInstanceOf(ConflictException);
     expect(tx.checklistVoiceNote.create).not.toHaveBeenCalled();
   });
 
   it('also refuses at the final write, so a setting changed during the upload is respected', async () => {
     const { notes, tx } = setup({ organization: { voiceNotesEnabled: false } });
-    await expect(notes.add(instanceId, itemId, org, author, false, uploaded, 1000)).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(notes.add({ instanceId, itemId, durationMs: 1000 }, uploaded, { organizationId: org, requesterId: author, isPrivileged: false })).rejects.toBeInstanceOf(ForbiddenException);
     expect(tx.checklistVoiceNote.create).not.toHaveBeenCalled();
   });
 
@@ -92,7 +92,7 @@ describe('voiceNoteFieldsSchema', () => {
 describe('ChecklistVoiceNotes.add', () => {
   it('stores the row, audits it and never exposes the storage key', async () => {
     const { notes, tx, auditLog } = setup();
-    const created = await notes.add(instanceId, itemId, org, author, false, uploaded, 1000);
+    const created = await notes.add({ instanceId, itemId, durationMs: 1000 }, uploaded, { organizationId: org, requesterId: author, isPrivileged: false });
     expect(tx.checklistVoiceNote.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ organizationId: org, instanceId, itemId, place: 'answer', objectKey: uploaded.objectKey, durationMs: 1000, createdBy: author }) }));
     expect(created).not.toHaveProperty('objectKey');
     expect(auditLog.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'checklist_voice_note.added', targetId: instanceId }));
@@ -100,30 +100,30 @@ describe('ChecklistVoiceNotes.add', () => {
 
   it('refuses a fourth recording for one comment', async () => {
     const { notes } = setup({ count: VOICE_NOTES_PER_COMMENT });
-    await expect(notes.add(instanceId, itemId, org, author, false, uploaded, 1000)).rejects.toBeInstanceOf(ConflictException);
+    await expect(notes.add({ instanceId, itemId, durationMs: 1000 }, uploaded, { organizationId: org, requesterId: author, isPrivileged: false })).rejects.toBeInstanceOf(ConflictException);
   });
 
   it('may come before the answer, but only for a criterion of this check', async () => {
     const { notes } = setup({ result: null });
-    await expect(notes.add(instanceId, itemId, org, author, false, uploaded, 1000)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(notes.add({ instanceId, itemId, durationMs: 1000 }, uploaded, { organizationId: org, requesterId: author, isPrivileged: false })).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it('replaces the author’s own recording and deletes the old object after the swap', async () => {
     const { notes, tx, storage } = setup({ count: 0 });
-    await notes.add(instanceId, itemId, org, author, false, uploaded, 1000, noteId);
+    await notes.add({ instanceId, itemId, durationMs: 1000, replaceId: noteId }, uploaded, { organizationId: org, requesterId: author, isPrivileged: false });
     expect(tx.checklistVoiceNote.delete).toHaveBeenCalledWith({ where: { id: noteId } });
     expect(storage.deleteObject).toHaveBeenCalledWith('old-key');
   });
 
   it('does not let someone else replace a recording', async () => {
     const { notes, storage } = setup();
-    await expect(notes.add(instanceId, itemId, org, other, false, uploaded, 1000, noteId)).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(notes.add({ instanceId, itemId, durationMs: 1000, replaceId: noteId }, uploaded, { organizationId: org, requesterId: other, isPrivileged: false })).rejects.toBeInstanceOf(ForbiddenException);
     expect(storage.deleteObject).not.toHaveBeenCalled();
   });
 
   it('stops before anything is written when the check is no longer editable', async () => {
     const { notes, tx } = setup({ writable: async () => { throw new BadRequestException('This checklist assignment is no longer editable'); } });
-    await expect(notes.add(instanceId, itemId, org, author, false, uploaded, 1000)).rejects.toThrow('no longer editable');
+    await expect(notes.add({ instanceId, itemId, durationMs: 1000 }, uploaded, { organizationId: org, requesterId: author, isPrivileged: false })).rejects.toThrow('no longer editable');
     expect(tx.checklistVoiceNote.create).not.toHaveBeenCalled();
   });
 });
@@ -131,13 +131,13 @@ describe('ChecklistVoiceNotes.add', () => {
 describe('ChecklistVoiceNotes.assertHasRoom', () => {
   it('counts the other recordings only when one is being replaced', async () => {
     const { notes, tx } = setup({ count: VOICE_NOTES_PER_COMMENT - 1 });
-    await notes.assertHasRoom(instanceId, itemId, org, author, false, noteId);
+    await notes.assertHasRoom({ instanceId, itemId, replaceId: noteId }, { organizationId: org, requesterId: author, isPrivileged: false });
     expect(tx.checklistVoiceNote.count).toHaveBeenCalledWith({ where: expect.objectContaining({ id: { not: noteId } }) });
   });
 
   it('answers 404 for another organization’s or a deleted check', async () => {
     const { notes } = setup({ instance: null });
-    await expect(notes.assertHasRoom(instanceId, itemId, org, author, false)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(notes.assertHasRoom({ instanceId, itemId }, { organizationId: org, requesterId: author, isPrivileged: false })).rejects.toBeInstanceOf(NotFoundException);
   });
 });
 
@@ -179,28 +179,28 @@ describe('ChecklistVoiceNotes: reviewer comment and session summary (PR 512)', (
   it('lets only a reviewer record a review comment, and only while the check waits for review', async () => {
     const kind = { place: 'reviewer_comment' as const };
     const { notes, assertReviewable, assertWritable } = setup();
-    await expect(notes.assertHasRoom(instanceId, itemId, org, author, false, undefined, 1000, kind)).rejects.toBeInstanceOf(ForbiddenException);
-    await expect(notes.assertHasRoom(instanceId, itemId, org, author, true, undefined, 1000, kind)).resolves.toBeUndefined();
+    await expect(notes.assertHasRoom({ instanceId, itemId, durationMs: 1000, kind }, { organizationId: org, requesterId: author, isPrivileged: false })).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(notes.assertHasRoom({ instanceId, itemId, durationMs: 1000, kind }, { organizationId: org, requesterId: author, isPrivileged: true })).resolves.toBeUndefined();
     expect(assertReviewable).toHaveBeenCalledWith(instanceId, org);
     expect(assertWritable).not.toHaveBeenCalled();
     const closed = setup({ reviewable: async () => { throw new BadRequestException('This checklist assignment is not awaiting review'); } });
-    await expect(closed.notes.add(instanceId, itemId, org, author, true, uploaded, 1000, undefined, kind)).rejects.toBeInstanceOf(BadRequestException);
+    await expect(closed.notes.add({ instanceId, itemId, durationMs: 1000, kind }, uploaded, { organizationId: org, requesterId: author, isPrivileged: true })).rejects.toBeInstanceOf(BadRequestException);
     expect(closed.tx.checklistVoiceNote.create).not.toHaveBeenCalled();
   });
 
   it('saves a summary recording with its field and no criterion, and counts recordings per field', async () => {
     const { notes, tx } = setup();
-    await notes.add(instanceId, null, org, author, false, uploaded, 1000, undefined, { place: 'summary', field: 'nextSteps' });
+    await notes.add({ instanceId, itemId: null, durationMs: 1000, kind: { place: 'summary', field: 'nextSteps' } }, uploaded, { organizationId: org, requesterId: author, isPrivileged: false });
     expect(tx.checklistVoiceNote.count).toHaveBeenCalledWith({ where: expect.objectContaining({ itemId: null, place: 'summary', field: 'nextSteps' }) });
     expect(tx.checklistVoiceNote.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ itemId: null, place: 'summary', field: 'nextSteps' }) }));
   });
 
   it('rejects a summary recording without a field or with a criterion, and an answer recording with a field', async () => {
     const { notes } = setup();
-    await expect(notes.assertHasRoom(instanceId, null, org, author, false, undefined, 1000, { place: 'summary' })).rejects.toBeInstanceOf(BadRequestException);
-    await expect(notes.assertHasRoom(instanceId, itemId, org, author, false, undefined, 1000, { place: 'summary', field: 'strengths' })).rejects.toBeInstanceOf(BadRequestException);
-    await expect(notes.assertHasRoom(instanceId, itemId, org, author, false, undefined, 1000, { place: 'answer', field: 'strengths' })).rejects.toBeInstanceOf(BadRequestException);
-    await expect(notes.assertHasRoom(instanceId, null, org, author, false, undefined, 1000)).rejects.toBeInstanceOf(BadRequestException);
+    await expect(notes.assertHasRoom({ instanceId, itemId: null, durationMs: 1000, kind: { place: 'summary' } }, { organizationId: org, requesterId: author, isPrivileged: false })).rejects.toBeInstanceOf(BadRequestException);
+    await expect(notes.assertHasRoom({ instanceId, itemId, durationMs: 1000, kind: { place: 'summary', field: 'strengths' } }, { organizationId: org, requesterId: author, isPrivileged: false })).rejects.toBeInstanceOf(BadRequestException);
+    await expect(notes.assertHasRoom({ instanceId, itemId, durationMs: 1000, kind: { place: 'answer', field: 'strengths' } }, { organizationId: org, requesterId: author, isPrivileged: false })).rejects.toBeInstanceOf(BadRequestException);
+    await expect(notes.assertHasRoom({ instanceId, itemId: null, durationMs: 1000 }, { organizationId: org, requesterId: author, isPrivileged: false })).rejects.toBeInstanceOf(BadRequestException);
   });
 
   it('removes a review comment recording only through the review rules', async () => {

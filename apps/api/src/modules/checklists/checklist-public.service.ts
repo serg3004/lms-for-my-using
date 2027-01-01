@@ -18,6 +18,9 @@ const GUEST_NAME_MAX = 80;
 /** The limit is logged once per sheet and process per day, so a flood of refused scans does not flood the log. */
 const LIMIT_LOG_INTERVAL_MS = DAY_MS;
 
+/** One guest's pass: the link's token, the pass id and the key the browser holds. */
+export type GuestPass = { token: string; instanceId: string; passKey: string | undefined };
+
 type SheetRow = {
   id: string; organizationId: string; title: string; description: string | null; status: string; accessMode: string;
   publicAccess: 'off' | 'registered' | 'everyone'; publicToken: string; guestNameRequired: boolean; guestPhotosAllowed: boolean; publicDailyLimit: number;
@@ -231,16 +234,19 @@ export class ChecklistPublicService {
   }
 
   /** PR 509: voice recordings of a guest's comments. Same pass key as every save; limits of count, length and size are the server's. */
-  async uploadVoiceNote(token: string, instanceId: string, itemId: string, passKey: string | undefined, file: Express.Multer.File | undefined, body: unknown) {
-    const { sheet, guestUserId } = await this.authorizePass(token, instanceId, passKey);
+  async uploadVoiceNote(pass: GuestPass, itemId: string, file: Express.Multer.File | undefined, body: unknown) {
+    const { instanceId } = pass;
+    const { sheet, guestUserId } = await this.authorizePass(pass.token, instanceId, pass.passKey);
     if (!file) throw new BadRequestException('No file provided');
     const mimeType = validateVoiceNoteFile(file);
     const fields = voiceNoteFieldsSchema.parse(body ?? {});
     if (fields.place !== 'answer') throw new BadRequestException('A guest can only record the comment of an answer');
-    await this.checklists.assertVoiceNoteRoom(instanceId, itemId, sheet.organizationId, guestUserId, false, fields.replaceId, fields.durationMs);
+    const slot = { instanceId, itemId, replaceId: fields.replaceId, durationMs: fields.durationMs };
+    const guest = { organizationId: sheet.organizationId, requesterId: guestUserId, isPrivileged: false };
+    await this.checklists.assertVoiceNoteRoom(slot, guest);
     const uploaded = await this.uploadService.uploadChecklistVoiceNote(file, mimeType, sheet.organizationId, instanceId);
     try {
-      return await this.checklists.addVoiceNote(instanceId, itemId, sheet.organizationId, guestUserId, false, uploaded, fields.durationMs, fields.replaceId);
+      return await this.checklists.addVoiceNote(slot, uploaded, guest);
     } catch (error) {
       await this.uploadService.deleteObject(uploaded.objectKey).catch(() => undefined);
       throw error;

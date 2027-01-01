@@ -10,6 +10,9 @@ import { finishPublicChecklistSchema, signChecklistInstanceSchema, skipChecklist
 
 type VoiceFileResponse = { set(headers: Record<string, string>): VoiceFileResponse; status(code: number): VoiceFileResponse; send(body?: Buffer): VoiceFileResponse };
 
+type PassItemPath = { token: string; instanceId: string; itemId: string };
+type PassNotePath = { token: string; instanceId: string; noteId: string };
+
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const assertUuid = (value: string) => {
   if (!UUID_PATTERN.test(value)) throw new BadRequestException('Invalid id');
@@ -101,16 +104,16 @@ export class ChecklistPublicController {
   @Post(':token/passes/:instanceId/items/:itemId/voice-notes')
   @PublicAccess()
   @UseInterceptors(FileInterceptor('file', { storage: memoryStorage(), limits: { fileSize: MAX_BUFFERED_UPLOAD_SIZE_BYTES } }))
-  uploadVoiceNote(@Param('token') token: string, @Param('instanceId') instanceId: string, @Param('itemId') itemId: string, @Headers('x-guest-pass') passKey: string | undefined, @UploadedFile() file: Express.Multer.File | undefined, @Body() body: unknown) {
-    assertUuid(itemId);
-    return this.publicChecklists.uploadVoiceNote(token, instanceId, itemId, passKey, file, body);
+  uploadVoiceNote(@Param() path: PassItemPath, @Headers('x-guest-pass') passKey: string | undefined, @UploadedFile() file: Express.Multer.File | undefined, @Body() body: unknown) {
+    assertUuid(path.itemId);
+    return this.publicChecklists.uploadVoiceNote({ token: path.token, instanceId: path.instanceId, passKey }, path.itemId, file, body);
   }
 
   @Get(':token/passes/:instanceId/voice-notes/:noteId/file')
   @PublicAccess()
-  async getVoiceNoteFile(@Param('token') token: string, @Param('instanceId') instanceId: string, @Param('noteId') noteId: string, @Headers('x-guest-pass') passKey: string | undefined, @Headers('if-none-match') ifNoneMatch: string | undefined, @Res() response: VoiceFileResponse) {
-    assertUuid(noteId);
-    const file = await this.publicChecklists.getVoiceNoteFile(token, instanceId, noteId, passKey);
+  async getVoiceNoteFile(@Param() path: PassNotePath, @Headers('x-guest-pass') passKey: string | undefined, @Headers('if-none-match') ifNoneMatch: string | undefined, @Res() response: VoiceFileResponse) {
+    assertUuid(path.noteId);
+    const file = await this.publicChecklists.getVoiceNoteFile(path.token, path.instanceId, path.noteId, passKey);
     const etag = `"${file.version}"`;
     const headers = { 'Content-Type': file.mimeType, 'Cache-Control': 'private, no-cache', ETag: etag, 'X-Content-Type-Options': 'nosniff' };
     if (ifNoneMatch === etag) { response.set(headers).status(304).send(); return; }

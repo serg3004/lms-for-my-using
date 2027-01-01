@@ -66,9 +66,9 @@ describe('ChecklistsController voice recordings', () => {
       uploadService: { uploadChecklistVoiceNote: upload as never },
     });
     await expect(controller.uploadVoiceNote(instanceId, itemId, webmFile(), fields, makeRequest(learnerId, ['learner']))).resolves.toEqual({ id: 'note' });
-    expect(assertVoiceNoteRoom).toHaveBeenCalledWith(instanceId, itemId, organizationId, learnerId, false, undefined, 4200, { place: 'answer', field: null });
+    expect(assertVoiceNoteRoom).toHaveBeenCalledWith({ instanceId, itemId, kind: { place: 'answer', field: null }, replaceId: undefined, durationMs: 4200 }, { organizationId, requesterId: learnerId, isPrivileged: false });
     expect(upload).toHaveBeenCalledWith(expect.anything(), 'audio/webm', organizationId, instanceId);
-    expect(addVoiceNote).toHaveBeenCalledWith(instanceId, itemId, organizationId, learnerId, false, uploaded, 4200, undefined, { place: 'answer', field: null });
+    expect(addVoiceNote).toHaveBeenCalledWith({ instanceId, itemId, kind: { place: 'answer', field: null }, replaceId: undefined, durationMs: 4200 }, uploaded, { organizationId, requesterId: learnerId, isPrivileged: false });
   });
 
   it('does not store anything when there is no room or the check is closed', async () => {
@@ -132,7 +132,7 @@ describe('ChecklistsController voice recordings', () => {
     await expect(controller.uploadVoiceNote(instanceId, itemId, webmFile(), reviewerFields, makeRequest(learnerId, ['learner']))).rejects.toThrow(NotFoundException);
     await controller.uploadVoiceNote(instanceId, itemId, webmFile(), reviewerFields, makeRequest(learnerId, ['instructor']));
     expect(assertReviewerCanAccess).toHaveBeenCalledTimes(1);
-    expect(assertVoiceNoteRoom).toHaveBeenCalledWith(instanceId, itemId, organizationId, learnerId, true, undefined, 4200, { place: 'reviewer_comment', field: null });
+    expect(assertVoiceNoteRoom).toHaveBeenCalledWith({ instanceId, itemId, kind: { place: 'reviewer_comment', field: null }, replaceId: undefined, durationMs: 4200 }, { organizationId, requesterId: learnerId, isPrivileged: true });
   });
 
   it('stores the session summary recording on its own route and keeps the criterion route away from it', async () => {
@@ -143,7 +143,7 @@ describe('ChecklistsController voice recordings', () => {
     });
     const request = makeRequest(learnerId, ['instructor']);
     await controller.uploadSummaryVoiceNote(instanceId, webmFile(), { durationMs: '4200', place: 'summary', field: 'strengths' }, request);
-    expect(addVoiceNote).toHaveBeenCalledWith(instanceId, null, organizationId, learnerId, expect.any(Boolean), expect.anything(), 4200, undefined, { place: 'summary', field: 'strengths' });
+    expect(addVoiceNote).toHaveBeenCalledWith({ instanceId, itemId: null, kind: { place: 'summary', field: 'strengths' }, replaceId: undefined, durationMs: 4200 }, expect.anything(), { organizationId, requesterId: learnerId, isPrivileged: expect.any(Boolean) });
     await expect(controller.uploadSummaryVoiceNote(instanceId, webmFile(), { durationMs: '4200' }, request)).rejects.toThrow(BadRequestException);
     await expect(controller.uploadVoiceNote(instanceId, itemId, webmFile(), { durationMs: '4200', place: 'summary', field: 'strengths' }, request)).rejects.toThrow(BadRequestException);
   });
