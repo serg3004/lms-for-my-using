@@ -7766,7 +7766,8 @@
       "scanning": "扫描中",
       "available": "可供使用",
       "rejected": "已拒绝",
-      "builtin": "已通过内置检查"
+      "builtin": "已通过内置检查",
+      "waiting": "检查未响应，稍后将重新请求"
     },
     "deleteNamed": "删除文件“{{name}}”",
     "deleteFile": "删除文件",
@@ -12821,7 +12822,8 @@
       "checklists_observer-deactivated-notify": "观察员停用通知",
       "assessments_manual-review-reminders": "待批阅提醒",
       "assessment_export": "导出测验结果",
-      "assessments_assignment-reminders": "已分配测验提醒"
+      "assessments_assignment-reminders": "已分配测验提醒",
+      "materials_upload-upkeep": "清理上传并重试文件检查"
     },
     "failedCount_one": "{{count}} 个任务失败",
     "failedCount_few": "{{count}} 个任务失败",

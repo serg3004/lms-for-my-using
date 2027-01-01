@@ -7766,7 +7766,8 @@
       "scanning": "Проверяется",
       "available": "Готов к использованию",
       "rejected": "Отклонён",
-      "builtin": "Проверен встроенной проверкой"
+      "builtin": "Проверен встроенной проверкой",
+      "waiting": "Проверка не ответила, запросим её снова"
     },
     "deleteNamed": "Удалить файл «{{name}}»",
     "deleteFile": "Удалить файл",
@@ -12824,7 +12825,8 @@
       "checklists_observer-deactivated-notify": "Письмо о заблокированном наблюдателе",
       "assessments_manual-review-reminders": "Напоминания о проверке ответов",
       "assessment_export": "Выгрузка результатов тестов",
-      "assessments_assignment-reminders": "Напоминания о назначенных тестах"
+      "assessments_assignment-reminders": "Напоминания о назначенных тестах",
+      "materials_upload-upkeep": "Уборка загрузок и повтор проверки файлов"
     }
   }
 }

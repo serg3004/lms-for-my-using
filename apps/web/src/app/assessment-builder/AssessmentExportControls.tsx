@@ -22,6 +22,16 @@ function saveFile(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1_000);
 }
 
+/** The prepared file and the moment after which it is no longer handed out. */
+function ReadyFile({ file, disabled, onDownload }: { file: { url: string; until?: string }; disabled: boolean; onDownload: () => void }) {
+  const { t } = useTranslation();
+  const time = file.until ? `${formatDate(file.until, undefined, { dateStyle: 'short' })} ${formatDate(file.until, undefined, { timeStyle: 'short' })}` : null;
+  return <>
+    <button type="button" className="ds-button ds-button--text" disabled={disabled} onClick={onDownload}>{t('assessmentExport.ready')}</button>
+    {time && <small>{t('assessmentExport.keptUntil', { time })}</small>}
+  </>;
+}
+
 export function AssessmentExportControls({ path, query, hasFolder }: { path: string; query: string; hasFolder: boolean }) {
   const { t, i18n } = useTranslation();
   const [view, setView] = useState('results');
@@ -112,10 +122,7 @@ export function AssessmentExportControls({ path, query, hasFolder }: { path: str
       type="button" disabled={busy || Boolean(job)} onClick={() => void start(format)}
       aria-label={t('assessmentExport.download', { format: format.toUpperCase() })}>{format.toUpperCase()}</button>)}
     {(busy || job) && <span role="status">{t('assessmentExport.pending')}</span>}
-    {ready && <button type="button" className="ds-button ds-button--text" disabled={busy} onClick={() => void download(ready.url)}>
-      {t('assessmentExport.ready')}
-    </button>}
-    {ready?.until && <small>{t('assessmentExport.keptUntil', { time: `${formatDate(ready.until, undefined, { dateStyle: 'short' })} ${formatDate(ready.until, undefined, { timeStyle: 'short' })}` })}</small>}
+    {ready && <ReadyFile disabled={busy} file={ready} onDownload={() => void download(ready.url)} />}
     {error && <span role="alert">{t(`assessmentExport.${error}`)}</span>}
   </div>;
 }

@@ -7766,7 +7766,8 @@
       "scanning": "Тексерілуде",
       "available": "Пайдалануға дайын",
       "rejected": "Қабылданбады",
-      "builtin": "Кірістірілген тексеру арқылы тексерілді"
+      "builtin": "Кірістірілген тексеру арқылы тексерілді",
+      "waiting": "Тексеру жауап бермеді, оны қайта сұраймыз"
     },
     "deleteNamed": "«{{name}}» файлын жою",
     "deleteFile": "Файлды жою",
@@ -12822,7 +12823,8 @@
       "checklists_observer-deactivated-notify": "Бұғатталған бақылаушы туралы хат",
       "assessments_manual-review-reminders": "Жауаптарды тексеру туралы еске салу",
       "assessment_export": "Тест нәтижелерін жүктеу",
-      "assessments_assignment-reminders": "Тағайындалған тесттер туралы еске салу"
+      "assessments_assignment-reminders": "Тағайындалған тесттер туралы еске салу",
+      "materials_upload-upkeep": "Жүктеулерді тазалау және файлдарды қайта тексеру"
     },
     "failedCount_few": "{{count}} тапсырма орындалмады",
     "failedCount_many": "{{count}} тапсырма орындалмады"

@@ -7766,7 +7766,8 @@
       "scanning": "Scanning",
       "available": "Ready to use",
       "rejected": "Rejected",
-      "builtin": "Checked by the built-in check"
+      "builtin": "Checked by the built-in check",
+      "waiting": "The check did not answer; it will be asked for again"
     },
     "deleteNamed": "Delete file “{{name}}”",
     "deleteFile": "Delete file",
@@ -12822,7 +12823,8 @@
       "checklists_observer-deactivated-notify": "Notice of a blocked observer",
       "assessments_manual-review-reminders": "Reminders to check answers",
       "assessment_export": "Export of test results",
-      "assessments_assignment-reminders": "Reminders about assigned tests"
+      "assessments_assignment-reminders": "Reminders about assigned tests",
+      "materials_upload-upkeep": "Upkeep of uploaded files"
     },
     "failedCount_few": "{{count}} jobs failed",
     "failedCount_many": "{{count}} jobs failed"
