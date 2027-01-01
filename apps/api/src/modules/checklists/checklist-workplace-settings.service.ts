@@ -36,7 +36,7 @@ export type ChecklistWorkplaceSettingsView = {
  */
 const DEFAULT_SETTINGS: Omit<ChecklistWorkplaceSettingsView, 'organizationId' | 'updatedAt' | 'resultColors'> = {
   ...DEFAULT_OBSERVER_SELECTION,
-  moduleEnabled: false,
+  moduleEnabled: true,
   highPerformanceThreshold: 90,
   criticalThreshold: null,
   lowThreshold: null,
@@ -92,10 +92,11 @@ export class ChecklistWorkplaceSettingsService {
    * value is not a change (a form of a non-admin sends the whole object), only a different value is.
    */
   async changesAccessSettings(organizationId: string, input: UpdateChecklistWorkplaceSettingsInput): Promise<boolean> {
-    if (input.observerEligibility === undefined && input.observerRoles === undefined && input.observerUserIds === undefined) return false;
+    if ([input.moduleEnabled, input.observerEligibility, input.observerRoles, input.observerUserIds].every((value) => value === undefined)) return false;
     const current = this.present(organizationId, await this.prisma.checklistWorkplaceSettings.findUnique({ where: { organizationId } }));
     const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((value) => b.includes(value));
-    return (input.observerEligibility !== undefined && input.observerEligibility !== current.observerEligibility)
+    return (input.moduleEnabled !== undefined && input.moduleEnabled !== current.moduleEnabled)
+      || (input.observerEligibility !== undefined && input.observerEligibility !== current.observerEligibility)
       || (input.observerRoles !== undefined && !sameSet(input.observerRoles, current.observerRoles))
       || (input.observerUserIds !== undefined && !sameSet(input.observerUserIds, current.observerUserIds));
   }

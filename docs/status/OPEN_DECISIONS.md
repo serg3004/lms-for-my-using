@@ -118,7 +118,7 @@ Current waiver validator проверяет обязательные поля, u
 **Источник:** `docs/archive/completed-plans/CHECKLIST_WORKPLACE_TRAINING_IMPLEMENTATION_PLAN.md` (PR 285/286),
 `docs/architecture/adr/ADR_CHECKLIST_SESSION_OVERLAY.md`.
 
-`ChecklistWorkplaceSettings` (PR 286) ships `moduleEnabled=false` и `highPerformanceThreshold=90` как safe defaults.
+`ChecklistWorkplaceSettings` (PR 286) ships `highPerformanceThreshold=90` как safe default (`moduleEnabled` с 01.01.2027 включён по умолчанию).
 `criticalThreshold`/`lowThreshold` намеренно не заданы — что считается «критическим» результатом наблюдаемой
 сессии, product-решение, а не техническая деталь. До решения PR 286 не показывает critical/low band в settings UI.
 

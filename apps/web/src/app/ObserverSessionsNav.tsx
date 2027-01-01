@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { InstallHint } from '../shared/InstallHint.js';
 import { useOptionalSession } from '../shared/session.js';
+import { WorkplaceChecksOffNotice } from '../shared/WorkplaceChecksOff.js';
 
 type SessionsNavUser = { roles: readonly string[] } | null | undefined;
 
@@ -64,6 +65,7 @@ export function ObserverSessionsNav({ current }: { current: 'conduct' | 'all' | 
         ))}
       </nav>
       {current === 'conduct' ? <InstallHint /> : null}
+      {current === 'conduct' || current === 'all' ? <WorkplaceChecksOffNotice /> : null}
     </>
   );
 }

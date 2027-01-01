@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ObserverPageLayout } from '../shared/observerLayout.js';
 import { ChecklistSessionConduct } from './ChecklistSessionConduct.js';
+import { WorkplaceChecksOffNotice } from '../shared/WorkplaceChecksOff.js';
 
 /**
  * PR 319: the observer conducts a session on its own route
@@ -16,6 +17,8 @@ export function InstructorChecklistSessionConductPage({ sessionId }: { sessionId
   return (
     <ObserverPageLayout>
       <div style={{ padding: '24px 0' }}>
+        {/* An instructor and a mentor also meet it under the tabs of the other screens; here there are none. */}
+        <WorkplaceChecksOffNotice />
         <ChecklistSessionConduct onBack={() => navigate('/instructor/checklists/sessions')} sessionId={sessionId} t={t} />
       </div>
     </ObserverPageLayout>

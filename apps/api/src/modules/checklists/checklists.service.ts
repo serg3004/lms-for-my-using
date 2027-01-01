@@ -4,6 +4,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { Prisma } from '@prisma/client';
 import { sanitizeAppearance } from '@lms/shared/checklist-appearance';
 import { resolveBulkRecipients } from './checklist-bulk-recipients.js';
+import { assertSessionWritable } from './checklist-workplace-switch.js';
 import { assertSelfCheckPlaceAndPhoto, startableBy } from './checklist-self-place.js';
 import { kindAppearance } from './checklist-appearance.js';
 import { PrismaService } from '../../database/prisma.service.js';
@@ -2750,9 +2751,7 @@ export class ChecklistsService {
     now: Date,
   ) {
     const session = instance.session;
-    if (session && (session.deletedAt !== null || session.observerId !== requesterId)) {
-      throw new NotFoundException('Checklist session not found');
-    }
+    if (session) await assertSessionWritable(this.prisma, session, organizationId, requesterId);
     if (!session && instance.userId !== requesterId && !isPrivileged) {
       throw new ForbiddenException('You can only fill out your own checklist assignment');
     }

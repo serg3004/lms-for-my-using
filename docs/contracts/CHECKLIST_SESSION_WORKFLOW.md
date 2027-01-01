@@ -10,10 +10,11 @@ per-PR contracts in [`api/checklist-sessions.md`](./api/checklist-sessions.md); 
 covered there or in the RBAC matrix -- see [`API_RBAC_MATRIX.md`](./API_RBAC_MATRIX.md) for the
 authoritative policy/scope for every endpoint named below.
 
-`ChecklistWorkplaceSettings.moduleEnabled` (tenant-off by default) is currently a stored/displayed
-preference only -- at this SHA no session route, controller, or nav item reads it to gate access,
-so setting it to `false` does not disable the module for a tenant's users; treat it as a
-not-yet-enforced setting, not an access-control gate, until a guard actually checks it. The module
+`ChecklistWorkplaceSettings.moduleEnabled` (on by default, changed by an administrator only) switches the
+module off for the whole organization: new sessions cannot be created, imported or repeated, and existing ones
+cannot be started, filled in or completed (`403`, detail `workplace_checks_off`); a due reminder is not sent.
+Reading, reports, exports, review of finished sessions, cancelling and deleting scheduled sessions stay open
+(`checklist-workplace-switch.ts`; its spec fails when a new session route is in neither list). The module
 adds exactly one new top-level nav item across every role, `/manager/checklists` -- everything else
 below is a sub-route or contextual dialog of an existing screen.
 

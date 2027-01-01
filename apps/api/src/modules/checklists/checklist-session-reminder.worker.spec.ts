@@ -37,6 +37,7 @@ function createHarness(overrides: {
   reminders?: unknown[];
   session?: Record<string, unknown> | null;
   claimCount?: number;
+  moduleEnabled?: boolean;
 } = {}) {
   const emitted: Array<{ topic: string; payload: unknown }> = [];
   const prisma: Record<string, unknown> = {
@@ -51,6 +52,7 @@ function createHarness(overrides: {
           : overrides.session,
       ),
     },
+    checklistWorkplaceSettings: { findUnique: jest.fn(async () => (overrides.moduleEnabled === undefined ? null : { moduleEnabled: overrides.moduleEnabled })) },
     checklistSessionEvent: { create: jest.fn(async () => ({})) },
     notification: { create: jest.fn(async () => ({})) },
   };
@@ -173,6 +175,14 @@ describe('ChecklistSessionReminderWorker', () => {
       expect(prisma.checklistSessionReminder.updateMany).toHaveBeenCalledWith(
         expect.objectContaining({ data: { status: 'suppressed' } }),
       );
+    });
+
+    it('drops a reminder that falls due while workplace checks are switched off', async () => {
+      const { worker, outbox, emitted } = createHarness({ moduleEnabled: false });
+
+      await expect(worker.processDue(new Date('2026-10-01T00:00:00.000Z'))).resolves.toBe(0);
+      expect(outbox.runInTransaction).not.toHaveBeenCalled();
+      expect(emitted).toEqual([]);
     });
 
     it('treats a lost claim race as already-handled: no duplicate event/notification', async () => {

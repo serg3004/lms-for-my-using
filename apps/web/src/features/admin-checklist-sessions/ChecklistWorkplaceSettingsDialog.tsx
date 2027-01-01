@@ -5,8 +5,10 @@ import { apiErrorText } from '../../shared/apiValidationMessage.js';
 import { useOptionalSession } from '../../shared/session.js';
 import { getChecklistWorkplaceSettings, updateChecklistWorkplaceSettings } from '../../shared/api/checklists.js';
 import type { ChecklistFeedbackVisibility, ChecklistGeolocationPolicy, ChecklistWorkplaceSettingsView } from '../../shared/api/types.js';
+import { ModuleSwitchField } from './ModuleSwitchField.js';
 import { ObserverEligibilityFields } from './ObserverEligibilityFields.js';
 import { ColorField } from '../../shared/ColorField.js';
+import { workplaceChecksChanged } from '../../shared/WorkplaceChecksOff.js';
 import { Button, Dialog, Select } from '../../shared/ui.js';
 
 /**
@@ -44,7 +46,6 @@ export function ChecklistWorkplaceSettingsDialog({ open, onClose, t }: { open: b
     setError(null);
     try {
       const updated = await updateChecklistWorkplaceSettings({
-        moduleEnabled: settings.moduleEnabled,
         highPerformanceThreshold: settings.highPerformanceThreshold,
         lowThreshold: settings.lowThreshold,
         resultColorLow: settings.resultColors.low,
@@ -53,12 +54,14 @@ export function ChecklistWorkplaceSettingsDialog({ open, onClose, t }: { open: b
         defaultGeolocationPolicy: settings.defaultGeolocationPolicy,
         feedbackVisibility: settings.feedbackVisibility,
         ...(canEditAccess ? {
+          moduleEnabled: settings.moduleEnabled,
           observerEligibility: settings.observerEligibility,
           observerRoles: settings.observerRoles,
           observerUserIds: settings.observerUserIds,
         } : {}),
       });
       setSettings(updated);
+      workplaceChecksChanged();
       onClose();
     } catch (e) {
       setError(apiErrorText(e, t('admin.checklists.settings.saveError', 'Unable to save settings.')));
@@ -74,17 +77,7 @@ export function ChecklistWorkplaceSettingsDialog({ open, onClose, t }: { open: b
       {open && settings ? (
         <>
           <p className="admin-form__hint">{t('admin.checklists.settings.moduleSettingsOrgHint', 'Default values; an individual checklist can override them.')}</p>
-          <div className="admin-form__field">
-            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44 }}>
-              <input
-                style={{ width: 'auto' }}
-                checked={settings.moduleEnabled}
-                onChange={(e) => setSettings({ ...settings, moduleEnabled: e.target.checked })}
-                type="checkbox"
-              />
-              {' '}{t('admin.checklists.settings.moduleEnabled', 'Module enabled for this organization')}
-            </label>
-          </div>
+          <ModuleSwitchField checked={settings.moduleEnabled} disabled={!canEditAccess} onChange={(moduleEnabled) => setSettings({ ...settings, moduleEnabled })} t={t} />
           <div className="admin-form__field">
             <label htmlFor={`${titleId}-high`}>{t('admin.checklists.settings.highPerformanceThreshold', 'High-performance threshold')}</label>
             <input

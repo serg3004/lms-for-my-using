@@ -175,10 +175,10 @@ All new tables listed in PR 288 (`ChecklistSession`, `ChecklistSessionEvent`, `C
 
 | Setting | Default | Why |
 | --- | --- | --- |
-| `moduleEnabled` | `false` | Stated by the plan; a tenant opts in explicitly. |
+| `moduleEnabled` | `true` | Owner decision 2027-01-01: the switch is enforced, so it starts on and no tenant loses a working module. The original plan said `false`. |
 | `highPerformanceThreshold` | `90` | Stated by the plan. |
 | `criticalThreshold` / `lowThreshold` | **unset — not shipped in PR 286** | Explicitly deferred to an owner/product decision in the plan; shipping a guessed number would silently define what "critical performance" means for every tenant. Track as an open item in `docs/status/OPEN_DECISIONS.md` rather than defaulting it. |
-| `defaultGeolocationPolicy` | `off` | Matches `moduleEnabled=false`'s opt-in posture; a tenant that wants location capture turns it on (`optional` or `required`) deliberately. Consistent with PR 290's "no continuous tracking, start+end only, audited override" constraints — the conservative default is capturing nothing until asked. |
+| `defaultGeolocationPolicy` | `off` | Opt-in: a tenant that wants location capture turns it on (`optional` or `required`) deliberately. Consistent with PR 290's "no continuous tracking, start+end only, audited override" constraints — the conservative default is capturing nothing until asked. |
 | `feedbackVisibility` | `after_completion` | The employee sees their result once the session (and any review) is `completed`, not live during an in-progress observed session. Avoids a partially-scored, possibly-still-revised result being shown as if final, and avoids an observer's in-progress notes being visible to the person being observed in real time. |
 | Manager-as-observer selection | allowed by default after PR 351 | Current eligibility settings control selection; execution rights remain separate (PR 352). |
 | Email reminders | off unless a production email delivery capability is configured | Restated from PR 291; a missing email capability must never block or break the reminder/session workflow itself. |

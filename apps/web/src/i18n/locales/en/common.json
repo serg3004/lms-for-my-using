@@ -4361,6 +4361,7 @@
         "loadError": "Unable to load settings.",
         "saveError": "Unable to save settings.",
         "moduleEnabled": "Module enabled for this organization",
+        "moduleEnabledHint": "When switched off, new checks cannot be scheduled or conducted. Past results stay.",
         "highPerformanceThreshold": "High-performance threshold",
         "lowThreshold": "Low-result threshold",
         "lowThresholdHint": "Results below this percentage count as low. Leave empty to not set a threshold.",
@@ -6966,6 +6967,7 @@
     "loadError": "Could not load profile."
   },
   "checklistSessions": {
+    "off": "Workplace checks are switched off. New checks cannot be scheduled or conducted; past results stay available.",
     "status": {
       "scheduled": "Scheduled",
       "in_progress": "In progress",

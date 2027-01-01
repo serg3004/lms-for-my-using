@@ -12,6 +12,7 @@ import { ChecklistSessionReminderDelivery } from './checklist-session-reminder-d
 import { ChecklistSessionReminderWorker } from './checklist-session-reminder.worker.js';
 import { ChecklistSessionService } from './checklist-session.service.js';
 import { ChecklistWorkplaceSettingsService } from './checklist-workplace-settings.service.js';
+import { WorkplaceChecksGuard } from './checklist-workplace-switch.js';
 import { ChecklistPublicController } from './checklist-public.controller.js';
 import { ChecklistPublicService } from './checklist-public.service.js';
 import { ChecklistSelfController } from './checklist-self.controller.js';
@@ -38,6 +39,7 @@ import { RemediationRecheckService } from './remediation-recheck.service.js';
     ChecklistSchedulesService,
     ChecklistScheduleWorker,
     ChecklistWorkplaceSettingsService,
+    WorkplaceChecksGuard,
     ChecklistSessionService,
     ChecklistScaleService,
     ChecklistAnswerSetService,
