@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { getCurrentUser, type UserRole } from './apiClient.js';
+import { type UserRole } from './apiClient.js';
+import { getCurrentUser } from './api/auth.js';
 import { useOptionalSession } from './session.js';
 import { Menu } from './ui.js';
 

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { AnalyticsFieldFilter } from '../../features/user-fields/AnalyticsFieldFilter.js';
-import { CourseCover } from '../../features/course-cover/CourseCover.js';
+import { CourseCover } from '../../shared/CourseCover.js';
 import { EmptyState } from '../../shared/ui.js';
 import { courseResults, type CourseResult } from './model.js';
 import { ScoreBar } from './resultsCells.js';

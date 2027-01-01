@@ -14,8 +14,8 @@ import { formatMiB, offlineButton } from './features/longread-offline/display.js
 import {
   clearOfflineReading, offlineOwner, offlineOwnerKey, offlineReaderPath, ownerUser, queueChange, readChanges, readCopies, removeCopies, withCompletedChapter,
   type ChapterCopy, type OfflineChange,
-} from './features/longread-offline/store.js';
-import { syncOfflineProgress } from './features/longread-offline/sync.js';
+} from './shared/offline/readingStore.js';
+import { syncOfflineProgress } from './shared/offline/readingSync.js';
 import './features/longread-reader/print.css';
 import './styles/index.css';
 

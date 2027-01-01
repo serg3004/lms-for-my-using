@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { ApiClientError, apiRequest } from '../../shared/apiClient.js';
 import type { PaginatedResponse } from '../../shared/api/types.js';
 import { TelegramSendDialog } from './TelegramSendDialog.js';
-import { Badge, ConfirmDialog, DataTable, PageState, Pagination, type Column } from '../../shared/ui.js';
+import { Badge, DataTable, PageState, Pagination, type Column } from '../../shared/ui.js';
+import { ConfirmDialog } from '../../shared/ConfirmDialog.js';
 import { useAsyncData } from '../../shared/useAsyncData.js';
 
 type Invitation = {

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ActivationQrSheet } from '../features/admin-users/ActivationQrSheet.js';
-import { FileButton } from '../features/appearance/FileButton.js';
+import { FileButton } from '../shared/FileButton.js';
 import { StartPagesSettings } from '../features/appearance/StartPagesSettings.js';
 import { AdminPageHeader, AdminPageLayout, ShellIcon, type AdminNavItem } from '../shared/adminPage.js';
 import { exportLook, parseLook } from '../shared/lookDocument.js';

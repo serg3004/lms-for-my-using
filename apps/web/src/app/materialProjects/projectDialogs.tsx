@@ -14,7 +14,8 @@ import { listMaterialLibrary } from '../../shared/api/materialLibrary.js';
 import { FolderGlyph } from '../../shared/folders/FolderTree.js';
 import { Segmented, gradientOf } from '../../shared/learning.js';
 import { LineIcon } from '../../shared/lineIcons.js';
-import { Button, ConfirmDialog } from '../../shared/ui.js';
+import { Button } from '../../shared/ui.js';
+import { ConfirmDialog } from '../../shared/ConfirmDialog.js';
 import { WindowFrame } from '../../shared/windowFrame.js';
 
 /** Names are written «Surname Name»; the letters of the circle go «name, surname», as in the reference. */

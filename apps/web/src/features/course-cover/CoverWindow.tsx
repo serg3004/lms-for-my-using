@@ -9,7 +9,7 @@ import { Segmented } from '../../shared/learning.js';
 import { LineIcon } from '../../shared/lineIcons.js';
 import { Button } from '../../shared/ui.js';
 import { WindowFrame } from '../../shared/windowFrame.js';
-import { CourseCover, CourseCoverPicker } from './CourseCover.js';
+import { CourseCover, CourseCoverPicker } from '../../shared/CourseCover.js';
 
 type Mode = 'icon' | 'image' | 'auto';
 type CoverCourse = { id: string; title: string; color?: string | null; coverIcon?: string | null; coverUpdatedAt?: string | null };

@@ -4,14 +4,10 @@ import { LessonQuestionsCard } from '../features/course-feedback/LessonQuestions
 import { LessonNotReady } from './LessonNotReady.js';
 import { useTranslation } from 'react-i18next';
 
-import {
-  ApiClientError,
-  type CourseMaterialSummary,
-  type LessonSummary,
-  getCurrentUser,
-  listCourseMaterials,
-  markLessonCompleted,
-} from '../shared/apiClient.js';
+import { ApiClientError, type CourseMaterialSummary, type LessonSummary } from '../shared/apiClient.js';
+import { getCurrentUser } from '../shared/api/auth.js';
+import { listCourseMaterials } from '../shared/api/materials.js';
+import { markLessonCompleted } from '../shared/api/lessons.js';
 import { getCourse } from '../shared/api/courses.js';
 import { listLessons, getLesson } from '../shared/api/lessons.js';
 import { listProgress } from '../shared/api/progress.js';

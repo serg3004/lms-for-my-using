@@ -18,7 +18,7 @@ import { apiErrorText, describeDetails } from '../../shared/apiValidationMessage
 import { feedbackFieldLabel, feedbackFocusId, feedbackPrecheck } from './checklistErrorTargets.js';
 import { ConfirmDialog, FormField } from '../../shared/adminPage.js';
 import { ChecklistStudioHead } from '../studio/ChecklistStudioHead.js'; import { ChecklistMaterialButtons } from '../studio/ChecklistMaterialButtons.js';
-import { Badge, Button, ConfirmDialog as RichConfirmDialog, EmptyState, Menu, type BadgeVariant } from '../../shared/ui.js';
+import { ConfirmDialog as RichConfirmDialog } from '../../shared/ConfirmDialog.js'; import { Badge, Button, EmptyState, Menu, type BadgeVariant } from '../../shared/ui.js';
 import {
   copyChecklistItemGroup,
   createChecklistItem,

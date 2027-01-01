@@ -5,7 +5,8 @@ import {
   CARD_IDS, createLongreadDashboard, deleteLongreadDashboard, getLongreadOverview, listLongreadDashboards, updateLongreadDashboard,
   type CardId, type CardSize, type Dashboard, type DashboardCard, type LongreadOverview, type OverviewPeriod, type OverviewQuery,
 } from '../../shared/api/longreadOverview.js';
-import { Button, ConfirmDialog, Dialog } from '../../shared/ui.js';
+import { Button, Dialog } from '../../shared/ui.js';
+import { ConfirmDialog } from '../../shared/ConfirmDialog.js';
 
 const SIZES: CardSize[] = ['s', 'm', 'l'];
 const defaultCards = (): DashboardCard[] => CARD_IDS.map((id) => ({ id, size: id === 'kpi' ? 'l' : 'm', hidden: false }));

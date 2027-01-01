@@ -6,7 +6,7 @@ import { getAiSettings, getAiUsage, saveAiSettings } from '../../shared/api/ai.j
 import { AdminCard, AdminPageHeader } from '../../shared/adminPage.js';
 import { LineIcon } from '../../shared/lineIcons.js';
 import { SaveBar, SettingsCard, SettingsSlider, SettingsToggle } from '../../shared/settingsParts.js';
-import { ChatPanel } from '../helper/ChatPanel.js';
+import { ChatPanel } from '../../shared/helper/ChatPanel.js';
 
 type Form = { enabled: boolean; features: AiFeature[]; monthlyLimit: number; dailyUserLimit: number; consent: boolean; profile: AiProfile };
 type Phase = 'loading' | 'ready' | 'saving' | 'loadError';

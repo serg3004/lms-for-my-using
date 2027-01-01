@@ -4,8 +4,8 @@ import { Link } from 'react-router-dom';
 
 import { getSheetAnalyticsPlaces, type AnalyticsWidget, type SheetAnalyticsPlace, type SheetAnalyticsQuery } from '../shared/api/manager.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
-import { rateColor, rateText } from './sheetRate.js';
-import { optionValue } from './SheetAnalyticsLayout.js';
+import { rateColor, rateText } from '../features/sheet-analytics/sheetRate.js';
+import { optionValue } from '../features/sheet-analytics/SheetAnalyticsLayout.js';
 import { COARSE_ACCURACY_METERS, fitView, metersPerPixel, pan, toScreen, visibleTiles, zoomBy, type View } from './SheetAnalyticsMapGeometry.js';
 
 /**

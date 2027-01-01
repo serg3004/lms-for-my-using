@@ -1,34 +1,10 @@
 import type { AssessmentPolicy } from '@lms/shared/assessment-policy';
-import type { QuestionDefinition, QuestionScoringMode, QuestionType } from '@lms/shared/assessment-question-types';
 import type { AssessmentSummary } from '../../shared/api/types.js';
 import type { ValidAssessmentForm } from './model.js';
 import type { TestRemedial } from '../../features/remediation/remedial.js';
+import type { EditorOption, EditorQuestion } from '../../features/studio/editorQuestion.js';
 
-export type EditorOption = {
-  id: string;
-  text: string | null;
-  imageUrl: string | null;
-  material?: string | null;
-  isCorrect: boolean;
-};
-
-export type EditorQuestion = {
-  bankEntryId?: string | null;
-  id: string;
-  type: QuestionType;
-  title: string;
-  text: string | null;
-  imageUrl: string | null;
-  material?: string | null;
-  points: number;
-  definition: QuestionDefinition | null;
-  scoringMode: QuestionScoringMode;
-  options: EditorOption[];
-  correctFeedback?: string | null;
-  incorrectFeedback?: string | null;
-  /** Stage 28.11: what the question checks; results are summed up by topic. */
-  topic?: string | null;
-};
+export type { EditorOption, EditorQuestion };
 
 export type EditorSettings = Omit<ValidAssessmentForm, 'slug' | 'status' | 'timeLimitMinutes'> & {
   timeLimitMinutes: number | null;

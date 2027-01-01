@@ -5,7 +5,8 @@ import { getChecklistPublicAccess, reissueChecklistPublicAccess, updateChecklist
 import type { ChecklistPublicAccessMode, ChecklistPublicAccessState, ChecklistPublicAccessUpdate } from '../../shared/api/types.js';
 import { ApiClientError } from '../../shared/apiClient.js';
 import { apiErrorText } from '../../shared/apiValidationMessage.js';
-import { Button, ConfirmDialog, InlineFeedback } from '../../shared/ui.js';
+import { Button, InlineFeedback } from '../../shared/ui.js';
+import { ConfirmDialog } from '../../shared/ConfirmDialog.js';
 import { ChecklistCheckboxOption } from './ChecklistHelpTip.js';
 import { downloadQrPng, downloadQrSvg, qrSvg } from './publicQr.js';
 

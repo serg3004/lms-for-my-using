@@ -6,7 +6,7 @@ import { ApiClientError } from '../../shared/apiClient.js';
 import { getPublishedLongread, saveReadingPosition, type LongreadReaderDocument } from '../../shared/api/longreads.js';
 import { PageState } from '../../shared/ui.js';
 import { DownloadChapter } from '../longread-offline/DownloadChapter.js';
-import { syncOfflineProgress } from '../longread-offline/sync.js';
+import { syncOfflineProgress } from '../../shared/offline/readingSync.js';
 import { LongreadReader } from './LongreadReader.js';
 import { chapterHash, readHash } from './model.js';
 import './print.css';

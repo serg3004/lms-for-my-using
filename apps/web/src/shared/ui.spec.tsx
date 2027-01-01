@@ -2,7 +2,8 @@ import { Children, isValidElement, type ReactElement, type ReactNode } from 'rea
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Avatar, Badge, Button, Card, ConfirmDialog, DataTable, Dialog, InlineFeedback, Input, Menu, Pagination, ProgressBar, SearchInput, Select, SkipLink, Spinner, Textarea, Toast, Toolbar, WizardDialog } from './ui';
+import { Avatar, Badge, Button, Card, DataTable, Dialog, InlineFeedback, Input, Menu, Pagination, ProgressBar, SearchInput, Select, SkipLink, Spinner, Textarea, Toast, Toolbar, WizardDialog } from './ui';
+import { ConfirmDialog } from './ConfirmDialog';
 import { EmptyState, PageState, StatusBadge } from './ui';
 
 function visitElements(node: ReactNode, visit: (element: ReactElement<Record<string, unknown>>) => void) {

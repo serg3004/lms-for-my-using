@@ -15,8 +15,8 @@ import { answerItem, attachPhoto, clearAnswer, readInstance, removePhoto as remo
 import { conductVoiceApi } from './conductVoiceApi.js';
 import { ConductSignature, needsSignature } from './ConductSignature.js';
 import type { ChecklistVoiceNote, ChecklistVoiceSettings } from '../shared/api/checklists.js';
-import { ChecklistVoiceNotes } from './ChecklistVoiceNotes.js';
-import { useVoiceSettings } from './checklistVoice.js';
+import { ChecklistVoiceNotes } from '../features/checklist-conduct/ChecklistVoiceNotes.js';
+import { useVoiceSettings } from '../features/checklist-conduct/checklistVoice.js';
 import { ChecklistPhotoProof } from './ChecklistPhotoProof.js';
 import {
   captureChecklistSessionLocation,
@@ -37,17 +37,17 @@ import { CHECKLIST_SESSION_STATUS_BADGE_VARIANT } from '../shared/checklistStatu
 import { Avatar, Badge, Button, InlineFeedback, PageState, ProgressBar } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { CriterionOptions, yesNoOptions } from '../shared/CriterionOptions.js';
-import { measureOf } from './checklistNumber.js';
+import { measureOf } from '../features/checklist-conduct/checklistNumber.js';
 import { PastSessions } from './ChecklistSessionHistory.js';
 import { ChecklistConductOverview } from './ChecklistConductOverview.js';
-import { ChecklistItemDescription, RichFillField } from './ChecklistItemNote.js';
+import { ChecklistItemDescription, RichFillField } from '../features/checklist-conduct/ChecklistItemNote.js';
 import { ChecklistPhotoStrip } from '../shared/ChecklistPhotoStrip.js';
 import { AppearanceBlock, itemCardStyle } from '../shared/AppearanceBlock.js';
 import { resolveBlockStyle, isEmptyBlockStyle, type Appearance } from '@lms/shared/checklist-appearance';
-import { isNoteRequired, pendingAnswer } from './checklistItemNote.js';
+import { isNoteRequired, pendingAnswer } from '../features/checklist-conduct/checklistItemNote.js';
 import { conductCriteria, nextConductStep } from './checklistConductOverview.js';
-import { localizeChecklistScaleError, checklistResultToAnswer, getRequiredChecklistProgress, isChecklistAnswerComplete } from './checklistCompletion.js';
-import { ContextFields, CriterionHeading, FeedbackFields, type FeedbackDraft, type FeedbackVoice } from './ChecklistConductFields.js';
+import { localizeChecklistScaleError, checklistResultToAnswer, getRequiredChecklistProgress, isChecklistAnswerComplete } from '../features/checklist-conduct/checklistCompletion.js';
+import { ContextFields, CriterionHeading, FeedbackFields, type FeedbackDraft, type FeedbackVoice } from '../features/checklist-conduct/ChecklistConductFields.js';
 import { useSitePhotoRequired } from '../features/checklists-self/selfCheckPlace.js';
 
 const COLORS = {

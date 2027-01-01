@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
-import { clearOfflineReading, offlineOwner, ownerUser } from '../features/longread-offline/store.js';
-import { syncOfflineProgress } from '../features/longread-offline/sync.js';
+import { clearOfflineReading, offlineOwner, ownerUser } from './offline/readingStore.js';
+import { syncOfflineProgress } from './offline/readingSync.js';
 import { ApiClientError } from './apiClient.js';
 import { getCurrentUser } from './api/auth.js';
 import { followSignIn } from './deviceData.js';

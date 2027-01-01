@@ -9,7 +9,7 @@ import { TwoFactorCard } from '../features/two-factor/TwoFactorCard.js';
 import { listOwnSessions } from '../shared/api/auth.js';
 import { ChangePasswordForm } from '../shared/ChangePasswordForm.js';
 import { MyDevicesCard } from '../shared/MyDevicesCard.js';
-import { OwnProfileCard } from '../shared/OwnProfileCard.js';
+import { OwnProfileCard } from '../features/own-profile/OwnProfileCard.js';
 import { useSession } from '../shared/session.js';
 import { useUrlState } from '../shared/urlState.js';
 

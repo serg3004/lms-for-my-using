@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { getSheetAnalyticsSlice, type SheetAnalyticsSliceQuery, type SheetAnalyticsSliceRow } from '../shared/api/manager.js';
 import { DataTable, PageState, type Column } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
-import { rateText } from './sheetRate.js';
+import { rateText } from '../features/sheet-analytics/sheetRate.js';
 
 /** PR 520: the finished results behind a pie sector or a heat map cell, with the filters of the dashboard. */
 

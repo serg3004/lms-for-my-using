@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { TFunction } from 'i18next';
 
-import { CourseCover } from '../course-cover/CourseCover.js';
+import { CourseCover } from '../../shared/CourseCover.js';
 import type { LessonBoard } from '../../shared/api/lessons.js';
 import type { CourseSummary } from '../../shared/api/types.js';
 import { LineIcon } from '../../shared/lineIcons.js';

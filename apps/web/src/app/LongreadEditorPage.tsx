@@ -28,7 +28,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AdminPageLayout } from '../shared/adminPage.js';
 import { InstructorPageLayout } from '../shared/instructorLayout.js';
-import { ConfirmDialog, Dialog, Menu, MoreMenu, PageState, StatusBadge, Tabs } from '../shared/ui.js';
+import { Dialog, Menu, MoreMenu, PageState, StatusBadge, Tabs } from '../shared/ui.js'; import { ConfirmDialog } from '../shared/ConfirmDialog.js';
 import { getLesson } from '../shared/api/lessons.js';
 import { AttachToCourseDialog } from '../features/longread-library/AttachToCourseDialog.js';
 import { ShareLongreadDialog } from '../features/longread-library/LongreadExchangeDialogs.js';

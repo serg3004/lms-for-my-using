@@ -20,7 +20,8 @@ import {
 } from '../shared/api/escalation.js';
 import { formatDate } from '../shared/formatDate.js';
 import { LineIcon } from '../shared/lineIcons.js';
-import { Button, ConfirmDialog, PageState } from '../shared/ui.js';
+import { Button, PageState } from '../shared/ui.js';
+import { ConfirmDialog } from '../shared/ConfirmDialog.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { useSaveThenRefresh } from '../shared/useSaveThenRefresh.js';
 import { WindowFrame } from '../shared/windowFrame.js';

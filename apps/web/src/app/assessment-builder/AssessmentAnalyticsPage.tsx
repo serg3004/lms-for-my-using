@@ -4,11 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 
 import { AdminPageLayout } from '../../shared/adminPage.js';
-import { apiRequest, getAssessmentPath, listAssessments } from '../../shared/apiClient.js';
+import { apiRequest } from '../../shared/apiClient.js';
+import { getAssessmentPath, listAssessments } from '../../shared/api/assessments.js';
 import { ManagerPageLayout } from '../../shared/managerLayout.js';
 import { Card, DataTable, PageState, type Column } from '../../shared/ui.js';
 import { useAsyncData } from '../../shared/useAsyncData.js';
-import { AnalyticsTrendChart, Bar, rateColor } from '../SheetAnalyticsDashboard.js';
+import { AnalyticsTrendChart, Bar, rateColor } from '../../features/sheet-analytics/SheetAnalyticsDashboard.js';
 import { FilterDropdown, moveFilter } from '../SheetAnalyticsFilters.js';
 
 import { AssessmentExportControls } from './AssessmentExportControls.js';

@@ -15,7 +15,7 @@ import { UNDONE_EVENT } from '../shared/shell/undo.js';
 import { UndoToast } from '../shared/shell/UndoToast.js';
 import { ConfirmIdentityWindow } from '../shared/ConfirmIdentityWindow.js';
 import { SessionProvider } from '../shared/session.js';
-import { HelperLayer } from '../features/helper/HelperLayer.js';
+import { HelperLayer } from '../shared/helper/HelperLayer.js';
 import { PasswordExpiryNotice } from '../features/password-expiry/PasswordExpiryNotice.js';
 import { ViewAsBanner } from '../features/view-as/ViewAsBanner.js';
 

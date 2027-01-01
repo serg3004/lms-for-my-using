@@ -1,6 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react';
 
-import { CourseCover } from '../../features/course-cover/CourseCover.js';
+import { CourseCover } from '../CourseCover.js';
 import type { CoverLook } from './useObjectCovers.js';
 
 /** Stage 27.16: a card of the library of longreads, tests and checklists, the same look as a course card. */

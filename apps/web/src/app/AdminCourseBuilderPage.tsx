@@ -14,7 +14,7 @@ import { Badge, Button, Card, PageState } from '../shared/ui.js';
 import { getCourse } from '../shared/api/courses.js';
 import { listLessons } from '../shared/api/lessons.js';
 import { CourseExtras } from '../features/course-feedback/CourseExtras.js';
-import { CourseCover, CourseCoverPicker } from '../features/course-cover/CourseCover.js';
+import { CourseCover, CourseCoverPicker } from '../shared/CourseCover.js';
 import { courseReadiness, groupModules } from '../features/course-cover/courseModules.js';
 import type { CourseSummary, LessonSummary } from '../shared/api/types.js';
 import { useAsyncData } from '../shared/useAsyncData.js';

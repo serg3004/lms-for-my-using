@@ -14,11 +14,11 @@ import {
   initialEditFormState,
   resolveGroupSaveErrorMessage,
   validateGroupName,
-} from './admin-groups/model.js';
-import { EMPTY_RULE_FORM, ruleFormFromGroup, ruleFromForm } from './admin-groups/GroupRuleFields.js';
-import { GroupFormDialog, useGroupForm } from './admin-groups/GroupFormDialog.js';
-import { GroupMembersDialog } from './admin-groups/GroupMembersDialog.js';
-import type { Group } from './admin-groups/types.js';
+} from '../features/admin-groups/model.js';
+import { EMPTY_RULE_FORM, ruleFormFromGroup, ruleFromForm } from '../features/admin-groups/GroupRuleFields.js';
+import { GroupFormDialog, useGroupForm } from '../features/admin-groups/GroupFormDialog.js';
+import { GroupMembersDialog } from '../features/admin-groups/GroupMembersDialog.js';
+import type { Group } from '../features/admin-groups/types.js';
 import { syncDynamicGroup } from '../shared/api/org-structure-admin.js';
 import { slugify } from '../shared/slugify.js';
 import { AdminPageHeader, AdminPageLayout, AdminSectionCard, type AdminNavItem } from '../shared/adminPage.js';

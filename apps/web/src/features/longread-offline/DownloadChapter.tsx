@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LongreadReaderDocument } from '../../shared/api/longreads.js';
 import { chapterCopyKey, downloadChapter } from './download.js';
-import { offlineOwner, offlineOwnerKey, offlineReaderPath, OfflineLimitError, ownerUser, readCopies, type ChapterCopy } from './store.js';
+import { offlineOwner, offlineOwnerKey, offlineReaderPath, OfflineLimitError, ownerUser, readCopies, type ChapterCopy } from '../../shared/offline/readingStore.js';
 
 import { formatMiB, offlineButton } from './display.js';
 

@@ -2,7 +2,8 @@ import { AnswerStatusList, AttemptSummary } from './assessment-taking/AttemptSum
 import { useTranslation } from 'react-i18next';
 import { RichText, plainText } from '../shared/RichText.js';
 
-import { AssessmentAttemptResult, getAttemptResult } from '../shared/apiClient.js';
+import { AssessmentAttemptResult } from '../shared/apiClient.js';
+import { getAttemptResult } from '../shared/api/assessments.js';
 import { AttemptFeedback } from '../features/assessment-feedback/AttemptFeedback.js';
 import { PageState } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';

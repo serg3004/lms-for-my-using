@@ -6,7 +6,8 @@ import { AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/a
 import { archiveSpace, listSpaces, restoreSpace, SPACE_COLORS, switchSpace, type Space } from '../shared/api/accounts.js';
 import { isAddressRefused } from '../shared/apiErrorFeedback.js';
 import { LineIcon } from '../shared/lineIcons.js';
-import { Avatar, Button, ConfirmDialog, PageState } from '../shared/ui.js';
+import { Avatar, Button, PageState } from '../shared/ui.js';
+import { ConfirmDialog } from '../shared/ConfirmDialog.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 
 /** White text on a dark space colour, dark text on a light one, so the head of a card is always readable. */

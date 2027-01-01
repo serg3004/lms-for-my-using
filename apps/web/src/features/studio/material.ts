@@ -1,6 +1,6 @@
 import { questionDefinitionSchema, questionTypeSchema, scoringModeSchema } from '@lms/shared/assessment-question-types';
 
-import type { EditorQuestion } from '../../app/assessment-builder/editorModel.js';
+import type { EditorQuestion } from './editorQuestion.js';
 
 /** What a checklist or a test is made of, as one JSON text: for ready templates and for moving between materials. */
 export type ChecklistMaterial = { format: 'lms-checklist'; sections: Array<{ title: string; items: ChecklistMaterialItem[] }> };

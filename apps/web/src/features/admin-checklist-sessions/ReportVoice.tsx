@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 
-import { ChecklistVoiceNotes } from '../../app/ChecklistVoiceNotes.js';
-import type { ChecklistVoiceApi } from '../../app/checklistVoice.js';
+import { ChecklistVoiceNotes } from '../checklist-conduct/ChecklistVoiceNotes.js';
+import type { ChecklistVoiceApi } from '../checklist-conduct/checklistVoice.js';
 import { getChecklistVoiceNoteBlob, listChecklistVoiceNotes, removeChecklistVoiceNote, uploadChecklistVoiceNote, type ChecklistVoiceNote } from '../../shared/api/checklists.js';
 
 /** PR 512: in a report the recordings are only played; the server hands them over to the same people who may open the report. */

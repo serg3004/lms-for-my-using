@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next';
 
 import { listAssessments } from '../shared/api/assessments.js';
 import { getProgressSummary } from '../shared/api/progress.js';
-import { AssignmentSummary, getAssignment } from '../shared/apiClient.js';
+import { AssignmentSummary } from '../shared/apiClient.js';
+import { getAssignment } from '../shared/api/assignments.js';
 import type { AssessmentSummary } from '../shared/api/types.js';
 import { getReadableTitle } from '../shared/displayLabels.js';
 import { formatNullableDate } from '../shared/formatDate.js';

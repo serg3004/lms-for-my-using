@@ -12,7 +12,7 @@ import {
   type StartBackgroundTarget,
   type StartBackgrounds,
 } from '../../shared/startPages.js';
-import { FileButton } from './FileButton.js';
+import { FileButton } from '../../shared/FileButton.js';
 
 const IMAGE_TYPES = 'image/png,image/jpeg,image/webp';
 

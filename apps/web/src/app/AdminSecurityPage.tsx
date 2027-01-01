@@ -13,7 +13,7 @@ import { ChangePasswordForm } from '../shared/ChangePasswordForm.js';
 import { AdminCard } from '../shared/adminPage.js';
 import { revokeAllSessions } from '../shared/api/security.js';
 import { useSession } from '../shared/session.js';
-import { ConfirmDialog } from '../shared/ui.js';
+import { ConfirmDialog } from '../shared/ConfirmDialog.js';
 import { GoogleLoginCard } from '../features/security/GoogleLoginCard.js';
 import { LoginJournalCard } from '../features/security/LoginJournalCard.js';
 import { SecuritySignInCard } from '../features/security/SecuritySignInCard.js';

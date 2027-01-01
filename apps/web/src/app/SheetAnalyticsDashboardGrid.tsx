@@ -4,11 +4,11 @@ import { useTranslation } from 'react-i18next';
 import type { AnalyticsDashboardSet, AnalyticsWidget, AnalyticsWidgetId, AnalyticsWidgetSize } from '../shared/api/manager.js';
 import { Card } from '../shared/ui.js';
 import { MapBody } from './SheetAnalyticsMap.js';
-import { scaleTitle, WIDGET_TITLES, WidgetBody, type WidgetBodyProps } from './SheetAnalyticsDashboard.js';
+import { scaleTitle, WIDGET_TITLES, WidgetBody, type WidgetBodyProps } from '../features/sheet-analytics/SheetAnalyticsDashboard.js';
 import {
   addDashboard, currentDashboard, MAX_DASHBOARDS, moveWidget, optionValue, optionValues, removeDashboard, renameDashboard, resizeWidget,
   selectDashboard, setWidgetOption, toggleWidget, WIDGET_IDS, WIDGET_OPTIONS, withWidgets,
-} from './SheetAnalyticsLayout.js';
+} from '../features/sheet-analytics/SheetAnalyticsLayout.js';
 
 /** PR 520: the dashboards and their grid of cards, and the "Customize" mode: switches, size, source of each card, drag with the mouse or move with the arrows. */
 

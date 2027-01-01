@@ -13,7 +13,7 @@ import { CHECKLIST_SESSION_STATUS_BADGE_VARIANT, describeChecklistSessionResult 
 import { Badge, Button, PageState } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
 import { useOptionalSession } from '../shared/session.js';
-import { checklistResultToAnswer, isChecklistAnswerComplete } from './checklistCompletion.js';
+import { checklistResultToAnswer, isChecklistAnswerComplete } from '../features/checklist-conduct/checklistCompletion.js';
 
 const COLORS = {
   surface: 'var(--color-surface)',

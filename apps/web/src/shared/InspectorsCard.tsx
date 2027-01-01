@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { createInspector, listInspectors, revokeInspector, type InspectorItem, type InspectorVisible } from './api/employeeCard.js';
 import { AdminCard, FormField } from './adminPage.js';
-import { ConfirmDialog } from './ui.js';
+import { ConfirmDialog } from './ConfirmDialog.js';
 import { formatDate } from './formatDate.js';
 
 const fields: readonly InspectorVisible[] = ['photo', 'position', 'department', 'employeeNumber'];

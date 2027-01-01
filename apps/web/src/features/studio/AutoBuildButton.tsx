@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
-import { referenceFor } from '../../app/materialProjects/createProjectObject.js';
+import { referenceFor } from '../material-projects/createProjectObject.js';
 import { createChecklistItem, createChecklistItemGroup } from '../../shared/api/checklists.js';
 import { useSession } from '../../shared/session.js';
 import { usePageActions } from '../../shared/shell/pageActions.js';

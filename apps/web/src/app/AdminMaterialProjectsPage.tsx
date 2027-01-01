@@ -7,7 +7,7 @@ import type { FolderColor } from '@lms/shared/constants/folder-colors';
 
 import { NameDialog } from './materialProjects/projectDialogs.js';
 import { ItemsTable } from './materialProjects/ItemsTable.js';
-import { referenceFor } from './materialProjects/createProjectObject.js';
+import { referenceFor } from '../features/material-projects/createProjectObject.js';
 import { BulkBar, Crumbs, EmptyProject, ProjectDialogs, ProjectHead, ProjectSearch, type ProjectDialog } from './materialProjects/ProjectParts.js';
 import { AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
 import {

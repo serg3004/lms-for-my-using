@@ -16,7 +16,8 @@ import {
 import type { ChecklistPhotoSummary } from '../../shared/api/types.js';
 import { ChecklistPhotoImage } from '../../shared/ChecklistPhotoStrip.js';
 import { CHECKLIST_PHOTO_ACCEPT, CHECKLIST_PHOTO_CAPTION_MAX_LENGTH, CHECKLIST_PHOTO_MAX_MB, MAX_CHECKLIST_PHOTOS, checklistPhotoErrorMessage, checklistUploadErrorMessage, isRetryableUploadError, validateChecklistPhoto } from '../../shared/checklistPhoto.js';
-import { Button, ConfirmDialog } from '../../shared/ui.js';
+import { Button } from '../../shared/ui.js';
+import { ConfirmDialog } from '../../shared/ConfirmDialog.js';
 
 const tapTarget: CSSProperties = { minWidth: 44, minHeight: 44 };
 

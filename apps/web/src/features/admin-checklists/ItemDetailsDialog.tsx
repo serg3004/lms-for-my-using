@@ -7,7 +7,7 @@ import type { ChecklistItemSummary } from '../../shared/api/types.js';
 import { ConfirmDialog } from '../../shared/adminPage.js';
 import { Button, Dialog } from '../../shared/ui.js';
 import { apiErrorText } from '../../shared/apiValidationMessage.js';
-import { NOTE_ANSWER_UNCHECKED } from '../../app/checklistItemNote.js';
+import { NOTE_ANSWER_UNCHECKED } from '../checklist-conduct/checklistItemNote.js';
 import { CHECK_ROW } from '../../shared/checkField.js';
 import { answerDraft, answerPatch, ItemAnswerSettings, limitsReversed } from './ItemAnswerSettings.js';
 import { ItemExplanationSettings, noteDraft, noteIncomplete, notePatch, type NoteAnswerOption } from './ItemExplanationSettings.js';

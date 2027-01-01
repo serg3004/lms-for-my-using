@@ -1,6 +1,6 @@
 import { canonicalVideoUrl } from '@lms/shared/longread-media';
 import { getLongreadFileUrl, getOfflineLongreadFile, type LongreadReaderDocument } from '../../shared/api/longreads.js';
-import { claimOfflineOwner, offlineLimit, offlineOwner, offlineReaderPath, offlineShellCache, OfflineLimitError, putCopy, readCopies, type ChapterCopy } from './store.js';
+import { claimOfflineOwner, offlineLimit, offlineOwner, offlineReaderPath, offlineShellCache, OfflineLimitError, putCopy, readCopies, type ChapterCopy } from '../../shared/offline/readingStore.js';
 
 type Manifest = Record<string, { file: string; imports?: string[]; dynamicImports?: string[]; css?: string[]; assets?: string[] }>;
 const fileIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;

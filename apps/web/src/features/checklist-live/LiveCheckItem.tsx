@@ -5,7 +5,7 @@ import type { ChecklistInstanceSummary, ChecklistItemSummary, ChecklistScaleSumm
 import { plainText, RichText } from '../../shared/RichText.js';
 import { Button } from '../../shared/ui.js';
 import { NumberAnswer } from '../../shared/NumberAnswer.js';
-import { measureOf } from '../../app/checklistNumber.js';
+import { measureOf } from '../checklist-conduct/checklistNumber.js';
 import { itemOptions, itemResult, selectedKey } from './model.js';
 
 type Props = {

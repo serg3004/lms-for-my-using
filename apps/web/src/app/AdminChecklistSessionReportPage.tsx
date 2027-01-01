@@ -39,7 +39,7 @@ import { ObserverSessionsNav } from './ObserverSessionsNav.js';
 import { CHECKLIST_SESSION_STATUS_BADGE_VARIANT } from '../shared/checklistStatus.js';
 import { Badge, Dialog, InlineFeedback, PageState } from '../shared/ui.js';
 import { formatParticipantName } from '../features/admin-checklist-sessions/domain.js';
-import { hasChecklistPhotoEvidence } from './checklistPhotoEvidence.js';
+import { hasChecklistPhotoEvidence } from '../features/checklist-conduct/checklistPhotoEvidence.js';
 import { ChecklistReviewPhotoEvidence } from './ChecklistReviewPhotoEvidence.js';
 import { DeleteResultDialog } from '../features/admin-checklist-sessions/ChecklistResultDeletion.js';
 import { ReportCriteria, ReportSummary } from '../features/admin-checklist-sessions/SessionReportView.js';

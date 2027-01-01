@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 
 import { ContextMenu } from '../ContextMenu.js';
-import { ConfirmDialog, Menu } from '../ui.js';
+import { Menu } from '../ui.js';
+import { ConfirmDialog } from '../ConfirmDialog.js';
 import { FolderDialog, MoveToFolderDialog } from './FolderDialogs.js';
 import { PlainDeleteWindow } from './PlainFolderWindows.js';
 import type { FolderLibrary } from './useFolderLibrary.js';

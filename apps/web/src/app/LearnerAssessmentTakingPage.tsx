@@ -16,16 +16,9 @@ import { RichText, plainText } from '../shared/RichText.js';
 import { useTranslation } from 'react-i18next';
 import { GameBar, gameState, handedIn, needsCheck, readyToSubmit, restoredRecords, showsSubmit } from '../features/assessment-game/GameBar.js';
 
-import {
-  apiRequest,
-  AssessmentAttemptResult,
-  AssessmentSummary,
-  createAssessmentAttempt,
-  getAssessment,
-  getAttemptResult,
-  issueCertificate,
-  startAssessmentAttempt,
-} from '../shared/apiClient.js';
+import { apiRequest, AssessmentAttemptResult, AssessmentSummary } from '../shared/apiClient.js';
+import { createAssessmentAttempt, getAssessment, getAttemptResult, startAssessmentAttempt } from '../shared/api/assessments.js';
+import { issueCertificate } from '../shared/api/certificates.js';
 import { AttemptFeedback } from '../features/assessment-feedback/AttemptFeedback.js';
 import { PageState } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';

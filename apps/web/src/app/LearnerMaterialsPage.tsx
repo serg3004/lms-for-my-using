@@ -5,7 +5,7 @@ import { listMyAssessments } from '../shared/api/assessments.js';
 import type { PortalMaterial } from '../shared/api/types.js';
 import { AdminPageHeader } from '../shared/adminPage.js';
 import { CARD, GRID, PortalIcon } from '../shared/portalUi.js';
-import { offlineOwner, offlineReaderPath } from '../features/longread-offline/store.js';
+import { offlineOwner, offlineReaderPath } from '../shared/offline/readingStore.js';
 import { LongreadCatalog } from '../features/longread-library/LongreadCatalog.js';
 import { listMyLongreads, type LongreadAssignmentSource } from '../shared/api/longreads.js';
 import { Badge, DataTable, PageState, type Column } from '../shared/ui.js';

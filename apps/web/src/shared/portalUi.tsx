@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { formatDate } from './formatDate.js';
-import type { PortalCourse, PortalCourseStatus } from '../app/portalCourses.js';
+import type { PortalCourse, PortalCourseStatus } from './portalCourses.js';
 
 /** Stage 27.22: the cards of the learner portal as in the reference (coloured top, status chip, bar, one button). */
 export const COVERS = [

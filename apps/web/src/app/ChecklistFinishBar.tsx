@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { TFunction } from 'i18next';
-import { Button, ConfirmDialog } from '../shared/ui.js';
+import { Button } from '../shared/ui.js';
+import { ConfirmDialog } from '../shared/ConfirmDialog.js';
 import { SignatureBlock } from '../shared/SignatureBlock.js';
 import type { ChecklistInstanceSummary } from '../shared/api/types.js';
 

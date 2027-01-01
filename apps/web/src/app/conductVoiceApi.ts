@@ -5,7 +5,7 @@ import {
   removeChecklistVoiceNote,
   uploadChecklistVoiceNote,
 } from '../shared/api/checklists.js';
-import type { ChecklistVoiceApi } from './checklistVoice.js';
+import type { ChecklistVoiceApi } from '../features/checklist-conduct/checklistVoice.js';
 
 /** PR 510: the observer records for the session's own check, the same way as the executor of a self-filled one. */
 export const conductVoiceApi: ChecklistVoiceApi = {
