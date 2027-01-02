@@ -152,6 +152,19 @@ describe('security policy — database', () => {
     expect(Array.isArray((await call('GET', '/auth/me/sessions', undefined, again)).body)).toBe(true);
   });
 
+  it('keeps a person who is at work signed in under a one-minute idle limit', async () => {
+    const person = await createUser('busy', 'learner');
+    await setOrganization({ sessionIdleMinutes: 1 });
+    const headers = await headersFor(person.email);
+    await prisma.session.updateMany({ where: { userId: person.userId }, data: { lastActiveAt: new Date(Date.now() - 45_000) } });
+
+    expect((await call('GET', '/auth/me', undefined, headers)).status).toBe(200);
+    // The request counts as activity: the minute starts again, so the next requests do not run into the old mark.
+    const { lastActiveAt } = await prisma.session.findFirstOrThrow({ where: { userId: person.userId } });
+    expect(Date.now() - lastActiveAt.getTime()).toBeLessThan(10_000);
+    await setOrganization({ sessionIdleMinutes: 0 });
+  });
+
   it('asks the roles that need it for a code: enrolment, codes that work once, recovery codes and the administrator reset', async () => {
     const admin = await createUser('tf-admin', 'admin');
     const person = await createUser('tf-person', 'learner');
