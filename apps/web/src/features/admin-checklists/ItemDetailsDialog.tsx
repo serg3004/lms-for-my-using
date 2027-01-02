@@ -22,20 +22,17 @@ export function noteAnswerOptions(levels: { value: number; label: string }[] | n
   return [{ value: NOTE_ANSWER_UNCHECKED, label: t('admin.checklists.itemDetails.notTicked', 'Not ticked') }];
 }
 
-/** PR 415: the two independent switches of a criterion: its description (a hint) and the explanation rule. */
-export function ItemDetailsDialog({ item, options, open, onClose, onSave, applyCount = 0, onApplyAll, t }: {
+type FormOptions = {
   item: ChecklistItemSummary;
   options: NoteAnswerOption[];
-  open: boolean;
   onClose: () => void;
   onSave: (patch: Patch) => Promise<void>;
-  /** PR 457: how many other criteria of the sheet use the same scale (the button "Apply to all" is offered when there are any). */
-  applyCount?: number;
-  /** Saves this criterion, then copies its explanation rule to the others; resolves with how many were changed. */
   onApplyAll?: (patch: Patch) => Promise<number>;
   t: TFunction;
-}) {
-  const titleId = useId();
+};
+
+/** The typed settings of the criterion and the patch they make. */
+function useItemDraft(item: ChecklistItemSummary, options: NoteAnswerOption[], t: TFunction) {
   const [descriptionEnabled, setDescriptionEnabled] = useState(item.descriptionEnabled === true);
   const [description, setDescription] = useState(item.description ?? '');
   const [note, setNote] = useState(() => noteDraft(item));
@@ -43,10 +40,6 @@ export function ItemDetailsDialog({ item, options, open, onClose, onSave, applyC
   const [lesson, setLesson] = useState(item.remedialLongreadId ?? null);
   // A measured number has one outcome that may ask for words: it is outside its limits (stored as "not ticked").
   const noteOptions = answer.kind === 'number' ? [{ value: NOTE_ANSWER_UNCHECKED, label: t('checklists.answerKind.outside') }] : options;
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [confirmApply, setConfirmApply] = useState(false);
-  const [applied, setApplied] = useState<number | null>(null);
   const needAnswer = noteIncomplete(note, noteOptions) || limitsReversed(answer);
 
   const buildPatch = (): Patch => ({
@@ -56,6 +49,16 @@ export function ItemDetailsDialog({ item, options, open, onClose, onSave, applyC
     ...answerPatch(answer, item),
     ...(lesson === (item.remedialLongreadId ?? null) ? {} : { remedialLongreadId: lesson }),
   });
+
+  return { descriptionEnabled, setDescriptionEnabled, description, setDescription, note, setNote, noteOptions, answer, setAnswer, lesson, setLesson, needAnswer, buildPatch };
+}
+
+/** Saving the criterion, and copying its rule to the others with the same scale. */
+function useItemSave({ onClose, onSave, onApplyAll, t }: Omit<FormOptions, 'item' | 'options'>, buildPatch: () => Patch) {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [confirmApply, setConfirmApply] = useState(false);
+  const [applied, setApplied] = useState<number | null>(null);
 
   async function save() {
     setSaving(true);
@@ -85,6 +88,38 @@ export function ItemDetailsDialog({ item, options, open, onClose, onSave, applyC
     }
   }
 
+  return { saving, error, confirmApply, setConfirmApply, applied, save, applyAll };
+}
+
+function ApplyToAll({ applied, disabled, onAsk, t }: { applied: number | null; disabled: boolean; onAsk: () => void; t: TFunction }) {
+  return (
+    <div style={{ margin: '12px 0' }}>
+      <Button disabled={disabled} onClick={onAsk} type="button" variant="secondary">
+        {t('admin.checklists.itemDetails.applyAll', 'Apply to all criteria of the sheet with this scale')}
+      </Button>
+      {applied !== null && <p className="admin-form__hint" role="status">{t('admin.checklists.itemDetails.applied', 'The rule is applied. Criteria changed: {{count}}.', { count: applied })}</p>}
+    </div>
+  );
+}
+
+/** PR 415: the two independent switches of a criterion: its description (a hint) and the explanation rule. */
+export function ItemDetailsDialog({ item, options, open, onClose, onSave, applyCount = 0, onApplyAll, t }: {
+  item: ChecklistItemSummary;
+  options: NoteAnswerOption[];
+  open: boolean;
+  onClose: () => void;
+  onSave: (patch: Patch) => Promise<void>;
+  /** PR 457: how many other criteria of the sheet use the same scale (the button "Apply to all" is offered when there are any). */
+  applyCount?: number;
+  /** Saves this criterion, then copies its explanation rule to the others; resolves with how many were changed. */
+  onApplyAll?: (patch: Patch) => Promise<number>;
+  t: TFunction;
+}) {
+  const titleId = useId();
+  const draft = useItemDraft(item, options, t);
+  const { descriptionEnabled, setDescriptionEnabled, description, setDescription, note, setNote, noteOptions, answer, setAnswer, lesson, setLesson, needAnswer } = draft;
+  const { saving, error, confirmApply, setConfirmApply, applied, save, applyAll } = useItemSave({ onClose, onSave, onApplyAll, t }, draft.buildPatch);
+
   return (
     <Dialog labelledBy={titleId} onClose={onClose} open={open}>
       <h2 id={titleId}>{t('admin.checklists.itemDetails.title', 'Criterion: description and explanation')}</h2>
@@ -100,14 +135,7 @@ export function ItemDetailsDialog({ item, options, open, onClose, onSave, applyC
       )}
       <ItemExplanationSettings draft={note} options={noteOptions} onChange={setNote} t={t} />
       <ItemLesson value={lesson} onChange={setLesson} />
-      {onApplyAll && applyCount > 0 && (
-        <div style={{ margin: '12px 0' }}>
-          <Button disabled={saving || needAnswer} onClick={() => setConfirmApply(true)} type="button" variant="secondary">
-            {t('admin.checklists.itemDetails.applyAll', 'Apply to all criteria of the sheet with this scale')}
-          </Button>
-          {applied !== null && <p className="admin-form__hint" role="status">{t('admin.checklists.itemDetails.applied', 'The rule is applied. Criteria changed: {{count}}.', { count: applied })}</p>}
-        </div>
-      )}
+      {onApplyAll && applyCount > 0 && <ApplyToAll applied={applied} disabled={saving || needAnswer} onAsk={() => setConfirmApply(true)} t={t} />}
       <ConfirmDialog
         open={confirmApply}
         title={t('admin.checklists.itemDetails.applyAllTitle', 'Apply the rule to all')}

@@ -1,14 +1,34 @@
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import type { TFunction } from 'i18next';
 
-import { ApiClientError } from '../../shared/apiClient.js';
-import { apiErrorText } from '../../shared/apiValidationMessage.js';
-import { archiveChecklistScale, copyChecklistScale, createChecklistScale, deleteChecklistScale, listChecklistScales, updateChecklistScale } from '../../shared/api/checklists.js';
 import type { ChecklistScaleSummary } from '../../shared/api/types.js';
 import { ConfirmDialog } from '../../shared/adminPage.js';
 import { Button, Dialog } from '../../shared/ui.js';
-import { scaleDraftToInput, validateScaleDraft, SCALE_LEVEL_COLORS } from './domain.js';
-import { ScaleEditor, newScaleEditor as newEditor, scaleEditorFor as editorFor, scaleDraftErrorText as draftErrorText, type ScaleEditorState as EditorState } from './ScaleEditor.js';
+import { ScaleList } from './ScaleList.js';
+import { useScaleManager } from './useScaleManager.js';
+import { ScaleEditor, newScaleEditor as newEditor, scaleEditorFor as editorFor, type ScaleEditorState as EditorState } from './ScaleEditor.js';
+
+function EditorActions({ editor, saving, onCancel, onCopy, onSave, t }: {
+  editor: EditorState; saving: boolean; onCancel: () => void; onCopy: () => void; onSave: () => void; t: TFunction;
+}) {
+  return (
+    <div className="ds-dialog__actions">
+      <Button disabled={saving} onClick={onCancel} type="button" variant="secondary">
+        {t('admin.checklists.cancel', 'Cancel')}
+      </Button>
+      {editor.readOnly && editor.scaleId && (
+        <Button disabled={saving} onClick={onCopy} type="button" variant="primary">
+          {t('admin.checklists.scaleManager.makeCopy', 'Make a copy')}
+        </Button>
+      )}
+      {!editor.readOnly && (
+        <Button disabled={saving} onClick={onSave} type="button" variant="primary">
+          {editor.scaleId === null ? t('admin.checklists.scaleManager.create', 'Create') : t('admin.checklists.save', 'Save')}
+        </Button>
+      )}
+    </div>
+  );
+}
 
 /**
  * "Оценочные шкалы" -- a secondary/contextual dialog reached from the builder (not a top-level
@@ -28,90 +48,8 @@ export function ScaleManagerDialog({ open, onClose, onChanged, onSaved, startCre
   t: TFunction;
 }) {
   const titleId = useId();
-  const [scales, setScales] = useState<ChecklistScaleSummary[]>([]);
-  const [editor, setEditor] = useState<EditorState | null>(null);
   const [scaleToDelete, setScaleToDelete] = useState<ChecklistScaleSummary | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    setError(null);
-    setEditor(startCreating ? newEditor() : null);
-    listChecklistScales().then(setScales).catch(() => setScales([]));
-  }, [open, startCreating]);
-
-  async function reload() {
-    const result = await listChecklistScales().catch(() => scales);
-    setScales(result);
-  }
-
-  function failure(e: unknown) {
-    setError(apiErrorText(e, t('admin.checklists.scaleManager.error', 'Unable to save the scale.')));
-  }
-
-  async function saveEditor() {
-    if (!editor || editor.readOnly) return;
-    const invalid = validateScaleDraft(editor.name, editor.levels, editor);
-    if (invalid) {
-      setError(draftErrorText(invalid, t));
-      return;
-    }
-    setError(null);
-    setSaving(true);
-    try {
-      const input = scaleDraftToInput(editor.name, editor.levels, editor);
-      const saved = editor.scaleId ? await updateChecklistScale(editor.scaleId, input) : await createChecklistScale(input);
-      setEditor(null);
-      await reload();
-      onChanged();
-      onSaved?.(saved);
-    } catch (e) {
-      failure(e);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function makeCopy() {
-    if (!editor?.scaleId) return;
-    setError(null);
-    setSaving(true);
-    try {
-      const copy = await copyChecklistScale(editor.scaleId, t('admin.checklists.scaleManager.copyName', '{{name}} (copy)', { name: editor.name }));
-      setEditor(editorFor(copy));
-      await reload();
-      onChanged();
-    } catch (e) {
-      failure(e);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function removeScale(scale: ChecklistScaleSummary) {
-    setError(null);
-    try {
-      await deleteChecklistScale(scale.id);
-      await reload();
-      onChanged();
-    } catch (e) {
-      setError(e instanceof ApiClientError && e.status === 409
-        ? t('admin.checklists.scaleManager.inUse', 'This scale is used by checklist criteria and cannot be deleted. Archive it instead.')
-        : apiErrorText(e, t('admin.checklists.scaleManager.error', 'Unable to save the scale.')));
-    }
-  }
-
-  async function archiveScale(scaleId: string) {
-    setError(null);
-    try {
-      await archiveChecklistScale(scaleId);
-      await reload();
-      onChanged();
-    } catch (e) {
-      failure(e);
-    }
-  }
+  const { scales, editor, setEditor, error, setError, saving, saveEditor, makeCopy, removeScale, archiveScale } = useScaleManager({ open, startCreating, onChanged, onSaved, t });
 
   if (editor) {
     return (
@@ -122,21 +60,9 @@ export function ScaleManagerDialog({ open, onClose, onChanged, onSaved, startCre
             : t('admin.checklists.scaleManager.editTitle', 'Edit scale')}
         </h2>
         <ScaleEditor editor={editor} onChange={setEditor} error={error} t={t} />
-        <div className="ds-dialog__actions">
-          <Button disabled={saving} onClick={() => { setError(null); if (startCreating && editor.scaleId === null) onClose(); else setEditor(null); }} type="button" variant="secondary">
-            {t('admin.checklists.cancel', 'Cancel')}
-          </Button>
-          {editor.readOnly && editor.scaleId && (
-            <Button disabled={saving} onClick={() => void makeCopy()} type="button" variant="primary">
-              {t('admin.checklists.scaleManager.makeCopy', 'Make a copy')}
-            </Button>
-          )}
-          {!editor.readOnly && (
-            <Button disabled={saving} onClick={() => void saveEditor()} type="button" variant="primary">
-              {editor.scaleId === null ? t('admin.checklists.scaleManager.create', 'Create') : t('admin.checklists.save', 'Save')}
-            </Button>
-          )}
-        </div>
+        <EditorActions editor={editor} saving={saving} t={t}
+          onCancel={() => { setError(null); if (startCreating && editor.scaleId === null) onClose(); else setEditor(null); }}
+          onCopy={() => void makeCopy()} onSave={() => void saveEditor()} />
       </Dialog>
     );
   }
@@ -145,37 +71,7 @@ export function ScaleManagerDialog({ open, onClose, onChanged, onSaved, startCre
     <Dialog labelledBy={titleId} onClose={onClose} open={open}>
       <h2 id={titleId}>{t('admin.checklists.scaleManager.title', 'Evaluation scales')}</h2>
       {error && <p className="learner-quiz__submit-error" role="alert">{error}</p>}
-      <ul className="admin-checklist-instances">
-        {scales.map((scale) => (
-          <li key={scale.id}>
-            <div>
-              <b>{scale.name}</b>
-              <span className="admin-form__hint">
-                {' '}{t('admin.checklists.scaleManager.levelsCount', '{{count}} levels', { count: scale.levels.length })}
-                {scale.levels.map((level) => (
-                  <span aria-hidden="true" key={level.value} style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, marginLeft: 4, background: level.color ?? SCALE_LEVEL_COLORS.partial }} />
-                ))}
-                {scale.isDefault ? ` · 🔒 ${t('admin.checklists.scaleManager.defaultBadge', 'Default')}` : ''}
-                {scale.inUse ? ` · ${t('admin.checklists.scaleManager.usedBadge', 'In use')}` : ''}
-                {scale.status === 'archived' ? ` · ${t('admin.checklists.scaleManager.archived', 'Archived')}` : ''}
-              </span>
-            </div>
-            <Button aria-label={`${scale.isDefault || scale.status === 'archived' ? t('admin.checklists.scaleManager.view', 'View') : t('admin.checklists.scaleManager.edit', 'Edit')}: ${scale.name}`} onClick={() => setEditor(editorFor(scale))} type="button" variant="secondary">
-              {scale.isDefault || scale.status === 'archived' ? t('admin.checklists.scaleManager.view', 'View') : t('admin.checklists.scaleManager.edit', 'Edit')}
-            </Button>
-            {!scale.isDefault && scale.status !== 'archived' && (
-              <Button onClick={() => void archiveScale(scale.id)} type="button" variant="secondary">
-                {t('admin.checklists.scaleManager.archive', 'Archive')}
-              </Button>
-            )}
-            {!scale.isDefault && (
-              <Button onClick={() => setScaleToDelete(scale)} type="button" variant="secondary">
-                {t('admin.checklists.scaleManager.delete', 'Delete')}
-              </Button>
-            )}
-          </li>
-        ))}
-      </ul>
+      <ScaleList scales={scales} onOpen={(scale) => setEditor(editorFor(scale))} onArchive={(id) => void archiveScale(id)} onDelete={setScaleToDelete} t={t} />
       {scales.length === 0 && <p className="admin-form__hint">{t('admin.checklists.scaleManager.empty', 'No evaluation scales yet.')}</p>}
       <div className="ds-dialog__actions">
         <Button onClick={onClose} type="button" variant="secondary">{t('admin.checklists.close', 'Close')}</Button>

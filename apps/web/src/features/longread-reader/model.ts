@@ -14,33 +14,49 @@ export function runsValid(raw: unknown): raw is Run[] {
     && ['bold', 'italic', 'underline', 'code'].every((mark) => run[mark] === undefined || typeof run[mark] === 'boolean')
     && (run.href === undefined || (typeof run.href === 'string' && safeHref(run.href))) && runStyleValid(run));
 }
+type Content = Record<string, unknown>;
+const parsedBlock = <T extends 'audio' | 'video' | 'embed', C>(type: T, parsed: { success: boolean; data?: C }) => (parsed.success ? { type, content: parsed.data as C } : null);
+
+/** Blocks that are not made of text, by type. */
+const MEDIA = new Map<string, (content: Content) => SafeBlock | null>([
+  ['audio', (content) => parsedBlock('audio', audioContentSchema.safeParse(content))],
+  ['video', (content) => parsedBlock('video', videoContentSchema.safeParse(content))],
+  ['embed', (content) => parsedBlock('embed', embedContentSchema.safeParse(content))],
+  ['image', (content) => (safeImage(content) ? { type: 'image', content } : null)],
+  ['attachments', (content) => (isAttachmentsContent(content) ? { type: 'attachments', content } : null)],
+  ['divider', (content) => ({ type: 'divider', content: dividerContent(content) })],
+  ['code', (content) => (typeof content.code === 'string' && content.code.length <= 50_000 && typeof content.language === 'string' ? { type: 'code', content: content as CodeContent } : null)],
+]);
+
+function safeList(content: Content): SafeBlock | null {
+  if (!Array.isArray(content.items) || content.items.length > 500) return null;
+  let previous = 0;
+  if (!content.items.every((item) => {
+    const level: unknown = item?.level;
+    if (typeof level !== 'number' || !Number.isInteger(level) || level < 1 || level > 3 || level > previous + 1 || !runsValid(item.runs)) return false;
+    previous = level; return true;
+  })) return null;
+  return { type: 'list', content: content as ListContent };
+}
+
+const optional = (value: unknown, valid: (value: unknown) => boolean) => value === undefined || valid(value);
+
+function safeText(type: string, content: Content): SafeBlock | null {
+  if (!['paragraph', 'heading', 'quote', 'note'].includes(type) || !runsValid(content.runs)) return null;
+  if (type === 'heading' && ![1, 2, 3].includes(content.level as number)) return null;
+  if (!optional(content.caption, (caption) => typeof caption === 'string')) return null;
+  if (!optional(content.tone, (tone) => ['info', 'success', 'warning', 'danger'].includes(tone as string))) return null;
+  return { type: type as 'paragraph' | 'heading' | 'quote' | 'note', content: content as TextContent };
+}
+
 /** Rendering never interprets HTML, uses editor HTML or loads an editor engine. */
 export function safeBlock(block: ReaderBlock): SafeBlock | null {
   if (block.hidden || block.schemaVersion !== 1 || !block.content || typeof block.content !== 'object' || Array.isArray(block.content)) return null;
-  const content = block.content as Record<string, unknown>;
-  if (block.type === 'audio') { const parsed = audioContentSchema.safeParse(content); return parsed.success ? { type: 'audio', content: parsed.data } : null; }
-  if (block.type === 'video') { const parsed = videoContentSchema.safeParse(content); return parsed.success ? { type: 'video', content: parsed.data } : null; }
-  if (block.type === 'embed') { const parsed = embedContentSchema.safeParse(content); return parsed.success ? { type: 'embed', content: parsed.data } : null; }
-  if (block.type === 'image') return safeImage(content) ? { type: 'image', content } : null;
-  if (block.type === 'attachments') return isAttachmentsContent(content) ? { type: 'attachments', content } : null;
-  if (block.type === 'divider') return { type: 'divider', content: dividerContent(content) };
-  if (block.type === 'code') return typeof content.code === 'string' && content.code.length <= 50_000 && typeof content.language === 'string' ? { type: 'code', content: content as CodeContent } : null;
+  const content = block.content as Content;
+  const media = MEDIA.get(block.type);
+  if (media) return media(content);
   if (!extrasValid(block.type, content)) return null;
-  if (block.type === 'list') {
-    if (!Array.isArray(content.items) || content.items.length > 500) return null;
-    let previous = 0;
-    if (!content.items.every((item) => {
-      const level: unknown = item?.level;
-      if (typeof level !== 'number' || !Number.isInteger(level) || level < 1 || level > 3 || level > previous + 1 || !runsValid(item.runs)) return false;
-      previous = level; return true;
-    })) return null;
-    return { type: 'list', content: content as ListContent };
-  }
-  if (!['paragraph', 'heading', 'quote', 'note'].includes(block.type) || !runsValid(content.runs)) return null;
-  if (block.type === 'heading' && ![1, 2, 3].includes(content.level as number)) return null;
-  if (content.caption !== undefined && typeof content.caption !== 'string') return null;
-  if (content.tone !== undefined && !['info', 'success', 'warning', 'danger'].includes(content.tone as string)) return null;
-  return { type: block.type as 'paragraph' | 'heading' | 'quote' | 'note', content: content as TextContent };
+  return block.type === 'list' ? safeList(content) : safeText(block.type, content);
 }
 export const headingId = (chapter: string, index: number) => `longread-${chapter}-heading-${index}`;
 export const chapterHash = (chapter: string, headingIndex?: number | null) => `#${new URLSearchParams({ chapter, ...(headingIndex != null ? { heading: String(headingIndex) } : {}) })}`;

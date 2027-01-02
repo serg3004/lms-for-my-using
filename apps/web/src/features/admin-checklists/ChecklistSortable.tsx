@@ -71,26 +71,28 @@ type Options = {
   onCommit: (layout: Layout) => void;
 };
 
-export function useChecklistLayoutDnd({ items, groups, t, onCommit }: Options) {
-  const base = useMemo(() => buildLayout(items, groups), [items, groups]);
-  const [draft, setDraftState] = useState<Layout | null>(null);
-  // The newest layout of the drag in progress. React may not have rendered the last drag-over yet when the pointer is
-  // released (slow device, many editors on the page); the drop must still use it, not the previous render's `draft`.
-  const draftRef = useRef<Layout | null>(null);
-  const setDraft = (next: Layout | null) => { draftRef.current = next; setDraftState(next); };
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
-  const layout = draft ?? base;
-  const buckets: LayoutBucket[] = useMemo(() => (draft ? layoutBuckets(draft, items, groups) : []), [draft, items, groups]);
-  const groupIdSet = useMemo(() => new Set(groups.map((group) => group.id)), [groups]);
+/** What a screen reader hears while something is dragged; `targetName` names what it is over. */
+function dndAccessibility(t: TFunction, nameOf: (id: string) => string, targetName: (id: string) => string) {
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => t('admin.checklists.dnd.picked', 'Picked up {{name}}.', { name: nameOf(String(active.id)) }),
+    onDragOver: ({ active, over }) => (over ? t('admin.checklists.dnd.over', '{{name}} is over {{target}}.', { name: nameOf(String(active.id)), target: targetName(String(over.id)) }) : undefined),
+    onDragEnd: ({ active }) => t('admin.checklists.dnd.dropped', '{{name}} was moved.', { name: nameOf(String(active.id)) }),
+    onDragCancel: ({ active }) => t('admin.checklists.dnd.cancelled', 'Moving {{name}} was cancelled.', { name: nameOf(String(active.id)) }),
+  };
+  return {
+    announcements,
+    screenReaderInstructions: {
+      draggable: t('admin.checklists.dnd.instructions', 'To pick up, press space or enter. Move with the arrow keys, drop with space or enter, cancel with escape.'),
+    },
+  };
+}
 
-  const nameOf = (id: string) => plainText(groups.find((group) => group.id === id)?.title ?? items.find((item) => item.id === id)?.text ?? '');
-  const lastOverId = useRef<string | null>(null);
-  // Pointer first, then rectangle overlap (keyboard has no pointer). A hovered group resolves to its
-  // nearest criterion so the drop position inside the group is meaningful.
-  const collisionDetection: CollisionDetection = (args) => {
+/**
+ * Pointer first, then rectangle overlap (keyboard has no pointer). A hovered group resolves to its
+ * nearest criterion so the drop position inside the group is meaningful.
+ */
+function layoutCollisions(groupIdSet: ReadonlySet<string>, layout: Layout, lastOverId: { current: string | null }): CollisionDetection {
+  return (args) => {
     if (groupIdSet.has(String(args.active.id))) {
       return closestCenter({ ...args, droppableContainers: args.droppableContainers.filter((container) => groupIdSet.has(String(container.id))) });
     }
@@ -108,6 +110,25 @@ export function useChecklistLayoutDnd({ items, groups, t, onCommit }: Options) {
     }
     return lastOverId.current ? [{ id: lastOverId.current }] : [];
   };
+}
+
+export function useChecklistLayoutDnd({ items, groups, t, onCommit }: Options) {
+  const base = useMemo(() => buildLayout(items, groups), [items, groups]);
+  const [draft, setDraftState] = useState<Layout | null>(null);
+  // The newest layout of the drag in progress. React may not have rendered the last drag-over yet when the pointer is
+  // released (slow device, many editors on the page); the drop must still use it, not the previous render's `draft`.
+  const draftRef = useRef<Layout | null>(null);
+  const setDraft = (next: Layout | null) => { draftRef.current = next; setDraftState(next); };
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+  const layout = draft ?? base;
+  const buckets: LayoutBucket[] = useMemo(() => (draft ? layoutBuckets(draft, items, groups) : []), [draft, items, groups]);
+  const groupIdSet = useMemo(() => new Set(groups.map((group) => group.id)), [groups]);
+
+  const nameOf = (id: string) => plainText(groups.find((group) => group.id === id)?.title ?? items.find((item) => item.id === id)?.text ?? '');
+  const lastOverId = useRef<string | null>(null);
 
   function onDragOver({ active, over }: DragOverEvent) {
     if (!over) return;
@@ -122,26 +143,14 @@ export function useChecklistLayoutDnd({ items, groups, t, onCommit }: Options) {
     if (!sameLayout(final, base)) onCommit(final);
   }
 
-  const announcements: Announcements = {
-    onDragStart: ({ active }) => t('admin.checklists.dnd.picked', 'Picked up {{name}}.', { name: nameOf(String(active.id)) }),
-    onDragOver: ({ active, over }) => (over ? t('admin.checklists.dnd.over', '{{name}} is over {{target}}.', { name: nameOf(String(active.id)), target: over.id === UNGROUPED ? t('admin.checklists.ungroupedItems', 'Ungrouped') : nameOf(String(over.id)) }) : undefined),
-    onDragEnd: ({ active }) => t('admin.checklists.dnd.dropped', '{{name}} was moved.', { name: nameOf(String(active.id)) }),
-    onDragCancel: ({ active }) => t('admin.checklists.dnd.cancelled', 'Moving {{name}} was cancelled.', { name: nameOf(String(active.id)) }),
-  };
-
   const dndProps = {
     sensors,
-    collisionDetection,
+    collisionDetection: layoutCollisions(groupIdSet, layout, lastOverId),
     onDragStart: () => { lastOverId.current = null; setDraft(base); },
     onDragOver,
     onDragEnd,
     onDragCancel: () => setDraft(null),
-    accessibility: {
-      announcements,
-      screenReaderInstructions: {
-        draggable: t('admin.checklists.dnd.instructions', 'To pick up, press space or enter. Move with the arrow keys, drop with space or enter, cancel with escape.'),
-      },
-    },
+    accessibility: dndAccessibility(t, nameOf, (id) => (id === UNGROUPED ? t('admin.checklists.ungroupedItems', 'Ungrouped') : nameOf(id))),
   };
 
   return { dndProps, dragging: draft !== null, buckets, layout };
@@ -161,12 +170,6 @@ export function useFlatListDnd({ ids, nameOf, onMove, t }: FlatOptions) {
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
-  const announcements: Announcements = {
-    onDragStart: ({ active }) => t('admin.checklists.dnd.picked', 'Picked up {{name}}.', { name: nameOf(String(active.id)) }),
-    onDragOver: ({ active, over }) => (over ? t('admin.checklists.dnd.over', '{{name}} is over {{target}}.', { name: nameOf(String(active.id)), target: nameOf(String(over.id)) }) : undefined),
-    onDragEnd: ({ active }) => t('admin.checklists.dnd.dropped', '{{name}} was moved.', { name: nameOf(String(active.id)) }),
-    onDragCancel: ({ active }) => t('admin.checklists.dnd.cancelled', 'Moving {{name}} was cancelled.', { name: nameOf(String(active.id)) }),
-  };
   return {
     sensors,
     collisionDetection: closestCenter,
@@ -174,12 +177,7 @@ export function useFlatListDnd({ ids, nameOf, onMove, t }: FlatOptions) {
       if (!over || active.id === over.id) return;
       onMove(ids.indexOf(String(active.id)), ids.indexOf(String(over.id)));
     },
-    accessibility: {
-      announcements,
-      screenReaderInstructions: {
-        draggable: t('admin.checklists.dnd.instructions', 'To pick up, press space or enter. Move with the arrow keys, drop with space or enter, cancel with escape.'),
-      },
-    },
+    accessibility: dndAccessibility(t, nameOf, nameOf),
   };
 }
 

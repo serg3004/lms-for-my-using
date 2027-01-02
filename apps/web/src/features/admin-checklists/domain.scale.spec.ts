@@ -86,7 +86,7 @@ it('previews mixed criterion scales with the same weights and zero-level complet
   const base = { checklistId: 'c', text: 'Criterion', isRequired: true, photoRequired: false, points: 999 };
   const scale = (score: number) => ({ id: 's', name: 'Scale', levels: [{ value: 7, label: 'No', score: 0 }, { value: 9, label: 'Yes', score }] });
   const items = [{ ...base, id: 'a', order: 0, weight: 2, scale: scale(40) }, { ...base, id: 'b', order: 1, weight: 3, scale: scale(10) }];
-  expect(computePreviewResult(items, 'sum_points', [], 70, { a: { scaleLevel: 9 }, b: { scaleLevel: 7 } })).toEqual({ totalScore: 80, maxScore: 110, percentage: 73, passed: true, allAnswered: true });
+  expect(computePreviewResult(items, 'sum_points', [], { a: { scaleLevel: 9 }, b: { scaleLevel: 7 } }, { passThreshold: 70 })).toEqual({ totalScore: 80, maxScore: 110, percentage: 73, passed: true, allAnswered: true });
 });
 
 // Partial and skipped responses are preview state, never persisted session results.
@@ -94,28 +94,28 @@ describe('observer preview scoring (PR 374)', () => {
   const item = { id: 'a', checklistId: 'c', order: 0, text: 'Safety', points: 3, weight: 2, isRequired: true, photoRequired: false, allowSkip: false };
   const other = { ...item, id: 'b', weight: 1 };
   it('uses answered criteria for partial percentages and keeps the result incomplete', () => {
-    expect(computePreviewResult([item, other], 'sum_points', [], 70, { a: { checked: true } }, false, true)).toEqual({ totalScore: 6, maxScore: 6, percentage: 100, passed: false, allAnswered: false });
+    expect(computePreviewResult([item, other], 'sum_points', [], { a: { checked: true } }, { passThreshold: 70, answeredOnly: true })).toEqual({ totalScore: 6, maxScore: 6, percentage: 100, passed: false, allAnswered: false });
   });
   it('counts an explicit No as an answered zero and still requires photo evidence', () => {
-    expect(computePreviewResult([item], 'sum_points', [], 0, { a: { checked: false, answered: true } }, false, true)).toMatchObject({ totalScore: 0, maxScore: 6, allAnswered: true });
-    expect(computePreviewResult([{ ...item, photoRequired: true }], 'sum_points', [], 70, { a: { checked: true } }).allAnswered).toBe(false);
+    expect(computePreviewResult([item], 'sum_points', [], { a: { checked: false, answered: true } }, { passThreshold: 0, answeredOnly: true })).toMatchObject({ totalScore: 0, maxScore: 6, allAnswered: true });
+    expect(computePreviewResult([{ ...item, photoRequired: true }], 'sum_points', [], { a: { checked: true } }, { passThreshold: 70 }).allAnswered).toBe(false);
   });
   it('only excludes a skip that the sheet or criterion allows', () => {
     const answers = { a: { skipped: true }, b: { checked: true } };
-    expect(computePreviewResult([item, other], 'sum_points', [], 70, answers).allAnswered).toBe(false);
-    expect(computePreviewResult([{ ...item, allowSkip: true }, other], 'sum_points', [], 70, answers)).toMatchObject({ totalScore: 3, maxScore: 3, passed: true });
-    expect(computePreviewResult([item, other], 'sum_points', [], 70, answers, true).passed).toBe(true);
+    expect(computePreviewResult([item, other], 'sum_points', [], answers, { passThreshold: 70 }).allAnswered).toBe(false);
+    expect(computePreviewResult([{ ...item, allowSkip: true }, other], 'sum_points', [], answers, { passThreshold: 70 })).toMatchObject({ totalScore: 3, maxScore: 3, passed: true });
+    expect(computePreviewResult([item, other], 'sum_points', [], answers, { passThreshold: 70, allowSkipAll: true }).passed).toBe(true);
   });
   it('does not silently accept an unknown scale level', () => {
-    expect(computePreviewResult([{ ...item, scale: { id: 's', name: 'S', levels: [{ value: 1, label: 'Good', score: 3 }] } }], 'sum_points', [], 70, { a: { scaleLevel: 99 } }).allAnswered).toBe(false);
+    expect(computePreviewResult([{ ...item, scale: { id: 's', name: 'S', levels: [{ value: 1, label: 'Good', score: 3 }] } }], 'sum_points', [], { a: { scaleLevel: 99 } }, { passThreshold: 70 }).allAnswered).toBe(false);
   });
 });
 
 it('previews a sheet without points (PR 416) with no score and completion by answers only', () => {
   const base = { checklistId: 'c', text: 'Criterion', isRequired: true, photoRequired: false, points: 10, weight: 1, allowSkip: false };
   const items = [{ ...base, id: 'a', order: 0 }, { ...base, id: 'b', order: 1 }];
-  expect(computePreviewResult(items, 'none', [], 70, { a: { checked: true } }, false, true)).toEqual({ totalScore: 0, maxScore: 0, percentage: 0, passed: false, allAnswered: false });
-  expect(computePreviewResult(items, 'none', [], 70, { a: { checked: true }, b: { checked: true } }, false, true)).toEqual({ totalScore: 0, maxScore: 0, percentage: 0, passed: true, allAnswered: true });
+  expect(computePreviewResult(items, 'none', [], { a: { checked: true } }, { passThreshold: 70, answeredOnly: true })).toEqual({ totalScore: 0, maxScore: 0, percentage: 0, passed: false, allAnswered: false });
+  expect(computePreviewResult(items, 'none', [], { a: { checked: true }, b: { checked: true } }, { passThreshold: 70, answeredOnly: true })).toEqual({ totalScore: 0, maxScore: 0, percentage: 0, passed: true, allAnswered: true });
 });
 
 describe('scale default explanation rule (PR 457)', () => {

@@ -24,23 +24,11 @@ const optional: ChecklistItemSummary = {
 
 describe('checklist preview completion', () => {
   it('keeps scoring unchanged while requiring photo evidence for completion', () => {
-    const withoutPhoto = computePreviewResult(
-      [requiredPhoto, optional],
-      'sum_points',
-      [],
-      60,
-      { 'required-photo': { checked: true, hasPhoto: false } },
-    );
+    const withoutPhoto = computePreviewResult([requiredPhoto, optional], 'sum_points', [], { 'required-photo': { checked: true, hasPhoto: false } }, { passThreshold: 60 });
 
     expect(withoutPhoto).toEqual({ totalScore: 10, maxScore: 15, percentage: 67, passed: false, allAnswered: false });
 
-    const withPhoto = computePreviewResult(
-      [requiredPhoto, optional],
-      'sum_points',
-      [],
-      60,
-      { 'required-photo': { checked: true, hasPhoto: true } },
-    );
+    const withPhoto = computePreviewResult([requiredPhoto, optional], 'sum_points', [], { 'required-photo': { checked: true, hasPhoto: true } }, { passThreshold: 60 });
 
     expect(withPhoto).toEqual({ totalScore: 10, maxScore: 15, percentage: 67, passed: true, allAnswered: true });
   });
@@ -48,12 +36,12 @@ describe('checklist preview completion', () => {
   it('allows optional items to be skipped, but an answered optional photo item needs evidence', () => {
     const optionalPhoto = { ...optional, id: 'optional-photo', photoRequired: true };
 
-    expect(computePreviewResult([optionalPhoto], 'all_required', [], 0, {}).allAnswered).toBe(true);
-    expect(computePreviewResult([optionalPhoto], 'all_required', [], 0, {
+    expect(computePreviewResult([optionalPhoto], 'all_required', [], {}, { passThreshold: 0 }).allAnswered).toBe(true);
+    expect(computePreviewResult([optionalPhoto], 'all_required', [], {
       'optional-photo': { checked: true, hasPhoto: false },
-    }).allAnswered).toBe(false);
-    expect(computePreviewResult([optionalPhoto], 'all_required', [], 0, {
+    }, { passThreshold: 0 }).allAnswered).toBe(false);
+    expect(computePreviewResult([optionalPhoto], 'all_required', [], {
       'optional-photo': { checked: true, hasPhoto: true },
-    }).allAnswered).toBe(true);
+    }, { passThreshold: 0 }).allAnswered).toBe(true);
   });
 });

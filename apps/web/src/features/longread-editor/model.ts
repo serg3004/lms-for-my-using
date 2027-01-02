@@ -96,29 +96,38 @@ export function documentValid(document: EditorDocument): boolean {
       (block.title?.length ?? 0) <= 200 && new TextEncoder().encode(JSON.stringify(block.content)).length <= 100_000 && (block.settings === undefined || longreadBlockSettingsSchema.safeParse(block.settings).success) && contentValid(block)))
     && document.chapters.reduce((count, chapter) => count + chapter.blocks.length, 0) <= 5000;
 }
-function contentValid(block: EditorBlock): boolean {
-  if (!editableBlock(block)) return true;
-  if (compositeTypes.includes(block.type)) return compositeValid(block);
-  const runsValid = (runs: unknown) => Array.isArray(runs) && runs.length <= 500 && runs.every((run: Run) => typeof run.text === 'string' && run.text.length <= 20_000 && (!run.href || safeHref(run.href)) && runStyleValid(run));
-  if (block.type === 'continue') return continueContentSchema.safeParse(block.content).success;
-  if (block.type === 'exercise') return exerciseContentSchema.safeParse(block.content).success;
-  if (block.type === 'image') return isImageContent(block.content);
-  if (block.type === 'attachments') return isAttachmentsContent(block.content);
-  if (block.type === 'audio') return audioContentSchema.safeParse(block.content).success;
-  if (block.type === 'video') return videoContentSchema.safeParse(block.content).success;
-  if (block.type === 'embed') return embedContentSchema.safeParse(block.content).success;
-  if (isVisualType(block.type)) return visualContentValid(block.type, block.content);
-  if (block.type === 'code') return typeof block.content.code === 'string' && block.content.code.length <= 50_000;
-  if (block.type === 'divider') return true;
-  if (block.content.align !== undefined && !blockAlign(block.content.align)) return false;
-  if (block.type !== 'list') return runsValid(block.content.runs);
-  const items = block.content.items;
+const runsValid = (runs: unknown) => Array.isArray(runs) && runs.length <= 500 && runs.every((run: Run) => typeof run.text === 'string' && run.text.length <= 20_000 && (!run.href || safeHref(run.href)) && runStyleValid(run));
+
+/** Blocks whose content is checked as a whole, by type. */
+const CONTENT_CHECKS = new Map<string, (content: Record<string, unknown>) => boolean>([
+  ['continue', (content) => continueContentSchema.safeParse(content).success],
+  ['exercise', (content) => exerciseContentSchema.safeParse(content).success],
+  ['image', (content) => isImageContent(content)],
+  ['attachments', (content) => isAttachmentsContent(content)],
+  ['audio', (content) => audioContentSchema.safeParse(content).success],
+  ['video', (content) => videoContentSchema.safeParse(content).success],
+  ['embed', (content) => embedContentSchema.safeParse(content).success],
+  ['code', (content) => typeof content.code === 'string' && content.code.length <= 50_000],
+  ['divider', () => true],
+]);
+
+function listValid(items: unknown): boolean {
   if (!Array.isArray(items) || items.length > 500) return false;
   let previous = 0;
   return items.every((item: { level: number; runs: Run[] }) => {
     const valid = Number.isInteger(item.level) && item.level >= 1 && item.level <= 3 && item.level <= previous + 1 && runsValid(item.runs);
     previous = item.level; return valid;
   });
+}
+
+function contentValid(block: EditorBlock): boolean {
+  if (!editableBlock(block)) return true;
+  if (compositeTypes.includes(block.type)) return compositeValid(block);
+  const check = CONTENT_CHECKS.get(block.type);
+  if (check) return check(block.content);
+  if (isVisualType(block.type)) return visualContentValid(block.type, block.content);
+  if (block.content.align !== undefined && !blockAlign(block.content.align)) return false;
+  return block.type === 'list' ? listValid(block.content.items) : runsValid(block.content.runs);
 }
 
 /** Mirrors the server rules for composite blocks so the editor does not keep trying to save what would be rejected. */
