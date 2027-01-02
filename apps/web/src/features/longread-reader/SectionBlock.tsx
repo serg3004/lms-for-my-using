@@ -40,24 +40,30 @@ function useMediaPreferences(fixed: boolean, video: boolean) {
   return preferences;
 }
 
+const backgroundFill = (background: LongreadSection['background']) => background.kind === 'color' ? colors[background.color]
+  : background.kind === 'gradient' ? `linear-gradient(135deg, ${colors[background.from]}, ${colors[background.to]})` : undefined;
+
+/** The layer behind the text: it stays on the screen while the section scrolls past when the section asks for it. */
+const backdropStyle = (fixed: boolean): CSSProperties => ({
+  gridArea: '1 / 1', pointerEvents: 'none', position: fixed ? 'sticky' : 'relative',
+  ...(fixed && { insetBlockStart: 0, alignSelf: 'start', blockSize: 'min(100%, 100svh)' }),
+});
+
+const textStyleOf = (section: LongreadSection, onMedia: boolean): CSSProperties => ({
+  ...(onMedia ? mediaForeground : sectionForeground), color: 'var(--color-text)',
+  gridArea: '1 / 1', position: 'relative', alignSelf: 'center',
+  boxSizing: 'border-box', inlineSize: '100%', maxInlineSize: widths[section.width],
+  marginInline: section.align === 'center' ? 'auto' : section.align === 'start' ? '0 auto' : 'auto 0',
+  padding: `${spacing[section.padding]} clamp(.75rem, 4cqi, 2rem)`, textAlign: section.align,
+});
+
 export function SectionBlock({ section, children, t, inReader }: { section: LongreadSection; children: ReactNode; t: TFunction; inReader: boolean }) {
   const { background } = section;
   const media = background.kind === 'image' || background.kind === 'video' ? background : null;
-  const fill = background.kind === 'color' ? colors[background.color]
-    : background.kind === 'gradient' ? `linear-gradient(135deg, ${colors[background.from]}, ${colors[background.to]})` : undefined;
+  const fill = backgroundFill(background);
   const preferences = useMediaPreferences(section.fixed && inReader, background.kind === 'video' && inReader);
-  const fixed = section.fixed && inReader && preferences.motion;
-  const layerStyle: CSSProperties = {
-    gridArea: '1 / 1', pointerEvents: 'none', position: fixed ? 'sticky' : 'relative',
-    ...(fixed && { insetBlockStart: 0, alignSelf: 'start', blockSize: 'min(100%, 100svh)' }),
-  };
-  const contentStyle: CSSProperties = {
-    ...(media ? mediaForeground : sectionForeground), color: 'var(--color-text)',
-    gridArea: '1 / 1', position: 'relative', alignSelf: 'center',
-    boxSizing: 'border-box', inlineSize: '100%', maxInlineSize: widths[section.width],
-    marginInline: section.align === 'center' ? 'auto' : section.align === 'start' ? '0 auto' : 'auto 0',
-    padding: `${spacing[section.padding]} clamp(.75rem, 4cqi, 2rem)`, textAlign: section.align,
-  };
+  const layerStyle = backdropStyle(section.fixed && inReader && preferences.motion);
+  const contentStyle = textStyleOf(section, Boolean(media));
 
   return <div className="lr-section" style={{
     ...sectionForeground, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', isolation: 'isolate', overflow: 'clip', marginBlock: '1rem',

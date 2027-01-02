@@ -10,21 +10,24 @@ export function inlineNodes(runs: Run[]): JSONContent[] {
     return run.text.split('\n').flatMap((text, index) => [...(index ? [{ type: 'hardBreak' }] : []), ...(text ? [{ type: 'text', text, marks }] : [])]);
   });
 }
+type Mark = NonNullable<JSONContent['marks']>[number];
+function applyMark(run: Run, mark: Mark) {
+  if (mark.type === 'bold' || mark.type === 'italic' || mark.type === 'underline' || mark.type === 'code') run[mark.type] = true;
+  if (mark.type === 'descriptionStyle') applyStyle(run, mark.attrs ?? {});
+  if (mark.type === 'link' && typeof mark.attrs?.href === 'string' && safeHref(mark.attrs.href)) run.href = mark.attrs.href;
+}
+function applyStyle(run: Run, attrs: Record<string, unknown>) {
+  if (typeof attrs.color === 'string') run.color = attrs.color;
+  if (typeof attrs.size === 'number') run.size = attrs.size;
+  if (attrs.uppercase === true) run.uppercase = true;
+}
 export function textRuns(node: JSONContent): Run[] {
   const runs: Run[] = [];
   function walk(part: JSONContent) {
     if (part.type === 'hardBreak') { runs.push({ text: '\n' }); return; }
     if (part.type === 'text' && part.text) {
       const run: Run = { text: part.text };
-      for (const mark of part.marks ?? []) {
-        if (mark.type === 'bold' || mark.type === 'italic' || mark.type === 'underline' || mark.type === 'code') run[mark.type] = true;
-        if (mark.type === 'descriptionStyle') {
-          if (typeof mark.attrs?.color === 'string') run.color = mark.attrs.color;
-          if (typeof mark.attrs?.size === 'number') run.size = mark.attrs.size;
-          if (mark.attrs?.uppercase === true) run.uppercase = true;
-        }
-        if (mark.type === 'link' && typeof mark.attrs?.href === 'string' && safeHref(mark.attrs.href)) run.href = mark.attrs.href;
-      }
+      for (const mark of part.marks ?? []) applyMark(run, mark);
       runs.push(run); return;
     }
     part.content?.forEach((child, index) => {

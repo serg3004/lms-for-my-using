@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 
 import { apiErrorText } from '../../shared/apiValidationMessage.js';
 import { deleteChecklistCover, uploadChecklistCover } from '../../shared/api/checklists.js';
@@ -8,13 +9,8 @@ import { ChecklistCover } from '../../shared/ChecklistCover.js';
 import { CHECKLIST_PHOTO_ACCEPT, CHECKLIST_PHOTO_MAX_MB, checklistPhotoErrorMessage, checklistUploadErrorMessage, isRetryableUploadError, validateChecklistPhoto } from '../../shared/checklistPhoto.js';
 import { Button } from '../../shared/ui.js';
 
-/** PR 355: upload, replace and remove the cover in the builder. Own state keeps the builder's form state untouched. */
-export function ChecklistCoverField({ checklistId, title, coverUpdatedAt }: {
-  checklistId: string;
-  title: string;
-  coverUpdatedAt?: string | null;
-}) {
-  const { t } = useTranslation();
+/** The stored picture and its upload and removal; each is saved at once. */
+function useChecklistCover(checklistId: string, coverUpdatedAt: string | null | undefined, t: TFunction) {
   const [current, setCurrent] = useState<string | null>(coverUpdatedAt ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -22,18 +18,6 @@ export function ChecklistCoverField({ checklistId, title, coverUpdatedAt }: {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { setCurrent(coverUpdatedAt ?? null); }, [coverUpdatedAt]);
-
-  async function onFile(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-    const invalid = validateChecklistPhoto(file);
-    if (invalid) {
-      setError(checklistPhotoErrorMessage(invalid, t));
-      return;
-    }
-    await upload(file);
-  }
 
   async function upload(file: File) {
     setBusy(true);
@@ -50,6 +34,18 @@ export function ChecklistCoverField({ checklistId, title, coverUpdatedAt }: {
     }
   }
 
+  async function onFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    const invalid = validateChecklistPhoto(file);
+    if (invalid) {
+      setError(checklistPhotoErrorMessage(invalid, t));
+      return;
+    }
+    await upload(file);
+  }
+
   async function remove() {
     setBusy(true);
     setError(null);
@@ -62,6 +58,18 @@ export function ChecklistCoverField({ checklistId, title, coverUpdatedAt }: {
       setBusy(false);
     }
   }
+
+  return { current, busy, error, retryFile, inputRef, onFile, upload, remove };
+}
+
+/** PR 355: upload, replace and remove the cover in the builder. Own state keeps the builder's form state untouched. */
+export function ChecklistCoverField({ checklistId, title, coverUpdatedAt }: {
+  checklistId: string;
+  title: string;
+  coverUpdatedAt?: string | null;
+}) {
+  const { t } = useTranslation();
+  const { current, busy, error, retryFile, inputRef, onFile, upload, remove } = useChecklistCover(checklistId, coverUpdatedAt, t);
 
   return (
     <div role="group" aria-labelledby="checklist-cover-title" style={{ display: 'grid', gap: 8, maxWidth: '100%' }}>

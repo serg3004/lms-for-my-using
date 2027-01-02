@@ -11,6 +11,17 @@ type Verdict = 'pending' | 'passed' | 'failed';
 type SummaryResult = Partial<Pick<AssessmentAttemptResult, 'status' | 'startedAt' | 'completedAt' | 'attemptNumber' | 'attemptsTotal'>>
   & Pick<AssessmentAttemptResult, 'passed' | 'score' | 'maxScore' | 'percentage' | 'assessment' | 'answers'>;
 
+function SummaryStats({ result, waiting, minutes }: { result: SummaryResult; waiting: number; minutes: number | null }) {
+  const { t } = useTranslation();
+  return <dl className="attempt-summary__stats">
+      <div><dt>{t('assessments.statAuto')}</dt><dd>{t('assessments.scoreOutOf', { score: result.score, maxScore: result.maxScore })}</dd></div>
+      <div><dt>{t('assessments.statWaiting')}</dt><dd>{t('assessments.questionsCount', { count: waiting })}</dd></div>
+      {minutes !== null && <div><dt>{t('assessments.statTime')}</dt><dd>{t('assessments.minutesShort', { count: minutes })}</dd></div>}
+      {result.attemptNumber && <div><dt>{t('assessments.statAttempt')}</dt><dd>{t('assessments.attemptOf', { number: result.attemptNumber, total: result.attemptsTotal ?? result.attemptNumber })}</dd></div>}
+      <div><dt>{t('assessments.statPassing')}</dt><dd>{result.assessment.passingScore}%</dd></div>
+    </dl>;
+}
+
 /** PR 630: the card with the result of an attempt; while a person still grades answers it says so and shows what is already counted. */
 export function AttemptSummary({ result, children }: { result: SummaryResult; children?: ReactNode }) {
   const { t } = useTranslation();
@@ -29,13 +40,7 @@ export function AttemptSummary({ result, children }: { result: SummaryResult; ch
     {verdict !== 'pending' && <div className="attempt-summary__message">{verdict === 'passed'
       ? (result.assessment.passMessage ? <RichText value={result.assessment.passMessage} /> : null)
       : (result.assessment.failMessage ? <RichText value={result.assessment.failMessage} /> : null)}</div>}
-    <dl className="attempt-summary__stats">
-      <div><dt>{t('assessments.statAuto')}</dt><dd>{t('assessments.scoreOutOf', { score: result.score, maxScore: result.maxScore })}</dd></div>
-      <div><dt>{t('assessments.statWaiting')}</dt><dd>{t('assessments.questionsCount', { count: waiting })}</dd></div>
-      {minutes !== null && <div><dt>{t('assessments.statTime')}</dt><dd>{t('assessments.minutesShort', { count: minutes })}</dd></div>}
-      {result.attemptNumber && <div><dt>{t('assessments.statAttempt')}</dt><dd>{t('assessments.attemptOf', { number: result.attemptNumber, total: result.attemptsTotal ?? result.attemptNumber })}</dd></div>}
-      <div><dt>{t('assessments.statPassing')}</dt><dd>{result.assessment.passingScore}%</dd></div>
-    </dl>
+    <SummaryStats minutes={minutes} result={result} waiting={waiting} />
     {children && <div className="attempt-summary__actions">{children}</div>}
   </section>;
 }

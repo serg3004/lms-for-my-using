@@ -59,14 +59,25 @@ export function assessmentFormReducer(state: AssessmentForm, action: FormAction)
 }
 
 export type ValidAssessmentForm = { mode: AssessmentMode; title: string; slug: string; description: string | null; passingScore: number; maxAttempts: number | null; timeLimitMinutes?: number | null; availableAfterCourseCompletion: boolean; passMessage: string | null; failMessage: string | null; showCorrectAnswers: boolean; randomizeOrder: boolean; status: AssessmentStatus };
-export function mapAssessmentForm(form: AssessmentForm, fallbackSlug = ''): ValidAssessmentForm | null {
-  const title = form.title.trim();
-  const slug = slugify(title, 120) || fallbackSlug;
+const isPositiveLimit = (value: number) => Number.isInteger(value) && value >= 1;
+
+/** The numbers of the form, or null when one of them is out of its range. */
+function formNumbers(form: AssessmentForm) {
   const passingScore = Number(form.passingScore);
   const maxAttempts = form.maxAttempts.trim() ? Number(form.maxAttempts) : null;
   const timeLimitMinutes = form.timeLimitMinutes?.trim() ? Number(form.timeLimitMinutes) : null;
-  if (timeLimitMinutes !== null && (!Number.isInteger(timeLimitMinutes) || timeLimitMinutes < 1 || timeLimitMinutes > 2147483647)) return null;
-  if (!title || !slug || !Number.isInteger(passingScore) || passingScore < 0 || passingScore > 100 || (maxAttempts !== null && (!Number.isInteger(maxAttempts) || maxAttempts < 1))) return null;
+  if (timeLimitMinutes !== null && (!isPositiveLimit(timeLimitMinutes) || timeLimitMinutes > 2147483647)) return null;
+  if (!Number.isInteger(passingScore) || passingScore < 0 || passingScore > 100) return null;
+  if (maxAttempts !== null && !isPositiveLimit(maxAttempts)) return null;
+  return { passingScore, maxAttempts, timeLimitMinutes };
+}
+
+export function mapAssessmentForm(form: AssessmentForm, fallbackSlug = ''): ValidAssessmentForm | null {
+  const title = form.title.trim();
+  const slug = slugify(title, 120) || fallbackSlug;
+  const numbers = formNumbers(form);
+  if (!numbers || !title || !slug) return null;
+  const { passingScore, maxAttempts, timeLimitMinutes } = numbers;
   return { mode: form.mode, title, slug, description: form.description.trim() || null, passingScore, maxAttempts, ...(timeLimitMinutes !== null ? { timeLimitMinutes } : {}), availableAfterCourseCompletion: form.availableAfterCourseCompletion, passMessage: form.passMessage.trim() || null, failMessage: form.failMessage.trim() || null, showCorrectAnswers: form.showCorrectAnswers, randomizeOrder: form.randomizeOrder, status: form.status };
 }
 

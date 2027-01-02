@@ -143,22 +143,30 @@ export function mergeDown(table: TableContent, row: number, column: number): Tab
   return next;
 }
 
+const sizeValid = (table: TableContent) => table.columns >= 1 && table.columns <= MAX_TABLE_COLUMNS && table.rows.length >= 1 && table.rows.length <= MAX_TABLE_ROWS
+  && (!table.widths || table.widths.length === table.columns) && table.rows.every((row) => row.cells.length === table.columns);
+
+/** Marks the places a merged cell covers besides its own; false when it leaves the table or takes a place that is already taken. */
+function claim(table: TableContent, owned: boolean[][], row: number, column: number, cell: TableCell): boolean {
+  if (row + cell.rowSpan > table.rows.length || column + cell.colSpan > table.columns) return false;
+  for (let dr = 0; dr < cell.rowSpan; dr++) for (let dc = 0; dc < cell.colSpan; dc++) {
+    if (dr === 0 && dc === 0) continue;
+    if (owned[row + dr]![column + dc]) return false;
+    owned[row + dr]![column + dc] = true;
+  }
+  return true;
+}
+
+const blankCover = (cell: TableCell) => cell.runs.length === 0 && cell.rowSpan === 1 && cell.colSpan === 1;
+
 /** The same rules the server enforces, so the editor can refuse to save what would be rejected. */
 export function tableValid(table: TableContent): boolean {
-  if (!(table.columns >= 1 && table.columns <= MAX_TABLE_COLUMNS) || table.rows.length < 1 || table.rows.length > MAX_TABLE_ROWS) return false;
-  if (table.widths && table.widths.length !== table.columns) return false;
-  if (table.rows.some((row) => row.cells.length !== table.columns)) return false;
+  if (!sizeValid(table)) return false;
   const owned = table.rows.map((row) => row.cells.map(() => false));
   for (const [r, row] of table.rows.entries()) for (const [c, cell] of row.cells.entries()) {
-    if (cell.covered) continue;
-    if (r + cell.rowSpan > table.rows.length || c + cell.colSpan > table.columns) return false;
-    for (let dr = 0; dr < cell.rowSpan; dr++) for (let dc = 0; dc < cell.colSpan; dc++) {
-      if (dr === 0 && dc === 0) continue;
-      if (owned[r + dr]![c + dc]) return false;
-      owned[r + dr]![c + dc] = true;
-    }
+    if (!cell.covered && !claim(table, owned, r, c, cell)) return false;
   }
-  return table.rows.every((row, r) => row.cells.every((cell, c) => cell.covered === owned[r]![c] && (!cell.covered || (cell.runs.length === 0 && cell.rowSpan === 1 && cell.colSpan === 1))));
+  return table.rows.every((row, r) => row.cells.every((cell, c) => cell.covered === owned[r]![c] && (!cell.covered || blankCover(cell))));
 }
 
 /** Tabs and accordion share one shape, so converting only changes the block type (and the accordion-only `open` flag). */

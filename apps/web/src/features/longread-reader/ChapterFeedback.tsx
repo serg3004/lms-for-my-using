@@ -20,9 +20,8 @@ export function ChapterFeedback({ lessonId, target }: { lessonId: string; target
   </details>;
 }
 
-function FeedbackForm({ lessonId, chapter, language, version }: ReaderChapterTarget & { lessonId: string }) {
-  const { t } = useTranslation();
-  const group = useId(), questionId = useId();
+/** What the reader already answered about this chapter, what is being typed and the sending of it. */
+function useFeedback({ lessonId, chapter, language, version }: ReaderChapterTarget & { lessonId: string }) {
   const [saved, setSaved] = useState<LongreadFeedback | null>(null);
   const [rating, setRating] = useState<LongreadFeedback['rating']>();
   const [question, setQuestion] = useState('');
@@ -64,19 +63,28 @@ function FeedbackForm({ lessonId, chapter, language, version }: ReaderChapterTar
     }
   }
 
+  const retry = () => { setLoading(true); setReadFailed(false); setAttempt((value) => value + 1); };
+  const pickRating = (value: LongreadFeedback['rating']) => { setRating(value); setSavedNow(false); };
+  const typeQuestion = (value: string) => { setQuestion(value); setSavedNow(false); };
+  return { saved, rating, question, loading, readFailed, saveFailed, savedNow, busy, submit, retry, pickRating, typeQuestion };
+}
+
+function FeedbackForm(target: ReaderChapterTarget & { lessonId: string }) {
+  const { t } = useTranslation();
+  const group = useId(), questionId = useId();
+  const { saved, rating, question, loading, readFailed, saveFailed, savedNow, busy, submit, retry, pickRating, typeQuestion } = useFeedback(target);
+
   if (loading) return <p role="status">{t('longreadReader.loading')}</p>;
-  if (readFailed) return <div><p role="alert">{t('longreadEngagement.loadError')}</p><Button variant="secondary" onClick={() => {
-    setLoading(true); setReadFailed(false); setAttempt((value) => value + 1);
-  }}>{t('longread.retry')}</Button></div>;
+  if (readFailed) return <div><p role="alert">{t('longreadEngagement.loadError')}</p><Button variant="secondary" onClick={retry}>{t('longread.retry')}</Button></div>;
   return <form onSubmit={(event) => void submit(event)} style={{ marginBlock: 12, overflowWrap: 'anywhere' }}>
     <fieldset disabled={busy} style={{ minInlineSize: 0 }}>
       <legend>{t('longreadEngagement.rating')}</legend>
       {(['useful', 'unclear'] as const).map((value) => <label key={value} style={{ display: 'inline-flex', alignItems: 'center', minBlockSize: 44, marginInlineEnd: 16, gap: 6 }}>
-        <input type="radio" name={group} checked={rating === value} onChange={() => { setRating(value); setSavedNow(false); }} />{t(`longreadEngagement.${value}`)}
+        <input type="radio" name={group} checked={rating === value} onChange={() => pickRating(value)} />{t(`longreadEngagement.${value}`)}
       </label>)}
       {saved?.question ? <p><strong>{t('longreadEngagement.question')}</strong><br />{saved.question}</p>
         : <label htmlFor={questionId} style={{ display: 'block' }}>{t('longreadEngagement.optionalQuestion')}
-          <textarea id={questionId} rows={3} maxLength={500} value={question} onChange={(event) => { setQuestion(event.target.value); setSavedNow(false); }} style={{ display: 'block', inlineSize: '100%', maxInlineSize: '100%' }} />
+          <textarea id={questionId} rows={3} maxLength={500} value={question} onChange={(event) => typeQuestion(event.target.value)} style={{ display: 'block', inlineSize: '100%', maxInlineSize: '100%' }} />
         </label>}
       {saved?.reply && <p><strong>{t('longreadEngagement.reply')}</strong><br />{saved.reply}</p>}
       <Button type="submit" disabled={!rating} style={{ marginBlockStart: 8 }}>{t('longreadEngagement.send')}</Button>

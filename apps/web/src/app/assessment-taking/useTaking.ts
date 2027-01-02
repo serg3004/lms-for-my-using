@@ -14,8 +14,10 @@ export function useTaking(props: TakingProps) {
   const s = useTakingState(props);
   const data = s.loadState.status === 'loaded' ? s.loadState.data : undefined;
   const locked = data ? requiresLockedAnswers(data.assessment.policy) : false;
-  const draft = useAssessmentDraft(props.assessmentId, s.attemptId, props.token, data?.questions ?? EMPTY_QUESTIONS, locked,
-    !!props.preview || s.secondsLeft === 0 || s.submitState.status === 'submitting' || s.submitState.status === 'done');
+  const draft = useAssessmentDraft({
+    assessmentId: props.assessmentId, attemptId: s.attemptId, token: props.token, questions: data?.questions ?? EMPTY_QUESTIONS, locked,
+    paused: !!props.preview || s.secondsLeft === 0 || s.submitState.status === 'submitting' || s.submitState.status === 'done',
+  });
   useTakingSession(s, draft, locked);
   useTakingTimer(s);
   const actions = takingAnswers(s, draft);

@@ -2,11 +2,7 @@ import { plainText } from '@lms/shared/rich-text';
 import type { Appearance } from '@lms/shared/checklist-appearance';
 import type { FeedbackLayout } from '@lms/shared/checklist-feedback';
 import type { TFunction } from 'i18next';
-import type {
-  ChecklistAnswerState,
-} from '../checklist-conduct/checklistCompletion.js';
-import { HIGHLIGHT_COLOR_PATTERN } from '../../shared/ColorField.js';
-import { checklistItemLevels, isChecklistNoteMissing, isChecklistRequirementSatisfied } from '../checklist-conduct/checklistCompletion.js'; import type { TaskForm } from '../checklist-tasks/taskForm.js';
+import type { TaskForm } from '../checklist-tasks/taskForm.js';
 import type {
   ChecklistAccessMode,
   ChecklistModuleSettings,
@@ -16,7 +12,6 @@ import type {
   ChecklistItemSummary,
   ChecklistPreSessionVisibility,
   ChecklistScaleLevel,
-  ChecklistScaleLevelSummary,
   ChecklistScoringMode,
   ChecklistStatus,
   ChecklistSummary,
@@ -24,10 +19,12 @@ import type {
   UserSummary,
 } from '../../shared/api/types.js';
 
+export * from './previewResult.js';
+export * from './scaleDrafts.js';
+
 export const CHECKLIST_STATUSES: ChecklistStatus[] = ['draft', 'published', 'archived'];
 export const SCORING_MODES: ChecklistScoringMode[] = ['sum_points', 'all_required', 'scale', 'none'];
 
-export type PreviewAnswer = ChecklistAnswerState & { answered?: boolean; skipped?: boolean };
 export type SaveState = { status: 'idle' } | { status: 'saving' } | { status: 'error'; message: string };
 
 /** An untouched draft: the default title and nothing entered. Safe to discard when the author leaves without typing. */
@@ -63,7 +60,7 @@ export function filterAssignableUsers(users: UserSummary[], instances: Checklist
   return users.filter((user) => !instances.some((instance) => instance.userId === user.id && activeStatuses.has(instance.status)));
 }
 
-export function buildChecklistSettingsPayload(form: {
+type SettingsForm = {
   title: string;
   description: string;
   scoringMode: ChecklistScoringMode;
@@ -93,7 +90,38 @@ export function buildChecklistSettingsPayload(form: {
   allowEditByAll?: boolean;
   /** PR 397 -- the four override groups kept in the editor (geolocation is `defaultLocationCapturePolicy`). */
   moduleSettings?: ChecklistModuleSettings;
-}) {
+};
+
+function feedbackSettings(form: SettingsForm) {
+  return {
+    feedbackEnabled: form.feedbackEnabled ?? true,
+    ...(form.feedbackLayout !== undefined ? { feedbackLayout: form.feedbackLayout } : {}),
+    ...(form.appearance !== undefined ? { appearance: form.appearance } : {}),
+    // A required feedback section only exists while the section is shown.
+    feedbackRequired: (form.feedbackEnabled ?? true) && (form.feedbackRequired ?? false),
+  };
+}
+
+function sheetDisplaySettings(form: SettingsForm) {
+  return {
+    allowSkipAll: form.allowSkipAll ?? false,
+    showNumbering: form.showNumbering ?? true,
+    showSheetPhotos: form.showSheetPhotos ?? true,
+    showPointsToLearner: form.showPointsToLearner ?? false, signatureRequired: form.signatureRequired === true, ...form.tasks,
+  };
+}
+
+function accessSettings(form: SettingsForm) {
+  return {
+    accessMode: form.accessMode,
+    // Only a free checklist can be pinned; switching the mode back clears the pin in the same save.
+    pinned: form.accessMode === 'free' && form.pinned,
+    ...(form.allowEditByAll === undefined ? {} : { allowEditByAll: form.allowEditByAll }),
+    ...(form.moduleSettings === undefined ? {} : { moduleSettings: form.moduleSettings }),
+  };
+}
+
+export function buildChecklistSettingsPayload(form: SettingsForm) {
   return {
     title: form.title,
     description: form.description || null,
@@ -107,20 +135,9 @@ export function buildChecklistSettingsPayload(form: {
     forbidGalleryPhotos: form.forbidGalleryPhotos,
     dictationMode: form.dictationMode ?? 'inherit',
     voiceNotesMode: form.voiceNotesMode ?? 'inherit',
-    feedbackEnabled: form.feedbackEnabled ?? true,
-    ...(form.feedbackLayout !== undefined ? { feedbackLayout: form.feedbackLayout } : {}),
-    ...(form.appearance !== undefined ? { appearance: form.appearance } : {}),
-    // A required feedback section only exists while the section is shown.
-    feedbackRequired: (form.feedbackEnabled ?? true) && (form.feedbackRequired ?? false),
-    allowSkipAll: form.allowSkipAll ?? false,
-    showNumbering: form.showNumbering ?? true,
-    showSheetPhotos: form.showSheetPhotos ?? true,
-    showPointsToLearner: form.showPointsToLearner ?? false, signatureRequired: form.signatureRequired === true, ...form.tasks,
-    accessMode: form.accessMode,
-    // Only a free checklist can be pinned; switching the mode back clears the pin in the same save.
-    pinned: form.accessMode === 'free' && form.pinned,
-    ...(form.allowEditByAll === undefined ? {} : { allowEditByAll: form.allowEditByAll }),
-    ...(form.moduleSettings === undefined ? {} : { moduleSettings: form.moduleSettings }),
+    ...feedbackSettings(form),
+    ...sheetDisplaySettings(form),
+    ...accessSettings(form),
   };
 }
 
@@ -146,61 +163,6 @@ export function appendScaleLevel(levels: ChecklistScaleLevel[]) {
 
 export function removeScaleLevelAt(levels: ChecklistScaleLevel[], index: number) {
   return levels.filter((_, currentIndex) => currentIndex !== index);
-}
-
-/** PR 424: criteria that keep a preview from finishing; the same rule that decides `allAnswered` in a partial preview. */
-export function previewUnfinishedItems(
-  items: ChecklistItemSummary[],
-  scoringMode: ChecklistScoringMode,
-  scaleLevels: ChecklistScaleLevel[],
-  answers: Record<string, PreviewAnswer>,
-  allowSkipAll = false,
-) {
-  return items.filter((item) => {
-    const answer = answers[item.id];
-    if (answer?.skipped && (allowSkipAll || item.allowSkip)) return false;
-    const levels = checklistItemLevels(item, scoringMode, scaleLevels);
-    const answered = levels !== null ? levels.some((level) => level.level === answer?.scaleLevel) : answer?.answered === true || answer?.checked === true;
-    return !(answered && (!item.photoRequired || answer?.hasPhoto === true) && !isChecklistNoteMissing(item, scoringMode, answer));
-  });
-}
-
-export function computePreviewResult(
-  items: ChecklistItemSummary[],
-  scoringMode: ChecklistScoringMode,
-  scaleLevels: ChecklistScaleLevel[],
-  passThreshold: number,
-  answers: Record<string, PreviewAnswer>,
-  allowSkipAll = false,
-  answeredOnly = false,
-) {
-  // Keep the existing weighted scoring formula; partial previews show the percentage
-  // of explicitly answered criteria, not zeroes for answers the observer has not given.
-  const eligible = items.filter((item) => !(answers[item.id]?.skipped && (allowSkipAll || item.allowSkip)));
-  const answered = eligible.filter((item) => {
-    const levels = checklistItemLevels(item, scoringMode, scaleLevels);
-    return levels !== null ? levels.some((level) => level.level === answers[item.id]?.scaleLevel)
-      : answers[item.id]?.answered === true || answers[item.id]?.checked === true;
-  });
-  let totalScore = 0;
-  let maxScore = 0;
-  for (const item of (scoringMode === 'none' ? [] : answeredOnly ? answered : eligible)) {
-    const levels = checklistItemLevels(item, scoringMode, scaleLevels);
-    const weight = item.weight ?? 1;
-    if (levels !== null) {
-      maxScore += weight * levels.reduce((max, level) => Math.max(max, level.points ?? 0), 0);
-      totalScore += weight * (levels.find((level) => level.level === answers[item.id]?.scaleLevel)?.points ?? 0);
-    } else {
-      const maximum = scoringMode === 'all_required' ? 1 : item.points ?? 0;
-      maxScore += maximum * weight;
-      totalScore += answers[item.id]?.checked ? maximum * weight : 0;
-    }
-  }
-  const percentage = maxScore > 0 ? Math.round((totalScore / maxScore) * 100) : 0;
-  const allAnswered = items.length > 0 && (answeredOnly
-    ? previewUnfinishedItems(items, scoringMode, scaleLevels, answers, allowSkipAll).length === 0
-    : eligible.every((item) => isChecklistRequirementSatisfied(item, scoringMode, answers[item.id])));
-  return { totalScore, maxScore, percentage, passed: allAnswered && (scoringMode === 'none' || percentage >= passThreshold), allAnswered };
 }
 
 export function createDefaultScale(t: TFunction): ChecklistScaleLevel[] {
@@ -301,93 +263,6 @@ export function reorderContextFields(fields: ContextField[], activeId: string, o
   if (from === -1 || to === -1) return fields;
   const moved = moveListItem(fields, from, to);
   return moved === fields ? fields : withSequentialOrder(moved);
-}
-
-// ---- PR 293/296: reusable evaluation scale library (scale-manager builder UI) ----
-
-export const SCALE_MIN_LEVELS = 2;
-export const SCALE_MAX_LEVELS = 20;
-export const SCALE_MAX_SCORE = 1000;
-
-/** One editable row of the scale editor. `score` stays a string so a half-typed number is not lost. */
-export type ScaleLevelDraft = { key: string; label: string; score: string; color: string };
-
-/** PR 369б defaults, the same rule the server applies: best level green, zero red, between orange. */
-export const SCALE_LEVEL_COLORS = { full: '#2E7D32', partial: '#E65100', zero: '#C62828' } as const;
-
-let scaleLevelKeySeed = 0;
-function nextScaleLevelKey() {
-  scaleLevelKeySeed += 1;
-  return `scale-level-${scaleLevelKeySeed}`;
-}
-
-export function createScaleLevelDraft(label = '', score = '', color: string = SCALE_LEVEL_COLORS.partial): ScaleLevelDraft {
-  return { key: nextScaleLevelKey(), label, score, color };
-}
-
-/** A new scale starts with two empty levels worth 0 and 100 points. */
-export function newScaleLevelDrafts(): ScaleLevelDraft[] {
-  return [createScaleLevelDraft('', '0', SCALE_LEVEL_COLORS.zero), createScaleLevelDraft('', '100', SCALE_LEVEL_COLORS.full)];
-}
-
-export function scaleLevelDraftsFromLevels(levels: ChecklistScaleLevelSummary[]): ScaleLevelDraft[] {
-  return [...levels]
-    .sort((a, b) => a.value - b.value)
-    .map((level) => createScaleLevelDraft(level.label, String(level.score), level.color ?? SCALE_LEVEL_COLORS.partial));
-}
-
-export type ScaleDraftError = 'name' | 'tooFewLevels' | 'tooManyLevels' | 'label' | 'score' | 'color' | 'noteAnswers';
-
-/** PR 457: the scale's default explanation rule while editing; answers are held by level key, so moving or removing levels keeps them straight. */
-export type ScaleNoteDraft = { noteOn: boolean; noteKeys: string[]; noteRequired: boolean };
-export const NO_SCALE_NOTE: ScaleNoteDraft = { noteOn: false, noteKeys: [], noteRequired: false };
-
-/** The draft of a stored scale rule: the answers (level values) become the keys of the drafts in the same order. */
-export function scaleNoteDraftFrom(scale: { levels: ChecklistScaleLevelSummary[]; noteRule?: string; noteAnswers?: string[] | null; noteRequired?: boolean }, drafts: ScaleLevelDraft[]): ScaleNoteDraft {
-  if (scale.noteRule !== 'on_answers') return NO_SCALE_NOTE;
-  const sorted = [...scale.levels].sort((a, b) => a.value - b.value);
-  const keys = sorted.flatMap((level, index) => (scale.noteAnswers ?? []).includes(String(level.value)) && drafts[index] ? [drafts[index]!.key] : []);
-  return { noteOn: true, noteKeys: keys, noteRequired: scale.noteRequired === true };
-}
-
-export function validateScaleDraft(name: string, levels: ScaleLevelDraft[], note: ScaleNoteDraft = NO_SCALE_NOTE): ScaleDraftError | null {
-  if (!name.trim()) return 'name';
-  if (levels.length < SCALE_MIN_LEVELS) return 'tooFewLevels';
-  if (levels.length > SCALE_MAX_LEVELS) return 'tooManyLevels';
-  if (levels.some((level) => !level.label.trim())) return 'label';
-  const validScore = (value: string) => /^\d+$/.test(value.trim()) && Number(value) <= SCALE_MAX_SCORE;
-  if (levels.some((level) => !validScore(level.score))) return 'score';
-  if (levels.some((level) => !HIGHLIGHT_COLOR_PATTERN.test(level.color))) return 'color';
-  if (note.noteOn && !levels.some((level) => note.noteKeys.includes(level.key))) return 'noteAnswers';
-  return null;
-}
-
-/** Level numbers are always 1..n in row order, so they stay unique whatever the user adds, removes or moves. */
-export function scaleDraftToInput(name: string, levels: ScaleLevelDraft[], note: ScaleNoteDraft = NO_SCALE_NOTE) {
-  const noteAnswers = levels.flatMap((level, index) => (note.noteKeys.includes(level.key) ? [String(index + 1)] : []));
-  return {
-    name: name.trim(),
-    levels: levels.map((level, index) => ({ value: index + 1, label: level.label.trim(), score: Number(level.score), color: level.color })),
-    // PR 457: sent every time, so switching the rule off clears it on the server.
-    ...(note.noteOn && noteAnswers.length > 0 ? { noteRule: 'on_answers' as const, noteAnswers, noteRequired: note.noteRequired } : { noteRule: 'off' as const }),
-  };
-}
-
-export function moveScaleLevelDraft(levels: ScaleLevelDraft[], index: number, direction: 'up' | 'down') {
-  const target = direction === 'up' ? index - 1 : index + 1;
-  if (target < 0 || target >= levels.length) return levels;
-  const next = [...levels];
-  const [moved] = next.splice(index, 1);
-  next.splice(target, 0, moved!);
-  return next;
-}
-
-/** Plain-text summary of a scale's levels for a tooltip, e.g. "Yes (100), No (0)". */
-export function describeScaleLevels(levels: ChecklistScaleLevelSummary[]) {
-  return [...levels]
-    .sort((a, b) => a.value - b.value)
-    .map((level) => `${level.label} (${level.score})`)
-    .join(', ');
 }
 
 /**

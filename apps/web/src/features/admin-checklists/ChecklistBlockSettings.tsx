@@ -89,6 +89,116 @@ function StepField({ label, value, options, disabled, onPick, t }: { label: stri
   );
 }
 
+type Write = (patch: Partial<Record<keyof BlockStyle, BlockStyle[keyof BlockStyle] | undefined>>) => void;
+
+/** "This block" or every block of the kind; says how many keep their own look. */
+function ScopeSwitch({ kind, scope, ownCount, total, disabled, onPick, t }: {
+  kind: BlockKind; scope: Scope; ownCount: number; total: number; disabled: boolean; onPick: (scope: Scope) => void; t: TFunction;
+}) {
+  return (
+    <div style={{ display: 'grid', gap: 6 }}>
+      <span id="block-settings-scope-label">{t('admin.checklists.appearance.apply')}</span>
+      <div role="radiogroup" aria-labelledby="block-settings-scope-label" style={{ display: 'flex', border: '1px solid var(--color-border)', borderRadius: 9, overflow: 'hidden' }}>
+        {(['kind', 'own'] as const).map((value, index) => (
+          <button key={value} type="button" role="radio" aria-checked={scope === value} disabled={disabled} onClick={() => onPick(value)}
+            style={{ flex: 1, minHeight: 44, padding: '6px 8px', borderWidth: 0, borderInlineStartWidth: index ? 1 : 0, borderStyle: 'solid', borderColor: 'var(--color-border)', cursor: 'pointer', fontSize: 13, fontWeight: scope === value ? 700 : 400, background: 'var(--color-surface, #fff)', color: 'var(--color-text, #172033)', ...(scope === value ? accentStyle : {}) }}>
+            {value === 'kind' ? t(`admin.checklists.appearance.scopeAll_${kind}`, { count: total }) : t('admin.checklists.appearance.scopeOwn')}
+          </button>
+        ))}
+      </div>
+      {scope === 'kind' && ownCount > 0 && <p role="note" className="admin-form__hint" style={{ margin: 0 }}>{t('admin.checklists.appearance.keepsOwn', { count: ownCount })}</p>}
+    </div>
+  );
+}
+
+type Edit = { target: BlockTarget; own: boolean; appearance: Appearance | null; disabled: boolean; onChange: (value: Appearance | null) => void; t: TFunction };
+
+/** Ready looks and "Reset" of what the window is editing. */
+function PresetRow({ target, own, appearance, disabled, onChange, t }: Edit) {
+  const overrides = appearance?.overrides ?? {};
+  return (
+    <div style={row}>
+      <span>{t('admin.checklists.appearance.presets')}</span>
+      {(['strict', 'calm', 'contrast'] as const).map((preset) => (
+        <button key={preset} type="button" className="admin-btn admin-btn--sm admin-btn--secondary" disabled={disabled} onClick={() => onChange(own
+          ? sanitizeAppearance({ blocks: appearance?.blocks, overrides: { ...overrides, [target.id!]: { ...APPEARANCE_PRESETS[preset].blocks[target.kind] } } })
+          : sanitizeAppearance({ blocks: APPEARANCE_PRESETS[preset].blocks, overrides }))}>{t(`admin.checklists.appearance.preset.${preset}`)}</button>
+      ))}
+      {own
+        ? <button type="button" className="admin-btn admin-btn--sm admin-btn--secondary" disabled={disabled || !overrides[target.id!]} onClick={() => onChange(sanitizeAppearance({ blocks: appearance?.blocks, overrides: Object.fromEntries(Object.entries(overrides).filter(([id]) => id !== target.id)) }))}>{t('admin.checklists.appearance.reset')}</button>
+        : <button type="button" className="admin-btn admin-btn--sm admin-btn--secondary" disabled={disabled || !appearance} onClick={() => onChange(null)}>{t('admin.checklists.appearance.reset')}</button>}
+    </div>
+  );
+}
+
+function StyleSections({ style, write, disabled, t }: { style: BlockStyle; write: Write; disabled: boolean; t: TFunction }) {
+  return (
+    <>
+      <Section title={t('admin.checklists.appearance.sectionBlock')}>
+        <BlockColor label={t('admin.checklists.appearance.background')} value={style.background} fallback={DEFAULT_BACKGROUND} disabled={disabled} onPick={(value) => write({ background: value })} />
+        <StepField label={t('admin.checklists.appearance.padding')} value={style.padding} options={APPEARANCE_PADDINGS} disabled={disabled} onPick={(value) => write({ padding: value })} t={t} />
+      </Section>
+      <Section title={t('admin.checklists.appearance.sectionBorder')}>
+        <BlockColor label={t('admin.checklists.appearance.borderColor')} value={style.borderColor} fallback={DEFAULT_BORDER} disabled={disabled} onPick={(value) => write({ borderColor: value })} />
+        <StepField label={t('admin.checklists.appearance.borderWidth')} value={style.borderWidth} options={Array.from({ length: APPEARANCE_BORDER_MAX + 1 }, (_, index) => index)} disabled={disabled} onPick={(value) => write({ borderWidth: value })} t={t} />
+        <StepField label={t('admin.checklists.appearance.radius')} value={style.radius} options={APPEARANCE_RADII} disabled={disabled} onPick={(value) => write({ radius: value })} t={t} />
+      </Section>
+      <Section title={t('admin.checklists.appearance.sectionText')}>
+        <BlockColor label={t('admin.checklists.appearance.textColor')} value={style.color} fallback={DEFAULT_COLOR} disabled={disabled} onPick={(value) => write({ color: value })} />
+      </Section>
+    </>
+  );
+}
+
+/** The window itself: a column at the side, or a sheet from the bottom on a phone, with its title and close button. */
+function WindowShell({ narrow, subtitle, onClose, t, children }: { narrow: boolean; subtitle: ReactNode; onClose: () => void; t: TFunction; children: ReactNode }) {
+  const closeButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => { closeButton.current?.focus(); }, []);
+  useEffect(() => {
+    const key = (event: KeyboardEvent) => { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); onClose(); } };
+    document.addEventListener('keydown', key);
+    return () => document.removeEventListener('keydown', key);
+  }, [onClose]);
+  const panel: CSSProperties = narrow
+    ? { left: 0, right: 0, bottom: 0, height: '55vh', borderTop: '1px solid var(--color-border)', borderRadius: '12px 12px 0 0', boxShadow: '0 -4px 16px rgb(0 0 0 / .15)' }
+    : { top: 0, right: 0, bottom: 0, width: PANEL_WIDTH, maxWidth: '100vw', borderLeft: '1px solid var(--color-border)', boxShadow: '-4px 0 16px rgb(0 0 0 / .12)' };
+  return (
+    <div role="dialog" aria-modal="false" aria-label={t('admin.checklists.appearance.settings')} data-testid="checklist-block-settings"
+      style={{ position: 'fixed', zIndex: 30, overflowY: 'auto', boxSizing: 'border-box', padding: 16, display: 'grid', gap: 14, alignContent: 'start', background: 'var(--color-surface, #fff)', color: 'var(--color-text, #172033)', ...panel }}>
+      <div style={{ ...row, justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+        <div style={{ minWidth: 0 }}>
+          <h3 style={{ margin: 0 }}>{t('admin.checklists.appearance.settings')}</h3>
+          <p className="admin-form__hint" style={{ margin: '2px 0 0', overflowWrap: 'anywhere' }}>{subtitle}</p>
+        </div>
+        <button ref={closeButton} type="button" className="admin-btn admin-btn--sm" style={{ minWidth: 44, minHeight: 44, justifyContent: 'center', background: 'none', borderColor: 'transparent', color: 'inherit', fontSize: 16 }} aria-label={t('admin.checklists.appearance.close')} onClick={onClose}>✕</button>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** The chosen scope: the editor's remembered one, otherwise the window's own. */
+function useBlockScope(remembered: Scope | undefined, onScopeChange: ((scope: Scope) => void) | undefined) {
+  const [localScope, setLocalScope] = useState<Scope>('own');
+  const setScope = (value: Scope) => { setLocalScope(value); onScopeChange?.(value); };
+  return [remembered ?? localScope, setScope] as const;
+}
+
+/** The look being edited (the block's own or its kind's) and how a change of one value is written. */
+function blockEdit({ target, appearance, onChange }: { target: BlockTarget; appearance: Appearance | null; onChange: (value: Appearance | null) => void }, own: boolean) {
+  const overrides = appearance?.overrides ?? {};
+  const style: BlockStyle = own ? (overrides[target.id!] ?? {}) : (appearance?.blocks?.[target.kind] ?? {});
+  const effective = own ? resolveBlockStyle(appearance, target.kind, target.id) : style;
+  const write: Write = (patch) => {
+    const next = { ...style, ...patch } as Record<string, unknown>;
+    for (const key of Object.keys(next)) if (next[key] === undefined) delete next[key];
+    onChange(own
+      ? sanitizeAppearance({ blocks: appearance?.blocks, overrides: { ...overrides, [target.id!]: next } })
+      : sanitizeAppearance({ blocks: { ...appearance?.blocks, [target.kind]: next }, overrides }));
+  };
+  return { overrides, style, effective, write };
+}
+
 /**
  * PR 431: the "Settings" window of one block. It stays closed until a block's button is pressed, does not darken the sheet
  * (the sheet changes while the author edits) and comes up from the bottom on a phone. Values are written to `appearance` at
@@ -102,84 +212,19 @@ export function BlockSettingsWindow({ target, appearance, onChange, onClose, dis
   scope?: Scope; onScopeChange?: (scope: Scope) => void;
 }) {
   const narrow = useNarrowScreen();
-  const [localScope, setLocalScope] = useState<Scope>('own');
-  const scope = remembered ?? localScope;
-  const setScope = (value: Scope) => { setLocalScope(value); onScopeChange?.(value); };
-  const closeButton = useRef<HTMLButtonElement>(null);
+  const [scope, setScope] = useBlockScope(remembered, onScopeChange);
   const canOwn = target.id !== null;
   const own = scope === 'own' && canOwn;
-  const overrides = appearance?.overrides ?? {};
-  const style: BlockStyle = own ? (overrides[target.id!] ?? {}) : (appearance?.blocks?.[target.kind] ?? {});
-  const effective = own ? resolveBlockStyle(appearance, target.kind, target.id) : style;
+  const { overrides, style, effective, write } = blockEdit({ target, appearance, onChange }, own);
   const kindLabel = t(`admin.checklists.appearance.kind.${target.kind}`);
   const ownCount = kindIds.filter((id) => overrides[id]).length;
-
-  useEffect(() => { closeButton.current?.focus(); }, []);
-  useEffect(() => {
-    const key = (event: KeyboardEvent) => { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); onClose(); } };
-    document.addEventListener('keydown', key);
-    return () => document.removeEventListener('keydown', key);
-  }, [onClose]);
-
-  function write(patch: Partial<Record<keyof BlockStyle, BlockStyle[keyof BlockStyle] | undefined>>) {
-    const next = { ...style, ...patch } as Record<string, unknown>;
-    for (const key of Object.keys(next)) if (next[key] === undefined) delete next[key];
-    onChange(own
-      ? sanitizeAppearance({ blocks: appearance?.blocks, overrides: { ...overrides, [target.id!]: next } })
-      : sanitizeAppearance({ blocks: { ...appearance?.blocks, [target.kind]: next }, overrides }));
-  }
-  const panel: CSSProperties = narrow
-    ? { left: 0, right: 0, bottom: 0, height: '55vh', borderTop: '1px solid var(--color-border)', borderRadius: '12px 12px 0 0', boxShadow: '0 -4px 16px rgb(0 0 0 / .15)' }
-    : { top: 0, right: 0, bottom: 0, width: PANEL_WIDTH, maxWidth: '100vw', borderLeft: '1px solid var(--color-border)', boxShadow: '-4px 0 16px rgb(0 0 0 / .12)' };
   return (
-    <div role="dialog" aria-modal="false" aria-label={t('admin.checklists.appearance.settings')} data-testid="checklist-block-settings"
-      style={{ position: 'fixed', zIndex: 30, overflowY: 'auto', boxSizing: 'border-box', padding: 16, display: 'grid', gap: 14, alignContent: 'start', background: 'var(--color-surface, #fff)', color: 'var(--color-text, #172033)', ...panel }}>
-      <div style={{ ...row, justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-        <div style={{ minWidth: 0 }}>
-          <h3 style={{ margin: 0 }}>{t('admin.checklists.appearance.settings')}</h3>
-          <p className="admin-form__hint" style={{ margin: '2px 0 0', overflowWrap: 'anywhere' }}>{kindLabel}{target.name && target.name !== kindLabel ? `: ${target.name}` : ''}</p>
-        </div>
-        <button ref={closeButton} type="button" className="admin-btn admin-btn--sm" style={{ minWidth: 44, minHeight: 44, justifyContent: 'center', background: 'none', borderColor: 'transparent', color: 'inherit', fontSize: 16 }} aria-label={t('admin.checklists.appearance.close')} onClick={onClose}>✕</button>
-      </div>
-      {canOwn && (
-        <div style={{ display: 'grid', gap: 6 }}>
-          <span id="block-settings-scope-label">{t('admin.checklists.appearance.apply')}</span>
-          <div role="radiogroup" aria-labelledby="block-settings-scope-label" style={{ display: 'flex', border: '1px solid var(--color-border)', borderRadius: 9, overflow: 'hidden' }}>
-            {(['kind', 'own'] as const).map((value, index) => (
-              <button key={value} type="button" role="radio" aria-checked={scope === value} disabled={disabled} onClick={() => setScope(value)}
-                style={{ flex: 1, minHeight: 44, padding: '6px 8px', borderWidth: 0, borderInlineStartWidth: index ? 1 : 0, borderStyle: 'solid', borderColor: 'var(--color-border)', cursor: 'pointer', fontSize: 13, fontWeight: scope === value ? 700 : 400, background: 'var(--color-surface, #fff)', color: 'var(--color-text, #172033)', ...(scope === value ? accentStyle : {}) }}>
-                {value === 'kind' ? t(`admin.checklists.appearance.scopeAll_${target.kind}`, { count: kindIds.length }) : t('admin.checklists.appearance.scopeOwn')}
-              </button>
-            ))}
-          </div>
-          {scope === 'kind' && ownCount > 0 && <p role="note" className="admin-form__hint" style={{ margin: 0 }}>{t('admin.checklists.appearance.keepsOwn', { count: ownCount })}</p>}
-        </div>
-      )}
+    <WindowShell narrow={narrow} onClose={onClose} subtitle={<>{kindLabel}{target.name && target.name !== kindLabel ? `: ${target.name}` : ''}</>} t={t}>
+      {canOwn && <ScopeSwitch disabled={disabled} kind={target.kind} onPick={setScope} ownCount={ownCount} scope={scope} t={t} total={kindIds.length} />}
       {!canOwn && target.kind === 'group' && <p role="note" className="admin-form__hint" style={{ margin: 0 }}>{t('admin.checklists.appearance.allGroupsNote', { count: kindIds.length })}</p>}
-      <div style={row}>
-        <span>{t('admin.checklists.appearance.presets')}</span>
-        {(['strict', 'calm', 'contrast'] as const).map((preset) => (
-          <button key={preset} type="button" className="admin-btn admin-btn--sm admin-btn--secondary" disabled={disabled} onClick={() => onChange(own
-            ? sanitizeAppearance({ blocks: appearance?.blocks, overrides: { ...overrides, [target.id!]: { ...APPEARANCE_PRESETS[preset].blocks[target.kind] } } })
-            : sanitizeAppearance({ blocks: APPEARANCE_PRESETS[preset].blocks, overrides }))}>{t(`admin.checklists.appearance.preset.${preset}`)}</button>
-        ))}
-        {own
-          ? <button type="button" className="admin-btn admin-btn--sm admin-btn--secondary" disabled={disabled || !overrides[target.id!]} onClick={() => onChange(sanitizeAppearance({ blocks: appearance?.blocks, overrides: Object.fromEntries(Object.entries(overrides).filter(([id]) => id !== target.id)) }))}>{t('admin.checklists.appearance.reset')}</button>
-          : <button type="button" className="admin-btn admin-btn--sm admin-btn--secondary" disabled={disabled || !appearance} onClick={() => onChange(null)}>{t('admin.checklists.appearance.reset')}</button>}
-      </div>
-      <Section title={t('admin.checklists.appearance.sectionBlock')}>
-        <BlockColor label={t('admin.checklists.appearance.background')} value={style.background} fallback={DEFAULT_BACKGROUND} disabled={disabled} onPick={(value) => write({ background: value })} />
-        <StepField label={t('admin.checklists.appearance.padding')} value={style.padding} options={APPEARANCE_PADDINGS} disabled={disabled} onPick={(value) => write({ padding: value })} t={t} />
-      </Section>
-      <Section title={t('admin.checklists.appearance.sectionBorder')}>
-        <BlockColor label={t('admin.checklists.appearance.borderColor')} value={style.borderColor} fallback={DEFAULT_BORDER} disabled={disabled} onPick={(value) => write({ borderColor: value })} />
-        <StepField label={t('admin.checklists.appearance.borderWidth')} value={style.borderWidth} options={Array.from({ length: APPEARANCE_BORDER_MAX + 1 }, (_, index) => index)} disabled={disabled} onPick={(value) => write({ borderWidth: value })} t={t} />
-        <StepField label={t('admin.checklists.appearance.radius')} value={style.radius} options={APPEARANCE_RADII} disabled={disabled} onPick={(value) => write({ radius: value })} t={t} />
-      </Section>
-      <Section title={t('admin.checklists.appearance.sectionText')}>
-        <BlockColor label={t('admin.checklists.appearance.textColor')} value={style.color} fallback={DEFAULT_COLOR} disabled={disabled} onPick={(value) => write({ color: value })} />
-      </Section>
+      <PresetRow appearance={appearance} disabled={disabled} onChange={onChange} own={own} t={t} target={target} />
+      <StyleSections disabled={disabled} style={style} t={t} write={write} />
       {appearanceLowContrast(effective) && <p role="status" style={{ margin: 0, color: 'var(--color-danger, #B91C1C)' }}>{t('admin.checklists.appearance.lowContrast')}</p>}
-    </div>
+    </WindowShell>
   );
 }

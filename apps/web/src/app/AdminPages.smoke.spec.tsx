@@ -841,23 +841,23 @@ describe('computePreviewResult', () => {
   ];
 
   it('scores sum_points mode from checked items', () => {
-    const result = computePreviewResult(items, 'sum_points', [], 80, { 'item-1': { checked: true }, 'item-2': { checked: false } });
+    const result = computePreviewResult(items, 'sum_points', [], { 'item-1': { checked: true }, 'item-2': { checked: false } }, { passThreshold: 80 });
     expect(result).toEqual({ totalScore: 10, maxScore: 30, percentage: 33, passed: false, allAnswered: false });
   });
 
   it('scores all_required mode as 1 point per checked item regardless of configured points', () => {
-    const result = computePreviewResult(items, 'all_required', [], 100, { 'item-1': { checked: true }, 'item-2': { checked: true } });
+    const result = computePreviewResult(items, 'all_required', [], { 'item-1': { checked: true }, 'item-2': { checked: true } }, { passThreshold: 100 });
     expect(result).toEqual({ totalScore: 2, maxScore: 2, percentage: 100, passed: true, allAnswered: true });
   });
 
   it('scores scale mode from the configured level points', () => {
     const scale = [{ level: 1, label: 'Bad', points: 0 }, { level: 5, label: 'Great', points: 100 }];
-    const result = computePreviewResult(items, 'scale', scale, 50, { 'item-1': { scaleLevel: 5 }, 'item-2': { scaleLevel: 5 } });
+    const result = computePreviewResult(items, 'scale', scale, { 'item-1': { scaleLevel: 5 }, 'item-2': { scaleLevel: 5 } }, { passThreshold: 50 });
     expect(result).toEqual({ totalScore: 200, maxScore: 200, percentage: 100, passed: true, allAnswered: true });
   });
 
   it('is not marked passed until every item has an answer', () => {
-    const result = computePreviewResult(items, 'sum_points', [], 0, { 'item-1': { checked: true } });
+    const result = computePreviewResult(items, 'sum_points', [], { 'item-1': { checked: true } }, { passThreshold: 0 });
     expect(result.allAnswered).toBe(false);
     expect(result.passed).toBe(false);
   });
