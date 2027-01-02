@@ -113,6 +113,25 @@ export function collectAnswerSetIds(layout: FeedbackLayout | null): string[] {
   return [...new Set(collectFeedbackFields(layout).flatMap((field) => (field.answerSetId ? [field.answerSetId] : [])))];
 }
 
+type FeedbackField = ReturnType<typeof collectFeedbackFields>[number];
+
+function textAnswer(fieldId: string, value: unknown): string | null {
+  if (typeof value !== 'string') throw new BadRequestException(`Feedback field expects text: ${fieldId}`);
+  // PR 428: text answers may carry formatting; strip foreign markup, count visible characters.
+  const text = sanitizeDescription(value.trim());
+  if (value.length > DESCRIPTION_MARKUP_LIMIT || plainText(text).length > FEEDBACK_TEXT_MAX_LENGTH) throw new BadRequestException(`Feedback text is too long: ${fieldId}`);
+  return plainText(text).trim() === '' ? null : text;
+}
+
+function choiceAnswer(field: FeedbackField, answerSets: Record<string, FeedbackAnswerSetSnapshot> | null | undefined, fieldId: string, value: unknown): string[] | null {
+  if (!Array.isArray(value)) throw new BadRequestException(`Feedback field expects a list of options: ${fieldId}`);
+  const ids = [...new Set(value as string[])];
+  if (!field.multiple && ids.length > 1) throw new BadRequestException(`Feedback field accepts one option only: ${fieldId}`);
+  const known = new Set((field.answerSetId ? answerSets?.[field.answerSetId]?.options : undefined)?.map((option) => option.id));
+  if (ids.some((id) => !known.has(id))) throw new BadRequestException(`Unknown answer option for feedback field: ${fieldId}`);
+  return ids.length === 0 ? null : ids;
+}
+
 /** Current answers of a session: the JSON column, or the legacy three columns for an old row. */
 /**
  * Checks a patch against the layout and the answer sets frozen with the instance. Returns the
@@ -133,22 +152,9 @@ export function normalizeFeedbackPatch(
   for (const [fieldId, value] of entries) {
     const field = fields.get(fieldId);
     if (!field) throw new BadRequestException(`Unknown feedback field: ${fieldId}`);
-    if (value === null) {
-      normalized.set(fieldId, null);
-    } else if (field.kind === 'text') {
-      if (typeof value !== 'string') throw new BadRequestException(`Feedback field expects text: ${fieldId}`);
-      // PR 428: text answers may carry formatting; strip foreign markup, count visible characters.
-      const text = sanitizeDescription(value.trim());
-      if (value.length > DESCRIPTION_MARKUP_LIMIT || plainText(text).length > FEEDBACK_TEXT_MAX_LENGTH) throw new BadRequestException(`Feedback text is too long: ${fieldId}`);
-      normalized.set(fieldId, plainText(text).trim() === '' ? null : text);
-    } else {
-      if (!Array.isArray(value)) throw new BadRequestException(`Feedback field expects a list of options: ${fieldId}`);
-      const ids = [...new Set(value)];
-      if (!field.multiple && ids.length > 1) throw new BadRequestException(`Feedback field accepts one option only: ${fieldId}`);
-      const known = new Set((field.answerSetId ? answerSets?.[field.answerSetId]?.options : undefined)?.map((option) => option.id));
-      if (ids.some((id) => !known.has(id))) throw new BadRequestException(`Unknown answer option for feedback field: ${fieldId}`);
-      normalized.set(fieldId, ids.length === 0 ? null : ids);
-    }
+    if (value === null) normalized.set(fieldId, null);
+    else if (field.kind === 'text') normalized.set(fieldId, textAnswer(fieldId, value));
+    else normalized.set(fieldId, choiceAnswer(field, answerSets, fieldId, value));
   }
   return Object.fromEntries(normalized);
 }

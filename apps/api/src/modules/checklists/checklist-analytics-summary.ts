@@ -75,10 +75,11 @@ export function buildHeat(instances: readonly SummaryInstance[], tzOffsetMinutes
   return heat;
 }
 
-export function buildAnalyticsSummary(instances: readonly SummaryInstance[], options: { tzOffsetMinutes?: number } = {}) {
-  const live = instances.filter((instance) => instance.sessionStatus !== 'cancelled');
+type Week = { planned: number; completed: number; scoreSum: number; scored: number };
 
-  const weeks = new Map<number, { planned: number; completed: number; scoreSum: number; scored: number }>();
+/** Sessions and results by the week they fall in, the latest weeks only. */
+function trendOf(live: readonly SummaryInstance[]) {
+  const weeks = new Map<number, Week>();
   for (const instance of live) {
     if (!instance.at) continue;
     const key = weekStart(instance.at).getTime();
@@ -90,14 +91,16 @@ export function buildAnalyticsSummary(instances: readonly SummaryInstance[], opt
     }
     weeks.set(key, bucket);
   }
-  const trend = [...weeks].sort((a, b) => a[0] - b[0]).slice(-MAX_WEEKS).map(([start, bucket]) => ({
+  return [...weeks].sort((a, b) => a[0] - b[0]).slice(-MAX_WEEKS).map(([start, bucket]) => ({
     weekStart: new Date(start).toISOString().slice(0, 10),
     planned: bucket.planned,
     completed: bucket.completed,
     averagePercentage: average(bucket.scoreSum, bucket.scored),
   }));
+}
 
-  const departments = new Map<string, { id: string | null; name: string | null; planned: number; completed: number; scoreSum: number; scored: number }>();
+function departmentsOf(live: readonly SummaryInstance[]) {
+  const departments = new Map<string, Week & { id: string | null; name: string | null }>();
   for (const instance of live) {
     const key = instance.departmentId ?? 'none';
     const row = departments.get(key) ?? { id: instance.departmentId, name: instance.departmentName, planned: 0, completed: 0, scoreSum: 0, scored: 0 };
@@ -105,39 +108,50 @@ export function buildAnalyticsSummary(instances: readonly SummaryInstance[], opt
     if (isFinished(instance) && instance.scored) { row.scoreSum += instance.percentage; row.scored += 1; }
     departments.set(key, row);
   }
-  const departmentRows = [...departments.values()]
+  return [...departments.values()]
     .filter((row) => row.planned > 0 || row.scored > 0)
     .map((row) => ({ id: row.id, name: row.name, planned: row.planned, completed: row.completed, completionPercentage: row.planned > 0 ? Math.round((row.completed / row.planned) * 100) : null, averagePercentage: average(row.scoreSum, row.scored) }))
     .sort((a, b) => (b.completionPercentage ?? -1) - (a.completionPercentage ?? -1) || (b.averagePercentage ?? -1) - (a.averagePercentage ?? -1))
     .slice(0, MAX_DEPARTMENTS);
+}
 
-  // Criteria by their frozen text of the newest sheet version; the weakest are those with the lowest average of how well they were answered.
-  const criteria = new Map<string, { checklistId: string; text: string; sum: number; answered: number }>();
-  for (const instance of live.filter(isFinished)) {
-    const checklist = instance.snapshot?.checklist;
-    const results = new Map(instance.results.map((result) => [result.itemId, result]));
-    for (const item of checklist?.items ?? []) {
-      const result = results.get(item.id);
-      if (!result || result.answerState !== 'answered') continue;
-      const percentage = answerPercentage(item, checklist?.scoringMode, result);
-      if (percentage === null) continue;
-      const key = `${instance.checklistId}:${item.id}`;
-      const entry = criteria.get(key) ?? { checklistId: instance.checklistId, text: item.text ?? '', sum: 0, answered: 0 };
-      entry.sum += percentage;
-      entry.answered += 1;
-      criteria.set(key, entry);
-    }
+type Criterion = { checklistId: string; text: string; sum: number; answered: number };
+
+function addAnswers(criteria: Map<string, Criterion>, instance: SummaryInstance) {
+  const checklist = instance.snapshot?.checklist;
+  const results = new Map(instance.results.map((result) => [result.itemId, result]));
+  for (const item of checklist?.items ?? []) {
+    const result = results.get(item.id);
+    if (!result || result.answerState !== 'answered') continue;
+    const percentage = answerPercentage(item, checklist?.scoringMode, result);
+    if (percentage === null) continue;
+    const key = `${instance.checklistId}:${item.id}`;
+    const entry = criteria.get(key) ?? { checklistId: instance.checklistId, text: item.text ?? '', sum: 0, answered: 0 };
+    entry.sum += percentage;
+    entry.answered += 1;
+    criteria.set(key, entry);
   }
-  const weak = [...criteria.entries()]
+}
+
+/** Criteria by their frozen text of the newest sheet version; the weakest are those with the lowest average of how well they were answered. */
+function weakCriteriaOf(live: readonly SummaryInstance[]) {
+  const criteria = new Map<string, Criterion>();
+  for (const instance of live.filter(isFinished)) addAnswers(criteria, instance);
+  return [...criteria.entries()]
     .filter(([, entry]) => entry.answered >= MIN_ANSWERS_FOR_WEAK && entry.text !== '')
     .map(([key, entry]) => ({ id: key.slice(key.indexOf(':') + 1), checklistId: entry.checklistId, text: entry.text, answered: entry.answered, percentage: Math.round(entry.sum / entry.answered) }))
     .sort((a, b) => a.percentage - b.percentage || b.answered - a.answered)
     .slice(0, MAX_WEAK);
+}
 
-  const finishedScored = live.filter((instance) => isFinished(instance) && instance.scored);
+function bandsOf(finishedScored: readonly SummaryInstance[]) {
   const results = { good: 0, mid: 0, bad: 0 };
   for (const instance of finishedScored) results[resultBand(instance.percentage)] += 1;
+  return results;
+}
 
+/** PR 520: employees by their average; guests are not people of the organization. */
+function rankingOf(finishedScored: readonly SummaryInstance[]) {
   const people = new Map<string, { name: string; sum: number; count: number }>();
   for (const instance of finishedScored) {
     if (instance.guest || !instance.userId) continue;
@@ -146,11 +160,17 @@ export function buildAnalyticsSummary(instances: readonly SummaryInstance[], opt
     row.count += 1;
     people.set(instance.userId, row);
   }
-  const ranking = [...people.entries()]
+  return [...people.entries()]
     .map(([id, row]) => ({ id, name: row.name, sessions: row.count, averagePercentage: Math.round(row.sum / row.count) }))
     .sort((a, b) => b.averagePercentage - a.averagePercentage || b.sessions - a.sessions || a.name.localeCompare(b.name))
     .slice(0, MAX_PEOPLE);
-
-  return { trend, departments: departmentRows, weak, results, heat: buildHeat(live, options.tzOffsetMinutes), people: ranking };
 }
 
+export function buildAnalyticsSummary(instances: readonly SummaryInstance[], options: { tzOffsetMinutes?: number } = {}) {
+  const live = instances.filter((instance) => instance.sessionStatus !== 'cancelled');
+  const finishedScored = live.filter((instance) => isFinished(instance) && instance.scored);
+  return {
+    trend: trendOf(live), departments: departmentsOf(live), weak: weakCriteriaOf(live), results: bandsOf(finishedScored),
+    heat: buildHeat(live, options.tzOffsetMinutes), people: rankingOf(finishedScored),
+  };
+}

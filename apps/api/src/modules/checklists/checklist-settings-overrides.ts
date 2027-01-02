@@ -118,31 +118,35 @@ export function readFrozenReportSettings(value: unknown): FrozenReportSettings |
   return { highPerformanceThreshold: v.highPerformanceThreshold, lowThreshold: v.lowThreshold ?? null, resultColors: resolveResultColors({ resultColorLow: v.resultColors.low, resultColorMid: v.resultColors.mid, resultColorHigh: v.resultColors.high }) };
 }
 
+function thresholdColumns(thresholds: ChecklistModuleSettingsInput['thresholds']): Prisma.ChecklistUpdateInput {
+  if (thresholds === undefined) return {};
+  if (thresholds && thresholds.low >= thresholds.high) {
+    throw new UnprocessableEntityException('lowThreshold must be below highPerformanceThreshold so the result ranges do not overlap');
+  }
+  return { highThresholdOverride: thresholds?.high ?? null, lowThresholdOverride: thresholds?.low ?? null };
+}
+
+function resultColorColumns(colors: ChecklistModuleSettingsInput['resultColors']): Prisma.ChecklistUpdateInput {
+  if (colors === undefined) return {};
+  return { resultColorLowOverride: colors?.low ?? null, resultColorMidOverride: colors?.mid ?? null, resultColorHighOverride: colors?.high ?? null };
+}
+
+function observerColumns(observers: ChecklistModuleSettingsInput['observers']): Prisma.ChecklistUpdateInput {
+  if (observers === undefined) return {};
+  if (observers?.eligibility === 'selected_users' && observers.userIds.length === 0) {
+    throw new BadRequestException('Select at least one observer or choose another eligibility');
+  }
+  return { observerEligibilityOverride: observers?.eligibility ?? null, observerRolesOverride: observers?.roles ?? [], observerUserIdsOverride: observers?.userIds ?? [] };
+}
+
 /** Columns for a `moduleSettings` patch: a group set to `null` returns to "as in the organization". */
 export function overridesToColumns(input: ChecklistModuleSettingsInput): Prisma.ChecklistUpdateInput {
-  const data: Prisma.ChecklistUpdateInput = {};
-  if (input.thresholds !== undefined) {
-    if (input.thresholds && input.thresholds.low >= input.thresholds.high) {
-      throw new UnprocessableEntityException('lowThreshold must be below highPerformanceThreshold so the result ranges do not overlap');
-    }
-    data.highThresholdOverride = input.thresholds?.high ?? null;
-    data.lowThresholdOverride = input.thresholds?.low ?? null;
-  }
-  if (input.resultColors !== undefined) {
-    data.resultColorLowOverride = input.resultColors?.low ?? null;
-    data.resultColorMidOverride = input.resultColors?.mid ?? null;
-    data.resultColorHighOverride = input.resultColors?.high ?? null;
-  }
-  if (input.feedbackVisibility !== undefined) data.feedbackVisibilityOverride = input.feedbackVisibility;
-  if (input.observers !== undefined) {
-    if (input.observers?.eligibility === 'selected_users' && input.observers.userIds.length === 0) {
-      throw new BadRequestException('Select at least one observer or choose another eligibility');
-    }
-    data.observerEligibilityOverride = input.observers?.eligibility ?? null;
-    data.observerRolesOverride = input.observers?.roles ?? [];
-    data.observerUserIdsOverride = input.observers?.userIds ?? [];
-  }
-  return data;
+  return {
+    ...thresholdColumns(input.thresholds),
+    ...resultColorColumns(input.resultColors),
+    ...(input.feedbackVisibility !== undefined ? { feedbackVisibilityOverride: input.feedbackVisibility } : {}),
+    ...observerColumns(input.observers),
+  };
 }
 
 /** Observers chosen for a sheet must be active users of the organization (as for the organization list). */

@@ -106,10 +106,12 @@ export class ChecklistVoiceNotesController {
     const user = request.currentUser!;
     const kind: VoiceKind = { place: fields.place, field: fields.field ?? null };
     const isPrivileged = await this.voiceWriteActor(user, instanceId, fields.place);
-    await this.checklistsService.assertVoiceNoteRoom(instanceId, itemId, user.organizationId, user.id, isPrivileged, fields.replaceId, fields.durationMs, kind);
+    const slot = { instanceId, itemId, kind, replaceId: fields.replaceId, durationMs: fields.durationMs };
+    const actor = { organizationId: user.organizationId, requesterId: user.id, isPrivileged };
+    await this.checklistsService.assertVoiceNoteRoom(slot, actor);
     const uploaded = await this.uploadService.uploadChecklistVoiceNote(file, mimeType, user.organizationId, instanceId);
     try {
-      return await this.checklistsService.addVoiceNote(instanceId, itemId, user.organizationId, user.id, isPrivileged, uploaded, fields.durationMs, fields.replaceId, kind);
+      return await this.checklistsService.addVoiceNote(slot, uploaded, actor);
     } catch (error) {
       await this.uploadService.deleteObject(uploaded.objectKey).catch(() => undefined);
       throw error;

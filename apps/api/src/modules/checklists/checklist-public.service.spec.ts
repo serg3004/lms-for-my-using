@@ -220,17 +220,17 @@ describe('ChecklistPublicService (PR 465)', () => {
     const pass = await service.start(TOKEN, { guestName: 'Аня', ...(await solve()) });
     const webm = { mimetype: 'audio/webm;codecs=opus', buffer: Buffer.from([0x1a, 0x45, 0xdf, 0xa3, 1, 2]), size: 6 } as never;
 
-    await expect(service.uploadVoiceNote(TOKEN, pass.instanceId, itemId, 'wrong-key', webm, { durationMs: '3000' })).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.uploadVoiceNote({ token: TOKEN, instanceId: pass.instanceId, passKey: 'wrong-key' }, itemId, webm, { durationMs: '3000' })).rejects.toBeInstanceOf(NotFoundException);
     expect(upload.uploadChecklistVoiceNote).not.toHaveBeenCalled();
-    await expect(service.uploadVoiceNote(TOKEN, pass.instanceId, itemId, pass.passKey, undefined, { durationMs: '3000' })).rejects.toBeInstanceOf(BadRequestException);
-    await expect(service.uploadVoiceNote(TOKEN, pass.instanceId, itemId, pass.passKey, { mimetype: 'audio/mpeg', buffer: Buffer.alloc(8), size: 8 } as never, { durationMs: '3000' })).rejects.toBeInstanceOf(BadRequestException);
-    await expect(service.uploadVoiceNote(TOKEN, pass.instanceId, itemId, pass.passKey, webm, { durationMs: '999999' })).rejects.toThrow();
-    await expect(service.uploadVoiceNote(TOKEN, pass.instanceId, itemId, pass.passKey, webm, { durationMs: '3000', place: 'reviewer_comment' })).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.uploadVoiceNote({ token: TOKEN, instanceId: pass.instanceId, passKey: pass.passKey }, itemId, undefined, { durationMs: '3000' })).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.uploadVoiceNote({ token: TOKEN, instanceId: pass.instanceId, passKey: pass.passKey }, itemId, { mimetype: 'audio/mpeg', buffer: Buffer.alloc(8), size: 8 } as never, { durationMs: '3000' })).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.uploadVoiceNote({ token: TOKEN, instanceId: pass.instanceId, passKey: pass.passKey }, itemId, webm, { durationMs: '999999' })).rejects.toThrow();
+    await expect(service.uploadVoiceNote({ token: TOKEN, instanceId: pass.instanceId, passKey: pass.passKey }, itemId, webm, { durationMs: '3000', place: 'reviewer_comment' })).rejects.toBeInstanceOf(BadRequestException);
     expect(upload.uploadChecklistVoiceNote).not.toHaveBeenCalled();
 
-    await expect(service.uploadVoiceNote(TOKEN, pass.instanceId, itemId, pass.passKey, webm, { durationMs: '3000' })).resolves.toEqual({ id: 'note' });
+    await expect(service.uploadVoiceNote({ token: TOKEN, instanceId: pass.instanceId, passKey: pass.passKey }, itemId, webm, { durationMs: '3000' })).resolves.toEqual({ id: 'note' });
     expect(upload.uploadChecklistVoiceNote).toHaveBeenCalledWith(expect.anything(), 'audio/webm', orgId, pass.instanceId);
-    expect(checklists.addVoiceNote).toHaveBeenCalledWith(pass.instanceId, itemId, orgId, guestId, false, expect.objectContaining({ objectKey: 'v' }), 3000, undefined);
+    expect(checklists.addVoiceNote).toHaveBeenCalledWith({ instanceId: pass.instanceId, itemId, replaceId: undefined, durationMs: 3000 }, expect.objectContaining({ objectKey: 'v' }), { organizationId: orgId, requesterId: guestId, isPrivileged: false });
   });
 
   it('cleans the stored guest recording when saving the row fails, and reads and removes only with the pass key', async () => {
@@ -238,7 +238,7 @@ describe('ChecklistPublicService (PR 465)', () => {
     const pass = await service.start(TOKEN, { guestName: 'Аня', ...(await solve()) });
     const webm = { mimetype: 'audio/webm', buffer: Buffer.from([0x1a, 0x45, 0xdf, 0xa3, 1, 2]), size: 6 } as never;
     checklists.addVoiceNote.mockRejectedValueOnce(new Error('db down') as never);
-    await expect(service.uploadVoiceNote(TOKEN, pass.instanceId, itemId, pass.passKey, webm, { durationMs: '3000' })).rejects.toThrow('db down');
+    await expect(service.uploadVoiceNote({ token: TOKEN, instanceId: pass.instanceId, passKey: pass.passKey }, itemId, webm, { durationMs: '3000' })).rejects.toThrow('db down');
     expect(upload.deleteObject).toHaveBeenCalledWith('v');
 
     const noteId = '99999999-9999-9999-9999-999999999999';

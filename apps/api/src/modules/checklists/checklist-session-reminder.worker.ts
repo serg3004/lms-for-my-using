@@ -133,6 +133,11 @@ export class ChecklistSessionReminderWorker implements OnModuleInit {
       return false;
     }
 
+    return this.send(reminder, session.observerId, now);
+  }
+
+  /** The claim, the session event, the in-app notification and the queued email commit together. */
+  private send(reminder: DueReminder, observerId: string, now: Date): Promise<boolean> {
     return this.outbox.runInTransaction(async (tx, emit) => {
       const claimed = await tx.checklistSessionReminder.updateMany({
         where: { id: reminder.id, status: 'pending' },
@@ -154,7 +159,7 @@ export class ChecklistSessionReminderWorker implements OnModuleInit {
       await tx.notification.create({
         data: {
           organizationId: reminder.organizationId,
-          userId: session.observerId,
+          userId: observerId,
           type:
             reminder.reminderType === 'pre_start'
               ? 'checklist_session_pre_start_reminder'
@@ -173,7 +178,7 @@ export class ChecklistSessionReminderWorker implements OnModuleInit {
           reminderId: reminder.id,
           sessionId: reminder.sessionId,
           organizationId: reminder.organizationId,
-          observerId: session.observerId,
+          observerId,
           reminderType: reminder.reminderType,
         },
       });
