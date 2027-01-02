@@ -11,6 +11,13 @@ Entries go newest first. Every entry is one heading and four lines, one per lang
 
 The text says what is new for the user and, when needed, what an administrator should check. It never contains personal data, keys or links with tokens. The format is checked by `scripts/changelog.test.mjs`; administrators read the same file on the "What's new" page of the app.
 
+## PR 1370 · Fixed · Выход при бездействии не выкидывает того, кто работает
+
+- RU · Если в настройках входа стоит выход при бездействии 1 минуту, система больше не завершает сеанс человека, который в это время работает. Администратору: действий не нужно.
+- EN · With a one-minute idle logout in the sign-in settings, the system no longer ends the session of a person who is working. For administrators: nothing to do.
+- KK · Кіру баптауларында әрекетсіздік кезіндегі шығу 1 минут болса, жүйе енді жұмыс істеп отырған адамның сеансын аяқтамайды. Әкімшіге: ештеңе істеудің қажеті жоқ.
+- ZH · 当登录设置中的闲置退出时间为 1 分钟时，系统不再结束正在操作的用户的会话。管理员：无需任何操作。
+
 ## PR 1364 · Added · Фоновые задачи на виду, сверка файлов и порядок в серверной части
 
 - RU · В «Журнале действий» появился блок «Фоновые задачи»: что не выполнилось (письмо, выгрузка, проверка файла), кнопки «Повторить» и «Убрать», отставание очереди. Там же «Сверить файлы с хранилищем»: лишние файлы удаляются после подтверждения. В материалах видно, проверяется ли файл. Выгрузка результатов тестов ограничена 20 000 попыток и показывает, до какого времени её можно скачать. Администратору: при обновлении применяется миграция базы, действий от вас не нужно.

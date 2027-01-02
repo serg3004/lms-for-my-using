@@ -199,7 +199,8 @@ export class AuthSessions {
 
   /**
    * Stage 27.19: a session that has been quiet for longer than the organization allows ends for good. Activity is written at
-   * most once a minute so every request does not write to the database.
+   * most once a minute so every request does not write to the database, and ten times within a shorter limit: a mark as old
+   * as the limit itself would end the session of a person who is at work.
    */
   private async enforceIdleLimit(session: { id: string; organizationId: string; lastActiveAt: Date }) {
     const { idleMinutes } = await loadSecurityPolicy(this.prisma, session.organizationId);
@@ -208,7 +209,8 @@ export class AuthSessions {
       await this.prisma.session.updateMany({ where: { id: session.id, revokedAt: null }, data: { revokedAt: new Date(now) } });
       throw new Error('Session was idle for too long');
     }
-    if (now - session.lastActiveAt.getTime() > 60_000) {
+    const writeAfter = idleMinutes > 0 ? Math.min(60_000, (idleMinutes * 60_000) / 10) : 60_000;
+    if (now - session.lastActiveAt.getTime() > writeAfter) {
       await this.prisma.session.update({ where: { id: session.id }, data: { lastActiveAt: new Date(now) } }).catch(() => undefined);
     }
   }
