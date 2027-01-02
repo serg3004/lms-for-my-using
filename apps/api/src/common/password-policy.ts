@@ -56,24 +56,34 @@ function matches(password: string, word: string) {
   return word.length > 0 && (password === word || (word.length >= 4 && password.includes(word)));
 }
 
+/** What the password is made of: its length and the kinds of characters the organization asks for. */
+function compositionViolations(password: string, policy: PasswordPolicy): PasswordViolation[] {
+  const broken: Array<[boolean | undefined, PasswordViolation]> = [
+    [password.length < policy.minLength, 'too_short'],
+    [password.length > passwordMaxLength, 'too_long'],
+    [!/\p{L}/u.test(password), 'no_letter'],
+    [policy.requireDigit !== false && !/\p{N}/u.test(password), 'no_digit'],
+    [policy.requireUpper && !/\p{Lu}/u.test(password), 'no_upper'],
+    [policy.requireLower && !/\p{Ll}/u.test(password), 'no_lower'],
+    [policy.requireSpecial && !/[^\p{L}\p{N}\s]/u.test(password), 'no_special'],
+  ];
+  return broken.flatMap(([failed, violation]) => (failed ? [violation] : []));
+}
+
+/** The address counts before the name; only one of the two is reported. */
+function personalViolation(lower: string, subject: PasswordSubject): PasswordViolation | null {
+  const email = lowerTrim(subject.email);
+  const local = email.split('@')[0] ?? '';
+  if (email && (lower.includes(email) || matches(lower, local))) return 'contains_email';
+  return [subject.firstName, subject.lastName, subject.middleName].some((name) => matches(lower, lowerTrim(name))) ? 'contains_name' : null;
+}
+
 /** Rules that need only the password itself, the policy and who it belongs to; reuse of an old password is checked against stored hashes elsewhere. */
 export function checkPassword(password: string, policy: PasswordPolicy, subject: PasswordSubject = {}): PasswordViolation[] {
-  const violations: PasswordViolation[] = [];
-  if (password.length < policy.minLength) violations.push('too_short');
-  if (password.length > passwordMaxLength) violations.push('too_long');
-  if (!/\p{L}/u.test(password)) violations.push('no_letter');
-  if (policy.requireDigit !== false && !/\p{N}/u.test(password)) violations.push('no_digit');
-  if (policy.requireUpper && !/\p{Lu}/u.test(password)) violations.push('no_upper');
-  if (policy.requireLower && !/\p{Ll}/u.test(password)) violations.push('no_lower');
-  if (policy.requireSpecial && !/[^\p{L}\p{N}\s]/u.test(password)) violations.push('no_special');
-
+  const violations = compositionViolations(password, policy);
   const lower = password.toLowerCase();
-  if (policy.forbidPersonal !== false) {
-    const email = lowerTrim(subject.email);
-    const local = email.split('@')[0] ?? '';
-    if (email && (lower.includes(email) || matches(lower, local))) violations.push('contains_email');
-    else if ([subject.firstName, subject.lastName, subject.middleName].some((name) => matches(lower, lowerTrim(name)))) violations.push('contains_name');
-  }
+  const personal = policy.forbidPersonal !== false ? personalViolation(lower, subject) : null;
+  if (personal) violations.push(personal);
   if (policy.forbidCommon !== false && commonPasswords.has(lower)) violations.push('common');
   return violations;
 }

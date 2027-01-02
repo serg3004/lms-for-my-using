@@ -1,27 +1,18 @@
-import { paginationQuerySchema } from '../../common/pagination.schema.js';
-
 import { Body, Controller, Delete, Get, Header, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 
-import { AuthGuard, RequiresConfirmation, bulkClosesAccess, closesAccess, givesRole } from '../auth/public.js';
+import { paginationQuerySchema } from '../../common/pagination.schema.js';
+import { AuthGuard, OrganizationScope, OrganizationScopeGuard, RequiresConfirmation, Roles, RolesGuard, bulkClosesAccess, closesAccess, givesRole, rolePolicies } from '../auth/public.js';
 import type { AuthenticatedRequest } from '../auth/public.js';
-import { OrganizationScope } from '../auth/public.js';
-import { OrganizationScopeGuard } from '../auth/public.js';
-import { Roles, rolePolicies } from '../auth/public.js';
-import { RolesGuard } from '../auth/public.js';
 import {
   createBulkUsersSchema,
-  CreateBulkUsersInput,
   createUserRequestSchema,
-  CreateUserRequestInput,
   importUsersSchema,
-  ImportUsersInput,
   listUsersQuerySchema,
   invitationUserIdSchema,
   resendInvitationsSchema,
   sendLinkSchema,
   sharedActivationQrSchema,
   updateUserSchema,
-  UpdateUserInput,
   updateUserStatusSchema,
   bulkActionSchema,
   bulkImpactSchema,
@@ -243,9 +234,7 @@ export class UsersController {
   @Roles(...rolePolicies.usersCreate)
   @OrganizationScope('body', 'organizationId')
   createBulkUsers(@Body() body: unknown, @Req() request: AuthenticatedRequest) {
-    const input: CreateBulkUsersInput = createBulkUsersSchema.parse(body);
-
-    return this.usersService.createBulkUsers(input, request.currentUser);
+    return this.usersService.createBulkUsers(createBulkUsersSchema.parse(body), request.currentUser);
   }
 
   @RequiresConfirmation(givesRole) @Post('import')
@@ -253,9 +242,7 @@ export class UsersController {
   @Roles(...rolePolicies.usersImport)
   @OrganizationScope('body', 'organizationId')
   importUsers(@Body() body: unknown, @Req() request: AuthenticatedRequest) {
-    const input: ImportUsersInput = importUsersSchema.parse(body);
-
-    return this.usersService.importUsers(input, request.currentUser);
+    return this.usersService.importUsers(importUsersSchema.parse(body), request.currentUser);
   }
 
   @RequiresConfirmation(givesRole) @Post()
@@ -263,18 +250,14 @@ export class UsersController {
   @Roles(...rolePolicies.usersCreate)
   @OrganizationScope('body', 'organizationId')
   createUser(@Body() body: unknown, @Req() request: AuthenticatedRequest) {
-    const input: CreateUserRequestInput = createUserRequestSchema.parse(body);
-
-    return this.usersService.createUser(input, request.currentUser?.id ?? null, request.currentUser);
+    return this.usersService.createUser(createUserRequestSchema.parse(body), request.currentUser?.id ?? null, request.currentUser);
   }
 
   @RequiresConfirmation(givesRole) @Patch(':id')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(...rolePolicies.usersUpdate)
   updateUser(@Param('id') userId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
-    const input: UpdateUserInput = updateUserSchema.parse(body);
-
-    return this.usersService.updateUser(userId, request.currentUser!, input);
+    return this.usersService.updateUser(userId, request.currentUser!, updateUserSchema.parse(body));
   }
 
   @Get(':id/status-impact')
@@ -303,7 +286,6 @@ export class UsersController {
   @Roles(...rolePolicies.usersDeactivate)
   updateUserStatus(@Param('id') userId: string, @Body() body: unknown, @Req() request: AuthenticatedRequest) {
     const input = updateUserStatusSchema.parse(body);
-
     return this.usersService.updateUserStatus(userId, request.currentUser!, input.status, input.confirm === true);
   }
 }

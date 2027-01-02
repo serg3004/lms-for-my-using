@@ -20,6 +20,16 @@ function toProfile(row: ProfileRow) {
   return { phone: row.phone, locale: row.locale, timezone: row.timezone, aboutMe: row.aboutMe, hasPhoto: row.photoMimeType !== null, version: row.profileVersion, createdAt: row.createdAt?.toISOString() ?? null };
 }
 
+/** The fields of the request that differ from what is stored; an empty phone or note is stored as nothing. */
+function profileChanges(current: Pick<ProfileRow, 'phone' | 'locale' | 'timezone' | 'aboutMe'>, input: UpdateOwnProfileInput) {
+  const data: { phone?: string | null; locale?: string; timezone?: string; aboutMe?: string | null } = {};
+  if (input.phone !== undefined && (input.phone || null) !== current.phone) data.phone = input.phone || null;
+  if (input.locale !== undefined && input.locale !== current.locale) data.locale = input.locale;
+  if (input.timezone !== undefined && input.timezone !== current.timezone) data.timezone = input.timezone;
+  if (input.aboutMe !== undefined && (input.aboutMe || null) !== current.aboutMe) data.aboutMe = input.aboutMe || null;
+  return data;
+}
+
 /** PR 496: a person's own profile: the few fields they may edit, their photo, and who may see the photo. */
 @Injectable()
 export class ProfileService {
@@ -53,11 +63,7 @@ export class ProfileService {
     if (!current) throw new NotFoundException('User not found');
     if (current.profileVersion !== input.version) throw new ConflictException('The profile was changed elsewhere. Reload it and try again');
 
-    const data: { phone?: string | null; locale?: string; timezone?: string; aboutMe?: string | null } = {};
-    if (input.phone !== undefined && (input.phone || null) !== current.phone) data.phone = input.phone || null;
-    if (input.locale !== undefined && input.locale !== current.locale) data.locale = input.locale;
-    if (input.timezone !== undefined && input.timezone !== current.timezone) data.timezone = input.timezone;
-    if (input.aboutMe !== undefined && (input.aboutMe || null) !== current.aboutMe) data.aboutMe = input.aboutMe || null;
+    const data = profileChanges(current, input);
     const changed = Object.keys(data);
     if (changed.length === 0 && !input.customFields) return this.getOwnProfile(userId, organizationId);
 

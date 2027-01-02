@@ -23,11 +23,11 @@ export class UsersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditLog: AuditLogService = new AuditLogService(prisma),
-    private readonly teamScope: ManagerTeamScope = new ManagerTeamScope(),
     private readonly authService?: AuthService,
     private readonly fields: UserFieldsService = new UserFieldsService(prisma, auditLog),
     private readonly telegram?: TelegramDeliveryService,
   ) {
+    const teamScope = new ManagerTeamScope();
     this.registrars = new UserRegistrarAccess(prisma);
     this.invitationScope = new OrganizationAccessScopeService(prisma, teamScope);
     this.checks = new UserEntryChecks(this.registrars, prisma);
