@@ -32,9 +32,9 @@ export class AssignmentsController {
     const userId = isLearnerOnly(currentUser.roles) ? currentUser.id : undefined;
     const { page, pageSize } = paginationQuerySchema.parse(query);
     if (isInstructorCourseScoped(currentUser)) {
-      return this.assignmentsService.listAssignments(currentUser, userId, page, pageSize, currentUser.id, folderFilterOf(query));
+      return this.assignmentsService.listAssignments(currentUser, { userId, instructorId: currentUser.id, folderId: folderFilterOf(query) }, { page, pageSize });
     }
-    return this.assignmentsService.listAssignments(currentUser, userId, page, pageSize, undefined, folderFilterOf(query));
+    return this.assignmentsService.listAssignments(currentUser, { userId, folderId: folderFilterOf(query) }, { page, pageSize });
   }
 
   @Get(':id')

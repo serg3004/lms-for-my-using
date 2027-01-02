@@ -1,32 +1,16 @@
-import { analyticsFieldFilter, analyticsFieldPresentation } from '../user-fields/public.js';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import type { Prisma } from '@prisma/client';
 
-import { currentTime } from '../../common/clock.js';
 import { observeReport } from '../../common/observability/metrics.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
 import { isOrgWideGrant } from '../auth/public.js';
 import { MAX_EXPORT_ROWS, serializeReportCsv } from '../checklists/public.js';
-import { getSubtreeDepartmentIds } from '../departments/public.js';
 import { ManagerTeamScope, type TeamScopeActor } from '../manager-team-scope/public.js';
 import { OrganizationAccessScopeService } from '../organization-access-scope/public.js';
-import {
-  buildCourseUserRows,
-  personFilters,
-  summarizeCourses,
-  summarizeUser,
-  type CourseAnalyticsInput,
-  type CourseUserRow, settleRows } from './course-analytics.js';
+import { loadAnalytics, type ReportActor, type Scope } from './course-analytics-load.js';
+import { summarizeCourses, summarizeUser, type CourseUserRow } from './course-analytics.js';
 import { coursesExportRows, courseExportRows, exportLocale, SHEET_NAMES, userExportRows } from './course-analytics-export.js';
 import type { CourseAnalyticsExportQuery, CourseAnalyticsQuery } from './reports.schemas.js';
-
-/** Upper bound of (course, user) rows read in one request; the answer says `truncated` when it was hit. */
-export const COURSE_ANALYTICS_MAX_ROWS = 5000;
-
-type ReportActor = TeamScopeActor & { locale?: string | null };
-
-type Scope = { courseId?: string; userId?: string };
 
 /**
  * PR 473: course and user analytics. Admin sees the whole organization, a manager only their team
@@ -197,134 +181,7 @@ export class CourseAnalyticsService {
   loadRows(actor: ReportActor, query: CourseAnalyticsQuery) {
     return this.load(actor, query, {});
   }
-
-  private async load(actor: ReportActor, query: CourseAnalyticsQuery, scope: Scope) {
-    const organizationId = actor.organizationId;
-    const [fieldScope, presentation] = await Promise.all([
-      analyticsFieldFilter(this.prisma, organizationId, actor.roles, query.fieldFilters),
-      query.groupByField ? analyticsFieldPresentation(this.prisma, organizationId, actor, query.groupByField) : undefined,
-    ]);
-    const isAdmin = actor.roles.includes('admin') || isOrgWideGrant(actor);
-    const isManager = !isAdmin && actor.roles.includes('manager');
-    const instructorOnly = !isAdmin && !isManager;
-
-    const courseWhere: Prisma.CourseWhereInput = {
-      organizationId,
-      deletedAt: null,
-      ...(scope.courseId ? { id: scope.courseId } : {}),
-      ...(query.courseIds?.length ? { id: scope.courseId ?? { in: query.courseIds } } : {}),
-      ...(instructorOnly ? { instructors: { some: { instructorId: actor.id, organizationId, deletedAt: null } } } : {}),
-    };
-    const courses = await this.prisma.course.findMany({ where: courseWhere, select: { id: true, title: true, status: true, createdAt: true }, orderBy: [{ title: 'asc' }, { id: 'asc' }] });
-    const empty = { courses, rows: [] as CourseUserRow[], users: new Map<string, UserInfo>(), archived: new Set<string>(), truncated: false, field: presentation ? { label: presentation.label, values: await presentation.values([]) } : undefined };
-    if (courses.length === 0) return empty;
-    const courseIds = courses.map((course) => course.id);
-
-    // Users the viewer may see, narrowed by the department, group and manager filters.
-    const userAnd: Prisma.UserWhereInput[] = [{ organizationId, deletedAt: null }];
-    if (query.fieldFilters) userAnd.push(fieldScope);
-    if (isManager) userAnd.push(await this.orgAccessScope.user(actor));
-    userAnd.push(...personFilters(organizationId, query, scope.userId));
-    if (query.departmentId) userAnd.push(await this.departmentPopulation(organizationId, query.departmentId, query.includeDescendants));
-    if (query.managerId) {
-      userAnd.push({
-        groupMemberships: {
-          some: { organizationId, deletedAt: null, group: { deletedAt: null, managers: { some: { managerId: query.managerId, organizationId, deletedAt: null } } } },
-        },
-      });
-    }
-    const userWhere: Prisma.UserWhereInput = { AND: userAnd };
-
-    const assignmentRows = await this.prisma.assignment.findMany({
-      where: {
-        organizationId,
-        courseId: { in: courseIds },
-        deletedAt: null,
-        status: { not: 'cancelled' },
-        ...(query.from || query.to ? { createdAt: { ...(query.from ? { gte: query.from } : {}), ...(query.to ? { lte: query.to } : {}) } } : {}),
-      },
-      select: { courseId: true, userId: true, groupId: true, departmentId: true, includeDescendants: true, dueAt: true, status: true },
-    });
-
-    const groupIds = [...new Set(assignmentRows.flatMap((row) => (row.groupId ? [row.groupId] : [])))];
-    const members = groupIds.length === 0 ? [] : await this.prisma.groupMember.findMany({
-      where: { organizationId, groupId: { in: groupIds }, deletedAt: null },
-      select: { groupId: true, userId: true },
-    });
-    const membersByGroup = new Map<string, string[]>();
-    for (const member of members) membersByGroup.set(member.groupId, [...(membersByGroup.get(member.groupId) ?? []), member.userId]);
-
-    const departmentAssignments = assignmentRows.filter((row) => row.departmentId);
-    const usersByDepartmentAssignment = new Map<string, string[]>();
-    for (const row of departmentAssignments) {
-      const mapKey = `${row.departmentId}:${row.includeDescendants}`;
-      if (usersByDepartmentAssignment.has(mapKey)) continue;
-      const departmentIds = row.includeDescendants ? await getSubtreeDepartmentIds(this.prisma, [row.departmentId!], organizationId) : [row.departmentId!];
-      const memberships = await this.prisma.departmentMembership.findMany({
-        where: { organizationId, departmentId: { in: departmentIds }, isPrimary: true, effectiveTo: null },
-        select: { userId: true },
-      });
-      usersByDepartmentAssignment.set(mapKey, memberships.map((membership) => membership.userId));
-    }
-
-    const expanded: CourseAnalyticsInput['assignments'][number][] = [];
-    for (const row of assignmentRows) {
-      const userIds = row.userId ? [row.userId] : row.groupId ? membersByGroup.get(row.groupId) ?? [] : usersByDepartmentAssignment.get(`${row.departmentId}:${row.includeDescendants}`) ?? [];
-      for (const userId of userIds) expanded.push({ courseId: row.courseId, userId, dueAt: row.dueAt, completed: row.status === 'completed' });
-    }
-    const candidateIds = [...new Set(expanded.map((row) => row.userId))];
-    if (candidateIds.length === 0) return empty;
-
-    const userRows = await this.prisma.user.findMany({
-      where: { AND: [userWhere, { id: { in: candidateIds } }] },
-      select: { id: true, firstName: true, lastName: true, email: true, createdAt: true, status: true },
-    });
-    const users = new Map<string, UserInfo>(userRows.map((user) => [user.id, { id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email, createdAt: user.createdAt }]));
-    const allowed = expanded.filter((row) => users.has(row.userId));
-    const seen = new Set<string>();
-    let truncated = false;
-    const limited = allowed.filter((row) => {
-      const pair = `${row.courseId}:${row.userId}`;
-      if (seen.has(pair)) return true;
-      if (seen.size >= COURSE_ANALYTICS_MAX_ROWS) { truncated = true; return false; }
-      seen.add(pair);
-      return true;
-    });
-    const userIds = [...new Set(limited.map((row) => row.userId))];
-    const pairCourseIds = [...new Set(limited.map((row) => row.courseId))];
-    if (userIds.length === 0) return { ...empty, truncated };
-
-    const [lessons, assessments, progress, attempts, certificates] = await Promise.all([
-      this.prisma.lesson.findMany({ where: { organizationId, courseId: { in: pairCourseIds }, deletedAt: null, status: 'published' }, select: { id: true, courseId: true } }),
-      this.prisma.assessmentPlacement.findMany({ where: { organizationId, longreadBlockId: null, courseId: { in: pairCourseIds }, deletedAt: null, assessment: { deletedAt: null, status: 'published' } }, select: { assessmentId: true, courseId: true } }),
-      this.prisma.progress.findMany({
-        where: { organizationId, courseId: { in: pairCourseIds }, userId: { in: userIds }, deletedAt: null },
-        select: { courseId: true, userId: true, lessonId: true, status: true, createdAt: true, completedAt: true },
-      }),
-      this.prisma.assessmentAttempt.findMany({
-        where: { organizationId, userId: { in: userIds }, deletedAt: null, countsTowardResults: true, longreadRevisionId: null, courseId: { in: pairCourseIds }, assessment: { deletedAt: null, status: 'published' } },
-        select: { assessmentId: true, courseId: true, userId: true, status: true, percentage: true, score: true, passed: true, startedAt: true, completedAt: true },
-      }),
-      this.prisma.certificate.findMany({
-        where: { organizationId, courseId: { in: pairCourseIds }, userId: { in: userIds }, deletedAt: null },
-        select: { courseId: true, userId: true, status: true, issuedAt: true },
-      }),
-    ]);
-
-    const rows = buildCourseUserRows({ now: currentTime(), assignments: limited, lessons, progress,
-      assessments: assessments.flatMap(({ assessmentId, courseId }) => courseId ? [{ id: assessmentId, courseId }] : []),
-      attempts, certificates: certificates.flatMap(({ courseId, ...certificate }) => courseId ? [{ ...certificate, courseId }] : []) });
-    const archived = settleRows(rows, userRows);
-    const field = presentation ? { label: presentation.label, values: await presentation.values(userIds) } : undefined;
-    return { courses, rows, users, archived, truncated, field };
-  }
-
-  private async departmentPopulation(organizationId: string, departmentId: string, includeDescendants: boolean): Promise<Prisma.UserWhereInput> {
-    const department = await this.prisma.department.findFirst({ where: { id: departmentId, organizationId }, select: { id: true } });
-    if (!department) throw new NotFoundException('Department not found');
-    const departmentIds = includeDescendants ? await getSubtreeDepartmentIds(this.prisma, [departmentId], organizationId) : [departmentId];
-    return { departmentMemberships: { some: { organizationId, departmentId: { in: departmentIds }, isPrimary: true, effectiveTo: null } } };
+  private load(actor: ReportActor, query: CourseAnalyticsQuery, scope: Scope) {
+    return loadAnalytics({ prisma: this.prisma, orgAccessScope: this.orgAccessScope }, actor, query, scope);
   }
 }
-
-type UserInfo = { id: string; firstName: string; lastName: string; email: string; createdAt?: Date };

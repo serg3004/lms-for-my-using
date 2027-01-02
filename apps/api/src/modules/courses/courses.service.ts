@@ -7,14 +7,9 @@ import { AuditLogService } from '../audit-log/public.js';
 import { CourseAccessPolicy } from '../course-access/public.js';
 import type { CourseScopedUser } from '../course-access/public.js';
 import { AssignCourseInstructorInput, CreateCourseInput, UpdateCourseInput, UpdateCourseStatusInput } from './courses.schemas.js';
+import { addCourseInstructor, fetchInstructors, removeCourseInstructor } from './course-instructors.js';
+import { courseCompletion, withCourseMetrics } from './course-metrics.js';
 import { listedCourses, type CourseVisibility } from './course-visibility.js';
-
-const instructorSummarySelect = {
-  id: true,
-  firstName: true,
-  lastName: true,
-  email: true,
-} as const;
 
 export const courseSelect = {
   id: true,
@@ -38,8 +33,6 @@ export const courseSelect = {
   },
 } as const;
 
-const completedProgressStatus = 'completed' as const;
-
 @Injectable()
 export class CoursesService {
   constructor(
@@ -48,7 +41,9 @@ export class CoursesService {
     private readonly auditLog: AuditLogService = new AuditLogService(prisma),
   ) {}
 
-  async listCourses(organizationId: string, page: number, pageSize: number, instructorId?: string, visibility: CourseVisibility = {}, folderId?: string | null) {
+  /** `instructorId` narrows to that instructor's courses, `folderId` to a folder (null: outside folders). */
+  async listCourses(organizationId: string, { page, pageSize }: { page: number; pageSize: number },
+    { instructorId, visibility = {}, folderId }: { instructorId?: string; visibility?: CourseVisibility; folderId?: string | null } = {}) {
     const skip = (page - 1) * pageSize;
     const where = {
       organizationId,
@@ -64,52 +59,8 @@ export class CoursesService {
   }
 
   async listCourseSummaries(organizationId: string, page: number, pageSize: number, instructorId?: string, visibility: CourseVisibility = {}) {
-    const result = await this.listCourses(organizationId, page, pageSize, instructorId, visibility);
-    const courseIds = result.items.map((course) => course.id);
-    if (courseIds.length === 0) return result;
-
-    const [lessonCounts, learnerProgress] = await Promise.all([
-      this.prisma.lesson.groupBy({
-        by: ['courseId'],
-        where: { organizationId, courseId: { in: courseIds }, deletedAt: null, status: 'published' },
-        _count: { _all: true },
-      }),
-      this.prisma.progress.groupBy({
-        by: ['courseId', 'userId', 'status'],
-        where: {
-          organizationId,
-          courseId: { in: courseIds },
-          deletedAt: null,
-          lessonId: { not: null },
-          lesson: { deletedAt: null, status: 'published' },
-        },
-        _count: { _all: true },
-      }),
-    ]);
-
-    const lessonsByCourse = new Map(lessonCounts.map((row) => [row.courseId, row._count._all]));
-    const learnersByCourse = new Map<string, Map<string, number>>();
-    for (const row of learnerProgress) {
-      const learners = learnersByCourse.get(row.courseId) ?? new Map<string, number>();
-      if (!learners.has(row.userId)) learners.set(row.userId, 0);
-      if (row.status === completedProgressStatus) learners.set(row.userId, (learners.get(row.userId) ?? 0) + row._count._all);
-      learnersByCourse.set(row.courseId, learners);
-    }
-
-    return {
-      ...result,
-      items: result.items.map((course) => ({
-        ...course,
-        metrics: (() => {
-          const learners = learnersByCourse.get(course.id) ?? new Map<string, number>();
-          const totalLessons = lessonsByCourse.get(course.id) ?? 0;
-          const completed = totalLessons > 0
-            ? [...learners.values()].filter((completedLessons) => completedLessons >= totalLessons).length
-            : 0;
-          return { enrolled: learners.size, inProgress: learners.size - completed, completed };
-        })(),
-      })),
-    };
+    const result = await this.listCourses(organizationId, { page, pageSize }, { instructorId, visibility });
+    return { ...result, items: await withCourseMetrics(this.prisma, organizationId, result.items) };
   }
 
   async getCourse(courseId: string, organizationId: string, hideDrafts = false) {
@@ -133,43 +84,7 @@ export class CoursesService {
   async getCourseCompletion(courseId: string, userId: string, organizationId: string) {
     await this.ensureCourseExists(courseId, organizationId);
 
-    const [totalLessons, completedLessons] = await Promise.all([
-      this.prisma.lesson.count({
-        where: {
-          courseId,
-          organizationId,
-          deletedAt: null,
-          status: 'published',
-        },
-      }),
-      this.prisma.progress.count({
-        where: {
-          courseId,
-          userId,
-          organizationId,
-          deletedAt: null,
-          status: completedProgressStatus,
-          lessonId: { not: null },
-          lesson: {
-            status: 'published',
-            deletedAt: null,
-          },
-        },
-      }),
-    ]);
-
-    const isCompleted = totalLessons > 0 && completedLessons >= totalLessons;
-    const percentage = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
-
-    return {
-      courseId,
-      userId,
-      organizationId,
-      totalLessons,
-      completedLessons,
-      isCompleted,
-      percentage,
-    };
+    return courseCompletion(this.prisma, courseId, userId, organizationId);
   }
 
   async createCourse(input: CreateCourseInput, user: CourseScopedUser) {
@@ -333,66 +248,18 @@ export class CoursesService {
   async listInstructors(courseId: string, organizationId: string) {
     await this.ensureCourseExists(courseId, organizationId);
 
-    return this.fetchInstructors(courseId, organizationId);
+    return fetchInstructors(this.prisma, courseId, organizationId);
   }
 
   async addInstructor(courseId: string, organizationId: string, input: AssignCourseInstructorInput) {
     await this.ensureCourseExists(courseId, organizationId);
-
-    const instructor = await this.prisma.user.findFirst({
-      where: {
-        id: input.instructorId,
-        organizationId,
-        deletedAt: null,
-        memberships: {
-          some: {
-            organizationId,
-            role: 'instructor',
-          },
-        },
-      },
-      select: { id: true },
-    });
-
-    if (!instructor) {
-      throw new NotFoundException('User not found');
-    }
-
-    await this.prisma.courseInstructor.upsert({
-      where: { courseId_instructorId: { courseId, instructorId: input.instructorId } },
-      create: { courseId, instructorId: input.instructorId, organizationId },
-      update: { deletedAt: null },
-    });
-
-    return this.fetchInstructors(courseId, organizationId);
+    await addCourseInstructor(this.prisma, courseId, organizationId, input.instructorId);
+    return fetchInstructors(this.prisma, courseId, organizationId);
   }
 
   async removeInstructor(courseId: string, organizationId: string, instructorId: string) {
-    const assignment = await this.prisma.courseInstructor.findFirst({
-      where: { courseId, instructorId, organizationId, deletedAt: null },
-      select: { courseId: true, instructorId: true },
-    });
-
-    if (!assignment) {
-      throw new NotFoundException('Course instructor not found');
-    }
-
-    await this.prisma.courseInstructor.update({
-      where: { courseId_instructorId: { courseId, instructorId } },
-      data: { deletedAt: new Date() },
-    });
-
-    return this.fetchInstructors(courseId, organizationId);
-  }
-
-  private async fetchInstructors(courseId: string, organizationId: string) {
-    const instructors = await this.prisma.courseInstructor.findMany({
-      where: { courseId, organizationId, deletedAt: null },
-      orderBy: { assignedAt: 'asc' },
-      select: { instructor: { select: instructorSummarySelect } },
-    });
-
-    return instructors.map((entry) => entry.instructor);
+    await removeCourseInstructor(this.prisma, courseId, organizationId, instructorId);
+    return fetchInstructors(this.prisma, courseId, organizationId);
   }
 
   private async ensureCourseExists(courseId: string, organizationId: string) {

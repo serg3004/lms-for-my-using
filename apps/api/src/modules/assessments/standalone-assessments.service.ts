@@ -41,13 +41,18 @@ export class StandaloneAssessmentsService implements OnModuleInit {
     });
   }
 
-  async assertAccess(assessmentId: string, organizationId: string, userId: string, token?: string, explicitStandalone = false, coursePlacement = false) {
+  /**
+   * A test placed in a course is open through the course (`placed`); a standalone one only by its link (`token`) or an
+   * assignment. `standalone` says the caller asks for the standalone test itself, so the course does not open it.
+   */
+  async assertAccess(assessmentId: string, { id: userId, organizationId }: { id: string; organizationId: string },
+    { token, standalone = false, placed = false }: { token?: string; standalone?: boolean; placed?: boolean } = {}) {
     const assessment = await this.prisma.assessment.findFirst({
       where: { id: assessmentId, organizationId, deletedAt: null },
       select: { courseId: true, status: true, standaloneTokenHash: true,
         standaloneAssignments: { where: { organizationId, userId }, select: { userId: true } } },
     });
-    if (!explicitStandalone && token === undefined && (assessment?.courseId || (assessment && coursePlacement))) return;
+    if (!standalone && token === undefined && (assessment?.courseId || (assessment && placed))) return;
     if (assessment?.courseId === null && assessment.status === 'published') {
       if (token !== undefined ? assessment.standaloneTokenHash === digest(token) : assessment.standaloneAssignments.length > 0) return;
     }
@@ -193,7 +198,7 @@ export class StandaloneAssessmentsService implements OnModuleInit {
       }
       if (changed.length) {
         await tx.notification.createMany({
-          data: changed.map(({ id }) => this.notification(organizationId, id, assessmentId, assessment.title, input.dueAt, 'assessment_assigned')),
+          data: changed.map(({ id }) => this.notification({ organizationId, userId: id, assessmentId }, assessment.title, input.dueAt, 'assessment_assigned')),
         });
       }
       return { assigned: users.length, changed: changed.length };
@@ -247,14 +252,15 @@ export class StandaloneAssessmentsService implements OnModuleInit {
         });
         if (!passed) {
           await tx.notification.create({
-            data: this.notification(row.organizationId, row.userId, row.assessmentId, row.assessment.title, row.dueAt, 'assessment_due_soon'),
+            data: this.notification(row, row.assessment.title, row.dueAt, 'assessment_due_soon'),
           });
         }
       });
     }
   }
 
-  private notification(organizationId: string, userId: string, assessmentId: string, assessmentTitle: string, dueAt: Date, type: string) {
+  private notification({ organizationId, userId, assessmentId }: { organizationId: string; userId: string; assessmentId: string },
+    assessmentTitle: string, dueAt: Date, type: string) {
     return { organizationId, userId, type, data: { assessmentTitle, dueAt: dueAt.toISOString() }, link: `/learn/assessments/${assessmentId}/take` };
   }
 }

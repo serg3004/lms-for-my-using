@@ -10,23 +10,12 @@ export const sampleTitle = 'Безопасность на рабочем мес�
 export const samplePolicy = { showFeedback: true, answerVisibility: 'submitted', incorrectAnswer: 'review', multipleAnswerScoring: 'partial' } as const;
 export const samplePresentation = { titleScreen: true, finalScreen: 'results' } as const;
 
-/**
- * The sample test "Безопасность на рабочем месте": ten questions, one of every kind, with pictures when the file storage works.
- * Without pictures the two questions that need one are replaced by plain ones, so the test works on any server.
- */
-export function buildSampleContent(images: SampleImages | null) {
-  const option = (text: string, isCorrect = false) => ({ id: randomUUID(), text, imageUrl: null, isCorrect });
-  const base = { imageUrl: null, scoringMode: 'all_or_nothing' as const, options: [], definition: null, correctFeedback: null, incorrectFeedback: null, material: null };
-  const signs = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
-  const meanings = [randomUUID(), randomUUID(), randomUUID(), randomUUID(), randomUUID()];
-  const steps = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
-  const blank = randomUUID();
-  const zone = randomUUID();
-  const object = randomUUID();
-  const categories = [randomUUID(), randomUUID()];
-  const cards = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+const option = (text: string, isCorrect = false) => ({ id: randomUUID(), text, imageUrl: null, isCorrect });
+const base = { imageUrl: null, scoringMode: 'all_or_nothing' as const, options: [], definition: null, correctFeedback: null, incorrectFeedback: null, material: null };
+const ids = (count: number) => Array.from({ length: count }, () => randomUUID());
 
-  const questions = [
+function choiceQuestions(images: SampleImages | null) {
+  return [
     { ...base, id: randomUUID(), type: 'single_choice' as const, title: 'Пожар', text: 'Вы заметили возгорание. Что нужно сделать в первую очередь?', points: 1,
       material: images ? file(images.extinguisher) : null,
       options: [option('Сообщить о пожаре и начать эвакуацию', true), option('Закончить начатую работу'), option('Открыть все окна для проветривания'), option('Подождать, пока огонь перейдёт на соседнее помещение')],
@@ -35,25 +24,52 @@ export function buildSampleContent(images: SampleImages | null) {
       options: [option('Каска', true), option('Защитные очки', true), option('Специальная обувь', true), option('Шлёпанцы'), option('Солнцезащитные очки')] },
     { ...base, id: randomUUID(), type: 'true_false' as const, title: 'Эвакуационный выход', text: 'Эвакуационный выход можно временно загромождать, если груз уберут в течение часа.', points: 1,
       definition: { type: 'true_false' as const, correctAnswer: false } },
-    { ...base, id: randomUUID(), type: 'matching' as const, title: 'Знаки безопасности', text: 'Сопоставьте цвет знака безопасности и его смысл.', points: 2,
+  ];
+}
+
+function matchingQuestion() {
+  const signs = ids(4);
+  const meanings = ids(5);
+  return { ...base, id: randomUUID(), type: 'matching' as const, title: 'Знаки безопасности', text: 'Сопоставьте цвет знака безопасности и его смысл.', points: 2,
       definition: { type: 'matching' as const,
         left: [{ id: signs[0]!, text: 'Красный' }, { id: signs[1]!, text: 'Жёлтый' }, { id: signs[2]!, text: 'Синий' }, { id: signs[3]!, text: 'Зелёный' }],
         right: [{ id: meanings[0]!, text: 'Запрет' }, { id: meanings[1]!, text: 'Предупреждение' }, { id: meanings[2]!, text: 'Предписание' }, { id: meanings[3]!, text: 'Безопасное состояние' }, { id: meanings[4]!, text: 'Реклама' }],
-        correctPairs: signs.map((leftId, index) => ({ leftId, rightId: meanings[index]! })) } },
-    { ...base, id: randomUUID(), type: 'ordering' as const, title: 'Первая помощь', text: 'Расставьте действия при оказании первой помощи при порезе по порядку.', points: 2,
+        correctPairs: signs.map((leftId, index) => ({ leftId, rightId: meanings[index]! })) } };
+}
+
+function orderingQuestion() {
+  const steps = ids(4);
+  return { ...base, id: randomUUID(), type: 'ordering' as const, title: 'Первая помощь', text: 'Расставьте действия при оказании первой помощи при порезе по порядку.', points: 2,
       definition: { type: 'ordering' as const,
         items: [{ id: steps[0]!, text: 'Надеть перчатки' }, { id: steps[1]!, text: 'Остановить кровотечение давящей повязкой' }, { id: steps[2]!, text: 'Наложить стерильную повязку' }, { id: steps[3]!, text: 'Вызвать медицинского работника' }],
-        correctOrder: steps } },
+        correctOrder: steps } };
+}
+
+function textQuestions() {
+  const blank = randomUUID();
+  return [
     { ...base, id: randomUUID(), type: 'fill_blank' as const, title: 'Номер экстренной службы', text: 'Единый номер вызова экстренных служб с мобильного телефона.', points: 1,
       definition: { type: 'fill_blank' as const, blanks: [{ id: blank, acceptedAnswers: ['112'] }], caseSensitive: false, whitespace: 'trim' as const } },
     { ...base, id: randomUUID(), type: 'short_answer' as const, title: 'Инструктаж', text: 'Как называется беседа по технике безопасности, которую проводят с работником при приёме на работу?', points: 1,
       definition: { type: 'short_answer' as const, acceptedAnswers: ['вводный инструктаж', 'инструктаж'], caseSensitive: false, whitespace: 'collapse' as const } },
-    images
+  ];
+}
+
+/** With pictures the extinguisher is dragged onto the plan; without them a plain question stands in. */
+function extinguisherQuestion(images: SampleImages | null) {
+  const zone = randomUUID();
+  const object = randomUUID();
+  return images
       ? { ...base, id: randomUUID(), type: 'image_drop' as const, title: 'Огнетушитель на плане', text: 'Перетащите огнетушитель на план цеха туда, где он должен висеть: рядом с выходом.', points: 2,
           definition: { type: 'image_drop' as const, background: file(images.plan), objects: [{ id: object, text: 'Огнетушитель' }], zones: [{ id: zone, shape: 'rect' as const, x: 72, y: 8, width: 22, height: 30 }], correctPairs: [{ zoneId: zone, objectId: object }] } }
       : { ...base, id: randomUUID(), type: 'single_choice' as const, title: 'Огнетушитель', text: 'Где должен находиться огнетушитель?', points: 2,
-          options: [option('Рядом с выходом, на видном месте', true), option('В закрытом шкафу'), option('В кладовой на другом этаже')] },
-    { ...base, id: randomUUID(), type: 'card_sort' as const, title: 'Можно и нельзя', text: 'Разложите действия по группам.', points: 2,
+          options: [option('Рядом с выходом, на видном месте', true), option('В закрытом шкафу'), option('В кладовой на другом этаже')] };
+}
+
+function cardSortQuestion(images: SampleImages | null) {
+  const categories = ids(2);
+  const cards = ids(4);
+  return { ...base, id: randomUUID(), type: 'card_sort' as const, title: 'Можно и нельзя', text: 'Разложите действия по группам.', points: 2,
       definition: { type: 'card_sort' as const,
         categories: [{ id: categories[0]!, text: 'Разрешено' }, { id: categories[1]!, text: 'Запрещено' }],
         cards: [
@@ -62,9 +78,25 @@ export function buildSampleContent(images: SampleImages | null) {
           { id: cards[2]!, text: 'Сообщить о неисправности оборудования' },
           { id: cards[3]!, text: 'Отключить защитное ограждение станка' },
         ],
-        correctPlacements: [{ cardId: cards[0]!, categoryId: categories[0]! }, { cardId: cards[1]!, categoryId: categories[1]! }, { cardId: cards[2]!, categoryId: categories[0]! }, { cardId: cards[3]!, categoryId: categories[1]! }] } },
-    { ...base, id: randomUUID(), type: 'short_answer' as const, title: 'Неисправный провод', text: 'Опишите, как вы поступите, если заметите на рабочем месте оголённый провод. Ответ проверяет преподаватель.', points: 5,
-      definition: { type: 'short_answer' as const, acceptedAnswers: [], manualReview: true, caseSensitive: false, whitespace: 'trim' as const } },
+        correctPlacements: [{ cardId: cards[0]!, categoryId: categories[0]! }, { cardId: cards[1]!, categoryId: categories[1]! }, { cardId: cards[2]!, categoryId: categories[0]! }, { cardId: cards[3]!, categoryId: categories[1]! }] } };
+}
+
+const manualQuestion = () => ({ ...base, id: randomUUID(), type: 'short_answer' as const, title: 'Неисправный провод', text: 'Опишите, как вы поступите, если заметите на рабочем месте оголённый провод. Ответ проверяет преподаватель.', points: 5,
+      definition: { type: 'short_answer' as const, acceptedAnswers: [], manualReview: true, caseSensitive: false, whitespace: 'trim' as const } });
+
+/**
+ * The sample test "Безопасность на рабочем месте": ten questions, one of every kind, with pictures when the file storage works.
+ * Without pictures the two questions that need one are replaced by plain ones, so the test works on any server.
+ */
+export function buildSampleContent(images: SampleImages | null) {
+  const questions = [
+    ...choiceQuestions(images),
+    matchingQuestion(),
+    orderingQuestion(),
+    ...textQuestions(),
+    extinguisherQuestion(images),
+    cardSortQuestion(images),
+    manualQuestion(),
   ];
   return {
     settings: {

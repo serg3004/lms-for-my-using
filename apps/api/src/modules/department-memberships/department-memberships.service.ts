@@ -5,54 +5,41 @@ import { PrismaService } from '../../database/prisma.service.js';
 import { applyRulesAfterChange, refreshPlaces } from '../assignment-rules/public.js';
 import { syncAllDynamicGroups } from '../groups/public.js';
 import { newOperationId, recordOrgStructureEvent, runSerializableWithRetry } from '../departments/public.js';
+import { activeUserIds, ensureAssignable, ensurePositionAssignable, membershipSelect, positionSummarySelect, rethrowMembershipConflict, type TransactionClient } from './department-membership-rules.js';
 import { BulkTransferInput, CreateDepartmentMembershipInput, DepartmentTransferInput, ListDepartmentUsersQuery } from './department-memberships.schemas.js';
 
-type TransactionClient = Prisma.TransactionClient;
+type Move = { organizationId: string; departmentId: string; positionId: string | null; actorId: string | null; operationId: string; now: Date };
 
-const membershipSelect = {
-  id: true,
-  organizationId: true,
-  departmentId: true,
-  userId: true,
-  positionId: true,
-  isPrimary: true,
-  effectiveFrom: true,
-  effectiveTo: true,
-  createdAt: true,
-  updatedAt: true,
-} as const;
+/** Closes the person's primary membership and opens one in the target; null when they are already there. */
+async function moveToDepartment(tx: TransactionClient, { organizationId, departmentId, positionId, actorId, operationId, now }: Move, userId: string) {
+  const currentPrimary = await tx.departmentMembership.findFirst({
+    where: { organizationId, userId, isPrimary: true, effectiveTo: null },
+    select: { id: true, departmentId: true },
+  });
+  if (currentPrimary?.departmentId === departmentId) return null;
 
-const positionSummarySelect = { id: true, code: true, title: true, status: true } as const;
-
-/** Distinguishes which partial unique index a P2002 hit, per the plan's two membership invariants. */
-function rethrowMembershipConflict(error: unknown): never {
-  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-    const target = Array.isArray(error.meta?.target) ? error.meta.target.join(',') : String(error.meta?.target ?? '');
-    if (target.includes('current_primary')) {
-      throw new ConflictException('User already has a current primary department membership');
-    }
-    throw new ConflictException('User already has a current membership in this department');
+  if (currentPrimary) {
+    await tx.departmentMembership.update({ where: { id: currentPrimary.id }, data: { effectiveTo: now } });
   }
-  throw error;
-}
 
-async function ensureAssignable(client: TransactionClient, organizationId: string, departmentId: string, userId: string) {
-  const [department, user] = await Promise.all([
-    client.department.findFirst({ where: { id: departmentId, organizationId }, select: { id: true, status: true } }),
-    client.user.findFirst({ where: { id: userId, organizationId }, select: { id: true, status: true } }),
-  ]);
-  if (!department) throw new NotFoundException('Department not found');
-  if (department.status !== 'active') throw new ConflictException('Cannot assign to an archived department');
-  if (!user) throw new NotFoundException('User not found');
-  if (user.status !== 'active') throw new ConflictException('Cannot assign an inactive user to a department');
-}
+  const membership = await tx.departmentMembership
+    .create({
+      data: { organizationId, departmentId, userId, isPrimary: true, effectiveFrom: now, positionId },
+      select: membershipSelect,
+    })
+    .catch(rethrowMembershipConflict);
 
-/** Plan invariant: an archived Position remains valid in history but cannot be assigned to a new current relation. */
-async function ensurePositionAssignable(client: TransactionClient, organizationId: string, positionId: string | undefined) {
-  if (!positionId) return;
-  const position = await client.position.findFirst({ where: { id: positionId, organizationId }, select: { id: true, status: true } });
-  if (!position) throw new NotFoundException('Position not found');
-  if (position.status !== 'active') throw new ConflictException('Cannot assign an archived position');
+  await recordOrgStructureEvent(tx, {
+    organizationId,
+    actorId,
+    entityType: 'department_membership',
+    entityId: membership.id,
+    eventType: 'department_membership.bulk_transferred',
+    operationId,
+    metadata: { userId, fromDepartmentId: currentPrimary?.departmentId ?? null, toDepartmentId: departmentId, positionId },
+  });
+
+  return membership;
 }
 
 @Injectable()
@@ -279,60 +266,14 @@ export class DepartmentMembershipsService {
       if (!department) throw new NotFoundException('Department not found');
       if (department.status !== 'active') throw new ConflictException('Cannot assign to an archived department');
       await ensurePositionAssignable(tx, organizationId, input.positionId);
+      const userIds = await activeUserIds(tx, organizationId, input.userIds);
 
-      const uniqueUserIds = [...new Set(input.userIds)];
-      const users = await tx.user.findMany({ where: { id: { in: uniqueUserIds }, organizationId }, select: { id: true, status: true } });
-      if (users.length !== uniqueUserIds.length) throw new NotFoundException('One or more users not found');
-      const inactiveUser = users.find((user) => user.status !== 'active');
-      if (inactiveUser) throw new ConflictException('Cannot assign an inactive user to a department');
-
-      const operationId = newOperationId();
-      const now = new Date();
+      const move: Move = { organizationId, departmentId, positionId: input.positionId ?? null, actorId, operationId: newOperationId(), now: new Date() };
       const created = [];
-
-      for (const userId of uniqueUserIds) {
-        const currentPrimary = await tx.departmentMembership.findFirst({
-          where: { organizationId, userId, isPrimary: true, effectiveTo: null },
-          select: { id: true, departmentId: true },
-        });
-        if (currentPrimary?.departmentId === departmentId) continue;
-
-        if (currentPrimary) {
-          await tx.departmentMembership.update({ where: { id: currentPrimary.id }, data: { effectiveTo: now } });
-        }
-
-        const membership = await tx.departmentMembership
-          .create({
-            data: {
-              organizationId,
-              departmentId,
-              userId,
-              isPrimary: true,
-              effectiveFrom: now,
-              positionId: input.positionId ?? null,
-            },
-            select: membershipSelect,
-          })
-          .catch(rethrowMembershipConflict);
-
-        await recordOrgStructureEvent(tx, {
-          organizationId,
-          actorId,
-          entityType: 'department_membership',
-          entityId: membership.id,
-          eventType: 'department_membership.bulk_transferred',
-          operationId,
-          metadata: {
-            userId,
-            fromDepartmentId: currentPrimary?.departmentId ?? null,
-            toDepartmentId: departmentId,
-            positionId: input.positionId ?? null,
-          },
-        });
-
-        created.push(membership);
+      for (const userId of userIds) {
+        const membership = await moveToDepartment(tx, move, userId);
+        if (membership) created.push(membership);
       }
-
       return created;
     });
   }

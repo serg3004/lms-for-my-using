@@ -134,7 +134,7 @@ describe('longread versioned exercises (PR 389) — database', () => {
     });
     expect(await attempts.createAttempt(shared.id, learner.id, org, { placementId: secondPlacement.id, answers: [answer] }))
       .toMatchObject({ placementId: secondPlacement.id, courseId: secondCourse.id });
-    const active = await attempts.startAttempt(shared.id, second.id, org, first.id, true);
+    const active = await attempts.startAttempt(shared.id, second.id, org, first.id, { draft: true });
     expect(active).toMatchObject({ questions: [{ id: question.id, title: 'Shared question' }] });
     expect(JSON.stringify(active)).not.toContain('correctAnswer');
     const editor = await papers.getEditor(shared.id, org);

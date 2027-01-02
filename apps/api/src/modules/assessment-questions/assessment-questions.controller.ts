@@ -110,7 +110,7 @@ export class AssessmentQuestionsController {
   @CourseScope('param', 'assessmentId', 'assessment')
   async listLearnerQuizQuestions(@Param('assessmentId') assessmentId: string, @Req() request: AuthenticatedRequest, @Query('token') token?: string) {
     const actor = request.currentUser!;
-    await this.standalone.assertAccess(assessmentId, actor.organizationId, actor.id, assessmentLinkToken.optional().parse(token));
+    await this.standalone.assertAccess(assessmentId, actor, { token: assessmentLinkToken.optional().parse(token) });
     return this.assessmentQuestionsService.listLearnerQuizQuestions(assessmentId, request.currentUser!.organizationId, request.currentUser!.id);
   }
 

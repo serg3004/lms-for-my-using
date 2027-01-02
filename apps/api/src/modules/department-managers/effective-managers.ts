@@ -21,6 +21,31 @@ type PendingManager = Omit<EffectiveDepartmentManager, 'source'>;
 
 const MANAGER_TYPES: ManagerType[] = ['DIRECT', 'FUNCTIONAL'];
 
+type LocalManager = { id: string; departmentId: string; userId: string; type: ManagerType; isPrimary: boolean; effectiveFrom: Date };
+
+function byDepartmentAndType(managers: LocalManager[]) {
+  const byKey = new Map<string, LocalManager[]>();
+  for (const manager of managers) {
+    const key = `${manager.departmentId}:${manager.type}`;
+    const list = byKey.get(key) ?? [];
+    list.push(manager);
+    byKey.set(key, list);
+  }
+  return byKey;
+}
+
+/** LOCAL keeps the department's own, INHERIT the parent's, MERGE both; a local primary demotes the inherited ones. */
+function effectiveSet(mode: string, local: PendingManager[], parent: PendingManager[]) {
+  if (mode === 'LOCAL') return local;
+  if (mode === 'INHERIT') return parent;
+  const localUserIds = new Set(local.map((manager) => manager.userId));
+  const localHasPrimary = local.some((manager) => manager.isPrimary);
+  const dedupedInherited = parent
+    .filter((manager) => !localUserIds.has(manager.userId))
+    .map((manager) => (localHasPrimary ? { ...manager, isPrimary: false } : manager));
+  return [...local, ...dedupedInherited];
+}
+
 /**
  * Computes the effective manager set for `departmentId` per the plan's LOCAL/INHERIT/MERGE
  * rules. Processes the ancestor chain root-first (a straight line, so `chain[i - 1]` is
@@ -51,13 +76,7 @@ export async function computeEffectiveDepartmentManagers(
     where: { organizationId, departmentId: { in: chain }, effectiveTo: null },
     select: { id: true, departmentId: true, userId: true, type: true, isPrimary: true, effectiveFrom: true },
   });
-  const localByKey = new Map<string, typeof localManagers>();
-  for (const manager of localManagers) {
-    const key = `${manager.departmentId}:${manager.type}`;
-    const list = localByKey.get(key) ?? [];
-    list.push(manager);
-    localByKey.set(key, list);
-  }
+  const localByKey = byDepartmentAndType(localManagers);
 
   const effectiveByKey = new Map<string, PendingManager[]>();
 
@@ -78,20 +97,8 @@ export async function computeEffectiveDepartmentManagers(
         effectiveFrom: manager.effectiveFrom,
       }));
 
-      let effective: PendingManager[];
-      if (mode === 'LOCAL') {
-        effective = localEffective;
-      } else if (mode === 'INHERIT') {
-        effective = parentId ? (effectiveByKey.get(`${parentId}:${type}`) ?? []) : [];
-      } else {
-        const inherited = parentId ? (effectiveByKey.get(`${parentId}:${type}`) ?? []) : [];
-        const localUserIds = new Set(localEffective.map((manager) => manager.userId));
-        const localHasPrimary = localEffective.some((manager) => manager.isPrimary);
-        const dedupedInherited = inherited
-          .filter((manager) => !localUserIds.has(manager.userId))
-          .map((manager) => (localHasPrimary ? { ...manager, isPrimary: false } : manager));
-        effective = [...localEffective, ...dedupedInherited];
-      }
+      const inherited = parentId ? (effectiveByKey.get(`${parentId}:${type}`) ?? []) : [];
+      const effective = effectiveSet(mode, localEffective, inherited);
 
       effectiveByKey.set(`${id}:${type}`, effective);
     }

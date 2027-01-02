@@ -19,11 +19,12 @@ import { ReportLibraryService } from './report-library.service.js';
 import { ReportScheduleScheduler } from './report-schedule.scheduler.js';
 import { ReportsController } from './reports.controller.js';
 import { ReportsService } from './reports.service.js';
+import { ReportsTools } from './reports-tools.js';
 
 @Module({
   imports: [AuthModule, BackgroundJobsModule, DatabaseModule, UploadModule, WorkplacesModule],
   controllers: [ReportsController, AnalyticsController, BiPublicController],
-  providers: [ReportsService, CourseAnalyticsService, ProgressReportService, ReportLibraryService, ReportScheduleScheduler, AdminHomeService, SystemStatusService, ShellCountersService, BiExportService, AnalyticsOverviewService, AnalyticsService],
+  providers: [ReportsService, ReportsTools, CourseAnalyticsService, ProgressReportService, ReportLibraryService, ReportScheduleScheduler, AdminHomeService, SystemStatusService, ShellCountersService, BiExportService, AnalyticsOverviewService, AnalyticsService],
   exports: [CourseAnalyticsService],
 })
 export class ReportsModule {}

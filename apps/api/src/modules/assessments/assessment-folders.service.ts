@@ -5,6 +5,7 @@ import { FolderMoveException, assertFolderDepth, assertFolderNameFree, folderCyc
 import { canManageFolder, isAdmin, visibleFolderIds, type FolderActor } from '../../common/folder-access.js';
 import { folderDepth, indexFolders, subtreeHeight, subtreeIds } from '../../common/folder-tree.js';
 import { assertFolderShareable, folderShareCandidates, folderSharedUsers } from '../../common/folder-share.js';
+import { folderAfter, folderChanges } from '../../common/folder-changes.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { lockAssessmentFolders } from './assessment-folder-lock.js';
 import { assessmentCourseScope } from './assessment-author-scope.js';
@@ -94,28 +95,25 @@ export class AssessmentFoldersService {
       const folders = await this.loadFolders(tx, organizationId);
       const current = this.requireFolder(folders, id, actor);
       this.requireManage(current, actor);
-      const parentId = input.parentId === undefined ? current.parentId : input.parentId;
-      const name = input.name ?? current.name;
-      if (parentId !== current.parentId && parentId !== null) {
-        this.requireFolder(folders, parentId, actor);
-        if (subtreeIds(id, folders).includes(parentId)) {
-          throw folderCycle();
-        }
-        assertFolderDepth(folderDepth(parentId, indexFolders(folders)) + subtreeHeight(id, folders));
-      }
-      const color = input.color ?? current.color;
-      // "All employees" and a list of roles exclude each other: choosing "all" empties the roles.
-      const visibleToStaff = input.visibleToStaff ?? current.visibleToStaff;
-      const accessRoles: string[] = visibleToStaff ? [] : (input.accessRoles ?? current.accessRoles);
-      const sharedUserIds: string[] = input.sharedUserIds ?? current.sharedUserIds;
-      const accessChanged = visibleToStaff !== current.visibleToStaff || accessRoles.join() !== current.accessRoles.join() || sharedUserIds.join() !== current.sharedUserIds.join();
-      const locationChanged = parentId !== current.parentId || name !== current.name;
+      const next = folderAfter(current, input);
+      const { parentId, name, color, visibleToStaff, accessRoles, sharedUserIds } = next;
+      if (parentId !== current.parentId && parentId !== null) this.assertMovable(folders, id, parentId, actor);
+      const { accessChanged, locationChanged } = folderChanges(current, next);
       if (!locationChanged && color === current.color && !accessChanged) return { folder: current, changed: false };
       if (locationChanged) assertFolderNameFree(folders, parentId, name, id);
       if (input.sharedUserIds?.length) await assertFolderShareable(tx, organizationId, input.sharedUserIds, current.sharedUserIds);
       const folder = await tx.assessmentFolder.update({ where: { id, organizationId }, data: { parentId, name, color, visibleToStaff, accessRoles, sharedUserIds }, select: folderSelect });
       return { folder, changed: true };
     });
+  }
+
+  /** A folder moves only into a folder the actor sees, never into itself, and not deeper than folders may go. */
+  private assertMovable(folders: Folder[], id: string, parentId: string, actor: FolderActor) {
+    this.requireFolder(folders, parentId, actor);
+    if (subtreeIds(id, folders).includes(parentId)) {
+      throw folderCycle();
+    }
+    assertFolderDepth(folderDepth(parentId, indexFolders(folders)) + subtreeHeight(id, folders));
   }
 
   async deleteImpact(organizationId: string, id: string, actor: FolderActor, instructorId?: string) {

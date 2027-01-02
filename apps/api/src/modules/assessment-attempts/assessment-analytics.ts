@@ -91,6 +91,111 @@ export type AssessmentAnalyticsAnswer = {
   count: number;
 };
 
+type ScoreGroups = Map<string, { name: string; count: number; sum: number }>;
+type QuestionStats = { topic?: string | null; text: string | null; total: number; correct: number; wrong: Map<string, { text: string | null; count: number }> };
+type Row = { id: string; name: string; department: string | null; date: string; place: ReturnType<typeof analyticsPlace>; percentage: number; score: number; maxScore: number; passed: boolean };
+
+const PAGE_SIZE = 25;
+
+/** Everything the attempts add up to, filled one attempt at a time. */
+function emptyTally() {
+  return {
+    places: { standalone: 0, course: 0, longread: 0 },
+    distribution: Array<number>(10).fill(0),
+    dates: new Map() as ScoreGroups, departments: new Map() as ScoreGroups, employees: new Map() as ScoreGroups,
+    departmentOptions: new Map<string, string>(), groupOptions: new Map<string, string>(), employeeOptions: new Map<string, string>(),
+    rows: [] as Row[],
+    selectedAttemptIds: [] as string[],
+    count: 0, passed: 0, totalPercentage: 0, timed: 0, seconds: 0,
+  };
+}
+type Tally = ReturnType<typeof emptyTally>;
+
+const departmentOf = (attempt: Attempt) => attempt.user.departmentMemberships[0]?.department;
+const nameOf = (attempt: Attempt) => [attempt.user.lastName, attempt.user.firstName].filter(Boolean).join(' ');
+
+/** The filters list every department, group and person met, whatever is filtered now. */
+function noteOptions(tally: Tally, attempt: Attempt) {
+  const department = departmentOf(attempt);
+  if (department) tally.departmentOptions.set(department.id, department.name);
+  tally.employeeOptions.set(attempt.userId, nameOf(attempt));
+  for (const { group } of attempt.user.groupMemberships) tally.groupOptions.set(group.id, group.name);
+}
+
+function passesFilters(attempt: Attempt, query: AssessmentAnalyticsQuery) {
+  if (query.departmentId && departmentOf(attempt)?.id !== query.departmentId) return false;
+  if (query.groupId && !attempt.user.groupMemberships.some(({ group }) => group.id === query.groupId)) return false;
+  if (query.userId && attempt.userId !== query.userId) return false;
+  return !query.attemptId || attempt.id === query.attemptId;
+}
+
+function addRow(tally: Tally, attempt: Attempt, date: string, query: AssessmentAnalyticsQuery, allRows: boolean) {
+  if (!allRows && (tally.count < (query.page - 1) * PAGE_SIZE || tally.rows.length >= PAGE_SIZE)) return;
+  tally.rows.push({
+    id: attempt.id, name: nameOf(attempt), department: departmentOf(attempt)?.name ?? null, date, place: analyticsPlace(attempt),
+    percentage: attempt.percentage, score: attempt.score, maxScore: attempt.maxScore, passed: attempt.passed,
+  });
+}
+
+function addTotals(tally: Tally, attempt: Attempt, date: string) {
+  tally.count++;
+  tally.passed += Number(attempt.passed);
+  tally.totalPercentage += attempt.percentage;
+  tally.distribution[Math.min(9, Math.floor(attempt.percentage / 10))]!++;
+  // A longread attempt has no meaningful duration: it starts when the page is opened.
+  if (analyticsPlace(attempt) !== 'longread' && attempt.completedAt && attempt.completedAt >= attempt.startedAt) {
+    tally.timed++;
+    tally.seconds += (attempt.completedAt.getTime() - attempt.startedAt.getTime()) / 1000;
+  }
+  const department = departmentOf(attempt);
+  addScore(tally.dates, date, date, attempt.percentage);
+  addScore(tally.departments, department?.id ?? '', department?.name ?? '', attempt.percentage);
+  addScore(tally.employees, attempt.userId, nameOf(attempt), attempt.percentage);
+}
+
+function addAttempt(tally: Tally, attempt: Attempt, query: AssessmentAnalyticsQuery, allRows: boolean) {
+  noteOptions(tally, attempt);
+  if (!passesFilters(attempt, query)) return;
+  const place = analyticsPlace(attempt);
+  tally.places[place]++;
+  if (query.place !== 'all' && query.place !== place) return;
+  tally.selectedAttemptIds.push(attempt.id);
+  const date = (attempt.completedAt ?? attempt.createdAt).toISOString().slice(0, 10);
+  addRow(tally, attempt, date, query, allRows);
+  addTotals(tally, attempt, date);
+}
+
+/** The frozen question of the answer, or the current one for an old answer without a snapshot. */
+function questionOf(answer: AssessmentAnalyticsAnswer, legacy: Map<string, Question>) {
+  const snapshot = answer.frozenQuestion === null ? null : analyticsAnswerSnapshot.safeParse(answer.frozenQuestion);
+  return snapshot?.success ? snapshot.data.question : legacy.get(answer.questionId);
+}
+
+function addAnswer(questions: Map<string, QuestionStats>, answer: AssessmentAnalyticsAnswer, legacy: Map<string, Question>) {
+  const question = questionOf(answer, legacy);
+  const stats: QuestionStats = questions.get(answer.questionId) ?? { text: question?.title || question?.text || null, total: 0, correct: 0, wrong: new Map(), topic: question?.topic };
+  stats.total += answer.count;
+  stats.correct += answer.isCorrect ? answer.count : 0;
+  const selected = Array.isArray(answer.selectedOptionIds) ? answer.selectedOptionIds : [answer.selectedOptionId];
+  for (const option of question?.options ?? []) {
+    if (option.isCorrect || !selected.includes(option.id)) continue;
+    const wrong = stats.wrong.get(option.id) ?? { text: option.text, count: 0 };
+    wrong.count += answer.count;
+    stats.wrong.set(option.id, wrong);
+  }
+  questions.set(answer.questionId, stats);
+}
+
+function questionRows(questions: Map<string, QuestionStats>) {
+  return [...questions].map(([id, { text, total, correct, wrong }]) => ({
+    id, text, total, correct,
+    trap: [...wrong].sort(([a, left], [b, right]) => right.count - left.count || a.localeCompare(b))[0]?.[1] ?? null,
+  }));
+}
+
+const byName = (values: Map<string, string>) => [...values].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
+const rankEmployees = (employees: ScoreGroups) => averages(employees).sort((a, b) => b.value - a.value || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+
 export async function summarizeAssessment(
   attempts: Attempt[],
   legacyQuestions: Question[],
@@ -98,90 +203,26 @@ export async function summarizeAssessment(
   loadAnswers: (attemptIds: string[]) => Promise<AssessmentAnalyticsAnswer[]>,
   allRows = false,
 ) {
-  const places = { standalone: 0, course: 0, longread: 0 };
-  const distribution = Array<number>(10).fill(0);
-  const dates = new Map<string, { name: string; count: number; sum: number }>();
-  const departments = new Map<string, { name: string; count: number; sum: number }>();
-  const employees = new Map<string, { name: string; count: number; sum: number }>();
-  const departmentOptions = new Map<string, string>();
-  const groupOptions = new Map<string, string>();
-  const employeeOptions = new Map<string, string>();
-  const questions = new Map<string, { topic?: string | null; text: string | null; total: number; correct: number; wrong: Map<string, { text: string | null; count: number }> }>();
+  const tally = emptyTally();
+  for (const attempt of attempts) addAttempt(tally, attempt, query, allRows);
+
   const legacy = new Map(legacyQuestions.map((question) => [question.id, question]));
-  const pageSize = 25;
-  const rows = [];
-  const selectedAttemptIds: string[] = [];
-  let count = 0;
-  let passed = 0;
-  let totalPercentage = 0;
-  let timed = 0;
-  let seconds = 0;
+  const questions = new Map<string, QuestionStats>();
+  const answers = tally.selectedAttemptIds.length ? await loadAnswers(tally.selectedAttemptIds) : [];
+  for (const answer of answers) addAnswer(questions, answer, legacy);
 
-  for (const attempt of attempts) {
-    const place = analyticsPlace(attempt);
-    const department = attempt.user.departmentMemberships[0]?.department;
-    const name = [attempt.user.lastName, attempt.user.firstName].filter(Boolean).join(' ');
-    if (department) departmentOptions.set(department.id, department.name);
-    employeeOptions.set(attempt.userId, name);
-    for (const { group } of attempt.user.groupMemberships) groupOptions.set(group.id, group.name);
-
-    if ((query.departmentId && department?.id !== query.departmentId)
-      || (query.groupId && !attempt.user.groupMemberships.some(({ group }) => group.id === query.groupId))
-      || (query.userId && attempt.userId !== query.userId)
-      || (query.attemptId && attempt.id !== query.attemptId)) continue;
-
-    places[place]++;
-    if (query.place !== 'all' && query.place !== place) continue;
-    selectedAttemptIds.push(attempt.id);
-
-    const date = (attempt.completedAt ?? attempt.createdAt).toISOString().slice(0, 10);
-    if (allRows || (count >= (query.page - 1) * pageSize && rows.length < pageSize)) {
-      rows.push({ id: attempt.id, name, department: department?.name ?? null, date, place, percentage: attempt.percentage, score: attempt.score, maxScore: attempt.maxScore, passed: attempt.passed });
-    }
-    count++;
-    passed += Number(attempt.passed);
-    totalPercentage += attempt.percentage;
-    distribution[Math.min(9, Math.floor(attempt.percentage / 10))]++;
-    if (place !== 'longread' && attempt.completedAt && attempt.completedAt >= attempt.startedAt) {
-      timed++;
-      seconds += (attempt.completedAt.getTime() - attempt.startedAt.getTime()) / 1000;
-    }
-    addScore(dates, date, date, attempt.percentage);
-    addScore(departments, department?.id ?? '', department?.name ?? '', attempt.percentage);
-    addScore(employees, attempt.userId, name, attempt.percentage);
-  }
-
-  const answers = selectedAttemptIds.length ? await loadAnswers(selectedAttemptIds) : [];
-  for (const answer of answers) {
-    const snapshot = answer.frozenQuestion === null ? null : analyticsAnswerSnapshot.safeParse(answer.frozenQuestion);
-    const question = snapshot?.success ? snapshot.data.question : legacy.get(answer.questionId);
-    const stats = questions.get(answer.questionId) ?? { text: question?.title || question?.text || null, total: 0, correct: 0, wrong: new Map(), topic: question?.topic };
-    stats.total += answer.count;
-    stats.correct += answer.isCorrect ? answer.count : 0;
-    const selected = Array.isArray(answer.selectedOptionIds) ? answer.selectedOptionIds : [answer.selectedOptionId];
-    for (const option of question?.options ?? []) {
-      if (option.isCorrect || !selected.includes(option.id)) continue;
-      const wrong = stats.wrong.get(option.id) ?? { text: option.text, count: 0 };
-      wrong.count += answer.count;
-      stats.wrong.set(option.id, wrong);
-    }
-    questions.set(answer.questionId, stats);
-  }
-  const ranking = averages(employees).sort((a, b) => b.value - a.value || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
-  const options = (values: Map<string, string>) => [...values].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
+  const { count, passed, places, distribution, rows, timed, seconds } = tally;
+  const ranking = rankEmployees(tally.employees);
   return {
-    count, passed, places, distribution, rows, pageSize,
-    average: count ? Math.round(totalPercentage / count) : null,
+    count, passed, places, distribution, rows, pageSize: PAGE_SIZE,
+    average: count ? Math.round(tally.totalPercentage / count) : null,
     duration: timed ? Math.round(seconds / timed) : null,
-    dates: averages(dates).sort((a, b) => a.id.localeCompare(b.id)),
-    departments: averages(departments),
+    dates: averages(tally.dates).sort((a, b) => a.id.localeCompare(b.id)),
+    departments: averages(tally.departments),
     leaders: ranking.slice(0, 5),
     // PR 584: an employee is either a leader or lagging, never both, so a small group shows only the leaders.
     lagging: ranking.slice(Math.max(5, ranking.length - 5)).reverse(),
-    topics: topicRates(questions.values()), questions: [...questions].map(([id, { text, total, correct, wrong }]) => ({
-      id, text, total, correct,
-      trap: [...wrong].sort(([a, left], [b, right]) => right.count - left.count || a.localeCompare(b))[0]?.[1] ?? null,
-    })),
-    filters: { departments: options(departmentOptions), groups: options(groupOptions), employees: options(employeeOptions) },
+    topics: topicRates(questions.values()), questions: questionRows(questions),
+    filters: { departments: byName(tally.departmentOptions), groups: byName(tally.groupOptions), employees: byName(tally.employeeOptions) },
   };
 }

@@ -221,7 +221,7 @@ describe('CoursesService draft visibility', () => {
     const prisma = { course: { findMany, count } } as unknown as PrismaService;
     const service = new CoursesService(prisma, courseAccess);
 
-    await service.listCourses(organizationId, 1, 20);
+    await service.listCourses(organizationId, { page: 1, pageSize: 20 });
 
     expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { organizationId, deletedAt: null } }));
   });
@@ -232,7 +232,7 @@ describe('CoursesService draft visibility', () => {
     const prisma = { course: { findMany, count } } as unknown as PrismaService;
     const service = new CoursesService(prisma, courseAccess);
 
-    await service.listCourses(organizationId, 1, 20, undefined, { hideDrafts: true });
+    await service.listCourses(organizationId, { page: 1, pageSize: 20 }, { visibility: { hideDrafts: true } });
 
     expect(findMany).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -247,7 +247,7 @@ describe('CoursesService draft visibility', () => {
     const prisma = { course: { findMany, count } } as unknown as PrismaService;
     const service = new CoursesService(prisma, courseAccess);
 
-    await service.listCourses(organizationId, 1, 20, undefined, { hiddenIds: [courseId] });
+    await service.listCourses(organizationId, { page: 1, pageSize: 20 }, { visibility: { hiddenIds: [courseId] } });
 
     expect(count).toHaveBeenCalledWith({ where: { organizationId, deletedAt: null, id: { notIn: [courseId] } } });
   });

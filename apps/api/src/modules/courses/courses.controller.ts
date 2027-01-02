@@ -50,7 +50,7 @@ export class CoursesController {
     const user = request.currentUser!;
     const instructorId = this.courseAccess.isInstructorScoped(user) ? user.id : undefined;
     const wantsStats = typeof query === 'object' && query !== null && (query as Record<string, unknown>).stats === '1';
-    const listed = await this.coursesService.listCourses(user.organizationId, page, pageSize, instructorId, await this.visibility(user), folderFilterOf(query));
+    const listed = await this.coursesService.listCourses(user.organizationId, { page, pageSize }, { instructorId, visibility: await this.visibility(user), folderId: folderFilterOf(query) });
     return wantsStats ? { ...listed, items: await this.assignmentStats.attach(user.organizationId, listed.items) } : listed;
   }
 

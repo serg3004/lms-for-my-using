@@ -1,10 +1,6 @@
 import type { EffectiveAssessmentResult } from '@lms/shared/assessment-policy';
-import { assessmentAttemptOrder, completedAssessmentAttempts, effectiveAssessmentResult, readAssessmentPolicy, grantedFor, withRaisedLimit } from '../../common/assessment-policy.js';
-import { questionDefinitionSchema } from '@lms/shared/assessment-question-types';
-import { frozenAnswerQuestionSchema, longreadResultMetadataSchema, publicLongreadContext } from '../../common/assessment-frozen.js';
-import { publicQuestionDefinition } from '../../common/assessment-question-definition.js';
+import { assessmentAttemptOrder, completedAssessmentAttempts, effectiveAssessmentResult, readAssessmentPolicy, grantedFor } from '../../common/assessment-policy.js';
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import type { Prisma } from '@prisma/client';
 
 import { observeReport } from '../../common/observability/metrics.js';
 import { PrismaService } from '../../database/prisma.service.js';
@@ -12,101 +8,37 @@ import type { UserRole } from '../auth/public.js';
 import { isOrgWideGrant } from '../auth/public.js';
 import { assessmentAnalyticsCards, assessmentAnalyticsPeriod, assessmentAnalyticsSelect, summarizeAssessment, type AssessmentAnalyticsAnswer, type AssessmentAnalyticsQuery } from './assessment-analytics.js';
 import { attemptScope } from './attempt-scope.js';
-import { answerMarks, type AttemptResultInput } from './assessment-result-input.js';
+import { attemptResultDetailSelect, attemptResultSummarySelect, resultAssessment, toAttemptResult } from './attempt-result-view.js';
+import { attemptTotals } from './attempt-totals.js';
 import { ManagerTeamScope, isManagerTeamScoped, normalizeActor } from '../manager-team-scope/public.js';
 import type { TeamScopeActor } from '../manager-team-scope/public.js';
 
 const privilegedResultRoles: UserRole[] = ['admin', 'manager', 'instructor'];
 
-const attemptResultSummarySelect = {
-  longreadRevisionId: true,
-  longreadMetadata: true,
-  id: true,
-  organizationId: true,
-  assessmentId: true,
-  placementId: true,
-  courseId: true,
-  userId: true,
-  status: true,
-  score: true,
-  maxScore: true,
-  percentage: true,
-  passed: true,
-  startedAt: true,
-  completedAt: true,
-  createdAt: true,
-  updatedAt: true,
-  assessment: {
-    select: {
-      id: true,
-      title: true,
-      slug: true,
-      mode: true,
-      passingScore: true,
-      passMessage: true,
-      failMessage: true,
-      presentation: true,
-      showCorrectAnswers: true,
-      policy: true,
-      maxAttempts: true,
-    },
-  },
-  user: {
-    select: {
-      id: true,
-      email: true,
-      firstName: true,
-      lastName: true,
-    },
-  },
-} as const satisfies Prisma.AssessmentAttemptSelect;
+const personPlace = (attempt: { userId: string; placementId: string | null }) => `${attempt.userId}:${attempt.placementId ?? ''}`;
 
-const attemptResultDetailSelect = {
-  ...attemptResultSummarySelect,
-  answers: {
-    where: { deletedAt: null },
-    orderBy: { createdAt: 'asc' },
-    select: {
-      id: true,
-      questionId: true,
-      selectedOptionId: true,
-      selectedOptionIds: true,
-      frozenQuestion: true,
-      response: true,
-      reviewPending: true,
-      reviewComment: true,
-      isCorrect: true,
-      score: true,
-      timedOut: true,
-      createdAt: true,
-      updatedAt: true,
-      question: {
-        select: {
-          id: true,
-          title: true,
-          type: true,
-          definition: true,
-          correctFeedback: true,
-          incorrectFeedback: true,
-          points: true,
-          order: true,
-          topic: true,
-          options: {
-            where: { deletedAt: null, isCorrect: true },
-            select: { id: true, text: true, imageUrl: true, material: true },
-          },
-        },
-      },
-      selectedOption: {
-        select: {
-          id: true,
-          text: true,
-          imageUrl: true, material: true,
-        },
-      },
-    },
-  },
-} as const satisfies Prisma.AssessmentAttemptSelect;
+type Taken = Parameters<typeof effectiveAssessmentResult>[1][number] & {
+  userId: string; placementId: string | null; longreadRevisionId: string | null; status: string; assessment: { policy: unknown; passingScore: number };
+};
+
+/** With several attempts allowed the policy says which one counts, for each person at each place. */
+function effectiveByPerson(attempts: Taken[]) {
+  const groups = new Map<string, Taken[]>();
+  for (const attempt of attempts) {
+    if (attempt.longreadRevisionId || attempt.status !== 'completed' || !readAssessmentPolicy(attempt.assessment.policy).attemptPolicy) continue;
+    const group = groups.get(personPlace(attempt)) ?? [];
+    group.push(attempt);
+    groups.set(personPlace(attempt), group);
+  }
+  const effective = new Map<string, EffectiveAssessmentResult>();
+  for (const [key, group] of groups) {
+    const first = group[0]!;
+    const policy = readAssessmentPolicy(first.assessment.policy).attemptPolicy;
+    const result = policy && effectiveAssessmentResult(policy, group, first.assessment.passingScore);
+    if (result) effective.set(key, result);
+  }
+  return effective;
+}
 
 @Injectable()
 export class AssessmentResultsService {
@@ -131,32 +63,24 @@ export class AssessmentResultsService {
       select: attemptResultSummarySelect,
     });
 
-    const groups = new Map<string, typeof attempts>();
-    const key = (attempt: typeof attempts[number]) => `${attempt.userId}:${attempt.placementId ?? ''}`;
-    for (const attempt of attempts) {
-      if (attempt.longreadRevisionId || attempt.status !== 'completed' || !readAssessmentPolicy(attempt.assessment.policy).attemptPolicy) continue;
-      const group = groups.get(key(attempt)) ?? [];
-      group.push(attempt);
-      groups.set(key(attempt), group);
-    }
-    const effective = new Map<string, EffectiveAssessmentResult>();
-    for (const [groupKey, group] of groups) {
-      const first = group[0];
-      const policy = readAssessmentPolicy(first.assessment.policy).attemptPolicy;
-      const result = policy && effectiveAssessmentResult(policy, group, first.assessment.passingScore);
-      if (result) effective.set(groupKey, result);
-    }
+    const effective = effectiveByPerson(attempts);
     // PR 571: which rows open the report of the attempt (the administrator, the creator of the test, the instructors of its course).
     const everything = actor.roles.includes('admin') || test.createdBy === actor.id;
-    const taught = everything || !attempts.some((attempt) => attempt.courseId) ? [] : await this.prisma.courseInstructor.findMany({
-      where: { organizationId, instructorId: actor.id, deletedAt: null, courseId: { in: [...new Set(attempts.flatMap(({ courseId }) => courseId ? [courseId] : []))] } },
-      select: { courseId: true },
-    });
-    const taughtCourses = new Set(taught.map(({ courseId }) => courseId));
+    const taughtCourses = everything ? new Set<string>() : await this.taughtCourses(attempts, actor);
     return attempts.map((attempt) => ({
-      ...this.toAttemptResult(attempt, attempt.longreadRevisionId ? undefined : effective.get(key(attempt))),
+      ...toAttemptResult(attempt, { effectiveResult: attempt.longreadRevisionId ? undefined : effective.get(personPlace(attempt)) }),
       reportAvailable: attempt.status !== 'in_progress' && attempt.assessment.mode !== 'survey' && (everything || (attempt.courseId !== null && taughtCourses.has(attempt.courseId))),
     }));
+  }
+
+  private async taughtCourses(attempts: { courseId: string | null }[], { id, organizationId }: { id: string; organizationId: string }) {
+    const courseIds = [...new Set(attempts.flatMap(({ courseId }) => courseId ? [courseId] : []))];
+    if (!courseIds.length) return new Set<string>();
+    const taught = await this.prisma.courseInstructor.findMany({
+      where: { organizationId, instructorId: id, deletedAt: null, courseId: { in: courseIds } },
+      select: { courseId: true },
+    });
+    return new Set(taught.map(({ courseId }) => courseId));
   }
 
   async getAttemptResult(attemptId: string, actorInput: TeamScopeActor | string, legacyOrganizationId?: string) {
@@ -181,7 +105,7 @@ export class AssessmentResultsService {
 
     await this.ensureAttemptResultAccess(attempt.userId, actor.id, organizationId, actor);
 
-    const assessment = this.resultAssessment(attempt);
+    const assessment = resultAssessment(attempt);
     const policy = readAssessmentPolicy(assessment.policy);
     const history = !attempt.longreadRevisionId && (policy.attemptPolicy || policy.answerVisibility === 'last')
       ? await this.prisma.assessmentAttempt.findMany({
@@ -198,7 +122,7 @@ export class AssessmentResultsService {
     });
     const position = sequence.findIndex(({ id }) => id === attempt.id);
     return {
-      ...this.toAttemptResult(attempt, effective, history.length, await grantedFor(this.prisma, organizationId, attempt, assessment.maxAttempts)),
+      ...toAttemptResult(attempt, { effectiveResult: effective, attemptsUsed: history.length, extra: await grantedFor(this.prisma, organizationId, attempt, assessment.maxAttempts) }),
       ...(position >= 0 ? { attemptNumber: position + 1, attemptsTotal: sequence.length } : {}),
     };
   }
@@ -295,33 +219,12 @@ export class AssessmentResultsService {
       },
     });
 
-    const versionGroups = new Map<string, { lessonId: string | null; longreadId: string | null; version: number; attemptsCount: number; passedCount: number; percentages: number[] }>();
-    for (const attempt of attempts) {
-      const parsed = longreadResultMetadataSchema.safeParse(attempt.longreadMetadata);
-      if (!parsed.success) continue;
-      const key = `${parsed.data.lessonId ?? parsed.data.longreadId}:${parsed.data.version}`, group = versionGroups.get(key) ?? { lessonId: parsed.data.lessonId, longreadId: parsed.data.longreadId ?? null, version: parsed.data.version, attemptsCount: 0, passedCount: 0, percentages: [] };
-      group.attemptsCount++; group.passedCount += Number(attempt.passed); group.percentages.push(attempt.percentage); versionGroups.set(key, group);
-    }
-    const attemptsCount = attempts.length;
-    const passedCount = attempts.filter((attempt) => attempt.passed).length;
-    const failedCount = attemptsCount - passedCount;
-    const averagePercentage =
-      attemptsCount > 0 ? Math.round(attempts.reduce((sum, attempt) => sum + attempt.percentage, 0) / attemptsCount) : 0;
-    const highestPercentage = attemptsCount > 0 ? Math.max(...attempts.map((attempt) => attempt.percentage)) : 0;
-    const lowestPercentage = attemptsCount > 0 ? Math.min(...attempts.map((attempt) => attempt.percentage)) : 0;
-
     return {
       assessmentId,
       organizationId,
       title: assessment.title,
       passingScore: assessment.passingScore,
-      attemptsCount,
-      passedCount,
-      failedCount,
-      averagePercentage,
-      highestPercentage,
-      lowestPercentage,
-      ...(versionGroups.size ? { versions: [...versionGroups.values()].map(({ percentages, ...group }) => ({ ...group, averagePercentage: Math.round(percentages.reduce((sum, value) => sum + value, 0) / percentages.length) })) } : {}),
+      ...attemptTotals(attempts),
     };
   }
 
@@ -366,64 +269,5 @@ export class AssessmentResultsService {
     if (!membership) {
       throw new ForbiddenException('Assessment attempt result is not available for current user');
     }
-  }
-
-  private resultAssessment(attempt: AttemptResultInput) {
-    const frozen = frozenAnswerQuestionSchema.safeParse(attempt.answers?.[0]?.frozenQuestion);
-    if (!frozen.success || 'blockId' in frozen.data) return attempt.assessment;
-    return { ...attempt.assessment, ...frozen.data.question.assessment, ...frozen.data.resultSettings };
-  }
-
-  private toAttemptResult(attempt: AttemptResultInput, effectiveResult?: EffectiveAssessmentResult, attemptsUsed = 0, extra = 0) {
-    const context = longreadResultMetadataSchema.safeParse(attempt.longreadMetadata);
-    const assessment = withRaisedLimit(this.resultAssessment(attempt), extra);
-    const policy = context.success || attempt.longreadRevisionId ? {} : readAssessmentPolicy(assessment.policy);
-    const visibility = policy.answerVisibility ?? (assessment.showCorrectAnswers ? 'submitted' : 'never');
-    const revealAll = visibility === 'submitted' || (visibility === 'last' && !!assessment.maxAttempts && attemptsUsed >= assessment.maxAttempts);
-    return {
-      id: attempt.id,
-      ...(effectiveResult ? { effectiveResult } : {}),
-      organizationId: attempt.organizationId,
-      assessmentId: attempt.assessmentId,
-      placementId: attempt.placementId,
-      courseId: attempt.courseId,
-      userId: attempt.userId,
-      status: attempt.status,
-      score: attempt.score,
-      maxScore: attempt.maxScore,
-      percentage: attempt.percentage,
-      passed: attempt.passed,
-      startedAt: attempt.startedAt,
-      completedAt: attempt.completedAt,
-      createdAt: attempt.createdAt,
-      updatedAt: attempt.updatedAt,
-      assessment: context.success ? { ...attempt.assessment, title: context.data.title, passingScore: context.data.passingScore } : assessment,
-      ...(context.success ? { longread: publicLongreadContext(context.data) } : {}),
-      user: attempt.user,
-      answers:
-        attempt.answers?.map((answer) => {
-          const snapshot = frozenAnswerQuestionSchema.safeParse(answer.frozenQuestion);
-          const frozen = snapshot.success && context.success === ('blockId' in snapshot.data) ? snapshot.data : null;
-          const question = frozen ? frozen.question : answer.question;
-          const reveal = attempt.status === 'completed' && (context.success ? frozen && frozen.revealAnswers : revealAll || (!answer.isCorrect && policy.incorrectAnswer === 'review'));
-          const correctOptions = frozen ? frozen.question.options.filter((option) => option.isCorrect).map(({ id, text, imageUrl, material }) => ({ id, text, imageUrl, material })) : answer.question.options;
-          const definition = questionDefinitionSchema.safeParse(question.definition);
-          const selected = frozen ? frozen.question.options.find((option) => option.id === answer.selectedOptionId) : null;
-          const feedbackKey = answer.isCorrect ? 'correctFeedback' : 'incorrectFeedback';
-          const feedback = question[feedbackKey] === undefined ? answer.question[feedbackKey] : question[feedbackKey];
-          return {
-            id: answer.id, questionId: answer.questionId, selectedOptionId: answer.selectedOptionId, selectedOptionIds: answer.selectedOptionIds,
-            ...answerMarks(answer), isCorrect: answer.isCorrect, score: answer.score,
-            createdAt: answer.createdAt, updatedAt: answer.updatedAt,
-            question: { id: question.id, title: question.title, type: question.type, points: question.points, material: question.material, order: question.order, topic: question.topic ?? answer.question.topic,
-              ...(frozen ? { options: frozen.question.options.map(({ id, text, imageUrl, material }) => ({ id, text, imageUrl, material })) } : {}),
-              ...(definition.success && definition.data.type === question.type ? { definition: publicQuestionDefinition(definition.data, `result:${answer.id}`) } : {}) },
-            ...(attempt.status === 'completed' && policy.showFeedback ? { feedback } : {}),
-            selectedOption: frozen ? selected ? { id: selected.id, text: selected.text, imageUrl: selected.imageUrl, material: selected.material } : null : answer.selectedOption,
-            ...(reveal && question.definition && !(definition.success && definition.data.type === 'short_answer' && definition.data.manualReview) ? { correctDefinition: question.definition } : {}),
-            correctOptions: reveal ? correctOptions : undefined,
-          };
-        }) ?? [],
-    };
   }
 }

@@ -15,7 +15,7 @@ import { courseExportRows, coursesExportRows, SHEET_NAMES, userExportRows } from
 const root = resolve(process.cwd(), '../..');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
 const controller = read('apps/api/src/modules/reports/reports.controller.ts');
-const service = read('apps/api/src/modules/reports/course-analytics.service.ts');
+const service = ['course-analytics.service.ts', 'course-analytics-load.ts'].map((file) => read(`apps/api/src/modules/reports/${file}`)).join('\n');
 const locales = ['ru', 'en', 'kk', 'zh'] as const;
 
 describe('course analytics: roles and routes (PR 473, 475, 476)', () => {
@@ -38,7 +38,7 @@ describe('course analytics: roles and routes (PR 473, 475, 476)', () => {
 
 describe('course analytics: object scope (PR 473, 476)', () => {
   it('limits a manager to the users of their team and an instructor to the courses they teach', () => {
-    expect(service).toContain('this.orgAccessScope.user(actor)');
+    expect(service).toContain('sources.orgAccessScope.user(actor)');
     expect(service).toMatch(/instructors:\s*\{\s*some:\s*\{\s*instructorId:\s*actor\.id/);
     expect(service).toContain("actor.roles.includes('admin')");
   });

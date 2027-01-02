@@ -253,7 +253,7 @@ describe('seven assessment question types and legacy grading — database', () =
     expect(resumed.id).toBe(active.id);
     const wrong = { questionId: first.question.id, selectedOptionId: first.options[1].id };
     const correct = { questionId: second.question.id, selectedOptionId: second.options[0].id };
-    const record = (answer: typeof wrong, attemptId = active.id) => attempts.recordAnswer(assessmentId, learner.id, org, attemptId, answer, null);
+    const record = (answer: typeof wrong, attemptId = active.id) => attempts.recordAnswer(assessmentId, learner.id, org, { attemptId, answer }, null);
     await expect(record(correct)).rejects.toThrow('current assessment question');
     await expect(record(wrong)).resolves.toMatchObject({
       answer: wrong, isCorrect: false, feedback: 'Review the first question.', correctOptions: [{ id: first.options[0].id }],
@@ -303,7 +303,7 @@ describe('seven assessment question types and legacy grading — database', () =
     const now = new Date();
     const dueAt = new Date(now.getTime() + 60 * 60_000);
     const assign = (target: 'user' | 'group' | 'department', targetId: string) => service.assign(paper.id, org, { target, targetId, dueAt });
-    await expect(service.assertAccess(paper.id, org, learner.id)).rejects.toThrow(NotFoundException);
+    await expect(service.assertAccess(paper.id, { id: learner.id, organizationId: org })).rejects.toThrow(NotFoundException);
     expect(await assign('group', group.id)).toEqual({ assigned: 1, changed: 1 });
     expect(await assign('user', learner.id)).toEqual({ assigned: 1, changed: 0 });
     expect(await assign('department', parent.id)).toEqual({ assigned: 1, changed: 1 });
@@ -313,10 +313,10 @@ describe('seven assessment question types and legacy grading — database', () =
     expect(await prisma.notification.count({ where: { organizationId: org, type: 'assessment_assigned' } })).toBe(2);
     expect(await prisma.notification.count({ where: { organizationId: org, type: 'assessment_due_soon' } })).toBe(2);
     const { token } = await service.setLink(paper.id, org, true);
-    await service.assertAccess(paper.id, org, learner.id, token!);
-    await expect(service.assertAccess(paper.id, foreignOrg, learner.id, token!)).rejects.toThrow(NotFoundException);
+    await service.assertAccess(paper.id, { id: learner.id, organizationId: org }, { token: token! });
+    await expect(service.assertAccess(paper.id, { id: learner.id, organizationId: foreignOrg }, { token: token! })).rejects.toThrow(NotFoundException);
     await service.setLink(paper.id, org, false);
-    await expect(service.assertAccess(paper.id, org, learner.id, token!)).rejects.toThrow(NotFoundException);
+    await expect(service.assertAccess(paper.id, { id: learner.id, organizationId: org }, { token: token! })).rejects.toThrow(NotFoundException);
 
     const question = await prisma.assessmentQuestion.create({
       data: { organizationId: org, assessmentId: paper.id, type: 'true_false', title: 'Question', definition: { type: 'true_false', correctAnswer: true } },

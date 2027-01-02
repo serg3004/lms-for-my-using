@@ -1,7 +1,6 @@
-import { assessmentAttemptOrder, completedAssessmentAttempts, effectiveAssessmentResult, readAssessmentPolicy } from '../../common/assessment-policy.js';
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 
-import { certificateSubjects, reopenLongread, withSubject } from '../../common/longread-certificate.js';
+import { certificateSubjects, withSubject } from '../../common/longread-certificate.js';
 
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
@@ -10,7 +9,8 @@ import { isManagerTeamScoped, ManagerTeamScope } from '../manager-team-scope/pub
 import type { TeamScopeActor } from '../manager-team-scope/public.js';
 import type { IssueCertificateInput } from './certificates.schemas.js';
 import { renderWithForm } from './certificate-form.service.js';
-import { notifyExpiringCertificates } from './certificate-expiry-notice.js';
+import { findPassedAssessmentAttempt, isCourseCompleted } from './certificate-eligibility.js';
+import { sweepCertificateExpiry } from './certificate-sweep.js';
 import type { CertificateRow } from './certificate-row.js';
 
 const privilegedCertificateRoles: UserRole[] = ['admin', 'manager', 'instructor'];
@@ -138,30 +138,7 @@ export class CertificatesService {
       return withSubject(existingCertificate);
     }
 
-    const assessmentAttempt = await this.findPassedAssessmentAttempt(input, renewing ? existingCertificate.validUntil ?? existingCertificate.issuedAt : undefined);
-    const assessmentAttemptId = assessmentAttempt?.id ?? null;
-    const isCourseCompleted = await this.isCourseCompleted(input.courseId, input.userId, input.organizationId);
-
-    if (!isCourseCompleted && !assessmentAttemptId) {
-      throw new ForbiddenException('Certificate is not available before course completion or passed assessment');
-    }
-
-    const issuedAt = new Date();
-    const validUntil = await this.validUntilFor(input.courseId, input.organizationId, issuedAt);
-    const data = {
-      assessmentAttemptId,
-      status: 'issued',
-      issuedAt,
-      validUntil,
-      ...(existingCertificate ? { expiryNoticeAt: null } : {}),
-      ...(assessmentAttempt?.effectiveResult ? { assessmentResult: assessmentAttempt.effectiveResult } : {}),
-    };
-    const created = existingCertificate
-      ? await this.certificatesPrisma.certificate.update({ where: { id: existingCertificate.id }, data, select: certificateSelect })
-      : await this.certificatesPrisma.certificate.create({
-        data: { organizationId: input.organizationId, courseId: input.courseId, userId: input.userId, ...data },
-        select: certificateSelect,
-      });
+    const created = await this.saveIssued(input, renewing ? existingCertificate : null);
 
     await this.auditLog.record({
       organizationId: input.organizationId,
@@ -176,53 +153,37 @@ export class CertificatesService {
     return withSubject(created);
   }
 
-  /**
-   * Stage 27.6: marks the certificates whose validity ran out as expired and, for every certificate that is expired or
-   * runs out within `leadDays`, opens one assignment of the course with source `recert` (due when the certificate ends,
-   * or in `leadDays` if it already ended). A learner whose certificate expired starts the course over: lesson progress
-   * is reset, so the repeat pass is real. Safe to run again: an open `recert` assignment is never doubled.
-   */
-  async sweepExpiry(organizationId: string | null, now: Date = new Date(), leadDays = 30) {
-    const orgFilter = organizationId ? { organizationId } : {};
-    const expired = await this.prisma.certificate.updateMany({
-      where: { ...orgFilter, status: 'issued', deletedAt: null, validUntil: { not: null, lte: now } },
-      data: { status: 'expired' },
-    });
-    const horizon = new Date(now.getTime() + leadDays * 86_400_000);
-    const due = await this.prisma.certificate.findMany({
-      where: { ...orgFilter, deletedAt: null, validUntil: { not: null, lte: horizon }, status: { in: ['issued', 'expired'] }, OR: [{ course: { deletedAt: null } }, { longread: { deletedAt: null } }] },
-      select: { id: true, organizationId: true, courseId: true, longreadId: true, userId: true, status: true, validUntil: true, issuedAt: true },
-    });
-    let assignments = 0;
-    for (const certificate of due) {
-      // A longread is opened again ahead of the end, like the repeat assignment of a course: once for each certificate.
-      if (certificate.longreadId) {
-        if (await reopenLongread(this.prisma, { ...certificate, longreadId: certificate.longreadId }, certificate.issuedAt)) assignments += 1;
-        continue;
-      }
-      if (!certificate.courseId) continue;
-      const open = await this.prisma.assignment.findFirst({
-        where: { organizationId: certificate.organizationId, courseId: certificate.courseId, userId: certificate.userId, source: 'recert', deletedAt: null, status: 'assigned', createdAt: { gte: certificate.issuedAt } },
-        select: { id: true },
-      });
-      if (certificate.status === 'expired') {
-        await this.prisma.progress.updateMany({
-          where: { organizationId: certificate.organizationId, courseId: certificate.courseId, userId: certificate.userId, deletedAt: null, status: 'completed' },
-          data: { status: 'in_progress', completedAt: null },
-        });
-      }
-      if (open) continue;
-      const stillValid = certificate.validUntil && certificate.validUntil > now;
-      await this.prisma.assignment.create({
-        data: {
-          organizationId: certificate.organizationId, courseId: certificate.courseId, userId: certificate.userId, source: 'recert',
-          dueAt: stillValid ? certificate.validUntil : new Date(now.getTime() + leadDays * 86_400_000),
-        },
-      });
-      assignments += 1;
+  /** Creates the certificate, or renews the lapsed one, once the course is completed or a test of it passed. */
+  private async saveIssued(input: IssueCertificateInput, lapsed: CertificateRow | null) {
+    const since = lapsed ? lapsed.validUntil ?? lapsed.issuedAt : undefined;
+    const assessmentAttempt = await findPassedAssessmentAttempt(this.prisma, input, since);
+    const assessmentAttemptId = assessmentAttempt?.id ?? null;
+    const completed = await isCourseCompleted(this.prisma, input.courseId, input.userId, input.organizationId);
+
+    if (!completed && !assessmentAttemptId) {
+      throw new ForbiddenException('Certificate is not available before course completion or passed assessment');
     }
-    const notified = await notifyExpiringCertificates(this.prisma, orgFilter, now, leadDays);
-    return { expired: expired.count, assignments, notified };
+
+    const issuedAt = new Date();
+    const validUntil = await this.validUntilFor(input.courseId, input.organizationId, issuedAt);
+    const data = {
+      assessmentAttemptId,
+      status: 'issued',
+      issuedAt,
+      validUntil,
+      ...(lapsed ? { expiryNoticeAt: null } : {}),
+      ...(assessmentAttempt?.effectiveResult ? { assessmentResult: assessmentAttempt.effectiveResult } : {}),
+    };
+    if (lapsed) return this.certificatesPrisma.certificate.update({ where: { id: lapsed.id }, data, select: certificateSelect });
+    return this.certificatesPrisma.certificate.create({
+      data: { organizationId: input.organizationId, courseId: input.courseId, userId: input.userId, ...data },
+      select: certificateSelect,
+    });
+  }
+
+  /** See sweepCertificateExpiry. */
+  sweepExpiry(organizationId: string | null, now: Date = new Date(), leadDays = 30) {
+    return sweepCertificateExpiry(this.prisma, organizationId, { now, leadDays });
   }
 
   private async validUntilFor(courseId: string, organizationId: string, from: Date): Promise<Date | null> {
@@ -292,67 +253,6 @@ export class CertificatesService {
     if (!membership) {
       throw new ForbiddenException('Certificate is not available for current user');
     }
-  }
-
-  private async isCourseCompleted(courseId: string, userId: string, organizationId: string) {
-    const [totalLessons, completedLessons] = await Promise.all([
-      this.prisma.lesson.count({
-        where: {
-          courseId,
-          organizationId,
-          deletedAt: null,
-          status: 'published',
-        },
-      }),
-      this.prisma.progress.count({
-        where: {
-          courseId,
-          userId,
-          organizationId,
-          deletedAt: null,
-          status: 'completed',
-          lessonId: { not: null },
-          lesson: {
-            status: 'published',
-            deletedAt: null,
-          },
-        },
-      }),
-    ]);
-
-    return totalLessons > 0 && completedLessons >= totalLessons;
-  }
-
-  private async findPassedAssessmentAttempt(input: IssueCertificateInput, completedAfter?: Date) {
-    const assessmentAttempt = await this.prisma.assessmentAttempt.findFirst({
-      where: {
-        ...(input.assessmentAttemptId ? { id: input.assessmentAttemptId } : { passed: true }),
-        status: 'completed',
-        organizationId: input.organizationId,
-        userId: input.userId,
-        countsTowardResults: true,
-        deletedAt: null,
-        ...(completedAfter ? { completedAt: { gt: completedAfter } } : {}),
-        courseId: input.courseId,
-        assessment: {
-          deletedAt: null,
-        },
-      },
-      orderBy: { completedAt: 'desc' },
-      select: { id: true, passed: true, assessmentId: true, placementId: true, longreadRevisionId: true,
-        assessment: { select: { policy: true, passingScore: true } } },
-    });
-
-    if (!assessmentAttempt) return null;
-    const policy = readAssessmentPolicy(assessmentAttempt.assessment?.policy).attemptPolicy;
-    if (!policy || assessmentAttempt.longreadRevisionId) return assessmentAttempt.passed ? { id: assessmentAttempt.id } : null;
-    const attempts = await this.prisma.assessmentAttempt.findMany({
-      where: completedAssessmentAttempts({ assessmentId: assessmentAttempt.assessmentId, userId: input.userId,
-        organizationId: input.organizationId, placementId: assessmentAttempt.placementId, longreadRevisionId: null }),
-      orderBy: assessmentAttemptOrder, select: { id: true, percentage: true, passed: true },
-    });
-    const effectiveResult = effectiveAssessmentResult(policy, attempts, assessmentAttempt.assessment.passingScore);
-    return effectiveResult?.passed ? { id: effectiveResult.attemptId, effectiveResult } : null;
   }
 }
 

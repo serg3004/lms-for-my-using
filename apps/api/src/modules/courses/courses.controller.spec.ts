@@ -40,7 +40,7 @@ describe('CoursesController summaries', () => {
 
     await controller.listCourses(request, {});
 
-    expect(listCourses).toHaveBeenCalledWith('org-1', 1, 20, 'user-1', { hideDrafts: false, hiddenIds: ['closed'] }, undefined);
+    expect(listCourses).toHaveBeenCalledWith('org-1', { page: 1, pageSize: 20 }, { instructorId: 'user-1', visibility: { hideDrafts: false, hiddenIds: ['closed'] }, folderId: undefined });
   });
 
   it('checks course access before returning an individual course', async () => {
