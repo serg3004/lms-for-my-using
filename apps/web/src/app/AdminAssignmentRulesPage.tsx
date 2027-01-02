@@ -53,17 +53,10 @@ function Runs({ runs }: { runs: Awaited<ReturnType<typeof loadRules>>['runs'] })
   );
 }
 
-function Content() {
+/** One change at a time: it is sent, the list is read again, the result is said aloud. */
+function useRuleActions(refresh: () => Promise<unknown>, toast: ReturnType<typeof useToast>) {
   const { t } = useTranslation();
-  const toast = useToast();
-  const { state, refresh } = useAsyncData(loadRules, [], { unauthenticated: t('admin.assignmentRules.sessionExpired', 'Your session expired. Sign in again.'), error: t('admin.assignmentRules.loadError', 'Unable to load the assignment rules.') });
-  const [editing, setEditing] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(false);
-  const data = state.status === 'loaded' ? state.data : null;
-
-  if (!data) {
-    return <PageState message={state.status === 'loading' || state.status === 'loaded' ? t('admin.assignmentRules.loading', 'Loading…') : state.message} title={t('org.rules.title')} variant={state.status === 'loading' ? 'loading' : 'error'} />;
-  }
 
   async function run(action: () => Promise<unknown>, done?: () => string) {
     setBusy(true);
@@ -82,6 +75,21 @@ function Content() {
     let assigned = 0;
     let removed = 0;
     void run(async () => { ({ assigned, removed } = await runAssignmentRules()); }, () => t('admin.assignmentRules.ran', 'Assigned {{assigned}}, cancelled {{removed}}.', { assigned, removed }));
+  }
+
+  return { busy, run, applyNow };
+}
+
+function Content() {
+  const { t } = useTranslation();
+  const toast = useToast();
+  const { state, refresh } = useAsyncData(loadRules, [], { unauthenticated: t('admin.assignmentRules.sessionExpired', 'Your session expired. Sign in again.'), error: t('admin.assignmentRules.loadError', 'Unable to load the assignment rules.') });
+  const [editing, setEditing] = useState<Draft | null>(null);
+  const { busy, run, applyNow } = useRuleActions(refresh, toast);
+  const data = state.status === 'loaded' ? state.data : null;
+
+  if (!data) {
+    return <PageState message={state.status === 'loading' || state.status === 'loaded' ? t('admin.assignmentRules.loading', 'Loading…') : state.message} title={t('org.rules.title')} variant={state.status === 'loading' ? 'loading' : 'error'} />;
   }
 
   return (

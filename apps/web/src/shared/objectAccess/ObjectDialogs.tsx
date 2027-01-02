@@ -2,14 +2,15 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNod
 import { useTranslation } from 'react-i18next';
 
 import {
-  addObjectComment, deleteObjectComment, getObjectAccess, listAccessCandidates, listObjectComments, listObjectHistory, setObjectAccess,
-  type AccessCandidate, type AccessLevel, type AccessMember, type HistoryRow, type ObjectComment, type ObjectType,
+  addObjectComment, deleteObjectComment, listObjectComments, listObjectHistory,
+  type AccessLevel, type AccessMember, type HistoryRow, type ObjectComment, type ObjectType,
 } from '../api/objectAccess.js';
 import { useOptionalSession } from '../session.js';
 import { Button } from '../ui.js';
 import { Segmented } from '../learning.js';
 import { WindowFrame } from '../windowFrame.js';
 import { LineIcon } from '../lineIcons.js';
+import { useObjectAccess } from './useObjectAccess.js';
 
 type Kind = 'access' | 'comments' | 'history';
 export type Target = { kind: Kind; type: ObjectType; id: string; title: string };
@@ -35,44 +36,7 @@ function AccessMembers({ members, onChange, readOnly }: { members: AccessMember[
 /** «Доступ к объекту»: by default everybody who may use the section; or only chosen people, each at «view» or «edit». */
 export function ObjectAccessDialog({ type, id, onClose }: { type: ObjectType; id: string; title?: string; onClose: () => void }) {
   const { t } = useTranslation();
-  const [mode, setMode] = useState<'all' | 'selected'>('all');
-  const [members, setMembers] = useState<AccessMember[]>([]);
-  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [saving, setSaving] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
-  const [search, setSearch] = useState('');
-  const [found, setFound] = useState<AccessCandidate[]>([]);
-  const [readOnly, setReadOnly] = useState(false);
-
-  useEffect(() => {
-    let live = true;
-    getObjectAccess(type, id)
-      .then((access) => { if (!live) return; setMode(access.mode); setMembers(access.members); setReadOnly(access.level !== 'edit'); setState('ready'); })
-      .catch(() => { if (live) setState('error'); });
-    return () => { live = false; };
-  }, [type, id]);
-
-  useEffect(() => {
-    if (mode !== 'selected' || search.trim().length < 1) { setFound([]); return; }
-    let live = true;
-    const timer = window.setTimeout(() => {
-      listAccessCandidates(search.trim()).then((rows) => { if (live) setFound(rows.filter((row) => !members.some((member) => member.userId === row.id))); }).catch(() => { if (live) setFound([]); });
-    }, 200);
-    return () => { live = false; window.clearTimeout(timer); };
-  }, [search, mode, members]);
-
-  async function save() {
-    setSaving(true);
-    setProblem(null);
-    try {
-      await setObjectAccess(type, id, { mode, members: members.map((member) => ({ userId: member.userId, level: member.level })) });
-      onClose();
-    } catch {
-      setProblem(t('objectDialogs.saveError', 'Unable to save. Try again later.'));
-    } finally {
-      setSaving(false);
-    }
-  }
+  const { mode, setMode, members, setMembers, state, saving, problem, search, setSearch, found, readOnly, save } = useObjectAccess(type, id, onClose);
 
   return (
     <WindowFrame

@@ -25,9 +25,9 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   return <label className="ds-lbl"><span>{label}</span>{children}</label>;
 }
 
-export function WorkplaceDialog({ workplace, onClose, onSaved }: { workplace: Workplace | null; onClose: () => void; onSaved: () => void }) {
+/** The draft of the window: what is chosen, whether it can be saved, and the saving. */
+function useWorkplaceForm(workplace: Workplace | null, onSaved: () => void) {
   const { t } = useTranslation();
-  const formId = useId();
   const choices = useWorkplaceChoices({ unauthenticated: t('admin.sessionExpired', 'Your session expired. Sign in again.'), error: t('admin.workplaces.choicesError', 'Unable to load the lists.') });
   const [draft, setDraft] = useState(() => draftOf(workplace));
   const change = (patch: Partial<WorkplaceDraft>) => setDraft((current) => ({ ...current, ...patch }));
@@ -62,6 +62,47 @@ export function WorkplaceDialog({ workplace, onClose, onSaved }: { workplace: Wo
     }
   }
 
+  return { choices, draft, change, pointOpen, setPointOpen, error, setError, busy, lists: { departments, targets, department, effectiveTarget }, submit };
+}
+
+type Lists = ReturnType<typeof useWorkplaceForm>['lists'];
+
+function WorkplaceFields({ draft, choices, lists: { departments, targets, department, effectiveTarget }, onChange }: {
+  draft: WorkplaceDraft; choices: ReturnType<typeof useWorkplaceChoices>['state']; lists: Lists; onChange: (patch: Partial<WorkplaceDraft>) => void;
+}) {
+  const { t } = useTranslation();
+  const emptyTargets = choices.status === 'loading' ? t('admin.workplaces.loadingChoices', 'Loading the lists...') : t('admin.workplaces.noTargets', 'Nothing to choose yet');
+  return (
+    <>
+    <Field label={t('admin.workplaces.fieldName', 'Name of the workplace')}>
+      <input className="lr-input" maxLength={120} onChange={(event) => onChange({ name: event.target.value })} placeholder={t('admin.workplaces.namePlaceholder', 'For example, Checkout 2')} type="text" value={draft.name} />
+    </Field>
+    <Field label={t('admin.workplaces.fieldDepartment', 'Department')}>
+      <select className="lr-input" onChange={(event) => onChange({ departmentId: event.target.value })} value={department}>
+        <option value="">{t('admin.workplaces.noDepartment', 'Not set')}</option>
+        {departments.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+      </select>
+    </Field>
+    <Field label={t('admin.workplaces.fieldKind', 'What opens')}>
+      <select className="lr-input" onChange={(event) => onChange({ kind: event.target.value as WorkplaceKind })} value={draft.kind}>
+        {WORKPLACE_KINDS.map((item) => <option key={item} value={item}>{kindLabel(t, item)}</option>)}
+      </select>
+    </Field>
+    <Field label={t('admin.workplaces.fieldTarget', 'Object')}>
+      <select className="lr-input" disabled={targets.length === 0} onChange={(event) => onChange({ targetId: event.target.value })} value={effectiveTarget}>
+        {targets.length === 0 ? <option value="">{emptyTargets}</option> : null}
+        {targets.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+      </select>
+    </Field>
+    </>
+  );
+}
+
+export function WorkplaceDialog({ workplace, onClose, onSaved }: { workplace: Workplace | null; onClose: () => void; onSaved: () => void }) {
+  const { t } = useTranslation();
+  const formId = useId();
+  const { choices, draft, change, pointOpen, setPointOpen, error, setError, busy, lists, submit } = useWorkplaceForm(workplace, onSaved);
+
   const pointTitle = t('admin.workplaces.pointTitle', 'Place on the map (optional)');
   const footer = (
     <>
@@ -70,32 +111,12 @@ export function WorkplaceDialog({ workplace, onClose, onSaved }: { workplace: Wo
       <Button aria-busy={busy || undefined} disabled={busy} form={formId} type="submit">{t('admin.workplaces.save', 'Save')}</Button>
     </>
   );
-  const emptyTargets = choices.state.status === 'loading' ? t('admin.workplaces.loadingChoices', 'Loading the lists...') : t('admin.workplaces.noTargets', 'Nothing to choose yet');
   const loadProblem = 'message' in choices.state ? choices.state.message : null;
 
   return (
     <WindowFrame footer={footer} onClose={onClose} open title={workplace ? t('admin.workplaces.editTitle', 'Edit the code') : t('admin.workplaces.newTitle', 'New workplace code')}>
       <form id={formId} noValidate onSubmit={(event) => void submit(event)}>
-        <Field label={t('admin.workplaces.fieldName', 'Name of the workplace')}>
-          <input className="lr-input" maxLength={120} onChange={(event) => change({ name: event.target.value })} placeholder={t('admin.workplaces.namePlaceholder', 'For example, Checkout 2')} type="text" value={draft.name} />
-        </Field>
-        <Field label={t('admin.workplaces.fieldDepartment', 'Department')}>
-          <select className="lr-input" onChange={(event) => change({ departmentId: event.target.value })} value={department}>
-            <option value="">{t('admin.workplaces.noDepartment', 'Not set')}</option>
-            {departments.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
-          </select>
-        </Field>
-        <Field label={t('admin.workplaces.fieldKind', 'What opens')}>
-          <select className="lr-input" onChange={(event) => change({ kind: event.target.value as WorkplaceKind })} value={draft.kind}>
-            {WORKPLACE_KINDS.map((item) => <option key={item} value={item}>{kindLabel(t, item)}</option>)}
-          </select>
-        </Field>
-        <Field label={t('admin.workplaces.fieldTarget', 'Object')}>
-          <select className="lr-input" disabled={targets.length === 0} onChange={(event) => change({ targetId: event.target.value })} value={effectiveTarget}>
-            {targets.length === 0 ? <option value="">{emptyTargets}</option> : null}
-            {targets.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
-          </select>
-        </Field>
+        <WorkplaceFields choices={choices.state} draft={draft} lists={lists} onChange={change} />
         {pointOpen ? <PointFields draft={draft} onChange={change} onProblem={setError} title={pointTitle} /> : null}
         {loadProblem ? <p className="rp-note rp-note--error" role="alert">{loadProblem}</p> : null}
         {error ? <p className="rp-note rp-note--error" role="alert">{error}</p> : null}

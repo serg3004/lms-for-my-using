@@ -23,10 +23,11 @@ export const RECOMMENDED: Omit<PolicyForm, 'mfa'> = { min: 12, up: true, low: tr
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
+const compositionScore = (p: PolicyForm) => (p.up ? 6 : 0) + (p.low ? 4 : 0) + (p.dig ? 6 : 0) + (p.spec ? 10 : 0) + (p.common ? 8 : 0) + (p.pers ? 6 : 0);
+
 /** How strong the whole policy is, 0..100: length and composition first, then term, history, lock and idle logout. */
 export function policyScore(p: PolicyForm): number {
-  let score = Math.min(30, (p.min - 6) * 3);
-  score += (p.up ? 6 : 0) + (p.low ? 4 : 0) + (p.dig ? 6 : 0) + (p.spec ? 10 : 0) + (p.common ? 8 : 0) + (p.pers ? 6 : 0);
+  let score = Math.min(30, (p.min - 6) * 3) + compositionScore(p);
   score += p.exp > 0 && p.exp <= 90 ? 8 : p.exp > 0 ? 4 : 0;
   score += p.hist >= 3 ? 4 : 0;
   score += p.fails <= 5 ? 6 : p.fails <= 10 ? 3 : 0;

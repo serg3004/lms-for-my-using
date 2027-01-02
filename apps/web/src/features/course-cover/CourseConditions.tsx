@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { listCoursePrerequisites, listCourses, setCoursePrerequisites, updateCourse, type RequiredCourse } from '../../shared/api/courses.js';
@@ -14,6 +14,22 @@ function Condition({ checked, label, onChange }: { checked: boolean; label: stri
       <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
       <span>{label}</span>
     </label>
+  );
+}
+
+function Prerequisites({ options, chosen, onChange }: { options: RequiredCourse[]; chosen: Set<string>; onChange: Dispatch<SetStateAction<Set<string>>> }) {
+  const { t } = useTranslation();
+  return (
+    <fieldset style={{ border: 0, padding: 0, margin: '0 0 12px' }}>
+      <legend style={{ fontSize: 'var(--text-sm)', marginBottom: 6 }}>{t('admin.courseConditions.prerequisites', 'Pass these courses first')}</legend>
+      {options.length === 0 ? <p className="td-meta" style={{ margin: 0 }}>{t('admin.courseConditions.noOthers', 'There are no other courses yet.')}</p>
+        : <div style={{ display: 'grid', gap: 4, maxHeight: 180, overflowY: 'auto' }}>
+          {options.map((course) => <label key={course.id} style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 32 }}>
+            <input type="checkbox" checked={chosen.has(course.id)} onChange={(event) => onChange((current) => { const next = new Set(current); if (event.target.checked) next.add(course.id); else next.delete(course.id); return next; })} />
+            <span style={{ overflowWrap: 'anywhere' }}>{course.title}</span>
+          </label>)}
+        </div>}
+    </fieldset>
   );
 }
 
@@ -57,16 +73,7 @@ export function CourseConditions({ courseId, strictOrder, certValidMonths, selfE
   return <Card style={{ marginBottom: 20 }}>
     <div className="ds-card__title">{t('admin.courseConditions.title', 'Conditions')}</div>
     <form onSubmit={(event) => void onSave(event)}>
-      <fieldset style={{ border: 0, padding: 0, margin: '0 0 12px' }}>
-        <legend style={{ fontSize: 'var(--text-sm)', marginBottom: 6 }}>{t('admin.courseConditions.prerequisites', 'Pass these courses first')}</legend>
-        {options.length === 0 ? <p className="td-meta" style={{ margin: 0 }}>{t('admin.courseConditions.noOthers', 'There are no other courses yet.')}</p>
-          : <div style={{ display: 'grid', gap: 4, maxHeight: 180, overflowY: 'auto' }}>
-            {options.map((course) => <label key={course.id} style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 32 }}>
-              <input type="checkbox" checked={chosen.has(course.id)} onChange={(event) => setChosen((current) => { const next = new Set(current); if (event.target.checked) next.add(course.id); else next.delete(course.id); return next; })} />
-              <span style={{ overflowWrap: 'anywhere' }}>{course.title}</span>
-            </label>)}
-          </div>}
-      </fieldset>
+      <Prerequisites chosen={chosen} onChange={setChosen} options={options} />
       <Condition checked={strict} label={t('admin.courseConditions.strict', 'Lessons open one after another')} onChange={setStrict} />
       <Condition checked={selfEnroll} label={t('admin.courseConditions.selfEnrollment', 'Learners can enroll themselves')} onChange={setSelfEnroll} />
       <label style={{ display: 'grid', gap: 4, margin: '0 0 12px' }}>

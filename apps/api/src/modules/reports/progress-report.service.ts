@@ -5,7 +5,6 @@ import { observeReport } from '../../common/observability/metrics.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { MAX_EXPORT_ROWS } from '../checklists/public.js';
 import type { TeamScopeActor } from '../manager-team-scope/public.js';
-import type { CourseUserRow } from './course-analytics.js';
 import { CourseAnalyticsService } from './course-analytics.service.js';
 import {
   ProgressBucket,

@@ -6,6 +6,41 @@ import { RecoveryCodes, TwoFactorSetup, twoFactorErrorKey } from './TwoFactorSet
 
 type Mode = 'idle' | 'setup' | 'password-disable' | 'password-codes';
 
+function PasswordForm({ mode, password, busy, onPassword, onSubmit, onCancel }: {
+  mode: Mode; password: string; busy: boolean; onPassword: (value: string) => void; onSubmit: (event: FormEvent) => void; onCancel: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <form className="tf-password" onSubmit={onSubmit}>
+      <label className="rp-field">
+        <span>{t('twoFactor.passwordLabel')}</span>
+        <input autoComplete="current-password" onChange={(event) => onPassword(event.target.value)} type="password" value={password} />
+      </label>
+      <div className="rp-actions">
+        <button className="admin-btn admin-btn--primary" disabled={busy || !password} type="submit">{mode === 'password-disable' ? t('twoFactor.disable') : t('twoFactor.newCodes')}</button>
+        <button className="admin-btn admin-btn--secondary" onClick={onCancel} type="button">{t('twoFactor.cancel')}</button>
+      </div>
+    </form>
+  );
+}
+
+/** What can be done with the second step now. */
+function IdleActions({ status, onMode }: { status: TwoFactorStatus; onMode: (mode: Mode) => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className="rp-actions">
+      {status.enabled ? (
+        <>
+          <button className="admin-btn admin-btn--secondary" onClick={() => onMode('password-codes')} type="button">{t('twoFactor.newCodes')}</button>
+          {status.required ? null : <button className="admin-btn admin-btn--secondary" onClick={() => onMode('password-disable')} type="button">{t('twoFactor.disable')}</button>}
+        </>
+      ) : (
+        <button className="admin-btn admin-btn--primary" onClick={() => onMode('setup')} type="button">{t('twoFactor.enable')}</button>
+      )}
+    </div>
+  );
+}
+
 /** The profile: turn the second sign-in step on or off, and get new recovery codes. Turning it off needs the password. */
 export function TwoFactorCard({ className = 'learner-profile__card' }: { className?: string }) {
   const { t } = useTranslation();
@@ -57,29 +92,9 @@ export function TwoFactorCard({ className = 'learner-profile__card' }: { classNa
             />
           ) : null}
           {mode === 'password-disable' || mode === 'password-codes' ? (
-            <form className="tf-password" onSubmit={(event) => void submitPassword(event)}>
-              <label className="rp-field">
-                <span>{t('twoFactor.passwordLabel')}</span>
-                <input autoComplete="current-password" onChange={(event) => setPassword(event.target.value)} type="password" value={password} />
-              </label>
-              <div className="rp-actions">
-                <button className="admin-btn admin-btn--primary" disabled={busy || !password} type="submit">{mode === 'password-disable' ? t('twoFactor.disable') : t('twoFactor.newCodes')}</button>
-                <button className="admin-btn admin-btn--secondary" onClick={() => { setMode('idle'); setPassword(''); setError(null); }} type="button">{t('twoFactor.cancel')}</button>
-              </div>
-            </form>
+            <PasswordForm busy={busy} mode={mode} onCancel={() => { setMode('idle'); setPassword(''); setError(null); }} onPassword={setPassword} onSubmit={(event) => void submitPassword(event)} password={password} />
           ) : null}
-          {mode === 'idle' ? (
-            <div className="rp-actions">
-              {status.enabled ? (
-                <>
-                  <button className="admin-btn admin-btn--secondary" onClick={() => setMode('password-codes')} type="button">{t('twoFactor.newCodes')}</button>
-                  {status.required ? null : <button className="admin-btn admin-btn--secondary" onClick={() => setMode('password-disable')} type="button">{t('twoFactor.disable')}</button>}
-                </>
-              ) : (
-                <button className="admin-btn admin-btn--primary" onClick={() => setMode('setup')} type="button">{t('twoFactor.enable')}</button>
-              )}
-            </div>
-          ) : null}
+          {mode === 'idle' ? <IdleActions onMode={setMode} status={status} /> : null}
         </>
       ) : null}
     </section>
