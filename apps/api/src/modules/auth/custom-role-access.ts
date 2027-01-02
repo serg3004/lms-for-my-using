@@ -51,6 +51,65 @@ function scopesOf(permissions: EffectivePermissions, actions: readonly Permissio
   return result;
 }
 
+type Widening = { roles: UserRole[]; orgWide: boolean; ownOnly: boolean };
+type Scopes = ReadonlySet<PermissionScope>;
+
+function add(state: Widening, role: UserRole) {
+  if (!state.roles.includes(role)) state.roles.push(role);
+}
+
+/** A grant of the whole organization: the narrowing roles leave the request. */
+function widenToOrganization(state: Widening, ...narrowing: UserRole[]) {
+  state.roles = state.roles.filter((role) => !narrowing.includes(role));
+  state.orgWide = true;
+}
+
+const teamWide = (scopes: Scopes) => scopes.has('team') || scopes.has('department');
+
+/** Checklists: the instructor and the mentor see the whole organization, the manager the team. */
+function applyChecklists(state: Widening, scopes: Scopes, actions: readonly PermissionActionKey[], userRoles: readonly UserRole[]) {
+  if (scopes.size === 0) return;
+  const held = (action: PermissionActionKey) => userRoles.filter((role) => builtInRolesFor(action).includes(role));
+  const grantedTo = (role: UserRole) => actions.some((action) => builtInRolesFor(action).includes(role));
+  const have = Math.max(0, ...actions.filter((action) => domainOf(action) === 'checklist').flatMap((action) => held(action).map(rank)));
+  if (scopes.has('organization')) {
+    const wide = (['instructor', 'mentor'] as const).find(grantedTo);
+    if (wide && have < rank(wide)) add(state, wide);
+  }
+  if (teamWide(scopes) && have < rank('manager') && grantedTo('manager')) add(state, 'manager');
+}
+
+/** Courses, lessons, materials, longreads and tests: an instructor sees own courses, everybody else the organization. */
+function applyCourses(state: Widening, scopes: Scopes, viaBuiltIn: boolean) {
+  if (scopes.has('organization')) widenToOrganization(state, 'instructor');
+  else if (scopes.has('own') && !viaBuiltIn) add(state, 'instructor');
+}
+
+/** Attempts and their results: a manager sees the team, the rest of the roles are not narrowed, "own" is own attempts. */
+function applyAttempts(state: Widening, scopes: Scopes, viaBuiltIn: boolean) {
+  if (scopes.has('organization')) widenToOrganization(state, 'instructor', 'manager');
+  else if (teamWide(scopes)) add(state, 'manager');
+  else if (scopes.has('own') && !viaBuiltIn) state.ownOnly = true;
+}
+
+/** Reports: team and department are the manager's view, the organization is the administrator's view. */
+function applyReports(state: Widening, scopes: Scopes) {
+  if (scopes.has('organization')) widenToOrganization(state, 'manager');
+  else if (teamWide(scopes)) add(state, 'manager');
+}
+
+/**
+ * Users: a built-in manager or administrator keeps the built-in behaviour; a user who reaches the route only through a
+ * custom role is a delegated registrar, limited to the granted department or the organization by the users service.
+ */
+function applyUsers(state: Widening, scopes: Scopes, viaBuiltIn: boolean): 'department' | 'organization' | undefined {
+  if (scopes.size === 0 || viaBuiltIn) return undefined;
+  if (scopes.has('organization')) return 'organization';
+  if (scopes.has('department')) return 'department';
+  if (scopes.has('team')) add(state, 'manager');
+  return undefined;
+}
+
 /**
  * Decides one request. Services size a request by the user's roles (whole organization for an instructor of checklists,
  * the team for a manager, own courses for an instructor of courses, own rows for everyone else), so a custom grant is carried
@@ -67,64 +126,15 @@ export function resolveCustomAccess(input: {
 }): CustomAccess {
   const { permissions, actions, userRoles, viaBuiltIn } = input;
   const opens = actions.some((action) => (permissions.get(action)?.scopes.size ?? 0) > 0);
-  let roles = [...userRoles];
-  let orgWide = false;
-  let ownOnly = false;
-  if (!opens) return { opens, roles, orgWide, ownOnly };
+  const state: Widening = { roles: [...userRoles], orgWide: false, ownOnly: false };
+  if (!opens) return { opens, ...state };
 
-  const held = (action: PermissionActionKey) => userRoles.filter((role) => builtInRolesFor(action).includes(role));
-  const add = (role: UserRole) => { if (!roles.includes(role)) roles.push(role); };
+  const scopes = (domain: Domain) => scopesOf(permissions, actions, domain);
+  applyChecklists(state, scopes('checklist'), actions, userRoles);
+  applyCourses(state, scopes('course'), viaBuiltIn);
+  applyAttempts(state, scopes('attempt'), viaBuiltIn);
+  applyReports(state, scopes('report'));
+  const userScope = applyUsers(state, scopes('user'), viaBuiltIn);
 
-  // Checklists: the instructor and the mentor see the whole organization, the manager the team.
-  const checklistScopes = scopesOf(permissions, actions, 'checklist');
-  if (checklistScopes.size > 0) {
-    const have = Math.max(0, ...actions.filter((action) => domainOf(action) === 'checklist').flatMap((action) => held(action).map(rank)));
-    if (checklistScopes.has('organization')) {
-      const wide = (['instructor', 'mentor'] as const).find((role) => actions.some((action) => builtInRolesFor(action).includes(role)));
-      if (wide && have < rank(wide)) add(wide);
-    }
-    if ((checklistScopes.has('team') || checklistScopes.has('department')) && have < rank('manager')
-      && actions.some((action) => builtInRolesFor(action).includes('manager'))) add('manager');
-  }
-
-  // Courses, lessons, materials, longreads and tests: an instructor sees own courses, everybody else the organization.
-  const courseScopes = scopesOf(permissions, actions, 'course');
-  if (courseScopes.has('organization')) {
-    roles = roles.filter((role) => role !== 'instructor');
-    orgWide = true;
-  } else if (courseScopes.has('own') && !viaBuiltIn) {
-    add('instructor');
-  }
-
-  // Attempts and their results: a manager sees the team, the rest of the roles are not narrowed, "own" is own attempts.
-  const attemptScopes = scopesOf(permissions, actions, 'attempt');
-  if (attemptScopes.has('organization')) {
-    roles = roles.filter((role) => role !== 'instructor' && role !== 'manager');
-    orgWide = true;
-  } else if (attemptScopes.has('team') || attemptScopes.has('department')) {
-    add('manager');
-  } else if (attemptScopes.has('own') && !viaBuiltIn) {
-    ownOnly = true;
-  }
-
-  // Reports: team and department are the manager's view, the organization is the administrator's view.
-  const reportScopes = scopesOf(permissions, actions, 'report');
-  if (reportScopes.has('organization')) {
-    roles = roles.filter((role) => role !== 'manager');
-    orgWide = true;
-  } else if (reportScopes.has('team') || reportScopes.has('department')) {
-    add('manager');
-  }
-
-  // Users: a built-in manager or administrator keeps the built-in behaviour; a user who reaches the route only through a
-  // custom role is a delegated registrar, limited to the granted department or the organization by the users service.
-  const userScopes = scopesOf(permissions, actions, 'user');
-  let userScope: 'department' | 'organization' | undefined;
-  if (userScopes.size > 0 && !viaBuiltIn) {
-    if (userScopes.has('organization')) userScope = 'organization';
-    else if (userScopes.has('department')) userScope = 'department';
-    else if (userScopes.has('team')) add('manager');
-  }
-
-  return { opens, roles, orgWide, ownOnly, ...(userScope ? { userScope } : {}) };
+  return { opens, ...state, ...(userScope ? { userScope } : {}) };
 }

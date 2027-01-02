@@ -16,7 +16,7 @@ function setup() {
   const count = jest.fn(async () => 0);
   const departments = jest.fn(async () => [{ id: sales, parentId: null }, { id: callCentre, parentId: sales }, { id: other, parentId: null }]);
   const prisma = { user: { findMany, count }, department: { findMany: departments } } as unknown as PrismaService;
-  return { service: new UsersService(prisma, undefined, undefined, undefined, noUserFields), findMany, count };
+  return { service: new UsersService(prisma, undefined, undefined, noUserFields), findMany, count };
 }
 
 describe('UsersService.listUsers filters of the people list (stage 28.4)', () => {

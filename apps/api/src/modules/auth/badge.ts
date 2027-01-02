@@ -18,6 +18,15 @@ type Action = 'user.badge_issued' | 'user.badge_revoked' | 'user.badge_lost' | '
 
 export type BadgeLoginResult = { status: 'pinRequired' } | { status: 'ok'; userId: string };
 
+/** What a scan reports to its caller: the journal of a failure and the limit of the organization. */
+type ScanContext = {
+  record: (user: { id: string; organizationId: string }, outcome: 'failed' | 'locked') => Promise<void>;
+  allow: (organizationId: string) => Promise<void>;
+};
+type ScannedBadge = { id: string; pinHash: string | null; pinLockedUntil: Date | null; user: Person };
+type Whose = { userId: string; organizationId: string; actorId: string };
+type Journal = { organizationId: string; actorId: string | null; userId: string; action: Action; summary: string };
+
 /**
  * PR 506: the QR badge of an employee. The token printed on the badge and the PIN are stored only as hashes; an administrator
  * sees the token once, when the badge is issued. A scan opens a kiosk session (see `kiosk-routes.ts`), never a full one.
@@ -55,7 +64,7 @@ export class Badges {
         await tx.userBadge.updateMany({ where: { userId, organizationId, state: 'active' }, data: { state: 'revoked', revokedAt: now, revokedById: actorId } });
         await tx.userBadge.create({ data: { userId, organizationId, tokenHash: hash(token), pinHash, issuedById: actorId } });
         await tx.session.updateMany({ where: { userId, organizationId, viaBadge: true, revokedAt: null }, data: { revokedAt: now } });
-        await this.record(tx, organizationId, actorId, userId, 'user.badge_issued', 'A badge was issued');
+        await this.record(tx, { organizationId, actorId, userId, action: 'user.badge_issued', summary: 'A badge was issued' });
       });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') throw new ConflictException('A badge is being issued for this person');
@@ -71,12 +80,12 @@ export class Badges {
   /** The administrator cancels the badge of a person (lost or no longer needed). */
   async revoke(userId: string, organizationId: string, actorId: string, scope?: Prisma.UserWhereInput) {
     await this.assertInScope(userId, organizationId, scope);
-    return this.close(userId, organizationId, actorId, 'revoked', 'user.badge_revoked', 'The badge was revoked');
+    return this.close({ userId, organizationId, actorId }, { state: 'revoked', action: 'user.badge_revoked', summary: 'The badge was revoked' });
   }
 
   /** The employee reports a lost badge: it stops working at once and the administrators are told. */
   async markLost(userId: string, organizationId: string) {
-    const closed = await this.close(userId, organizationId, userId, 'lost', 'user.badge_lost', 'The employee reported the badge as lost');
+    const closed = await this.close({ userId, organizationId, actorId: userId }, { state: 'lost', action: 'user.badge_lost', summary: 'The employee reported the badge as lost' });
     if (!closed.closed) throw new NotFoundException('No active badge');
     const [user, admins] = await Promise.all([
       this.prisma.user.findFirst({ where: { id: userId, organizationId }, select: { firstName: true, lastName: true } }),
@@ -101,7 +110,7 @@ export class Badges {
       data: { pinHash: await hashPassword(pin), pinFailures: 0, pinLockedUntil: null },
     });
     if (result.count === 0) throw new NotFoundException('No active badge');
-    await this.record(this.prisma, organizationId, actorId, userId, 'user.badge_pin_reset', 'The badge PIN was reset');
+    await this.record(this.prisma, { organizationId, actorId, userId, action: 'user.badge_pin_reset', summary: 'The badge PIN was reset' });
     return { pin };
   }
 
@@ -113,7 +122,7 @@ export class Badges {
       data: { pinHash: await hashPassword(pin), pinFailures: 0, pinLockedUntil: null },
     });
     if (result.count === 0) throw new NotFoundException('No active badge');
-    await this.record(this.prisma, organizationId, userId, userId, 'user.badge_pin_changed', 'The employee changed the badge PIN');
+    await this.record(this.prisma, { organizationId, actorId: userId, userId, action: 'user.badge_pin_changed', summary: 'The employee changed the badge PIN' });
     return { changed: true };
   }
 
@@ -139,16 +148,8 @@ export class Badges {
    * One scan. A token nobody knows answers like a real one that wants a PIN, and every refusal after that is the same, so the
    * answer does not tell which part was wrong. Failed PINs are counted per badge and lock it for the organization's lock time.
    */
-  async login(token: string, pin: string | undefined, context: {
-    record: (user: { id: string; organizationId: string }, outcome: 'failed' | 'locked') => Promise<void>;
-    allow: (organizationId: string) => Promise<void>;
-  }): Promise<BadgeLoginResult> {
-    const badge = tokenShape.test(token)
-      ? await this.prisma.userBadge.findFirst({
-          where: { tokenHash: hash(token), state: 'active' },
-          include: { user: { select: { id: true, organizationId: true, status: true, mustChangePassword: true, deletedAt: true } } },
-        })
-      : null;
+  async login(token: string, pin: string | undefined, context: ScanContext): Promise<BadgeLoginResult> {
+    const badge = await this.findScanned(token);
     if (!badge) {
       if (pin === undefined) return { status: 'pinRequired' };
       throw invalid();
@@ -158,8 +159,21 @@ export class Badges {
     const policy = await loadBadgePolicy(this.prisma, person.organizationId);
     if (policy.pinRequired && pin === undefined) return { status: 'pinRequired' };
     if (person.deletedAt || !(await this.mayUse(person))) throw invalid();
-    if (!policy.pinRequired) return this.succeed(badge.id, person.id);
+    if (policy.pinRequired) await this.assertPin(badge, pin, context);
+    return this.succeed(badge.id, person.id);
+  }
 
+  private async findScanned(token: string) {
+    if (!tokenShape.test(token)) return null;
+    return this.prisma.userBadge.findFirst({
+      where: { tokenHash: hash(token), state: 'active' },
+      include: { user: { select: { id: true, organizationId: true, status: true, mustChangePassword: true, deletedAt: true } } },
+    });
+  }
+
+  /** Returns when the PIN opens the badge; otherwise journals the refusal and throws the one answer every refusal gets. */
+  private async assertPin(badge: ScannedBadge, pin: string | undefined, context: ScanContext) {
+    const person = badge.user;
     const now = new Date();
     if (badge.pinLockedUntil && badge.pinLockedUntil > now) {
       await context.record(person, 'locked');
@@ -168,21 +182,23 @@ export class Badges {
     // The PIN is always compared when the badge has one, so the time does not tell whether its shape was right.
     const candidate = pin !== undefined && pinShape.test(pin) ? pin : '';
     const matches = badge.pinHash ? await verifyPassword(candidate, badge.pinHash) : false;
-    if (!matches) {
-      const protection = await loadLoginProtection(this.prisma, person.organizationId);
-      const updated = await this.prisma.userBadge.update({ where: { id: badge.id }, data: { pinFailures: { increment: 1 } }, select: { pinFailures: true } });
-      if (updated.pinFailures >= protection.maxFailures) {
-        await this.prisma.userBadge.update({
-          where: { id: badge.id }, data: { pinFailures: 0, pinLockedUntil: new Date(now.getTime() + protection.lockMinutes * 60_000) },
-        });
-        await this.record(this.prisma, person.organizationId, null, person.id, 'user.badge_locked', 'The badge was locked after wrong PINs');
-        await context.record(person, 'locked');
-      } else {
-        await context.record(person, 'failed');
-      }
-      throw invalid();
+    if (matches) return;
+    await context.record(person, (await this.countFailure(badge.id, person, now)) ? 'locked' : 'failed');
+    throw invalid();
+  }
+
+  /** One more wrong PIN; true when it was the one that locked the badge. */
+  private async countFailure(badgeId: string, person: Person, now: Date) {
+    const protection = await loadLoginProtection(this.prisma, person.organizationId);
+    const updated = await this.prisma.userBadge.update({ where: { id: badgeId }, data: { pinFailures: { increment: 1 } }, select: { pinFailures: true } });
+    const locks = updated.pinFailures >= protection.maxFailures;
+    if (locks) {
+      await this.prisma.userBadge.update({
+        where: { id: badgeId }, data: { pinFailures: 0, pinLockedUntil: new Date(now.getTime() + protection.lockMinutes * 60_000) },
+      });
+      await this.record(this.prisma, { organizationId: person.organizationId, actorId: null, userId: person.id, action: 'user.badge_locked', summary: 'The badge was locked after wrong PINs' });
     }
-    return this.succeed(badge.id, person.id);
+    return locks;
   }
 
   private async succeed(badgeId: string, userId: string): Promise<BadgeLoginResult> {
@@ -190,14 +206,14 @@ export class Badges {
     return { status: 'ok', userId };
   }
 
-  private async close(userId: string, organizationId: string, actorId: string, state: 'revoked' | 'lost', action: Action, summary: string) {
+  private async close({ userId, organizationId, actorId }: Whose, outcome: { state: 'revoked' | 'lost'; action: Action; summary: string }) {
     const now = new Date();
     const closed = await this.prisma.$transaction(async (tx) => {
-      const result = await tx.userBadge.updateMany({ where: { userId, organizationId, state: 'active' }, data: { state, revokedAt: now, revokedById: actorId } });
+      const result = await tx.userBadge.updateMany({ where: { userId, organizationId, state: 'active' }, data: { state: outcome.state, revokedAt: now, revokedById: actorId } });
       if (result.count === 0) return false;
       // A kiosk session of the lost badge ends with it.
       await tx.session.updateMany({ where: { userId, organizationId, viaBadge: true, revokedAt: null }, data: { revokedAt: now } });
-      await this.record(tx, organizationId, actorId, userId, action, summary);
+      await this.record(tx, { organizationId, actorId, userId, action: outcome.action, summary: outcome.summary });
       return true;
     });
     return { closed };
@@ -208,7 +224,7 @@ export class Badges {
     if (!user) throw new NotFoundException('User not found');
   }
 
-  private async record(client: Pick<PrismaService, 'auditLog'>, organizationId: string, actorId: string | null, userId: string, action: Action, summary: string) {
+  private async record(client: Pick<PrismaService, 'auditLog'>, { organizationId, actorId, userId, action, summary }: Journal) {
     // The token, the PIN and their hashes are never written to the audit log.
     await client.auditLog.create({ data: { organizationId, actorId, action, targetType: 'user', targetId: userId, summary } });
   }

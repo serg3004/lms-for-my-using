@@ -12,7 +12,7 @@ describe('UsersService.listUsers search (PR 267: server-side user search for pic
     const findMany = jest.fn(async () => []);
     const count = jest.fn(async () => 0);
     const prisma = { user: { findMany, count } } as unknown as PrismaService;
-    const service = new UsersService(prisma, undefined, undefined, undefined, noUserFields);
+    const service = new UsersService(prisma, undefined, undefined, noUserFields);
 
     await service.listUsers(unrestrictedActor(organizationId), 1, 20);
 
@@ -27,7 +27,7 @@ describe('UsersService.listUsers search (PR 267: server-side user search for pic
     const findMany = jest.fn(async () => []);
     const count = jest.fn(async () => 0);
     const prisma = { user: { findMany, count } } as unknown as PrismaService;
-    const service = new UsersService(prisma, undefined, undefined, undefined, noUserFields);
+    const service = new UsersService(prisma, undefined, undefined, noUserFields);
 
     await service.listUsers(unrestrictedActor(organizationId), 1, 20, 'ada');
 
@@ -50,7 +50,7 @@ describe('UsersService.listUsers search (PR 267: server-side user search for pic
     const findMany = jest.fn(async () => []);
     const count = jest.fn(async () => 0);
     const prisma = { user: { findMany, count } } as unknown as PrismaService;
-    const service = new UsersService(prisma, undefined, undefined, undefined, noUserFields);
+    const service = new UsersService(prisma, undefined, undefined, noUserFields);
 
     await service.listUsers(unrestrictedActor(organizationId), 1, 20, 'lovelace');
 
