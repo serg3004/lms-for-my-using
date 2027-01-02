@@ -6,27 +6,12 @@ import {
   deleteOrgSnapshot,
   getOrgSnapshot,
   listOrgSnapshots,
-  type OrgSnapshotChange,
 } from '../../shared/api/org-structure-admin.js';
 import { formatDate } from '../../shared/formatDate.js';
 import { LineIcon } from '../../shared/lineIcons.js';
 import { Button } from '../../shared/ui.js';
 import { useAsyncData } from '../../shared/useAsyncData.js';
-
-type SnapshotTree = { id: string; name: string; parentId: string | null }[];
-
-function TreeLines({ tree, parentId = null, depth = 0 }: { tree: SnapshotTree; parentId?: string | null; depth?: number }) {
-  return (
-    <>
-      {tree.filter((item) => (item.parentId ?? null) === parentId).map((item) => (
-        <div key={item.id}>
-          <div style={{ paddingInlineStart: `${depth * 18}px` }}>{item.name}</div>
-          <TreeLines tree={tree} parentId={item.id} depth={depth + 1} />
-        </div>
-      ))}
-    </>
-  );
-}
+import { SnapshotView } from './SnapshotView.js';
 
 /** Stage 27.8: save the department tree under a name and compare it with the live structure later. */
 export function OrgSnapshotsCard() {
@@ -36,16 +21,14 @@ export function OrgSnapshotsCard() {
   const [name, setName] = useState('');
   const [message, setMessage] = useState<string | null>(null);
 
-  const list = useAsyncData(() => listOrgSnapshots(), [], {
+  const messages = {
     unauthenticated: t('admin.orgSnapshots.sessionExpired', 'Your session expired. Sign in again.'),
     error: t('admin.orgSnapshots.loadError', 'Unable to load saved structures.'),
-  });
+  };
+  const list = useAsyncData(() => listOrgSnapshots(), [], messages);
   const items = list.state.status === 'loaded' ? list.state.data : [];
   const chosen = selected || items[0]?.id || '';
-  const detail = useAsyncData(() => (chosen ? getOrgSnapshot(chosen) : Promise.resolve(null)), [chosen], {
-    unauthenticated: t('admin.orgSnapshots.sessionExpired', 'Your session expired. Sign in again.'),
-    error: t('admin.orgSnapshots.loadError', 'Unable to load saved structures.'),
-  });
+  const detail = useAsyncData(() => (chosen ? getOrgSnapshot(chosen) : Promise.resolve(null)), [chosen], messages);
   const snapshot = detail.state.status === 'loaded' ? detail.state.data : null;
 
   async function save() {
@@ -67,12 +50,6 @@ export function OrgSnapshotsCard() {
     await list.reload();
   }
 
-  const changeText = (change: OrgSnapshotChange) => {
-    if (change.kind === 'renamed') return `${change.from} → ${change.to}`;
-    if (change.kind === 'moved') return t('admin.orgSnapshots.movedText', '{{name}}: {{from}} → {{to}}', { name: change.name, from: change.from ?? t('admin.orgSnapshots.topLevel', 'top level'), to: change.to ?? t('admin.orgSnapshots.topLevel', 'top level') });
-    return change.name;
-  };
-
   return (
     <section className="hd-card">
       <header className="og-head">
@@ -92,26 +69,7 @@ export function OrgSnapshotsCard() {
             </select>
           </label>
         )}
-        {snapshot ? (
-          <>
-            <h3 className="og-sec">{t('admin.orgSnapshots.changes', 'What has changed since')}</h3>
-            {snapshot.changes.length === 0 ? (
-              <p className="og-muted">{t('admin.orgSnapshots.unchanged', 'The structure has not changed.')}</p>
-            ) : (
-              <ul className="og-people">
-                {snapshot.changes.map((change, index) => (
-                  <li key={`${change.departmentId}-${change.kind}-${index}`} data-kind={change.kind}>
-                    <span aria-hidden="true" className={`og-mark${change.kind === 'removed' ? ' og-mark--bad' : change.kind === 'added' ? '' : ' og-mark--warn'}`}><LineIcon name={change.kind === 'removed' ? 'x' : change.kind === 'added' ? 'plus' : 'pen'} size={15} /></span>
-                    <div><b>{t(`admin.orgSnapshots.kind.${change.kind}`, change.kind)}</b><small>{changeText(change)}</small></div>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <h3 className="og-sec">{t('admin.orgSnapshots.looked', 'How it looked')}</h3>
-            <div className="og-scroll"><TreeLines tree={snapshot.tree} /></div>
-            <div><Button size="sm" type="button" variant="secondary" onClick={() => void remove(snapshot.id)}>{t('admin.orgSnapshots.delete', 'Delete snapshot')}</Button></div>
-          </>
-        ) : null}
+        {snapshot ? <SnapshotView onRemove={(id) => void remove(id)} snapshot={snapshot} /> : null}
       </div>
     </section>
   );

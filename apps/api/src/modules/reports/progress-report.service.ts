@@ -5,7 +5,6 @@ import { observeReport } from '../../common/observability/metrics.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { MAX_EXPORT_ROWS } from '../checklists/public.js';
 import type { TeamScopeActor } from '../manager-team-scope/public.js';
-import type { CourseUserRow } from './course-analytics.js';
 import { CourseAnalyticsService } from './course-analytics.service.js';
 import {
   ProgressBucket,
@@ -15,8 +14,12 @@ import {
   type ProgressDimension,
   type ProgressRow,
 } from './progress-analytics.js';
+import { groupProgressRows, inListOrder, type UserMeta } from './progress-groups.js';
+import { personName } from './person-name.js';
 import { label, type LabelKey, type ReportLang } from './report-labels.js';
 import type { ProgressQuery } from './reports.schemas.js';
+
+export { personName };
 
 type Actor = TeamScopeActor & { locale?: string | null };
 type Cell = string | number;
@@ -24,11 +27,6 @@ type Cell = string | number;
 export type ProgressColumn = { key: string; label: string; defaultOn: boolean };
 
 const DAY_MS = 86_400_000;
-
-export function personName(user: { firstName: string; lastName: string; email: string } | undefined): string {
-  if (!user) return '—';
-  return [user.lastName, user.firstName].filter(Boolean).join(' ') || user.email;
-}
 
 const COUNTS = ['passed', 'inProgress', 'notStarted', 'overdue'] as const;
 
@@ -44,13 +42,6 @@ export function progressColumns(dimension: ProgressDimension, lang: ReportLang):
       : [own('people', dimension === 'groups' ? 'learners' : 'employees')];
   const score = dimension === 'users' || dimension === 'courses' ? [own('avgScore')] : [];
   return [name, ...first, own('percent'), own('assigned'), ...COUNTS.map((key) => own(key)), own('failed', 'failed', false), ...score];
-}
-
-/** People go as in the list of users, newest accounts first, and the one who looks at the report comes last; the rest by name. */
-function inListOrder<Row extends { id: string }>(dimension: string, rows: Row[], viewerId: string, users: ReadonlyMap<string, { createdAt?: Date }>): Row[] {
-  if (dimension !== 'users') return rows;
-  const joined = (id: string) => (id === viewerId ? 0 : users.get(id)?.createdAt?.getTime() ?? 0);
-  return [...rows].sort((a, b) => joined(b.id) - joined(a.id));
 }
 
 /**
@@ -154,33 +145,7 @@ export class ProgressReportService {
     });
     const titles = new Map(data.courses.map((course) => [course.id, course.title]));
     const status = new Map(data.courses.map((course) => [course.id, label(`lesson_${course.status}` as LabelKey, lang)]));
-    const buckets = new Map<string, { row: Omit<ProgressRow, keyof ReturnType<ProgressBucket['counts']>>; bucket: ProgressBucket; people: Set<string> }>();
-    const put = (id: string, name: string, extra: { department?: string; position?: string; group?: string; courseStatus?: string }, row: CourseUserRow) => {
-      const entry = buckets.get(id) ?? { row: { id, name, ...extra }, bucket: new ProgressBucket(), people: new Set<string>() };
-      entry.bucket.addRow(row);
-      entry.people.add(row.userId);
-      buckets.set(id, entry);
-    };
-    for (const row of rows) {
-      if (query.dimension === 'users') {
-        const groups = meta.groups.get(row.userId) ?? [];
-        put(row.userId, personName(data.users.get(row.userId)), {
-          department: meta.department.get(row.userId)?.name ?? '—',
-          position: meta.position.get(row.userId) ?? '—',
-          group: groups.map((group) => group.name).join(', ') || '—',
-        }, row);
-      } else if (query.dimension === 'courses') {
-        put(row.courseId, titles.get(row.courseId) ?? '', { courseStatus: status.get(row.courseId) }, row);
-      } else if (query.dimension === 'departments') {
-        const department = meta.department.get(row.userId);
-        put(department?.id ?? 'none', department?.name ?? '—', {}, row);
-      } else {
-        const groups = meta.groups.get(row.userId) ?? [];
-        if (groups.length === 0) put('none', '—', {}, row);
-        for (const group of groups) put(group.id, group.name, {}, row);
-      }
-    }
-    const listed = sortProgressRows([...buckets.values()].map(({ row, bucket, people }) => ({ ...row, people: people.size, ...bucket.counts() })), 'name', 'asc');
+    const listed = groupProgressRows(query.dimension, rows, { meta, users: data.users, titles, status });
     return { ...base, rows: inListOrder(query.dimension, listed, actor.id, data.users) };
   }
 
@@ -206,7 +171,7 @@ export class ProgressReportService {
     return testSlice(attempts, new Map(data.courses.map((course) => [course.id, course.title])), query.state);
   }
 
-  async userMeta(organizationId: string, userIds: string[], want: { department: boolean; groups: boolean; position: boolean }) {
+  async userMeta(organizationId: string, userIds: string[], want: { department: boolean; groups: boolean; position: boolean }): Promise<UserMeta> {
     const department = new Map<string, { id: string; name: string }>();
     const groups = new Map<string, Array<{ id: string; name: string }>>();
     const position = new Map<string, string>();

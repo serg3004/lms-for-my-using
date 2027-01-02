@@ -1,15 +1,25 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
-import { learningHistorySchema } from '@lms/shared/longread-progress';
 import { z } from 'zod';
 
 import { PrismaService } from '../../database/prisma.service.js';
 import { CourseAccessPolicy, type CourseScopedUser } from '../course-access/public.js';
 import { ManagerTeamScope, isManagerTeamScoped, type TeamScopeActor } from '../manager-team-scope/public.js';
 import { LongreadsService } from './longreads.service.js';
-import type { SnapshotChapter } from './longread-publish-check.js';
+import {
+  chapterStops,
+  dayKey,
+  departmentStats,
+  keyNumbers,
+  readingRows,
+  topLongreads,
+  viewsPerDay,
+  type OverviewDocument,
+  type ReadingRecord,
+} from './longread-overview-numbers.js';
 
 type Actor = CourseScopedUser & TeamScopeActor;
+type ReadingScope = { organizationId: string; ids: string[]; lessonOwner: Map<string, string>; period: { gte: Date; lte: Date } };
 
 const DAY = 86_400_000;
 const LIMIT = 5000;
@@ -36,16 +46,6 @@ const defaultCards = () => [
   { id: 'top', size: 'm', hidden: false }, { id: 'departments', size: 'm', hidden: false },
 ] as const;
 const MAX_DASHBOARDS = 10;
-
-const median = (values: number[]) => {
-  if (!values.length) return null;
-  const sorted = [...values].sort((a, b) => a - b), middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[middle]! : Math.round((sorted[middle - 1]! + sorted[middle]!) / 2);
-};
-const share = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0);
-const dayKey = (date: Date) => date.toISOString().slice(0, 10);
-
-type Row = { longreadId: string; userId: string; completed: boolean; percent: number; startedAt: Date; completedAt: Date | null; updatedAt: Date; chapters: Record<string, unknown> };
 
 /**
  * Stage 27.16: the analytics page of the longread library (tab «Аналитика»): numbers for all longreads of the person or for one,
@@ -92,39 +92,49 @@ export class LongreadOverviewService {
     const ids = chosen.map((item) => item.id);
     const teamUsers: Prisma.UserWhereInput = isManagerTeamScoped(actor) ? this.teamScope.user(actor) : {};
     const userWhere: Prisma.UserWhereInput = { deletedAt: null, ...teamUsers, ...(query.userId ? { id: query.userId } : {}) };
+    const period = { gte: from, lte: to };
 
+    const { lessonOwner, documents } = await this.places(organizationId, ids);
+    const rows = await this.readingRows({ organizationId, ids, lessonOwner, period, userWhere });
+    const readerIds = [...new Set(rows.map((row) => row.userId))];
+    const marks = await this.answersAndNotes({ organizationId, ids, lessonOwner, period, readerIds });
+    const kpi = keyNumbers(rows, marks.answered, marks.notes);
+    const stops = chapterStops(rows, documents);
+    const perDay = viewsPerDay(rows, from, to);
+    const top = topLongreads(chosen, rows);
+    const departments = departmentStats(rows, await this.departmentNames(organizationId, readerIds));
+    const employees = await this.employees(organizationId, ids.length ? all : [], teamUsers);
+
+    return { period: { from: dayKey(from), to: dayKey(to) }, longreads: all, employees, kpi, stops, perDay, top, departments };
+  }
+
+  /** The lessons the chosen longreads are placed in, and their published chapters. */
+  private async places(organizationId: string, ids: string[]) {
     const [placements, documents] = await Promise.all([
       ids.length ? this.prisma.longreadPlacement.findMany({ where: { longreadId: { in: ids }, organizationId, deletedAt: null, lesson: { deletedAt: null } }, select: { longreadId: true, lessonId: true } }) : [],
       ids.length ? this.prisma.longreadDocument.findMany({ where: { longreadId: { in: ids }, organizationId }, select: { longreadId: true, publishedRevision: { select: { snapshot: true } } } }) : [],
     ]);
-    const lessonOwner = new Map(placements.map((place) => [place.lessonId, place.longreadId]));
-    const period = { gte: from, lte: to };
+    return { lessonOwner: new Map(placements.map((place) => [place.lessonId, place.longreadId])), documents: documents as OverviewDocument[] };
+  }
+
+  /** Readings of the longreads themselves and of the lessons they stand in. */
+  private async readingRows({ organizationId, ids, lessonOwner, period, userWhere }: ReadingScope & { userWhere: Prisma.UserWhereInput }) {
+    const select = { userId: true, status: true, score: true, createdAt: true, updatedAt: true, completedAt: true, longreadReadingState: true } as const;
     const [readings, progress] = await Promise.all([
       ids.length ? this.prisma.longreadReading.findMany({
         where: { longreadId: { in: ids }, organizationId, updatedAt: period, user: userWhere }, orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }], take: LIMIT,
-        select: { longreadId: true, userId: true, status: true, score: true, createdAt: true, updatedAt: true, completedAt: true, longreadReadingState: true },
+        select: { longreadId: true, ...select },
       }) : [],
       lessonOwner.size ? this.prisma.progress.findMany({
         where: { organizationId, deletedAt: null, lessonId: { in: [...lessonOwner.keys()] }, updatedAt: period, user: userWhere }, orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }], take: LIMIT,
-        select: { lessonId: true, userId: true, status: true, score: true, createdAt: true, updatedAt: true, completedAt: true, longreadReadingState: true },
+        select: { lessonId: true, ...select },
       }) : [],
     ]);
-    const toRow = (longreadId: string, item: { userId: string; status: string; score: number | null; createdAt: Date; updatedAt: Date; completedAt: Date | null; longreadReadingState: unknown }): Row => {
-      const state = (item.longreadReadingState ?? {}) as { version?: number; learning?: unknown };
-      const parsed = learningHistorySchema.safeParse(state.learning);
-      const completed = item.status === 'completed';
-      return { longreadId, userId: item.userId, completed, percent: completed ? 100 : item.score ?? 0, startedAt: item.createdAt, completedAt: item.completedAt, updatedAt: item.updatedAt,
-        chapters: parsed.success ? parsed.data[String(state.version)]?.chapters ?? {} : {} };
-    };
-    const rows: Row[] = [
-      ...readings.map((item) => toRow(item.longreadId, item)),
-      ...progress.flatMap((item) => { const owner = item.lessonId ? lessonOwner.get(item.lessonId) : undefined; return owner ? [toRow(owner, item)] : []; }),
-    ];
-    const readerIds = [...new Set(rows.map((row) => row.userId))];
+    return readingRows(readings as Array<ReadingRecord & { longreadId: string }>, progress as Array<ReadingRecord & { lessonId: string | null }>, lessonOwner);
+  }
 
-    // Key numbers.
-    const finished = rows.filter((row) => row.completed);
-    const durations = finished.filter((row) => row.completedAt).map((row) => Math.max(0, Math.round((row.completedAt!.getTime() - row.startedAt.getTime()) / 1000)));
+  /** Who of the readers answered a question of these longreads, and how many notes the readers made. */
+  private async answersAndNotes({ organizationId, ids, lessonOwner, period, readerIds }: ReadingScope & { readerIds: string[] }) {
     const [answered, notes] = await Promise.all([
       readerIds.length && ids.length ? this.prisma.assessmentAttempt.findMany({
         where: { organizationId, deletedAt: null, status: 'completed', userId: { in: readerIds }, assessment: { longreadId: { in: ids }, deletedAt: null } }, select: { userId: true }, distinct: ['userId'], take: LIMIT,
@@ -133,68 +143,23 @@ export class LongreadOverviewService {
         where: { organizationId, userId: { in: readerIds }, note: { not: null }, updatedAt: period, place: { in: [...ids, ...lessonOwner.keys()] } },
       }) : 0,
     ]);
-    const kpi = {
-      views: rows.length, readers: readerIds.length, finishedPercent: share(finished.length, rows.length),
-      medianMinutes: durations.length ? Math.max(1, Math.round(median(durations)! / 60)) : null,
-      answeredPercent: share(answered.length, readerIds.length), notes,
-    };
+    return { answered: answered.length, notes };
+  }
 
-    // Where readers stop: how many of the readers got to each chapter, by the title of the chapter.
-    const titles = new Map<string, Map<string, string>>();
-    for (const document of documents) {
-      if (!document.longreadId) continue;
-      const snapshot = (document.publishedRevision?.snapshot ?? []) as SnapshotChapter[];
-      titles.set(document.longreadId, new Map<string, string>(snapshot.filter((chapter) => !chapter.hidden).map((chapter) => [chapter.anchor, chapter.title ?? ''])));
-    }
-    const reach = new Map<string, { title: string; readers: number; reached: number }>();
-    for (const row of rows) {
-      for (const [anchor, title] of titles.get(row.longreadId) ?? []) {
-        const key = title.trim().toLowerCase();
-        const entry = reach.get(key) ?? { title, readers: 0, reached: 0 };
-        entry.readers += 1;
-        if (row.chapters[anchor] || row.completed) entry.reached += 1;
-        reach.set(key, entry);
-      }
-    }
-    const stops = [...reach.values()].sort((a, b) => b.readers - a.readers || a.title.localeCompare(b.title)).slice(0, 8).map((entry) => ({ title: entry.title, percent: share(entry.reached, entry.readers), readers: entry.readers }));
-
-    // Views by day (every day of the period, up to 90 shown, the last ones).
-    const perDayMap = new Map<string, number>();
-    for (const row of rows) perDayMap.set(dayKey(row.updatedAt), (perDayMap.get(dayKey(row.updatedAt)) ?? 0) + 1);
-    const days: { day: string; views: number }[] = [];
-    const spanDays = Math.min(90, Math.max(1, Math.ceil((to.getTime() - from.getTime()) / DAY)));
-    for (let step = spanDays - 1; step >= 0; step -= 1) { const day = dayKey(new Date(to.getTime() - step * DAY)); days.push({ day, views: perDayMap.get(day) ?? 0 }); }
-
-    // Longreads and departments.
-    const byLongread = new Map<string, Row[]>();
-    for (const row of rows) byLongread.set(row.longreadId, [...(byLongread.get(row.longreadId) ?? []), row]);
-    const top = chosen.map((item) => {
-      const mine = byLongread.get(item.id) ?? [];
-      return { id: item.id, title: item.title, readers: new Set(mine.map((row) => row.userId)).size, views: mine.length, finishedPercent: share(mine.filter((row) => row.completed).length, mine.length),
-        averageProgress: mine.length ? Math.round(mine.reduce((sum, row) => sum + row.percent, 0) / mine.length) : 0 };
-    }).filter((item) => item.views > 0).sort((a, b) => b.views - a.views || a.title.localeCompare(b.title)).slice(0, 8);
-
+  private async departmentNames(organizationId: string, readerIds: string[]) {
     const memberships = readerIds.length ? await this.prisma.departmentMembership.findMany({
       where: { organizationId, userId: { in: readerIds }, isPrimary: true, effectiveTo: null }, select: { userId: true, department: { select: { name: true } } },
     }) : [];
-    const department = new Map(memberships.map((row) => [row.userId, row.department.name]));
-    const groups = new Map<string, Row[]>();
-    for (const row of rows) { const name = department.get(row.userId) ?? ''; groups.set(name, [...(groups.get(name) ?? []), row]); }
-    const departments = [...groups.entries()].map(([name, mine]) => ({
-      name: name || null, readers: new Set(mine.map((row) => row.userId)).size, finishedPercent: share(mine.filter((row) => row.completed).length, mine.length),
-    })).sort((a, b) => b.readers - a.readers || (a.name ?? '').localeCompare(b.name ?? '')).slice(0, 8);
+    return new Map(memberships.map((row) => [row.userId, row.department.name]));
+  }
 
-    // The people of the filter: those who read any of the longreads of the person, up to 200 (a team only for a manager).
-    const people = ids.length ? await this.prisma.user.findMany({
+  /** The people of the filter: those who read any of the longreads of the person, up to 200 (a team only for a manager). */
+  private async employees(organizationId: string, all: Array<{ id: string }>, teamUsers: Prisma.UserWhereInput) {
+    const people = all.length ? await this.prisma.user.findMany({
       where: { organizationId, deletedAt: null, ...teamUsers, longreadReadings: { some: { longreadId: { in: all.map((item) => item.id) } } } },
       orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }], take: 200, select: { id: true, firstName: true, lastName: true, email: true },
     }) : [];
-
-    return {
-      period: { from: dayKey(from), to: dayKey(to) },
-      longreads: all, employees: people.map((user) => ({ id: user.id, name: [user.lastName, user.firstName].filter(Boolean).join(' ') || user.email })),
-      kpi, stops, perDay: days, top, departments,
-    };
+    return people.map((user) => ({ id: user.id, name: [user.lastName, user.firstName].filter(Boolean).join(' ') || user.email }));
   }
 
   // ---- dashboards: «Основной», «Новый дашборд»… ----

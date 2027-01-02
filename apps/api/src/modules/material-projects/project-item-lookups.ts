@@ -1,3 +1,5 @@
+import { BadRequestException } from '@nestjs/common';
+
 import type { PrismaService } from '../../database/prisma.service.js';
 
 export type RefType = 'course' | 'assessment' | 'checklist' | 'longread' | 'material';
@@ -32,4 +34,16 @@ export async function itemAuthorsAndAssignments(prisma: PrismaService, organizat
   const assigned = courseIds.length ? await prisma.assignment.groupBy({ by: ['courseId'], where: { organizationId, courseId: { in: courseIds }, status: { not: 'cancelled' } }, _count: { _all: true } }) : [];
   const assignedTo = new Map(assigned.map((row) => [row.courseId, row._count._all]));
   return { authorName, assignedTo };
+}
+
+/** The title of a library object a record may point at; a missing or deleted object is refused. */
+export async function checkRef(prisma: PrismaService, organizationId: string, refType: RefType, refId: string): Promise<string> {
+  const where = { id: refId, organizationId, deletedAt: null };
+  const found = refType === 'course' ? await prisma.course.findFirst({ where, select: { title: true } })
+    : refType === 'assessment' ? await prisma.assessment.findFirst({ where, select: { title: true } })
+      : refType === 'checklist' ? await prisma.checklist.findFirst({ where, select: { title: true } })
+        : refType === 'material' ? await prisma.courseMaterial.findFirst({ where, select: { title: true } })
+          : await prisma.longread.findFirst({ where, select: { title: true } });
+  if (!found) throw new BadRequestException('The object is not found in the library');
+  return found.title;
 }

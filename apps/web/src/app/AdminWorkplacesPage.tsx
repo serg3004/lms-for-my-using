@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { downloadQrPng } from '../features/admin-checklists/publicQr.js';
 import { PrintSheetDialog, ScanPreviewDialog, WorkplaceDialog } from '../features/workplaces/WorkplaceDialogs.js';
+import { useWorkplaceActions } from '../features/workplaces/useWorkplaceActions.js';
 import { MapPoints, WorkplaceCards } from '../features/workplaces/WorkplaceList.js';
 import { AdminPageHeader, AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
-import { deleteWorkplace, listWorkplaces, workplaceLink, type Workplace } from '../shared/api/workplaces.js';
+import { listWorkplaces, type Workplace } from '../shared/api/workplaces.js';
 import { LineIcon } from '../shared/lineIcons.js';
 import { useRights } from '../shared/rights.js';
 import { Button } from '../shared/ui.js';
@@ -22,32 +22,11 @@ function Content() {
     error: t('admin.workplaces.loadError', 'Unable to load the codes. Try again later.'),
   });
   const [modal, setModal] = useState<Modal>(null);
-  const [removing, setRemoving] = useState<Workplace | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const { removing, setRemoving, remove, download } = useWorkplaceActions(setNotice, () => places.refresh());
   const all = places.state.status === 'loaded' ? places.state.data : [];
   const items = all.filter((item) => !item.mapOnly);
   const points = all.filter((item) => item.mapOnly);
-
-  async function remove() {
-    if (!removing) return;
-    try {
-      await deleteWorkplace(removing.id);
-      setRemoving(null);
-      await places.refresh();
-    } catch {
-      setRemoving(null);
-      setNotice(t('admin.workplaces.deleteError', 'Unable to delete the code.'));
-    }
-  }
-
-  async function download(item: Workplace) {
-    try {
-      await downloadQrPng(workplaceLink(item.token), item.name);
-      setNotice(null);
-    } catch {
-      setNotice(t('admin.workplaces.downloadError', 'Unable to create the picture.'));
-    }
-  }
 
   const create = () => setModal({ kind: 'edit', workplace: null });
   const edit = (item: Workplace) => setModal({ kind: 'edit', workplace: item });

@@ -8,6 +8,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { DIALOGS, PORTAL, SIZES, VIEWS, WIDTHS_MEASURE, place } from './admin-mockup/catalog.mjs';
+import { demoData } from './admin-mockup/demo-data.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
@@ -16,73 +18,6 @@ const mockup = `file://${dir}mockup.html`;
 const measureSrc = readFileSync(`${dir}measure.js`, 'utf8');
 const VERSION = 41;
 const FIXED_TIME = '2026-12-15T09:00:00';
-
-// id -> [title, group, stage 27 module, route of the current app or null]
-const VIEWS = {
-  dashboard: ['Дашборд', 'Главное', 'дашборд', '/admin'],
-  bi: ['Единый дашборд', 'Главное', 'дашборд', null],
-  courses: ['Курсы', 'Обучение', 'курсы и папки', '/admin/courses'],
-  tasks: ['Задание', 'Обучение', 'задания', null],
-  materials: ['Материалы', 'Обучение', 'материалы', '/admin/materials'],
-  lm: ['Учебные материалы', 'Обучение', 'материалы', '/admin/material-library'],
-  certs: ['Сертификаты', 'Обучение', 'результаты', '/admin/results'],
-  users: ['Пользователи', 'Люди', 'пользователи', '/admin/users'],
-  ucard: ['Карточка сотрудника', 'Люди', 'пользователи', '/employee-card'],
-  team: ['Моя команда', 'Люди', 'пользователи', '/manager'],
-  assignments: ['Назначения', 'Люди', 'назначения', '/admin/assignments'],
-  review: ['Проверка работ', 'Люди', 'назначения', '/learn/assessment-reviews'],
-  results: ['Результаты', 'Люди', 'результаты', '/admin/results'],
-  analytics: ['Аналитика', 'Аналитика', 'отчёты и анализ прогресса', '/admin/results/courses'],
-  reports: ['Отчёты', 'Аналитика', 'отчёты и анализ прогресса', null],
-  geomap: ['Карта проверок', 'Аналитика', 'отчёты и анализ прогресса', null],
-  badge: ['Бейдж и QR', 'Рабочие места', 'настройки', '/badge'],
-  wqr: ['QR рабочих мест', 'Рабочие места', 'настройки', null],
-  notifc: ['Уведомления', 'Рабочие места', 'настройки', '/learn/notifications'],
-  'st-longread': ['Лонгрид', 'Студия', 'студия', '/admin/longreads'],
-  'st-checklist': ['Чек-лист', 'Студия', 'студия', '/admin/checklists'],
-  'st-test': ['Тест', 'Студия', 'студия', '/admin/assessments'],
-  live: ['Сессия проверки', 'Студия', 'студия', '/admin/checklists/sessions'],
-  org: ['Организационная структура', 'Организация', 'пользователи', '/admin/departments'],
-  pos: ['Должности', 'Организация', 'пользователи', '/admin/positions'],
-  arules: ['Автоназначение', 'Организация', 'пользователи', '/admin/org-structure-tools'],
-  ufl: ['Поля пользователя', 'Организация', 'пользователи', '/admin/user-fields'],
-  uimp: ['Импорт пользователей', 'Организация', 'пользователи', '/admin/users/import'],
-  roles: ['Роли', 'Доступ и безопасность', 'оболочка и роли', '/admin/roles'],
-  perms: ['Роли и права', 'Доступ и безопасность', 'оболочка и роли', '/admin/custom-roles'],
-  pwd: ['Политика паролей', 'Доступ и безопасность', 'журнал аудита и безопасность', null],
-  sec: ['Безопасность', 'Доступ и безопасность', 'журнал аудита и безопасность', '/admin/security'],
-  audit: ['Журнал аудита', 'Доступ и безопасность', 'журнал аудита и безопасность', '/admin/audit-log'],
-  look: ['Оформление', 'Система', 'настройки', '/admin/appearance'],
-  ai: ['AI-помощник', 'Система', 'настройки', '/admin/ai'],
-  escal: ['Уведомления и эскалации', 'Система', 'настройки', null],
-  profile: ['Профиль', 'Система', 'настройки', '/profile'],
-  whatsnew: ['Что нового', 'Помощь', 'настройки', '/admin/whats-new'],
-  spaces: ['Пространства', 'Аккаунт', 'оболочка и роли', null],
-  portal: ['Мой портал', 'Портал пользователя', 'портал пользователя', '/learn'],
-  ptcourses: ['Мои курсы', 'Портал пользователя', 'портал пользователя', '/learn/courses'],
-  pttests: ['Мои тесты', 'Портал пользователя', 'портал пользователя', '/learn/assessments'],
-  ptcerts: ['Сертификаты (портал)', 'Портал пользователя', 'портал пользователя', '/learn/certificates'],
-  ptmats: ['Материалы (портал)', 'Портал пользователя', 'портал пользователя', '/learn/materials'],
-  ptnotif: ['Уведомления (портал)', 'Портал пользователя', 'портал пользователя', '/learn/notifications'],
-};
-// Layout of the files: one folder per module, one folder per screen, one file per size and theme, and `parts/` with every block of the
-// screen cut out separately (so that the screen can be rebuilt piece by piece).
-const FOLDERS = { 'Главное': '01-glavnoe', 'Обучение': '02-obuchenie', 'Люди': '03-lyudi', 'Аналитика': '04-analitika', 'Рабочие места': '05-rabochie-mesta', 'Студия': '06-studiya', 'Организация': '07-organizaciya', 'Доступ и безопасность': '08-dostup', 'Система': '09-sistema', 'Помощь': '10-pomoshch', 'Аккаунт': '11-akkaunt', 'Портал пользователя': '12-portal' };
-const place = (id) => (id.startsWith('dlg-') ? `13-okna/${id}` : id.startsWith('studio-') ? `06-studiya/${id}` : `${FOLDERS[VIEWS[id][1]]}/${id}`);
-const PORTAL = new Set(['portal', 'ptcourses', 'pttests', 'ptcerts', 'ptmats', 'ptnotif']);
-// dialogs that open from the demo data: key -> array of D that supplies {id} (or null)
-const DIALOGS = {
-  report: null, course: null, task: null, csv: '!ACT.uexp()', import: null, user: null, assign: null, progress: 'assign', due: 'assign', cert: null,
-  certview: 'certs', material: null, folder: null, dep: null, group: null, role: null, rptsv: null, ffolder: null, acct: null, lren: null,
-  dbname: null, rsnew: null, rpname: null, rpcols: null, fxset: null, lmname: null, lmmem: 'lmp', lmadd: 'lmp', rvw: 'rq', pos: null,
-  fld: null, tour: null, keys: null, askai: null, certv: 'certs', ptmv: 'mats', spnew: null, spedit: null, acl: null, cmts: null,
-  prelock: "!(() => { D.courses[5].pre = ['c4']; openDlg('prelock', { id: D.courses[5].id }); })()", wedit: null, wscan: 'wp', wprint: null, arule: null, xfer: null, comp: null, geoset: null, esnew: null, chglog: '=({ o: D.courses[0].title })', svnew: "=({ ns: 'users' })",
-  mmove: '=({ ids: [D.mats[0].id, D.mats[1].id] })', fparent: "=({ ns: 'courses', n: D.fold.courses[0] })", fmove: "=({ ns: 'courses', cur: '' })",
-  cover: "=({ ns: 'courses', id: D.courses[5].id })", rbuild: '=({ rid: RS[0][0] })', rres: '!rrun(rdef(RS[0][0]))', rsname: '=({ cfg: rdef(RS[0][0]) })', lmitem: "=({ kind: 'link' })",
-  confirm: '!ACT.cdel({ dataset: { id: D.courses[5].id } })',
-};
-const SIZES = [[1366, 900], [1920, 1080], [390, 844]];
-const WIDTHS_MEASURE = [360, 768, 1366, 1536, 1920];
 
 // ADMIN_SNAP_ONLY=studio,dialogs runs just those parts (to try a change); screens.json and layout.json are written only by a full run.
 const only = (process.env.ADMIN_SNAP_ONLY ?? 'views,measure,compose,dialogs,studio,states,demo').split(',');
@@ -318,27 +253,7 @@ if (only.includes('states')) {
 // ---------- demo data: the same set for the mockup and for the test stand (apps/api/prisma/mockup-demo-data.json) ----------
 if (only.includes('demo')) {
   const { page, context } = await open(1366, 900, 'light');
-  const data = await page.evaluate(() => {
-    const iso = (t) => (typeof t === 'number' ? new Date(t).toISOString() : t ?? null);
-    const pick = (list, keys) => list.map((x) => Object.fromEntries(keys.map((k) => [k, Array.isArray(x[k]) ? [...x[k]] : x[k] ?? null])));
-    return {
-      version: 41,
-      fixedTime: '2026-12-15T09:00:00',
-      organization: { name: 'LearnSpace', slug: 'learnspace-demo' },
-      departments: pick(D.deps, ['id', 'name', 'parent', 'head']),
-      groups: pick(D.groups, ['id', 'name']),
-      positions: pick(D.pos, ['id', 'name', 'courses']),
-      users: D.users.map((u) => ({ id: u.id, firstName: u.fn, lastName: u.ln, middleName: u.mn || null, email: u.email, role: u.role, roles: u.roles ? [...u.roles] : [u.role], status: u.status, department: u.dep, position: u.pos, groups: [...(u.groups || [])], phone: u.phone || null, lastLoginAt: iso(u.last), createdAt: iso(u.created) })),
-      courses: D.courses.map((c) => ({ id: c.id, title: c.title, description: c.desc, status: c.status, instructors: [...(c.instructors || [])], color: c.color || null, folder: c.folder || null, certMonths: c.certMonths ?? null, updatedAt: iso(c.updated) })),
-      lessons: pick(D.lessons, ['id', 'course', 'title', 'slug', 'type', 'status', 'order', 'desc', 'dur', 'folder']),
-      tests: pick(D.tests, ['id', 'title', 'course', 'pass']),
-      assignments: D.assign.map((a) => ({ id: a.id, course: a.course, user: a.uid, due: iso(a.due), status: a.status, progress: a.progress, score: a.score ?? null, source: a.src || null, createdAt: iso(a.created) })),
-      results: D.results.map((r) => ({ id: r.id, user: r.uid, test: r.test, course: r.course, score: r.score, passed: !!r.passed, at: iso(r.at), time: r.time ?? null })),
-      certificates: D.certs.map((c) => ({ id: c.id, user: c.uid, course: c.course, at: iso(c.at), no: c.no })),
-      materials: D.mats.map((m) => ({ id: m.id, title: m.title, fileName: m.fname || null, kind: m.kind, mime: m.mime || null, size: m.size ?? null, url: m.url || null, description: m.desc || null, status: m.status, folder: m.folder || null, addedAt: iso(m.added) })),
-      folders: JSON.parse(JSON.stringify(D.fold)),
-    };
-  });
+  const data = await page.evaluate(demoData);
   const sourceStatuses = {};
   for (const u of data.users) sourceStatuses[u.status] = (sourceStatuses[u.status] ?? 0) + 1;
   console.log('demo users by status', JSON.stringify(sourceStatuses));

@@ -83,14 +83,25 @@ export function NewSpaceDialog({ onClose, onCreated, nextColor }: { onClose: () 
   );
 }
 
-/** Name, colour and administrators of one space. The list refreshes after every change, so the window shows what the server has. */
-export function EditSpaceDialog({ space, onClose, onChanged }: { space: Space; onClose: () => void; onChanged: () => void }) {
+function AdminList({ admins, busy, onRemove }: { admins: Space['admins']; busy: boolean; onRemove: (adminId: string) => void }) {
   const { t } = useTranslation();
-  const id = useId();
-  const [name, setName] = useState(space.name);
-  const [color, setColor] = useState(space.color);
-  const [adminName, setAdminName] = useState('');
-  const [adminEmail, setAdminEmail] = useState('');
+  if (admins.length === 0) return <p>{t('spaces.edit.noAdmins')}</p>;
+  return (
+    <ul className="sp-admins">
+      {admins.map((admin) => (
+        <li key={admin.id}>
+          <Avatar decorative firstName={splitName(admin.name).firstName} lastName={splitName(admin.name).lastName} />
+          <span><b>{admin.name}</b><small>{admin.email}</small></span>
+          <Badge variant={admin.owner ? 'warning' : admin.invited ? 'info' : 'success'}>{t(admin.owner ? 'spaces.edit.badgeOwner' : admin.invited ? 'spaces.edit.badgeInvited' : 'spaces.edit.active')}</Badge>
+          {admin.owner ? null : <button aria-label={t('spaces.edit.removeLabel', { name: admin.name })} className="sp-admins__remove" disabled={busy} onClick={() => onRemove(admin.id)} type="button"><LineIcon name="x" size={16} /></button>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** One change of a space at a time, with what came of it shown under the form. */
+function useSpaceSave(onChanged: () => void) {
   const [note, setNote] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -110,6 +121,19 @@ export function EditSpaceDialog({ space, onClose, onChanged }: { space: Space; o
       setBusy(false);
     }
   }
+
+  return { note, setNote, busy, run };
+}
+
+/** Name, colour and administrators of one space. The list refreshes after every change, so the window shows what the server has. */
+export function EditSpaceDialog({ space, onClose, onChanged }: { space: Space; onClose: () => void; onChanged: () => void }) {
+  const { t } = useTranslation();
+  const id = useId();
+  const [name, setName] = useState(space.name);
+  const [color, setColor] = useState(space.color);
+  const [adminName, setAdminName] = useState('');
+  const [adminEmail, setAdminEmail] = useState('');
+  const { note, setNote, busy, run } = useSpaceSave(onChanged);
 
   const save = (event: FormEvent) => {
     event.preventDefault();
@@ -135,18 +159,7 @@ export function EditSpaceDialog({ space, onClose, onChanged }: { space: Space; o
         <label className="sp-win__lbl">{t('spaces.edit.name')}<input maxLength={120} onChange={(event) => setName(event.target.value)} type="text" value={name} /></label>
         <ColorPicker label={t('spaces.edit.color')} onChange={setColor} value={color} />
         <h4 className="sp-win__h">{t('spaces.edit.admins')}</h4>
-        {space.admins.length === 0 ? <p>{t('spaces.edit.noAdmins')}</p> : (
-          <ul className="sp-admins">
-            {space.admins.map((admin) => (
-              <li key={admin.id}>
-                <Avatar decorative firstName={splitName(admin.name).firstName} lastName={splitName(admin.name).lastName} />
-                <span><b>{admin.name}</b><small>{admin.email}</small></span>
-                <Badge variant={admin.owner ? 'warning' : admin.invited ? 'info' : 'success'}>{t(admin.owner ? 'spaces.edit.badgeOwner' : admin.invited ? 'spaces.edit.badgeInvited' : 'spaces.edit.active')}</Badge>
-                {admin.owner ? null : <button aria-label={t('spaces.edit.removeLabel', { name: admin.name })} className="sp-admins__remove" disabled={busy} onClick={() => void run(() => removeSpaceAdmin(space.id, admin.id), t('spaces.edit.removeError'))} type="button"><LineIcon name="x" size={16} /></button>}
-              </li>
-            ))}
-          </ul>
-        )}
+        <AdminList admins={space.admins} busy={busy} onRemove={(adminId) => void run(() => removeSpaceAdmin(space.id, adminId), t('spaces.edit.removeError'))} />
         <h4 className="sp-win__h">{t('spaces.edit.addTitle')}</h4>
         <AdminFields email={adminEmail} name={adminName} onEmail={setAdminEmail} onName={setAdminName} />
         <div><Button disabled={busy} onClick={() => void invite()} size="sm" type="button" variant="secondary"><LineIcon name="userPlus" size={15} /> {t('spaces.edit.invite')}</Button></div>

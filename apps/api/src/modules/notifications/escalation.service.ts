@@ -33,6 +33,8 @@ const fullName = (user: { firstName: string; lastName: string }) => `${user.last
 /** Column of the preference matrix: 1 = «deadline near», 2 = «result of a check». */
 const preferenceColumn = (event: EscalationEvent) => (event === 'viol' ? 2 : 1);
 
+type Delivery = { organizationId: string; ruleId: string; event: EscalationEvent; channel: EscalationChannel; subject: Subject; recipientId: string; now: Date };
+
 @Injectable()
 export class EscalationService {
   private readonly logger = new Logger(EscalationService.name);
@@ -134,7 +136,7 @@ export class EscalationService {
       for (const subject of subjects) {
         const recipients = await this.recipients(organizationId, rule.recipient as EscalationRecipient, subject.personId);
         for (const recipient of recipients) {
-          const outcome = await this.deliver(organizationId, rule.id, rule.event as EscalationEvent, rule.channel as EscalationChannel, subject, recipient, now);
+          const outcome = await this.deliver({ organizationId, ruleId: rule.id, event: rule.event as EscalationEvent, channel: rule.channel as EscalationChannel, subject, recipientId: recipient, now });
           if (outcome) result[outcome] += 1;
         }
       }
@@ -211,7 +213,8 @@ export class EscalationService {
   }
 
   /** Writes the journal line first (a repeat run hits the unique key and stops), then sends. */
-  private async deliver(organizationId: string, ruleId: string, event: EscalationEvent, channel: EscalationChannel, subject: Subject, recipientId: string, now: Date): Promise<'sent' | 'skipped' | 'failed' | null> {
+  private async deliver(message: Delivery): Promise<'sent' | 'skipped' | 'failed' | null> {
+    const { organizationId, ruleId, event, channel, subject, recipientId, now } = message;
     let logId: string;
     try {
       const created = await this.prisma.escalationLog.create({

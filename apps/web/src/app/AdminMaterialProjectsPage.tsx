@@ -1,26 +1,22 @@
 import { useState, type ReactNode } from 'react';
-import { offerUndo } from '../shared/shell/undo.js';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 
-import type { FolderColor } from '@lms/shared/constants/folder-colors';
-
 import { NameDialog } from './materialProjects/projectDialogs.js';
 import { ItemsTable } from './materialProjects/ItemsTable.js';
-import { referenceFor } from '../features/material-projects/createProjectObject.js';
-import { BulkBar, Crumbs, EmptyProject, ProjectDialogs, ProjectHead, ProjectSearch, type ProjectDialog } from './materialProjects/ProjectParts.js';
+import { Crumbs, ProjectDialogs, ProjectHead, ProjectSearch } from './materialProjects/ProjectParts.js';
+import { ProjectContents } from './materialProjects/ProjectContents.js';
+import { useProjectActions } from './materialProjects/useProjectActions.js';
 import { AdminPageLayout, type AdminNavItem } from '../shared/adminPage.js';
 import {
-  createProject, createProjectItem, deleteProjectItem, getProject, listFavoriteItems, listProjectItems, listProjects, listRecentItems, listTrashItems,
+  createProject, createProjectItem, getProject, listFavoriteItems, listProjectItems, listProjects, listRecentItems, listTrashItems,
   renameProjectItem, restoreProjectItem, setProjectItemFavorite,
-  type ItemKind, type ProjectDetail, type ProjectItem, type ProjectListItem,
+  type ProjectDetail, type ProjectItem, type ProjectListItem,
 } from '../shared/api/materialProjects.js';
 import { LineIcon } from '../shared/lineIcons.js';
 import { useRights, when } from '../shared/rights.js';
-import { useSession } from '../shared/session.js';
 import { Button, EmptyState, PageState } from '../shared/ui.js';
 import { useAsyncData } from '../shared/useAsyncData.js';
-import { useUrlState } from '../shared/urlState.js';
 
 type View = 'recent' | 'favorites' | 'available' | 'trash';
 const VIEWS: readonly View[] = ['recent', 'favorites', 'available', 'trash'];
@@ -30,38 +26,17 @@ const authError = (t: (key: string, fallback: string) => string) => ({ unauthent
 
 function ProjectView({ projectId, folderId, onOpenFolder, onChanged, onGone }: { projectId: string; folderId: string | null; onOpenFolder: (id: string | null) => void; onChanged: () => void; onGone: () => void }) {
   const { t } = useTranslation();
-  const { currentUser } = useSession();
-  const rights = useRights();
-  const [stamp, setStamp] = useState(0);
-  const [search, setSearch] = useUrlState('q', '');
-  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
-  const [dialog, setDialog] = useState<ProjectDialog>(null);
-  const [problem, setProblem] = useState<string | null>(null);
+  const actions = useProjectActions(projectId, folderId, onChanged);
+  const { stamp, search, setSearch, dialog, setDialog, problem, reload, create } = actions;
   const messages = authError(t);
   const detail = useAsyncData<ProjectDetail>((signal) => getProject(projectId, signal), [projectId, stamp], messages);
   const list = useAsyncData((signal) => listProjectItems(projectId, { parentId: folderId, search: search.trim() }, signal), [projectId, folderId, search, stamp], messages);
-  const reload = () => { setPicked(new Set()); setStamp((value) => value + 1); onChanged(); };
-
-  async function act(action: () => Promise<unknown>) {
-    setProblem(null);
-    try { await action(); reload(); } catch { setProblem(t('admin.mp.saveError', 'Unable to save. Try again later.')); }
-  }
-
-  async function create(kind: ItemKind, title: string, url: string, color: FolderColor) {
-    const reference = await referenceFor(kind, currentUser!.organizationId, title);
-    await createProjectItem(projectId, { kind, title, parentId: folderId ?? undefined, ...(kind === 'link' ? { url } : {}), ...(kind === 'folder' ? { color } : {}), ...reference });
-    setDialog(null);
-    reload();
-  }
-
   if (detail.state.status === 'loading') return <PageState message={t('admin.mp.loading', 'Loading...')} variant="loading" />;
   if (detail.state.status === 'notFound') return <EmptyState message={t('admin.mp.gone', 'The project is not found or was deleted.')} title={t('admin.mp.title', 'Learning materials')} action={<Button onClick={onGone} type="button" variant="secondary">{t('admin.mp.back', 'Back')}</Button>} />;
   if (detail.state.status !== 'loaded') return <PageState message={detail.state.message} variant="error" />;
   const project = detail.state.data;
   const canEdit = project.role === 'owner' || project.role === 'editor';
   const items = list.state.status === 'loaded' ? list.state.data : null;
-  const select = (ids: string[], on: boolean) => setPicked((current) => { const next = new Set(current); for (const id of ids) { if (on) next.add(id); else next.delete(id); } return next; });
-  const chosen = items ? items.items.filter((item) => picked.has(item.id)) : [];
   const searching = search.trim() !== ''; const closeDialog = () => setDialog(null);
 
   return (
@@ -70,26 +45,7 @@ function ProjectView({ projectId, folderId, onOpenFolder, onChanged, onGone }: {
       <ProjectSearch onChange={setSearch} value={search} />
       {items && items.path.length > 0 && !searching ? <Crumbs name={project.name} onOpen={onOpenFolder} path={items.path} /> : null}
       {problem ? <p role="alert">{problem}</p> : null}
-      {chosen.length > 0 ? (
-        <BulkBar
-          canEdit={canEdit} count={chosen.length} onClear={() => setPicked(new Set())}
-          onDelete={() => { void act(async () => { for (const item of chosen) await deleteProjectItem(projectId, item.id); }); }}
-          onFavorite={() => { void act(async () => { for (const item of chosen.filter((entry) => !entry.favorite && entry.kind !== 'folder')) await setProjectItemFavorite(projectId, item.id, true); }); }}
-        />
-      ) : null}
-      {list.state.status === 'loading' ? <PageState message={t('admin.mp.loading', 'Loading...')} variant="loading" /> : null}
-      {list.state.status === 'error' ? <PageState message={list.state.message} variant="error" /> : null}
-      {items && items.items.length === 0 ? <EmptyProject canEdit={canEdit} onCreate={(kind) => setDialog({ type: 'create', kind })} searching={searching} /> : null}
-      {items && items.items.length > 0 ? (
-        <ItemsTable actions={{
-          canEdit, canAssign: project.role === 'assigner' || canEdit, showProject: searching,
-          selected: picked, onSelect: when(rights.author, select),
-          onOpenFolder: (id) => { setSearch(''); onOpenFolder(id); },
-          onFavorite: when(rights.author, (item: ProjectItem) => { void act(() => setProjectItemFavorite(projectId, item.id, !item.favorite)); }),
-          onRename: (item) => setDialog({ type: 'rename', item }),
-          onDelete: (item) => { void act(async () => { await deleteProjectItem(projectId, item.id); offerUndo(t('shell.undo.done'), async () => { await restoreProjectItem(projectId, item.id); reload(); }); }); },
-        }} items={items.items} />
-      ) : null}
+      <ProjectContents actions={actions} list={list.state} onOpenFolder={onOpenFolder} project={project} projectId={projectId} />
       <ProjectDialogs
         dialog={dialog} onChanged={reload} onClose={closeDialog} onCreate={create} onGone={() => { closeDialog(); onGone(); }}
         onPick={async (inputs) => { for (const input of inputs) await createProjectItem(projectId, { ...input, parentId: folderId ?? undefined }); closeDialog(); reload(); }}

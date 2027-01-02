@@ -3,7 +3,8 @@ import type { Prisma } from '@prisma/client';
 
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
-import { itemAuthorsAndAssignments, refTitles, type RefType } from './project-item-lookups.js';
+import { checkRef, type RefType } from './project-item-lookups.js';
+import { shapeItems } from './project-item-view.js';
 
 export type ProjectActor = { id: string; organizationId: string; roles: string[] };
 type Role = 'owner' | 'editor' | 'assigner' | 'viewer';
@@ -147,22 +148,6 @@ export class MaterialProjectsService {
 
   // ---- records ----
 
-  private async shape(actor: ProjectActor, rows: Array<{ id: string; projectId: string; parentId: string | null; kind: string; title: string; refType: string | null; refId: string | null; url: string | null; color: string | null; createdById: string | null; updatedAt: Date; deletedAt: Date | null }>, extra: Map<string, { projectName: string }> = new Map()) {
-    const titles = await refTitles(this.prisma, actor.organizationId, rows);
-    const favorites = rows.length ? await this.prisma.materialProjectFavorite.findMany({ where: { userId: actor.id, itemId: { in: rows.map((row) => row.id) } }, select: { itemId: true } }) : [];
-    const starred = new Set(favorites.map((row) => row.itemId));
-    const { authorName, assignedTo } = await itemAuthorsAndAssignments(this.prisma, actor.organizationId, rows);
-    return rows.map((row) => ({
-      id: row.id, projectId: row.projectId, projectName: extra.get(row.projectId)?.projectName ?? null, parentId: row.parentId, kind: row.kind,
-      // The record shows the current title of the object it points at, so a renamed course is renamed here too.
-      title: row.refType && row.refId ? (titles.get(`${row.refType}:${row.refId}`) ?? row.title) : row.title,
-      refType: row.refType, refId: row.refId, missing: Boolean(row.refType && row.refId && !titles.has(`${row.refType}:${row.refId}`)),
-      url: row.url, color: row.color, updatedAt: row.updatedAt, deletedAt: row.deletedAt, favorite: starred.has(row.id),
-      author: row.createdById ? (authorName.get(row.createdById) ?? null) : null, authorId: row.createdById,
-      assignments: row.refType === 'course' && row.refId ? (assignedTo.get(row.refId) ?? 0) : null,
-    }));
-  }
-
   async items(actor: ProjectActor, projectId: string, query: { parentId?: string; search?: string }) {
     await this.load(actor, projectId);
     // The search looks through the whole project (by the current title of linked objects too); without it a level is shown.
@@ -171,7 +156,7 @@ export class MaterialProjectsService {
       where: { projectId, deletedAt: null, ...(needle ? {} : { parentId: query.parentId ?? null }) },
       orderBy: [{ kind: 'asc' }, { title: 'asc' }, { id: 'asc' }], take: needle ? 2000 : 500,
     });
-    const shaped = await this.shape(actor, rows);
+    const shaped = await shapeItems(this.prisma, actor, rows);
     const items = needle ? shaped.filter((item) => item.title.toLocaleLowerCase().includes(needle)).slice(0, 500) : shaped;
     // Folders first, then the rest by name.
     items.sort((a, b) => Number(b.kind === 'folder') - Number(a.kind === 'folder') || a.title.localeCompare(b.title, 'ru'));
@@ -188,17 +173,6 @@ export class MaterialProjectsService {
     return { items, path };
   }
 
-  private async checkRef(organizationId: string, refType: RefType, refId: string): Promise<string> {
-    const where = { id: refId, organizationId, deletedAt: null };
-    const found = refType === 'course' ? await this.prisma.course.findFirst({ where, select: { title: true } })
-      : refType === 'assessment' ? await this.prisma.assessment.findFirst({ where, select: { title: true } })
-        : refType === 'checklist' ? await this.prisma.checklist.findFirst({ where, select: { title: true } })
-          : refType === 'material' ? await this.prisma.courseMaterial.findFirst({ where, select: { title: true } })
-            : await this.prisma.longread.findFirst({ where, select: { title: true } });
-    if (!found) throw new BadRequestException('The object is not found in the library');
-    return found.title;
-  }
-
   async createItem(actor: ProjectActor, projectId: string, input: { kind: string; title: string; parentId?: string | null; refType?: RefType; refId?: string; url?: string; color?: string }) {
     const { role } = await this.load(actor, projectId);
     this.needEditor(role);
@@ -206,11 +180,11 @@ export class MaterialProjectsService {
       const parent = await this.prisma.materialProjectItem.findFirst({ where: { id: input.parentId, projectId, deletedAt: null, kind: 'folder' }, select: { id: true } });
       if (!parent) throw new BadRequestException('The folder is not found');
     }
-    const linked = input.refType && input.refId ? await this.checkRef(actor.organizationId, input.refType, input.refId) : null;
+    const linked = input.refType && input.refId ? await checkRef(this.prisma, actor.organizationId, input.refType, input.refId) : null;
     const created = await this.prisma.materialProjectItem.create({
       data: { projectId, parentId: input.parentId ?? null, kind: input.kind, title: linked ?? input.title, refType: input.refType ?? null, refId: input.refId ?? null, url: input.url ?? null, color: input.kind === 'folder' ? (input.color ?? null) : null, createdById: actor.id },
     });
-    return (await this.shape(actor, [created]))[0]!;
+    return (await shapeItems(this.prisma, actor, [created]))[0]!;
   }
 
   private async loadItem(actor: ProjectActor, projectId: string, itemId: string, deleted = false) {
@@ -245,7 +219,7 @@ export class MaterialProjectsService {
       data.parentId = input.parentId;
     }
     const updated = await this.prisma.materialProjectItem.update({ where: { id: item.id }, data });
-    return (await this.shape(actor, [updated]))[0]!;
+    return (await shapeItems(this.prisma, actor, [updated]))[0]!;
   }
 
   /** A record goes to the trash with everything inside it, all at the same moment, so that it comes back whole. */
@@ -270,7 +244,7 @@ export class MaterialProjectsService {
     await this.prisma.materialProjectItem.updateMany({ where: { id: { in: ids }, deletedAt: item.deletedAt }, data: { deletedAt: null, deletedById: null } });
     if (item.parentId && !parentAlive) await this.prisma.materialProjectItem.update({ where: { id: item.id }, data: { parentId: null } });
     const restored = await this.prisma.materialProjectItem.findUniqueOrThrow({ where: { id: item.id } });
-    return (await this.shape(actor, [restored]))[0]!;
+    return (await shapeItems(this.prisma, actor, [restored]))[0]!;
   }
 
   // ---- favorites and the lists of the left panel ----
@@ -295,14 +269,14 @@ export class MaterialProjectsService {
     const visible = await this.visibleProjects(actor);
     if (visible.size === 0) return [];
     const rows = await this.prisma.materialProjectItem.findMany({ where: { projectId: { in: [...visible.keys()] }, deletedAt: null, kind: { not: 'folder' } }, orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }], take: RECENT_LIMIT });
-    return this.shape(actor, rows, visible);
+    return shapeItems(this.prisma, actor, rows, visible);
   }
 
   async favorites(actor: ProjectActor) {
     const visible = await this.visibleProjects(actor);
     if (visible.size === 0) return [];
     const rows = await this.prisma.materialProjectItem.findMany({ where: { projectId: { in: [...visible.keys()] }, deletedAt: null, favorites: { some: { userId: actor.id } } }, orderBy: [{ title: 'asc' }, { id: 'asc' }], take: 200 });
-    return this.shape(actor, rows, visible);
+    return shapeItems(this.prisma, actor, rows, visible);
   }
 
   /** The trash shows only what the person may bring back: records of projects where they are an owner or an editor. Only the top of each deleted branch is listed. */
@@ -313,6 +287,6 @@ export class MaterialProjectsService {
     // A child that went to the trash together with its folder is not listed on its own.
     const together = new Set(all.filter((child) => child.parentId && all.some((parent) => parent.id === child.parentId && parent.deletedAt?.getTime() === child.deletedAt?.getTime())).map((child) => child.id));
     const tops = (await this.prisma.materialProjectItem.findMany({ where: { id: { in: all.filter((row) => !together.has(row.id)).map((row) => row.id) } }, orderBy: [{ deletedAt: 'desc' }, { id: 'asc' }], take: TRASH_LIMIT }));
-    return this.shape(actor, tops, writable);
+    return shapeItems(this.prisma, actor, tops, writable);
   }
 }
