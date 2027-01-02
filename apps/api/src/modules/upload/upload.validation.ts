@@ -157,7 +157,7 @@ const isZip = signature([0x50, 0x4b, 0x03, 0x04]);
 const isCompound = signature([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
 
 /** How the content of each accepted type starts. */
-const CONTENT_SIGNATURES = new Map<string, (buffer: Buffer) => boolean>([
+const CONTENT_SIGNATURES: ReadonlyArray<readonly [string, (buffer: Buffer) => boolean]> = [
   [PDF_MIME_TYPE, signature([0x25, 0x50, 0x44, 0x46])],
   [JPEG_MIME_TYPE, signature([0xff, 0xd8, 0xff])],
   [PNG_MIME_TYPE, signature([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])],
@@ -172,10 +172,11 @@ const CONTENT_SIGNATURES = new Map<string, (buffer: Buffer) => boolean>([
   ['font/woff', (buffer) => buffer.subarray(0, 4).toString('latin1') === 'wOFF'],
   ...[...LEGACY_OFFICE_TYPES].map((type) => [type, isCompound] as const),
   ...[...ZIP_BASED_MIME_TYPES].map((type) => [type, isZip] as const),
-]);
+];
 
 function matchesDeclaredMimeType(buffer: Buffer, mimeType: string): boolean {
-  return CONTENT_SIGNATURES.get(mimeType)?.(buffer) ?? false;
+  // Compared one by one: the type comes from the request and must not be what picks the function to call.
+  return CONTENT_SIGNATURES.some(([type, matches]) => type === mimeType && matches(buffer));
 }
 
 function startsWithBytes(buffer: Buffer, bytes: readonly number[]): boolean {
