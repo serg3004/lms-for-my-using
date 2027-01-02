@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ApiQuery } from '@nestjs/swagger';
 import { Body, Controller, ForbiddenException, Get, Header, HttpCode, Param, Post, Put, Query, Req, Res, StreamableFile, UseGuards } from '@nestjs/common';
 
 import { AuthGuard, RequiresConfirmation } from '../auth/public.js';
@@ -13,15 +14,13 @@ import {
   recordAssessmentAnswerSchema,
   CreateAssessmentAttemptInput,
 } from './assessment-attempts.schemas.js';
-import { assessmentExportInput, AssessmentExportsService } from './assessment-exports.service.js';
+import { assessmentExportInput } from './assessment-exports.service.js';
 import { exportMime, type ExportFormat } from './assessment-export-file.js';
 import { assessmentAnalyticsQuery } from './assessment-analytics.js';
 import { AssessmentResultsService } from './assessment-results.service.js';
-import { AssessmentSurveyReportService } from './assessment-survey-report.service.js';
-import { AssessmentFeedbackResponsesService } from './assessment-feedback-responses.service.js';
-import { AssessmentAttemptReportService } from './assessment-attempt-report.service.js';
 
-import { AssessmentManualReviewService, reviewQueueQuery, reviewAnswerInput, returnAnswerInput } from './assessment-manual-review.service.js';
+import { AssessmentDesk } from './assessment-desk.js';
+import { reviewQueueQuery, reviewAnswerInput, returnAnswerInput } from './assessment-manual-review.service.js';
 
 const exportId = z.string().regex(/^[a-f0-9]{64}$/);
 
@@ -40,30 +39,26 @@ export class AssessmentAttemptsController {
     private readonly assessmentAttemptsService: AssessmentAttemptsService,
     private readonly assessmentResultsService: AssessmentResultsService,
     private readonly standalone: StandaloneAssessmentsService,
-    private readonly manualReview: AssessmentManualReviewService,
-    private readonly exports: AssessmentExportsService,
-    private readonly surveyReport: AssessmentSurveyReportService,
-    private readonly feedbackResponses: AssessmentFeedbackResponsesService,
-    private readonly attemptReport: AssessmentAttemptReportService,
+    private readonly desk: AssessmentDesk,
   ) {}
 
   @Get('assessment-reviews')
   @Roles(...rolePolicies.assessmentAnswerReview)
   reviewQueue(@Req() request: AuthenticatedRequest, @Query() query: unknown) {
-    return this.manualReview.queue(request.currentUser!, reviewQueueQuery.parse(query));
+    return this.desk.manualReview.queue(request.currentUser!, reviewQueueQuery.parse(query));
   }
 
   @Post('assessment-reviews/:id')
   @Roles(...rolePolicies.assessmentAnswerReview)
   reviewAnswer(@Req() request: AuthenticatedRequest, @Param('id') id: string, @Body() body: unknown) {
-    return this.manualReview.review(request.currentUser!, z.guid().parse(id), reviewAnswerInput.parse(body));
+    return this.desk.manualReview.review(request.currentUser!, z.guid().parse(id), reviewAnswerInput.parse(body));
   }
 
   /** Stage 27.11: «Вернуть на доработку» — the answer goes back to the learner with a comment. */
   @Post('assessment-reviews/:id/return')
   @Roles(...rolePolicies.assessmentAnswerReview)
   returnAnswer(@Req() request: AuthenticatedRequest, @Param('id') id: string, @Body() body: unknown) {
-    return this.manualReview.returnAnswer(request.currentUser!, z.guid().parse(id), returnAnswerInput.parse(body));
+    return this.desk.manualReview.returnAnswer(request.currentUser!, z.guid().parse(id), returnAnswerInput.parse(body));
   }
 
   /** Plan 28.12: the person's own attempts for the test page of the portal. */
@@ -115,7 +110,7 @@ export class AssessmentAttemptsController {
   @CourseScope('param', 'assessmentId', 'assessment')
   async startAnalyticsExport(@Param('assessmentId') assessmentId: string, @Req() request: AuthenticatedRequest,
     @Body() body: unknown, @Res({ passthrough: true }) response: { status(code: number): unknown }) {
-    const result = await this.exports.start(z.guid().parse(assessmentId), request.currentUser!, assessmentExportInput.parse(body));
+    const result = await this.desk.exports.start(z.guid().parse(assessmentId), request.currentUser!, assessmentExportInput.parse(body));
     if ('file' in result && result.file) return exportFile(result);
     response.status(202);
     return { statusUrl: `/assessments/${assessmentId}/analytics/exports/${result.id}` };
@@ -126,7 +121,7 @@ export class AssessmentAttemptsController {
   @Roles(...rolePolicies.assessmentAttemptsRead)
   @CourseScope('param', 'assessmentId', 'assessment')
   async getAnalyticsExportStatus(@Param('assessmentId') assessmentId: string, @Param('id') id: string, @Req() request: AuthenticatedRequest) {
-    const result = await this.exports.status(z.guid().parse(assessmentId), exportId.parse(id), request.currentUser!);
+    const result = await this.desk.exports.status(z.guid().parse(assessmentId), exportId.parse(id), request.currentUser!);
     return {
       ...result,
       ...(result.state === 'completed' ? { downloadUrl: `/assessments/${assessmentId}/analytics/exports/${id}/file` } : {}),
@@ -138,7 +133,7 @@ export class AssessmentAttemptsController {
   @Roles(...rolePolicies.assessmentAttemptsRead)
   @CourseScope('param', 'assessmentId', 'assessment')
   async downloadAnalyticsExport(@Param('assessmentId') assessmentId: string, @Param('id') id: string, @Req() request: AuthenticatedRequest) {
-    return exportFile(await this.exports.download(z.guid().parse(assessmentId), exportId.parse(id), request.currentUser!));
+    return exportFile(await this.desk.exports.download(z.guid().parse(assessmentId), exportId.parse(id), request.currentUser!));
   }
 
   @Get('assessments/:assessmentId/report')
@@ -154,7 +149,7 @@ export class AssessmentAttemptsController {
   @Roles(...rolePolicies.assessmentAttemptsRead)
   @CourseScope('param', 'assessmentId', 'assessment')
   getSurveyReport(@Param('assessmentId') assessmentId: string, @Req() request: AuthenticatedRequest) {
-    return this.surveyReport.report(z.guid().parse(assessmentId), request.currentUser!);
+    return this.desk.surveyReport.report(z.guid().parse(assessmentId), request.currentUser!);
   }
 
   @Get('assessments/:assessmentId/survey-report/export')
@@ -163,7 +158,7 @@ export class AssessmentAttemptsController {
   @CourseScope('param', 'assessmentId', 'assessment')
   async exportSurveyReport(@Param('assessmentId') assessmentId: string, @Req() request: AuthenticatedRequest, @Query() query: unknown) {
     const { format, locale } = surveyExportQuery.parse(query);
-    return exportFile({ file: await this.surveyReport.export(z.guid().parse(assessmentId), request.currentUser!, format, locale), format });
+    return exportFile({ file: await this.desk.surveyReport.export(z.guid().parse(assessmentId), request.currentUser!, format, locale), format });
   }
 
   /** PR 544: the feedback form shown after a test, and the answers sent to it (the employee's own attempt only). */
@@ -171,13 +166,13 @@ export class AssessmentAttemptsController {
   @Header('Cache-Control', 'private, no-store')
   @Roles(...rolePolicies.assessmentAttemptResultsRead)
   getAttemptFeedback(@Param('id') attemptId: string, @Req() request: AuthenticatedRequest) {
-    return this.feedbackResponses.forAttempt(z.guid().parse(attemptId), request.currentUser!);
+    return this.desk.feedbackResponses.forAttempt(z.guid().parse(attemptId), request.currentUser!);
   }
 
   @Post('attempts/:id/feedback')
   @Roles(...rolePolicies.assessmentAttemptResultsRead)
   submitAttemptFeedback(@Param('id') attemptId: string, @Req() request: AuthenticatedRequest, @Body() body: unknown) {
-    return this.feedbackResponses.submit(z.guid().parse(attemptId), request.currentUser!, body);
+    return this.desk.feedbackResponses.submit(z.guid().parse(attemptId), request.currentUser!, body);
   }
 
   /** PR 544: the report of the feedback form, apart from the analytics of the test; it names who answered. */
@@ -186,7 +181,7 @@ export class AssessmentAttemptsController {
   @Roles(...rolePolicies.assessmentAttemptsRead)
   @CourseScope('param', 'assessmentId', 'assessment')
   getFeedbackReport(@Param('assessmentId') assessmentId: string, @Req() request: AuthenticatedRequest) {
-    return this.feedbackResponses.report(z.guid().parse(assessmentId), request.currentUser!);
+    return this.desk.feedbackResponses.report(z.guid().parse(assessmentId), request.currentUser!);
   }
 
   /** PR 571: the report of one attempt, for the administrator, the creator of the test and the instructors of its course. */
@@ -194,14 +189,14 @@ export class AssessmentAttemptsController {
   @Header('Cache-Control', 'private, no-store')
   @Roles(...rolePolicies.assessmentsCreate)
   getAttemptReport(@Param('id') attemptId: string, @Req() request: AuthenticatedRequest) {
-    return this.attemptReport.report(z.guid().parse(attemptId), request.currentUser!);
+    return this.desk.attemptReport.report(z.guid().parse(attemptId), request.currentUser!);
   }
 
   /** Stage 28.10: one more attempt for the person of this report; the same people who may open the report. */
   @Post('attempts/:id/extra-attempt')
   @Roles(...rolePolicies.assessmentsCreate)
   grantExtraAttempt(@Param('id') attemptId: string, @Req() request: AuthenticatedRequest) {
-    return this.attemptReport.grantExtraAttempt(z.guid().parse(attemptId), request.currentUser!);
+    return this.desk.attemptReport.grantExtraAttempt(z.guid().parse(attemptId), request.currentUser!);
   }
 
   @Get('attempts/:id/report/pdf')
@@ -209,7 +204,7 @@ export class AssessmentAttemptsController {
   @Roles(...rolePolicies.assessmentsCreate)
   async getAttemptReportPdf(@Param('id') attemptId: string, @Req() request: AuthenticatedRequest, @Query() query: unknown) {
     const { locale } = attemptReportPdfQuery.parse(query);
-    const file = await this.attemptReport.pdf(z.guid().parse(attemptId), request.currentUser!, locale);
+    const file = await this.desk.attemptReport.pdf(z.guid().parse(attemptId), request.currentUser!, locale);
     return new StreamableFile(file, { type: exportMime.pdf, disposition: 'attachment; filename="attempt-report.pdf"' });
   }
 
@@ -245,18 +240,20 @@ export class AssessmentAttemptsController {
   @Post('assessments/:assessmentId/attempts/start')
   @Roles(...rolePolicies.assessmentAttemptsCreate)
   @CourseScope('param', 'assessmentId', 'assessment')
-  async startAttempt(@Param('assessmentId') assessmentId: string, @Req() request: AuthenticatedRequest, @Query('placementId') placementId?: string, @Query('token') token?: string, @Query('draft') draft?: string, @Query('resume') resume?: string) {
+  @ApiQuery({ name: 'resume', type: String })
+  @ApiQuery({ name: 'draft', type: String })
+  async startAttempt(@Param('assessmentId') assessmentId: string, @Req() request: AuthenticatedRequest, @Query('placementId') placementId?: string, @Query('token') token?: string, @Query() query?: { draft?: string; resume?: string }) {
+    const { draft, resume } = query ?? {};
     const placement = placementQuery.parse(placementId);
     if (placement !== undefined && isInstructorCourseScoped(request.currentUser!)) throw new ForbiddenException();
     const actor = request.currentUser!;
-    await this.standalone.assertAccess(assessmentId, actor.organizationId, actor.id, assessmentLinkToken.optional().parse(token), placement === null, typeof placement === 'string');
+    await this.standalone.assertAccess(assessmentId, actor, { token: assessmentLinkToken.optional().parse(token), standalone: placement === null, placed: typeof placement === 'string' });
     const attempt = await this.assessmentAttemptsService.startAttempt(
       assessmentId,
       request.currentUser!.id,
       request.currentUser!.organizationId,
       placement,
-      draft === 'true',
-      z.guid().optional().parse(resume),
+      { draft: draft === 'true', resumeId: z.guid().optional().parse(resume) },
     );
     return draft === 'true' ? { ...attempt, serverNow: new Date() } : attempt;
   }
@@ -269,9 +266,8 @@ export class AssessmentAttemptsController {
     const placement = placementQuery.parse(placementId);
     const actor = request.currentUser!;
     if (placement !== undefined && isInstructorCourseScoped(actor)) throw new ForbiddenException();
-    await this.standalone.assertAccess(assessmentId, actor.organizationId, actor.id, assessmentLinkToken.optional().parse(token), placement === null, typeof placement === 'string');
-    const { attemptId, answer } = recordAssessmentAnswerSchema.parse(body);
-    return this.assessmentAttemptsService.recordAnswer(assessmentId, actor.id, actor.organizationId, attemptId, answer, placement);
+    await this.standalone.assertAccess(assessmentId, actor, { token: assessmentLinkToken.optional().parse(token), standalone: placement === null, placed: typeof placement === 'string' });
+    return this.assessmentAttemptsService.recordAnswer(assessmentId, actor.id, actor.organizationId, recordAssessmentAnswerSchema.parse(body), placement);
   }
 
   @Post('assessments/:assessmentId/attempts')
@@ -287,7 +283,7 @@ export class AssessmentAttemptsController {
 
     if (input.placementId !== undefined && isInstructorCourseScoped(request.currentUser!)) throw new ForbiddenException();
     const actor = request.currentUser!;
-    await this.standalone.assertAccess(assessmentId, actor.organizationId, actor.id, assessmentLinkToken.optional().parse(token), input.placementId === null, typeof input.placementId === 'string');
+    await this.standalone.assertAccess(assessmentId, actor, { token: assessmentLinkToken.optional().parse(token), standalone: input.placementId === null, placed: typeof input.placementId === 'string' });
     return this.assessmentAttemptsService.createAttempt(
       assessmentId,
       request.currentUser!.id,

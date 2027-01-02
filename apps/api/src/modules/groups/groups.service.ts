@@ -5,6 +5,7 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
 import { LEGACY_LIST_LIMIT } from '../../common/query-limits.js';
+import { dropManager, dropMember, fetchManagers, fetchMembers, putManager, putMember } from './group-people.js';
 import { matchGroupRule, syncDynamicGroup, groupRuleSchema } from './groups.dynamic.js';
 import type { GroupRule } from './groups.dynamic.js';
 import { ManagerTeamScope } from '../manager-team-scope/public.js';
@@ -36,13 +37,6 @@ const groupSelect = {
       manager: { select: { id: true, firstName: true, lastName: true } },
     },
   },
-} as const;
-
-const userSummarySelect = {
-  id: true,
-  firstName: true,
-  lastName: true,
-  email: true,
 } as const;
 
 @Injectable()
@@ -173,46 +167,30 @@ export class GroupsService {
   async listMembers(groupId: string, organizationId: string) {
     await this.ensureGroupExists(groupId, organizationId);
 
-    return this.fetchMembers(groupId, organizationId);
+    return fetchMembers(this.prisma, groupId, organizationId);
   }
 
   async addMember(groupId: string, organizationId: string, input: AssignGroupMemberInput, actor: TeamScopeActor) {
     await this.ensureManagedGroupExists(groupId, organizationId, actor, true);
     await this.ensureUserExists(input.userId, organizationId);
 
-    await this.prisma.groupMember.upsert({
-      where: { groupId_userId: { groupId, userId: input.userId } },
-      create: { groupId, userId: input.userId, organizationId },
-      update: { deletedAt: null },
-    });
+    await putMember(this.prisma, { groupId, userId: input.userId, organizationId });
 
-    return this.fetchMembers(groupId, organizationId);
+    return fetchMembers(this.prisma, groupId, organizationId);
   }
 
   async removeMember(groupId: string, organizationId: string, userId: string, actor: TeamScopeActor) {
     await this.ensureManagedGroupExists(groupId, organizationId, actor, true);
 
-    const member = await this.prisma.groupMember.findFirst({
-      where: { groupId, userId, organizationId, deletedAt: null },
-      select: { groupId: true, userId: true },
-    });
+    await dropMember(this.prisma, { groupId, userId, organizationId });
 
-    if (!member) {
-      throw new NotFoundException('Group member not found');
-    }
-
-    await this.prisma.groupMember.update({
-      where: { groupId_userId: { groupId, userId } },
-      data: { deletedAt: new Date() },
-    });
-
-    return this.fetchMembers(groupId, organizationId);
+    return fetchMembers(this.prisma, groupId, organizationId);
   }
 
   async listManagers(groupId: string, organizationId: string) {
     await this.ensureGroupExists(groupId, organizationId);
 
-    return this.fetchManagers(groupId, organizationId);
+    return fetchManagers(this.prisma, groupId, organizationId);
   }
 
   async addManager(groupId: string, organizationId: string, input: AssignGroupManagerInput, actor: TeamScopeActor) {
@@ -220,56 +198,18 @@ export class GroupsService {
     await this.ensureGroupExists(groupId, organizationId);
     await this.ensureUserExists(input.managerId, organizationId);
 
-    await this.prisma.managerGroup.upsert({
-      where: { groupId_managerId: { groupId, managerId: input.managerId } },
-      create: { groupId, managerId: input.managerId, organizationId },
-      update: { deletedAt: null },
-    });
+    await putManager(this.prisma, { groupId, managerId: input.managerId, organizationId });
 
-    return this.fetchManagers(groupId, organizationId);
+    return fetchManagers(this.prisma, groupId, organizationId);
   }
 
   async removeManager(groupId: string, organizationId: string, managerId: string, actor: TeamScopeActor) {
     this.ensureAdmin(actor);
     await this.ensureGroupExists(groupId, organizationId);
 
-    const manager = await this.prisma.managerGroup.findFirst({
-      where: { groupId, managerId, organizationId, deletedAt: null },
-      select: { groupId: true, managerId: true },
-    });
+    await dropManager(this.prisma, { groupId, managerId, organizationId });
 
-    if (!manager) {
-      throw new NotFoundException('Group manager not found');
-    }
-
-    await this.prisma.managerGroup.update({
-      where: { groupId_managerId: { groupId, managerId } },
-      data: { deletedAt: new Date() },
-    });
-
-    return this.fetchManagers(groupId, organizationId);
-  }
-
-  private async fetchMembers(groupId: string, organizationId: string) {
-    const members = await this.prisma.groupMember.findMany({
-      where: { groupId, organizationId, deletedAt: null },
-      orderBy: { createdAt: 'asc' },
-      take: LEGACY_LIST_LIMIT,
-      select: { user: { select: userSummarySelect } },
-    });
-
-    return members.map((member) => member.user);
-  }
-
-  private async fetchManagers(groupId: string, organizationId: string) {
-    const managers = await this.prisma.managerGroup.findMany({
-      where: { groupId, organizationId, deletedAt: null },
-      orderBy: { createdAt: 'asc' },
-      take: LEGACY_LIST_LIMIT,
-      select: { manager: { select: userSummarySelect } },
-    });
-
-    return managers.map((entry) => entry.manager);
+    return fetchManagers(this.prisma, groupId, organizationId);
   }
 
   private async ensureGroupExists(groupId: string, organizationId: string) {

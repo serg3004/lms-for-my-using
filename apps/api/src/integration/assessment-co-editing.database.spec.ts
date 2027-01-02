@@ -70,7 +70,7 @@ describe('co-editing of a test — database', () => {
 
   it('puts the test into the library of its co-author only, although it belongs to no course of theirs', async () => {
     const query = assessmentLibrarySchema.parse({});
-    const ids = async (user: Person) => (await queryAssessmentLibrary(prisma, org, user.id, true, query)).items.map((item: { id: string }) => item.id);
+    const ids = async (user: Person) => (await queryAssessmentLibrary(prisma, { organizationId: org, actorId: user.id, courseScoped: true }, query)).items.map((item: { id: string }) => item.id);
     expect(await ids(colleague)).toEqual([]);
     await service.setCoAuthors(testId, author, { userIds: [colleague.id] });
     expect(await ids(colleague)).toEqual([testId]);

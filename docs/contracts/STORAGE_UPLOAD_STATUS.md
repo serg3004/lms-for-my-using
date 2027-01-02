@@ -71,7 +71,7 @@ Current storage architecture — S3-compatible и provider-neutral.
 | `listObjects` | `implemented` | Постранично перечисляет objects под заданным prefix для lifecycle cleanup. |
 | `deleteObject` | `implemented` | Удаляет object через `DeleteObject`. |
 
-Таблица фиксирует перечисленные операции; полный актуальный состав методов определяется `UploadService`, без ручного счётчика. Отдельного upload controller нет намеренно: storage используется из domain controllers (materials, checklists, organization branding), где применяются auth/scope/role guards и validation.
+Таблица фиксирует перечисленные операции; полный актуальный состав методов определяется `UploadService`, без ручного счётчика. Код `UploadService` разнесён по трём файлам (наследование, публичные методы прежние): подключение и операции с объектом в `object-storage.ts`, многочастная загрузка в `multipart-storage.ts`, имена ключей и загрузки в `upload.service.ts`. Отдельного upload controller нет намеренно: storage используется из domain controllers (materials, checklists, organization branding), где применяются auth/scope/role guards и validation.
 
 ### Аудит upload orchestration
 

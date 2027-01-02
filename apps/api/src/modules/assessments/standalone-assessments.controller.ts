@@ -19,7 +19,7 @@ export class StandaloneAssessmentsController {
   @AuthenticatedAccess()
   async access(@Param('id') id: string, @Query('token') token: unknown, @Req() request: AuthenticatedRequest) {
     const actor = request.currentUser!;
-    await this.standalone.assertAccess(z.guid().parse(id), actor.organizationId, actor.id, assessmentLinkToken.optional().parse(token), true);
+    await this.standalone.assertAccess(z.guid().parse(id), actor, { token: assessmentLinkToken.optional().parse(token), standalone: true });
     return { allowed: true };
   }
 

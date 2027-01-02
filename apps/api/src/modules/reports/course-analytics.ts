@@ -114,6 +114,77 @@ export function median(values: number[]): number | null {
 const average = (values: number[]): number | null =>
   values.length === 0 ? null : Math.round((values.reduce((sum, value) => sum + value, 0) / values.length) * 10) / 10;
 
+/** The best completed attempt of every published test of the course, and what they add up to. */
+function testFigures(attempts: AnalyticsAttempt[], assessmentIds: Set<string>) {
+  const counted = attempts.filter((attempt) => assessmentIds.has(attempt.assessmentId) && attempt.status === 'completed');
+  const bestByAssessment = new Map<string, AnalyticsAttempt>();
+  for (const attempt of counted) {
+    const best = bestByAssessment.get(attempt.assessmentId);
+    if (!best || attempt.percentage > best.percentage) bestByAssessment.set(attempt.assessmentId, attempt);
+  }
+  const bests = [...bestByAssessment.values()];
+  return {
+    testPercent: bests.length === 0 ? null : Math.round(bests.reduce((sum, best) => sum + best.percentage, 0) / bests.length),
+    testScore: bests.length === 0 ? null : bests.reduce((sum, best) => sum + best.score, 0),
+    attempts: counted.length,
+    testResult: testResultOf(bests, assessmentIds.size),
+  };
+}
+
+function testResultOf(bests: AnalyticsAttempt[], tests: number): TestResult {
+  if (tests === 0) return 'no_test';
+  if (bests.length === tests && bests.every((best) => best.passed)) return 'passed';
+  return bests.some((best) => !best.passed) ? 'failed' : 'pending';
+}
+
+/** When the person first did anything in the course, when they finished it, and the calendar minutes between. */
+function timeFigures(progress: AnalyticsProgress[], attempts: AnalyticsAttempt[], completed: boolean) {
+  const startedAt = earliest([
+    ...progress.filter((row) => row.status !== 'not_started').map((row) => row.createdAt),
+    ...attempts.map((attempt) => attempt.startedAt),
+  ]);
+  const completedAt = completed ? latest(progress.flatMap((row) => (row.completedAt ? [row.completedAt] : []))) : null;
+  const durationMinutes = startedAt && completedAt && completedAt >= startedAt ? Math.round((completedAt.getTime() - startedAt.getTime()) / 60_000) : null;
+  return { startedAt, completedAt, durationMinutes };
+}
+
+type PairRows = {
+  assignments: AnalyticsAssignment[]; lessonIds: Set<string>; assessmentIds: Set<string>;
+  progress: AnalyticsProgress[]; attempts: AnalyticsAttempt[];
+};
+
+function lessonFigures(progress: AnalyticsProgress[], lessonIds: Set<string>) {
+  const done = new Set(progress.filter((row) => row.status === 'completed' && row.lessonId && lessonIds.has(row.lessonId)).map((row) => row.lessonId!));
+  const lessonsTotal = lessonIds.size;
+  const lessonsCompleted = done.size;
+  return {
+    lessonsTotal,
+    lessonsCompleted,
+    lessonsPercent: lessonsTotal === 0 ? 0 : Math.round((Math.min(lessonsCompleted, lessonsTotal) / lessonsTotal) * 100),
+  };
+}
+
+function courseUserRow({ assignments, lessonIds, assessmentIds, progress, attempts }: PairRows, now: Date) {
+  const { courseId, userId } = assignments[0]!;
+  const lessons = lessonFigures(progress, lessonIds);
+  const allLessonsDone = lessons.lessonsTotal > 0 && lessons.lessonsCompleted >= lessons.lessonsTotal;
+  const pendingReview = attempts.some((attempt) => attempt.status === 'pending_review');
+  const completed = !pendingReview && (allLessonsDone || assignments.some((assignment) => assignment.completed));
+  const ofTests = attempts.filter((attempt) => assessmentIds.has(attempt.assessmentId));
+  const touched = progress.some((row) => row.status !== 'not_started') || ofTests.length > 0;
+  const dueAt = earliest(assignments.flatMap((assignment) => (assignment.dueAt ? [assignment.dueAt] : [])));
+  return {
+    courseId,
+    userId,
+    status: completed ? 'completed' as const : touched ? 'in_progress' as const : 'not_started' as const,
+    ...lessons,
+    ...testFigures(attempts, assessmentIds),
+    ...timeFigures(progress, ofTests, completed),
+    dueAt,
+    overdue: !completed && dueAt !== null && dueAt < now,
+  };
+}
+
 /** One row per (course, user) pair of the assignments. */
 export function buildCourseUserRows(input: CourseAnalyticsInput): CourseUserRow[] {
   const lessonsByCourse = groupBy(input.lessons, (lesson) => lesson.courseId);
@@ -123,66 +194,20 @@ export function buildCourseUserRows(input: CourseAnalyticsInput): CourseUserRow[
   const certificateByPair = new Map(input.certificates.map((certificate) => [key(certificate.courseId, certificate.userId), certificate]));
   const assignmentsByPair = groupBy(input.assignments, (assignment) => key(assignment.courseId, assignment.userId));
 
-  const rows: CourseUserRow[] = [];
-  for (const [pair, pairAssignments] of assignmentsByPair) {
-    const { courseId, userId } = pairAssignments[0]!;
-    const lessonIds = new Set((lessonsByCourse.get(courseId) ?? []).map((lesson) => lesson.id));
-    const progress = progressByPair.get(pair) ?? [];
-
-    const completedLessons = new Set(progress.filter((row) => row.status === 'completed' && row.lessonId && lessonIds.has(row.lessonId)).map((row) => row.lessonId!));
-    const lessonsTotal = lessonIds.size;
-    const lessonsCompleted = completedLessons.size;
-    const allLessonsDone = lessonsTotal > 0 && lessonsCompleted >= lessonsTotal;
-
-    const assessmentIds = new Set((assessmentsByCourse.get(courseId) ?? []).map((assessment) => assessment.id));
-    const counted = (attemptsByPair.get(key(courseId, userId)) ?? []).filter((attempt) => assessmentIds.has(attempt.assessmentId) && attempt.status === 'completed');
-    const bestByAssessment = new Map<string, AnalyticsAttempt>();
-    for (const attempt of counted) {
-      const best = bestByAssessment.get(attempt.assessmentId);
-      if (!best || attempt.percentage > best.percentage) bestByAssessment.set(attempt.assessmentId, attempt);
-    }
-    const bests = [...bestByAssessment.values()];
-    const allPassed = assessmentIds.size > 0 && bests.length === assessmentIds.size && bests.every((best) => best.passed);
-    let testResult: TestResult;
-    if (assessmentIds.size === 0) testResult = 'no_test';
-    else if (allPassed) testResult = 'passed';
-    else if (bests.some((best) => !best.passed)) testResult = 'failed';
-    else testResult = 'pending';
-
-    const pendingReview = (attemptsByPair.get(pair) ?? []).some((attempt) => attempt.status === 'pending_review');
-    const completed = !pendingReview && (allLessonsDone || pairAssignments.some((assignment) => assignment.completed));
-    const touched = progress.some((row) => row.status !== 'not_started') || (attemptsByPair.get(key(courseId, userId)) ?? []).some((attempt) => assessmentIds.has(attempt.assessmentId));
-    const startedAt = earliest([
-      ...progress.filter((row) => row.status !== 'not_started').map((row) => row.createdAt),
-      ...(attemptsByPair.get(key(courseId, userId)) ?? []).filter((attempt) => assessmentIds.has(attempt.assessmentId)).map((attempt) => attempt.startedAt),
-    ]);
-    const completedAt = completed ? latest(progress.flatMap((row) => (row.completedAt ? [row.completedAt] : []))) : null;
-    const durationMinutes = startedAt && completedAt && completedAt >= startedAt ? Math.round((completedAt.getTime() - startedAt.getTime()) / 60_000) : null;
-
-    const dueDates = pairAssignments.flatMap((assignment) => (assignment.dueAt ? [assignment.dueAt] : []));
-    const dueAt = earliest(dueDates);
+  return [...assignmentsByPair].map(([pair, assignments]) => {
+    const { courseId } = assignments[0]!;
     const certificate = certificateByPair.get(pair);
-
-    rows.push({
-      courseId,
-      userId,
-      status: completed ? 'completed' : touched ? 'in_progress' : 'not_started',
-      lessonsTotal,
-      lessonsCompleted,
-      lessonsPercent: lessonsTotal === 0 ? 0 : Math.round((Math.min(lessonsCompleted, lessonsTotal) / lessonsTotal) * 100),
-      testPercent: bests.length === 0 ? null : Math.round(bests.reduce((sum, best) => sum + best.percentage, 0) / bests.length),
-      testScore: bests.length === 0 ? null : bests.reduce((sum, best) => sum + best.score, 0),
-      attempts: counted.length,
-      testResult,
-      startedAt,
-      completedAt,
-      durationMinutes,
-      dueAt,
-      overdue: !completed && dueAt !== null && dueAt < input.now,
+    return {
+      ...courseUserRow({
+        assignments,
+        lessonIds: new Set((lessonsByCourse.get(courseId) ?? []).map((lesson) => lesson.id)),
+        assessmentIds: new Set((assessmentsByCourse.get(courseId) ?? []).map((assessment) => assessment.id)),
+        progress: progressByPair.get(pair) ?? [],
+        attempts: attemptsByPair.get(pair) ?? [],
+      }, input.now),
       certificate: certificate ? { status: certificate.status, issuedAt: certificate.issuedAt } : null,
-    });
-  }
-  return rows;
+    };
+  });
 }
 
 export function summarizeCourses(rows: readonly CourseUserRow[]): CourseSummaryRow[] {

@@ -24,29 +24,38 @@ export function createAnimationAdapter(endpoint: string, key?: string) {
       await response.body?.cancel();
       throw new Error('Invalid animation response');
     }
-    const chunks: Uint8Array[] = [];
-    let length = 0;
-    const reader = response.body.getReader();
-    try {
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        length += value.byteLength;
-        if (length > MAX_BYTES) throw new Error('Animation exceeds the size limit');
-        chunks.push(value);
-      }
-    } finally {
-      await reader.cancel().catch(() => undefined);
-    }
-
-    const animation = sharp(Buffer.concat(chunks), { animated: true, limitInputPixels: MAX_PIXELS });
-    const { format, pages, delay } = await animation.metadata();
-    if (format !== 'webp' || !pages || pages < 2 || !delay || delay.length !== pages ||
-      delay.some((ms) => ms < 20) || delay.reduce((sum, ms) => sum + ms, 0) > 5000) {
-      throw new Error('Invalid animated WebP');
-    }
-    const clean = await animation.webp({ loop: 0, delay }).toBuffer();
-    if (clean.byteLength > MAX_BYTES) throw new Error('Animation exceeds the size limit');
-    return clean.toString('base64');
+    return cleanAnimation(await readLimited(response.body));
   };
+}
+
+/** The whole answer, cut off as soon as it passes the size limit. */
+async function readLimited(body: NonNullable<Response['body']>): Promise<Buffer> {
+  const chunks: Uint8Array[] = [];
+  let length = 0;
+  const reader = body.getReader();
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      length += value.byteLength;
+      if (length > MAX_BYTES) throw new Error('Animation exceeds the size limit');
+      chunks.push(value);
+    }
+  } finally {
+    await reader.cancel().catch(() => undefined);
+  }
+  return Buffer.concat(chunks);
+}
+
+/** A short looping WebP, rewritten so nothing but the frames is kept. */
+async function cleanAnimation(bytes: Buffer): Promise<string> {
+  const animation = sharp(bytes, { animated: true, limitInputPixels: MAX_PIXELS });
+  const { format, pages, delay } = await animation.metadata();
+  if (format !== 'webp' || !pages || pages < 2 || !delay || delay.length !== pages ||
+    delay.some((ms) => ms < 20) || delay.reduce((sum, ms) => sum + ms, 0) > 5000) {
+    throw new Error('Invalid animated WebP');
+  }
+  const clean = await animation.webp({ loop: 0, delay }).toBuffer();
+  if (clean.byteLength > MAX_BYTES) throw new Error('Animation exceeds the size limit');
+  return clean.toString('base64');
 }

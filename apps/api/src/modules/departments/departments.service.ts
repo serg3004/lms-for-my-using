@@ -4,14 +4,9 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service.js';
 import { orgDepartmentTreeQueryDuration, orgReparentConflicts } from '../../common/observability/metrics.js';
 import { logOrgDiagnostic, observeOrgDuration, orgFailureReason } from '../../common/observability/org-observability.js';
-import {
-  getAncestorIdChain,
-  getDepartmentDepth,
-  getDirectHeadcounts,
-  getSubtreeHeadcounts,
-  getSubtreeHeight,
-  isSelfOrDescendant,
-} from './department-tree-queries.js';
+import { assertNothingDependsOn, assertParentTakesChild, assertRestorable, assertTypeExists } from './department-guards.js';
+import { DEPARTMENT_SORT, departmentSelect, rethrowAsConflictOnDuplicateCode, withHeadcounts } from './department-read.js';
+import { getAncestorIdChain, getDepartmentDepth, getSubtreeHeight, isSelfOrDescendant } from './department-tree-queries.js';
 import {
   newOperationId,
   recordOrgStructureEvent,
@@ -25,67 +20,11 @@ import {
   UpdateDepartmentInput,
 } from './departments.schemas.js';
 
-const departmentSelect = {
-  id: true,
-  organizationId: true,
-  parentId: true,
-  departmentTypeId: true,
-  name: true,
-  code: true,
-  description: true,
-  address: true,
-  timezone: true,
-  language: true,
-  sortOrder: true,
-  status: true,
-  directManagerMode: true,
-  functionalManagerMode: true,
-  archivedAt: true,
-  createdAt: true,
-  updatedAt: true,
-  _count: { select: { children: true } },
-} as const;
-
-const DEPARTMENT_SORT: Prisma.DepartmentOrderByWithRelationInput[] = [
-  { sortOrder: 'asc' },
-  { name: 'asc' },
-  { id: 'asc' },
-];
-
-type DepartmentRow = Prisma.DepartmentGetPayload<{ select: typeof departmentSelect }>;
-type DepartmentWithHeadcounts = DepartmentRow & { directUserCount: number; subtreeUserCount: number };
-
-function rethrowAsConflictOnDuplicateCode(error: unknown): never {
-  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-    throw new ConflictException('A department with this code already exists in the organization');
-  }
-  throw error;
-}
-
 @Injectable()
 export class DepartmentsService {
   private readonly logger = new Logger(DepartmentsService.name);
 
   constructor(private readonly prisma: PrismaService) {}
-
-  /**
-   * Batches both headcount queries once for the whole given array, never per department --
-   * every tree/read response attaches counts through this single entry point so a future edit
-   * to one call site can't accidentally reintroduce an N+1.
-   */
-  private async withHeadcounts(departments: DepartmentRow[], organizationId: string): Promise<DepartmentWithHeadcounts[]> {
-    if (departments.length === 0) return [];
-    const ids = departments.map((department) => department.id);
-    const [direct, subtree] = await Promise.all([
-      getDirectHeadcounts(this.prisma, ids, organizationId),
-      getSubtreeHeadcounts(this.prisma, ids, organizationId),
-    ]);
-    return departments.map((department) => ({
-      ...department,
-      directUserCount: direct.get(department.id) ?? 0,
-      subtreeUserCount: subtree.get(department.id) ?? 0,
-    }));
-  }
 
   async listDepartments(organizationId: string, query: ListDepartmentsQuery) {
     const { page, pageSize, search, departmentTypeId, status } = query;
@@ -108,7 +47,7 @@ export class DepartmentsService {
       this.prisma.department.findMany({ where, orderBy: DEPARTMENT_SORT, skip, take: pageSize, select: departmentSelect }),
       this.prisma.department.count({ where }),
     ]);
-    const items = await this.withHeadcounts(rawItems, organizationId);
+    const items = await withHeadcounts(this.prisma, rawItems, organizationId);
 
     return { items, page, pageSize, total };
   }
@@ -121,14 +60,14 @@ export class DepartmentsService {
         orderBy: DEPARTMENT_SORT,
         select: departmentSelect,
       });
-      return this.withHeadcounts(roots, organizationId);
+      return withHeadcounts(this.prisma, roots, organizationId);
     });
   }
 
   async getDepartment(id: string, organizationId: string) {
     const department = await this.prisma.department.findFirst({ where: { id, organizationId }, select: departmentSelect });
     if (!department) throw new NotFoundException('Department not found');
-    const [withCounts] = await this.withHeadcounts([department], organizationId);
+    const [withCounts] = await withHeadcounts(this.prisma, [department], organizationId);
     return withCounts!;
   }
 
@@ -140,7 +79,7 @@ export class DepartmentsService {
         orderBy: DEPARTMENT_SORT,
         select: departmentSelect,
       });
-      return this.withHeadcounts(children, organizationId);
+      return withHeadcounts(this.prisma, children, organizationId);
     });
   }
 
@@ -149,7 +88,7 @@ export class DepartmentsService {
       await this.ensureDepartmentExists(id, organizationId);
       const ids = await getAncestorIdChain(this.prisma, id, organizationId);
       const rawRows = await this.prisma.department.findMany({ where: { id: { in: ids }, organizationId }, select: departmentSelect });
-      const rows = await this.withHeadcounts(rawRows, organizationId);
+      const rows = await withHeadcounts(this.prisma, rawRows, organizationId);
       const byId = new Map(rows.map((row) => [row.id, row]));
       return ids.map((ancestorId) => byId.get(ancestorId)).filter((row): row is NonNullable<typeof row> => Boolean(row));
     });
@@ -158,23 +97,9 @@ export class DepartmentsService {
   async createDepartment(input: CreateDepartmentInput, actorId: string | null) {
     return this.prisma.$transaction(async (tx) => {
       const organizationId = input.organizationId;
-      let depth = 1;
+      await assertParentTakesChild(tx, organizationId, input.parentId);
 
-      if (input.parentId) {
-        const parent = await tx.department.findFirst({ where: { id: input.parentId, organizationId }, select: { id: true, status: true } });
-        if (!parent) throw new NotFoundException('Parent department not found');
-        if (parent.status !== 'active') throw new ConflictException('Archived department cannot be selected as a parent');
-        depth = (await getDepartmentDepth(tx, input.parentId, organizationId)) + 1;
-      }
-
-      if (depth > MAX_DEPARTMENT_DEPTH) {
-        throw new BadRequestException(`Department depth cannot exceed ${MAX_DEPARTMENT_DEPTH} levels`);
-      }
-
-      if (input.departmentTypeId) {
-        const type = await tx.departmentType.findFirst({ where: { id: input.departmentTypeId, organizationId }, select: { id: true } });
-        if (!type) throw new NotFoundException('Department type not found');
-      }
+      await assertTypeExists(tx, organizationId, input.departmentTypeId);
 
       const created = await tx.department
         .create({
@@ -215,10 +140,7 @@ export class DepartmentsService {
       const existing = await tx.department.findFirst({ where: { id, organizationId }, select: { id: true } });
       if (!existing) throw new NotFoundException('Department not found');
 
-      if (input.departmentTypeId) {
-        const type = await tx.departmentType.findFirst({ where: { id: input.departmentTypeId, organizationId }, select: { id: true } });
-        if (!type) throw new NotFoundException('Department type not found');
-      }
+      await assertTypeExists(tx, organizationId, input.departmentTypeId);
 
       const updated = await tx.department
         .update({
@@ -312,20 +234,7 @@ export class DepartmentsService {
       if (!department) throw new NotFoundException('Department not found');
       if (department.status === 'archived') throw new ConflictException('Department is already archived');
 
-      const activeChild = await tx.department.findFirst({
-        where: { organizationId, parentId: id, status: 'active' },
-        select: { id: true },
-      });
-      if (activeChild) throw new ConflictException('Cannot archive a department that has active children');
-
-      const [currentMembership, currentManager, activeAssignment] = await Promise.all([
-        tx.departmentMembership.findFirst({ where: { organizationId, departmentId: id, effectiveTo: null }, select: { id: true } }),
-        tx.departmentManager.findFirst({ where: { organizationId, departmentId: id, effectiveTo: null }, select: { id: true } }),
-        tx.assignment.findFirst({ where: { organizationId, departmentId: id, deletedAt: null, status: { not: 'cancelled' } }, select: { id: true } }),
-      ]);
-      if (currentMembership) throw new ConflictException('Cannot archive a department with current memberships');
-      if (currentManager) throw new ConflictException('Cannot archive a department with current local managers');
-      if (activeAssignment) throw new ConflictException('Cannot archive a department with active learning assignments');
+      await assertNothingDependsOn(tx, organizationId, id);
 
       const updated = await tx.department.update({
         where: { id },
@@ -355,23 +264,7 @@ export class DepartmentsService {
       if (!department) throw new NotFoundException('Department not found');
       if (department.status !== 'archived') throw new ConflictException('Department is not archived');
 
-      if (department.parentId) {
-        const parent = await tx.department.findFirst({
-          where: { id: department.parentId, organizationId },
-          select: { id: true, status: true },
-        });
-        if (!parent) throw new NotFoundException('Parent department not found');
-        if (parent.status !== 'active') throw new ConflictException('Archived department cannot be selected as a parent');
-
-        const wouldCycle = await isSelfOrDescendant(tx, id, department.parentId, organizationId);
-        if (wouldCycle) throw new ConflictException('Cannot restore a department whose parent is one of its own descendants');
-      }
-
-      const subtreeHeight = await getSubtreeHeight(tx, id, organizationId);
-      const selfDepth = department.parentId ? (await getDepartmentDepth(tx, department.parentId, organizationId)) + 1 : 1;
-      if (selfDepth + subtreeHeight > MAX_DEPARTMENT_DEPTH) {
-        throw new BadRequestException(`Restoring would exceed the maximum department depth of ${MAX_DEPARTMENT_DEPTH} levels`);
-      }
+      await assertRestorable(tx, organizationId, { id, parentId: department.parentId });
 
       const updated = await tx.department
         .update({ where: { id }, data: { status: 'active', archivedAt: null }, select: departmentSelect })

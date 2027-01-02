@@ -66,47 +66,61 @@ export function normalizeText(value: string): string {
   return value.trim().split(/\s+/).join(' ').toLowerCase();
 }
 
+type Checked = Pick<FieldDefinition, 'type' | 'options'>;
+
+const invalid: NormalizeResult = { ok: false, code: 'invalid' };
+const accepted = (value: string, normalized: string): NormalizeResult => ({ ok: true, value, normalized });
+
+function normalizeTextValue(raw: unknown): NormalizeResult {
+  if (typeof raw !== 'string') return invalid;
+  const value = raw.trim();
+  if (value.length > TEXT_MAX_LENGTH) return { ok: false, code: 'tooLong' };
+  return accepted(value, normalizeText(value));
+}
+
+function normalizeNumberValue(raw: unknown): NormalizeResult {
+  const text = typeof raw === 'number' ? String(raw) : typeof raw === 'string' ? raw.trim() : '';
+  if (!NUMBER_PATTERN.test(text)) return invalid;
+  const parsed = Number(text);
+  if (!Number.isFinite(parsed) || Math.abs(parsed) > NUMBER_LIMIT) return invalid;
+  return accepted(String(parsed), String(parsed));
+}
+
+function normalizeDateValue(raw: unknown): NormalizeResult {
+  if (typeof raw !== 'string' || !validDate(raw.trim())) return invalid;
+  return accepted(raw.trim(), raw.trim());
+}
+
+function normalizePhoneValue(raw: unknown): NormalizeResult {
+  if (typeof raw !== 'string' || !PHONE_PATTERN.test(raw.trim())) return invalid;
+  return accepted(raw.trim(), normalizePhone(raw));
+}
+
+function normalizeBooleanValue(raw: unknown): NormalizeResult {
+  const text = typeof raw === 'boolean' ? String(raw) : typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+  if (text !== 'true' && text !== 'false') return invalid;
+  return accepted(text, text);
+}
+
+function normalizeListValue(raw: unknown, { options }: Checked, current?: string): NormalizeResult {
+  if (typeof raw !== 'string') return invalid;
+  const key = raw.trim();
+  const option = (options ?? []).find((item) => item.key === key);
+  if (!option || (option.archived && current !== key)) return { ok: false, code: 'option' };
+  return accepted(key, key);
+}
+
+const NORMALIZERS: Record<FieldType, (raw: unknown, definition: Checked, current?: string) => NormalizeResult> = {
+  text: normalizeTextValue, number: normalizeNumberValue, date: normalizeDateValue,
+  phone: normalizePhoneValue, boolean: normalizeBooleanValue, list: normalizeListValue,
+};
+
 /**
  * Checks `raw` against the field's type and returns the stored value and its comparable form.
  * `current` is the value the user already has: an archived list option stays valid for the person who holds it.
  */
-export function normalizeFieldValue(definition: Pick<FieldDefinition, 'type' | 'options'>, raw: unknown, current?: string): NormalizeResult {
-  switch (definition.type) {
-    case 'text': {
-      if (typeof raw !== 'string') return { ok: false, code: 'invalid' };
-      const value = raw.trim();
-      if (value.length > TEXT_MAX_LENGTH) return { ok: false, code: 'tooLong' };
-      return { ok: true, value, normalized: normalizeText(value) };
-    }
-    case 'number': {
-      const text = typeof raw === 'number' ? String(raw) : typeof raw === 'string' ? raw.trim() : '';
-      if (!NUMBER_PATTERN.test(text)) return { ok: false, code: 'invalid' };
-      const parsed = Number(text);
-      if (!Number.isFinite(parsed) || Math.abs(parsed) > NUMBER_LIMIT) return { ok: false, code: 'invalid' };
-      const canonical = String(parsed);
-      return { ok: true, value: canonical, normalized: canonical };
-    }
-    case 'date': {
-      if (typeof raw !== 'string' || !validDate(raw.trim())) return { ok: false, code: 'invalid' };
-      return { ok: true, value: raw.trim(), normalized: raw.trim() };
-    }
-    case 'phone': {
-      if (typeof raw !== 'string' || !PHONE_PATTERN.test(raw.trim())) return { ok: false, code: 'invalid' };
-      return { ok: true, value: raw.trim(), normalized: normalizePhone(raw) };
-    }
-    case 'boolean': {
-      const text = typeof raw === 'boolean' ? String(raw) : typeof raw === 'string' ? raw.trim().toLowerCase() : '';
-      if (text !== 'true' && text !== 'false') return { ok: false, code: 'invalid' };
-      return { ok: true, value: text, normalized: text };
-    }
-    case 'list': {
-      if (typeof raw !== 'string') return { ok: false, code: 'invalid' };
-      const key = raw.trim();
-      const option = (definition.options ?? []).find((item) => item.key === key);
-      if (!option || (option.archived && current !== key)) return { ok: false, code: 'option' };
-      return { ok: true, value: key, normalized: key };
-    }
-  }
+export function normalizeFieldValue(definition: Checked, raw: unknown, current?: string): NormalizeResult {
+  return NORMALIZERS[definition.type](raw, definition, current);
 }
 
 /** The value as the API returns it: numbers and booleans typed, everything else as the stored text. */

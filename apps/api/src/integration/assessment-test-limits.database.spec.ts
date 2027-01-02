@@ -56,7 +56,7 @@ describe('new question types and test limits (stage 28.11) — database', () => 
     const start = () => attempts.startAttempt(assessmentId, learner.id, org);
     const answer = async (attemptId: string, questionId: string, response: { type: 'hotspot'; point: { x: number; y: number } } | { type: 'numeric'; value: number }) => {
       await watch.openQuestion(attemptId, learner.id, org);
-      return attempts.recordAnswer(assessmentId, learner.id, org, attemptId, { questionId, response });
+      return attempts.recordAnswer(assessmentId, learner.id, org, { attemptId, answer: { questionId, response } });
     };
 
     const first = await start();
@@ -64,7 +64,7 @@ describe('new question types and test limits (stage 28.11) — database', () => 
     await answer(first.id, place.id, { type: 'hotspot', point: { x: 25, y: 25 } });
     await watch.openQuestion(first.id, learner.id, org);
     await prisma.assessmentAttempt.update({ where: { id: first.id }, data: { questionStartedAt: new Date(Date.now() - 120_000) } });
-    await expect(attempts.recordAnswer(assessmentId, learner.id, org, first.id, { questionId: number.id, response: { type: 'numeric', value: 12 } }))
+    await expect(attempts.recordAnswer(assessmentId, learner.id, org, { attemptId: first.id, answer: { questionId: number.id, response: { type: 'numeric', value: 12 } } }))
       .resolves.toMatchObject({ answer: { questionId: number.id, timedOut: true } });
     await attempts.createAttempt(assessmentId, learner.id, org, { attemptId: first.id, answers: [{ questionId: number.id, timedOut: true }] });
     const failed = await results.getAttemptResult(first.id, learner);

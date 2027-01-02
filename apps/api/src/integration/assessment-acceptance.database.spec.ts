@@ -133,7 +133,7 @@ describe('assessments module acceptance — database (PR 536)', () => {
     expect(await prisma.assessmentAttempt.findUniqueOrThrow({ where: { id: annAttempt.id } })).toMatchObject({ status: 'in_progress', completedAt: null });
     expect((await reviews.queue(creator, {})).answers).toHaveLength(1);
     expect(await prisma.notification.count({ where: { userId: ann.id, type: 'assessment_returned' } })).toBe(1);
-    const reopened = await attempts.startAttempt(testId, ann.id, org, null, true);
+    const reopened = await attempts.startAttempt(testId, ann.id, org, null, { draft: true });
     expect(reopened.lockedAnswers?.length).toBeGreaterThan(0);
     expect(reopened.returned).toEqual([{ questionId: annPending.questionId, comment: 'Add the steps' }]);
     await expect(attempts.createAttempt(testId, ann.id, org, { answers: answers([multipleOptions[0]!.id]), placementId: null, attemptId: annAttempt.id })).resolves.toMatchObject({ id: annAttempt.id, status: 'pending_review' });

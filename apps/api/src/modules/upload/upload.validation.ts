@@ -151,55 +151,31 @@ function checkZipArchiveSafety(buffer: Buffer): void {
   }
 }
 
+const ascii = (buffer: Buffer, start: number, end: number) => buffer.subarray(start, end).toString('ascii');
+const signature = (bytes: readonly number[]) => (buffer: Buffer) => startsWithBytes(buffer, bytes);
+const isZip = signature([0x50, 0x4b, 0x03, 0x04]);
+const isCompound = signature([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
+
+/** How the content of each accepted type starts. */
+const CONTENT_SIGNATURES = new Map<string, (buffer: Buffer) => boolean>([
+  [PDF_MIME_TYPE, signature([0x25, 0x50, 0x44, 0x46])],
+  [JPEG_MIME_TYPE, signature([0xff, 0xd8, 0xff])],
+  [PNG_MIME_TYPE, signature([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])],
+  [GIF_MIME_TYPE, (buffer) => ascii(buffer, 0, 6) === 'GIF87a' || ascii(buffer, 0, 6) === 'GIF89a'],
+  [WEBP_MIME_TYPE, (buffer) => ascii(buffer, 0, 4) === 'RIFF' && ascii(buffer, 8, 12) === 'WEBP'],
+  [MP4_MIME_TYPE, (buffer) => ascii(buffer, 4, 8) === 'ftyp'],
+  [WEBM_MIME_TYPE, signature([0x1a, 0x45, 0xdf, 0xa3])],
+  // MP3 files either start with an ID3 metadata header or an MPEG audio frame.
+  [MP3_MIME_TYPE, (buffer) => ascii(buffer, 0, 3) === 'ID3' || (buffer.length >= 2 && buffer[0] === 0xff && (buffer[1]! & 0xe0) === 0xe0)],
+  [WAV_MIME_TYPE, (buffer) => ascii(buffer, 0, 4) === 'RIFF' && ascii(buffer, 8, 12) === 'WAVE'],
+  ['font/woff2', (buffer) => buffer.subarray(0, 4).toString('latin1') === 'wOF2'],
+  ['font/woff', (buffer) => buffer.subarray(0, 4).toString('latin1') === 'wOFF'],
+  ...[...LEGACY_OFFICE_TYPES].map((type) => [type, isCompound] as const),
+  ...[...ZIP_BASED_MIME_TYPES].map((type) => [type, isZip] as const),
+]);
+
 function matchesDeclaredMimeType(buffer: Buffer, mimeType: string): boolean {
-  if (mimeType === PDF_MIME_TYPE) {
-    return startsWithBytes(buffer, [0x25, 0x50, 0x44, 0x46]);
-  }
-
-  if (mimeType === JPEG_MIME_TYPE) {
-    return startsWithBytes(buffer, [0xff, 0xd8, 0xff]);
-  }
-
-  if (mimeType === PNG_MIME_TYPE) {
-    return startsWithBytes(buffer, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-  }
-
-  if (mimeType === GIF_MIME_TYPE) {
-    return buffer.subarray(0, 6).toString('ascii') === 'GIF87a' || buffer.subarray(0, 6).toString('ascii') === 'GIF89a';
-  }
-
-  if (mimeType === WEBP_MIME_TYPE) {
-    return buffer.subarray(0, 4).toString('ascii') === 'RIFF' && buffer.subarray(8, 12).toString('ascii') === 'WEBP';
-  }
-
-  if (mimeType === MP4_MIME_TYPE) {
-    return buffer.subarray(4, 8).toString('ascii') === 'ftyp';
-  }
-
-  if (mimeType === WEBM_MIME_TYPE) {
-    return startsWithBytes(buffer, [0x1a, 0x45, 0xdf, 0xa3]);
-  }
-
-  if (mimeType === MP3_MIME_TYPE) {
-    // MP3 files either start with an ID3 metadata header or an MPEG audio frame.
-    return buffer.subarray(0, 3).toString('ascii') === 'ID3'
-      || (buffer.length >= 2 && buffer[0] === 0xff && (buffer[1]! & 0xe0) === 0xe0);
-  }
-
-  if (mimeType === WAV_MIME_TYPE) {
-    return buffer.subarray(0, 4).toString('ascii') === 'RIFF' && buffer.subarray(8, 12).toString('ascii') === 'WAVE';
-  }
-
-  if (mimeType === 'font/woff2') return buffer.subarray(0, 4).toString('latin1') === 'wOF2';
-  if (mimeType === 'font/woff') return buffer.subarray(0, 4).toString('latin1') === 'wOFF';
-
-  if (LEGACY_OFFICE_TYPES.has(mimeType)) return startsWithBytes(buffer, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
-
-  if (ZIP_BASED_MIME_TYPES.has(mimeType)) {
-    return startsWithBytes(buffer, [0x50, 0x4b, 0x03, 0x04]);
-  }
-
-  return false;
+  return CONTENT_SIGNATURES.get(mimeType)?.(buffer) ?? false;
 }
 
 function startsWithBytes(buffer: Buffer, bytes: readonly number[]): boolean {

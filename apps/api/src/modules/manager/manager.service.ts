@@ -5,21 +5,16 @@ import { currentTime } from '../../common/clock.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { ManagerTeamScope, isManagerTeamScoped, normalizeActor } from '../manager-team-scope/public.js';
 import type { TeamScopeActor } from '../manager-team-scope/public.js';
+import { tallyDeadlines, tallyProgress, teamMembers } from './team-summary.js';
 import { OrganizationAccessScopeService } from '../organization-access-scope/public.js';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
-const RISK_COMPLETION_THRESHOLD = 50;
 const DUE_SOON_WINDOW_DAYS = 7;
 const UPCOMING_DEADLINES_LIMIT = 5;
 
 /** A head's team does not include the head, although they belong to the department themselves. */
 const withoutHead = (actor: TeamScopeActor) => (isManagerTeamScoped(actor) ? { NOT: { id: actor.id } } : {});
 const withoutOwn = <T extends { userId: string | null }>(actor: TeamScopeActor, rows: T[]) => rows.filter((row) => !isManagerTeamScoped(actor) || row.userId !== actor.id);
-/** What the team screen needs to know about a person besides their numbers. */
-const standing = (user: { status: string; memberships?: Array<{ role: string }> }) => ({ learner: studies(user), invited: user.status === 'invited' });
-
-/** «Моя команда» lists the people who study: active accounts, and invited ones that have not signed in yet, with no other role. */
-const studies = (user: { status: string; memberships?: Array<{ role: string }> }) => (user.status === 'active' || user.status === 'invited') && (user.memberships ?? []).every((membership) => membership.role === 'learner');
 
 @Injectable()
 export class ManagerService {
@@ -44,7 +39,37 @@ export class ManagerService {
     });
     const memberIds = teamUsers.map((user) => user.id);
 
-    const [progressRows, attemptRows, assignmentRows] = await Promise.all([
+    const [progressRows, attemptRows, assignmentRows] = await this.teamRows(actor, memberIds);
+
+    const progress = tallyProgress(progressRows);
+
+    const totalLessonsByCourse = await this.prisma.lesson.groupBy({
+      by: ['courseId'],
+      where: { organizationId, courseId: { in: [...new Set(progressRows.map((row) => row.courseId))] }, status: 'published', deletedAt: null },
+      _count: { _all: true },
+    });
+    const totalLessonsByCourseId = new Map(totalLessonsByCourse.map((row) => [row.courseId, row._count._all]));
+
+    const deadlines = tallyDeadlines(withoutOwn(actor, withoutArchived(assignmentRows, teamUsers)), now, dueSoonAt);
+    const { members, completionRate } = teamMembers(teamUsers, progress, totalLessonsByCourseId, deadlines.overdueByUser);
+    const avgTeamScore =
+      attemptRows.length > 0 ? Math.round(attemptRows.reduce((sum, attempt) => sum + attempt.percentage, 0) / attemptRows.length) : null;
+
+    return {
+      membersCount: teamUsers.length,
+      completionRate,
+      dueThisWeekCount: deadlines.dueThisWeekCount,
+      overdueCount: deadlines.overdueCount,
+      avgTeamScore,
+      upcomingDeadlines: deadlines.upcomingDeadlines.slice(0, UPCOMING_DEADLINES_LIMIT),
+      overdueAssignments: deadlines.overdueAssignments,
+      members,
+    };
+  }
+
+  private async teamRows(actor: TeamScopeActor, memberIds: string[]) {
+    const organizationId = actor.organizationId;
+    return Promise.all([
       this.prisma.progress.findMany({
         where: {
           organizationId,
@@ -72,115 +97,6 @@ export class ManagerService {
         },
       }),
     ]);
-
-    const startedCourseIdsByUser = new Map<string, Set<string>>();
-    const completedLessonIdsByUserCourse = new Map<string, Map<string, Set<string>>>();
-    for (const row of progressRows) {
-      const started = startedCourseIdsByUser.get(row.userId) ?? new Set<string>();
-      started.add(row.courseId);
-      startedCourseIdsByUser.set(row.userId, started);
-
-      if (row.status === 'completed') {
-        const byCourse = completedLessonIdsByUserCourse.get(row.userId) ?? new Map<string, Set<string>>();
-        const lessons = byCourse.get(row.courseId) ?? new Set<string>();
-        lessons.add(row.lessonId as string);
-        byCourse.set(row.courseId, lessons);
-        completedLessonIdsByUserCourse.set(row.userId, byCourse);
-      }
-    }
-
-    const allStartedCourseIds = [...new Set(progressRows.map((row) => row.courseId))];
-    const totalLessonsByCourse = await this.prisma.lesson.groupBy({
-      by: ['courseId'],
-      where: { organizationId, courseId: { in: allStartedCourseIds }, status: 'published', deletedAt: null },
-      _count: { _all: true },
-    });
-    const totalLessonsByCourseId = new Map(totalLessonsByCourse.map((row) => [row.courseId, row._count._all]));
-
-    const overdueByUser = new Map<string, number>();
-    const dueThisWeekByUser = new Map<string, number>();
-    let overdueCount = 0;
-    let dueThisWeekCount = 0;
-    const upcomingDeadlines: { courseTitle: string; userId: string; dueAt: string }[] = [];
-    const overdueAssignments: {
-      assignmentId: string;
-      courseTitle: string;
-      userId: string | null;
-      groupId: string | null;
-      groupName: string | null;
-      dueAt: string;
-    }[] = [];
-
-    for (const assignment of withoutOwn(actor, withoutArchived(assignmentRows, teamUsers))) {
-      if (assignment.status === 'completed' || !assignment.dueAt) continue;
-
-      if (assignment.dueAt < now) {
-        overdueCount += 1;
-        if (assignment.userId) {
-          overdueByUser.set(assignment.userId, (overdueByUser.get(assignment.userId) ?? 0) + 1);
-        }
-        overdueAssignments.push({
-          assignmentId: assignment.id,
-          courseTitle: assignment.course.title,
-          userId: assignment.userId,
-          groupId: assignment.groupId,
-          groupName: assignment.group?.name ?? null,
-          dueAt: assignment.dueAt.toISOString(),
-        });
-      } else if (assignment.dueAt <= dueSoonAt && assignment.userId) {
-        dueThisWeekCount += 1;
-        dueThisWeekByUser.set(assignment.userId, (dueThisWeekByUser.get(assignment.userId) ?? 0) + 1);
-        upcomingDeadlines.push({ courseTitle: assignment.course.title, userId: assignment.userId, dueAt: assignment.dueAt.toISOString() });
-      }
-    }
-    upcomingDeadlines.sort((a, b) => (a.dueAt < b.dueAt ? -1 : 1));
-    overdueAssignments.sort((a, b) => (a.dueAt < b.dueAt ? -1 : 1));
-
-    let teamCompletedLessons = 0;
-    let teamTotalLessons = 0;
-
-    const members = teamUsers.map((user) => {
-      const startedCourseIds = [...(startedCourseIdsByUser.get(user.id) ?? new Set<string>())];
-      const completedByCourse = completedLessonIdsByUserCourse.get(user.id) ?? new Map<string, Set<string>>();
-
-      let completedLessons = 0;
-      let totalLessons = 0;
-      for (const courseId of startedCourseIds) {
-        completedLessons += completedByCourse.get(courseId)?.size ?? 0;
-        totalLessons += totalLessonsByCourseId.get(courseId) ?? 0;
-      }
-      teamCompletedLessons += completedLessons;
-      teamTotalLessons += totalLessons;
-
-      const completionPercent = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
-      const overdueCount = overdueByUser.get(user.id) ?? 0;
-      const status: 'good' | 'risk' = completionPercent < RISK_COMPLETION_THRESHOLD || overdueCount > 0 ? 'risk' : 'good';
-
-      return {
-        userId: user.id,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        email: user.email, ...standing(user),
-        activeCoursesCount: startedCourseIds.length, overdueCount,
-        completionPercent,
-        status,
-      };
-    });
-
-    const completionRate = teamTotalLessons > 0 ? Math.round((teamCompletedLessons / teamTotalLessons) * 100) : 0;
-    const avgTeamScore =
-      attemptRows.length > 0 ? Math.round(attemptRows.reduce((sum, attempt) => sum + attempt.percentage, 0) / attemptRows.length) : null;
-
-    return {
-      membersCount: teamUsers.length,
-      completionRate,
-      dueThisWeekCount,
-      overdueCount,
-      avgTeamScore,
-      upcomingDeadlines: upcomingDeadlines.slice(0, UPCOMING_DEADLINES_LIMIT),
-      overdueAssignments,
-      members,
-    };
   }
 
   async sendOverdueReminders(actorInput: TeamScopeActor | string, assignmentIds: string[]) {

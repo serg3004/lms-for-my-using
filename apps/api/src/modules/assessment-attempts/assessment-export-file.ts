@@ -53,62 +53,55 @@ export const exportMime = {
   pdf: 'application/pdf',
 } as const;
 
-export async function buildAssessmentExport(format: ExportFormat, table: ExportTable): Promise<Buffer> {
-  if (format === 'xlsx') {
-    const workbook = new ExcelJS.Workbook();
-    const sheet = workbook.addWorksheet(table.label, { views: [{ state: 'frozen', ySplit: 2 }] });
-    sheet.columns = table.widths.map((width) => ({ width: Math.max(14, Math.round(width / 5)), style: { alignment: { vertical: 'top', wrapText: true } } }));
-    sheet.addRow([table.title]).font = { bold: true };
-    sheet.mergeCells(1, 1, 1, table.headers.length);
-    sheet.addRow(table.headers).font = { bold: true };
-    sheet.autoFilter = { from: { row: 2, column: 1 }, to: { row: 2 + table.rows.length, column: table.headers.length } };
-    for (const row of table.rows) sheet.addRow(row);
-    return Buffer.from(await workbook.xlsx.writeBuffer());
-  }
+const PDF_MARGIN = 28;
+const PDF_CELL = { size: 9, color: '#172234' };
 
-  const pdf = new PDFDocument({ size: 'A4', layout: 'landscape', margin: 28 });
+async function buildWorkbook(table: ExportTable): Promise<Buffer> {
+  const workbook = new ExcelJS.Workbook();
+  const sheet = workbook.addWorksheet(table.label, { views: [{ state: 'frozen', ySplit: 2 }] });
+  sheet.columns = table.widths.map((width) => ({ width: Math.max(14, Math.round(width / 5)), style: { alignment: { vertical: 'top', wrapText: true } } }));
+  sheet.addRow([table.title]).font = { bold: true };
+  sheet.mergeCells(1, 1, 1, table.headers.length);
+  sheet.addRow(table.headers).font = { bold: true };
+  sheet.autoFilter = { from: { row: 2, column: 1 }, to: { row: 2 + table.rows.length, column: table.headers.length } };
+  for (const row of table.rows) sheet.addRow(row);
+  return Buffer.from(await workbook.xlsx.writeBuffer());
+}
+
+/** A table on landscape pages: long cells wrap, and a row that does not fit goes on under a repeated header. */
+function tablePages(pdf: InstanceType<typeof PDFDocument>, table: ExportTable) {
   const fonts = new PdfFontBook(pdf);
-  const chunks: Buffer[] = [];
-  const complete = new Promise<Buffer>((resolve, reject) => {
-    pdf.on('data', (chunk: Buffer) => chunks.push(chunk));
-    pdf.once('end', () => resolve(Buffer.concat(chunks)));
-    pdf.once('error', reject);
-  });
-
-  const margin = 28;
-  const limit = pdf.page.height - margin;
+  const limit = pdf.page.height - PDF_MARGIN;
   const width = table.widths.reduce((sum, column) => sum + column, 0);
-  const options = { size: 9, color: '#172234' };
-  const lineHeight = fonts.height('A', { ...options, width: 100 });
-  let y = margin;
+  const lineHeight = fonts.height('A', { ...PDF_CELL, width: 100 });
+  let y = PDF_MARGIN;
 
   function writeLines(lines: string[][], bold: boolean, offset: number, count: number) {
-    let x = margin;
+    let x = PDF_MARGIN;
     table.widths.forEach((column, index) => {
       lines[index]?.slice(offset, offset + count).forEach((line, row) => {
-        fonts.writeInline(line, { ...options, weight: bold ? 700 : 400, x: x + 4, y: y + 4 + row * lineHeight });
+        fonts.writeInline(line, { ...PDF_CELL, weight: bold ? 700 : 400, x: x + 4, y: y + 4 + row * lineHeight });
       });
       x += column;
     });
     y += count * lineHeight + 8;
-    pdf.moveTo(margin, y).lineTo(margin + width, y).strokeColor('#cbd5e1').stroke();
+    pdf.moveTo(PDF_MARGIN, y).lineTo(PDF_MARGIN + width, y).strokeColor('#cbd5e1').stroke();
   }
 
   const wrap = (cells: Cell[], bold: boolean) => cells.map((cell, index) =>
-    fonts.wrap(String(cell ?? '—'), bold ? 700 : 400, options.size, table.widths[index]! - 8));
+    fonts.wrap(String(cell ?? '—'), bold ? 700 : 400, PDF_CELL.size, table.widths[index]! - 8));
   const headers = wrap(table.headers, true);
   function writeHeader(newPage: boolean) {
     if (newPage) pdf.addPage();
-    y = margin;
+    y = PDF_MARGIN;
     const title = newPage ? table.label : `${table.label} — ${table.title}`;
-    const heading = { ...options, size: 13, weight: 700 as const, width };
-    fonts.write(title, { ...heading, x: margin, y });
+    const heading = { ...PDF_CELL, size: 13, weight: 700 as const, width };
+    fonts.write(title, { ...heading, x: PDF_MARGIN, y });
     y += fonts.height(title, heading) + 8;
     writeLines(headers, true, 0, Math.max(...headers.map((column) => column.length)));
   }
 
-  writeHeader(false);
-  for (const row of table.rows) {
+  function writeRow(row: Cell[]) {
     const lines = wrap(row, false);
     const length = Math.max(...lines.map((column) => column.length));
     let offset = 0;
@@ -123,6 +116,24 @@ export async function buildAssessmentExport(format: ExportFormat, table: ExportT
       offset += count;
     }
   }
+
+  return { writeHeader, writeRow };
+}
+
+export async function buildAssessmentExport(format: ExportFormat, table: ExportTable): Promise<Buffer> {
+  if (format === 'xlsx') return buildWorkbook(table);
+
+  const pdf = new PDFDocument({ size: 'A4', layout: 'landscape', margin: PDF_MARGIN });
+  const pages = tablePages(pdf, table);
+  const chunks: Buffer[] = [];
+  const complete = new Promise<Buffer>((resolve, reject) => {
+    pdf.on('data', (chunk: Buffer) => chunks.push(chunk));
+    pdf.once('end', () => resolve(Buffer.concat(chunks)));
+    pdf.once('error', reject);
+  });
+
+  pages.writeHeader(false);
+  for (const row of table.rows) pages.writeRow(row);
   pdf.end();
   return complete;
 }

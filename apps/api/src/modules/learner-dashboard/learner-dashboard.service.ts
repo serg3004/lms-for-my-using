@@ -14,27 +14,68 @@ const RECENT_ACTIVITY_LIMIT = 5;
 
 type LearnerDashboardActor = Pick<CurrentUser, 'id' | 'organizationId'>;
 
+type Lesson = { id: string; completedAt: Date | null; course: { title: string } };
+type Certificate = Parameters<typeof certificateTitle>[0] & { id: string; issuedAt: Date };
+
+/** Completed lessons and issued certificates together, newest first. */
+function recentActivity(lessons: Lesson[], certificates: Certificate[]) {
+  return [
+    ...lessons.map((progress) => ({
+      type: 'lesson_completed' as const,
+      id: progress.id,
+      date: progress.completedAt!.toISOString(),
+      courseTitle: progress.course.title,
+    })),
+    ...certificates.map((certificate) => ({
+      type: 'certificate_issued' as const,
+      id: certificate.id,
+      date: certificate.issuedAt.toISOString(),
+      courseTitle: certificateTitle(certificate),
+    })),
+  ]
+    .sort((left, right) => (left.date < right.date ? 1 : -1))
+    .slice(0, RECENT_ACTIVITY_LIMIT);
+}
+
 @Injectable()
 export class LearnerDashboardService {
   constructor(private readonly prisma: PrismaService) {}
 
   async getLearnerDashboard(actor: LearnerDashboardActor) {
-    const where = { organizationId: actor.organizationId, userId: actor.id, deletedAt: null } as const;
-
     const [
+      [coursesCount, pendingAssignmentsCount, availableAssessmentsCount, certificatesCount],
+      [completedProgress, upcomingAssignments, recentCertificates, recentCompletedLessons],
+    ] = await Promise.all([this.counts(actor), this.latest(actor)]);
+
+    return {
       coursesCount,
       pendingAssignmentsCount,
       availableAssessmentsCount,
       certificatesCount,
-      completedProgress,
-      upcomingAssignments,
-      recentCertificates,
-      recentCompletedLessons,
-    ] = await Promise.all([
-      this.prisma.course.count({ where: { organizationId: actor.organizationId, deletedAt: null, status: 'published' } }),
+      continueLearning: await this.buildContinueLearning(actor, completedProgress),
+      upcomingDeadlines: upcomingAssignments.map((assignment) => ({
+        id: assignment.id,
+        courseTitle: assignment.course?.title ?? null,
+        dueAt: assignment.dueAt!.toISOString(),
+      })),
+      recentActivity: recentActivity(recentCompletedLessons, recentCertificates),
+    };
+  }
+
+  private counts({ id, organizationId }: LearnerDashboardActor) {
+    const where = { organizationId, userId: id, deletedAt: null } as const;
+    return Promise.all([
+      this.prisma.course.count({ where: { organizationId, deletedAt: null, status: 'published' } }),
       this.prisma.assignment.count({ where: { ...where, status: { not: 'completed' } } }),
-      this.prisma.assessment.count({ where: { organizationId: actor.organizationId, deletedAt: null, status: 'published' } }),
+      this.prisma.assessment.count({ where: { organizationId, deletedAt: null, status: 'published' } }),
       this.prisma.certificate.count({ where }),
+    ]);
+  }
+
+  /** The learner's completed lessons, nearest deadlines and newest certificates. */
+  private latest({ id, organizationId }: LearnerDashboardActor) {
+    const where = { organizationId, userId: id, deletedAt: null } as const;
+    return Promise.all([
       this.prisma.progress.findMany({
         where: { ...where, completedAt: { not: null } },
         orderBy: [{ completedAt: 'desc' }, { id: 'asc' }],
@@ -60,41 +101,6 @@ export class LearnerDashboardService {
         select: { id: true, completedAt: true, course: { select: { id: true, title: true } } },
       }),
     ]);
-
-    const continueLearning = await this.buildContinueLearning(actor, completedProgress);
-
-    const upcomingDeadlines = upcomingAssignments.map((assignment) => ({
-      id: assignment.id,
-      courseTitle: assignment.course?.title ?? null,
-      dueAt: assignment.dueAt!.toISOString(),
-    }));
-
-    const recentActivity = [
-      ...recentCompletedLessons.map((progress) => ({
-        type: 'lesson_completed' as const,
-        id: progress.id,
-        date: progress.completedAt!.toISOString(),
-        courseTitle: progress.course.title,
-      })),
-      ...recentCertificates.map((certificate) => ({
-        type: 'certificate_issued' as const,
-        id: certificate.id,
-        date: certificate.issuedAt.toISOString(),
-        courseTitle: certificateTitle(certificate),
-      })),
-    ]
-      .sort((left, right) => (left.date < right.date ? 1 : -1))
-      .slice(0, RECENT_ACTIVITY_LIMIT);
-
-    return {
-      coursesCount,
-      pendingAssignmentsCount,
-      availableAssessmentsCount,
-      certificatesCount,
-      continueLearning,
-      upcomingDeadlines,
-      recentActivity,
-    };
   }
 
   private async buildContinueLearning(

@@ -6,6 +6,7 @@ import { AuditLogService } from '../audit-log/public.js';
 import { ManagerTeamScope, normalizeActor, unrestrictedActor } from '../manager-team-scope/public.js';
 import type { TeamScopeActor } from '../manager-team-scope/public.js';
 import { announceAssignment } from './assignment-notice.js';
+import { recipientsOf, sendAssignmentReminders } from './assignment-reminders.js';
 import { CreateAssignmentInput, UpdateAssignmentStatusInput } from './assignments.schemas.js';
 
 export const assignmentSelect = {
@@ -25,11 +26,6 @@ export const assignmentSelect = {
   course: { select: { title: true } },
 } as const;
 
-/** Stage 27.10: the people an assignment is for: its learner, or the members of its group. */
-function recipientsOf(assignment: { userId: string | null; group: { members: { userId: string }[] } | null }): string[] {
-  return [...new Set(assignment.userId ? [assignment.userId] : (assignment.group?.members ?? []).map((item) => item.userId))];
-}
-
 @Injectable()
 export class AssignmentsService {
   constructor(
@@ -38,7 +34,10 @@ export class AssignmentsService {
     private readonly teamScope: ManagerTeamScope = new ManagerTeamScope(),
   ) {}
 
-  async listAssignments(actorInput: TeamScopeActor | string, userId: string | undefined, page: number, pageSize: number, instructorId?: string, folderId?: string | null) {
+  /** `userId` narrows to one learner, `instructorId` to that instructor's courses, `folderId` to a folder (null: outside folders). */
+  async listAssignments(actorInput: TeamScopeActor | string,
+    { userId, instructorId, folderId }: { userId?: string; instructorId?: string; folderId?: string | null },
+    { page, pageSize }: { page: number; pageSize: number }) {
     const actor = normalizeActor(actorInput);
     const organizationId = actor.organizationId;
     const skip = (page - 1) * pageSize;
@@ -208,59 +207,7 @@ export class AssignmentsService {
   /** Stage 27.10: a notification to every learner of the open assignments (a group goes to its members). */
   async sendReminders(actorInput: TeamScopeActor | string, assignmentIds: string[]) {
     const actor = normalizeActor(actorInput);
-    const assignments = await this.prisma.assignment.findMany({
-      where: {
-        id: { in: assignmentIds },
-        organizationId: actor.organizationId,
-        ...this.teamScope.assignment(actor),
-        deletedAt: null,
-        status: 'assigned',
-      },
-      select: {
-        id: true,
-        userId: true,
-        course: { select: { title: true } },
-        group: {
-          select: {
-            members: {
-              where: { organizationId: actor.organizationId, deletedAt: null, user: { deletedAt: null } },
-              select: { userId: true },
-            },
-          },
-        },
-      },
-    });
-    const byId = new Map(assignments.map((assignment) => [assignment.id, assignment]));
-    const results: { assignmentId: string; status: 'sent' | 'failed'; recipients?: number; reason?: 'not_applicable' | 'no_recipients' }[] = [];
-
-    for (const assignmentId of assignmentIds) {
-      const assignment = byId.get(assignmentId);
-      if (!assignment) {
-        results.push({ assignmentId, status: 'failed', reason: 'not_applicable' });
-        continue;
-      }
-      const recipientIds = recipientsOf(assignment);
-      if (recipientIds.length === 0) {
-        results.push({ assignmentId, status: 'failed', reason: 'no_recipients' });
-        continue;
-      }
-      await this.prisma.notification.createMany({
-        data: recipientIds.map((userId) => ({
-          organizationId: actor.organizationId,
-          userId,
-          type: 'assignment_reminder',
-          data: { assignmentId, courseTitle: assignment.course.title },
-          link: `/learn/assignments/${assignmentId}`,
-        })),
-      });
-      results.push({ assignmentId, status: 'sent', recipients: recipientIds.length });
-    }
-
-    return {
-      sent: results.filter((result) => result.status === 'sent').length,
-      failed: results.filter((result) => result.status === 'failed').length,
-      results,
-    };
+    return sendAssignmentReminders(this.prisma, actor.organizationId, this.teamScope.assignment(actor), assignmentIds);
   }
 
   private async ensureCourseExists(courseId: string, organizationId: string) {

@@ -20,6 +20,57 @@ export type SurveyReport = {
   rows: { attemptId: string; userId: string; name: string; completedAt: Date | null; answers: string[] }[];
 };
 
+type Answer = { questionId: string; selectedOptionId: string | null; selectedOptionIds: unknown; response: unknown };
+type Question = { id: string; type: string; title: string; options: { id: string; text: string | null; deletedAt: Date | null }[] };
+type Attempt = { id: string; completedAt: Date | null; user: { id: string; firstName: string; lastName: string }; answers: Answer[] };
+
+const fullName = (user: { firstName: string; lastName: string }) => `${user.lastName} ${user.firstName}`.trim();
+const written = (answer: Answer) => answer.response as { type?: string; text?: string } | null;
+const picked = (answer: Answer) =>
+  Array.isArray(answer.selectedOptionIds) ? answer.selectedOptionIds as string[] : answer.selectedOptionId ? [answer.selectedOptionId] : [];
+const answerTo = (attempt: Attempt, question: Question) => attempt.answers.find((item) => item.questionId === question.id);
+
+/** One line per respondent: what they wrote or chose, question by question. */
+function respondentRows(questions: Question[], attempts: Attempt[]): SurveyReport['rows'] {
+  const optionText = new Map(questions.flatMap((question) => question.options.map((option) => [option.id, option.text ?? ''] as const)));
+  return attempts.map((attempt) => ({
+    attemptId: attempt.id, userId: attempt.user.id, name: fullName(attempt.user), completedAt: attempt.completedAt,
+    answers: questions.map((question) => {
+      const answer = answerTo(attempt, question);
+      if (!answer) return '';
+      const response = written(answer);
+      if (response?.type === 'short_answer') return response.text ?? '';
+      return picked(answer).map((id) => optionText.get(id) ?? '').join('; ');
+    }),
+  }));
+}
+
+function questionReport(question: Question, attempts: Attempt[]): SurveyQuestionReport {
+  const answers = attempts.flatMap((attempt) => {
+    const answer = answerTo(attempt, question);
+    return answer ? [{ attempt, answer }] : [];
+  });
+  const counts = new Map<string, number>();
+  const texts: SurveyQuestionReport['texts'] = [];
+  for (const { attempt, answer } of answers) {
+    const response = written(answer);
+    if (response?.type === 'short_answer') {
+      if (response.text?.trim()) texts.push({ attemptId: attempt.id, name: fullName(attempt.user), text: response.text });
+      continue;
+    }
+    for (const id of picked(answer)) counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  return {
+    id: question.id, type: question.type, title: question.title, answered: answers.length,
+    // A removed option keeps its answers out of the chart: only the options the question has now are shown.
+    options: question.options.filter((option) => !option.deletedAt).map((option) => ({
+      id: option.id, text: option.text, count: counts.get(option.id) ?? 0,
+      percent: answers.length ? Math.round(100 * (counts.get(option.id) ?? 0) / answers.length) : 0,
+    })),
+    texts,
+  };
+}
+
 /**
  * PR 540: the report of a survey. Answers are tied to the employee (the owner's decision: a survey is not anonymous), so
  * each respondent is named. It counts only completed attempts the viewer may see, so a manager sees their own team.
@@ -37,7 +88,20 @@ export class AssessmentSurveyReportService {
       select: { id: true, title: true },
     });
     if (!assessment) throw new NotFoundException('Survey not found');
-    const [questions, attempts] = await Promise.all([
+    const [questions, attempts] = await this.load(assessmentId, actor);
+
+    return {
+      assessment: { id: assessment.id, title: assessment.title },
+      respondents: attempts.length,
+      rows: respondentRows(questions, attempts),
+      questions: questions.map((question) => questionReport(question, attempts)),
+    };
+  }
+
+  /** The questions of the survey and the completed attempts the viewer may see. */
+  private load(assessmentId: string, actor: TeamScopeActor) {
+    const { organizationId } = actor;
+    return Promise.all([
       this.prisma.assessmentQuestion.findMany({
         where: { assessmentId, organizationId, deletedAt: null },
         orderBy: [{ order: 'asc' }, { id: 'asc' }],
@@ -54,52 +118,6 @@ export class AssessmentSurveyReportService {
         },
       }),
     ]);
-
-    const name = (user: { firstName: string; lastName: string }) => `${user.lastName} ${user.firstName}`.trim();
-    const optionText = new Map(questions.flatMap((question) => question.options.map((option) => [option.id, option.text ?? ''] as const)));
-    const rows = attempts.map((attempt) => ({
-      attemptId: attempt.id, userId: attempt.user.id, name: name(attempt.user), completedAt: attempt.completedAt,
-      answers: questions.map((question) => {
-        const answer = attempt.answers.find((item) => item.questionId === question.id);
-        if (!answer) return '';
-        const response = answer.response as { type?: string; text?: string } | null;
-        if (response?.type === 'short_answer') return response.text ?? '';
-        const picked = Array.isArray(answer.selectedOptionIds) ? answer.selectedOptionIds as string[] : answer.selectedOptionId ? [answer.selectedOptionId] : [];
-        return picked.map((id) => optionText.get(id) ?? '').join('; ');
-      }),
-    }));
-
-    return {
-      assessment: { id: assessment.id, title: assessment.title },
-      respondents: attempts.length,
-      rows,
-      questions: questions.map((question) => {
-        const answers = attempts.flatMap((attempt) => {
-          const answer = attempt.answers.find((item) => item.questionId === question.id);
-          return answer ? [{ attempt, answer }] : [];
-        });
-        const counts = new Map<string, number>();
-        const texts: SurveyQuestionReport['texts'] = [];
-        for (const { attempt, answer } of answers) {
-          const response = answer.response as { type?: string; text?: string } | null;
-          if (response?.type === 'short_answer') {
-            if (response.text?.trim()) texts.push({ attemptId: attempt.id, name: name(attempt.user), text: response.text });
-            continue;
-          }
-          const picked = Array.isArray(answer.selectedOptionIds) ? answer.selectedOptionIds as string[] : answer.selectedOptionId ? [answer.selectedOptionId] : [];
-          for (const id of picked) counts.set(id, (counts.get(id) ?? 0) + 1);
-        }
-        return {
-          id: question.id, type: question.type, title: question.title, answered: answers.length,
-          // A removed option keeps its answers out of the chart: only the options the question has now are shown.
-          options: question.options.filter((option) => !option.deletedAt).map((option) => ({
-            id: option.id, text: option.text, count: counts.get(option.id) ?? 0,
-            percent: answers.length ? Math.round(100 * (counts.get(option.id) ?? 0) / answers.length) : 0,
-          })),
-          texts,
-        };
-      }),
-    };
   }
 
   /** One row per respondent, one column per question, in the language the viewer works in. */

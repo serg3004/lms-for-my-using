@@ -47,45 +47,7 @@ export class MembershipsService {
   }
 
   async createMembership(input: CreateMembershipInput) {
-    const organization = await this.prisma.organization.findFirst({
-      where: {
-        id: input.organizationId,
-        deletedAt: null,
-      },
-      select: { id: true },
-    });
-
-    if (!organization) {
-      throw new NotFoundException('Organization not found');
-    }
-
-    const user = await this.prisma.user.findFirst({
-      where: {
-        id: input.userId,
-        organizationId: input.organizationId,
-        deletedAt: null,
-      },
-      select: { id: true },
-    });
-
-    if (!user) {
-      throw new NotFoundException('User not found in organization');
-    }
-
-    if (input.assignedBy) {
-      const assignedByUser = await this.prisma.user.findFirst({
-        where: {
-          id: input.assignedBy,
-          organizationId: input.organizationId,
-          deletedAt: null,
-        },
-        select: { id: true },
-      });
-
-      if (!assignedByUser) {
-        throw new NotFoundException('Assigned by user not found in organization');
-      }
-    }
+    await this.assertPartiesExist(input);
 
     const existingMembership = await this.prisma.membership.findUnique({
       where: {
@@ -118,6 +80,38 @@ export class MembershipsService {
     });
 
     return created;
+  }
+
+  /** The organization, the user and whoever assigns the role must all be there, in this organization. */
+  private async assertPartiesExist({ organizationId, userId, assignedBy }: CreateMembershipInput) {
+    const organization = await this.prisma.organization.findFirst({
+      where: {
+        id: organizationId,
+        deletedAt: null,
+      },
+      select: { id: true },
+    });
+
+    if (!organization) {
+      throw new NotFoundException('Organization not found');
+    }
+
+    const userIn = (id: string) => this.prisma.user.findFirst({
+      where: {
+        id,
+        organizationId,
+        deletedAt: null,
+      },
+      select: { id: true },
+    });
+
+    if (!await userIn(userId)) {
+      throw new NotFoundException('User not found in organization');
+    }
+
+    if (assignedBy && !await userIn(assignedBy)) {
+      throw new NotFoundException('Assigned by user not found in organization');
+    }
   }
 
   /**

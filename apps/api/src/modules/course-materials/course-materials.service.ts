@@ -6,33 +6,10 @@ import { assertLibraryFolder } from '../../common/library-folder-check.js';
 import { releaseSlugOnDelete } from '../../common/soft-delete-slug.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { LEGACY_LIST_LIMIT } from '../../common/query-limits.js';
+import { courseMaterialSelect } from './course-material.selects.js';
+import { attachFile, clearFile, materialStorageReference, type UploadedMaterialFile } from './material-files.js';
 import { materialTypeOf, openTo, summarizeLibrary, placedInCourse } from './material-types.js';
 import { CreateCourseMaterialInput, CreateLibraryMaterialInput, UpdateCourseMaterialInput, UpdateCourseMaterialStatusInput } from './course-materials.schemas.js';
-
-const courseMaterialSelect = {
-  id: true,
-  organizationId: true,
-  courseId: true,
-  lessonId: true,
-  folderId: true,
-  title: true,
-  slug: true,
-  description: true,
-  kind: true,
-  fileName: true,
-  fileUrl: true,
-  objectKey: true,
-  quarantineKey: true,
-  mimeType: true,
-  sizeBytes: true,
-  scanStatus: true,
-  scanReason: true,
-  scanExpiresAt: true,
-  scannedAt: true,
-  status: true,
-  createdAt: true,
-  updatedAt: true,
-} as const;
 
 const LIBRARY_LIST_LIMIT = 500;
 
@@ -256,59 +233,16 @@ export class CourseMaterialsService {
     ]);
   }
 
-  async getMaterialStorageReference(materialId: string, organizationId: string) {
-    const material = await this.prisma.courseMaterial.findFirst({
-      where: { id: materialId, organizationId, deletedAt: null },
-      select: { id: true, organizationId: true, kind: true, fileUrl: true, fileName: true, objectKey: true, quarantineKey: true, scanStatus: true, scanExpiresAt: true, status: true },
-    });
-    if (!material) throw new NotFoundException('Course material not found');
-    return material;
+  getMaterialStorageReference(materialId: string, organizationId: string) {
+    return materialStorageReference(this.prisma, materialId, organizationId);
   }
 
-  async attachUploadedFile(
-    materialId: string,
-    organizationId: string,
-    file: { objectKey: string; fileName: string; mimeType: string; sizeBytes: number },
-  ) {
-    await this.getMaterialStorageReference(materialId, organizationId);
-    return this.prisma.courseMaterial.update({
-      where: { id: materialId, organizationId },
-      data: {
-        quarantineKey: file.objectKey,
-        objectKey: null,
-        fileName: file.fileName,
-        mimeType: file.mimeType,
-        sizeBytes: file.sizeBytes,
-        kind: 'file',
-        fileUrl: null,
-        scanStatus: 'pending',
-        scanReason: null,
-        scanExpiresAt: new Date(Date.now() + 15 * 60_000),
-        scannedAt: null,
-      },
-      select: courseMaterialSelect,
-    });
+  attachUploadedFile(materialId: string, organizationId: string, file: UploadedMaterialFile) {
+    return attachFile(this.prisma, materialId, organizationId, file);
   }
 
-  async clearUploadedFile(materialId: string, organizationId: string, actorId: string) {
-    const material = await this.getMaterialStorageReference(materialId, organizationId);
-    return this.prisma.$transaction(async (transaction) => {
-      const updated = await transaction.courseMaterial.update({
-        where: { id: materialId, organizationId },
-        data: { objectKey: null, quarantineKey: null, fileName: null, mimeType: null, sizeBytes: null, scanStatus: null, scanReason: null, scanExpiresAt: null, scannedAt: null },
-        select: courseMaterialSelect,
-      });
-      await transaction.materialFileDeletionAudit.create({
-        data: {
-          organizationId,
-          materialId,
-          actorId,
-          objectKeys: [material.objectKey, material.quarantineKey].filter((key): key is string => Boolean(key)),
-          result: material.objectKey || material.quarantineKey ? 'deleted' : 'already_absent',
-        },
-      });
-      return updated;
-    });
+  clearUploadedFile(materialId: string, organizationId: string, actorId: string) {
+    return clearFile(this.prisma, materialId, organizationId, actorId);
   }
 
   private async ensureCourseExists(courseId: string, organizationId: string) {

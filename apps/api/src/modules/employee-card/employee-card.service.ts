@@ -1,22 +1,21 @@
 import { createHash } from 'node:crypto';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
-import { certificateTitle } from '../../common/longread-certificate.js';
 import { cardBlocks, loadEmployeeCardBlocks, type CardBlock } from '../../common/employee-card.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AuditLogService } from '../audit-log/public.js';
-import { EMPLOYEE_NUMBER_KEY, type CurrentUser } from '../auth/public.js';
+import type { CurrentUser } from '../auth/public.js';
 import { ManagerTeamScope, type TeamScopeActor } from '../manager-team-scope/public.js';
 import { UploadService } from '../upload/public.js';
 import { PROFILE_PHOTO_MAX_BYTES, UsersService, createUserRequestSchema } from '../users/public.js';
 import type { CreateInspectorInput } from './employee-card.schemas.js';
-import { assertInspectorTerm, clearanceOf, datedStatus, hasDetail, visibleBlocks, visibleFields, type ViewerLevel } from './employee-card.js';
+import { addListBlocks, cardFigures, type CardOwner } from './employee-card-figures.js';
+import { assertInspectorTerm, clearanceOf, hasDetail, visibleBlocks, visibleFields, type ViewerLevel } from './employee-card.js';
 import { departmentLine } from '../departments/public.js';
 
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
 /** As many as the reference shows. */
 const MARKS_SHOWN = 6;
-const listLimit = 100;
 /** Five scans of one badge by somebody who is not signed in, within ten minutes, tell the administrators. */
 const seriesScans = 5;
 const seriesMinutes = 10;
@@ -72,57 +71,14 @@ export class EmployeeCardService {
     const blocks = visibleBlocks(level, everyone, viewer.inspector?.visible);
     const fields = visibleFields(level, viewer.inspector?.visible);
     const detail = hasDetail(level);
-    const now = new Date();
-    const where = { organizationId: viewer.organizationId, userId: subject.id, deletedAt: null } as const;
-    const overdueChecklist = { OR: [{ status: 'expired' as const }, { status: { in: ['assigned', 'in_progress', 'submitted'] as Array<'assigned' | 'in_progress' | 'submitted'> }, dueAt: { lt: now } }] };
+    const owner: CardOwner = { organizationId: viewer.organizationId, userId: subject.id, detail, now: new Date() };
 
-    const [overdueCourses, overdueChecklists, revokedCertificates, department, number] = await Promise.all([
-      this.prisma.assignment.count({ where: { ...where, status: 'assigned', dueAt: { lt: now } } }),
-      this.prisma.checklistInstance.count({ where: { ...where, guestName: null, ...overdueChecklist } }),
-      this.prisma.certificate.count({ where: { ...where, status: 'revoked' } }),
-      fields.includes('department')
-        ? this.prisma.departmentMembership.findFirst({ where: { organizationId: viewer.organizationId, userId: subject.id, effectiveTo: null }, orderBy: { isPrimary: 'desc' }, select: { department: { select: { id: true, name: true } } } })
-        : null,
-      fields.includes('employeeNumber')
-        ? this.prisma.userFieldValue.findFirst({ where: { userId: subject.id, organizationId: viewer.organizationId, field: { key: EMPLOYEE_NUMBER_KEY, archivedAt: null } }, select: { value: true } })
-        : null,
-    ]);
-    const clearance = clearanceOf({ overdueCourses, overdueChecklists, revokedCertificates });
+    const figures = await cardFigures(this.prisma, owner, fields);
+    const card: Record<string, unknown> = { level, detail, blocks, subject: await this.describe(viewer.organizationId, subject, { fields, detail }, figures) };
 
-    const card: Record<string, unknown> = {
-      level,
-      detail,
-      blocks,
-      subject: {
-        name: fullName(subject),
-        hasPhoto: fields.includes('photo') && subject.photoMimeType !== null,
-        ...(fields.includes('position') ? { position: subject.position } : {}),
-        ...(fields.includes('department') ? { department: await departmentLine(this.prisma, viewer.organizationId, department?.department) } : {}),
-        ...(fields.includes('employeeNumber') ? { employeeNumber: typeof number?.value === 'string' ? number.value : null } : {}),
-        ...(detail ? { email: subject.email.endsWith('.invalid') ? null : subject.email, phone: subject.phone } : {}),
-      },
-    };
-
+    const clearance = clearanceOf(figures);
     if (blocks.includes('clearance')) card.clearance = viewer.inspector ? { ok: clearance.ok } : clearance;
-    if (blocks.includes('courses')) {
-      const rows = await this.prisma.assignment.findMany({ where: { ...where, status: { not: 'cancelled' } }, orderBy: [{ dueAt: 'asc' }, { id: 'asc' }], take: listLimit, select: { status: true, dueAt: true, course: { select: { title: true } } } });
-      card.courses = rows.map((row) => ({ title: row.course.title, status: datedStatus(row.status === 'completed', row.dueAt, now), ...(detail && row.dueAt ? { dueAt: row.dueAt.toISOString() } : {}) }));
-    }
-    if (blocks.includes('certificates')) {
-      const rows = await this.prisma.certificate.findMany({ where, orderBy: [{ issuedAt: 'desc' }, { id: 'asc' }], take: listLimit, select: { status: true, issuedAt: true, course: { select: { title: true } }, longread: { select: { title: true } } } });
-      card.certificates = rows.map((row) => ({ title: certificateTitle(row), status: row.status === 'revoked' ? 'revoked' : row.status === 'expired' ? 'expired' : 'valid', issuedAt: row.issuedAt.toISOString() }));
-    }
-    if (blocks.includes('checklists')) {
-      const rows = await this.prisma.checklistInstance.findMany({
-        where: { ...where, guestName: null }, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], take: listLimit,
-        select: { status: true, dueAt: true, percentage: true, passed: true, scored: true, checklist: { select: { title: true } } },
-      });
-      card.checklists = rows.map((row) => ({
-        title: row.checklist.title,
-        status: row.status === 'expired' ? 'overdue' : datedStatus(row.status === 'completed', row.dueAt, now),
-        ...(detail && row.status === 'completed' ? { passed: row.passed, ...(row.scored ? { percentage: row.percentage } : {}) } : {}),
-      }));
-    }
+    await addListBlocks(this.prisma, card, blocks, owner);
 
     if (level !== 'self') {
       await this.auditLog.record({
@@ -131,6 +87,18 @@ export class EmployeeCardService {
       });
     }
     return card;
+  }
+
+  private async describe(organizationId: string, subject: Awaited<ReturnType<EmployeeCardService['subjectOf']>>,
+    { fields, detail }: { fields: readonly string[]; detail: boolean }, { department, number }: Awaited<ReturnType<typeof cardFigures>>) {
+    return {
+      name: fullName(subject),
+      hasPhoto: fields.includes('photo') && subject.photoMimeType !== null,
+      ...(fields.includes('position') ? { position: subject.position } : {}),
+      ...(fields.includes('department') ? { department: await departmentLine(this.prisma, organizationId, department?.department) } : {}),
+      ...(fields.includes('employeeNumber') ? { employeeNumber: typeof number?.value === 'string' ? number.value : null } : {}),
+      ...(detail ? { email: subject.email.endsWith('.invalid') ? null : subject.email, phone: subject.phone } : {}),
+    };
   }
 
   /** The viewer confirms the check: the record says who looked at whom and when. */
