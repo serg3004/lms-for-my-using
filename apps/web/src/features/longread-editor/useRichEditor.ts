@@ -13,14 +13,6 @@ const DepthLimit = Extension.create({
   addProseMirrorPlugins() { return [new Plugin({ filterTransaction: (transaction) => !transaction.docChanged || listDepth(transaction.doc.toJSON()) <= 3 })]; },
 });
 
-/** Browser HTML is never inserted: the clipboard arrives as plain text. */
-function pasteText(event: ClipboardEvent, editor: Editor | null) {
-  event.preventDefault();
-  const text = clipboardText(event.clipboardData?.getData('text/plain') ?? '', event.clipboardData?.getData('text/html') ?? '');
-  if (text) editor?.commands.insertContent(inlineNodes([{ text }]));
-  return true;
-}
-
 type Options = {
   block: EditorBlock; onChange: (content: Record<string, unknown>) => void; t: TFunction; bare: boolean; label: string | undefined; onSlash: (() => void) | undefined;
   formatting: ReturnType<typeof useFormattingWindow>;
@@ -44,7 +36,12 @@ export function useRichEditor({ block, onChange, t, bare, label, onSlash, format
         onSlash();
         return true;
       },
-      handlePaste: (_view, event) => pasteText(event, editor),
+      handlePaste: (_view, event) => {
+        event.preventDefault();
+        const text = clipboardText(event.clipboardData?.getData('text/plain') ?? '', event.clipboardData?.getData('text/html') ?? '');
+        if (text) editor?.commands.insertContent(inlineNodes([{ text }]));
+        return true;
+      },
       handleDrop: () => true,
     },
     onUpdate: ({ editor: current }) => onChange(fromRichDocument(current.getJSON(), block)),
