@@ -10,6 +10,7 @@ import { AnalyticsController } from './analytics.controller.js';
 import { AnalyticsOverviewService } from './analytics-overview.service.js';
 import { AnalyticsService } from './analytics.service.js';
 import { ShellCountersService } from './shell-counters.service.js';
+import { SystemStatusService } from './system-status.service.js';
 import { BiExportService } from './bi-export.service.js';
 import { BiPublicController } from './bi-public.controller.js';
 import { CourseAnalyticsService } from './course-analytics.service.js';
@@ -22,7 +23,7 @@ import { ReportsService } from './reports.service.js';
 @Module({
   imports: [AuthModule, BackgroundJobsModule, DatabaseModule, UploadModule, WorkplacesModule],
   controllers: [ReportsController, AnalyticsController, BiPublicController],
-  providers: [ReportsService, CourseAnalyticsService, ProgressReportService, ReportLibraryService, ReportScheduleScheduler, AdminHomeService, ShellCountersService, BiExportService, AnalyticsOverviewService, AnalyticsService],
+  providers: [ReportsService, CourseAnalyticsService, ProgressReportService, ReportLibraryService, ReportScheduleScheduler, AdminHomeService, SystemStatusService, ShellCountersService, BiExportService, AnalyticsOverviewService, AnalyticsService],
   exports: [CourseAnalyticsService],
 })
 export class ReportsModule {}

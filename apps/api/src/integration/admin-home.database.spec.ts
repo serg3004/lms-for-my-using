@@ -7,6 +7,7 @@ import { AuditLogService } from '../modules/audit-log/public.js';
 import type { BackgroundJobBackend } from '../modules/background-jobs/public.js';
 import { WorkplacesService } from '../modules/workplaces/public.js';
 import { AdminHomeService } from '../modules/reports/admin-home.service.js';
+import { SystemStatusService } from '../modules/reports/system-status.service.js';
 import { BiExportService } from '../modules/reports/bi-export.service.js';
 import { CourseAnalyticsService } from '../modules/reports/course-analytics.service.js';
 import { ProgressReportService } from '../modules/reports/progress-report.service.js';
@@ -22,7 +23,7 @@ describe('administrator home and BI export — database (stage 27.13)', () => {
   const progress = new ProgressReportService(prisma, analytics);
   const upload = { checkReadiness: async () => 'disabled' } as unknown as UploadService;
   const jobs = { getOperationalStatus: async () => ({ status: 'ok', waiting: 2, active: 1, delayed: 0, failed: 0, deadLetter: 0 }) } as unknown as BackgroundJobBackend;
-  const home = new AdminHomeService(prisma, analytics, progress, upload, new WorkplacesService(prisma, { record: async () => undefined } as never), jobs);
+  const home = new AdminHomeService(prisma, analytics, progress, new WorkplacesService(prisma, { record: async () => undefined } as never), new SystemStatusService(prisma, upload, jobs));
   const bi = new BiExportService(prisma, home, new ReportLibraryService(prisma, progress), new AuditLogService(prisma));
   let databaseReady = false;
   let org: string, foreignOrg: string;

@@ -28,6 +28,9 @@ function parseConfig(value: Prisma.JsonValue): ReportConfig {
   return reportConfigSchema.parse(value);
 }
 
+/** Who asked for the file: a person (by default) or a timetable, which also names the run. */
+type ReportOrigin = { trigger?: 'manual' | 'schedule'; scheduleId?: string; runName?: string };
+
 /**
  * Stage 27.12: the library of reports of an administrator: ready-made reports and the analysis of progress made on demand,
  * saved under a name, repeated by a timetable, and the history of what was made. The file is never stored: the history
@@ -56,7 +59,8 @@ export class ReportLibraryService {
   }
 
   /** A download: makes the report, writes it into the history and the audit log, returns the rows for the file. */
-  async exportReport(actor: Actor, input: { kind: string; config: ReportConfig; format: ReportFormat }, lang: ReportLang, trigger: 'manual' | 'schedule' = 'manual', scheduleId?: string, runName?: string) {
+  async exportReport(actor: Actor, input: { kind: string; config: ReportConfig; format: ReportFormat }, lang: ReportLang, origin: ReportOrigin = {}) {
+    const { trigger = 'manual', scheduleId, runName } = origin;
     const table = await this.run(actor, input, lang);
     if (table.truncated || table.rows.length > MAX_EXPORT_ROWS) throw new BadRequestException(`The export is limited to ${MAX_EXPORT_ROWS} rows. Narrow the filters.`);
     const rows: Cell[][] = [table.head, ...table.rows];
@@ -208,7 +212,7 @@ export class ReportLibraryService {
   private async execute(actor: Actor, schedule: ScheduleRow, lang: ReportLang, now: Date) {
     const config = parseConfig(schedule.config);
     const format: ReportFormat = schedule.format === 'csv' || schedule.format === 'pdf' ? schedule.format : 'xlsx';
-    const result = await this.exportReport(actor, { kind: schedule.kind, config, format }, lang, 'schedule', schedule.id, schedule.name);
+    const result = await this.exportReport(actor, { kind: schedule.kind, config, format }, lang, { trigger: 'schedule', scheduleId: schedule.id, runName: schedule.name });
     await this.mailReport(schedule, format, result);
     const recipients = [...new Set([...schedule.recipientIds, schedule.ownerId, ...(schedule.mailToId ? [schedule.mailToId] : [])])];
     await this.prisma.notification.createMany({

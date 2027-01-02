@@ -31,6 +31,48 @@ function fits(condition: RuleCondition, subtree: string[] | null, person: Person
   return true;
 }
 
+type Target = { organizationId: string; userId: string };
+
+type GrantingRule = { id: string; dueDays: number; courses: Array<{ courseId: string }> };
+
+/** Assigns the published courses of one rule that the person does not hold yet; returns how many. */
+async function grantRuleCourses(prisma: PrismaService, rule: GrantingRule, { organizationId, userId }: Target, now: Date): Promise<number> {
+  let assigned = 0;
+  for (const { courseId } of rule.courses) {
+    const course = await prisma.course.findFirst({ where: { id: courseId, organizationId, deletedAt: null, status: 'published' }, select: { id: true } });
+    if (!course) continue;
+    const held = await prisma.assignment.findFirst({ where: { organizationId, courseId, userId, deletedAt: null, status: { not: 'cancelled' } }, select: { id: true } });
+    if (held) continue;
+    const created = await prisma.assignment.create({
+      data: { organizationId, courseId, userId, source: 'rule', dueAt: new Date(now.getTime() + rule.dueDays * DAY_MS) },
+      select: { id: true },
+    });
+    await prisma.assignmentRuleGrant.upsert({
+      where: { ruleId_userId_courseId: { ruleId: rule.id, userId, courseId } },
+      create: { ruleId: rule.id, userId, courseId, assignmentId: created.id },
+      update: { assignmentId: created.id },
+    });
+    assigned += 1;
+  }
+  return assigned;
+}
+
+/** Cancels the unfinished courses of rules with «unassign» that the person no longer fits; returns how many. */
+async function withdrawUnfit(prisma: PrismaService, { organizationId, userId }: Target, person: PersonFacts, subtrees: ReadonlyMap<string, string[]>): Promise<number> {
+  const grants = await prisma.assignmentRuleGrant.findMany({
+    where: { userId, rule: { organizationId, enabled: true, unassign: true }, assignment: { status: 'assigned', deletedAt: null } },
+    select: { assignmentId: true, rule: { select: { id: true, departmentId: true, positionId: true, role: true } } },
+  });
+  let removed = 0;
+  for (const grant of grants) {
+    const subtree = grant.rule.departmentId ? (subtrees.get(grant.rule.departmentId) ?? (await getSubtreeDepartmentIds(prisma, [grant.rule.departmentId], organizationId))) : null;
+    if (fits(grant.rule, subtree, person)) continue;
+    await prisma.assignment.update({ where: { id: grant.assignmentId }, data: { status: 'cancelled' } });
+    removed += 1;
+  }
+  return removed;
+}
+
 /**
  * Gives one person the courses of every enabled rule they fit, once: a course the person already has (not cancelled)
  * is never assigned again. After a move or a manual run, the unfinished courses of rules with «unassign» that the
@@ -54,42 +96,13 @@ export async function applyRulesForUser(prisma: PrismaService, organizationId: s
   const subtreeOf = (rule: { departmentId: string | null }) => (rule.departmentId ? (subtrees.get(rule.departmentId) ?? null) : null);
 
   let assigned = 0;
-  let removed = 0;
-
   for (const rule of rules) {
     const applicable = trigger === 'manual' || rule.trigger === 'any' || rule.trigger === trigger;
     if (!applicable || !fits(rule, subtreeOf(rule), person)) continue;
-    for (const { courseId } of rule.courses) {
-      const course = await prisma.course.findFirst({ where: { id: courseId, organizationId, deletedAt: null, status: 'published' }, select: { id: true } });
-      if (!course) continue;
-      const held = await prisma.assignment.findFirst({ where: { organizationId, courseId, userId, deletedAt: null, status: { not: 'cancelled' } }, select: { id: true } });
-      if (held) continue;
-      const created = await prisma.assignment.create({
-        data: { organizationId, courseId, userId, source: 'rule', dueAt: new Date(now.getTime() + rule.dueDays * DAY_MS) },
-        select: { id: true },
-      });
-      await prisma.assignmentRuleGrant.upsert({
-        where: { ruleId_userId_courseId: { ruleId: rule.id, userId, courseId } },
-        create: { ruleId: rule.id, userId, courseId, assignmentId: created.id },
-        update: { assignmentId: created.id },
-      });
-      assigned += 1;
-    }
+    assigned += await grantRuleCourses(prisma, rule, { organizationId, userId }, now);
   }
 
-  if (trigger !== 'join') {
-    const grants = await prisma.assignmentRuleGrant.findMany({
-      where: { userId, rule: { organizationId, enabled: true, unassign: true }, assignment: { status: 'assigned', deletedAt: null } },
-      select: { assignmentId: true, rule: { select: { id: true, departmentId: true, positionId: true, role: true } } },
-    });
-    for (const grant of grants) {
-      const subtree = grant.rule.departmentId ? (subtrees.get(grant.rule.departmentId) ?? (await getSubtreeDepartmentIds(prisma, [grant.rule.departmentId], organizationId))) : null;
-      if (fits(grant.rule, subtree, person)) continue;
-      await prisma.assignment.update({ where: { id: grant.assignmentId }, data: { status: 'cancelled' } });
-      removed += 1;
-    }
-  }
-
+  const removed = trigger === 'join' ? 0 : await withdrawUnfit(prisma, { organizationId, userId }, person, subtrees);
   return { assigned, removed };
 }
 
